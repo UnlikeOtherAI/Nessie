@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Ekibin Builderella bağlantısına erişiminiz varsa ayrılan CPU ve belleği gerçek kullanımla karşılaştırın. Adımları ve bekleme süresini görmek için derlemeyi açın. Uzun sürmesi takıldığını kanıtlamaz. Asistandan incelemesini isteyin. Durdurmak için yetki ve ayrı onay gerekir. Kaynaklar temizlikten sonra serbest kalır. Ortak derleme siz ayrıldıktan sonra sürebilir. Ölçümler eksikse yöneticiden ekip bağlantısını ve projeye ve bilgisayara erişiminizi kontrol etmesini isteyin. Proje sohbetinde CTO’ya bu projenin derlemelerini sorun. Yanıttaki özel bilgileri yalnızca siz görürsünüz."
+    "text": "Ekibin Builderella bağlantısına erişiminiz varsa ayrılan CPU ve belleği gerçek kullanımla karşılaştırın. Adımları ve bekleme süresini görmek için derlemeyi açın. Uzun sürmesi takıldığını kanıtlamaz. Asistandan incelemesini isteyin. Durdurmak için yetki ve ayrı onay gerekir. Kaynaklar temizlikten sonra serbest kalır. Ortak derleme siz ayrıldıktan sonra sürebilir. Ölçümler eksikse yöneticiden ekip bağlantısını ve projeye ve bilgisayara erişiminizi kontrol etmesini isteyin. Proje sohbetinde CTO’ya bu projenin derlemelerini sorun. Yanıttaki özel bilgileri yalnızca siz görürsünüz. Özel tetikleyiciler sahibinin izinlerini kullanır. Ekip tetikleyicileri ajanın izinlerini kullanır ve özel bilgisayarları kapsam dışı bırakır. Bir talep üzerinde çalışmak derlemelere erişim sağlamaz."
   },
   "availability": {
     "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",

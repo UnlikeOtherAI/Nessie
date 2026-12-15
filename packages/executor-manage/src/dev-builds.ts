@@ -1,14 +1,13 @@
-import { memberCanUseTeamSection, teamContentProjectWhere } from '@nessie/db'
+import { memberCanUseTeamSection, readTeamSectionPolicy, teamContentProjectWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { readBuilderellaConnections, builderellaController, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { readBuilderellaConnections, builderellaController, projectContentReadLevel, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   isAdminRole, DevBuildReportSchema, DevBuildStopInput, type AuthorizedActionContext,
-  type BellaConnection, type BellaJob, type BellaFleet, type DevBuild, type DevBuildReport, type DevBuildStop,
+  type BellaConnection, type DevBuild, type DevBuildReport, type DevBuildStop,
 } from '@nessie/schemas'
 import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { readBuildSamples, samplePoint } from './build-samples.js'
-import { currentAttempt } from './build-observations.js'
-import { readDevAgentCapacity } from './dev-agent-capacity.js'
+import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
@@ -40,7 +39,7 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
       : await db.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { role: true } })
     if (!membership) return null
     admin = isAdminRole(role)
-    if (unattended) grant = { principalIds: grant.principalIds }
+    if (unattended) grant = { userId, principalIds: grant.principalIds }
     const machines = await db.executor.findMany({ where: {
       ...await machineScope(db, actor), status: { notIn: ['pending_pairing', 'revoked'] },
       id: { in: [config.computerId, ...config.workers.flatMap(w => 'computerId' in w ? [w.computerId] : [])] },
@@ -53,14 +52,15 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
     if (!agentRun || actor.actor.actorType !== 'agent' || actor.actor.actorId !== agentRun.agentId) return null
     const { agentId, runId, channelId } = agentRun
     const policy = config.agentGrants.find(g => g.agentId === agentId)
-    if (!policy || !await db.run.count({ where: {
+    if (!policy || !(await readTeamSectionPolicy(db, teamId)).defaults.includes('dev') || !await db.run.count({ where: {
       id: runId, status: 'running', cancelRequestedAt: null, agentId, thread: { channelId },
+      ticketWorkId: null, delegationInvocationId: null, launchParentRunId: null,
       agent: { organizationId, teamId, deletedAt: null },
     } })) return null
     // An unattended run never borrows the submitting person's visibility or control credential.
     grant = { principalIds: policy.principalIds }
     mappings = mappings.filter(p => policy.projectIds.includes(p.projectId))
-    for (const machine of await readDevAgentCapacity(db, encryption, actor, agentId)) {
+    for (const machine of await devAgentComputers(db, actor, agentId, [], 'team')) {
       computers.set(machine.id, { label: machine.label, canManage: false })
     }
   }
@@ -68,14 +68,20 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
   const visible = await db.project.findMany({ where: {
     organizationId, deletedAt: null, archivedAt: null, id: { in: mappings.map(p => p.projectId) },
     AND: [teamContentProjectWhere(teamId)],
-    ...(userId ? admin ? {} : { members: { some: { userId } } } : { visibility: 'public' as const }),
-  }, select: { name: true, id: true } })
+    ...(!userId ? { visibility: 'public' as const } : {}),
+  }, select: { name: true, id: true, visibility: true,
+    members: { where: { userId: userId ?? { in: [] } }, select: { id: true }, take: 1 } } })
   const projects = new Map<string, string>()
+  const controlProjects = new Set<string>()
   for (const mapping of mappings) {
     const project = visible.find(p => p.id === mapping.projectId)
-    if (project) projects.set(mapping.builderellaId, project.name)
+    if (!project) continue
+    const isMember = project.members.length > 0
+    if (projectContentReadLevel({ visibility: project.visibility, isMember, isOrganizationAdmin: admin }) !== 'full') continue
+    projects.set(mapping.builderellaId, project.name)
+    if (userId && (admin || isMember)) controlProjects.add(mapping.builderellaId)
   }
-  return projects.size ? { config, grant, projects, computers, encryption } : null
+  return projects.size ? { config, grant, projects, controlProjects, computers, encryption } : null
 }
 
 const empty = (status: DevBuildReport['status'], workers: DevBuildReport['workers'] = []): DevBuildReport =>
@@ -86,8 +92,9 @@ const empty = (status: DevBuildReport['status'], workers: DevBuildReport['worker
 export const reconcileWorkers = (workers: DevBuildReport['workers'], visible: DevBuild[], complete: boolean) => {
   for (const worker of workers) {
     const held = visible.filter(j => j.machineId === worker.id && !j.released)
-    if (complete && worker.ceiling) worker.visibleBuilds = held.length
-    if (!complete || ['unknown', 'offline', 'silent'].includes(worker.state)
+    const current = complete && worker.ceiling && !missingReading(worker)
+    worker.visibleBuilds = current ? held.length : null
+    if (!current
       || held.some(j => j.uncertain) || !worker.reserved
       || held.reduce((n, j) => n + Math.round(j.reserved.cpu * 1000), 0) !== Math.round(worker.reserved.cpu * 1000)
       || held.reduce((n, j) => n + j.reserved.memory, 0) !== worker.reserved.memory) {
@@ -96,13 +103,8 @@ export const reconcileWorkers = (workers: DevBuildReport['workers'], visible: De
   }
 }
 
-const coverageMissing = (scope: BuildScope, job: BellaJob, fleet: BellaFleet) => {
-  if (job.environment_id || !scope.projects.has(job.project_id) || !scope.grant.principalIds.includes(job.principal_id)
-    || job.phase === 'queued' || job.phase === 'capturing') return false
-  const a = currentAttempt(job)
-  return !a ? job.phase !== 'finished' : !scope.config.workers.some(w => 'workerId' in w && w.workerId === a.machine_id)
-    || !fleet.machines.some(m => m.id === a.machine_id)
-}
+const missingReading = (worker: DevBuildReport['workers'][number]) =>
+  ['unknown', 'offline', 'silent', 'stopped'].includes(worker.state)
 
 type ReadSource = {
   connections: typeof readBuilderellaConnections
@@ -126,7 +128,7 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
       client.fleet(), client.jobs().catch(() => null), id ? client.job(id) : null,
       client.findings().catch(() => null),
     ])
-    if (!active && !target) return empty('unavailable', projectWorkers(resolved, fleet).map(w =>
+    if (!active && !target) return empty('unavailable', id ? [] : projectWorkers(resolved, fleet).map(w =>
       ({ ...w, free: null, reserved: null })))
     const jobs = active ?? []
     if (new Set(jobs.map(j => j.id)).size !== jobs.length) throw new Error('Ambiguous jobs')
@@ -147,16 +149,20 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     })
     const complete = !!active && jobs.length < 1000 && !fleet.reconciling
     reconcileWorkers(workers, visible, complete)
-    const partial = !complete || !findings || !samples || workers.some(w => w.state === 'unknown')
-      || allowed.some(job => coverageMissing(resolved, job, fleet))
-      || visible.some(j => j.uncertain || (j.phase === 'executing' && j.memory === null))
     const selected = id ? visible.filter(j => j.id === id) : visible
+    const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId) : workers
+    // Only jobs already admitted by both project and principal can signal a
+    // gap. Never report how many were dropped, or why a detail is absent.
+    const partial = (id ? !selected.length || fleet.reconciling
+      : !complete || !findings || !samples || visible.length !== allowed.length)
+      || selectedWorkers.some(missingReading)
+      || selected.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
     return DevBuildReportSchema.parse({
       status: partial ? 'partial' : 'live', observedAt: fleet.server_time,
-      workers: id ? workers.filter(w => w.id === selected[0]?.machineId) : workers, jobs: selected,
+      workers: selectedWorkers, jobs: selected,
     })
   } catch {
-    return empty('unavailable', scope ? projectWorkers(scope) : [])
+    return empty('unavailable', scope && !id ? projectWorkers(scope) : [])
   }
 }
 

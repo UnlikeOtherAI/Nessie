@@ -751,6 +751,7 @@
       "infra_interrupted": "Výpadek infrastruktury",
       "rejected": "Odmítnuto"
     },
+    "unnamedStep": "Krok {{number}}",
     "stepRange": "Zobrazené kroky {{first}}–{{last}} z {{total}}.",
     "unconfigured": "Tento tým nemá připojenou službu Builderella. Požádejte správce o připojení strojů.",
     "unavailable": "Údaje o sestaveních nejsou k dispozici. Nessie to zkusí znovu.",

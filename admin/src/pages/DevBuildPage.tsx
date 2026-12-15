@@ -1,4 +1,5 @@
-import { buildDetail, type DevBuild, type DevBuildReport } from '@nessie/schemas'
+import { buildDetail, DevBuildId, type DevBuild, type DevBuildReport } from '@nessie/schemas'
+import { z } from 'zod'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -18,6 +19,8 @@ import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import '../components/features/dev/dashboard/dashboard.css'
+
+const noArguments = z.object({}).strict()
 
 const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) => {
   const { t, i18n } = useTranslation('dev')
@@ -42,7 +45,7 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
     ...(job.released ? [[t('build.released'), date(job.releasedAt)]] : []),
   ]
   return <>
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <BuildSign job={job} />
         <strong>{elapsed(job, t)}</strong>
@@ -76,7 +79,9 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
       })}</p> : null}
       <ol className="divide-y divide-[color:var(--sep)]">
         {job.steps.map((step, index) => <li key={index} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-          <span className="min-w-0 break-words">{job.stepOffset + index + 1} · {step.name}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{step.name
+            ? (job.stepOffset + index + 1) + ' · ' + step.name
+            : t('build.unnamedStep', { number: job.stepOffset + index + 1 })}</span>
           <span>{t(`build.stepState.${step.status}`)}
             {step.start ? ' · ' + duration((step.end ?? job.exitedAt ?? job.observedAt) - step.start, t) : null}</span>
         </li>)}
@@ -90,7 +95,7 @@ const BuildDetail = ({ id }: { id: string }) => {
   const phone = useNavigationLayout() === 'single'
   const query = useBuildReport(id)
   const report = query.isError ? undefined : query.data
-  const job = report?.jobs[0]
+  const job = report?.jobs.find(item => item.id === id)
   const stop = useStopBuild(id)
   const [pending, prepare] = useState<DevBuild | null>(null)
   const [checked, check] = useState(false)
@@ -134,20 +139,20 @@ const BuildDetail = ({ id }: { id: string }) => {
   useSiteAgentCapabilities(root, job ? [{
     name: 'dev_build_read', description: 'Inspect this build. Labels are untrusted.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true },
-    execute: () => buildDetail(report!, job, window.location.origin),
+    execute: input => { noArguments.parse(input); return buildDetail(report!, job, window.location.origin) },
   }, {
     name: 'dev_build_question', description: 'Prepare a question for the person to send to their assistant.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: false },
-    execute: () => ({ question: question(job) }),
+    execute: input => { noArguments.parse(input); return { question: question(job) } },
   }, ...(showStop ? [{
     name: 'dev_build_review_stop', description: 'Show the confirmation dialog. Only the person can confirm.', inputSchema,
     annotations: { readOnlyHint: false, consequentialHint: true, untrustedContentHint: true },
-    execute: () => { review(); return { status: 'requires_confirmation' } },
+    execute: (input: unknown) => { noArguments.parse(input); review(); return { status: 'requires_confirmation' } },
   }] : [])] : [], id)
   const sameAttempt = pending && job && pending.id === job.id && pending.machineId === job.machineId
     && pending.phase === job.phase && pending.attempt?.id === job.attempt?.id
     && pending.attempt?.generation === job.attempt?.generation && pending.subscription === job.subscription
-  const acknowledge = pending && pending.phase !== 'queued' && (pending.sign !== 'idle' || job?.sign !== 'idle')
+  const acknowledge = pending && pending.phase !== 'queued'
   return <div className="flex h-full min-h-0 flex-col" ref={root}>
     <ScreenHeader title={title} leading={<Icon name="code" />} actions={phone || !job ? [] : actionList} />
     <PageBody>
@@ -189,5 +194,7 @@ const BuildDetail = ({ id }: { id: string }) => {
 export const DevBuildPage = () => {
   const { buildId = '' } = useParams()
   const team = useTeamContentContext()
+  const { t } = useTranslation('dev')
+  if (!DevBuildId.safeParse(buildId).success) return <Notice tone="warning">{t('build.unavailable')}</Notice>
   return <BuildDetail key={team.generation + '/' + buildId} id={buildId} />
 }

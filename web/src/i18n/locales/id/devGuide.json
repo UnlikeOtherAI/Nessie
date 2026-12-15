@@ -96,7 +96,7 @@
   },
   "builds": {
     "title": "Dev › Machines › Builds",
-    "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar. Jika data tidak muncul, minta administrator memeriksa koneksi tim dan akses Anda ke proyek serta komputer. Di obrolan proyek, tanyakan kepada CTO tentang build proyek tersebut. Hanya Anda yang bisa melihat detail pribadi dalam jawaban."
+    "text": "Dengan akses ke Builderella tim, bandingkan CPU dan memori yang dicadangkan dengan pemakaian nyata. Buka build untuk melihat langkah dan waktu tunggu. Durasi panjang saja bukan bukti kemacetan. Minta asisten menyelidiki. Penghentian memerlukan izin dan konfirmasi terpisah. Sumber daya dilepas setelah pembersihan. Build bersama bisa tetap berjalan setelah Anda keluar. Jika data tidak muncul, minta administrator memeriksa koneksi tim dan akses Anda ke proyek serta komputer. Di obrolan proyek, tanyakan kepada CTO tentang build proyek tersebut. Hanya Anda yang bisa melihat detail pribadi dalam jawaban. Pemicu pribadi menggunakan izin pemiliknya. Pemicu tim menggunakan izin agen dan mengecualikan komputer pribadi. Mengerjakan tiket tidak memberi akses ke build."
   },
   "availability": {
     "title": "Atur kapan dan seberapa banyak mesin bekerja",

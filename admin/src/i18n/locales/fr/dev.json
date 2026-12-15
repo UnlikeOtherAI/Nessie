@@ -745,6 +745,7 @@
       "infra_interrupted": "Interruption de l’infrastructure",
       "rejected": "Refus"
     },
+    "unnamedStep": "Étape {{number}}",
     "stepRange": "Étapes {{first}} à {{last}} sur {{total}}.",
     "unconfigured": "Cette équipe n’est pas connectée à Builderella. Demandez à un administrateur de connecter les machines.",
     "unavailable": "Données indisponibles. Nessie réessaiera.",

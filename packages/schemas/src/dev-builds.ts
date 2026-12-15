@@ -5,7 +5,7 @@ const stamp = z.number().int().nonnegative()
 const number = z.number().finite().nonnegative()
 const resources = z.object({ cpu: number, memory: number }).strict()
 const step = z.object({
-  name: z.string(), status: z.enum(['pending', 'running', 'ready', 'succeeded', 'failed', 'timed_out', 'skipped', 'stopped']),
+  name: z.string().max(80), status: z.enum(['pending', 'running', 'ready', 'succeeded', 'failed', 'timed_out', 'skipped', 'stopped']),
   start: stamp.nullable(), end: stamp.nullable(),
 }).strict()
 

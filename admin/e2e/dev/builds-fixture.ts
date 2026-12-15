@@ -32,13 +32,13 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
     return { data: { result: 'requested' } }
   }
   const worker: BuildWorker = {
-    id: 'mac', label: 'Studio Mac', executorId: '11111111-0000-4000-8000-000000000001',
+    id: 'mch_' + '1'.repeat(32), label: 'Studio Mac', executorId: '11111111-0000-4000-8000-000000000001',
     visibleBuilds: 2, state: 'ready', reportedAt: now, ceiling: { cpu: 16, memory: 32 * GiB }, free: { cpu: 6, memory: 10 * GiB },
     reserved: { cpu: 10, memory: 22 * GiB }, advisory: true,
   }
-  const workers: BuildWorker[] = [worker, { ...worker, id: 'win', visibleBuilds: 0, label: 'Maxis', state: 'draining', free: null,
+  const workers: BuildWorker[] = [worker, { ...worker, id: 'mch_' + '2'.repeat(32), visibleBuilds: 0, label: 'Maxis', state: 'draining', free: null,
     reserved: { cpu: 0, memory: 0 }, executorId: '11111111-0000-4000-8000-000000000002' },
-  { ...worker, id: 'other', visibleBuilds: 0, label: 'Linux', executorId: null, state: 'silent', reportedAt: now - 360_000, free: null, reserved: null }]
+  { ...worker, id: 'mch_' + '3'.repeat(32), visibleBuilds: null, label: 'Linux', executorId: null, state: 'silent', reportedAt: now - 360_000, free: null, reserved: null }]
   const build = (n: number, cpu: number, memory: number): DevBuild => ({
     projectId: '11111111-0000-4000-8000-000000000003', attempt: null, sessionId: null, outcome: null,
     currentStep: n === 3 ? null : 2, stepOffset: 0, stepCount: n === 3 ? 0 : 2, reviewable: Boolean(target && scenario !== 'readonly'),
@@ -53,18 +53,29 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
       { name: n === 1 ? 'test' : 'bundle', status: 'running', start: start + 50_000, end: null }],
     reasons: [], subscription: false, stop: target && scenario !== 'readonly' ? { observedAt: now, proof: 'fixture' } : null,
   })
-  const jobs = [build(1, 0, 1.1 * GiB), build(2, 7.6, 11.4 * GiB), {
+  const jobs: DevBuild[] = [build(1, 0, 1.1 * GiB), build(2, 7.6, 11.4 * GiB), {
     ...build(3, 0, 0), name: 'linux-check', machineId: null, phase: 'queued' as const, sign: 'blocked' as const,
     cpu: null, memory: null, history: [], steps: [], reportedAt: null, lastStepChangeAt: null, processes: null,
     startedAt: null, reasons: [{ kind: 'size' as const, permanent: true }],
   }]
+  if (scenario === 'withheld') {
+    worker.free = worker.reserved = null
+    const active = jobs[1]!
+    active.name = 'x'.repeat(80)
+    active.stepOffset = 10
+    active.currentStep = 42
+    active.stepCount = 100
+    active.steps = Array.from({ length: 32 }, (_, n) => n === 31
+      ? { ...active.steps[1]!, name: '' } : { ...active.steps[0]!, name: 'x'.repeat(80) })
+    jobs.push({ ...active, id: id(4), name: 'released-check', released: true, phase: 'finished', sign: 'finished' })
+  }
   for (const job of jobs.filter(j => requested.has(j.id))) {
     job.sign = 'stopping'
     job.requested = true
     job.stop = null
   }
   const connected = params.get('state') !== 'first' && scenario !== 'none' && scenario !== 'restricted'
-  const data: DevBuildReport = { status: connected ? 'live' : scenario === 'restricted' ? 'restricted' : 'unconfigured', observedAt: now,
+  const data: DevBuildReport = { status: connected ? 'partial' : scenario === 'restricted' ? 'restricted' : 'unconfigured', observedAt: now,
     workers: connected ? workers : [], jobs: connected ? jobs.filter(j => !target || j.id === target) : [] }
   return { data }
 }

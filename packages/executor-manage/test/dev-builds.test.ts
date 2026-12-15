@@ -18,6 +18,7 @@ const config = {
 }
 const parsed = BellaConnections.parse([config])[0]!
 const scope: BuildScope = { config: parsed, grant: parsed.grants[0]!, encryption: 'test-key',
+  controlProjects: new Set([project]),
   computers: new Map([[computerId, { label: 'Same name', canManage: true }]]), projects: new Map([[project, 'Example']]) }
 const now = Date.now()
 const vector = { cpu_milli: 2000, memory_bytes: 1024 ** 3 }
@@ -87,6 +88,15 @@ test('cold replicas use the same counter stream, scoped to generation, epoch and
   const read = (target = source, current = fleet) =>
     projectJob(scope, current, { findings: [] }, workers, target, false, previous, true)!
   assert.equal(read().cpu, 1.5)
+  const reports = BellaFindings.parse({ findings: [{ job_id: job.id, attempt_id: attempt.id, kind: 'high_cpu',
+    message: 'Measured 7500 milli-CPUs against 2000 reserved.' }] })
+  assert.equal(projectJob(scope, fleet, reports, workers, source, true)?.cpu, 7.5)
+  assert.equal(projectJob(scope, fleet, reports, workers, source, true, previous)?.cpu, 1.5)
+  const stopping = read({ ...source, cancel_requested: true })
+  assert.equal(stopping.sign, 'stopping')
+  assert.equal(stopping.cpu, 1.5)
+  assert.equal(stopping.memory, 500)
+  assert.equal(stopping.stop, null)
   assert.equal(read({ ...source, attempts: [{ ...attempt, generation: 2 }] }).cpu, null)
   assert.equal(read({ ...source, attempts: [{ ...attempt, steps: [] }] }).cpu, null)
   assert.equal(read(source, { ...fleet, controller_epoch: 2 }).cpu, null)
@@ -105,6 +115,15 @@ test('paging and detail use bounded JSON even with long labels and never disclos
   const page = buildListPage(report, { limit: 5, projectId: base.projectId, workerId, status: 'executing' })
   assert.equal(page.matchingJobs, 50)
   assert.equal(page.jobs[0]?.id, jobs[0]?.id)
+  assert.equal(page.workers[0]?.executorId, computerId)
+  assert.equal(page.jobs[0]?.executorId, computerId)
+  const byComputer = buildListPage(report, { workerId: computerId, limit: 5 })
+  assert.deepEqual(byComputer, page)
+  assert.equal(buildListPage(report, { workerId: randomUUID() }).matchingJobs, 0)
+  assert.throws(() => buildListPage(report, { workerId: workers[0]!.label }))
+  const inserted = { ...jobs[0]!, id: id('job'), createdAt: now + 1 }
+  const changed = { ...report, jobs: [inserted, ...jobs.filter(j => j.id !== jobs[4]!.id)] }
+  assert.equal(buildListPage(changed, { limit: 5, cursor: page.nextCursor }).jobs[0]?.id, jobs[5]?.id)
   assert.equal(buildListPage(report, { limit: 5, cursor: page.nextCursor }).jobs[0]?.id, jobs[5]?.id)
   assert.equal(buildListPage(report, { status: 'blocked' }).jobs.length, 0)
   assert.doesNotMatch(JSON.stringify(page), /proof|stop|history|subscription|steps":/)
@@ -116,17 +135,73 @@ test('paging and detail use bounded JSON even with long labels and never disclos
   assert.equal(detail.reviewPath, 'https://app.example/dev/builds/' + big.id)
   assert.equal(buildDetail(report, { ...big, reviewable: false }, 'https://app.example').reviewPath, undefined)
   assert.ok(detail.job.steps.length <= 32)
+  assert.equal(detail.job.stepOffset + detail.job.steps.length, 300)
   for (const value of [buildListPage(report, { limit: 16 }), detail]) {
     assert.ok(Buffer.byteLength(JSON.stringify(value)) <= 28000)
     assert.doesNotMatch(JSON.stringify(value), /proof|subscription|command|credentials/)
   }
 })
 
+test('another observation at the same heartbeat neither extends nor erases the measured window', () => {
+  const attempt = { ...job.attempts[0]!, usage: { cpu_time_ms: 100, memory_current_bytes: 500, processes: 2 } }
+  const source = { ...job, attempts: [attempt] }
+  const reports = BellaFindings.parse({ findings: [{ job_id: job.id, attempt_id: attempt.id, kind: 'quiet_attempt',
+    message: 'No new child output or step transition observed for 120s.' }] })
+  const point = samplePoint(config.teamId, fleet, source, reports)!
+  const points = Array.from({ length: 14 }, (_, i) => ({ ...point, at: now - (13 - i) * 5000 }))
+  const samples = new Map([[point.stream, points]])
+  const project = () => projectJob(scope, fleet, reports, workers, source, true, samples)!
+  const first = project()
+  assert.equal(first.sign, 'idle')
+  attempt.usage.cpu_time_ms += 2000
+  const conflict = project()
+  assert.equal(conflict.sign, 'quiet')
+  assert.equal(conflict.cpuMs, first.cpuMs)
+  assert.deepEqual(conflict.history, first.history)
+  attempt.usage.cpu_time_ms = 100
+  attempt.usage.processes = 0
+  assert.equal(project().sign, 'quiet')
+})
+
+test('the step window ends at running or failed work even with a long ready or skipped tail', () => {
+  for (const state of ['running', 'failed', 'timed_out', 'stopped'] as const) {
+    const steps = Array.from({ length: 100 }, (_, i) => ({
+      state: i === 41 ? state : i < 41 ? 'succeeded' as const : i % 2 ? 'ready' as const : 'skipped' as const,
+      name: i === 40 ? '   ' : 'x'.repeat(150),
+    }))
+    const projected = visible({ ...job, attempts: [{ ...job.attempts[0]!, steps }] })!
+    assert.equal(projected.stepCount, 100)
+    assert.equal(projected.stepOffset, 10)
+    assert.equal(projected.currentStep, state === 'running' ? 42 : null)
+    assert.equal(projected.steps.at(-1)?.status, state)
+    assert.equal(projected.steps.at(-1)?.name.length, 80)
+    assert.equal(projected.steps.at(-2)?.name, '')
+  }
+})
+
+test('a released attempt stays readable after the worker leaves, but never supplies retry state', () => {
+  const gone = { ...fleet, machines: [] }
+  const previous = { ...job.attempts[0]!, released_at: now, exited_at: now - 10 }
+  const finished = { ...job, phase: 'finished' as const, cleanup: 'released' as const, attempts: [previous] }
+  const item = projectJob(scope, gone, null, projectWorkers(scope, gone), finished, true)
+  assert.equal(item?.released, true)
+  assert.equal(item?.machineId, workerId)
+  assert.equal(item?.stop, null)
+  assert.equal(projectJob(scope, gone, null, [], finished, true), null)
+  assert.equal(projectJob(scope, gone, null, projectWorkers(scope, gone), job, true), null)
+  const retry = visible({ ...finished, phase: 'queued' })!
+  assert.equal(retry.released, false)
+  assert.equal(retry.releasedAt, null)
+  assert.equal(retry.attempt, null)
+  assert.equal(retry.cleanup, 'not_started')
+  assert.equal(retry.machineId, null)
+})
+
 test('a complete two-job allocation reconciles, hidden reservations and partial lists withhold totals', () => {
   const [worker] = projectWorkers(scope, fleet)
   const first = { ...visible()!, reserved: { cpu: 1, memory: vector.memory_bytes / 2 } }
   const second = { ...first, id: id('job') }
-  reconcileWorkers([worker!], [first, second], true)
+  reconcileWorkers([worker!], [first, second, { ...first, released: true }], true)
   assert.equal(worker?.visibleBuilds, 2)
   assert.equal(worker?.reserved?.cpu, 2)
   assert.equal(worker?.free?.cpu, 3)
@@ -172,6 +247,9 @@ test('read access and a per-agent grant do not authorize stopping or silently ex
   assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [outside] }]).success, false)
   const agent = { ...scope, grant: { principalIds: [principalId] } }
   assert.equal(projectJob(agent, fleet, null, workers, job, true)?.stop, null)
+  const unpaired = { ...parsed, workers: [{ workerId, label: 'Unpaired' }] }
+  assert.equal(projectWorkers({ ...scope, config: unpaired }, fleet).length, 1)
+  assert.deepEqual(projectWorkers({ ...agent, config: unpaired }, fleet), [])
   const readOnly = { ...scope, computers: new Map([[computerId, { label: 'Same name', canManage: false }]]) }
   assert.equal(projectJob(readOnly, fleet, null, workers, job, true)?.stop, null)
   assert.equal(visible({ ...job, environment_id: 'other' }), null)
@@ -180,7 +258,7 @@ test('read access and a per-agent grant do not authorize stopping or silently ex
 
 test('offline, stale and paused workers never advertise free slots or false proof of a stall', () => {
   for (const [change, state] of [
-    [{ connected: false }, 'offline'], [{ last_seen_at: now - 31_000 }, 'silent'],
+    [{ connected: false }, 'offline'], [{ last_seen_at: now - 31_000 }, 'silent'], [{ lifecycle: 'stopped' }, 'stopped'],
     [{ last_seen_at: undefined }, 'unknown'],
     [{ local_control: { paused: true, draining: false } }, 'paused'],
   ] as const) {

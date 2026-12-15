@@ -50,13 +50,13 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
     channel: { findFirst: async () => channel, count: async () => 1 },
     toolRegistryEntry: { count: async () => 0, findMany: async () => [] },
     message: { findMany: async () => [message] },
-    project: { count: async () => 1, findUnique: async () => ({ teamId }) },
+    project: { findUnique: async () => ({ teamId, visibility: 'public', members: [] }) },
     team: { findFirst: async () => ({ id: teamId }) }, thread: { findUnique: async () => ({ channelId, channel }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => member, findFirst: async () => member },
     agentTrigger: { findFirst: async () => trigger, findUnique: async () => trigger },
     agentTriggerDelivery: { findFirst: async () => delivery },
-    $queryRaw: async () => [{ id: triggerId, hosted: false }],
+    $queryRaw: async () => [{ id: triggerId, hosted: false, allowed: true }],
     $transaction: async (fn: (tx: unknown) => Promise<boolean>) => fn(prisma),
   }
   const context = { actorContext, agentId, agentKind: agent.agentKind, channel, consumedSources: sink, prisma,
@@ -86,7 +86,7 @@ test('the real read gate refuses revoked, substituted, unrelated and cross-team 
   for (const mutate of [
     (f: Example) => { f.agent.toolPolicy.dev_builds = false },
     (f: Example) => { f.prisma.agentBinding.count = async () => 0 },
-    (f: Example) => { f.prisma.project.count = async () => 0 },
+    (f: Example) => { f.prisma.project.findUnique = async () => ({ teamId, visibility: 'protected', members: [] }) },
     (f: Example) => { f.prisma.channel.count = async () => 0 },
     (f: Example) => { f.prisma.toolRegistryEntry.count = async () => 1 },
     (f: Example) => { f.channel.owningTeamId = randomUUID() },
@@ -146,7 +146,31 @@ test('a live team webhook uses the bound agent alone and loses access on a chang
   assert.equal(f.reads.length, 1)
 })
 
-test('a CTO read uses the private project member’s computer, principal and board grants all the way to detail', async () => {
+test('a trusted event follows the delivered subject thread and rejects a moved, revoked or unrelated delivery', async () => {
+  const f = await fixture('team')
+  const event = 'newsletter.activity', deliveryId = f.live.triggerDeliveryId!
+  const payload = { event, subjectKey: 'campaign', outcome: 'started', summary: {}, threadId }
+  Object.assign(f.trigger, { type: 'event', eventName: event, targetThreadId: null })
+  Object.assign(f.live.triggerDelivery!, { source: 'internal_event', payload })
+  Object.assign(f.context.actorContext.actionContext, { purpose: 'newsletter.follow_up', internalEventDeliveryId: deliveryId })
+  const kickoff = { triggerId: f.live.triggerId, event, subjectKey: payload.subjectKey,
+    events: [{ at: new Date().toISOString(), deliveryId, payload: {} }] }
+  Object.assign(f.prisma.message, { findFirst: async () => ({ metadata: { internalEventKickoff: kickoff } }) })
+  Object.assign(f.prisma.agentTriggerDelivery, { findUnique: async () => ({ payload }) })
+  await f.invoke()
+  assert.equal(f.reads[0]?.agentRun?.runId, f.live.id)
+  payload.threadId = randomUUID()
+  await assert.rejects(f.invoke)
+  payload.threadId = threadId
+  kickoff.events[0]!.deliveryId = randomUUID()
+  await assert.rejects(f.invoke)
+  kickoff.events[0]!.deliveryId = deliveryId
+  f.trigger.status = 'paused'
+  await assert.rejects(f.invoke)
+  assert.equal(f.reads.length, 1)
+})
+
+test('a CTO read uses the private project member’s computer, principal and project grants all the way to detail', async () => {
   const f = await fixture()
   const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
   const computerId = randomUUID(), workerId = id('mch'), principalId = id('prn'), fleetId = id('flt')
@@ -165,11 +189,13 @@ test('a CTO read uses the private project member’s computer, principal and boa
     teamSectionRule: { findMany: async () => [] }, executorTeamAccess: { findUnique: async () => null },
     executor: { findMany: async () => permitted
       ? [{ id: computerId, scopeKind: 'organization', label: 'Builder', pairingOwnerUserId: userId }] : [] },
-    project: { ...f.prisma.project, findMany: async ({ where }: { where: Record<string, unknown> }) => {
+    project: { ...f.prisma.project, findMany: async ({ where, select }: {
+      where: Record<string, unknown>; select: { members: { where: { userId: string } } }
+    }) => {
       assert.deepEqual(where.id, { in: [projectId] })
-      assert.deepEqual(where.members, { some: { userId } })
+      assert.deepEqual(select.members.where, { userId })
       assert.equal(where.visibility, undefined)
-      return [{ id: projectId, name: 'Private project' }]
+      return [{ id: projectId, name: 'Private project', visibility: 'protected', members: [{ id: randomUUID() }] }]
     } },
   })
   const read: typeof readDevBuilds = (access, target) => readDevBuilds(access, target, false, {

@@ -174,10 +174,11 @@ const inputInvalid = (name: string, section: SectionId, error: unknown): CallToo
 const registerTool = (
   server: McpServer, tool: Omit<McpToolDefinition, 'run'>,
   run: (input: Record<string, unknown>) => Promise<CallToolResult>,
+  strictInput = false,
 ) => server.registerTool(tool.name, {
   annotations: { ...toolAnnotations(tool.effectForInput ? 'delete' : tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
   description: tool.description,
-  inputSchema: tool.inputSchema,
+  inputSchema: strictInput ? z.object(tool.inputSchema).strict() : tool.inputSchema,
   ...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
   title: tool.title,
 }, run)
@@ -247,8 +248,10 @@ export const buildNessieMcpServer = (
   }>()
   for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
+      // The SDK strips unknown fields from a raw shape before dispatch. Keep
+      // build reads strict at both the direct and runner boundaries.
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
-        input => runTool(access, connection, tool, input))
+        input => runTool(access, connection, tool, input), sectionId === 'builds')
       sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
     }
   }

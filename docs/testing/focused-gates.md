@@ -1001,6 +1001,7 @@ Provider manifests, secure connection placement, bounded provider calls, convent
 
 ## Dev build monitoring
 
-Run `pnpm exec turbo run test:dev-builds --concurrency=1` for the shared
-reader, worker authority, trigger identity and MCP discovery. The
+Export an isolated, migrated `DATABASE_URL` and run
+`pnpm exec turbo run test:dev-builds --concurrency=1` for PostgreSQL samples,
+the shared reader, worker authority, trigger identity and MCP runner admission. The
 [Builderella checks](builderella-builds.md#check-the-flow) cover UI and control.
