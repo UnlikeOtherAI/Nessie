@@ -17,6 +17,10 @@ runs:
         fi
         echo "node_ok=$node_ok" >> "$GITHUB_OUTPUT"
         echo "pnpm_ok=$pnpm_ok" >> "$GITHUB_OUTPUT"
+        if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+          mkdir -p /cache/nessie-ci/pnpm-store
+          echo "npm_config_store_dir=/cache/nessie-ci/pnpm-store" >> "$GITHUB_ENV"
+        fi
 
     - name: Setup pnpm
       if: steps.check.outputs.pnpm_ok != 'true'
