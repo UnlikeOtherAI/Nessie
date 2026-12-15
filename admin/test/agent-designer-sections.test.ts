@@ -122,3 +122,17 @@ test('every assistant change lands on the view that shows its control', () => {
   }
   assert.equal(isAssistantToolToggle('set_name'), false)
 })
+
+test('About fences only pending instruction fields and sends both reviewed version IDs', () => {
+  const about = readSource('../src/components/features/agents/page/AgentAboutTab.tsx')
+  const draft = readSource('../src/components/features/agents/page/AgentCoreDrafts.tsx')
+  const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
+  assert.match(about, /AgentInstructionsField[^>]*pending\?\.files\.some\(file => file\.role === 'identity'/)
+  assert.match(about, /AgentMannerFields[^>]*pending\?\.files\.some\(file => file\.role === 'working_rules'/)
+  assert.match(about, /canEdit=\{pending\.canEdit && !readOnly\}/)
+  assert.match(draft, /if \(!draft \|\| !canEdit\) return/)
+  assert.match(draft, /expectedPublishedVersionId, expectedLatestVersionId: draft\.versionId/)
+  assert.match(draft, /choose\('publish_draft'\)/)
+  assert.match(draft, /choose\('keep_published'\)/)
+  assert.match(page, /assistant=\{manages && instructionsReadable && documents\?\.data\?\.core\?\.state !== 'draft_pending'/)
+})

@@ -170,6 +170,7 @@
       "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir maniera</strong>: kaip agentas kalba su žmonėmis (pasirinkite stilių, pavyzdžiui <strong>Trumpai ir tiesiai</strong>, tada redaguokite formuluotę) ir balsą, kuriuo jis kalba skambučio metu. Jo darbo stilius saugomas <code>personality.md</code>.",
       "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
       "Jei skiltyje <strong>Apie</strong> rodoma <strong>Atkurti būtinas instrukcijas</strong>, kažkas suarchyvavo agentui reikalingą failą. Agentą valdantis asmuo gali pasirinkti <strong>Atkurti būtiną failą</strong>, kad jį atkurtų su išsaugota istorija.",
+      "Jei skiltyje „Apie“ matote naujesnį juodraštį, atverkite jį ir peržiūrėkite. Naudokite juodraštį arba palikite dabartinę versiją. Abi versijos lieka istorijoje.",
       "Nelaikykite paslapčių instrukcijose ir dokumentuose. Jas gali perskaityti kiekvienas, galintis skaityti agento dokumentus."
     ]
   },

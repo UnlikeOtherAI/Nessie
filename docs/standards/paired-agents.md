@@ -460,6 +460,12 @@ change for an agent the person may edit, and gives agents sub-agents.
   hires a ready-made agent, sets an existing agent's role or removes it.
   So a created agent is owned by the person, an edit needs that person's edit
   authority over the agent, and connecting two agents needs it over both.
+- A source edit saves a draft. `nessie_agent_get` reports `pendingDrafts` with
+  version references only where readable. On `AGENT_CORE_DRAFT_PENDING` ask
+  the person which version to use. `nessie_agent_core_reconcile` requires
+  `agents_write` and calls the same human-authorised service as About with the
+  page, role and both reviewed version IDs. Use `publish_draft` or
+  `keep_published`. A stale pair requires another read and review.
 - **The call carries its own proof of the person's place in the team.** Request
   admission gives a session request a human-authority receipt that the agent
   services consume before a change. An MCP call has none, so each agent tool

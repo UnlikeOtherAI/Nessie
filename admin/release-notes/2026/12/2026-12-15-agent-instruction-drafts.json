@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose which instructions an agent uses",
+  "changes": [
+    "When a newer draft blocks editing, open the agent’s About tab to review it. Use the draft or keep the current version. Both stay in the file’s history.",
+    "Paired apps can make the same choice with your permission. Runs already in progress keep their original instructions."
+  ]
+}

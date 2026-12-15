@@ -170,6 +170,7 @@
       "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
+      "Jos Tietoja-välilehdellä näkyy uudempi luonnos, avaa ja tarkista se. Ota luonnos käyttöön tai säilytä nykyinen versio. Molemmat säilyvät historiassa.",
       "Pidä salaisuudet poissa ohjeista ja asiakirjoista. Jokainen, joka osaa lukea agentin asiakirjoja, voi lukea niitä."
     ]
   },

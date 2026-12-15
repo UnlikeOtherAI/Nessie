@@ -141,7 +141,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
-        assistant={manages && instructionsReadable && view !== 'skills' && view !== 'memories' ? {
+        assistant={manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending' && view !== 'skills' && view !== 'memories' ? {
           label: agentsT('designer.assistant'),
           content: <Suspense fallback={<Skeleton className="p-4" variant="feed" />}>
             <DesignerChat
@@ -228,6 +228,9 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
     </div>
   }
 
+  // Once a choice lands, initialise the form and its autosave baseline from the new publication.
+  const core = documents.data?.core
+  const fencedRoles = core?.state === 'draft_pending' ? core.files.map(file => file.role).sort().join(',') : ''
   const instructionsReadable = builtIn || (!documents.isError && !documents.isPending
     && !documents.isPlaceholderData && Boolean(documents.data?.coreDocuments))
 
@@ -242,7 +245,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         {...(instructionsReadable && documents.data?.coreDocuments
           ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
-        key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
+        key={`${agent.id}:${fencedRoles}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
       />
     </DesignerAssistantPanelProvider>

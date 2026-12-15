@@ -170,6 +170,7 @@
       "<strong>Weitere Optionen</strong> unter den Anweisungen enthalten <strong>Stimme und Art</strong>: wie der Agent mit Menschen spricht (wählen Sie einen Stil wie <strong>Knapp und direkt</strong> und bearbeiten Sie dann den Wortlaut) und die Stimme, mit der er bei einem Anruf spricht. Seine Arbeitsweise steht in <code>personality.md</code>.",
       "<strong>Erweitert</strong> → <strong>Dokumente</strong> ist der eigene Dokumentenbereich des Agenten. Legen Sie dort Referenzmaterial ab; er liest es, wenn er arbeitet. Ein Dokument lässt sich enger teilen als der Agent selbst.",
       "Wenn unter <strong>Über</strong> die Option <strong>Erforderliche Anweisungen wiederherstellen</strong> angezeigt wird, hat jemand eine benötigte Datei archiviert. Die verwaltende Person kann <strong>Erforderliche Datei wiederherstellen</strong> wählen, um sie mitsamt dem gespeicherten Verlauf wiederherzustellen.",
+      "Öffnen und prüfen Sie einen neueren Entwurf im Tab „Über“. Wählen Sie „Diesen Entwurf verwenden“ oder „Aktuelle Version behalten“. Beide Versionen bleiben im Verlauf.",
       "Schreiben Sie keine Geheimnisse in Anweisungen oder Dokumente. Alle Personen, die die Dokumente des Agents lesen können, können auch diese Inhalte lesen."
     ]
   },

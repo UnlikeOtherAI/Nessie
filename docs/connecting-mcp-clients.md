@@ -319,7 +319,12 @@ Scripts can also call a tool by its own name. See
   `nessie_agent_sub_agent_remove` connect and disconnect agents you may edit.
   `nessie_agent_get` names the agent's `AGENTS.md` and `personality.md`
   pages, which `nessie_doc_source_read` and `nessie_doc_source_update` read
-  and save. The same connection changes an agent's skills
+  and save. A saved draft leaves the published instructions in use. Review
+  `pendingDrafts` in `nessie_agent_get` and ask the person to choose. Pass
+  `agentId`, `role`, `pageId`, `expectedPublishedVersionId` and the reviewed
+  `draft.versionId` as `expectedLatestVersionId` to `nessie_agent_core_reconcile`
+  with `action` set to `publish_draft` or `keep_published`. Both keep the history.
+  The same connection changes an agent's skills
   (`nessie_agent_skills_get` / `_set`), memory switch
   (`nessie_agent_memory_get` / `_set`), team conversations
   (`nessie_agent_channels_list`, `nessie_agent_channel_add` / `_remove`),

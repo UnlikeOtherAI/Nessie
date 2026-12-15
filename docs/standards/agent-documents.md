@@ -99,6 +99,26 @@ repeats are idempotent; stale references conflict. Reads never unarchive a page,
 and soft-deleted pages are not restorable through this action. A subsequent
 normal read can repair a provably empty missing source as described above.
 
+A newer unpublished version of a mapped file fences that field on About.
+After the published pair passes its normal read gates, the documents response
+reports `core.state: 'draft_pending'`, the independent `long` advisory, `canEdit`
+and one entry per affected role in `files`. Each entry names the page and
+published version. Only a reader of the draft receives its ID, number, author
+type and time. Other readers see `draft: null`. Archive repair takes priority.
+PUT returns 409 `AGENT_CORE_DRAFT_PENDING` for a conflicting edit and
+`AGENT_CORE_STALE` when the published version moved.
+
+`POST /api/v1/agents/:agentId/core-documents/reconcile` takes `role`, `pageId`,
+`expectedPublishedVersionId`, `expectedLatestVersionId` and `action`.
+A human editor who can read both versions chooses `publish_draft` to publish
+the reviewed Markdown version, or `keep_published` to publish a new copy of
+the current bytes. The writer checks the pair under the agent, source-policy
+and page locks, seals the version and preserves both histories and disclosure
+lineage. Repeating the same recorded choice while its result is current is
+idempotent. Stale references conflict. Reading, autosaving and starting a run
+never publish a pending draft. A paired human connection uses the same service.
+Worker tools cannot make this choice or rewrite the instructions.
+
 Worker instruction admission runs inside the execution failure boundary, before
 dispatch, and preserves the run's existing source provenance. An unrecoverable
 nonempty source fails the run and task visibly without calling a model. Older
@@ -126,7 +146,7 @@ the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home.
 Post-run learning files inferred preferences in memory. An authorized person
 edits the standing instructions through the agent page or Knowledge.
-Their length is advice, never a limit. A save always succeeds; when the pair is
+Their length is advice, never a limit. When the pair is
 estimated above `NESSIE_AGENT_CORE_TOKEN_BUDGET` (default 2,000 tokens) the
 documents read reports `core.state: 'long'`, and the About and Documents tabs
 say the instructions are long and that shorter ones leave more room for the
