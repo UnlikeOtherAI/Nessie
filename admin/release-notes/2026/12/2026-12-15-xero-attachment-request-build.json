@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Xero attachment requests compile with the current Fetch types",
+  "changes": [
+    "Send attachment uploads with a copied byte buffer that Fetch accepts."
+  ]
+}
