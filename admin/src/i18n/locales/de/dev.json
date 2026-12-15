@@ -746,6 +746,7 @@
     "keep": "Weiterlaufen lassen",
     "permanent": "Warten hilft nicht",
     "worker": {
+      "offline": "Offline",
       "unchecked": "Nicht geprüft",
       "absent": "Nicht installiert",
       "unjoined": "Installiert, nicht beigetreten",

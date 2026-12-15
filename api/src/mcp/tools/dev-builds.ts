@@ -15,6 +15,9 @@ export const devBuildTools: McpToolDefinition[] = [
   inputSchema: name === 'nessie_dev_builds_list' ? {} : { buildId: DevBuildId.describe('Job ID from nessie_dev_builds_list.') },
   async run(context, input) {
     requireScope(context.scopes, 'coding_sessions_read')
+    if (context.actorContext.actor.actorType !== 'user' || !context.actorContext.tenant.teamId) {
+      throw new Error('Dev requires an admitted person in a selected team.')
+    }
     const id = name === 'nessie_dev_builds_list' ? undefined : DevBuildId.parse(input.buildId)
     const report = await readDevBuilds({ db: context.prisma, actor: context.actorContext,
       encryption: context.encryptionKeyRing }, id)

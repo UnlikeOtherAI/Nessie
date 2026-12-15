@@ -11,7 +11,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { DevBuildPage } from '../../src/pages/DevBuildPage'
-import { answerBuilds, question } from './builds'
+import { answerBuilds, question } from './builds-fixture'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { answerGithubCi } from './ci-fixture'
@@ -441,6 +441,7 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   // match on the address alone rather than on whatever form it arrives in.
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
+  if (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/assets/')) return monitorFetch(input, init)
   if (params.get('liveMonitor') === '1' && (pathname === '/api/v1/executors' || pathname.endsWith('/monitor'))) {
     return monitorFetch(input, init)
   }

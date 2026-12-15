@@ -87,8 +87,7 @@ const BuildDetail = ({ id }: { id: string }) => {
   const [pending, prepare] = useState<DevBuild | null>(null)
   const [checked, check] = useState(false)
   const [failed, fail] = useState(false)
-  const [requestId] = useState(() => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'
-    .replace(/[018]/g, c => (Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0]! & 15 >> Number(c) / 4).toString(16)))
+  const [requestId] = useState(() => crypto.randomUUID())
   const root = useRef<HTMLDivElement>(null)
   const open = useOpenRoute()
   const bootstrap = usePersonalAssistantBootstrap()
@@ -96,6 +95,12 @@ const BuildDetail = ({ id }: { id: string }) => {
   const asking = bootstrap.isPending || conversation.isPending
   const result = stop.isError ? 'unconfirmed' : stop.data?.result
   const canAsk = !!job && !asking
+  const question = (item: DevBuild) => [
+    t('build.prompt', { id, time: elapsed(item, t), cpu: metric(item.cpu, i18n.language) }),
+    t(`build.sign.${item.sign}`), t('build.reserved') + ' ' + allocation(item, i18n.language),
+    t('monitor.memory') + ' ' + metric(item.memory, i18n.language, true) + ' GiB',
+    ...(item.reasons.map(reason => t(`build.reason.${reason.kind}`))),
+  ].join(' · ')
   const ask = async () => {
     if (!job || !canAsk) return
     fail(false)
@@ -103,7 +108,7 @@ const BuildDetail = ({ id }: { id: string }) => {
       const pa = await bootstrap.mutateAsync()
       const started = await conversation.mutateAsync({
         agentId: pa.agent.id, channelId: pa.channel.id, clientMessageId: requestId,
-        message: t('build.prompt', { id, time: elapsed(job, t), cpu: metric(job.cpu, i18n.language) }),
+        message: question(job),
       })
       void open(conversationPath(started.conversation))
     } catch { fail(true) }
@@ -125,13 +130,13 @@ const BuildDetail = ({ id }: { id: string }) => {
   }, {
     name: 'dev_build_question', description: 'Prepare a question for the person to send to their assistant.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: false },
-    execute: () => ({ question: t('build.prompt', { id, time: elapsed(job, t), cpu: metric(job.cpu, i18n.language) }) }),
+    execute: () => ({ question: question(job) }),
   }, ...(showStop ? [{
     name: 'dev_build_review_stop', description: 'Show the confirmation dialog. Only the person can confirm.', inputSchema,
     annotations: { readOnlyHint: false, consequentialHint: true, untrustedContentHint: true },
     execute: () => { review(); return { status: 'requires_confirmation' } },
   }] : [])] : [], id)
-  const acknowledge = pending && pending.phase !== 'queued' && pending.sign !== 'idle'
+  const acknowledge = pending && pending.phase !== 'queued' && (pending.sign !== 'idle' || job?.sign !== 'idle')
   return <div className="flex h-full min-h-0 flex-col" ref={root}>
     <ScreenHeader title={title} leading={<Icon name="code" />} actions={phone || !job ? [] : actionList} />
     <PageBody>

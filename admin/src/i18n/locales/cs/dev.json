@@ -752,6 +752,7 @@
     "keep": "Nechat běžet",
     "permanent": "Čekání nepomůže",
     "worker": {
+      "offline": "Offline",
       "unchecked": "Neověřeno",
       "absent": "Nenainstalováno",
       "unjoined": "Nainstalováno, nezapojeno",

@@ -17,6 +17,7 @@ const externalReads = [
 ]
 const reads = [
   'dev_work_list', 'dev_session_get', 'dev_machine_work_list',
+  'dev_builds_list', 'dev_build_get', 'dev_build_stop_request',
   'team_list', 'project_list', 'board_list', 'board_get', 'task_get', 'task_comment_list',
   'task_attachment_list', 'task_attachment_get', 'space_list', 'doc_list', 'doc_get', 'sheet_describe',
   'sheet_read_range', 'clients_outbox_list', 'clients_outbox_item_get', 'clients_contact_language_policy_get',

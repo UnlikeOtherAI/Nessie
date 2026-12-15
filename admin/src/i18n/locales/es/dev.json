@@ -746,6 +746,7 @@
     "keep": "Dejar en marcha",
     "permanent": "Esperar no servirá",
     "worker": {
+      "offline": "Sin conexión",
       "unchecked": "Sin comprobar",
       "absent": "Sin instalar",
       "unjoined": "Instalado, sin registrar",

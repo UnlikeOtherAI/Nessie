@@ -4,7 +4,7 @@ import { BuildObservations, buildReasons, currentAttempt, signs } from './build-
 
 export type BuildScope = {
   config: BellaConnection
-  grant: BellaConnection['grants'][number]
+  grant: Omit<BellaConnection['grants'][number], 'userId'> & { userId?: string }
   projects: Map<string, string>
   computers: Map<string, { label: string; canManage: boolean }>
   encryption: EncryptionKeyRingInput
@@ -33,8 +33,8 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     }
     const { flags, local_control: local } = worker
     const age = fleet.server_time - (worker.last_seen_at ?? 0)
-    const state = !worker.connected || flags.includes('stale') || flags.includes('unreachable') || age < 0 || age > 30_000
-      ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
+    const state = !worker.connected || flags.includes('unreachable') ? 'offline'
+      : flags.includes('stale') || age < 0 || age > 30_000 ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
         : local.draining || flags.includes('draining') ? 'draining'
           : fleet.reconciling || worker.lifecycle !== 'ready' || flags.length ? 'limited' : 'ready'
     const ceiling = resources(worker.managed_ceiling)
@@ -54,7 +54,9 @@ export const stopProof = (scope: BuildScope, job: BellaJob, epoch: number, obser
   return keyedDigest(scope.encryption, 'builderella.stop', JSON.stringify([
     scope.config.teamId, scope.grant.userId, scope.config.fleetId, epoch, scope.config.computerId,
     job.project_id, job.principal_id, job.snapshot_id, job.id, job.phase, attempt?.id, attempt?.generation,
-    attempt?.machine_id, control?.subscriptions.find(s => s.jobId === job.id)?.buildKey, observedAt,
+    attempt?.machine_id, scope.config.workers.find(w => 'workerId' in w && w.workerId === attempt?.machine_id),
+    scope.config.projects.find(p => p.builderellaId === job.project_id)?.projectId,
+    control?.subscriptions.find(s => s.jobId === job.id)?.buildKey, observedAt,
   ]))
 }
 
@@ -72,7 +74,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const active = queued ? undefined : attempt
   const kinds = new Set(findings?.findings.filter(f => f.job_id === job.id && active && f.attempt_id === active.id)
     .map(f => f.kind))
-  const uncertain = !!active && !active.released_at && (active.uncertain || worker?.state === 'silent')
+  const uncertain = !!active && !active.released_at && (active.uncertain || worker?.state === 'silent' || worker?.state === 'offline')
   const quiet = kinds.has('quiet_attempt') || kinds.has('no_first_output')
   const reportedAt = worker?.reportedAt ?? null
   const steps = (active?.steps ?? []).map(s => ({
@@ -99,7 +101,7 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   }
   return {
     ...facts, id: job.id, name: safeLabel(job.recipe), project, machineId: worker?.id ?? null,
-    createdAt: job.created_at, startedAt: active?.started_at ?? null, exitedAt: active?.exited_at ?? null,
+    createdAt: job.created_at, startedAt: active?.started_at ?? null, exitedAt: active?.exited_at ?? (job.phase === 'finished' ? job.updated_at ?? null : null),
     releasedAt: active?.released_at ?? null, observedAt, reportedAt, lastStepChangeAt,
     steps, reasons, cleanup: job.cleanup, processes: usage?.processes ?? null, cpuMs: usage?.cpu_time_ms ?? null,
     sign: signs(facts, reasons.length > 0 && reasons.every(r => r.permanent), job.outcome?.type === 'cancelled'),

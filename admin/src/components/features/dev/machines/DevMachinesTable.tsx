@@ -35,6 +35,7 @@ export const DevMachinesTable = ({ label, machines }: { label: string; machines:
   const report = useBuildReport()
   const builds = (id: string) => <button className="min-h-11 text-left hover:underline" type="button"
     onClick={event => { event.stopPropagation(); void openRoute('/dev/machines?view=builds') }}>
+    <span className="block text-xs">Builderella</span>
     <BuildSummary worker={report.isError ? undefined : report.data?.workers.find(w => w.executorId === id)} />
   </button>
   const locale = i18n.resolvedLanguage ?? i18n.language
@@ -69,7 +70,7 @@ export const DevMachinesTable = ({ label, machines }: { label: string; machines:
         { key: 'builds', header: t('machines.columns.builds'), hideWhenNarrow: true, render: machine => (
           <span className="text-sm text-[color:var(--tx2)]">
             {builds(machine.id)}
-            <span className="block text-xs">{availabilityText(machine.now.builds, t('machines.buildsOpen'), t, locale)}</span>
+            <span className="block text-xs">{t('title')} · {availabilityText(machine.now.builds, t('machines.buildsOpen'), t, locale)}</span>
           </span>
         ) },
         { key: 'load', header: t('machines.columns.load'), hideWhenNarrow: true, render: machine => (

@@ -16,7 +16,7 @@ const attempt = z.object({
 export const BellaJob = z.object({
   id: DevBuildId, project_id: id('prj'), principal_id: id('prn'), snapshot_id: z.string(),
   recipe: z.string(), phase: DevBuildSchema.shape.phase, cleanup: DevBuildSchema.shape.cleanup,
-  created_at: stamp, cancel_requested: z.boolean(), environment_id: z.string().optional(),
+  created_at: stamp, updated_at: stamp.optional(), cancel_requested: z.boolean(), environment_id: z.string().optional(),
   outcome: z.object({ type: z.string() }).optional(), attempts: z.array(attempt),
   envelope: z.object({ initial: vector }),
   queue_reason: z.object({ code: z.string(), blockers: z.array(z.object({
@@ -52,13 +52,18 @@ const connection = z.object({
     z.object({ computerId: uuid, state: z.enum(['absent', 'unjoined', 'stopped']), observedAt: stamp }).strict(),
   ])).min(1).max(200),
   projects: z.array(z.object({ projectId: uuid, builderellaId: id('prj') }).strict()).min(1).max(200),
+  agentGrants: z.array(z.object({
+    agentId: uuid, principalIds: z.array(id('prn')).min(1), projectIds: z.array(uuid).min(1),
+  }).strict()).default([]),
   grants: z.array(z.object({
     userId: uuid, principalIds: z.array(id('prn')).min(1),
     control: z.object({ credentials: file, principalId: id('prn'),
       subscriptions: z.array(z.object({ jobId: DevBuildId, buildKey: z.string().min(1).max(256) }).strict()).default([]),
     }).strict().optional(),
-  }).strict()).min(1),
-}).strict().refine(c => unique(c.workers.map(w => 'workerId' in w ? w.workerId : undefined))
+  }).strict()).default([]),
+}).strict().refine(c => unique(c.agentGrants.map(g => g.agentId))
+  && c.agentGrants.every(g => g.projectIds.every(id => c.projects.some(p => p.projectId === id)))
+  && unique(c.workers.map(w => 'workerId' in w ? w.workerId : undefined))
   && unique(c.workers.map(w => 'computerId' in w ? w.computerId : undefined))
   && unique(c.projects.map(p => p.builderellaId)) && unique(c.grants.map(g => g.userId))
   && c.grants.every(g => !g.control || (g.principalIds.includes(g.control.principalId)

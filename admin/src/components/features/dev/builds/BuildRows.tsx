@@ -44,7 +44,7 @@ export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
     {worker?.reserved && worker.ceiling ? <span className="tabular-nums">
       {metric(worker.reserved.cpu, locale)} / {metric(worker.ceiling.cpu, locale)} CPU</span> : null}
     <span>{t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
-    {worker?.reportedAt && ['silent', 'unknown', 'stopped', 'absent', 'unjoined'].includes(worker.state)
+    {worker?.reportedAt && ['offline', 'silent', 'unknown', 'stopped', 'absent', 'unjoined'].includes(worker.state)
       ? <span>{new Date(worker.reportedAt).toLocaleString(locale)}</span> : null}
   </span>
 }

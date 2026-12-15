@@ -31,7 +31,7 @@ export const DevBuildSchema = z.object({
 
 export const BuildWorkerSchema = z.object({
   id: z.string(), executorId: z.string().nullable(), label: z.string(), reportedAt: stamp.nullable(),
-  state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'paused', 'draining', 'limited', 'ready']),
+  state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'offline', 'paused', 'draining', 'limited', 'ready']),
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
 }).strict()
 export const DevBuildReportSchema = z.object({

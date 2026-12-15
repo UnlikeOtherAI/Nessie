@@ -47,6 +47,13 @@ a workerId. Refresh those records within five minutes. Missing or expired
 information does not establish absence. This integration does not probe
 computers or install software.
 
+For unattended monitoring, grant the agent the read tools and computer access
+in Nessie. Set `agentGrants` in the team configuration to an array of objects
+with `agentId`, `projectIds` and `principalIds`. Only public projects in the
+selected team and computers granted to that agent are eligible. Scheduled runs
+cannot use a person's control credential. The private assistant uses the
+requester's access. Grant it `dev_build_read` to enable the investigation.
+
 The controller view is scoped by the computer grant, selected team, project
 visibility and submitting principal. Map each fleet project to only one
 team. Cross-team or duplicate project mappings and ambiguous worker bindings

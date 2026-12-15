@@ -85,3 +85,35 @@ test('stop binds the submitting principal, viewer, attempt and epoch, and never 
   assert.equal(stopReceipt(finished, false), 'unconfirmed')
   assert.equal(stopReceipt({ ...finished, cleanup: 'released', attempts: [{ ...job.attempts[0]!, released_at: now }] }, false), 'stopped')
 })
+
+test('read access and a per-agent grant do not authorize stopping or silently expand project access', () => {
+  const agentId = randomUUID()
+  const policy = { agentId, principalIds: [principalId], projectIds: [config.projects[0]!.projectId] }
+  assert.ok(BellaConnections.safeParse([{ ...config, agentGrants: [policy] }]).success)
+  assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [policy, policy] }]).success, false)
+  assert.equal(BellaConnections.safeParse([{ ...config, agentGrants: [{ ...policy, projectIds: [randomUUID()] }] }]).success, false)
+  const agent = { ...scope, grant: { principalIds: [principalId] } }
+  assert.equal(projectJob(agent, fleet, null, workers, job, true)?.stop, null)
+  const readOnly = { ...scope, computers: new Map([[computerId, { label: 'Same name', canManage: false }]]) }
+  assert.equal(projectJob(readOnly, fleet, null, workers, job, true)?.stop, null)
+  assert.equal(visible({ ...job, environment_id: 'other' }), null)
+  assert.throws(() => visible({ ...job, attempts: [...job.attempts, ...job.attempts] }), /Ambiguous/)
+})
+
+test('offline, stale and paused workers never advertise free slots or false proof of a stall', () => {
+  for (const [change, state] of [
+    [{ connected: false }, 'offline'], [{ last_seen_at: now - 31_000 }, 'silent'],
+    [{ local_control: { paused: true, draining: false } }, 'paused'],
+  ] as const) {
+    const next = { ...fleet, machines: [{ ...fleet.machines[0]!, ...change }] }
+    const result = projectWorkers(scope, next)
+    assert.equal(result[0]?.state, state)
+    assert.equal(result[0]?.free, null)
+    if (state !== 'paused') {
+      const item = projectJob(scope, next, { findings: [] }, result, job, true)!
+      assert.equal(item.sign, 'silent')
+      assert.equal(item.cpu, null)
+      assert.equal(item.stop, null)
+    }
+  }
+})

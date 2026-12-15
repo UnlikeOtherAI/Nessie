@@ -3,7 +3,7 @@ import type { BuildWorker, DevBuild, DevBuildReport } from '@nessie/schemas'
 const GiB = 1024 ** 3
 const start = Date.now() - 5 * 3600_000 - 12 * 60_000
 const id = (n: number) => 'job_' + String(n).padStart(32, '0')
-let requested = false
+const requested = new Set<string>()
 const assistant = '33333333-0000-4000-8000-000000000013'
 const channel = '33333333-0000-4000-8000-000000000014'
 export let question = ''
@@ -25,9 +25,10 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
   const target = url.slice(root.length + 1)
   if (target.endsWith('/stop')) {
     const body = JSON.parse(String(init?.body))
-    if (!body.confirmed || !body.proof || requested) throw new Error('Duplicate or invalid confirmation')
+    const key = target.slice(0, -'/stop'.length)
+    if (!body.confirmed || !body.proof || requested.has(key)) throw new Error('Duplicate or invalid confirmation')
     if (scenario === 'changed') return { data: { result: 'changed' } }
-    requested = true
+    requested.add(key)
     return { data: { result: 'requested' } }
   }
   const worker: BuildWorker = {
@@ -54,7 +55,7 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
     cpu: null, memory: null, history: [], steps: [], reportedAt: null, lastStepChangeAt: null, processes: null,
     startedAt: null, reasons: [{ kind: 'size' as const, permanent: true }],
   }]
-  if (requested) for (const job of jobs.filter(j => j.id === target)) {
+  for (const job of jobs.filter(j => requested.has(j.id))) {
     job.sign = 'stopping'
     job.requested = true
     job.stop = null

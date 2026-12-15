@@ -746,6 +746,7 @@
     "keep": "Keep running",
     "permanent": "Waiting won’t help",
     "worker": {
+      "offline": "Offline",
       "unchecked": "Not checked",
       "absent": "Not installed",
       "unjoined": "Installed, not joined",

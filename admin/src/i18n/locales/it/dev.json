@@ -746,6 +746,7 @@
     "keep": "Lascia in esecuzione",
     "permanent": "Attendere non serve",
     "worker": {
+      "offline": "Offline",
       "unchecked": "Non verificato",
       "absent": "Non installato",
       "unjoined": "Installato, non registrato",
