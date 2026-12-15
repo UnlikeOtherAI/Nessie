@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { initNodeErrorReporting } from '@nessie/error-reporting/node'
+import { initNodeErrorReporting, installProcessFatalHandlers } from '@nessie/error-reporting/node'
 import { CliExpectedError } from './expected-error.js'
 
 const reporter = initNodeErrorReporting({
@@ -8,6 +8,7 @@ const reporter = initNodeErrorReporting({
   component: 'cli',
   surface: 'cli',
 })
+if (reporter.enabled) installProcessFatalHandlers({ component: 'cli', surface: 'cli', flushTimeoutMs: 1_500 })
 
 const printHelp = (commandHelp: string[]): void => {
   console.log([

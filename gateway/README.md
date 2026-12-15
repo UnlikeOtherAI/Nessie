@@ -66,8 +66,13 @@ Optional bind settings:
 Set `NESSIE_GATEWAY_SENTRY_DSN` to report gateway faults. The gateway falls back
 to `NESSIE_SENTRY_DSN` and then `SENTRY_DSN`. Reports contain sanitized stack
 frames and fixed fault categories. Provider outages report after three failed
-requests for that provider within a minute. A successful provider response
-clears the count, and repeated reports are rate-limited.
+requests for that provider within a minute. FCM throttling has its own count.
+Accepted deliveries clear both counts. Permanent target rejections leave them
+as they were, and repeated reports are rate-limited.
+
+APNs requests and each FCM HTTP request have a 10-second deadline that includes
+the response body. Shutdown reserves time to flush reports after draining and
+ignores repeated shutdown signals until it exits.
 
 APNs is configured only when all of these are present:
 

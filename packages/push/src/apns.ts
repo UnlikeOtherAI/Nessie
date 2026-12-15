@@ -8,7 +8,7 @@
 import type { KeyObject } from 'node:crypto'
 import { loadApnsKey, mintApnsJwt } from './jwt.js'
 import { createHttp2Transport } from './http2-transport.js'
-import { pushFailure, reportPushProviderFault } from './provider-faults.js'
+import { pushFailure, PushProviderConfigurationError } from './provider-faults.js'
 import type { ApnsTransport, ApnsTransportFactory } from './transport.js'
 import type {
   ApnsCredentials,
@@ -88,8 +88,7 @@ export class ApnsClient {
     try {
       this.key = loadApnsKey(creds.p8)
     } catch {
-      reportPushProviderFault('apns', 'credentials')
-      throw new Error('APNs signing key could not be loaded')
+      throw new PushProviderConfigurationError('apns', 'APNs signing key could not be loaded')
     }
   }
 

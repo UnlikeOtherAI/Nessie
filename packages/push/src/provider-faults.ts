@@ -1,8 +1,8 @@
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { PushFailure, PushResult } from './types.js'
 
-type PushProvider = 'apns' | 'fcm'
-type ReportableFault = Extract<PushFailure, 'credentials' | 'payload'> | 'session'
+type PushProvider = 'apns' | 'fcm' | 'webpush'
+type ReportableFault = Extract<PushFailure, 'credentials' | 'payload'> | 'provider_outage'
 
 /** Only controlled values enter the shared reporter. Its fingerprint TTL deduplicates across callers. */
 export const reportPushProviderFault = (provider: PushProvider, fault: ReportableFault): void => {
@@ -13,6 +13,13 @@ export const reportPushProviderFault = (provider: PushProvider, fault: Reportabl
     faultCode: fault,
     fingerprint: ['push', provider, fault],
   })
+}
+
+export class PushProviderConfigurationError extends Error {
+  constructor(provider: PushProvider, message: string) {
+    super(message)
+    reportPushProviderFault(provider, 'credentials')
+  }
 }
 
 export const pushFailure = (

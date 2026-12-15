@@ -2,16 +2,31 @@ import { spawnSync } from 'node:child_process'
 import { CliExpectedError } from './expected-error.js'
 import { runChecked } from './local-subprocess.js'
 
+const readDatabaseUrl = (databaseUrl: string): URL => {
+  try {
+    const url = new URL(databaseUrl)
+    if (url.protocol === 'postgresql:' || url.protocol === 'postgres:') return url
+  } catch {
+    // The URL parser's error may contain the original connection string.
+  }
+  throw new CliExpectedError('DATABASE_URL is not a valid Postgres connection URL')
+}
+
 export const parseDatabaseUrl = (databaseUrl: string): { host: string; port: number } => {
-  const url = new URL(databaseUrl)
+  const url = readDatabaseUrl(databaseUrl)
   return {
     host: url.hostname || '127.0.0.1',
     port: Number(url.port || '5432'),
   }
 }
 
+export const databaseAddress = (databaseUrl: string): string => {
+  const { host, port } = parseDatabaseUrl(databaseUrl)
+  return `${host}:${port}`
+}
+
 export const ensureLocalDatabase = (databaseUrl: string): void => {
-  const url = new URL(databaseUrl)
+  const url = readDatabaseUrl(databaseUrl)
   const databaseName = url.pathname.replace(/^\//, '')
   const host = url.hostname || '127.0.0.1'
   const port = url.port || '5432'
@@ -44,7 +59,7 @@ export const ensureLocalDatabase = (databaseUrl: string): void => {
   )
 }
 
-const canAuthenticateToDatabase = (databaseUrl: string): boolean => {
+const canAuthenticateToDatabase = (databaseUrl: string, timeout = 1_500): boolean => {
   const result = spawnSync(
     process.platform === 'win32' ? 'psql.exe' : 'psql',
     [databaseUrl, '-Atqc', 'select 1'],
@@ -52,6 +67,7 @@ const canAuthenticateToDatabase = (databaseUrl: string): boolean => {
       encoding: 'utf8',
       env: process.env,
       stdio: 'pipe',
+      timeout,
     },
   )
 
@@ -59,7 +75,7 @@ const canAuthenticateToDatabase = (databaseUrl: string): boolean => {
 }
 
 export const canReachPostgresServer = (databaseUrl: string): boolean => {
-  const url = new URL(databaseUrl)
+  const url = readDatabaseUrl(databaseUrl)
   url.pathname = '/postgres'
 
   return canAuthenticateToDatabase(url.toString())
@@ -69,16 +85,15 @@ export const waitForPostgresReady = async (
   databaseUrl: string,
   timeoutMs = 20_000,
 ): Promise<void> => {
-  const startedAt = Date.now()
-  while (Date.now() - startedAt < timeoutMs) {
-    if (canAuthenticateToDatabase(databaseUrl)) {
-      return
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 500))
+  const address = databaseAddress(databaseUrl)
+  const deadline = Date.now() + timeoutMs
+  for (let remaining = deadline - Date.now(); remaining > 0; remaining = deadline - Date.now()) {
+    if (canAuthenticateToDatabase(databaseUrl, Math.min(1_500, remaining))) return
+    const delay = Math.min(500, deadline - Date.now())
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
   }
 
-  throw new CliExpectedError(`Timed out waiting for Postgres readiness at ${databaseUrl}`)
+  throw new CliExpectedError(`Timed out waiting for Postgres readiness at ${address}`)
 }
 
 export const canReachTcpPort = async (host: string, port: number): Promise<boolean> => {
