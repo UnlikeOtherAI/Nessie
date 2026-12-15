@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Eliminate per-job node_modules extract, scan, and teardown overhead on build-1 CI",
+  "changes": [
+    "Compute the workspace lockfile hash once before restoring node_modules in install-dependencies so act_runner never walks 172k+ restored files with hashFiles (saving ~65-75s per CI job).",
+    "Store root third-party node_modules unpacked on build-1 host NVMe and link top-level entries into each job workspace while keeping @nessie, @unlikeotherai, @prisma, and sub-package node_modules local (eliminating 60-150s tar extract and 150-210s container teardown per job)."
+  ]
+}

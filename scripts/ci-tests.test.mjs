@@ -1166,16 +1166,21 @@ test('workspace installs survive a test script change and recheck dependency inp
 
 test('CI restores the same locked workspace that a successful cold install saves', async () => {
   const { runs } = parse(await readFile(new URL('../.github/actions/install-dependencies/action.yml', import.meta.url), 'utf8'))
+  const platform = runs.steps.find(step => step.id === 'platform')
   const restore = runs.steps.find(step => step.id === 'installed')
   const install = runs.steps.find(step => step.name === 'Install locked packages')
   const save = runs.steps.find(step => step.uses === 'actions/cache/save@v4')
   assert.equal(restore.with.path, save.with.path)
-  assert.match(restore.with.key, /pnpm-lock\.yaml/)
-  assert.match(restore.with.key, /steps\.platform\.outputs\.node/)
+  // LOCK_HASH must be computed in `platform` BEFORE node_modules exists so act_runner
+  // never walks 172k+ restored files with hashFiles('**/...').
+  assert.match(platform.env.LOCK_HASH, /pnpm-lock\.yaml/)
+  assert.doesNotMatch(restore.with.key, /hashFiles\(/)
+  assert.equal(restore.with.key, '${{ steps.platform.outputs.ws_key }}')
   assert.match(restore.if, /github\.event_name != 'schedule'/)
   assert.equal(restore.with['restore-keys'], undefined)
   assert.match(install.if, /steps\.installed\.outputs\.cache-hit != 'true'/)
   assert.equal(save.with.key, '${{ steps.installed.outputs.cache-primary-key }}')
+  assert.ok(runs.steps.indexOf(platform) < runs.steps.indexOf(restore))
   assert.ok(runs.steps.indexOf(restore) < runs.steps.indexOf(install))
   assert.ok(runs.steps.indexOf(install) < runs.steps.indexOf(save))
 })
