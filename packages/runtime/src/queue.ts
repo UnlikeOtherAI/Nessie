@@ -346,7 +346,7 @@ export class PgQueueProvider implements QueueProvider {
       const retry = error instanceof QueueRetryAfterError ? error : undefined
       outcome = renewal.lost ? { kind: 'lost' } : (retry || drainSignal.aborted || renewal.unavailable) ? {
         kind: 'requeue',
-        reason: retry?.message,
+        reason: retry?.message ?? (!renewal.unavailable && error instanceof Error ? error.message : undefined),
         retryAfterMs: retry?.delayMs,
       } : {
         kind: 'nack',
