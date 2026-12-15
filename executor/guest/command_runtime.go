@@ -193,6 +193,7 @@ func runCommandSandbox(sandbox string, request commandRequest) (commandResult, e
 		defer func() {
 			if recover() != nil {
 				_ = syscall.Kill(-command.Process.Pid, syscall.SIGKILL)
+				_, _ = command.Process.Wait()
 				wait <- errCommandWaitPanic
 			}
 		}()

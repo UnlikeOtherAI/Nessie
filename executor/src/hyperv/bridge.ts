@@ -48,7 +48,7 @@ export const bridgeArgv = (input: {
   ]
 }
 
-export type HyperVBridge = { exited: Promise<void>; close: () => Promise<void> }
+export type HyperVBridge = { exited: Promise<void>; close: () => Promise<void>; expectStop: () => void }
 
 export const startHyperVBridges = (input: {
   bridgePath: string
@@ -68,10 +68,12 @@ export const startHyperVBridges = (input: {
     return { child, ...observeGuestChild(child, 'hyperv_bridge') }
   })
   const onCleanupError = executorFaultHandler('hyperv_bridge', 'teardown_failed')
+  const expectStop = (): void => { for (const child of children) child.expectStop() }
   return {
     exited: Promise.race(children.map(({ exited }) => exited)),
+    expectStop,
     close: async () => {
-      for (const child of children) child.expectStop()
+      expectStop()
       await Promise.all(children.map(({ child }) => stopChildProcess(child).catch(onCleanupError)))
     },
   }

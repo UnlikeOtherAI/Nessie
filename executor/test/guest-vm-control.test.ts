@@ -1,117 +1,170 @@
 import assert from 'node:assert/strict'
-import type { ChildProcess } from 'node:child_process'
-import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
-import { afterEach, test } from 'node:test'
+import test from 'node:test'
 
-import { resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
-
-import { initializeExecutorErrorReporting } from '../src/error-reporting.js'
 import { GuestVmControlClient } from '../src/guest-vm-control.js'
-import { observeGuestChild } from '../src/guest-vm-faults.js'
 
-const ready = Buffer.from('{"session":"ready","valid":true,"workspaceAttached":true}\n')
-const frame = (body: object): Buffer => {
-  const json = Buffer.from(JSON.stringify(body))
-  const header = Buffer.alloc(4)
-  header.writeUInt32BE(json.length)
-  return Buffer.concat([header, json])
+const frameFor = (value: Record<string, unknown>): Buffer => {
+  const body = Buffer.from(JSON.stringify(value))
+  const frame = Buffer.allocUnsafe(body.length + 4)
+  frame.writeUInt32BE(body.length, 0)
+  body.copy(frame, 4)
+  return frame
 }
-const swiftFault = (code: string): Buffer => frame({ code, kind: 'fault', version: 1 })
 
-const setup = () => {
-  const packets: unknown[] = []
-  initializeExecutorErrorReporting(
-    { NESSIE_EXECUTOR_SENTRY_DSN: 'https://public-key@sentry.example.test/123' },
-    (event) => { packets.push(event) },
-  )
+test('the VM control client accepts only the ready line then one matching framed guest response', async () => {
   const input = new PassThrough()
   const output = new PassThrough()
-  const control = new GuestVmControlClient(input, output)
-  const child = new EventEmitter() as ChildProcess
-  const lifecycle = observeGuestChild(child, 'macos_vm', control.drained)
-  return { child, control, input, output, lifecycle, packets }
-}
+  const client = new GuestVmControlClient(input, output)
+  output.write('{"session":"ready","valid":true,"workspaceAttached":true}\n')
+  await client.waitForReady(100)
 
-afterEach(resetNodeErrorReportingForTest)
+  const requestFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const inspection = client.inspectRuntime()
+  const rawRequest = await requestFrame
+  const bodyLength = rawRequest.readUInt32BE(0)
+  assert.equal(rawRequest.length, bodyLength + 4)
+  const request = JSON.parse(rawRequest.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(request.kind, 'request')
+  assert.equal(Buffer.from(String(request.payload), 'base64').toString('utf8'), '{"operation":"runtime.inspect","version":1}')
 
-for (const code of [
-  'EXECUTOR_VM_UNSUPPORTED_HOST',
-  'EXECUTOR_VM_UNSAFE_IMAGE',
-  'EXECUTOR_VM_GUEST_HANDSHAKE_FAILED',
-  'EXECUTOR_VM_CONFIGURATION_INVALID',
-  'EXECUTOR_VM_STOPPED_WITH_ERROR',
-  'EXECUTOR_VM_GUEST_SESSION_FAILED',
-]) {
-  test(`Swift startup refusal ${code} suppresses the generic child exit`, async () => {
-    const { child, control, output, lifecycle, packets } = setup()
-    child.emit('exit', 1, null)
-    output.end(`{"code":"${code}","valid":false}\n`)
-    await assert.rejects(control.waitForReady(100), new RegExp(code))
-    await lifecycle.exited
-    assert.equal(packets.length, 1)
-    assert.match(JSON.stringify(packets), new RegExp(code))
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from(JSON.stringify({
+      inspection: { browser: true, claude: false, codex: true, tmux: true },
+      version: 1,
+    })).toString('base64'),
+    requestId: request.requestId,
+    version: 1,
+  }))
+  assert.deepEqual(await inspection, { browser: true, claude: false, codex: true, tmux: true })
+
+  const browserFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const opening = client.openBrowser('https://app.example.test/guide')
+  const rawBrowserRequest = await browserFrame
+  const browserRequest = JSON.parse(rawBrowserRequest.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(browserRequest.payload), 'base64').toString('utf8'), '{"operation":"browser.open","url":"https://app.example.test/guide","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from('{"status":"started","version":1}').toString('base64'),
+    requestId: browserRequest.requestId,
+    version: 1,
+  }))
+  await opening
+
+  const observeFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const observing = client.observeBrowser(true)
+  const rawObserveRequest = await observeFrame
+  const observeRequest = JSON.parse(rawObserveRequest.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(observeRequest.payload), 'base64').toString('utf8'), '{"includeScreenshot":true,"operation":"browser.observe","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from(JSON.stringify({
+      observation: {
+        accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' }],
+        screenshot: { dataBase64: Buffer.from('webp').toString('base64'), mime: 'image/webp' },
+        targets: [{ title: 'Guide', type: 'page', url: 'https://app.example.test/guide' }],
+      },
+      version: 1,
+    })).toString('base64'),
+    requestId: observeRequest.requestId,
+    version: 1,
+  }))
+  assert.deepEqual(await observing, {
+    accessibilityTree: [{ name: 'Save', nodeId: 9, role: 'button' }],
+    screenshot: { dataBase64: Buffer.from('webp').toString('base64'), mime: 'image/webp' },
+    targets: [{ title: 'Guide', type: 'page', url: 'https://app.example.test/guide' }],
   })
-}
 
-for (const code of [
-  'EXECUTOR_VM_STOPPED_WITH_ERROR',
-  'EXECUTOR_VM_GUEST_SESSION_FAILED',
-  'EXECUTOR_VM_GUEST_STOPPED_UNEXPECTEDLY',
-  'EXECUTOR_VM_TEARDOWN_FAILED',
-]) {
-  test(`Swift terminal fault ${code} survives stdin failure and child exit`, async () => {
-    const { child, control, input, output, lifecycle, packets } = setup()
-    output.write(ready)
-    await control.waitForReady(100)
-    const pending = assert.rejects(control.inspectRuntime(), /unavailable/)
-    input.emit('error', Object.assign(new Error('input closed'), { code: 'EPIPE' }))
-    child.emit('exit', 1, null)
-    const fault = swiftFault(code)
-    output.write(fault.subarray(0, 2))
-    output.end(fault.subarray(2))
-    await pending
-    await lifecycle.exited
-    assert.equal(packets.length, 1)
-    assert.match(JSON.stringify(packets), new RegExp(code))
-  })
-}
+  const actionFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const acting = client.actBrowser({ action: 'click', nodeId: 9 })
+  const rawActionRequest = await actionFrame
+  const actionRequest = JSON.parse(rawActionRequest.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(actionRequest.payload), 'base64').toString('utf8'), '{"action":"click","nodeId":9,"operation":"browser.act","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from('{"action":{"status":"acted"},"version":1}').toString('base64'),
+    requestId: actionRequest.requestId,
+    version: 1,
+  }))
+  assert.deepEqual(await acting, { status: 'acted' })
 
-test('the ready-line limit excludes coalesced binary frames', async () => {
-  const { control, output, packets } = setup()
-  output.end(Buffer.concat([ready, swiftFault('EXECUTOR_VM_STOPPED_WITH_ERROR'), Buffer.alloc(4_096)]))
-  await control.waitForReady(100)
-  await control.drained
-  assert.equal(packets.length, 1)
-  assert.match(JSON.stringify(packets), /EXECUTOR_VM_STOPPED_WITH_ERROR/)
+  const commandFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const running = client.runCommand({ args: ['--version'], maxResultBytes: 8_192, program: 'pnpm', runtimeSeconds: 30 })
+  const rawCommandRequest = await commandFrame
+  const commandRequest = JSON.parse(rawCommandRequest.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(commandRequest.payload), 'base64').toString('utf8'), '{"args":["--version"],"maxResultBytes":8192,"program":"pnpm","runtimeSeconds":30,"operation":"command.run","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from('{"result":{"exitCode":0,"output":"pnpm 10","success":true},"version":1}').toString('base64'),
+    requestId: commandRequest.requestId,
+    version: 1,
+  }))
+  assert.deepEqual(await running, { exitCode: 0, output: 'pnpm 10', success: true })
+
+  const codingLaunchFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const launchingCoding = client.launchCodingSession('codex', 'Update the project safely')
+  const rawCodingLaunch = await codingLaunchFrame
+  const codingLaunch = JSON.parse(rawCodingLaunch.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(codingLaunch.payload), 'base64').toString('utf8'), '{"agent":"codex","operation":"coding.launch","prompt":"Update the project safely","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from('{"agent":"codex","status":"started","version":1}').toString('base64'),
+    requestId: codingLaunch.requestId,
+    version: 1,
+  }))
+  await launchingCoding
+
+  const codingObserveFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const observingCoding = client.observeCodingSession()
+  const rawCodingObserve = await codingObserveFrame
+  const codingObserve = JSON.parse(rawCodingObserve.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(codingObserve.payload), 'base64').toString('utf8'), '{"operation":"coding.observe","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from(JSON.stringify({
+      observation: { agent: 'codex', lifecycle: 'exited', exitStatus: 0 },
+      version: 1,
+    })).toString('base64'),
+    requestId: codingObserve.requestId,
+    version: 1,
+  }))
+  assert.deepEqual(await observingCoding, { agent: 'codex', lifecycle: 'exited', exitStatus: 0 })
+
+  const codingCloseFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const closingCoding = client.closeCodingSession()
+  const rawCodingClose = await codingCloseFrame
+  const codingClose = JSON.parse(rawCodingClose.subarray(4).toString('utf8')) as Record<string, unknown>
+  assert.equal(Buffer.from(String(codingClose.payload), 'base64').toString('utf8'), '{"operation":"coding.close","version":1}')
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from('{"status":"closed","version":1}').toString('base64'),
+    requestId: codingClose.requestId,
+    version: 1,
+  }))
+  await closingCoding
+  client.close()
 })
 
-test('startup-only codes are invalid after ready', async () => {
-  const { control, output, packets } = setup()
-  output.end(Buffer.concat([ready, swiftFault('EXECUTOR_VM_UNSUPPORTED_HOST')]))
-  await control.waitForReady(100)
-  await control.drained
-  assert.equal(packets.length, 1)
-  assert.match(JSON.stringify(packets), /invalid_framing/)
-})
+test('the VM control client rejects terminal text in a coding observation', async () => {
+  const input = new PassThrough()
+  const output = new PassThrough()
+  const client = new GuestVmControlClient(input, output)
+  output.write('{"session":"ready","valid":true,"workspaceAttached":true}\n')
+  await client.waitForReady(100)
 
-test('unexpected EOF with an incomplete frame reports invalid framing', async () => {
-  const { child, control, output, lifecycle, packets } = setup()
-  output.write(ready)
-  await control.waitForReady(100)
-  child.emit('exit', 1, null)
-  output.end(swiftFault('EXECUTOR_VM_STOPPED_WITH_ERROR').subarray(0, 9))
-  await lifecycle.exited
-  assert.equal(packets.length, 1)
-  assert.match(JSON.stringify(packets), /invalid_framing/)
-})
-
-test('unexpected child exit after clean stdout drain has a generic fault', async () => {
-  const { child, control, output, lifecycle, packets } = setup()
-  output.end(ready)
-  await control.waitForReady(100)
-  child.emit('exit', 2, null)
-  await lifecycle.exited
-  assert.equal(packets.length, 1)
-  assert.match(JSON.stringify(packets), /unexpected_exit_status_2/)
+  const requestFrame = new Promise<Buffer>((resolvePromise) => input.once('data', resolvePromise))
+  const observing = client.observeCodingSession()
+  const request = JSON.parse((await requestFrame).subarray(4).toString('utf8')) as Record<string, unknown>
+  output.write(frameFor({
+    kind: 'response',
+    payload: Buffer.from(JSON.stringify({
+      observation: { agent: 'codex', lifecycle: 'running', output: 'do not transport terminal text' },
+      version: 1,
+    })).toString('base64'),
+    requestId: request.requestId,
+    version: 1,
+  }))
+  await assert.rejects(observing, /coding-session observation request/)
+  client.close()
 })

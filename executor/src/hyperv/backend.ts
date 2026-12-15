@@ -153,10 +153,11 @@ const releaseSession = async (
   consolePath: string,
 ): Promise<void> => {
   const cleanupFailed = executorFaultHandler('hyperv', 'teardown_failed')
+  resources.bridges?.expectStop()
   if (resources.started) await vm.stop(vmName, 'turnoff').catch(cleanupFailed)
+  await resources.bridges?.close().catch(cleanupFailed)
   await resources.egress?.close().catch(cleanupFailed)
   await resources.control?.close().catch(cleanupFailed)
-  await resources.bridges?.close().catch(cleanupFailed)
   await resources.console?.close().catch(cleanupFailed)
   if (resources.console) await reportGuestSerialFault(consolePath)
   if (resources.created) {
@@ -275,8 +276,9 @@ export const createHyperVBackend = (
           // guest to shut itself down through the shutdown integration
           // service, which an initramfs does not run, so there is nobody there
           // to answer it; `-TurnOff` is what the timeout falls to.
+          resources.bridges?.expectStop()
           guest.input.end()
-          await Promise.race([control.drained, delay(GRACEFUL_STOP_TIMEOUT_MS)])
+          await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
           await finalize()
         })()
         await stopping
