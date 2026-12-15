@@ -45,7 +45,10 @@ export const setAdminFaultRoutes = (definitions: RouteObject[]): void => {
 
 export const adminReportingOptions = (
   dsn: string | undefined,
-  env: { VITE_SENTRY_RELEASE?: string; VITE_SENTRY_ENVIRONMENT?: string } | undefined = import.meta.env,
+  env: { VITE_SENTRY_RELEASE?: string; VITE_SENTRY_ENVIRONMENT?: string } = {
+    VITE_SENTRY_RELEASE: import.meta.env?.VITE_SENTRY_RELEASE,
+    VITE_SENTRY_ENVIRONMENT: import.meta.env?.VITE_SENTRY_ENVIRONMENT,
+  },
 ) => {
   const desktop = isDesktopApp()
   const platform = isReactNativeWebView() ? readNativeShellInfo()?.platform : undefined
@@ -53,8 +56,8 @@ export const adminReportingOptions = (
     : platform === 'android' ? 'mobile-android' : 'web'
   return {
     dsn,
-    release: env?.VITE_SENTRY_RELEASE,
-    environment: env?.VITE_SENTRY_ENVIRONMENT || 'production',
+    release: env.VITE_SENTRY_RELEASE,
+    environment: env.VITE_SENTRY_ENVIRONMENT || 'production',
     surface,
     os: desktop ? desktopPlatform() ?? undefined : undefined,
     distribution: desktop ? desktopDistribution() : undefined,
