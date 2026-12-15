@@ -274,7 +274,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId, lifecycleState: 'active' } })
     const outside = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: external.id } })
     await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance: external,
-      descriptors: [DEV_T3_GRANT], classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+      descriptors: [DEV_T3_GRANT],
+      classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
     const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: external.id } })
     await setAgentToolPolicyForRegistryEntry(prisma, { actorUserId: seed.editorId, actorTeamId: teamId,
       agentId: seed.agentId, organizationId, toolRegistryEntryId: tool.id, enabled: true })
