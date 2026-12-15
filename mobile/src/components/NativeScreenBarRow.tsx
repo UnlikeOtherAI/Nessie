@@ -151,9 +151,11 @@ export const NativeScreenBarRow = ({
         {visible.filter((item) => item.kind !== 'account' && item.kind !== 'focus').map(renderItem)}
         {overflow.length ? <View style={styles.slot}>
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
-            onPress={() => setSheet('@overflow')} style={({ pressed }) => [styles.circle, circle,
-              pressed ? { opacity: 0.55 } : null]}>
-            <MaterialIcons color={headerText} name="more-horiz" size={20} />
+            onPress={() => setSheet('@overflow')} style={({ pressed }) => [
+              team ? styles.slot : [styles.circle, circle],
+              pressed ? { opacity: 0.55 } : null,
+            ]}>
+            <MaterialIcons color={headerText} name="more-horiz" size={team ? 22 : 20} />
           </Pressable>
         </View> : null}
         {visible.filter((item) => item.kind === 'focus' || item.kind === 'account').map(renderItem)}

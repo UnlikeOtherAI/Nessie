@@ -136,7 +136,7 @@ export const SearchPage = () => {
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <input
               autoFocus
-              className="admin-input min-w-0 flex-1"
+              className="admin-input min-w-0 flex-1 overflow-hidden text-ellipsis"
               maxLength={200}
               onChange={(event) => updateQuery(event.target.value)}
               placeholder={t('placeholder')}

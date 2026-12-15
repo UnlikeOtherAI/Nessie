@@ -422,7 +422,12 @@ export const ChannelConversationSurface = ({
 
           {/* The composer, or why it is not here (`ChannelPostRefusal`). */}
           {visibleActiveTab === 'messages' && !sessionHome ? (
-            <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
+            <ChannelPostRefusal
+              joinPending={joinPending}
+              onJoin={onJoin}
+              postRefusal={roomControls.postRefusal}
+              workThread={workThread}
+            />
           ) : null}
 
           {visibleActiveTab === 'messages' && !sessionHome && roomControls.canPost && !workThread?.readOnly ? (

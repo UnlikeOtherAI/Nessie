@@ -1265,6 +1265,55 @@ html:has([data-phone-navigation-layout="single"]) body {
   animation: phone-refresh-active 800ms linear infinite;
 }
 
+/* iOS-style search bar tucked above root scroll views, revealed on a short
+   downward pull from the top of the list. */
+.phone-pull-search-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 8px 12px;
+  background: var(--sb-bg, var(--panel));
+  border-bottom: 1px solid var(--sep);
+}
+
+.phone-navigation-page[data-pull-search-open='true'] {
+  padding-top: 52px;
+}
+
+.phone-pull-search-pill {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--sb-tx, var(--tx3));
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phone-pull-search-cancel {
+  flex-shrink: 0;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 @keyframes phone-refresh-active {
   from {
     transform: translate3d(0, 48px, 0) rotate(0deg);
