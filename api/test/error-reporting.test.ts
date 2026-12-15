@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -208,7 +208,6 @@ test('reports a drain timeout before exiting nonzero', async () => {
   assert.equal(events[0]?.tags?.['fault_code'], 'drain_timeout')
 })
 
-
 const actorContext = {
   actor: { actorId: 'fixture-user', actorType: 'user' },
   actionContext: { requestId: requestData },
@@ -219,7 +218,7 @@ test('loads the env file before deciding whether API error reporting is enabled'
   const dir = mkdtempSync(join(tmpdir(), 'nessie-api-reporting-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const file = join(dir, '.env')
-  writeFileSync(file, 'NESSIE_API_SENTRY_DSN=https://public@example.invalid/1\nSENTRY_ENVIRONMENT=fixture\n')
+  writeFileSync(file, 'NESSIE_API_SENTRY_DSN=https://0123456789abcdef@example.invalid/1\nSENTRY_ENVIRONMENT=fixture\n')
   const instrumentUrl = new URL('../src/instrument.ts', import.meta.url).href
   const env: NodeJS.ProcessEnv = { ...process.env, SENTRY_ENVIRONMENT: 'process-override' }
   for (const key of ['SENTRY_DSN', 'NESSIE_SENTRY_DSN', 'NESSIE_API_SENTRY_DSN']) {
@@ -234,6 +233,29 @@ test('loads the env file before deciding whether API error reporting is enabled'
     assert.equal(getGlobalNodeReporter().enabled, true)
     assert.equal(process.env.SENTRY_ENVIRONMENT, 'process-override')
   `, '--', file], { cwd: fileURLToPath(new URL('..', import.meta.url)), env, timeout: 10_000 })
+})
+
+test('standalone reconciliation reports once and flushes before its nonzero exit', () => {
+  const preload = `
+    import { initNodeErrorReporting } from ${JSON.stringify(import.meta.resolve('@nessie/error-reporting/node'))}
+    const reporter = initNodeErrorReporting({
+      dsn: undefined, component: 'api', surface: 'api',
+      onEvent: (event) => console.log('fault:' + event.tags.fault_code),
+    })
+    reporter.flush = async (timeout) => {
+      await new Promise((resolve) => setImmediate(resolve))
+      console.log('flush:' + timeout)
+      return true
+    }
+  `
+  const run = spawnSync(process.execPath, ['--import', 'tsx', '--import',
+    `data:text/javascript,${encodeURIComponent(preload)}`, 'src/db/reconcile-cli.ts'], {
+    cwd: fileURLToPath(new URL('..', import.meta.url)),
+    env: { ...process.env, NESSIE_MODE: 'fixture-invalid-mode' },
+    encoding: 'utf8', timeout: 15_000,
+  })
+  assert.equal(run.status, 1, run.stderr)
+  assert.deepEqual(run.stdout.trim().split(/\r?\n/), ['fault:reconcile_failed', 'flush:2000'])
 })
 
 test('reports the audit write failure and preserves the mutation acknowledgement', async (t) => {
@@ -335,6 +357,7 @@ for (const disconnect of ['viewer', 'provider'] as const) {
       },
       prisma: {},
     } as unknown as RouteDeps)
+    await app.ready()
     const socket = await app.injectWS(`/api/browser-sessions/${requestData}/canvas`)
     t.after(() => socket.terminate())
     await frameStarted.promise
@@ -353,7 +376,7 @@ for (const disconnect of ['viewer', 'provider'] as const) {
 
 test('reports directory server, JSON and transport failures with the same fallback as throttling', async () => {
   const settings = { baseUrl: 'https://directory.example.test', domain: 'api.example.test', clientSecret: secret }
-  const fetchDirectory = (fetchImpl: typeof fetch) =>
+  const fetchDirectory = (fetchImpl: NonNullable<Parameters<typeof fetchUoaTeamDirectory>[3]>['fetchImpl']) =>
     fetchUoaTeamDirectory(settings as Parameters<typeof fetchUoaTeamDirectory>[0], 'https://api.example.test', secret, {
       fetchImpl,
       resolveHost: async () => ['93.184.216.34'],
@@ -462,9 +485,7 @@ test('reports extraction enqueue and designer ledger failures without interrupti
 })
 
 test('reports failed credential cleanup and rewrap while retaining the decrypted credential', async () => {
-  const oldKey = 'fixture-old-key'
-  const activeKey = 'fixture-active-key'
-  const keys = { old: oldKey, active: activeKey }
+  const keys = { old: 'fixture-old-key', active: 'fixture-active-key' }
   const stored = encryptWithKeyRing({ activeVersion: 'old', keys }, AT_REST_SECRET_PURPOSE.pushCredential, secret)
   const prisma = {
     mcpOAuthSecret: { deleteMany: fail, findUnique: async () => stored, updateMany: fail },
