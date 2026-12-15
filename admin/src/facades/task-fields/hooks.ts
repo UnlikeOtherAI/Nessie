@@ -1,4 +1,3 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   TaskFieldConfig,
   TaskFieldDefinitionRecord,
@@ -7,74 +6,45 @@ import type {
 } from '@nessie/schemas'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type { TaskFieldConfig, TaskFieldDefinitionRecord, TaskFieldOption, TaskFieldType }
 
-/** A project's custom task fields. Read by the board, the dialog and settings. */
-export const useTaskFields = (projectId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<TaskFieldDefinitionRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: projectKeys.fields(projectId ?? ''),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/fields`),
+export const useTaskFields = (projectId?: string) =>
+  useApiQuery<TaskFieldDefinitionRecord[]>({
     enabled: Boolean(projectId),
+    keepPrevious: true,
+    path: `/api/v1/tasks/projects/${projectId}/fields`,
+    queryKey: projectKeys.fields(projectId ?? ''),
   })
-}
 
-const invalidateFields = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  projectId: string,
-) => {
-  void queryClient.invalidateQueries({ queryKey: projectKeys.fields(projectId) })
-  // A definition change alters what every card renders, so the board refetches.
-  void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-}
-
-export const useCreateTaskField = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      name: string
-      type: TaskFieldType
-      options?: TaskFieldOption[]
-      config?: TaskFieldConfig
-      showOnCard?: boolean
-    }) =>
-      apiClient.post<TaskFieldDefinitionRecord>(`/api/projects/${projectId}/fields`, input),
-    onSuccess: () => invalidateFields(queryClient, projectId),
+export const useCreateTaskField = (projectId: string) =>
+  useApiMutation<TaskFieldDefinitionRecord, {
+    name: string
+    type: TaskFieldType
+    options?: TaskFieldOption[]
+    config?: TaskFieldConfig
+    showOnCard?: boolean
+  }>({
+    invalidate: [projectKeys.fields(projectId), taskKeys.all],
+    mutationFn: (api, input) => api.post(`/api/v1/tasks/projects/${projectId}/fields`, input),
   })
-}
 
-export const useUpdateTaskField = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      id: string
-      name?: string
-      options?: TaskFieldOption[]
-      config?: TaskFieldConfig
-      showOnCard?: boolean
-      position?: number
-    }) => {
-      const { id, ...body } = input
-      return apiClient.patch<TaskFieldDefinitionRecord>(
-        `/api/projects/${projectId}/fields/${id}`,
-        body,
-      )
-    },
-    onSuccess: () => invalidateFields(queryClient, projectId),
+export const useUpdateTaskField = (projectId: string) =>
+  useApiMutation<TaskFieldDefinitionRecord, {
+    id: string
+    name?: string
+    options?: TaskFieldOption[]
+    config?: TaskFieldConfig
+    showOnCard?: boolean
+    position?: number
+  }>({
+    invalidate: [projectKeys.fields(projectId), taskKeys.all],
+    mutationFn: (api, { id, ...body }) => api.patch(`/api/v1/tasks/projects/${projectId}/fields/${id}`, body),
   })
-}
 
-export const useDeleteTaskField = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (fieldId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${projectId}/fields/${fieldId}`),
-    onSuccess: () => invalidateFields(queryClient, projectId),
+export const useDeleteTaskField = (projectId: string) =>
+  useApiMutation<{ ok: true }, string>({
+    invalidate: [projectKeys.fields(projectId), taskKeys.all],
+    mutationFn: (api, fieldId) => api.delete(`/api/v1/tasks/projects/${projectId}/fields/${fieldId}`),
   })
-}

@@ -202,7 +202,7 @@ the token also needs a name in `THEME_TOKENS` and a derivation rule in
 palette renders it as the `@property` registration's `initial-value: #000000`.
 `admin/test/organization-theme-tokens.test.ts` fails the build rather than
 letting that ship. See
-[docs/plans/2026-09-05-organisation-custom-theme.md](2026-09-05-organisation-custom-theme.md)
+[docs/done/2026-09-05-organisation-custom-theme.md](../done/2026-09-05-organisation-custom-theme.md)
 §1.3.
 
 **Open items for review:** (a) the live in-app switch was not Playwright-verified

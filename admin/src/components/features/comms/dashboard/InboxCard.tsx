@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { CommsOverviewQueue, CommsOverviewQueueRow, CommsOverviewQueueTab } from '@nessie/schemas'
 import { ArrowDownLeft, ArrowUpRight, Clock, UserRound } from 'lucide-react'
@@ -5,12 +6,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
-import { commsInboxPath } from '../inbox-criteria'
+import { commsInboxPath } from '../../../../facades/comms/inbox-criteria'
+import { latestMessagePreview } from '../latest-preview'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { TabBar } from '../../../primitives/TabBar'
 import { QueryState } from '../../../shared/QueryState'
 import { UserAvatar } from '../../../shared/UserAvatar'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { DashboardCard, DashboardPager } from './DashboardCard'
 import { DASHBOARD_TABS, formatWait } from './dashboard-format'
@@ -37,13 +39,13 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
       className={`${DASHBOARD_ROW_CLASS} flex items-center gap-3 rounded-lg px-2 hover:bg-[color:var(--overlay-weak)]`}
       to={`/comms/conversations/${encodeURIComponent(row.id)}`}
     >
-      <CustomerIdentityTile name={name} seed={row.customerSeed} size={36} />
+      <CustomerIdentityTile name={name} pictureUrl={row.pictureUrl} seed={row.customerSeed} size={36} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
           <CommsProviderMark provider={row.provider} />
           <span className="min-w-0 truncate text-[13px] text-[color:var(--tx2)]">
-            {row.latestMessage?.preview ?? t('dashboard.inbox.noMessages')}
+            {row.latestMessage ? latestMessagePreview(t, row.latestMessage) : t('dashboard.inbox.noMessages')}
           </span>
           {direction ? (
             <span className="shrink-0" title={directionLabel}>
@@ -78,12 +80,15 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
         ) : null}
         <span className="flex max-w-full items-center gap-1.5 text-[13px] text-[color:var(--tx2)]">
           {row.assignee ? (
-            <UserAvatar displayName={row.assignee.label} size={20} token={token} userId={row.assignee.userId} />
+            <UserAvatar
+              displayName={userDisplayLabel(row.assignee.label)} showPresence size={20}
+              token={token} userId={row.assignee.userId}
+            />
           ) : (
             <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
           )}
           {/* A phone keeps the picture and leaves the room to the message. */}
-          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee?.label || t('reader.unassigned')}</span>
+          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee ? userDisplayLabel(row.assignee.label) : t('reader.unassigned')}</span>
         </span>
       </div>
     </Link>
@@ -91,10 +96,8 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
 }
 
 export const InboxCard = ({
-  canAddChannel, hasAccounts, now, onPage, onTab, queue, tab, teamId,
+  now, onPage, onTab, queue, tab, teamId,
 }: {
-  canAddChannel: boolean
-  hasAccounts: boolean
   now: number
   onPage: (page: number) => void
   onTab: (tab: CommsOverviewQueueTab) => void
@@ -140,11 +143,6 @@ export const InboxCard = ({
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-[color:var(--tx3)]">
               <span>{t('dashboard.inbox.empty')}</span>
-              {canAddChannel && !hasAccounts ? (
-                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/accounts">
-                  {t('dashboard.inbox.connect')}
-                </Link>
-              ) : null}
             </div>
           )}
         </QueryState>

@@ -31,7 +31,7 @@ import { sendAttachmentDownload } from '../uploads.js'
  * Knowledge page.
  */
 
-const ARTIFACTS_PATH = '/api/integrations/products/deep-water/research-runs/:runId/artifacts'
+const ARTIFACTS_PATH = '/api/v1/integrations/products/deep-water/research-runs/:runId/artifacts'
 
 const RunParamsSchema = z.object({ runId: z.string().uuid() }).strict()
 
@@ -68,9 +68,7 @@ export const registerDeepWaterArtifactRoutes = (app: FastifyInstance, deps: Deep
       return null
     }
     const run = await loadVisibleDeepWaterRun(deps, {
-      organizationId: actorContext.tenant.organizationId,
-      userId: actorContext.actor.actorId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      actorContext,
       runId: params.runId,
     })
     if (!run) {

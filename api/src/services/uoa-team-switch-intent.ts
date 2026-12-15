@@ -63,6 +63,7 @@ export const identityMatches = (
   && left.organizationId === right.organizationId
   && left.teamId === right.teamId
   && left.tokenVersion === right.tokenVersion
+  && left.assuranceCredentialId === right.assuranceCredentialId
 
 export const identityMatchesTarget = (
   identity: UoaSessionIdentity,

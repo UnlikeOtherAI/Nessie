@@ -18,14 +18,14 @@ import {
 /**
  * The tool catalogue a designed agent can be given, for a member.
  *
- * `GET /api/mcp/tools` is organization-owner-only and must stay that way — it
+ * `GET /api/v1/integrations/mcp/tools` is organisation-owner-or-admin — it
  * carries transport config, grants and review state. This is the member-safe
  * projection of the same two sources the agent page's tool picker merges
  * (`admin/src/facades/designer/tool-catalog.ts`): builtin definitions and the
  * organization's live, active connector rows keyed by registry uuid. Their
  * policy default comes from the projected descriptor's metadata.
  *
- * Leak-proof by construction, the `/api/apps` presenter discipline: an entry is
+ * Leak-proof by construction, the `/api/v1/integrations/apps` presenter discipline: an entry is
  * assembled field-by-field from a narrow selection, so there is no shape in
  * which a `credentialRef`, an endpoint URL, an auth block, a transport config or
  * a grant row can be emitted. `metadata` is read only to decide one boolean and
@@ -45,11 +45,11 @@ export type AgentToolRestriction =
    * Designer then repeats to the person.
    */
   | 'built_in_specialist_only'
-  /** `requiresExplicitGrant` — granted from an owner surface, never from a design conversation. */
+  /** `requiresExplicitGrant` — granted from an organisation management surface, never from a design conversation. */
   | 'explicit_grant'
   /**
    * The organisation switched the tool off in its registry (Admin › Tool
-   * registry): no agent can call it until an owner switches it back on. Named
+   * registry): no agent can call it until an owner or admin switches it back on. Named
    * rather than dropped, so the Designer never tells a person a tool does not
    * exist when it is only off.
    */
@@ -82,7 +82,7 @@ export type AgentToolCatalogEntry = {
    * that channel's project; everywhere else the tool is simply absent.
    */
   projectChannelOnly?: boolean
-  /** True only while the agent's `todosEnabled` is on. */
+  /** Requires enabled to-dos; built-in agents additionally require the requester's private home. */
   requiresTodos?: boolean
   summary: string
   /**
@@ -95,7 +95,7 @@ export type AgentToolCatalogEntry = {
 }
 
 export type AgentToolCatalogDeepCrm = {
-  teamName: string
+  teamName: string | null
   group: DeepCrmToolGroup | null
   access: DeepCrmToolAccess
 }
@@ -178,7 +178,7 @@ const deepCrmTeamOf = (row: ConnectorEntryRow): string | null => {
 
 const toConnectorEntry = (
   row: ConnectorEntryRow,
-  teamNames: ReadonlyMap<string, string>,
+  teamNames: ReadonlyMap<string, string | null>,
 ): AgentToolCatalogEntry => {
   const deepCrmTeam = deepCrmTeamOf(row)
   const toolClass = deepCrmTeam ? deepCrmToolClassFromMetadata(row.metadata) : null
@@ -191,7 +191,7 @@ const toConnectorEntry = (
     summary: summarise(row.description),
     ...(deepCrmTeam && toolClass ? {
       deepCrm: {
-        teamName: teamNames.get(deepCrmTeam) ?? 'a team',
+        teamName: teamNames.get(deepCrmTeam) ?? null,
         group: toolClass.group,
         access: toolClass.access,
       },
@@ -230,8 +230,8 @@ export const loadAgentToolCatalog = async (
   const deepCrmTeamIds = [...new Set(connectorRows.flatMap((row) => deepCrmTeamOf(row) ?? []))]
   const teamNames = new Map(deepCrmTeamIds.length === 0 ? [] : (await prisma.team.findMany({
     where: { id: { in: deepCrmTeamIds }, project: { organizationId: input.organizationId } },
-    select: { id: true, name: true },
-  })).map((team) => [team.id, team.name] as const))
+    select: { id: true, name: true,externalTeamId:true },
+  })).map(team=>[team.id,team.externalTeamId === null ? team.name : null] as const))
 
   const togglable: AgentToolCatalogEntry[] = []
   const restricted: AgentToolCatalogRestrictedEntry[] = []
@@ -259,7 +259,7 @@ export const loadAgentToolCatalog = async (
       summary: summarise(tool.summary),
     }
     // Switched off for the organisation outranks every other reason: nothing
-    // grants it back but an owner's registry switch.
+    // grants it back but an owner or admin's registry switch.
     if (disabledBuiltinIds.has(tool.id)) {
       restricted.push({ ...entry, restriction: 'turned_off' })
       continue

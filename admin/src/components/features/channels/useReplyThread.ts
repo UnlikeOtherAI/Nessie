@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useConversationRouteBase } from './conversation-route-base'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigationType, useParams } from 'react-router-dom'
 import {
   useThreadMessage,
   useThreadReplies,
@@ -9,14 +12,24 @@ import { type ThreadParticipant } from './thread-panel/thread-replies'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
-import { usePhoneNavigation } from '../../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../../navigation/PhoneNavigationContext'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
+import { channelConversationPath } from '../../../lib/channel-route'
+import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
+
+/**
+ * What an opening carries besides its root: the caret in the reply composer on
+ * arrival (the bubble's reply control), or one message to scroll to and flash
+ * (`?messageId=`, the panel's own message jump — the alert links' intent).
+ */
+export type OpenThreadOptions = { focusComposer?: boolean; messageId?: string }
 
 interface UseReplyThreadParams {
   activeChannel: ChannelRecord | null
   agents: AgentRecord[]
   channelUsers: UserRecord[]
+  scopedThreadId?: string
 }
 
 // Owns the reply-thread panel state (#233): the open root message lives in the
@@ -27,16 +40,27 @@ export const useReplyThread = ({
   activeChannel,
   agents,
   channelUsers,
+  scopedThreadId,
 }: UseReplyThreadParams) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
+  const location = useLocation()
+  const navigationType = useNavigationType()
   const phoneLayout = usePhoneLayout()
   const phoneNavigation = usePhoneNavigation()
   const reducedMotion = useReducedMotion()
-  const { channelId, threadId, rootMessageId } = useParams()
+  const params = useParams()
+  const channelId = params.channelId ?? activeChannel?.id
+  const { threadId, rootMessageId } = params
   // The route carries the container thread; on plain channel routes the
   // channel's default thread is the container.
-  const activeThreadId = threadId ?? activeChannel?.defaultThreadId
+  const activeThreadId = scopedThreadId ?? threadId ?? activeChannel?.defaultThreadId
   const openRootMessageId = rootMessageId ?? null
+  const routeBase = useConversationRouteBase()
+  const integrated = Boolean(activeChannel?.dashboardId) || activeChannel?.scope === 'clients'
+  const ownerPath = activeChannel && integrated
+    ? channelConversationPath(activeChannel) : `${routeBase}/${activeChannel?.id ?? channelId}`
+  const conversationPath = activeChannel?.scope === 'clients' ? `${ownerPath}/threads/${activeThreadId}` : ownerPath
+  const replyPath = integrated ? conversationPath : `${routeBase}/${channelId}/threads/${activeThreadId}`
 
   // The panel leaves before the route does. `isClosing` is what the panel
   // animates on, and the navigation is held until that finishes so the panel
@@ -59,6 +83,14 @@ export const useReplyThread = ({
     }
   }, [])
 
+  // A different conversation or root retires any pending close of the old panel.
+  useLayoutEffect(cancelPendingClose, [activeThreadId, openRootMessageId, cancelPendingClose])
+  // A new alert can reopen the same root. Cancel before a closing timer can
+  // run; a replacing intent-strip is not a new arrival and must not undo Back.
+  useLayoutEffect(() => {
+    if (navigationType !== 'REPLACE') cancelPendingClose()
+  }, [location.key, navigationType, cancelPendingClose])
+
   // The route reached the channel, so whatever started the close is finished.
   // Resetting here rather than beside the navigate keeps the panel from
   // flashing back to full width for the frame before it unmounts.
@@ -69,7 +101,7 @@ export const useReplyThread = ({
   }, [openRootMessageId])
 
   const openThread = useCallback(
-    (rootId: string) => {
+    (rootId: string, options: OpenThreadOptions = {}) => {
       if (!channelId || !activeThreadId) {
         return
       }
@@ -77,12 +109,17 @@ export const useReplyThread = ({
       // passes through the tap-outside handler on the way here. Opening always
       // wins over a close that same click just started.
       cancelPendingClose()
-      navigate(`/channels/${channelId}/threads/${activeThreadId}/replies/${rootId}`)
+      const jump = options.messageId ? `?messageId=${encodeURIComponent(options.messageId)}` : ''
+      navigate(`${replyPath}/replies/${rootId}${jump}`, options.focusComposer ? { state: focusComposerState() } : undefined)
     },
-    [activeThreadId, cancelPendingClose, channelId, navigate],
+    [activeThreadId, cancelPendingClose, channelId, navigate, replyPath],
   )
 
   const closeThread = useCallback(() => {
+    if (activeChannel?.dashboardId && phoneNavigation) {
+      phoneNavigation.performRouteBack()
+      return
+    }
     if (phoneLayout && phoneNavigation) {
       phoneNavigation.performBack()
       return
@@ -92,15 +129,15 @@ export const useReplyThread = ({
     }
     // Somebody who has asked for less motion gets no dead pause either.
     if (reducedMotion) {
-      navigate(`/channels/${channelId}`)
+      navigate(conversationPath)
       return
     }
     setIsClosing(true)
     closeTimer.current = window.setTimeout(() => {
       closeTimer.current = null
-      navigate(`/channels/${channelId}`)
+      navigate(conversationPath)
     }, THREAD_PANEL_CLOSE_MS)
-  }, [channelId, navigate, phoneLayout, phoneNavigation, reducedMotion])
+  }, [activeChannel?.dashboardId, channelId, conversationPath, navigate, phoneLayout, phoneNavigation, reducedMotion])
 
   // Tapping back into the conversation column dismisses the thread, the way
   // the tablet scrim already does — at desktop widths the column is the only
@@ -155,7 +192,7 @@ export const useReplyThread = ({
           userId: user.id,
           avatarAttachmentId: user.avatarAttachmentId,
           avatarUrl: user.avatarUrl,
-          displayName: user.displayName,
+          displayName: userDisplayLabel(user.displayName),
         }
       }
       // The directory answers for the system-managed tier the entitled agent

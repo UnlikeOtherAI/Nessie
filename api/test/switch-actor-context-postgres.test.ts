@@ -83,12 +83,12 @@ const seed = async (
   }
 }
 
-const claimsFor = (
+const claimsFor = async (
   fixture: Fixture,
   providerType: 'local-bootstrap' | 'uoa',
   uoaIdentity?: { organizationId: string; subject: string; teamId: string; tokenVersion: number },
 ) =>
-  issueSessionToken(
+  (await issueSessionToken(
     {
       org: fixture.organizationId,
       proj: fixture.projectId,
@@ -102,7 +102,7 @@ const claimsFor = (
     },
     AUTH_SECRET,
     3600,
-  ).claims
+  )).claims
 
 const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   const prisma = new PrismaClient()
@@ -113,7 +113,7 @@ const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   }
 }
 
-const switchTo = (
+const switchTo = async (
   prisma: PrismaClient,
   fixture: Fixture,
   overrides: Partial<{
@@ -128,12 +128,16 @@ const switchTo = (
     defaultProviderType: 'local-bootstrap',
     prisma,
     tokenTtlSeconds: 3600,
+    authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+      externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
   }).buildSessionForUser,
-  currentClaims: claimsFor(
+  authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+    externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
+  currentClaims: (await claimsFor(
     fixture,
     overrides.providerType ?? 'local-bootstrap',
     overrides.uoaIdentity,
-  ),
+  )),
   organizationId: overrides.organizationId ?? fixture.organizationId,
   projectId: overrides.projectId ?? fixture.projectId,
   teamId: fixture.teamId,
@@ -257,6 +261,7 @@ dbTest('a UOA session cannot switch to a team its credential was not issued for'
 dbTest('a UOA session opens the team its credential was issued for', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
+    const subject = randomUUID()
     const externalOrgId = `uoa-org-${randomUUID()}`
     const externalTeamId = `uoa-team-${randomUUID()}`
     await prisma.team.update({
@@ -264,13 +269,18 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
       where: { id: fixture.teamId },
     })
 
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
+
+    await prisma.user.update({ where: { id: fixture.userId },
+      data: { uoaSub: subject, email: null, displayName: null } })
+
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.
     const { session } = await switchTo(prisma, fixture, {
       providerType: 'uoa',
       uoaIdentity: {
         organizationId: externalOrgId,
-        subject: 'uoa-subject',
+        subject,
         teamId: externalTeamId,
         tokenVersion: 0,
       },
@@ -310,5 +320,39 @@ dbTest('a local-mode team is still enterable with a local session', async () => 
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
     const { session } = await switchTo(prisma, fixture, { providerType: 'local-bootstrap' })
     assert.equal(session.claims.team, fixture.teamId)
+  })
+})
+
+
+dbTest('a bound team switches using live UOA roles with no local membership mirrors', async () => {
+  await withPrisma(async prisma => {
+    const fixture = await seed(prisma, { orgMember: false, projectMember: false, teamMember: false })
+    const externalOrgId = randomUUID()
+    const externalTeamId = randomUUID()
+    const subject = randomUUID()
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId, name: null } })
+    await prisma.team.update({ where: { id: fixture.teamId }, data: { externalOrgId, externalTeamId, name: null } })
+    await prisma.user.update({ where: { id: fixture.userId },
+      data: { uoaSub: subject, email: null, displayName: null } })
+    const identity = { organizationId: externalOrgId, subject, teamId: externalTeamId, tokenVersion: 0 }
+    const { session } = await switchTo(prisma, fixture, { providerType: 'uoa', uoaIdentity: identity })
+    assert.deepEqual(session.claims.roles, ['admin'])
+    assert.equal(await prisma.organizationMember.count({ where: {
+      organizationId: fixture.organizationId, userId: fixture.userId,
+    } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: fixture.teamId, userId: fixture.userId } }), 0)
+
+    const authorize = async () => ({ status: 'allowed' as const, role: 'member', externalTeamIds: [externalTeamId] })
+    const issuers = createSessionIssuers({ authSecret: AUTH_SECRET, defaultProviderType: 'local-bootstrap',
+      prisma, tokenTtlSeconds: 3600, authorizeUoaRequest: authorize })
+    const minted = await issuers.buildSessionForUser({ organizationId: fixture.organizationId,
+      projectId: fixture.projectId, teamId: fixture.teamId, userId: fixture.userId,
+      providerId: 'uoa', providerType: 'uoa', uoaIdentity: identity, roles: ['owner'] })
+    assert.deepEqual(minted.claims.roles, ['member'], 'the mint replaces caller roles with the current UOA role')
+    const attempt = () => switchActorContext(prisma, { buildSessionForUser: issuers.buildSessionForUser,
+      currentClaims: session.claims, organizationId: fixture.organizationId, projectId: fixture.projectId,
+      teamId: fixture.teamId, userId: fixture.userId, authorizeUoaRequest: authorize })
+    assert.deepEqual((await attempt()).session.claims.roles, ['member'],
+      'the exact canonical team reference does not require a copied membership')
   })
 })

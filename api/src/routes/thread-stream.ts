@@ -1,4 +1,6 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
@@ -15,18 +17,22 @@ import type { RouteDeps } from './types.js'
 export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps): void => {
   const { config, allowedCorsOrigins, prisma, realtimeHub, requireActorContext, teamHostBaseDomain } = deps
 
-  app.get('/api/threads/:threadId/stream', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/stream', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -81,8 +87,11 @@ export const registerThreadStreamRoute = (app: FastifyInstance, deps: RouteDeps)
         {
           kind: 'thread',
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           threadId: thread.id,
           userId: actorContext.actor.actorId,
+          sessionId: actorContext.actionContext.sessionId ?? undefined,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
         },
         reply.raw,
         lastEventId,

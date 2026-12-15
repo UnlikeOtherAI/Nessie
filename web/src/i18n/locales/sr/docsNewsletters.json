@@ -1,0 +1,241 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Bilten je jedan dizajniran imejl, poslat jednom jednoj listi kontakata, sa sopstvenog sandučeta. Počnete od jednog od gotovih Nessie dizajna, jednostavnog rasporeda ili sopstvenog imejla, menjate ga u alatu za izradu, proveravate u sopstvenom inboxu, šaljete ili zakazujete, pa vidite ko ga je otvorio, šta je kliknuo i ko se odjavio.",
+      "Obrasci za prijavu i obrasci za kontakt su način na koji ljudi dolaze na vaše liste sa sajta. Agent može da pripremi kampanju za vas, ali je samo osoba šalje."
+    ]
+  },
+  "where": {
+    "title": "Gde ga pronaći",
+    "items": [
+      "<strong>Klijenti</strong> › <strong>Bilten</strong> ima četiri reda: <strong>Kampanje</strong>, <strong>Učinak</strong>, <strong>Obrasci za prijavu</strong> i <strong>Podešavanja</strong>.",
+      "Gotovi dizajni se otvaraju preko <strong>Nova kampanja</strong> › <strong>Počni od</strong> › <strong>Dizajni</strong>, i preko <strong>Napiši imejl</strong> na nacrtu koji još nema imejl.",
+      "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> sadrži obrasce preko kojih vam ljudi pišu.",
+      "Otvorite listu kontakata i pritisnite <strong>Pošalji bilten ovoj listi</strong> ili <strong>Obrazac za prijavu za ovu listu</strong>, i lista je već izabrana."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Sanduče tima za slanje, povezano pod <strong>Admin</strong> › <strong>Imejl adrese</strong>. Odgovori se vraćaju na njega.",
+      "Popis kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Prije zakazivanja kampanje proverite možete li čitati primatelje i slati iz sandučića.",
+      "Vaša poštanska adresa pod <strong>Bilten</strong> › <strong>Podešavanja</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog imejla."
+    ]
+  },
+  "designs": {
+    "title": "Počnite od dizajna",
+    "text": [
+      "Nessie ima 51 gotov imejl: biltene, ponude, pozivnice, dobrodošlice i još. Svaki dolazi sa sopstvenim slikama, bojama i fontovima, a sve reči menjate posle."
+    ],
+    "steps": [
+      "Pritisnite <strong>Nova kampanja</strong>, ili <strong>Napiši imejl</strong> na nacrtu. Pod <strong>Počni od</strong>, izaberite <strong>Dizajni</strong> i pritisnite <strong>Pregledaj 51 dizajn</strong>.",
+      "Na vrhu izaberite delatnost koja vam je najbliža: <strong>Putovanja</strong>, <strong>Hrana i piće</strong>, <strong>Moda</strong> i tako dalje, ili <strong>Mešavina</strong>. Svaki dizajn se ponovo crta sa slikama te delatnosti. Kad vaš tim dobije sopstvene slike, <strong>Vaši</strong> prikazuje dizajne sa njima.",
+      "Suzite spisak pomoću <strong>Vrsta</strong> (<strong>Bilteni</strong>, <strong>Ponude</strong>, <strong>Događaji</strong> i ostali) ili <strong>Pretraži dizajne</strong>.",
+      "Pritisnite dizajn da ga otvorite na celom ekranu.",
+      "Pritisnite <strong>Koristi ovaj dizajn</strong>. Vratite se u kampanju i pritisnite <strong>Napravi kampanju</strong> ili <strong>Otvori alat za izradu</strong>."
+    ],
+    "after": [
+      "Dizajn postaje imejl kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i temu i tekst pregleda, koje menjate na stranici kampanje; na nacrtu popunjava samo one koje još niste napisali. Da biste ponovo birali pre nego što napravite kampanju, pritisnite <strong>Izaberite drugi dizajn</strong>."
+    ],
+    "figure": {
+      "alt": "Prozor Dizajni sa izabranom delatnošću Hrana i piće u redu delatnosti i četiri dizajna biltena sa slikama kafića.",
+      "caption": "Izaberite delatnost i svaki dizajn se prikazuje sa njenim slikama."
+    }
+  },
+  "designPreview": {
+    "title": "Izaberite boje i fontove",
+    "text": [
+      "Otvoren dizajn prikazuje parove fontova u redu iznad imejla, a njegove šeme boja kao kolonu tačkica desno. Pritisnite jednu da vidite promenu imejla. <strong>Slike</strong> menjaju delatnost, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju imejl u oba formata. <strong>Svi dizajni</strong> vraća na spisak."
+    ],
+    "figure": {
+      "alt": "Biltenski dizajn otvoren na celom ekranu, sa četiri para fontova iznad, šest tačkica boja na desnoj ivici i dugmetom Koristi ovaj dizajn.",
+      "caption": "Parovi fontova iznad imejla, šeme boja sa desne strane."
+    }
+  },
+  "brand": {
+    "title": "Vaš brend",
+    "text": [
+      "Idite na <strong>Bilten</strong> › <strong>Podešavanja</strong> › <strong>Vaš brend</strong>. Ono što podesite ovde nosi svaki dizajn, bez obzira na to od kojeg počinjete."
+    ],
+    "items": [
+      "<strong>Vaša delatnost</strong>: dizajni se prikazuju sa slikama te delatnosti dok ne počnete da koristite svoje.",
+      "<strong>Vaše stranice</strong>: vaš sajt, imejl adresa i stranice na društvenim mrežama. Ikone društvenih mreža u svakom dizajnu vode ovde. Pritisnite <strong>Dodaj stranicu</strong> za svaku.",
+      "<strong>Vaše slike</strong>: vaša slika za svako mesto na kojem dizajn ima sliku, kao što su glavna scena, baner ili osoba. Prazno mesto prikazuje sliku iz vaše delatnosti. Vaše slike dolaze iz fascikle sa slikama, pa prvo izaberite tu fasciklu pod <strong>Podešavanja</strong> › <strong>Slike</strong>."
+    ],
+    "after": [
+      "U prodavnici dizajna, <strong>Koristi sopstvene slike i linkove</strong> vodi ovde."
+    ]
+  },
+  "campaign": {
+    "title": "Napišite i pošaljite kampanju",
+    "steps": [
+      "Idite na <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Kampanje</strong> i pritisnite <strong>Nova kampanja</strong>.",
+      "Dajte joj <strong>Naziv</strong> za vaš tim, izaberite kome se <strong>Šalje</strong>, i pod <strong>Počni od</strong> izaberite dizajn, raspored, jedan od vaših šablona ili prethodnu kampanju. Pritisnite <strong>Napravi kampanju</strong>.",
+      "Stranica kampanje navodi šta još nedostaje pod <strong>Proveri pre slanja</strong>. Izaberite adresu <strong>Od</strong> i napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>.",
+      "Pritisnite <strong>Napiši imejl</strong>. Otvara se alat za izradu.",
+      "Dodajte blokove sa liste levo i podesite fontove i boje pod <strong>Stil imejla</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
+      "Pritisnite <strong>Pošalji probu u moj inbox</strong> i pročitajte je kao što će je primalac pročitati.",
+      "Pritisnite <strong>Pošalji…</strong>. Nessie čita listu i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji ljudima: …</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vreme."
+    ],
+    "after": [
+      "U alatu za izradu, otvorite <strong>Asistent</strong> u traci naslova ili pod <strong>Više radnji na stranici</strong>. Izaberite <strong>Dizajner biltena</strong>: zamolite ga da napiše, preraspodeli ili stilizuje imejl. Zna svaki blok, pa možete tražiti „citat zadovoljnog kupca ispod naslovne slike“ ili „tri plana jedan pored drugog, sa istaknutim srednjim“. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć za stranicu. Na ovom uređaju panel na svim stranicama pamti da li je otvoren ili zatvoren i izbor Pomoći ili Asistenta. Kada napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani.",
+      "Imejlovi odlaze oko dvadeset u minuti. Poslat imejl ne može da se povuče, a poslata kampanja ne može da se menja; koristite <strong>Dupliraj</strong> da od nje napravite novu."
+    ],
+    "figure": {
+      "alt": "Alat za izradu biltena sa praznim imejlom, blokovima grupisanim levo i podešavanjima Stila imejla desno.",
+      "caption": "Alat za izradu: blokovi u grupama levo, imejl u sredini, njegov stil desno."
+    }
+  },
+  "blocks": {
+    "title": "Blokovi",
+    "text": [
+      "Alat za izradu ima 31 blok u šest grupa. Prevucite jedan u imejl ili pritisnite da ga dodate posle izabranog bloka. Izaberite blok u imejlu da promenite njegove reči i podešavanja."
+    ],
+    "terms": [
+      {
+        "term": "Piši",
+        "meaning": "<strong>Naslov</strong> za naslov ili ime odeljka, <strong>Tekst</strong> za pasus, <strong>Slika</strong>, <strong>Dugme</strong> za link koji se ističe, <strong>Logo tima</strong> za sliku vašeg tima i <strong>Ikone društvenih mreža</strong> koje vode na vaše stranice."
+      },
+      {
+        "term": "Rasporedi",
+        "meaning": "<strong>Traka</strong>, pruga boje kroz imejl koja nosi blokove; <strong>Kartica</strong>, kutija sopstvene boje koja nosi blokove; <strong>Kolone</strong>, do četiri bloka jedan pored drugog; <strong>Razdelnik</strong>, tanka linija; i <strong>Razmak</strong>."
+      },
+      {
+        "term": "Pokaži",
+        "meaning": "<strong>Naslovna slika</strong>, slika sa naslovom i dugmetom preko nje; <strong>Galerija</strong> za više slika zajedno; <strong>Video</strong>, kadar iz filma sa dugmetom za puštanje; <strong>Istaknuto</strong>, simbol, naslov i jedan red o jednoj stvari; i <strong>Oznaka</strong>, mala etiketa kao što je Novo ili Akcija."
+      },
+      {
+        "term": "Ljudi i dokazi",
+        "meaning": "<strong>Citat</strong>, šta je neko rekao i ko je to rekao; <strong>Osoba</strong>, portret sa imenom i ulogom; <strong>Ocena</strong>, zvezdice od pet; i <strong>Broj</strong>, važna cifra i šta broji."
+      },
+      {
+        "term": "Spiskovi i detalji",
+        "meaning": "<strong>Koraci</strong> za stvari po redu, <strong>Tabela</strong> za redove imena i vrednosti kao što su cene, <strong>Pitanja</strong> sa odgovorima, <strong>Datum</strong> prikazan kao stranica kalendara pored onoga što se dešava, <strong>Napredak</strong> za to koliko je nešto odmaklo, i <strong>Linkovi</strong>, red linkova kao stranice vašeg sajta."
+      },
+      {
+        "term": "Prodavnica",
+        "meaning": "<strong>Proizvod</strong>, jedna stvar na prodaju sa cenom i dugmetom; <strong>Proizvodi</strong>, mreža njih; <strong>Cena</strong>, koliko košta i koliko je koštalo pre; <strong>Planovi</strong> jedan pored drugog za izbor; i <strong>Vaučer</strong>, kod za upotrebu na blagajni."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Podešavanja koja ljudi traže",
+    "items": [
+      "<strong>Naslovna slika</strong>: <strong>Reči stoje</strong> stavlja naslov na vrh, sredinu ili dno slike, a <strong>Veo</strong> zatamnjuje ili posvetljuje sliku iza reči.",
+      "<strong>Kolone</strong>: <strong>Širine</strong> postavlja dve, tri ili četiri kolone. <strong>Na telefonu</strong> odlučuje da li idu jedna ispod druge, ostaju jedna pored druge, ili idu dve po dve.",
+      "<strong>Stil imejla</strong> › <strong>Font naslova</strong> daje naslovima sopstveni font; <strong>Isti kao tekst</strong> zadržava jedan font.",
+      "<strong>Stil imejla</strong> › <strong>Ivice dugmeta</strong>: <strong>Oštre</strong>, <strong>Zaobljene</strong> ili <strong>Pilule</strong>, za svako dugme u imejlu.",
+      "<strong>Stil imejla</strong> › <strong>Boja imejla</strong> je sam imejl; <strong>Pozadina</strong> je prostor oko njega."
+    ]
+  },
+  "pictures": {
+    "title": "Slike",
+    "text": [
+      "Pritisnite <strong>Izaberi sliku</strong> na svakom bloku koji je ima. <strong>Vaše slike</strong> prikazuje fasciklu slika tima, gde <strong>Otpremi</strong> dodaje novu. <strong>Nessie slike</strong> su stok slike koje možete koristiti, grupisane po <strong>Delatnosti</strong>."
+    ]
+  },
+  "resume": {
+    "title": "Nastavite pauziranu kampanju",
+    "steps": [
+      "Otvorite kampanju u <strong>Bilten</strong> › <strong>Kampanje</strong>. Ako je davatelj zatražio pauzu, izvješće prikazuje kada će Nessie ponovo pokušati. Ako sandučić treba ponovo povezivanje, proverite ga u <strong>Admin</strong> › <strong>Adrese e-pošte</strong>.",
+      "Ako izvješće kaže da izvorno dopuštenje slanja više nije dostupno, pritisnite <strong>Nastavi</strong>. Trebate pristup preostalim primateljima i dopuštenje za slanje iz izvornog sandučića.",
+      "Provjerite e-poštu, pošiljatelja i preostali broj primatelja u odeljku <strong>Nastavi slanje</strong>, zatim pritisnite <strong>Potvrdi i nastavi</strong>. Ako pregled istekne, ponovo potvrdite. Ako provera pristupa ne uspije, ponovo se prijavite ako je potrebno, proverite pristup spisaku i sandučiću te pokušajte ponovo."
+    ],
+    "after": [
+      "Kampanja nastavlja s istom porukom e-pošte. E-poruke koje su već poslane ili čiji je rezultat isporuke nepoznat izuzimaju se iz ponovog pokušaja."
+    ]
+  },
+  "report": {
+    "title": "Pogledajte kako je kampanja prošla",
+    "text": [
+      "Otvorite poslatu kampanju. <strong>Pregled</strong> pokazuje koliko je ljudi otvorilo, kliknulo, odjavilo se i vratilo se nazad, svaki u poređenju sa vašim prosekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navode svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo ljudima koji su se od tada pridružili listi, ili ljudima koji je nisu otvorili. <strong>Bilten</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete."
+    ],
+    "figure": {
+      "alt": "Izveštaj poslate kampanje, sa pločicama za otvoreno, kliknuto, odjavljeno i vraćeno, i grafikonom prvih 24 sata.",
+      "caption": "Izveštaj poredi svaku kampanju sa vašim prosekom."
+    }
+  },
+  "followUp": {
+    "title": "Neka agent prati",
+    "text": [
+      "Na kampanji, <strong>Ko prati</strong> navodi agenta, ili <strong>Niko</strong>. Agent saznaje ko je otvorio, kliknuo ili se odjavio, po jednu seriju u isto vreme, i može da im piše. Sve što želi da pošalje čeka da osoba to odobri. Postavite podrazumevano za svaki bilten, ili jedno po listi, pod <strong>Podešavanja</strong> › <strong>Ko prati</strong>."
+    ]
+  },
+  "signup": {
+    "title": "Prikupljajte prijave na sajtu",
+    "steps": [
+      "Idite na <strong>Bilten</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>.",
+      "Izaberite listu u koju se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da obrazac ima sopstvenu novu listu — i <strong>Jezik</strong>. Pritisnite <strong>Napravi obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong>, napišite šta obrazac kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong> i izaberite sanduče sa kog dolazi imejl za potvrdu.",
+      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje."
+    ],
+    "after": [
+      "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Primajte upozorenja za nove pretplatnike",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Bilten</strong> › <strong>Postavke</strong> i pronađite <strong>Upozorenja za nove pretplatnike</strong>.",
+      "U odeljku <strong>Obavijesti me putem</strong> izaberite <strong>Poruka u Nessieju</strong>, <strong>E-pošta</strong> ili <strong>Nemoj me obaveštenjati</strong>. To je vaša postavka za izabrani tim. Upozorenja broje osobe nakon šta potvrde adresu.",
+      "Koristite <strong>Koliko često</strong> da biste odabrali pojedinačna upozorenja ili sažetak. Za poruku u Nessieju koristite <strong>Poruka od</strong> da biste odabrali svog Osobnog pomoćnika ili drugog agenta s kojim možete razgovarati u ovom timu."
+    ],
+    "after": [
+      "Ako izabrani agent postane nedostupan, izaberite dostupnog agenta za nastavak poruka. Upozorenja e-poštam čekaju povezani poštanski sandučić tima i automatski se nastavljaju kada jedan postane dostupan."
+    ]
+  },
+  "contact": {
+    "title": "Primajte poruke preko obrasca za kontakt",
+    "steps": [
+      "Idite na <strong>Kontakti</strong> › <strong>Obrasci za kontakt</strong> i pritisnite <strong>Novi obrazac za kontakt</strong>.",
+      "Izaberite listu u koju se ljudi pridružuju i <strong>Jezik</strong>, pa pritisnite <strong>Napravi obrazac</strong>.",
+      "Na kartici <strong>Obrazac</strong>, podesite <strong>Polja</strong> — imejl, ime, telefon, poruku, izbore, polja za štikliranje — i pod <strong>Obavesti ovo sanduče</strong>, izaberite ko dobija imejl za svaku poruku.",
+      "Kopirajte kod iz <strong>Dodajte na svoj sajt</strong>, ili podelite link."
+    ],
+    "after": [
+      "Svaka poruka čuva se na kartici <strong>Poruke</strong>, a osoba se poklapa sa zapisom u vašem CRM-u ili se dodaje kao nova. Polje za marketing nikada nije obavezno. Ko ga štikira dobija imejl za potvrdu, a kampanje do njega dopiru tek kada potvrdi."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "Nacrt",
+        "meaning": "Kampanja koja se piše. Čuva se sama i ništa se ne šalje."
+      },
+      {
+        "term": "Zakazano",
+        "meaning": "Izlazi u prikazano vreme. <strong>Ukloni zakazivanje</strong> je vraća u nacrt."
+      },
+      {
+        "term": "Šalje se",
+        "meaning": "Izlazi, uz to koliko je do sada izašlo."
+      },
+      {
+        "term": "Pauzirano",
+        "meaning": "Izvješće navodi razlog i prikazuje vreme ponovog pokušaja ili radnju koju trebate poduzeti."
+      },
+      {
+        "term": "Izostavljeno",
+        "meaning": "Na listi, ali nije poslato: odjavljen, odbio marketing, ranije vraćen, nema adrese, ili duplirana adresa."
+      },
+      {
+        "term": "Prima prijave",
+        "meaning": "Obrazac za prijavu radi. Prestaje kada nema listu ili sanduče za potvrdu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Svaki imejl nosi podnožje sa linkom za odjavu za listu i za svaki bilten vašeg tima. Odjava radi odmah.",
+      "Imejl se šalje na jeziku na kome ga pišete. Samo podnožje prati jezik podešen za pošiljaoca.",
+      "Svako u timu može da piše i šalje listama tima, sa sandučeta sa kog sme da šalje.",
+      "Vaše slike dolaze iz jedne fascikle u Dokumentima, koju birate pod <strong>Podešavanja</strong> › <strong>Slike</strong>. Nessie stok slike ne traže fasciklu.",
+      "Dugmad, linkovi, podnožje i tekst na obojenoj traci ili kartici dobijaju boju koja se čita na onome što je iza njih, osim ako sami izaberete boju.",
+      "Da zaustavite botove na obrascima, dodajte Cloudflare Turnstile ili hCaptcha pod <strong>Podešavanja</strong> › <strong>Zaštita od neželjene pošte</strong>."
+    ]
+  }
+}

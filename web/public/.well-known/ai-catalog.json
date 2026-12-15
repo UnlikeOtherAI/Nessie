@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0",
+  "entries": [
+    {
+      "identifier": "urn:air:nessie.works:mcp:nessie",
+      "type": "application/mcp-server-card+json",
+      "url": "https://api.nessie.works/mcp/server-card"
+    }
+  ]
+}

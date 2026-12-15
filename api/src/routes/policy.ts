@@ -1,4 +1,7 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { FINANCE_CASH_RECOVERY_RESOURCE as recovery } from '@nessie/schemas/finance-cash-recovery'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   AddPolicyBindingBodySchema,
@@ -7,6 +10,7 @@ import {
   UpdatePolicyRuleBodySchema,
 } from '../contracts/policy.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { isPayrollResource, payrollResources, payrollRuleAction, supportedPayrollConditions } from '../services/finance-payroll/policy.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { checkPolicy, getEffectivePolicy } from '../services/policy.js'
 import {
@@ -21,7 +25,22 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireSuperAdmin } = deps
+  const mayManageTeamRule = async (actor: AuthorizedActionContext, reply: FastifyReply,
+    target: { id: string } | { bindingId: string }, conditions?: unknown) => {
+    const rule = await prisma.policyRule.findFirst({ where: {
+      organizationId: actor.tenant.organizationId, resourceType: { in: [recovery, ...payrollResources] },
+      ...('id' in target ? { id: target.id } : { bindings: { some: { id: target.bindingId } } }),
+    }, select: { scope: true, scopeId: true, resourceType: true } })
+    if (!rule) return true
+    if (rule.scope === 'team' && rule.scopeId === actor.tenant.teamId && !actor.actionContext.agentCredentialId) {
+      if (!isPayrollResource(rule.resourceType) || supportedPayrollConditions(conditions)) return true
+      sendApiError(reply, 400, 'VALIDATION_ERROR', 'Unsupported payroll policy condition')
+      return false
+    }
+    sendApiError(reply, 404, 'NOT_FOUND', 'Policy rule not found')
+    return false
+  }
 
   const sendPolicyRuleError = (reply: FastifyReply, error: unknown): boolean => {
     if (error instanceof PolicyRuleError) {
@@ -31,7 +50,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return false
   }
 
-  app.get('/api/policy/effective', async (request, reply) => {
+  app.get('/api/v1/workflows/policy/effective', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -39,7 +58,7 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(result)
   })
 
-  app.post('/api/policy/check', async (request, reply) => {
+  app.post('/api/v1/workflows/policy/check', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -51,16 +70,17 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(decision)
   })
 
-  app.get('/api/policy/rules', async (request, reply) => {
+  app.get('/api/v1/workflows/policy/rules', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
-    const query = request.query as Record<string, string | undefined>
+    const query = scalarQuery.parse(request.query)
     type ListPolicyRulesFilters = Parameters<typeof listPolicyRules>[2]
     const result = await listPolicyRules(prisma, actorContext.tenant.organizationId, {
       scope: query['scope'] as ListPolicyRulesFilters extends { scope?: infer S } ? S : never,
       scopeId: query['scopeId'],
+      financeRecoveryTeamId: actorContext.tenant.teamId ?? null,
       resourceType:
         query['resourceType'] as ListPolicyRulesFilters extends { resourceType?: infer R }
           ? R
@@ -73,13 +93,22 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return { data: result.data, meta: result.meta }
   })
 
-  app.post('/api/policy/rules', async (request, reply) => {
+  app.post('/api/v1/workflows/policy/rules', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
     const body = parseInput(CreatePolicyRuleBodySchema, request.body, reply)
     if (!body) return reply
+    if (isPayrollResource(body.resourceType)) {
+      if (body.scope !== 'team' || body.scopeId !== actorContext.tenant.teamId || actorContext.actionContext.agentCredentialId)
+        return sendApiError(reply, 403, 'FORBIDDEN', 'Payroll rules belong to the selected team')
+      if (!payrollRuleAction(body.resourceType, body.action) || !supportedPayrollConditions(body.conditions))
+        return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Unsupported payroll policy rule')
+    }
+    if (body.resourceType === recovery && (body.action !== 'view' || body.scope !== 'team'
+      || body.scopeId !== actorContext.tenant.teamId || actorContext.actionContext.agentCredentialId))
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Recovery rules belong to the selected team')
 
     const rule = await createPolicyRule(prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -105,14 +134,15 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(201).send(createApiResponse(rule))
   })
 
-  app.put('/api/policy/rules/:ruleId', async (request, reply) => {
+  app.put('/api/v1/workflows/policy/rules/:ruleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
-    const { ruleId } = request.params as { ruleId: string }
+    const { ruleId } = routeParams(request.params, 'ruleId')
     const body = parseInput(UpdatePolicyRuleBodySchema, request.body, reply)
     if (!body) return reply
+    if (!await mayManageTeamRule(actorContext, reply, { id: ruleId }, body.conditions)) return reply
 
     const rule = await updatePolicyRule(prisma, ruleId, actorContext.tenant.organizationId, {
       effect: body.effect,
@@ -131,12 +161,13 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(rule)
   })
 
-  app.delete('/api/policy/rules/:ruleId', async (request, reply) => {
+  app.delete('/api/v1/workflows/policy/rules/:ruleId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
-    const { ruleId } = request.params as { ruleId: string }
+    const { ruleId } = routeParams(request.params, 'ruleId')
+    if (!await mayManageTeamRule(actorContext, reply, { id: ruleId })) return reply
     try {
       await deletePolicyRule(prisma, ruleId, actorContext.tenant.organizationId)
     } catch (error) {
@@ -155,14 +186,15 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(204).send()
   })
 
-  app.post('/api/policy/rules/:ruleId/bindings', async (request, reply) => {
+  app.post('/api/v1/workflows/policy/rules/:ruleId/bindings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
-    const { ruleId } = request.params as { ruleId: string }
+    const { ruleId } = routeParams(request.params, 'ruleId')
     const body = parseInput(AddPolicyBindingBodySchema, request.body, reply)
     if (!body) return reply
+    if (!await mayManageTeamRule(actorContext, reply, { id: ruleId })) return reply
 
     const binding = await addPolicyBinding(
       prisma,
@@ -188,12 +220,13 @@ export const registerPolicyRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(201).send(createApiResponse(binding))
   })
 
-  app.delete('/api/policy/rules/:ruleId/bindings/:bindingId', async (request, reply) => {
+  app.delete('/api/v1/workflows/policy/rules/:ruleId/bindings/:bindingId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!await requireSuperAdmin(actorContext, reply)) return reply
 
-    const { ruleId, bindingId } = request.params as { ruleId: string; bindingId: string }
+    const { ruleId, bindingId } = routeParams(request.params, 'ruleId', 'bindingId')
+    if (!await mayManageTeamRule(actorContext, reply, { bindingId })) return reply
     let removed: boolean
     try {
       removed = await removePolicyBinding(prisma, bindingId, actorContext.tenant.organizationId)

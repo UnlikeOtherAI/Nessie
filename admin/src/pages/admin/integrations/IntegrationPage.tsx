@@ -1,10 +1,13 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Section } from '../../../components/shared/PageBody'
 import { SettingsPanel } from '../../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
 import { useAccounts } from '../../../facades/accounts/hooks'
+import { useSlackPostingEnabled } from '../../../facades/connections/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useTranslation } from 'react-i18next'
 import { IntegrationConnect } from './IntegrationConnect'
@@ -23,28 +26,23 @@ const WAY_LABEL = { company: 'company', project: 'project', you: 'you' } as cons
 
 type Translate = (key: string, options?: Record<string, string>) => string
 
-const WayRow = ({ label, way, t }: { label: string; way: IntegrationWay; t: Translate }) => (
-  <li className="grid gap-0.5 border-t border-[color:var(--sep)] py-2 first:border-t-0">
-    <span className="text-sm font-medium text-[color:var(--tx)]">{label}</span>
-    <span className="text-sm text-[color:var(--tx2)]">
-      {t(`integrations.${way.sentence}`, { service: label })}
-      {way.href ? (
-        <>
-          {' '}
-          <Link className="text-[color:var(--lnk)] hover:underline" to={way.href}>{t(`integrations.${way.hrefLabel}`)}</Link>
-        </>
-      ) : null}
-    </span>
-  </li>
-)
+// A way done on another page is the door to that page: the whole row is the
+// link. A way done here, or not offered at all, is a statement with nothing to
+// press — the page's own connect control sits above this list.
+const WayRow = ({ label, way, t }: { label: string; way: IntegrationWay; t: Translate }) => {
+  const sentence = t(`integrations.${way.sentence}`, { service: label })
+  return way.href
+    ? <SettingsLinkRow description={sentence} title={label} to={way.href} />
+    : <SettingsRow description={sentence} title={label}>{null}</SettingsRow>
+}
 
 const Ways = ({ integration, integrationName, t }: {
   integration: Integration
   integrationName: string
   t: Translate
 }) => (
-  <Section title={t('integrations.waysTitle')}>
-    <ul className="grid" data-testid="integration-ways">
+  <div data-testid="integration-ways">
+    <SettingsGroup title={t('integrations.waysTitle')}>
       <WayRow
         label={t(`integrations.for.${WAY_LABEL.you}`)}
         way={integration.ways.you}
@@ -60,23 +58,25 @@ const Ways = ({ integration, integrationName, t }: {
         way={integration.ways.company}
         t={(key) => t(key, { service: integrationName })}
       />
-    </ul>
-  </Section>
+    </SettingsGroup>
+  </div>
 )
 
-/** Research and local models are switched on, not signed in to: neither has accounts to list. */
+/** Research, local models and memory are switched on, not signed in to: none has accounts to list. */
 const HAS_ACCOUNTS = (integration: Integration): boolean =>
-  integration.slug !== 'deep-water' && integration.slug !== 'local-ai'
+  integration.slug !== 'deep-water' && integration.slug !== 'local-ai' && integration.slug !== 'memory'
 
 export const IntegrationPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('settingsConnections')
   const { slug } = useParams<{ slug?: string }>()
+  const { state } = useLocation()
   const integration = integrationFor(slug)
   const isManager = useIsOrganizationAdmin()
   const mine = useAccounts('me', integration !== null && HAS_ACCOUNTS(integration))
   // The company's own cloud browser account is an owner's or admin's to see.
   const company = useAccounts('organisation', isManager && integration?.slug === 'cloud-browser')
+  const enabled = { slackPosting: useSlackPostingEnabled() }
   const back = () => void navigate('/admin/apps')
 
   if (!integration) {
@@ -93,6 +93,8 @@ export const IntegrationPage = () => {
     .filter((account) => account.integration === integration.slug)
   const isTicketProvider = ['jira', 'linear', 'github', 'trello'].includes(integration.slug)
   const integrationName = isTicketProvider ? integration.name : t(`integrations.services.${integration.slug}.name`)
+  const gated = integration.aboutUntilEnabled
+  const about = gated && !enabled[gated.setting] ? gated.about : integration.about
   const communityNote = integration.communityNote
     ? t(`integrations.${integration.communityNote}`, { service: integrationName })
     : null
@@ -102,12 +104,12 @@ export const IntegrationPage = () => {
       backLabel={t('integrations.back')}
       eyebrow={`${t('integrations.eyebrow')} · ${t(`integrations.purpose.${integration.purpose}`)}`}
       onBack={back}
-      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`integrations.${integration.about}`, { service: integrationName })}</p>}
+      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`integrations.${about}`, { service: integrationName })}</p>}
       title={integrationName}
     >
       <div className="grid gap-8" data-testid={`integration-${integration.slug}`}>
-        <Ways integration={integration} integrationName={integrationName} t={t} />
-        <IntegrationConnect accounts={accounts} slug={integration.slug} />
+        {/* Its own width, never the column's: a connect button is not a banner. */}
+        <div className="grid justify-items-start gap-3"><IntegrationConnect accounts={accounts} slug={integration.slug} /></div>
         {HAS_ACCOUNTS(integration) ? (
           <Section title={t('integrations.accounts')}>
             <AccountsList
@@ -115,9 +117,13 @@ export const IntegrationPage = () => {
               empty={<EmptyState>{t('integrations.noAccounts', { service: integrationName })}</EmptyState>}
               label={t('integrations.accountsLabel', { service: integrationName })}
               loading={mine.isLoading}
+              routeState={state}
             />
           </Section>
         ) : null}
+        {/* Who it can be connected for comes last: it explains the choices,
+            where the control and the accounts above are what a person acts on. */}
+        <Ways integration={integration} integrationName={integrationName} t={t} />
         {communityNote ? (
           <p className="text-xs text-[color:var(--tx3)]">{communityNote}</p>
         ) : null}

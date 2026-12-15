@@ -59,7 +59,8 @@ export const storeFileWithRollback = async <T>(
   const attachmentId = stored.attachment.id
 
   if (storeInput.body.truncated) {
-    await fileService.delete(attachmentId, storeInput.organizationId, storeInput.attribution)
+    await fileService.delete(attachmentId, storeInput.organizationId, storeInput.attribution,
+      undefined, { onlyUnreferenced: true })
     return { kind: 'truncated' }
   }
 
@@ -68,7 +69,7 @@ export const storeFileWithRollback = async <T>(
     return { kind: 'created', attachmentId, row }
   } catch (error) {
     await fileService
-      .delete(attachmentId, storeInput.organizationId, storeInput.attribution)
+      .delete(attachmentId, storeInput.organizationId, storeInput.attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw new KnowledgeFileRowError(error)
   }

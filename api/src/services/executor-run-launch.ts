@@ -1,11 +1,11 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   bindExecutorCandidateBundleInTransaction,
   createExecutorConversationLeaseInTransaction,
   isExecutorLocalAppsBundle,
   type ExecutorLeaseRef,
 } from '@nessie/executor-manage'
-import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
+import { channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy, selectedTeamIdOf } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -16,10 +16,12 @@ import {
   withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
   type ImplementedExecutorOperationKey,
+  type RunCreditBudgetIntent,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
 import { mapMessageRecord } from './message-read-model.js'
-import { createSystemAuthoredMessage } from '@nessie/team-admin'
+import { createSystemAuthoredMessage, recordManualStartDelivery } from '@nessie/team-admin'
 
 export type ExecutorRunLaunchResult =
   | { kind: 'agent_unavailable' }
@@ -56,6 +58,15 @@ export const launchExecutorRun = async (
     candidateHandle: string
     content: string
     operationKeys: ImplementedExecutorOperationKey[]
+    creditBudgetIntent?: RunCreditBudgetIntent
+    /**
+     * The launch message's id and what it records beside the launch, when the
+     * caller's request names them: Dev's New session uses its request id, so a
+     * retry collides instead of launching twice.
+     */
+    message?: { id: string; metadata: Record<string, Prisma.InputJsonValue> }
+    /** The call the run makes before the model is asked (`RunExecuteJobPayload.preparedToolCalls`). */
+    preparedToolCalls?: RunExecuteJobPayload['preparedToolCalls']
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
@@ -65,6 +76,7 @@ export const launchExecutorRun = async (
         id: input.threadId,
         channel: {
           organizationId: actorContext.tenant.organizationId,
+          ...channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
           OR: [{ visibility: 'public' }, { members: { some: { userId: actorContext.actor.actorId } } }],
         },
       },
@@ -91,10 +103,14 @@ export const launchExecutorRun = async (
     const message = await createSystemAuthoredMessage(tx, {
       content: input.content,
       followedByUserIds: [actorContext.actor.actorId],
-      metadata: { executorLaunch: { operationKeys: input.operationKeys } },
+      ...(input.message ? { id: input.message.id } : {}),
+      metadata: { ...input.message?.metadata, executorLaunch: { operationKeys: input.operationKeys } },
       role: 'user',
       threadId: thread.id,
       userId: actorContext.actor.actorId,
+    })
+    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
+      kind: 'computer_launch', subjectId: thread.id, actionKey: message.id,
     })
     const run = await tx.run.create({
       data: {
@@ -102,6 +118,7 @@ export const launchExecutorRun = async (
         status: 'pending',
         threadId: thread.id,
         triggerMessageId: message.id,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
       select: { id: true },
     })
@@ -117,6 +134,7 @@ export const launchExecutorRun = async (
     })
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
       actorUserId: actorContext.actor.actorId,
+      actorContext,
       candidateHandle: input.candidateHandle,
       operationKeys: input.operationKeys,
       runId: run.id,
@@ -184,7 +202,12 @@ export const launchExecutorRun = async (
         ),
         agentId: parseAgentId(agent.id),
         interactive: true,
+        ...(input.creditBudgetIntent ? {
+          creditBudgetIntent: input.creditBudgetIntent,
+          creditBudgetAuthorizerContext: actorContext,
+        } : {}),
         messageId: message.id,
+        ...(input.preparedToolCalls ? { preparedToolCalls: input.preparedToolCalls } : {}),
         runId: parseRunId(run.id),
         taskId: parseTaskId(task.id),
         threadId: parseThreadId(thread.id),

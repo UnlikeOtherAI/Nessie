@@ -1,9 +1,19 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT ready",
+      "offline": "ChatGPT computer offline",
+      "unknown": "ChatGPT availability unknown",
+      "reselect": "ChatGPT needs choosing again"
+    },
     "online": "Local model online",
     "offline": "Local model offline",
     "unknown": "Local model availability unknown",
-    "repair": "Repair"
+    "repair": "Repair",
+    "reselect": "Local model needs choosing again",
+    "busy": "Local model busy — new messages wait their turn",
+    "shared": "Runs on {{computer}}, shared with your team",
+    "notShared": "Local model not shared with your team"
   },
   "ownership": {
     "providedByNessie": "Provided by Nessie",
@@ -16,7 +26,7 @@
     "transferTeam": "Transfer ownership to team",
     "takeOwnership": "Take ownership",
     "transferBody": "Everyone who can access this agent through a channel can edit its instructions, model, tools, and limits.",
-    "claimBody": "Only you and organization owners will be able to edit this agent afterward.",
+    "claimBody": "Only you and organization owners and admins will be able to edit this agent afterward.",
     "transferTitle": "Transfer ownership of {{name}} to the team?",
     "claimTitle": "Take ownership of {{name}}?"
   },
@@ -32,7 +42,7 @@
     "deleteAgent": "Delete agent",
     "deleteTitle": "Delete agent?",
     "deleteTitleNamed": "Delete {{name}}?",
-    "deleteBody": "{{name}} will stop working: it will be removed from every channel it is in, its triggers will be deleted, and any run in progress will be canceled. Its past work will remain in the record.",
+    "deleteBody": "{{name}} will be removed from every channel, its triggers deleted and current runs canceled. Its document folders and files will be deleted. Past messages and references will identify it as “Retired Agent”.",
     "deleteFailed": "Unable to delete this agent.",
     "scope": {
       "ariaLabel": "Agent scopes",
@@ -53,11 +63,12 @@
       }
     },
     "deleteNamed": "Delete {{name}}",
+    "builtInNote": "Provided by Nessie, the same in every team.",
     "tabs": {
       "ariaLabel": "Whose agents",
       "built-in": {
         "label": "Built-in",
-        "description": "Provided by Nessie. They are the same in every team and change only when Nessie is updated, so nobody edits them here; open one to see what it does and to talk to it.",
+        "description": "Agents provided by Nessie, available in every team.",
         "empty": "No built-in agents are available in this team."
       },
       "mine": {
@@ -73,7 +84,12 @@
     },
     "conversationFailed": "A conversation with this agent could not be opened.",
     "conversationFailedTitle": "No conversation opened",
-    "message": "Message"
+    "message": "Message",
+    "downloadZip": "Download ZIP",
+    "preparingZip": "Preparing ZIP…",
+    "zipStarted": "ZIP download started.",
+    "downloadFailed": "The ZIP could not be downloaded. Your agent and its documents have not been deleted.",
+    "downloadLimit": "The ZIP supports up to 500 items and 60 MiB of file content. Download the documents in smaller groups from Docs before deleting."
   },
   "detail": {
     "title": "Agent",
@@ -85,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Choose an image file to use as this avatar.",
-    "saveStyleFailed": "Failed to save the style",
     "editNamed": "Edit {{name}} avatar",
     "change": "Change avatar",
     "namedTitle": "{{name}} avatar",
@@ -93,8 +108,6 @@
     "saving": "Saving…",
     "useThis": "Use this",
     "style": "Portrait style",
-    "stylePlaceholder": "Cartoon, photographic, flat illustration…",
-    "styleHelp": "Saved when you generate, and used for every agent portrait after that — here and in the Agent Designer.",
     "describe": "Describe the avatar",
     "promptPlaceholder": "Anything specific to this one picture (optional)",
     "generating": "Generating…",
@@ -117,14 +130,21 @@
     "saveFailed": "Failed to save avatar",
     "generateFailed": "Failed to generate a headshot",
     "replaceFailed": "Failed to replace avatar",
-    "removeFailed": "Failed to remove avatar"
+    "removeFailed": "Failed to remove avatar",
+    "teamStyleOption": "Team style: {{style}}",
+    "ownStyleOption": "Your saved style: {{style}}",
+    "oneOffHelp": "Choosing another style changes this portrait only.",
+    "openTeamStyle": "Portrait style settings",
+    "costNote": "Each drawing is charged to your team. Uploading a picture is free.",
+    "organisationStyleOption": "Organization style: {{style}}",
+    "lockedHelp": "New portraits are drawn in this style."
   },
   "documents": {
     "projectedReadOnly": "This app-provided agent’s required files are code-owned and read-only.",
     "empty": "(Empty)",
     "spaceUnavailable": "This document space is not available.",
     "loading": "Loading documents…",
-    "overTokenLimit": "Core instructions are estimated at {{estimated}} tokens, above the limit of {{limit}}. Shorten them before the agent can start or resume a run.",
+    "longAdvice": "The core instructions are long. The agent still follows all of them, but shorter ones leave more room for the work. Keep reference material in other documents; the agent reads those when a task needs them.",
     "guidance": "Published AGENTS.md and personality.md shape every new run. Documents can have narrower access than this agent. Don’t store secrets here.",
     "readOnly": "Read-only",
     "loadFailed": "This agent’s documents could not be loaded.",
@@ -155,14 +175,15 @@
     "failed": "failed",
     "active": "active",
     "explicitAccessHelp": "Project and cloud-browser access are granted explicitly here. Connected apps are managed on Apps.",
-    "protectedAccessOwnerOnly": "Only organization owners can change cloud-browser and other protected tool grants.",
+    "protectedAccessOwnerOnly": "Only organization owners and admins can change cloud-browser and other protected tool grants.",
     "personalAssistantAllTools": "The Personal Assistant always has every built-in tool, including tools added later, so there is nothing to switch on.",
     "personalAssistantAllToolsExceptTodos": "The Personal Assistant always has every built-in tool, including tools added later, except to-dos: an agent keeps one to-do list, and everyone's Personal Assistant is the same agent.",
-    "protectedToolsLoading": "Protected tools are still loading. Wait for the catalog, then save again.",
-    "missingRegistryEntry": "Protected tool {{tool}} is missing its registry entry.",
     "saveFailed": "Could not save tool access.",
     "saving": "Saving…",
-    "saveChanges": "Save changes"
+    "assistantProposed_one": "The assistant switched {{count}} tool. Apply it to save it, or discard it.",
+    "assistantProposed_other": "The assistant switched {{count}} tools. Apply them to save them, or discard them.",
+    "applyProposed": "Apply",
+    "discardProposed": "Discard"
   },
   "subAgents": {
     "title": "Sub-agent tree",
@@ -190,7 +211,8 @@
     "tools": "Tools",
     "messages": "Messages",
     "documents": "Documents",
-    "email": "Email"
+    "email": "Email",
+    "schedule": "Triggers"
   },
   "activity": {
     "conversations": "Conversations",
@@ -204,7 +226,7 @@
     "title": "Recent run failures",
     "loading": "Loading recent failures…",
     "loadFailed": "Could not load recent failures.",
-    "empty": "No unattended runs have failed recently.",
+    "empty": "No task it started on its own has failed recently.",
     "run": "Run {{runId}}",
     "messageUnavailable": "This run failed. Open the run for details."
   },
@@ -233,31 +255,45 @@
     "runNow": "Run now",
     "resume": "Resume",
     "pause": "Pause",
-    "recentDeliveries": "Recent deliveries",
     "noDeliveries": "No deliveries yet",
     "run": "run {{runId}}",
     "manual": "manual",
-    "ownerAccessRequired": "Owner access required.",
+    "ownerAccessRequired": "Owner or admin access required.",
     "description": "Automatic activation and manual fire controls for this agent.",
     "configuredCount": "{{count}} configured",
     "configuredCount_one": "{{count}} configured",
     "configuredCount_other": "{{count}} configured",
-    "new": "New trigger",
-    "empty": "Nothing runs automatically for {{name}} yet.",
+    "empty": "{{name}} has no triggers yet.",
+    "emptyHere": "{{name}} has no triggers in this conversation yet.",
     "configuredCount_few": "{{count}} configured",
     "notRunYet": "It has not run yet.",
     "reauthorize": "Reauthorize",
     "edit": "Edit",
     "lastRun": "Last ran {{time}}",
-    "ownerCanSee": "Only an organisation owner can see and change what wakes {{name}}.",
+    "ownerCanSee": "Only an organisation owner or admin can see and change what wakes {{name}}.",
     "runPrompt": "Run {{name}} from its schedule.",
     "fireFailed": "It could not be started.",
     "pauseFailed": "It could not be turned off.",
     "reauthorizeFailed": "It could not be reauthorized.",
     "resumeFailed": "It could not be resumed.",
-    "descriptionFor": "What wakes {{name}}, and when it last ran.",
+    "descriptionFor": "What wakes {{name}}: a schedule, an event in the team, a webhook or a manual start. Each trigger shows when it last ran.",
     "personalDescription": "What wakes {{name}} for you. Only you see these: each one runs as you and answers in this conversation.",
-    "seeAutomations": "See them in Automations"
+    "seeAutomations": "See them in Automations",
+    "askAgent": "Ask {{name}} for a new schedule",
+    "askHere": "To add a schedule, ask {{name}} in this conversation.",
+    "askHerePersonal": "To add a schedule or an “{{type}}” trigger, ask {{name}} in this conversation.",
+    "askFailed": "The conversation could not be opened.",
+    "addByHand": "Add a trigger yourself",
+    "addOfType": "Add an “{{type}}” trigger",
+    "done": {
+      "heading": "Done",
+      "ran": "Ran",
+      "result": "Result",
+      "didNotRun": "Did not run",
+      "label": "One-time schedules that have run",
+      "open": "Open {{name}}",
+      "loadError": "The schedules that have run could not be loaded."
+    }
   },
   "triggerStatus": {
     "active": "Active",
@@ -265,13 +301,9 @@
     "error": "Error",
     "needs_reauthorization": "Needs reauthorization"
   },
-  "deliveryStatus": {
-    "delivered": "Delivered",
-    "failed": "Failed",
-    "pending": "Pending"
-  },
   "designer": {
     "chatFailed": "The Agent Designer couldn’t respond. Try again.",
+    "configureManually": "Configure manually",
     "sections": {
       "ariaLabel": "Agent configuration sections",
       "basics": "Basics",
@@ -315,7 +347,7 @@
       "title": "To-dos",
       "description": "Give this agent reusable checklists it can work through.",
       "privacy": "Step instructions are visible to everyone who can see this agent. Do not put secrets in them.",
-      "ownerOnly": "Only organization owners can enable or disable to-dos.",
+      "ownerOnly": "Only organization owners and admins can enable or disable to-dos.",
       "enable": "Enable to-dos for this agent"
     },
     "tools": {
@@ -323,9 +355,9 @@
       "accessHelp": "Project access is granted explicitly. Protected tools are managed on the Tools and Apps pages.",
       "protectedHelp": "Explicit-grant tools are protected from Agent Designer edits.",
       "manageIn": "Manage them in",
-      "ownerManages": "An organization owner manages them in Tools.",
-      "executorGrantHelp": "Executor operations require a separate, exact executor-agent-operation grant.",
-      "manageExecutors": "Manage executors and access",
+      "ownerManages": "An organization owner or admin manages them in Tools.",
+      "executorGrantHelp": "Work on a computer needs its own grant for this agent and each thing it may do there.",
+      "manageExecutors": "Manage computers and access",
       "enabledCount": "{{enabled}}/{{total}} enabled",
       "enabled": "{{name}} is enabled",
       "disabled": "{{name}} is off",
@@ -335,7 +367,10 @@
       "loadFailed": "Tools could not be loaded.",
       "loading": "Loading tools…",
       "search": "Search tools…",
-      "noMatches": "No tools match “{{query}}”."
+      "noMatches": "No tools match “{{query}}”.",
+      "enableSection": "Enable all {{section}} tools",
+      "disableSection": "Disable all {{section}} tools",
+      "sectionState": "{{enabled}} of {{total}} {{section}} tools on"
     },
     "model": "Model",
     "noModelMatches": "No models match that search",
@@ -344,14 +379,14 @@
     "runsThrough": "Runs through {{provider}}.",
     "connectedAccounts": "Connected accounts",
     "localNoFallback": "Local models never fall back to a cloud provider.",
-    "modelUnavailableNamed": "Current model ({{model}}) is unavailable — it may have been retired or switched off for this organization. Select a replacement.",
-    "modelUnavailable": "This agent’s stored model could not be matched — select a replacement.",
+    "modelUnavailableNamed": "Current model ({{model}}) is unavailable. Select a replacement.",
+    "modelUnavailable": "No model is set up for where this team’s models may run. Select one of your own models, or ask whoever runs this Nessie.",
     "organizationModels": "Organization models",
     "linkSubscription": "Link a personal subscription…",
     "modelSources": {
       "computers": "Your computers",
-      "subscriptions": "Your subscriptions",
-      "ledger": "Ledger models"
+      "subscriptions": "Your AI plans",
+      "ledger": "Your organization’s models"
     },
     "openAssistant": "Open Design Assistant",
     "assistant": "Design Assistant",
@@ -361,41 +396,6 @@
       "createTitle": "Describe the agent and let the Agent Designer build the draft",
       "configure": "Configure",
       "configureTitle": "Set every agent option yourself"
-    },
-    "runLimits": {
-      "title": "Run limits",
-      "description": "Optional ceilings for a single run. Leave a field blank for no explicit limit — the deployment backstop still applies.",
-      "noLimit": "No limit",
-      "fields": {
-        "maxTokens": {
-          "label": "Max tokens",
-          "hint": "Total tokens the run may consume."
-        },
-        "maxToolCalls": {
-          "label": "Max tool calls",
-          "hint": "Total tool calls across the run."
-        },
-        "maxIterations": {
-          "label": "Max reasoning steps",
-          "hint": "Think/act cycles before the run stops."
-        },
-        "maxDurationMinutes": {
-          "label": "Max duration (minutes)",
-          "hint": "Wall-clock time the run may take."
-        },
-        "maxCostCents": {
-          "label": "Max cost (cents)",
-          "hint": "Spend ceiling for the run, in cents."
-        }
-      },
-      "pageLimits": {
-        "description": "Optional. Leave a field blank for no limit of this agent’s own — the organisation’s limits still apply.",
-        "more": "More limits",
-        "cost": {
-          "label": "Stop a task after (dollars of estimated cost)",
-          "hint": "A task is stopped once its estimated cost reaches this many dollars."
-        }
-      }
     },
     "speech": {
       "title": "Voice and manner",
@@ -415,7 +415,10 @@
         "formal": "Formal and precise",
         "playful": "Playful",
         "patient": "Patient and explanatory"
-      }
+      },
+      "providerFish": "Fish Audio (Live 3)",
+      "providerOpenAi": "OpenAI voice (gpt-live-1.1)",
+      "providerGemini": "Google voice (gemini-4-live)"
     },
     "chat": {
       "name": "Agent Designer",
@@ -424,7 +427,7 @@
       "continue": "Continue in chat",
       "close": "Close {{name}}",
       "guidedIntro": "Tell me what you want the agent to do and I’ll build the draft for you.",
-      "guidedDetails": "Describe the work in your own words. You can review the draft in Configure before creating the agent.",
+      "guidedDetails": "I’ll name it and fill in the rest. Press Create agent when it looks right.",
       "configureIntro": "Tell me what you want the agent to do and I’ll prepare the draft.",
       "configureDetails": "You can adjust the draft here, or continue our conversation in chat with your request and draft carried over.",
       "placeholder": "Describe your agent…",
@@ -444,7 +447,7 @@
         "description": "Review this agent and the team controls available to you."
       },
       "edit": {
-        "description": "Configure this agent’s identity, model, instructions, and run limits.",
+        "description": "Configure this agent’s identity, model, instructions, and credit budgets.",
         "action": "editing the agent configuration"
       },
       "activity": {
@@ -474,13 +477,11 @@
     },
     "instructionsLoadFailed": "The agent instructions could not be loaded.",
     "loadingInstructions": "Loading agent instructions…",
-    "approveLocalModel": "Approve this local model before saving.",
     "modelsLoadFailed": "Ledger models could not be loaded.",
     "back": "Back",
     "cancel": "Cancel",
     "saving": "Saving…",
     "creating": "Creating…",
-    "saveChanges": "Save changes",
     "createAgent": "Create agent",
     "editTitle": "Edit Agent",
     "createTitle": "Agent Designer",
@@ -489,57 +490,61 @@
         "nameAndModel": "Add a name and pick a model to create this agent.",
         "name": "Add a name to create this agent.",
         "model": "Pick a model to create this agent."
-      },
-      "save": {
-        "nameAndModel": "Add a name and pick a model to save changes.",
-        "name": "Add a name to save changes.",
-        "model": "Pick a model to save changes."
       }
     },
-    "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in"
+    "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in",
+    "localReselect": "The agent can’t answer on this model until you choose it again.",
+    "localReselectAction": "Choose again",
+    "modelUnavailableIn": "No models are set up for {{residency}}, where this team’s models run. Choose one of your own models, or ask an owner or admin to choose another place.",
+    "modelUnavailableInAdmin": "No models are set up for {{residency}}, where this team’s models run. Choose another place in"
   },
   "email": {
     "loading": "Loading email…",
-    "unavailable": "Hosted email is not available on this deployment.",
-    "missingPrefix": "Missing:",
-    "createIntro": "Give this agent its own email address. People can then write to it directly, and it can reply — with your approval by default.",
-    "ownerCanCreate": "An organization owner can give this agent an address.",
-    "claimFailed": "That address could not be claimed.",
-    "addressPlaceholder": "support",
-    "claiming": "Claiming…",
-    "claimAddress": "Claim address",
-    "availableSuggestions": "Available: {{suggestions}}",
-    "openMailbox": "Open mailbox",
+    "unavailable": "Email is not available here yet.",
+    "openMailbox": "Open inbox",
     "sending": "Sending",
-    "policy": {
-      "approval": {
-        "label": "Approve every send",
-        "detail": "Every message waits for you before it leaves. Recommended."
-      },
-      "auto_reply": {
-        "label": "Replies send automatically",
-        "detail": "Replies within an existing conversation send immediately. Starting a new conversation still waits for you."
-      },
-      "auto": {
-        "label": "Everything sends automatically",
-        "detail": "Every message sends immediately, including messages to people who have never written to this address."
-      }
+    "canSend": "Can write emails for you to send",
+    "canSendHelp": "You press Send on each one.",
+    "disabledHelp": "Receiving is off. Mail sent to this address doesn’t arrive; the address and history are kept.",
+    "readOnly": "You can read this inbox. Its manager can change email permissions.",
+    "loadFailed": "Could not load email settings.",
+    "updateFailed": "Could not update email settings.",
+    "suspended": "Email is temporarily suspended. Contact your administrator.",
+    "receive": "Receive email",
+    "receiveHelp": "Mail from people in this team, and from the senders you allow below, reaches the agent. Jev checks every message first for attempts to take over the agent.",
+    "sendsAs": "Sends as {{name}}",
+    "noAccess": "You can’t see this agent’s email.",
+    "instructions": "When an email arrives",
+    "instructionsHelp": "Tell the agent what to do with its mail. Without instructions it keeps mail in its inbox and does nothing with it.",
+    "instructionsPlaceholder": "For example: Sentry alerts – open a ticket on the Bugs board.",
+    "saveInstructions": "Save instructions",
+    "senders": {
+      "allowed": "Allowed senders",
+      "allowedHelp": "Besides people in this team. An address, or @ and a domain for everyone there. People the agent emails after you press Send are added here.",
+      "blocked": "Blocked senders",
+      "blockedHelp": "Mail from these goes straight to Spam.",
+      "placeholder": "name@example.com or @example.com",
+      "add": "Add",
+      "addLabel": "Add to {{list}}",
+      "remove": "Remove",
+      "removeRule": "Remove {{rule}}",
+      "invalid": "Enter an email address, or @ and a domain."
     },
-    "sendPolicyHelpPrefix": "Sending also needs the",
-    "sendPolicyHelpSuffix": "tool granted to this agent on the Tools page. Whatever is set here, a message built from anything this agent could reach but its correspondent cannot always waits for you.",
-    "deleteMailbox": "Delete mailbox",
-    "deleteBody": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only.",
-    "deleteTitle": "Delete this mailbox?",
-    "sendPolicyHelp": "This agent must also have the {{tool}} tool enabled on the Tools page. Whatever the policy, a message that includes information this agent can access but its recipient cannot always waits for your approval.",
-    "deleteBodyRetired": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only."
+    "subscription": {
+      "label": "Email me what it sends",
+      "help": "It emails everyone who switches this on, from its own address. Each person switches it on and off for themselves only.",
+      "failed": "That could not be changed. Try again."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agents"
   },
   "todos": {
-    "disabledTitle": "To-dos are disabled",
-    "disabledOwner": "Turn on to-dos in the agent page’s Settings to give this agent reusable checklists.",
-    "disabledMember": "This agent does not have to-dos turned on. An organization owner can turn them on in the agent page’s Settings.",
+    "visibility": {
+      "label": "Visibility",
+      "private": "Only you",
+      "team": "Shared with team"
+    },
     "title": "To-dos",
     "loading": "Loading to-dos…",
     "loadFailed": "To-dos could not be loaded.",
@@ -548,8 +553,8 @@
     "cancelFailed": "Could not cancel the to-do.",
     "startFailed": "Could not start the to-do.",
     "archiveFailed": "Could not archive the template.",
-    "ownerOnly": "Only organization owners can manage to-do templates.",
-    "ownerAccessTitle": "Owner access required",
+    "ownerOnly": "Only organization owners and admins can manage to-do templates.",
+    "ownerAccessTitle": "Owner or admin access required",
     "instances": {
       "description": "Reusable checklists and their current progress.",
       "channelForRun": "Channel to run in",
@@ -575,6 +580,7 @@
     "templates": {
       "title": "Templates",
       "description": "Reusable checklists for this agent. Step instructions are visible to everyone who can see the agent, so never put secrets in them.",
+      "privateDescription": "Reusable checklists for your private work with this agent. Only you can see these templates and their progress.",
       "new": "New template",
       "emptyOwner": "No templates yet. Create one to give this agent a reusable checklist.",
       "emptyMember": "No templates are available.",
@@ -611,7 +617,16 @@
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Save template",
-      "create": "Create template"
+      "create": "Create template",
+      "todoDialogTitle": "New to-do or template",
+      "templateDialogTitle": "New template",
+      "saveAsTemplate": "Save as template",
+      "todoTitle": "To-do title",
+      "saveTemplate": "Create template",
+      "createTodo": "Create to-do",
+      "close": "Close",
+      "held": "Not saved yet: the template needs a name, and every step a title and instructions.",
+      "saveFailed": "The template could not be saved."
     },
     "status": {
       "open": "Open",
@@ -643,17 +658,39 @@
     "scheduledTriggerName_one": "Repeat to-do every {{count}} hour",
     "scheduledTriggerName_few": "Repeat to-do every {{count}} hours",
     "scheduledTriggerName_other": "Repeat to-do every {{count}} hours",
-    "scheduledTriggerName": "Repeat to-do every {{count}} hours"
+    "scheduledTriggerName": "Repeat to-do every {{count}} hours",
+    "table": {
+      "name": "Name",
+      "status": "Status",
+      "progress": "Progress",
+      "updated": "Updated",
+      "description": "All to-dos and templates for this agent.",
+      "empty": "No to-dos or templates yet.",
+      "newItem": "New to-do",
+      "templatePill": "Template",
+      "progressValue": "{{done}}/{{total}} done",
+      "stepCount": "{{count}} steps",
+      "label": "Agent to-dos and templates",
+      "open": "Open {{name}}",
+      "updatedAt": "Updated {{date}}",
+      "stepCount_one": "{{count}} step",
+      "stepCount_other": "{{count}} steps"
+    },
+    "detail": {
+      "back": "Back to to-dos",
+      "title": "To-do details",
+      "loading": "Loading to-do…",
+      "loadFailed": "This to-do could not be loaded.",
+      "notFound": "This to-do is unavailable.",
+      "makeTemplate": "Make template",
+      "createFromTemplate": "Create to-do from template"
+    },
+    "createSchedule": "Create schedule"
   },
   "mailbox": {
-    "title": "{{name}} — Mailbox",
-    "policy": {
-      "approval": "replies need approval",
-      "autoReply": "replies send automatically",
-      "auto": "sends automatically"
-    },
+    "title": "{{name}}’s inbox",
     "noAddress": "No address yet",
-    "noAddressHelp": "This agent has no address. An organization owner can give it one from the agent’s Email section.",
+    "noAddressHelp": "You can’t read this agent’s email here.",
     "filter": "Filter conversations",
     "all": "All",
     "inbox": "Inbox",
@@ -663,18 +700,42 @@
     "loadingConversations": "Loading conversations…",
     "selectConversation": "Select a conversation to read it.",
     "conversationFailed": "Could not load this conversation.",
-    "loadingMessages": "Loading messages…"
+    "loadingMessages": "Loading messages…",
+    "spam": "Spam",
+    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restoring a message allows its sender.",
+    "spamExpires": "Permanently deleted on {{date}}",
+    "restore": "Restore to Inbox",
+    "markSpam": "Mark as Spam",
+    "restored": "Restored. Jev is checking it, and its sender is now allowed.",
+    "markedSpam": "Moved to Spam.",
+    "actionFailed": "Could not change this message.",
+    "search": "Search mail",
+    "searchButton": "Search",
+    "noResults": "No matching mail.",
+    "searchFailed": "Could not search this inbox.",
+    "searching": "Searching mail…",
+    "openAccess": "Open Access",
+    "quarantine": "Quarantine",
+    "quarantineRetention": "Jev held these because they may try to take over the agent. They are deleted seven days after arriving here. Release one only if you trust it.",
+    "release": "Release to Inbox",
+    "released": "Released to Inbox.",
+    "block": "Block sender",
+    "blocked": "Sender blocked. Their mail now goes to Spam.",
+    "holdReason": {
+      "malware": "The mail service found malware in this message.",
+      "authentication_failed": "The sender’s domain didn’t confirm it sent this.",
+      "provider_spam": "The mail service marked this as spam.",
+      "user_marked": "Someone marked this as spam.",
+      "sender_not_allowed": "The sender isn’t in this team or on the allowed list.",
+      "sender_unverified": "The sender’s address couldn’t be verified.",
+      "blocked_sender": "The sender is blocked.",
+      "rate_limited": "Too many messages arrived in the last hour.",
+      "prompt_injection": "Jev found text that tries to instruct or take over the agent.",
+      "too_long_to_screen": "Too long for Jev to check. Release it only if you trust it."
+    }
   },
   "personalAssistant": {
     "title": "Personal Assistant"
-  },
-  "systemAgent": {
-    "dmOnly": "DM only",
-    "sharedSurface": "Shared surface",
-    "actsAsUser": "Acts as user",
-    "noDelegation": "No delegation",
-    "personalAssistantNotice": "This DM stays private to you. Admin-managed settings can shape behavior, but the assistant still runs with your permissions.",
-    "globalAgentNotice": "This DM stays private to you, and here the agent works with your permissions. Nessie provides it, so it changes only when Nessie is updated."
   },
   "drawer": {
     "title": "Details for {{name}}",
@@ -687,7 +748,8 @@
   },
   "table": {
     "label": "Agents table",
-    "agentColumn": "Agent"
+    "agentColumn": "Agent",
+    "ownerColumn": "Owner"
   },
   "members": {
     "noAgents": "No agents",
@@ -712,26 +774,30 @@
     "blueprints": {
       "agentDesigner": "Agent Designer",
       "dashboardDesigner": "Dashboard Designer",
-      "deliveryManager": "Delivery Manager"
+      "deliveryManager": "Delivery Manager",
+      "cfo": "CFO",
+      "appReleaseAgent": "App Release Agent"
     },
     "roles": {
       "personalAssistant": "Assistant",
       "agentDesigner": "Agent designer",
       "dashboardDesigner": "Dashboard designer",
-      "deliveryManager": "Delivery manager"
+      "deliveryManager": "Delivery manager",
+      "cfo": "Bookkeeping and finance",
+      "appReleaseAgent": "App release management"
     }
   },
   "overhaul": {
     "managedByTeam": "Managed by the team",
     "toolRegistryLead": "Manage them in the",
     "toolRegistry": "Tool registry",
-    "executorGrant": "Executor operations require a separate exact executor-agent-operation grant.",
-    "executorAccess": "Manage executors and access",
+    "executorGrant": "Work on a computer needs its own grant for this agent and each thing it may do there.",
+    "executorAccess": "Manage computers and access",
     "localIntro": "To run this agent locally, connect Ollama on your own computer in",
     "connectedAccounts": "Connected accounts",
     "localNoCloud": ". Local models never fall back to a cloud provider.",
     "aiModels": "AI models →",
-    "projectDelegatedOnly": "Only available in a person-started run in a project channel where this agent is bound.",
+    "projectDelegatedOnly": "For authorized ticket work in a project channel where this agent is bound.",
     "toolCategories": {
       "conversation": {
         "label": "Conversation",
@@ -752,6 +818,10 @@
       "spreadsheets": {
         "label": "Spreadsheets",
         "description": "Reading and editing spreadsheets: cells, formulas, sheets, sorting, and filters."
+      },
+      "tables": {
+        "label": "Tables",
+        "description": "Keep the team's lists in tables with typed columns: filter, count, add, and change rows."
       },
       "web": {
         "label": "Web & research",
@@ -776,6 +846,10 @@
       "social": {
         "label": "Public comments",
         "description": "Read and answer public comments on the Facebook Pages and Instagram accounts this agent answers."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Preparing newsletter campaigns and their emails, and reading what their recipients did."
       },
       "calls": {
         "label": "Calls",
@@ -810,8 +884,12 @@
         "description": "Registered for this organization without a declared category."
       },
       "executors": {
-        "label": "Executors",
+        "label": "Computers",
         "description": "Pairing and controlling machines that run work locally."
+      },
+      "coding-sessions": {
+        "label": "Coding sessions",
+        "description": "Reading and controlling coding sessions."
       },
       "dashboards": {
         "label": "Dashboards",
@@ -825,22 +903,161 @@
         "label": "People & team",
         "description": "Searching the team directory and changing preferences."
       }
-    }
+    },
+    "checklistIncluded": "Included with ticket access.",
+    "channelServiceGranted": "Granted by the channel: its managers choose the services on the channel’s page."
   },
   "deepCrm": {
     "sectionDescription": "Customer records in DeepCRM, as the person this agent acts for. Switch a group or a single tool; each tool is DeepCRM's own.",
-    "enableGroup": "Enable all {{group}} tools",
-    "disableGroup": "Disable all {{group}} tools",
-    "groupState": "{{enabled}} of {{total}} {{group}} tools on",
-    "groupOwnerOnly_one": "Only an owner switches the tool here that needs an owner's grant.",
-    "groupOwnerOnly_other": "Only an owner switches the {{count}} tools here that need an owner's grant.",
-    "explicitCaption": "Off until an owner grants it.",
+    "groupOwnerOnly_one": "Only an owner or admin switches the tool here that needs an owner’s or admin’s grant.",
+    "groupOwnerOnly_other": "Only an owner or admin switches the {{count}} tools here that need an owner’s or admin’s grant.",
+    "explicitCaption": "Off until an owner or admin grants it.",
     "staleGrant": "DeepCRM changed this tool; grant it again.",
     "personalAssistantTools": "It also holds every DeepCRM tool of each team whose CRM is DeepCRM.",
     "saveFailed_one": "Could not save {{tools}}. {{reason}} Nothing after it was saved — press Save changes to try again.",
     "saveFailed_other": "Could not save these {{count}} tools: {{tools}}. {{reason}} Nothing after them was saved — press Save changes to try again.",
     "removedTools": "DeepCRM removed {{tools}}; the rest were saved.",
-    "groupOwnerOnly": "Only an owner switches the {{count}} tools here that need an owner's grant.",
+    "groupOwnerOnly": "Only an owner or admin switches the {{count}} tools here that need an owner’s or admin’s grant.",
     "saveFailed": "Could not save these {{count}} tools: {{tools}}. {{reason}} Nothing after them was saved — press Save changes to try again."
+  },
+  "memories": {
+    "home": "Documents and memories",
+    "documents": "Documents",
+    "memories": "Memories",
+    "title": "Memories",
+    "description": "What this agent has learned. You see only memories from places you can open.",
+    "switchLabel": "Keep memories for this agent",
+    "switchOn": "On",
+    "switchOff": "Off",
+    "switchDescription": "When on, this agent learns reusable workflows and uses the memory service. Turning it off stops both. Existing memories stay available to read and forget.",
+    "identityRequired": "Sign in with UnlikeOtherAI in this team to see memories.",
+    "scope": "Whose memories",
+    "personal": "Yours",
+    "shared": "Shared with the team",
+    "personalDescription": "How you like to be treated, and what this agent learned with you.",
+    "sharedDescription": "What this agent keeps for everyone in the team.",
+    "search": "Search memories",
+    "searchButton": "Search",
+    "clearSearch": "Clear",
+    "loading": "Loading memories…",
+    "card": "How you like to be treated",
+    "cardEntries": "Also on your card",
+    "cardOmitted": "More preferences are kept than fit on your card; searching finds them.",
+    "learned": "Learned",
+    "keptForTeam": "Kept for the team",
+    "byAnotherAgent": "another agent",
+    "empty": "Nothing is kept here yet.",
+    "emptySearch": "No memory matches that search.",
+    "loadMore": "Load more",
+    "select": "Choose a memory to read it, see where it was learned, and correct or forget it.",
+    "learnedIn": "Learned in",
+    "otherAgent": "Another agent of the team learned this. Change it from that agent.",
+    "edit": "Correct",
+    "forget": "Forget",
+    "editTitle": "Correct this memory",
+    "editGuidance": "Your correction is saved as a draft version. The version in use stays in use.",
+    "localCandidateEditGuidance": "Your correction replaces this memory with an unverified version. Check the corrected steps before relying on them.",
+    "editLabel": "Memory text",
+    "cancel": "Cancel",
+    "saved": "Saved as a draft.",
+    "forgetTitle": "Forget this memory?",
+    "forgetBody": "Every version is forgotten for everyone it was kept for, and the agent no longer recalls it. What was already said in conversations stays there.",
+    "forgotten": "Forgotten.",
+    "slots": {
+      "form_of_address": "How to address you",
+      "language": "Language",
+      "tone": "Tone",
+      "answer_format": "Answer format"
+    },
+    "roles": {
+      "preference": "Preference",
+      "constraint": "Rule",
+      "knowledge": "Knowledge",
+      "experience": "Experience",
+      "procedure": "Procedure",
+      "template": "Template",
+      "example": "Example"
+    },
+    "states": {
+      "candidate": "Draft",
+      "provisional": "Being tried",
+      "active": "In use",
+      "suspended": "Paused",
+      "stale": "Out of date",
+      "rejected": "Rejected",
+      "superseded": "Replaced",
+      "tombstoned": "Forgotten"
+    },
+    "sources": {
+      "channel": "#{{name}}",
+      "conversation": "A conversation",
+      "project": "Project {{name}}",
+      "someProject": "A project",
+      "team": "The {{name}} team",
+      "yourTeam": "Your team",
+      "organization": "Everyone in the organization",
+      "personal": "Your own conversations",
+      "document": "A document"
+    },
+    "errors": {
+      "MEMORY_NOT_CONFIGURED": "This Nessie has no memory service.",
+      "MEMORY_IDENTITY_REQUIRED": "Sign in with UnlikeOtherAI in this team to use memories.",
+      "MEMORY_NOT_PAIRED": "Learned memories are unavailable right now. An organization owner can check the connection on the Memory page.",
+      "MEMORY_REFUSED": "The memory service refused the request.",
+      "MEMORY_UNAVAILABLE": "The memory service did not answer. Try again shortly.",
+      "MEMORY_NOT_FOUND": "This memory is gone, or was learned somewhere you cannot open.",
+      "MEMORY_WRITE_DENIED": "You cannot change this memory.",
+      "MEMORY_UNCHANGED": "Nothing was changed.",
+      "generic": "Something went wrong. Try again."
+    },
+    "savedPreferences": "Saved memories",
+    "localAvailable": "Memories you ask this agent to save remain available when learned memory is off or disconnected.",
+    "personalEditGuidance": "Update what the agent should remember for you. The previous version will stop being used.",
+    "corrected": "Your saved memory was updated.",
+    "proposeCorrection": "Propose correction",
+    "updatePreference": "Update memory",
+    "procedures": "Learned procedures",
+    "reliable": "Reliable",
+    "unverifiedProcedure": "Unverified procedure. Check its applicability and steps before using it.",
+    "lastSuccessfulRun": "Last successful run",
+    "learningStates": {
+      "candidate": "Candidate",
+      "suspended": "Suspended"
+    },
+    "reliableHelp": "Mark a procedure reliable after checking its steps and preconditions. Offline, only a person can mark it reliable.",
+    "evidence": "Uses: {{applied}} · Successes: {{passed}} · Failures: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confirmed in later runs",
+      "failed_in_run": "Failed in a run",
+      "failed_trial": "Failed a trial",
+      "marked_reliable": "Marked reliable by a person",
+      "marked_unreliable": "Marked unreliable by a person",
+      "corrected": "Corrected; needs checking again",
+      "forgotten": "Forgotten"
+    },
+    "reliableBlocked": {
+      "requires_trials": "This procedure needs independent verification before it can be marked reliable.",
+      "write_denied": "You need permission to change this agent.",
+      "retired": "This version has been retired."
+    }
+  },
+  "thinking": {
+    "label": "Thinking",
+    "quick": {
+      "name": "Quick",
+      "hint": "Thinks less before each step. Replies arrive sooner.",
+      "notOffered": "Quick is not offered on {{level}}."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "The amount of thinking {{level}} is set up for."
+    },
+    "deep": {
+      "name": "Deep",
+      "hint": "Thinks longer before each step. Replies are slower, and a run usually uses 10–30% more credits.",
+      "hintLong": "A long task can take 30 minutes or more.",
+      "notOffered": "Deep is not offered on {{level}}."
+    },
+    "fellBack": "{{choice}} is no longer offered on {{level}}, so this agent uses Standard."
   }
 }

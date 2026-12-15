@@ -33,6 +33,10 @@ export const sendAvatarImage = (
   reply.header('content-security-policy', "default-src 'none'")
   if (image.source) {
     reply.header('x-uoa-avatar-source', image.source)
+    const exposed = String(reply.getHeader('access-control-expose-headers') ?? '')
+      .split(',').map((name) => name.trim()).filter(Boolean)
+    if (!exposed.some((name) => name.toLowerCase() === 'x-uoa-avatar-source')) exposed.push('x-uoa-avatar-source')
+    reply.header('access-control-expose-headers', exposed.join(', '))
   }
   return reply.send(image.body)
 }

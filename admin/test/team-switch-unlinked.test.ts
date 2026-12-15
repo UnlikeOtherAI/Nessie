@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
+import { teamSwitchFailureMessage } from '../src/lib/team-switch-message.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')

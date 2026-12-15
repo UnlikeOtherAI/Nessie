@@ -1,9 +1,9 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": [
+    "./tsconfig.json",
+    "../worker/tsconfig.workspace-declarations.json"
+  ],
   "compilerOptions": {
-    "composite": true,
-    "declaration": true,
-    "declarationMap": true,
     "noEmit": false,
     "outDir": "dist",
     "rootDir": "src"

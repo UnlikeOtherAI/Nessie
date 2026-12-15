@@ -35,11 +35,11 @@
     "readiness": {
       "teamOffTitle": "DeepWater je vypnutá",
       "teamOffOwner": "DeepWater je pro tento tým vypnutá. Zapněte ji a zahajte výzkum z libovolné konverzace.",
-      "teamOffMember": "DeepWater je pro tento tým vypnutá. Požádejte vlastníka týmu, aby ji zapnul.",
+      "teamOffMember": "DeepWater je pro tento tým vypnutá. Požádejte vlastníka nebo správce týmu, aby ji zapnul.",
       "teamOffReason": "je pro tento tým vypnutá",
       "updateTitle": "DeepWater potřebuje aktualizovat",
       "updateOwner": "Před zahájením výzkumu je potřeba DeepWater pro tento tým aktualizovat. Zabere to jen chvíli.",
-      "updateMember": "DeepWater potřebuje pro tento tým aktualizovat. Požádejte vlastníka týmu o aktualizaci.",
+      "updateMember": "DeepWater potřebuje pro tento tým aktualizovat. Požádejte vlastníka nebo správce týmu o aktualizaci.",
       "updateReason": "je potřeba ji pro tento tým aktualizovat",
       "accountNotLinkedTitle": "Přihlaste se a použijte DeepWater",
       "accountNotLinkedMessage": "Vaše přihlášení není propojeno s organizačním účtem tohoto týmu. Přihlaste se znovu organizačním účtem a zahajte výzkum.",
@@ -56,6 +56,13 @@
     "notLinkedPrefix": "DeepWater je pro tento tým zapnutá. {{message}}",
     "readyReason": "je připravena",
     "researchButtonReason": "Výzkum s DeepWater — {{reason}}"
+  },
+  "plans": {
+    "compare": "Porovnat plány výzkumu",
+    "working": "Pracovní plán",
+    "section": "Výzkum jedné kapitoly",
+    "dates": "Jiné časové období",
+    "suggest": "Navrhni jiný přístup"
   },
   "brief": {
     "continue": "Pokračovat v zadání",
@@ -123,7 +130,7 @@
     "notAnswer": "Nessie neodpověděla. Zkontrolujte připojení a zkuste to znovu.",
     "openResearch": "V tomto týmu stále probíhá výzkum. Než bude možné DeepWater změnit, musí skončit nebo být zrušen v konverzaci.",
     "notConfigured": "DeepWater na tomto serveru Nessie ještě není nastavená, takže ji nelze zapnout. Nastavení může dokončit správce serveru Nessie.",
-    "ownerOnly": "DeepWater pro tento tým může měnit pouze vlastník týmu.",
+    "ownerOnly": "DeepWater pro tento tým může měnit pouze vlastník nebo správce týmu.",
     "changeFailed": "DeepWater teď nebylo možné změnit. Zkuste to znovu.",
     "turnOffTitle": "Vypnout DeepWater pro tento tým?",
     "turningOff": "Vypínání…",
@@ -175,13 +182,13 @@
     "requester": {
       "destination": "Stránka v Dokumentech byla před uložením výsledku smazána nebo změněna. Opakováním importu ji obnovíte.",
       "unavailable": "DeepWater teď nemohla předat zprávu. Zkuste importovat znovu.",
-      "identityChanged": "Od zadání výzkumu se změnilo vaše přihlášení. Přihlaste se znovu a zvolte Opakovat."
+      "identityChanged": "Pokračujte vytvořením nového zadání výzkumu. Oprávnění pro toto zadání už není platné."
     },
     "reportExpired": "Zprávu už nelze importovat.",
     "reportUnreadable": "Zprávu se nepodařilo přečíst.",
     "others": {
       "destination": "Výsledek se zatím nepodařilo uložit do Dokumentů. Osoba, která o něj požádala, to může zkusit znovu.",
-      "identityChanged": "Tento výzkum čeká, až se jeho žadatel znovu přihlásí."
+      "identityChanged": "Oprávnění pro tento výzkum už není platné. Žadatel musí vytvořit nové zadání."
     },
     "retry": "Opakovat",
     "retryImport": "Zkusit import znovu"
@@ -197,14 +204,14 @@
     "percentDone": "{{percent}} % tohoto kroku dokončeno"
   },
   "settings": {
-    "chapterDepth": "Podrobnost kapitol",
+    "chapterDepth": "Podrobnost zprávy",
     "depth": "Hloubka výzkumu",
     "languages": "Jazyky zdrojů",
     "outputLanguage": "Jazyk zprávy",
     "recency": "Období zdrojů",
     "searchQuality": "Vyhledávání zdrojů",
     "writingStyle": "Styl psaní",
-    "anyLanguage": "Libovolný jazyk",
+    "anyLanguage": "Pouze angličtina",
     "complexity": {
       "high": "Vysoká",
       "low": "Nízká",
@@ -213,7 +220,7 @@
     },
     "title": "Nastavení",
     "yourChoice": "Vaše volba",
-    "deepWaterChooses": "Výběr DeepWater",
+    "deepWaterChooses": "Návrh DeepWater",
     "notSent": "Zatím neodesláno",
     "letDeepWaterChoose": "Ponechat výběr na DeepWater",
     "removeLanguage": "Odebrat jazyk {{language}}",
@@ -226,7 +233,7 @@
       },
       "standard": {
         "label": "Standardní",
-        "description": "Úplná zpráva pro většinu rozhodnutí."
+        "description": "Vyvážený rozsah pro většinu otázek."
       },
       "deep": {
         "label": "Podrobný",
@@ -241,7 +248,8 @@
       "brief": "Stručná",
       "standard": "Standardní",
       "detailed": "Podrobná",
-      "exhaustive": "Vyčerpávající"
+      "exhaustive": "Vyčerpávající",
+      "dissertation": "Disertace"
     },
     "searchQualityOptions": {
       "standard": "Standardní",
@@ -263,7 +271,14 @@
       "narrative": "Vyprávěcí",
       "explanatory": "Vysvětlující",
       "executive": "Pro vedení"
-    }
+    },
+    "advanced": "Pokročilá nastavení",
+    "chapterDepthHelp": "Určuje podrobnost jednotlivých kapitol, ne rozsah výzkumu.",
+    "sourceLanguagesHelp": "Anglické zdroje se prohledávají vždy. Přidejte další jazyky, ve kterých se má také hledat. Jazyk zprávy se tím nemění.",
+    "releaseChoice": "Nechat zvolit DeepWater: {{setting}}",
+    "choiceHelp": "Plánovač může vaše volby změnit a vysvětlí proč.",
+    "reportLength": "Zpracování zprávy",
+    "dissertationHelp": "Disertace zahrnuje rozsáhlejší zpracování a kontrolu podkladů. Může trvat déle; délka závisí na otázce a dostupných podkladech."
   },
   "startBar": {
     "publish": "Zveřejnit na research.deepwater.live",
@@ -279,7 +294,13 @@
     "discard": "Zahodit",
     "stop": "Zastavit výzkum",
     "keep": "Ponechat",
-    "start": "Zahájit výzkum"
+    "output": "Formát zprávy",
+    "fullReport": "Úplná zpráva",
+    "summaryOnly": "Pouze shrnutí",
+    "startFull": "Spustit úplnou zprávu",
+    "startSummary": "Spustit shrnutí",
+    "publicNotice": "Bude zveřejněno na research.deepwater.live.",
+    "summaryHelp": "Pouze shrnutí vynechá tvorbu závěrečné zprávy, včetně disertace."
   },
   "conversation": {
     "plannerFailed": "Výzkumný plánovač DeepWater nemohl odpovědět.",
@@ -289,7 +310,8 @@
     "replyTo": "Odpověď pro {{planner}}",
     "placeholder": "Odpovězte na otázky nebo napište, co změnit.",
     "sendWhenReplied": "Odeslat můžete, až {{planner}} odpoví.",
-    "replying": "{{planner}} odpovídá…"
+    "replying": "{{planner}} odpovídá…",
+    "title": "Plánování s DeepWater"
   },
   "analysis": {
     "complexity": "Složitost",
@@ -332,8 +354,10 @@
   "newBrief": {
     "topicHelp": "Napište otázku, na kterou chcete odpověď. Plánovač výzkumu DeepWater se zeptá na podrobnosti a navrhne plán.",
     "topicLabel": "Co chcete prozkoumat?",
+    "topicInvalid": "Zadejte výzkumnou otázku o délce 3 až 20 000 znaků.",
     "backgroundHelp": "Nepovinné: pro koho je výzkum určen, co už víte nebo co vynechat.",
     "backgroundLabel": "Kontext",
+    "contextTooLong": "Zadejte nejvýše 50 000 znaků.",
     "plan": "Naplánovat s DeepWater"
   },
   "outcome": {
@@ -347,6 +371,41 @@
     "openDocument": "Otevřít {{report}} v Dokumentech",
     "startAgain": "Zahájit znovu",
     "resultElsewhere": "DeepWater provádí výzkum. Výsledek se vrátí do konverzace, ve které byl zadán.",
-    "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace."
+    "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace.",
+    "openSummary": "Otevřít shrnutí"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Příprava",
+      "search": "Vyhledávání",
+      "research": "Výzkum",
+      "summary": "Sestavení shrnutí",
+      "final_report": "Sestavení závěrečné zprávy"
+    },
+    "states": {
+      "pending": "Čeká",
+      "active": "Probíhá",
+      "completed": "Dokončeno",
+      "failed": "Selhalo",
+      "stopped": "Zastaveno",
+      "skipped": "Přeskočeno"
+    },
+    "active": {
+      "setup": "Příprava",
+      "search": "Vyhledávání",
+      "research": "Výzkum",
+      "summary": "Sestavování shrnutí",
+      "final_report": "Sestavování závěrečné zprávy"
+    }
+  },
+  "reader": {
+    "sources": "Zdroje",
+    "hint": "Najeďte na odstavec a zobrazte jeho zdroje. Kliknutím je připnete.",
+    "tapHint": "Klepnutím na odstavec nebo odkaz zobrazíte jeho zdroje.",
+    "unpin": "Odepnout zdroje",
+    "sourceNumber": "Zdroj {{number}}",
+    "unavailable": "Podrobnosti o zdroji nejsou v této zprávě uvedeny.",
+    "table": "Tabulka zprávy",
+    "close": "Zavřít"
   }
 }

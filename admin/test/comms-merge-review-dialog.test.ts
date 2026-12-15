@@ -60,7 +60,8 @@ const contact = (
   lastSeenAt: '2026-09-28T09:00:00.000Z', revision, canAct: true, suggestions: [], merges: [],
   identities: [{
     id: `${id.slice(0, -2)}c${id.slice(-1)}`, provider: 'email', providerScope: '', senderKey: `${id.slice(-1)}@example.test`,
-    senderLabel: label, handle: null, endpoints: [], firstSeenAt: since, lastSeenAt: '2026-09-28T09:00:00.000Z',
+    senderLabel: label, handle: null, assignment: null, endpoints: [], firstSeenAt: since,
+    lastSeenAt: '2026-09-28T09:00:00.000Z',
   }],
 })
 
@@ -160,7 +161,7 @@ test('with one record between them there is no CRM choice, and Merge posts none'
   assert.doesNotMatch(text, /Also merge/)
   assert.equal(merged, 1)
   assert.deepEqual(posted, [{
-    path: `/api/comms/contacts/${A}/merge`,
+    path: `/api/v1/comms/contacts/${A}/merge`,
     body: { mergedContactId: B, survivorRevision: 3, mergedRevision: 5 },
   }])
 })
@@ -180,7 +181,7 @@ test('two DeepCRM records: the older contact is kept, its record kept, and the r
     await press(button(body, 'Merge'))
   })
   assert.deepEqual(posted, [{
-    path: `/api/comms/contacts/${B}/merge`,
+    path: `/api/v1/comms/contacts/${B}/merge`,
     body: { mergedContactId: A, survivorRevision: 5, mergedRevision: 3, crm: { keepRecordOf: 'survivor', mergeRecords: true } },
   }])
 })
@@ -218,7 +219,7 @@ test('choosing to keep the other contact swaps the pair and keeps the record cho
     await press(button(body, 'Merge'))
   })
   assert.deepEqual(posted, [{
-    path: `/api/comms/contacts/${B}/merge`,
+    path: `/api/v1/comms/contacts/${B}/merge`,
     body: { mergedContactId: A, survivorRevision: 5, mergedRevision: 3, crm: { keepRecordOf: 'survivor', mergeRecords: false } },
   }])
 })

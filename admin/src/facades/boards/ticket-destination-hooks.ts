@@ -17,7 +17,7 @@ const readStored = (storageKey: string | null): TicketDestination | null =>
 /**
  * The project and board a ticket from the Create menu goes to, remembered per
  * person and organisation on this device (see ticket-destination.ts). Only the
- * projects `GET /api/projects` returns are offered — exactly the ones the
+ * projects `GET /api/v1/tasks/projects` returns are offered — exactly the ones the
  * create route admits — and a choice is written the moment it is made.
  */
 export const useTicketDestination = (enabled: boolean) => {
@@ -32,7 +32,7 @@ export const useTicketDestination = (enabled: boolean) => {
   const projects = projectsQuery.data ?? []
   const projectId = resolveTicketProjectId(remembered, projects)
   const boardsQuery = useProjectBoards(enabled ? projectId ?? undefined : undefined)
-  const boards = boardsQuery.data ?? []
+  const boards = (boardsQuery.data ?? []).filter(board => !board.managedSourceId)
   const boardId = boardsQuery.isSuccess ? resolveTicketBoardId(remembered, projectId, boards) : null
 
   const remember = useCallback((next: TicketDestination) => {
@@ -48,7 +48,7 @@ export const useTicketDestination = (enabled: boolean) => {
     projectId,
     projects,
     /** Both the project and its board are known, so a create lands where it says. */
-    ready: projectId !== null && boardsQuery.isSuccess,
+    ready: projectId !== null && boardId !== null && boardsQuery.isSuccess,
     selectBoard: (nextBoardId: string) => {
       if (projectId) remember({ boardId: nextBoardId, projectId })
     },

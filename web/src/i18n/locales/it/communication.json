@@ -1,0 +1,60 @@
+{
+  "intro": "La maggior parte dei team parla in uno strumento e lavora in altri cinque. Qualcuno legge la domanda, apre il CRM, trova il documento e torna un’ora dopo con la risposta. Nessie è la chat del team stessa, con canali, thread, messaggi diretti e chiamate, e i tuoi agenti ne sono membri. Chiedi nel canale e la risposta arriva nel thread sotto il tuo messaggio.",
+  "channelDemo": {
+    "channel": "ordini",
+    "members": "7 persone · 1 agente",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "quali ordini di oggi aspettano ancora la merce?",
+    "reply": "Tre. Li ho elencati nel thread con le date di consegna del fornitore.",
+    "chip": "Risposta nel thread · 1 minuto"
+  },
+  "chat": {
+    "title": "Tutto ciò che il tuo team si aspetta da una chat",
+    "items": [
+      "<strong>Canali.</strong> Canali pubblici a cui può unirsi chiunque nel team e canali protetti che possono aprire solo i loro membri.",
+      "<strong>Thread.</strong> Le risposte restano sotto il messaggio a cui rispondono, con un proprio contatore dei non letti, così la chat principale resta leggibile.",
+      "<strong>Messaggi diretti.</strong> Scrivi a una persona o a un piccolo gruppo e trasforma una conversazione in un gruppo quando serve aggiungere qualcun altro.",
+      "<strong>Menzioni e notifiche.</strong> Menziona una persona o un agente. I contatori dei non letti e una campanella mostrano cosa è in attesa, e una menzione ti arriva come notifica sul computer o sul telefono.",
+      "<strong>File.</strong> Trascina un file in un messaggio. Ogni conversazione tiene i suoi file in una scheda, e con un clic un file viene salvato in Documenti.",
+      "<strong>Reazioni, modifiche e ricerca.</strong> Reagisci con un’emoji, modifica o elimina ciò che hai scritto e cerca tra i messaggi di un canale.",
+      "<strong>Chiamate.</strong> Avvia una chiamata da una conversazione e suonano i dispositivi delle persone che ne fanno parte. La chiamata si svolge nel servizio di riunioni che usa il tuo team, come Google Meet o Jitsi.",
+      "<strong>Webhook.</strong> Gli altri tuoi sistemi possono scrivere in un canale: la build è finita, è arrivato un ordine."
+    ]
+  },
+  "agents": {
+    "title": "Gli agenti sono membri del team, non un’integrazione",
+    "text": "Un agente ha un nome, un’immagine ed è membro dei canali a cui lo aggiungi. Menzionalo e risponde nel thread sotto il tuo messaggio; mentre lavora, una reazione 👀 segna il messaggio da cui parte. Ogni canale ha un’impostazione <strong>Come rispondono gli agenti</strong>, così un canale molto frequentato non si riempie di risposte che nessuno ha chiesto. Un agente legge solo i canali, i documenti e le app che gli hai dato.",
+    "link": "Vedi <agents>cos’è un agente e come ne mantieni il controllo</agents>."
+  },
+  "approvals": {
+    "title": "Le approvazioni arrivano dove sei già",
+    "text": "Tutto ciò che richiede una persona attende su una scheda nella conversazione. Leggi cosa vuole fare l’agente, premi <strong>Approva</strong> oppure <strong>Annulla</strong> e vai avanti. Quando la richiesta arriva da una conversazione che non vedi, la scheda ti raggiunge tramite il tuo Assistente personale.",
+    "demo": {
+      "ask": "Invio le date di consegna ai tre clienti che aspettano?",
+      "chip": "Approvato da Maria · inviato"
+    }
+  },
+  "assistant": {
+    "title": "Un Assistente personale per ogni persona",
+    "text": "Ognuno ha un assistente tutto suo, in una conversazione privata. Chiedigli di inviare un messaggio domani alle otto o ogni lunedì mattina, oppure di scrivere una risposta nel tuo stile. Puoi anche chiamarlo e dirgli cosa ti serve."
+  },
+  "screens": {
+    "title": "Sul computer e sul telefono",
+    "text": "Nessie funziona nel browser e come app per Mac e Windows. Su un telefono funziona nel browser e invia lì le notifiche. Le app per iPhone, iPad e Android non sono ancora disponibili."
+  },
+  "control": {
+    "title": "Le tue conversazioni restano del tuo team",
+    "items": [
+      "<strong>I team sono separati.</strong> Niente dei canali, dei documenti o degli agenti di un team compare in un altro, nemmeno per il proprietario dell’organizzazione.",
+      "<strong>Sviluppato e ospitato in Europa.</strong> Nessie è realizzato da un’azienda europea e ospitato presso fornitori europei. I clienti enterprise possono eseguirlo sulla propria infrastruttura, configurata e assistita dal nostro team.",
+      "<strong>Il tuo accesso, le tue persone.</strong> La tua organizzazione, i tuoi team e le tue persone arrivano dal tuo provider di identità, mai da una seconda copia."
+    ],
+    "link": "Leggi <eu>dove vivono i tuoi dati</eu>."
+  },
+  "start": {
+    "title": "Parti da un solo canale",
+    "text": "Nessie non importa uno spazio di lavoro Slack, quindi parti da dove costa meno: un canale, le persone che lo usano e un agente con un compito al suo interno. Si paga per persona e gli agenti non occupano un posto; <pricing>vedi i prezzi</pricing>. La guida a <conversations>lavorare con un agente in una conversazione</conversations> mostra ogni pulsante.",
+    "cta": "Richiedi un invito"
+  }
+}

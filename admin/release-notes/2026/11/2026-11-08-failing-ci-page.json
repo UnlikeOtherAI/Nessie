@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open failing CI from the Computers menu",
+  "changes": [
+    "Failing CI has its own page in Computers, with links to reported pull requests and GitHub reading status.",
+    "The computer dashboard and individual computer pages show machine readings and account allowances without a failing CI column."
+  ]
+}

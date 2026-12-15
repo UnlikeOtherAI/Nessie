@@ -6,7 +6,7 @@ import {
   type ScheduleMode,
   type TriggerFormState,
 } from './trigger-config'
-import { Switch } from '../../primitives/Switch'
+import { RollingStatusField } from './RollingStatusField'
 
 type ScheduledTriggerFieldsProps = {
   form: TriggerFormState
@@ -161,23 +161,8 @@ export const ScheduledTriggerFields = ({
             />
           </div>
 
-          <div className="flex items-start gap-3 md:col-span-2">
-            <Switch
-              checked={form.rollingStatus}
-              label={t('summary.rolling')}
-              onChange={(next) =>
-                setForm((current) => ({ ...current, rollingStatus: next }))
-              }
-            />
-            <div className="grid gap-0.5">
-              <span className="text-sm text-[color:var(--tx)]">
-                {t('summary.rolling')}
-              </span>
-              <span className="text-xs leading-4 text-[color:var(--tx3)]">
-                {t('fields.rollingHelp')}
-              </span>
-            </div>
-          </div>
+          <RollingStatusField checked={form.rollingStatus}
+            onChange={(rollingStatus) => setForm((current) => ({ ...current, rollingStatus }))} />
         </>
       )}
     </div>

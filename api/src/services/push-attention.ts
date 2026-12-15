@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { canReadSpace } from '@nessie/knowledge'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
@@ -7,6 +8,7 @@ type AttentionTransaction = Pick<
   Prisma.TransactionClient,
   | 'agent'
   | 'organizationMember'
+  | 'project'
   | 'projectMember'
   | 'knowledgeSpace'
   | 'agent'
@@ -40,7 +42,6 @@ const loadAgentAudience = async (
           },
         },
       },
-      ownerMembership: { select: { deactivatedAt: true } },
       ownerUserId: true,
       parentAgentId: true,
     },
@@ -48,7 +49,8 @@ const loadAgentAudience = async (
   if (!agent) return new Set()
 
   const visibleUserIds = new Set<string>()
-  if (agent.parentAgentId === null && agent.ownerMembership?.deactivatedAt === null && agent.ownerUserId) {
+  // Candidate only: alert disclosure and each recipient endpoint independently admit its original authority.
+  if (agent.parentAgentId === null && agent.ownerUserId) {
     visibleUserIds.add(agent.ownerUserId)
   }
   for (const binding of agent.bindings) {
@@ -192,6 +194,12 @@ export const createKnowledgePublicationAttention = async (
     },
   })
   if (!space) return
+  // A document is its space's team's, so only that team hears it was
+  // published (docs/standards/team-model.md).
+  const teamId = await resolveKnowledgeSpaceTeamId(tx, {
+    organizationId: input.organizationId,
+    spaceId: input.spaceId,
+  })
 
   await retireSupersededAttention(tx, {
     eventKey,
@@ -201,10 +209,16 @@ export const createKnowledgePublicationAttention = async (
   })
 
   const [members, projectMembers] = await Promise.all([
-    tx.organizationMember.findMany({
-      where: { organizationId: input.organizationId, deactivatedAt: null },
-      select: { userId: true },
-    }),
+    teamId
+      ? tx.organizationMember.findMany({
+        where: {
+          organizationId: input.organizationId,
+          deactivatedAt: null,
+          user: { teamMembers: { some: { teamId } } },
+        },
+        select: { userId: true },
+      })
+      : Promise.resolve([]),
     tx.projectMember.findMany({
       where: { projectId: input.projectId },
       select: { userId: true },
@@ -230,6 +244,11 @@ export const createKnowledgePublicationAttention = async (
       // `loadUserViewer` accepts as the unbound-tenant base entitlement. The
       // alert carries no page content; delivery re-reads the page through the
       // version disclosure predicate before anything is shown.
+      team: teamId ? {
+        teamId,
+        projectIds: new Set([space.projectId]),
+        agentIds: new Set(space.ownerAgentId ? [space.ownerAgentId] : []),
+      } : null,
       baseEntitled: true,
       bypass: false,
       organizationRole: null,

@@ -4,14 +4,13 @@
 // container, and the grid canvas re-reads a subset of them through
 // `getComputedStyle` each time `WorksheetCanvas` is constructed. The values
 // therefore have to be *resolved* colours, not `var(--tx)` indirections, so the
-// mapping reads the admin's tokens off the document element and hands over
-// literals.
+// mapping reads the pane's locally scoped Daylight tokens and hands over
+// literals. The surrounding app theme never supplies the workbook's colours.
 //
 // Two corrections the Spike C screenshots forced (decisions.md §"Spike C/D"):
 //
 //  1. `darkThemeVariables` does **not** exist in the published package. There
-//     is one mapping, and because it reads whichever admin theme is active it
-//     covers all eleven of them rather than the two the plan assumed.
+//     is one mapping; the pane supplies its fixed light theme scope.
 //  2. `--palette-common-black` is a **foreground** token, not a surface. Every
 //     toolbar icon is `currentColor` beneath it and `--black-04`/`--black-12`
 //     are `color-mix`es of it, so mapping it to a dark surface erased the whole
@@ -106,7 +105,7 @@ const ramp = (steps: Ramp) => ({
 })
 
 /**
- * Reads the admin's own tokens off `root` and returns every IronCalc theme
+ * Reads the locally scoped tokens off `root` and returns every IronCalc theme
  * variable as a resolved literal. Pure over its argument: the test drives it
  * with a jsdom element carrying a known token set.
  */

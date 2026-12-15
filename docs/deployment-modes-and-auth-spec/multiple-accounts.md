@@ -55,10 +55,18 @@ signed-in account's teams in one list.
   provider receives the standard value as-is. The pending intent carries
   `addAccount` (never beside a `targetTeam`), and its callback signs the new
   account in beside the current one. A cancelled or failed add leaves the
-  current account where it was; a completed one opens at `/channels`. When the
-  chooser picks an account that is already here, only the newest sign-in is
-  kept: the older named slot is revoked and cleared.
-- **Signing out** of one of several accounts continues as the next one. Its
+  current account where it was; a completed one opens at `/channels`.
+- **A sign-in never ends another sign-in.** When the provider's chooser picks
+  an account that is already here, or somebody signs in again on another
+  team's address, the earlier sign-in stays: a tab on another address may be
+  using it, and revoking it there sent people back through the sign-in pages.
+  Every list shows a person once (`distinctSignedInAccounts`,
+  `otherSignedInAccounts`). The earlier one ends when its own family does, or
+  when that person signs out.
+- **Signing out** of one of several accounts continues as the next one, and
+  ends every sign-in that person holds on this device (`endOtherSignInsOf`):
+  each is marked signed out and revoked by its own cookie, so none of them is
+  offered again as still signed in. Its
   push registrations are removed with its own bearer while it still has one,
   the next account is applied like any switch, and only then is the ended
   session revoked, by its own bearer in its own slot. Alone, it is the terminal
@@ -69,11 +77,65 @@ signed-in account's teams in one list.
   still lists is revoked again on the next read, and the mark is dropped once
   the server stops listing it.
 - **The sign-in screen** offers the accounts still signed in on this device
-  ("Continue as …") when the current one has ended, and
+  ("Continue as …") when the current one has ended. A tenant's own address
+  offers the same list, for the sign-ins that belong to its organisation, to
+  somebody signed out there
+  ([team hosts](../standards/team-hosts.md#sign-in-starts-on-the-address-a-person-opened)); and
   `/login?intent=add-account` adds an account where "+" cannot open a single
   SSO provider directly — several providers, or a local install's passwords.
 - **Only the current account is live.** Realtime, notifications and push follow
   it: the web push service worker renders pushes only for the active user, and
   the native shell re-registers its device for the account it switched to. A
   team host (`<team>.<org>.<base>`) switches teams within the current account;
-  opening another account's team host does not switch accounts yet.
+  opening a bare team host does not choose another account, and a signed-out
+  one waits for Continue before it uses a sign-in the browser holds. Homepage team links
+  carry the exact account selection through the canonical entry before opening
+  the tenant, including when neither origin has stored account selection.
+  An explicit browser team switch and a canonical sign-in return carry the
+  chosen sign-in to a new origin through a 60-second server-issued fragment
+  proof. Redemption requires that exact sign-in's existing HttpOnly API cookie
+  and live refresh family; it never selects an account by directory order or
+  an unsigned URL slot. A failed proof leaves destination content signed out
+  and prevents restoration of an unrelated account previously stored there.
+  See [team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins).
+- **Retrying a team authorization** after refusal or cancellation requires
+  another explicit action. The browser remembers only the provider and exact
+  organization/team in `sessionStorage`, separately from the pending PKCE
+  record. A later attempt for that same provider and target sends
+  `prompt=select_account`, allowing the person to leave a wrong provider account.
+  This changes provider presentation only: the original source bearer, cookie
+  slot, expected subject and exact team checks still govern admission. A
+  successful matching authorization clears the retry marker; an unrelated
+  target or provider does not inherit it. A stale or mismatched callback cannot
+  write it. Cancellation preserves the source session and does not relaunch
+  authorization, including after reload.
+- **Opening a selected team** has one waiting surface, the entry stage
+  (the team's name and picture and “Opening your team…” once a wait knows them;
+  [team hostnames](../standards/team-hosts.md#one-waiting-surface)),
+  from the static first paint in `index.html` through the provider callback on
+  `/login`, canonical entry, the incoming tenant handoff and the shell's own
+  loading state. The app stays unmounted until admission finishes. A known
+  incoming handoff hides Sign in while it is active; the existing 30-second
+  timeout still offers recovery. An exchange or switcher pick that answers a
+  verified `tenantHandoff` leaves for the team address directly, and the
+  redeemed proof's `tenantTeam` answers the destination's team read
+  ([team hosts](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins)).
+  A sign-in form carrying a team `return` is shown at once; only leaving for it
+  waits on its validation.
+- **Another tab's session change invalidates this tab's content immediately.**
+  The bearer in browser storage signals that a sign-in, account or team changed;
+  it is not a team grant. The receiving tab stops old-team reads and hides its
+  old selection while `GET /api/auth/me` verifies the replacement bearer. Only
+  that server response supplies the displayed team and reopens its content —
+  never the session snapshot, which another tab's bearer cannot match (it is
+  bound to the bearer, slot and origin it was read with). An account switch
+  replaces the snapshot with the new sign-in's own, and signing out clears it.
+  An expired replacement may make one refresh in its token-bound account slot;
+  an unavailable server leaves the old content hidden and retries. A late
+  old-team read or session mutation cannot republish after this fence. Tabs
+  using the same refresh-cookie slot therefore follow its verified successor
+  team, while every server read still applies the selected-team predicate.
+  A newly opened tab starts from the browser's current shared session; an
+  existing deep link does not silently switch teams from a resource ID. If
+  that session selects another team, the person must explicitly switch back
+  before the original team's private resource becomes available.

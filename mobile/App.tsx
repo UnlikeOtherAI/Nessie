@@ -1,13 +1,21 @@
+import { NativeDictation } from './src/components/NativeDictation'
+import { DictationPaletteProvider } from './src/components/DictationSurface'
+import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
+import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
+import { reportShellFailure } from './src/lib/error-reporting'
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
   Linking,
   Platform,
+  Share,
   View,
 } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import * as WebBrowser from 'expo-web-browser'
 import WebView from 'react-native-webview'
-import type { ShouldStartLoadRequest, WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes'
+import type { WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes'
 import {
   getAppIcon,
   isAppIconSwitchAvailable,
@@ -23,26 +31,54 @@ import {
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
+import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
-  DEFAULT_NATIVE_SHELL_PRESENTATION,
+  nativeShellPresentationFor,
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
-import { NativeShellFrame } from './src/components/NativeShellFrame'
+import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
+import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
+import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  ADMIN_URL,
-  CALL_JITSI_DOMAIN,
-} from './src/config'
+  chatPreviewEnabled, nativeChatCapabilities, nativeChatPalette, sendNativeStack, useNativeChatPreview,
+} from './src/components/NativeChatPreview'
+import {
+  isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
+  parseNativeStackMessage,
+} from './src/lib/native-stack'
+import { parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
+import {
+  nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
+  updateNativeMorePalette, useSharedSessionReady,
+} from './src/components/NativeChannelsHome'
+import { NATIVE_MORE_TAB_INDEX } from './src/lib/compact-native-tab-navigation'
+import { navigationTabIndex } from './src/lib/navigation-tabs'
+import {
+  recallNativeTabs, recallNativeTheme, rememberNativeTabs, rememberNativeTheme,
+} from './src/lib/native-theme-memory'
+import { NativeShellFrame } from './src/components/NativeShellFrame'
+import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
+import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
-import { openAllowedCallExternalUrl, webViewNavigationDisposition } from './src/lib/call-external-url'
-import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
+import { openAllowedCallExternalUrl } from './src/lib/call-external-url'
+import { isConnectorAuthorizationUrl, openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
   createNativeExternalAuthDeliveryQueue,
+  externalAuthErrorResult,
+  externalAuthSessionCallbackUrl,
   flushNativeExternalAuthDelivery,
+  isNativeAuthCallbackUrl,
 } from './src/lib/external-auth-delivery'
 import { completeExternalAuth } from './src/lib/external-auth-session'
+import { createWebViewLinkNavigation } from './src/lib/webview-link-navigation'
+import { adminDocumentUrl } from './src/lib/variant-identity'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
+import {
+  createNativeFileExporter, fileExportResultScript, isFileExportMessage, isNativeFileExportSource,
+} from './src/lib/native-file-export'
+import { createNativeExportFile, isNativeFileExportAvailable } from './src/lib/native-file-storage'
 import { requestNativeAvatarRefresh } from './src/lib/native-avatar-source'
 import { shouldInstallNativeBackHandler } from './src/lib/native-phone-navigation'
 import { useNativePushNavigation } from './src/lib/native-push-navigation'
@@ -63,9 +99,10 @@ import {
   type LastKnownScreen,
 } from './src/lib/native-shell-layout'
 import type { NativeShellMessage } from './src/lib/native-shell-message'
+import { handleDictationMessage } from './src/lib/local-dictation'
 import { handleNativeShellMessage } from './src/lib/native-shell-message-handler'
 import { applyNativeTabIndexChange } from './src/lib/native-tab-index-change'
-import { nativeVoiceCallStateScript } from './src/lib/native-voice-call'
+import { nativeVoiceCallStateScript, nativeVoiceStartRefused, type VoicePage } from './src/lib/native-voice-call'
 import { createNativeWebviewActions } from './src/lib/native-webview-actions'
 import {
   dismissNativeNotificationCards,
@@ -75,23 +112,37 @@ import {
   subscribeToPushTokenChanges,
   type NativePushRegistration,
 } from './src/lib/push-notifications'
-import { tabIndexForSection } from './src/lib/tabs'
+import { tabIndexForSection, TABS } from './src/lib/tabs'
 import { useDirectAndroidUpdate } from './src/lib/use-direct-android-update'
 import { useNativeBootRecovery } from './src/lib/use-native-boot-recovery'
+import { isCancelledNativeLoad, isMainDocumentHttpError } from './src/lib/native-load-recovery'
 import { useNativePhoneBack } from './src/lib/use-native-phone-back'
+import { useNativeKelpie } from './src/lib/use-native-kelpie'
 import { useNativeShellDisplay } from './src/lib/use-native-shell-display'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
+const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
+const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
 const Shell = (): React.JSX.Element => {
-  const { copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale } = useNativeLocale()
+  const {
+    locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale,
+  } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, nativeLocaleReady)
   const webRef = useRef<WebView>(null)
   const blurTargetRef = useRef<View>(null)
   const display = useNativeShellDisplay()
-  const { insets, nativeFormFactor } = display
+  const { duoLayout, insets, nativeFormFactor } = display
+  const sideTabs = duoLayout !== null
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
+  const [navigationTabs, setNavigationTabs] = useState(TABS)
+  // Bridge messages and native reorder events can arrive before React commits the next render.
+  const tabsRef = useRef(TABS)
+  const applyNavigationTabs = (tabs: typeof TABS) => {
+    tabsRef.current = tabs
+    setNavigationTabs(tabs)
+  }
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   // The shell's last-known picture of what the WebView is showing, built
   // entirely from `nessie:screen` messages (native-shell-message-handler.ts)
@@ -100,6 +151,7 @@ const Shell = (): React.JSX.Element => {
   // bookkeeping (boot recovery, notification/push registration), which is a
   // separate concern from tab selection and root-ness.
   const [lastKnownScreen, setLastKnownScreen] = useState<LastKnownScreen>(DEFAULT_LAST_KNOWN_SCREEN)
+  const screenRef = useRef(DEFAULT_LAST_KNOWN_SCREEN)
   // What the native navigation bar shows, and what it is moving between: a
   // descriptor per layer, because a transition needs both ends of it. Empty
   // until the first `nessie:screen-bar` of a cold start arrives, which is why
@@ -114,13 +166,17 @@ const Shell = (): React.JSX.Element => {
   const screenActiveRef = useRef(false)
   const [presentation, dispatchPresentation] = useReducer(
     reduceNativeShellPresentation,
-    DEFAULT_NATIVE_SHELL_PRESENTATION,
+    APP_VARIANT.chrome,
+    nativeShellPresentationFor,
   )
   const [dismissCreationMenuVersion, dismissNativeMenus] = useReducer(
     (version: number) => version + 1,
     0,
   )
+  const [nativeMoreOpen, setNativeMoreOpen] = useState(false)
+  const [statusInkRevision, refreshStatusInk] = useReducer((revision: number) => revision + 1, 0)
   const currentPathRef = useRef<string | null>(null)
+  const loadingUrl = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
   const nativeAppForeground = useRef(AppState.currentState === 'active')
   const nativePushRegistration = useRef<NativePushRegistration | null>(null)
@@ -130,18 +186,67 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const sharedSessionReady = useSharedSessionReady()
+  const teamPicker = useNativeTeamPicker(runScript)
+  const morePalette = useMemo(() => nativeChatPalette(presentation, 0, nativeLocale), [presentation, nativeLocale])
+  useEffect(() => {
+    if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
+  }, [morePalette])
+  const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk, nativeFormFactor)
+  const nativeStack = chatPreview.stackActive()
+  const padStack = nativeStack && nativeFormFactor === 'ipad'
+  const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
+  useEffect(() => {
+    if (nativeStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
+  }, [nativeStack, stackOverlay])
+  useEffect(() => {
+    if (padStack) {
+      sendNativeStack(nativeStackSections(
+        navigationTabs, index, { section: lastKnownScreen.section, path: currentPath },
+        presentation.attentionBadges, nativeCopy, presentation.creationOffersTicket,
+      ))
+    }
+  }, [currentPath, index, lastKnownScreen.section, nativeCopy, navigationTabs, padStack,
+    presentation.attentionBadges, presentation.creationOffersTicket])
+  useEffect(() => {
+    if (!nativeChannelsHomeEnabled) return
+    let active = true
+    void recallNativeTheme().then(message => {
+      if (active && message && !currentPathRef.current) dispatchPresentation(message)
+    })
+    void recallNativeTabs().then(tabs => {
+      if (active && tabs && tabsRef.current === TABS) applyNavigationTabs(tabs)
+    })
+    return () => { active = false }
+  }, [])
+  const kelpie = useNativeKelpie(ADMIN_URL, runScript)
+  const fileExporter = useMemo(() => createNativeFileExporter(
+    createNativeExportFile,
+    (result) => runScript(fileExportResultScript(result)),
+  ), [runScript])
+  useEffect(() => () => fileExporter.retire(), [fileExporter])
+  const linkSharer = useMemo(() => createNativeLinkSharer(async message => {
+    const result = await Share.share(nativeLinkShareContent(message, Platform.OS))
+    return result.action === Share.dismissedAction ? 'dismissed' : 'opened'
+  }, (id, outcome) => runScript(linkShareResultScript(id, outcome))), [runScript])
+  useEffect(() => () => linkSharer.retire(), [linkSharer])
+
+  const voicePage = useRef<VoicePage | null>(null)
+  const publishVoiceState = useCallback((state: ReturnType<typeof getActiveNativeVoiceCallState>) => {
+    const page = voicePage.current
+    if (!page) return
+    const script = nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin)
+    if (script) runScript(script)
+  }, [runScript])
 
   // The call is native and survives a JS reload; the event stream does not.
   // Republishing the live state on every load is what stops a reload leaving
   // the admin blind while a call is running.
   useEffect(() => {
     if (!isNativeVoiceCallAvailable()) return undefined
-    runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
-    const subscription = addNativeVoiceCallStateListener((state) => {
-      runScript(nativeVoiceCallStateScript(state))
-    })
+    const subscription = addNativeVoiceCallStateListener(publishVoiceState)
     return () => subscription?.remove()
-  }, [runScript])
+  }, [publishVoiceState])
 
   // Held in state so every later page load is told the icon in effect through
   // the shell info, not only the page that asked for the change.
@@ -160,6 +265,7 @@ const Shell = (): React.JSX.Element => {
   }, [runScript])
 
   const bootRecovery = useNativeBootRecovery(currentPathRef)
+  const connectionRecoveryVisible = bootRecovery.loadState === 'unavailable' || bootRecovery.loadState === 'retrying'
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
@@ -182,19 +288,26 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
+      channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
+      ...nativeChatCapabilities(nativeFormFactor),
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
       formFactor: nativeFormFactor,
+      sideTabs,
       pendingPushPath,
       platform: Platform.OS,
       voiceCall: isNativeVoiceCallAvailable(),
+      connectorAuthorizationAcknowledgement: true,
+      fileExport: isNativeFileExportAvailable(),
+      authCallbackUrl: AUTH_CALLBACK_URL,
+      app: APP_VARIANT.id,
     }))
-  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
+  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
-      const url = new URL(bootRecovery.reloadPath ?? '/', ADMIN_URL)
+      const url = adminDocumentUrl(ADMIN_URL, bootRecovery.reloadPath ?? '/')
       url.searchParams.set('__boot', String(bootRecovery.reloadNonce))
       return url.toString()
     })()
@@ -284,12 +397,41 @@ const Shell = (): React.JSX.Element => {
   const nativeActions = useMemo(() => createNativeWebviewActions(runScript), [runScript])
   const onScreenBarTransitionEnd = useCallback(() => dispatchScreenBar({ kind: 'transition-end' }), [])
 
-  const runExternalAuth = async (authorizeUrl: string, state?: string): Promise<void> => {
-    const terminal = await completeExternalAuth(authorizeUrl, state)
+  // A sign-in return the operating system opens the app with outside the
+  // auth session: Android restarts the app behind Custom Tabs under memory
+  // pressure, and the page still holds the sign-in it launched. The admin
+  // drops a callback it has already completed, so a second copy of one the
+  // session also returned is harmless.
+  useEffect(() => {
+    const receive = (url: string | null): void => {
+      if (!url || !(isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)
+        || isNativeAuthCallbackUrl(url, CONSENT_CALLBACK_URL) || parseNativeHostedLink(url, LINK_APP))) return
+      externalAuthDeliveries.current.enqueue(url)
+      flushExternalAuthDelivery()
+    }
+    void Linking.getInitialURL().then(receive).catch(() => undefined)
+    const subscription = Linking.addEventListener('url', ({ url }) => receive(url))
+    return () => subscription.remove()
+  }, [flushExternalAuthDelivery])
+
+  const runExternalAuth = async (authorizeUrl: string, state?: string, requestedCallback?: unknown): Promise<void> => {
+    if (requestedCallback === CONSENT_CALLBACK_URL) {
+      const terminal = isConnectorAuthorizationUrl(authorizeUrl)
+        ? await completeExternalAuth(authorizeUrl, CONSENT_CALLBACK_URL, state, true)
+        : externalAuthErrorResult(CONSENT_CALLBACK_URL, state)
+      externalAuthDeliveries.current.enqueue(terminal.callbackUrl)
+      flushExternalAuthDelivery()
+      return
+    }
+    const callbackUrl = externalAuthSessionCallbackUrl(requestedCallback, AUTH_CALLBACK_URL)
+    const terminal = callbackUrl
+      ? await completeExternalAuth(authorizeUrl, callbackUrl, state)
+      : externalAuthErrorResult(AUTH_CALLBACK_URL, state)
     externalAuthDeliveries.current.enqueue(terminal.callbackUrl)
     flushExternalAuthDelivery()
   }
 
+  const dictationDocument = useRef(0)
   const onMessage = (event: WebViewMessageEvent): void => {
     let msg: NativeShellMessage
     try {
@@ -297,23 +439,101 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg?.type === 'nessie:team-picker') {
+      teamPicker.receive(msg, event.nativeEvent.url)
+      return
+    }
+    if (msg?.type === 'nessie:menu-column' || msg?.type === 'nessie:channel-panel') {
+      chatPreview.receiveColumn(msg, event.nativeEvent.url)
+      return
+    }
+    if (msg?.type === 'nessie:chat-preview') {
+      chatPreview.receive(msg, event.nativeEvent.url)
+      return
+    }
+    if (chatPreview.stackActive() && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+      // The navigation stack hears the page's layer changes and bars in the order they came.
+      const layer = parseNativeStackMessage(msg)
+      if (layer) {
+        sendNativeStack(layer)
+        return
+      }
+      const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
+      if (bar?.layerKey) {
+        const splitStack = nativeFormFactor === 'ipad' || nativeFormFactor === 'large-phone-landscape'
+        const slots = !splitStack ? undefined
+          : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
+        sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
+          bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth, slots) : null })
+      }
+    }
+    if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
+      if (!isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
+      if (msg.type === 'nessie:voice-call-observe') {
+        voicePage.current = msg.ownerKey && msg.generation
+          ? { ownerKey: msg.ownerKey, generation: msg.generation } : null
+        publishVoiceState(getActiveNativeVoiceCallState())
+        return
+      }
+      const page = voicePage.current
+      if (!page || msg.ownerKey !== page.ownerKey || msg.generation !== page.generation) return
+    }
+    if (msg.type === 'nessie:external-auth' && msg.callbackUrl === CONSENT_CALLBACK_URL
+      && !isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
+    if (kelpie.receive(msg, event.nativeEvent.url)) return
+    const shareId = linkShareRequestId(msg, event.nativeEvent.url, ADMIN_URL)
+    if (shareId) {
+      const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
+      if (linkShare) void linkSharer.receive(linkShare)
+      else runScript(linkShareResultScript(shareId, 'failed'))
+      return
+    }
+    if (msg.type === 'nessie:dictation') {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+        const document = dictationDocument.current
+        void handleDictationMessage(msg, (script) => {
+          if (dictationDocument.current === document) runScript(script)
+        })
+      }
+      return
+    }
     receiveNativeLocale(msg)
+    if (isFileExportMessage(msg)) {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) void fileExporter.receive(msg)
+      return
+    }
     if (msg.type === 'nessie:full-refresh') {
       bootRecovery.fullRefreshWebView()
       return
     }
     handleNativeShellMessage(msg, {
+      tabs: tabsRef.current,
+      setTabs: (tabs) => {
+        rememberNativeTabs(tabs)
+        applyNavigationTabs(tabs)
+      },
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
       acknowledgePushPath,
       currentPathRef,
       dismissNativeMenus,
       dismissNotifications: () => void dismissNativeNotificationCards().catch(() => undefined),
-      dispatchPresentation,
+      dispatchPresentation: (message) => {
+        rememberNativeTheme(message)
+        dispatchPresentation(message)
+      },
       ensureNativePushRegistration,
       flushExternalAuthDelivery,
-      lastKnownScreen,
+      lastKnownScreen: screenRef.current,
       markBooted: bootRecovery.markBooted,
+      noteEntryReady: bootRecovery.noteEntryReady,
       noteBackState: phoneBack.noteBackState,
+      noteTransientMenu: active => {
+        phoneBack.noteTransientMenu(active)
+        if ((chatPreviewEnabled || chatPreview.stackActive())
+          && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+          chatPreview.setWebMenuOpen(active && !msg.nativePicker)
+        }
+      },
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
         url,
         (targetUrl) => Linking.openURL(targetUrl),
@@ -325,24 +545,63 @@ const Shell = (): React.JSX.Element => {
       ),
       reconcileNativeAttention: async (total) => reconcileNativeAttentionPresentation(total),
       replayPendingPushPath,
-      endNativeVoiceCall: () => void endNativeVoiceCall().catch(() => undefined),
+      endNativeVoiceCall: () => void endNativeVoiceCall(msg.ownerKey!).catch(() => undefined),
       runExternalAuth,
       runScript,
       setAppIcon: changeAppIcon,
-      setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted).catch(() => undefined),
-      startNativeVoiceCall: (provisioning) => void startNativeVoiceCall(provisioning)
-        .catch(() => undefined),
+      setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted, msg.ownerKey!).catch(() => undefined),
+      startNativeVoiceCall: (provisioning) => {
+        const page = voicePage.current
+        if (!page) return
+        void startNativeVoiceCall({ ...provisioning, ownerKey: page.ownerKey }).catch(() => {
+          // A late rejection belongs only to the document that placed this call.
+          const state = nativeVoiceStartRefused(page.ownerKey, getActiveNativeVoiceCallState())
+          runScript(nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin))
+        })
+      },
       screenActiveRef,
       setCurrentPath,
       setIndex,
-      setLastKnownScreen,
+      setLastKnownScreen: screen => {
+        screenRef.current = screen
+        setLastKnownScreen(screen)
+      },
       setScreenBar: (message) => dispatchScreenBar({ message, kind: 'bar' }),
       startScreenBarTransition: (transition) => dispatchScreenBar({ kind: 'transition', transition }),
       triggerHaptic,
     })
   }
 
-  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+  // The More sheet opens a section, or reorders them; the tab bar follows the order.
+  const moreActions = useRef<{ select: (id: string) => void; order: (ids: string[]) => void } | null>(null)
+  moreActions.current = {
+    select: (id) => {
+      const next = navigationTabs.findIndex(tab => tab.key === id)
+      if (next >= 0) onIndexChange(next)
+    },
+    order: (ids) => {
+      const ordered = ids.flatMap(id => navigationTabs.filter(tab => tab.key === id))
+      const rest = navigationTabs.filter(tab => !ids.includes(tab.key))
+      const next = [...ordered, ...rest]
+      const current = navigationTabs[index]?.key
+      rememberNativeTabs(next)
+      applyNavigationTabs(next)
+      setIndex(Math.max(0, next.findIndex(tab => tab.key === current)))
+    },
+  }
+  useEffect(() => onNativeMore(event => {
+    if (event.type === 'select') moreActions.current?.select(event.id)
+    else if (event.type === 'order') moreActions.current?.order(event.ids)
+    else setNativeMoreOpen(event.visible)
+  }), [])
+
+  const onIndexChange = (next: number): void => {
+    // A tab the person chose replaces the stack; the one they are on returns it to its list.
+    if (nativeStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
+    changeTabIndex(next)
+  }
+  const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
+    tabs: navigationTabs,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
     dismissNativeMenus,
@@ -354,46 +613,114 @@ const Shell = (): React.JSX.Element => {
     setIndex,
   })
 
-  const onShouldStartLoadWithRequest = (request: ShouldStartLoadRequest): boolean => {
-    const disposition = webViewNavigationDisposition(request, {
-      adminUrl: ADMIN_URL,
-      jitsiDomain: CALL_JITSI_DOMAIN,
-    })
-    if (disposition === 'externalize') {
-      openAllowedCallExternalUrl(
-        request.url,
-        { jitsiDomain: CALL_JITSI_DOMAIN },
-        (targetUrl) => Linking.openURL(targetUrl),
-      )
-    } else if (disposition === 'block') {
-      console.warn('[mobile] blocked top-level WebView navigation outside Nessie')
-    }
-    return disposition === 'allow'
-  }
+  const linkNavigation = createWebViewLinkNavigation({
+    adminUrl: ADMIN_URL,
+    jitsiDomain: CALL_JITSI_DOMAIN,
+    openSystemUrl: (targetUrl) => Linking.openURL(targetUrl),
+    openInAppBrowser: (targetUrl) => WebBrowser.openBrowserAsync(targetUrl),
+    loadInShell: (targetUrl) => runScript(`window.location.assign(${JSON.stringify(targetUrl)})`),
+  })
 
+  // An iPad has no tab bar over the stack; its screens end at the window's own floor.
+  const landscapeRail = nativeFormFactor === 'large-phone-landscape' && sideTabs
+  const stackBottom = display.keyboardOpen || padStack || landscapeRail
+    ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
+  /** What the iPad's own column asks of the shell. */
+  const onStackShell = (id: string, value: string): void => {
+    if (id === 'section') {
+      const next = navigationTabs.findIndex(tab => tab.key === value)
+      // The section the page already stands in only shows its list again; nothing navigates.
+      const standing = navigationTabs[navigationTabIndex(navigationTabs, lastKnownScreen.section, currentPath)]?.key
+      if (next >= 0 && !(next === index && standing === value)) onIndexChange(next)
+    } else if (id === 'create' && isNativeCreationAction(value)) nativeActions.createFromNativeMenu(value)
+  }
   return (
-    <NativeShellFrame blurTargetRef={blurTargetRef} currentPath={currentPath}
+    <>
+    <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      nativeStack={nativeStack ? {
+        top: chatPreview.stackTop,
+        render: (theme, creationClearance) => chatPreview.renderStack(
+          theme, stackBottom, creationClearance, onStackShell,
+        ),
+      } : undefined}
+      recovery={connectionRecoveryVisible ? (
+        <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
+          presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
+      ) : null}
+      onMore={nativeMoreEnabled ? () => presentNativeMore(
+        navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
+      ) : undefined}
+      renderNativeHome={!nativeStack && chatPreview.homeShowing
+        && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
+        && !connectionRecoveryVisible
+        && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
+        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), creationClearance) : null}
+      nativeChannelsRoot={chatPreview.nativeChannelsRoot}
+      statusInkRevision={statusInkRevision}
+      creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
+      renderNativeChat={(theme, stack, header) => chatPreview.render(
+        display.keyboardOpen ? 0 : Platform.OS === 'android'
+          ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
+          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
+      )}
+      renderNativeSheets={chatPreview.renderSheets}
+      navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
+      connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
+      entryReady={bootRecovery.entryReady}
+      initialLoadPending={bootRecovery.initialLoadPending}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView
+        <MobileAdminWebView chatActive={nativeStack
+          ? chatPreview.stackTop.kind !== 'web' && chatPreview.stackTop.kind !== 'none' : chatPreview.coversWeb}
+          nativeStack={nativeStack}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
           formFactor={nativeFormFactor}
-          initialPushPathResolved={initialPushPathResolved}
+          sideTabs={sideTabs}
+          initialPushPathResolved={sharedSessionReady && initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
-          onError={bootRecovery.recoverBlankWebView}
-          onHttpError={bootRecovery.recoverBlankWebView}
-          onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
-          onLoadStart={() => {
+          onCacheFailure={bootRecovery.noteLoadFailure}
+          onCachePreparing={bootRecovery.noteDocumentPreparing}
+          onError={(event) => {
+            if (!isCancelledNativeLoad(event.nativeEvent.code)) {
+              reportShellFailure(new Error(event.nativeEvent.description), 'webview.load')
+              bootRecovery.noteLoadFailure()
+            }
+          }}
+          onHttpError={(event) => {
+            reportShellFailure(new Error(`WebView HTTP ${event.nativeEvent.statusCode}`), 'webview.http')
+            if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
+          }}
+          onLoadEnd={() => {
+            teamPicker.documentReady(loadingUrl.current ?? sourceUri)
+            chatPreview.documentReady(loadingUrl.current ?? sourceUri)
+            void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
+            flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
+          }}
+          onLoadStart={(url) => {
+            teamPicker.retire()
+            chatPreview.retire()
+            voicePage.current = null
+            dictationDocument.current += 1
+            kelpie.retire()
+            fileExporter.retire()
+            linkSharer.retire()
+            loadingUrl.current = url
+            phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })
             bootRecovery.noteLoadStart()
           }}
           onMessage={onMessage}
-          onRenderProcessGone={bootRecovery.remountWebView}
-          onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          onRenderProcessGone={() => {
+            teamPicker.retire()
+            reportShellFailure(new Error('WebView process terminated'), 'webview.process')
+            kelpie.retire(); bootRecovery.remountWebView()
+          }}
+          onOpenWindow={linkNavigation.onOpenWindow}
+          onShouldStartLoadWithRequest={linkNavigation.onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
           platform={Platform.OS}
           pushSurfaceClientId={pushSurfaceClientId.current}
@@ -403,6 +730,11 @@ const Shell = (): React.JSX.Element => {
           webviewKey={bootRecovery.webviewKey}
         />
     </NativeShellFrame>
+    {teamPicker.render(presentation, nativeLocale)}
+    <DictationPaletteProvider palette={presentation.chatColors}>
+      <NativeDictation />
+    </DictationPaletteProvider>
+    </>
   )
 }
 

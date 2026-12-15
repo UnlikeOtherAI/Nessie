@@ -1,5 +1,15 @@
 # Configuration reference
 
+The optional first-party Site agent pilot uses
+`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`, forwarded by production Compose's
+API `env_file`. It must name the source team's existing installation with the
+exact canonical admin origin. See [Site Agent Toolbox](../site-agent-toolbox.md)
+for the required UOA/Ledger authority, teaching and current-page boundaries.
+Standalone installations use the same canonical admin origin without the pilot
+variable. Their dedicated frame document is origin-gated by the admin Nginx
+`auth_request`; the API image includes the built standalone script through its
+`@nessie/site-agent-browser` workspace dependency.
+
 Chapter of [deployment.md](../deployment.md). Config layering and the full environment-variable table: Google scopes and Meet, graceful shutdown and health probes, object storage, agent email, connected mailboxes, the MCP secret store.
 
 ## Configuration reference
@@ -10,24 +20,40 @@ production settings:
 
 | Setting | Where | Value |
 |---------|-------|-------|
+| Personal Kelpie gateway | `KELPIE_CONNECT_RESOURCE` | Exact HTTPS resource URL, normally `https://api.nessie.works/api/kelpie/connect`. Unset disables new WebSocket connections. UOA must allow the identical resource and the registered native Kelpie app must grant `kelpie.connect`; existing native clients need one fresh hosted sign-in. Existing UOA signer/domain credentials and the at-rest encryption ring are required. See [Kelpie connectivity](../standards/kelpie-connectivity.md). |
 | Mode | `NESSIE_MODE` | `selfHosted` (disables dev login, requires CORS allowlist) |
 | DeepCRM MCP endpoint | `NESSIE_DEEPCRM_MCP_URL` | Optional instance-level endpoint for a separately installed DeepCRM service; defaults to `https://api.deepcrm.live/mcp`. Set before `seed:connectors` to a credential-free HTTPS URL ending in `/mcp`, with no query or fragment. The MCP SSRF guard also requires a public address, so local/LAN-only installations are not yet supported. Clients reaches it with each reader's own UOA sign-in, so a URL change needs no reconnection. This is a trusted operator setting, never a request field. |
-| DeepCRM app key | `DEEPCRM_MCP_APP_KEY` | Optional. The `dck_` key that DeepCRM's operator issued to this Nessie (`scripts/generate-app-key.mjs nessie`, registered in DeepCRM's `DEEPCRM_APPS` with this instance's JWKS URL, issuer and UOA domain). With it and the UOA signer settings, Clients reaches DeepCRM as each signed-in person, with nothing to connect. UOA also needs a confidential-delegation mapping from this instance's UOA domain and product `nessie` to the DeepCRM origin with scope `ai.invoke`. Without the key, Clients says DeepCRM is not set up. A malformed key, or one reused from another secret, stops startup. |
+| DeepCRM app key | `DEEPCRM_MCP_APP_KEY` | Optional. The `dck_` key that DeepCRM's operator issued to this Nessie (`scripts/generate-app-key.mjs nessie`, registered in DeepCRM's `DEEPCRM_APPS` with this instance's JWKS URL, issuer and UOA domain). The production `nessie` registry entry also grants only `subjectTools: ["crm_consent_set"]` for public newsletter and contact-form consent writes; a matching key without that grant still receives HTTP 401 for those writes. With the key and UOA signer settings, Clients reaches DeepCRM as each signed-in person, with nothing to connect. UOA also needs a confidential-delegation mapping from this instance's UOA domain and product `nessie` to the DeepCRM origin with scope `ai.invoke`. Without the key, Clients says DeepCRM is not set up. A malformed key, or one reused from another secret, stops startup. |
+| MCP alias origins | `NESSIE_MCP_ALIAS_ORIGINS` | Optional. Other origins that serve the MCP endpoint at `/mcp` by proxying it to this API; production sets `https://nessie.works`, whose web container passes `/mcp`, `/mcp/server-card` and `/.well-known/oauth-protected-resource[/mcp]` to `nessie-api` (`infrastructure/docker/web-nginx.conf`). A request arriving through a listed origin gets that origin back as the protected resource, in the metadata and in the 401 challenge, and sign-in accepts `<origin>/mcp` as the `resource`; MCP clients refuse metadata naming any other address than the one they were given (RFC 9728 §3.3), which is why this is a proxy and not a redirect. Comma-separated bare origins, parsed as strictly as `NESSIE_LANDING_ORIGIN`. Only listed origins are ever named back, so a forged `Host` cannot steer it. Unset: the API's own origin only. |
+| Glama ownership claim | `NESSIE_GLAMA_CLAIM` | Optional. The `glama_claim_…` token from Glama's claim panel; the API serves it at `/.well-known/glama.json` as Glama's connector schema describes, proving which Glama account runs this API host, and answers 404 there while it is unset. A setting and not a file in the code, so a self-hosted install never publishes Nessie Cloud's claim. Public by nature and bound to the claiming Glama account; production sets it in `docker-compose.prod.yml` and it must stay published ([MCP directory submissions](../mcp-directory-submissions.md#glama)). |
+| OpenAI plugin domain token | `NESSIE_OPENAI_APPS_CHALLENGE` | Optional. The token OpenAI's plugin portal shows when it verifies the MCP host; the API serves it verbatim as plain text at `/.well-known/openai-apps-challenge`, and answers 404 there while it is unset. Public by nature: it proves who runs the host, it unlocks nothing. Printable ASCII, no spaces. |
+| Memory service | `NESSIE_REMEMBER_URL`, `NESSIE_REMEMBER_SECRET` | The whole pairing with the remember.ninja service agents learn through. `NESSIE_REMEMBER_URL` is its HTTPS origin and the one switch, pinned to `https://api.remember.ninja` in `docker-compose.prod.yml` on the API and the worker. `NESSIE_REMEMBER_SECRET` is the secret the two services share (32–128 URL-safe characters; Remember holds it as `RN_LEARNING_SECRET`), installed on deploy from the Actions secret of the same name. Unset address: this Nessie has no memory service. Set address with a missing or malformed secret or `NESSIE_API_PUBLIC_URL`: the API and the worker do not start, naming the variable. Nothing is granted in UnlikeOtherAI and nothing is stored per person; the deploy verifies the pairing after rollout. Trusted operator settings, never a request field. See [agent memories](../standards/agent-memories.md#pairing). |
+| Local memory service transport | `NESSIE_REMEMBER_LOCAL_PIPE`, `NESSIE_REMEMBER_LOCAL_CA_FILE` | Optional on Windows with `NODE_ENV=development`. Set the relay suffix and the local drive path of the Remember TLS CA certificate together on the API and worker. See [same-machine development pairing](../standards/agent-memories.md#same-machine-development-pairing). |
 | DB URL | `DATABASE_URL` / `NESSIE_DB_URL` | `postgresql://nessie:***@nessie-postgres:5432/nessie` |
-| DB pool size | `NESSIE_DB_POOL_MAX`, `NESSIE_DB_POOL_MIN` | optional; per-process Postgres pool bounds, default `10` / `2`. One API replica opens `poolMax` Prisma connections + `poolMax` on the shared `pg.Pool` (realtime fan-out, memory capture and thought search all use that one pool) + 1 dedicated LISTEN client — `poolMax * 2 + 1`, i.e. 21 by default. Multiply by replica count and keep the total under Postgres `max_connections`; lower `poolMax` before adding replicas rather than after exhausting connections. |
+| DB pool size | `NESSIE_DB_POOL_MAX`, `NESSIE_DB_POOL_MIN` | optional; per-process Postgres pool bounds, default `10` / `2`; production sets `10` explicitly on the API and worker. One API replica opens `poolMax` Prisma connections + `poolMax` on the shared `pg.Pool` (realtime fan-out, memory capture and thought search all use that one pool) + 2 dedicated LISTEN clients (realtime, local inference) — `poolMax * 2 + 2`, i.e. 22 by default; the worker `poolMax * 2 + 1`. Multiply by replica count, count the blue-green swap's second API replica, and keep the total under Postgres `max_connections`; lower `poolMax` before adding replicas rather than after exhausting connections. Production's sum: [request timing](request-timing.md#connection-pool-size). |
+| Slow-query log | `NESSIE_DB_SLOW_QUERY_MS` | optional; default `250`, `0` turns it off. API and worker log each Prisma operation at or over it as `[db.slow-query]` with model, operation, duration and route pattern — never arguments. See [request timing](request-timing.md#slow-query-log), which also documents the `Server-Timing` header. |
+| Slow-request log | `NESSIE_SLOW_REQUEST_MS` | optional; default `500`, `0` turns it off. The API logs each request at or over it as `[request.slow]` with its route pattern, each UOA call (path shape, offset, duration, status and UOA's own queue and total time) and the database operations that took the most time: never a URL, argument or identifier. See [request timing](request-timing.md#slow-request-log). |
 | API bind port | `NESSIE_API_PORT`, `PORT` | `NESSIE_API_PORT` wins and is what production pins (the API container's internal `5554`). `PORT` is a lower-precedence fallback for runtimes that choose the port for you (Cloud Run, Heroku, Fly) and inject nothing else; unset, both fall back to `5454`. |
 | Shutdown deadline | `NESSIE_SHUTDOWN_TIMEOUT_MS` | optional; default `25000`. Hard ceiling on the API's and gateway's graceful drain — see "Graceful shutdown and health probes" below. Keep it under the orchestrator's own grace period (`terminationGracePeriodSeconds`, `docker stop -t`) or the runtime SIGKILLs first and the drain buys nothing. |
-| CORS | `NESSIE_CORS_ORIGINS` | `https://app.nessie.works,https://nessie.unlikeotherai.com` (Tauri origins are allowed in code: `tauri://localhost`, `http://tauri.localhost`) |
+| Worker run concurrency | `NESSIE_WORKER_RUN_CONCURRENCY` | optional, worker only; default `4`. How many agent runs (`run.execute`) and engagement decisions (`orchestrate.decide`) one worker process holds at once; every other queue topic runs one job at a time per subscription. Each held run keeps its own queue lease, drain signal and settle, and they share the worker's pool, so raise `NESSIE_DB_POOL_MAX` with it. A value that is not a positive integer stops the worker at startup. The worker's queue claims are woken by Postgres notifications on one extra dedicated `LISTEN` connection (`nessie_queue`, `nessie_local_inference`), not by polling — see [work durability](../standards/horizontal-scaling/work-durability.md#a-queue-consumer-claims-because-it-was-told-never-on-a-clock). |
+| Worker ↔ API internal channel | `NESSIE_API_INTERNAL_ORIGINS`, `NESSIE_INTERNAL_SERVICE_SECRET` | Required for a standalone worker; the worker refuses to start without them. `NESSIE_API_INTERNAL_ORIGINS` is a comma list of in-network API origins, one per replica (production: `http://nessie-api:5554`, the alias every replica carries on the db network; never the bare `api`, which collides on the shared network), parsed as strictly as `NESSIE_LANDING_ORIGIN`; the worker holds one WebSocket to each, on which local-model reply frames reach it without touching Postgres. `NESSIE_INTERNAL_SERVICE_SECRET` (at least 32 characters, the same value on the API and worker containers, never logged) is the bearer on that upgrade. The API reads the same secret to admit the worker; without it the channel answers 401 to every upgrade. The API's embedded local-mode worker uses the API's in-process relay and needs neither. Production sets both in `docker-compose.prod.yml` from the host `.env`; `redeploy.sh` runs `ensure-internal-service-secret.sh` before migrations, which generates `NESSIE_INTERNAL_SERVICE_SECRET` there once when it is missing, keeps a configured one and fails the deploy on one shorter than 32 characters, never printing the value. Origins without a secret, or a shorter secret, stop startup, which is why the redeploy also proves the worker stays up ([redeploying](redeploying.md)). |
+| CORS | `NESSIE_CORS_ORIGINS` | `https://nessie.works,https://app.nessie.works` (the legacy origin serves installed native shells; Tauri origins are allowed in code: `tauri://localhost`, `http://tauri.localhost`) |
+| Family address | `NESSIE_FAMILY_ORIGIN` | Optional. The one address every family uses, a bare origin such as `https://family.nessie.works` (https, or http on `localhost` and `*.localhost` for development; anything else stops startup). The family website is that host's root and the admin is its `/app` folder; no family has a host of its own ([family addresses](../standards/team-hosts.md#a-family-has-no-address-of-its-own)). Setting it admits the origin to CORS and the stream CORS headers by exact comparison, adds `<origin>/app/login` to the signed sign-in config's `redirect_urls`, makes `/api/hosts/resolve` answer that host with `interfaceApp: { interface: 'family', basePath: '/app' }` and `signInOrigin: <origin>`, and makes `/api/hosts/address` and the switch and sign-in handoffs send a family to `<origin>/app`. Outside the repository it also needs: the `family.nessie.works` Caddy block proxying to `nessie-web` (with `tls force_automate { key_type p256 }`), the origin added to `NESSIE_LANDING_ORIGIN` if the landing's team list should answer it, and UOA accepting `<origin>/app/login` as a redirect of this product's integration. Unset: families are still created, and every family's address answers `null` — the app opens a family wherever the person already is (a local install) |
 | Landing team list | `NESSIE_LANDING_ORIGIN` | `https://nessie.works,https://www.nessie.works` — the exact origins `GET /api/auth/landing-teams` answers, comma-separated like `NESSIE_CORS_ORIGINS` (trimmed, empties dropped). Each entry must be a bare `http(s)` origin; a path, query, fragment, credentials or an unparseable entry fails config load. Deliberately not in `NESSIE_CORS_ORIGINS`. Unset: the landing shows no "Your teams" section ([team-hosts.md](../standards/team-hosts.md)) |
-| Trusted proxy hops | `NESSIE_API_TRUSTED_PROXY_HOPS` | `1` behind the production Caddy proxy; default `0` ignores `X-Forwarded-For`. Also the single trust decision for all auth rate-limit client IP keys — set it correctly or every proxied client shares the proxy's IP bucket. |
-| Auth brute-force limits | `NESSIE_RATE_LIMIT_*` (`_MAX` / `_WINDOW_MS` per rule) | Postgres-backed fixed-window counters (`rate_limit_buckets`) on login (`LOGIN_IP` 10/10min, `LOGIN_ACCOUNT` 5/10min), refresh (`REFRESH_IP` 30, `REFRESH_ACCOUNT` 20), bootstrap (`BOOTSTRAP_IP` 10), MCP OAuth start/callback (`MCP_OAUTH_IP` 20), MCP secret writes (`MCP_SECRET_WRITE_IP` 20, `MCP_SECRET_WRITE_ACCOUNT` 10), executor daemon challenges (`EXECUTOR_DAEMON_IP` 60), step-up password re-proof (`STEP_UP_IP` 10, `STEP_UP_ACCOUNT` 5), and personal model-subscription device codes (`SUBSCRIPTION_DEVICE_IP` 240, `SUBSCRIPTION_DEVICE_ACCOUNT` 120). Trips return 429 + `Retry-After` and emit an `auth.rate_limit.lockout` audit event; the store fails open with a loud log on outage. Counters on `/api/ops/health`. Full table: [rate-limiting.md](../rate-limiting.md) |
+| Trusted proxy hops | `NESSIE_API_TRUSTED_PROXY_HOPS` | `1` behind the production Caddy proxy; default `0` ignores `X-Forwarded-For`. Forwarded addresses determine the client IP used for authentication rate limits. |
+| Trusted proxy peers | `NESSIE_API_TRUSTED_PROXY_PEERS` | Comma-separated proxy IPs, CIDRs, or service names prefixed with `dns:`. Defaults to `loopback`. Production Compose uses `dns:caddy,dns:nessie-web` (because `nessie-web` proxies `https://nessie.works/mcp`, `/mcp/server-card` and `/.well-known/oauth-protected-resource*` to `nessie-api` with Caddy's forwarded headers untouched) and refreshes their addresses every 30 seconds while serving requests, plus a rate-limited refresh on an unknown peer during a container swap. Only listed peers count toward the hop limit. |
+| Auth brute-force limits | `NESSIE_RATE_LIMIT_*` (`_MAX` / `_WINDOW_MS` per rule) | Postgres-backed fixed-window counters (`rate_limit_buckets`) on login (`LOGIN_IP` 10/10min, `LOGIN_ACCOUNT` 5/10min), refresh (`REFRESH_IP` 30, `REFRESH_ACCOUNT` 20), bootstrap (`BOOTSTRAP_IP` 10), MCP OAuth start/callback (`MCP_OAUTH_IP` 20), MCP secret writes (`MCP_SECRET_WRITE_IP` 20, `MCP_SECRET_WRITE_ACCOUNT` 10), MCP endpoint OAuth client registration (`AGENT_CLIENT_REGISTRATION_IP` 60), executor daemon challenges (`EXECUTOR_DAEMON_IP` 60), model host connection challenges (`LOCAL_INFERENCE_CHALLENGE_IP` 600), step-up password re-proof (`STEP_UP_IP` 10, `STEP_UP_ACCOUNT` 5), and personal model-subscription device codes (`SUBSCRIPTION_DEVICE_IP` 240, `SUBSCRIPTION_DEVICE_ACCOUNT` 120). Trips return 429 + `Retry-After` and emit an `auth.rate_limit.lockout` audit event; the store fails open with a loud log on outage. Counters on `/api/ops/health`. Full table: [rate-limiting.md](../rate-limiting.md) |
 | Public API origin | `NESSIE_API_PUBLIC_URL` | `https://api.nessie.works` in production. Used to mint OAuth redirect URIs outside an HTTP request (personal-assistant `connector_authorize`); defaults to `http://localhost:<port>` |
-| Public admin origin | `NESSIE_ADMIN_PUBLIC_URL` | `https://app.nessie.works` in production. UOA separately pins this origin on Nessie's billing lifecycle app key and authors Checkout/Portal return URLs; callers cannot supply or widen them through Nessie. |
+| Public admin origin | `NESSIE_ADMIN_PUBLIC_URL` | `https://nessie.works` in production, set on both API and worker. Browser sign-in and UOA callbacks use `https://nessie.works/login`. `NESSIE_NATIVE_ADMIN_PUBLIC_URL` separately retains the installed native shell origin. The worker needs it to construct newsletter links before sending; leaving it unset strands confirmation jobs. UOA separately pins this origin on Nessie's billing lifecycle app key and authors Checkout/Portal return URLs; callers cannot supply or widen them through Nessie. |
+| Existing Plaid connections | `NESSIE_PLAID_ENVIRONMENT`, `NESSIE_PLAID_CLIENT_ID`, `NESSIE_PLAID_SECRET` | Retain the matching credentials to disconnect an existing grant. New Plaid connections are disabled. |
+| Existing Salt Edge connections | `NESSIE_SALTEDGE_ENVIRONMENT`, `NESSIE_SALTEDGE_APP_ID`, `NESSIE_SALTEDGE_SECRET`, `NESSIE_SALTEDGE_PRIVATE_KEY` | Retain the original credentials and signing key to disconnect an existing grant. New Salt Edge connections are disabled. |
+| Bank connections through finAPI | `NESSIE_FINAPI_ENVIRONMENT`, `NESSIE_FINAPI_CLIENT_ID`, `NESSIE_FINAPI_CLIENT_SECRET` | Configure the API with matching finAPI Access and Web Form 2.0 client credentials. Choose `sandbox` for a trial or `production` for a licensed installation. Nessie lists eligible XS2A banks from the client directory and opens the read-only hosted form for the selected bank ID. To check which countries a client can use, read `availableBankGroups` from `GET /api/v2/clientConfiguration`. UK coverage uses the `GB` group. finAPI manages changes to that list. Refresh reads the latest available finAPI data. Automatic bank updates also depend on the provider’s batch configuration and the customer’s consent. [Country coverage](https://www.finapi.io/en/products/country-coverage/) |
 | Hosted admin fault reporting | `NESSIE_SENTRY_DSN` (GitHub Actions secret or manual Compose `.env`) | Optional build input for `VITE_SENTRY_DSN`; points only to the UnlikeOtherAI Sentry `nessie-admin` project in the EU region. The browser bundle contains the public ingestion DSN. Unset disables fault reporting. No Nessie user, organisation, page URL, exception message or raw stack is sent. |
 | Ledger routing | `LEDGER_PUBLIC_URL`, `LEDGER_PROXY_TOKEN`, `LEDGER_DEEPWATER_MCP_URL`, `NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_API_KEY` | `LEDGER_PUBLIC_URL=https://ledger.unlikeotherai.com`; DeepWater uses `https://ledger.unlikeotherai.com/v1/mcp/deepwater`; builtin web search uses `/v1/serper/search`, or a multi-provider Purpose API when `NESSIE_LEDGER_SEARCH_PURPOSE_API_ID` is set (next row); configure inference with `https://ledger.unlikeotherai.com/v1/openai`, which Nessie rewrites per request to Ledger's `/v1/:serviceId/*` route for OpenAI, Kimi, MiniMax, DeepSeek, or a custom adapter. `LEDGER_PROXY_TOKEN` is Nessie's dedicated, product-bound Ledger app API key used for DeepWater and Serper; `NESSIE_MODEL_API_KEY` is configured with that same Nessie key for the Ledger model transport. Never reuse another product's app key or a webhook signing secret. Inference signing is best-effort by deployment and mandatory once available: with the `UOA_*` signer configured, every Ledger inference request carries signed non-null user/org/team/agent/run attribution, requires a linked SSO identity with UOA delegation, and fails before fetch when that identity is missing; with no signer configured at all, inference dispatches on `NESSIE_MODEL_API_KEY` alone and Ledger enforces per token whether signed provenance is also required (see "Ledger inference without UOA" below). Tool calls also carry their stable tool-call id. Direct provider keys, including `SERPER_API_KEY`, are not consumed. The deployment-wide model URL wins; when it is absent and an approved organization provider record resolves to Ledger, Nessie signs after route resolution. User-triggered background jobs persist origin and fail before provider dispatch if it cannot be resolved. A background job has no session, so under signing its origin must carry the originating session's UOA identity, captured where one existed — a knowledge save or agent tool write, a person's send, or the run reply to them — exactly as scheduled triggers capture it; there is no system signing path and no local identity fallback. `knowledge.embed` and `message.embed` jobs whose origin has none (backfills, the message sweep, agent notices) skip the provider call on a signing deployment: knowledge chunks stay lexically searchable, and the message projection is recorded `skipped` with `last_error = uoa_identity_unavailable` instead of dead-lettering. Workflow execution additionally checks queued actor/scope against its durable run and installation. DeepWater enablement fails closed when its adapter URL, Nessie app API key, UOA signing/client settings, or first-party catalog is absent. Integration-managed instances reject generic test, refresh, healthcheck, secret, and delete operations; team enablement is their sole lifecycle path. Personal DeepWater credentials are unsupported. |
-| UOA commercial billing boundary | `UOA_BILLING_APP_KEY_NESSIE`, `UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE`, `UOA_BASE_URL` | Nessie's own `uoa_app_` customer-lifecycle key bound in UOA to the `nessie` service, exact actor issuer/audience/key, public half of the dedicated RS256 actor key, and `https://app.nessie.works` return origin. The app key and private JWK are separate GitHub Actions secrets. The deploy runner cryptographically validates both before its dependency-free host installer atomically updates the root-readable `.env`; neither may be reused by Ledger or another product. Every credits/add-on read, top-up/automatic-top-up/add-on action, customer-statement, Checkout, Portal, cancellation-preview, cancellation-confirm, and direct-session access-confirmation request carries a fresh 45-second actor JWT for the exact linked UOA user/org/team, with the audience pinned to the exact endpoint path that request hits (derived from the validated request path at the point the request is built, never a hard-coded list). Direct access is confirmed only after direct SSO exchange and before local session issuance; UOA failure blocks login and indirect product use never calls the seam. Nessie fixed-allowlists UOA's action id/path/body and renders UOA's display-ready remaining-credit model; browsers cannot provide upstream paths, action bodies, return URLs, app keys, actor assertions, balances, or commercial calculations. |
+| UOA commercial billing boundary | `UOA_BILLING_APP_KEY_NESSIE`, `UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE`, `UOA_BASE_URL` | Nessie's own `uoa_app_` customer-lifecycle key bound in UOA to the `nessie` service, exact actor issuer/audience/key, public half of the dedicated RS256 actor key, and `https://nessie.works` return origin. The app key and private JWK are separate GitHub Actions secrets. The deploy runner cryptographically validates both before its dependency-free host installer atomically updates the root-readable `.env`; neither may be reused by Ledger or another product. Every credits/add-on read, top-up/automatic-top-up/add-on action, customer-statement, Checkout, Portal, cancellation-preview, cancellation-confirm, and direct-session access-confirmation request carries a fresh 45-second actor JWT for the exact linked UOA user/org/team, with the audience pinned to the exact endpoint path that request hits (derived from the validated request path at the point the request is built, never a hard-coded list). Direct access is confirmed only after direct SSO exchange and before local session issuance; UOA failure blocks login and indirect product use never calls the seam. Nessie fixed-allowlists UOA's action id/path/body and renders UOA's display-ready remaining-credit model; browsers cannot provide upstream paths, action bodies, return URLs, app keys, actor assertions, balances, or commercial calculations. |
 | DeepWater research events | `DEEPWATER_EVENTS_SECRET` | Optional. The HMAC-SHA256 key DeepWater signs its research events to Nessie with — DeepWater holds the same value as `NESSIE_EVENTS_SIGNING_SECRET` — 32 to 128 URL-safe characters, distinct from every other key. Installed into the production host `.env` from the GitHub Actions secret of the same name by `infrastructure/compose/set-deepwater-events-secret.sh`, which removes it when the secret is unset; an absent secret never fails the deploy. Unset (or shorter than 32 characters), `POST /api/integrations/deep-water/events` answers 503 `DEEP_WATER_EVENTS_UNCONFIGURED`, DeepWater keeps retrying for up to seven days, and the watch through Ledger serves alone. [Standard](../standards/deepwater.md) |
 | DeepSignal MCP boundary | `DEEPSIGNAL_MCP_APP_KEY` | DeepSignal-issued, Nessie-only `dsk_` application key. Required at API and worker startup in hosted/self-hosted modes and installed into the production host `.env` from the same-named GitHub Actions secret. It must differ from every configured secret-bearing environment credential (Ledger/model/billing, UOA signing/client, auth/session, DB, storage, email/admin, provider, push, or webhook credentials) and every encrypted per-org DeepSignal webhook signing secret; API and worker startup validate both boundaries. The user-scoped managed instance stores only this env reference; each outbound chat/history/digest/action request adds exact `ai.invoke` UOA delegation and fresh signed Nessie provenance independently. There is no OAuth or personal-credential fallback. |
+| UOA directory webhooks | `UOA_DIRECTORY_WEBHOOK_SECRET` | Dedicated random secret of at least 32 characters, matching UOA’s configured target for `UOA_DOMAIN`. The API receives it from the host-only Compose `.env` through its existing `env_file`; it must stay out of signed public config. Unset returns 404 on the receiver. See [directory events](../standards/uoa-directory-events.md) for registration, signatures and live verification. |
 | Auth signing secret | `NESSIE_AUTH_SECRET` | 32-byte hex; signs sessions and bootstrap tokens. It is not an at-rest encryption root. |
 | At-rest encryption key ring | `NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION`, `NESSIE_ENCRYPTION_KEY_RING` (JSON object), optional `NESSIE_ENCRYPTION_LEGACY_KEY` | Required outside local mode. The active version selects a distinct root for purpose-bound AES-GCM envelopes across every durable auth-secret store (UOA, connector, mailbox, browser, webhook, dashboard, push, board and executor data). Retain former version entries until the rotation command reports zero conflicts; retain the legacy auth root only for the same migration period. |
 | Session TTLs | `NESSIE_AUTH_TOKEN_TTL`, `NESSIE_AUTH_REFRESH_TOKEN_TTL` | optional, seconds; access JWT default 1800 (30 min), rotating refresh cookie default 2592000 (30 days). See [auth spec](../deployment-modes-and-auth-spec/overview.md) |
@@ -41,13 +67,14 @@ production settings:
 | Storage endpoint | `NESSIE_STORAGE_ENDPOINT`, `NESSIE_STORAGE_REGION`, `NESSIE_STORAGE_FORCE_PATH_STYLE` | `http://nessie-minio:9000`, `us-east-1`, `true` (path-style is required for MinIO) |
 | Storage bucket/creds | `NESSIE_STORAGE_BUCKET`, `NESSIE_STORAGE_ACCESS_KEY_ID`, `NESSIE_STORAGE_SECRET_ACCESS_KEY` | bucket defaults to `nessie`; the key id/secret double as the MinIO root user/password (host `.env`) |
 | Max upload size | `NESSIE_MAX_UPLOAD_BYTES` | default `5368709120` (5 GiB); also pins the API multipart limit |
+| Public signature pictures | `NESSIE_STORAGE_PUBLIC_ASSET_URL` | **Unset by default.** The base URL at which the bucket's anonymously readable `public/` prefix is served, path-style and including the bucket — e.g. `https://assets.nessie.works/nessie`. Set, saving the email-signature template copies its pictures to `public/email-signature/<org>/<attachment>.<ext>` and emails link pictures too big to ride inline there instead of the API mirror. Requires the edge setup in "Public signature pictures" below; unset, everything stays on the API exactly as before |
 | Signed-URL downloads | `NESSIE_STORAGE_PUBLIC_ENDPOINT`, `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | **Unset on this deployment, deliberately.** Set the first and a download over the second (default 8 MiB) is answered as a `302` to a short-lived signed URL instead of being piped through the API, which is what otherwise pins a multi-GiB transfer to one instance. It is the store's address *as a browser sees it* and is not derived from `NESSIE_STORAGE_ENDPOINT`: MinIO here is `nessie-minio:9000` on a private Docker network with no ingress, so a signed URL naming it would be unreachable. Setting it also asserts the address answers with an `Access-Control-Allow-Origin` covering the admin origin, because the admin follows the redirect from `fetch()`. Unset, every download is proxied exactly as before |
-| Run backstop caps | `NESSIE_RUN_BACKSTOP_MAX_TOKENS`, `NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS`, `NESSIE_RUN_BACKSTOP_MAX_ITERATIONS`, `NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS`, `NESSIE_RUN_BACKSTOP_MAX_COST_CENTS` | optional; deployment-wide safety envelope for agent runs without explicit `Agent.runLimits` (defaults `500000` / `2000` / `1000` / `2700000` (45 min) / `2000`). Stops are graceful: checkpointed + classified notice |
+| Run effort targets | `NESSIE_RUN_BACKSTOP_MAX_TOKENS`, `NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS`, `NESSIE_RUN_BACKSTOP_MAX_ITERATIONS`, `NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS`, `NESSIE_RUN_BACKSTOP_MAX_COST_CENTS` | optional positive integers, unset by default. Advice only: the smaller of the deployment and agent target feeds one prompt reminder. Nothing stops, is refused or is stored as a limit, and a malformed value is ignored |
+| Work idle limit | `NESSIE_WORK_IDLE_LIMIT_MS` | optional positive whole milliseconds; default 1800000 (thirty minutes). A tool call without its own deadline, a streamed model call or a local model's generation ends only after this long with no sign of life, and every sign restarts it. Set it higher for a deployment whose work is slower; there is no lower default. Malformed values fail closed |
 | Cache-read token weight | `NESSIE_CACHE_READ_WEIGHT` | optional; fraction of the input-token price a cache-read token counts for against the run token budget when the org has no pricing rows for the model (default `0.25`). With pricing rows the weight is `cacheReadPerMillion / inputPerMillion` and this value is unused |
-| Run auto-continuations | `NESSIE_RUN_AUTO_CONTINUATIONS` | optional; how many times a non-interactive (trigger/schedule/workflow) run auto-continues from its checkpoint after a cap stop (default `2`) |
+| Agent instructions advice | `NESSIE_AGENT_CORE_TOKEN_BUDGET` | optional positive whole number; default 2000 estimated tokens. Above it the agent page says the instructions are long. Advice only: a save and every run admit the complete files. |
+| Retired: run auto-continuations | `NESSIE_RUN_AUTO_CONTINUATIONS` | ignored since 8 Dec 2026. A non-interactive run continues from its checkpoint for as long as each run makes progress (calls at least one tool); there is no generation count. Remove it from deployment environments. |
 | Delegate cap | `NESSIE_MAX_DELEGATES_PER_RUN` | optional; max `delegate` sub-agent calls per run (default `16`) |
-| Utility model | `NESSIE_UTILITY_MODEL` | optional; model id used for context compaction + delegate sub-agents when it resolves through the run's own org provider (falls back to the run's model) |
-| Disclosure containment | `NESSIE_DISCLOSURE_CONTAINMENT` | optional; **on by default**. A shared or autonomous run recalls only memories and past conversations the destination channel's own scope chain implies (organization → project → team → channel), so nothing cross-scope enters the run. Set to `off` / `false` / `0` to disable — do **not**, until the full disclosure boundary ships. The personal assistant is exempt (it acts as its owner, in a DM whose only human is that owner). See [plans/2026-08-11-disclosure-boundaries-build.md](../plans/2026-08-11-disclosure-boundaries-build.md) |
 | Web Push public key | `NESSIE_WEBPUSH_PUBLIC_KEY` | optional; VAPID public key served to browsers. Enables browser web push when set with the two below. See [web-push.md](../web-push.md) |
 | Web Push private key | `NESSIE_WEBPUSH_PRIVATE_KEY` | optional; VAPID private key that signs push JWTs (secret) |
 | Web Push subject | `NESSIE_WEBPUSH_SUBJECT` | optional; VAPID subject, a `mailto:`/`https:` operator-contact URI. Generate the trio with `node scripts/generate-vapid-keys.mjs` |
@@ -56,15 +83,32 @@ production settings:
 | Comms Slack client id | `NESSIE_COMMS_SLACK_CLIENT_ID` | optional; Slack app OAuth client id for the Individual Communications Connector. Also read by the API OAuth-start (`oauth-config.ts`) to build the authorize URL |
 | Comms Slack client secret | `NESSIE_COMMS_SLACK_CLIENT_SECRET` | optional (secret); Slack app OAuth client secret used for the code→token exchange |
 | Comms Slack signing secret | `NESSIE_COMMS_SLACK_SIGNING_SECRET` | optional (secret); Slack Events API request-signing secret (`v0` HMAC). Slack registers only when all three of the above are set |
+| Slack posting | `NESSIE_SLACK_POSTING_ENABLED` | optional, `true` or `false`, default `false`. Lets Slack sign-in ask for the `chat:write` user scope and agents post as the person (`slack_message_post`), each post after the person approves its text. Turn it on only after `chat:write` is listed under User Token Scopes in the Slack app registration, because Slack refuses every sign-in that asks for a scope the app does not list. Then set it in the host `.env` (API and worker both read it) and redeploy; people then reconnect Slack. While it is off, the Slack page and its Verified card say posting is not available yet. Order and enforcement: [comms connector → Posting to Slack](../standards/comms-connector.md#posting-to-slack) |
 | Comms Google client id | `NESSIE_COMMS_GOOGLE_CLIENT_ID` | optional; Google OAuth client id for the Gmail + Meet connector. Also read by the API OAuth-start |
 | Comms Google client secret | `NESSIE_COMMS_GOOGLE_CLIENT_SECRET` | optional (secret); Google OAuth client secret for the code→token exchange. Google and the `google_meet` call provider are configured only when the id + secret are both set |
-| Comms Google Pub/Sub topic | `NESSIE_COMMS_GOOGLE_PUBSUB_TOPIC` | optional; fully-qualified `projects/<p>/topics/<t>` for Gmail `users.watch` push notifications. Sync still works without it (incremental polling); only real-time watch renewal needs it |
+| Comms Google Pub/Sub topic | `NESSIE_COMMS_GOOGLE_PUBSUB_TOPIC` | optional; fully-qualified `projects/<p>/topics/<t>` for Gmail `users.watch` push notifications. optional events with independent 10-minute recovery polling; configure the authenticated push audience and service account below |
+| Gmail push audience | `NESSIE_COMMS_GOOGLE_PUBSUB_AUDIENCE` | exact authenticated push JWT audience, normally `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/google`; missing means Gmail push fails closed |
+| Gmail push service account | `NESSIE_COMMS_GOOGLE_PUBSUB_SERVICE_ACCOUNT` | exact dedicated Pub/Sub push service-account email; API validates signed `email` and `email_verified`; never a downloaded key |
 | Comms Microsoft client id | `NESSIE_COMMS_MICROSOFT_CLIENT_ID` | optional; Microsoft Entra OAuth application client id for personal Outlook mail. Enables Microsoft discovery and OAuth start. Register the exact callback `${NESSIE_API_PUBLIC_URL}/api/comms/connections/microsoft/callback` and allow personal or organisational accounts as required. |
 | Comms Microsoft client secret | `NESSIE_COMMS_MICROSOFT_CLIENT_SECRET` | optional (secret) for a confidential web-client registration; omit only when the Entra application is deliberately configured as a PKCE public client. API and worker must receive the same registration values. |
 | Clients: Facebook & Instagram app | `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` (secret), `NESSIE_META_WEBHOOK_VERIFY_TOKEN` (secret) | optional; the three together turn on Facebook Page and Instagram channels in Clients. The secret also verifies Meta's webhook signature. With some but not all three set, the API and the worker log the missing names and the feature stays off. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/meta/callback` and the webhook `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/meta`. See [Facebook and Instagram in Clients](../clients-facebook-instagram.md) |
 | Clients: Facebook Login configuration | `NESSIE_META_LOGIN_CONFIG_ID` | optional; a Facebook Login for Business configuration id. Without it the seven permissions are requested as `scope` |
 | Clients: Graph API version | `NESSIE_META_GRAPH_VERSION` | optional; default `v26.0` |
+| Clients: Mailchimp import app | `NESSIE_MAILCHIMP_CLIENT_ID`, `NESSIE_MAILCHIMP_CLIENT_SECRET` (secret) | optional; the two together offer Mailchimp in Add contacts › Import. Without them the source is not drawn. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/import-sources/mailchimp/callback`. A sign-in lasts one import and its token is erased when the read ends. See [contact lists and import sources](../standards/comms-contact-lists.md#import-sources) |
+| Clients: LinkedIn import app | `NESSIE_LINKEDIN_CLIENT_ID`, `NESSIE_LINKEDIN_CLIENT_SECRET` (secret) | optional; the two together add **Connect LinkedIn** to the LinkedIn source, which otherwise takes the export file alone. The app needs LinkedIn’s Member Data Portability API (3rd Party) product, which LinkedIn offers for members in the EU, the EEA and Switzerland. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/import-sources/linkedin/callback` |
+| Clients: WhatsApp template approval | `NESSIE_WHATSAPP_AWS_REGION`, `NESSIE_WHATSAPP_SNS_TOPIC_ARN`; optional `NESSIE_WHATSAPP_AWS_ACCESS_KEY_ID`, `NESSIE_WHATSAPP_AWS_SECRET_ACCESS_KEY` (secret) | optional; region and topic together turn on Submit for approval through AWS End User Messaging Social and the status events route. Subscribe the topic over HTTPS to `${NESSIE_API_PUBLIC_URL}/api/comms/outreach/whatsapp/events`. The key pair is all or nothing; without it the AWS default chain is used. See [outreach](../standards/outreach.md#whatsapp-approval) |
 | Clients: Human Agent window | `NESSIE_META_HUMAN_AGENT_TAG` | optional; `true` lets a person reply for 7 days instead of 24 hours. Set it only after Meta granted the Human Agent feature; an agent's reply never uses it |
+| Clients SMS: account | `TWILIO_ACCOUNT_SID` | Optional capability; together with all four settings below enables the SMS provider runtime. Use the account that owns the mobile numbers and regulatory resources. |
+| Clients SMS: API key | `TWILIO_API_KEY_SID` | The account's API key SID for server-to-Twilio requests. API and worker receive the same key. |
+| Clients SMS: API secret | `TWILIO_API_KEY_SECRET` | Secret for API-key authentication; never a webhook signing token or customer payload. |
+| Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
+| Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
+| Clients SMS: operator organisation | `NESSIE_SMS_OPERATOR_ORGANIZATION_ID` | Optional; the Nessie organisation id (`organizations.id`) of the organisation that owns the Twilio account. Number applications from that organisation answer Twilio's business classification and sub-assignment questions as a direct customer; every other organisation applies as the operator's customer. Unset, every organisation is a customer. Not a secret. See [Clients SMS runtime](#clients-sms-runtime). |
+| Clients SMS: business registers | `NESSIE_COMPANIES_HOUSE_API_KEY` (secret) | Optional; the Companies House REST API key (HTTP Basic, the key as username and an empty password, `https://api.company-information.service.gov.uk`) with which a UK registration number on a number application is looked up. Czechia's ARES needs no key. Installed into the production host `.env` for API and worker from the GitHub Actions secret of the same name by `infrastructure/compose/set-companies-house-api-key.sh`, which removes it when the secret is unset; an absent secret never fails the deploy. Unset, UK numbers are simply not looked up. See [Clients SMS runtime](#clients-sms-runtime). |
+| Clients SMS and telephone profile: UOA prices and payment | `UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE`, `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE` (secrets) | Optional; dedicated `uoa_app_` keys for UOA's SMS billing routes, used with the commercial billing boundary above. The entitlement key signs final quotes, quote verification, a number's payment status and prepaid reservations; the customer-lifecycle key starts a number's subscription, the standing incoming hold, an agent's sending grant and UOA-owned personal telephone profile actions. Without them the action that needs one refuses with `UOA_BILLING_UNCONFIGURED`, naming the missing key. |
+| Telephone Voice billing runtime | `NESSIE_UOA_VOICE_RUNTIME_APP_KEY` (secret) | Dedicated UOA `VOICE_RUNTIME` app key for Voice grant reads, quotes, reservations, claims, receipts and releases. Human grant creation uses the customer-lifecycle key and a fresh selected-team actor. The machine key alone cannot grant or enable calls. |
+| Clients SMS: UOA billing recovery | `UOA_SMS_RUNTIME_APP_KEY_NESSIE` (secret) | Optional; the machine key API and worker use, with no person present, to attach or end a number's billing, read and retire standing holds and grants, and claim, settle or release text charges. Without it buying a number refuses with `BILLING_UNAVAILABLE` and the prepaid controls report billing as unavailable. |
+| Telephone verification rate limit | `NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_MAX`, `NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_WINDOW_MS`, `NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_MAX`, `NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_WINDOW_MS` | Optional overrides for code-send attempts; defaults are 30 per IP and 5 per signed-in account in 15 minutes. UOA also enforces its own challenge limits. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
 | Call ring timeout | `NESSIE_CALL_RING_TIMEOUT_MS` | optional; delayed durable queue timeout for an unanswered call. Defaults to `45000` (45 seconds). Never implemented with an API-process timer. |
 | Active-call expiry | `NESSIE_CALL_MAX_ACTIVE_HOURS` | optional; worker sweep backstop for a call that remains active without an explicit end. Defaults to `8` hours. |
@@ -73,6 +117,115 @@ Communications connectors register from env at API and worker startup via
 `@nessie/comms-providers`; a provider whose vars are unset simply does not
 register, and its sync jobs park cleanly on `ConnectorNotRegisteredError`.
 Startup logs one line listing the registered providers (no secrets).
+
+### Clients SMS runtime
+
+SMS phone assets and Clients endpoints use the shared `resolveCommsSmsRuntime`
+runtime, separately from individual Communications Connectors. Put the five
+SMS settings in the existing host-only
+`/srv/nessie/infrastructure/compose/.env` through the operator's approved secret
+configuration process. Both `nessie-api` and `nessie-worker` already inherit this
+same file through `env_file`; their explicit Compose environments do not override
+these keys. No additional secret pass-through or image build argument is needed.
+Restart through the normal [redeployment procedure](redeploying.md), rather than
+placing credentials in Git, frontend build variables, command output or a config
+payload. Hosted legal evidence uses the API and worker's existing shared object
+storage configuration.
+
+All five values are required. Missing or invalid configuration leaves SMS
+unconfigured; format validation does not establish provider account entitlement.
+The runtime reads the names from `SMS_PROVIDER_SETTINGS` in `@nessie/schemas`,
+and the API logs one warning at startup when some are set but the set is
+incomplete or invalid.
+`GET /api/sms/status` reports configured capability separately from quotation
+availability. Fresh provider reads still determine inventory, regulatory and
+owned-number readiness. Org administrators reach assets and applications through
+the Admin menu's Phone numbers row; the selected team's phone-number controls
+assign its responsible agent, and inbound messages appear in the existing
+Clients inbox.
+
+Without the provider, every SMS administration route answers
+`503 SMS_NOT_CONFIGURED` before the organisation-administration check, the
+status read answers without probing billing, and the Admin shows one settled
+explanation naming the five settings (never their values) and this section. A
+team's Phone numbers tab and the Clients Add channel SMS card say only that SMS
+is not set up on this server. Setting the values and restarting `nessie-api`
+and `nessie-worker` is the whole remedy.
+
+**Who the operator is.** Twilio asks every business number application how the
+number is used: by the business itself (`DIRECT_CUSTOMER`, not sub-assigned) or
+placed by an independent software vendor in a product it sells to that business
+(`INDEPENDENT_SOFTWARE_VENDOR`, sub-assigned). Nobody is asked this in Nessie.
+The one structural fact that answers it is whether the applying organisation is
+the one that owns the Twilio account, named by
+`NESSIE_SMS_OPERATOR_ORGANIZATION_ID` beside the five settings above (API and
+worker). Find the id with
+`SELECT id FROM organizations WHERE external_org_id = '<UOA organisation id>'`.
+An invalid value logs one warning and names no operator. The registration
+authority is answered the same way, from the business's registered country.
+
+**Review sweep.** Every ten minutes one worker replica (under the
+`sms-application-review-sweep` lock) asks the provider about up to twenty
+applications still under review (`pending`, `reviewing` or `provisional`, with
+a bundle, not cancelled) that nobody checked in the last ten minutes, oldest
+check first (`sweepSmsApplicationReviews` in `@nessie/team-admin`). Each is the
+same sync as the application page's Check status (`syncSmsApplicationStatus`):
+it records the provider's status, validity and check time and, for anything but
+an approval, fences the application's numbers. One that fails is logged with its
+id and the pass goes on. It runs only where the SMS provider is configured; the
+application page keeps its own once-a-minute check while it is open. A decision it records (approved,
+rejected or expired) puts one alert in the submitter's bell, as Check status and
+the provider's callback do ([user alerts](../standards/user-alerts.md#sms-application-decisions)).
+
+**Business registers.** While a person fills in a number application, the
+admin asks `GET /api/sms/registers/:country/:number` (organisation owners and
+admins, like every SMS administration read) once typing pauses. The one adapter
+per country lives in `@nessie/team-admin` `sms-business-registers.ts` and dials
+out through `safeFetch` with redirects refused: Czechia reads ARES
+(`ares.gov.cz`, public, no key, about 500 requests a minute), and the United
+Kingdom reads Companies House when `NESSIE_COMPANIES_HOUSE_API_KEY` is set (600
+requests per five minutes per key; the production key is restricted to the
+production host's IP, so a local or CI server never has a working one). Only an
+active company that answers for exactly the number asked counts as a match; its
+legal name, legal form (company, partnership or sole trader, from ARES
+`pravniForma` or the Companies House company type) and registered office prefill
+the application, all editable. No
+match, a country without an adapter, an unset key and any failure answer
+`{ match: null }`, and the admin shows nothing. Nothing from a register is
+stored except what the person then saves, and no officer or personal data is
+read. Tests inject the transport and never call either register.
+
+The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
+allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and
+`/api/comms/webhooks/sms/regulatory`. Number/service configuration and application
+submission generate the complete callback URLs; an untrusted forwarded origin
+is never used for signature validation. Do not configure all allocated numbers
+with an unversioned generic inbound URL.
+
+Telephone call-progress callbacks use the same configured Twilio account and
+public API origin at `/api/voice/telephone/status?callId=<call UUID>`. The API
+validates Twilio's signature and account, then records only an existing call's
+sequenced status. The selected team's Calls responder configures the number's
+VoiceUrl separately from its SMS webhook. Outbound requests attach the status
+callback to the admitted call. Calling also requires a live UOA Voice grant,
+reservation and Ledger audio entitlement; an SMS number alone does not enable it.
+
+Only documented SMS-capable mobile inventory is supported. Live regulatory
+requirements and same-business legal addresses/evidence govern acquisition.
+Documented GB/CZ/DE domestic long-code registration rules are distinct from
+destination/carrier compatibility and account permissions. No generic hosted
+identity or QR capability is enabled; geo-permission mutation and Advanced
+Opt-Out retain their documented Console-only disposition.
+
+The supported UOA SMS customer quotation/rating contract is not yet available.
+Final quotation, outbound financial admission and destination entitlement remain
+explicit injected service boundaries with no production default or substitute
+environment price table. Acquisition and sends that need those authorities
+refuse honestly; configured country, application, evidence and owned-number
+management remain reachable. Nessie does not calculate customer prices, choose
+an ad hoc FX policy or introduce tariff/subscription administration. See the
+[production provider ledger](../testing/clients-sms-production-provider.md) for
+official sources, recovery semantics and verification limits.
 
 ### At-rest encryption rotation
 
@@ -86,12 +239,29 @@ pnpm --filter @nessie/api rotate:at-rest-secrets [--batch-size 1..1000]
 It authenticates and conditionally rewrites every durable encrypted-at-rest
 store: UOA refresh credentials, `mcp_oauth_secret` OAuth/MCP/push/browser and
 dashboard references, product webhook secrets, board-source credentials and
-webhook secrets, communications credentials, mailbox passwords, cloud-browser
-session capabilities, and executor command payloads/results. It prints only a
+webhook secrets, communications credentials, temporary Clients import staging,
+mailbox passwords, cloud-browser
+session capabilities, team database role passwords, executor command
+payloads/results, and crash-resume checkpoints for runs and inline workers. It prints only a
 per-store `{rotated, conflicts}` report, never plaintext or root material. A
 conflict exits `2`; authentication/configuration failure exits `1`. There is no
 dry run because the report is a verified result of authenticated conditional
 writes, and a rerun is safe.
+
+Import staging is included while its `stagingCiphertext` is non-null, even
+before an expired batch is swept. Its authenticated purpose is
+`comms.customer-import.<batch id>`. The conditional ciphertext update preserves
+a concurrent preview write or cancellation; the 24-hour retention limit does
+not exempt staging from rotation before retiring a root.
+
+The `run_checkpoints` and `run_worker_contexts` counts cover every stored
+crash state. The command authenticates each sealed archive for its run and,
+for an inline worker, its worker key. It also seals legacy inline JSON and
+gzip archives. A concurrent save or clear wins and counts as a conflict.
+The command preserves continuation notes, execution fences and worker byte
+counts. Use the rotation command from the checkpoint-aware release and check
+that both counts appear before retiring a root. See the
+[worker cutover and rollback procedure](upgrade-paths.md#sealed-crash-checkpoints).
 
 Follow this exact sequence: deploy API and worker with the old and new roots in
 `NESSIE_ENCRYPTION_KEY_RING`, with
@@ -126,6 +296,32 @@ An upgrade that trips the first one is a start-up failure with the full
 sentence on stderr, not a degraded boot. If a self-hosted install genuinely was
 storing uploads on local disk, copy that directory into the bucket before
 changing the variable — nothing migrates it.
+
+### Team databases (Tables)
+
+Each team's tables live in a Postgres database of its own, created the first
+time the team makes a table or starts an import
+([team tables](../standards/team-tables.md)). A default install and production
+need no new setting: team databases are created beside the main one. The API
+and the worker read the same settings through `@nessie/config`
+(`packages/config/src/team-data-config.ts`); a malformed value stops startup,
+and no error repeats a value, because an admin address carries a password.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `NESSIE_TEAM_DATA` | on | Exactly `on` or `off`. `off` hides the Tables section, answers `not_available` on every `/api/tables` route, withholds the `table_*` agent tools from every run and the `nessie_table_*` MCP tools from every listing (a call that reaches one anyway answers that Tables are not available), and stops the daily purge. Any other value stops startup |
+| `NESSIE_TEAM_DATA_SERVERS` | unset | Optional JSON array, `[{"key":"primary","adminUrl":"postgres://…/postgres"}]`, 1 to 64 servers with distinct keys (`[a-z][a-z0-9_-]{0,39}`). Each `adminUrl` is a `postgres://` or `postgresql://` address whose role may create roles and databases. Unset: one server, `primary`, at `DATABASE_URL` with the database name replaced by `postgres`. It carries passwords, so keep it with the other secrets in the host environment |
+| `NESSIE_TEAM_DATA_NEW_ON` | `primary` | The server key new team databases are created on. Must name a server in the list |
+| `NESSIE_TEAM_DATA_POOL_MAX` | `3` | Team connections one process may hold at once, across every team (1 to 64). Add it to the connection sum in [request timing](request-timing.md#connection-pool-size) |
+| `NESSIE_TEAM_DATA_MAX_TABLES` | `200` | Tables per team |
+| `NESSIE_TEAM_DATA_MAX_COLUMNS` | `300` | Columns per table, at most 1,600 |
+| `NESSIE_TEAM_DATA_MAX_ROWS` | `250000` | Rows per table. Team tables have no column indexes; raise this only with that in mind |
+| `NESSIE_TEAM_DATA_MAX_BYTES` | `2147483648` (2 GiB) | Size of one team database; past it writes are refused and deletes still work |
+
+The admin role must be able to create roles and databases. Production's
+`nessie` role is the cluster superuser, so it can. Each team role's password
+is sealed with the encryption key ring and re-sealed by the at-rest rotation
+below. Backups: [operations](operations.md#team-databases).
 
 ### Graceful shutdown and health probes
 
@@ -285,17 +481,125 @@ screen ("Storage cap (GB)") alongside spend caps, and current usage shows in the
 knowledge-base header. `MinIO` data lives in the `nessie_miniodata` volume — back
 it up alongside `nessie_pgdata`.
 
+### Public signature pictures
+
+Email-signature pictures over the inline limit
+([email signatures](../standards/email-signatures.md)) can be served straight
+from MinIO instead of through the API. Off by default; turning it on takes
+three steps, in this order:
+
+1. **Bucket policy — in the repo.** `nessie-minio-setup` runs
+   `mc anonymous set download "local/<bucket>/public"` on every deploy:
+   anonymous GET on the `public/` prefix only, nothing else in the bucket.
+   Only `FileService.publishPublicObject` writes there. `nessie-minio` also
+   joins the `edge` network (alias `nessie-minio`) so Caddy can reach it.
+2. **Edge — on the host.** Add a DNS record and a Caddy site block. DNS
+   (Cloudflare, `nessie.works` zone): `A assets` → `178.105.82.46`, DNS only
+   (grey cloud), like the other product hosts. Caddy
+   (`/srv/infra/caddy/Caddyfile`, backed up, `caddy validate`, then
+   `caddy reload`):
+
+   ```caddyfile
+   assets.nessie.works {
+   	tls force_automate {
+   		key_type p256
+   	}
+   	@public_read {
+   		method GET HEAD
+   		path /nessie/public/*
+   	}
+   	handle @public_read {
+   		reverse_proxy nessie-minio:9000 {
+   			header_up Host nessie-minio:9000
+   			header_down -Server
+   			header_down -X-Amz-Request-Id
+   			header_down -X-Amz-Id-2
+   		}
+   		header X-Content-Type-Options nosniff
+   	}
+   	handle {
+   		respond "Not found" 404
+   	}
+   }
+   ```
+
+   Replace `nessie` in the path if `NESSIE_STORAGE_BUCKET` differs. The
+   `tls force_automate { key_type p256 }` stanza is required because
+   `*.nessie.works` covers this label too
+   ([team hosts](../standards/team-hosts.md)); `assets` is already in
+   `PRODUCT_RESERVED_LABELS`, and it also belongs in UOA's `reserved_labels`
+   and in `infrastructure/edge/tenant-hosts-probe.sh`'s host list before the
+   edge's Caddy next moves. Only GET and HEAD under `/<bucket>/public/` reach
+   MinIO; listing the bucket, any other key, and every write answer 404 at the
+   edge. Check it: a published picture's URL answers `200` with its image type,
+   `https://assets.nessie.works/nessie/` and
+   `https://assets.nessie.works/nessie/<org>/<any key>` answer `404`.
+3. **Variable.** Set `NESSIE_STORAGE_PUBLIC_ASSET_URL=https://assets.nessie.works/nessie`
+   in the host `.env` (Compose passes it to the API and the worker) and
+   redeploy. Existing templates keep linking the API mirror until an admin
+   saves the signature once, which publishes its pictures.
+
+Public copies are stored bytes: each writes a `store.public` usage event and
+its removal a `delete.public` one, at organisation scope, quota-gated like any
+upload. Unsetting the variable again sends emails back to the API mirror;
+copies already made stay until the template drops their pictures.
+
+**The store's permissions are checked, not assumed.** Saving the template
+writes each copy and then fetches it back anonymously at
+`NESSIE_STORAGE_PUBLIC_ASSET_URL/<key>` — exactly as a recipient's mail app
+will. Only a copy that answers `200`, with an image type and its exact size, is
+ever linked. A store that refuses the write (`[email-signature] public copy
+failed`) or the anonymous read (`[email-signature] public copies are not
+anonymously readable`) is logged as an error and the save still succeeds:
+every picture keeps the API mirror link, which always works, and the copies
+that could not be read are removed. So a wrong bucket policy never puts a
+broken picture into an email; fix the store and save the signature again.
+
+#### On Amazon S3 instead of MinIO
+
+The code is the same — the S3 backend writes the public copy with its
+`Content-Type` and `Cache-Control` and **no ACL**, so it works with S3's
+default *Bucket owner enforced* object ownership (ACLs disabled). What differs
+is who may read `public/`, because S3 turns **Block Public Access** on for
+every new bucket and the MinIO `mc anonymous set download` line has no S3
+equivalent:
+
+- **Recommended — CloudFront with Origin Access Control.** Deploy
+  `infrastructure/aws/public-assets.yaml` with the bucket's name (and,
+  optionally, a custom hostname plus a us-east-1 ACM certificate). It adds a
+  distribution that reads the bucket as a service and a bucket-policy
+  statement letting *that distribution only* `s3:GetObject` on `public/*`. All
+  four Block Public Access settings stay on, and every key outside `public/`
+  still answers `403`. Set `NESSIE_STORAGE_PUBLIC_ASSET_URL` to the stack's
+  `PublicAssetUrl` output — the CloudFront address, **with no bucket in the
+  path** (unlike the MinIO value). `AWS::S3::BucketPolicy` replaces an existing
+  policy, so merge the statement by hand into a bucket that already has one.
+- **Alternative — a public bucket policy.** Turn off the bucket's
+  `BlockPublicPolicy` and `RestrictPublicBuckets` (and the account-level ones,
+  if set) and attach `{"Effect":"Allow","Principal":"*","Action":"s3:GetObject",
+  "Resource":"arn:aws:s3:::<bucket>/public/*"}`. The base URL is then
+  `https://<bucket>.s3.<region>.amazonaws.com`. Prefer CloudFront: this one
+  depends on account-wide settings someone else may tighten later — which the
+  read-back check would catch, but only at the next save.
+- **The application's IAM principal** needs `s3:PutObject`, `s3:GetObject` and
+  `s3:DeleteObject` on `arn:aws:s3:::<bucket>/*` (its uploads already need
+  them; a policy narrowed to other prefixes must add `public/*`). It needs no
+  `s3:PutObjectAcl` and no `s3:PutBucketPolicy`.
+- **Verify after switching:** save the company signature once, then check
+  the API log for either error above; a clean save means every copy was read
+  back anonymously and is now linked.
+
 ### Agent email (Amazon SES)
 
-Hosted agent mailboxes give each agent its own address (`support@nessie.works`).
+Hosted agent mailboxes give each agent its own address (`{mailboxId}@agent.nessie.works`,
+under the `agent.` subdomain of `NESSIE_EMAIL_DOMAIN`).
 Amazon SES is integrated **directly** — the deployment's own account sends and
 receives, so an address is unique per deployment and there is no intermediary
 service.
 
 The feature is **off unless configured**, and partial configuration is named
-rather than degraded: the claim flow refuses with `AGENT_MAIL_UNCONFIGURED`
-listing the missing variables, the agent's Email address section (its page's
-Access tab) shows an owner that same list, the inbound route answers `503`, and the worker logs
+rather than degraded: the mailbox read answers that email is unavailable, the
+agent's Email section (its page's Access tab) says so, the inbound route answers `503`, and the worker logs
 `[worker.agent-email] disabled` at boot and registers no handlers. Required:
 `NESSIE_EMAIL_SES_REGION`, `NESSIE_EMAIL_DOMAIN`,
 `NESSIE_EMAIL_INBOUND_S3_BUCKET`, `NESSIE_EMAIL_SNS_TOPIC_ARN`. Credentials are
@@ -352,19 +656,37 @@ should be exposed through remote MCP runners instead of direct cloud callbacks.
 
 ### Project board sources (Jira, Linear, Trello, GitHub)
 
+GitHub repository boards use Open, In Progress and Closed. The reserved
+`in-progress` label puts an open issue in In Progress; closed issues always
+render in Closed. Moving a ticket in Nessie updates the GitHub state and adds or
+removes that label, creating its definition on first use. Closing an issue on
+GitHub leaves any progress label unchanged. New repository sources use read/write
+mode; existing read-only choices remain explicit. Dedicated repository boards
+initialize these three columns automatically; mixed boards keep their layout.
+Versioned history recovery repairs existing mirrors without rewinding either
+sync clock or dropping the saved comment page.
+
+
 A project's boards can mirror work from another system
 ([the design](../plans/2026-09-05-project-boards-external-sources-and-custom-fields/overview.md)).
-Each provider needs an app registered with the vendor **once per deployment**;
-a person then connects their own account to it.
+People connect their own accounts inside Board settings → Connected sources.
+Linear and GitHub accept personal tokens without a deployment OAuth app.
 
 **Linear needs nothing here.** Its adapter offers a personal API key, which a
-person creates in their own Linear account and pastes into a project's
-Settings → Sources, so it is registered on every deployment. Setting
+person creates in their own Linear account and pastes into Board settings → Connected sources, so it is registered on every deployment. Setting
 `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` adds *sign in with Linear* beside
 the key; it does not gate Linear being available.
 
+**GitHub also needs no deployment app.** The dialog accepts a personal access
+token, verifies it using `GET https://api.github.com/user`, and stores it through
+the existing encrypted connection path. A classic token can use `repo`,
+`read:project` and `read:org`; repository hooks additionally need `admin:repo_hook`.
+Without hook permission the existing periodic sync remains available. Token
+scopes are not inferred from the account response; provider operations enforce
+the actual grants. See [GitHub authentication](https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api).
+
 **A provider that can only be signed in to, and has no credentials here, is not
-registered.** Jira, GitHub and Trello are absent from the connect picker rather
+registered.** Jira and Trello are absent from the connect picker rather
 than offered and broken, and any queued job naming one parks with
 `PROVIDER_NOT_CONFIGURED` instead of failing in a way that reads like an outage.
 Configuring one is the only thing that turns it on — there is no
@@ -376,13 +698,29 @@ an app is refused by name, `PROVIDER_OAUTH_NOT_CONFIGURED`.
 | `NESSIE_BOARD_LINEAR_CLIENT_ID` / `_SECRET` | Linear | **Optional.** An OAuth application in Linear's workspace settings, to offer *sign in with Linear* as well as the API key. Redirect URI: `<NESSIE_API_PUBLIC_URL>/api/board-sources/connections/linear/callback` |
 | `NESSIE_BOARD_LINEAR_WEBHOOK_SECRET` | Linear | **Optional, and rarely needed.** The signing secret of an *app-level* webhook, for a deployment that configured one on its OAuth app. A source registers its own webhook first (below), which needs nothing here. |
 | `NESSIE_BOARD_JIRA_CLIENT_ID` / `_SECRET` | Jira Cloud | An OAuth 2.0 (3LO) app in the Atlassian developer console, with `read:jira-work write:jira-work read:jira-user offline_access`. Same callback path with `/jira/`. |
-| `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
+| `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | **Optional.** Adds OAuth alongside personal token entry. An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
 | `NESSIE_BOARD_GITHUB_WEBHOOK_SECRET` | GitHub | **Optional.** An App-level webhook secret, for `X-Hub-Signature-256`. A repository source registers its own hook with a secret this deployment mints, so this is only for a Projects v2 board or an App webhook you already run. |
-| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. Trello has no authorization-code flow: the person's token arrives in a URL fragment and is submitted once to `/api/board-sources/connections/trello/complete`, then encrypted. |
+| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. In the Power-Up's Trello Auth settings, add the exact origin of `NESSIE_API_PUBLIC_URL` to Allowed Origins. Trello returns the token to the API in the browser that approved access. Native apps open the system browser, where the account owner signs in to the same team and chooses Trello. When serving the admin and API on separate origins, allow the API’s exact `/api/board-sources/connections/trello/launch` URL in the admin’s `form-action` policy. |
 
 `NESSIE_API_PUBLIC_URL` must be set for webhooks: it is what the worker uses to
 mint the callback URL it registers with the vendor. Without it, sources still
 sync on their polling interval.
+
+For production GitHub board sources, store `NESSIE_BOARD_GITHUB_CLIENT_ID` and
+`NESSIE_BOARD_GITHUB_CLIENT_SECRET` as repository Actions secrets with those exact
+names. Register the app under UnlikeOtherAI with homepage `https://nessie.works`
+and redirect URI `https://api.nessie.works/api/board-sources/connections/github/callback`.
+The Deploy workflow sends the pair over SSH standard input to
+`infrastructure/compose/set-github-board-credentials.mjs` before promotion. The
+installer atomically updates the host-only Compose `.env` with mode `0600`, so
+both API and worker receive the same pair. Values never enter command arguments
+or logs. Both absent disables the provider and removes the managed pair; a
+partial, multiline or malformed pair fails before changing the file. A verified
+tree predating the installer skips configuration until a supported tree ships.
+After deployment, connect the person's GitHub account in Admin → Apps and
+connections → GitHub, then attach the repository to its destination board in
+the project's Connected tools settings. The feedback-only `NESSIE_GITHUB_TOKEN`
+does not configure this OAuth connection.
 
 **A source registers its own callback.** After its first successful sync, the
 worker asks the provider to call
@@ -416,3 +754,117 @@ that cannot present the token is dropped, and a renewal sweep re-registers
 before the 30 days are up. Every other provider signs its deliveries, against
 the secret that source's own registration returned and falling back to the
 app-level secret above.
+
+### Ireland SMS and the global provisioning plane
+
+Set `TWILIO_REGION=ie1` for Ireland SMS. The existing `TWILIO_API_KEY_SID`,
+`TWILIO_API_KEY_SECRET` and `TWILIO_AUTH_TOKEN` must then all belong to IE1;
+Auth Tokens are regional too. Set `TWILIO_US1_API_KEY_SID`,
+`TWILIO_US1_API_KEY_SECRET` and `TWILIO_US1_AUTH_TOKEN` separately for the same
+account's US1 number provisioning, regulatory and pricing operations. The last
+one verifies regulatory callbacks; inbound SMS and delivery callbacks use the
+IE1 token. Both API and worker read these from the shared Compose `.env`.
+Missing US1 credentials or an invalid region disable the SMS runtime. Omitting
+`TWILIO_REGION` retains the original US1 deployment; it never creates an automatic
+fallback when IE1 is selected.
+
+Messages, Messaging Services, number SMS webhooks and Lookup v2 use their
+`*.dublin.ie1.twilio.com` hosts with IE1 credentials. Number inventory,
+acquisition/release, legal addresses, regulatory evidence and provider pricing
+use their documented global APIs with the explicitly configured US1 credentials.
+The v3 regional configuration API is US1-only. New number routing sets only
+`messagingRegion=ie1` and reads it back before creating service membership or
+activating the number. Acquisition does not install an inbound SMS webhook in
+US1. A pre-service routing failure can be retried safely; an uncertain service
+creation retains the existing reconciliation fence. Existing Messaging Services
+are never silently migrated: a region mismatch requires an explicit operator
+migration before Nessie can activate the number. Runtime region changes require
+a deployment and deliberate migration of existing senders/services.
+
+IE1 refuses +1 senders/recipients and MMS. SMS sends never retry in US1. These
+limits also apply to agents; existing UOA funding, registration and destination
+permission gates remain required.
+
+This is EU SMS workload residency, not a promise that every provider resource
+or regulatory identity/document stays in the EU. Twilio's statement covers
+message bodies and end-user numbers within Twilio up to telecom interconnection;
+carrier processing and support access have exceptions. Number ownership,
+routing configuration and account billing are globally shared resources.
+
+Sources checked 2026-10-11: [IE1 messaging](https://www.twilio.com/docs/global-infrastructure/messaging-api-with-twilio-regions),
+[feature limits](https://www.twilio.com/docs/global-infrastructure/messaging-eu-feature-availability),
+[regional configuration](https://www.twilio.com/docs/global-infrastructure/inbound-processing-api#v3-region-configuration-api),
+[credentials](https://www.twilio.com/docs/global-infrastructure/manage-regional-api-credentials),
+[Lookup](https://www.twilio.com/docs/lookup/using-lookup-with-twilio-regions), and
+[SMS residency](https://www.twilio.com/docs/global-infrastructure/sms-eu-data-residency).
+
+### Operator evidence for SMS destinations
+
+Twilio geo permissions are managed in Console. Nessie does not treat its team
+allowlist or a provider price as proof that the account can send. Before enabling
+outbound countries, the operator must inspect **Messaging → Settings → Geo
+permissions** for the exact account, and the current Twilio SMS country guidelines
+for the supported mobile sender/destination route, including any registrations.
+Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
+
+```json
+{
+  "version": 1,
+  "accountSid": "<exact owning Twilio AC SID>",
+  "region": "ie1",
+  "source": "twilio-console-and-country-guidelines",
+  "observedAt": "<UTC timestamp of actual inspection>",
+  "routes": [{ "senderCountry": "<confirmed sender ISO country code>",
+    "destinationCountries": ["<confirmed destination ISO country code>"] }]
+}
+```
+
+This example deliberately contains no usable evidence. Never replace the
+placeholders with assumed entitlement. Record the Console/account and country
+source evidence in the operator's private deployment record. Install the JSON in
+both API and worker environments and redeploy. A calendar deadline must not disable
+a standing customer number. Older JSON may contain `expiresAt`, which is ignored.
+Review Twilio Monitor Events for SMS geographic-permission changes and remove affected
+routes promptly when permissions change or a route becomes unavailable. Twilio rejects
+sends to disabled destinations. Each destination check verifies account, region,
+observation time, exact sender/destination country pair and current provider service
+membership. Missing, future-dated or malformed evidence refuses sending
+and destination enablement. The number's operator-managed destination allowlist remains the narrower
+permission layer; customers request international texts through support. This is a bounded operator attestation, not continuous automatic
+monitoring of Console permissions or a carrier-delivery guarantee.
+
+The source of this limitation is [Twilio SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions).
+Country rules are independent; for example [UK SMS guidelines](https://www.twilio.com/en-us/guidelines/gb/sms).
+No-bundle eligibility and sender registration remain separate gates; destination
+evidence does not approve regulatory applications or authorize customer charges.
+
+For each inspected sender country, the same evidence route can establish sender
+registration through `senderRegistration: {"state":"not-required"}` only when
+current official guidelines confirm no separate sender registration applies to
+this number type and use. If separate registration applies, inspect the approved
+registration for each number and use
+`senderRegistration: {"state":"verified","numberSids":["PN…"]}` with its exact
+Twilio number SID. Evidence expiry must not outlive that registration. A purchased
+number or approved numbering bundle alone is not proof of messaging registration.
+This supports any provider-supported country without a business launch-country
+list, while retaining regional exclusions and fresh account/number ownership
+checks. Supplying evidence without sender registration leaves sender readiness
+unconfirmed. Without operator evidence, only the older documented domestic
+GB/CZ/DE sender checks remain; destination admission still requires evidence.
+Countries whose numbering rules cannot be established by the regulatory API stay
+unavailable; no empty response is treated as permission to skip a bundle.
+
+SMS number routing and missed inbound callbacks recover in the worker without a browser;
+see [number setup and support](../testing/sms-number-setup.md). Support must update
+both verified operator evidence and the exact number allowlist after changing a
+Twilio geo permission. The `comms.updated` event contains only IDs and invalidates
+the selected-team Clients inbox through its existing authenticated socket.
+
+## Central Browserbase billing
+
+`UOA_BROWSER_RUNTIME_APP_KEY_NESSIE` is a dedicated UOA Browser runtime app key,
+separate from `UOA_BILLING_APP_KEY_NESSIE`. Configure it as an Actions secret
+before deploying the central browser change. Deploy installs it into the host
+Compose environment through SSH stdin for both API and worker. Missing or reused
+keys refuse deployment. The Browserbase project/key is configured once by an
+instance superuser inside Nessie. See [central browser billing](../standards/central-browser-billing.md).

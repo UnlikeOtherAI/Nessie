@@ -5,6 +5,7 @@ import { parseScreenBarMessage } from '@nessie/screen-bar'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyNativeMenus } from './native-menus.mjs'
 
 const output = resolve(REPO_ROOT, 'e2e/screenshots/screen-bar-b1')
 await assertFreshServersAvailable()
@@ -12,6 +13,7 @@ const admin = await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
+  await verifyNativeMenus(browser, ADMIN_URL, output)
   for (const mode of ['web', 'ios', 'android']) {
     for (const width of mode === 'web' ? [1280, 390] : [390]) {
       const context = await browser.newContext({
@@ -152,7 +154,7 @@ try {
     const bar = messages.findLast((message) => message.type === 'nessie:screen-bar')
     assert.ok(parseScreenBarMessage(bar))
     assert.deepEqual(bar.bar.items.map((item) => item.id), fixture === 'channels-root'
-      ? ['recents', 'alerts', 'focus', 'account'] : ['recents', 'alerts', 'account'])
+      ? ['recents', 'alerts', 'focus', 'account'] : ['recents', 'alerts'])
     assert.ok(messages.some((message) => message.type === 'nessie:route' && message.path === (fixture === 'channels-root' ? '/channels' : '/projects')))
     assert.ok(messages.some((message) => message.type === 'nessie:team' && message.name === 'Example team'))
     assert.ok(messages.some((message) => message.type === 'nessie:account' && message.userPresence === 'online'))

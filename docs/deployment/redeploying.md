@@ -1,13 +1,53 @@
 # Redeploying, and why it no longer takes the site down
 
-Chapter of [deployment.md](../deployment.md). Images build on GitHub and the host only pulls; the swap is a health-gated blue-green rollout, gated again on the public endpoints.
+Chapter of [deployment.md](../deployment.md). Forgejo CI builds the production
+images. The host pulls them and checks service health and public endpoints
+during the blue-green rollout. See [Forgejo production deployment](../standards/forgejo.md#deploying-production)
+for the live services, logs and manual recovery commands.
+
+UOA authority cutover requires protected capability floor `2`, the full holder
+stop proof and verified capability-two source/images. Supported manual promotion
+uses `/var/lib/nessie-deployment/promote-compatible-v2.sh`; older protected
+launchers remain installed and refuse floor two. Follow
+[credential-authority cutover](server-codex-retirement.md) before reviewed identity
+cleanup. The floor never substitutes for the reviewed migration digest.
+
+## Runtime source revision
+
+Changed admin bundles receive an automatic SemVer patch number when the verified
+image starts; unchanged bundles retain their number. Allocation lives in the
+durable archive and preserves the tested image's application bytes and integrity
+hashes. Minor/major declarations, retry recovery and backup requirements follow
+[admin release versions](../standards/admin-releases.md).
+
+The admin's native release archive is the explicit Docker volume
+`nessie-admin-release-archive`. Each nginx image publishes its verified immutable
+objects before its manifests at startup; blue-green replicas share the volume.
+It contains public application bytes, outlives retired containers, and must not
+be removed during worktree or image cleanup. See
+[native admin caching](../standards/native-admin-cache.md) for selection and repair.
+
+After verifying the backend image, `redeploy.sh` reads its
+`org.opencontainers.image.revision` label and supplies it to the API and worker
+as `NESSIE_SOURCE_REVISION`. Evaluation claims record that server-owned value.
+The image tag, client request and release checkout cannot supply it. An
+identical-tree promotion retains the source image's revision, which may name
+the verified branch commit rather than the main commit used for its tag.
+An unlabelled local image leaves the value unknown; a failed metadata read
+stops deployment. Existing claims are never backfilled with a later revision.
+
+Server error reporting uses `NESSIE_SERVER_SENTRY_DSN` from Actions Secrets.
+Deploy sends it over SSH stdin to `set-sentry-dsn.mjs`, which atomically updates
+the host-only Compose environment without printing it. An empty secret removes
+that setting. See [error reporting](../standards/error-reporting.md).
 
 ## Redeploying a new version
 
-**Automatic (default):** a push to `main` or a completed `CI` run for `main`
-wakes `.github/workflows/deploy.yml`. Before the build job receives
-package-write permission or the deploy job receives SSH secrets, its read-only
-gate picks the **newest commit on `main` that CI has verified** — the tip when
+On Forgejo, the [merge queue](../standards/forgejo.md#the-merge-queue) runs CI
+on a candidate before `main` moves to it, and the build-1 publisher checks for
+a qualifying revision every minute. In the archived GitHub workflow, a push to `main` or a
+completed `CI` run woke `.github/workflows/deploy.yml`. Both use the same
+gate to pick the **newest commit on `main` that CI has verified** — the tip when
 the tip is verified, otherwise the newest verified ancestor under it. It then
 checks out that SHA, downloads its images from the selected successful CI run,
 tags, syncs and promotes them. A failed, cancelled, forked, wrong-branch or
@@ -18,7 +58,9 @@ branch commit a merge brought in.
 A commit on `main` is verified in one of two ways:
 
 - **Its own run:** a successful `push` CI run for that exact SHA from this
-  repository.
+  repository. On Forgejo this is the merge queue's run on the candidate: the
+  same commit, checked on `queue/main` or `queue/full` before `main` moved to
+  it.
 - **Its tree:** a successful `push` CI run on a branch of this repository
   whose head commit has the **identical Git tree**, that saved all three
   production images, and whose main commit's first parent is itself verified.
@@ -86,6 +128,26 @@ completion arriving late walks back from the tip to the commit it can prove,
 never past what is live. A push or a manual dispatch carries no CI run, so an
 empty listing there is still a stall.
 
+**Metadata request deadlines recover within the gate.** Each read-only GitHub
+API request keeps its 10-second deadline, including response-body consumption.
+A deadline timeout gets at most three attempts with 250 ms and 500 ms pauses
+and a fresh deadline per attempt. Exhaustion names the API path and attempt
+limit; it never supplies metadata or makes a commit eligible. A response-body
+`AbortError` qualifies only when that attempt's own signal is aborted with a
+`TimeoutError` reason. HTTP errors, invalid JSON, non-deadline cancellation and
+other transport errors are not retried. Existing
+optional-read behavior remains unchanged; required branch/history/main-CI reads
+still fail the gate on exhaustion. The two-minute gate job limit is unchanged.
+
+On 2026-10-15 Deploy `38773891919` failed during metadata collection after
+10.318 seconds, before publication or deployment. Its old error omitted the
+endpoint, so it establishes a request deadline failure but cannot identify which
+required read timed out. Deploy has no scheduled retry: a subsequent main push
+or completed main CI run wakes the same gate again. This request recovery does
+not dispatch another workflow or retry any publication or remote command.
+Focused policy regressions live in `scripts/deploy-gate.test.mjs`, which also
+imports the transport cases in `scripts/deploy-gate-request.test.mjs`.
+
 **Manual:** use **Run workflow** for `Deploy` from `main`. It uses the same CI
 gate and does not promote the UI-selected revision or bypass a
 failed/cancelled CI run; unlike an automatic wake-up it ships even when the
@@ -108,11 +170,31 @@ closed when any active dedicated key is missing or malformed. The retired
 `LEDGER_BILLING_READ_APP_KEY_NESSIE` value is removed from the host `.env` by
 the Ledger installer because raw reporting is now UOA-only. The Ledger caller,
 DeepSignal caller, UOA, session, webhook, and sibling-product keys are separate
-principals, not fallbacks. The one optional key, `DEEPWATER_EVENTS_SECRET`
-(DeepWater's research events to Nessie), goes the same way through
-`set-deepwater-events-secret.sh`: installed when the Actions secret is set,
+principals, not fallbacks. The two optional keys, `DEEPWATER_EVENTS_SECRET`
+(DeepWater's research events to Nessie) and `NESSIE_COMPANIES_HOUSE_API_KEY`
+(the UK company register a number application is prefilled from), go the same
+way through `set-deepwater-events-secret.sh` and
+`set-companies-house-api-key.sh`: installed when the Actions secret is set,
 removed from the host `.env` when it is not, and never a reason to fail the
-deploy unless it is malformed.
+deploy unless malformed.
+
+`NESSIE_REMEMBER_SECRET`, the secret Nessie shares with its memory service,
+is required: `set-remember-secret.sh` installs it the same way and fails the
+deploy when it is absent or malformed, because the service's address is pinned
+in `docker-compose.prod.yml` and an API or worker that has the address without
+the secret does not start. After rollout `redeploy.sh` runs the pairing check
+in the worker container ([agent memories](../standards/agent-memories.md#the-pairing-check)).
+A broken pairing fails the deploy. A memory service that does not answer is
+reported as a warning and the deploy stands: nothing in the deploy caused it,
+and it recovers without one.
+
+GitHub board OAuth uses the repository Actions secrets
+`NESSIE_BOARD_GITHUB_CLIENT_ID` and `NESSIE_BOARD_GITHUB_CLIENT_SECRET`.
+`set-github-board-credentials.mjs` receives the pair through the same SSH stdin
+transport before image promotion. Both missing removes the managed pair; a
+partial or malformed pair preserves the existing file and fails deployment.
+The workflow skips this step when the verified tree predates the installer.
+See [project board sources](configuration.md#project-board-sources).
 
 Before images, migrations, or a replacement container start, `redeploy.sh`
 runs `ensure-encryption-key-ring.sh` against the host-only Compose `.env`.
@@ -123,6 +205,18 @@ After the new API and worker are serving, follow the operator-only rotation
 procedure in [configuration.md](configuration.md#at-rest-encryption-rotation):
 run the command, verify/retry to zero conflicts, then remove the legacy root.
 
+In the same place `redeploy.sh` runs `ensure-internal-service-secret.sh`: the
+standalone worker presents `NESSIE_INTERNAL_SERVICE_SECRET` to every API
+replica on its local-inference channel and refuses to start without it
+([configuration.md](configuration.md), "Worker ↔ API internal channel"), so the
+script generates the value on the host once when the `.env` lacks it, keeps a
+configured one, fails on one shorter than 32 characters, and never prints it.
+The worker has no HTTP surface, so after `nessie-worker` is recreated the
+script watches the container for thirty seconds and fails the deploy, with the
+worker's last log lines, if it is not still running without a restart. The
+first deploy that required the secret (2026-10-12) had passed every gate with
+the worker in a restart loop, because only the API answered health checks.
+
 The workflow rsyncs with `--delete` so files removed from the repo don't linger
 on the host and get compiled into the image (a stale `api/src` copy left by the
 mcp-manage extraction broke every build until this was added). rsync never
@@ -132,20 +226,40 @@ data live in named Docker volumes outside the synced tree.
 
 ### Images are built on GitHub, never on the production host
 
-CI's `Production Image` matrix builds all three images on `main`, because Deploy
-needs all three exact-SHA artifacts for each verified main revision. On a branch,
-each matrix leg builds only when its image inputs changed; a required check for
-an unaffected image reports an explicit skip. Built images are exported with an
+CI's `Production Image` matrix builds only images whose inputs changed, on
+branches and main. Main compares with a trusted successful ancestor CI run;
+for an unchanged image, `scripts/reuse-ci-image.mjs` downloads that baseline's
+artifact, verifies its revision label, and performs a metadata-only Docker
+build to set the current revision label and tag. It runs no source compilation
+or dependency installation. The resulting archive is saved in the current CI
+run, so Deploy still receives all three exact-SHA artifacts without changing
+its gate or needing an older run's artifacts at deploy time. Missing or expired
+baseline artifacts cause that CI image leg to build afresh; mismatched labels
+or failed downloads fail the leg. Root inputs, nightly audits, and an
+unavailable verified baseline force fresh builds. On a branch, an unaffected
+image reports an explicit skip. Built images are exported with an
 exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,web}`
-artifacts for 7 days on `main` or 1 day on a branch. A branch run can take the
+artifacts for 3 days on `main` or 1 day on a branch — a ceiling only;
+[the purge](#artifact-storage) deletes them much sooner. A branch run can take the
 identical-tree promotion path only when it saved **all three** images; otherwise
-Deploy waits for the full main CI run. Nothing from a branch is pushed to a
+Deploy waits for main CI to save all three built or reused artifacts. Nothing from a branch is pushed to a
 registry. Only main refreshes the per-image `type=gha` build cache.
 
 The admin image receives `NESSIE_SENTRY_DSN` from the repository Actions secret
-as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. Vite embeds the
-public ingestion DSN into the hosted JavaScript bundle. An absent value leaves
-error reporting off; it must not be replaced with a Kilomayo project key.
+as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. The build
+writes the public ingestion DSN and the release onto the entry document
+(`index.html`), where the scripts read them; the scripts themselves hold
+neither. An absent value leaves error reporting off; it must not be replaced
+with a Kilomayo project key.
+
+The admin image measures its first download and prints it, and never fails on
+its size: the Dockerfile builds the admin with `build:image`. Size is decided
+in CI's Build check, where a branch is compared with `main`, and a `main` run
+over its budget reports in a GitHub issue instead of failing. An image that
+failed on size held every deploy on 23 November 2026 for 15 kB the commits
+being built had not added. The image still fails on a locale chunk that would
+deadlock the first render. See
+[hosted admin delivery](../standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget).
 
 Deploy's `build` job downloads from the **selected trusted successful CI run
 ID**, which can differ from the event that woke Deploy. It loads each image,
@@ -163,6 +277,45 @@ new revisions never rebuild silently when an artifact is unavailable.
 
 The `deploy` job then logs the host into GHCR with the run's own
 short-lived `GITHUB_TOKEN`, and `redeploy.sh` **pulls** those images.
+
+### Artifact storage
+
+The three images of one CI run are about 800 MB, every branch push and every
+merge saves them, and retention's shortest setting is a day — so retention
+alone held three times the plan's Actions storage (175 GB against 50 GB on
+2026-10-06, 80 GB of it main's seven days of images). `Purge Artifacts`
+(`.github/workflows/purge-artifacts.yml`, hourly, policy in
+`scripts/purge-artifacts.mjs`) deletes what nothing can use any more and
+reports what it kept, what it deleted and the bytes freed in its run summary.
+**Run workflow** defaults to a dry run.
+
+Because a missing artifact fails promotion rather than rebuilding, it never
+deletes:
+
+- the production images of the **five newest successful `main` CI runs** — the
+  gate promotes the newest verified commit, so the first of them is the one
+  Deploy downloads and the rest are margin;
+- a branch run's images while `main` holds a commit with that run's tree above
+  its newest own-verified commit — the runs the identical-tree route can pick;
+- a `main` image younger than 6 hours, whose run may still be going or be
+  rerun into a success, and a branch image younger than 2 hours, whose merge
+  may be about to land.
+
+Everything else goes: older production images, Docker build records after 3
+hours (their upload is switched off with `DOCKER_BUILD_RECORD_UPLOAD: false`),
+and desktop, release and every other artifact after 48 hours. A new
+`upload-artifact` step must set `retention-days`; `scripts/purge-artifacts.test.mjs`
+fails on one that does not.
+
+What this costs: a `main` commit older than those five runs can no longer be
+promoted from its artifacts. The gate never chooses one — it ships the newest
+verified commit and never rolls back — and rerunning CI for a SHA regenerates
+its images. A merge that lands more than two hours after its branch's CI
+finished waits for main's own CI instead of shipping on its push.
+
+The purge shares the repository's hourly `GITHUB_TOKEN` request budget with
+every other workflow, the deploy gate included, so one run deletes at most 500
+artifacts, largest first, and stops while 300 requests remain.
 
 This exists because building on the box was an outage. Each deploy ran a full
 monorepo install+compile for three images on a host shared with ~40 other apps:
@@ -207,6 +360,13 @@ they compete for the same startup slots.
 
 ### Zero-downtime rollout (health-gated blue-green swap)
 
+Server Codex retirement is the deliberate exception: follow the
+[credential-authority cutover](server-codex-retirement.md). Its external
+compatibility floor is durable before mutation, all old credential holders
+must stop, and cleanup must finish before admission. After the floor is armed,
+backup rollback must never restore legacy credential authority; use a verified
+compatible build and replay retirement offline before reopening.
+
 `redeploy.sh` does **not** stop-then-start the public-facing services. For
 `api`, `admin`, and `web` it scales the Compose service to a second replica
 built from the just-built image, polls the new container's Docker healthcheck
@@ -224,7 +384,7 @@ Consequences worth knowing:
   healthy, `rollout()` removes it, the old container keeps serving, and the
   script (and the Deploy workflow) fails red with the new container's logs.
 - The script ends with a **public-endpoint gate** — it curls
-  `https://api.nessie.works/api/health`, `https://app.nessie.works/`, and
+  `https://api.nessie.works/api/health`, `https://nessie.works/login`, and
   `https://nessie.works/` through Caddy. Each endpoint has up to five attempts
   (with a 15-second response timeout and three seconds between attempts) to
   allow Caddy's upstream discovery to converge after the swap; a persistent
@@ -238,7 +398,11 @@ Consequences worth knowing:
   waits out the gap).
 - `redeploy.sh` takes a host-wide `flock` on `/var/lock/nessie-redeploy.lock`
   (30-min wait), so an out-of-band manual run cannot interleave with a Deploy
-  workflow run. The workflow additionally serializes its own runs through the
+  workflow run. The protected launcher passes its held descriptor to the release
+  script, which verifies the descriptor's file identity and lock. This accepts
+  `/var/lock` resolving to `/run/lock`, while rejecting a closed descriptor,
+  another file, a replaced lock file or a competing lock. The workflow
+  additionally serializes its own runs through the
   `deploy-production` GitHub concurrency group; queued runs it shows as
   "cancelled" were subsumed by a newer run that deploys their commits too.
 - Migrations normally run **before** the swap, while the old API is serving, so
@@ -258,6 +422,23 @@ Consequences worth knowing:
     pre-rename API/worker container before Prisma runs, verifies none remain,
     and only then migrates and boots the compatible generation.
 
+  The chat evidence upgrade uses this drain for both working context and saved
+  checkpoint notes. An old worker can finish a card or approval as it shuts
+  down. Migrating after that final write preserves the pending answer and the
+  source information its continuation needs.
+
+  The document publication cutover uses this same drain once. A previous API
+  could publish a version-only approval while a newer API was starting. After
+  the last old writer stops, `20261203100000_document_publication_outcome`
+  expires pending `knowledge.page.publish` cards and closes undelivered legacy
+  effects. Request a fresh review from the document for an expired card.
+  Historical cards show a publication recorded by the old delivery or by an
+  approval-linked audit for that page and version. A durable retry could find a
+  changed or missing page after a previous attempt had already published it.
+  Without a successful publication record the card shows that the result is
+  unknown. The readout preserves the decision and its original note. A failed
+  migration or boot requires a compatible roll-forward.
+
   When you genuinely need an incompatible migration, you have two options, and
   the lint failure message names both: split the change into
   **expand/backfill/contract across two releases** (see
@@ -268,8 +449,9 @@ Consequences worth knowing:
   break, accepting the deliberate maintenance gap while the deploy drains. If a
   drained deploy or the subsequent compatible boot fails, the script exits with
   the API and worker still stopped: do not roll an old image back onto the new
-  schema. Fix and roll forward, or restore the database backup before starting
-  the previous release.
+  schema. Fix and roll forward. A pre-retirement database backup may only be
+  restored offline with the external floor retained, then retired and reconciled
+  by a compatible build; it never authorizes restarting server Codex.
 - **The reconcile job runs between the migrations and the swap**, as a one-shot
   `$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile`.
   It seeds each organisation's default policy rules, backfills protected-MCP
@@ -332,9 +514,11 @@ Both edges set baseline security headers:
   alone breaks every workbook on web and in both desktop shells
   ([docs/standards/spreadsheets.md](../standards/spreadsheets.md)). It does not
   permit `eval()` on JavaScript, and `'unsafe-eval'` must never replace it.
-- **Public web** (`infrastructure/docker/web-nginx.conf`) — the holding page
-  uses the same baseline document headers and an enforcing CSP because it only
-  serves static local assets.
+- **Public web** (`infrastructure/docker/web-nginx.conf`) — the site uses the
+  same baseline document headers and an enforcing CSP. Its newsletter and
+  contact forms load only Nessie's API embed script and send their fallback
+  forms to that origin. Their generated JSON configuration is queued by the
+  site's own bundle, so `script-src` does not allow inline JavaScript.
 
 Verify after deploy: `curl -sI https://api.nessie.works/api/health`,
 `curl -sI https://app.nessie.works/`, and `curl -sI https://nessie.works/`

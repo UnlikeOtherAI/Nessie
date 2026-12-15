@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": "Dev, ekibinizin yazılım geliştirmesini tek yerde gösterir: ajanların hangi görevleri geliştirdiğini, hangilerinin sizi beklediğini, her kodlama oturumunun ne yaptığını ve hangi makinelerin daha fazla iş alabileceğini. Bir görevin nerede çalışabileceğine, her makinenin ne zaman kullanılabileceğine ve aynı anda kaç oturum alacağına siz karar verirsiniz; bir makinedeki tüm işi de istediğiniz an durdurabilirsiniz."
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
+      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Bilgisayarlarınızdaki kodlama oturumları bunlardan sonra listelenir.",
+      "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",
+      "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "En az bir bilgisayarda <strong>Nessie Computer</strong> çalışır ve ekibinize bağlıdır. <setup>Kurulum rehberi</setup> adımları gösterir. O zamana kadar Work ve Machines, bir bilgisayarı nasıl bağlayacağınızı gösterir.",
+      "Bir ajan görevler üzerinde çalışır; örneğin görev iş akışı olan bir CTO ajanı. Nasıl kuracağınızı <development>Geliştirme</development> anlatır.",
+      "Ajanların T3 Code üzerinden çalışması için her geliştirici kendi T3 Code’unu bağlar. Aşağıda <connect>T3 Code’u bağlayın</connect> bölümüne bakın."
+    ]
+  },
+  "t3": {
+    "title": "T3 Code nedir",
+    "intro": "T3 Code, Claude Code ve Codex gibi kodlama ajanlarını geliştiricinin kendi makinesinde çalıştıran açık kaynaklı bir uygulamadır. Her iş parçası bir thread olarak yürür: tek bir proje klasöründe bir kodlama ajanıyla yapılan sohbet. T3 Code’un masaüstü, web ve telefon uygulamaları vardır; geliştirici thread’lerini her yerden izleyip yanıtlayabilir.",
+    "items": [
+      "<strong>Her geliştirici onu kendisi kurar ve kendisi oturum açar.</strong> Nessie T3 Code’u kurmaz, hiçbir parçasını içermez ve onun yerini almaz.",
+      "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
+      "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",
+      "<strong>Thread’leri T3 Code’da yanıtlar ve yönlendirirsiniz.</strong> Dev bir thread’in ne yaptığını salt okunur olarak gösterir ve <strong>Open in T3 Code</strong> (T3 Code’da aç) ile onu T3 Code’da açar.",
+      "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz."
+    ],
+    "native": "Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: aynı listelerde görünür ve sahibi onları Dev’deki kendi sayfalarında yanıtlar."
+  },
+  "work": {
+    "title": "Hangi görevlerin geliştirildiğini görün",
+    "intro": "<strong>Work</strong>, ajanların geliştirdiği görevleri listeler; sizi bekleyenler en üsttedir.",
+    "steps": [
+      "<strong>Dev → Work</strong>’ü açın. <strong>In progress</strong> (Devam eden) seçilidir. Geliştirmesi biten görevleri görmek için <strong>Done</strong>’ı (Tamamlanan) seçin.",
+      "Her satırı okuyun: görevin anahtarı, projesi ve başlığı; <strong>Stage</strong> (Aşama) ve altında nedeni; kimin <strong>Working on it</strong> (Üzerinde çalışıyor) olduğu, oturum sayısı ve makine; ve kontrollerinin durumuyla <strong>Pull request</strong>.",
+      "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
+      "O görevin geliştirmesini görmek için satırı açın."
+    ],
+    "allSessions": "Listenin altında <strong>All coding sessions</strong> (Tüm kodlama oturumları), erişebildiğiniz bilgisayarlardaki her kodlama oturumunu, görevsiz başlatılanlar dahil gösterir.",
+    "figure": {
+      "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar ve pull request’iyle bir görev listesi. Üstteki iki görev Needs you olarak işaretli.",
+      "caption": "Work, geliştirilen görevleri listeler. Sizi bekleyenler önce gelir."
+    }
+  },
+  "ticket": {
+    "title": "Bir görevi açıp bir oturumun ne yaptığını okuyun",
+    "steps": [
+      "Görevi <strong>Work</strong>’ten ya da Dev menüsünden açın.",
+      "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere <strong>Answer it</strong>’e (Yanıtla) basın.",
+      "<strong>Working on it</strong> altında her satır bir kodlama oturumudur: durumu, makinesi ve modeliyle <strong>Main session</strong> (Ana oturum), <strong>Review session</strong> (İnceleme oturumu) ya da <strong>Helper session</strong> (Yardımcı oturum).",
+      "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). Daha eski adımlar için <strong>Show earlier</strong>’a (Öncekileri göster) basın.",
+      "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın.",
+      "En alttaki <strong>What happened</strong> (Neler oldu), görevin olaylarını en yenisi üstte listeler. Üstteki <strong>Open ticket</strong> (Görevi aç) ve <strong>Open work conversation</strong> (Çalışma sohbetini aç), sizi panodaki göreve ve ajanın onunla ilgili sohbetine götürür."
+    ],
+    "readOnly": "Dev’deki oturum sayfası bir kayıttır. Orada yaptığınız hiçbir şey oturuma ulaşmaz; oturumu T3 Code’da yanıtlarsınız.",
+    "figure": {
+      "alt": "Dev’de bir görev sayfası: bir oturumun onay beklediğine dair Answer in T3 Code düğmeli bildirim, üzerinde çalışan oturum ve onu çalıştırabilecek makinelerin listesi.",
+      "caption": "Onay bekleyen bir görev. Yanıt T3 Code’da verilir."
+    },
+    "log": {
+      "alt": "Dev’de bir T3 Code oturum günlüğü: talimatlar, ajan mesajları ve Done, Failed ve Running durumlu komutlar ile Open in T3 Code düğmesi.",
+      "caption": "Oturum günlüğü salt okunurdur. Yanıtlamak için T3 Code’da açın."
+    }
+  },
+  "placement": {
+    "title": "Bir görevin nerede çalışacağını seçin",
+    "intro": "Varsayılan olarak ajan, işi alabilecek herhangi bir makineyi seçer. Bunu görevin sayfasında <strong>Where it runs</strong> (Nerede çalışır) altından daraltabilirsiniz.",
+    "steps": [
+      "Görevi Dev’de açın ve <strong>Where it runs</strong>’a inin.",
+      "Bir platform zorunlu kılmak için <strong>Platform it needs</strong> (Gereken platform) altından seçin: macOS, Windows veya Linux.",
+      "Yalnızca tek bir makine kullanmak için onu <strong>Run only on</strong> (Yalnızca şurada çalıştır) altından seçin. Seçilen makine platformun önüne geçer. Seçimi yeniden ajana bırakmak için <strong>Any machine that can take it</strong>’i (Alabilecek herhangi bir makine) seçin.",
+      "Aşağıdaki tabloyu okuyun: her makine için kullanımdaki <strong>Coding sessions</strong> (Kodlama oturumları) ve <strong>Can take it now</strong> (Şimdi alabilir mi). Alamıyorsa yanında nedeni, biliniyorsa değişeceği saat yazar."
+    ],
+    "rules": "Ajanlar işe yalnızca onu alabilecek bir makinede başlar. Seçtiğiniz makine çevrimdışıysa ya da doluysa görev onu bekler; başka makineye geçmez. Nerede çalışacağını yalnızca görevin panosunu düzenleyebilen kişiler değiştirebilir."
+  },
+  "machines": {
+    "title": "Machines sayfasını okuyun",
+    "intro": "<strong>Machines</strong>, işin şu an nereye gidebileceğini söyler. <strong>Capacity</strong> (Kapasite) makineleri gruplar:",
+    "groups": [
+      "<strong>Team machines</strong> (Ekip makineleri): ekibin işi için ayrılmış makineler. Görevler önce buraya gider.",
+      "<strong>Your computers</strong> (Bilgisayarlarınız): önce kendi işiniz gelir. Ekip görevlerini yalnızca ödünç verdiğinizde alırlar.",
+      "<strong>Shared with you</strong> (Sizinle paylaşılanlar): kullanabileceğiniz başkalarının bilgisayarları."
+    ],
+    "columns": "Her satır, makinenin izin verdiğinden kaç <strong>Coding sessions</strong> çalıştığını (<strong>4 of 6 in use</strong>, yani 6’dan 4’ü kullanımda) ve altında <strong>Taking work</strong> (İş alıyor) ya da neden almadığını; <strong>Builds</strong>’in (Derlemeler) çalışıp çalışamayacağını; ve <strong>Load</strong>’u (Yük), CPU ve belleği gösterir. Yük, sayfa açıkken okunur; <strong>No reading</strong> (Okuma yok), makinenin son 30 saniyede bildirimde bulunmadığı anlamına gelir; çoğu zaman çevrimdışı olduğu içindir. Tüm makinelerin canlı okumaları için <strong>Live load</strong>’u (Canlı yük) seçin.",
+    "t3": "En alttaki <strong>T3 Code</strong> bölümü, Dev’in kullandığı T3 Code bağlantılarını, her birinin <strong>Connected</strong> (Bağlı) olup olmadığını ve <strong>Runs on</strong> (Çalıştığı yer) bilgisayarını listeler.",
+    "figure": {
+      "alt": "Dev’in Machines sayfası: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılanlar; her birinde kullanımdaki kodlama oturumları, derlemeler ve yük, ardından T3 Code bağlantıları.",
+      "caption": "Capacity, her makinenin ne kadar çalıştırdığını ve birinin neden iş almadığını gösterir."
+    }
+  },
+  "availability": {
+    "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",
+    "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir.",
+    "steps": [
+      "<strong>What this machine is</strong> (Bu makine nedir) altında <strong>A personal computer</strong> (Kişisel bilgisayar: önce sahibinin işi gelir) ya da <strong>A team machine</strong> (Ekip makinesi: ekibin işi için ayrılmış; görevler önce buraya gider) seçin.",
+      "<strong>Coding sessions</strong> altında <strong>Agents may work on tickets here</strong> (Ajanlar burada görevlerde çalışabilir), görev işini açar ya da kapatır.",
+      "<strong>When</strong> (Ne zaman) altında <strong>Any time</strong> (Her zaman), <strong>Only during these hours</strong> (Yalnızca bu saatlerde) ya da <strong>Not during these hours</strong> (Bu saatler dışında) seçin; ardından günleri işaretleyip her günün saatlerini ve <strong>Time zone</strong>’u (Saat dilimi) ayarlayın. İş bilgisayarını gece ve hafta sonları kullanmak için <strong>Not during these hours</strong>’ı seçip çalışma saatlerinizi girin.",
+      "<strong>How many at once</strong> (Aynı anda kaç tane) altında <strong>Sessions at once</strong>’ı (Aynı anda oturum) ayarlayın: yardımcılar dahil, makinede birlikte çalışabilecek en fazla kodlama oturumu.",
+      "Kişisel bilgisayarda, ekip görevlerinin yukarıdaki saatlerde orada çalışmasına izin vermek için <strong>Lend to the team</strong>’i (Ekibe ödünç ver) açın.",
+      "<strong>Builds</strong> altında <strong>Builds may run on this machine</strong> (Derlemeler bu makinede çalışabilir) ve kendi saatleri, ekibin derleme ve testlerinin orada çalışıp çalışamayacağını belirler."
+    ],
+    "rules": "Saatler bittiğinde yeni hiçbir şey başlamaz; çalışmakta olan iş biter. <strong>Sessions at once</strong>’ı aşan bir başlatma reddedilir, böylece makine aşırı yüklenemez. Ödünç vermek kendi işinizi asla engellemez. Bu ayarları yalnızca bilgisayarı bağlayan kişi, ona Admin erişimi olan biri ya da ekip makinesi için bir ekip yöneticisi değiştirebilir.",
+    "figure": {
+      "alt": "Bir bilgisayarın Availability sekmesi: kişisel bilgisayar seçili, kodlama oturumları Pazartesi–Cuma 08:00–18:00 (Europe/Prague) dışında açık, aynı anda iki oturum, Lend to the team kapalı, derlemeler kapalı.",
+      "caption": "Çalışma saatleri dışında, aynı anda iki kodlama oturumu alan kişisel bir bilgisayar."
+    }
+  },
+  "pause": {
+    "title": "Bir makinedeki tüm işi duraklatın",
+    "intro": "Bir makinenin hemen durması gerektiğinde bunu kullanın: onu geri istiyorsunuz, bir şeyler ters gidiyor ya da taşınmak üzere.",
+    "steps": [
+      "Makineyi <strong>Machines</strong>’ten açın.",
+      "Üstteki <strong>Pause all work</strong>’e basıp <strong>For 1 hour</strong> (1 saatliğine), <strong>Until tomorrow at 08:00</strong> (Yarın 08:00’e kadar) ya da <strong>Until I resume it</strong> (Ben sürdürene kadar) seçin.",
+      "Çalışan adımlar durur. Oturumlar ve klasörleri korunur. Sayfa makineyi kimin, ne zamana kadar duraklattığını söyler; örneğin “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta bu makinedeki tüm işi 7 Aralık 2026 11:00’e kadar duraklattı). Makine Machines’te <strong>Paused</strong> (Duraklatıldı), görevleri de Work’te <strong>Paused</strong> olarak görünür.",
+      "Yeniden başlatmak için <strong>Resume work</strong>’e (İşi sürdür) basın. Süreli duraklatma kendiliğinden de biter."
+    ],
+    "rules": "Makinenin kullanılabilirliğini değiştirebilen herkes onu duraklatabilir. Buradaki duraklatma, bilgisayardaki Nessie Computer menüsündeki <strong>Pause</strong>’dan (Duraklat) ayrıdır; Dev bunu <strong>Paused on the computer</strong> (Bilgisayarda duraklatıldı) olarak gösterir. Admin › Computers’taki <strong>Turn off for now</strong>’dan (Şimdilik kapat) da ayrıdır; bu <strong>Turned off</strong> (Kapatıldı) olarak görünür.",
+    "figure": {
+      "alt": "Marta’nın bir makinedeki tüm işi 7 Aralık 2026 11:00’e kadar duraklattığını, çalışan adımların durdurulup oturumların korunduğunu bildiren notlu makine sayfası ve Resume work düğmesi.",
+      "caption": "Duraklatılan makine, kimin ne zamana kadar duraklattığını söyler."
+    },
+    "agents": "Bir ajan, kendi başlattığı kodlama oturumunu her zaman duraklatabilir. Bir ajanın bir makinedeki tüm işi duraklatıp sürdürebilmesi için bilgisayarı <strong>Admin › Computers</strong>’ta (Yönetici › Bilgisayarlar) açın, <strong>Agents</strong> (Ajanlar) sekmesini seçin ve o ajanın yanındaki <strong>May pause all work</strong>’ü (Tüm işi duraklatabilir) açın. Anahtar, ajan bilgisayarı kullanabildiğinde görünür."
+  },
+  "connect": {
+    "title": "T3 Code’u bağlayın",
+    "intro": "Yönetim → Bilgisayarlar bölümünde özel bilgisayarınızın Oturumlar sekmesini açıp T3 oturumlarını göster seçeneğini etkinleştirin. T3 Code ve Nessie Computer çalışırken listeyi tekrar oturum açmadan yalnızca siz görebilirsiniz. Ajanların konuşma başlatmasına izin vermek için şu adımları izleyin.",
+    "steps": [
+      "O makinedeki T3 Code’da <strong>Settings → Sharing & access</strong>’i (Ayarlar → Paylaşım ve erişim) açıp Nessie’nin internet üzerinden ulaşabilmesi için <strong>T3 Connect</strong>’i açın. Komut satırı ana makinesinde <code>t3 up</code> çalıştırıp T3 Connect’i seçin.",
+      "Nessie’de <strong>Dev → Machines</strong>’i açıp <strong>T3 Code</strong> bölümünde <strong>Connect T3 Code</strong>’a (T3 Code’u bağla) basın.",
+      "Nessie Computer tarafından bulunan bir sunucuyu seçin veya T3 Code’daki MCP URL’sini yapıştırıp bağlanın. Ortamın adresini kopyalayın: T3 Code’da <strong>Settings → Environments</strong> (Ayarlar → Ortamlar) altında ortamın menüsünü açıp <strong>Copy MCP URL</strong>’yi (MCP adresini kopyala) seçin.",
+      "T3 Code, Nessie’nin adını gösteren bir oturum açma sayfası açar. Bunu <strong>Settings → Sharing & access</strong>’ten aldığınız bir eşleştirme koduyla ya da T3 Code’da zaten oturum açmış bir tarayıcıdan onaylayın. <strong>Supervised</strong> (Denetimli) ya da daha fazla erişimli bir mod seçin: <strong>Read only</strong> (Salt okunur), Nessie’nin thread başlatmasına izin vermez.",
+      "<strong>Dev → Machines</strong>’e dönünce T3 Code bölümü, T3 Code’unuzun bağlı olduğunu ama Dev’in onu henüz kullanmadığını söyler. <strong>Use for Dev</strong>’e (Dev için kullan) basın.",
+      "<strong>Runs on</strong> altında T3 Code’un çalıştığı bilgisayarı seçin. Böylece o bilgisayarın saatleri, oturum sınırı ve duraklatması, ajanların orada başlattığı thread’lere uygulanır.",
+      "Hangi ajanların kullanabileceğini seçin: <strong>Admin › Apps and connections</strong>’ta T3 Code’unuzu açıp <strong>Agents with access</strong> (Erişimi olan ajanlar) altında ajanları açın. Machines’teki T3 Code bölümü bunları listeler."
+    ],
+    "states": "<strong>Connection</strong> (Bağlantı) sütunu <strong>Connected</strong>, <strong>Not answering</strong> (Yanıt vermiyor: T3 Code’un o makinede çalıştığını kontrol edin) ya da <strong>Signed out</strong> (Oturum kapalı: yeniden bağlayın) yazar. T3 Code’un Nessie için açtığı oturum 30 gün sürer; sonrasında yeniden bağlayın. Nessie’nin erişimini T3 Code’da <strong>Settings → Sharing & access</strong> altından iptal edebilirsiniz.",
+    "who": "T3 Code’unuzun projelerini yalnızca siz görür ve nerede çalıştığını yalnızca siz değiştirebilirsiniz. Ekipteki diğerleri bağlı olup olmadığını ve hangi ajanların kullanabildiğini görür.",
+    "agentPicks": "Bir ajanın ihtiyacı bu kadar. T3 Code’unuzun hangi bilgisayarlarda çalıştığını ve içindeki projeleri görür, her görev için projeyi kendisi seçer; bunun için proje ya da adres girmezsiniz."
+  },
+  "apps": {
+    "title": "iPhone ve iPad uygulamalarında Dev",
+    "intro": "iPhone ve iPad uygulamalarında <strong>More</strong> (Diğer) sekmesini açın ve <strong>Dev</strong>’i seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
+    "items": [
+      "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
+      "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",
+      "Bir oturumun günlüğü: bir T3 Code oturumunun neler yaptığını okuyun. Yanıtlamak için <strong>Open in T3 Code</strong> (T3 Code’da aç) düğmesine basın.",
+      "<strong>Machines</strong>: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılan bilgisayarlar için <strong>Capacity</strong> (Kapasite) bölümünü okuyun ve T3 Code bağlantılarını görün.",
+      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
+    ],
+    "pages": "Bir makinenin <strong>Monitor</strong> (İzleme) ve <strong>Sessions</strong> (Oturumlar) sekmeleri, <strong>Machines</strong> altındaki <strong>Live load</strong> (Canlı yük), <strong>Failing CI</strong> (Başarısız CI) ve Nessie Computer’ın kendi çalıştırdığı bir oturum, uygulamada tarayıcının gösterdiği sayfaların aynısı olarak açılır. Geri sizi bulunduğunuz yere döndürür. Yatay tutulan bir telefon Dev’in tamamını sayfalar olarak gösterir. Görevler, makineler ve bunları kimin değiştirebileceği tarayıcıdakiyle aynıdır.",
+    "android": "Android’de uygulama Dev’i tarayıcıyla aynı sayfalar olarak gösterir."
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "headers": {
+      "word": "Ekranda",
+      "meaning": "Anlamı"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Başlamayı bekliyor)",
+        "meaning": "Görev üzerinde henüz hiçbir oturum çalışmıyor. Altındaki satır nedenini söyler: <strong>Queued</strong> (Sırada), <strong>Waiting for a machine</strong> (Makine bekliyor), <strong>Waiting for someone’s answer</strong> (Birinin yanıtını bekliyor) ya da makinenin neden alamadığı, örneğin <strong>No free slot on its machine</strong> (Makinesinde boş yer yok)."
+      },
+      {
+        "word": "In progress (Devam ediyor)",
+        "meaning": "Görev üzerinde bir oturum çalışıyor."
+      },
+      {
+        "word": "Needs you (Sizi bekliyor)",
+        "meaning": "Bir oturum yalnızca sizin verebileceğiniz bir yanıtı bekliyor: <strong>Needs approval</strong> (Onay gerekiyor), <strong>Has a question</strong> (Sorusu var) ya da <strong>Asks for a secret</strong> (Gizli bilgi istiyor)."
+      },
+      {
+        "word": "In review (İncelemede)",
+        "meaning": "Bir inceleme oturumu işi kontrol ediyor ya da görev panosunda incelemede."
+      },
+      {
+        "word": "Checks before merge (Birleştirme öncesi kontroller)",
+        "meaning": "Bir pull request açık ya da <strong>Merged; waiting to be marked done</strong> (Birleştirildi; tamamlandı olarak işaretlenmeyi bekliyor)."
+      },
+      {
+        "word": "Paused (Duraklatıldı)",
+        "meaning": "Görevin makinesindeki tüm iş duraklatılmış."
+      },
+      {
+        "word": "Blocked (Engellendi)",
+        "meaning": "Bir şey işi durdurdu: <strong>A session failed</strong> (Bir oturum başarısız oldu), <strong>The work failed</strong> (İş başarısız oldu), <strong>Pull request checks fail</strong> (Pull request kontrolleri başarısız) ya da <strong>Merge is on hold</strong> (Birleştirme beklemede)."
+      },
+      {
+        "word": "Done (Tamamlandı)",
+        "meaning": "Görevin geliştirmesi bitti ya da görev <strong>Cancelled</strong> (İptal edildi)."
+      },
+      {
+        "word": "No free slot (Boş yer yok)",
+        "meaning": "Makine zaten <strong>Sessions at once</strong>’ın izin verdiği kadar oturum çalıştırıyor."
+      },
+      {
+        "word": "Outside its hours (Saatleri dışında)",
+        "meaning": "Makinenin kullanılabilirlik saatleri şu an yeni işe izin vermiyor. Yanındaki saat bunun ne zaman değişeceğini söyler."
+      },
+      {
+        "word": "Not lent to the team (Ekibe ödünç verilmemiş)",
+        "meaning": "Sahibi <strong>Lend to the team</strong>’i açmamış kişisel bir bilgisayar."
+      },
+      {
+        "word": "Wrong platform (Yanlış platform)",
+        "meaning": "Görev, bu makineninkinden farklı bir platform gerektiriyor."
+      },
+      {
+        "word": "All work paused (Tüm iş duraklatıldı)",
+        "meaning": "Biri makinede <strong>Pause all work</strong>’e bastı."
+      },
+      {
+        "word": "Paused on the computer (Bilgisayarda duraklatıldı)",
+        "meaning": "Sahibi, makinenin kendisinde Nessie Computer’ı duraklattı."
+      },
+      {
+        "word": "Turned off (Kapatıldı)",
+        "meaning": "Bilgisayar Admin › Computers’ta kapatılmış."
+      },
+      {
+        "word": "Offline (Çevrimdışı)",
+        "meaning": "Bilgisayar uykuda ya da Nessie Computer çalışmıyor."
+      },
+      {
+        "word": "The agent cannot use it (Ajan kullanamıyor)",
+        "meaning": "Bu makine ajana verilmemiş. Admin › Computers’ta bilgisayarın <strong>Agents</strong> sekmesinden açın."
+      },
+      {
+        "word": "Another machine is chosen (Başka makine seçilmiş)",
+        "meaning": "Görev, <strong>Where it runs</strong> altında yalnızca başka bir makinede çalışacak şekilde ayarlanmış."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmenizde yarar var",
+    "items": [
+      "<strong>Her ekip bağımsızdır.</strong> Dev yalnızca seçili ekibin görevlerini, makinelerini ve T3 Code bağlantılarını gösterir.",
+      "<strong>Oturum günlüğünü kim görür.</strong> Bir görevi okuyabilen herkes, üzerinde çalışan T3 Code oturumlarının günlüklerini okuyabilir.",
+      "<strong>Kişisel bilgisayarlar özel kalır.</strong> Başkaları kişisel bir bilgisayarın kapasitesini görür, üzerinde ne çalıştığını görmez.",
+      "<strong>Sınır kesindir.</strong> Ajanlar neye karar verirse versin, bir makinede <strong>Sessions at once</strong>’ın izin verdiğinden fazla oturum başlatamaz.",
+      "<strong>İş kendiliğinden taşınmaz.</strong> Bir makine boşaldığında Nessie henüz sıradaki bekleyen görevi ona otomatik vermez; ajan göreve bir sonraki bakışında işe başlar.",
+      "<strong>Kullanım ve maliyetler</strong> T3 Code’dan Nessie’de gösterilmez. Nessie Computer’ın kodlama uygulamalarınızdan okuduğu kullanım hakkı <strong>Live load</strong>’dadır."
+    ],
+    "more": "Ajanları ve görev iş akışlarını kurmak için <development>Geliştirme</development> bölümüne, bilgisayarların kendisi için <computers>Nessie Computer</computers> bölümüne bakın."
+  }
+}

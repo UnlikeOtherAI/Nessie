@@ -1,0 +1,4 @@
+{
+  "component": "ActivityBody",
+  "slots": ["status", "items"]
+}

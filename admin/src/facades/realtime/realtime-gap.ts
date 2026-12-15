@@ -1,7 +1,7 @@
 // What the client does when the server says the replay it just sent was
 // incomplete.
 //
-// `/api/events/stream` caps how many events one replay may carry
+// `/api/v1/messaging/events/stream` caps how many events one replay may carry
 // (`MAX_REPLAY_EVENTS`). The cap used to be silent, which is the worst version
 // of it: this client advances `Last-Event-ID` to the last event it received and
 // carries on believing it is up to date, while the events the cap withheld are
@@ -9,7 +9,7 @@
 // moves the watermark further past them, and replay is `id > watermark`.
 //
 // The server now writes a `realtime.gap` frame (carrying no `id:`, so it does
-// not move that watermark) at the end of a truncated replay, and the only
+// not move that watermark) after a truncated replay or skipped unclassified legacy scope, and the only
 // honest answer to it is to stop trusting the stream for current state and read
 // it again over REST. React Query already knows every REST read this session
 // has made, so invalidating all of them *is* that bootstrap: active queries
@@ -19,7 +19,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from './event-stream'
 
-/** Must match `REALTIME_GAP_EVENT` in `api/src/realtime/notification-delivery.ts`. */
+/** Must match `REALTIME_GAP_EVENT` in `api/src/realtime/sse-frames.ts`. */
 export const REALTIME_GAP_EVENT = 'realtime.gap'
 
 /**

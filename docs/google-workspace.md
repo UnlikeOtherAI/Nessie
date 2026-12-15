@@ -1,9 +1,9 @@
 # Google Workspace in Nessie
 
-The operational detail behind `CLAUDE.md` → "Google scopes are a capability
+The operational detail behind `AGENTS.md` → "Google scopes are a capability
 catalog". The invariants themselves are in
 [standards/google-workspace.md](standards/google-workspace.md); this file carries
-the facts that live nowhere else. Split out of `CLAUDE.md` when that file
+the facts that live nowhere else. Split out of the former `CLAUDE.md` when that file
 reached its structure-lint cap.
 
 ### Personal Google page
@@ -16,6 +16,13 @@ unblock a locally blocked capability, resync, disconnect, or manage send approva
 Google confirms consent; a requested permission is not shown as granted until
 Google returns it. This page covers the supported capability catalog, not
 unimplemented services such as Drive.
+
+On iPhone and iPad, **Grant all permissions**, **Grant selected permissions**,
+individual **Grant** / **Ask again**, and **Sign in again** open the system browser
+through the existing connector-authorization bridge. Nessie keeps the same page
+open underneath and refreshes accounts and permissions when the app returns to
+the foreground. Cancelling consent leaves the provider's current grant intact.
+Browser web keeps the provider round-trip in the current tab.
 
 ### Google scopes are a capability catalog, and the checks fail closed
 
@@ -53,11 +60,14 @@ derive a capability from a raw scope string at a call site. Plan and phasing:
   claim otherwise.
 - **A composed email is a durable row whose CONTENT an approval binds.**
   Rule and rationale: [standards/google-workspace.md](standards/google-workspace.md) → "An approval over provider content binds
-  the content". Facts not restated there: `sendDraftForUser` holds a consented
-  send for `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s) so the card can offer
-  Undo, and a worker sweep dispatches it when the window elapses — without the
-  sweep a held send would sit in `sending` forever. A provider failure returns
-  the row to `draft` so the person keeps an affordance.
+  the content". Facts not restated there: `sendDraftForUser` holds a direct human
+  send for an optional caller-selected `holdMs` undo window so the card can offer
+  Undo. The human Mail form selects that window with
+  `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s); the low-level service also accepts
+  an explicit `holdMs`. A worker sweep dispatches it when the window elapses — without the
+  sweep a held send would sit in `sending` forever. A failed read before send
+  returns the row to `draft`; an uncertain send stays `delivery_unknown` so
+  recovery cannot duplicate the email.
 - **The draft card carries identifiers only.** Message metadata is readable by
   everyone who can read the message, and a *dictated* draft involves no read at
   all — so the run basis would be empty and the message unrestricted. The card
@@ -86,3 +96,10 @@ renders the in-chat card both ways — **Connect Google** for a person with no
 Google account, the permission request otherwise — and follows Connect Google
 to the first-connection picker. Provider requests are intercepted; the suite
 never grants real Google permissions.
+
+The same suite exercises iPhone and iPad bridge hosts: all and selected first
+grants, existing-account all and individual grants, declined-permission retries,
+reauthorization, cancellation, and foreground refresh from provider results.
+It asserts that consent is sent through `nessie:connector-authorization` while
+the embedded page stays on its original route. This is a headless bridge fixture,
+not a real Google consent or physical-device delivery test.

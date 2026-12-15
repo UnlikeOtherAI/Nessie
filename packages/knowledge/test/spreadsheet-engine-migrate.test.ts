@@ -113,6 +113,14 @@ dbTest('a head at a foreign engine version refuses writes, migrates, then accept
     })
     assert.equal(readOnly.rows[0]?.[0]?.value, 'survives the bump')
 
+    // A retained XLSX alone cannot authorize removal of edits at a newer head.
+    await seed.prisma.spreadsheetHead.update({ where: { pageId: page.id }, data: { snapshotSeq: 1n } })
+    const before = await seed.prisma.spreadsheetOpBatch.count({ where: { pageId: page.id } })
+    await assert.rejects(migrateSpreadsheetEngine(service, {
+      organizationId: seed.organizationId, pageId: page.id, actor: userActor(seed), attribution: attributionFor(seed),
+    }), /Snapshot the current workbook/)
+    assert.equal(await seed.prisma.spreadsheetOpBatch.count({ where: { pageId: page.id } }), before)
+    await seed.prisma.spreadsheetHead.update({ where: { pageId: page.id }, data: { snapshotSeq: 2n } })
     const migrated = await migrateSpreadsheetEngine(service, {
       organizationId: seed.organizationId,
       pageId: page.id,

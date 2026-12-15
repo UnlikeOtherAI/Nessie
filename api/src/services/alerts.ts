@@ -1,29 +1,43 @@
 import { createHash } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, UserAlertKind } from '@prisma/client'
+import { sectionAlertFilter } from './alert-section-access.js'
 import { visibleUserAlertWhere } from '@nessie/db'
 import {
+  AgentStoreAlertReasonSchema,
   buildPage,
   decodeKeysetCursor,
   resolvePageLimit,
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  ConnectionHealthAlertMetadataSchema,
+  ExecutorFolderSyncAlertSummarySchema,
+  ExecutorSessionAlertMetadataSchema,
+  SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
+import {
+  BillingAttentionKindSchema,
+  TeamInvitationAlertMetadataSchema,
+  type UserAlertRecord,
+} from '../contracts/alerts.js'
+import { readVisibleAlertPage } from './alert-page.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
+import { consumeAlertReaderAuthority, type AlertReader, type AlertReaderInput } from './alert-reader-authority.js'
+import type { UserAlertReaderAuthority } from '@nessie/db'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the
 // caller's user id — alerts are private to their recipient.
 
 const alertInclude = {
-  message: { select: { id: true, rootMessageId: true } },
+  task: { select: { projectId: true } },
+  message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
   channel: { select: { label: true } },
-  actorUser: { select: { displayName: true } },
+  actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
-  automaticMembershipRule: { select: { team: { select: { name: true } } } },
+  automaticMembershipRule: { select: { team: { select: { name: true,externalTeamId:true } } } },
   trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
@@ -41,15 +55,36 @@ const alertInclude = {
     },
   },
   productTeamEnablement: { select: { team: { select: { name: true } } } },
+  agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
+  executorHostSession: { select: { title: true, executor: { select: { label: true } } } },
+  supervisorConcern: { select: { id: true, memberUserId: true, threadId: true, kind: true, reason: true } },
+  safeguardingCase: { select: { id: true } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
+
+const alertProjectId = (alert: Pick<AlertWithRelations, 'kind' | 'projectId' | 'task'>) =>
+  alert.kind === 'task_assigned' ? alert.task?.projectId ?? null : alert.projectId ?? null
+
+const invitationReferences = TeamInvitationAlertMetadataSchema.omit({
+  teamName: true, orgName: true, invitedBy: true,
+}).strip()
 
 const alertMetadata = (
   alert: AlertWithRelations,
 ): UserAlertRecord['metadata'] => {
   if (alert.kind !== 'team_invitation') return null
   const parsed = TeamInvitationAlertMetadataSchema.safeParse(alert.metadata)
+  if (parsed.success) return parsed.data
+  const references = invitationReferences.safeParse(alert.metadata)
+  return references.success
+    ? { ...references.data, teamName: null, orgName: null, invitedBy: null }
+    : null
+}
+
+const billingAttentionKind = (alert: AlertWithRelations): UserAlertRecord['billingAttention'] => {
+  if (alert.kind !== 'billing_attention' || !alert.metadata || typeof alert.metadata !== 'object') return null
+  const parsed = BillingAttentionKindSchema.safeParse((alert.metadata as { kind?: unknown }).kind)
   return parsed.success ? parsed.data : null
 }
 
@@ -77,6 +112,15 @@ const budgetAlertSummary = (
   }
 }
 
+const executorSessionSummary = (alert: AlertWithRelations): UserAlertRecord['executorSession'] => {
+  const metadata = ExecutorSessionAlertMetadataSchema.safeParse(alert.metadata)
+  if (!metadata.success || !alert.executorSessionId) return null
+  return {
+    reason: metadata.data.reason, pendingKind: metadata.data.pendingKind, sessionId: alert.executorSessionId,
+    title: alert.executorHostSession?.title ?? null, executorLabel: alert.executorHostSession?.executor.label ?? null,
+  }
+}
+
 const ClientsAttentionMetadataSchema = z.object({
   reason: ClientsAttentionSummarySchema.shape.reason,
 })
@@ -90,7 +134,7 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   const endpoint = alert.commsEndpoint
   if (!parsed.success || !endpoint) return null
   const { reason } = parsed.data
-  if (reason === 'channel_needs_reconnecting') {
+  if (reason === 'channel_needs_reconnecting' || reason === 'service_paused' || reason === 'website_chat_busy') {
     return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
   }
   return {
@@ -99,6 +143,24 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
     channelLabel: endpoint.label,
     customerLabel: alert.commsConversation?.streams[0]?.stream.customerDisplayName ?? null,
     agentName: alert.actorAgent?.name ?? null,
+  }
+}
+
+const AgentStoreAlertMetadataSchema = z.object({ reason: AgentStoreAlertReasonSchema })
+
+// What an agent_store row says: why it was written, read from its own
+// metadata, and which listing by its current name and address, read from the
+// version it points at. A reviewer is never named.
+const agentStoreSummary = (alert: AlertWithRelations): UserAlertRecord['agentStore'] => {
+  const parsed = AgentStoreAlertMetadataSchema.safeParse(alert.metadata)
+  const version = alert.agentListingVersion
+  if (!parsed.success || !version) return null
+  return {
+    listingName: version.listing.name,
+    reason: parsed.data.reason,
+    slug: version.listing.slug,
+    versionId: version.id,
+    versionNumber: version.number,
   }
 }
 
@@ -114,7 +176,11 @@ const budgetScopeNamesFor = async (
   return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
 }
 
-const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScopeNames): UserAlertRecord => ({
+const mapAlertRecord = (
+  alert: AlertWithRelations,
+  budgetScopeNames: BudgetScopeNames,
+  personNames?: ReadonlyMap<string, string | null>,
+): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
   messageId: alert.messageId,
@@ -122,7 +188,7 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   threadId: alert.threadId,
   channelId: alert.channelId,
   channelLabel: alert.channel?.label ?? null,
-  projectId: alert.projectId ?? null,
+  projectId: alertProjectId(alert),
   taskId: alert.taskId ?? null,
   taskSetId: alert.taskSetId ?? null,
   knowledgePageId: alert.knowledgePageId ?? null,
@@ -130,7 +196,8 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   // Named only where the line names it; the other trigger kind stays generic.
   ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
   automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
-  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.name ?? null,
+  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.externalTeamId === null
+    ? alert.automaticMembershipRule.team.name : null,
   boardSourceId: alert.boardSourceId ?? null,
   workflowRunId: alert.workflowRunId ?? null,
   callId: alert.callId ?? null,
@@ -148,80 +215,160 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   ...(alert.kind === 'deep_crm_tools_changed' || alert.kind === 'deep_crm_sync_health'
     ? { deepCrmTeamName: alert.productTeamEnablement?.team.name ?? null }
     : {}),
+  ...(alert.kind === 'billing_attention' || alert.kind === 'billing_funding_request'
+    ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
+    : {}),
+  ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
+  // Which application, country and decision, as written when the decision was recorded.
+  ...(alert.kind === 'sms_application_decision'
+    ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
+    : {}),
+  // The computer whose Sync tab the row opens, and what happened there.
+  ...(alert.kind === 'executor_folder_sync'
+    ? {
+        executorId: alert.executorId ?? null,
+        executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
+      }
+    : {}),
+  // Which session on which computer, by the names they have now, and why.
+  ...(alert.kind === 'executor_session'
+    ? { executorId: alert.executorId ?? null, executorSession: executorSessionSummary(alert) }
+    : {}),
+  // Whose conversation, which one, what kind and why, as the judgement wrote it.
+  ...(alert.kind === 'supervisor_concern'
+    ? { supervisorConcern: alert.supervisorConcern ? {
+        concernId: alert.supervisorConcern.id,
+        memberUserId: alert.supervisorConcern.memberUserId,
+        threadId: alert.supervisorConcern.threadId,
+        kind: alert.supervisorConcern.kind,
+        reason: alert.supervisorConcern.reason,
+      } : null }
+    : {}),
+  // Only which case: no team, member or reason reaches the bell.
+  ...(alert.kind === 'safeguarding_case'
+    ? { safeguardingCase: alert.safeguardingCase ? { caseId: alert.safeguardingCase.id } : null }
+    : {}),
+  // Which of the person's own accounts stopped working and why, for its owner alone.
+  ...(alert.kind === 'connection_health'
+    ? { connectionHealth: ConnectionHealthAlertMetadataSchema.safeParse(alert.metadata).data ?? null }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
-  actorAgentId: alert.actorAgentId,
-  actorDisplayName: alert.actorUser?.displayName ?? alert.actorAgent?.name ?? null,
+  actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
+  actorDisplayName: (personNames
+    ? personNames.get(alert.actorUserId ?? '')
+    : alert.actorUser?.uoaSub ? null : alert.actorUser?.displayName)
+    ?? alert.actorAgent?.name ?? alert.message?.agent?.name ?? null,
   readAt: alert.readAt ? alert.readAt.toISOString() : null,
   createdAt: alert.createdAt.toISOString(),
   isAnnouncement: alert.isAnnouncement,
 })
 
-const unreadCount = (
-  prisma: PrismaClient,
-  input: { organizationId: string; userId: string; currentTeamIds?: string[] },
-): Promise<number> =>
-  prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
-    announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
-  } })
+type ReaderInput = AlertReaderInput & {
+  currentTeamIds?: string[]
+  /** The request's one admission (`admitAlertReader`); without it the read consumes its own. */
+  reader?: AlertReader
+}
 
+/** The reader's authority and announcement teams: the request's admission, or one consumed here. */
+const resolveReader = async (
+  prisma: PrismaClient, input: ReaderInput,
+): Promise<{ currentAuthority?: UserAlertReaderAuthority; currentTeamIds?: string[] }> =>
+  input.reader ?? { currentAuthority: await consumeAlertReaderAuthority(prisma, input),
+    currentTeamIds: input.currentTeamIds }
+
+// An announcement is the team's whose room it is in: a shared room's team is
+// its channel root's (`Project.teamId`), never its hidden system team.
 const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereInput =>
   teamIds === undefined ? {} : { OR: [
     { isAnnouncement: false },
-    { channel: { is: { project: { is: { channelRoot: true } } } } },
+    { channel: { is: { project: { is: { teamId: { in: teamIds } } } } } },
     { channel: { is: { teamId: { in: teamIds } } } },
   ] }
+
+/** Distinct alert kinds present for this recipient, used to prune the 25-arm visibility OR in SQL. */
+const loadPresentAlertKinds = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  where: Prisma.UserAlertWhereInput,
+): Promise<UserAlertKind[] | undefined> => {
+  if (typeof prisma.userAlert?.findMany !== 'function') return undefined
+  const rows = await prisma.userAlert.findMany({
+    where,
+    distinct: ['kind'],
+    select: { kind: true },
+  })
+  return [...new Set(rows.map((row) => row.kind))]
+}
 
 export const listUserAlerts = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AlertReaderInput['sourceActor']
     organizationId: string
     userId: string
     cursor?: string
     direction?: PaginationDirection
     limit?: number
     unreadOnly?: boolean
+    /** Count every matching record for `meta.total`. Only the full Alerts page asks; the bell does not. */
+    includeTotal?: boolean
     currentTeamIds?: string[]
+    reader?: AlertReader
+    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
+    /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
+    teamId: string
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
-  // the cursors and the total (docs/standards/design-system.md → "a big
-  // element is one contract from the API to the pixel"). The unread count is
-  // its own fact and is served by
-  // `GET /api/alerts/summary`; returning it inside the page made this endpoint
+  // the cursors and, when asked for, the total (docs/standards/design-system.md
+  // → "a big element is one contract from the API to the pixel"). The unread
+  // count is its own fact and is served by
+  // `GET /api/v1/messaging/alerts/summary`; returning it inside the page made this endpoint
   // the one list `usePagedList` could not read.
   data: UserAlertRecord[]
   meta: PaginationMeta
 }> => {
   const limit = resolvePageLimit(input.limit)
+  const recipientWhere: Prisma.UserAlertWhereInput = {
+    organizationId: input.organizationId,
+    userId: input.userId,
+    ...(input.unreadOnly ? { readAt: null } : {}),
+  }
+  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
+    resolveReader(prisma, input),
+    sectionAlertFilter(prisma, input),
+    loadPresentAlertKinds(prisma, recipientWhere),
+  ])
+  const parsed = decodeKeysetCursor(input.cursor)
+  if (presentKinds && presentKinds.length === 0) {
+    const empty = buildPage({
+      direction: input.direction,
+      hasCursor: Boolean(parsed),
+      limit,
+      rows: [] as AlertWithRelations[],
+      total: input.includeTotal ? 0 : undefined,
+    })
+    return { data: [], meta: empty.meta }
+  }
   const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere(input),
-    announcementVisibilityWhere(input.currentTeamIds),
+    visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }), sectionFilter,
+    announcementVisibilityWhere(currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
 
-  // The total is counted against the same filters but before the cursor is
-  // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
-  // after the one this page starts at.
-  const total = await prisma.userAlert.count({ where: { AND: conditions } })
-
-  const parsed = decodeKeysetCursor(input.cursor)
-  const backwards = input.direction === 'backward'
-  if (parsed) {
-    conditions.push({ OR: [
-      { createdAt: { [backwards ? 'gt' : 'lt']: parsed.createdAt } },
-      { createdAt: parsed.createdAt, id: { [backwards ? 'gt' : 'lt']: parsed.id } },
-    ] })
-  }
-
-  const rows = await prisma.userAlert.findMany({
-    where: { AND: conditions },
-    orderBy: backwards
-      ? [{ createdAt: 'asc' }, { id: 'asc' }]
-      : [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: limit + 1,
-    include: alertInclude,
-  })
+  // The total is counted against the same filters before the cursor is applied;
+  // run it alongside the page read when requested so both share one round trip.
+  const [total, rows] = await Promise.all([
+    input.includeTotal ? prisma.userAlert.count({ where: { AND: conditions } }) : Promise.resolve(undefined),
+    readVisibleAlertPage(prisma, {
+      recipient: recipientWhere,
+      visible: { AND: conditions },
+      cursor: parsed,
+      backwards: input.direction === 'backward',
+      take: limit + 1,
+      read: (where, orderBy) => prisma.userAlert.findMany({ where, orderBy, include: alertInclude }),
+    }),
+  ])
 
   const page = buildPage({
     direction: input.direction,
@@ -231,9 +378,13 @@ export const listUserAlerts = async (
     total,
   })
 
-  const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
+  const [budgetScopeNames, names] = await Promise.all([
+    budgetScopeNamesFor(prisma, input.organizationId, page.data),
+    input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
+      ?? Promise.resolve(undefined),
+  ])
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames)),
+    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
     meta: page.meta,
   }
 }
@@ -272,19 +423,40 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; currentTeamIds?: string[] },
+  input: ReaderInput,
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
   unreadCount: number
 }> => {
+  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
+    resolveReader(prisma, input),
+    sectionAlertFilter(prisma, input),
+    loadPresentAlertKinds(prisma, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      readAt: null,
+    }),
+  ])
+  if (presentKinds && presentKinds.length === 0) {
+    return {
+      assignedWork: { projects: {}, total: 0, versions: {} },
+      knowledge: { projects: {}, total: 0, versions: {} },
+      unreadCount: 0,
+    }
+  }
+  // One pass over the visibility predicate answers both the unread count and
+  // the two surface sections: every unread visible row, by id, kind and project.
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere(input), announcementVisibilityWhere(input.currentTeamIds)],
+      AND: [
+        visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+        sectionFilter,
+        announcementVisibilityWhere(currentTeamIds),
+      ],
       readAt: null,
-      kind: { in: ['task_assigned', 'knowledge_published'] },
     },
-    select: { id: true, kind: true, projectId: true },
+    select: { id: true, kind: true, projectId: true, task: alertInclude.task },
   })
   const assignedWork: AttentionSummaryAccumulator = {
     projects: {}, total: 0, versions: {}, alertIds: {},
@@ -293,45 +465,67 @@ export const getAttentionSummary = async (
     projects: {}, total: 0, versions: {}, alertIds: {},
   }
   for (const row of rows) {
+    if (row.kind !== 'task_assigned' && row.kind !== 'knowledge_published') continue
     const category = row.kind === 'task_assigned' ? assignedWork : knowledge
     category.total += 1
-    if (!row.projectId) continue
-    category.projects[row.projectId] = (category.projects[row.projectId] ?? 0) + 1
-    const alertIds = category.alertIds[row.projectId] ?? []
+    const projectId = alertProjectId(row)
+    if (!projectId) continue
+    category.projects[projectId] = (category.projects[projectId] ?? 0) + 1
+    const alertIds = category.alertIds[projectId] ?? []
     alertIds.push(row.id)
-    category.alertIds[row.projectId] = alertIds
+    category.alertIds[projectId] = alertIds
   }
   return {
     assignedWork: finalizeAttentionSummary(assignedWork),
     knowledge: finalizeAttentionSummary(knowledge),
-    unreadCount: await unreadCount(prisma, input),
+    unreadCount: rows.length,
   }
 }
 
 export const markUserAlertsRead = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AlertReaderInput['sourceActor']
     organizationId: string
     userId: string
     ids?: string[]
     all?: boolean
+    /** Fresh UOA capability; applies only to organisation funding-request notices. */
+    billingAuthority?: Pick<UserAlertReaderAuthority, 'billingManager' | 'billingScopeKey'>
     surface?: {
       kind: 'task_assigned' | 'knowledge_published'
       projectId: string
     }
     currentTeamIds?: string[]
+    /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
+    teamId: string
   },
-): Promise<MarkUserAlertsReadResult> => {
+): Promise<MarkUserAlertsReadResult> => prisma.$transaction(async tx => {
+  const [admitted, sectionFilter, presentKinds] = await Promise.all([
+    consumeAlertReaderAuthority(tx, input),
+    sectionAlertFilter(tx, input),
+    loadPresentAlertKinds(tx, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      readAt: null,
+    }),
+  ])
+  const currentAuthority = admitted ? { ...admitted, ...input.billingAuthority } : undefined
+  if (presentKinds && presentKinds.length === 0) {
+    return { read: 0, unreadCount: 0, readAt: new Date(), readAlerts: [] }
+  }
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
     ? {
         kind: input.surface.kind,
-        projectId: input.surface.projectId,
+        ...(input.surface.kind === 'task_assigned'
+          ? { task: { is: { projectId: input.surface.projectId } } }
+          : { projectId: input.surface.projectId }),
       }
     : null
   const where: Prisma.UserAlertWhereInput = {
     AND: [
-      visibleUserAlertWhere(input),
-      announcementVisibilityWhere(input.currentTeamIds),
+      visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+      announcementVisibilityWhere(input.currentTeamIds), sectionFilter,
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),
     ],
@@ -341,14 +535,15 @@ export const markUserAlertsRead = async (
   // `alert.read` realtime events; updateMany returns only a count. For a
   // project surface this is also the server-side snapshot: the exact IDs are
   // repeated below, so an alert committed after this select cannot be cleared.
-  const readAlerts = await prisma.userAlert.findMany({
+  const readAlerts = await tx.userAlert.findMany({
     where,
     select: { id: true, channelId: true },
   })
   const readAt = new Date()
   let read = 0
   if (readAlerts.length > 0) {
-    const updated = await prisma.userAlert.updateMany({
+    await consumeAlertReaderAuthority(tx, input)
+    const updated = await tx.userAlert.updateMany({
       // Repeat the complete authorization/lifecycle predicate at mutation
       // time. A task reassignment or access revocation between the selection
       // and this write must not let a stale screen alter an unrelated row.
@@ -365,8 +560,17 @@ export const markUserAlertsRead = async (
 
   return {
     read,
-    unreadCount: await unreadCount(prisma, input),
+    unreadCount: await tx.userAlert.count({
+      where: {
+        AND: [
+          visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+          sectionFilter,
+          announcementVisibilityWhere(input.currentTeamIds),
+          { readAt: null },
+        ],
+      },
+    }),
     readAt,
     readAlerts,
   }
-}
+})

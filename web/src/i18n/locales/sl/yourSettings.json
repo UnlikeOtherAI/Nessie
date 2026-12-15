@@ -1,0 +1,184 @@
+{
+  "intro": "Odprite Vaše nastavitve, da spremenite profil, uredite aplikacijo in izberete, kako vas Nessie obvešča.",
+  "sections": {
+    "news": {
+      "title": "Novice in opombe ob izdajah Nessie",
+      "text": [
+        "Odprite meni računa in izberite <strong>Novice</strong>. Neprebrane novice se prikažejo najprej. Sicer se odprejo <strong>Opombe ob izdajah</strong>. Razširite različico, da vidite spremembe. Za starejše različice izberite <strong>Naloži več</strong>."
+      ]
+    },
+    "where": {
+      "title": "Kje to najdete",
+      "text": [
+        "Odprite meni računa → <strong>Vaše nastavitve</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — kako ste prikazani.",
+        "<strong>Povezani računi</strong> → <strong>E-pošta</strong> — vaši poštni in koledarski računi ter to, kaj vaša ekipa vidi iz vašega koledarja.",
+        "<strong>Videz</strong> — barve, navigacija, velikost besedila in druge nastavitve prikaza.",
+        "<strong>Obvestila</strong> — katera obvestila se dostavijo in kdaj.",
+        "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> — ključi in prijave, shranjeni za integracije."
+      ]
+    },
+    "appearance": {
+      "title": "Spremenite videz Nessie",
+      "items": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun.",
+        "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
+        "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>."
+      ],
+      "after": [
+        "<strong>Portreti agentov</strong> prikazujejo nastavitve portretov ekipe. Lastniki in skrbniki organizacije jih lahko spremenijo za ekipo."
+      ]
+    },
+    "navigation": {
+      "title": "Preuredite navigacijo in dodajte bližnjice projektov",
+      "steps": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Odseki</strong>.",
+        "Povlecite odsek, da ga premaknete, ali uporabite kontrolnika za premik navzgor in navzdol.",
+        "Pritisnite <strong>Dodaj projekt</strong>, izberite projekt in pritisnite <strong>Dodaj bližnjico</strong>, da ga dodate v navigacijo. Ko bližnjice ne potrebujete več, uporabite kontrolnik za odstranitev ob njej."
+      ],
+      "after": [
+        "Vsak član delovne ekipe lahko v glavnem meniju odpre razdelka <strong>Finance</strong> in <strong>Dev</strong>.",
+        "Vaš vrstni red in bližnjice se shranijo za to ekipo in vas spremljajo med napravami."
+      ]
+    },
+    "notifications": {
+      "title": "Izberite, katera obvestila dosežejo vas",
+      "text": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti."
+      ],
+      "items": [
+        "Pod <strong>Potisna</strong> uporabite <strong>Potisna obvestila omogočena</strong>, da nadzorujete dostavo. Pod <strong>Obvesti me o</strong> izberite želene vrste, na primer <strong>Sporočila kanalov</strong> ali <strong>Omembe</strong>. Izklopite <strong>Prikaži besedilo sporočila</strong>, da besedilo sporočila ne bo v potisnih obvestilih. V obvestilih o neposrednih sporočilih se ime pogovora prikaže le, če se razlikuje od imena pošiljatelja.",
+        "Ko je prikaz besedila sporočil vklopljen, lahko obvestila o odgovorih z več kot 20 besedami prikažejo enovrstični povzetek, ki ga napiše agent. Pri krajših odgovorih se prikaže besedilo sporočila.",
+        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
+        "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
+        "V podprtem brskalniku vklopite <strong>Obvestila brskalnika</strong> in dovolite obvestila, ko jih brskalnik zahteva. Če ste jih prej blokirali, dovoljenje spremenite v nastavitvah brskalnika."
+      ]
+    },
+    "muteConversation": {
+      "title": "Utišajte ali vklopite pogovor",
+      "steps": [
+        "Odprite pogovor in pojdite v <strong>Podrobnosti</strong> → <strong>Obvestila</strong>.",
+        "Vklopite <strong>Utišaj ta pogovor</strong>.",
+        "Če želite to razveljaviti, se vrnite v nastavitve pogovora ali odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong> → <strong>Utišani pogovori</strong> in ob njem pritisnite <strong>Vklopi zvok</strong>."
+      ]
+    },
+    "appear": {
+      "title": "Kako ste prikazani",
+      "text": [
+        "V razdelku <strong>Profil</strong> → <strong>Kako ste prikazani</strong> izberite dve stvari za to organizacijo:"
+      ],
+      "items": [
+        "<strong>Vaša barva</strong> — predstavlja vas povsod, kjer je ekipa prikazana drug ob drugem, na primer v koledarju ekipe. Shrani se, ko pritisnete.",
+        "<strong>Kako vas nagovarjajo agenti</strong> — ime ali nagovor, na primer Tom ali gospa Carter, v eni vrstici z največ 60 znaki. Pritisnite <strong>Shrani</strong>. Uporablja ga vsak agent, ki dela za vas."
+      ],
+      "after": [
+        "Nessie prikaže vaše začetnice, če se profilna slika ne more naložiti."
+      ]
+    },
+    "timeZone": {
+      "title": "Vaš časovni pas",
+      "text": [
+        "V razdelku <strong>Profil</strong> → <strong>Kako ste prikazani</strong> je <strong>Vaš časovni pas</strong> pas, v katerem vaši agenti berejo čase. V njem je tudi vaš delovni čas v razdelku <strong>Koledar</strong>. Shrani se takoj, ko ga izberete."
+      ],
+      "items": [
+        "<strong>Samodejno</strong> — časovni pas naprave, ki jo uporabljate. Nessie ga nastavi namesto vas in ga spremeni, ko naprava zamenja časovni pas, na primer na potovanju.",
+        "Vsak drug pas, ki ga izberete, ostane, dokler ga ne spremenite, ne glede na to, kje je naprava.",
+        "Agenti vidijo trenutni datum in čas v vašem časovnem pasu ter kdaj je bilo poslano posamezno sporočilo, zato »ob 15.00« in »jutri« pomenita vaših 15.00 in vaš jutri."
+      ],
+      "after": [
+        "Lastniki in skrbniki lahko nastavijo privzeti časovni pas za organizacijo in za vsako ekipo v razdelku <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Časovni pas</strong>. Uporabi se za ljudi, ki niso nastavili svojega, in za načrtovano delo agentov."
+      ]
+    },
+    "calendar": {
+      "title": "Kaj vaša ekipa vidi iz vašega koledarja",
+      "text": [
+        "V razdelku <strong>Povezani računi</strong> → <strong>E-pošta</strong> nastavitev <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong> določa, koliko vašega povezanega koledarja vidijo sodelavci. Shrani se, ko pritisnete, in velja za vse ekipe organizacije."
+      ],
+      "items": [
+        "<strong>Naslovi, kraji in gostje</strong> — podrobnosti dogodka, vključno z gosti.",
+        "<strong>Naslovi in kraji</strong> — podrobnosti dogodka brez seznama gostov. Dogodki, ki ste jih označili kot zasebne, so prikazani samo kot zasedeno.",
+        "<strong>Samo zasedenost</strong> — kdaj ste zasedeni, in nič o tem, kaj je. Tako začne vsak.",
+        "<strong>Nič</strong> — nič iz vašega koledarja."
+      ],
+      "after": [
+        "Svoj koledar vedno vidite v celoti. Nihče drug tega ne more razširiti namesto vas, tudi lastnik ali skrbnik ne."
+      ]
+    },
+    "microsoft": {
+      "title": "Poveži koledar Microsoft",
+      "text": [
+        "Vaš koledar je lahko Googlov ali Microsoftov. Koledar Google povežete v razdelku <strong>Koledar in Meet</strong>. Za Microsoft:"
+      ],
+      "steps": [
+        "V razdelku <strong>E-pošta</strong> pritisnite <strong>Poveži poštni predal</strong>, izberite <strong>Microsoft</strong> in se prijavite. Račun se poveže za e-pošto.",
+        "V razdelku <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong> ob računu pritisnite <strong>Dovoli koledar</strong> in potrdite pri Microsoftu.",
+        "Če naj agenti vnose tudi spreminjajo, pritisnite <strong>Dovoli spremembe</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Kaj bere agent z dostopom do koledarja",
+      "text": [
+        "Agent, ki sme brati koledarje, bere vaš koledar in teden ekipe. Nikoli ne vidi več, kot bi videla oseba, za katero dela."
+      ],
+      "items": [
+        "Koledarje sodelavcev vidi le tako, kot je vsak od njih izbral v razdelku <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong>.",
+        "Ko odgovarja v skupnem pogovoru, prebrano iz koledarja doseže le tiste, ki bi to lahko videli sami.",
+        "Vnose spreminja le v koledarju osebe, ki prosi, in le, če sme spreminjati vnose v koledarju.",
+        "Vaš osebni pomočnik lahko bere koledarje. Za vsakega drugega agenta to vklopi lastnik ali skrbnik organizacije."
+      ]
+    },
+    "health": {
+      "title": "Ko povezan račun preneha delovati",
+      "text": [
+        "Ko vaš račun Google ali Microsoft ali poštni predal, povezan z geslom, preneha delovati, dobite en vnos v zvonu. Nihče drug tega ne izve. Vnos pove, kaj storiti:"
+      ],
+      "items": [
+        "<strong>Znova se prijavi</strong> — ponudnik je zavrnil shranjeno prijavo ali pa je poštni predal zavrnil geslo. Znova povežite račun; pri poštnem predalu z njegovim trenutnim geslom.",
+        "<strong>Znova dovoli koledar</strong> — račun se še vedno prijavi, a ponudnik Nessie ne dovoli več brati njegovega koledarja. Ob njem pritisnite <strong>Dovoli koledar</strong>."
+      ],
+      "after": [
+        "Vnos odpre <strong>Povezani računi</strong> → <strong>E-pošta</strong>, kjer to popravite. Izgine, ko račun spet deluje. Počasen ali za kratek čas nedosegljiv ponudnik ni napaka in ničesar ne pošlje."
+      ]
+    },
+    "keys": {
+      "title": "Dostopni ključi",
+      "text": [
+        "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> prikazuje ključe in prijave, shranjene za integracije: vaše in tiste, ki pripadajo organizaciji, ekipi, v kateri delate, in njenim projektom. Njihove vrednosti ostanejo v trezorju."
+      ]
+    },
+    "showKey": {
+      "title": "Prikaži ali kopiraj ključ",
+      "text": [
+        "Prikažete ali kopirate lahko vrednost ključa, ki ga smete spreminjati: svoje ključe, vse ključe na strani, če ste lastnik ali skrbnik organizacije, in ključe projekta, če je projekt zaščiten (odprejo ga lahko le njegovi člani) in ste vi eden od njih."
+      ],
+      "steps": [
+        "V vrstici ključa pritisnite <strong>Prikaži</strong> ali <strong>Kopiraj</strong>.",
+        "Ko se odpre <strong>Znova se prijavi</strong>, dokažite, da ste to vi. Z računom Nessie vnesite kodo, ki vam jo Nessie pošlje po e-pošti, in, če jo uporabljate, kodo iz aplikacije za preverjanje pristnosti. V Nessie, ki jo vaša organizacija gosti brez storitve za prijavo, vnesite svoje geslo.",
+        "Vrednost se prikaže. Po 30 sekundah ali takoj, ko zapustite okno, se znova skrije."
+      ],
+      "after": [
+        "Po ponovni prijavi lahko v tem brskalniku pet minut prikazujete vrednosti brez ponovnega vprašanja. Kopiraj odložišča pozneje ne počisti. V desetih minutah lahko prikažete 30 vrednosti. Vsak Prikaži in Kopiraj se zapiše v revizijski dnevnik. Član pod nadzorom vrednosti ne vidi."
+      ]
+    },
+    "editKey": {
+      "title": "Uredi ključ",
+      "steps": [
+        "Pri ključu, ki ga smete spreminjati, pritisnite <strong>Uredi</strong>.",
+        "Spremenite njegovo ime, <strong>Opis</strong>, <strong>Uporabniško ime</strong>, <strong>Spletni naslov</strong> ali <strong>Opombo</strong>. Vrednost zamenjate tako, da jo vpišete v polje <strong>Nova vrednost</strong>; prazno polje pusti vrednost nespremenjeno.",
+        "Pritisnite <strong>Shrani spremembe</strong>."
+      ],
+      "after": [
+        "Integracije poiščejo ključ po njegovem imenu. Preimenovanje ključa to ime spremeni, zato posodobite vse, kar uporablja staro."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Vaša barva, kako vas nagovarjajo agenti in kaj vaša ekipa vidi iz vašega koledarja, veljajo v eni organizaciji. V drugi organizaciji izbirate znova.",
+        "Račun Google ali Microsoft pripada ekipi, v kateri ste ga povezali."
+      ]
+    }
+  }
+}

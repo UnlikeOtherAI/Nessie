@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
 import {
@@ -13,13 +13,22 @@ import {
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
-import { resolvePublicOrigin } from './public-origin.js'
+import { credentialMatchesMcpRoute, resolveMcpResourceOrigin } from './public-origin.js'
+import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
+import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
+import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
+import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
   'authenticateRequest' | 'config' | 'rateLimiter'
-> & { prisma: PrismaClient }
+> & {
+  prisma: PrismaClient
+  authorizeUoaRequest?: Parameters<typeof verifyVoiceDeviceCredential>[2]
+  /** Renews a connected program's UOA grant on its own calls. */
+  agentGrantDeps?: AgentGrantDeps
+}
 
 /**
  * Reads the bearer without verifying it.
@@ -33,6 +42,12 @@ const bearerToken = (header: string | undefined): string | null => {
   return token.length > 0 ? token : null
 }
 
+const websocketQueryToken = (request: FastifyRequest): string | null => {
+  if (request.headers.upgrade?.toLowerCase() !== 'websocket') return null
+  const token = (request.query as { token?: unknown } | undefined)?.token
+  return typeof token === 'string' && token.trim().length > 0 ? token.trim() : null
+}
+
 /**
  * Where a client can learn how to authenticate to the MCP endpoint.
  *
@@ -40,11 +55,16 @@ const bearerToken = (header: string | undefined): string | null => {
  * pointing nowhere is worse than none, because a client would follow it.
  */
 const agentResourceMetadataUrl = (
-  request: Parameters<typeof resolvePublicOrigin>[0],
-  config: Parameters<typeof resolvePublicOrigin>[1],
+  request: FastifyRequest,
+  config: Parameters<typeof resolveMcpResourceOrigin>[1],
 ): string | null => {
   try {
-    return `${resolvePublicOrigin(request, config)}/.well-known/oauth-protected-resource`
+    // On the origin the client came through, whose document names that
+    // origin as the resource.
+    const teamId = (request.params as { teamId?: string })?.teamId
+    const suffix = request.routeOptions.url === CHATGPT_MCP_PATH ? CHATGPT_MCP_PATH
+      : teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : ''
+    return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource${suffix}`
   } catch {
     return null
   }
@@ -60,8 +80,11 @@ const agentResourceMetadataUrl = (
  */
 export const registerGlobalAuthHook = (
   app: FastifyInstance,
-  { authenticateRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
+  { authenticateRequest, authorizeUoaRequest, agentGrantDeps, config, prisma, rateLimiter }: GlobalAuthHookDeps,
 ): void => {
+  app.addHook('onResponse', async (request) => {
+    retireRequestUoaRead(request.actorContext)
+  })
   // The API-wide per-IP check, built here from the shared limiter and the
   // thresholds in config. It is bound at registration rather than handed in
   // pre-built so there is exactly one place that decides which bucket governs
@@ -80,7 +103,7 @@ export const registerGlobalAuthHook = (
     return undefined
   })
 
-  app.addHook('preHandler', async (request, reply) => {
+  const admit = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
     if (request.routeOptions.config.public === true) {
       return
     }
@@ -91,11 +114,11 @@ export const registerGlobalAuthHook = (
     // pointless: an unauthenticated request is rejected here and never reaches
     // one, which is exactly how it ends up an opaque 401 with nothing for a
     // client to act on.
-    if (request.routeOptions.config.agentCredential === true) {
-      const metadataUrl = agentResourceMetadataUrl(request, config)
-      if (metadataUrl) {
-        reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
-      }
+    const metadataUrl = request.routeOptions.config.agentCredential === true
+      ? agentResourceMetadataUrl(request, config)
+      : null
+    if (metadataUrl) {
+      reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
     }
 
     // The voice-scoped device credential, accepted only where a route opts in.
@@ -105,7 +128,7 @@ export const registerGlobalAuthHook = (
     // rather than by trying the JWT verifier first and falling through: a
     // credential that fails here must produce a voice-specific 401 the native
     // client can act on (re-provision, or stop) rather than a generic one.
-    const presented = bearerToken(request.headers.authorization)
+    const presented = bearerToken(request.headers.authorization) ?? websocketQueryToken(request)
     if (presented && isVoiceCredentialToken(presented)) {
       if (request.routeOptions.config.voiceCredential !== true) {
         // The scope, enforced. Presenting it anywhere else is not a partial
@@ -118,9 +141,10 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyVoiceDeviceCredential(prisma, presented)
+      const verified = await verifyVoiceDeviceCredential(prisma, presented, authorizeUoaRequest)
       if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
+        sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401,
+          verified.code, verified.message)
         return
       }
       request.actorContext = verified.actorContext
@@ -147,13 +171,34 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented)
+      const rpc = request.body as { method?: string; params?: { arguments?: { teamId?: unknown } } } | undefined
+      const argumentTeam = rpc?.method === 'tools/call' ? rpc.params?.arguments?.teamId : undefined
+      const targetTeam = (request.params as { teamId?: string })?.teamId
+        ?? (typeof argumentTeam === 'string' ? argumentTeam : undefined)
+      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest,
+        agentGrantDeps, targetTeam)
       if (!verified.ok) {
-        sendApiError(reply, 401, verified.code, verified.message)
+        const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
+        // RFC 6750 §3.1: a token that was presented and refused says so, which
+        // is what sends an OAuth client to its refresh token rather than back
+        // through sign-in.
+        if (metadataUrl && status === 401) {
+          reply.header(
+            'www-authenticate',
+            `Bearer error="invalid_token", error_description="${verified.message}", `
+            + `resource_metadata="${metadataUrl}"`,
+          )
+        }
+        sendApiError(reply, status, verified.code, verified.message)
+        return
+      }
+      if (!credentialMatchesMcpRoute(request, config, verified.credential)) {
+        sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the MCP endpoint authorized for this credential.')
         return
       }
       request.actorContext = verified.actorContext
-      request.agentCredential = verified.credential
+      request.agentCredential = { ...verified.credential, scopes: verified.scopes }
+      request.mcpAccessInheritanceEnabled = verified.inheritanceEnabled
       // Best-effort: an operator looking at the credential list wants to know
       // which agents are actually live, and a failed bookkeeping write must
       // not fail the call it was recording.
@@ -164,8 +209,13 @@ export const registerGlobalAuthHook = (
     // A person's own session token, verified: the one credential whose ticket
     // changes may start or steer an agent's work. Voice and agent credentials
     // returned above and never reach this line.
-    if (await authenticateRequest(request, reply)) {
+    const authenticated = await authenticateRequest(request, reply)
+    if (authenticated) {
+      request.authenticatedState = authenticated
       request.authenticatedWith = 'session'
     }
-  })
+  }
+
+  // Server-Timing's `admission` span is this gate, public routes included (as ~0).
+  app.addHook('preHandler', async (request, reply) => timeAdmission(() => admit(request, reply)))
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { UoaSessionIdentitySchema } from './access-context.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-context'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // A conversation's short title (docs/standards/reply-threads.md → "Titles").
 // The first thing a person says in a conversation names it at once with its
@@ -13,6 +13,10 @@ import { NonEmptyStringSchema } from './schema-primitives.js'
 export const CONVERSATION_TITLE_TOPIC = 'conversation.title'
 
 export const ConversationTitleJobPayloadSchema = z.object({
+  /** Stable author reference is independent of an optional UOA billing session. */
+  requestingUserId: z.string().uuid().optional(),
+  /** Trusted send-time disposition; absence/unknown never authorizes optional deployment inference. */
+  sourceAtSend: z.enum(['deployment', 'omit', 'unknown']).optional(),
   organizationId: z.string().uuid(),
   threadId: z.string().uuid(),
   /** The message the title is made from: the first one that said something. */

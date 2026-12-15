@@ -1,20 +1,56 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Readable } from 'node:stream'
 
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerConnectedMailRoutes } from '../src/routes/connected-mail.js'
+import { loadMailSendFiles } from '../src/services/mail-send-files.js'
+import type { RouteDeps } from '../src/routes/types.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
 const ACCOUNT_ID = '33333333-3333-4333-8333-333333333333'
+const TEAM_ID = '44444444-4444-4444-8444-444444444444'
 
 const context = (actorType: 'agent' | 'user' = 'user'): AuthorizedActionContext => ({
   actor: { actorId: USER_ID, actorType, roles: ['member'] },
   actionContext: { requestId: 'connected-mail-route-test' },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
+})
+
+test('mail files use the selected-team source ACL before opening any selected bytes', async () => {
+  const own = { id: 'owned', organizationId: ORGANIZATION_ID, uploaderId: USER_ID,
+    filename: 'export.pdf', mime: 'application/pdf', sizeBytes: 3n }
+  const otherTeam = { ...own, id: 'other-team', messageId: 'private-message' }
+  let rows = [own, otherTeam]
+  const opened: string[] = []
+  let messageQuery: unknown
+  const deps = {
+    prisma: {
+      attachment: { findMany: async () => rows },
+      smsDocument: { findFirst: async () => null },
+      toolImageAttachment: { findUnique: async () => null },
+      dashboardDataset: { findMany: async () => [] },
+      dashboardSourceMaterial: { findMany: async () => [] },
+      knowledgePageVersion: { findFirst: async () => null },
+      commsStream: { findUnique: async () => null },
+      message: { findFirst: async (query: unknown) => { messageQuery = query; return null } },
+    },
+    fileService: { openStream: async (id: string) => {
+      opened.push(id)
+      return { stream: Readable.from(Buffer.from([0, 255, 1])) }
+    } },
+  } as unknown as Pick<RouteDeps, 'prisma' | 'fileService'>
+  await assert.rejects(loadMailSendFiles(deps, context(), ['owned', 'other-team']), /ATTACHMENTS_UNAVAILABLE/)
+  assert.deepEqual(opened, [], 'a denied selection opened another selected file')
+  assert.ok(JSON.stringify(messageQuery).includes(TEAM_ID), 'source admission omitted the selected team')
+  rows = [own]
+  const files = await loadMailSendFiles(deps, context(), ['owned'])
+  assert.deepEqual(files[0]?.bytes, Buffer.from([0, 255, 1]))
+  assert.equal(files[0]?.filename, 'export.pdf')
 })
 
 const makeApp = (input: {
@@ -26,6 +62,8 @@ const makeApp = (input: {
 } = {}) => {
   const seen = { comms: [] as unknown[], mailboxes: [] as unknown[] }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: TEAM_ID }) },
     commsConnection: {
       findMany: async (args: unknown) => {
         seen.comms.push(args)
@@ -81,7 +119,7 @@ test('mail accounts are user-only, private no-store, and tenant-scoped', async (
   const { app, seen } = makeApp()
   await app.ready()
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/mail/accounts' })
+    const response = await app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.equal(response.json().data[0].id, ACCOUNT_ID)
@@ -89,7 +127,11 @@ test('mail accounts are user-only, private no-store, and tenant-scoped', async (
       select: {
         disabledCapabilities: true, externalUserId: true, grantedScopes: true, id: true, status: true,
       },
-      where: { organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, provider: 'google', status: { not: 'disconnected' } },
+      where: {
+        organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, provider: 'google', status: { not: 'disconnected' },
+        // Only the Google accounts connected in the selected team.
+        teamId: TEAM_ID,
+      },
     })
     const mailboxWhere = (seen.mailboxes[0] as { where: unknown }).where
     assert.match(JSON.stringify(mailboxWhere), new RegExp(ORGANIZATION_ID))
@@ -104,8 +146,8 @@ test('mail routes require an authenticated human actor', async () => {
   const agent = makeApp({ actorType: 'agent' })
   await Promise.all([unauthenticated.app.ready(), agent.app.ready()])
   try {
-    assert.equal((await unauthenticated.app.inject({ method: 'GET', url: '/api/mail/accounts' })).statusCode, 401)
-    assert.equal((await agent.app.inject({ method: 'GET', url: '/api/mail/accounts' })).statusCode, 403)
+    assert.equal((await unauthenticated.app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })).statusCode, 401)
+    assert.equal((await agent.app.inject({ method: 'GET', url: '/api/v1/comms/mail/accounts' })).statusCode, 403)
   } finally {
     await Promise.all([unauthenticated.app.close(), agent.app.close()])
   }
@@ -115,9 +157,9 @@ test('thread routes refuse invalid params and query before provider work', async
   const { app } = makeApp()
   await app.ready()
   try {
-    const source = await app.inject({ method: 'GET', url: `/api/mail/accounts/nope/${ACCOUNT_ID}/threads` })
+    const source = await app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/nope/${ACCOUNT_ID}/threads` })
     assert.equal(source.statusCode, 400)
-    const query = await app.inject({ method: 'GET', url: `/api/mail/accounts/gmail/${ACCOUNT_ID}/threads?pageSize=101` })
+    const query = await app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/threads?pageSize=101` })
     assert.equal(query.statusCode, 400)
   } finally {
     await app.close()
@@ -128,7 +170,7 @@ test('mail mutations require an allowed origin, JSON and a non-empty body', asyn
   const { app } = makeApp()
   await app.ready()
   try {
-    const url = `/api/mail/accounts/gmail/${ACCOUNT_ID}/drafts`
+    const url = `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/drafts`
     const headers = { origin: 'http://localhost:5455', 'content-type': 'application/json' }
     const noOrigin = await app.inject({ method: 'POST', url, payload: { to: ['a@example.test'] } })
     assert.equal(noOrigin.statusCode, 403)
@@ -165,8 +207,8 @@ test('mail contracts refuse supplied From and unknown fields before a send or dr
     const spoofed = { ...valid, from: 'spoof@example.test' }
 
     for (const url of [
-      `/api/mail/accounts/gmail/${ACCOUNT_ID}/drafts`,
-      `/api/mail/accounts/mailbox/${ACCOUNT_ID}/send`,
+      `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/drafts`,
+      `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}/send`,
     ]) {
       const refused = await app.inject({ method: 'POST', url, headers, payload: spoofed })
       assert.equal(refused.statusCode, 400, `${url} accepted a client-supplied From`)
@@ -195,15 +237,54 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
   await app.ready()
   try {
     const response = await app.inject({
-      method: 'GET', url: `/api/mail/accounts/mailbox/${ACCOUNT_ID}/send-actions/${actionId}`,
+      method: 'GET', url: `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}/send-actions/${actionId}`,
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.deepEqual(response.json().data, { id: actionId, state: 'delivery_unknown' })
     assert.equal((await app.inject({
-      method: 'GET', url: `/api/mail/accounts/gmail/${ACCOUNT_ID}/send-actions/${actionId}`,
+      method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/send-actions/${actionId}`,
     })).statusCode, 409)
   } finally {
     await app.close()
   }
+})
+
+test('agent reads cannot invoke the human provider mark-read endpoint', async () => {
+  const { app } = makeApp({ actorType: 'agent' })
+  const response = await app.inject({ method: 'POST',
+    url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/threads/thread/read`, payload: { messageIds: ['message'] } })
+  assert.equal(response.statusCode, 403)
+  await app.close()
+})
+test('received files require a human, current account access and a valid attachment index', async () => {
+  const url = `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}/threads/thread-1/messages/1/attachments/0`
+  for (const input of [{ authenticated: false }, { actorType: 'agent' as const }, {}]) {
+    const { app } = makeApp(input)
+    try {
+      const reply = await app.inject({ method: 'GET', url })
+      assert.equal(reply.statusCode, input.authenticated === false ? 401 : input.actorType === 'agent' ? 403 : 404)
+      if (reply.statusCode === 404) assert.equal(reply.headers['cache-control'], 'private, no-store')
+    } finally { await app.close() }
+  }
+  const { app } = makeApp()
+  try {
+    assert.equal((await app.inject({ method: 'GET', url: url.slice(0, -1) + '-1' })).statusCode, 400)
+  } finally { await app.close() }
+})
+
+test('a mail directory hint reads precisely the requested account under the existing owner/team predicate', async () => {
+  const { app, seen } = makeApp()
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/v1/comms/mail/accounts/mailbox/${ACCOUNT_ID}` })
+    // The fixture has no readable accounts. A hint cannot grant one.
+    assert.equal(response.statusCode, 404)
+    assert.equal(seen.comms.length, 0, 'a mailbox hint must not read the Google collection')
+    assert.equal(seen.mailboxes.length, 1)
+    const query = seen.mailboxes[0] as { where: Record<string, unknown> }
+    assert.equal(query.where.id, ACCOUNT_ID)
+    assert.equal(query.where.organizationId, ORGANIZATION_ID)
+    assert.ok(JSON.stringify(query.where.OR).includes(USER_ID))
+    assert.ok(JSON.stringify(query.where.OR).includes(TEAM_ID))
+  } finally { await app.close() }
 })

@@ -118,6 +118,7 @@ register('./ionic-loader.mjs', import.meta.url)
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
+const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
 const { MemoryRouter, useLocation, useNavigate } = await import('react-router-dom')
 const { PhoneNavigationViewport } = await import(
   '../../src/layouts/admin-shell/PhoneNavigationViewport'
@@ -132,7 +133,7 @@ const { LocalBackProvider, useLocalBackSnapshot } = await import(
 type BackOwner = { id: string; label: string; onBack: () => void } | null
 
 const { usePhoneNavigation } = await import(
-  '../../src/layouts/admin-shell/PhoneNavigationProvider'
+  '../../src/navigation/PhoneNavigationContext'
 )
 
 // The stages the detail screen renders. A page keeps every stage mounted and
@@ -213,6 +214,9 @@ export const mountPhoneNavigationViewport = async (
     Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
   }
   const container = document.createElement('div')
+  const queryClient = new QueryClient({ defaultOptions: {
+    queries: { gcTime: Infinity }, mutations: { gcTime: Infinity },
+  } })
   document.body.appendChild(container)
   let pathname = initialPathname
   let navigateTo: ((to: string | number) => void) | null = null
@@ -340,7 +344,7 @@ export const mountPhoneNavigationViewport = async (
 
   await act(async () => {
     root.render(
-      h(
+      h(QueryClientProvider, { client: queryClient }, h(
         MemoryRouter,
         { initialEntries: ['/outside', initialPathname], initialIndex: 1 },
         h(
@@ -349,7 +353,7 @@ export const mountPhoneNavigationViewport = async (
           h(React.Profiler, { id: 'navigation', onRender: () => options.onRender?.() },
             h(PhoneNavigationProvider, null, h(BackProbe), h(Host))),
         ),
-      ),
+      )),
     )
   })
   await flush()
@@ -445,6 +449,7 @@ export const mountPhoneNavigationViewport = async (
     touch,
     unmount: async () => {
       await act(async () => root.unmount())
+      queryClient.clear()
       pendingFrames.clear()
       container.remove()
       for (const key of Object.keys(domGlobals)) {

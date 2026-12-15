@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+    <application>
+        <provider
+            android:name="works.nessie.chat.NessieMailFileProvider"
+            android:authorities="${applicationId}.nessiechat.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/nessie_mail_file_paths" />
+        </provider>
+    </application>
+</manifest>

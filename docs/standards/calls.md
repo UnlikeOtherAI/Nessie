@@ -6,20 +6,23 @@ it is read when the work touches calls rather than loaded into every session.
 **this file is the rule.**
 
 Calls are provider links, never an embedded Jitsi media surface: an owner or
-admin selects each target team's Google Meet, Jitsi, or (when configured)
-Microsoft Teams provider on that team's page (`/admin/teams/:teamId`,
+admin selects each target team's Google Meet, Jitsi, or (when Microsoft
+sign-in is configured) Microsoft Teams provider on that team's page (`/admin/teams/:teamId`,
 General); the caller popup links its provider label to Admin › Teams for that
 same audience. A channel call creates that
 link then rings each invitee. Realtime publishes one
 message per audience — one channel update and separate user-scoped incoming
-rings — because combined scopes leak/replay incorrectly. Native push carries
+rings — because combined scopes leak/replay incorrectly. Native and browser push carry
 only an internal call path/id, never an external meeting URI; the client loads
-the call before opening the provider link. Browser Accept is a real anchor (or
+the call under the recipient’s authenticated selected-team session before opening the provider link.
+Realtime incoming rings are content-free call/channel/revision hints. They never
+store a caller profile or provider URL; cold and resumed streams both hydrate
+through the same authorized call read before displaying or ringing. Browser Accept is a real anchor (or
 a synchronous user gesture in a shell), never an asynchronous `window.open`.
 `meeting_link_create` and `call_start` are PA-only builtins: they re-read the
 acting member and call the same `@nessie/team-admin` functions as the
-routes; `call_start` resolves membership from its target channel's organisation
-and stamps `Call.createdViaAgentId`.
+routes; `call_start` preserves the run’s original organisation and selected team
+and stamps `Call.createdViaAgentId`. Naming another channel never adopts its tenant.
 
 `createCallLinkForTeamUser` (`packages/team-admin/src/call-links.ts`) takes a
 required `organizationId` — the caller's own tenant, never derived from the
@@ -28,13 +31,56 @@ in another organisation must be indistinguishable from one that does not
 exist (`CallLinkError('TEAM_NOT_FOUND')`). `CreateCallLinkInput.entitlement`
 states how the caller earned the right to mint the link, because the two
 callers reach a team differently: `'team_member'` is `POST
-/api/meetings/links` and `meeting_link_create`, which both name a team
-directly and so require a live `TeamMember` row; `'channel_member'` is
+/api/v1/messaging/meetings/links` and `meeting_link_create`, which both name a team
+directly and require current canonical selected-team membership for a bound
+organisation, or a live `TeamMember` row in local mode; `'channel_member'` is
 `call_start`, which names a channel and inherits `startCallForUser`'s already
 narrower channel-membership check, so re-requiring `TeamMember` here would
 refuse calls the channel route allows.
+
+A Teams link is a Teams meeting the caller organises: `POST /me/onlineMeetings`
+for one hour with the caller's own Microsoft `teams.meetings.create`
+permission, selected through `selectUserMicrosoftConnection`
+([Microsoft 365](microsoft-365.md)). `isCallLinkProviderConfigured` answers
+true once `NESSIE_COMMS_MICROSOFT_CLIENT_ID` is set. A missing account, a
+missing or blocked permission, a dead grant or two accounts are the typed
+`MICROSOFT_NOT_CONNECTED`, `TEAMS_SCOPE_MISSING`, `MICROSOFT_REAUTH_REQUIRED`
+and `MICROSOFT_ACCOUNT_AMBIGUOUS`; a Graph refusal (a personal account
+included) is `TEAMS_LINK_FAILED`. The call dialog's button for each opens the
+Microsoft 365 page.
 
 Spec: [docs/plans/2026-08-30-meet-call-links-and-ringing/overview.md](../plans/2026-08-30-meet-call-links-and-ringing/overview.md).
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —
 [docs/standards/voice-calling.md](voice-calling.md).
+
+## UOA authority and human labels
+
+For bound organisations, call creation and meeting-link creation require the
+original carried human authority in the exact selected team. The caller reads a
+canonical team audience before provider work, then consumes the opaque audience
+receipt and original custody under the call transaction. Explicit channel-member
+grants remain necessary; local membership or role rows cannot authorize bound
+callers or invitees. Provider HTTP runs outside product locks. Authenticated call
+transitions consume original custody again under the call lock.
+
+Call records contain stable human references. The API projects nullable caller,
+invitee and participant names through its app-owned person display resolver under
+the current request’s original identity. It prepares display reads before a
+mutation, so a directory outage cannot appear after a committed action. Missing
+permitted names use the existing localized Unknown user presentation; outages
+remain retryable errors. Timeout notices store the generic “Missed call”; alerts
+retain the stable caller reference for authorized response-time projection.
+
+Browser action tokens use v3 and bind the exact call instance and invite row,
+issuing revision lower bound, target digest, organisation/team/user, browser
+subscription ID, original registration/source digest and absolute expiry. They
+are issued only after endpoint admission. Redemption re-prepares that endpoint’s
+captured proof through the same app-owned authority factory, then locks and
+rechecks the subscription, call target, still-ringing invite and original custody
+before changing it. Renewal, a later login, expiry and revocation cannot adopt
+an old action. Another invitee’s response may advance the global revision without
+invalidating a different still-ringing invite. No proof or subscription secret is
+placed in the token. Browser Accept opens the authenticated call doorway.
+
+Focused verification: [Calls authority and presentation](../testing/calls.md).

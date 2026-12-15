@@ -1,67 +1,50 @@
-import { AGENT_REMINDER_CAPS, CHECK_BACK_IN_MINUTES } from '@nessie/schemas'
+import { AGENT_REMINDER_PENDING_PER_THREAD, CHECK_BACK_IN_MINUTES, TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_task',
   category: 'scheduling',
-  summary: 'Schedule this agent to run a task once or repeatedly.',
+  summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description:
-    'Schedule yourself to run a task later — once, on a recurring cron schedule, ' +
-    'or on a fixed interval. The task can be ANYTHING you are able to do with your ' +
-    'tools (web search, fetching URLs, reading/writing files, sending messages, ' +
-    'MCP tools, delegating to sub-agents, etc.) — describe it in plain language in ' +
-    '`instructions`. When the schedule fires you run with those instructions as ' +
-    'your prompt and report back in the target conversation; findings are saved to ' +
-    'your long-term memory automatically. Defaults to the current conversation if ' +
-    'no target is given. Examples: every weekday 9am → cron "0 9 * * 1-5"; ' +
-    'hourly → cron "0 * * * *"; once at a specific time → kind "once" with an ISO ' +
-    '`at`; every 30 minutes → kind "interval" with every_minutes 30.',
+  description: 'Save future work here. Leave its searches and other actions for the scheduled time unless also asked to act now. '
+    + 'To amend, read the task by id, replace its instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
+      id: {
+        type: 'string',
+        description: 'Amend this id. Omit to create.',
+      },
       instructions: {
         type: 'string',
-        description:
-          'Plain-language description of the task to perform each time the ' +
-          'schedule fires, including how to report the result.',
+        description: 'Work, reporting and silence conditions.',
       },
       schedule: {
         type: 'object',
-        description: 'When to run the task.',
+        description: 'Required on create.',
         properties: {
           kind: {
             type: 'string',
             enum: ['once', 'recurring', 'interval'],
-            description:
-              '"once" = a single run at `at`; "recurring" = repeat on `cron`; ' +
-              '"interval" = repeat every `every_minutes` minutes.',
+            description: 'once uses at, recurring uses cron, interval uses every_minutes.',
           },
           at: {
             type: 'string',
-            description:
-              'Absolute ISO 8601 date-time for a one-off run (kind "once"), e.g. '
-              + '"2026-06-01T09:00:00Z". Must include a UTC offset/Z and be in the '
-              + 'future. Resolve relative times ("tomorrow 9am") against the current '
-              + 'time given in your system context.',
+            description: 'Future ISO 8601 with offset or Z, relative to supplied clock.',
           },
           cron: {
             type: 'string',
             description:
-              'Standard 5-field cron expression for recurring runs (kind "recurring").',
+              '5-field cron.',
           },
           every_minutes: {
             type: 'integer',
-            description: 'Interval length in minutes (kind "interval").',
             minimum: 1,
           },
           timezone: {
             type: 'string',
-            description:
-              'IANA timezone (e.g. "Europe/London") applied to cron schedules. '
-              + 'Defaults to UTC if omitted — set it when the user means a local '
-              + 'wall-clock time, asking them if their timezone is unknown.',
+            description: 'IANA zone for cron. Default UTC; ask if local zone unknown.',
           },
         },
         required: ['kind'],
@@ -69,15 +52,13 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Optional channel ID or scoped slug (project/channel) to post results into. ' +
-          'Omit to use the current conversation. Use channel_find first when you only know a name.',
+          'Channel ID or project/channel slug. Default here; resolve names with channel_find.',
       },
       name: {
         type: 'string',
-        description: 'Optional short label for the scheduled task.',
       },
     },
-    required: ['instructions', 'schedule'],
+    required: ['instructions'],
   },
   safe: false,
 }
@@ -88,11 +69,10 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:
-    'List the scheduled tasks you have created for the current user, including ' +
-    'their schedule, target, next run time, and whether they are active.',
+    'List this user’s scheduled tasks, timing, target and status. Pass id for full instructions before amendment.',
   parameters: {
     type: 'object',
-    properties: {},
+    properties: { id: { type: 'string' } },
   },
   safe: true,
 }
@@ -103,18 +83,15 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Disable a scheduled task by its ID or name.',
   label: 'Cancel Scheduled Task',
   description:
-    'Cancel (disable) a previously scheduled task by its id or name so it stops ' +
-    'running.',
+    'Disable a scheduled task by id, or by name when id is unknown.',
   parameters: {
     type: 'object',
     properties: {
       id: {
         type: 'string',
-        description: 'The scheduled task id to cancel.',
       },
       name: {
         type: 'string',
-        description: 'The scheduled task name to cancel (used when id is omitted).',
       },
     },
   },
@@ -124,8 +101,8 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
 /**
  * `check_back_in`: a one-off reminder an agent sets for itself
  * (docs/standards/ticket-work.md → "Reminders, the quiet wake and the sweep").
- * Not a schedule: it never runs as a person, counts against no person's
- * schedule cap, and in ticket work fires as the work record's own wake.
+ * Not a schedule: it never runs as a person, and in ticket work fires as the
+ * work record's own wake.
  */
 export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'check_back_in',
@@ -136,8 +113,9 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
     `Wake me in this thread after \`minutes\` (${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max}). `
     + 'Use it when you are waiting for something that will not wake you, such as CI or a person\'s answer. '
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
-    + 'one of the ticket\'s wakes. Outside ticket work you wake as yourself, with nobody behind the run, '
-    + `and a conversation holds at most ${AGENT_REMINDER_CAPS.pendingPerThread} pending reminders; it is `
+    + `one of the ticket's wakes, and a wait longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes is shortened `
+    + 'to that: an assigned ticket is checked at least hourly. Outside ticket work you wake as yourself, with nobody behind the run, '
+    + `and a conversation holds at most ${AGENT_REMINDER_PENDING_PER_THREAD} pending reminders; it is `
     + 'refused in a direct conversation with the Personal Assistant or the Agent Designer.',
   parameters: {
     type: 'object',
@@ -160,10 +138,80 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const LIST_CHECK_BACK_INS_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'list_check_back_ins',
+  category: 'scheduling',
+  summary: 'List pending follow-up reminders in this conversation.',
+  label: 'List Check Backs',
+  description:
+    'Read the pending reminders you set here, including each ID, note and due time. Use this when someone asks what you will remind them about. Scheduled tasks and ticket-work reminders have separate controls.',
+  parameters: {
+    type: 'object',
+    properties: {
+      cursor: { type: 'string', description: 'Continue from the nextCursor returned by the previous list.' },
+    },
+  },
+  safe: true,
+}
+
+export const CANCEL_CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'cancel_check_back_in',
+  category: 'scheduling',
+  summary: 'Cancel a pending follow-up reminder in this conversation.',
+  label: 'Cancel Check Back',
+  description:
+    'Cancel one reminder you set here, using its exact reminder ID. If you do not know the ID, list the pending reminders first. This does not cancel scheduled tasks or ticket-work reminders.',
+  parameters: {
+    type: 'object',
+    properties: {
+      reminderId: {
+        type: 'string',
+        description: 'The reminder ID returned by check_back_in or list_check_back_ins.',
+      },
+    },
+    required: ['reminderId'],
+  },
+  safe: false,
+}
+
+const taskScheduleParameters = SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['schedule'] as {
+  properties: Record<string, unknown>
+}
+const messageScheduleParameters = {
+  ...taskScheduleParameters,
+  description: 'Delivery timing.',
+  properties: { ...taskScheduleParameters.properties,
+    timezone: { type: 'string',
+      description: 'Recipient IANA zone required for recurring messages.' },
+  },
+}
+
+export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'schedule_message', category: 'scheduling', summary: 'Schedule an exact message from this agent.',
+  label: 'Schedule Message', safe: false,
+  description: 'Deliver exact text later without inference. For fresh work use schedule_task. '
+    + 'One time per chat. For local-time delivery schedule separately per recipient; ask for unknown zones. '
+    + 'Inspect/cancel with list_scheduled_tasks/cancel_scheduled_task. Receipt reports redactions.',
+  parameters: { type: 'object', properties: {
+    content: { type: 'string' },
+    schedule: messageScheduleParameters,
+    target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
+    name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],
+  }, required: ['content', 'schedule'] },
+}
+
+/** Scheduling is intrinsic to every agent; destination and owner admission still apply. */
+export const ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS: ReadonlySet<string> = new Set([
+  'schedule_message', 'schedule_task', 'list_scheduled_tasks', 'cancel_scheduled_task',
+])
+
 /** Every scheduling tool, in the order the catalogue lists them. */
 export const SCHEDULE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = [
   SCHEDULE_TASK_TOOL_DEFINITION,
+  SCHEDULE_MESSAGE_TOOL_DEFINITION,
   LIST_SCHEDULED_TASKS_TOOL_DEFINITION,
   CANCEL_SCHEDULED_TASK_TOOL_DEFINITION,
   CHECK_BACK_IN_TOOL_DEFINITION,
+  LIST_CHECK_BACK_INS_TOOL_DEFINITION,
+  CANCEL_CHECK_BACK_IN_TOOL_DEFINITION,
 ]

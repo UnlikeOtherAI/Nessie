@@ -1,8 +1,10 @@
+import { routeParams } from '../../lib/request-input.js'
+import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 
 import {
   BlockWorkflowStepRunBodySchema,
-  WorkflowListQuerySchema,
+  WorkflowRunListQuerySchema,
   CancelWorkflowRunBodySchema,
   RetryWorkflowRunBodySchema,
   SkipWorkflowStepRunBodySchema,
@@ -10,6 +12,7 @@ import {
   WorkflowRunRecordSchema,
   WorkflowStepRunRecordSchema,
 } from '../../contracts/workflows.js'
+import { discloseWorkflowRunTriggerRefs } from '../../services/manual-start-visibility.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import {
   blockWorkflowStepRun,
@@ -62,13 +65,13 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
   // W29: cross-installation "what failed" feed. Entitlement-scoped exactly
   // like the per-installation runs list — a member sees failures on
   // installations their channels cover, nothing else.
-  app.get('/api/workflow-runs', async (request, reply) => {
+  app.get('/api/v1/workflows/workflow-runs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(WorkflowRunListQuerySchema, request.query ?? {}, reply)
     if (!query) {
       return reply
     }
@@ -76,22 +79,24 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     const installationWhere =
       (await workflowInstallationEntitlementFilter(prisma, actorContext)) ?? undefined
     const page = await listWorkflowRuns(prisma, actorContext.tenant.organizationId, {
+      countOnly: query.countOnly === 'true',
       cursor: query.cursor,
       direction: query.direction,
       limit: query.limit,
       ...(query.status ? { status: query.status } : {}),
       ...(installationWhere ? { installationWhere } : {}),
     })
-    return createApiResponse(WorkflowRunRecordSchema.array().parse(page.data), page.meta)
+    const runs = await discloseWorkflowRunTriggerRefs(prisma, actorContext, page.data)
+    return createApiResponse(WorkflowRunRecordSchema.array().parse(runs), page.meta)
   })
 
-  app.get('/api/workflow-runs/:workflowRunId', async (request, reply) => {
+  app.get('/api/v1/workflows/workflow-runs/:workflowRunId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { workflowRunId } = request.params as { workflowRunId: string }
+    const { workflowRunId } = routeParams(request.params, 'workflowRunId')
     // W19: any member entitled to the installation's scope reads the run
     // (W0 redaction in getWorkflowRun covers the widened readership).
     if (!(await requireWorkflowRunReadAccess(prisma, actorContext, workflowRunId, reply))) {
@@ -103,13 +108,15 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
+    const [run] = await discloseWorkflowRunTriggerRefs(prisma, actorContext, [workflowRun.run])
+    if (run?.privateManualStart) reply.header('Cache-Control', 'private, no-store')
     return createApiResponse({
-      run: WorkflowRunRecordSchema.parse(workflowRun.run),
+      run: WorkflowRunRecordSchema.parse(run),
       steps: WorkflowStepRunRecordSchema.array().parse(workflowRun.steps),
     })
   })
 
-  app.post('/api/workflow-runs/:workflowRunId/cancel', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-runs/:workflowRunId/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -123,7 +130,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { workflowRunId } = request.params as { workflowRunId: string }
+    const { workflowRunId } = routeParams(request.params, 'workflowRunId')
     const cancelled = await cancelWorkflowRun(prisma, actorContext, workflowRunId, body)
     if (!cancelled) {
       sendApiError(reply, 404, 'WORKFLOW_RUN_NOT_FOUND', 'Workflow run not found')
@@ -138,10 +145,11 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       status: cancelled.status,
     })
 
-    return createApiResponse(WorkflowRunRecordSchema.parse(cancelled))
+    const [run] = await discloseWorkflowRunTriggerRefs(prisma, actorContext, [cancelled])
+    return createApiResponse(WorkflowRunRecordSchema.parse(run))
   })
 
-  app.post('/api/workflow-runs/:workflowRunId/retry', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-runs/:workflowRunId/retry', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -155,9 +163,13 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { workflowRunId } = request.params as { workflowRunId: string }
+    const { workflowRunId } = routeParams(request.params, 'workflowRunId')
     try {
-      const retried = await retryWorkflowRun(prisma, actorContext, workflowRunId, body)
+      const idempotencyKey = request.headers['idempotency-key']
+      const retried = await retryWorkflowRun(prisma, actorContext, workflowRunId, {
+        ...body,
+        manualActionKey: typeof idempotencyKey === 'string' ? idempotencyKey.trim() || randomUUID() : randomUUID(),
+      })
       if (!retried) {
         sendApiError(reply, 404, 'WORKFLOW_RUN_NOT_FOUND', 'Workflow run not found')
         return reply
@@ -185,7 +197,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   })
 
-  app.post('/api/workflow-step-runs/:workflowStepRunId/skip', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-step-runs/:workflowStepRunId/skip', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -199,7 +211,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { workflowStepRunId } = request.params as { workflowStepRunId: string }
+    const { workflowStepRunId } = routeParams(request.params, 'workflowStepRunId')
     try {
       const updated = await skipWorkflowStepRun({
         prisma,
@@ -228,7 +240,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   })
 
-  app.post('/api/workflow-step-runs/:workflowStepRunId/block', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-step-runs/:workflowStepRunId/block', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -242,7 +254,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { workflowStepRunId } = request.params as { workflowStepRunId: string }
+    const { workflowStepRunId } = routeParams(request.params, 'workflowStepRunId')
     try {
       const updated = await blockWorkflowStepRun({
         prisma,
@@ -271,7 +283,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
   })
 
-  app.post('/api/workflow-step-runs/:workflowStepRunId/unblock', async (request, reply) => {
+  app.post('/api/v1/workflows/workflow-step-runs/:workflowStepRunId/unblock', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -285,7 +297,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { workflowStepRunId } = request.params as { workflowStepRunId: string }
+    const { workflowStepRunId } = routeParams(request.params, 'workflowStepRunId')
     try {
       const updated = await unblockWorkflowStepRun({
         prisma,

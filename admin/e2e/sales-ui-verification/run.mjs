@@ -23,33 +23,33 @@ try {
   assert.equal(await title.inputValue(), 'Verify the business and venue')
   const name = page.getByLabel('Name').first()
   await name.fill('Venue research lead')
-  await page.getByRole('tab', { name: 'Create' }).click()
+  // New agent's Assistant and Advanced tabs keep their `create` and `configure` addresses.
+  await page.getByRole('tab', { exact: true, name: 'Assistant' }).click()
   assert.equal(await page.getByTestId('designer-mode').textContent(), 'create')
-  await page.getByRole('tab', { name: 'Configure' }).click()
+  await page.getByRole('tab', { exact: true, name: 'Advanced' }).click()
   assert.equal(await name.inputValue(), 'Venue research lead', 'New agent keeps the unsent draft across its modes')
-  await page.getByRole('tab', { name: 'Create' }).click()
+  await page.getByRole('tab', { exact: true, name: 'Assistant' }).click()
   await mkdir(screenshots, { recursive: true })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'designer-tabs.png') })
-  await page.getByLabel('Checklist template').selectOption('agent-sales:template-venue')
-  await page.getByRole('button', { name: 'Apply checklist' }).click()
+  await page.getByLabel('Checklist title').fill('Venue research')
+  await page.getByRole('button', { name: 'Create checklist' }).click()
+  await page.getByLabel('New step').fill('Confirm venue')
+  await page.getByRole('button', { name: 'Add step' }).click()
   await page.getByLabel('Result for Confirm venue').fill('Venue is available at 10:00.')
-  await page.getByRole('button', { name: 'Save result' }).click()
-  await page.getByText('Saved.', { exact: true }).waitFor()
+  // The result saves when the field is left; there is no Save button.
+  await page.getByLabel('Result for Confirm venue').blur()
+  await page.getByText('Saved', { exact: true }).waitFor()
   assert.equal(
     await page.getByLabel('Result for Confirm venue').inputValue(),
     'Venue is available at 10:00.',
     'saved result remains visible from the checklist',
   )
-  assert.equal(
-    await page.evaluate(() => localStorage.getItem('draft:task-checklist:task-sales')),
-    null,
-    'saved result clears its local draft',
-  )
+
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'task-checklist.png') })
   assert.equal(await page.getByTestId('google-scope-grant').getAttribute('href'), '/settings/google')
   await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html?view=calendar`)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.uncheck()
+  for (const toggle of await page.getByRole('switch').all()) await toggle.uncheck()
   await page.getByLabel('See when you are free').check()
   await page.getByLabel('Manage calendar events').check()
   await page.getByLabel('Create Google Meet links').check()

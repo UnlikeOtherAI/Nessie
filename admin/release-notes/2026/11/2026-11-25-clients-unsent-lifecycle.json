@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Find unsent messages in Clients",
+  "changes": [
+    "Not sent yet is the first Outbox Lifecycle filter when messages are waiting for review, scheduled or back with the agent.",
+    "The Inbox shows Lifecycle once you can see a sent Outbox message and there are conversations to filter."
+  ]
+}

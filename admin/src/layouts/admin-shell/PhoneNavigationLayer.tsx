@@ -1,5 +1,5 @@
 import { NavigationType, UNSAFE_LocationContext } from 'react-router-dom'
-import { adminQueryClient } from '../../providers/QueryProvider'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type ContextType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Search } from 'lucide-react'
@@ -10,15 +10,6 @@ import { matchSurface } from '../../navigation/surfaces'
 import { phoneTabRootHasContextualList } from '../../navigation/phone-navigation'
 import type { PhoneNavigationDirection } from '../../navigation/phone-navigation'
 import type { PhoneNavigationStackEntry } from './phone-navigation-stack'
-
-// The pull-to-refresh content refresh: re-fetch the mounted queries (the visible
-// page's data, plus any live query the shell keeps warm) on the one app-wide
-// client, without reloading the SPA. The shell, nav and route/scroll stay put —
-// a full reload stays the tablet "Full refresh" button and Cmd/Ctrl-R. Reading
-// the shared client directly, rather than `useQueryClient()`, keeps this
-// navigation-layer component renderable without a provider (its isolation tests
-// mount no data layer), and it is the very instance `QueryProvider` mounts.
-const refreshVisiblePage = (): Promise<unknown> => adminQueryClient.refetchQueries({ type: 'active' })
 
 // What a layer holds: a route's captured subtree, or a nested stage's
 // container that its page fills through a portal.
@@ -46,7 +37,9 @@ export type LayerPayload = ScreenPayload | StagePayload | SeededPayload
 
 export type LayerTransition = {
   direction: PhoneNavigationDirection
-  phase: 'preparing' | 'running'
+  // `held` is a native stack's hand-over: the outgoing layer stays where it
+  // is, covering the incoming one, until the shell commits.
+  phase: 'held' | 'preparing' | 'running'
 }
 
 // The retained stack renders every entry in a stable keyed sibling; only the
@@ -77,7 +70,6 @@ const seededLocationContext = (
     pathname,
     search: '',
     state: null,
-    unstable_mask: undefined,
   },
   navigationType: NavigationType.Pop,
 })
@@ -95,7 +87,7 @@ const offersRefresh = (pathname: string): boolean => {
 const offersPullSearch = (pathname: string): boolean =>
   matchSurface(pathname)?.surface.type === 'root' && pathname !== '/search'
 
-// A full-height surface (the chat conversation) owns its own inner scroller, so
+// A full-height surface (a page with a footer, or a chat) owns its inner scroller, so
 // its page shell must be a non-scrolling flex column it can fill rather than the
 // default block scroller — otherwise its `flex-1` column collapses to content
 // height and the composer floats up under the last message. Declared on the
@@ -109,6 +101,8 @@ const pageClassName = (pathname: string): string =>
 
 const RoutedScreen = ({ payload, pathname }: { payload: ScreenPayload; pathname: string }) => {
   const { t } = useTranslation(['search', 'common'])
+  const queryClient = useQueryClient()
+  const refreshVisiblePage = useCallback(() => queryClient.refetchQueries({ type: 'active' }), [queryClient])
   const scrollerRef = useRef<HTMLElement | null>(null)
   const indicatorRef = useRef<HTMLDivElement | null>(null)
   const [searchRevealed, setSearchRevealed] = useState(false)
@@ -210,7 +204,7 @@ export const PhoneNavigationLayer = ({
     if (transition) {
       classes.push(
         transition.direction === 'forward'
-          ? transition.phase === 'preparing'
+          ? transition.phase !== 'running'
             ? 'phone-navigation-screen--forward-ready'
             : 'phone-navigation-screen--forward-in'
           : 'phone-navigation-screen--back-out',
@@ -222,7 +216,7 @@ export const PhoneNavigationLayer = ({
     if (transition) {
       classes.push(
         transition.direction === 'forward'
-          ? transition.phase === 'preparing'
+          ? transition.phase !== 'running'
             ? 'phone-navigation-screen--forward-source-ready'
             : 'phone-navigation-screen--forward-out'
           : 'phone-navigation-screen--back-in',

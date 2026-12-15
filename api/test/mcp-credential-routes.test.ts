@@ -32,6 +32,12 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   let authMethod: 'api_key' | 'oauth2' = 'api_key'
   let authConfig: unknown = { method: 'api_key', headerName: 'X-API-Key', valuePrefix: '' }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     mcpServerInstance: {
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>
         args.where.catalogEntry
@@ -108,7 +114,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     config,
     rateLimiter,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {} as never,
   })
   await app.ready()
@@ -116,7 +122,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   try {
     const rejected = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'user',
         principalId: USER_ID,
@@ -129,7 +135,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     const plaintext = 'caller-api-key'
     const saved = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'user',
         principalId: USER_ID,
@@ -148,7 +154,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     authConfig = { method: 'bearer' }
     const invalidApiKeyForAgent = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'agent',
         principalId: '55555555-5555-4555-8555-555555555555',
@@ -168,7 +174,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     authConfig = { method: 'oauth2' }
     const oauthForAgent = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'agent',
         principalId: '55555555-5555-4555-8555-555555555555',
@@ -184,7 +190,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
 
     const listed = await app.inject({
       method: 'GET',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
     })
     assert.equal(listed.statusCode, 200, listed.body)
     assert.equal(listed.body.includes('secret_mcp_server_minted'), false)

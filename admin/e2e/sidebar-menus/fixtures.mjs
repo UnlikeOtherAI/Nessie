@@ -143,13 +143,20 @@ const CTO_TITLES = [
 ]
 const conversations = {
   [ids.cto]: CTO_TITLES.map((title, index) =>
-    conversation(ids.cto, ids.ctoDm, 'CTO', index, { title, unreadCount: index === 1 ? 2 : 0 })),
+    conversation(ids.cto, ids.ctoDm, 'CTO', index, {
+      title,
+      unreadCount: index === 1 ? 2 : 0,
+      // One conversation is mid-run, so a run marker on a row would show.
+      ...(index === 0 ? {
+        activeRun: { id: uuid(9100), status: 'running', startedAt: recently, progressLine: null },
+      } : {}),
+    })),
   [ids.pa]: ['Plan my week', 'Summarise yesterday'].map((title, index) =>
     conversation(ids.pa, ids.paDm, 'Personal Assistant', index, { title })),
 }
 
 const board = (id, projectId, name, extra = {}) => ({
-  id, projectId, name, systemNameKey: null, iconEmoji: null, style: 'kanban', isDefault: true,
+  id, projectId, name, systemNameKey: null, iconEmoji: null, isDefault: true,
   position: 0, filter: { sources: 'all' },
   columns: [{
     id: uuid(Number(id.slice(-4)) + 500), boardId: id, name: 'To do', systemNameKey: null,
@@ -169,7 +176,8 @@ const boards = {
   [ids.research]: [board(ids.researchBoard, ids.research, 'Research board')],
 }
 
-const me = {
+// Exported for journeys that answer a sign-in exchange before the first `/api/auth/me`.
+export const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
   context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.delivery, teamId: ids.team },
   session: { issuedAt: at, sessionId: uuid(900) },
@@ -222,6 +230,8 @@ const knowledgeRoot = {
 }
 
 const page = (id, spaceId, title, kind, extra = {}) => ({
+  organizationId: ids.org, projectId: ids.delivery, visibility: 'project', sensitivityTier: 'normal',
+  taskId: null, createdBy: ids.user, deletedAt: null,
   id, spaceId, title, summary: null, kind, metadata: null, parentPageId: null, position: 0,
   status: 'published', labels: [], latestVersion: null, publishedVersion: null,
   publishedVersionId: null, childPageIds: [], sourceRef: `kb://first-party/pages/${id}`,
@@ -286,6 +296,11 @@ const commsTeam = (id, name) => ({
   id, name, externalOrgId: 'portal-123', externalTeamId: 'portal-123', canConfigure: true,
 })
 
+export const reorderMailboxes = ['Archive', 'Personal', 'Receipts'].map(name => ({
+  id: name.toLowerCase(), address: name.toLowerCase() + '@example.test', label: name + ' mailbox',
+  source: 'gmail', scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true,
+}))
+
 const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
 
 /**
@@ -295,9 +310,22 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  * `/api/auth/me` and change when `PATCH /api/auth/me/preferences` says so, as
  * the account's would. `groupDmWithAgent` adds a group DM of people and the
  * Designer alone, holding three conversations: the one DM the menu has no
- * agent row for, so no tree.
+ * agent row for, so no tree. `session` has the last word on what
+ * `/api/auth/me` answers, for a suite that needs another kind of sign-in over
+ * the same organisation.
  */
-export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigationStyle = 'tree' } = {}) => {
+export const createSidebarMenuFixtures = ({
+  groupDmWithAgent = false,
+  localAgentIds = [],
+  mailboxes = [],
+  navigationStyle = 'tree',
+  nonMemberChannelId,
+  session = (account) => account,
+  unreadByChannel = {},
+  unreadMessages = [],
+  unreadConversations = [],
+} = {}) => {
+  const mutedRooms = new Map()
   const calls = []
   const conversationQueries = []
   const patches = []
@@ -309,16 +337,16 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     ...me.user.preferences,
     ...(navigationStyle ? { navigationStyle } : {}),
   }
-  const currentMe = () => ({ ...me, user: { ...me.user, preferences: { ...preferences } } })
+  const currentMe = () => session({ ...me, user: { ...me.user, preferences: { ...preferences } } })
   const groupTitles = ['Pricing question', 'Launch notes', 'Copy review']
   const channelList = groupDmWithAgent
     ? [...channels, dm(ids.agentGroupDm, 36, 'Jakub Rafaj and Designer', { isGroupDm: true })]
     : channels
-  const agentList = groupDmWithAgent
-    ? agents.map((held) => (held.id === ids.designer
-      ? { ...held, channelIds: [...held.channelIds, ids.agentGroupDm] }
-      : held))
-    : agents
+  const agentList = agents.map(held => ({
+    ...held,
+    ...(localAgentIds.includes(held.id) ? { provider: 'local/ollama' } : {}),
+    ...(groupDmWithAgent && held.id === ids.designer ? { channelIds: [...held.channelIds, ids.agentGroupDm] } : {}),
+  }))
   const conversationList = groupDmWithAgent
     ? {
       ...conversations,
@@ -329,48 +357,72 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
 
   const answer = (path, url) => {
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') return currentMe()
-    if (path === '/api/auth/providers' || path === '/api/presence') return []
+    if (path === '/api/auth/providers' || path === '/api/v1/identity/presence') return []
     if (path === '/api/auth/accounts') return { accounts: [] }
-    if (path === '/api/organizations/current') return null
-    if (path === '/api/projects') return projects
-    if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channelList
-    if (path === '/api/users') return users
-    if (path === '/api/agents' || path === '/api/agents/all') return agentList
-    if (path === '/api/favorites') {
+    if (path === '/api/v1/identity/organizations/current') return null
+    // The startup appearance gate refuses anything but a whole answer, and
+    // without one no screen mounts.
+    if (path === '/api/v1/identity/themes') {
+      return { themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie',
+        canManageOrganization: false, canManageTeam: false }
+    }
+    if (path === '/api/v1/tasks/projects') return projects
+    if (path === '/api/v1/identity/teams') return teams
+    if (path === '/api/v1/messaging/channels') return channelList.map((channel) => ({
+      ...channel,
+      muted: mutedRooms.get(channel.id) ?? channel.muted,
+      unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
+      viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
+    }))
+    if (path === '/api/v1/workflows/settings/scoped') return { settings: [] }
+    if (path === '/api/v1/identity/users') return users
+    if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return agentList
+    if (path === '/api/v1/messaging/favorites') {
       return [{ targetId: ids.jakub, targetType: 'user', createdAt: at }]
     }
-    if (path === '/api/personal-assistant') {
+    if (path === '/api/v1/messaging/personal-assistant') {
       return {
         agent: personalAssistant,
         channel: channels.find((item) => item.id === ids.paDm),
         thread: null,
       }
     }
-    if (path === '/api/alerts/summary') {
+    if (path === '/api/v1/messaging/alerts/summary') {
       return {
         assignedWork: { projects: { [ids.delivery]: 4 }, total: 4 },
         knowledge: { projects: { [ids.delivery]: 1 }, total: 1 },
         unreadCount: 0,
       }
     }
-    if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
-    if (path === '/api/direct-messages/unread') return { items: [] }
-    if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
-    if (path === '/api/voice/capability') return { available: false }
-    if (path === '/api/announcements/banner') return null
-    if (path === '/api/billing/capability') {
+    if (path === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
+    if (path === '/api/v1/messaging/channels/unread') {
+      const channelId = url.searchParams.get('channelId')
+      return { items: channelId ? unreadConversations.filter((item) => item.channelId === channelId) : unreadMessages }
+    }
+    if (path === '/api/v1/messaging/direct-messages/unread') return {
+      items: unreadMessages.filter((item) => channelList.some((channel) =>
+        channel.id === item.channelId && channel.type === 'dm')),
+    }
+    if (path === '/api/v1/billing-platform/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    if (path === '/api/v1/messaging/voice/capability') return { available: false }
+    if (path === '/api/v1/billing-platform/announcements/banner') return null
+    if (path === '/api/v1/billing-platform/billing/access') return {
+      schema_version: 1, generated_at: new Date().toISOString(),
+      subject: { product: 'nessie', organisation_id: ids.org, team_id: ids.team, user_id: ids.user },
+      can_manage_billing: false, access: { allowed: true, status: 'paid', deadline: null }, consumables: { available: true },
+    }
+    if (path === '/api/v1/billing-platform/billing/capability') {
       return {
-        canManageBilling: false, canReadStatement: false,
+        canManageBilling: false, canReadTeamUsage: false, canReadStatement: false,
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 0, userId: ids.user },
       }
     }
-    if (path === '/api/workflow-runs') {
+    if (path === '/api/v1/workflows/workflow-runs') {
       return url.searchParams.get('status') === 'failed'
         ? [{ id: uuid(910), status: 'failed' }, { id: uuid(911), status: 'failed' }]
         : []
     }
-    if (path === '/api/approvals/pending/count') return { count: 0 }
+    if (path === '/api/v1/workflows/approvals/pending/count') return { count: 0 }
     if (path.endsWith('/conversation-suggestions')) return { questions: [], generatedAt: null }
     if (path.endsWith('/ticket-work')) return { cards: [], pickups: [], viewerCanCreateTriggers: false }
     if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false, epics: [] }
@@ -378,36 +430,59 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
 
     // The conversation a thread route is standing in: the same record its row
     // in the menu was drawn from.
-    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    const standing = /^\/api\/v1\/agents\/threads\/([^/]+)\/conversation$/u.exec(path)
     if (standing) {
       return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
     }
 
-    const projectBoards = /^\/api\/projects\/([^/]+)\/boards$/u.exec(path)
+    const projectBoards = /^\/api\/v1\/tasks\/projects\/([^/]+)\/boards$/u.exec(path)
     if (projectBoards) return boards[projectBoards[1]] ?? []
-    const oneProject = /^\/api\/projects\/([^/]+)$/u.exec(path)
+    const oneProject = /^\/api\/v1\/tasks\/projects\/([^/]+)$/u.exec(path)
     if (oneProject) return projects.find((item) => item.id === oneProject[1]) ?? null
 
-    if (path === '/api/knowledge-base/root') return knowledgeRoot
-    if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
-    const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/pages$/u.exec(path)
+    if (path === '/api/v1/knowledge/root') return knowledgeRoot
+    if (path === '/api/v1/knowledge/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
+    const spacePages = /^\/api\/v1\/knowledge\/spaces\/([^/]+)\/(?:pages|page-summaries)$/u.exec(path)
     if (spacePages) return pages[spacePages[1]] ?? []
-    const oneSpace = /^\/api\/knowledge-base\/spaces\/([^/]+)$/u.exec(path)
+    const oneSpace = /^\/api\/v1\/knowledge\/spaces\/([^/]+)$/u.exec(path)
     if (oneSpace) {
       const found = rootSpaces.find((item) => item.spaceId === oneSpace[1])
       return found ? spaceRecord(found) : null
     }
-    const onePage = /^\/api\/knowledge-base\/pages\/([^/]+)$/u.exec(path)
+    const directoryPage = /^\/api\/v1\/knowledge\/directory\/pages\/([^/]+)$/u.exec(path)
+    if (directoryPage) {
+      const row = Object.values(pages).flat().find(item => item.id === directoryPage[1])
+      if (!row) return null
+      const space = rootSpaces.find(item => item.spaceId === row.spaceId)
+      const project = knowledgeRoot.projects.find(entry => entry.space.spaceId === row.spaceId)
+      const home = {
+        spaceId: row.spaceId, spaceName: space.name, projectId: project?.projectId ?? null,
+        projectName: project?.projectName ?? null, ownerAgentId: space.ownerAgentId ?? null, parentPath: [],
+        rootKind: row.spaceId === ids.myDocuments ? 'personal' : project ? 'project' : space.ownerAgentId ? 'agent' : 'shared',
+      }
+      let parent = pages[row.spaceId].find(item => item.id === row.parentPageId)
+      while (parent) {
+        home.parentPath.unshift({ id: parent.id, title: parent.title })
+        parent = pages[row.spaceId].find(item => item.id === parent.parentPageId)
+      }
+      return { page: row, listInSpace: true, shared: null, home }
+    }
+    const onePage = /^\/api\/v1\/knowledge\/pages\/([^/]+)$/u.exec(path)
     if (onePage) {
       return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
     }
 
-    if (path === '/api/comms/conversations/counts') {
+    if (path === '/api/v1/comms/conversations/counts') {
       return url.searchParams.get('teamId') === ids.billingTeam
         ? { all: 2, mine: 0, assigned: 1, unassigned: 1 }
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
     }
-    if (path === '/api/comms/endpoints') {
+    if (path === '/api/v1/comms/mail/accounts') return mailboxes
+    if (path === '/api/v1/executors/executor-sessions/catalog') return { sections: [] }
+    if (path === '/api/v1/comms/overview/lifecycle' || path === '/api/v1/comms/overview/stages') {
+      return { state: 'not_configured' }
+    }
+    if (path === '/api/v1/comms/endpoints') {
       return {
         endpoints: [
           commsAccount(ids.supportAccount, 'Support', 'email', ids.team, 'support@example.test'),
@@ -418,14 +493,14 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
         availableMailboxes: [],
       }
     }
-    if (path === '/api/comms/crm-authorities') {
+    if (path === '/api/v1/comms/crm-authorities') {
       return {
         catalogEntryId: 'deepcrm', canLink: true,
         teams: [commsTeam(ids.team, 'Product'), commsTeam(ids.billingTeam, 'Billing')],
         authorities: [],
       }
     }
-    if (path === '/api/comms/connections') return { connections: [] }
+    if (path === '/api/v1/comms/connections') return { connections: [] }
     return undefined
   }
 
@@ -434,6 +509,17 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     const url = new URL(request.url())
     const path = url.pathname
     calls.push(`${request.method()} ${path}`)
+    if (request.method() === 'PATCH' && path.endsWith('/notifications')) {
+      const room = channelList.find(channel => path === '/api/v1/messaging/channels/' + channel.id + '/notifications')
+      if (room) {
+        const muted = request.postDataJSON()?.muted
+        if (typeof muted !== 'boolean' || room.id === nonMemberChannelId || room.viewerIsMember === false) {
+          return route.fulfill({ status: 403, json: { error: 'Membership required.' } })
+        }
+        mutedRooms.set(room.id, muted)
+        return route.fulfill({ json: { data: { muted } } })
+      }
+    }
     if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
       const body = request.postDataJSON() ?? {}
       patches.push(body)
@@ -463,7 +549,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     }
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
 
-    const listed = /^\/api\/agents\/([^/]+)\/conversations$/u.exec(path)
+    const listed = /^\/api\/v1\/agents\/([^/]+)\/(?:conversations|conversation-summaries)$/u.exec(path)
     if (listed) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
@@ -477,10 +563,22 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
         meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
-    if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
+    if (path.endsWith('/messages')) {
+      const unread = unreadConversations.find((item) =>
+        path === `/api/v1/messaging/threads/${item.href.split('/').at(-1)}/messages`)
+      return route.fulfill({ json: paged(unread ? [{
+        id: unread.href.split('/').at(-1), threadId: unread.href.split('/').at(-1),
+        role: 'assistant', agentId: ids.designer, attachmentCount: 0, ...unread.latestMessage,
+      }] : []) })
+    }
+    const projectDocs = /^\/api\/v1\/knowledge\/projects\/([^/]+)\/documents$/u.exec(path)
+    if (projectDocs && request.method() === 'POST') {
+      const entry = knowledgeRoot.projects.find(project => project.projectId === projectDocs[1])
+      return route.fulfill({ json: { data: entry ? spaceRecord(entry.space) : null } })
+    }
     // A project's Docs tab reads the project's own spaces, a page at a time.
     const projectId = url.searchParams.get('projectId')
-    if (path === '/api/knowledge-base/spaces' && projectId) {
+    if (path === '/api/v1/knowledge/spaces' && projectId) {
       return route.fulfill({ json: paged(knowledgeRoot.projects
         .filter((entry) => entry.projectId === projectId)
         .map((entry) => spaceRecord(entry.space))) })
@@ -511,6 +609,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     failNextPatch: () => { failNextPatch = true },
     patches,
     preferences: () => ({ ...preferences }),
+    me: currentMe,
     respond,
     unanswered: () => [...unanswered].sort(),
   }

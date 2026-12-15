@@ -10,19 +10,20 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
+    "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/model-catalog.test.ts test/coordinator.test.ts",
+    "test:server-codex-retirement": "node --test --experimental-test-isolation=none --import tsx test/server-codex-retirement.test.ts test/device-auth.test.ts test/grok-oauth.test.ts test/model-catalog.test.ts test/coordinator.test.ts"
   },
   "dependencies": {
-    "@nessie/config": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1",
+    "@prisma/client": "^6.19.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.43"
   }
 }

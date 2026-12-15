@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { seedBoardTaskTypes } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
@@ -28,9 +28,7 @@ const tool = (name: string) => {
 test('every type tool refuses without its scope', async () => {
   const cases: Array<[string, 'boards_read' | 'boards_write']> = [
     ['nessie_task_type_list', 'boards_read'],
-    ['nessie_task_type_create', 'boards_write'],
-    ['nessie_task_type_update', 'boards_write'],
-    ['nessie_task_type_delete', 'boards_write'],
+    ['nessie_task_type_write', 'boards_write'],
   ]
   for (const [name, required] of cases) {
     for (const scopes of [[], required === 'boards_write' ? ['boards_read'] : ['boards_write']]) {
@@ -51,6 +49,9 @@ type Seed = { organizationId: string; projectId: string; boardId: string; devBoa
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const org = await prisma.organization.create({ data: { name: `tt ${randomUUID()}` } })
   const project = await prisma.project.create({ data: { name: 'Typed', organizationId: org.id } })
+  // The project's team: board repaints go to it.
+  const team = await prisma.team.create({ data: { name: `typed team ${randomUUID()}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const user = await prisma.user.create({ data: { displayName: 'Owner', email: `tt-${randomUUID()}@example.test` } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'owner', userId: user.id } })
   const board = await prisma.board.create({
@@ -78,7 +79,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, published: Published[]): McpT
   }),
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-task-types-encryption-root' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+  getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+    createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,
@@ -115,18 +117,18 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
     ])
 
     // A create with no board lands on the default one, after its types.
-    const created = await run('nessie_task_type_create', { projectId: s.projectId, name: 'Chore', icon: 'chore', color: '#A16207' })
+    const created = await run('nessie_task_type_write', { action: 'create', projectId: s.projectId, name: 'Chore', icon: 'chore', color: '#A16207' })
     const chore = created.type as TypeResult & { color: string }
     assert.deepEqual([chore.boardId, chore.position, chore.role, chore.color], [s.boardId, 3, 'standard', '#a16207'])
-    const taken = await run('nessie_task_type_create', { projectId: s.projectId, name: ' bug ', icon: 'bug' })
+    const taken = await run('nessie_task_type_write', { action: 'create', projectId: s.projectId, name: ' bug ', icon: 'bug' })
     assert.equal(taken.code, 'TYPE_NAME_TAKEN')
     assert.equal((taken.type as TypeResult).name, 'Bug', 'the clash hands back the type to use')
 
-    const renamed = await run('nessie_task_type_update', { projectId: s.projectId, typeId: chore.id, name: 'Maintenance', position: 0 })
+    const renamed = await run('nessie_task_type_write', { action: 'update', projectId: s.projectId, typeId: chore.id, name: 'Maintenance', position: 0 })
     assert.equal((renamed.type as TypeResult).name, 'Maintenance')
     const delivery = (await run('nessie_task_type_list', { projectId: s.projectId, boardId: s.boardId })).types as TypeResult[]
     assert.deepEqual(delivery.map((type) => type.name), ['Maintenance', 'Bug', 'Feature', 'Epic'])
-    assert.deepEqual(await run('nessie_task_type_update', { projectId: s.projectId, typeId: chore.id }), {
+    assert.deepEqual(await run('nessie_task_type_write', { action: 'update', projectId: s.projectId, typeId: chore.id }), {
       error: 'Provide a name, color, icon or position to change.',
     })
 
@@ -143,26 +145,27 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
     assert.equal((cleared.task as { type: unknown }).type, null)
     await run('nessie_task_update', { taskId: task.id, typeId: bug.id })
 
-    // The board read carries the board's types beside its tasks.
+    // The board read carries the board's types and no tickets; a ticket's type is read on the ticket.
     const board = await run('nessie_board_get', { projectId: s.projectId, boardId: s.boardId })
     assert.deepEqual((board.types as TypeResult[]).map((type) => type.name), ['Maintenance', 'Bug', 'Feature', 'Epic'])
-    assert.equal((board.tasks as { id: string; type: TypeResult }[]).find((entry) => entry.id === task.id)?.type.name, 'Bug')
+    assert.equal('tasks' in board, false, 'the board answer lists no tickets')
+    assert.equal(((await run('nessie_task_get', { taskId: task.id })).task as { type: TypeResult }).type.name, 'Bug')
 
     // Delete names its replacement: required, and of the same board.
     assert.deepEqual(
-      await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id }),
+      await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id }),
       { error: 'Name replacementTypeId: another type of the same board, or null for no type.' },
     )
-    const wrong = await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id, replacementTypeId: devBug.id })
+    const wrong = await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: devBug.id })
     assert.equal(wrong.code, 'TYPE_REPLACEMENT_INVALID')
     const feature = delivery.find((type) => type.name === 'Feature')!
     assert.deepEqual(
-      await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id, replacementTypeId: feature.id }),
+      await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: feature.id }),
       { deleted: true, retypedTasks: 1 },
     )
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).typeId, feature.id)
-    assert.equal((await run('nessie_task_type_delete', {
-      projectId: s.projectId, typeId: bug.id, replacementTypeId: null,
+    assert.equal((await run('nessie_task_type_write', {
+      action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: null,
     })).code, 'TYPE_NOT_FOUND')
 
     // create, update, delete each repaint; the reads and refusals do not.

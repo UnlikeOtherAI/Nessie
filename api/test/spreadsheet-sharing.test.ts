@@ -7,6 +7,7 @@ import { buildDocumentEnvelope } from '@nessie/runtime'
 
 import { createDocumentLane, type DocumentSseConnection } from '../src/realtime/document-lane.js'
 import { canReadSpaceForDocumentLane } from '../src/realtime/knowledge-page-entitlement.js'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
 
 import {
   createSpreadsheetVia,
@@ -82,19 +83,20 @@ const filterModel = () => ({
   appliedAtSeq: '0',
 })
 
-const presenceFrame = () => ({
+const presenceFrame = (pageId: string) => ({
   clientId: randomUUID(),
-  sheet: 0,
-  selection: { r0: 1, c0: 1, r1: 1, c1: 1 },
-  cursor: { r: 1, c: 1 },
-  draft: null,
+  reason: 'join',
+  location: {
+    surface: 'spreadsheet', resourceId: pageId, mode: 'viewing',
+    anchor: { kind: 'cells', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 } },
+  },
   ts: new Date().toISOString(),
 })
 
 const bootstrap = async (fixture: SpreadsheetRouteFixture, actor: 'owner' | 'outsider', pageId: string) =>
   fixture.request(actor, {
     method: 'GET',
-    url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+    url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
   })
 
 /** Every write door on the spreadsheet surface, as the outsider would knock. */
@@ -108,7 +110,7 @@ const writeAttempts = async (
   const attempts: [string, Parameters<SpreadsheetRouteFixture['request']>[1]][] = [
     ['ops', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
       payload: {
         clientOpId: randomUUID(),
         baseSeq,
@@ -126,26 +128,26 @@ const writeAttempts = async (
     }],
     ['structure', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/structure`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/structure`,
       payload: { action: { kind: 'addSheet', name: 'Grantee' } },
     }],
     ['replace', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/replace`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/replace`,
       payload: { query: 'seed', replacement: 'replaced' },
     }],
     ['set filter', {
       method: 'PUT',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/filters/0`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/filters/0`,
       payload: filterModel(),
     }],
     ['clear filter', {
       method: 'DELETE',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/filters/0`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/filters/0`,
     }],
     ['save a version', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/versions`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/versions`,
       payload: { changeComment: 'grantee snapshot' },
     }],
   ]
@@ -177,10 +179,10 @@ dbTest('a view share reads everything and writes nothing', async () => {
     assert.equal(data.viewer.canWrite, false)
 
     for (const [name, url] of [
-      ['catch-up', `/api/knowledge-base/pages/${pageId}/spreadsheet/ops?afterSeq=0`],
-      ['range', `/api/knowledge-base/pages/${pageId}/spreadsheet/range?a1=A1:B2`],
-      ['find', `/api/knowledge-base/pages/${pageId}/spreadsheet/find?q=seed`],
-      ['export', `/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=xlsx`],
+      ['catch-up', `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops?afterSeq=0`],
+      ['range', `/api/v1/knowledge/pages/${pageId}/spreadsheet/range?a1=A1:B2`],
+      ['find', `/api/v1/knowledge/pages/${pageId}/spreadsheet/find?q=seed`],
+      ['export', `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=xlsx`],
     ] as const) {
       const response = await fixture.request('outsider', { method: 'GET', url })
       assert.equal(response.statusCode, 200, `${name} should be open to a view share`)
@@ -189,8 +191,8 @@ dbTest('a view share reads everything and writes nothing', async () => {
     // Presence is a read: a viewer appears in the pane's avatar strip.
     const presence = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/presence`,
-      payload: { frame: presenceFrame() },
+      url: `/api/v1/knowledge/pages/${pageId}/presence`,
+      payload: { frame: presenceFrame(pageId) },
     })
     assert.equal(presence.statusCode, 200, presence.body)
 
@@ -233,7 +235,7 @@ dbTest('an edit share writes, and still may not publish, move or delete', async 
     const client = loadWorkbook(Buffer.from(data.snapshot.bytes, 'base64'))
     const wrote = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`,
       payload: {
         clientOpId: randomUUID(),
         baseSeq: data.headSeq,
@@ -251,14 +253,14 @@ dbTest('an edit share writes, and still may not publish, move or delete', async 
 
     const filtered = await fixture.request('outsider', {
       method: 'PUT',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/filters/0`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/filters/0`,
       payload: filterModel(),
     })
     assert.equal(filtered.statusCode, 200, filtered.body)
 
     const saved = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet/versions`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/versions`,
       payload: { changeComment: 'grantee snapshot' },
     })
     assert.equal(saved.statusCode, 201, saved.body)
@@ -266,7 +268,7 @@ dbTest('an edit share writes, and still may not publish, move or delete', async 
 
     const restored = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/pages/${pageId}/versions/${versionId}/restore`,
+      url: `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/restore`,
       payload: {},
     })
     assert.equal(restored.statusCode, 200, restored.body)
@@ -281,13 +283,14 @@ dbTest('an edit share writes, and still may not publish, move or delete', async 
     // What an edit grant is not. These three go through `requirePageOwnerWrite`,
     // which ignores shares entirely.
     const ownerOnly: [string, Parameters<SpreadsheetRouteFixture['request']>[1]][] = [
-      ['publish', { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`, payload: {} }],
+      ['publish', { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/publish`,
+        payload: { expectedVersionId: versionId } }],
       ['move', {
         method: 'POST',
-        url: `/api/knowledge-base/pages/${pageId}/move`,
+        url: `/api/v1/knowledge/pages/${pageId}/move`,
         payload: { parentPageId: null, position: 1 },
       }],
-      ['delete', { method: 'DELETE', url: `/api/knowledge-base/pages/${pageId}` }],
+      ['delete', { method: 'DELETE', url: `/api/v1/knowledge/pages/${pageId}` }],
     ]
     for (const [name, request] of ownerOnly) {
       const response = await fixture.request('outsider', request)
@@ -331,7 +334,7 @@ dbTest('a shared folder carries the spreadsheets inside it', async () => {
   try {
     const folder = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.personalSpaceId}/pages`,
+      url: `/api/v1/knowledge/spaces/${fixture.personalSpaceId}/pages`,
       payload: { title: 'Q3 models', kind: 'folder' },
     })
     assert.equal(folder.statusCode, 201, folder.body)
@@ -339,7 +342,7 @@ dbTest('a shared folder carries the spreadsheets inside it', async () => {
 
     const inside = await fixture.request('owner', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.personalSpaceId}/spreadsheets`,
+      url: `/api/v1/knowledge/spaces/${fixture.personalSpaceId}/spreadsheets`,
       payload: { title: 'Runway', parentPageId: folderId },
     })
     assert.equal(inside.statusCode, 201, inside.body)
@@ -362,7 +365,7 @@ dbTest('a shared folder carries the spreadsheets inside it', async () => {
     // grantee reaches it only by naming the shared root.
     const listed = await fixture.request('outsider', {
       method: 'GET',
-      url: `/api/knowledge-base/spaces/${fixture.personalSpaceId}/pages?sharedRootPageId=${folderId}`,
+      url: `/api/v1/knowledge/spaces/${fixture.personalSpaceId}/pages?sharedRootPageId=${folderId}`,
     })
     assert.equal(listed.statusCode, 200, listed.body)
     const rows = (listed.json() as { data: { id: string; kind: string }[] }).data
@@ -375,7 +378,7 @@ dbTest('a shared folder carries the spreadsheets inside it', async () => {
     // Creating inside the shared folder is writing inside the grant's subtree.
     const created = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.personalSpaceId}/spreadsheets`,
+      url: `/api/v1/knowledge/spaces/${fixture.personalSpaceId}/spreadsheets`,
       payload: { title: 'Grantee model', parentPageId: folderId },
     })
     assert.equal(created.statusCode, 201, created.body)
@@ -383,7 +386,7 @@ dbTest('a shared folder carries the spreadsheets inside it', async () => {
     // Creating at the space root never consults shares at all.
     const atRoot = await fixture.request('outsider', {
       method: 'POST',
-      url: `/api/knowledge-base/spaces/${fixture.personalSpaceId}/spreadsheets`,
+      url: `/api/v1/knowledge/spaces/${fixture.personalSpaceId}/spreadsheets`,
       payload: { title: 'Not the grantee’s to file here' },
     })
     assert.equal(atRoot.statusCode, 403, atRoot.body)
@@ -405,9 +408,11 @@ const laneRecorder = (input: {
   pageId: string
   spaceId: string
   organizationId: string
+  teamId: string
   userId: string
 }): DocumentSseConnection & { written: string[] } => {
   const written: string[] = []
+  let ended = false
   return {
     kind: 'document',
     ...input,
@@ -415,8 +420,11 @@ const laneRecorder = (input: {
     saturated: false,
     written,
     response: {
+      get writableEnded() { return ended },
+      end: () => { ended = true },
       once: () => undefined,
       write: (chunk: string) => {
+        assert.equal(ended, false, 'a closed transport cannot receive another event')
         written.push(chunk)
         return true
       },
@@ -431,22 +439,25 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
 
     let clock = 0
     const lane = createDocumentLane({
+      canAccessOrganizationEvent: createRealtimeDeliveryEntitlements(fixture.prisma).canAccessDocumentOrganization,
       canAccessKnowledgePage: (input) => canReadSpaceForDocumentLane(fixture.prisma, input),
       now: () => clock,
     })
-    const connection = laneRecorder({
+    const connectionInput = {
       pageId,
       spaceId: fixture.personalSpaceId,
       organizationId: fixture.organizationId,
+      teamId: fixture.teamId,
       userId: fixture.ids.outsider,
-    })
+    }
+    let connection = laneRecorder(connectionInput)
     lane.documentConnections.add(connection)
     const send = () => lane.deliverDocumentNotification(
       buildDocumentEnvelope({
         pageId,
         organizationId: fixture.organizationId,
-        event: 'sheet.presence.request',
-        data: { pageId },
+        event: 'collab.presence.request',
+        data: { resourceId: pageId, fromClientId: 'pane-1' },
       }) as Parameters<typeof lane.deliverDocumentNotification>[0],
     )
 
@@ -455,9 +466,17 @@ dbTest('the live lane delivers to a share, and stops within the window when it i
     assert.equal(connection.written.length, 0)
 
     const shareId = await shareWith(fixture, pageId, 'view')
+    const refused = connection
+    assert.equal(refused.response.writableEnded, true, 'the refused transport ended')
+    assert.equal(lane.documentConnections.has(refused), false)
+    // A new share is observed through a fresh connection; the refused socket
+    // has ended so the client reconnect/onOpen bootstrap can recover.
+    connection = laneRecorder(connectionInput)
+    lane.documentConnections.add(connection)
     clock += 5_001
     await send()
     assert.equal(connection.written.length, 1, 'a view share is enough to receive the workbook’s changes')
+    assert.equal(lane.documentConnections.has(refused), false, 'the old socket stays removed after reconnect')
 
     // Revocation is a hard delete, so there is nothing to invalidate — the next
     // walk past the memo simply finds no row.

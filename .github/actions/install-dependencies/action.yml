@@ -1,20 +1,102 @@
 name: Install dependencies
-description: Install dependencies with the scoped Deep.Agent read token.
+description: Install dependencies with the scoped read tokens for the private Git dependencies.
 inputs:
   deep-agent-read-token:
     description: Fine-grained Contents:read token for UnlikeOtherAI/deep.agent.
     required: true
+  remember-read-token:
+    description: Fine-grained Contents:read token for UnlikeOtherAI/remember.ninja.
+    required: true
 runs:
   using: composite
   steps:
-    - shell: bash
+    - name: Identify the CI install environment
+      if: github.workflow == 'CI'
+      id: platform
+      shell: bash
+      env:
+        # Compute hashFiles ONCE before node_modules exists (~0.5s). Evaluating
+        # hashFiles('**/...') in a later step after node_modules is restored
+        # forces act_runner to walk 172k+ files (~65-75s wasted per job).
+        LOCK_HASH: ${{ hashFiles('**/pnpm-lock.yaml', '**/pnpm-workspace.yaml', '**/.npmrc', '**/.pnpmfile.cjs', '**/*.patch', '.github/actions/install-dependencies/**', 'scripts/with-private-package-tokens*.sh') }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
+      run: |
+        node_ver="$(node --version)"
+        echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
+        echo "node=$node_ver" >> "$GITHUB_OUTPUT"
+        ws_out="$(pnpm --recursive list --depth=-1 --json | node "$GITHUB_ACTION_PATH/workspace-cache.mjs")"
+        printf '%s\n' "$ws_out" >> "$GITHUB_OUTPUT"
+        manifests="$(printf '%s\n' "$ws_out" | awk -F= '$1=="manifests"{print $2; exit}')"
+        ws_key="workspace-install-v1-${RUNNER_OS_NAME}-${RUNNER_ARCH_NAME}-${ImageOS}-${node_ver}-${manifests}-${LOCK_HASH}"
+        echo "ws_key=$ws_key" >> "$GITHUB_OUTPUT"
+        echo "ws_hash=$(printf '%s' "$ws_key" | sha256sum | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+    - name: Restore installed workspace from host NVMe cache
+      id: host_ws
+      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true'
+      shell: bash
+      env:
+        WS_HASH: ${{ steps.platform.outputs.ws_hash }}
+      run: |
+        cache_dir="/cache/nessie-ci/workspaces"
+        if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+          mkdir -p "$cache_dir"
+          if node "$GITHUB_ACTION_PATH/host-nvme-cache.mjs" restore "$cache_dir" "$WS_HASH"; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+        fi
+        echo "hit=false" >> "$GITHUB_OUTPUT"
+    - name: Restore the installed workspace
+      id: installed
+      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true' && steps.host_ws.outputs.hit != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.platform.outputs.paths }}
+        key: ${{ steps.platform.outputs.ws_key }}
+    - name: Restore the pnpm store for a cold install
+      if: github.server_url == 'https://github.com' && github.workflow == 'CI' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ steps.platform.outputs.node }}
+        cache: pnpm
+    - name: Locate the pnpm version used to prepare Deep.Agent
+      if: steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      shell: bash
+      id: tool
+      run: |
+        version=9.12.0
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "path=$PNPM_HOME/.tools/pnpm/$version" >> "$GITHUB_OUTPUT"
+    - name: Restore pinned pnpm for CI
+      if: github.workflow == 'CI' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.tool.outputs.path }}
+        key: pnpm-tool-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.tool.outputs.version }}
+    - name: Install locked packages
+      if: steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      shell: bash
       env:
         DEEP_AGENT_READ_TOKEN: ${{ inputs.deep-agent-read-token }}
+        REMEMBER_READ_TOKEN: ${{ inputs.remember-read-token }}
         # The pnpm version Deep.Agent's packages pin in their own
         # `packageManager` field. Keep it in step with that repository.
-        DEEP_AGENT_PNPM_VERSION: "9.12.0"
+        # remember.ninja pins this repository's own pnpm, so it needs no warm-up.
+        DEEP_AGENT_PNPM_VERSION: ${{ steps.tool.outputs.version }}
       run: |
-        bash scripts/with-deep-agent-token.test.sh
+        # An unset repository secret reaches here as an empty string. Name it
+        # on the run summary instead of failing later inside a Git fetch.
+        missing=0
+        for secret in DEEP_AGENT_READ_TOKEN REMEMBER_READ_TOKEN; do
+          if [ -z "${!secret:-}" ]; then
+            echo "::error title=Missing $secret secret::The $secret repository secret is not set, so the private Git dependencies cannot be installed. See docs/standards/build-and-release.md#private-git-dependencies."
+            missing=1
+          fi
+        done
+        [ "$missing" = 0 ] || exit 1
+
+        time bash scripts/with-private-package-tokens.test.sh
 
         # Deep.Agent is a git-hosted dependency, so pnpm prepares each of its
         # packages by running `pnpm install` inside it. Those packages pin an
@@ -28,7 +110,24 @@ runs:
         warm_dir="$(mktemp -d)"
         printf '{"name":"pnpm-version-warmup","private":true,"packageManager":"pnpm@%s"}\n' \
           "$DEEP_AGENT_PNPM_VERSION" > "$warm_dir/package.json"
-        (cd "$warm_dir" && pnpm --version)
+        (cd "$warm_dir" && time pnpm --version)
         rm -rf "$warm_dir"
 
-        scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile
+        scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile
+    - name: Save the installed workspace
+      if: github.server_url == 'https://github.com' && steps.installed.outcome == 'success' && steps.host_ws.outputs.hit != 'true' && steps.installed.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.platform.outputs.paths }}
+        key: ${{ steps.installed.outputs.cache-primary-key }}
+    - name: Save installed workspace to host NVMe cache
+      if: github.workflow == 'CI' && github.event_name != 'schedule' && steps.platform.outputs.cacheable == 'true' && steps.host_ws.outputs.hit != 'true' && steps.platform.outputs.ws_hash != ''
+      shell: bash
+      env:
+        WS_PATHS: ${{ steps.platform.outputs.paths }}
+        WS_HASH: ${{ steps.platform.outputs.ws_hash }}
+      run: |
+        if [ -d /cache/nessie-ci ] && [ -w /cache/nessie-ci ]; then
+          mkdir -p /cache/nessie-ci/workspaces
+          node "$GITHUB_ACTION_PATH/host-nvme-cache.mjs" save /cache/nessie-ci/workspaces "$WS_HASH"
+        fi

@@ -19,4 +19,5 @@ export {
 export const createTaskCommentWriteBack = (
   prisma: PrismaClient,
   encryptionSecret: EncryptionKeyRingInput,
-): TaskCommentWriteBack => createTaskCommentWriteBackFromSource({ prisma, encryptionSecret })
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
+): TaskCommentWriteBack => createTaskCommentWriteBackFromSource({ prisma, encryptionSecret, humanAuthority })

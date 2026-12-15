@@ -1,15 +1,21 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
-import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
-import { attributionFromActorContext } from '@nessie/runtime'
-import { publishTaskUpdated, TicketSearchCursorError, type ProjectTaskRecord } from '@nessie/team-admin'
+import {
+  type AuthorizedActionContext, isAdminActor, ProjectIdSchema, type TaskStatus, TaskStatusSchema,
+} from '@nessie/schemas'
+import {
+  type UoaRosterDeps,
+  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards,
+  taskTeamScope, TicketSearchCursorError, triageWritableTasksWhere,
+} from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
   AssignTaskBodySchema,
-  CreateTaskBodySchema,
+  CreateTicketInputSchema,
   MoveTaskBodySchema,
-  SEARCH_TASKS_FILTERS,
   SearchTasksQuerySchema,
   ticketSearchFiltersOf,
   SetTaskIterationBodySchema,
@@ -19,6 +25,7 @@ import {
   TransitionTaskBodySchema,
   UpdateTaskBodySchema,
 } from '../contracts/tasks-board.js'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import {
@@ -27,7 +34,6 @@ import {
   createHumanTask,
   getTask,
   getTaskDetail,
-  listAssignableUsers,
   listTasks,
   moveTaskToColumn,
   projectTaskForViewer,
@@ -38,58 +44,20 @@ import {
   updateTask,
 } from '../services/tasks.js'
 import { sendTaskActivityError } from './task-activity-gate.js'
-import { getQueryEmbedding } from '../services/search-query-embedding.js'
+import { withClientConversation } from '../services/comms/conversation-tickets.js'
+import { sendWriteBackError } from './task-write-back-error.js'
+import { registerTaskPriorityRoute, triageViewer } from './task-priority.js'
 import type { RouteDeps } from './types.js'
 
-
-/**
- * A source refusal, in words that name the remedy. Synchronous by design: the
- * drag snaps back with the reason rather than a toast contradicting a board
- * the reader has already moved on from.
- */
-const sendWriteBackError = (
-  reply: Parameters<typeof sendApiError>[0],
-  result: { error: string; detail?: string; code?: string },
-): boolean => {
-  switch (result.error) {
-    case 'SOURCE_READ_ONLY':
-      sendApiError(reply, 409, 'SOURCE_READ_ONLY', result.detail ?? 'That source is read only.')
-      return true
-    case 'SOURCE_REJECTED':
-      sendApiError(
-        reply,
-        409,
-        'SOURCE_REJECTED',
-        result.detail ?? 'The provider refused that change.',
-      )
-      return true
-    case 'ASSIGNEE_NOT_LINKED':
-      sendApiError(
-        reply,
-        409,
-        'ASSIGNEE_NOT_LINKED',
-        result.detail ?? 'That assignee is not linked to a provider account.',
-      )
-      return true
-    case 'SOURCE_UNAVAILABLE':
-      sendApiError(
-        reply,
-        502,
-        'SOURCE_UNAVAILABLE',
-        result.detail ?? 'The provider could not be reached.',
-      )
-      return true
-    default:
-      return false
-  }
-}
-
-export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskRoutes = (
+  app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = { assuranceResolver: deps.uoaAssuranceResolver },
+): void => {
   const {
     prisma,
     requireActorContext,
     requireUserActor,
     listAccessibleProjectIds,
+    taskVisibilityFor,
   } = deps
 
   const taskEmbeddingFor = (actorContext: AuthorizedActionContext) => {
@@ -105,11 +73,13 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   }
 
   // The REST task mutations say so, as the checklist routes and the worker do:
-  // content-free, on the organisation scope, and the refetch is the check.
-  const announce = (actorContext: AuthorizedActionContext, task: { id: string; status: TaskStatus }) =>
-    publishTaskUpdated(deps.realtimeHub, [
-      { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-    ], task.id, task.status)
+  // content-free, on the ticket's own team's scope, and the refetch is the check.
+  const announce = async (actorContext: AuthorizedActionContext, task: { id: string; status: TaskStatus }) =>
+    publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      taskId: task.id,
+      fallbackTeamId: selectedTeamIdOf(actorContext.tenant),
+    })], task.id, task.status)
 
   const resolveTaskUserFilter = (
     value: string | undefined,
@@ -119,22 +89,14 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return value === 'me' ? actorContext.actor.actorId : value
   }
 
-  // Owners see every task in the org; everyone else is limited to their project
-  // memberships (plus projectless and owned/assigned tasks).
-  const taskVisibilityFor = async (actorContext: AuthorizedActionContext) => {
-    const accessible = await listAccessibleProjectIds(actorContext)
-    return accessible === 'all'
-      ? undefined
-      : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId }
-  }
+  const readVisibilityFor = async (actor: AuthorizedActionContext) => ({
+    ...await taskVisibilityFor(actor),
+    includePublicProjects: actor.actor.actorType === 'user',
+  })
 
   const canAccessProject = async (
-    actorContext: AuthorizedActionContext,
-    projectId: string,
-  ): Promise<boolean> => {
-    const accessible = await listAccessibleProjectIds(actorContext)
-    return accessible === 'all' || accessible.includes(projectId)
-  }
+    actorContext: AuthorizedActionContext, projectId: string,
+  ): Promise<boolean> => (await listAccessibleProjectIds(actorContext)).includes(projectId)
 
   /** Whether the caller may read this ticket — also asked of an epic a write names. */
   const canReadTask = (actorContext: AuthorizedActionContext) => async (taskId: string): Promise<boolean> =>
@@ -145,6 +107,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     ))
 
   /**
@@ -164,13 +127,15 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
   // Every ticket a route answers with names its epic only when the caller may read it.
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
-    projectTaskForViewer(prisma, task, taskViewerOf(actorContext))
+    projectTaskForViewer(prisma, task, taskViewerOf(actorContext, deps.personDisplays))
 
-  app.get('/api/tasks', async (request, reply) => {
+  registerTaskPriorityRoute(app, deps)
+
+  app.get('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as Record<string, string | undefined>
+    const query = scalarQuery.parse(request.query)
     const statusFilter = TaskStatusSchema.safeParse(query['status'])
     const projectFilter = ProjectIdSchema.safeParse(query['project'])
     // Unlike the loose filters above, an explicit id list that does not parse
@@ -189,63 +154,69 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         status: statusFilter.success ? statusFilter.data : undefined,
         projectId: projectFilter.success ? projectFilter.data : undefined,
       },
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
+    if (ids && tasks.length && actorContext.actor.actorType === 'user') {
+      const writable = await prisma.task.findMany({
+        where: { ...triageWritableTasksWhere(triageViewer(actorContext)), id: { in: tasks.map(task => task.id) } },
+        select: { id: true },
+      })
+      const allowed = new Set(writable.map(task => task.id))
+      return createApiResponse(TaskRecordSchema.array().parse(tasks.map(task => ({
+        ...task, viewerCanSetPriority: allowed.has(task.id),
+      }))))
+    }
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
 
-  app.get('/api/tasks/assignees', async (request, reply) => {
+  app.get('/api/v1/tasks/assignees', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const users = await listAssignableUsers(prisma, actorContext.tenant.organizationId)
-    return createApiResponse(AssignableUserSchema.array().parse(users))
+    const people = await listSelectedTeamPeople(prisma, {
+      organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      identity: actorContext.actionContext.uoaIdentity,
+    }, deps.uoaIdentityDirectory)
+    const users = people.filter(person => !person.deactivatedAt).map(({ id, displayName }) => ({ id, displayName }))
+    const colours = await readPersonColours(prisma, {
+      organizationId: actorContext.tenant.organizationId, userIds: users.map((user) => user.id),
+    })
+    return createApiResponse(AssignableUserSchema.array().parse(
+      users.map((user) => ({ ...user, colour: colours.get(user.id) ?? null }))))
   })
 
-  // Search is deliberately its own human doorway over the same bounded,
-  // visibility-aware query the assistant uses. It is not narrowed by the
-  // project selected in the current session.
-  app.get('/api/tasks/search', async (request, reply) => {
+  // The person's ticket list with filters, over the same bounded,
+  // visibility-aware query the assistant uses; text is the shared ticket
+  // matcher's. Ranked search across kinds is `GET /api/v1/messaging/search`. It is not
+  // narrowed by the project selected in the current session.
+  app.get('/api/v1/tasks/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const query = parseInput(SearchTasksQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
-    const mode = query.mode ?? 'fulltext'
-    const filters = ticketSearchFiltersOf(query)
-    // Semantic search takes no filters; answering one unfiltered would be a lie.
-    if (mode === 'semantic' && SEARCH_TASKS_FILTERS.some((key) => query[key] !== undefined)) {
-      sendApiError(reply, 400, 'SEARCH_FILTERS_FULLTEXT_ONLY', 'Filters apply to full-text search only', 'query')
-      return reply
-    }
 
     let tasks
     try {
-      const queryEmbedding = mode === 'semantic'
-        ? await getQueryEmbedding(
-            deps.sharedModelClient,
-            filters.text ?? '',
-            attributionFromActorContext(actorContext, {
-              systemComponent: 'global-search',
-            }),
-          )
-        : null
       tasks = await searchTasksForUser(
         prisma,
         actorContext.tenant.organizationId,
-        filters,
-        await listAccessibleProjectIds(actorContext),
+        ticketSearchFiltersOf(query),
+        {
+          accessibleProjectIds: await listAccessibleProjectIds(actorContext),
+          isOrganizationAdmin: isAdminActor(actorContext),
+        },
         deps.authSecret,
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
-        {
-          embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
-          mode,
-          queryEmbedding,
-        },
+        selectedTeamIdOf(actorContext.tenant),
+        deps.personDisplays,
+        undefined,
+        'all',
       )
     } catch (error) {
       if (error instanceof TicketSearchCursorError) {
@@ -258,7 +229,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
   })
 
   // Archive from the board's explicit, entitled project only.
-  app.post('/api/tasks/archive-done', async (request, reply) => {
+  app.post('/api/v1/tasks/archive-done', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -280,50 +251,49 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found in this project')
       return reply
     }
+    // Many tickets left the board at once: one `board.updated` for the project.
+    if (result.count > 0) {
+      await repaintProjectBoards(prisma, deps.realtimeHub, {
+        id: body.projectId, organizationId: actorContext.tenant.organizationId,
+      })
+    }
     return createApiResponse(result)
   })
 
-  app.post('/api/tasks', async (request, reply) => {
+  app.post('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const body = parseInput(CreateTaskBodySchema, request.body, reply)
-    if (!body) return reply
+    // The one input schema of the verb: `ticket_create` and
+    // `nessie_task_create` parse the same arguments.
+    const args = parseInput(CreateTicketInputSchema, request.body, reply)
+    if (!args) return reply
     // A project id is not an organisation-wide capability: creation is
-    // limited to the caller's current project entitlement.
-    if (body.projectId && !(await canAccessProject(actorContext, body.projectId))) {
+    // limited to the caller's current project entitlement, decided before the
+    // ticket's board, iteration, labels, type or epic is read.
+    if (args.projectId && !(await canAccessProject(actorContext, args.projectId))) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
 
     const result = await createHumanTask(prisma, {
+      rosterDeps,
       actorContext,
       organizationId: actorContext.tenant.organizationId,
       createdByUserId: actorContext.actor.actorId,
-      title: body.title,
-      purpose: body.purpose,
-      detail: body.detail,
-      projectId: body.projectId,
-      boardId: body.boardId,
-      iterationId: body.iterationId,
-      storyPoints: body.storyPoints,
-      priority: body.priority,
-      dueDate: body.dueDate,
-      assigneeUserId: body.assigneeUserId,
-      assigneeAgentId: body.assigneeAgentId,
-      ownerUserId: body.ownerUserId,
-      labelIds: body.labelIds,
-      typeId: body.typeId,
-      parentTaskId: body.parentTaskId,
+      ...args,
       parentReadable: canReadTask(actorContext),
-      attachmentIds: body.attachmentIds,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
     })
 
     if ('error' in result) {
       if (sendTaskActivityError(reply, result)) return reply
+      if (result.error === 'BOARD_MANAGED') {
+        sendApiError(reply, 409, result.error, 'Create native tickets on a regular board; this board is managed by its source.')
+        return reply
+      }
       if (
         result.error === 'PROJECT_NOT_FOUND' ||
         result.error === 'ITERATION_NOT_FOUND' ||
@@ -341,49 +311,53 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
+    // A new ticket reaches every open board of its team, as a move or an edit does.
+    await announce(actorContext, result)
     return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
   })
 
-  app.get('/api/tasks/:taskId', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const task = await getTaskDetail(
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      await taskVisibilityFor(actorContext),
+      await readVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
       return reply
     }
 
-    return createApiResponse(TaskDetailRecordSchema.parse(task))
+    return createApiResponse(TaskDetailRecordSchema.parse(await withClientConversation(prisma, actorContext, task)))
   })
 
 
-  app.post('/api/tasks/:taskId/assign', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/assign', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(AssignTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
 
     const result = await assignTask(prisma, {
+      rosterDeps,
       taskId,
       organizationId: actorContext.tenant.organizationId,
       assigneeUserId: body.assigneeUserId,
       assigneeAgentId: body.assigneeAgentId,
       actorContext,
       origin: taskEventOriginFor(request),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
@@ -399,12 +373,12 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/move', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/move', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(MoveTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -415,8 +389,9 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       columnId: body.columnId,
       actorId: actorContext.actor.actorId,
       position: body.position,
+      actorContext,
       origin: taskEventOriginFor(request),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
@@ -446,12 +421,12 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/iteration', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/iteration', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(SetTaskIterationBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -474,12 +449,12 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.patch('/api/tasks/:taskId', async (request, reply) => {
+  app.patch('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(UpdateTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -507,10 +482,11 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       organizationId: actorContext.tenant.organizationId,
       fields,
       actorId: actorContext.actor.actorId,
+      actorContext,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
       parentReadable: canReadTask(actorContext),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
       if (sendTaskActivityError(reply, result)) return reply
@@ -531,12 +507,12 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/tasks/:taskId/transition', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/transition', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(TransitionTaskBodySchema, request.body, reply)
     if (!body) return reply
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
@@ -546,19 +522,25 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       organizationId: actorContext.tenant.organizationId,
       status: body.status,
       actorId: actorContext.actor.actorId,
+      actorContext,
       origin: taskEventOriginFor(request),
-    })
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
+      if (sendWriteBackError(reply, result)) return reply
       if (result.error === 'NOT_FOUND') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+        return reply
+      }
+      if (result.error === 'SOURCE_MANAGED_COLUMN_REQUIRED') {
+        sendApiError(reply, 409, result.error, 'Choose a managed Linear column to change this ticket state.')
         return reply
       }
       sendApiError(
         reply,
         409,
         result.error,
-        `Cannot transition task from ${result.from ?? 'unknown'} to ${body.status}`,
+        `Cannot transition task from ${('from' in result ? result.from : undefined) ?? 'unknown'} to ${body.status}`,
       )
       return reply
     }

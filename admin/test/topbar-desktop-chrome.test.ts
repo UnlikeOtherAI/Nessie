@@ -48,15 +48,18 @@ const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query
 const { ShellEnvironmentProvider } = await import('../src/providers/ShellEnvironmentProvider.js')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
+const { adminQueryClient } = await import('../src/providers/QueryProvider.js')
+const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
 const { FocusModeProvider } = await import('../src/providers/FocusModeProvider.js')
 const { TransientMenuProvider } = await import('../src/layouts/admin-shell/TransientMenuContext.js')
 const { TopBar } = await import('../src/layouts/admin-shell/TopBar.js')
 
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
 
-// Effects never run under renderToStaticMarkup, so the whole provider stack
-// mounts without a single network call — the markup is the first paint.
+// Render the bar in the appearance provider's static slot. The client effect
+// that reveals the themed shell cannot run in a server render.
 const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string => {
+  const queryClient = new QueryClient()
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
@@ -71,6 +74,7 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
     delete tauriWindow.__TAURI_INTERNALS__
     delete tauriWindow.__nessieDesktopPlatform
   }
+  const topBar = h(TopBar, { onLogout: () => undefined, showAccountMenu: false })
   try {
     return renderToStaticMarkup(
       h(
@@ -78,7 +82,7 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
         null,
         h(
           QueryClientProvider,
-          { client: new QueryClient() },
+          { client: queryClient },
           h(
             AuthSessionProvider,
             null,
@@ -94,7 +98,7 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
                   h(
                     TransientMenuProvider,
                     null,
-                    h(TopBar, { onLogout: () => undefined, showAccountMenu: false }),
+                    h(ThemeProvider, { renderPending: () => topBar }, topBar),
                   ),
                 ),
               ),
@@ -104,6 +108,8 @@ const renderTopBar = (platform: 'linux' | 'macos' | 'windows' | null): string =>
       ),
     )
   } finally {
+    queryClient.clear()
+    adminQueryClient.clear()
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor)
       else delete (globalThis as Record<string, unknown>)[key]

@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { isAnnouncementAdministrator } from '@nessie/team-admin'
+import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import { isAnnouncementAdministrator, TeamMembershipSnapshotError } from '@nessie/team-admin'
+import { consumeActorHumanAuthority, resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { resolveChannelOwningTeamId, selectedTeamIdOf } from '@nessie/db'
 
 export class ChannelPostForbiddenError extends Error {
   constructor(message = 'Only a channel administrator can post here') {
@@ -19,6 +21,22 @@ type PostingChannel = {
   team: { externalTeamId: string | null }
 }
 
+/** Resource-owned activity accepts steering only from an endpoint responder. */
+export const assertCommsActivityPost = async (
+  prisma: PrismaClient,
+  channel: PostingChannel,
+  userId: string,
+  actor: AuthorizedActionContext | undefined,
+): Promise<void> => {
+  if (channel.systemChannelType !== 'client_channel') return
+  const access = actor?.actor.actorType === 'user' && actor.actor.actorId === userId
+    ? await resolveCommsActivityRoomAccess(prisma, {
+      channelId: channel.id, organizationId: actor.tenant.organizationId,
+      teamId: selectedTeamIdOf(actor.tenant), userId, uoaIdentity: actor.actionContext.uoaIdentity,
+    }) : null
+  if (!access?.canPost) throw new ChannelPostForbiddenError('Only a Clients responder or manager can post here')
+}
+
 /** Resolve authority once from this request's live UOA admission or local mode. */
 export const canAdminPostInChannel = async (
   prisma: PrismaClient,
@@ -28,6 +46,24 @@ export const canAdminPostInChannel = async (
 ): Promise<boolean> => {
   if (actorContext?.actor.actorType !== 'user' || actorContext.actor.actorId !== userId
     || actorContext.tenant.organizationId !== channel.organizationId) return false
+  if (channel.organization.externalOrgId) {
+    const current = await consumeActorHumanAuthority(prisma, actorContext)
+    if (current.status === 'unavailable' || current.status === 'expired') {
+      throw new TeamMembershipSnapshotError('unavailable')
+    }
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa' || !teamId
+      || !current.entitlements.teamIds.includes(teamId)
+      || await resolveChannelOwningTeamId(prisma, {
+        channelId: channel.id, organizationId: channel.organizationId,
+      }) !== teamId) return false
+    const team = await prisma.team.findUnique({ where: { id: teamId }, select: { externalTeamId: true } })
+    return isAnnouncementAdministrator({ channelType: channel.type, systemChannelType: channel.systemChannelType,
+      isOrganizationAdmin: isAdminRole(current.entitlements.organizationRole),
+      externalOrgId: channel.organization.externalOrgId, externalTeamId: team?.externalTeamId ?? null,
+      uoaTeamRoles: { ...current.entitlements.teamRoles } })
+  }
+  if (actorContext.actionContext.uoaIdentity) return false
   const localTeamMember = channel.organization.externalOrgId
     ? null
     : await prisma.teamMember.findUnique({

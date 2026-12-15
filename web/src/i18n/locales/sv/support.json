@@ -1,0 +1,63 @@
+{
+  "intro": "De flesta supportfrågor har besvarats förut. Öppettiderna, returpolicyn, var beställningen är: svaret finns nedskrivet någonstans, och ändå måste någon hitta det och skriva ut det igen, oavsett vilken tid på dygnet kunden hör av sig. I Nessie svarar en agent på de frågorna utifrån dina egna dokument, och dina medarbetare tar de konversationer som kräver en människa.",
+  "inbox": {
+    "title": "Alla kundkanaler i en inkorg",
+    "text": "Chatten på din webbplats, e-post, sms, WhatsApp samt meddelanden från Facebook och Instagram kommer alla till <strong>Clients</strong>. Ditt team ser vad ingen har tagit, vad som är deras och vad som väntar på kunden. Vem som helst kan tilldela en konversation, lämna en anteckning till kollegorna, göra den till ett ärende eller avsluta den.",
+    "guide": "Så fungerar inkorgen: <guide>Svara kunder i kundinkorgen</guide>. Så ansluter du varje kanal: <channels>Anslut kundkanaler</channels>."
+  },
+  "answers": {
+    "title": "Svar från dina dokument, och bara från dem",
+    "text": "Lägg det du vet i Dokument: prislistan, returpolicyn, manualen, svaren på de tjugo frågor du får varje dag. För chatten på din webbplats anger du vilka mappar agenten får svara från. Den söker i dem både på betydelse och på exakta ord och svarar utifrån det den hittar där. Den kan inte läsa något utanför de mapparna, och besökare får alltid veta att en AI svarar.",
+    "after": "När du ändrar ett dokument använder nästa svar den nya texten. Ingen AI-modell behöver tränas om. <documents>Så fungerar dokument i Nessie</documents>."
+  },
+  "roles": {
+    "title": "Du väljer hur mycket agenten gör",
+    "text": "Varje agent i en kanal har en roll, och du kan ändra den när som helst.",
+    "items": [
+      "<strong>Hjälper till när den ombeds.</strong> Agenten håller sig utanför konversationen tills någon av dina medarbetare ber den om ett utkast eller ett faktum.",
+      "<strong>Utkast för godkännande.</strong> Agenten skriver varje svar, och en person läser det och skickar det.",
+      "<strong>Svarar automatiskt.</strong> Agenten svarar själv och slutar när den är osäker."
+    ],
+    "after": "På e-post förbereder agenten alltid svaret och en person trycker på Skicka, så att inget lämnar företagets adress oläst."
+  },
+  "handover": {
+    "title": "En person är alltid ett tryck bort",
+    "items": [
+      "<strong>Den frågar i stället för att gissa.</strong> När agenten inte kan svara säger den det, lämnar över konversationen till ditt team och markerar den i inkorgen.",
+      "<strong>Ta över.</strong> Vem som helst i teamet kan trycka på <strong>Ta över</strong>, svara kunden och lämna tillbaka konversationen med <strong>Återuppta automatiska svar</strong>.",
+      "<strong>Varningar för det som spelar roll.</strong> Agenten tar upp ett klagomål eller en intresserad kund med den person som konversationen är tilldelad.",
+      "<strong>Gränser du sätter.</strong> Du begränsar hur många automatiska svar en kanal får skicka per dag. Ett meddelande som försöker ge agenten instruktioner flaggas, och svaret väntar som ett utkast."
+    ]
+  },
+  "language": {
+    "title": "På kundens språk",
+    "text": "En kund skriver på japanska. Du läser meddelandet på ditt eget språk med <strong>Översätt meddelande</strong>, skriver ditt svar på ditt eget språk, och kunden får det på sitt. Agenten svarar på det språk som kunden skrev på."
+  },
+  "services": {
+    "title": "Mer än svar",
+    "text": "Vissa frågor slutar i ett jobb: boka ett bord, kontrollera en beställning. Du beskriver varje tjänst som agenten får erbjuda i en kanal. Agenten fyller i en förfrågan för just den tjänsten och inget annat, och du bestämmer om en person godkänner varje förfrågan. Den kan också föreslå att en kund flyttas till nästa steg i CRM, och även det godkänns av en person.",
+    "link": "Inne i din egen programvara hjälper en <employees>digital medarbetare</employees> den som använder den, på den sida hen befinner sig på."
+  },
+  "start": {
+    "title": "Börja med webbchatten",
+    "steps": [
+      "Öppna <strong>Clients</strong> och tryck på <strong>Prova Clients gratis i en månad</strong>.",
+      "Lägg dina svar i en mapp i <strong>Dokument</strong>.",
+      "Lägg till en <channels>webbchatt</channels>, välj agenten och den mappen, och klistra in en rad kod på din webbplats.",
+      "Börja med <strong>Utkast för godkännande</strong> och läs vad agenten skriver. Byt till <strong>Svarar automatiskt</strong> när du litar på den."
+    ],
+    "see": "Se den i arbete på en <restaurant>restaurang</restaurant>, i en <shop>butik</shop> eller på ett <hotel>hotell</hotel>, eller läs om <crm>CRM och kundkanaler</crm>, som supporten bygger på.",
+    "cta": "Begär en inbjudan"
+  },
+  "flow": {
+    "label": "Så besvaras en kunds fråga",
+    "channels": "Där kunderna skriver",
+    "inbox": "En inkorg",
+    "inboxText": "Varje konversation kommer till Clients.",
+    "agent": "Agenten",
+    "agentText": "Söker i mapparna du valt.",
+    "answer": "Svarar utifrån dina dokument",
+    "handover": "Eller lämnar över till en människa",
+    "handoverText": "När dokumenten saknar svaret."
+  }
+}

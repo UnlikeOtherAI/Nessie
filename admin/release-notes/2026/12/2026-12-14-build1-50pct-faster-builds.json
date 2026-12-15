@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Faster CI and production image builds on build-1",
+  "changes": [
+    "Serve build-1's host NVMe Turbo cache directly to Docker BuildKit image builds so app, admin, and web images reuse warm workspace builds instead of recompiling.",
+    "Use host NVMe BuildKit layer caches, pnpm store cache mounts, and parallel 3-image compilation (`MAX_IMAGE_COMPILING = 3`, `COMPILERS = 4`) in `publish-images.yml`.",
+    "Cache generated Prisma client and installed workspace `node_modules` on build-1 host NVMe across CI jobs, raise `BUILD_COMPILERS` to 6, and cache incremental Admin E2E typecheck state."
+  ]
+}

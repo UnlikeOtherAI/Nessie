@@ -1,0 +1,174 @@
+{
+  "note": "Entity look-alikes. Every entity of a topic is the right answer to its own questions and the wrong one to the others'.",
+  "topics": [
+    {
+      "id": "invoicing",
+      "entities": [
+        { "key": "acme", "name": "Acme Freight",
+          "text": "Acme Freight invoices go to ap@acmefreight.example and must quote their purchase order number in the subject line; they reject invoices without one. Payment terms are 45 days.",
+          "q": [["direct", "Where do I send the invoice for Acme Freight?"], ["task", "Prepare this month's invoice for Acme Freight and send it."], ["paraphrase", "What does Acme's accounts payable need on a bill before they will pay it?"]] },
+        { "key": "borealis", "name": "Borealis Health",
+          "text": "Borealis Health wants one consolidated invoice per quarter, uploaded to their Coupa supplier portal, not emailed. Helena Voss approves it before payment.",
+          "q": [["direct", "How do we bill Borealis Health?"], ["task", "Raise the Q3 invoice for Borealis Health."], ["paraphrase", "Does Borealis take invoices by email?"]] },
+        { "key": "cobalt", "name": "Cobalt Retail",
+          "text": "Cobalt Retail is invoiced in euros, split by store region, with VAT shown per line. Send the PDF to finance@cobaltretail.example by the 5th of each month.",
+          "q": [["direct", "What currency do we invoice Cobalt Retail in?"], ["task", "Create the monthly invoice for Cobalt Retail."], ["paraphrase", "When is Cobalt's billing deadline each month?"]] },
+        { "key": "dunmore", "name": "Dunmore Legal",
+          "text": "Dunmore Legal pays only against timesheets: every invoice needs the hours per matter attached as a spreadsheet, and their terms are 14 days.",
+          "q": [["direct", "What has to be attached to Dunmore Legal's invoices?"], ["task", "Bill Dunmore Legal for October."], ["paraphrase", "How fast does Dunmore usually pay?"]] },
+        { "key": "eastgate", "name": "Eastgate Hotels",
+          "text": "Eastgate Hotels has a separate legal entity per hotel, so each property gets its own invoice addressed to that entity; the group office only receives a summary.",
+          "q": [["direct", "Who do I address an Eastgate Hotels invoice to?"], ["task", "Invoice Eastgate Hotels for the booking engine work."], ["paraphrase", "Can I send Eastgate one invoice covering all their properties?"]] },
+        { "key": "fjord", "name": "Fjord Analytics",
+          "text": "Fjord Analytics prepaid for the year, so no monthly invoices are raised; usage above the prepaid 400 hours is billed once in January.",
+          "q": [["direct", "Do we send Fjord Analytics a monthly invoice?"], ["task", "Do the month-end invoicing run for Fjord Analytics."], ["paraphrase", "How is Fjord charged when they go over their hours?"]] }
+      ]
+    },
+    {
+      "id": "client-contact",
+      "entities": [
+        { "key": "acme", "name": "Acme Freight",
+          "text": "At Acme Freight, talk to Dana Whitlock about anything operational; she prefers a phone call over email and is unreachable on Fridays.",
+          "q": [["direct", "Who is our contact at Acme Freight?"], ["task", "Let Acme Freight know the shipment report is delayed."], ["paraphrase", "Is it better to call or email Acme?"]] },
+        { "key": "borealis", "name": "Borealis Health",
+          "text": "Borealis Health communications go through their project office mailbox pmo@borealishealth.example; never message their clinicians directly, and keep patient examples out of everything.",
+          "q": [["direct", "How should I contact Borealis Health?"], ["task", "Tell Borealis Health the release moved to next week."], ["paraphrase", "Can I message a Borealis clinician about the bug?"]] },
+        { "key": "cobalt", "name": "Cobalt Retail",
+          "text": "Cobalt Retail's lead, Mirek Soucek, wants updates in Czech and short: three bullets at most, sent in their shared Slack channel.",
+          "q": [["direct", "What language does Cobalt Retail want updates in?"], ["task", "Send Cobalt Retail today's status update."], ["paraphrase", "How long should a status message to Cobalt be?"]] },
+        { "key": "dunmore", "name": "Dunmore Legal",
+          "text": "Dunmore Legal expects formal written English, full sentences and no emoji; everything goes by email to the partner in charge, Judith Okafor, with her assistant in copy.",
+          "q": [["direct", "What tone should I use with Dunmore Legal?"], ["task", "Write to Dunmore Legal about the contract review delay."], ["paraphrase", "Who needs to be copied on emails to Dunmore?"]] },
+        { "key": "eastgate", "name": "Eastgate Hotels",
+          "text": "Eastgate Hotels' operations team answers fastest on WhatsApp; their director Paolo Ricci reads email only on Mondays.",
+          "q": [["direct", "What is the fastest way to reach Eastgate Hotels?"], ["task", "Ask Eastgate Hotels to confirm the go-live date."], ["paraphrase", "When does Eastgate's director read his email?"]] },
+        { "key": "fjord", "name": "Fjord Analytics",
+          "text": "Fjord Analytics wants a single monthly call instead of written updates; Ingrid Halvorsen schedules it and dislikes ad-hoc messages between calls.",
+          "q": [["direct", "How does Fjord Analytics want to be updated?"], ["task", "Give Fjord Analytics an update on the dashboard work."], ["paraphrase", "Should I ping Fjord between the monthly calls?"]] }
+      ]
+    },
+    {
+      "id": "deploy",
+      "entities": [
+        { "key": "billing-api", "name": "billing-api",
+          "text": "billing-api deploys only through the release train on Tuesdays and Thursdays; run the ledger migration dry-run first and wait for finance sign-off in #billing-release before promoting.",
+          "q": [["direct", "How do I deploy billing-api?"], ["task", "Ship the fix for billing-api to production."], ["paraphrase", "Which days can billing-api go out?"]] },
+        { "key": "search-indexer", "name": "search-indexer",
+          "text": "search-indexer can be deployed any time, but the index must be rebuilt afterwards with `make reindex`, which takes about 40 minutes; search results are stale until it finishes.",
+          "q": [["direct", "What do I need to do after deploying search-indexer?"], ["task", "Deploy the new search-indexer build."], ["paraphrase", "Why are search results stale after a release?"]] },
+        { "key": "notifications", "name": "notifications",
+          "text": "The notifications service is deployed by merging to the release branch; it sends a test push to the internal device group, and the deploy is not done until someone confirms that push arrived.",
+          "q": [["direct", "How is the notifications service released?"], ["task", "Roll out notifications v2.4."], ["paraphrase", "How do we confirm a push notification deploy worked?"]] },
+        { "key": "admin-web", "name": "admin-web",
+          "text": "admin-web is a static bundle: deploy by running the publish workflow, then purge the CDN cache for /admin/* or users keep the old bundle for up to a day.",
+          "q": [["direct", "How do I deploy admin-web?"], ["task", "Publish the new admin-web build."], ["paraphrase", "Users still see the old admin screens after a release, what did we miss?"]] },
+        { "key": "data-pipeline", "name": "data-pipeline",
+          "text": "data-pipeline deploys must happen before 06:00 UTC or after 10:00 UTC, because the nightly load runs in between; a deploy during the load corrupts the day's partition.",
+          "q": [["direct", "When is it safe to deploy data-pipeline?"], ["task", "Deploy data-pipeline now."], ["paraphrase", "What breaks if the pipeline is released during the nightly load?"]] },
+        { "key": "auth-gateway", "name": "auth-gateway",
+          "text": "auth-gateway needs two approvals from the security group and a canary at 5% traffic for 30 minutes before full rollout; roll back if the login error rate passes 0.5%.",
+          "q": [["direct", "What is the rollout process for auth-gateway?"], ["task", "Release auth-gateway 3.1."], ["paraphrase", "At what error rate do we roll back the login gateway?"]] }
+      ]
+    },
+    {
+      "id": "weekly-report",
+      "entities": [
+        { "key": "atlas", "name": "Atlas",
+          "text": "The Atlas weekly report goes out on Thursday afternoon as five bullets at most, leading with risks, and copies Marta from finance.",
+          "q": [["direct", "When is the Atlas weekly report due?"], ["task", "Draft this week's update for Atlas."], ["paraphrase", "Who gets copied on the Atlas status report?"]] },
+        { "key": "beacon", "name": "Beacon",
+          "text": "Beacon's weekly update is a table of milestones with red, amber or green status and one sentence each; the sponsor reads only the red rows.",
+          "q": [["direct", "What format does the Beacon weekly update use?"], ["task", "Write the Beacon weekly update."], ["paraphrase", "What does Beacon's sponsor actually read in the report?"]] },
+        { "key": "cinder", "name": "Cinder",
+          "text": "For Cinder, the weekly report is recorded as a three-minute Loom video on Mondays instead of a document; the transcript is pasted under it.",
+          "q": [["direct", "How is the Cinder weekly report delivered?"], ["task", "Prepare the weekly report for Cinder."], ["paraphrase", "Is the Cinder status a document or a video?"]] },
+        { "key": "delta", "name": "Delta",
+          "text": "Delta gets no weekly report: the client asked for a fortnightly demo instead, on alternating Wednesdays, with release notes sent the day before.",
+          "q": [["direct", "Does Delta get a weekly report?"], ["task", "Send the weekly report to the Delta client."], ["paraphrase", "How often do we demo to Delta?"]] },
+        { "key": "ember", "name": "Ember",
+          "text": "The Ember weekly report must include the burn-down chart and the open-bug count from Jira, and is posted in the #ember-steering channel before the Friday steering call.",
+          "q": [["direct", "What must the Ember weekly report include?"], ["task", "Put together Ember's weekly report."], ["paraphrase", "Where do I post the Ember update before steering?"]] }
+      ]
+    },
+    {
+      "id": "oncall",
+      "entities": [
+        { "key": "payments", "name": "payments",
+          "text": "Payments incidents page the on-call engineer first, then Rafael Mendes after 15 minutes without acknowledgement; anything touching card data also notifies the compliance officer immediately.",
+          "q": [["direct", "Who gets paged for a payments incident?"], ["task", "Payments are failing in production, escalate it."], ["paraphrase", "When does compliance need to hear about an outage?"]] },
+        { "key": "mobile", "name": "mobile app",
+          "text": "Mobile app outages are escalated to the mobile lead, Sunita Rao, and a status banner is switched on in the app config within 10 minutes.",
+          "q": [["direct", "Who do I escalate a mobile app outage to?"], ["task", "The iOS app is crashing on launch for everyone, handle the escalation."], ["paraphrase", "How quickly should the in-app status banner go up?"]] },
+        { "key": "warehouse", "name": "data warehouse",
+          "text": "Data warehouse failures are not paged at night; they wait for the analytics on-call at 08:00, unless the finance close is running, when Petr Novak is called directly.",
+          "q": [["direct", "Do we page anyone at night for the data warehouse?"], ["task", "The warehouse load failed at 2am, what should happen?"], ["paraphrase", "Who is called if the warehouse breaks during month-end close?"]] },
+        { "key": "email", "name": "email delivery",
+          "text": "For email delivery problems, check the provider status page first, then open a ticket with the provider's premium support; our own on-call is only paged if the bounce rate passes 5%.",
+          "q": [["direct", "What is the escalation path for email delivery issues?"], ["task", "Customers are not receiving password reset emails, escalate."], ["paraphrase", "At what bounce rate do we page for email?"]] },
+        { "key": "identity", "name": "identity provider",
+          "text": "Identity provider outages go straight to the security on-call and to the CTO by phone; sign-in is failed closed and nobody may switch on the bypass without the CTO's word.",
+          "q": [["direct", "Who handles an identity provider outage?"], ["task", "Single sign-on is down, start the escalation."], ["paraphrase", "Can I enable the login bypass during an SSO outage?"]] }
+      ]
+    },
+    {
+      "id": "teammate",
+      "entities": [
+        { "key": "marta", "name": "Marta",
+          "text": "Marta reviews pull requests only before 10 in the morning and wants each one under 400 changed lines; larger ones she sends back unread.",
+          "q": [["direct", "When does Marta review pull requests?"], ["task", "Ask Marta to review my change."], ["paraphrase", "How big can a PR be before Marta refuses it?"]] },
+        { "key": "tomas", "name": "Tomas",
+          "text": "Tomas prefers decisions written up as a one-page document with options and a recommendation; he does not decide in chat threads.",
+          "q": [["direct", "How does Tomas like decisions presented?"], ["task", "Get Tomas to decide between the two caching options."], ["paraphrase", "Will Tomas approve something in a Slack thread?"]] },
+        { "key": "priya", "name": "Priya",
+          "text": "Priya wants meeting invites to carry an agenda and the expected outcome; she declines invites that have neither.",
+          "q": [["direct", "What does Priya need in a meeting invite?"], ["task", "Schedule a sync with Priya about the roadmap."], ["paraphrase", "Why did Priya decline my meeting?"]] },
+        { "key": "jonas", "name": "Jonas",
+          "text": "Jonas works four days a week and is off on Wednesdays; anything urgent for his area goes to Katya on that day.",
+          "q": [["direct", "Which day is Jonas off?"], ["task", "It's Wednesday and I need Jonas to approve the hotfix."], ["paraphrase", "Who covers for Jonas when he is out?"]] },
+        { "key": "liwei", "name": "Li Wei",
+          "text": "Li Wei reads long messages on mobile, so put the request in the first line and details after; she answers fastest between 14:00 and 16:00 Prague time.",
+          "q": [["direct", "How should I write messages to Li Wei?"], ["task", "Message Li Wei asking for the Q4 numbers."], ["paraphrase", "When is Li Wei most responsive?"]] }
+      ]
+    },
+    {
+      "id": "vendor",
+      "entities": [
+        { "key": "lumen", "name": "Lumen Monitoring",
+          "text": "The Lumen Monitoring contract renews every March; notice to change the plan must be given by 31 January, and Jonas owns the negotiation.",
+          "q": [["direct", "When does the Lumen Monitoring contract renew?"], ["task", "Start the renewal for Lumen Monitoring."], ["paraphrase", "Who negotiates our monitoring vendor contract?"]] },
+        { "key": "northwind", "name": "Northwind Cloud",
+          "text": "Northwind Cloud is on a three-year commit ending in August 2027 with a 20% discount; reducing spend below the commit still bills the full amount.",
+          "q": [["direct", "When does our Northwind Cloud commitment end?"], ["task", "Check whether we can cut our Northwind Cloud spend."], ["paraphrase", "What happens if we use less cloud than we committed to?"]] },
+        { "key": "parcelo", "name": "Parcelo",
+          "text": "Parcelo, the shipping-label vendor, bills per label with no contract term; we can leave with 30 days' notice, and Dana keeps the usage export.",
+          "q": [["direct", "What are the terms with Parcelo?"], ["task", "Draft a cancellation notice to Parcelo."], ["paraphrase", "Who has the label usage export?"]] },
+        { "key": "quillpad", "name": "Quillpad",
+          "text": "Quillpad licences are bought per seat annually in October; unused seats cannot be returned mid-year, so check the headcount before adding any.",
+          "q": [["direct", "When do we renew Quillpad licences?"], ["task", "Add ten more Quillpad seats."], ["paraphrase", "Can we give back unused documentation tool seats?"]] },
+        { "key": "strato", "name": "Strato CDN",
+          "text": "Strato CDN renews automatically each June unless cancelled 60 days ahead; the last renewal raised the price 12%, so finance wants a competing quote first.",
+          "q": [["direct", "When is the Strato CDN renewal?"], ["task", "Handle this year's Strato CDN renewal."], ["paraphrase", "Why does finance want another CDN quote?"]] }
+      ]
+    },
+    {
+      "id": "environment",
+      "entities": [
+        { "key": "storefront", "name": "Storefront",
+          "text": "The Storefront staging site is at staging.storefront.example behind basic auth; the shared login is in the 'Storefront QA' vault, and test cards only work with the sandbox payment key.",
+          "q": [["direct", "Where is the Storefront staging environment?"], ["task", "Log into Storefront staging and place a test order."], ["paraphrase", "Why does my test card fail on staging?"]] },
+        { "key": "backoffice", "name": "Backoffice",
+          "text": "Backoffice has no staging of its own: test against the 'demo-tenant' in production, which is wiped every Sunday night.",
+          "q": [["direct", "Is there a staging environment for Backoffice?"], ["task", "Test the new export in Backoffice before release."], ["paraphrase", "When is the demo tenant reset?"]] },
+        { "key": "courier", "name": "Courier app",
+          "text": "Courier app test builds are distributed through TestFlight and Firebase App Distribution; ask Sunita for an invite, and use the 'Depot 9' test depot so real couriers are not dispatched.",
+          "q": [["direct", "How do I get a test build of the Courier app?"], ["task", "Try the new route screen in the Courier app."], ["paraphrase", "Which depot is safe for testing?"]] },
+        { "key": "reporting", "name": "Reporting",
+          "text": "Reporting's staging database is a week-old masked copy of production; numbers will not match live dashboards, and the refresh happens on Mondays.",
+          "q": [["direct", "Why don't staging numbers match production in Reporting?"], ["task", "Verify the revenue report on Reporting staging."], ["paraphrase", "How fresh is the Reporting staging data?"]] },
+        { "key": "partner-api", "name": "Partner API",
+          "text": "The Partner API sandbox lives at sandbox.partners.example; keys are self-service in the developer portal, expire after 30 days and are rate limited to 10 requests a second.",
+          "q": [["direct", "Where is the Partner API sandbox?"], ["task", "Run the integration test against the Partner API sandbox."], ["paraphrase", "Why did my sandbox key stop working?"]] }
+      ]
+    }
+  ]
+}

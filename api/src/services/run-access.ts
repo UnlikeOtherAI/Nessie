@@ -1,5 +1,9 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
-import type { RunStatus } from '@nessie/schemas'
+import { canReadDashboardConversation } from '@nessie/dashboard'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
+} from '@nessie/db'
+import { ticketWorkThreadRefOf, type AuthorizedActionContext, type RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
@@ -40,7 +44,19 @@ export type AccessibleRun = {
   // runs so the re-run lands where the original one was judged to belong.
   replyPlacement: RunReplyPlacement | null
   promptOverride?: string | null
+  goalOwnerId?: string | null
   delegationRootRunId?: string | null
+}
+
+/** The team of the room a run is in: its project's, a home's channel root included. */
+export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promise<string> => {
+  const run = await prisma.run.findUnique({
+    where: { id: runId },
+    select: { thread: { select: { channel: { select: { id: true, organizationId: true } } } } },
+  })
+  return (run && await resolveChannelOwningTeamId(prisma, {
+    channelId: run.thread.channel.id, organizationId: run.thread.channel.organizationId,
+  })) ?? NO_SELECTED_TEAM_ID
 }
 
 /**
@@ -49,22 +65,26 @@ export type AccessibleRun = {
  * Cancel, restart and continue are stronger acts than reading a run, so they
  * take at least the gate the run *list* takes: `buildAgentVisibilityWhere`
  * (`listActiveRuns`) plus the channel predicate every channel read composes
- * (public in this organisation, or a channel this person joined). Scoping by
+ * (inside the selected team: public, or a channel this person joined). Scoping by
  * organisation alone let any member who obtained a run's bare UUID stop, replay
  * or resume a private agent's work inside a channel they cannot open.
  */
 export const loadRunForActor = async (
   prisma: PrismaClient,
   runId: string,
-  actor: { organizationId: string; userId: string },
+  actor: { organizationId: string; teamId: string; userId: string; sourceActor?: AuthorizedActionContext },
+  options?: { ordinaryReplay: true },
 ): Promise<AccessibleRun | null> => {
   const run = await prisma.run.findFirst({
     where: {
       id: runId,
-      agent: buildAgentVisibilityWhere(actor),
+      ...(options?.ordinaryReplay ? { ticketWorkId: null } : {}),
+      agent: { AND: [agentWorkingInTeamWhere(actor.teamId), buildAgentVisibilityWhere(actor)] },
       thread: {
+        ...(options?.ordinaryReplay ? { ticketWork: { none: {} } } : {}),
         channel: {
           organizationId: actor.organizationId,
+          ...channelInTeamWhere(actor.teamId),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: actor.userId } } },
@@ -81,17 +101,24 @@ export const loadRunForActor = async (
       triggerMessageId: true,
       replyPlacement: true,
       promptOverride: true,
+      goalOwnerId: true,
       delegationRootRunId: true,
       thread: {
         select: {
           channelId: true,
-          channel: { select: { systemChannelType: true } },
+          metadata: Boolean(options?.ordinaryReplay),
+          channel: { select: { dashboardId: true, systemChannelType: true } },
         },
       },
       triggerMessage: { select: { metadata: true, channelDecision: true } },
     },
   })
   if (!run) return null
+  // Ticket-work retries go through the trigger's live work, review and board grants.
+  if (options?.ordinaryReplay && ticketWorkThreadRefOf(run.thread.metadata)) return null
+  if (run.thread.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
+    ...actor, dashboardId: run.thread.channel.dashboardId,
+  }))) return null
   return {
     id: run.id,
     agentId: run.agentId,
@@ -105,6 +132,7 @@ export const loadRunForActor = async (
     triggerMessageDecision: run.triggerMessage?.channelDecision ?? null,
     replyPlacement: run.replyPlacement,
     promptOverride: run.promptOverride,
+    goalOwnerId: run.goalOwnerId,
     delegationRootRunId: run.delegationRootRunId,
   }
 }

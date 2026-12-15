@@ -70,7 +70,7 @@ const walk = (start: BriefDraft, briefs: Progress[]): BriefDraft =>
   briefs.reduce((current, brief) => settleSentAction(current, brief) ?? current, start)
 
 test('a sent reply leaves the draft, and a failed planner turn gives its words back for Send again', () => {
-  const sent = draftAfterSend(draft({ message: `${WORDS}  ` }), reply())
+  const sent = draftAfterSend(draft({ message: `${WORDS}  `, outputTier: 'summary' }), reply())
   assert.equal(sent.message, '', 'the words left the box')
   assert.deepEqual(sent.sent, reply())
 
@@ -83,6 +83,7 @@ test('a sent reply leaves the draft, and a failed planner turn gives its words b
   assert.equal(after.message, WORDS, 'the words are back in the box')
   assert.equal(after.unanswered, WORDS, 'Send again sends them')
   assert.equal(after.sent, null)
+  assert.equal(after.outputTier, 'summary', 'planner failure retains the chosen output')
 })
 
 test('a reply whose edits were applied before the planner failed gives back only its words', () => {
@@ -208,6 +209,20 @@ test('the stored draft is revived field by field and never trusted', () => {
   })
   assert.deepEqual(tampered, EMPTY_BRIEF_DRAFT)
   assert.equal(reviveBriefDraft('nope'), null)
+})
+
+test('summary-only choice survives reload, an uncertain Start and a later planner reply', () => {
+  const held = { reply: null, start: { actionId: ACTION, signature: '{"revision":2,"outputTier":"summary"}' } }
+  const lost = draft({ outputTier: 'summary', held })
+  assert.equal(isBriefDraftEmpty(lost), false, 'the output choice is stored even without text or edits')
+  const reloaded = reviveBriefDraft(JSON.parse(JSON.stringify(lost)))!
+  assert.deepEqual(reloaded, lost)
+  const sent = draftAfterSend(reloaded, reply({ kind: 'start', message: '', typed: false }))
+  assert.equal(sent.outputTier, 'summary')
+  assert.deepEqual(sent.held, held, 'uncertain Start keeps the same body and action key')
+  assert.equal(walk(sent, [progress({ status: 'running' })]).outputTier, 'summary')
+  assert.equal(draftAfterSend(lost, reply()).outputTier, 'summary')
+  assert.equal(reviveBriefDraft({ outputTier: 'invented' })?.outputTier, 'full')
 })
 
 test('a key held for a reply or Start whose answer was lost stays in the draft through every change', () => {

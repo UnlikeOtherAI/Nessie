@@ -1,0 +1,258 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000007",
+  "slug": "brave-search",
+  "kind": "api",
+  "definition": {
+    "slug": "brave-search",
+    "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000007",
+    "name": "Brave Search",
+    "vendor": "Brave",
+    "website": "https://brave.com/search/api/",
+    "documentation": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
+    "categories": [
+      "ai_search"
+    ],
+    "listing": {
+      "shortDescription": "Let your agents search the web, news and images with your Brave Search API key.",
+      "longDescription": "Connect a Brave Search API key. Your agents can search the web, recent news and images, and narrow results by country, language and date. Searches use your key and count against your Brave plan. This app only reads search results.",
+      "tags": [
+        "search",
+        "web search",
+        "news",
+        "images"
+      ],
+      "aliases": [
+        "brave",
+        "brave search",
+        "web search",
+        "search engine"
+      ]
+    },
+    "auth": {
+      "method": "api_key",
+      "headerName": "X-Subscription-Token",
+      "valuePrefix": ""
+    },
+    "baseUrl": "https://api.search.brave.com/res/v1",
+    "operations": [
+      {
+        "name": "web_search",
+        "title": "Search the web",
+        "effect": "read",
+        "method": "GET",
+        "path": "/web/search",
+        "description": "Search the web. Returns matching pages with their titles, addresses and text excerpts.",
+        "input": {
+          "q": {
+            "type": "string",
+            "in": "query",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What to search for. At most 400 characters and 50 words."
+          },
+          "count": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 20,
+            "description": "How many results to return, 1 to 20. Defaults to 20."
+          },
+          "offset": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Page of results to return, counted from 0. Each page holds count results."
+          },
+          "country": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 2,
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "Two-letter country code to take results from, for example US or DE."
+          },
+          "search_lang": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 10,
+            "pattern": "^[a-z]{2}(-[a-z]{2,4})?$",
+            "description": "Language code of the results, for example en, de or pt-br."
+          },
+          "safesearch": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 8,
+            "enum": [
+              "off",
+              "moderate",
+              "strict"
+            ],
+            "description": "Adult content filter: off, moderate, strict."
+          },
+          "freshness": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 22,
+            "pattern": "^(pd|pw|pm|py|\\d{4}-\\d{2}-\\d{2}to\\d{4}-\\d{2}-\\d{2})$",
+            "description": "Only results from this period: pd (last day), pw (last week), pm (last month), py (last year) or a range written YYYY-MM-DDtoYYYY-MM-DD."
+          },
+          "extra_snippets": {
+            "type": "boolean",
+            "in": "query",
+            "required": false,
+            "description": "Return up to five extra text excerpts for each result."
+          }
+        }
+      },
+      {
+        "name": "news_search",
+        "title": "Search news",
+        "effect": "read",
+        "method": "GET",
+        "path": "/news/search",
+        "description": "Search news articles. Returns matching articles with their titles, addresses, sources and ages.",
+        "input": {
+          "q": {
+            "type": "string",
+            "in": "query",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What to search for. At most 400 characters and 50 words."
+          },
+          "count": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 50,
+            "description": "How many articles to return, 1 to 50. Defaults to 20."
+          },
+          "offset": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Page of results to return, counted from 0. Each page holds count results."
+          },
+          "country": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 2,
+            "pattern": "^[A-Za-z]{2}$",
+            "description": "Two-letter country code to take results from, for example US or DE."
+          },
+          "search_lang": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 10,
+            "pattern": "^[a-z]{2}(-[a-z]{2,4})?$",
+            "description": "Language code of the results, for example en, de or pt-br."
+          },
+          "safesearch": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 8,
+            "enum": [
+              "off",
+              "moderate",
+              "strict"
+            ],
+            "description": "Adult content filter: off, moderate, strict."
+          },
+          "freshness": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 22,
+            "pattern": "^(pd|pw|pm|py|\\d{4}-\\d{2}-\\d{2}to\\d{4}-\\d{2}-\\d{2})$",
+            "description": "Only results from this period: pd (last day), pw (last week), pm (last month), py (last year) or a range written YYYY-MM-DDtoYYYY-MM-DD."
+          },
+          "extra_snippets": {
+            "type": "boolean",
+            "in": "query",
+            "required": false,
+            "description": "Return up to five extra text excerpts for each result."
+          }
+        }
+      },
+      {
+        "name": "image_search",
+        "title": "Search images",
+        "effect": "read",
+        "method": "GET",
+        "path": "/images/search",
+        "description": "Search images. Returns matching images with their titles, page addresses, sources and thumbnails.",
+        "input": {
+          "q": {
+            "type": "string",
+            "in": "query",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What to search for. At most 400 characters and 50 words."
+          },
+          "count": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many images to return, 1 to 200. Defaults to 50. There are no further pages."
+          },
+          "country": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 3,
+            "pattern": "^([A-Z]{2}|ALL)$",
+            "description": "Two-letter country code in capitals to take results from, for example US, or ALL."
+          },
+          "search_lang": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 10,
+            "pattern": "^[a-z]{2}(-[a-z]{2,4})?$",
+            "description": "Language code of the results, for example en, de or pt-br."
+          },
+          "safesearch": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 8,
+            "enum": [
+              "off",
+              "strict"
+            ],
+            "description": "Adult content filter: off, strict."
+          },
+          "spellcheck": {
+            "type": "boolean",
+            "in": "query",
+            "required": false,
+            "description": "Correct the spelling of the search before running it. Defaults to true."
+          }
+        }
+      }
+    ],
+    "check": {
+      "operation": "web_search",
+      "arguments": {
+        "q": "Brave Search",
+        "count": 1
+      }
+    }
+  }
+}

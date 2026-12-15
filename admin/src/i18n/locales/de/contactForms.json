@@ -1,0 +1,257 @@
+{
+  "title": "Kontaktformulare",
+  "newForm": "Neues Kontaktformular",
+  "openPage": "Formular öffnen",
+  "loading": "Kontaktformulare werden geladen…",
+  "loadFailed": "Die Kontaktformulare konnten nicht geladen werden.",
+  "loadingOne": "Formular wird geladen…",
+  "loadFailedOne": "Das Formular konnte nicht geladen werden.",
+  "notFound": "Dieses Kontaktformular gibt es nicht mehr.",
+  "firstTime": {
+    "title": "Lassen Sie sich von Ihrer Website aus schreiben",
+    "body": "Ein Kontaktformular kommt als Snippet auf Ihre Website oder funktioniert als Link. Jede Nachricht wird hier aufbewahrt, die Person kommt ins CRM und in die eigene Liste des Formulars, und das Postfach Ihres Teams wird benachrichtigt. Ein Kontrollkästchen kann nach einer Marketing-Einwilligung fragen, die die Person per E-Mail bestätigt."
+  },
+  "standing_one": "{{total, number}} Nachricht · {{unread, number}} ungelesen",
+  "standing_other": "{{total, number}} Nachrichten · {{unread, number}} ungelesen",
+  "status": {
+    "open": "Nimmt Nachrichten an",
+    "blocked": "Nimmt keine Nachrichten an"
+  },
+  "blocked": {
+    "noList": "Die Liste des Formulars wurde gelöscht. Wählen Sie im Tab Formular eine andere Liste."
+  },
+  "tabsLabel": "Kontaktformular",
+  "tabs": {
+    "form": "Formular",
+    "embed": "Auf Ihrer Website einbinden",
+    "messages": "Nachrichten"
+  },
+  "rename": {
+    "label": "Name des Formulars",
+    "failed": "Der Name konnte nicht gespeichert werden."
+  },
+  "table": {
+    "label": "Kontaktformulare",
+    "form": "Formular",
+    "list": "Liste",
+    "messagesHeader": "Nachrichten",
+    "messages_one": "{{count, number}} Nachricht",
+    "messages_other": "{{count, number}} Nachrichten",
+    "unread_one": "{{count, number}} ungelesen",
+    "unread_other": "{{count, number}} ungelesen",
+    "live": "Live auf",
+    "notLive": "Noch auf keiner Website",
+    "status": "Status",
+    "noList": "Keine Liste",
+    "open": "{{name}} öffnen"
+  },
+  "new": {
+    "title": "Neues Kontaktformular",
+    "lead": "Wer schreibt und wohin die Person kommt. Das Formular selbst gestalten Sie auf der nächsten Seite, wo Sie es sehen.",
+    "name": "Name",
+    "nameHelp": "Nur für Ihr Team. Besucher sehen den Titel, den Sie als Nächstes schreiben.",
+    "list": "Personen kommen in",
+    "listHelp": "Jede Person, die schreibt, kommt in diese Liste. Kampagnen an diese Liste erreichen nur Personen, die Marketing bestätigt haben.",
+    "ownList": "Eine eigene neue Liste: {{name}}",
+    "ownListUnnamed": "Eine eigene neue Liste, benannt nach dem Formular",
+    "language": "Sprache",
+    "languageHelp": "Die Sprache der festen Texte des Formulars, seiner E-Mails und seiner Seiten.",
+    "create": "Formular erstellen",
+    "failed": "Das Formular konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "delete": {
+    "title": "{{name}} löschen?",
+    "body": "Das Formular funktioniert auf Ihrer Website nicht mehr, und sein Link wird ungültig. Seine Nachrichten werden gelöscht. Personen, die bereits in seiner Liste sind, bleiben darin.",
+    "failed": "Das Formular konnte nicht gelöscht werden. Versuchen Sie es erneut."
+  },
+  "setup": {
+    "loading": "Einstellungen des Formulars werden geladen…",
+    "loadFailed": "Die Einstellungen des Formulars konnten nicht geladen werden.",
+    "where": {
+      "title": "Wohin Nachrichten gehen",
+      "help": "Jede Nachricht wird hier aufbewahrt, die Person, die sie geschickt hat, kommt in die Liste, und das Postfach unten wird benachrichtigt."
+    },
+    "list": {
+      "title": "Personen kommen in",
+      "help": "Nur die eigenen Listen eines Kontaktformulars sind wählbar. Kampagnen an sie erreichen nur Personen, die Marketing bestätigt haben.",
+      "none": "Liste wählen",
+      "option_one": "{{name}} ({{count, number}} Person)",
+      "option_other": "{{name}} ({{count, number}} Personen)"
+    },
+    "notify": {
+      "title": "Dieses Postfach benachrichtigen",
+      "help": "Jede Nachricht geht per E-Mail an dieses Team-Postfach, und Antworten gehen an die Person, die geschrieben hat. Es sendet auch die Marketing-Bestätigung.",
+      "choose": "Niemand wird benachrichtigt",
+      "none": "Verbinden Sie ein Team-Postfach, damit es über jede Nachricht informiert wird und die Marketing-Bestätigung sendet."
+    },
+    "channel": {
+      "title": "Unter Kanäle anzeigen",
+      "help": "Führt die Website, auf der das Formular läuft, unter Klienten › Kanäle auf. Standardmäßig an, weil Personen, die schreiben, eine Antwort erwarten."
+    },
+    "language": {
+      "title": "Sprache",
+      "help": "Die Sprache der festen Texte des Formulars, seiner E-Mails und seiner Seiten."
+    },
+    "words": {
+      "title": "Was das Formular sagt",
+      "help": "Das lesen Ihre Besucher. Ein leeres Feld greift auf den grau angezeigten Text zurück.",
+      "form": "Texte",
+      "heading": "Titel",
+      "description": "Eine Zeile unter dem Titel",
+      "descriptionHelp": "Was als Nächstes passiert, etwa wann Sie antworten. Lassen Sie es leer, wenn Sie keine möchten.",
+      "button": "Schaltfläche",
+      "success": "Nach dem Senden",
+      "successHelp": "Was das Formular anstelle seiner Felder anzeigt, sobald eine Nachricht gesendet ist."
+    },
+    "fields": {
+      "title": "Felder",
+      "help": "Was das Formular abfragt, in Reihenfolge. Jede Antwort wird mit der Nachricht aufbewahrt und kann auch im CRM-Datensatz der Person gespeichert werden.",
+      "row": "Felder"
+    },
+    "after": {
+      "title": "Nach dem Senden",
+      "help": "Wohin eine Person kommt, nachdem sie ein einfaches HTML-Formular abgeschickt hat. Das Snippet zeigt seine Texte stattdessen an Ort und Stelle.",
+      "where": "Die Person kommt auf",
+      "page": "Nessies Dankesseite",
+      "redirect": "Eine Seite auf Ihrer Website"
+    }
+  },
+  "fields": {
+    "label": "Bezeichnung",
+    "sentence": "Satz neben dem Kästchen",
+    "kind": "Art",
+    "savedTo": "Gespeichert in",
+    "keptOnly": "Nur bei der Nachricht",
+    "emailFixed": "E-Mail-Adresse des Datensatzes",
+    "consentFixed": "Marketing-Einwilligung, sobald bestätigt",
+    "options": "Optionen",
+    "optionsHelp": "Eine Option pro Zeile, in der angezeigten Reihenfolge.",
+    "sampleOptions": "Erste Option\nZweite Option",
+    "required": "Pflichtfeld",
+    "requiredFor": "{{label}} ist Pflicht",
+    "consentNeverRequired": "Nie Pflicht: Das Ankreuzen ist die eigene Entscheidung der Person.",
+    "moveUp": "{{label}} nach oben verschieben",
+    "moveDown": "{{label}} nach unten verschieben",
+    "remove": "{{label}} entfernen",
+    "add": "Feld hinzufügen…",
+    "kinds": {
+      "email": "E-Mail",
+      "text": "Text",
+      "textarea": "Nachricht",
+      "phone": "Telefon",
+      "select": "Auswahlliste",
+      "radio": "Optionsfelder",
+      "checkbox": "Kontrollkästchen",
+      "checkboxes": "Mehrere Kontrollkästchen",
+      "consent": "Marketing-Kontrollkästchen"
+    }
+  },
+  "preview": {
+    "title": "Vorschau",
+    "frame": "Vorschau des Kontaktformulars",
+    "note": "Das ist das Formular selbst, so dargestellt, wie der Einbettungscode und die gehostete Seite es darstellen. Hier lässt sich nichts absenden."
+  },
+  "embed": {
+    "copied": "Kopiert",
+    "blockedLink": "Tab Formular öffnen",
+    "code": {
+      "title": "Einbettungscode",
+      "help": "Fügen Sie ihn dort in Ihre Website ein, wo das Formular erscheinen soll. Er bringt sein eigenes Skript und seine eigenen Prüfungen mit.",
+      "copy": "Code kopieren",
+      "styled": "Er bringt eigene Styles mit, die nur für das Formular gelten, sodass die Styles Ihrer Website unberührt bleiben.",
+      "unstyled": "Er bringt keine Styles mit, sodass die Styles Ihrer Website das Formular gestalten."
+    },
+    "link": {
+      "title": "Link zum Formular",
+      "help": "Für eine App, eine Nachricht oder einen QR-Code: dasselbe Formular auf einer eigenen Seite.",
+      "label": "Link",
+      "open": "Öffnen"
+    },
+    "assistant": {
+      "title": "Anleitung für einen Coding-Assistenten",
+      "help": "Alles, was ein Assistent braucht, um das Formular in eine Website oder App einzubauen oder direkt daran zu senden.",
+      "copy": "Anleitung kopieren",
+      "show": "Anleitung lesen"
+    },
+    "flow": {
+      "title": "Was passiert, wenn jemand schreibt",
+      "help": "Gleich für das Snippet, den Link und das direkte Senden.",
+      "step1": "Die Nachricht wird unter Nachrichten aufbewahrt, und die Person kommt ins CRM und in die Liste des Formulars.",
+      "step2": "{{mailbox}} erhält die Nachricht per E-Mail, und eine Antwort geht direkt an die Person.",
+      "step2None": "Niemand bekommt eine E-Mail, bis Sie im Tab Formular ein Postfach wählen.",
+      "step3": "Hat die Person das Marketing-Kästchen angekreuzt, bekommt sie eine Bestätigungs-E-Mail. Kampagnen erreichen sie erst, nachdem sie auf den Link darin geklickt hat."
+    }
+  },
+  "submissions": {
+    "label": "Nachrichten",
+    "search": "Nachrichten durchsuchen",
+    "filterLabel": "Anzeigen",
+    "filters": {
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "marketing": "Marketing gewünscht"
+    },
+    "count_one": "{{count, number}} Nachricht",
+    "count_other": "{{count, number}} Nachrichten",
+    "showing": "{{shown, number}} von {{total, number}} angezeigt",
+    "loading": "Nachrichten werden geladen…",
+    "loadFailed": "Die Nachrichten konnten nicht geladen werden.",
+    "nobodyYet": "Es hat noch niemand geschrieben. Nachrichten erscheinen hier, sobald sie eintreffen.",
+    "empty": "Keine Nachricht passt.",
+    "more": "Mehr anzeigen",
+    "loadingMore": "Weitere werden geladen…",
+    "person": "Von",
+    "message": "Nachricht",
+    "marketingHeader": "Marketing",
+    "received": "Eingegangen",
+    "openNamed": "Nachricht von {{name}} öffnen",
+    "yes": "Ja",
+    "removeFailed": "Die Nachricht konnte nicht gelöscht werden.",
+    "marketing": {
+      "none": "Nicht gewünscht",
+      "pending": "Bestätigung gesendet",
+      "confirmed": "Marketing bestätigt",
+      "lapsed": "Nie bestätigt"
+    },
+    "flags": {
+      "disposable": "Wegwerfadresse",
+      "fast": "Ungewöhnlich schnell gesendet",
+      "repeated": "Sehr oft gesendet"
+    },
+    "from": {
+      "site": "Gesendet von {{origin}}",
+      "embed": "Über das Snippet gesendet",
+      "page": "Über die gehostete Seite gesendet",
+      "api": "Direkt von einer Website gesendet"
+    },
+    "dialog": {
+      "lead": "Eingegangen {{when}}",
+      "reply": "Per E-Mail antworten",
+      "openRecord": "Datensatz öffnen",
+      "remove": "Nachricht löschen",
+      "removeAsk": "Diese Nachricht für alle löschen?"
+    }
+  },
+  "public": {
+    "loading": "Formular wird geladen…",
+    "missingTitle": "Dieser Link ist ungültig",
+    "missing": "Das Formular, auf das er verweist, gibt es nicht mehr.",
+    "unreachable": "Das Formular konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "actions": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "more": "Mehr",
+    "retry": "Erneut versuchen"
+  },
+  "errors": {
+    "notSaved": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "CONTACT_FORM_FIELD_INVALID": "Eines der Felder ist ungültig. Prüfen Sie Bezeichnung, Art und Optionen.",
+    "CONTACT_FORM_LIMIT": "Ein Team kann bis zu 50 Kontaktformulare haben. Löschen Sie eines, um ein neues anzulegen.",
+    "CONTACT_FORM_LIST_NOT_CONSENTED": "Nur die eigenen Listen eines Kontaktformulars sind wählbar, weil eine Nachricht keine Zustimmung zu Marketing ist.",
+    "CONTACT_FORM_NOT_ACCEPTING": "Dieses Formular nimmt gerade keine Nachrichten an.",
+    "CONTACT_FORM_NOT_FOUND": "Dieses Kontaktformular gibt es nicht mehr.",
+    "CONTACT_FORM_SUBMISSION_NOT_FOUND": "Diese Nachricht gibt es nicht mehr.",
+    "CONTACT_FORM_TOO_MANY": "Vorerst zu viele Nachrichten von dieser Adresse."
+  }
+}

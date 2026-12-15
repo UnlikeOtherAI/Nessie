@@ -1,34 +1,29 @@
 @import 'tailwindcss';
 
-/* The diagram shares the work surface palette, including organization themes.
-   Generated Mermaid styles never choose product colors or download resources. */
-.team-diagram { min-width: 0; width: 100%; }
-.team-diagram-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-.team-diagram-viewport { width: 100%; min-height: 5rem; max-height: 70dvh; overflow: auto; padding: 1rem 0; }
-.team-diagram-svg { width: max-content; min-width: 100%; display: flex; justify-content: center; }
-.team-diagram-svg svg { flex-shrink: 0; max-width: none !important; font-family: var(--font-family-body) !important; }
-.team-diagram-fit .team-diagram-svg { width: 100%; }
-.team-diagram-fit svg { width: 100%; height: 60dvh; }
-.team-diagram-svg .node rect { fill: var(--panel) !important; stroke: var(--border-strong) !important; stroke-width: 1.5px; rx: 4px; }
-.team-diagram-svg .node[role="link"] { cursor: pointer; }
-.team-diagram-svg .node[role="link"]:hover rect,
-.team-diagram-svg .node[role="link"]:focus rect { fill: var(--accent-soft) !important; stroke: var(--accent) !important; }
-.team-diagram-svg .node text,
-.team-diagram-svg .edgeLabel text { fill: var(--tx) !important; }
-.team-diagram-svg .edgeLabel rect { fill: var(--main) !important; }
-.team-diagram-svg .flowchart-link { stroke: var(--tx3) !important; }
-.team-diagram-svg marker path { fill: var(--tx3) !important; stroke: var(--tx3) !important; }
-.team-diagram-svg .team-diagram-temporary rect { stroke-dasharray: 5 4; }
-.team-diagram-legend { margin: 0.75rem 0; font-size: 0.75rem; color: var(--tx2); }
-.team-diagram-list { color: var(--tx2); font-size: 0.8125rem; }
-.team-diagram-list summary { cursor: pointer; }
-.team-diagram-list ul { display: grid; gap: 0.75rem; padding: 0.75rem 0 0 1.25rem; }
-.team-diagram-detail { margin: 0.25rem 0; overflow-wrap: anywhere; }
-.team-diagram-thumbnail-button { display: block; width: 100%; height: 15rem; min-width: 0; cursor: zoom-in; }
-.team-diagram-thumbnail-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.team-diagram-thumbnail { height: 15rem; min-height: 0; max-height: none; overflow: hidden; padding: 0; }
-.team-diagram-thumbnail .team-diagram-svg { width: 100%; height: 100%; min-width: 0; }
-.team-diagram-thumbnail svg { width: 100%; height: 100%; }
+/* A neutral waiting surface while live account/team appearance is resolved.
+   Cached theme names never color startup or an account/team transition. The
+   one waiting card (`.entry-stage`, with the entry card styles below) wears
+   the same white background as SignInSurface before appearance resolves,
+   after it and on every origin. The selected theme starts with the app. */
+:root[data-appearance='pending'],
+.entry-stage {
+  color-scheme: light;
+  --rail: #f4f5f7 !important;
+  --main: #ffffff !important;
+  --panel: #ffffff !important;
+  --line: #dde1e7 !important;
+  --sep: #dde1e7 !important;
+  --tx: #2b303b !important;
+  --tx2: #606875 !important;
+  --tx3: #606875 !important;
+  --overlay: #dde1e7 !important;
+  --overlay-weak: rgba(43, 48, 59, 0.05) !important;
+  --scrim-weak: rgba(43, 48, 59, 0.08) !important;
+  --accent: #4b5563 !important;
+  --accent-soft: #e6e9ee !important;
+  --on-accent: #ffffff !important;
+  --danger-text: #b91c1c !important;
+}
 
 /* The sole numeric source for viewport breakpoints (see
    docs/plans/2026-08-13-responsive-coherence.md §A). Values match Tailwind's
@@ -80,19 +75,19 @@
   /* Terminal applications choose ANSI colours against a dark canvas on every theme. */
   --terminal-bg: #17181a;
   --terminal-fg: #e5e7eb;
-  color-scheme: dark;
-  --rail: #2e1132; --sb: #1e1222; --sb-active: #6d3579; --ink: #2c1832;
-  --muted: #7e6e87; --line: rgba(55, 27, 62, 0.18); --main: #1a1d21; --main-hover: #222629;
-  --sep: #2d2a35; --border-strong: #3d2e50; --tx: #d1d2d3; --tx2: #c0bfc1;
-  --tx3: #949597; --lnk: #1d9bd1; --accent: #7c3aed; --accent-soft: rgba(124, 58, 237, 0.16);
-  --danger: #ef4444; --warning: #eab308; --thinking: #a78bfa; --executing: #22c55e;
-  --panel: #222629; --panel-soft: rgba(124, 58, 237, 0.08); --accent-hover: #6d28d9; --accent-strong: #5b21b6;
-  --on-accent: #ffffff; --surface-inverse: #faf8fc; --surface-inverse-2: #f4eff8; --success: #22c55e;
-  --success-soft: rgba(34, 197, 94, 0.15); --success-border: rgba(34, 197, 94, 0.45); --success-text: #86efac; --danger-soft: rgba(239, 68, 68, 0.12);
-  --danger-border: rgba(239, 68, 68, 0.35); --danger-text: #fca5a5; --danger-strong: #dc2626; --warning-soft: rgba(234, 179, 8, 0.15);
-  --warning-border: rgba(234, 179, 8, 0.35); --warning-text: #fde68a; --info: #1d9bd1; --info-soft: rgba(14, 165, 233, 0.15);
-  --info-border: rgba(14, 165, 233, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
-  --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  color-scheme: light;
+  --rail: #fafafa; --sb: #fdfdfd; --sb-active: #853a8c; --ink: #1f1e1f;
+  --muted: #605f62; --line: rgba(31, 30, 31, 0.12); --main: #fdfdfd; --main-hover: #fafafa;
+  --sep: #dedcde; --border-strong: #aaa7ab; --tx: #1f1e1f; --tx2: #474649;
+  --tx3: #605f62; --lnk: #1466a5; --accent: #853a8c; --accent-soft: rgba(133, 58, 140, 0.12);
+  --danger: #dc2626; --warning: #d97706; --thinking: #63216b; --executing: #15803d;
+  --panel: #fdfdfd; --panel-soft: rgba(133, 58, 140, 0.06); --accent-hover: #63216b; --accent-strong: #4c174d;
+  --on-accent: #ffffff; --surface-inverse: #ffffff; --surface-inverse-2: #fafafa; --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.12); --success-border: rgba(21, 128, 61, 0.35); --success-text: #166534; --danger-soft: rgba(220, 38, 38, 0.1);
+  --danger-border: rgba(220, 38, 38, 0.32); --danger-text: #b91c1c; --danger-strong: #b91c1c; --warning-soft: rgba(217, 119, 6, 0.14);
+  --warning-border: rgba(217, 119, 6, 0.34); --warning-text: #92400e; --info: #0284c7; --info-soft: rgba(2, 132, 199, 0.12);
+  --info-border: rgba(2, 132, 199, 0.35); --info-text: #0369a1; --overlay-weak: rgba(31, 30, 31, 0.05); --overlay: rgba(31, 30, 31, 0.08);
+  --overlay-strong: rgba(31, 30, 31, 0.14); --scrim-weak: rgba(31, 30, 31, 0.08); --scrim: rgba(31, 30, 31, 0.18); --scrim-strong: rgba(31, 30, 31, 0.45);
   --font-family-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-family-display: var(--font-family-body);
   --font-family-document-title: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
@@ -132,7 +127,7 @@
      on a utility because the unlayered `button { font: inherit }` reset beats
      Tailwind's layered utilities, so a `text-*` class on a header button
      silently does nothing; `.admin-page-action` sets it where it wins. */
-  --page-header-action-height: 31px;
+  --page-header-action-height: 36px;
   /* Breathing room above and below the action row. The bar is derived from it
      rather than given its own number, so an action can never come within a
      hair of the rule under it — which is what a hand-set bar height allowed. */
@@ -141,13 +136,24 @@
     var(--page-header-action-height) + 2 * var(--page-header-action-gutter)
   );
   --page-header-gap: 8px;
-  --page-header-action-font-size: 0.75rem;
+  --page-header-action-font-size: 0.875rem;
   --page-header-title-font-size: 0.9375rem;
   --page-header-toggle-height: 22px;
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --easing-standard: ease;
   --desktop-window-control-inactive: #b8b8b8;
+  /* A window's three lights, wherever Nessie draws them: the desktop frame's
+     own controls and the browser miniature's. */
+  --window-light-close: #ff5f57;
+  --window-light-minimize: #febc2e;
+  --window-light-zoom: #28c840;
+  /* Text over a page's own colour, which no theme chooses: the popped-out
+     browser's chrome takes the colour of the page it frames. */
+  --chrome-ink-on-dark: rgb(255 255 255 / 0.94);
+  --chrome-ink-on-dark-soft: rgb(255 255 255 / 0.62);
+  --chrome-ink-on-light: rgb(20 20 22 / 0.92);
+  --chrome-ink-on-light-soft: rgb(20 20 22 / 0.56);
   --desktop-window-layout-scale: 0.5;
   /* Navigation motion. The numbers live in admin/src/navigation/motion.ts
      and are mirrored here for the static poses; a test pins them equal. */
@@ -166,9 +172,13 @@
   --layer-tooltip: 45;
   --layer-popover: 50;
   --layer-sheet: 60;
+  --layer-sheet-popover: 65;
   --layer-modal: 70;
   --layer-modal-popover: 75;
+  --layer-native-popover: 76;
   --layer-blocking: 80;
+  /* The one waiting card on the way into a team, over everything else. */
+  --layer-entry-stage: 90;
 }
 
 /* A finger is not a cursor: on touch hardware the header keeps the geometry
@@ -179,7 +189,7 @@
   :root {
     /* Only the action height is restated — the bar derives from it, so the
        gutter above and below is the same under a finger as under a cursor. */
-    --page-header-action-height: 44px;
+    --page-header-action-height: 48px;
     --page-header-gap: 12px;
     --page-header-toggle-height: 32px;
   }
@@ -373,11 +383,11 @@
   --overlay-strong: rgba(11, 23, 42, 0.14); --scrim-weak: rgba(11, 23, 42, 0.08); --scrim: rgba(11, 23, 42, 0.18); --scrim-strong: rgba(11, 23, 42, 0.45);
 }
 
-/* Nessie's --sb is the same white as the work surface, so a kanban column's
-   track vanished and an empty column read as nothing at all. The default
-   theme alone gets a faint tint; every other theme keeps --sb, which already
-   differs from its --main. The drop highlight still wins while dragging. */
-:where([data-theme="nessie"]) .kanban-track:not([data-drop-over]) {
+/* Nessie and Classic use the same white for --sb and the work surface.
+   Give their kanban tracks a faint tint so empty columns remain visible.
+   Every other theme keeps --sb, which already differs from its --main.
+   The drop highlight still wins while dragging. */
+:where([data-theme="nessie"], [data-theme="nebula"]) .kanban-track:not([data-drop-over]) {
   background-color: var(--main-hover);
 }
 
@@ -582,6 +592,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .admin-frame > .admin-shell,
 .admin-frame > .admin-shell > aside,
 .admin-frame > .admin-shell > .resizable-sidebar,
+.phone-contextual-root,
 .admin-frame .phone-navigation-screen aside[class~='bg-[color:var(--sb)]'],
 .admin-overlay-root aside[class~='bg-[color:var(--sb)]'] {
   transition:
@@ -615,71 +626,146 @@ a.announcement-strip-link:hover { text-decoration: underline; }
     --scrim-strong 300ms var(--easing-standard);
 }
 
-/* Nessie's navy navigation. Only the chrome is re-scoped: the text tokens are
-   global, so white sidebar text needs its own scope rather than a global --tx.
-   `:where()` keeps these at focus mode's specificity, and focus mode is
-   declared after them, so turning focus on still wins. The sidebar lists are
-   matched by their surface class wherever they render — beside the content
-   on a desktop, as a phone's root page, or in the mobile drawer. */
-:where([data-theme="nessie"]) .admin-frame > .admin-topbar,
-:where([data-theme="nessie"]) .admin-frame > .admin-shell > aside,
-:where([data-theme="nessie"]) .admin-frame > .admin-shell > .resizable-sidebar,
-:where([data-theme="nessie"]) .mobile-tabbar,
-:where([data-theme="nessie"]) .admin-frame > .native-chrome-palette,
-:where([data-theme="nessie"]) aside[class~='bg-[color:var(--sb)]']:not(.focus-mode *):not(.overlays-focus-mode *),
-:where([data-theme="nessie"]) .knowledge-sidebar-tree-panel:not(.focus-mode *):not(.overlays-focus-mode *),
-/* A navigational page is chrome that happens to sit in the content area — see
-   `.admin-nav-surface` below. The focus-mode guards are the aside's: focus mode
-   is declared on an ancestor, and an element-level rule would otherwise beat
-   the palette it inherits. */
-:where([data-theme="nessie"]) .admin-nav-surface:not(.focus-mode *):not(.overlays-focus-mode *) {
-  /* The chrome is dark; the native shell reads this scheme (and every token
-     here) off `.native-chrome-palette` to set its status bar. */
-  color-scheme: dark;
-  --rail: #0b172a;
-  /* A step lighter than the rail and warmed toward violet, so the section
-     rail and the list it opens read as two planes. */
-  --sb: #232646;
-  --sb-active: #2f80ed;
-  --ink: #0b172a;
-  --muted: #8a9ab3;
-  --line: rgba(255, 255, 255, 0.12);
-  --main: #13223b;
-  --main-hover: #16263f;
-  --panel: #13223b;
-  --panel-soft: rgba(47, 128, 237, 0.1);
-  --sep: #1e2e48;
-  --border-strong: #2f4262;
-  --tx: #ffffff;
-  --tx2: #d5deea;
-  --tx3: #9fb0c8;
-  --lnk: #6cb6ff;
-  --accent: #2f80ed;
-  --accent-hover: #4a93f5;
-  --accent-strong: #8cc5ff;
-  --accent-soft: rgba(47, 128, 237, 0.22);
-  --on-accent: #ffffff;
-  --surface-inverse: #ffffff;
-  --surface-inverse-2: #e6ecf5;
-  --thinking: #c4b5fd;
-  /* The surface's greens and amber are sized for white; on navy a running
-     dot would sit below its "thinking" partner, so the chrome takes the dark
-     themes' shades. */
-  --executing: #22c55e;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --success-text: #86efac;
-  --danger-text: #fca5a5;
-  --warning-text: #fde68a;
-  --info: #38bdf8;
-  --info-text: #7dd3fc;
-  --overlay-weak: rgba(255, 255, 255, 0.06);
-  --overlay: rgba(255, 255, 255, 0.1);
-  --overlay-strong: rgba(255, 255, 255, 0.2);
-  --scrim-weak: rgba(0, 0, 0, 0.1);
-  --scrim: rgba(0, 0, 0, 0.2);
-  --scrim-strong: rgba(0, 0, 0, 0.5);
+/* Classic uses the observed plum/lavender reference, offset by about two RGB steps. */
+:root[data-theme="nebula"] {
+  --navigation-color-scheme: dark;
+  --navigation-rail: #3d123e; --navigation-sb: #562d57; --navigation-sb-active: #fbeffd; --navigation-ink: #3b083c;
+  --navigation-muted: #d8c6e0; --navigation-line: rgba(248, 230, 253, 0.13); --navigation-main: #562d57; --navigation-main-hover: #633b65;
+  --navigation-sep: #6a456c; --navigation-border-strong: #98769c; --navigation-tx: #fbf0fd; --navigation-tx2: #e7d6ee;
+  --navigation-tx3: #d8c6e0; --navigation-lnk: #9cd5f4; --navigation-accent: #853a8c; --navigation-accent-soft: rgba(251, 239, 253, 0.16);
+  --navigation-danger: #ef4444; --navigation-warning: #eab308; --navigation-thinking: #a78bfa; --navigation-executing: #22c55e;
+  --navigation-panel: #633b65; --navigation-panel-soft: rgba(251, 239, 253, 0.08); --navigation-accent-hover: #98509f; --navigation-accent-strong: #d9a7df;
+  --navigation-on-accent: #ffffff; --navigation-surface-inverse: #fbf0fd; --navigation-surface-inverse-2: #e7d6ee; --navigation-success: #22c55e;
+  --navigation-success-soft: rgba(34, 197, 94, 0.15); --navigation-success-border: rgba(34, 197, 94, 0.45); --navigation-success-text: #86efac; --navigation-danger-soft: rgba(239, 68, 68, 0.12);
+  --navigation-danger-border: rgba(239, 68, 68, 0.35); --navigation-danger-text: #fca5a5; --navigation-danger-strong: #dc2626; --navigation-warning-soft: rgba(234, 179, 8, 0.15);
+  --navigation-warning-border: rgba(234, 179, 8, 0.35); --navigation-warning-text: #fde68a; --navigation-info: #9cd5f4; --navigation-info-soft: rgba(14, 165, 233, 0.15);
+  --navigation-info-border: rgba(14, 165, 233, 0.4); --navigation-info-text: #7dd3fc; --navigation-overlay-weak: rgba(255, 255, 255, 0.06); --navigation-overlay: rgba(255, 255, 255, 0.1);
+  --navigation-overlay-strong: rgba(255, 255, 255, 0.2); --navigation-scrim-weak: rgba(0, 0, 0, 0.1); --navigation-scrim: rgba(0, 0, 0, 0.2); --navigation-scrim-strong: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="nessie"] {
+  --navigation-color-scheme: dark;
+  --navigation-rail: #0b172a;
+  --navigation-sb: #232646;
+  --navigation-sb-active: #2f80ed;
+  --navigation-ink: #0b172a;
+  --navigation-muted: #8a9ab3;
+  --navigation-line: rgba(255, 255, 255, 0.12);
+  --navigation-main: #13223b;
+  --navigation-main-hover: #16263f;
+  --navigation-sep: #1e2e48;
+  --navigation-border-strong: #2f4262;
+  --navigation-tx: #ffffff;
+  --navigation-tx2: #d5deea;
+  --navigation-tx3: #9fb0c8;
+  --navigation-lnk: #6cb6ff;
+  --navigation-accent: #2f80ed;
+  --navigation-accent-soft: rgba(47, 128, 237, 0.22);
+  --navigation-danger: var(--danger);
+  --navigation-warning: #f59e0b;
+  --navigation-thinking: #c4b5fd;
+  --navigation-executing: #22c55e;
+  --navigation-panel: #13223b;
+  --navigation-panel-soft: rgba(47, 128, 237, 0.1);
+  --navigation-accent-hover: #4a93f5;
+  --navigation-accent-strong: #8cc5ff;
+  --navigation-on-accent: #ffffff;
+  --navigation-surface-inverse: #ffffff;
+  --navigation-surface-inverse-2: #e6ecf5;
+  --navigation-success: #22c55e;
+  --navigation-success-soft: var(--success-soft);
+  --navigation-success-border: var(--success-border);
+  --navigation-success-text: #86efac;
+  --navigation-danger-soft: var(--danger-soft);
+  --navigation-danger-border: var(--danger-border);
+  --navigation-danger-text: #fca5a5;
+  --navigation-danger-strong: var(--danger-strong);
+  --navigation-warning-soft: var(--warning-soft);
+  --navigation-warning-border: var(--warning-border);
+  --navigation-warning-text: #fde68a;
+  --navigation-info: #38bdf8;
+  --navigation-info-soft: var(--info-soft);
+  --navigation-info-border: var(--info-border);
+  --navigation-info-text: #7dd3fc;
+  --navigation-overlay-weak: rgba(255, 255, 255, 0.06);
+  --navigation-overlay: rgba(255, 255, 255, 0.1);
+  --navigation-overlay-strong: rgba(255, 255, 255, 0.2);
+  --navigation-scrim-weak: rgba(0, 0, 0, 0.1);
+  --navigation-scrim: rgba(0, 0, 0, 0.2);
+  --navigation-scrim-strong: rgba(0, 0, 0, 0.5);
+}
+
+/* One navigation palette scope for built-in and uploaded mixed palettes.
+   Surface portals inherit the root palette. Focus owns its own neutral palette. */
+:where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"]) :is(
+  .admin-frame > .admin-topbar,
+  .admin-frame > .admin-shell > aside,
+  .admin-frame > .admin-shell > .resizable-sidebar,
+  .mobile-tabbar,
+  .admin-frame > .native-chrome-palette,
+  aside[class~='bg-[color:var(--sb)]'],
+  .knowledge-sidebar-tree-panel,
+  .phone-contextual-root,
+  .admin-nav-surface
+):not(:where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)) {
+  color-scheme: var(--navigation-color-scheme);
+  --rail: var(--navigation-rail);
+  --sb: var(--navigation-sb);
+  --sb-active: var(--navigation-sb-active);
+  --ink: var(--navigation-ink);
+  --muted: var(--navigation-muted);
+  --line: var(--navigation-line);
+  --main: var(--navigation-main);
+  --main-hover: var(--navigation-main-hover);
+  --sep: var(--navigation-sep);
+  --border-strong: var(--navigation-border-strong);
+  --tx: var(--navigation-tx);
+  --tx2: var(--navigation-tx2);
+  --tx3: var(--navigation-tx3);
+  --lnk: var(--navigation-lnk);
+  --accent: var(--navigation-accent);
+  --accent-soft: var(--navigation-accent-soft);
+  --danger: var(--navigation-danger);
+  --warning: var(--navigation-warning);
+  --thinking: var(--navigation-thinking);
+  --executing: var(--navigation-executing);
+  --panel: var(--navigation-panel);
+  --panel-soft: var(--navigation-panel-soft);
+  --accent-hover: var(--navigation-accent-hover);
+  --accent-strong: var(--navigation-accent-strong);
+  --on-accent: var(--navigation-on-accent);
+  --surface-inverse: var(--navigation-surface-inverse);
+  --surface-inverse-2: var(--navigation-surface-inverse-2);
+  --success: var(--navigation-success);
+  --success-soft: var(--navigation-success-soft);
+  --success-border: var(--navigation-success-border);
+  --success-text: var(--navigation-success-text);
+  --danger-soft: var(--navigation-danger-soft);
+  --danger-border: var(--navigation-danger-border);
+  --danger-text: var(--navigation-danger-text);
+  --danger-strong: var(--navigation-danger-strong);
+  --warning-soft: var(--navigation-warning-soft);
+  --warning-border: var(--navigation-warning-border);
+  --warning-text: var(--navigation-warning-text);
+  --info: var(--navigation-info);
+  --info-soft: var(--navigation-info-soft);
+  --info-border: var(--navigation-info-border);
+  --info-text: var(--navigation-info-text);
+  --overlay-weak: var(--navigation-overlay-weak);
+  --overlay: var(--navigation-overlay);
+  --overlay-strong: var(--navigation-overlay-strong);
+  --scrim-weak: var(--navigation-scrim-weak);
+  --scrim: var(--navigation-scrim);
+  --scrim-strong: var(--navigation-scrim-strong);
   color: var(--tx);
+}
+
+.phone-contextual-root > header {
+  background: var(--rail);
+}
+
+.focus-mode .phone-contextual-root > header {
+  background: var(--main);
 }
 
 /* Focus is a neutral Slack-style treatment: charcoal navigation frames a
@@ -689,7 +775,11 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .focus-mode > .admin-shell > aside,
 .focus-mode > .admin-shell > .resizable-sidebar,
 .focus-mode > .native-chrome-palette {
+  color-scheme: dark;
   --rail: #242424;
+  --main: #353535;
+  --main-hover: #454545;
+  --on-accent: #202020;
   --sb: #383838;
   --sb-active: #606062;
   --sep: #505052;
@@ -990,37 +1080,36 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
    the one tile that does not compete for the eye. */
 .project-nav-tile[data-tone='config'] { --tile: var(--tx3); }
 
-/* ── A dashboard rendered small ────────────────────────────────────────────
-   The frame clips a canvas laid out at `SCALED_CANVAS_WIDTH` and scaled down,
-   so what is inside is the real dashboard rather than a picture of one. The
-   button on top is the whole target: the canvas beneath it is `inert`, so
-   there is nothing else in there to click. */
-.scaled-dashboard {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--panel-soft);
+/* ── Dashboard widgets ─────────────────────────────────────────────────────
+   One categorical order for every chart, stepped for light and dark so a
+   series keeps its hue in every theme. These are identity colours only: a
+   status still paints from the theme's own tones. The order is the
+   colour-blind-safety mechanism, so it is fixed and never cycled
+   (docs/standards/dashboard-widgets.md). */
+:root {
+  --chart-1: #2a78d6; --chart-2: #eb6834; --chart-3: #1baf7a; --chart-4: #eda100;
+  --chart-5: #e87ba4; --chart-6: #008300; --chart-7: #6250d6; --chart-8: #e34948;
+  --chart-other: #8a8d93;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --chart-1: light-dark(#2a78d6, #3987e5); --chart-2: light-dark(#eb6834, #d95926);
+    --chart-3: light-dark(#1baf7a, #199e70); --chart-4: light-dark(#eda100, #c98500);
+    --chart-5: light-dark(#e87ba4, #d55181); --chart-6: light-dark(#008300, #008300);
+    --chart-7: light-dark(#6250d6, #9085e9); --chart-8: light-dark(#e34948, #e66767);
+    --chart-other: light-dark(#8a8d93, #7d828a);
+  }
 }
 
-.scaled-dashboard-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-}
-
-.scaled-dashboard-open {
-  position: absolute;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-  inset: 0;
-  padding: 0;
-}
-
-.scaled-dashboard-open:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
+/* ── A person's colour ─────────────────────────────────────────────────────
+   The closed palette a person chooses from (`person.colour`, `PERSON_COLOURS`
+   in @nessie/schemas): the same hue in every theme and both shells, because it
+   stands for one person wherever several appear side by side. Four are the
+   family logo's colours. Identity only, never a status
+   (docs/standards/person-settings.md). */
+:root {
+  --person-orange: #ff8a3d; --person-blue: #0266fa; --person-green: #06bc90;
+  --person-violet: #7c5cff; --person-pink: #ff2e8b; --person-sun: #fcc503;
 }
 
 /* A dashboard tile continues the coloured navigation cards: same box, same
@@ -1417,6 +1506,18 @@ html:has([data-phone-navigation-layout="single"]) body {
   min-width: 0;
 }
 
+/* When the shell draws the list column itself (navigation/native-stack.ts).
+   The page's copy stays mounted for its rows and the shell's presses, and is
+   laid out beside the window: `main` is the whole of what the WebView shows.
+   Not `.admin-shell >`: the help rail wraps the content region. */
+.resizable-sidebar.native-list-column {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -400px;
+  width: 320px;
+}
+
 /* Native-shell bottom clearance (home indicator / Android floating dock).
    The installed shells inject the values as custom properties on :root
    (`--nessie-native-bottom-overlay`; mobile/src/lib/webview-inject.ts), but
@@ -1445,7 +1546,13 @@ html:has([data-phone-navigation-layout="single"]) body {
    lives here, not in a `pb-*` utility: the unlayered rule above beats every
    layered Tailwind padding on this aside. */
 .admin-shell > aside.admin-sidebar-rail {
-  padding-bottom: calc(24px + var(--nessie-native-bottom-overlay, 0px) + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--admin-rail-bottom-gap, 24px) + var(--nessie-native-bottom-overlay, 0px) + env(safe-area-inset-bottom));
+}
+
+/* Native tablet chrome owns the account menu. The plus is the final control,
+   so it needs only the small edge gap, with the safe area still held clear. */
+.admin-sidebar-rail--native-toolbar {
+  --admin-rail-bottom-gap: 8px;
 }
 
 /* The pinned list column takes one clearance more than the surfaces above:
@@ -1523,17 +1630,12 @@ html:has([data-phone-navigation-layout="single"]) body {
 }
 
 .admin-frame.has-native-android-shell .admin-shell > aside.admin-sidebar-rail {
-  padding-bottom: calc(24px + var(--nessie-native-dock-clearance));
+  padding-bottom: calc(var(--admin-rail-bottom-gap, 24px) + var(--nessie-native-dock-clearance));
 }
 
 /* On an Android phone the contextual list is inside the navigation page, not
    a direct child of .admin-shell. Its own scroller clears the floating dock;
    Channels also clears the creation control standing above that dock. */
-.admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
-  padding-bottom: var(--nessie-native-dock-clearance);
-  scroll-padding-bottom: var(--nessie-native-dock-clearance);
-}
-
 .admin-frame.has-native-android-shell .phone-navigation-page--contextual .admin-sidebar-scroll {
   padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
   scroll-padding-bottom: calc(var(--nessie-native-dock-clearance) + var(--nessie-native-creation-clearance, 0px));
@@ -1717,7 +1819,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 .mobile-web-home-team {
   display: flex;
   min-width: 0;
-  max-width: 62%;
+  max-width: 100%;
   align-items: center;
   gap: 9px;
   border-radius: 22px;
@@ -1729,13 +1831,25 @@ html:has([data-phone-navigation-layout="single"]) body {
   transition: background-color 120ms ease;
 }
 
+.page-header-leading:has(.mobile-web-home-team) {
+  container: team-leading / inline-size;
+  flex-basis: 52%;
+  max-width: 52%;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.page-header-leading .mobile-web-home-team { width: 100%; }
+.mobile-web-home-team > svg { flex-shrink: 0; }
+@container team-leading (width < 77px) {
+  .mobile-web-home-team > svg { display: none; }
+}
+
 .mobile-web-home-team:hover,
 .mobile-web-home-team:focus-visible {
   background: color-mix(in srgb, var(--tx) 8%, transparent);
   outline: none;
 }
-
-
 
 /* ── Global top bar (Slack-style) ──────────────────────────────────────────
    Full-width chrome above the rail + content. On the desktop (Tauri) app it
@@ -1796,6 +1910,13 @@ html[data-desktop-platform='linux'] #root {
   right: 0;
   left: 0;
   height: var(--topbar-h);
+}
+
+/* The authenticated shell owns explicit drag regions in its top row. Keep
+   that whole stacking context above the route-independent frame drag layer
+   so the frame cannot swallow the announcement's link or close button. */
+.desktop-window-frame .admin-frame {
+  z-index: calc(var(--layer-stack) + 1);
 }
 
 .desktop-window-frame-controls {
@@ -1918,191 +2039,19 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .desktop-window-control--close {
-  background: #ff5f57;
+  background: var(--window-light-close);
 }
 
 .desktop-window-control--minimize {
-  background: #febc2e;
+  background: var(--window-light-minimize);
 }
 
 .desktop-window-control--maximize {
-  background: #28c840;
+  background: var(--window-light-zoom);
 }
 
 .desktop-window-controls--inactive .desktop-window-control {
   background: var(--desktop-window-control-inactive);
-}
-
-/* The green traffic light keeps its normal click-to-maximise behaviour. A
-   settled hover opens this native-only chooser, whose layout presets resize
-   the native Tauri window instead of imitating a browser panel. */
-.desktop-window-layout-popover {
-  width: 366px;
-  zoom: var(--desktop-window-layout-scale);
-  overflow: visible;
-  border: 1px solid color-mix(in srgb, var(--tx) 23%, transparent);
-  border-radius: 22px;
-  background:
-    linear-gradient(135deg, rgb(245 247 249 / 72%), rgb(166 172 181 / 48%)),
-    color-mix(in srgb, var(--panel) 74%, transparent);
-  box-shadow:
-    0 22px 54px rgb(20 24 28 / 28%),
-    inset 0 1px rgb(255 255 255 / 47%),
-    inset 0 -1px rgb(36 42 48 / 16%);
-  backdrop-filter: blur(26px) saturate(1.05);
-  -webkit-backdrop-filter: blur(26px) saturate(1.05);
-}
-
-.desktop-window-layout-popover::before {
-  position: absolute;
-  top: -8px;
-  left: 56px;
-  width: 15px;
-  height: 15px;
-  border-top: 1px solid color-mix(in srgb, var(--tx) 23%, transparent);
-  border-left: 1px solid color-mix(in srgb, var(--tx) 23%, transparent);
-  background: rgb(221 225 229 / 86%);
-  content: '';
-  transform: rotate(45deg);
-}
-
-.desktop-window-layout-content {
-  overflow: hidden;
-  border-radius: inherit;
-  padding: 21px 27px 15px;
-}
-
-.desktop-window-layout-section h2 {
-  margin: 0 0 14px;
-  color: color-mix(in srgb, var(--tx) 70%, transparent);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.desktop-window-layout-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.desktop-window-layout-option {
-  display: grid;
-  min-height: 57px;
-  place-items: center;
-  border-radius: 10px;
-  color: color-mix(in srgb, var(--tx) 86%, #15171a);
-  transition: background-color 120ms ease, transform 120ms ease;
-}
-
-.desktop-window-layout-option:hover,
-.desktop-window-layout-option:focus-visible {
-  background: rgb(255 255 255 / 23%);
-  outline: none;
-  transform: translateY(-1px);
-}
-
-.desktop-window-layout-glyph {
-  position: relative;
-  display: block;
-  width: 50px;
-  height: 38px;
-  overflow: hidden;
-  border: 3px solid currentColor;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 16%);
-}
-
-.desktop-window-layout-glyph > span {
-  position: absolute;
-  display: block;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.desktop-window-layout-glyph--left-half > span {
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 5px);
-}
-
-.desktop-window-layout-glyph--right-half > span {
-  top: 3px;
-  right: 3px;
-  bottom: 3px;
-  width: calc(50% - 5px);
-}
-
-.desktop-window-layout-glyph--top-half > span {
-  top: 3px;
-  right: 3px;
-  left: 3px;
-  height: calc(50% - 5px);
-}
-
-.desktop-window-layout-glyph--bottom-half > span {
-  right: 3px;
-  bottom: 3px;
-  left: 3px;
-  height: calc(50% - 5px);
-}
-
-.desktop-window-layout-glyph--fill > span {
-  inset: 3px;
-}
-
-.desktop-window-layout-glyph--left-third > span {
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(33.333% - 4px);
-}
-
-.desktop-window-layout-glyph--middle-third > span {
-  top: 3px;
-  bottom: 3px;
-  left: 33.333%;
-  width: calc(33.333% - 2px);
-}
-
-.desktop-window-layout-glyph--right-third > span {
-  top: 3px;
-  right: 3px;
-  bottom: 3px;
-  width: calc(33.333% - 4px);
-}
-
-.desktop-window-layout-divider {
-  height: 1px;
-  margin: 17px 0 19px;
-  background: color-mix(in srgb, var(--tx) 22%, transparent);
-}
-
-.desktop-window-layout-full-screen {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 7px 3px;
-  border-radius: 8px;
-  color: color-mix(in srgb, var(--tx) 92%, #190f1d);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-align: left;
-}
-
-.desktop-window-layout-full-screen > span:last-child {
-  font-size: 31px;
-  font-weight: 400;
-  line-height: 0.65;
-}
-
-.desktop-window-layout-full-screen:hover,
-.desktop-window-layout-full-screen:focus-visible {
-  background: rgb(255 255 255 / 23%);
-  outline: none;
 }
 
 .admin-topbar-spacer {
@@ -2200,7 +2149,7 @@ html[data-desktop-platform='linux'] #root {
   top: 50%;
   left: 10px;
   display: flex;
-  color: var(--tx3);
+  color: var(--tx2);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -2225,7 +2174,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .admin-topbar-search-input::placeholder {
-  color: var(--tx3);
+  color: var(--tx2);
 }
 
 .admin-topbar-search-input:focus {
@@ -2331,6 +2280,7 @@ html[data-desktop-platform='linux'] #root {
 .mobile-tabbar-item {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -2359,11 +2309,36 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .mobile-tabbar-label {
+  max-width: calc(100% - 8px);
+  overflow: hidden;
   font-size: 10px;
   line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mobile-tabbar-item.active .mobile-tabbar-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.mobile-tabbar-measure {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  display: flex;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mobile-tabbar-measure .mobile-tabbar-item {
+  flex: none;
+  min-width: 64px;
+  padding-inline: 8px;
+}
+
+.mobile-tabbar-measure .mobile-tabbar-label {
+  max-width: none;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -2621,7 +2596,30 @@ html[data-desktop-platform='linux'] #root {
    that find rows by it. The rules for that name further up this file were
    written for the menus being replaced, so every property they set is set
    again here, at a higher specificity. */
+.sidebar-menu,
+.admin-topbar-menu,
+.admin-account-menu,
+.frosted-menu-panel,
+.tab-navigation-menu,
+.tabbar-menu,
+.comms-message-menu,
+[role='menu'],
+[role='menubar'],
+[role='listbox'] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:is(.sidebar-menu, .admin-topbar-menu, .admin-account-menu, .frosted-menu-panel,
+  .tab-navigation-menu, .tabbar-menu, .comms-message-menu, [role='menu'], [role='menubar'], [role='listbox'])
+  :is(input, textarea, [contenteditable='true']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .sidebar-menu {
+  --menu-scrollbar-thumb: transparent;
   --menu-row: 32px;
   --menu-row-nested: 30px;
   --menu-lead: 20px;
@@ -2648,6 +2646,26 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx2);
   font-size: 14px;
   line-height: 1.25;
+  scrollbar-width: thin;
+  scrollbar-color: var(--menu-scrollbar-thumb) transparent;
+  transition: scrollbar-color var(--duration-fast) ease;
+}
+
+/* Keep the same gutter at rest: hiding a thumb must never move the menu rows.
+   The standard property covers Windows/Firefox; the pseudo-element covers
+   WebKit, including mobile WebViews. Hover alone does not keep it visible. */
+.sidebar-menu[data-scrollbar-visible='true'] {
+  --menu-scrollbar-thumb: var(--overlay-strong);
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+  background: var(--menu-scrollbar-thumb);
+}
+
+@media (forced-colors: active) {
+  .sidebar-menu[data-scrollbar-visible='true'] {
+    --menu-scrollbar-thumb: CanvasText;
+  }
 }
 
 /* The Documents tree stands inside its Finder pane, which is a panel of its
@@ -2723,14 +2741,25 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .sidebar-menu-header-label {
+  text-transform: uppercase;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.sidebar-menu-header-count,
+.sidebar-menu-header-unread {
+  margin-left: auto;
+  letter-spacing: normal;
+}
+
 .sidebar-menu-header-icon ~ .sidebar-menu-chevron {
   margin-left: auto;
+}
+
+.sidebar-menu-header-unread + .sidebar-menu-chevron {
+  margin-left: 0;
 }
 
 .sidebar-menu-header-icon[data-icon='star'] {
@@ -2817,6 +2846,13 @@ html[data-desktop-platform='linux'] #root {
 .sidebar-menu-list[data-level='0'] > .sidebar-menu-node > .sidebar-menu-collapse
   > .sidebar-menu-collapse-inner > .sidebar-menu-children {
   margin-left: var(--menu-indent);
+}
+
+/* Folds place their chevron after the list's reserved disclosure column.
+   Keep their guide one pixel right of that chevron's centre, like row branches. */
+.sidebar-menu-node[data-indent-fold='true'] {
+  --menu-indent: calc(var(--row-pad) + var(--slot-room) + 6px);
+  --menu-indent-nested: calc(var(--row-pad) + var(--slot-room) + 6px);
 }
 
 /* A list under a chevron opens and closes by its height. The grid's one row
@@ -2934,6 +2970,18 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx);
 }
 
+/* Classic's observed reference uses a pale selected row and dark plum ink.
+   Keep the full fill local to Classic; focus owns its neutral row palette. */
+:where([data-theme="nebula"]) .sidebar-menu-row[data-menu-state='current']:not(
+  :where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)
+) {
+  --tx: var(--ink);
+  --tx2: var(--ink);
+  --tx3: var(--ink);
+  background: var(--sb-active);
+  color: var(--tx);
+}
+
 .sidebar-menu-row[data-disabled='true'] {
   opacity: 0.6;
 }
@@ -3019,6 +3067,20 @@ html[data-desktop-platform='linux'] #root {
   max-height: 100%;
 }
 
+/* A lifecycle stage's colour: one tone per CRM stage key, never per translated
+   label (facades/comms/lifecycle-stage.ts), shared by the Clients
+   menu's stage icons and the Inbox rows' stage pills. */
+[data-stage-tone='info'] { --stage-text: var(--info-text); --stage-soft: var(--info-soft); }
+[data-stage-tone='success'] { --stage-text: var(--success-text); --stage-soft: var(--success-soft); }
+[data-stage-tone='warning'] { --stage-text: var(--warning-text); --stage-soft: var(--warning-soft); }
+[data-stage-tone='violet'] {
+  --stage-text: var(--thinking);
+  --stage-soft: color-mix(in srgb, var(--thinking) 14%, transparent);
+}
+[data-stage-tone='neutral'] { --stage-text: var(--tx3); --stage-soft: var(--overlay); }
+.clients-lifecycle-icon { display: flex; width: 100%; height: 100%; color: var(--stage-text); }
+.clients-lifecycle-icon > svg { width: 100%; height: 100%; }
+
 .sidebar-menu-label {
   display: flex;
   min-width: 0;
@@ -3028,10 +3090,23 @@ html[data-desktop-platform='linux'] #root {
   overflow: hidden;
 }
 
-.sidebar-menu-hint {
+/*
+ * The label wins the row: it keeps its full width (up to the row's) and a long
+ * hint, such as Shared with a long team name, takes what is left.
+ */
+.sidebar-menu-label:has(> .sidebar-menu-hint) > .truncate {
+  max-width: 100%;
   flex-shrink: 0;
+}
+
+.sidebar-menu-hint {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
   color: var(--tx3);
   font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-menu-count {
@@ -3099,6 +3174,41 @@ html[data-desktop-platform='linux'] #root {
 .sidebar-menu-control:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.sidebar-menu-sortable {
+  position: relative;
+}
+
+.sidebar-menu-sortable[data-dragging='true'] {
+  z-index: 1;
+  background: var(--sb);
+  opacity: 0.8;
+}
+
+.sidebar-menu-drag-handle {
+  min-width: 28px;
+  height: var(--menu-row);
+  cursor: grab;
+  touch-action: none;
+}
+
+.touch-sidebar .sidebar-menu-drag-handle {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+
+.sidebar-menu-drag-handle:active {
+  cursor: grabbing;
+}
+
+@media (pointer: coarse) {
+  .sidebar-menu-drag-handle {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
 }
 
 .sidebar-menu-star[aria-pressed='true'] {
@@ -3174,6 +3284,13 @@ html[data-desktop-platform='linux'] #root {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* Text-only recovery actions need a link foreground on Classic's plum. */
+:where([data-theme="nebula"]) .sidebar-menu-retry:not(
+  :where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)
+) {
+  color: var(--lnk);
 }
 
 .sidebar-menu-retry:hover {
@@ -3371,9 +3488,8 @@ html[data-desktop-platform='linux'] #root {
   color: #c8c8c8;
 }
 
-/* The rail's creation control intentionally has no label: its compact
-   plus-button placement mirrors the native phone action and keeps it directly
-   above the account avatar, where it remains available from every team. */
+/* The rail's creation control intentionally has no label. It sits above the
+   account avatar, or at the foot of the rail when native chrome owns identity. */
 .admin-rail-create-trigger {
   display: flex;
   width: 40px;
@@ -3388,6 +3504,10 @@ html[data-desktop-platform='linux'] #root {
   cursor: pointer;
   font-size: 21px;
   transition: background 120ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.admin-sidebar-rail--native-toolbar .admin-rail-create-trigger {
+  margin-bottom: 0;
 }
 
 .admin-rail-create-trigger:hover,
@@ -3582,17 +3702,35 @@ html[data-desktop-platform='linux'] #root {
   font-size: 12px;
 }
 
+.tabbar-xs {
+  padding: 2px;
+}
+
+.tabbar-xs .tabbar-indicator {
+  top: 2px;
+  bottom: 2px;
+}
+
+.tabbar-xs .tabbar-item {
+  height: 18px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .tabbar-md .tabbar-item {
   height: 32px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
-/* A board settings strip sits above a scrollable work editor. It opts into
-   this shared larger target rather than creating a second tab treatment. */
-.tabbar-touch .tabbar-item,
-.tabbar-trigger-touch {
-  min-height: 44px;
+@media (pointer: coarse) {
+  .tabbar:not(.tabbar-xs) .tabbar-item,
+  .tabbar-trigger:not(.tabbar-trigger-xs),
+  .tabbar-touch .tabbar-item,
+  .tabbar-trigger-touch {
+    min-height: 48px;
+  }
 }
 
 .tabbar-count {
@@ -3623,6 +3761,305 @@ html[data-desktop-platform='linux'] #root {
    a sliver. The block size belongs to the strip, never to the leftover space. */
 .tabbar-shell-full {
   width: 100%;
+}
+
+.admin-section-links {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.settings-panel-content {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 48px) 32px;
+  container-type: inline-size;
+}
+
+.settings-page > header h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.admin-content-screen-header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.admin-content-page-body {
+  min-width: 0;
+}
+
+.admin-content-page-stack {
+  min-width: 0;
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.admin-content-page-body > :not(.settings-panel-content, .page-arrival) {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+/* A screen arrives once (components/shared/PageArrival.tsx): the body is laid
+   out while its first reads are in flight but not painted, so nothing in it
+   moves as they land. The wrapper adds no box of its own to the column. */
+.page-arrival {
+  position: relative;
+  min-width: 0;
+}
+
+.page-arrival:is([data-arrival='deciding'], [data-arrival='holding']) > .page-arrival-content {
+  visibility: hidden;
+}
+
+/* Rendered only once a wait is long enough to notice (PLACEHOLDER_DELAY_MS),
+   so a fast screen goes from empty straight to its content. */
+.page-arrival-placeholder {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  pointer-events: none;
+  animation: page-arrival-placeholder 160ms ease-out;
+}
+
+/* Taking over from a placeholder already in view: no fade, no gap. */
+.page-arrival[data-continues='true'] > .page-arrival-placeholder {
+  animation: none;
+}
+
+:is(.admin-content-page-body, .settings-page) .page-arrival-placeholder {
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: var(--admin-content-pad);
+}
+
+.page-arrival[data-arrival='revealed'] > .page-arrival-content {
+  animation: page-arrival-reveal 160ms ease-out;
+}
+
+@keyframes page-arrival-placeholder {
+  from { opacity: 0; }
+}
+
+@keyframes page-arrival-reveal {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-arrival-placeholder,
+  .page-arrival[data-arrival='revealed'] > .page-arrival-content {
+    animation: none;
+  }
+}
+
+.admin-content-page-footer > .admin-content-page-stack {
+  padding-top: 0;
+}
+
+.admin-content-screen-header > div:not([aria-hidden="true"]) {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.settings-content-stack {
+  display: grid;
+  gap: 32px;
+}
+
+.settings-group {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-group-heading h2 {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.settings-group-heading p,
+.settings-row-description {
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.settings-group-heading p {
+  margin-top: 4px;
+}
+
+.settings-group-rows {
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 0;
+}
+
+.settings-row {
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 20px;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--sep);
+}
+
+.settings-row-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-row-title {
+  color: var(--tx);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+
+.settings-row-description {
+  margin-top: 4px;
+}
+
+.settings-row-control {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.settings-row-icon-action,
+.settings-choice-button {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  color: var(--tx2);
+}
+
+.settings-group-inset,
+.settings-group-feedback {
+  padding: 16px 20px;
+}
+
+.settings-group-feedback:empty {
+  display: none;
+}
+
+.admin-content-page-body .admin-section-heading,
+.admin-content-settings .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.form-field-label {
+  color: var(--tx2);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.admin-form-surface {
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.admin-content-page-body .settings-group-rows,
+.admin-content-settings .settings-group-rows {
+  border-radius: 14px;
+}
+
+.record-list-frame {
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.settings-row-icon-action:hover,
+.settings-choice-button:hover {
+  background: var(--main-hover);
+  color: var(--tx);
+}
+
+.settings-choice-button.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--tx);
+}
+
+@container (max-width: 620px) {
+  .settings-row:not(.settings-row-compact-action) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .settings-row:not(.settings-row-compact-action) .settings-row-control {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 639px) {
+  .settings-panel-content {
+    padding: 8px 0 24px;
+  }
+
+  .admin-content-settings .settings-panel-content,
+  .admin-content-page-body .settings-panel-content {
+    padding-inline: 16px;
+  }
+
+  .settings-content-stack {
+    gap: 24px;
+  }
+
+  .settings-row {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .settings-group-inset,
+  .settings-group-feedback {
+    padding: 14px 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .settings-row-icon-action,
+  .settings-choice-button {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 /* Below the width its labels need, the strip is a dropdown naming the current
@@ -3660,6 +4097,11 @@ html[data-desktop-platform='linux'] #root {
    so swapping one for the other never reflows the row around it. */
 .tabbar-trigger-sm {
   height: 32px;
+  font-size: 12px;
+}
+
+.tabbar-trigger-xs {
+  height: 22px;
   font-size: 12px;
 }
 
@@ -3742,6 +4184,35 @@ html[data-desktop-platform='linux'] #root {
   opacity: 0.55;
 }
 
+.tabbar-item[data-tone='danger'],
+.tabbar-trigger[data-tone='danger'],
+.tabbar-option[data-tone='danger'] {
+  color: var(--danger-text);
+}
+
+.tabbar-indicator[data-tone='danger'] {
+  background: var(--danger-soft);
+  box-shadow: 0 1px 2px var(--scrim-weak), 0 0 0 1px var(--danger-border);
+}
+
+.tabbar-item[data-tone='primary'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'] {
+  color: var(--accent);
+}
+
+.tabbar-item[data-tone='primary'][aria-selected='true'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'][aria-selected='true'] {
+  color: var(--on-accent);
+}
+
+.tabbar-indicator[data-tone='primary'],
+.tabbar-trigger[data-tone='primary'],
+.tabbar-option[data-tone='primary'][aria-selected='true'] {
+  background: var(--accent);
+}
+
 .tabbar-option-label {
   min-width: 0;
   flex: 1 1 auto;
@@ -3750,25 +4221,12 @@ html[data-desktop-platform='linux'] #root {
   text-overflow: ellipsis;
 }
 
-/* Agents list table: zebra striping over the row-hover highlight. The `:hover`
-   rule follows both stripe rules at equal specificity so it always wins for the
-   hovered row; all three reference theme tokens so every theme picks them up. */
-/* Zebra striping, hover and focus for every dense data table in the admin.
-   `.agents-table` is the original name; `.admin-table` is the generic alias so
-   a new table reuses these rules instead of forking a look-alike. */
+/* One quiet row treatment for the shared data tables. `.agents-table` is the
+   legacy alias for `.admin-table`, so neither gets a separate visual system. */
 .agents-table tbody tr,
 .admin-table tbody tr {
   transition: background var(--duration-fast) var(--easing-standard);
-}
-
-.agents-table tbody tr:nth-child(odd),
-.admin-table tbody tr:nth-child(odd) {
-  background: var(--panel);
-}
-
-.agents-table tbody tr:nth-child(even),
-.admin-table tbody tr:nth-child(even) {
-  background: var(--overlay);
+  background: transparent;
 }
 
 .agents-table tbody tr:hover,
@@ -3780,6 +4238,25 @@ html[data-desktop-platform='linux'] #root {
 .admin-table tbody tr:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+.agents-table thead tr,
+.admin-table thead tr {
+  height: 40px;
+}
+
+.agents-table thead th,
+.admin-table thead th {
+  height: 40px;
+  padding-block: 0;
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx2);
+}
+
+.agents-table tbody td,
+.admin-table tbody td {
+  height: 56px;
+  border-bottom: 1px solid var(--sep);
 }
 
 /* The reply panel leaves as a layout move rather than a fade: it is the
@@ -3831,27 +4308,29 @@ html[data-desktop-platform='linux'] #root {
 .admin-compose {
   --compose-line: 42px;
   /* What the microphone and Send pair covers at the right of the bottom line:
-     the collapsed editor keeps its text out of it, and so does the toolbar. */
-  --compose-send-clearance: 96px;
+     the collapsed editor keeps its text out of it, and so does the toolbar.
+     Text actions can publish the measured width; the unmeasured default is
+     the same 72px slot plus its 24px inset and gap. */
+  --compose-send-clearance: calc(var(--compose-send-width, 72px) + 24px);
   position: relative;
   border: 1px solid var(--sep);
   border-radius: 8px;
   background: var(--main-hover);
 }
 
+.kb-reader,
+.kb-editor-body {
+  container-type: inline-size;
+}
+
 .kb-document-title {
   font-family: var(--font-family-document-title);
-  font-size: 3rem;
+  font-size: clamp(1.5rem, 8cqi, 4rem);
   font-weight: 400;
   letter-spacing: -0.035em;
   line-height: 1.25;
   color: var(--tx);
-}
-
-@media (min-width: 640px) {
-  .kb-document-title {
-    font-size: 4rem;
-  }
+  overflow-wrap: anywhere;
 }
 
 /* The toolbar is a size container so what it carries can depend on the room
@@ -3892,104 +4371,6 @@ html[data-desktop-platform='linux'] #root {
 /* The dictation control shares the composer’s bottom line. Recording replaces
    only the microphone affordance, keeping the draft and Send exactly where a
    person left them. The wave is decorative; the live label carries the state. */
-.voice-dictation-control,
-.voice-dictation-active {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.voice-dictation-control {
-  position: relative;
-}
-
-.voice-dictation-button {
-  display: inline-flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 999px;
-  background: var(--overlay);
-  color: var(--tx);
-}
-
-.voice-dictation-button:hover:not(:disabled) {
-  background: var(--overlay-strong);
-}
-
-.voice-dictation-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.voice-dictation-button svg {
-  width: 17px;
-  height: 17px;
-}
-
-.voice-dictation-wave {
-  display: flex;
-  width: min(21vw, 168px);
-  align-items: center;
-  gap: 2px;
-}
-
-.voice-dictation-wave span {
-  width: 2px;
-  height: calc(7px + (var(--voice-level, 0) * 17px));
-  border-radius: 999px;
-  background: var(--tx2);
-  /* Silence must still read as an active recording; live amplitude expands
-     this baseline rather than collapsing the waveform to an empty strip. */
-  transform: scaleY(calc(0.6 + (var(--voice-level, 0) * 0.4)));
-  transform-origin: center;
-  transition: transform 80ms linear, height 80ms linear;
-}
-
-.voice-dictation-wave span:nth-child(3n) { height: 25px; }
-.voice-dictation-wave span:nth-child(4n) { height: 12px; }
-
-.voice-dictation-stop {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.voice-dictation-spinner {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--tx3);
-  border-top-color: var(--tx);
-  border-radius: 999px;
-  animation: voice-dictation-spin 720ms linear infinite;
-}
-
-.voice-dictation-error {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 6px);
-  width: max-content;
-  max-width: min(22rem, 80vw);
-  border: 1px solid var(--danger-text);
-  border-radius: 6px;
-  background: var(--panel);
-  padding: 6px 8px;
-  color: var(--danger-text);
-  font-size: 0.75rem;
-  z-index: 2;
-}
-
-@keyframes voice-dictation-spin { to { transform: rotate(360deg); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .voice-dictation-wave span,
-  .voice-dictation-spinner { animation: none; transition: none; }
-}
-
 /* The emoji button sits at the left of the toolbar, but its popover is
    anchored to the composer itself so it stays inside narrow hosts instead of
    overflowing like the right-aligned message-reaction picker. Those narrow
@@ -4056,9 +4437,9 @@ html[data-desktop-platform='linux'] #root {
     padding: 0;
   }
 
-  /* Clients uses a text-labelled Send control; the shared 34px icon frame
-     applies only to icon composers. Keep its visible label inside the button. */
-  .admin-compose-send.comms-compose-send {
+  /* Text-labelled Send and Retry controls keep their full translated label. */
+  .admin-compose-send.comms-compose-send,
+  .admin-compose-send.admin-compose-send-text {
     width: auto;
     padding: 0 12px;
     white-space: nowrap;
@@ -4084,13 +4465,31 @@ html[data-desktop-platform='linux'] #root {
     padding 160ms ease;
 }
 
+/* Safari zooms into focused text below 16px. Keep that floor on touch
+   devices so opening the keyboard preserves the page scale. */
+@media (any-pointer: coarse) {
+  .mention-editor {
+    font-size: max(16px, 1rem);
+  }
+}
+
 /* Collapsed: one line of text, optically centred in the composer's own bottom
    line, with room kept clear on the right for the microphone and Send pair. */
 .admin-compose[data-expanded='false'] .mention-editor {
   min-height: var(--compose-line);
   max-height: var(--compose-line);
-  padding: calc((var(--compose-line) - 1.25rem) / 2) var(--compose-send-clearance)
-    calc((var(--compose-line) - 1.25rem) / 2) 16px;
+  padding: calc((var(--compose-line) - 1lh) / 2) var(--compose-send-clearance)
+    calc((var(--compose-line) - 1lh) / 2) 16px;
+}
+
+/* The thought-process dialog's composer is the editor and Send alone. No
+   toolbar unfolds under it, so focus never opens it, and as text grows past
+   one line it keeps Send's clearance instead of handing that line to a bar. */
+.admin-compose-bare .mention-editor,
+.admin-compose-bare[data-expanded='false'] .mention-editor {
+  min-height: var(--compose-line);
+  padding: calc((var(--compose-line) - 1lh) / 2) var(--compose-send-clearance)
+    calc((var(--compose-line) - 1lh) / 2) 16px;
 }
 
 /* A person's live executor lease, beside Run on executor
@@ -4100,6 +4499,9 @@ html[data-desktop-platform='linux'] #root {
    on Run on executor, and the launcher dialog carries the lease and its End. */
 .admin-compose-actions {
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 .admin-compose-actions > :not(.admin-compose-lease) {
@@ -4203,6 +4605,16 @@ html[data-desktop-platform='linux'] #root {
   pointer-events: none;
 }
 
+/* At rest the composer is one line, so is its hint: a placeholder longer than
+   the line ends in an ellipsis rather than wrapping under the one-line editor,
+   where its second line was cut through. Opened, it wraps in full. */
+.admin-compose[data-expanded='false'] .mention-editor.is-empty::before {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reaction-pill {
   display: inline-flex;
   align-items: center;
@@ -4277,12 +4689,12 @@ button.reaction-pill-active:focus-visible {
   display: inline;
   border: 0;
   border-radius: 3px;
-  background: var(--accent-soft);
-  color: var(--thinking);
+  background: color-mix(in srgb, var(--tx) 10%, transparent);
+  color: var(--tx);
   font: inherit;
   line-height: inherit;
   padding: 1px 4px;
-  font-weight: 500;
+  font-weight: 600;
   user-select: all;
 }
 
@@ -4296,9 +4708,12 @@ button.reaction-pill-active:focus-visible {
 
 .mention-tag-link:hover,
 .mention-tag-link:focus-visible {
-  background: var(--accent-soft);
-  color: var(--thinking);
-  outline: none;
+  text-decoration: underline;
+}
+
+.mention-tag-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
 }
 
 .admin-compose select {
@@ -4344,6 +4759,11 @@ button.reaction-pill-active:focus-visible {
   background: var(--panel);
 }
 
+.admin-content-page-body .admin-card,
+.admin-content-settings .admin-card {
+  border-radius: 14px;
+}
+
 /* The `tone="attention"` card, for a block waiting on the person reading it.
    It has to be a class rather than a utility on the call site for the reason
    the note above gives: `.admin-card` is unlayered, so `admin-card
@@ -4355,9 +4775,17 @@ button.reaction-pill-active:focus-visible {
   border-color: var(--accent);
 }
 
-/* Structured messages are compact sheets inside the chat stream, rather than
-   miniature settings forms. `--panel` is the semantic paper surface: it is
-   white in light themes and remains legible in dark/high-contrast themes. */
+/* Cards keep a light reading surface inside every conversation theme. Empty
+   or unauthorized presenters must not leave a visible box in the transcript. */
+.chat-surface-part:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  background-color: var(--panel);
+  color: var(--tx);
+  border-radius: var(--radius-lg);
+}
+.chat-surface-part:empty { display: none; }
+
 .chat-card {
   max-width: 42rem;
   margin-top: 8px;
@@ -4370,289 +4798,6 @@ button.reaction-pill-active:focus-visible {
   line-height: 1.4;
 }
 
-.agent-card-header,
-.agent-card-title-row,
-.agent-card-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.agent-card-header {
-  align-items: flex-start;
-}
-
-.agent-card-title-row {
-  min-width: 0;
-}
-
-.agent-card-title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--tx);
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.agent-card-subtitle {
-  margin: 1px 0 0;
-  color: var(--tx3);
-  font-size: 11px;
-}
-
-.agent-card-body,
-.agent-card-footer,
-.agent-card-error,
-.agent-card-notice {
-  margin-top: 10px;
-}
-
-/* The agent's covering note, carried inside the card so a decision arrives as
-   one message. It reads as speech rather than card chrome — primary text
-   colour, ruled off from the header it introduces. */
-.agent-card-prose {
-  margin-bottom: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--sep);
-  color: var(--tx);
-  font-size: 12px;
-}
-
-.agent-card-footer {
-  flex-wrap: wrap;
-}
-
-.agent-card-blocks {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.agent-card-text,
-.agent-card-fields,
-.agent-card-link,
-.agent-card-value-row > span:last-child {
-  color: var(--tx2);
-}
-
-.agent-card-text {
-  font-size: 12px;
-}
-
-.agent-card-fields {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 3px 12px;
-  margin: 0;
-  font-size: 12px;
-}
-
-.agent-card-fields dt,
-.agent-card-value-row > span:first-child,
-.agent-card-input-field > span:first-child {
-  color: var(--tx3);
-  font-size: 11px;
-}
-
-.agent-card-fields dd {
-  margin: 0;
-  color: var(--tx);
-}
-
-.agent-card-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-}
-
-.agent-card-chips-label {
-  color: var(--tx3);
-  font-size: 11px;
-}
-
-.agent-card-chips ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.agent-card-chips li {
-  padding: 2px 7px;
-  border: 1px solid var(--sep);
-  border-radius: 999px;
-  background: var(--overlay-weak);
-  color: var(--tx2);
-  font-size: 11px;
-  line-height: 15px;
-}
-
-/* Closed by default: the marker is the whole affordance, so it has to read as
-   a control at 11px rather than as another line of body text. */
-.agent-card-details > summary {
-  width: fit-content;
-  color: var(--tx3);
-  font-size: 11px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.agent-card-details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.agent-card-details > summary::before {
-  display: inline-block;
-  margin-right: 5px;
-  content: "\25B8";
-  transition: transform 120ms ease;
-}
-
-.agent-card-details[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.agent-card-details > summary:hover {
-  color: var(--tx2);
-}
-
-.agent-card-details-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  padding-left: 12px;
-  border-left: 1px solid var(--sep);
-}
-
-.agent-card-link {
-  width: fit-content;
-  font-size: 12px;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 2px;
-}
-
-.agent-card-input-field,
-.agent-card-value-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3px;
-}
-
-.agent-card-control {
-  width: 100%;
-  min-height: 30px;
-  border: 1px solid var(--sep);
-  border-radius: var(--radius-sm);
-  background: var(--overlay-weak);
-  padding: 4px 7px;
-  color: var(--tx);
-  font-size: 12px;
-  line-height: 18px;
-  outline: none;
-}
-
-.agent-card-control::placeholder {
-  color: var(--tx3);
-}
-
-.agent-card-control:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-}
-
-.agent-card-control:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.agent-card-textarea {
-  min-height: 66px;
-  resize: vertical;
-}
-
-.agent-card-checkbox-field {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-}
-
-.agent-card-checkbox-field > span {
-  grid-column: 2;
-  grid-row: 1;
-}
-
-.agent-card-checkbox-field > input {
-  grid-column: 1;
-  grid-row: 1;
-  margin: 0;
-}
-
-.agent-card-help {
-  color: var(--tx3);
-  font-size: 11px;
-}
-
-.agent-card-notice {
-  border-top: 1px solid var(--sep);
-  padding-top: 8px;
-  color: var(--tx3);
-  font-size: 11px;
-}
-
-.agent-card-notice p {
-  margin: 3px 0 0;
-}
-
-.agent-card-notice p:first-child {
-  margin-top: 0;
-  color: var(--tx2);
-  font-weight: var(--font-weight-medium);
-}
-
-.gmail-draft-card .gmail-draft-subject {
-  margin-top: 8px;
-  color: var(--tx);
-  font-size: 13px;
-  font-weight: var(--font-weight-semibold);
-}
-
-/* A draft's body is content in the sheet, not another boxed card. */
-.gmail-draft-card .gmail-draft-body {
-  margin-top: 6px;
-  border-top: 1px solid var(--sep);
-  padding-top: 7px;
-  color: var(--tx2);
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.gmail-draft-card .gmail-draft-attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-@media (min-width: 36rem) {
-  .agent-card-input-field:not(.agent-card-checkbox-field),
-  .agent-card-value-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .agent-card-input-field:has(.agent-card-textarea) {
-    align-items: start;
-  }
-}
-
 .admin-input {
   width: 100%;
   border: 1px solid var(--sep);
@@ -4660,7 +4805,16 @@ button.reaction-pill-active:focus-visible {
   background: var(--panel);
   color: var(--tx);
   outline: none;
-  padding: 10px 12px;
+  min-height: 36px;
+  padding: 8px 12px;
+  line-height: 20px;
+}
+
+input.admin-input:not([type='color']),
+select.admin-input {
+  box-sizing: border-box;
+  height: 36px;
+  padding-block: 0;
 }
 
 /* A control a screen draws itself into the header's action row — a `custom`
@@ -4709,8 +4863,12 @@ button.reaction-pill-active:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 13px;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   transition: opacity 120ms ease;
 }
@@ -4763,13 +4921,29 @@ button.reaction-pill-active:focus-visible {
    button align in one row. */
 .admin-input.admin-input-compact,
 .admin-button.admin-button-compact {
-  padding: 5px 10px;
-  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 14px;
   line-height: 18px;
 }
 
 .admin-input.admin-input-compact {
   width: auto;
+  min-height: 32px;
+}
+
+input.admin-input.admin-input-compact:not([type='color']),
+select.admin-input.admin-input-compact {
+  box-sizing: border-box;
+  height: 32px;
+  padding-block: 0;
+}
+
+.admin-button.admin-button-compact {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
 }
 
 /* The swatch half of `ColourField`. A native `<input type="color">` paints its
@@ -4810,10 +4984,59 @@ button.reaction-pill-active:focus-visible {
   border: 1px solid transparent;
 }
 
+/* Shared controls keep the same visual language on touch devices, with a
+   target large enough to activate without overlapping adjacent controls. */
+@media (pointer: coarse) {
+  input.admin-input:not([type='color']),
+  input.admin-input.admin-input-compact:not([type='color']),
+  select.admin-input,
+  select.admin-input.admin-input-compact {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .admin-table-frame {
+    --table-row-open-target: 44px;
+  }
+
+  .admin-table-row-open {
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-button,
+  .admin-button.admin-button-compact,
+  .admin-dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .admin-button,
+  .admin-button.admin-button-compact {
+    height: auto;
+  }
+}
+
 /* Destructive action. Only the text is tinted — these sit next to ordinary
    secondary buttons and a filled red would over-weight the row. */
 .admin-button.admin-button-danger {
   color: var(--danger-text);
+}
+
+/* The second tier: an action that matters more than its secondary neighbours
+   but is not the screen's one primary — the Outbox's Send back to agent. The
+   accent tints the ground and the border; the text mixes the accent with the
+   theme's own text colour so it reads on light and dark grounds alike. */
+.admin-button.admin-button-tinted {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 72%, var(--tx));
+}
+
+.admin-button.admin-button-tinted:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 1;
 }
 
 /* A danger-tone header action tints only its icon on hover. */
@@ -4859,6 +5082,16 @@ button.reaction-pill-active:focus-visible {
   font-size: var(--page-header-action-font-size);
 }
 
+.tab-navigation-menu {
+  border-radius: var(--radius-lg);
+}
+
+.tab-navigation-menu .admin-page-menu-row {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
+}
+
 /* Knowledge's New menu uses the same compact rhythm as the Channels menu. */
 .admin-page-menu-row-sidebar {
   min-height: 32px;
@@ -4884,7 +5117,7 @@ button.reaction-pill-active:focus-visible {
 .admin-page-action-selected {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary {
@@ -4917,7 +5150,7 @@ button.reaction-pill-active:focus-visible {
 .admin-page-action-selected:focus-visible:not(:disabled) {
   border-color: var(--accent-strong);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary:hover:not(:disabled),
@@ -4932,11 +5165,40 @@ button.reaction-pill-active:focus-visible {
   font-family: var(--font-family-mono);
 }
 
+/* The Markdown file editor fills the inset dialog; only its source scrolls.
+   Keep this beside the input rules, whose unlayered min-height/font reset
+   overrides Tailwind utilities on a textarea. */
+.admin-input.admin-markdown-file-source {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  resize: none;
+  line-height: 1.6;
+}
+
 /* The Agent Designer's own messages need their foreground paired with the
    accent background even when the theme's page text is nearly black. */
 .designer-user-message {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* The Markdown surface below paints its own text colour, so inside the accent
+   bubble it has to take the bubble's foreground back, or Black & White draws
+   near-black text on a black bubble. */
+.designer-user-message .admin-message-markdown,
+.designer-user-message .admin-message-markdown a,
+.designer-user-message .admin-message-markdown blockquote {
+  color: inherit;
+}
+
+/* A designer conversation is a chat column, not a page: on a wide screen its
+   header, thread and composer share one centred 48rem measure so a reply never
+   sits a screen-width away from the message it answers. The gutter grows
+   instead of the content, so the bars' rules and the thread's scrollbar still
+   run edge to edge; in the narrow side-panel dock it is the plain 1rem edge. */
+.designer-chat-gutter {
+  padding-inline: max(1rem, calc((100% - 48rem) / 2));
 }
 
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */
@@ -4946,6 +5208,10 @@ button.reaction-pill-active:focus-visible {
   font-size: 0.875rem;
   line-height: 1.5rem;
   overflow-wrap: anywhere;
+}
+
+.shared-document-text .admin-message-markdown {
+  font-size: 1rem;
 }
 
 .admin-message-markdown > :first-child {
@@ -4959,6 +5225,25 @@ button.reaction-pill-active:focus-visible {
 .admin-message-markdown p {
   margin: 0.2rem 0;
   white-space: pre-wrap;
+}
+
+/* The unlayered button font reset otherwise inherits sup's zero line height. */
+.admin-report-citation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+  min-width: 1ch;
+  line-height: 1.5;
+}
+
+.admin-report-citation:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .admin-report-citation { min-height: 44px; min-width: 44px; }
 }
 
 .admin-message-markdown h1,
@@ -5103,6 +5388,13 @@ button.reaction-pill-active:focus-visible {
   min-width: 0;
 }
 
+.admin-table-frame {
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
 .admin-expandable-table__viewport {
   height: 100%;
   width: 100%;
@@ -5133,6 +5425,53 @@ button.reaction-pill-active:focus-visible {
 
 .admin-expandable-table__viewport > table[data-layout='fixed'] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
   min-width: 0;
+}
+
+/* `DataTable stackBelowSm`: below `sm` a row is a block of its cells, one
+   under another, each with its column's heading (drawn by the component), and
+   rows are parted by the table's own rule rather than framed again — no box
+   in a box. The headings row stays for assistive technology only. Written
+   here because the row and cell rules above are unlayered and would outrank
+   any utility at the call site. */
+@media (max-width: 639px) {
+  .admin-expandable-table__viewport > table[data-stack='sm'],
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  /* Responsive columns folded into the name cell still stay hidden. */
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr > td.hidden {
+    display: none;
+  }
 }
 
 .admin-table-expand-button {
@@ -5382,6 +5721,14 @@ button.reaction-pill-active:focus-visible {
   background: currentColor;
 }
 
+/* Pause: two bars on the same 8px mark as Stop's square. */
+.admin-run-pause-glyph {
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid currentColor;
+  border-left: 3px solid currentColor;
+}
+
 .admin-run-stop-button:not([aria-disabled="true"]):hover .admin-run-stop-frame {
   border-color: var(--border-strong);
   background: var(--overlay);
@@ -5420,18 +5767,15 @@ button.reaction-pill-active:focus-visible {
     user-select: none;
   }
 
-  /* The left navigation menu is a list of tap targets on touch — nothing in it
-     should ever enter text-selection or fire the iOS touch callout on long
-     press. user-select inherits, so this one rule on the container covers every
-     row type (section headers, channels, DMs, project tiles). */
-  .admin-sidebar-nav {
+  .finder-rows {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
   }
 
   .admin-chat-surface :is(input, textarea, [contenteditable='true']),
-  .admin-chat-feed :is(input, textarea, [contenteditable='true']) {
+  .admin-chat-feed :is(input, textarea, [contenteditable='true']),
+  .finder-rows :is(input, textarea, [contenteditable='true']) {
     -webkit-user-select: text;
     user-select: text;
   }
@@ -5441,10 +5785,24 @@ button.reaction-pill-active:focus-visible {
   }
 
   .admin-msg-row[data-actions-open="true"] .admin-msg-actions {
-    position: absolute;
-    right: 12px;
-    bottom: 2px;
-    margin-top: 0;
+    position: static;
+    /* Use the full row before compressing touch targets. */
+    max-width: var(--action-row-width, 100%);
+    margin-left: var(--action-offset, 0px);
+    margin-top: 6px;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-actions > * {
+    min-width: 0;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-actions [data-emoji-picker-open] {
+    flex: 0 1 44px;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-action-button,
+  .admin-msg-row[data-actions-open="true"] .admin-msg-action-button svg {
+    max-width: 100%;
   }
 }
 
@@ -5474,9 +5832,10 @@ button.reaction-pill-active:focus-visible {
   }
 }
 
-/* sp-messaging slice: transient highlight when jumping to a search result. */
+/* The exact message reached from an alert, push or search stays visible for five seconds. */
 .admin-msg-highlight {
-  animation: admin-msg-flash 1.6s ease-out;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* A visible, keyboard-safe confirmation for an assistant-guided UI change. */
@@ -5490,15 +5849,6 @@ button.reaction-pill-active:focus-visible {
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-@keyframes admin-msg-flash {
-  0% {
-    background: var(--accent-soft);
-  }
-  100% {
-    background: transparent;
   }
 }
 
@@ -5651,205 +6001,6 @@ button.reaction-pill-active:focus-visible {
   margin-bottom: 20px;
 }
 
-/* Knowledge rich text — the TipTap editor and the read-only renderer share
-   .kb-prose so edited and published content look identical. */
-.kb-prose {
-  color: var(--tx);
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-.kb-prose:focus {
-  outline: none;
-}
-.kb-prose > :first-child {
-  margin-top: 0;
-}
-.kb-prose h1 {
-  margin: 1rem 0 0.5rem;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--tx);
-}
-.kb-prose h2 {
-  margin: 0.9rem 0 0.4rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--tx);
-}
-.kb-prose h3 {
-  margin: 0.8rem 0 0.3rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--tx);
-}
-.kb-prose p {
-  margin: 0.5rem 0;
-}
-.kb-prose ul {
-  margin: 0.5rem 0;
-  padding-left: 1.4rem;
-  list-style: disc;
-}
-.kb-prose ol {
-  margin: 0.5rem 0;
-  padding-left: 1.4rem;
-  list-style: decimal;
-}
-.kb-prose li {
-  margin: 0.2rem 0;
-}
-.kb-prose li > p {
-  margin: 0;
-}
-.kb-prose a {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.kb-prose strong {
-  font-weight: 700;
-}
-.kb-prose blockquote {
-  margin: 0.6rem 0;
-  padding-left: 0.9rem;
-  border-left: 3px solid var(--sep);
-  color: var(--tx2);
-}
-.kb-prose code {
-  padding: 0.1rem 0.3rem;
-  border-radius: 4px;
-  background: var(--overlay-weak);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85em;
-}
-.kb-prose pre {
-  margin: 0.6rem 0;
-  padding: 0.75rem;
-  overflow-x: auto;
-  border-radius: 6px;
-  background: var(--overlay-weak);
-}
-.kb-prose pre code {
-  padding: 0;
-  background: transparent;
-}
-.kb-prose hr {
-  margin: 1rem 0;
-  border: none;
-  border-top: 1px solid var(--sep);
-}
-
-/* TipTap editor surface + empty-state placeholder */
-.kb-editor .ProseMirror {
-  min-height: 24rem;
-}
-.kb-editor .ProseMirror:focus {
-  outline: none;
-}
-.ProseMirror p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
-  float: left;
-  height: 0;
-  color: var(--tx3);
-  pointer-events: none;
-}
-
-/* Knowledge reader — the published/draft page always renders on a white "sheet"
-   with dark text, independent of the active theme, so documents read like paper.
-   Tokens are redeclared (mirroring the light "daylight" palette) so every themed
-   child inside the reader stays legible on white; --accent is left inherited so
-   links and folder icons keep the brand colour. */
-.kb-reader {
-  color-scheme: light;
-  background: #ffffff;
-  color: var(--tx);
-  --tx: #111827;
-  --tx2: #334155;
-  --tx3: #64748b;
-  --sep: #d8dee8;
-  --overlay-weak: rgba(15, 23, 42, 0.05);
-  --overlay: rgba(15, 23, 42, 0.08);
-  --warning-text: #92400e;
-  --success-text: #166534;
-  /* Light surfaces for the reused channel-chat chrome (row hover, action menu,
-     reaction pills, note popover) so they read correctly on the white sheet. */
-  --main-hover: #f1f5f9;
-  --panel: #ffffff;
-  --panel-soft: rgba(15, 23, 42, 0.05);
-}
-
-.knowledge-floating-action-bar {
-  position: absolute;
-  z-index: 20;
-  inset-inline: 12px;
-  bottom: 12px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.knowledge-floating-action-bar-inner {
-  display: flex;
-  position: relative;
-  width: max-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  box-sizing: border-box;
-  border-width: 1px;
-  border-style: solid;
-  border-radius: 999px;
-  pointer-events: auto;
-}
-
-.knowledge-floating-action-bar-inner > .relative {
-  flex: 0 0 auto;
-}
-
-@media (max-width: 420px) {
-  .knowledge-floating-action-bar {
-    inset-inline: 8px;
-  }
-
-  .knowledge-floating-action-bar-inner {
-    gap: 4px;
-    padding-inline: 6px;
-  }
-}
-
-/* Inline note highlights painted over anchored passages in the reader. */
-.kb-note-highlight {
-  background: var(--accent-soft);
-  border-bottom: 2px solid var(--accent);
-  cursor: pointer;
-}
-.kb-note-highlight-resolved {
-  background: var(--overlay-weak);
-  border-bottom: 2px solid var(--tx3);
-}
-
-/* Wikilinks ([[Page title]]) — resolved links use the accent colour with a
-   solid underline; unresolved ("broken") links are muted with a dashed
-   underline so the reader can tell at a glance which pages don't exist yet. */
-.kb-prose a.kb-wikilink {
-  padding: 0 0.15rem;
-  border-radius: 3px;
-  color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid var(--accent);
-  cursor: pointer;
-}
-.kb-prose a.kb-wikilink:hover {
-  background: var(--accent-soft);
-}
-.kb-prose a.kb-wikilink-unresolved {
-  color: var(--tx3);
-  border-bottom: 1px dashed var(--tx3);
-}
-.kb-prose a.kb-wikilink-unresolved:hover {
-  background: var(--overlay-weak);
-}
-
 /* Windows High Contrast (docs/navigation/overview.md §12): every colour token is
    still respected in a forced-colors palette (browsers only replace
    background/border/text colours with the OS-chosen system colours, on
@@ -5887,224 +6038,250 @@ button.reaction-pill-active:focus-visible {
   }
 }
 
-/* ── The Documents Finder ──────────────────────────────────────────────────
-   docs/plans/2026-09-16-documents-finder-ui/browser-ui.md §4 and §9.
+/* ---------------------------------------------- entry card and stage ---
+   Every way into a team is drawn on one card: the wait, a tenant's door, the
+   organisation's team list and a refusal (components/primitives/EntryCard.tsx).
+   One shape, so nothing moves when one of them becomes another.
 
-   Every value here is a token. The browser looks like the macOS Finder in the
-   default `nessie` theme because `--main` there *is* white — not because
-   anything writes `#fff`. In `midnight` the same rules give a dark browser
-   with the same accent pill; in `contrast` the hairlines are `--sep`'s near
-   white on black and the pill is that theme's own high-contrast accent. A
-   hard-coded white here is the one thing that would not survive; `.kb-reader`
-   does that deliberately for the paper a document is printed on, and this is
-   not that.
+   The wait is owned by the entry stage (providers/EntryStageProvider.tsx,
+   components/overlays/EntryStageSurface.tsx), which covers whatever is beneath
+   it and wears the neutral startup palette at the top of this file at all
+   times: it looks the same before the account's appearance resolves, after
+   it, on either side of a document load and on every origin. `index.html`
+   draws the same markup before the bundle runs. */
 
-   These live in the stylesheet rather than as utilities on the row because
-   the reset's `button { font: inherit }` and friends are unlayered: a `:hover`
-   spelt as a Tailwind utility on a `<button>` loses to them, which is how a
-   hover rule ends up live in the file and dead on the screen. */
-
-/* The column's list. It cancels the column body's page gutter and re-applies
-   6px, so a selected row's pill runs the full width of the column minus a
-   hair — Finder's inset — instead of the 16px a reading column wants. */
-.finder-rows {
-  margin-inline: calc(var(--page-gutter) * -1);
-  padding-inline: 6px;
-}
-
-/* Finder's own row: 24px with 13px type, which is what makes a column read as
-   a file list rather than a settings menu. It is a pointer question, not a
-   width one — a mouse can hit 24px and a finger cannot — so the touch height
-   is restored below on any coarse pointer, phone or tablet at any width. */
-.finder-row {
-  min-height: 24px;
-  padding-block: 0;
-  border-radius: var(--radius-sm);
-  color: var(--tx);
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-.finder-row .finder-row-title {
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-@media (pointer: coarse) {
-  .finder-row {
-    min-height: 44px;
-  }
-}
-
-/* Every hover and focus rule is guarded: the rules are unlayered, so a bare
-   `:hover` would repaint the one cue that a row cannot be pressed exactly as
-   the pointer arrives. */
-.finder-row:not([aria-disabled='true']):hover {
-  background: var(--overlay-weak);
-}
-
-/* Finder's grey inactive selection: the column you are not in still shows the
-   folder you came through, quietly. */
-.finder-row[aria-selected='true'] {
-  background: var(--overlay);
-}
-
-/* …and the active column's selection is the full-width accent pill. */
-.finder-row[aria-selected='true'][data-column-active='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-title,
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-sub,
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-icon,
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-trailing,
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-meta,
-.finder-row[aria-selected='true'][data-column-active='true'] .finder-row-chevron {
-  color: var(--on-accent);
-}
-
-.finder-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.finder-row[data-dragging='true'] {
-  opacity: 0.6;
-}
-
-.finder-row[data-drop-target='true'] {
-  background: var(--accent-soft);
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.finder-row[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* A hairline between the root column's groups. Not a heading: a group of two
-   rows with a title over it is mostly title. */
-.finder-separator {
-  margin-block: 6px;
-  border-top: 1px solid var(--sep);
-}
-
-/* The one group that *is* headed — Agents. Its label is an <li> for the same
-   reason the separator is, and it lines up with the rows' px-2 inset. */
-.finder-section-label {
-  padding: 2px 8px 4px;
-}
-
-/* The column's empty body under a drag — the same target a folder row is. */
-.finder-drop-body[data-drop-target='true'] {
-  background: var(--accent-soft);
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-
-/* List view's grid. Tabular numerals so a column of sizes lines up on the
-   digit rather than on the glyph width. */
-.finder-grid-row {
+.team-opening {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: var(--finder-grid-columns);
-  align-items: center;
-  column-gap: 12px;
+  min-height: var(--app-live-height);
   width: 100%;
-}
-
-.finder-grid-size {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-/* The status bar under the track: one 28px strip, hairline on top. */
-.finder-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 28px;
-  flex-shrink: 0;
-  padding-inline: var(--page-gutter);
-  border-top: 1px solid var(--sep);
+  padding: max(var(--page-gutter), 1.5rem);
   background: var(--main);
-  color: var(--tx3);
-}
-
-/* List view's rows share one grid with the sortable header above them, so the
-   list takes its side padding from the scroller rather than insetting itself
-   the way a column's list does. A row 6px narrower than its header is a Date
-   column that lands in a different place on every screen width. */
-.finder-rows-flush {
-  margin-inline: 0;
-  padding-inline: 0;
-}
-/* ------------------------------------------------ team switch curtain ---
-   Covers the gap between arriving at a team's address and the session
-   actually being on that team. It paints in the tenant's own colours because
-   the alternative it replaced was the *previous* organisation's workspace,
-   drawn in full and then swapped out. */
-
-.team-switch-curtain {
-  position: fixed;
-  z-index: 9000;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 14px;
-  background: var(--main);
-  inset: 0;
-  opacity: 1;
-  transition: opacity 300ms ease;
-}
-
-.team-switch-curtain[data-fading='true'] {
-  opacity: 0;
-  /* Nothing under it is clickable until it has gone, but the moment it starts
-     fading the app beneath is real and should take the next click. */
-  pointer-events: none;
-}
-
-.team-switch-curtain__mark {
-  display: grid;
-  overflow: hidden;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 24px;
-  font-weight: 600;
   place-items: center;
 }
 
-.team-switch-curtain__mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.team-opening__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  min-width: 0;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: 0 1rem 3rem var(--scrim-weak);
+  text-align: center;
 }
 
-.team-switch-curtain__name {
+/* The picture's place before the picture is known: the size and corner of the
+   56px identity tile that replaces it (lib/identity-shape.ts). */
+.team-opening__mark {
+  display: block;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--line);
+}
+
+/* One line, always: a long name is cut rather than wrapped, so the card is
+   the same height with a name as with the bar that stands in for it. */
+.team-opening__name {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 1.6875rem;
   margin: 0;
+  overflow: hidden;
   color: var(--tx);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.team-switch-curtain__hint {
+.team-opening__detail {
+  max-width: 100%;
+  margin: -0.625rem 0 0;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.team-opening__message {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: calc(var(--font-size-base) * 1.5);
   margin: 0;
   color: var(--tx3);
-  font-size: 13.5px;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-/* The curtain's job is to hide a change, so a person who has asked for less
-   motion still gets it — it simply stops animating and cuts instead. */
+/* A bar standing in for a line of text that is not known yet: the team's
+   name, or the message before the bundle knows the person's language. It
+   keeps the line's box and draws a thinner bar inside it. */
+.team-opening__pending {
+  display: flex;
+  align-items: center;
+  width: 9rem;
+}
+
+.team-opening__pending::before {
+  width: 100%;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--line);
+  content: '';
+}
+
+/* Something is happening. The only moving part of the card. */
+.team-opening__progress {
+  position: relative;
+  display: block;
+  width: 9rem;
+  max-width: 100%;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.team-opening__progress::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--tx3);
+  animation: team-opening-progress 1.2s ease-in-out infinite;
+  content: '';
+}
+
+@keyframes team-opening-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.team-opening__message--danger {
+  color: var(--danger-text);
+}
+
+.team-opening__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+/* A finger arrives here on a phone, so the card's buttons take the full
+   44px target on every width rather than the admin's 36px form control. */
+.team-opening__actions .admin-button {
+  min-width: 9rem;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 1.25rem;
+}
+
+/* A second, quieter action under the main one. */
+.team-opening__link {
+  color: var(--tx2);
+  font-size: var(--font-size-base);
+  text-decoration: underline;
+}
+
+.signin-actions .signin-teams,
+.signin-actions button.signin-team {
+  width: 100%;
+}
+
+/* A logo that carries its own name (the family address): its mark as tall as
+   the square mark it replaces, as wide as its lettering needs. */
+/* The file keeps clear space around the logo, about a sixth of its height on
+   each side; the negative margin gives that space back to the column. */
+.signin-wordmark-lockup {
+  display: block;
+  width: auto;
+  height: 84px;
+  margin-block: -14px;
+}
+
+@media (max-width: 40rem) {
+  .signin-wordmark-lockup {
+    height: 72px;
+    margin-block: -12px;
+  }
+}
+
+.signin-actions button.signin-team:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--signin-wash);
+}
+
+.signin-actions button.signin-team:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.entry-stage {
+  position: fixed;
+  z-index: var(--layer-entry-stage);
+  overflow: auto;
+  background: var(--main);
+  opacity: 1;
+  transition: opacity 200ms ease;
+  inset: 0;
+}
+
+.entry-stage[data-leaving='true'] {
+  opacity: 0;
+  /* The app beneath is ready and may take the next click. */
+  pointer-events: none;
+}
+
+/* Inside the undecorated desktop window the stage is the frame's own: clipped
+   to its silhouette, with the window's controls drawn above it. There it takes
+   no pointer itself, so the frame's drag area and resize edges still answer
+   beneath it; what it covers is out of reach because it is `inert`
+   (providers/EntryStageProvider.tsx). Only the card takes a click. */
+.desktop-window-frame .entry-stage {
+  position: absolute;
+  pointer-events: none;
+}
+
+.desktop-window-frame .entry-stage .team-opening__card {
+  pointer-events: auto;
+}
+
+html[data-entry-stage] .desktop-window-frame-controls {
+  z-index: calc(var(--layer-entry-stage) + 1);
+}
+
+/* The blocking overlay that owns focus while a picked team is being opened
+   (layouts/admin-shell/TeamOpeningOverlay.tsx). It draws nothing: the stage
+   above it is what a person sees. */
+.team-opening-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The stage's job is to hide a change, so a person who has asked for less
+   motion still gets it — it cuts instead of fading, and the progress line
+   stays a line instead of a mark that looks stuck part of the way along. */
 @media (prefers-reduced-motion: reduce) {
-  .team-switch-curtain {
+  .entry-stage {
     transition: none;
+  }
+
+  .team-opening__progress::after {
+    display: none;
   }
 }
 
@@ -6216,192 +6393,6 @@ button.reaction-pill-active:focus-visible {
   white-space: nowrap;
 }
 
-/* The token field: one `.admin-input` box that wraps, the pills inside it and
-   the text input after the last one taking what is left of the line. */
-.admin-input.admin-token-input {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.5rem;
-  padding: 0.375rem 0.5rem;
-  cursor: text;
-}
-
-.admin-input.admin-token-input:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-}
-
-.admin-input.admin-token-input[data-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.admin-token-input-token {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  border-radius: 999px;
-}
-
-/* Backspace once: the pill a second Backspace removes. */
-.admin-token-input-token[data-highlighted='true'] {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.admin-token-input-chip {
-  border-radius: 999px;
-  background: var(--overlay-weak);
-  color: var(--tx);
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-  padding: 0 0.5rem;
-}
-
-.admin-token-input-text {
-  flex: 1;
-  min-width: 8ch;
-  border: 0;
-  background: transparent;
-  color: var(--tx);
-  outline: none;
-  padding: 0.125rem 0.25rem;
-}
-
-.admin-token-input-text::placeholder {
-  color: var(--tx3);
-}
-
-.admin-token-input-popover {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--sep);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: 0 10px 24px var(--scrim);
-}
-
-/* The list scrolls inside itself, never the page, and stops at 40 % of the
-   viewport so a phone keyboard does not cover it. The panel's own max-height
-   is an inline style `Popover` computes, so the cap lives on the scroller. */
-.admin-token-input-list {
-  max-height: 40vh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 0.25rem 0;
-}
-
-.admin-token-input-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
-  color: var(--tx);
-  cursor: pointer;
-  font-size: 0.8125rem;
-}
-
-.admin-token-input-option[data-active='true'] {
-  background: var(--overlay-weak);
-}
-
-.admin-token-input-option[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.admin-token-input-option[data-create='true'] {
-  color: var(--tx2);
-}
-
-.admin-token-input-check {
-  display: inline-flex;
-  flex-shrink: 0;
-  justify-content: center;
-  width: 0.875rem;
-  color: var(--accent);
-  font-size: 0.6875rem;
-}
-
-.admin-token-input-empty {
-  padding: 0.5rem 0.75rem;
-  color: var(--tx3);
-  font-size: 0.75rem;
-}
-
-.admin-token-input-error {
-  padding: 0.375rem 0.75rem;
-  color: var(--danger-text);
-  font-size: 0.75rem;
-}
-
-.admin-token-input-footer {
-  border-top: 1px solid var(--sep);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
-}
-
-.admin-token-input-footer a,
-.admin-token-input-footer button {
-  color: var(--tx2);
-  font-size: 0.75rem;
-}
-
-.admin-token-input-footer a:hover,
-.admin-token-input-footer button:not(:disabled):hover {
-  color: var(--tx);
-}
-
-/* ColorSwatchPicker: the swatch is the colour itself (it is data), framed by a
-   token so a colour close to the panel still reads as a control. */
-.admin-label-swatch-button {
-  --label: var(--tx3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--sep);
-  border-radius: 6px;
-  background: var(--panel);
-}
-
-.admin-label-swatch-button[aria-pressed='true'] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.admin-label-swatch-button:not(:disabled):hover {
-  border-color: var(--border-strong);
-}
-
-.admin-label-swatch {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 4px;
-  background: var(--label);
-}
-
-.admin-label-color-popover {
-  width: 13.5rem;
-  border: 1px solid var(--sep);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: 0 10px 24px var(--scrim);
-  padding: 0.5rem;
-}
-
-.admin-label-color-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1.75rem);
-  gap: 0.375rem;
-  justify-content: space-between;
-}
-
 /* An inline attachment image — description, comment, editor. */
 .admin-attachment-image {
   display: block;
@@ -6434,174 +6425,6 @@ button.reaction-pill-active:focus-visible {
   padding: 0.25rem 0.5rem;
 }
 
-/* MarkdownEditor. One box — toolbar and text inside the same `.admin-input`
-   frame, divided by a rule, never a bordered box inside a bordered box. */
-.admin-markdown-editor {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 1px solid var(--sep);
-  border-radius: 8px;
-  background: var(--panel);
-}
-
-.admin-markdown-editor:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-soft);
-}
-
-.admin-markdown-editor[data-disabled='true'] {
-  opacity: 0.55;
-}
-
-.admin-markdown-editor-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--sep);
-  padding: 0.25rem 0.375rem;
-}
-
-.admin-markdown-editor-content {
-  min-width: 0;
-  padding: 0.5rem 0.75rem;
-}
-
-.admin-markdown-editor-content .ProseMirror {
-  min-height: 8rem;
-  max-height: 60vh;
-  overflow-y: auto;
-  outline: none;
-}
-
-.admin-markdown-editor[data-compact='true'] .admin-markdown-editor-content .ProseMirror {
-  min-height: 3.2rem;
-  max-height: 40vh;
-}
-
-.admin-markdown-editor-image {
-  display: block;
-  margin: 0.375rem 0;
-}
-
-.admin-markdown-editor-image[data-selected='true'] .admin-attachment-image,
-.admin-markdown-editor-image[data-selected='true'] > img {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.admin-markdown-editor-image > img {
-  max-width: 100%;
-  border-radius: 6px;
-}
-
-.admin-markdown-editor-upload {
-  display: grid;
-  gap: 0.375rem;
-  margin: 0.375rem 0;
-  border-radius: 6px;
-  background: var(--overlay-weak);
-  padding: 0.75rem;
-  width: min(20rem, 100%);
-}
-
-.admin-markdown-editor-upload-name {
-  overflow: hidden;
-  color: var(--tx2);
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-markdown-editor-upload-track {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--overlay);
-}
-
-.admin-markdown-editor-upload-bar {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-  transition: width 120ms linear;
-}
-
-/* The ticket dialog's Details form (ui.md §5.2): three groups whose DOM order
-   is the phone order and whose grid placement is the desktop layout — no
-   `order:` tricks. Anything after the groups (the error notice, the actions)
-   spans both columns. */
-.task-dialog-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-.task-dialog-head,
-.task-dialog-meta,
-.task-dialog-body {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  min-width: 0;
-}
-
-@media (min-width: 48rem) {
-  .task-dialog-form {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 1.5rem;
-  }
-
-  .task-dialog-head {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .task-dialog-meta {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .task-dialog-body {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .task-dialog-form > :not(.task-dialog-head, .task-dialog-meta, .task-dialog-body) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* A ticket file marked removed (board-labels-and-attachment-removal.md §9.6):
-   the same row at reduced emphasis. Opacity on the thumbnail and the name
-   only — never a strike-through, which reads as *deleted* when the file is
-   still there and still downloads. The removal line keeps full contrast. */
-.task-attachment-removed .task-attachment-thumb,
-.task-attachment-removed .task-attachment-name {
-  opacity: 0.5;
-}
-
-/* Under a finger every icon action in the dialog is a 44 px target — the
-   page-header rule, applied through the same media query. */
-@media (pointer: coarse) {
-  .task-dialog-form .admin-markdown-editor-toolbar button,
-  .task-dialog-form .admin-label-pill-remove,
-  .task-dialog-form .admin-label-swatch-button,
-  .task-dialog-form button[aria-label]:has(> svg:only-child) {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .task-dialog-form .admin-label-pill-remove {
-    margin-block: -0.75rem;
-  }
-}
-
 /* The chat mailbox keeps its selection while each row opens independently. */
 .email-chat-card { width: 100%; padding: 0; overflow: hidden; }
 .email-chat-card .chat-card-header { padding: 10px 12px; font-weight: 600; }
@@ -6618,481 +6441,90 @@ button.reaction-pill-active:focus-visible {
 .email-body-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 15; overflow: hidden;
   max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }
 
+/* Mail retains its document structure through Tailwind's reset. Scope every
+   rule to the shared reader so sender markup cannot style the application. */
+.email-body { min-width: 0; max-width: 100%; overflow-x: auto; overflow-wrap: anywhere;
+  color: var(--tx); font-size: 15px; line-height: 1.65; }
+.email-body-text { max-width: 80ch; white-space: pre-wrap; }
+.email-body a[href] { color: var(--lnk); text-decoration: underline; text-underline-offset: 3px; }
+.email-body a[href]:hover { text-decoration-thickness: 2px; }
+.email-body a[href]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.email-html-frame { display: block; width: 100%; border: 0; background: white; }
+.email-remote-images { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  margin-bottom: 1rem; padding: .5rem .75rem; background: var(--surface-2); color: var(--tx2); font-size: 12px; }
+.email-attachments { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; list-style: none; }
+.email-remote-images > .admin-button,
+.attachment-viewer-controls > .admin-button,
+.pdf-preview-controls > .admin-button { min-height: 44px; min-width: 44px; }
+.attachment-docs-picker .admin-button { min-height: 44px; }
+
 /* Clients — generated customer avatars (CustomerIdentityTile,
-   docs/plans/2026-09-28-comms/dashboard.md §6). Eight fixed hues; each tile is
-   its hue washed into the panel and its face is the hue pulled toward the text
-   colour. Both mixes resolve on the element itself, so a light theme draws a
-   pale tile with a deep face, a dark theme a deep tile with a light face, and
-   the navy chrome and an organisation palette follow without a declaration of
-   their own. */
+   docs/plans/2026-09-28-comms/dashboard.md §6): a dark line face on one of
+   twelve vivid tones, the face and tone fixed by the customer's seed. Each tone
+   has a light-theme value and a slightly deeper dark-theme one, chosen by the
+   element's own colour scheme (every theme declares one); a browser without
+   light-dark() keeps the light values. The ink stays dark on every tone, at
+   4.5:1 or more against both values (admin/test/comms-customer-avatar.test.ts
+   checks each pair). A stored network picture covers the tile. */
+:root {
+  --customer-avatar-ink: #1b1a21;
+  --customer-avatar-tone-0: #2ec4b6;
+  --customer-avatar-tone-1: #ff8c42;
+  --customer-avatar-tone-2: #4f9df7;
+  --customer-avatar-tone-3: #a78bfa;
+  --customer-avatar-tone-4: #4cc96f;
+  --customer-avatar-tone-5: #f472b6;
+  --customer-avatar-tone-6: #f6c343;
+  --customer-avatar-tone-7: #ff6b6b;
+  --customer-avatar-tone-8: #38bdf8;
+  --customer-avatar-tone-9: #a3d93b;
+  --customer-avatar-tone-10: #818cf8;
+  --customer-avatar-tone-11: #e879f9;
+}
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --customer-avatar-tone-0: light-dark(#2ec4b6, #26ab9e);
+    --customer-avatar-tone-1: light-dark(#ff8c42, #f07a2e);
+    --customer-avatar-tone-2: light-dark(#4f9df7, #3f8be6);
+    --customer-avatar-tone-3: light-dark(#a78bfa, #9378f2);
+    --customer-avatar-tone-4: light-dark(#4cc96f, #3cb35e);
+    --customer-avatar-tone-5: light-dark(#f472b6, #e85fa2);
+    --customer-avatar-tone-6: light-dark(#f6c343, #e3ad2a);
+    --customer-avatar-tone-7: light-dark(#ff6b6b, #f05858);
+    --customer-avatar-tone-8: light-dark(#38bdf8, #22a5df);
+    --customer-avatar-tone-9: light-dark(#a3d93b, #8ec12a);
+    --customer-avatar-tone-10: light-dark(#818cf8, #6f7bee);
+    --customer-avatar-tone-11: light-dark(#e879f9, #d466e6);
+  }
+}
 .customer-avatar {
-  background: color-mix(in srgb, var(--customer-avatar-hue) 26%, var(--panel));
-  color: color-mix(in srgb, var(--customer-avatar-hue) 60%, var(--tx));
+  background: var(--customer-avatar-tone);
+  color: var(--customer-avatar-ink);
 }
-.customer-avatar-tone-0 { --customer-avatar-hue: #e2574c; }
-.customer-avatar-tone-1 { --customer-avatar-hue: #ec8a2f; }
-.customer-avatar-tone-2 { --customer-avatar-hue: #c9a227; }
-.customer-avatar-tone-3 { --customer-avatar-hue: #3aa76d; }
-.customer-avatar-tone-4 { --customer-avatar-hue: #1f9fae; }
-.customer-avatar-tone-5 { --customer-avatar-hue: #3b7ddd; }
-.customer-avatar-tone-6 { --customer-avatar-hue: #7a5ae0; }
-.customer-avatar-tone-7 { --customer-avatar-hue: #d1508f; }
+.customer-avatar-tone-0 { --customer-avatar-tone: var(--customer-avatar-tone-0); }
+.customer-avatar-tone-1 { --customer-avatar-tone: var(--customer-avatar-tone-1); }
+.customer-avatar-tone-2 { --customer-avatar-tone: var(--customer-avatar-tone-2); }
+.customer-avatar-tone-3 { --customer-avatar-tone: var(--customer-avatar-tone-3); }
+.customer-avatar-tone-4 { --customer-avatar-tone: var(--customer-avatar-tone-4); }
+.customer-avatar-tone-5 { --customer-avatar-tone: var(--customer-avatar-tone-5); }
+.customer-avatar-tone-6 { --customer-avatar-tone: var(--customer-avatar-tone-6); }
+.customer-avatar-tone-7 { --customer-avatar-tone: var(--customer-avatar-tone-7); }
+.customer-avatar-tone-8 { --customer-avatar-tone: var(--customer-avatar-tone-8); }
+.customer-avatar-tone-9 { --customer-avatar-tone: var(--customer-avatar-tone-9); }
+.customer-avatar-tone-10 { --customer-avatar-tone: var(--customer-avatar-tone-10); }
+.customer-avatar-tone-11 { --customer-avatar-tone: var(--customer-avatar-tone-11); }
 
-/* The Clients Dashboard's Conversations chart: Opened is the accent, Closed a
-   lighter step of it — mixed toward each theme's near-white rather than toward
-   the card, so on a dark theme it is paler than Opened instead of sinking into
-   the card behind it. */
-.comms-trend-chart {
-  --comms-trend-closed: color-mix(in srgb, var(--accent) 45%, var(--surface-inverse));
-}
-
-/* The Clients Dashboard's page: one step off the work surface toward the text
-   colour, so its `--panel` cards read as cards in light and dark themes alike. */
-.comms-dashboard-surface {
-  background: color-mix(in srgb, var(--tx) 3%, var(--main));
-}
-
-/* The Clients Inbox (docs/plans/2026-09-28-comms/inbox.md). Sizes, padding and
-   type live in these unlayered rules rather than utilities at the call site,
-   because the `button, input, select, textarea { font: inherit }` reset and
-   the `.admin-*` control rules claim them first. */
-.comms-icon-button {
-  display: inline-flex;
-  width: 28px;
-  height: 28px;
+/* Shared file controls keep the icons compact inside finger-sized targets. */
+.composer-file-control {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  color: var(--tx2);
 }
 
-.comms-icon-button:hover:not(:disabled),
-.comms-icon-button[aria-expanded='true'],
-.comms-icon-button[aria-pressed='true'] {
-  background: var(--overlay);
-  color: var(--tx);
-}
-
-.comms-icon-button:disabled {
+.composer-file-control:disabled {
   cursor: not-allowed;
   opacity: 0.45;
-}
-
-.comms-compact-button {
-  display: inline-flex;
-  height: 28px;
-  max-width: 100%;
-  align-items: center;
-  gap: 6px;
-  border-radius: 6px;
-  padding: 0 8px;
-  color: var(--tx2);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-.comms-compact-button:hover:not(:disabled),
-.comms-compact-button[aria-expanded='true'] {
-  background: var(--overlay);
-  color: var(--tx);
-}
-
-.comms-icon-button:focus-visible,
-.comms-compact-button:focus-visible,
-.comms-split-main:focus-visible,
-.comms-split-chevron:focus-visible,
-.comms-text-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.admin-input.admin-input-compact.comms-search-input {
-  height: 28px;
-  padding: 3px 8px;
-}
-
-/* A queue row: the selected one keeps the hover surface and an accent edge. */
-.comms-queue-row {
-  position: relative;
-}
-
-.comms-queue-row:hover,
-.comms-queue-row[aria-current='page'] {
-  background: var(--overlay);
-}
-
-.comms-queue-row[aria-current='page']::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  background: var(--accent);
-  content: '';
-}
-
-/* The network a conversation came through, badged on the customer's picture
-   the way presence is badged on a person's. */
-.comms-provider-badge {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: flex;
-  width: 14px;
-  height: 14px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--panel);
-  box-shadow: 0 0 0 2px var(--panel);
-}
-
-.comms-topic-pill {
-  border-radius: 999px;
-  background: var(--overlay);
-  padding: 1px 8px;
-  color: var(--tx2);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* The conversation header's state: Resolve and the transitions beside it. */
-.comms-split-button {
-  display: inline-flex;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 1px solid var(--sep);
-  border-radius: 6px;
-}
-
-.comms-split-main,
-.comms-split-chevron {
-  display: inline-flex;
-  height: 26px;
-  align-items: center;
-  color: var(--tx);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-
-.comms-split-main {
-  padding: 0 10px;
-}
-
-.comms-split-chevron {
-  justify-content: center;
-  width: 24px;
-  border-left: 1px solid var(--sep);
-  color: var(--tx2);
-}
-
-.comms-split-main:hover:not([aria-disabled='true']),
-.comms-split-chevron:hover:not(:disabled) {
-  background: var(--overlay);
-}
-
-.comms-split-main[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--tx3);
-}
-
-.comms-state-label {
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: var(--overlay);
-  padding: 2px 10px;
-  color: var(--tx2);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* The header is its own size container: below 560px the holder keeps only
-   their picture, so the row never wraps. */
-.comms-reader-header {
-  container: comms-reader-header / inline-size;
-}
-
-/* A phone's header keeps the holder's picture and gives the chevron's room
-   to the customer's name. */
-@container comms-reader-header (max-width: 420px) {
-  .comms-assignee-chevron {
-    display: none;
-  }
-}
-
-@container comms-reader-header (max-width: 560px) {
-  .comms-assignee-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-}
-
-/* The timeline. */
-.comms-day-separator {
-  display: flex;
-  justify-content: center;
-  padding: 4px 0;
-  color: var(--tx3);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.comms-message-meta {
-  display: flex;
-  max-width: 100%;
-  gap: 6px;
-  padding: 0 4px;
-  color: var(--tx3);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.comms-bubble {
-  border: 1px solid var(--sep);
-  border-radius: 16px 16px 16px 4px;
-  background: var(--panel);
-  padding: 8px 12px;
-  color: var(--tx);
-}
-
-.comms-bubble-outbound {
-  border-color: transparent;
-  border-radius: 16px 16px 4px 16px;
-  background: var(--accent-soft);
-}
-
-.comms-bubble-body {
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.comms-bubble-body[data-clamped='true'] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 12;
-  line-clamp: 12;
-}
-
-.comms-bubble-footer {
-  display: flex;
-  margin-top: 2px;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.comms-delivery {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.comms-text-button {
-  margin-top: 2px;
-  color: var(--lnk);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.comms-note {
-  display: flex;
-  width: fit-content;
-  min-width: 0;
-  max-width: 80%;
-  flex-direction: column;
-  gap: 4px;
-  border: 1px solid var(--warning-border);
-  border-radius: 12px;
-  background: var(--warning-soft);
-  padding: 8px 12px;
-}
-
-.comms-note-label {
-  color: var(--warning-text);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-}
-
-.comms-note-body {
-  color: var(--tx);
-}
-
-/* The per-message menu shows on hover and focus; a touch screen has no hover,
-   so there it is always shown. */
-.comms-message-menu {
-  opacity: 0;
-}
-
-.comms-message:hover .comms-message-menu,
-.comms-message:focus-within .comms-message-menu,
-.comms-message-menu[aria-expanded='true'] {
-  opacity: 1;
-}
-
-@media (any-pointer: coarse) {
-  .comms-message-menu {
-    opacity: 1;
-  }
-}
-
-/* The reply card: the shared composer frame on the panel surface, tinted while
-   it writes an internal note. Its first row carries the mode tabs and who the
-   reply goes out as; the editor grows from one line to eight. */
-.admin-compose.comms-compose {
-  border-color: var(--sep);
-  background: var(--panel);
-}
-
-.admin-compose.comms-compose[data-tone='note'] {
-  border-color: var(--warning-border);
-  background: var(--warning-soft);
-}
-
-.comms-compose-head {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px 0;
-}
-
-.comms-compose-mode {
-  color: var(--tx3);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.comms-sender-line {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tx3);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Send here is a word, and "Notiz hinzufügen" is half as wide again as
-   "Senden": the clearance follows the slot the composer measures
-   (`--compose-send-width`), plus Send's 12px inset and a 12px gap. */
-.admin-compose.comms-compose {
-  --compose-send-clearance: calc(var(--compose-send-width, 72px) + 24px);
-}
-
-.admin-compose .comms-compose-editor {
-  line-height: 20px;
-  padding: calc((var(--compose-line) - 20px) / 2) 16px;
-  overflow-y: auto;
-}
-
-.admin-compose[data-expanded='false'] .comms-compose-editor {
-  padding-right: var(--compose-send-clearance);
-}
-
-/* The hint stays one line, so the card at rest is one line wherever it is.
-   A textarea paints its placeholder through its own padding, so the hint
-   clips itself too: Chromium takes its ellipsis from the textarea, WebKit
-   from ::placeholder, and with either alone a long hint ran under Send. */
-.admin-compose .comms-compose-editor:placeholder-shown {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-compose .comms-compose-editor::placeholder {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.comms-compose-hint {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--tx3);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-compose-send.comms-compose-send {
-  display: flex;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: var(--accent);
-  padding: 0 14px;
-  color: var(--on-accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.admin-compose-send.comms-compose-send:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-/* Touch keeps the taller send target the shared composer gives it. */
-@media (any-pointer: coarse) {
-  .admin-compose-send.comms-compose-send {
-    height: 34px;
-  }
-}
-
-.comms-compose-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-size: 12px;
-}
-
-.comms-reply-picker {
-  width: min(22rem, 100vw - 24px);
-  overflow-y: auto;
-  border: 1px solid var(--sep);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: 0 16px 40px var(--scrim-strong);
-}
-
-.comms-reply-option {
-  display: block;
-  width: 100%;
-  padding: 6px 12px;
-  color: var(--tx);
-  font-size: 13px;
-  line-height: 18px;
-  text-align: left;
-}
-
-.comms-reply-option[aria-current='true'] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.comms-reply-summary {
-  color: var(--tx2);
-  font-size: 12px;
-}
-
-.comms-reply-option[aria-current='true'] .comms-reply-summary {
-  color: var(--on-accent);
 }
 
 /* The epic a child's card sits in (KanbanCardContent): the epic's mark and its
@@ -7109,181 +6541,649 @@ button.reaction-pill-active:focus-visible {
   font-weight: 600;
 }
 
-/* The board's List view (BoardListView): the whole board as one list, each
-   epic's tickets under it. One surface: depth is an indent and a --sep guide
-   line, never a second frame. The list owns its scroll, as a board's columns
-   do, and ends above a native shell's dock. */
-.board-list {
-  --board-list-indent: 1.5rem;
-  --board-list-control: 2rem;
-  container-type: inline-size;
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  padding-bottom: calc(1rem + var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
+/* The pinned closing row owns the native floor; its rows scroller spends no
+   second dock or home-indicator clearance. */
+.admin-page-footer {
+  padding-bottom: calc(var(--page-footer-extra-clearance, 0px)
+    + var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
+}
+.admin-frame.has-native-android-shell .admin-page-body:has(~ .admin-page-footer),
+.admin-frame.has-native-ipad-shell .admin-page-body:has(~ .admin-page-footer) {
+  padding-bottom: 1.25rem;
+  scroll-padding-bottom: 0;
 }
 
-.board-list-head {
+/* ==========================================================================
+   One control system.
+
+   Everything below is the single statement of how a form control, a button, a
+   framed list and an Admin page frame look. It sits last so it wins on source
+   order over the per-surface rules above, and it is written against the
+   shared class names (`.admin-input`, `.admin-button`, `.admin-card`,
+   `.record-list-frame`, `.admin-table-frame`, `.settings-row`), never against
+   a page — so a dropdown in a dialog, a table footer and a settings row is the
+   same dropdown. A surface that needs to differ gets a modifier here, not a
+   utility at the call site (these rules are unlayered and would beat it).
+   ========================================================================== */
+:root {
+  --control-height: 36px;
+  --control-height-compact: 32px;
+  --control-radius: 8px;
+  --surface-radius: 14px;
+  --admin-content-max: 100%;
+  --admin-content-pad: clamp(16px, 3vw, 48px);
+  /* A neutral mid-grey that reads on every theme's panel; a `<select>` cannot
+     take `currentColor` through a background image. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23868b94' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* --- Text fields and dropdowns ------------------------------------------ */
+.admin-input {
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.admin-input:hover:not(:disabled):not(:focus):not(:focus-within) {
+  border-color: var(--border-strong);
+}
+
+.admin-input:focus,
+.admin-input.admin-token-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.admin-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* The one dropdown. A native `<select>` draws its own arrow, differently on
+   every platform and at a different inset from the field's text; this draws
+   the same chevron at the same place for all of them. */
+select.admin-input:not([multiple]),
+select.admin-input.admin-input-compact:not([multiple]),
+select.admin-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+select.admin-input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+.admin-button {
+  gap: 8px;
+  border-radius: var(--control-radius);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+/* The original filename can occupy several lines at phone width. */
+.admin-button.employee-receipt-download {
+  height: auto;
+  min-height: 44px;
+  padding-block: .5rem;
+}
+
+/* Body actions keep their full label at narrow widths and enlarged text. */
+.admin-button.admin-button-wrap {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.admin-button-primary {
+  border: 1px solid transparent;
+}
+
+.admin-button-secondary {
+  border-color: var(--sep);
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-button-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--border-strong);
+  background: var(--main-hover);
+  opacity: 1;
+}
+
+.admin-button.admin-button-danger:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.admin-button:focus-visible,
+.settings-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-page-action {
+  border-radius: var(--control-radius);
+}
+
+.admin-page-action-secondary {
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-page-action-secondary:hover:not(:disabled),
+.admin-page-action-secondary:focus-visible:not(:disabled) {
+  background: var(--main-hover);
+}
+
+/* --- Framed surfaces: card, list, table --------------------------------- */
+.admin-card,
+.record-list-frame,
+.admin-table-frame,
+.admin-form-surface {
+  border-radius: var(--surface-radius);
+}
+
+/* --- The Admin page frame ----------------------------------------------- */
+/* One column: the title, the tab row, the body and the footer share a left
+   edge and a width. The eyebrow is gone from these screens — the sidebar
+   already says where the person is, and a title that moves down 15px on the
+   pages that had one is what made two neighbouring pages read as two apps. */
+.admin-content-screen-header .page-header-eyebrow,
+.settings-page > header .page-header-eyebrow {
+  display: none;
+}
+
+.admin-content-screen-header .page-header-leading:empty,
+.settings-page > header .page-header-leading:empty {
+  display: none;
+}
+
+.settings-page > header > div:not([aria-hidden='true']),
+.admin-content-screen-header > div:not([aria-hidden='true']) {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: var(--admin-content-pad);
+  box-sizing: border-box;
+}
+
+.admin-content-screen-header .page-header-row,
+.settings-page > header .page-header-row {
+  height: auto;
+  min-height: 72px;
+  padding-top: 12px;
+}
+
+.admin-content-screen-header h1:not(.sr-only),
+.settings-page > header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 2.125rem;
+}
+
+.admin-content-screen-header .page-header-below,
+.settings-page > header .page-header-below {
+  padding-bottom: 12px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.admin-content-screen-header .page-header-below > div,
+.settings-page > header .page-header-below > div {
+  gap: 12px;
+}
+
+.settings-page > .admin-page-body,
+.admin-page-body.admin-content-page-body {
+  padding: 24px 0 32px;
+}
+
+.settings-panel-content,
+.admin-content-page-stack,
+.admin-content-page-body > :not(.settings-panel-content, .page-arrival) {
+  max-width: var(--admin-content-max);
+  padding-inline: var(--admin-content-pad);
+}
+
+.settings-panel-content {
+  padding-block: 0;
+}
+
+/* A page that composes one frame inside another keeps the outer gutter only. */
+:is(.settings-panel-content, .admin-content-page-stack) :is(.settings-panel-content, .admin-content-page-stack) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --admin-content-pad: 16px;
+  }
+
+  .admin-content-screen-header .page-header-row,
+  .settings-page > header .page-header-row {
+    min-height: 56px;
+    padding-top: 4px;
+  }
+
+  .admin-content-screen-header h1:not(.sr-only),
+  .settings-page > header h1:not(.sr-only) {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* --- Settings rows ------------------------------------------------------ */
+.settings-group-rows {
+  border-radius: var(--surface-radius);
+}
+
+.settings-row {
+  min-height: 64px;
+  padding: 14px 20px;
+}
+
+.settings-row-title {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.settings-row-description {
+  margin-top: 2px;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+}
+
+.settings-row-control .admin-input {
+  min-width: 10rem;
+}
+
+/* A row that is itself the way in: the whole row is the link and a chevron
+   says so, the list-row pattern, instead of a button parked at its end. */
+.settings-row-link {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.settings-row-link:hover {
+  background: var(--main-hover);
+}
+
+.settings-row-link .settings-row-control {
+  color: var(--tx3);
+}
+
+.settings-row-leading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--tx3);
+}
+
+.admin-section-links {
+  margin-top: 0;
+}
+
+/* --- Empty state -------------------------------------------------------- */
+/* The frame a list would have had, with the sentence where its rows would be:
+   solid and on the page's own surface, so "nothing here yet" reads as the
+   list's resting state rather than as a dashed drop target. */
+.admin-empty-state {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+  padding: 20px;
+}
+
+.admin-empty-state[data-drop-target] {
+  border-width: 2px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.admin-empty-state[data-drop-active] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.admin-empty-state[data-illustrated] {
+  padding: 32px 20px;
+}
+
+@media (min-width: 640px) {
+  .admin-empty-state[data-illustrated] {
+    padding: 40px 32px;
+  }
+}
+
+@media (max-height: 720px) {
+  .finder-folder-welcome {
+    padding-block: 16px;
+  }
+
+  .admin-empty-state[data-illustrated] {
+    padding-block: 24px;
+  }
+
+  .admin-empty-state[data-illustrated] [data-folder-illustration] {
+    max-height: 160px;
+    max-width: 100%;
+    width: auto;
+  }
+}
+
+/* --- Dialog ------------------------------------------------------------- */
+.create-channel-header {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.create-channel-header h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.create-channel-header h2 + div {
+  margin-top: 4px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* --- A choice shown as previews ----------------------------------------- */
+.settings-row.settings-row-stacked {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-row-stacked .settings-row-control {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {
+  min-width: min(16rem, 100%);
+}
+
+/* A colour field keeps its own two widths in a row: the 36px swatch and the
+   nine-character hex box beside it, which the row's minimum would otherwise
+   stretch past a phone's width. */
+.settings-row-control .admin-input.admin-input-colour {
+  flex: none;
+  width: 2.25rem;
+  min-width: 2.25rem;
+}
+
+.settings-row-control .admin-input-colour + .admin-input {
+  min-width: 0;
+}
+
+/* A row's controls wrap under its words on a narrow screen rather than
+   running off the frame's edge. */
+.record-list-frame .finder-row-trailing {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* `.admin-select` is the chevron alone, for a dropdown on a surface that keeps
+   its own palette — a chat card, the workflow designer's settings panel. It is
+   the same arrow at the same place; only the field's paint is the surface's. */
+
+/* A field with a leading glyph and a trailing clear button over it. */
+.admin-input.admin-input-search {
+  padding-inline: 36px;
+}
+
+/* --- The modal panel ---------------------------------------------------- */
+/* What `Dialog` draws, for the full-height viewers that lay themselves out:
+   one frame for every modal, whichever component builds its inside. */
+.admin-dialog-panel {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+}
+
+/* A home's child destinations follow its own content at the page's group
+   rhythm; a grid body already supplies that gap. */
+.settings-panel-content > .admin-section-links {
+  margin-top: 32px;
+}
+
+/* A body or footer that follows an Admin header without the shared frame's
+   own wrapper still sits in the same column: the gutter is computed so its
+   content starts under the title and is no wider than the column. */
+.admin-content-screen-header ~ .admin-page-body:not(.admin-content-page-body),
+.admin-content-screen-header ~ .admin-page-footer:not(.admin-content-page-footer) {
+  padding-inline: max(
+    var(--admin-content-pad),
+    calc((100% - var(--admin-content-max)) / 2 + var(--admin-content-pad))
+  );
+}
+
+.settings-row-icon-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* --- A picture a person can replace ------------------------------------- */
+.settings-row.settings-row-media {
+  gap: 16px;
+}
+
+.settings-row-media-preview {
   display: flex;
-  justify-content: flex-end;
-  padding-bottom: 0.5rem;
+  flex: 0 0 auto;
+  align-items: center;
 }
 
-.board-list-tree,
-.board-list-children {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.settings-row-media .settings-row-control {
+  flex-wrap: wrap;
 }
 
-.board-list-tree {
+@container (max-width: 620px) {
+  .settings-row.settings-row-media {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .settings-row.settings-row-media .settings-row-copy {
+    flex: 1 1 0;
+  }
+
+  .settings-row.settings-row-media .settings-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Section headings read the same on Your settings as in Admin, and in an
+   Admin body that builds its own column. */
+.settings-page .admin-section-heading,
+.admin-content-page-stack .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+/* The row's overflow menu button, at the compact control height so it lines
+   up with a compact dropdown beside it. */
+.settings-row-icon-action.settings-row-icon-action-compact {
+  width: var(--control-height-compact);
+  height: var(--control-height-compact);
+  background: var(--panel);
+}
+
+/* A sticky bar pins to its scroller's content box, so inside the Admin body's
+   24px top padding it stopped that far down and the rows scrolled through the
+   gap above it. Pulled up by the same amount, it pins at the body's edge. */
+.admin-page-body.admin-content-page-body .catalogue-toolbar {
+  top: -24px;
+}
+
+/* A form that is one row of a settings group sits on the group's own rule. */
+.settings-group-rows > .settings-group-inset + .settings-row {
   border-top: 1px solid var(--sep);
 }
 
-.board-list-children {
-  margin-inline-start: var(--board-list-indent);
-  border-inline-start: 1px solid var(--sep);
-}
-
-.board-list-row {
+/* --- Options folded away ------------------------------------------------ */
+.settings-disclosure-summary {
   display: flex;
-  min-height: 2.5rem;
+  min-height: var(--control-height);
+  cursor: pointer;
+  list-style: none;
   align-items: center;
-  gap: 0.25rem;
-  border-bottom: 1px solid var(--sep);
+  gap: 8px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
 }
 
-.board-list-chevron,
-.board-list-chevron-space,
-.board-list-add {
-  display: inline-flex;
-  width: var(--board-list-control);
-  height: var(--board-list-control);
-  flex: none;
-  align-items: center;
-  justify-content: center;
+.settings-disclosure-summary::-webkit-details-marker {
+  display: none;
 }
 
-.board-list-chevron,
-.board-list-add {
-  border-radius: 6px;
-  color: var(--tx3);
-}
-
-.board-list-chevron:hover,
-.board-list-add:hover {
-  background: var(--overlay);
+.settings-disclosure-summary:hover {
   color: var(--tx);
 }
 
-.board-list-chevron svg {
-  transition: transform 120ms;
+.settings-disclosure-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--control-radius);
 }
 
-.board-list-chevron[aria-expanded="true"] svg {
+.settings-disclosure-chevron {
+  display: inline-flex;
+  color: var(--tx3);
+  transition: transform 120ms ease;
+}
+
+.settings-disclosure[open] > .settings-disclosure-summary .settings-disclosure-chevron {
   transform: rotate(90deg);
 }
 
-.board-list-open {
-  display: flex;
-  min-width: 0;
-  min-height: 2.5rem;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 6px;
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-}
-
-.board-list-open:hover {
-  background: var(--overlay-weak);
-}
-
-.board-list-chevron:focus-visible,
-.board-list-open:focus-visible,
-.board-list-add:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.board-list-title {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  color: var(--tx);
-  font-size: 14px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.board-list-column {
-  flex: none;
+.settings-disclosure-readout {
   color: var(--tx3);
-  font-size: 12px;
-  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-normal);
 }
 
-.board-list-meta {
-  display: inline-flex;
-  flex: none;
+.settings-disclosure-body {
+  display: grid;
+  /* One column no wider than the fold, so a truncating row inside still truncates. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: 12px;
+}
+
+/* A settings row followed by an inset block shares the group's rule. */
+.settings-group-rows > .settings-row + .settings-group-inset,
+.settings-group-rows > .settings-group-inset + .settings-group-inset {
+  border-top: 1px solid var(--sep);
+}
+
+/* Inside a settings group the tool sections are that frame's own rows, not
+   frames of their own. */
+.settings-group-rows .tool-picker-group {
+  border: 0;
+  border-top: 1px solid var(--sep);
+  border-radius: 0;
+}
+
+/* ── Nessie Family ──────────────────────────────────────────────────────────
+   A team whose interface is `family` (ThemeProvider writes data-shell) wears
+   the family look of mockups/ and web/src/family/family.css: warm paper, white
+   cards with large radii, the logo's four colours and chunky rounded buttons.
+   Every family colour is a token here; family components read only these.
+   The block sits after the themes and matches with the same weight as
+   `:root[data-theme=…]`, so a family keeps its look whatever theme a person
+   picked for work. The shared tokens below it repaint the work components a
+   family screen reuses. Rules: docs/standards/design-system.md → Family. */
+:root[data-shell='family'] {
+  color-scheme: light;
+  --family-paper: #fff7ec;
+  --family-card: #ffffff;
+  --family-ink: #0b172a;
+  --family-muted: #5d6779;
+  --family-line: #f0e2cc;
+  --family-rule: #e3e8f0;
+  --family-soft: #f3f5f9;
+  --family-loch: #e3f1ff;
+  --family-blue: #0266fa;
+  --family-blue-deep: #0149b8;
+  --family-green: #06bc90;
+  --family-sun: #fcc503;
+  --family-pink: #ff2e8b;
+  --family-on-colour: #ffffff;
+  --family-shadow: 0 1px 3px rgba(11, 23, 42, 0.12);
+  --family-radius-card: 24px;
+  --family-radius-item: 18px;
+  --family-radius-pill: 999px;
+  --family-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --rail: var(--family-card);
+  --sb: var(--family-card);
+  --main: var(--family-paper);
+  --panel: var(--family-card);
+  --line: var(--family-line);
+  --sep: var(--family-line);
+  --tx: var(--family-ink);
+  --tx2: var(--family-muted);
+  --tx3: var(--family-muted);
+  --accent: var(--family-blue);
+  --accent-soft: var(--family-loch);
+  --on-accent: var(--family-on-colour);
+  --scrim: rgba(11, 23, 42, 0.32);
+}
+
+/* The search field stays in reach while browsing either Apps shelf. */
+.apps-catalogue-controls {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 0.375rem;
+  gap: 12px;
+  padding-block: 12px;
+  margin-block: -12px;
+  background: var(--main);
 }
-
-/* An epic drawn only for the tickets under it, and an archived row: muted,
-   still openable. */
-.board-list-row-context .board-list-title {
-  color: var(--tx2);
-  font-weight: 500;
+.apps-catalogue-controls .admin-input-search {
+  min-height: 48px;
+  border-radius: 24px;
+  padding-inline: 40px 48px;
+  background: var(--panel-soft);
+  font-size: 1rem;
 }
-
-.board-list-row-archived .board-list-open {
-  opacity: 0.7;
+.apps-catalogue-controls .admin-input-search + button {
+  right: 0;
+  width: 48px;
+  height: 48px;
 }
-
-.board-list-empty {
-  padding: 1rem 0;
-  color: var(--tx3);
-  font-size: 14px;
-}
-
-/* The `+` on an epic's row shows on hover or focus under a fine pointer, and
-   always under a finger. */
-@media (hover: hover) and (pointer: fine) {
-  .board-list-add {
-    opacity: 0;
-  }
-
-  .board-list-row:hover .board-list-add,
-  .board-list-add:focus-visible {
-    opacity: 1;
-  }
-}
-
-/* A finger gets 44px targets and rows. */
-@media (pointer: coarse) {
-  .board-list {
-    --board-list-control: 44px;
-  }
-
-  .board-list-row,
-  .board-list-open {
-    min-height: 44px;
-  }
-}
-
-/* A narrow list keeps the mark, the title and the column; the rest is in
-   the ticket's dialog, a tap away. */
-@container (max-width: 40rem) {
-  .board-list-key,
-  .board-list-meta,
-  .board-list-open [data-epic-progress] {
-    display: none;
-  }
-
-  .board-list-children {
-    margin-inline-start: 1rem;
-  }
+@media (min-width: 52rem) {
+  .apps-catalogue-controls { grid-template-columns: minmax(0, 1fr) auto; }
 }

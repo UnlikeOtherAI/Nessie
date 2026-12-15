@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Online indicators in the native lists",
+  "changes": [
+    "In the iPhone preview app's Channels list, an agent that runs on a computer now shows whether that computer answers: green when it does, red when it does not. Agents with a hosted model have no dot, as on the web.",
+    "People in that list show their presence too: green online, amber away, a quiet ring offline.",
+    "The lists the page feeds to the app (other sections, and the iPad's list column) carry the same dots the page shows."
+  ],
+  "pullRequest": 1946
+}

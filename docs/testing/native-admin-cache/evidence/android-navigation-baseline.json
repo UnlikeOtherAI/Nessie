@@ -1,0 +1,59 @@
+{
+  "device": "DOOGEE T30S, Android 14",
+  "webView": "156.0.8078.47",
+  "nativeSource": "214d113ad23f9798e3c1b4955e21911e297378cb",
+  "apkSha256": "3985fbd9cf3b57cb13d733025b8798b5e305b5460974edf00eaa05bb69776612",
+  "adminReleaseDirectlyInspected": false,
+  "method": "First observed target navigation after the prior activity has visibly disappeared. Android launch-animation snapshots are excluded. Host monotonic launch-request clock includes USB screenshot observation.",
+  "target": "Two known nonempty project-channel labels in the signed-in navigation",
+  "rawScreenshots": "Preserved privately with UI XML and OCR results; excluded from the repository because they contain real account data",
+  "samples": [
+    {
+      "run": 1,
+      "firstObservedMs": 6553.642541053705,
+      "captureStartMs": 5793.954625027254,
+      "previousAbsentObservedMs": 5487.353250035085,
+      "launchEpochMs": 1793962683837.5908,
+      "excludedPriorActivitySnapshotCount": 0
+    },
+    {
+      "run": 2,
+      "firstObservedMs": 6064.008499961346,
+      "captureStartMs": 5306.918082991615,
+      "previousAbsentObservedMs": 4999.501207959838,
+      "launchEpochMs": 1793962694219.828,
+      "excludedPriorActivitySnapshotCount": 1
+    },
+    {
+      "run": 3,
+      "firstObservedMs": 6692.397375009023,
+      "captureStartMs": 5968.8525419915095,
+      "previousAbsentObservedMs": 5658.498917007819,
+      "launchEpochMs": 1793962705171.992,
+      "excludedPriorActivitySnapshotCount": 0
+    },
+    {
+      "run": 4,
+      "firstObservedMs": 6628.264250000939,
+      "captureStartMs": 5884.989917045459,
+      "previousAbsentObservedMs": 5579.774084035307,
+      "launchEpochMs": 1793962715558.6418,
+      "excludedPriorActivitySnapshotCount": 0
+    },
+    {
+      "run": 5,
+      "firstObservedMs": 6031.652875011787,
+      "captureStartMs": 5346.118459012359,
+      "previousAbsentObservedMs": 5040.242125047371,
+      "launchEpochMs": 1793962725941.184,
+      "excludedPriorActivitySnapshotCount": 1
+    }
+  ],
+  "medianObservedMs": 6553.642541053705,
+  "acceptedReleaseIndicatedBySeedLog": "7475c4770fa00738fd4cd2c485003e0d70d583f5861ab154b7ab584b185cb1c3",
+  "manifestSha256": "30103ce28caa568241ffddca4cdb4c47e0bbbfea5692fc65dca7cf2eda9bc4df",
+  "seedContainerSourceRevision": "14ec1291c7cf4e4c3578145ea107aa6a4c71404a",
+  "seedManifestObservedAt": "2026-11-06T09:58:39Z",
+  "releaseEvidenceBound": "Production Nginx records the T30S fetching this manifest from the container at the stated source revision, then ordinary restarts with zero bundle payload. Selected IndexedDB state was not directly inspected because release WebView debugging is disabled.",
+  "finalReceipt": "android-final-verification.json"
+}

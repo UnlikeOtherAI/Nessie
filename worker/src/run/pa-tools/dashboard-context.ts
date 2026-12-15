@@ -2,9 +2,9 @@
  * Binds the dashboard tools to the shared services.
  *
  * The services live in `@nessie/dashboard` precisely so this file can call the
- * same functions the API routes call. The actor is resolved from the LIVE
- * OrganizationMember row on every call, never from the run's enqueue-time
- * snapshot, so a membership deactivated after a run was queued cannot keep
+ * same functions the API routes call. Bound actors consume the original
+ * application's carried proof on every use; local actors use active local
+ * membership, so a membership deactivated after a run was queued cannot keep
  * acting.
  */
 
@@ -32,6 +32,7 @@ import type { DashboardLayout, DashboardDeltaOperation } from '@nessie/schemas'
 import type { FileService } from '@nessie/runtime'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
 import { randomUUID } from 'node:crypto'
 
 export type DashboardToolServices = {
@@ -82,7 +83,8 @@ export const buildDashboardContext = async (
   services: DashboardToolServices,
 ): Promise<DashboardContext> => {
   const organizationId = context.actorContext?.tenant?.organizationId
-  const userId = context.actorContext?.actor?.actorId
+  const userId = context.actorContext.actionContext.effectiveUserId
+    ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null)
   if (!organizationId || !userId) {
     throw new DashboardToolUnavailable(
       'This run has no acting user, so it cannot manage dashboards.',
@@ -92,6 +94,8 @@ export const buildDashboardContext = async (
   const actor = await resolveDashboardActor(services.prisma, {
     organizationId,
     userId,
+    sourceActor: context.actorContext,
+    teamId: resolveRunTeamId(context),
     ...(context.agentId ? { agentId: context.agentId } : {}),
   })
   if (!actor) {
@@ -104,7 +108,9 @@ export const buildDashboardContext = async (
     prisma: services.prisma,
     membership: createDashboardMembership(services.prisma, {
       authority: {
+        sourceActor: context.actorContext,
         ...(context.agentId ? { agentId: context.agentId } : {}),
+        teamId: resolveRunTeamId(context),
         ...(context.actorContext?.actionContext?.uoaIdentity
           ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
           : {}),

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 import { AgentCardKeySchema } from './agent-card-actions.js'
+import { AgentCardChoiceValuesSchema, AgentCardOwnAnswersSchema } from './agent-card-choice.js'
+import { AGENT_CARD_MAX_INPUT_CHARS } from './agent-card-limits.js'
 
 /**
  * The entire durable payload on the assistant message. The card id is an
@@ -55,12 +57,25 @@ export const isAgentCardResponseMessage = (metadata: unknown): boolean =>
   ).success
 
 
+/**
+ * What a press sends. A string is bounded by the largest any field may
+ * declare; each field's own `maxLength` is enforced where the values are
+ * validated against the card. A multiple choice sends its option values as an
+ * array, and a choice answered in the person's own words sends them in
+ * `ownAnswers`, never in `values`.
+ */
 export const AgentCardRespondBodySchema = z
   .object({
     actionKey: AgentCardKeySchema,
-    /** The exact temporary session adopted by a browser-login Done press. */
-    handoverSessionId: z.string().uuid().optional(),
-    values: z.record(z.union([z.string().max(4000), z.number(), z.boolean()])).optional(),
+    values: z
+      .record(z.union([
+        z.string().max(AGENT_CARD_MAX_INPUT_CHARS),
+        z.number(),
+        z.boolean(),
+        AgentCardChoiceValuesSchema,
+      ]))
+      .optional(),
+    ownAnswers: AgentCardOwnAnswersSchema.optional(),
     secrets: z.record(z.string().min(1).max(8192)).optional(),
   })
   .strict()
@@ -85,6 +100,8 @@ export const AgentCardExecutorReviewSchema = z.union([
 export type AgentCardExecutorReview = z.infer<typeof AgentCardExecutorReviewSchema>
 
 export const AgentCardRespondResultSchema = z.discriminatedUnion('status', [
+  z.object({ cardId: z.string().uuid(), status: z.literal('sent') }).strict(),
+  z.object({ cardId: z.string().uuid(), status: z.literal('dismissed') }).strict(),
   z
     .object({
       cardId: z.string().uuid(),

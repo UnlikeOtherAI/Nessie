@@ -1,14 +1,19 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import {
   listProjectDirectory,
+  listProjectDirectoryPage,
   listProjectsForUser,
   mapProjectRecord,
   projectCountsInclude,
-  resolveProjectAccess,
+  projectInTeamWhere,
 } from '@nessie/team-admin'
+import { projectContentReadLevel } from '@nessie/runtime'
 import {
   isAdminActor,
+  PaginationParamsSchema,
   parseProjectId,
   parseUserId,
   ProjectDirectoryEntrySchema,
@@ -40,7 +45,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     limit: z.coerce.number().int().positive().max(50).optional(),
   })
 
-  app.get('/api/projects', async (request, reply) => {
+  app.get('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -50,6 +55,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const projects = await listProjectsForUser(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
 
@@ -60,22 +66,25 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // project's name, description and members only, so they know it exists and
   // whom to ask; members and organisation owners/admins get the full record.
   // Registered before `/:projectId` so the literal segment is not read as an id.
-  app.get('/api/projects/directory', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/directory', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const entries = await listProjectDirectory(prisma, {
+    const query = parseInput(PaginationParamsSchema, request.query, reply)
+    if (!query) return reply
+    const page = await listProjectDirectoryPage(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
+    }, query, {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected
   // project's limited card can match its name/description. It still carries no
   // board, task, count, source or settings data for a non-member.
-  app.get('/api/projects/search', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(projectSearchQuery, request.query ?? {}, reply)
@@ -86,12 +95,14 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       {
         includeProtectedMatches: true,
         limit: query.limit ?? 20,
         query: query.query,
+        personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity,
       },
     )
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
@@ -109,28 +120,24 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
    * with the same `404` a non-existent project gives, so the refusal never
    * confirms the room exists to somebody who may not know.
    */
-  app.get('/api/projects/:projectId', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }
-    const access = await resolveProjectAccess(prisma, viewer, projectId)
-    if (access === 'none') {
-      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
-      return reply
-    }
-
     const project = await prisma.project.findFirst({
       where: {
         channelRoot: false,
         deletedAt: null,
         id: projectId,
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: viewer.organizationId,
+        AND: [projectInTeamWhere(viewer.teamId)],
       },
       include: {
         ...projectCountsInclude,
@@ -138,7 +145,6 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
           select: {
             role: true,
             userId: true,
-            user: { select: { avatarAttachmentId: true, avatarUrl: true, displayName: true } },
           },
           orderBy: { createdAt: 'asc' },
         },
@@ -148,23 +154,19 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
+    const access = projectContentReadLevel({
+      visibility: project.visibility,
+      isMember: project.members.some((member) => member.userId === viewer.userId),
+      isOrganizationAdmin: viewer.isOrganizationAdmin,
+    })
 
-    // Deactivated people are dropped: a `ProjectMember` row outlives the
-    // person's access, and a name on a list is a disclosure of its own.
-    const active = new Set(
-      (await prisma.organizationMember.findMany({
-        where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
-        select: { userId: true },
-      })).map((member) => member.userId),
-    )
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
-        userId: parseUserId(member.userId),
-      }))
+    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
+      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
+      identity:actorContext.actionContext.uoaIdentity})
+    const byId = new Map(people.map(person=>[person.userId,person]))
+    const members = project.members.map(member=>({userId:parseUserId(member.userId),
+      displayName:byId.get(member.userId)?.displayName ?? null,
+      avatarUrl:byId.get(member.userId)?.avatarUrl ?? null,avatarAttachmentId:null}))
     const base = {
       description: project.description,
       id: parseProjectId(project.id),

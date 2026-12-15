@@ -10,10 +10,12 @@ import {
   toSheetToolRefusal,
   type SheetToolId,
   type SpreadsheetWriteActor,
+  type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { z, type ZodTypeAny } from 'zod'
 
+import { documentViewer } from './document-access.js'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -173,7 +175,8 @@ export const openPage = async (
 
   const space = await access.provider.getSpace(organizationId, page.spaceId)
   if (!space) return PAGE_UNREACHABLE
-  const viewer = await access.buildViewer(context.actorContext)
+  const { viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   const shareAllows = (minimum: 'view' | 'edit'): Promise<boolean> => viewerHoldsPageShare(
     context.prisma,
     {
@@ -206,29 +209,35 @@ export const parentShareAllowsCreate = async (
   context: McpToolContext,
   spaceId: string,
   parentPageId: unknown,
+  viewer?: SpaceViewer,
 ): Promise<boolean> => {
   const access = context.knowledge
   if (!access || typeof parentPageId !== 'string' || !parentPageId) return false
   const organizationId = context.actorContext.tenant.organizationId
   const parent = await access.provider.getPage(organizationId, parentPageId)
-  if (!parent || parent.spaceId !== spaceId) return false
+  if (!parent || parent.kind !== 'folder' || parent.spaceId !== spaceId) return false
   return viewerHoldsPageShare(context.prisma, {
     organizationId,
     actorType: context.actorContext.actor.actorType,
     page: parent,
-    viewer: await access.buildViewer(context.actorContext),
+    viewer: viewer ?? await access.buildViewer(context.actorContext),
     minimum: 'edit',
   })
 }
 
 export const pageTool = (
   name: string,
+  title: string,
   toolId: SheetToolId,
   description: string,
   inputSchema: Record<string, ZodTypeAny>,
 ): McpToolDefinition => ({
   name,
+  title,
   description,
+  // The same read set that picks the scope below. A sheet tool that deletes
+  // (rows, a tab) saves a version first, so none of them is irreversible.
+  effect: SHEET_READ_TOOL_IDS.has(toolId) ? 'read' : 'write',
   inputSchema: { pageId, ...inputSchema },
   run: async (context, input) => {
     const write = !SHEET_READ_TOOL_IDS.has(toolId)

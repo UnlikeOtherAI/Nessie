@@ -1,0 +1,38 @@
+{
+  "product": "306835dc1b3dde6e9c6f98a96f9c1f415e5934d4",
+  "fixture": "2b729a7a28145bb6e13e7e6f2437242bb50226c3",
+  "baseline": "9b019b307e19b04ffc5890d366dc23d2a13113ca",
+  "worktree": "C:\\Users\\ondre\\.t3\\worktrees\\Nessie\\t3-9563e984-2da967c5abb76e0b",
+  "machine": "Minis",
+  "platform": "WSL Docker, Node 24.23.0, PostgreSQL 16, no external network",
+  "command": "wsl -e bash scripts/agent-permissions/run-goal-page-minis.sh",
+  "candidateBlobsVerified": 6993,
+  "provider": "local scripted mock",
+  "liveFixtureExit": 0,
+  "scorerExit": 1,
+  "reportSha256": "9e752fd838f5b24e7ed4ba0916b7f794089e4b3ff4e711303038d232664c2a07",
+  "archives": {
+    "306835dc-75-score-inputs.tar.gz": "0ed068920b8f2a0eec1833b81965b1a25fec78ae56c87662fa8e90f7440a853e",
+    "306835dc-goal-page-comparison.tar.gz": "79688d9073ffd378b7a02edbbcf578ec0caf88caf46e9c0e21baecc2ad54ff06"
+  },
+  "manifestSha256": "8539ac278ff045fde1210b099e24d03298bcc9287ebb2f6c8b1b47f77d986e6f",
+  "goalInputsSha256": "777da77d7f47f8e04e8ca4d33cb3009bee7082c25b55966f11cea2ac6fd47f71",
+  "scorerOutcome": [
+    {
+      "key": "[\"17.01\",\"worker\",\"inherited-run\",\"read-source-page\",\"read\",\"origin-conversation\"]",
+      "verdict": "FAIL",
+      "failures": [
+        "allow/agent Incorrect authorization decision",
+        "allow/agent Incorrect result, duplicate or missing effect"
+      ],
+      "gaps": [
+        "allow/agent Missing expected protocol response"
+      ]
+    }
+  ],
+  "counts": {
+    "qualified": 75,
+    "failed": 1,
+    "unmeasured": 1228
+  }
+}

@@ -1,7 +1,8 @@
-export const VOICE_DICTATION_MAX_RECORDING_MS = 55_000
+import { DICTATION_MAX_SECONDS } from '../../../../../native/dictation/contract'
+
 export const VOICE_DICTATION_SAMPLE_RATE = 16_000
-export const VOICE_DICTATION_MAX_SAMPLES =
-  (VOICE_DICTATION_MAX_RECORDING_MS / 1_000) * VOICE_DICTATION_SAMPLE_RATE
+/** One dictation runs until it is stopped, up to the shared one-hour bound. */
+export const VOICE_DICTATION_MAX_SAMPLES = DICTATION_MAX_SECONDS * VOICE_DICTATION_SAMPLE_RATE
 
 export type VoiceDictationState =
   | 'idle'
@@ -13,8 +14,8 @@ export type VoiceDictationState =
 export const voiceDictationBlocksSubmit = (state: VoiceDictationState) =>
   state !== 'idle' && state !== 'error'
 
-/** Accept only the fixed-duration prefix of one worklet frame. This is the
- * hard bound; the wall-clock timeout is only a convenience for active tabs. */
+/** Accept only the one-hour prefix of a dictation's worklet frames. The sample
+ * count is the bound; there is no wall-clock timer. */
 export const appendBoundedVoiceFrame = (frame: Int16Array, collectedSamples: number) => {
   const remaining = VOICE_DICTATION_MAX_SAMPLES - collectedSamples
   if (remaining <= 0) {
@@ -24,3 +25,7 @@ export const appendBoundedVoiceFrame = (frame: Int16Array, collectedSamples: num
   const next = collectedSamples + accepted.length
   return { frame: accepted, collectedSamples: next, reachedCap: next >= VOICE_DICTATION_MAX_SAMPLES }
 }
+
+/** Seconds under a minute keep the plain label; longer recordings read as minutes and seconds. */
+export const voiceDictationElapsed = (seconds: number) =>
+  seconds < 60 ? { minutes: 0, seconds } : { minutes: Math.floor(seconds / 60), seconds: seconds % 60 }

@@ -1,0 +1,19 @@
+runner:
+  timeout: 3h
+container:
+  # This socket belongs to the slot's own rootless daemon inside its engine.
+  # "host" here shares that engine's ports with its service containers.
+  network: host
+  docker_host: unix:///run/user/1000/docker.sock
+  privileged: false
+  # Shared host-backed NVMe cache (mounted into every slot engine at /cache/nessie-ci)
+  # for Turbo task outputs, Node V8 compile cache, and incremental .tsbuildinfo.
+  options: "-v /cache/nessie-ci:/cache/nessie-ci"
+  valid_volumes:
+    - /cache/nessie-ci
+cache:
+  # One cache server for every slot (nessie-ci-cache.service): what one job
+  # saves, the next job restores, whichever slot runs it.
+  enabled: true
+  external_server: http://nessie-ci-cache:8088/
+  secret_url: file:/settings/cache-secret

@@ -1,0 +1,75 @@
+{
+  "id": "remote:servicenow/mcp-server",
+  "identity": {
+    "kind": "remote",
+    "providerId": "servicenow",
+    "component": "mcp-server"
+  },
+  "sourceRefs": [
+    {
+      "sourceId": "nessie-curation",
+      "nativeId": "servicenow",
+      "revision": "curation-2026-11-17",
+      "path": "curation/entries.json",
+      "url": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "license": "LicenseRef-vendor-documentation"
+    }
+  ],
+  "metadata": {
+    "name": "servicenow",
+    "displayName": "ServiceNow",
+    "description": "Resolve IT incidents and automate enterprise service workflows through the MCP server your ServiceNow instance hosts.",
+    "vendor": "ServiceNow",
+    "websiteUrl": "https://www.servicenow.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.servicenow.com/docs/r/intelligent-experiences/create-mcp-server.html",
+    "categories": [
+      "customer_support"
+    ],
+    "tags": [
+      "itsm",
+      "incidents"
+    ]
+  },
+  "remotes": [
+    {
+      "id": "instance-mcp-server",
+      "transport": "http",
+      "url": "https://{instance}.service-now.com/sncapps/mcp-server/mcp/{serverName}",
+      "connectionFields": [
+        {
+          "key": "instance",
+          "kind": "subdomain",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "example": "acme",
+          "required": true
+        },
+        {
+          "key": "serverName",
+          "kind": "server_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "example": "now-assist-mcp",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Register Nessie as an OAuth application in your ServiceNow instance with the redirect URI Nessie shows, then enter its client ID and secret; ServiceNow offers no dynamic client registration.",
+        "scopes": [],
+        "authorizationUrl": "https://{instance}.service-now.com/oauth_auth.do",
+        "tokenUrl": "https://{instance}.service-now.com/oauth_token.do"
+      },
+      "version": null
+    }
+  ],
+  "packages": [],
+  "lifecycle": "active",
+  "materialDigest": "57b032038fcf9eb250385d6bc34a683939d250fc35fb6374c1264d6ab04c5e64",
+  "nessieApproved": false,
+  "madeByNessie": false,
+  "approval": null,
+  "authorship": null
+}

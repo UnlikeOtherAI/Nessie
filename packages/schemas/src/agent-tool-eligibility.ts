@@ -6,11 +6,11 @@ export const isSharedAgentToolEligible = (tool: {
 
 /**
  * Whether the Personal Assistant holds a builtin. It is its person's own
- * delegate, so it holds the whole builtin catalogue whatever its policy says —
- * no `false` removes a tool and no `requiresExplicitGrant` tool waits for an
- * allow — and a builtin added later is held from the deploy that adds it.
+ * delegate, so it automatically holds eligible builtins whatever its policy
+ * says. `requiresPersonalAssistantGrant` excludes a builtin from that automatic
+ * set: retained source management needs the person's explicit per-agent allow.
  *
- * The only exceptions are declared on the tool rather than listed here: a
+ * Other exceptions are declared on the tool rather than listed here: a
  * built-in specialist's verbs (`identityDelegatedOnly` — the Agent Designer's,
  * which the PA reaches through `agent_handoff`) and an ordinary agent's own
  * collaboration verbs (`sharedAgentOnly`). It is asked of callable builtins
@@ -20,4 +20,6 @@ export const isSharedAgentToolEligible = (tool: {
 export const isPersonalAssistantToolEligible = (tool: {
   identityDelegatedOnly?: boolean
   sharedAgentOnly?: boolean
+  requiresPersonalAssistantGrant?: boolean
 }): boolean => tool.identityDelegatedOnly !== true && tool.sharedAgentOnly !== true
+  && tool.requiresPersonalAssistantGrant !== true

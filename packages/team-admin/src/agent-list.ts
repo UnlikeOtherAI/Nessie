@@ -1,25 +1,34 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import type { AgentRecord } from '@nessie/schemas'
-
+import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
+import type { EntitySearchGenerator, GeneratorQuery, SearchHit, SearchViewer } from '@nessie/retrieval'
 import {
-  AGENT_OWNER_MEMBERSHIP_SELECT,
-  buildAccessibleChannelWhere,
-  mapAgentRecord,
-} from './agent-record.js'
+  AgentAvatarBackgroundColorSchema, buildEntityPath, buildPage, decodeKeysetCursor, resolvePageLimit,
+  type PaginationParams, type AgentRecord, type AuthorizedActionContext,
+} from '@nessie/schemas'
+import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
+
+import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
+import { agentOwnerPrincipalSelect } from './agent-record.js'
+import { readMemberAllowedAgentIds } from './member-agent-rules.js'
+import { hasNameQuery, matchNamedRows } from './name-search.js'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const TITLE_MAX = 300
 
 /**
- * The agents a person is entitled to see, as `GET /api/agents` answers it and
+ * The agents a person is entitled to see, as `GET /api/v1/agents` answers it and
  * as the Agents page lists them.
  *
- * Entitlement, never ambient context: an owner reaches every non-system agent
- * in the organization including unbound ones, everybody else reaches an agent
- * through a channel they can see it working in (public, or one they belong to).
- * Nothing here narrows by the caller's project/team.
+ * Entitlement inside the selected team, never ambient context: an owner or
+ * admin reaches every non-system agent of that team including unbound ones,
+ * everybody else reaches one through a channel they can see it working in
+ * (public, or one they belong to). The team is checked before either, so
+ * another team's agents are absent for an admin too
+ * (docs/standards/team-model.md); nothing narrows by the caller's project.
  *
  * Shared with the assistant's `agent_list` tool, which is how it resolves the
  * `agentId` that `agent_bind_channel` / `agent_trigger_create` demand — the
- * same list the owner picks from in the UI, so the two can never disagree.
+ * same list the administrator picks from in the UI, so the two can never disagree.
  *
  * `includeSystemManaged` opts the Agents page into the read-only system tier
  * (the Personal Assistant and other `systemManaged` agents) so it can group
@@ -30,10 +39,58 @@ import {
  */
 export type AgentEntitlementScope = {
   includeSystemManaged?: boolean
-  /** Organization owners reach every agent in the tenant, bound or not. */
+  /** Organization owners and admins reach the team's shared agents, bound or not. */
   includeUnbound: boolean
   organizationId: string
+  /**
+   * The selected team: only its agents are listed, and the channels a record
+   * lists are that team's (docs/standards/team-model.md).
+   */
+  teamId: string
   userId: string
+  sourceActor?: AuthorizedActionContext
+  /**
+   * Set by `prepareAgentEntitlementScope` when the person is supervised in the
+   * team with a list of agents they may use (docs/standards/member-agent-rules.md):
+   * only those, and the Personal Assistant (which works for whoever talks to
+   * it), are entitled.
+   */
+  allowedAgentIds?: readonly string[] | null
+}
+
+const canonicalScopes = new WeakSet<AgentEntitlementScope>()
+
+/** A stable owner reference grants no access without this request's original current authority. */
+export const prepareAgentEntitlementScope = async (
+  prisma: PrismaClient, scope: AgentEntitlementScope,
+): Promise<AgentEntitlementScope | null> => {
+  const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
+    select: { externalOrgId: true } })
+  // A supervised member sees only the agents they may use, so a picker never
+  // offers one the server would refuse.
+  const allowedAgentIds = await readMemberAllowedAgentIds(prisma, scope)
+  if (!organization?.externalOrgId) return allowedAgentIds ? { ...scope, allowedAgentIds } : scope
+  const actor = scope.sourceActor
+  const human = actor?.actionContext.effectiveUserId
+    ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : undefined)
+  if (!actor || human !== scope.userId || actor.tenant.organizationId !== scope.organizationId
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== scope.teamId) return null
+  let current = await consumeActorHumanAuthority(prisma, actor)
+  // A receipt prepared just before its cached decision lapsed is `expired`, not
+  // refused: prepare again, once (docs/standards/uoa-session-assurance.md).
+  if (current.status === 'expired') {
+    const again = await prepareDerivedActorHumanAuthority(actor, actor)
+    current = again.actorContext ? await consumeActorHumanAuthority(prisma, again.actorContext) : again.decision
+  }
+  // An outage is retryable. Answering it as "no such agent" made a page that
+  // had already rendered an agent drop it as deleted.
+  if (current.status === 'unavailable' || current.status === 'expired') throw new AgentAccessUnavailableError()
+  if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+    || current.entitlements.userId !== scope.userId || !current.entitlements.teamIds.includes(scope.teamId)) return null
+  const prepared = { ...scope, allowedAgentIds,
+    includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }
+  canonicalScopes.add(prepared)
+  return prepared
 }
 
 /**
@@ -46,18 +103,18 @@ export type AgentEntitlementScope = {
 export const buildAgentEntitlementWhere = (
   scope: AgentEntitlementScope,
 ): Prisma.AgentWhereInput => {
-  const { includeSystemManaged = false, includeUnbound, organizationId, userId } = scope
+  const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, userId }),
+    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
   ]
 
   if (includeUnbound) {
-    // Organization owners deliberately widen the ordinary entitlement to every
-    // agent in the tenant, including private-channel and unbound agents. This
-    // remains an additional route-only arm, not part of the shared member rule.
+    // Organization owners and admins widen the ordinary entitlement to every
+    // agent of the selected team, including private-channel and unbound
+    // agents. This remains an additional route-only arm, not part of the
+    // shared member rule.
     visibilityFilters.push(
-      { systemManaged: false, bindings: { some: { channel: { organizationId } } } },
-      { systemManaged: false, bindings: { none: {} } },
+      { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId)] },
     )
   }
   if (includeSystemManaged) {
@@ -77,72 +134,69 @@ export const buildAgentEntitlementWhere = (
   // deleted agents back. A spawned helper stays reachable here on purpose — its
   // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
-    AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    AND: [
+      buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
+      ...(scope.allowedAgentIds ? [{ OR: [
+        { id: { in: [...scope.allowedAgentIds] } },
+        { agentKind: 'personal_assistant' as const },
+      ] }] : []),
+    ],
     deletedAt: null,
     organizationId,
+    siteAgentInstallation: conversableSiteAgentFilter(),
     OR: visibilityFilters,
   }
 }
 
-/** The joins `mapAgentRecord` reads, scoped to channels the caller can see. */
-export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
-  const visibleChannelWhere = buildAccessibleChannelWhere({
-    includeAllOrgChannels: scope.includeUnbound,
-    organizationId: scope.organizationId,
-    userId: scope.userId,
-  })
-  return {
-    ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
-    bindings: {
-      where: { channel: visibleChannelWhere },
-      orderBy: { createdAt: 'asc' },
-      select: { channelId: true },
-    },
-    messages: {
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
-      take: 1,
-    },
-    runs: {
-      include: {
-        toolCalls: {
-          orderBy: { startedAt: 'desc' },
-          select: {
-            endedAt: true,
-            startedAt: true,
-            toolName: true,
-          },
-          take: 1,
-        },
-      },
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      take: 1,
-    },
-  } satisfies Prisma.AgentInclude
-}
+/**
+ * The joins `mapAgentRecord` reads, scoped to channels the caller can see.
+ * The latest message and run are not joins: `mapEntitledAgentRecords` reads
+ * them with the limit pushed into SQL, through the same channel `where`.
+ */
+export const agentEntitlementInclude = (scope: AgentEntitlementScope) => ({
+  ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
+  bindings: {
+    where: { channel: agentActivityChannelWhere(scope) },
+    orderBy: { createdAt: 'asc' },
+    select: { channelId: true },
+  },
+} satisfies Prisma.AgentInclude)
 
+/**
+ * `agentIds` narrows the list to a search's hits (`createAgentSearchGenerator`),
+ * read again through this same entitlement and returned in the hits' order:
+ * the list has no text matcher of its own.
+ */
 export const listAgentsForUser = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
+  teamId: string,
   includeUnbound: boolean,
   includeSystemManaged = false,
+  sourceActor?: AuthorizedActionContext,
+  options: { agentIds?: readonly string[] } = {},
 ): Promise<AgentRecord[]> => {
-  const scope: AgentEntitlementScope = {
-    includeSystemManaged,
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    sourceActor, includeSystemManaged,
     includeUnbound,
     organizationId,
+    teamId,
     userId,
-  }
+  })
+  if (!scope) return []
+  const { agentIds } = options
+  if (agentIds?.length === 0) return []
+  const entitled = buildAgentEntitlementWhere(scope)
   const agents = await prisma.agent.findMany({
-    where: buildAgentEntitlementWhere(scope),
+    where: agentIds ? { AND: [entitled, { id: { in: [...agentIds] } }] } : entitled,
     include: agentEntitlementInclude(scope),
     orderBy: { createdAt: 'asc' },
   })
-
-  return agents.map(mapAgentRecord)
+  const records = await mapEntitledAgentRecords(prisma, agents, scope)
+  if (!agentIds) return records
+  const byId = new Map(records.map((record) => [record.id as string, record]))
+  return agentIds.flatMap((id) => byId.get(id) ?? [])
 }
 
 /**
@@ -155,9 +209,122 @@ export const findEntitledAgent = async (
   agentId: string,
   scope: AgentEntitlementScope,
 ): Promise<AgentRecord | null> => {
+  const prepared = await prepareAgentEntitlementScope(prisma, scope)
+  if (!prepared) return null
   const agent = await prisma.agent.findFirst({
-    where: { ...buildAgentEntitlementWhere(scope), id: agentId },
+    where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
     include: agentEntitlementInclude(scope),
   })
-  return agent ? mapAgentRecord(agent) : null
+  return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope))[0]! : null
 }
+
+/** The index is bounded; full selector catalogues keep using listAgentsForUser. */
+export const listAgentsPage = async (
+  prisma: PrismaClient, scope: AgentEntitlementScope,
+  tab: 'mine' | 'shared' | 'built-in', query: PaginationParams = {},
+) => {
+  const prepared = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: true })
+  if (!prepared) {
+    const empty = buildPage({ rows: [], total: 0, limit: resolvePageLimit(query.limit),
+      direction: query.direction, hasCursor: Boolean(query.cursor) })
+    return { meta: empty.meta, data: [] as AgentRecord[] }
+  }
+  const tier: Prisma.AgentWhereInput = tab === 'mine'
+    ? { OR: [{ agentKind: 'personal_assistant' }, { systemManaged: false, visibility: 'private' }] }
+    : tab === 'built-in'
+      ? { systemManaged: true, agentKind: { not: 'personal_assistant' } }
+      : { systemManaged: false, agentKind: { not: 'personal_assistant' }, visibility: { not: 'private' } }
+  const where: Prisma.AgentWhereInput = {
+    AND: [buildAgentEntitlementWhere(prepared), tier], parentAgentId: null,
+  }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.AgentWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.agent.count({ where }),
+    prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
+      take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
+}
+
+/** Who is asking, beyond the viewer: the same switches `listAgentsForUser` takes. */
+export type AgentSearchAuthority =
+  Pick<AgentEntitlementScope, 'includeSystemManaged' | 'includeUnbound' | 'sourceActor'>
+
+const AGENT_SEARCH_SELECT = {
+  id: true, name: true, role: true, agentKind: true, avatarAttachmentId: true, avatarBackgroundColor: true,
+  updatedAt: true,
+} as const
+
+/**
+ * The agents of the viewer's selected team whose name or role the query names,
+ * best first (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, T5).
+ *
+ * Admission is the Agents list's own entitlement (`buildAgentEntitlementWhere`,
+ * docs/standards/agent-ownership.md) in the one query that reads the rows: the
+ * selected team first, then the agents this person can see. Somebody else's
+ * private agent, another team's agents and a deleted agent are never read, so
+ * they change nothing, and an exact id of one answers as a missing id does.
+ */
+export const searchEntitledAgents = async (
+  prisma: PrismaClient,
+  viewer: SearchViewer,
+  authority: AgentSearchAuthority,
+  query: Pick<GeneratorQuery, 'text' | 'exactIds'>,
+  take: number,
+) => {
+  const exactIds = query.exactIds.filter((id) => UUID.test(id))
+  if (!hasNameQuery({ text: query.text, exactIds })) return []
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    ...authority, organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId,
+  })
+  if (!scope) return []
+  const agents = await prisma.agent.findMany({ where: buildAgentEntitlementWhere(scope), select: AGENT_SEARCH_SELECT })
+  return matchNamedRows(agents, { text: query.text, exactIds }, (agent) => ({
+    id: agent.id,
+    fields: [{ field: 'name', text: agent.name }, { field: 'role', text: agent.role }],
+  }), take, 'any')
+}
+
+/** Agents in the shared search; also the assistant's `agent_list` when it is given a query. */
+export const createAgentSearchGenerator = (
+  prisma: PrismaClient,
+  authority: AgentSearchAuthority,
+): EntitySearchGenerator<'agent'> => ({
+  kind: 'agent',
+  authority: 'local',
+  usesQueryVector: false,
+  search: async ({ viewer, query, take }) => ({
+    state: 'searched',
+    hits: (await searchEntitledAgents(prisma, viewer, authority, query, take))
+      .map(({ row: agent, exact, passage }): SearchHit<'agent'> => ({
+        card: {
+          ref: { kind: 'agent', id: agent.id },
+          title: agent.name.slice(0, TITLE_MAX),
+          context: agent.role ? agent.role.slice(0, TITLE_MAX) : null,
+          state: null,
+          updatedAt: agent.updatedAt.toISOString(),
+          destination: buildEntityPath('agent', { id: agent.id }),
+          visual: {
+            type: 'agent',
+            avatarAttachmentId: agent.avatarAttachmentId,
+            avatarBackgroundColor: AgentAvatarBackgroundColorSchema.safeParse(agent.avatarBackgroundColor).data
+              ?? null,
+            // A Personal Assistant works for whoever talks to it: here, the viewer.
+            personalAssistantPrincipalId: agent.agentKind === 'personal_assistant' ? viewer.userId : null,
+            retired: false,
+            role: agent.role || null,
+          },
+        },
+        passage,
+        exact,
+        basis: null,
+      })),
+  }),
+})

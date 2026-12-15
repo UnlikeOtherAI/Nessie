@@ -1,11 +1,17 @@
+import type { Prisma } from '@prisma/client'
 import {
+  agentBrowserScope,
+  browserTeamForChannel,
+  chooseBrowserSession,
+  hasBrowserTeamMembership,
   hasActiveSessionControlClaim,
-  isPrivateBrowserHome,
+  selfConversationTeam,
   loadAgentBrowserLoginStatus,
   userMayClaimCloudBrowserSessionControl,
   viewerMaySeeAgentBrowser,
 } from '@nessie/browser-cloud'
-import { browserViewportOrDefault, type BrowserViewport } from '@nessie/schemas'
+import { browserViewportOrDefault, type BrowserViewport, type UoaSessionIdentity, type AuthorizedActionContext } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isAgentAccessibleToActor } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -20,21 +26,70 @@ import type { RouteDeps } from './types.js'
  * action. A thread membership is only the first gate: a browser that a person
  * requested or is currently controlling is their private surface even when the
  * thread itself is shared.
+ *
+ * Which store an agent's Browser column shows a viewer in a conversation:
+ * the session the agent's own `browser_open` would default to there
+ * (`chooseBrowserSession`) — the viewer's personal session in their private
+ * conversation with their personal agent or a global agent, the team session
+ * everywhere else. `teamId` is the request's team, already matched to the
+ * thread (`browserTeamForThread`); null is no store at all.
  */
 export const browserScopeFor = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; agentId: string; viewerId: string },
-): Promise<{ principalUserId: string | null } | null> => {
+  input: {
+    organizationId: string
+    agentId: string
+    viewerId: string
+    teamId: string | null
+    channelId: string
+    threadId: string
+  },
+): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
+  if (!input.teamId) return null
+  const choice = await chooseBrowserSession(prisma, {
+    organizationId: input.organizationId,
+    agentId: input.agentId,
+    channelId: input.channelId,
+    threadId: input.threadId,
+    personUserId: input.viewerId,
+  })
+  if ('refused' in choice || choice.kind === 'private') return null
+  const principalUserId = choice.kind === 'personal' ? choice.userId : null
+  return { where: agentBrowserScope({ teamId: choice.teamId, principalUserId }), principalUserId }
+}
+
+/**
+ * The store an agent's own page shows, where there is no conversation: a team
+ * agent's team session, otherwise the viewer's own personal session — and a
+ * private agent's only to its owner.
+ */
+export const browserScopeForAgentPage = async (
+  prisma: RouteDeps['prisma'],
+  input: { organizationId: string; agentId: string; viewerId: string; teamId: string | null },
+): Promise<{ where: Prisma.AgentBrowserWhereInput; principalUserId: string | null } | null> => {
+  if (!input.teamId) return null
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId },
     select: { ownerUserId: true, systemManaged: true, visibility: true },
   })
   if (!agent) return null
-  if (agent.visibility === 'private') {
-    if (agent.ownerUserId !== input.viewerId) return null
-    return { principalUserId: agent.ownerUserId }
-  }
-  return { principalUserId: agent.systemManaged ? input.viewerId : null }
+  if (agent.visibility === 'private' && agent.ownerUserId !== input.viewerId) return null
+  const principalUserId = agent.visibility === 'private' || agent.systemManaged ? input.viewerId : null
+  return { where: agentBrowserScope({ teamId: input.teamId, principalUserId }), principalUserId }
+}
+
+/**
+ * The team a browser request reads and writes: the request's selected team
+ * (`tenant.teamId`). A thread whose channel belongs to another team answers
+ * as missing, so a store of that team is never reached from here.
+ */
+export const browserTeamForThread = async (
+  prisma: RouteDeps['prisma'],
+  input: { channelId: string; organizationId: string; selectedTeamId: string | null | undefined },
+): Promise<string | null> => {
+  if (!input.selectedTeamId) return null
+  const team = await browserTeamForChannel(prisma, input)
+  return team === input.selectedTeamId ? team : null
 }
 
 export const browserSessionIsShared = (input: {
@@ -51,10 +106,16 @@ export const originOf = (url: string): string => {
   }
 }
 
+/**
+ * Whether the agent of a session holds the browser grant. A person's direct
+ * session has no agent: it was admitted on the person's own rights
+ * (`loadViewableSession`), so there is no agent grant to need.
+ */
 export const agentHasBrowserOpenGrant = async (
   prisma: RouteDeps['prisma'],
-  input: { agentId: string; organizationId: string },
+  input: { agentId: string | null; organizationId: string },
 ): Promise<boolean> => {
+  if (input.agentId === null) return true
   const agent = await prisma.agent.findFirst({
     select: { agentKind: true, toolPolicy: true },
     where: { id: input.agentId, organizationId: input.organizationId },
@@ -80,15 +141,8 @@ export const viewerMaySeeCloudBrowserSession = (input: {
   requestedByUserId: string | null
   runId: string | null
   viewerId: string
-  personalAccessGrant?: { expiresAt: Date; status: string; userId: string } | null
   now?: Date
 }): boolean => {
-  const personalGrant = input.personalAccessGrant
-  if (personalGrant) {
-    return personalGrant.status === 'active'
-      && personalGrant.expiresAt > (input.now ?? new Date())
-      && personalGrant.userId === input.viewerId
-  }
   const claimIsActive = hasActiveSessionControlClaim(input, input.now)
   if (claimIsActive) return input.controlledByUserId === input.viewerId
   if (input.runId === null) {
@@ -105,17 +159,20 @@ export const viewerMaySeeCloudBrowserSession = (input: {
 export type BrowserSessionViewerMode = 'controller' | 'observer'
 
 export interface ViewableCloudBrowserSession {
+  /** The owner's row: this agent's, or this person's, use of the browser. */
   id: string
+  /** The live browser it shares with any other owner. */
+  browserId: string
   threadId: string
-  agentId: string
-  agentName: string
+  /** Null for a person's direct session, which has no agent. */
+  agentId: string | null
+  agentName: string | null
+  sessionKind: 'team' | 'personal' | 'private'
   requestedByUserId: string | null
   runId: string | null
   status: string
   interactionTransport: 'legacy' | 'mediated'
   /** A task-scoped grant has its own fixed expiry and cannot be extended. */
-  personalAccess: boolean
-  personalAccessGrantId: string | null
   startedAt: Date
   endedAt: Date | null
   controlledByUserId: string | null
@@ -133,6 +190,84 @@ export interface ViewableCloudBrowserSession {
   viewerMode: BrowserSessionViewerMode
 }
 
+const VIEWABLE_SELECT = {
+  id: true,
+  browserId: true,
+  threadId: true,
+  requestedByUserId: true,
+  agentId: true,
+  runId: true,
+  sessionKind: true,
+  status: true,
+  startedAt: true,
+  endedAt: true,
+  controlledByUserId: true,
+  controlClaimedAt: true,
+  expiresAt: true,
+  agent: { select: { name: true, systemManaged: true, visibility: true } },
+  // What this owner reads from the browser it shares: the provider session,
+  // the sign-in flag, the store and the account.
+  browser: {
+    select: {
+      agentBrowserId: true,
+      authenticated: true,
+      interactionTransport: true,
+      browserbaseSessionId: true,
+      viewportHeight: true,
+      viewportWidth: true,
+      agentBrowser: {
+        select: { principalUserId: true, teamId: true, viewportHeight: true, viewportWidth: true },
+      },
+      connection: { select: { projectId: true, apiKeyRef: true } },
+    },
+  },
+} as const
+
+/** An owner with its browser's facts beside its own. */
+const flattenViewable = ({
+  browser, ...owner
+}: Prisma.CloudBrowserSessionGetPayload<{ select: typeof VIEWABLE_SELECT }>) => ({ ...owner, ...browser })
+
+type ViewableRow = ReturnType<typeof flattenViewable>
+
+const viewableOf = (
+  session: ViewableRow,
+  input: { agentName: string | null; canControl: boolean; shared?: boolean; viewerId: string },
+): ViewableCloudBrowserSession => {
+  const controlLeaseActive = hasActiveSessionControlClaim(session)
+  const isController = controlLeaseActive && session.controlledByUserId === input.viewerId
+  return {
+    id: session.id,
+    browserId: session.browserId,
+    threadId: session.threadId,
+    agentId: session.agentId,
+    agentName: input.agentName,
+    requestedByUserId: session.requestedByUserId,
+    runId: session.runId,
+    sessionKind: session.sessionKind,
+    status: session.status,
+    interactionTransport: session.interactionTransport,
+    startedAt: session.startedAt,
+    endedAt: session.endedAt,
+    controlledByUserId: session.controlledByUserId,
+    controlClaimedAt: session.controlClaimedAt,
+    controlLeaseActive,
+    browserbaseSessionId: session.browserbaseSessionId,
+    expiresAt: session.expiresAt,
+    connectionProjectId: session.connection.projectId,
+    agentBrowserId: session.agentBrowserId,
+    connectionApiKeyRef: session.connection.apiKeyRef,
+    // A person's direct session is theirs alone.
+    shared: input.shared ?? false,
+    viewport: browserViewportOrDefault({
+      height: session.viewportHeight ?? session.agentBrowser?.viewportHeight ?? null,
+      width: session.viewportWidth ?? session.agentBrowser?.viewportWidth ?? null,
+    }),
+    canControl: input.canControl,
+    viewerMode: isController ? 'controller' : 'observer',
+  }
+}
+
 export const loadViewableSession = async (
   prisma: RouteDeps['prisma'],
   input: {
@@ -140,42 +275,19 @@ export const loadViewableSession = async (
     sessionId: string
   },
 ): Promise<ViewableCloudBrowserSession | null> => {
-  const session = await prisma.cloudBrowserSession.findFirst({
+  const row = await prisma.cloudBrowserSession.findFirst({
     where: { id: input.sessionId, organizationId: input.actorContext.tenant.organizationId },
-    select: {
-      id: true,
-      threadId: true,
-      agentBrowserId: true,
-      authenticated: true,
-      requestedByUserId: true,
-      agentId: true,
-      runId: true,
-      status: true,
-      interactionTransport: true,
-      startedAt: true,
-      endedAt: true,
-      controlledByUserId: true,
-      controlClaimedAt: true,
-      browserbaseSessionId: true,
-      viewportHeight: true,
-      viewportWidth: true,
-      expiresAt: true,
-      agent: { select: { name: true, systemManaged: true, visibility: true } },
-      agentBrowser: {
-        select: { principalUserId: true, viewportHeight: true, viewportWidth: true },
-      },
-      connection: { select: { projectId: true, apiKeyRef: true } },
-      personalAccessGrant: {
-        select: { agentId: true, expiresAt: true, id: true, status: true, threadId: true, userId: true },
-      },
-    },
+    select: VIEWABLE_SELECT,
   })
-  if (!session || session.expiresAt <= new Date()) return null
+  if (!row || row.expiresAt <= new Date()) return null
+  const session = flattenViewable(row)
   // A Browserbase URL minted before the mediated transport cutover cannot be
   // revoked individually. Keep that legacy session off every Nessie surface;
   // the lifecycle reaper owns stopping its remote browser.
   if (session.interactionTransport !== 'mediated') return null
   if (session.agentBrowserId) {
+    // A live browser on another team's store answers as a missing one.
+    if (session.agentBrowser?.teamId !== input.actorContext.tenant.teamId) return null
     const loginStatus = await loadAgentBrowserLoginStatus(prisma, session.agentBrowserId)
     if (!loginStatus?.permitsSensitiveUse) return null
   }
@@ -185,29 +297,49 @@ export const loadViewableSession = async (
     session.threadId,
     viewerId,
     input.actorContext.tenant.organizationId,
+    selectedTeamIdOf(input.actorContext.tenant),
+    input.actorContext.actionContext.uoaIdentity,
+      input.actorContext.actionContext.uoaTeamRoles,
+      input.actorContext,
   )
   if (!thread) return null
-  if (session.personalAccessGrant) {
-    const grant = session.personalAccessGrant
-    if (grant.agentId !== session.agentId || grant.threadId !== session.threadId
-      || grant.status !== 'active' || grant.expiresAt <= new Date() || grant.userId !== viewerId
-      || !(await isPrivateBrowserHome(prisma, {
-        agentId: session.agentId,
+  if (session.agentId === null || session.agent === null) {
+    // A person's direct session: theirs alone, in their own conversation with
+    // themselves, in the request's team, on a store of that team.
+    const selectedTeamId = input.actorContext.tenant.teamId ?? null
+    const team = session.runId === null && session.requestedByUserId === viewerId
+      ? await selfConversationTeam(prisma, {
         organizationId: input.actorContext.tenant.organizationId,
         threadId: session.threadId,
         userId: viewerId,
-      }))) return null
+      })
+      : null
+    if (team === null || team !== selectedTeamId) return null
+    if (session.agentBrowser !== null && session.agentBrowser.teamId !== team) return null
+    if (!(await hasBrowserTeamMembership(prisma, { organizationId: input.actorContext.tenant.organizationId,
+      teamId: team, userId: viewerId, sourceActor: input.actorContext }))) return null
+    return viewableOf(session, {
+      agentName: null,
+      canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
+        sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+        sourceActor: input.actorContext,
+      }),
+      viewerId,
+    })
   }
-  if (!session.agent.systemManaged && !(await isAgentAccessibleToActor(
+  const agent = session.agent
+  if (!agent.systemManaged && !(await isAgentAccessibleToActor(
     prisma,
     input.actorContext,
     session.agentId,
   ))) return null
   if (!(await agentInThread(prisma, {
     organizationId: input.actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(input.actorContext.tenant),
     threadId: session.threadId,
     agentId: session.agentId,
     userId: viewerId,
+    uoaIdentity: input.actorContext.actionContext.uoaIdentity, sourceActor: input.actorContext,
   }))) return null
   const durableBrowserAllowed = session.agentBrowserId && session.authenticated
     ? await viewerMaySeeAgentBrowser(prisma, {
@@ -225,57 +357,31 @@ export const loadViewableSession = async (
     requestedByUserId: session.requestedByUserId,
     runId: session.runId,
     viewerId,
-    personalAccessGrant: session.personalAccessGrant,
   })) return null
 
-  const controlLeaseActive = hasActiveSessionControlClaim(session)
-  const isController = controlLeaseActive
-    && session.controlledByUserId === viewerId
-  const canControl = await userMayClaimCloudBrowserSessionControl(prisma, {
-    sessionId: session.id,
-    userId: viewerId,
-  })
-  return {
-    id: session.id,
-    threadId: session.threadId,
-    agentId: session.agentId,
-    agentName: session.agent.name,
-    requestedByUserId: session.requestedByUserId,
-    runId: session.runId,
-    status: session.status,
-    interactionTransport: session.interactionTransport,
-    personalAccess: session.personalAccessGrant !== null,
-    personalAccessGrantId: session.personalAccessGrant?.id ?? null,
-    startedAt: session.startedAt,
-    endedAt: session.endedAt,
-    controlledByUserId: session.controlledByUserId,
-    controlClaimedAt: session.controlClaimedAt,
-    controlLeaseActive,
-    browserbaseSessionId: session.browserbaseSessionId,
-    expiresAt: session.expiresAt,
-    connectionProjectId: session.connection.projectId,
-    agentBrowserId: session.agentBrowserId,
-    connectionApiKeyRef: session.connection.apiKeyRef,
+  return viewableOf(session, {
+    agentName: agent.name,
+    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId,
+      teamId: input.actorContext.tenant.teamId, sourceActor: input.actorContext }),
     shared: browserSessionIsShared({
-      agentVisibility: session.agent.visibility,
+      agentVisibility: agent.visibility,
       principalUserId: session.agentBrowser?.principalUserId,
     }),
-    viewport: browserViewportOrDefault({
-      height: session.viewportHeight ?? session.agentBrowser?.viewportHeight ?? null,
-      width: session.viewportWidth ?? session.agentBrowser?.viewportWidth ?? null,
-    }),
-    canControl,
-    viewerMode: isController ? 'controller' : 'observer',
-  }
+    viewerId,
+  })
 }
 
 export const agentInThread = async (
   prisma: RouteDeps['prisma'],
-  input: { organizationId: string; threadId: string; agentId: string; userId: string },
+  input: { organizationId: string; teamId: string; threadId: string; agentId: string; userId: string;
+    uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext },
 ): Promise<{ channelId: string; teamId: string | null } | null> => {
   if (!z.string().uuid().safeParse(input.threadId).success
     || !z.string().uuid().safeParse(input.agentId).success) return null
-  const thread = await findThreadForUser(prisma, input.threadId, input.userId, input.organizationId)
+  const thread = await findThreadForUser(
+    prisma, input.threadId, input.userId, input.organizationId, input.teamId, input.uoaIdentity,
+    undefined, input.sourceActor,
+  )
   if (!thread) return null
   const bound = await prisma.agentBinding.count({
     where: {

@@ -34,7 +34,7 @@ export type StandingBindingRef = {
 }
 
 export const isStandingBinding = (binding: Pick<StandingBindingRef, 'standingPolicyId' | 'ticketWorkId'>): boolean =>
-  Boolean(binding.standingPolicyId || binding.ticketWorkId)
+  Boolean(binding.standingPolicyId)
 
 const fenced = (message: string): ExecutorError => new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, message)
 
@@ -81,11 +81,13 @@ export const standingBindingContextId = async (
   client: Pick<Prisma.TransactionClient, 'agentTicketWork'>,
   binding: Pick<StandingBindingRef, 'standingPolicyId' | 'ticketWorkId'>,
 ): Promise<string | undefined> => {
-  if (!binding.standingPolicyId || !binding.ticketWorkId) return undefined
+  if (!binding.ticketWorkId) return undefined
   const work = await client.agentTicketWork.findUnique({
-    where: { id: binding.ticketWorkId }, select: { taskId: true },
+    where: { id: binding.ticketWorkId }, select: { id: true, policyId: true, taskId: true },
   })
-  return work ? ticketWorkCodingSessionContext(binding.standingPolicyId, work.taskId) : undefined
+  return work
+    ? ticketWorkCodingSessionContext(binding.standingPolicyId ?? work.policyId ?? work.id, work.taskId)
+    : undefined
 }
 
 const record = (value: unknown): Record<string, unknown> | null =>

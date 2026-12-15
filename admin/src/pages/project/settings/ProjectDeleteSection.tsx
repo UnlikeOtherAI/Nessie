@@ -1,6 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { Button } from '../../../components/primitives/Button'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Section } from '../../../components/shared/PageBody'
 import { Notice } from '../../../components/primitives/Notice'
@@ -18,7 +20,7 @@ type ProjectDeleteSectionProps = {
  * sidebar's row menu, where a destructive action sat one slip away from
  * opening the project.
  *
- * Projects have no archive: `DELETE /api/projects/:id` is a soft delete that
+ * Projects have no archive: `DELETE /api/v1/tasks/projects/:id` is a soft delete that
  * keeps every row for a restore that does not exist yet, so the section offers
  * Delete alone and says exactly that rather than promising an Archive. Any
  * member of the project may delete it (docs/standards/team-model.md, rule 2);
@@ -27,7 +29,7 @@ type ProjectDeleteSectionProps = {
  */
 export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectionProps) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const deleteProject = useDeleteProject()
   const [confirming, setConfirming] = useState(false)
   const [refusal, setRefusal] = useState<DeleteBlock[]>([])
@@ -69,14 +71,13 @@ export const ProjectDeleteSection = ({ canModify, project }: ProjectDeleteSectio
           </Notice>
         ) : null}
         <div>
-          <button
-            className="admin-button admin-button-secondary admin-button-danger"
+          <Button
             disabled={!canModify || deleteProject.isPending}
             onClick={() => setConfirming(true)}
-            type="button"
+            variant="danger"
           >
             {t('projectSettings.delete.action')}
-          </button>
+          </Button>
         </div>
       </Section>
       {/* The same question and consequence the sidebar's confirm asked, word

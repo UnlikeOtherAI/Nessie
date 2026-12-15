@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../../components/primitives/icons'
 import type {
   UserStatusRecord,
   UserStatusScheduleKind,
@@ -14,6 +13,11 @@ import type {
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
+import { Row, RowList } from '../../../components/shared/RowList'
+import { FieldLabel } from '../../../components/primitives/FieldLabel'
+import { FormField } from '../../../components/shared/FormField'
+import { Input } from '../../../components/shared/FormControls'
+import { renderFieldError } from '../../../components/shared/FormFieldError'
 import {
   dayLabels,
   describeSchedule,
@@ -47,6 +51,8 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const [endTime, setEndTime] = useState('13:00')
   const [timezone, setTimezone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [scheduleError, setScheduleError] = useState<string>()
+  const [dateErrors, setDateErrors] = useState<{ endsAt?: string; startsAt?: string }>({})
+  const [daysError, setDaysError] = useState<string>()
   const [deletingGroupKey, setDeletingGroupKey] = useState<string>()
   const [deleteError, setDeleteError] = useState<string>()
   const labels = dayLabels(i18n.resolvedLanguage)
@@ -60,6 +66,8 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const closeEditor = () => {
     setEditorOpen(false)
     setScheduleError(undefined)
+    setDateErrors({})
+    setDaysError(undefined)
     setScheduleKind('weekly')
     setScheduleLabel('')
     setStartsAt('')
@@ -73,8 +81,17 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setScheduleError(undefined)
+    setDaysError(undefined)
+    if (scheduleKind === 'date_range') {
+      const errors = {
+        ...(!startsAt ? { startsAt: t('statuses.dateRequired') } : {}),
+        ...(!endsAt ? { endsAt: t('statuses.dateRequired') } : {}),
+      }
+      setDateErrors(errors)
+      if (Object.keys(errors).length > 0) return
+    }
     if (scheduleKind === 'weekly' && days.length === 0) {
-      setScheduleError(t('statuses.chooseDays'))
+      setDaysError(t('statuses.chooseDays'))
       return
     }
 
@@ -129,14 +146,14 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
   }
 
   return (
-    <section className="grid max-w-3xl gap-3">
+    <section className="grid gap-3">
       <div>
         <h2 className="text-lg font-semibold text-[color:var(--tx)]">{t('statuses.schedules')}</h2>
         <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('statuses.planDescription')}</p>
       </div>
 
       {groups.length > 0 ? (
-        <div className="grid gap-2">
+        <RowList label={t('statuses.schedules')}>
           {groups.map((group) => {
             const first = group[0]
             if (!first) return null
@@ -149,35 +166,27 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
               : ''
             const isDeleting = deletingGroupKey === groupKey
             return (
-              <div
-                className="flex items-center justify-between gap-3 rounded-xl bg-[color:var(--overlay-weak)] px-4 py-3"
+              <Row
                 key={groupKey}
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-[color:var(--tx)]">
-                    {first.label || (first.kind === 'weekly'
-                      ? t('statuses.weekly')
-                      : t('statuses.dateRangeType'))}
-                  </p>
-                  <p className="mt-0.5 text-sm text-[color:var(--tx2)]">
-                    {first.kind === 'weekly'
-                      ? `${daysText} · ${first.startTime}–${first.endTime} · ${first.timezone}`
-                      : describeSchedule(first, i18n.resolvedLanguage)}
-                  </p>
-                </div>
-                <button
+                title={first.label || (first.kind === 'weekly'
+                  ? t('statuses.weekly')
+                  : t('statuses.dateRangeType'))}
+                subtitle={first.kind === 'weekly'
+                  ? `${daysText} · ${first.startTime}–${first.endTime} · ${first.timezone}`
+                  : describeSchedule(first, i18n.resolvedLanguage)}
+                trailing={<button
                   aria-label={t('statuses.removePlan')}
-                  className="rounded-full p-2 text-lg leading-none text-[color:var(--tx3)] hover:bg-[color:var(--panel)] hover:text-[color:var(--tx)] disabled:opacity-50"
+                  className="admin-button admin-button-secondary admin-button-compact"
                   disabled={deleteSchedule.isPending}
                   onClick={() => void removeGroup(group)}
                   type="button"
                 >
-                  {isDeleting ? '…' : '×'}
-                </button>
-              </div>
+                  {isDeleting ? t('common.saving') : t('common.remove')}
+                </button>}
+              />
             )
           })}
-        </div>
+        </RowList>
       ) : (
         <EmptyState>{t('statuses.noSchedules')}</EmptyState>
       )}
@@ -186,65 +195,78 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
 
       {editorOpen ? (
         <form
-          className="grid gap-4 rounded-2xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-4 md:p-5"
+          className="admin-form-surface grid gap-4 p-4 md:p-5"
+          noValidate
           onSubmit={submit}
         >
           <div className="grid gap-3 md:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)]">
-            <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
+            <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-type">
               {t('statuses.type')}
               <select
-                className="admin-input h-11 text-sm font-normal normal-case tracking-normal text-[color:var(--tx)]"
+                className="admin-input"
+                id="status-schedule-type"
                 onChange={(event) => setScheduleKind(event.target.value as UserStatusScheduleKind)}
                 value={scheduleKind}
               >
                 <option value="weekly">{t('statuses.weekly')}</option>
                 <option value="date_range">{t('statuses.dateRangeType')}</option>
               </select>
-            </label>
-            <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
+            </FieldLabel>
+            <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-label">
               {t('statuses.optionalLabel')}
               <input
-                className="admin-input h-11 text-sm font-normal normal-case tracking-normal text-[color:var(--tx)]"
+                className="admin-input"
+                id="status-schedule-label"
                 onChange={(event) => setScheduleLabel(event.target.value)}
                 placeholder={t('statuses.scheduleLabelPlaceholder')}
                 value={scheduleLabel}
               />
-            </label>
+            </FieldLabel>
           </div>
 
           {scheduleKind === 'weekly' ? (
             <>
-              <div aria-label={t('statuses.day')} className="flex flex-wrap gap-2">
+              <div
+                aria-describedby={daysError ? 'status-schedule-days-error' : undefined}
+                aria-invalid={Boolean(daysError)}
+                aria-label={t('statuses.day')}
+                className="flex flex-wrap gap-2"
+                id="status-schedule-days"
+                role="group"
+              >
                 {WEEKDAYS.map((day) => (
                   <button
                     aria-pressed={days.includes(day)}
-                    className={`h-11 min-w-11 rounded-full px-3 text-sm font-semibold transition-colors ${days.includes(day)
-                      ? 'bg-[color:var(--tx)] text-[color:var(--panel)]'
-                      : 'border border-[color:var(--sep)] text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]'}`}
+                    className={`settings-choice-button ${days.includes(day) ? 'is-selected' : ''}`}
                     key={day}
-                    onClick={() => setDays((current) => current.includes(day)
-                      ? current.filter((value) => value !== day)
-                      : [...current, day])}
+                    onClick={() => {
+                      setDaysError(undefined)
+                      setDays((current) => current.includes(day)
+                        ? current.filter((value) => value !== day)
+                        : [...current, day])
+                    }}
                     type="button"
                   >
                     {(labels[day] ?? '').slice(0, 2)}
                   </button>
                 ))}
               </div>
+              {renderFieldError('status-schedule-days', daysError)}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_1.1fr] lg:items-end">
-                <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
+                <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-start-time">
                   {t('statuses.startTime')}
-                  <input className="admin-input h-11 text-base font-normal tracking-normal text-[color:var(--tx)]" onChange={(event) => setStartTime(event.target.value)} type="time" value={startTime} />
-                </label>
+                  <input className="admin-input" id="status-schedule-start-time" onChange={(event) => setStartTime(event.target.value)} type="time" value={startTime} />
+                </FieldLabel>
                 <span className="hidden pb-3 text-[color:var(--tx3)] lg:block">—</span>
-                <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
+                <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-end-time">
                   {t('statuses.endTime')}
-                  <input className="admin-input h-11 text-base font-normal tracking-normal text-[color:var(--tx)]" onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
-                </label>
-                <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
+                  <input className="admin-input" id="status-schedule-end-time" onChange={(event) => setEndTime(event.target.value)} type="time" value={endTime} />
+                </FieldLabel>
+                <FieldLabel className="grid gap-1.5" htmlFor="status-schedule-timezone">
                   {t('statuses.timezone')}
                   <input
-                    className="admin-input h-11 text-sm font-normal normal-case tracking-normal text-[color:var(--tx)]"
+                    className="admin-input"
+                    id="status-schedule-timezone"
                     list="status-time-zone-options"
                     onChange={(event) => setTimezone(event.target.value)}
                     value={timezone}
@@ -252,19 +274,23 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
                   <datalist id="status-time-zone-options">
                     {timeZoneOptions.map((timeZone) => <option key={timeZone} value={timeZone} />)}
                   </datalist>
-                </label>
+                </FieldLabel>
               </div>
             </>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
-                {t('statuses.starts')}
-                <input className="admin-input h-11 text-sm font-normal normal-case tracking-normal text-[color:var(--tx)]" onChange={(event) => setStartsAt(event.target.value)} required type="datetime-local" value={startsAt} />
-              </label>
-              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--tx3)]">
-                {t('statuses.ends')}
-                <input className="admin-input h-11 text-sm font-normal normal-case tracking-normal text-[color:var(--tx)]" onChange={(event) => setEndsAt(event.target.value)} required type="datetime-local" value={endsAt} />
-              </label>
+              <FormField error={dateErrors.startsAt} label={t('statuses.starts')} required>
+                <Input onChange={(event) => {
+                  setStartsAt(event.target.value)
+                  setDateErrors((current) => ({ ...current, startsAt: undefined }))
+                }} type="datetime-local" value={startsAt} />
+              </FormField>
+              <FormField error={dateErrors.endsAt} label={t('statuses.ends')} required>
+                <Input onChange={(event) => {
+                  setEndsAt(event.target.value)
+                  setDateErrors((current) => ({ ...current, endsAt: undefined }))
+                }} type="datetime-local" value={endsAt} />
+              </FormField>
             </div>
           )}
 
@@ -281,7 +307,7 @@ export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedSta
       ) : (
         <div>
           <button className="admin-button admin-button-secondary" onClick={() => setEditorOpen(true)} type="button">
-            <FontAwesomeIcon aria-hidden icon={faPlus} />{t('statuses.addSchedule')}
+            <Icon name="plus" size="sm" />{t('statuses.addSchedule')}
           </button>
         </div>
       )}

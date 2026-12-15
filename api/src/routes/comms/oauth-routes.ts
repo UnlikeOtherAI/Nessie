@@ -1,66 +1,46 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
+import { prepareSavedActorAuthority } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   COMMS_SYNC_INITIAL_TOPIC,
-  CommsConnectionStartResponseSchema,
+  COMMS_SYNC_INCREMENTAL_TOPIC,
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
-  DEFAULT_GOOGLE_CAPABILITIES,
-  scopesForCapabilities,
+  NativeCommsReturnSchema,
+  parseOrganizationId,
+  parseUserId,
   type CommsProvider,
-  type GoogleCapabilityId,
+  type NativeCommsReturn,
 } from '@nessie/schemas'
 import {
   ConnectorNotRegisteredError,
   resolveConnector,
 } from '@nessie/comms-connect'
 import { enqueueQueueJob, writeAuditEntry } from '@nessie/db'
+import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { PublicOriginConfigError } from '../../lib/public-origin.js'
+import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import type { RouteDeps } from '../types.js'
 import {
-  buildAuthorizeUrl,
-  buildCommsCallbackUrl,
-  commsAdminBaseUrl,
-  generateOAuthNonce,
-  generateOAuthStateToken,
-  generatePkcePair,
-  getCommsOAuthConfig,
+  commsCallbackAtOrigin,
   isCommsProviderConnectable,
-} from './oauth-config.js'
+} from '../../services/comms/oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
+import { GmailTransferError, prepareGmailCutover } from '../../services/comms/gmail-transfer.js'
+import { consentReturnUrl } from '../../services/comms/return-address.js'
+import { sendNativeConsentReturn } from './native-consent-return.js'
 
-const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
+import { startCommsOAuth, type CommsOAuthStatePayload } from '../../services/comms/oauth-start.js'
+import { sendCommsChannelError } from './channel-error.js'
 
 export const parseProviderParam = (
   request: FastifyRequest,
 ): CommsProvider | null => {
-  const { provider } = request.params as { provider?: string }
+  const { provider } = routeParams(request.params)
   const parsed = CommsProviderSchema.safeParse(provider)
   return parsed.success ? parsed.data : null
-}
-
-/**
- * What the callback needs to finish a flow it did not start. Everything here is
- * server-authored at `/start`; nothing is read from the callback query string
- * except the opaque code and state.
- */
-type CommsOAuthStatePayload = {
-  redirectUri?: string
-  codeVerifier?: string | null
-  /** OIDC nonce for a provider that returns an id_token identity assertion. */
-  nonce?: string | null
-  /** The connection this flow is re-authorizing, when it is not a first connect. */
-  targetConnectionId?: string | null
-  /**
-   * The provider account that must come back. Without this the callback
-   * persists whichever account finished consent, so adding Calendar to a work
-   * account while signed into a personal one silently re-points the mailbox.
-   */
-  expectedAccountId?: string | null
-  /** Capability ids asked for, recorded so the UI can show asked-but-declined. */
-  capabilities?: string[]
 }
 
 /** Provider adapters expose only structural, safe error markers to this route. */
@@ -96,23 +76,26 @@ export const registerCommsOAuthRoutes = (
 ): void => {
   const { config, prisma, requireActorContext, encryptionKeyRing } = deps
 
-  const adminBaseUrl = (): string => commsAdminBaseUrl(config)
-
+  // Settings › Accounts, or the screen the flow was started from when it named one.
   const redirectToConnections = (
     reply: FastifyReply,
     params: Record<string, string>,
+    returnTo?: string | null,
+    nativeReturn?: NativeCommsReturn,
+    language?: string,
   ): FastifyReply => {
-    const query = new URLSearchParams(params).toString()
-    reply.redirect(`${adminBaseUrl()}/settings/accounts?${query}`)
+    const webUrl = consentReturnUrl(config, returnTo, params)
+    if (nativeReturn) return sendNativeConsentReturn(reply, nativeReturn, params, webUrl, language)
+    reply.redirect(webUrl)
     return reply
   }
 
-  // ── GET /api/comms/providers ──────────────────────────────────────────────
+  // ── GET /api/v1/comms/providers ──────────────────────────────────────────────
   // What this deployment can actually finish. A surface that offers provider
   // buttons asks here first: `/start` can only refuse an unconfigured provider
   // after the click, and a refusal at that point is indistinguishable from a
   // fault to the person who clicked.
-  app.get('/api/comms/providers', async (request, reply) => {
+  app.get('/api/v1/comms/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse(
@@ -120,13 +103,17 @@ export const registerCommsOAuthRoutes = (
         providers: CommsProviderSchema.options.map((provider) => ({
           provider,
           available: isCommsProviderConnectable(provider),
+          // Only these Google permissions can be offered: the rest show as not
+          // available yet until the operator approves them for the sign-in.
+          ...(provider === 'google' ? { approvedCapabilities: [...approvedGoogleCapabilities()] } : {}),
         })),
+        slackPosting: config.integrations.slackPostingEnabled,
       }),
     )
   })
 
-  // ── POST /api/comms/connections/:provider/start ───────────────────────────
-  app.post('/api/comms/connections/:provider/start', async (request, reply) => {
+  // ── POST /api/v1/comms/connections/:provider/start ───────────────────────────
+  app.post('/api/v1/comms/connections/:provider/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -136,173 +123,14 @@ export const registerCommsOAuthRoutes = (
       return reply
     }
 
-    const oauthConfig = getCommsOAuthConfig(provider)
-    if (!oauthConfig) {
-      sendApiError(
-        reply,
-        501,
-        'NOT_IMPLEMENTED',
-        `Connecting ${provider} is not available yet`,
-      )
-      return reply
-    }
-
-    // Deployment configuration, not a fault: 503 so the browser can say what
-    // is actually wrong instead of offering a retry that cannot succeed. The
-    // whole registration is checked here rather than the client id alone,
-    // because a half-configured provider would otherwise reach the provider's
-    // consent screen and only fail on the way back.
-    const clientId = process.env[oauthConfig.clientIdEnv]
-    if (!clientId || !isCommsProviderConnectable(provider)) {
-      sendApiError(
-        reply,
-        503,
-        'PROVIDER_NOT_CONFIGURED',
-        `${provider} sign-in is not set up on this server`,
-      )
-      return reply
-    }
-
-    // An empty body keeps the pre-catalog behaviour exactly.
-    const body = parseInput(
-      CommsConnectionStartRequestSchema,
-      request.body ?? {},
-      reply,
-    )
+    const body = parseInput(CommsConnectionStartRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
-
-    // Only Google has a capability catalog today; another provider naming
-    // capabilities is a caller error rather than a silently ignored field.
-    if (provider !== 'google' && body.capabilities) {
-      sendApiError(
-        reply,
-        400,
-        'VALIDATION_ERROR',
-        `${provider} does not support capability selection`,
-      )
-      return reply
-    }
-
-    // Re-authorizing an existing connection: load it first so the request can
-    // ask for the union of what it already holds, and so the callback can
-    // verify the same account came back.
-    let target: {
-      id: string
-      externalUserId: string
-      providerAccountId: string | null
-      grantedScopes: string[]
-    } | null = null
-    if (body.connectionId) {
-      const row = await prisma.commsConnection.findFirst({
-        where: {
-          id: body.connectionId,
-          organizationId: actorContext.tenant.organizationId,
-          ownerUserId: actorContext.actor.actorId,
-          provider,
-        },
-        select: {
-          id: true,
-          externalUserId: true,
-          providerAccountId: true,
-          grantedScopes: true,
-        },
-      })
-      if (!row) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Connection not found')
-        return reply
-      }
-      target = {
-        id: row.id,
-        externalUserId: row.externalUserId,
-        providerAccountId: row.providerAccountId,
-        grantedScopes: Array.isArray(row.grantedScopes)
-          ? row.grantedScopes.filter(
-              (entry): entry is string => typeof entry === 'string',
-            )
-          : [],
-      }
-    }
-
-    const capabilities: GoogleCapabilityId[] | undefined =
-      provider === 'google'
-        ? (body.capabilities ?? [...DEFAULT_GOOGLE_CAPABILITIES])
-        : undefined
-
-    // Incremental authorization: ask for the union so a grant never narrows
-    // what the connection already holds. `include_granted_scopes` makes Google
-    // return the union regardless, and asking for it explicitly keeps the
-    // consent screen honest about what the connection will end up with.
-    const scopes = capabilities
-      ? [...new Set([
-          ...(target?.grantedScopes ?? []),
-          ...scopesForCapabilities(capabilities),
-        ])]
-      : undefined
-
-    const pkce = oauthConfig.usePkce ? generatePkcePair() : undefined
-    const nonce = oauthConfig.useNonce ? generateOAuthNonce() : undefined
-    const state = generateOAuthStateToken()
-    // Resolve the public origin before minting the state row: a missing
-    // api.publicUrl in a non-local deployment must fail here, not after a
-    // state token bound to a wrong redirect URI has been persisted.
-    let redirectUri: string
     try {
-      redirectUri = buildCommsCallbackUrl(request, provider, config)
+      return createApiResponse(await startCommsOAuth(deps, actorContext, provider, body,
+        () => resolvePublicOrigin(request, config)))
     } catch (error) {
-      if (error instanceof PublicOriginConfigError) {
-        sendApiError(
-          reply,
-          500,
-          'PUBLIC_ORIGIN_NOT_CONFIGURED',
-          'The server cannot determine its public origin; set '
-            + 'NESSIE_API_PUBLIC_URL to the public origin of this API '
-            + '(required outside local mode)',
-        )
-        return reply
-      }
-      throw error
+      return sendCommsChannelError(reply, error)
     }
-
-    const payload: CommsOAuthStatePayload = {
-      redirectUri,
-      codeVerifier: pkce?.codeVerifier ?? null,
-      nonce: nonce ?? null,
-      targetConnectionId: target?.id ?? null,
-      expectedAccountId: target?.providerAccountId ?? null,
-      ...(capabilities ? { capabilities } : {}),
-    }
-    await prisma.commsOAuthState.create({
-      data: {
-        token: state,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-        provider,
-        payload,
-        expiresAt: new Date(Date.now() + OAUTH_STATE_TTL_MS),
-      },
-    })
-
-    const authorizeUrl = buildAuthorizeUrl({
-      config: oauthConfig,
-      clientId,
-      redirectUri,
-      state,
-      codeChallenge: pkce?.codeChallenge,
-      nonce,
-      ...(scopes ? { scopes } : {}),
-      // A first connect must re-prompt so Google issues a refresh token; an
-      // incremental add already has one and does not need the extra screen.
-      forceConsent: !target,
-      // A reauthorization hint must be the persisted account, not caller
-      // input. On first connect, the entered email only helps choose the right
-      // provider account; callback identity proof remains authoritative.
-      ...(target
-        ? { loginHint: target.externalUserId }
-        : body.loginHint ? { loginHint: body.loginHint } : {}),
-    })
-    return createApiResponse(
-      CommsConnectionStartResponseSchema.parse({ authorizeUrl }),
-    )
   })
 
   // ── GET /api/comms/connections/:provider/callback (public) ────────────────
@@ -314,30 +142,31 @@ export const registerCommsOAuthRoutes = (
     { config: { public: true } },
     async (request, reply) => {
       const provider = parseProviderParam(request)
-      const query = request.query as {
-        code?: string
-        state?: string
-        error?: string
-      }
+      const query = scalarQuery.parse(request.query)
       if (!provider) {
         return redirectToConnections(reply, { error: 'unknown_provider' })
       }
+      // The flow's own row names where it returns; it was checked when the flow started.
+      const stateRow = query.state
+        ? await prisma.commsOAuthState.findUnique({ where: { token: query.state } })
+        : null
+      const saved = stateRow?.provider === provider ? stateRow.payload as CommsOAuthStatePayload | null : null
+      const nativeReturn = NativeCommsReturnSchema.safeParse(saved?.nativeReturn).data
+      const finish = (params: Record<string, string>, returnTo = saved?.returnTo): FastifyReply =>
+        redirectToConnections(reply, params, returnTo, nativeReturn, request.headers['accept-language'])
       if (query.error) {
-        return redirectToConnections(reply, {
+        return finish({
           error: callbackQueryErrorCode(query.error),
           provider,
         })
       }
       if (!query.code || !query.state) {
-        return redirectToConnections(reply, { error: 'invalid_callback', provider })
+        return finish({ error: 'invalid_callback', provider })
       }
 
-      const stateRow = await prisma.commsOAuthState.findUnique({
-        where: { token: query.state },
-      })
       // Atomic single-use consume: only the first unexpired, unconsumed claim
       // wins, so a replayed callback cannot exchange the code twice.
-      const consumed = stateRow
+      const consumed = stateRow?.provider === provider
         ? await prisma.commsOAuthState.updateMany({
             where: {
               token: query.state,
@@ -348,20 +177,30 @@ export const registerCommsOAuthRoutes = (
           })
         : { count: 0 }
       if (!stateRow || stateRow.provider !== provider || consumed.count !== 1) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider })
+        return finish({ error: 'state_invalid', provider })
       }
 
       const payload = (stateRow.payload ?? {}) as CommsOAuthStatePayload
+      if (!payload.teamId) {
+        return finish({ error: 'state_invalid', provider })
+      }
+      const original = await prepareSavedActorAuthority(prisma, {
+        origin: payload.authorizationOrigin, organizationId: stateRow.organizationId,
+        teamId: payload.teamId, userId: stateRow.userId,
+      }, deps.humanAuthority)
+      if (original.decision.status !== 'allowed') {
+        return finish({ error: 'reauthorization_required', provider })
+      }
       const redirectUri =
         payload.redirectUri
-        ?? buildCommsCallbackUrl(request, provider, config)
+        ?? commsCallbackAtOrigin(resolvePublicOrigin(request, config), provider)
 
       let connector
       try {
         connector = resolveConnector(provider)
       } catch (error) {
         if (error instanceof ConnectorNotRegisteredError) {
-          return redirectToConnections(reply, {
+          return finish({
             error: 'connector_unavailable',
             provider,
           })
@@ -384,25 +223,40 @@ export const registerCommsOAuthRoutes = (
         // that mailbox — so refuse and let the person retry deliberately.
         if (
           payload.expectedAccountId
-          && result.providerAccountId
           && result.providerAccountId !== payload.expectedAccountId
         ) {
-          return redirectToConnections(reply, {
+          return finish({
             error: 'account_mismatch',
             provider,
           })
         }
 
+        const cutover = payload.mailboxTransferId ? await prepareGmailCutover(deps, {
+          organizationId: stateRow.organizationId, teamId: payload.teamId, userId: stateRow.userId,
+        }, payload.mailboxTransferId, result) : undefined
         const connectionId = await persistConnectedAccount(prisma, {
+          ...(cutover ? { cutover } : {}),
+          ...(!payload.targetConnectionId && !cutover && payload.authorizationOrigin?.actionContext.agentCredentialId
+            ? { discovery: { token: stateRow.token, payload } } : {}),
+          sourceActor: original.actorContext,
           encryptionSecret: encryptionKeyRing,
           organizationId: stateRow.organizationId,
+          teamId: payload.teamId,
           userId: stateRow.userId,
           provider,
           connect: result,
           requestedCapabilities: payload.capabilities ?? [],
         })
-        await enqueueQueueJob(prisma, {
-          topic: COMMS_SYNC_INITIAL_TOPIC,
+        if (cutover) {
+          const organizationId = parseOrganizationId(stateRow.organizationId)
+          await Promise.allSettled([
+            deps.realtimeHub.publishWs([{ kind: 'user', organizationId, userId: parseUserId(cutover.ownerUserId) }],
+              { event: 'mail.changed', data: { accountId: cutover.sourceId, source: 'gmail', accessEnded: true } }),
+            deps.realtimeHub.publishWs([{ kind: 'user', organizationId, userId: parseUserId(stateRow.userId) }],
+              { event: 'mail.changed', data: { accountId: connectionId, source: 'gmail' } }),
+          ])
+        } else await enqueueQueueJob(prisma, {
+          topic: provider === 'slack' ? COMMS_SYNC_INITIAL_TOPIC : COMMS_SYNC_INCREMENTAL_TOPIC,
           payload: { connectionId },
         })
         await writeAuditEntry(prisma, {
@@ -416,13 +270,21 @@ export const registerCommsOAuthRoutes = (
           metadata: { provider },
           requestId: request.id,
         })
-        return redirectToConnections(reply, { connected: provider })
+        if (provider === 'google' && saved?.returnTo) {
+          const target = new URL(saved.returnTo)
+          if (target.searchParams.get('reviewChannel') === 'team' && target.pathname.endsWith('/settings/google')) {
+            target.pathname += '/comms:' + encodeURIComponent(connectionId)
+            return finish({ connected: provider }, target.href)
+          }
+        }
+        return finish({ connected: provider })
       } catch (error) {
+        if (error instanceof GmailTransferError) return finish({ error: error.reason, provider })
         request.log.error(
           { err: error, provider },
           'comms OAuth connect failed',
         )
-        return redirectToConnections(reply, {
+        return finish({
           error: callbackErrorCode(error),
           provider,
         })

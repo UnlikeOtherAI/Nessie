@@ -163,7 +163,7 @@ export const seedFixture = async (pipeline, seedScope, ensurePersonalAssistantBo
   // model call this suite has no business scripting — and *after* the
   // transaction above, because `agents_organization_id_owner_user_id_fkey`
   // requires the owner's organisation membership to exist first. Its creation
-  // being later than X's is what makes X the first agent `GET /api/agents`
+  // being later than X's is what makes X the first agent `GET /api/v1/agents`
   // returns (`orderBy: createdAt asc`), so the strip opens on X and selecting Y
   // is a real change of subject.
   const secondAgentName = `Copy Reviewer ${suffix}`
@@ -189,6 +189,7 @@ export const seedFixture = async (pipeline, seedScope, ensurePersonalAssistantBo
   // `agent_conversation_start`, which the card case needs in the toolset.
   const assistant = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId: scope.organizationId,
+    teamId: scope.teamId,
     userId: owner.id,
   })
 
@@ -209,7 +210,7 @@ export const seedFixture = async (pipeline, seedScope, ensurePersonalAssistantBo
 }
 
 /** A session token for one of the fixture's people, exactly as the API mints one. */
-export const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
+export const tokenFor = async (issueSessionToken, user, scope) => (await issueSessionToken({
   org: scope.organizationId,
   proj: scope.projectId,
   providerId: 'local',
@@ -218,7 +219,7 @@ export const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
   sub: user.id,
   team: scope.teamId,
   tv: 0,
-}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId).token
+}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId)).token
 
 /**
  * The doorway message production writes, planted in a room both people can

@@ -1,45 +1,31 @@
-import { useTriggerHistory } from '../../../facades/triggers/hooks'
+import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
-import { deliverySourceWords, deliveryStatusSentence, runStatusSentence } from '../../../lib/status-sentences'
 import { CopyField } from '../../shared/CopyField'
-import { EmptyState } from '../../shared/EmptyState'
+import { WebhookSecretControl } from './WebhookSecretControl'
 import { KeyValueList } from '../../shared/KeyValueList'
-import { Row, RowList } from '../../shared/RowList'
-import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
-  formatTriggerDeliveryPayload,
+  canRunTriggerNow,
   formatRelativeTime,
   formatTimestamp,
   formatTriggerTarget,
-  getDeliveryStatusColor,
   getRollingStatusLabel,
   getScheduleSummary,
   getTriggerEventNames,
+  isSentryTrigger,
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
-import { documentDeliveryLine } from './document-trigger-presentation'
 import { useInternalEventFacts } from './internal-event-facts'
-import { internalEventDeliveryLine } from './internal-event-presentation'
-import { MachineAccessSection } from './MachineAccessSection'
+import { EmailTriggerSourceSummary, useEmailTriggerFacts } from './EmailTriggerPresentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
-import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
-
-/**
- * What a ticket, document or internal event delivery decided and why, in
- * words, and which kind it is; null for every other trigger's payload.
- */
-const deliveryLine = (payload: unknown): { kind: 'ticket' | 'document' | 'internal-event'; text: string } | null => {
-  const ticket = ticketDeliveryLine(payload)
-  if (ticket) return { kind: 'ticket', text: ticket }
-  const document = documentDeliveryLine(payload)
-  if (document) return { kind: 'document', text: document }
-  const internalEvent = internalEventDeliveryLine(payload)
-  return internalEvent ? { kind: 'internal-event', text: internalEvent } : null
-}
+import { emailStateFromTrigger } from './email-trigger-form'
+import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
+import { PersonalAutomationPermission } from './PersonalAutomationPermission'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -53,22 +39,36 @@ const deliveryLine = (payload: unknown): { kind: 'ticket' | 'document' | 'intern
  */
 
 type TriggerDetailProps = {
+  canManage?: boolean
   registry: TriggerRegistryMaps
   trigger: AgentTriggerRecord
 }
 
-export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
+export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
-  const { data: history = [] } = useTriggerHistory(trigger.id, 8)
+  const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
+  const sentryWebhook = trigger.type === 'webhook' && trigger.config?.sentry != null
+  const signedWebhook = sentryWebhook || trigger.hasWebhookSigningSecret === true
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
   const ticketFacts = useTicketTriggerFacts(trigger, registry)
   const documentFacts = useDocumentTriggerFacts(trigger)
+  const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
+  const email = emailStateFromTrigger(trigger)
+  const sentry = isSentryTrigger(trigger)
+  const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
+  const visibilityFact = sentry ? 'visibility.sentryFact'
+    : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
+  const agent = registry.agentsById.get(trigger.agentId ?? '')
+  const agentName = agent ? agentDisplayName(agent, agentText) : ''
+  const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
+    && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
-  const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
-    || internalEventFacts.length > 0
+  const managedEndpoint = trigger.config?.managedClientsEndpointId
+  const acts = trigger.privateManualStart || Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
+    || internalEventFacts.length > 0 || emailFacts.length > 0
 
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
@@ -79,12 +79,25 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
 
+      {trigger.type === 'scheduled' ? (
+        <PersonalAutomationPermission agentId={trigger.agentId ?? null} key={trigger.id} triggerId={trigger.id}
+          {...(agentName ? { agentName } : {})} />
+      ) : null}
+
+      {trigger.type === 'scheduled' && trigger.visibility === 'private' ? (
+        <WeeklyProjectionPermission triggerId={trigger.id} />
+      ) : null}
+
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList
         items={[
           { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
+          // Whose access its runs have: why it can, or cannot, read something.
+          ...(trigger.agentId && trigger.visibility
+            ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
+            : []),
           ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
-          ...(trigger.status === 'active'
+          ...(!trigger.done && trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
             ? [
                 {
@@ -95,8 +108,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
                 },
               ]
             : []),
-          { label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) },
-          ...(eventNames.length > 0
+          ...(trigger.privateManualStart ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
+          ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
           ...(getRollingStatusLabel(trigger)
@@ -105,102 +118,35 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
           ...ticketFacts,
           ...documentFacts,
           ...internalEventFacts,
+          ...emailFacts,
         ]}
       />
 
-      {/* A ticket trigger's work runs on machines only under its author's standing machine access. */}
-      {trigger.type === 'ticket_changed' ? <MachineAccessSection deliveries={history} triggerId={trigger.id} /> : null}
 
+      {typeof managedEndpoint === 'string' ? (
+        <Link className="w-fit text-sm underline" to={`/comms/accounts/${encodeURIComponent(managedEndpoint)}`}>
+          {t('emailReceived.managedInClients')}
+        </Link>
+      ) : null}
+      <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
+      {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
-          <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            {t('facts.webhookDescription')}
-          </p>
+          {sentryWebhook || !signedWebhook ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
+            {t(sentryWebhook ? 'sentry.setup' : 'facts.webhookDescription')}
+          </p> : null}
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-            <CopyField label={t('facts.endpoint')} value={`${webhookBaseUrl}/api/triggers/webhook`} />
-            {trigger.webhookApiKey ? (
-              <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
-            ) : (
-              <div className="text-xs text-[color:var(--tx3)]">
-                {t('facts.noApiKey')}
-              </div>
+            <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
+              value={`${webhookBaseUrl}/api/v1/workflows/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
+            {signedWebhook || !canManage ? null : (
+              <WebhookSecretControl hasSecret={trigger.hasWebhookApiKey === true} key={trigger.id}
+                triggerId={trigger.id} />
             )}
           </div>
         </section>
       ) : null}
 
-      <section>
-        <SectionLabel>{t('facts.recentDeliveries')}</SectionLabel>
-        {history.length === 0 ? (
-          <EmptyState className="mt-3">
-            {t('facts.noDeliveries')}
-          </EmptyState>
-        ) : (
-          <RowList className="mt-3" label={t('facts.recentDeliveries')}>
-            {history.map((delivery) => {
-              // A ticket or document delivery says what it decided and why, in
-              // words: a skip is exactly the answer to "I moved it (or saved
-              // it) and nothing happened".
-              const line = deliveryLine(delivery.payload)
-              return (
-                <Row
-                  key={delivery.id}
-                  leading={
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ background: getDeliveryStatusColor(delivery.status) }}
-                    />
-                  }
-                  title={
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span>{deliveryStatusSentence(delivery.status).label}</span>
-                      <span className="font-normal text-xs text-[color:var(--tx3)]">
-                        {deliverySourceWords(delivery.source)}
-                      </span>
-                      {/* The delivery reached a worker; whether the run then
-                          succeeded is a different question, and the one the
-                          owner is actually asking when a schedule looks broken. */}
-                      {delivery.runStatus && delivery.runStatus !== 'completed' ? (
-                        <Pill radius="chip" size="sm" tone={runStatusSentence(delivery.runStatus).tone} uppercase={false}>
-                          {runStatusSentence(delivery.runStatus).label}
-                        </Pill>
-                      ) : null}
-                    </span>
-                  }
-                  trailing={
-                    <span className="text-xs tabular-nums text-[color:var(--tx3)]">
-                      {formatTimestamp(delivery.createdAt)}
-                    </span>
-                  }
-                >
-                  {line ? (
-                    <div className="mt-1 text-xs text-[color:var(--tx2)]" data-testid={`${line.kind}-delivery-line`}>
-                      {line.text}
-                    </div>
-                  ) : null}
-                  {delivery.errorMessage && !(line && delivery.status === 'skipped') ? (
-                    <div className="mt-1 text-xs text-[var(--danger-text)]">
-                      {delivery.errorMessage}
-                    </div>
-                  ) : null}
-                  <details className="mt-2">
-                    <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:text-[color:var(--tx2)]">
-                      {t('delivery.technicalDetails')}
-                    </summary>
-                    {delivery.runId ? (
-                      <p className="mt-1 font-mono text-xs text-[color:var(--tx3)]">{t('delivery.run', { id: delivery.runId })}</p>
-                    ) : null}
-                    <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-[color:var(--tx2)]">
-                      {formatTriggerDeliveryPayload(delivery.payload)}
-                    </pre>
-                  </details>
-                </Row>
-              )
-            })}
-          </RowList>
-        )}
-      </section>
     </div>
   )
 }

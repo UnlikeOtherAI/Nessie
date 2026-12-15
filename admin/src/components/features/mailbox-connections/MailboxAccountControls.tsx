@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
-import type { MailboxConnectionRecord } from '../../../lib/api-client'
 import { useDisconnectMailbox, useTestMailboxConnection } from '../../../facades/mailbox-connections/hooks'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import type { MailboxConnectionRecord } from '../../../lib/api-client'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Button } from '../../primitives/Button'
+import { ConfirmMutationDialog } from '../../shared/ConfirmMutationDialog'
 import { FormError } from '../../shared/FormActions'
+import { EditMailbox } from './EditMailbox'
+import { PrivateMailboxTransfer } from './PrivateMailboxTransfer'
 
 /**
- * A connected mailbox's own controls, on its account page: open it, test both
- * legs against the stored password, or disconnect it. Which agents may use it
+ * A connected mailbox's own controls, on its account page: open it, edit its
+ * name, password or servers in place, test both legs against the stored
+ * password, or disconnect it. Which agents may use it
  * is the page's Agents with access, and who may press these is the mailbox
  * routes' own rule — the person who connected a personal mailbox, or an owner
  * or admin for a team's shared one — which the page passes as `canManage`.
@@ -25,7 +29,7 @@ export const MailboxAccountControls = ({
   onDisconnected: () => void
 }) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const test = useTestMailboxConnection()
   const disconnect = useDisconnectMailbox()
   const [confirming, setConfirming] = useState(false)
@@ -39,18 +43,19 @@ export const MailboxAccountControls = ({
       </p>
       <div className="flex flex-wrap gap-2">
         {connection.status === 'active' ? (
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => void navigate(`/mail/mailbox/${encodeURIComponent(connection.id)}`)}
-            type="button"
-          >
+          <Button compact onClick={() => void navigate(`/mail/mailbox/${encodeURIComponent(connection.id)}`)}>
             {t('mailboxAccountControls.openMail')}
-          </button>
+          </Button>
         ) : null}
         {canManage ? (
           <>
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
+            <EditMailbox connectionId={connection.id} />
+            {connection.scope === 'user' ? (
+              <PrivateMailboxTransfer address={connection.address} connectionId={connection.id}
+                onTransferred={onDisconnected} />
+            ) : null}
+            <Button
+              compact
               disabled={test.isPending}
               onClick={() => {
                 setError(null)
@@ -61,43 +66,29 @@ export const MailboxAccountControls = ({
                   onSuccess: (outcome) => setResult(outcome.detail),
                 })
               }}
-              type="button"
             >
               {test.isPending ? t('mailboxAccountControls.testing') : t('mailboxAccountControls.test')}
-            </button>
-            <button
-              className="admin-button admin-button-danger admin-button-compact"
-              onClick={() => setConfirming(true)}
-              type="button"
-            >
+            </Button>
+            <Button compact onClick={() => setConfirming(true)} variant="danger">
               {t('mailboxAccountControls.disconnect')}
-            </button>
+            </Button>
           </>
         ) : null}
       </div>
       {result ? <p className="text-sm text-[color:var(--tx2)]" role="status">{result}</p> : null}
       <FormError>{error}</FormError>
-      <ConfirmDialog
+      <ConfirmMutationDialog
         body={t(connection.scope === 'team'
           ? 'mailboxAccountControls.teamDisconnect'
           : 'mailboxAccountControls.userDisconnect')}
         confirmLabel={t('mailboxAccountControls.disconnect')}
-        destructive
-        onCancel={() => setConfirming(false)}
-        onConfirm={() =>
-          disconnect.mutate(connection.id, {
-            onError: (cause: unknown) => {
-              setError(cause instanceof Error ? cause.message : t('mailboxAccountControls.disconnectFailed'))
-              setConfirming(false)
-            },
-            onSuccess: () => {
-              setConfirming(false)
-              onDisconnected()
-            },
-          })}
+        errorFallback={t('mailboxAccountControls.disconnectFailed')}
+        mutation={disconnect}
+        onClose={() => setConfirming(false)}
+        onSuccess={onDisconnected}
         open={confirming}
-        pending={disconnect.isPending}
         title={t('mailboxAccountControls.disconnectTitle', { name: connection.label })}
+        variables={connection.id}
       />
     </div>
   )

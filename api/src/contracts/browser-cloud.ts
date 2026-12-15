@@ -12,21 +12,20 @@ import { NonEmptyStringSchema } from './shared.js'
  * cannot use.
  */
 
-export const CloudBrowserScopeSchema = z.enum(['organization', 'team', 'user'])
+export const CloudBrowserScopeSchema = z.enum(['platform', 'organization', 'team', 'user'])
+
+export const CloudBrowserAvailabilitySchema = z.object({
+  available: z.boolean(),
+  reason: z.enum(['ready', 'provider_setup_required', 'provider_attention',
+    'billing_setup_required', 'billing_access_required', 'billing_unavailable']),
+  tariff: z.object({ pricePerMinute: z.string(), roundingSeconds: z.number(), minimumSeconds: z.number() }).nullable(),
+}).strict()
 
 export const ConnectCloudBrowserBodySchema = z.object({
-  scope: CloudBrowserScopeSchema,
-  /** Required at team scope, refused at the others. */
-  teamId: z.string().uuid().optional(),
+  scope: z.literal('platform'),
   apiKey: NonEmptyStringSchema.max(500),
-  /**
-   * Not asked for by any Nessie surface — Browserbase resolves the project
-   * from the key. Still accepted, so an install that wants its sessions
-   * pinned to one project can say so, and so an older client that still
-   * sends one is not rejected.
-   */
-  projectId: NonEmptyStringSchema.max(200).optional(),
-})
+  projectId: z.string().uuid(),
+}).strict()
 
 export const CloudBrowserConnectionSchema = z.object({
   id: z.string().uuid(),
@@ -40,19 +39,22 @@ export const CloudBrowserConnectionSchema = z.object({
   healthDetail: z.string().nullable(),
   createdAt: z.string(),
   liveSessions: z.number().int().min(0),
-  usedMinutes: z.number().int().min(0),
+  pendingBillingSessions: z.number().int().min(0),
+  reconciliationSessions: z.number().int().min(0),
   /** True when this row is the caller's own personal connection. */
   isMine: z.boolean(),
 })
 
 export const CloudBrowserConnectionListSchema = z.object({
   connections: z.array(CloudBrowserConnectionSchema),
+  billingAdministrationUrl: z.string().url(),
 })
 
 export const CloudBrowserSessionSummarySchema = z.object({
   id: z.string().uuid(),
-  agentId: z.string().uuid(),
-  agentName: z.string(),
+  /** Null for a person's direct session, opened from their conversation with themselves. */
+  agentId: z.string().uuid().nullable(),
+  agentName: z.string().nullable(),
   /** Null for a session a person resumed from the conversation. */
   runId: z.string().uuid().nullable(),
   status: z.enum(['allocating', 'active', 'releasing', 'released', 'failed', 'unknown']),
@@ -72,6 +74,8 @@ export const CloudBrowserSessionListSchema = z.object({
  * session lives.
  */
 export const CloudBrowserSessionDetailSchema = CloudBrowserSessionSummarySchema.extend({
+  /** Which kind of session the live browser is on; a team one asks before a sign-in. */
+  sessionKind: z.enum(['team', 'personal', 'private']),
   /** The server's current authority for this viewer, rechecked on every read. */
   viewerMode: z.enum(['controller', 'observer']),
   /** False once the displayed holder's heartbeat expires, so it can be reclaimed. */
@@ -106,7 +110,6 @@ export const CloudBrowserSessionDetailSchema = CloudBrowserSessionSummarySchema.
    */
   liveViewUrl: z.null(),
   /** Present only to the owner of a still-active one-time login grant. */
-  privateAccess: z.object({ grantId: z.string().uuid(), expiresAt: z.string() }).nullable(),
   tabs: z.array(z.object({
     id: z.string(),
     title: z.string(),
@@ -174,12 +177,14 @@ export const AgentBrowserLoginSchema = z.object({
 export const AgentBrowserResponseSchema = z.object({
   browser: z.object({
     id: z.string().uuid(),
+    /** `team` is the team's team session, shared by every agent of the team. */
+    kind: z.enum(['team', 'personal']),
     connectionScope: CloudBrowserScopeSchema,
     createdAt: z.string(),
     lastUsedAt: z.string().nullable(),
     inUse: z.boolean(),
-    /** A legacy shared jar that contains a human sign-in is reset-only. */
-    loginStatus: z.enum(['unsigned', 'personal', 'legacy_team_human']),
+    /** A team session holding a login nobody confirmed for the team is reset-only. */
+    loginStatus: z.enum(['unsigned', 'personal', 'team', 'legacy_team_human']),
     logins: z.array(AgentBrowserLoginSchema),
   }).nullable(),
 })
@@ -187,8 +192,8 @@ export const AgentBrowserResponseSchema = z.object({
 export const BrowserLoginListSchema = z.object({
   logins: z.array(z.object({
     id: z.string().uuid(),
-    agentId: z.string().uuid(),
-    agentName: z.string(),
+    /** Which of the person's browsers holds it: their personal session or the team's. */
+    session: z.enum(['personal', 'team']),
     serviceHint: z.string(),
     createdAt: z.string(),
   })),
@@ -213,9 +218,26 @@ export const AgentBrowserTabSchema = z.object({
 export const AgentBrowserTabsResponseSchema = z.object({
   /** False when the agent has no durable browser yet — no tabs is then expected. */
   hasBrowser: z.boolean(),
-  /** Page material is unavailable until an unsafe legacy team jar is reset. */
+  /** Page material is unavailable until an unconfirmed team login is reset. */
   quarantined: z.boolean(),
+  /** The agent's own tabs in the session — never another agent's. */
   tabs: z.array(AgentBrowserTabSchema),
+  /**
+   * Where the browser opens when the agent has no tabs to restore: the start
+   * page in force for this reader. The resting face draws the committed
+   * start-page picture only while this is the default Google page.
+   */
+  startPage: z.string(),
+})
+
+/**
+ * A person's direct browser face in their conversation with themselves: the
+ * same resting face, with their own tabs, and whether they may reset the
+ * chosen session (their personal session, or the team session as an
+ * organisation owner or admin or one of its signers).
+ */
+export const DirectBrowserResponseSchema = AgentBrowserTabsResponseSchema.extend({
+  canReset: z.boolean(),
 })
 
 export const ResumeAgentBrowserResponseSchema = z.object({
@@ -231,12 +253,8 @@ export type BrowserLoginList = z.infer<typeof BrowserLoginListSchema>
 /** The durable default and the current guarded canvas both use this size. */
 export const SetAgentBrowserViewportBodySchema = BrowserViewportSchema
 
-/** A one-time private session has no durable browser whose preference it can change. */
+/** A person's direct session sizes itself; no durable browser preference changes. */
 export const SetCloudBrowserSessionViewportBodySchema = BrowserViewportSchema
-
-export const ActivatePersonalBrowserAccessGrantBodySchema = z.object({
-  viewport: BrowserViewportSchema.optional(),
-}).strict()
 
 export const AgentBrowserViewportResponseSchema = z.object({
   viewport: BrowserViewportSchema,

@@ -1,7 +1,10 @@
-import { useMemo } from 'react'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentVisibility } from '@nessie/schemas'
-import { AssigneePicker, type AssigneeOption } from '../../../shared/AssigneePicker'
+import { AssigneePicker, type AssigneeOption, type AssigneeValue } from '../../../shared/AssigneePicker'
+import { DelegatedTicketIdentity, delegatedTicketName } from '../../../shared/DelegatedTicketIdentity'
+import { Icon } from '../../../primitives/icons'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
@@ -13,6 +16,9 @@ import { useAgents } from '../../../../facades/agents/queries'
 import { useTaskFields } from '../../../../facades/task-fields/hooks'
 import { type TaskRecord, useTaskAssignees } from '../../../../facades/tasks/hooks'
 import { TicketWorkChip } from '../../ticket-work/TicketWorkChip'
+import { devTicketPath } from '../../dev/work/DevWorkTable'
+import { useTeamInterface } from '../../../../facades/team/interface'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { RemotePersonPill } from './RemotePersonPill'
 import type { PatchTaskDraft, TaskDraft } from './task-dialog-draft'
 import { TaskDestinationFields } from './TaskDestinationFields'
@@ -79,12 +85,29 @@ export const TaskDialogMeta = ({
   taskColumnId,
 }: TaskDialogMetaProps) => {
   const { t } = useTranslation('projects')
-  const { data: assignees = [] } = useTaskAssignees()
-  const { data: agents = [] } = useAgents()
+  const openRoute = useOpenRoute()
+  const teamInterface = useTeamInterface()
+  const [assigneeOpened, setAssigneeOpened] = useState(false)
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
+  const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
+  const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
+    ? { name: task.assigneeName } : null
+  const restingAssigneeLabel = delegatedOwner
+    ? delegatedTicketName(delegatedOwner)
+    : assignee?.kind === 'user' && assignee.id === task?.assigneeUserId && task.assigneeName
+      ? userDisplayLabel(task.assigneeName)
+      : assignee?.kind === 'agent' && assignee.id === task?.assigneeAgentId && task.assigneeName
+        ? task.assigneeName
+        : undefined
+  // Assignable people load when the Assignee picker opens, a user custom field needs them,
+  // or a restored draft selects a human whose name is not on the ticket payload.
+  const needsPeople = assigneeOpened
+    || fieldDefinitions.some((field) => field.type === 'user')
+    || (assignee?.kind === 'user' && !restingAssigneeLabel)
+  const { data: assignees = [] } = useTaskAssignees({ enabled: needsPeople })
+  const { data: agents = [] } = useAgents()
   // The project's boards answer which board a ticket's labels live on.
   const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
-  const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   // A type's role decides the tree: an epic is in no epic (H3).
   const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
   const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'
@@ -102,7 +125,7 @@ export const TaskDialogMeta = ({
 
   const assigneeOptions = useMemo<AssigneeOption[]>(
     () => [
-      ...assignees.map((user) => ({ id: user.id, name: user.displayName, kind: 'user' as const })),
+      ...assignees.map((user) => ({ id: user.id, name: userDisplayLabel(user.displayName), kind: 'user' as const })),
       ...agents.map((agent) => ({
         agentVisibility: agent.visibility as AgentVisibility,
         id: agent.id,
@@ -122,9 +145,10 @@ export const TaskDialogMeta = ({
   const readOnlySourceName = task?.externalLink?.writeMode === 'read_only'
     ? PROVIDER_LABEL[task.externalLink.provider]
     : null
+  const changeAssignee = (next: AssigneeValue) => patchDraft({ assignee: next, assigneeTouched: true })
 
   return (
-    <div className="task-dialog-meta">
+    <fieldset className="task-dialog-meta" disabled={!canEdit}>
       {/* Where the ticket goes decides everything after it: the board's
           labels and the project's fields. */}
       {pickDestination ? (
@@ -150,7 +174,22 @@ export const TaskDialogMeta = ({
       ) : null}
 
       {/* What an agent's work on this ticket is doing, for everyone who reads it. */}
-      {isEdit && task ? <TicketWorkChip taskId={task.id} /> : null}
+      {isEdit && task ? <TicketWorkChip taskId={task.id} assignmentAction={(agentId) => {
+        if (!canEdit || pending || archived || (assignee?.kind === 'agent' && assignee.id === agentId)
+          || !agents.some(agent => agent.id === agentId)) {
+          return undefined
+        }
+        return () => changeAssignee({ id: agentId, kind: 'agent' })
+      }} /> : null}
+      {/* Where its code is being written, and which machine may write it. */}
+      {isEdit && task && teamInterface !== 'family' ? (
+        <div>
+          <button className="admin-button admin-button-secondary min-h-11" data-testid="task-open-in-dev"
+            type="button" onClick={() => { onLeave(); openRoute(devTicketPath(task.id)) }}>
+            {t('taskDialog.openInDev')}
+          </button>
+        </div>
+      ) : null}
 
       {/* What the ticket is on its home board: that board's types only. The
           Create menu's ticket has no board until one is chosen, and waits. */}
@@ -191,12 +230,19 @@ export const TaskDialogMeta = ({
 
       <div className="grid gap-1.5">
         <FieldLabel htmlFor="task-assignee">{t('taskDialog.assignee')}</FieldLabel>
-        <AssigneePicker
-          id="task-assignee"
-          onChange={(next) => patchDraft({ assignee: next })}
-          options={assigneeOptions}
-          value={assignee}
-        />
+        <div className="flex items-center gap-2">
+          <AssigneePicker
+            id="task-assignee"
+            onChange={changeAssignee}
+            onOpen={() => setAssigneeOpened(true)}
+            options={assigneeOptions}
+            selectedLabel={restingAssigneeLabel}
+            value={assignee}
+          />
+          {delegatedOwner ? <DelegatedTicketIdentity owner={delegatedOwner}>
+            <Icon name="circleInfo" size="sm" />
+          </DelegatedTicketIdentity> : null}
+        </div>
         {remoteAssignee ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-[color:var(--tx3)]">
             <RemotePersonPill
@@ -252,6 +298,6 @@ export const TaskDialogMeta = ({
         people={assignees}
         values={fieldValues}
       />
-    </div>
+    </fieldset>
   )
 }

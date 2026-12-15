@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "收件人 <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · 回复：{{subject}}"
+  },
+  "approval": {
+    "waiting": "等待你的批准",
+    "approve": "批准",
+    "approved": "已批准",
+    "decline": "拒绝"
+  },
+  "cost": {
+    "auditLog": "审计日志"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "scope": "Read-only audit of admin customer-facing UI copy and its seven locale catalogs, plus mobile and desktop native UI catalogs. SMS, billing, and comms copy owned by the parent task was excluded from findings.",
+  "baseRevision": "f7978419beaf57238ce4e94847940776360c2f40",
+  "skillUrl": "https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md",
+  "limitations": [
+    "Checked locale key parity for admin, mobile native, and desktop native catalogs; no missing or extra keys were found. This was not a sentence-by-sentence proofread of every translation.",
+    "Verified source usage for reported entries, but did not run visual or browser UI checks.",
+    "Recommendations are audit proposals only. Entries marked requiresValidation need a product-owner check before wording is adopted."
+  ],
+  "findings": [
+    {
+      "file": "admin/src/i18n/locales/en-GB/specialistTeams.json",
+      "line": 79,
+      "key": "noCandidates",
+      "severity": "P2",
+      "original": "No agents are available to enlist. Create a specialist or ask its owner to configure the relationship.",
+      "suggested": "No agents are available to add. Create a specialist, or ask its owner to check whether you can add it here.",
+      "reason": "This appears under the agent selector. “Enlist” and “configure the relationship” obscure the next step; the replacement keeps the existing owner reference without assuming which role can grant access.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/triggers.json",
+      "line": 22,
+      "key": "list.description",
+      "severity": "P2",
+      "original": "What wakes an agent or workflow without anybody asking: a schedule, repeating interval, incoming webhook, or system event.",
+      "suggested": "Run an agent or workflow automatically on a schedule, at regular intervals, when another service sends a request, or after a Nessie event.",
+      "reason": "The list subtitle uses a metaphor instead of stating what starts the automation, making it harder to choose the right trigger.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/agents.json",
+      "line": 223,
+      "key": "triggers.groups.time.description",
+      "severity": "P3",
+      "original": "Runs on a clock, with nobody present.",
+      "suggested": "Runs at the times you choose, even when nobody is using Nessie.",
+      "reason": "This is a trigger-type choice. “On a clock” does not tell the person that they choose the run times.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/agents.json",
+      "line": 227,
+      "key": "triggers.groups.event.description",
+      "severity": "P3",
+      "original": "Runs when something happens in the team.",
+      "suggested": "Runs after a team event selected for this trigger.",
+      "reason": "The current description does not distinguish an event trigger from any other automation. The replacement keeps the event choice explicit without inventing event examples.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/opsBudget.json",
+      "line": 3,
+      "key": "description",
+      "severity": "P2",
+      "original": "The most specific budget applies (team → project → organisation). Unlimited scopes do not inherit a parent cap. In-flight runs may slightly exceed a soft cap.",
+      "suggested": "For a run, Nessie checks budgets in this order: project, team, then organisation. A budget set to Off inherits from the next level; Unlimited places no limit at that level. Runs already under way may slightly exceed a limit.",
+      "reason": "“Scope”, “parent cap”, “in-flight”, and “soft cap” make the rule difficult to apply. The replacement preserves the verified project → team → organisation order and the distinction between Off and Unlimited. Confirm the final sentence against the current budget behavior before adopting it.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/executors.json",
+      "line": 13,
+      "key": "panel.description",
+      "severity": "P2",
+      "original": "A person who starts local apps in a conversation keeps them for their own messages there until the lease ends. End stops any further use.",
+      "suggested": "The agent can use local apps on this computer for your messages in this conversation until the time shown. Select End to stop access sooner.",
+      "reason": "The visible notice explains access that the person can end, but “lease” names an internal time-limited mechanism and the current sentence makes the person the subject of the access.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/executors.json",
+      "line": 127,
+      "key": "session.externalSubtitle",
+      "severity": "P3",
+      "original": "Existing native session · Ask your Nessie agent to inspect it or send input",
+      "suggested": "This session started outside Nessie. Ask your Nessie agent to inspect it or send it input.",
+      "reason": "“Native” and “input” are unexplained terms on the session page. The source uses an external-origin session and does not provide a text-entry control, so the proposed wording keeps the action with the agent.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/executors.json",
+      "line": 133,
+      "key": "session.externalHint",
+      "severity": "P2",
+      "original": "Native session overview · Experimental provider controls and delivery limits are shown above.",
+      "suggested": "Read-only view of output from a session started outside Nessie.",
+      "reason": "The page source renders the session header, connection status, output, and optional Share action; it does not render provider controls or delivery limits above the output. The current hint points to controls the person cannot find.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/computerPage.json",
+      "line": 143,
+      "key": "sessions.unchecked",
+      "severity": "P3",
+      "original": "The computer has not said yet which coding sessions are open on it.",
+      "suggested": "Nessie has not received the list of open coding sessions from this computer yet.",
+      "reason": "This state is distinct from “Nothing is running”; the replacement says that the session list is unknown rather than empty.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/settingsConnections.json",
+      "line": 32,
+      "key": "inferenceTab",
+      "severity": "P2",
+      "original": "AI inference provider",
+      "suggested": "AI provider",
+      "reason": "This is a settings tab label. “Inference” is an implementation term that does not help the person identify the connection they are choosing.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/settingsConnections.json",
+      "line": 33,
+      "key": "inferenceDescription",
+      "severity": "P3",
+      "original": "Which model provider answers for you, and the subscription it bills against.",
+      "suggested": "Choose which AI service answers for you and which subscription pays for it.",
+      "reason": "The fragment is understandable only after resolving “model provider” and “bills against”; the replacement states the two choices directly.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/settingsConnections.json",
+      "line": 244,
+      "key": "subscription.vaultNotice",
+      "severity": "P2",
+      "original": "Personal subscriptions need a credential vault, which this deployment has not configured. Ask an administrator to set one up.",
+      "suggested": "This Nessie server cannot store personal subscription credentials yet. Ask its administrator to set up secure credential storage.",
+      "reason": "The blocked state names a “vault” and “deployment” without explaining what is missing. The replacement keeps the same administrator handoff without naming an unverified settings route.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/workflowTools.json",
+      "line": 19,
+      "key": "page.subtitle",
+      "severity": "P2",
+      "original": "Every tool an agent can be given: the ones Nessie ships, the ones your connectors project, and the ones a paired session brings. Open one to audit its schema and decide which agents may call it.",
+      "suggested": "Review tools built into Nessie, provided by connected apps, or offered by active sessions. Open a tool to see what it does and choose which agents may use it.",
+      "reason": "The page subtitle contains “project”, “paired session”, “audit”, and “schema” in meanings that are not apparent to a first-time reader. The suggested sources need product-owner confirmation because the registry's source labels are technical.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/workflowTools.json",
+      "line": 77,
+      "key": "access.explicitHelp",
+      "severity": "P2",
+      "original": "Explicit-grant tools stay off unless this exact policy entry is on. Install scope and tenancy checks still apply at runtime.",
+      "suggested": "These tools stay off until the required permission is enabled. Nessie still checks the connection and the agent's access each time the tool runs.",
+      "reason": "The help text describes the access decision with “explicit-grant”, “policy entry”, “install scope”, “tenancy”, and “runtime”. Validate the proposed wording against the exact approval owner and connection-scope rules before replacing it.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/inbox.json",
+      "line": 49,
+      "key": "machineAccess",
+      "severity": "P2",
+      "original": "{{trigger}} needs machine access: set it up from its Machine access section, or with the Agent Designer",
+      "suggested": "{{trigger}} needs machine access. Open its Machine access section to set it up.",
+      "reason": "This is an action-required notice. The current text gives two vague routes; the replacement keeps the existing section name and removes the unverified alternate route.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/apps.json",
+      "line": 322,
+      "key": "connectionErrors.capabilityDiscoveryFailed",
+      "severity": "P2",
+      "original": "{{app}} connected, but we couldn’t load what it can do. Try refreshing capabilities from the Manage menu.",
+      "suggested": "{{app}} connected, but Nessie could not load its available actions. Try Refresh capabilities for this connection.",
+      "reason": "The message mixes a plain explanation with the protocol term “capabilities”. The replacement retains the verified control name “Refresh capabilities” and does not invent a new action label or menu path.",
+      "requiresValidation": true
+    },
+    {
+      "file": "desktop/src-tauri/locales/en-US/native.json",
+      "line": 12,
+      "key": "startMessage",
+      "severity": "P2",
+      "original": "While Nessie Desktop is running, this computer will check only literal loopback Ollama endpoints and may process work for the local model you explicitly connect in Nessie. It will not start, download, modify, or expose Ollama on your network.",
+      "suggested": "While Nessie Desktop is running, it checks only Ollama running on this computer. If you connect a local model in Nessie, this computer may process work for that model. Nessie Desktop will not start, download, or modify Ollama, or make Ollama available on your network.",
+      "reason": "This is a confirmation before enabling local hosting. “Literal loopback endpoint” hides the important boundary that Nessie connects only to Ollama on this computer; the remaining safeguards are preserved.",
+      "requiresValidation": true
+    },
+    {
+      "file": "desktop/src-tauri/locales/en-US/native.json",
+      "line": 16,
+      "key": "forgetMessage",
+      "severity": "P2",
+      "original": "Delete this computer's protected local Ollama key and cached local state. This does not revoke the server relationship; revoke it separately in Nessie when you are online.",
+      "suggested": "Delete this computer's protected local Ollama key and cached data. This will not disconnect the computer from Nessie. When you are online, revoke its access in Nessie too.",
+      "reason": "This consequential delete prompt correctly distinguishes local deletion from server revocation, but “server relationship” is opaque. The replacement preserves that distinction without inventing a specific control or location.",
+      "requiresValidation": true
+    }
+  ]
+}

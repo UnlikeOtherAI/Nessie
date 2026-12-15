@@ -1,5 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-
+import {
+  MailboxTransferRecipientsSchema,
+  MailboxTransferResultSchema,
+  type EditableMailboxConnection,
+} from '@nessie/schemas'
+import { z } from 'zod'
 import type {
   ApiClient,
   MailboxConnectionRecord,
@@ -7,37 +11,30 @@ import type {
   MailboxDiscoveryResult,
   MailboxTransportSecurity,
 } from '../../lib/api-client'
-import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { customerCommsKeys } from '../comms/keys'
+import { connectedMailKeys } from '../mail/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { mailboxConnectionKeys } from './keys'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
 
-/** The one read, shared with a doorway that needs the list only once it is pressed. */
-export const fetchMailboxConnections = (apiClient: ApiClient): Promise<MailboxConnectionList> =>
-  apiClient.get('/api/mailbox-connections')
+const MAILBOX_AND_ACCOUNTS = [
+  mailboxConnectionKeys.list,
+  accountKeys.all,
+  connectedMailKeys.accounts(),
+] as const
 
-/**
- * Connected SMTP/IMAP mailboxes. One list for both homes — the panel narrows by
- * scope rather than the API returning a different set per surface, so the two
- * surfaces cannot disagree about what exists.
- */
-export const useMailboxConnections = () => {
-  const apiClient = useApiClient()
-  return useQuery<MailboxConnectionList>({
-    placeholderData: keepPreviousData,
-    queryFn: () => fetchMailboxConnections(apiClient),
+export const fetchMailboxConnections = (apiClient: ApiClient): Promise<MailboxConnectionList> =>
+  apiClient.get('/api/v1/comms/mailbox-connections')
+
+export const useMailboxConnections = () =>
+  useApiQuery<MailboxConnectionList>({
+    keepPrevious: true,
+    queryFn: fetchMailboxConnections,
     queryKey: mailboxConnectionKeys.list,
   })
-}
 
-/**
- * Every server field is optional, matching the route: the form sends what the
- * person has actually told it and the server resolves the rest by trying the
- * standard endpoints with the credential. Sending a field is an instruction, so
- * the form must leave one out rather than fill it with a guess of its own —
- * a placeholder port posted as a value is indistinguishable from a chosen one.
- */
 export type ConnectMailboxInput = {
   scope: MailboxConnectionScope
   teamId?: string | null
@@ -45,7 +42,6 @@ export type ConnectMailboxInput = {
   address: string
   username?: string
   password: string
-  /** One hostname for both legs. A leg's own host wins over it. */
   server?: string
   imapHost?: string
   imapPort?: number
@@ -55,44 +51,12 @@ export type ConnectMailboxInput = {
   smtpSecurity?: MailboxTransportSecurity
 }
 
-export const useConnectMailbox = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: ConnectMailboxInput) =>
-      apiClient.post<MailboxConnectionRecord>('/api/mailbox-connections', input),
-    /**
-     * The connect dialog is this mutation's failure surface, and the only
-     * caller. It reads the per-leg diagnosis off the refusal and turns it into
-     * the next question, so declaring the handler here keeps the app-wide
-     * "Something went wrong" toast floor from firing as well: that floor checks
-     * `useMutation`'s own `onError` and cannot see a per-call one, so without
-     * this a generic toast lands on top of the sentence that says which of the
-     * two servers we could not reach.
-     */
+export const useConnectMailbox = () =>
+  useApiMutation({
+    invalidate: MAILBOX_AND_ACCOUNTS,
+    mutationFn: (api, input: ConnectMailboxInput) => api.post<MailboxConnectionRecord>('/api/v1/comms/mailbox-connections', input),
     onError: () => undefined,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
   })
-}
-
-/**
- * Finds a provider and safe connection strategy before the credential form can
- * render. Kept in the mailbox facade so components never carry `/api` paths or
- * knowledge of the discovery wire format.
- */
-export const useDiscoverMailbox = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: DiscoverMailboxInput) =>
-      apiClient.post<MailboxDiscoveryResult>(
-        '/api/mailbox-connections/discover',
-        mailboxDiscoveryRequest(input),
-      ),
-  })
-}
 
 export type DiscoverMailboxInput = {
   email: string
@@ -100,58 +64,137 @@ export type DiscoverMailboxInput = {
   teamId?: string
 }
 
-/** Keeps optional team scope absent instead of serialising an invalid null UUID. */
 export const mailboxDiscoveryRequest = ({ email, scope, teamId }: DiscoverMailboxInput) => ({
   email,
   scope,
   ...(teamId ? { teamId } : {}),
 })
 
-export const useTestMailboxConnection = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (connectionId: string) =>
-      apiClient.post<{
+export const useDiscoverMailbox = () =>
+  useApiMutation({
+    mutationFn: (api, input: DiscoverMailboxInput) =>
+      api.post<MailboxDiscoveryResult>('/api/v1/comms/mailbox-connections/discover', mailboxDiscoveryRequest(input)),
+  })
+
+export const useTestMailboxConnection = () =>
+  useApiMutation({
+    invalidate: MAILBOX_AND_ACCOUNTS,
+    mutationFn: (api, connectionId: string) =>
+      api.post<{
         ok: boolean
         detail: string
         failureCode?: 'CREDENTIAL_REJECTED' | 'INVALID_CERTIFICATE' | 'SERVER_UNAVAILABLE' | 'TEST_FAILED'
-      }>(
-        `/api/mailbox-connections/${connectionId}/test`,
-        {},
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
+      }>(`/api/v1/comms/mailbox-connections/${connectionId}/test`, {}),
   })
+
+export const useAdoptClientsMailbox = () =>
+  useApiMutation({
+    invalidate: MAILBOX_AND_ACCOUNTS,
+    mutationFn: (api, connectionId: string) =>
+      api.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}/adopt`, {}),
+    onError: () => undefined,
+  })
+
+export const useEditableMailbox = (connectionId: string) =>
+  useApiQuery<EditableMailboxConnection>({
+    path: `/api/v1/comms/mailbox-connections/${connectionId}`,
+    queryKey: mailboxConnectionKeys.editable(connectionId),
+    staleTime: 0,
+  })
+
+export type UpdateMailboxInput = {
+  connectionId: string
+  label?: string
+  username?: string
+  password?: string
+  imapHost?: string
+  imapPort?: number
+  imapSecurity?: MailboxTransportSecurity
+  smtpHost?: string
+  smtpPort?: number
+  smtpSecurity?: MailboxTransportSecurity
 }
 
-export const useDisconnectMailbox = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (connectionId: string) =>
-      apiClient.delete<void>(`/api/mailbox-connections/${connectionId}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
+export const useUpdateMailbox = () =>
+  useApiMutation({
+    mutationFn: (api, { connectionId, ...changes }: UpdateMailboxInput) =>
+      api.patch<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}`, changes),
+    invalidate: (connection) => [
+      mailboxConnectionKeys.editable(connection.id),
+      ...MAILBOX_AND_ACCOUNTS,
+      customerCommsKeys.endpoints(),
+    ],
+    onError: () => undefined,
   })
-}
 
-export const useSetMailboxAgentAccess = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { connectionId: string; agentId: string; allowed: boolean }) =>
-      apiClient.post<MailboxConnectionRecord>(
-        `/api/mailbox-connections/${input.connectionId}/agent-access`,
-        { agentId: input.agentId, allowed: input.allowed },
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+export const useDisconnectMailbox = () =>
+  useApiMutation({
+    invalidate: MAILBOX_AND_ACCOUNTS,
+    mutationFn: (api, connectionId: string) => api.delete<void>(`/api/v1/comms/mailbox-connections/${connectionId}`),
+  })
+
+export const useSetMailboxAgentAccess = () =>
+  useApiMutation({
+    invalidate: [mailboxConnectionKeys.list, accountKeys.all],
+    mutationFn: (api, input: { connectionId: string; agentId: string; allowed: boolean }) =>
+      api.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${input.connectionId}/agent-access`, {
+        agentId: input.agentId,
+        allowed: input.allowed,
+      }),
+  })
+
+const transferBase = (gmail?: boolean) => (gmail ? '/api/v1/comms/google' : '/api/v1/comms/mailbox-connections')
+
+export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean, gmail = false) =>
+  useApiQuery({
+    enabled,
+    queryFn: (api) => api.get(`${transferBase(gmail)}/${connectionId}/transfer-recipients`, MailboxTransferRecipientsSchema),
+    queryKey: mailboxConnectionKeys.recipients(connectionId, gmail ? 'gmail' : 'mailbox'),
+    staleTime: 0,
+  })
+
+export const useTransferPrivateMailbox = () =>
+  useApiMutation({
+    invalidate: MAILBOX_AND_ACCOUNTS,
+    mutationFn: async (api, input: { connectionId: string; recipientUserId: string; gmail?: boolean }) => {
+      const url = `${transferBase(input.gmail)}/${input.connectionId}/transfer`
+      if (input.gmail) {
+        await api.post(
+          url,
+          { recipientUserId: input.recipientUserId },
+          undefined,
+          z.object({ pending: z.literal(true) }),
+        )
+        return
+      }
+      await api.post(url, { recipientUserId: input.recipientUserId }, undefined, MailboxTransferResultSchema)
+    },
+    onError: () => undefined,
+    onSuccess: (_d, _v, { queryClient }) => {
+      queryClient.removeQueries({ queryKey: connectedMailKeys.all })
     },
   })
-}
+
+const transferList = z.object({
+  transfers: z.array(z.object({
+    id: z.string().uuid(),
+    address: z.string(),
+    expiresAt: z.string(),
+    incoming: z.boolean(),
+    sourceId: z.string().optional(),
+  })),
+})
+
+export const useGmailTransfers = () =>
+  useApiQuery({
+    queryFn: (api) => api.get('/api/v1/comms/google/transfers', transferList),
+    queryKey: mailboxConnectionKeys.transfers,
+    staleTime: 0,
+  })
+
+export const useCancelGmailTransfer = () =>
+  useApiMutation({
+    waitForInvalidation: true,
+    invalidate: [mailboxConnectionKeys.transfers],
+    mutationFn: (api, id: string) => api.post(`/api/v1/comms/google/transfers/${id}/cancel`, {}),
+  })

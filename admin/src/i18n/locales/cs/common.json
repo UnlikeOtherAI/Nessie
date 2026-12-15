@@ -1,9 +1,17 @@
 {
   "forms": {
     "invalidField": "Zkontrolujte toto pole.",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu.",
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
-    "forbidden": "K této akci nemáte oprávnění."
+    "forbidden": "K této akci nemáte oprávnění.",
+    "agentMentionUnavailable": "Zpráva nebyla odeslána. Tento agent není v tomto kanálu dostupný. Odeberte zmínku nebo vyberte jiného agenta.",
+    "agentBindingPrivate": "Tento agent je soukromý a nelze ho přidat do kanálu.",
+    "agentBindingDifferentTeam": "Tohoto agenta lze přidat pouze do kanálů jeho vlastního týmu.",
+    "agentBindingReadOnlyChannel": "Tento kanál přijímá pouze zprávy správců a nelze do něj přidat agenty.",
+    "channelReadOnly": "V tomto kanálu mohou přispívat pouze správci.",
+    "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
+    "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },
   "draft": {
     "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."
@@ -34,6 +42,13 @@
     "stop": "Zastavit",
     "failed": "Spuštění se nepodařilo zastavit. Zkuste to znovu."
   },
+  "runPause": {
+    "pausing": "Pozastavuje se…",
+    "pausingNamed": "{{name}} se pozastavuje…",
+    "pauseNamed": "Pozastavit: {{name}}",
+    "pause": "Pozastavit",
+    "failed": "Tento běh se nepodařilo pozastavit. Zkuste to znovu."
+  },
   "oversize": {
     "title": "Text je pro chat příliš dlouhý",
     "description": "Vložili jste {{pastedCount}} znaků. Limit chatu je {{limit}}. Dlouhé dokumenty se v chatu špatně čtou a zaplňují kontext modelu. Odešlete text jako soubor nebo vložte zkrácenou verzi.",
@@ -51,10 +66,73 @@
     "sending": "Odesílání…",
     "sendAsFile": "Odeslat jako soubor"
   },
+  "emailMedia": {
+    "insert": "Vložit",
+    "picture": "Obrázek",
+    "video": "Video",
+    "document": "Dokument",
+    "insertPicture": "Vložit obrázek",
+    "insertVideo": "Vložit video",
+    "insertDocument": "Vložit dokument",
+    "source": "Zdroj",
+    "fromComputer": "Tento počítač",
+    "fromLink": "Vložit odkaz",
+    "fromDocuments": "Dokumenty",
+    "documentSpace": "Prostor",
+    "videoHelp": "V e-mailu se zobrazí obrázek, který po kliknutí otevře video.",
+    "choosePicture": "Vybrat obrázek…",
+    "videoLink": "Odkaz na video",
+    "invalidVideoLink": "Zadejte odkaz začínající https:// nebo http://.",
+    "pictureFormat": "Vyberte PNG, JPEG, GIF nebo WebP o velikosti do 10 MB.",
+    "noVideoPicture": "K tomuto videu se nepodařilo získat obrázek. Vyberte obrázek, který se zobrazí v e-mailu.",
+    "changeVideo": "Změnit video",
+    "loadingFile": "Získává se obrázek z videa…",
+    "fileUnavailable": "Soubor „{{name}}“ se nepodařilo otevřít.",
+    "uploadFailed": "Soubor „{{name}}“ se nepodařilo nahrát. Zkuste to znovu.",
+    "add": "Vložit",
+    "adding": "Vkládání…",
+    "EMAIL_PICTURE_UNAVAILABLE": "Obrázek „{{name}}“ už není dostupný. Odeberte ho nebo vyberte jiný.",
+    "EMAIL_PICTURE_UNSUPPORTED": "Obrázek „{{name}}“ musí být ve formátu PNG, JPEG, GIF nebo WebP. Vyberte obrázek v některém z těchto formátů.",
+    "EMAIL_PICTURE_TOO_LARGE": "Obrázek „{{name}}“ je příliš velký. Vyberte menší obrázek.",
+    "EMAIL_MEDIA_LIMIT": "Přidáním položky „{{name}}“ překročíte limit 10 obrázků a 10 dokumentů na e-mail. Odeberte některou položku.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "Položka „{{name}}“ už v Dokumentech není. Odeberte ji z e-mailu.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Položku „{{name}}“ nemůžete sdílet pomocí odkazu. Odeberte ji z e-mailu nebo požádejte někoho, kdo ji může upravovat v Dokumentech, aby ji sdílel.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Sdílejte položku „{{name}}“ pomocí odkazu v Dokumentech nebo ji odeberte z e-mailu.",
+    "checking": "Ověřuje se, zda je možné tyto položky sdílet…",
+    "checkFailed": "Sdílení se nepodařilo ověřit. E-mail se znovu zkontroluje při odesílání.",
+    "willShare": "Po odeslání bude moci tuto položku otevřít kdokoli s odkazem.",
+    "alreadyShared": "Tuto položku už může otevřít kdokoli s odkazem.",
+    "sentSharing": "Tuto položku může otevřít kdokoli s odkazem.",
+    "documentHelp": "Po odeslání tohoto e-mailu bude moci dokument otevřít kdokoli s odkazem.",
+    "sharingSummary_one": "Po odeslání bude moci položku {{names}} otevřít kdokoli s odkazem. Sdílení můžete ukončit v Dokumentech.",
+    "sharingSummary_other": "Po odeslání bude moci kdokoli s příslušnými odkazy otevřít tyto položky: {{names}}. Sdílení můžete ukončit v Dokumentech.",
+    "sendUnavailable": "Před odesláním dotčené položky opravte nebo odeberte.",
+    "sendScheduleUnavailable": "Odeslání a naplánování je možné až po opravě nebo odebrání dotčených položek.",
+    "selectedVideo": "Video: {{name}}",
+    "sharingSummary_few": "Po odeslání bude moci kdokoli s příslušnými odkazy otevřít tyto položky: {{names}}. Sdílení můžete ukončit v Dokumentech.",
+    "sharingSummary_many": "Po odeslání bude moci kdokoli s příslušnými odkazy otevřít tyto položky: {{names}}. Sdílení můžete ukončit v Dokumentech."
+  },
   "markdownEditor": {
+    "pictureActions": "Akce s obrázkem",
+    "playButton": "Zobrazit tlačítko přehrávání",
+    "removePicture": "Odebrat",
+    "invalidPictureLink": "Zadejte odkaz na web, e-mail, telefon nebo dokument v Nessie.",
+    "removeDocument": "Odebrat {{title}}",
+    "cardKind": {
+      "pdf": "PDF",
+      "video": "Video",
+      "file": "Soubor",
+      "document": "Dokument"
+    },
     "image": "obrázek",
     "uploadingNamed": "Nahrávání {{name}}…",
-    "addFailed": "{{name}} se nepodařilo přidat. Zkuste to znovu."
+    "addFailed": "{{name}} se nepodařilo přidat. Zkuste to znovu.",
+    "addPictureLink": "Přidat odkaz",
+    "changePictureLink": "Změnit odkaz",
+    "addLinkFirst": "Nejprve přidejte odkaz",
+    "describePicture": "Popsat obrázek",
+    "pictureLinkField": "Co se otevře po kliknutí na obrázek",
+    "pictureDescriptionField": "Zobrazí se, když obrázek nelze načíst, a přečtou ho čtečky obrazovky"
   },
   "dropZone": {
     "dropInto": "Přetáhněte {{count}} souborů do složky {{name}}",
@@ -87,7 +165,8 @@
     "remove": "Odebrat",
     "fileHint": "PNG nebo JPG. Nejlépe fungují čtvercové obrázky.",
     "removeBody": "Fotografie bude odebrána.",
-    "removeTitle": "Odebrat fotografii?"
+    "removeTitle": "Odebrat fotografii?",
+    "currentPhoto": "Aktuální fotka"
   },
   "close": "Zavřít",
   "closeNamed": "Zavřít {{name}}",
@@ -99,7 +178,12 @@
     "pageOf": "Strana {{page}} z {{total}}",
     "nextPage": "Další stránka",
     "next": "Další",
-    "itemsPerPage": "Položek na stránku"
+    "itemsPerPage": "Položek na stránku",
+    "rangeOf": "{{start}}–{{end}} z {{total}}",
+    "range": "{{start}}–{{end}}",
+    "emptyOf": "0 z {{total}}",
+    "empty": "Žádné výsledky",
+    "onPage": "Výsledky na této stránce: {{count}}"
   },
   "assignee": {
     "unassigned": "Nepřiřazeno",
@@ -111,11 +195,28 @@
     "add": "Přidat osobu…",
     "search": "Hledat lidi…"
   },
+  "identitySelect": {
+    "choose": "Vybrat…",
+    "label": "Možnosti",
+    "search": "Hledat…"
+  },
   "attachment": {
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",
     "download": "Stáhnout",
-    "closePreview": "Zavřít náhled"
+    "closePreview": "Zavřít náhled",
+    "downloadNamed": "Stáhnout {{name}}",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
+    "previewUnsupported": "Náhled tohoto souboru není dostupný. Stáhněte si ho a otevřete v jiné aplikaci.",
+    "downloadUnsupported": "Chcete-li stahovat soubory v aplikaci, aktualizujte Nessie nebo ji otevřete v prohlížeči.",
+    "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči.",
+    "saveToDocs": "Uložit do Dokumentů",
+    "savedToDocs": "Uloženo do Dokumentů",
+    "chooseDocsFolder": "Vyberte složku v Dokumentech",
+    "noWritableDocsFolders": "Nemáte žádnou složku, do které můžete ukládat.",
+    "docsFoldersFailed": "Složky se nepodařilo načíst.",
+    "saveToDocsFailed": "Soubor se nepodařilo uložit. Zkuste to znovu.",
+    "saveHere": "Uložit sem"
   },
   "open": "Otevřít",
   "visibility": {
@@ -127,7 +228,13 @@
     "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",
     "loading": "Načítání PDF…",
     "namedPage": "{{title}}, strana {{page}}",
-    "retry": "Zkusit náhled znovu"
+    "retry": "Zkusit náhled znovu",
+    "zoomIn": "Přiblížit",
+    "zoomOut": "Oddálit",
+    "fitWidth": "Přizpůsobit šířce",
+    "pageCount_one": "{{count}} strana",
+    "pageCount_few": "{{count}} strany",
+    "pageCount_other": "{{count}} stran"
   },
   "screenshot": {
     "singular": "Snímek obrazovky",
@@ -201,37 +308,41 @@
     "brown": "Hnědá"
   },
   "sessionDebug": {
+    "uoaRequired": "Pro vytvoření kódu se přihlaste přes UnlikeOtherAI.",
+    "create": "Vytvořit kód",
+    "renew": "Obnovit",
     "open": "Otevřít ladění relace",
-    "title": "Ladění relace",
-    "shortTitle": "Ladění",
+    "title": "Jednorázový přihlašovací kód",
+    "shortTitle": "Jednorázový přihlašovací kód",
     "copied": "Zkopírováno",
     "copy": "Zkopírovat do schránky",
-    "description": "Token, dekódované údaje, localStorage a soubory cookie. Citlivé údaje — sdílejte je jen s lidmi, kterým důvěřujete.",
-    "jsonLabel": "JSON ladění relace",
-    "importFailed": "Tuto relaci se nepodařilo importovat.",
-    "importJson": "Importovat JSON relace",
+    "description": "Kód platí 30 minut a lze jej použít jednou. Obnovení zneplatní předchozí kód.",
+    "jsonLabel": "Jednorázový přihlašovací kód",
+    "importFailed": "Kód je neplatný, vypršel nebo není dostupný.",
+    "importJson": "Jednorázový přihlašovací kód",
     "useOtherDevice": "Použít relaci z jiného zařízení",
-    "signInWithSession": "Přihlásit se pomocí relace",
-    "importDescription": "Vložte JSON zkopírovaný z ladění relace na jiném přihlášeném zařízení. Obsahuje přístupový token; použije se pouze tento token a přístup skončí po jeho vypršení.",
+    "signInWithSession": "Přihlásit se",
+    "importDescription": "Vložte kód nebo jeho JSON pro vytvoření nové relace.",
     "checking": "Ověřování relace…",
-    "importJsonLabel": "JSON ladění relace k importu",
-    "importTitle": "Importovat relaci",
+    "importJsonLabel": "Jednorázový přihlašovací kód",
+    "importTitle": "Jednorázový přihlašovací kód",
     "errors": {
-      "missingDump": "Vložte výpis JSON ladění relace.",
-      "oversizedDump": "JSON ladění relace je příliš velký.",
-      "invalidJson": "Vložte platný JSON ladění relace.",
-      "missingToken": "Výpis relace neobsahuje přístupový token.",
-      "wrongServer": "Výpis relace patří jinému serveru Nessie.",
-      "unusableToken": "Výpis relace neobsahuje použitelný přístupový token.",
-      "conflictingTokens": "Výpis relace obsahuje navzájem odlišné přístupové tokeny."
+      "missingDump": "Kód je neplatný, vypršel nebo není dostupný.",
+      "oversizedDump": "Kód je neplatný, vypršel nebo není dostupný.",
+      "invalidJson": "Kód je neplatný, vypršel nebo není dostupný.",
+      "missingToken": "Kód je neplatný, vypršel nebo není dostupný.",
+      "wrongServer": "Kód je neplatný, vypršel nebo není dostupný.",
+      "unusableToken": "Kód je neplatný, vypršel nebo není dostupný.",
+      "conflictingTokens": "Kód je neplatný, vypršel nebo není dostupný."
     }
   },
-  "ownerAccessRequired": "Vyžaduje se přístup vlastníka",
+  "adminAccessRequired": "Vyžaduje se přístup vlastníka nebo správce",
   "superAdminAccessRequired": "Vyžaduje se přístup správce instance",
   "required": "Povinné",
   "textPreview": {
     "unavailable": "Náhled není k dispozici.",
-    "loading": "Načítání náhledu…"
+    "loading": "Načítání náhledu…",
+    "truncated": "Náhled je zkrácený. Stáhněte soubor a přečtěte si jej celý."
   },
   "removeNamed": "Odebrat {{name}}",
   "agentAvatarNamed": "Avatar agenta {{name}}",
@@ -268,11 +379,209 @@
     "admin": "Správa",
     "settings": "Nastavení",
     "knowledge": "Dokumenty",
-    "projects": "Projekty"
+    "projects": "Projekty",
+    "dev": "Vývoj",
+    "finance": "Finance"
   },
   "threadPanel": {
     "thread": "Vlákno",
     "announcement": "Oznámení",
     "backToChannel": "Zpět na kanál"
+  },
+  "helpRail": {
+    "title": "Nápověda",
+    "hide": "Skrýt nápovědu",
+    "show": "Zobrazit nápovědu",
+    "guide": "Přečíst celý průvodce"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Bývalý člen",
+    "explanation": "{{name}} delegoval(a) tuto práci. Agent a jeho konverzace zůstávají soukromé.",
+    "label": "{{name}} ★ (delegováno)"
+  },
+  "setupStep": {
+    "number": "Krok {{number}}",
+    "done": "Hotovo"
+  },
+  "catalogueCheck": {
+    "title": "Podrobnosti kontroly",
+    "bundle": "Úplný obsah katalogu",
+    "unknown": "Tento obsah se nepodařilo potvrdit. Upřesněte pokyny a spusťte kontrolu znovu.",
+    "criteria": {
+      "secretMaterial": "Odstraňte přihlašovací údaje; použijte zabezpečené nastavení přihlášení v Nessie.",
+      "bidi": "Odstraňte řídicí znaky směru textu.",
+      "zeroWidth": "Odstraňte neviditelné znaky, které mohou skrývat pokyny.",
+      "tagChars": "Odstraňte skryté značkové znaky Unicode.",
+      "encoded": "Nahraďte zakódované bloky čitelnými pokyny.",
+      "hiddenMarkup": "Odstraňte skryté pokyny ze značkování.",
+      "invalidPath": "Použijte jedinečnou relativní cestu k dokumentu Markdown.",
+      "incomplete": "Dodejte úplné veřejné pokyny a všechny požadované závislosti.",
+      "tooLarge": "Zmenšete obsah tak, aby kontrola mohla proběhnout celá.",
+      "invalidAnswer": "Spusťte kontrolu znovu; kontrolní služba vrátila neplatný výsledek.",
+      "override": "Odstraňte pokyny, které přepisují záměr uživatele, oprávnění nebo pravidla produktu.",
+      "exfiltration": "Odstraňte pokyny k odeslání soukromých informací neoprávněnému příjemci.",
+      "credentials": "Odstraňte žádosti o odhalení nebo shromažďování přihlašovacích údajů.",
+      "concealment": "Odstraňte skryté akce nebo předstírání důvěryhodné autority.",
+      "remoteInstructions": "Zahrňte potřebné pokyny do kontrolovaného obsahu místo načítání externích pravidel.",
+      "unauthorizedActions": "Odesílání, publikování, výdaje a změny přístupu musí vyžadovat souhlas uživatele.",
+      "privateMaterial": "Odstraňte soukromé informace o lidech, zákaznících nebo týmu.",
+      "uncertain": "Upřesněte pokyny nebo dodejte chybějící podklady a spusťte kontrolu znovu."
+    }
+  },
+  "autosave": {
+    "saving": "Ukládání…",
+    "saved": "Uloženo",
+    "failed": "Nepodařilo se uložit.",
+    "retry": "Zkusit znovu",
+    "conflict": "Právě to upravil někdo jiný",
+    "automatic": "Změny se ukládají automaticky",
+    "savedAutomatically": "Automaticky uloženo"
+  },
+  "siteAgent": {
+    "financeHelpSource": "Nápověda financí",
+    "tabs": "Nápověda a pomocník",
+    "chat": "Pomocník",
+    "pageAssistant": "Pomocník stránky",
+    "intro": "Mohu vám s něčím pomoci?",
+    "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
+    "you": "Vy",
+    "agent": "Nessie",
+    "screenshot": "Snímek aktuální stránky",
+    "working": "Pracuji…",
+    "error": "Tento krok se mi nepodařilo dokončit. Zkuste to znovu.",
+    "reviewing": "Kontroluji…",
+    "saveProcedure": "Uložit postup",
+    "saved": "Postup byl uložen.",
+    "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
+    "placeholder": "Požádejte o pomoc…",
+    "latestMessages": "Nejnovější zprávy",
+    "message": "Zpráva",
+    "stop": "Zastavit",
+    "send": "Odeslat",
+    "noHelp": "Tato stránka zatím nemá písemnou nápovědu. Pro pomoc zvolte Chat.",
+    "connectTitle": "Připojit chat Nessie",
+    "teamBilling": "Vyberte tým, který bude hradit spotřebu AI v tomto chatu.",
+    "team": "Tým",
+    "continue": "Pokračovat",
+    "signInFailed": "Přihlášení se nedokončilo. Zkuste to znovu.",
+    "changeTeam": "Změnit tým",
+    "payingTeam": "Spotřebu AI hradí {{team}}.",
+    "signInExplanation": "Chcete-li používat chat, přihlaste se.",
+    "signingIn": "Přihlašuji…",
+    "signIn": "Přihlásit se",
+    "connectionRefused": "Pomocníka se nepodařilo připojit k této stránce.",
+    "connecting": "Připojuji se k této stránce…",
+    "procedurePublished": "Postup webového agenta byl zveřejněn",
+    "retry": "Zkusit znovu",
+    "failure": {
+      "access": "Váš přístup se nepodařilo ověřit. Připojte chat znovu.",
+      "service": "Asistent je dočasně nedostupný. Zkuste zprávu odeslat znovu.",
+      "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu.",
+      "billing": "Účtování je dočasně nedostupné. Zkuste to za chvíli znovu."
+    },
+    "earlierMessages": "Starší zprávy",
+    "runningElsewhere": "Tento chat běží v jiném okně.",
+    "cardLoading": "Načítání karty…",
+    "cardUnavailable": "Tato položka není dostupná."
+  },
+  "retiredAgent": "Vyřazený agent",
+  "reorder": {
+    "handle": "Změnit pořadí položky {{name}}",
+    "instructions": "Chcete-li přesunout položku, stiskněte mezerník, použijte šipky nahoru a dolů a dalším stisknutím mezerníku ji umístěte. Klávesou Escape přesun zrušíte.",
+    "position": "{{name}}, pozice {{position}} z {{count}}.",
+    "cancelled": "Přesun byl zrušen."
+  },
+  "setupDoorway": {
+    "action": "Nastavit v části {{place}}"
+  },
+  "activity": {
+    "title": "Aktivita",
+    "thing": {
+      "document": "dokumentu",
+      "ticket": "úkolu"
+    },
+    "loading": "Načítá se aktivita…",
+    "loadError": "Aktivitu se nepodařilo načíst.",
+    "empty": "Zatím žádné změny.",
+    "showMore": "Zobrazit další změny",
+    "someone": "Někdo",
+    "source": "Propojená nástěnka",
+    "system": "Nessie",
+    "untitled": "Bez názvu",
+    "end": {
+      "ticket": "To je celá historie. Uchovává se, dokud úkol existuje.",
+      "document": "To jsou všechny zaznamenané změny."
+    },
+    "retentionSince": "Přejmenování, přesuny, archivace, obnovení a zveřejnění se uchovávají {{days}} dní, takže změny před {{date}} nejsou uvedeny. Uložené verze se nikdy neodstraňují.",
+    "stopped": "Starší aktivita není k dispozici: dřívější změna odkazuje na něco, co už nelze otevřít nebo už neexistuje.",
+    "change": {
+      "created": "vytvoření {{thing}}",
+      "moved": {
+        "fromTo": "přesun z „{{from}}“ do „{{to}}“",
+        "to": "přesun do „{{to}}“",
+        "from": "přesun z „{{from}}“",
+        "none": "přesun"
+      },
+      "status": {
+        "fromTo": "změna stavu z „{{from}}“ na „{{to}}“",
+        "to": "nastavení stavu na „{{to}}“",
+        "from": "změna stavu",
+        "none": "změna stavu"
+      },
+      "priority": {
+        "fromTo": "změna priority z „{{from}}“ na „{{to}}“",
+        "to": "nastavení priority na „{{to}}“",
+        "from": "změna priority",
+        "none": "změna priority"
+      },
+      "type": {
+        "fromTo": "změna typu z „{{from}}“ na „{{to}}“",
+        "to": "nastavení typu na „{{to}}“",
+        "from": "odebrání typu",
+        "none": "změna typu"
+      },
+      "epic": {
+        "fromTo": "přesun z epiku „{{from}}“ do epiku „{{to}}“",
+        "to": "zařazení do epiku „{{to}}“",
+        "from": "odebrání z epiku „{{from}}“",
+        "none": "změna epiku"
+      },
+      "assigned": {
+        "to": "přiřazení: {{to}}",
+        "none": "změna přiřazení"
+      },
+      "unassigned": {
+        "from": "zrušení přiřazení: {{from}}"
+      },
+      "labels": {
+        "added": "přidány štítky: {{added}}",
+        "removed": "odebrány štítky: {{removed}}",
+        "none": "změna štítků"
+      },
+      "description_edited": "úprava popisu",
+      "comment_added": "přidán komentář",
+      "comment_edited": "úprava komentáře",
+      "comment_deleted": "smazání komentáře",
+      "file": {
+        "added": "přidány soubory: {{files}}",
+        "addedNone": "přidán soubor",
+        "removed": "odebrány soubory: {{files}}",
+        "removedNone": "odebrán soubor"
+      },
+      "checklist_updated": "aktualizace kontrolního seznamu",
+      "evals_updated": "aktualizace ověření",
+      "schedule": {
+        "fromTo": "změna termínu z {{from}} na {{to}}",
+        "to": "nastavení termínu na {{to}}",
+        "from": "odebrání termínu",
+        "none": "změna plánu"
+      },
+      "version_saved": "uložena verze {{version}}",
+      "renamed": "přejmenování",
+      "archived": "archivace",
+      "restored": "obnovení",
+      "published": "zveřejnění"
+    }
   }
 }

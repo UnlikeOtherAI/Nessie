@@ -1,20 +1,52 @@
-import { Outlet } from 'react-router-dom';
+import { NativeKelpieBridge } from '../bridges/NativeKelpieBridge';
+import { lazy, Suspense } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { ExternalAuthRouterBridge } from '../bridges/ExternalAuthRouterBridge';
 import { DirectDesktopUpdatePrompt } from '../bridges/DirectDesktopUpdatePrompt';
+import { NativeAdminUpdatePrompt } from '../components/shared/NativeAdminUpdatePrompt';
 import { IncomingCallProvider } from '../providers/IncomingCallProvider';
 import { NativeShellBridge } from '../bridges/NativeShellBridge';
 import { ShakeFeedbackProvider } from '../providers/ShakeFeedbackContext';
+import { TenantReturnHandoff } from './tenant/TenantReturnHandoff';
+import { ProductUsageProvider } from '../providers/ProductUsageProvider';
+
+import { browserProgramEntry } from '../lib/program-approval-team'
+import { EntryHold } from '../providers/EntryStageProvider'
+
+const ProgramBrowserEntry = lazy(() => import('./tenant/ProgramBrowserEntry')
+  .then(module => ({ default: module.ProgramBrowserEntry })))
 
 // Wraps every route (including /login and /bootstrap) so the native shell bridge
 // reports the route on all screens — the native tab bar needs to know when the
 // app is on the auth gate to hide itself.
-export const RootLayout = () => (
-  <ShakeFeedbackProvider>
-    <IncomingCallProvider>
-      <NativeShellBridge />
+export const RootLayout = () => {
+  const program = browserProgramEntry(useLocation())
+  // A pending browser connection has its own surface. The workspace's call
+  // subscriptions, navigation and content must not start on the old bearer.
+  if (program) {
+    return <>
       <ExternalAuthRouterBridge />
-      <DirectDesktopUpdatePrompt />
-      <Outlet />
-    </IncomingCallProvider>
-  </ShakeFeedbackProvider>
-);
+      <TenantReturnHandoff>
+        {program.requestId ? <Suspense fallback={<EntryHold />}>
+          <ProgramBrowserEntry requestId={program.requestId} />
+        </Suspense> : <Outlet />}
+      </TenantReturnHandoff>
+    </>
+  }
+  return (
+    <ProductUsageProvider>
+    <ShakeFeedbackProvider>
+      <IncomingCallProvider>
+        <NativeShellBridge />
+        <NativeKelpieBridge />
+        <ExternalAuthRouterBridge />
+        <TenantReturnHandoff>
+          <DirectDesktopUpdatePrompt />
+          <NativeAdminUpdatePrompt />
+          <Outlet />
+        </TenantReturnHandoff>
+      </IncomingCallProvider>
+    </ShakeFeedbackProvider>
+    </ProductUsageProvider>
+  )
+}

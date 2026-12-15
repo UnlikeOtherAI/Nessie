@@ -1,15 +1,17 @@
 // The real app, with only its HTTP boundary controlled to expose loading states.
+import { TeamDirectoryRecordSchema } from '@nessie/schemas'
 const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
-const board = {
+export const board = {
   id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
-  style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
+  isDefault: true, position: 0, filter: { sources: 'all' },
   columns: [{
-    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+    id: uuid(6), boardId: ids.board, name: 'To do', iconEmoji: null, systemNameKey: null,
+    category: 'todo', position: 0, stateBindings: [],
   }],
 }
-const task = {
+export const task = {
   id: uuid(7), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
   iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null,
   agentId: null, parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
@@ -63,7 +65,7 @@ const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => (
 }))
 
 /** `navigationStyle`: where the reader wants an agent's conversations, as their account says. */
-export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree' } = {}) => {
+export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree', onUnhandled } = {}) => {
   let navigationStyle = initialStyle
   let release
   let barrier = null
@@ -98,23 +100,25 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       pending.push(path)
       await barrier
     }
-    if (barrier && (path === '/api/projects' || path === '/api/teams' || path === '/api/channels'
+    if (barrier && (path === '/api/v1/tasks/projects' || path === '/api/v1/identity/teams' || path === '/api/v1/messaging/channels'
       || path.includes('/boards') || path.endsWith('/messages'))) {
       pending.push(path)
       await barrier
     }
-    if (path === '/api/projects') return json([{
+    if (path === '/api/v1/tasks/projects') return json([{
       id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
       avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: timestamp,
     }])
-    if (path === '/api/teams') return json([{
+    if (path === '/api/v1/identity/teams') return json([TeamDirectoryRecordSchema.parse({
       id: ids.team, name: 'Team', projectId: ids.project, projectIds: [ids.project], memberCount: 1,
-      callProvider: 'jitsi', createdAt: timestamp,
-    }])
-    if (path === '/api/channels') return json([...channels, ...dmChannels])
-    if (path === '/api/agents') return json([agent])
-    if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
-    if (path === `/api/agents/${sidebar.agentId}/conversations`) {
+      callProvider: 'jitsi', createdAt: timestamp, externallyManaged: false,
+      callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+    })])
+    if (path === '/api/v1/messaging/channels') return json([...channels, ...dmChannels])
+    if (path === '/api/v1/agents') return json([agent])
+    if (path === '/api/v1/messaging/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
+    if (path === `/api/v1/agents/${sidebar.agentId}/conversations`
+      || path === `/api/v1/agents/${sidebar.agentId}/conversation-summaries`) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
@@ -127,8 +131,8 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       } })
     }
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
-    if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
-    if (path === `/api/projects/${ids.project}/boards`) return json([board])
+    if (path === '/api/v1/billing-platform/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
+    if (path === `/api/v1/tasks/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })
       return json({ tasks: [{ ...task, title: revision ? 'Updated delivery ticket' : task.title }], truncated: false, epics: [] })
@@ -146,14 +150,21 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
         reactions: [], agentId: null, rootMessageId: null,
       }], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
-    if (path === '/api/alerts/summary') return json({
+    if (path === '/api/v1/messaging/alerts/summary') return json({
       assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0,
     })
-    if (path === '/api/threads/activity') return json({ hasMore: false, items: [], unreadTotal: 0 })
-    if (path === '/api/direct-messages/unread') return json({ items: [] })
-    if (path === '/api/personal-assistant' || path === '/api/organizations/current') return json(null)
-    if (path === '/api/voice/capability') return json({ available: false })
-    if (path === '/api/users') return json([
+    if (path === '/api/v1/messaging/threads/activity') return json({ hasMore: false, items: [], unreadTotal: 0 })
+    if (path === '/api/v1/messaging/threads/activity/summary') return json({ unreadTotal: 0 })
+    if (path === '/api/v1/messaging/direct-messages/unread') return json({ items: [] })
+    if (path === '/api/v1/messaging/direct-messages/unread/summary') return json({ unreadTotal: 0 })
+    if (path === '/api/v1/messaging/personal-assistant' || path === '/api/v1/identity/organizations/current') return json(null)
+    if (path === '/api/v1/messaging/voice/capability') return json({ available: false })
+    // Appearance resolves before the first paint: an unanswered theme read holds the whole app.
+    if (path === '/api/v1/identity/themes') return json({
+      themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'nessie',
+      canManageOrganization: false, canManageTeam: false,
+    })
+    if (path === '/api/v1/identity/users') return json([
       { ...me().user, role: 'owner', createdAt: timestamp, updatedAt: timestamp, channelIds: channels.map((c) => c.id) },
       {
         id: sidebar.personId, email: 'jakub@example.test', displayName: 'Jakub Rafaj', role: 'member',
@@ -162,6 +173,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     ])
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    if (onUnhandled) return onUnhandled(route)
     return json([])
   }
   return {

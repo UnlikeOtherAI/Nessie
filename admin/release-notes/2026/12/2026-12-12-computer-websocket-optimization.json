@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Optimize Nessie Computer WebSocket latency and connection reliability",
+  "changes": [
+    "Added backward-compatible negotiated application-level WebSocket beats, 10-second connect handshake timeouts, TCP_NODELAY and 15-second keepalives, and faster half-open socket recovery across Nessie Computer, API, and worker frame channels.",
+    "Lowered local inference frame coalescing from 40 ms to 16 ms, cached Ed25519 signing/verification keys per connection, replaced O(N^2) payload chunking, and added O(1) wake dispatch with narrowed hot-path database queries.",
+    "Eliminated redundant pre-stream discovery probes for local OpenAI-compatible/Strata model servers, scoped per-attempt observation to the matching endpoint, streamed Codex CLI item.updated deltas incrementally, and added periodic worker DNS replica refresh."
+  ],
+  "pullRequest": 85
+}

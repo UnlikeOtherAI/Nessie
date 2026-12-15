@@ -5,30 +5,34 @@
 // reads loadConfig() at module load time, so the mock provider URL has to be
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
-import { loadConfig } from '@nessie/config'
-import { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
+import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueRunExecution, getPrismaClient } from '@nessie/db'
 import {
+  createLocalInferenceFrameRelay,
   createModelClient,
+  createPgListener,
   createPgPool,
   PgQueueProvider,
   PgRealtimeTransport,
+  recordInferenceUsage,
+  type EncryptionKeyRingInput,
+  type ModelUsageSink,
 } from '@nessie/runtime'
 import {
   RunExecuteJobPayloadSchema,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { recordHandledChatIngress } from './handled-chat-ingress.js'
+import { localFixtureAdmission, prepareLocalFixtureActor } from './local-human-authority.js'
+import { fixtureAtRestKeyRing } from '../src/run/at-rest-key-ring.fixture.js'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
 
-export type SeedScope = {
-  agentId: string
-  channelId: string
-  organizationId: string
-  projectId: string
-  teamId: string
-  userId: string
-}
+import type { SeedScope } from './seed-scope.js'
+export { seedScope, type SeedScope } from './seed-scope.js'
 
 export type SeededRun = {
   messageId: string
@@ -38,78 +42,26 @@ export type SeededRun = {
   threadId: string
 }
 
-// One isolated organization per harness invocation so seeded rows never
-// collide with (or leak into) real team data.
-export const seedScope = async (
-  prisma: PrismaClient,
-  label: string,
-): Promise<SeedScope> => {
-  const suffix = randomUUID().slice(0, 8)
-  const organization = await prisma.organization.create({
-    data: { name: `mock-llm-${label}-${suffix}` },
-  })
-  const project = await prisma.project.create({
-    data: { name: `mock-llm-project-${suffix}`, organizationId: organization.id },
-  })
-  const team = await prisma.team.create({
-    data: { name: `mock-llm-team-${suffix}`, projectId: project.id },
-  })
-  const channel = await prisma.channel.create({
-    data: {
-      label: `mock-llm-${label}-${suffix}`,
-      organizationId: organization.id,
-      projectId: project.id,
-      slug: `mock-llm-${label}-${suffix}`,
-      teamId: team.id,
-    },
-  })
-  const user = await prisma.user.create({
-    data: { displayName: `Mock LLM ${suffix}`, email: `mock-llm-${suffix}@example.com` },
-  })
-  await Promise.all([
-    prisma.organizationMember.create({
-      data: { organizationId: organization.id, role: 'owner', userId: user.id },
-    }),
-    prisma.projectMember.create({
-      data: { projectId: project.id, role: 'owner', userId: user.id },
-    }),
-    prisma.teamMember.create({
-      data: { role: 'owner', teamId: team.id, userId: user.id },
-    }),
-    prisma.channelMember.create({
-      data: { channelId: channel.id, role: 'owner', userId: user.id },
-    }),
-  ])
-  const agent = await prisma.agent.create({
-    data: {
-      model: 'mock-model',
-      name: `mock-llm-agent-${suffix}`,
-      organizationId: organization.id,
-      ownerUserId: user.id,
-      projectId: project.id,
-      provider: 'openai',
-      systemPrompt: 'You are a deterministic smoke-test assistant. Keep answers short.',
-      teamId: team.id,
-    },
-  })
-  return {
-    agentId: agent.id,
-    channelId: channel.id,
-    organizationId: organization.id,
-    projectId: project.id,
-    teamId: team.id,
-    userId: user.id,
-  }
-}
-
 export const seedRun = async (
   prisma: PrismaClient,
   scope: SeedScope,
   messageContent: string,
+  role: 'owner' | 'member' = 'owner',
+  options?: { threadId?: string },
 ): Promise<SeededRun> => {
-  const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
+  const thread = options?.threadId
+    ? { id: options.threadId }
+    : await prisma.thread.create({ data: { channelId: scope.channelId } })
+  const message = await prisma.message.create({
+    data: {
+      content: messageContent,
+      role: 'user',
+      threadId: thread.id,
+      userId: scope.userId,
+    },
+  })
   const run = await prisma.run.create({
-    data: { agentId: scope.agentId, threadId: thread.id },
+    data: { agentId: scope.agentId, threadId: thread.id, triggerMessageId: message.id },
   })
   const task = await prisma.task.create({
     data: {
@@ -120,18 +72,9 @@ export const seedRun = async (
       title: `mock-llm run ${run.id.slice(0, 8)}`,
     },
   })
-  const message = await prisma.message.create({
-    data: {
-      content: messageContent,
-      role: 'user',
-      threadId: thread.id,
-      userId: scope.userId,
-    },
-  })
-
   const payload = RunExecuteJobPayloadSchema.parse({
     actorContext: {
-      actor: { actorId: scope.userId, actorType: 'user', roles: ['owner'] },
+      actor: { actorId: scope.userId, actorType: 'user', roles: [role] },
       actionContext: {
         agentId: scope.agentId,
         channelId: scope.channelId,
@@ -157,6 +100,12 @@ export const seedRun = async (
     threadId: thread.id,
   })
 
+  payload.actorContext = await prepareLocalFixtureActor(prisma, payload.actorContext)
+  await prisma.$transaction(async tx => {
+    await recordHandledChatIngress(tx, payload, scope.channelId, messageContent)
+    await captureRunAuthorityOrigin(tx, run.id, payload.actorContext)
+  })
+
   return {
     messageId: message.id,
     payload,
@@ -173,11 +122,11 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 export type MockPipeline = {
   /**
    * The same dependency bundle the subscribers hand `executeRunJob`. Exposed
-   * for suites that drive the handler themselves — the crash/resume tests need
+   * for suites that drive the handler themselves â€” the crash/resume tests need
    * to control when an execution stops, which a queue subscriber cannot give
    * them.
    */
-  deps: ExecutionDependencies
+  deps: ExecutionDependencies & { atRestEncryptionKeyRing: EncryptionKeyRingInput }
   enqueueRun: (payload: RunExecuteJobPayload) => Promise<void>
   pool: ReturnType<typeof createPgPool>
   prisma: PrismaClient
@@ -192,27 +141,48 @@ export type MockPipeline = {
 // Real end-to-end pipeline: PgQueueProvider + PgRealtimeTransport + the real
 // executeRunJob handler, with only inference pointed at the mock provider
 // (NESSIE_MODEL_BASE_URL). `workers` spins up that many independent queue
-// subscribers — the same table-claim loop separate worker replicas run — so
+// subscribers â€” the same table-claim loop separate worker replicas run â€” so
 // the load mode exposes queue-claim and row-lock contention.
 export const startMockPipeline = async (
-  input: { workers?: number } = {},
+  input: { workers?: number; systemComponent?: string; subscriptionSecrets?: SubscriptionSecretStore;
+    useConfiguredEmbedding?: boolean; recordModelUsage?: boolean } = {},
 ): Promise<MockPipeline> => {
   const config = loadConfig()
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
   const pool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
-  const prisma = getPrismaClient({ connectionLimit: config.database.poolMax })
-  const queueProvider = new PgQueueProvider(pool)
+  const prisma = getPrismaClient({ connectionLimit: config.database.poolMax,
+    // This test-only driver also runs over development-host tunnels and slow disposable disks.
+    transactionOptions: { maxWait: 60_000, timeout: 60_000 } })
+  // The same wake-up wiring a worker process has: one LISTEN connection for
+  // queue claims and attempt facts, and an in-process frame relay standing in
+  // for the API channel a standalone worker would open.
+  const pgListener = createPgListener(databaseUrl)
+  const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+  const recordUsage: ModelUsageSink = (invocations, attribution) =>
+    recordInferenceUsage(prisma, { attribution, invocations })
   const modelClient = createModelClient(config.model, {
-    systemComponent: 'mock-llm-harness',
+    systemComponent: input.systemComponent ?? 'mock-llm-harness',
+    ...(input.useConfiguredEmbedding ? { embedding: config.embedding } : {}),
+    // Live learning needs the same shared-client ledger as production: embedding
+    // and utility calls outside executeRunJob otherwise disappear from ECO-01.
+    ...(input.recordModelUsage ? { recordUsage } : {}),
   })
 
-  const deps: ExecutionDependencies = {
+  const deps: MockPipeline['deps'] = {
+    atRestEncryptionKeyRing: config.encryption.activeKeyVersion
+      ? resolveEncryptionKeyRing(config) : fixtureAtRestKeyRing,
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
+    localInferenceFrames: createLocalInferenceFrameRelay(),
     modelClient,
+    // The worker always injects its roster reader; message results name their authors through it.
+    personDisplays: createLivePersonDisplayResolver(),
+    pgListener,
     prisma,
     queueProvider,
     realtimeTransport,
     searchConfig: { modelClient, pool },
+    ...(input.subscriptionSecrets ? { subscriptionSecrets: input.subscriptionSecrets } : {}),
   }
 
   const abort = new AbortController()
@@ -231,14 +201,14 @@ export const startMockPipeline = async (
           { signal },
         )
       },
-      { pollIntervalMs: 25, signal: abort.signal },
+      { signal: abort.signal },
     )
   }
 
   return {
     deps,
     enqueueRun: async (payload) => {
-      await enqueueQueueJob(prisma, { payload, topic: 'run.execute' })
+      await prisma.$transaction(tx => enqueueRunExecution(tx, payload, `run:${payload.runId}`))
     },
     pool,
     prisma,
@@ -247,6 +217,7 @@ export const startMockPipeline = async (
       abort.abort()
       modelClient.close()
       await realtimeTransport.close()
+      await pgListener.close()
       await pool.end()
       await disconnectPrismaClient()
     },
@@ -288,6 +259,9 @@ export const cleanupScope = async (
   if (runIds.length > 0) {
     await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
   }
+  await prisma.queueJob.deleteMany({
+    where: { topic: 'orchestrate.decide', payload: { path: ['channelId'], equals: scope.channelId } },
+  })
   await prisma.tokenLedgerEvent.deleteMany({
     where: { organizationId: scope.organizationId },
   })

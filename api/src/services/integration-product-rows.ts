@@ -3,6 +3,7 @@ import {
   type IntegratedProductResponse,
   type ProductTeamEnablementAuthority,
 } from '@nessie/schemas'
+import { getIntegrationPluginManifest } from './integration-plugin-manifests.js'
 
 export type ProductTeamEnablementRow = {
   id: string
@@ -162,6 +163,7 @@ export const mapProductRow = (row: IntegratedProductRow): IntegratedProductRespo
     slug: row.slug,
     sortOrder: row.sort_order,
     summary: row.summary,
+    surfaces: getIntegrationPluginManifest(row.slug)?.surfaces ?? [],
     teamEnablement: row.team_enablement_id
       ? mapTeamEnablementRow({
           id: row.team_enablement_id,

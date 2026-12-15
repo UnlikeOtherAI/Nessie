@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": "Dev vienuviet parāda jūsu komandas programmatūras izstrādi: kurus uzdevumus aģenti izstrādā, kuriem vajag jūs, ko izdarīja katra kodēšanas sesija un kuras mašīnas var uzņemt vēl darbu. Jūs nosakāt, kur uzdevums drīkst darboties, kad katra mašīna ir pieejama un cik sesiju tā uzņem vienlaikus, un jebkurā brīdī varat apturēt visu darbu mašīnā."
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
+      "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām uzskaitītas kodēšanas sesijas jūsu datoros.",
+      "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
+      "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu)."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Vismaz vienā datorā darbojas <strong>Nessie Computer</strong>, un tas ir savienots ar jūsu komandu. <setup>Iestatīšanas ceļvedis</setup> to izskaidro. Līdz tam Work un Machines parāda, kā datoru savienot.",
+      "Kāds aģents strādā ar uzdevumiem, piemēram, CTO aģents ar uzdevumu darbplūsmu. <development>Izstrāde</development> skaidro, kā to iestatīt.",
+      "Lai aģenti strādātu caur T3 Code, katrs izstrādātājs savieno savu T3 Code. Skatiet tālāk <connect>Savienojiet T3 Code</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Kas ir T3 Code",
+    "intro": "T3 Code ir atvērtā pirmkoda lietotne, kas darbina kodēšanas aģentus, piemēram, Claude Code un Codex, paša izstrādātāja mašīnā. Katrs darbs notiek kā pavediens: saruna ar kodēšanas aģentu vienā projekta mapē. T3 Code ir darbvirsmas, tīmekļa un tālruņa lietotnes, tāpēc izstrādātājs var sekot saviem pavedieniem un atbildēt tiem no jebkurienes.",
+    "items": [
+      "<strong>Katrs izstrādātājs to instalē un pierakstās pats.</strong> Nessie neinstalē T3 Code, nesatur nevienu tā daļu un to neaizstāj.",
+      "<strong>Nessie savienojas ar to no ārpuses, kā lietotne</strong>, un tikai tad, kad izstrādātājs to izvēlas. Izstrādātājs apstiprina savienojumu T3 Code un tur var to atsaukt.",
+      "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams paša T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem.",
+      "<strong>Uz pavedieniem atbildat un tos vadāt T3 Code.</strong> Dev tikai lasīšanai parāda, ko pavediens izdarīja, un atver to T3 Code ar <strong>Open in T3 Code</strong> (Atvērt T3 Code).",
+      "<strong>Nessie lasa tikai tos pavedienus, ko pats sācis uzdevumiem.</strong> Citi izstrādātāja T3 Code pavedieni Nessie netiek ne uzskaitīti, ne lasīti."
+    ],
+    "native": "Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: tās redzamas tajos pašos sarakstos, un īpašnieks uz tām atbild sesijas lapā sadaļā Dev."
+  },
+  "work": {
+    "title": "Skatiet, kuri uzdevumi tiek izstrādāti",
+    "intro": "<strong>Work</strong> uzskaita uzdevumus, ko aģenti izstrādā; pirmie ir tie, kuri gaida jūs.",
+    "steps": [
+      "Atveriet <strong>Dev → Work</strong>. Atlasīts ir <strong>In progress</strong> (Notiek). Izvēlieties <strong>Done</strong> (Pabeigts), lai redzētu uzdevumus, kuru izstrāde ir pabeigta.",
+      "Izlasiet katru rindu: uzdevuma atslēgu, projektu un nosaukumu; tā <strong>Stage</strong> (Posms) un zem tā — kāpēc tas tur ir; kas ir <strong>Working on it</strong> (Strādā pie tā), ar sesiju skaitu un mašīnu; un tā <strong>Pull request</strong> (Pull request) ar pārbaužu stāvokli.",
+      "Skatiet <strong>Needs you</strong> izvēlnē vai posmu <strong>Needs you</strong> sarakstā. Šie uzdevumi gaida atbildi, ko varat dot tikai jūs.",
+      "Atveriet rindu, lai redzētu šī uzdevuma izstrādi."
+    ],
+    "allSessions": "Zem saraksta <strong>All coding sessions</strong> (Visas kodēšanas sesijas) rāda visas kodēšanas sesijas jums sasniedzamajos datoros, arī tās, kas sāktas bez uzdevuma.",
+    "figure": {
+      "alt": "Dev lapa Work: uzdevumu saraksts ar posmu, aģentu un sesijām, kas ar tiem strādā, un pull request. Divi augšējie uzdevumi atzīmēti Needs you.",
+      "caption": "Work uzskaita izstrādājamos uzdevumus. Tie, kas gaida jūs, ir pirmie."
+    }
+  },
+  "ticket": {
+    "title": "Atveriet uzdevumu un izlasiet, ko sesija izdarīja",
+    "steps": [
+      "Atveriet uzdevumu no <strong>Work</strong> vai no Dev izvēlnes.",
+      "Ja sesija gaida jūs, par to vēsta paziņojums augšā. T3 Code sesijai nospiediet <strong>Answer in T3 Code</strong> (Atbildēt T3 Code) un atbildiet tur. Nessie Computer sesijai nospiediet <strong>Answer it</strong> (Atbildēt tai), lai atbildētu tās lapā sadaļā Dev.",
+      "Sadaļā <strong>Working on it</strong> katra rinda ir viena kodēšanas sesija: <strong>Main session</strong> (Galvenā sesija), <strong>Review session</strong> (Pārskatīšanas sesija) vai <strong>Helper session</strong> (Palīgsesija) ar stāvokli, mašīnu un modeli.",
+      "Atveriet T3 Code sesiju, lai izlasītu, ko tā izdarīja: jūsu norādījumus, aģenta ziņas un katru darbināto rīku; <strong>Show output</strong> (Rādīt izvadi) parāda rezultātu. Senākiem soļiem nospiediet <strong>Show earlier</strong> (Rādīt agrākos).",
+      "Lai atbildētu sesijai vai mainītu tās virzienu, nospiediet <strong>Open in T3 Code</strong>.",
+      "Apakšā <strong>What happened</strong> (Kas notika) uzskaita uzdevuma notikumus, jaunākos pirmos. Augšā <strong>Open ticket</strong> (Atvērt uzdevumu) un <strong>Open work conversation</strong> (Atvērt darba sarunu) aizved uz uzdevumu tā dēlī un uz aģenta sarunu par to."
+    ],
+    "readOnly": "Sesijas lapa sadaļā Dev ir žurnāls. Nekas, ko tur darāt, nesasniedz sesiju; uz to atbildat T3 Code.",
+    "figure": {
+      "alt": "Uzdevuma lapa sadaļā Dev: paziņojums, ka sesija gaida apstiprinājumu, ar pogu Answer in T3 Code, sesija, kas ar to strādā, un mašīnu saraksts, kas varētu to darbināt.",
+      "caption": "Uzdevums, kas gaida apstiprinājumu. Atbilde tiek dota T3 Code."
+    },
+    "log": {
+      "alt": "T3 Code sesijas žurnāls sadaļā Dev: norādījumi, aģenta ziņas un komandas ar Done, Failed un Running un poga Open in T3 Code.",
+      "caption": "Sesijas žurnāls ir tikai lasāms. Lai atbildētu, atveriet sesiju T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Izvēlieties, kur uzdevums darbojas",
+    "intro": "Pēc noklusējuma aģents izvēlas jebkuru mašīnu, kas var uzņemt darbu. To varat sašaurināt uzdevuma lapā sadaļā <strong>Where it runs</strong> (Kur tas darbojas).",
+    "steps": [
+      "Atveriet uzdevumu sadaļā Dev un ritiniet līdz <strong>Where it runs</strong>.",
+      "Lai pieprasītu platformu, izvēlieties to laukā <strong>Platform it needs</strong> (Vajadzīgā platforma): macOS, Windows vai Linux.",
+      "Lai izmantotu tikai vienu mašīnu, izvēlieties to laukā <strong>Run only on</strong> (Darbināt tikai). Izvēlēta mašīna ir svarīgāka par platformu. Izvēlieties <strong>Any machine that can take it</strong> (Jebkura mašīna, kas var to uzņemt), lai atkal izvēlētos aģents.",
+      "Izlasiet tabulu zemāk: katrai mašīnai tās izmantotās <strong>Coding sessions</strong> (Kodēšanas sesijas) un vai tā <strong>Can take it now</strong> (Var uzņemt tagad). Ja nevar, blakus ir iemesls un, ja zināms, laiks, kad tas mainīsies."
+    ],
+    "rules": "Aģenti sāk darbu tikai mašīnā, kas to var uzņemt. Ja jūsu izvēlētā mašīna ir bezsaistē vai pilna, uzdevums to gaida; uz citu mašīnu tas nepāriet. Darbības vietu var mainīt tikai cilvēki, kas drīkst rediģēt uzdevuma dēli."
+  },
+  "machines": {
+    "title": "Kā lasīt lapu Machines",
+    "intro": "<strong>Machines</strong> atbild, kur tagad var nonākt darbs. <strong>Capacity</strong> (Jauda) sagrupē mašīnas:",
+    "groups": [
+      "<strong>Komandas mašīnas:</strong> komandas darbam atvēlētas mašīnas. Uzdevumi vispirms nonāk šeit.",
+      "<strong>Jūsu datori:</strong> vispirms jūsu pašu darbs. Komandas uzdevumus tie uzņem tikai tad, kad tos aizdodat.",
+      "<strong>Kopīgoti ar jums:</strong> citu cilvēku datori, ko drīkstat izmantot."
+    ],
+    "columns": "Katra rinda rāda, cik <strong>Coding sessions</strong> darbojas no mašīnai atļautajām (<strong>4 of 6 in use</strong> (tiek izmantotas 4 no 6)), un zem tā <strong>Taking work</strong> (Pieņem darbu) vai kāpēc ne; vai drīkst darboties <strong>Builds</strong> (Būvējumi); un tās <strong>Load</strong> (Noslodze), procesoru un atmiņu. Noslodzi nolasa, kamēr lapa ir atvērta; <strong>No reading</strong> (Nav rādījuma) nozīmē, ka mašīna nav ziņojusi pēdējās 30 sekundēs, bieži tāpēc, ka tā ir bezsaistē. Izvēlieties <strong>Live load</strong> (Noslodze tiešraidē), lai redzētu visu mašīnu rādījumus tiešraidē.",
+    "t3": "Apakšā sadaļa <strong>T3 Code</strong> uzskaita Dev izmantotos T3 Code savienojumus, vai katrs ir <strong>Connected</strong> (Savienots), un datoru, uz kura tas <strong>Runs on</strong> (Darbojas uz).",
+    "figure": {
+      "alt": "Dev lapa Machines: komandas mašīnas, jūsu datori un ar jums kopīgotie datori, katram izmantotās kodēšanas sesijas, būvējumi un noslodze, tad T3 Code savienojumi.",
+      "caption": "Capacity rāda, cik daudz katra mašīna darbina un kāpēc kāda nepieņem darbu."
+    }
+  },
+  "availability": {
+    "title": "Iestatiet, kad mašīna strādā un cik daudz",
+    "intro": "Atveriet mašīnu no <strong>Machines</strong> un izvēlieties cilni <strong>Availability</strong>. Izmaiņas saglabājas, tiklīdz tās veicat.",
+    "steps": [
+      "Sadaļā <strong>What this machine is</strong> (Kas ir šī mašīna) izvēlieties <strong>A personal computer</strong> (Personīgais dators) (vispirms īpašnieka darbs) vai <strong>A team machine</strong> (Komandas mašīna) (atvēlēta komandas darbam; uzdevumi vispirms nonāk šeit).",
+      "Sadaļā <strong>Coding sessions</strong> slēdzis <strong>Agents may work on tickets here</strong> (Aģenti šeit drīkst strādāt ar uzdevumiem) ieslēdz vai izslēdz darbu ar uzdevumiem.",
+      "Sadaļā <strong>When</strong> (Kad) izvēlieties <strong>Any time</strong> (Jebkurā laikā), <strong>Only during these hours</strong> (Tikai šajās stundās) vai <strong>Not during these hours</strong> (Ne šajās stundās), atzīmējiet dienas un iestatiet katras dienas laikus un <strong>Time zone</strong> (Laika josla). Lai darba datoru izmantotu naktīs un nedēļas nogalēs, izvēlieties <strong>Not during these hours</strong> un ievadiet savu darba laiku.",
+      "Sadaļā <strong>How many at once</strong> (Cik vienlaikus) iestatiet <strong>Sessions at once</strong> (Sesijas vienlaikus): lielāko kodēšanas sesiju skaitu, kas mašīnā drīkst darboties vienlaikus, ieskaitot palīgsesijas.",
+      "Personīgajā datorā ieslēdziet <strong>Lend to the team</strong> (Aizdot komandai), lai komandas uzdevumi tajā varētu darboties iepriekš norādītajās stundās.",
+      "Sadaļā <strong>Builds</strong> slēdzis <strong>Builds may run on this machine</strong> (Šajā mašīnā drīkst darboties būvējumi) un tā paša stundas nosaka, vai komandas būvējumi un testi drīkst tur darboties."
+    ],
+    "rules": "Kad stundas beidzas, nekas jauns nesākas; jau notiekošais darbs tiek pabeigts. Sākšanu virs <strong>Sessions at once</strong> noraida, tāpēc mašīnu nevar pārslogot. Aizdošana nekad netraucē jūsu pašu darbam. Šos iestatījumus var mainīt tikai persona, kas pievienoja datoru, kāds ar administratora piekļuvi tam vai, komandas mašīnai, komandas administrators.",
+    "figure": {
+      "alt": "Datora cilne Availability: izvēlēts personīgais dators, kodēšanas sesijas ieslēgtas ārpus pirmdienas līdz piektdienai 08.00–18.00 joslā Europe/Prague, divas sesijas vienlaikus, Lend to the team izslēgts, būvējumi izslēgti.",
+      "caption": "Personīgais dators, kas uzņem kodēšanas sesijas ārpus darba laika, divas vienlaikus."
+    }
+  },
+  "pause": {
+    "title": "Pauzējiet visu darbu mašīnā",
+    "intro": "Izmantojiet, kad mašīnai tagad jāapstājas: jums to vajag atpakaļ, kaut kas noiet greizi vai to grasās pārvietot.",
+    "steps": [
+      "Atveriet mašīnu no <strong>Machines</strong>.",
+      "Augšā nospiediet <strong>Pause all work</strong> un izvēlieties <strong>For 1 hour</strong> (Uz 1 stundu), <strong>Until tomorrow at 08:00</strong> (Līdz rītdienai plkst. 08.00) vai <strong>Until I resume it</strong> (Līdz atsākšu).",
+      "Notiekošie soļi apstājas. Sesijas un to mapes saglabājas. Lapa pasaka, kas un līdz kuram laikam pauzēja mašīnu, piemēram, „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta pauzēja visu darbu šajā mašīnā līdz 2026. gada 7. decembrim plkst. 11.00), mašīna lapā Machines rāda <strong>Paused</strong> (Pauzēts), un tās uzdevumi lapā Work rāda <strong>Paused</strong>.",
+      "Lai sāktu atkal, nospiediet <strong>Resume work</strong> (Atsākt darbu). Pauze uz laiku beidzas arī pati."
+    ],
+    "rules": "Mašīnu var pauzēt ikviens, kas var mainīt tās pieejamību. Šī pauze ir atsevišķa no <strong>Pause</strong> (Pauzēt) paša Nessie Computer izvēlnē datorā, ko Dev rāda kā <strong>Paused on the computer</strong> (Pauzēts datorā), un no <strong>Turn off for now</strong> (Izslēgt pagaidām) sadaļā Admin › Computers, kas redzams kā <strong>Turned off</strong> (Izslēgts).",
+    "figure": {
+      "alt": "Mašīnas lapa ar paziņojumu, ka Marta pauzējusi visu darbu tajā līdz 2026. gada 7. decembrim plkst. 11.00, ka notiekošie soļi apturēti un sesijas saglabātas, un poga Resume work.",
+      "caption": "Pauzēta mašīna pasaka, kas un līdz kuram laikam to pauzēja."
+    },
+    "agents": "Aģents vienmēr var pauzēt kodēšanas sesiju, ko pats sācis. Lai aģents varētu pauzēt un atsākt visu darbu mašīnā, atveriet datoru sadaļā <strong>Admin › Computers</strong> (Administrēšana › Datori), izvēlieties cilni <strong>Agents</strong> (Aģenti) un blakus aģentam ieslēdziet <strong>May pause all work</strong> (Drīkst pauzēt visu darbu). Slēdzis parādās, kad aģents drīkst izmantot datoru."
+  },
+  "connect": {
+    "title": "Savienojiet T3 Code",
+    "intro": "Sadaļā Administrēšana → Datori atveriet sava privātā datora sesijas un ieslēdziet T3 sesiju rādīšanu. Kamēr darbojas T3 Code un Nessie Computer, tikai jūs redzat sarakstu bez atkārtotas pierakstīšanās. Lai aģenti varētu sākt sarunas, veiciet šīs darbības.",
+    "steps": [
+      "Šajā mašīnā T3 Code atveriet <strong>Settings → Sharing & access</strong> (Iestatījumi → Kopīgošana un piekļuve) un ieslēdziet <strong>T3 Connect</strong>, lai Nessie varētu to sasniegt internetā. Komandrindas saimniekdatorā palaidiet <code>t3 up</code> un izvēlieties T3 Connect.",
+      "Nessie atveriet <strong>Dev → Machines</strong> un sadaļā <strong>T3 Code</strong> nospiediet <strong>Connect T3 Code</strong> (Savienot T3 Code).",
+      "Atlasiet Nessie Computer atrasto serveri vai ielīmējiet MCP URL no T3 Code un izveidojiet savienojumu. Nokopējiet vides adresi: T3 Code atveriet <strong>Settings → Environments</strong> (Iestatījumi → Vides), vides izvēlnē izvēlieties <strong>Copy MCP URL</strong> (Kopēt MCP URL).",
+      "T3 Code atver pierakstīšanās lapu, kurā minēts Nessie. Apstipriniet to ar savienošanas kodu no <strong>Settings → Sharing & access</strong> vai no pārlūka, kas jau pierakstījies T3 Code. Izvēlieties <strong>Supervised</strong> (Uzraudzīts) vai režīmu ar plašāku piekļuvi: <strong>Read only</strong> (Tikai lasīšana) neļauj Nessie sākt pavedienus.",
+      "Atgriežoties <strong>Dev → Machines</strong>, T3 Code sadaļa vēsta, ka jūsu T3 Code ir savienots, bet Dev to vēl neizmanto. Nospiediet <strong>Use for Dev</strong> (Izmantot Dev).",
+      "Laukā <strong>Runs on</strong> izvēlieties datoru, kurā darbojas T3 Code. Pēc tam šī datora stundas, sesiju ierobežojums un pauze attiecas uz pavedieniem, ko aģenti tur sāk.",
+      "Izvēlieties, kuri aģenti drīkst to izmantot: sadaļā <strong>Admin › Apps and connections</strong> atveriet savu T3 Code un ieslēdziet aģentus sadaļā <strong>Agents with access</strong> (Aģenti ar piekļuvi). Pēc tam lapas Machines T3 Code sadaļa tos uzskaita."
+    ],
+    "states": "Kolonna <strong>Connection</strong> (Savienojums) rāda <strong>Connected</strong>, <strong>Not answering</strong> (Neatbild) (pārbaudiet, vai šajā mašīnā darbojas T3 Code) vai <strong>Signed out</strong> (Izrakstīts) (savienojiet vēlreiz). T3 Code pierakstīšanās Nessie ir derīga 30 dienas; pēc tam savienojiet vēlreiz. Nessie piekļuvi varat atsaukt T3 Code sadaļā <strong>Settings → Sharing & access</strong>.",
+    "who": "Tikai jūs redzat sava T3 Code projektus un varat mainīt, kur tas darbojas. Pārējie komandā redz, vai tas ir savienots un kuri aģenti drīkst to izmantot.",
+    "agentPicks": "Vairāk aģentam nevajag. Tas redz, kuros datoros darbojas jūsu T3 Code un kādi projekti tajā ir, un pats izvēlas projektu katram uzdevumam; projektu vai adresi tam ievadīt nevajag."
+  },
+  "apps": {
+    "title": "Dev iPhone un iPad lietotnēs",
+    "intro": "iPhone un iPad lietotnēs atveriet cilni <strong>More</strong> un izvēlieties <strong>Dev</strong>. Tas atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong> un <strong>Failing CI</strong>, tad uzdevumi, kam vajadzīgi jūs, un uzdevumi darbā), un jebkurā ekrānā varat vilkt uz leju, lai to izlasītu vēlreiz.",
+    "items": [
+      "<strong>Work</strong>: pārslēdzieties starp <strong>In progress</strong> un <strong>Done</strong> un atveriet uzdevumu.",
+      "Uzdevums: izlasiet tā posmu, tā kodēšanas sesijas un <strong>What happened</strong>, un sadaļā <strong>Where it runs</strong> izvēlieties platformu vai mašīnu. Kad sesija gaida jūs, nospiediet <strong>Answer in T3 Code</strong>.",
+      "Sesijas žurnāls: izlasiet, ko T3 Code sesija darīja. Lai atbildētu, nospiediet <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: izlasiet komandas mašīnu, jūsu datoru un ar jums kopīgoto datoru <strong>Capacity</strong> un apskatiet T3 Code savienojumus.",
+      "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām."
+    ],
+    "pages": "Mašīnas cilnes <strong>Monitor</strong> un <strong>Sessions</strong>, <strong>Live load</strong> lapā <strong>Machines</strong>, <strong>Failing CI</strong> un sesija, ko Nessie Computer palaiž pats, lietotnē atveras kā tās pašas lapas, ko rāda pārlūks. Atpakaļ aizved jūs uz vietu, kur bijāt. Sāniski turēts tālrunis visu Dev rāda kā lapas. Uzdevumi, mašīnas un tas, kas tos drīkst mainīt, ir tādi paši kā pārlūkā.",
+    "android": "Android lietotne rāda Dev kā tās pašas lapas, ko pārlūks."
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "headers": {
+      "word": "Ekrānā",
+      "meaning": "Ko tas nozīmē"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Gaida sākšanu)",
+        "meaning": "Ar uzdevumu vēl nestrādā neviena sesija. Rinda zem tā pasaka, kāpēc: <strong>Queued</strong> (Rindā), <strong>Waiting for a machine</strong> (Gaida mašīnu), <strong>Waiting for someone’s answer</strong> (Gaida kāda atbildi) vai kas neļauj tā mašīnai to uzņemt, piemēram, <strong>No free slot on its machine</strong> (Tā mašīnā nav brīvas vietas)."
+      },
+      {
+        "word": "In progress (Notiek)",
+        "meaning": "Sesija strādā ar uzdevumu."
+      },
+      {
+        "word": "Needs you (Gaida jūs)",
+        "meaning": "Sesija gaida atbildi, ko varat dot tikai jūs: <strong>Needs approval</strong> (Vajag apstiprinājumu), <strong>Has a question</strong> (Ir jautājums) vai <strong>Asks for a secret</strong> (Prasa noslēpumu)."
+      },
+      {
+        "word": "In review (Pārskatīšanā)",
+        "meaning": "Pārskatīšanas sesija pārbauda darbu, vai uzdevums savā dēlī ir pārskatīšanā."
+      },
+      {
+        "word": "Checks before merge (Pārbaudes pirms sapludināšanas)",
+        "meaning": "Ir atvērts pull request, vai <strong>Merged; waiting to be marked done</strong> (Sapludināts; gaida atzīmi par pabeigšanu)."
+      },
+      {
+        "word": "Paused (Pauzēts)",
+        "meaning": "Viss darbs uzdevuma mašīnā ir pauzēts."
+      },
+      {
+        "word": "Blocked (Bloķēts)",
+        "meaning": "Kaut kas apturēja darbu: <strong>A session failed</strong> (Sesija neizdevās), <strong>The work failed</strong> (Darbs neizdevās), <strong>Pull request checks fail</strong> (Pull request pārbaudes neizdodas) vai <strong>Merge is on hold</strong> (Sapludināšana apturēta)."
+      },
+      {
+        "word": "Done (Pabeigts)",
+        "meaning": "Uzdevuma izstrāde ir pabeigta, vai uzdevums ir <strong>Cancelled</strong> (Atcelts)."
+      },
+      {
+        "word": "No free slot (Nav brīvas vietas)",
+        "meaning": "Mašīnā jau darbojas tik sesiju, cik atļauj <strong>Sessions at once</strong>."
+      },
+      {
+        "word": "Outside its hours (Ārpus savām stundām)",
+        "meaning": "Mašīnas pieejamības stundas tagad neļauj jaunu darbu. Laiks blakus pasaka, kad tas mainīsies."
+      },
+      {
+        "word": "Not lent to the team (Nav aizdota komandai)",
+        "meaning": "Personīgais dators, kura īpašnieks nav ieslēdzis <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Nepareiza platforma)",
+        "meaning": "Uzdevumam vajag citu platformu nekā šai mašīnai."
+      },
+      {
+        "word": "All work paused (Viss darbs pauzēts)",
+        "meaning": "Kāds mašīnā nospieda <strong>Pause all work</strong>."
+      },
+      {
+        "word": "Paused on the computer (Pauzēts datorā)",
+        "meaning": "Īpašnieks pauzēja Nessie Computer pašā mašīnā."
+      },
+      {
+        "word": "Turned off (Izslēgts)",
+        "meaning": "Dators ir izslēgts sadaļā Admin › Computers."
+      },
+      {
+        "word": "Offline (Bezsaistē)",
+        "meaning": "Dators guļ, vai Nessie Computer nedarbojas."
+      },
+      {
+        "word": "The agent cannot use it (Aģents to nevar izmantot)",
+        "meaning": "Aģentam šī mašīna nav piešķirta. Ieslēdziet to datora cilnē <strong>Agents</strong> sadaļā Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Izvēlēta cita mašīna)",
+        "meaning": "Sadaļā <strong>Where it runs</strong> uzdevumam iestatīts darboties tikai citā mašīnā."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "<strong>Katra komanda ir neatkarīga.</strong> Dev rāda tikai izvēlētās komandas uzdevumus, mašīnas un T3 Code savienojumus.",
+      "<strong>Kas redz sesijas žurnālu.</strong> Ikviens, kas var lasīt uzdevumu, var lasīt ar to strādājošo T3 Code sesiju žurnālus.",
+      "<strong>Personīgie datori paliek privāti.</strong> Citi redz personīgā datora jaudu, bet ne to, kas tajā darbojas.",
+      "<strong>Ierobežojums ir stingrs.</strong> Aģenti nevar sākt mašīnā vairāk sesiju, nekā atļauj <strong>Sessions at once</strong>, lai ko tie izlemtu.",
+      "<strong>Darbs pats nepārvietojas.</strong> Kad mašīnā atbrīvojas vieta, Nessie vēl automātiski nenodod tai nākamo gaidošo uzdevumu; aģents sāk darbu, kad nākamreiz apskata uzdevumu.",
+      "<strong>Lietojumu un izmaksas</strong> no T3 Code Nessie nerāda. Limits, ko Nessie Computer nolasa no jūsu kodēšanas lietotnēm, ir sadaļā <strong>Live load</strong>."
+    ],
+    "more": "Par aģentu un uzdevumu darbplūsmu iestatīšanu skatiet <development>Izstrāde</development>. Par pašiem datoriem skatiet <computers>Nessie Computer</computers>."
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "intro": "Trženje v majhnem podjetju je en človek in seznam, ki se nikoli ne skrajša: objave tega tedna, e-novica, komentarji, na katere nihče ni odgovoril, nove cene konkurenta. Večina tega dela poteka na spletnih mestih, ki jih ne povezuje nobeno orodje. Nessiejevi agenti imajo brskalnike, zato delajo tam, kjer se delo zgodi, prijavljeni v vaše račune, vi pa odobrite, kar gre ven.",
+  "socialDemo": {
+    "network": "Vaš Instagram · poslovni račun",
+    "post": "Ta teden novo na točenem: jesenski porter.",
+    "person": "Luca Bianchi",
+    "comment": "Ali pošiljate v Milano?",
+    "reply": "Pošiljamo. Naročila, oddana pred četrtkom, prispejo ob koncu tedna.",
+    "chip": "Objavljeno in odgovorjeno · objavo ste odobrili vi"
+  },
+  "browsers": {
+    "title": "Agenti delajo v vaših računih prek brskalnika",
+    "text": "Facebook, Instagram in TikTok majhnemu podjetju ne ponujajo povezave, ki bi jo lahko uporabil agent. Brskalnik je ne potrebuje. Oseba enkrat prijavi podjetniški račun v brskalnik ekipe, agent z dostopom do brskalnika pa v njem dela, kot bi delali vi: objavi odobreno objavo, v vašem slogu odgovarja na komentarje in poroča, kaj se je zgodilo. Geslo gre naravnost na stran; agent ga nikoli ne vidi. Brskalnik lahko spremljate, medtem ko agent dela, in kadar koli prevzamete nadzor.",
+    "link": "Kako deluje in do česa še dostopa: <browsers>agenti z brskalnikom</browsers>."
+  },
+  "jobs": {
+    "title": "Kaj agent za trženje opravi v enem tednu",
+    "items": [
+      "<strong>Objave.</strong> Iz tistega, kar je vaše podjetje ta teden izdalo ali lansiralo, pripravi osnutke tedenskih objav, jih pokaže vam v kanalu in objavi tiste, ki jih odobrite.",
+      "<strong>Komentarji.</strong> Prebere komentarje na vaših straneh in odgovori na tiste, na katere zna; ostale prinese vam.",
+      "<strong>Raziskave.</strong> Išče po spletu, v svojem brskalniku prebira spletna mesta in cenike konkurentov ter v dokument zapiše, kaj se je spremenilo.",
+      "<strong>Ponedeljkovo poročilo.</strong> Ob času, ki ga določite, na primer vsak ponedeljek ob devetih, prebere povezani račun Google Analytics in kanalu pove, katere številke so se spremenile."
+    ],
+    "after": "Nessie ne ustvarja slik za objave. Agent uporablja fotografije in grafike, ki jih hranite v Dokumentih."
+  },
+  "newsletters": {
+    "title": "E-novice iz vašega nabiralnika",
+    "text": "Sestavite e-novico iz blokov: naslov, besedilo, slika, gumb. Pošljite preizkus v svoj nabiralnik, nato jo pošljite ali načrtujte za seznam stikov z naslova svoje ekipe. Poročilo pokaže, kdo je odprl, kliknil, se odjavil ali komu sporočilo ni bilo dostavljeno, v primerjavi z vašim povprečjem. Agent lahko ponovno nagovori tiste, ki so kliknili, to, kar pošlje, pa odobri oseba. Novi naročniki se pridružijo prek obrazca za prijavo, ki ga potrdijo po e-pošti.",
+    "guide": "Vsak korak: <guide>E-novice in obrazci</guide>."
+  },
+  "outreach": {
+    "title": "Kratko sporočilo za veliko ljudi",
+    "text": "Primer kratkega sporočila, ki ga podjetje pošlje strankam: „V ponedeljek je trgovina zaprta; nov jedilnik se začne v petek.“ Serija obveščanja pošlje eno takšno sporočilo po SMS-u ali e-pošti na seznam, za vsakogar preveden v jezik iz njegovega zapisa stika, vi pa pred pošiljanjem preberete vzorec v vsakem jeziku. Sporočilo prejmejo samo tisti, ki so privolili v tržna sporočila. Kadar agent piše vsakomur posebej, vsako sporočilo skupaj z agentovimi razlogi čaka v Odhodnem nabiralniku, dokler ga oseba ne pošlje.",
+    "guide": "Vsak korak: <guide>Obveščanje in odhodni nabiralnik</guide>."
+  },
+  "lists": {
+    "title": "En seznam stikov",
+    "text": "Uvozite stike iz preglednice, prilepljenega besedila, občinstva v Mailchimpu ali svojih povezav na LinkedInu. Doda se tudi vsak, ki vam piše. Seznami, privolitve in vsak pogovor so v enem zapisu v <crm>CRM</crm>, skupnem s prodajo in podporo."
+  },
+  "control": {
+    "title": "Nič ne gre ven neprebrano",
+    "items": [
+      "Oseba odobri vsako objavo, e-novico in serijo obveščanja, preden gre ven.",
+      "Preden agentov brskalnik obišče spletno mesto, ki ga nihče ni naročil, agent vpraša.",
+      "Vsaka objava in sporočilo sta v kanalu ali v zapisu stika, da ju lahko prebere vsak v ekipi."
+    ]
+  },
+  "start": {
+    "title": "Začnite z enim računom",
+    "text": "Prijavite en račun na družbenem omrežju v brskalnik ekipe, enemu agentu dajte dostop do brskalnika in ga prosite za objave za naslednji teden. Oglejte si, kako ga uporablja <brewery>pivovarna</brewery>, <restaurant>restavracija</restaurant> ali <shop>trgovina</shop>, ali kako <sales>prodaja</sales> dela z istimi stiki.",
+    "cta": "Zaprosite za povabilo"
+  },
+  "week": {
+    "title": "En agent za trženje, en vzorčni teden",
+    "posts": "Objave",
+    "drafted": "Osnutki agenta",
+    "approved": "Odobrili ste",
+    "published": "Objavljeno",
+    "comments": "Komentarji po dnevih",
+    "answered": "Odgovoril agent",
+    "brought": "Predano vam",
+    "days": [
+      "Pon",
+      "Tor",
+      "Sre",
+      "Čet",
+      "Pet",
+      "Sob",
+      "Ned"
+    ],
+    "note": "Primer, ne meritev."
+  }
+}

@@ -12,7 +12,7 @@ import {
   type SidebarMenuModel,
   type SidebarMenuRow,
 } from '../src/components/shared/sidebar-menu/model'
-import { BoardIcon } from '../src/components/features/projects/kanban/BoardIcon'
+import { BoardIcon } from '../src/components/shared/BoardIcon'
 import type { BoardRecord } from '../src/facades/boards/hooks'
 import {
   buildProjectsMenuModel,
@@ -41,7 +41,7 @@ before(async () => {
 const project = (id: string): ProjectRecord => ({ id, name: `Project ${id}` }) as unknown as ProjectRecord
 
 const board = (id: string, extra: Partial<BoardRecord> = {}): BoardRecord =>
-  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, style: 'kanban', ...extra }) as unknown as BoardRecord
+  ({ iconEmoji: null, id, isDefault: false, name: `Board ${id}`, ...extra }) as unknown as BoardRecord
 
 type Calls = Array<[string, ...unknown[]]>
 
@@ -51,6 +51,7 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     activeBoardParam: null,
     assignedWorkByProjectId: {},
     collapsedBoardProjectIds: new Set(),
+    collapsedDashboardProjectIds: new Set(),
     collapsedDocsProjectIds: new Set(),
     currentProjectId: undefined,
     currentSectionId: 'overview',
@@ -64,6 +65,7 @@ const build = (overrides: Partial<ProjectsMenuInput> = {}, calls: Calls = []): S
     picture: 20,
     projectPath: (projectId) => `/projects/${projectId}`,
     projects: [project('delivery'), project('website'), project('research')],
+    projectsState: { status: 'ready' },
     showBoardSelection: false,
     starredProjectIds: new Set(),
     t: i18n.getFixedT('en-GB', 'shell'),
@@ -77,6 +79,18 @@ const group = (model: SidebarMenuModel, id: string): SidebarMenuGroup => {
   assert.ok(found, `the menu has no ${id} group`)
   return found
 }
+
+test('unresolved projects use the shared loading state; only a successful empty read declares empty', () => {
+  const pending = group(build({ projects: [], projectsState: { status: 'loading', label: 'Loading projects…' } }), 'projects')
+  assert.equal(pending.items.status, 'loading')
+  assert(!pending.items.items?.some((item) => item.id === 'empty'))
+  assert(pending.items.items?.some((item) => item.id === 'directory'))
+  const empty = group(build({ projects: [], projectsState: { status: 'ready' } }), 'projects')
+  assert.equal(empty.items.status, 'ready')
+  assert(empty.items.items?.some((item) => item.id === 'empty'))
+  const retained = group(build({ projectsState: { status: 'loading', label: 'Loading projects…' } }), 'projects')
+  assert(retained.items.items?.some((item) => item.id === 'projects:delivery'))
+})
 
 const itemsOf = (held: SidebarMenuGroup['items'] | SidebarMenuRow['children']): SidebarMenuItem[] => {
   assert.ok(held && !isSidebarBranch(held) && held.status === 'ready', 'the list is there to read')
@@ -98,15 +112,14 @@ const element = (node: unknown): ReactElement<Record<string, unknown>> => {
 }
 
 test('Starred is listed above Projects, and only when a project is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['projects'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['projects', 'archived-projects'])
 
   const model = build({ starredProjectIds: new Set(['research']) })
-  assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects'])
-  assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects'])
+  assert.deepEqual(model.groups.map((held) => held.id), ['starred', 'projects', 'archived-projects'])
+  assert.deepEqual(model.groups.map((held) => held.domId), ['projects-nav-starred', 'projects-nav-projects', undefined])
   assert.deepEqual(group(model, 'starred').header, { icon: 'star', label: 'Starred' })
-  // The projects are listed under a title that does not fold, as Channels'
-  // Projects is, so their rows keep the room Channels' rows keep.
-  assert.deepEqual(group(model, 'projects').header, { collapsible: false, label: 'Projects' })
+  // The menu already names Projects; the active list needs no second title.
+  assert.equal(group(model, 'projects').header, undefined)
   assert.equal(group(model, 'projects').separated, undefined)
   assert.equal(model.id, 'projects')
   assert.equal(model.frame, 'aside')
@@ -184,7 +197,7 @@ test('a phone opens a project on its board', () => {
   assert.equal(held.prewarm, '/projects/delivery/board')
 })
 
-test('a project’s menu opens its Settings and nothing else', () => {
+test('an active project offers Settings followed by Archive project', () => {
   const calls: Calls = []
   const model = build({ currentProjectId: 'delivery' }, calls)
   const inside = row(model, 'projects', 'projects:delivery').menu
@@ -195,6 +208,7 @@ test('a project’s menu opens its Settings and nothing else', () => {
   // destructive sits beside opening a project.
   assert.deepEqual(inside?.items.map((item) => [item.id, item.icon, item.label]), [
     ['settings', 'settings', 'Project settings'],
+    ['archive', 'archive', 'Archive project'],
   ])
   inside?.items[0]?.onPress()
   outside?.items[0]?.onPress()
@@ -231,6 +245,8 @@ test('a project’s sections load when it is opened, with what the section knows
   assert.equal(typeof onCreateBoard, 'function')
   assert.deepEqual(params, {
     activeBoardParam: 'sprint',
+    activeDashboardId: undefined,
+    dashboardsExpanded: true,
     assignedWorkCount: 4,
     boardsExpanded: false,
     currentProjectId: 'delivery',
@@ -252,6 +268,7 @@ const sections = (overrides: Partial<ProjectSectionItemsInput> = {}, calls: Call
     assignedWorkCount: 0,
     boards: [board('main', { isDefault: true }), board('sprint', { iconEmoji: '🏃' })],
     boardsExpanded: true,
+    dashboardsExpanded: true,
     boardsState: 'ready',
     canModifyProject: true,
     currentProjectId: 'delivery',
@@ -273,7 +290,7 @@ const section = (held: SidebarMenuRow[], name: string): SidebarMenuRow => {
   return found
 }
 
-test('every section is a row with a mark, and Backlog and Insights belong to a project that runs sprints', () => {
+test('every section is a row with a mark, and Backlog and Insights belong to every project', () => {
   assert.deepEqual(
     sections().map((held) => [held.label, held.leading, held.to]),
     [
@@ -285,9 +302,9 @@ test('every section is a row with a mark, and Backlog and Insights belong to a p
     ],
   )
   assert.deepEqual(
-    sections({ boards: [board('main', { isDefault: true, style: 'scrum' as never })] })
+    sections({ boards: [board('main', { isDefault: true })] })
       .map((held) => held.label),
-    ['Overview', 'Boards', 'Backlog', 'Insights', 'Docs', 'Dashboards', 'Settings'],
+    ['Overview', 'Boards', 'Docs', 'Dashboards', 'Settings'],
   )
 })
 
@@ -425,4 +442,37 @@ test('Docs is the softer parent while one of its documents is on screen, and onl
   assert.equal(at({ documents: holding }), 'ancestor')
   assert.equal(at({ documents: holding, documentsExpanded: false }), 'current')
   assert.equal(at({ currentSectionId: 'board', documents: holding }), undefined)
+})
+
+
+test('archived projects leave the active and starred lists, remain browseable, and offer Restore', () => {
+  const calls: Calls = []
+  const model = build({ projects: [project('active'), { ...project('archive'), archivedAt: '2026-11-06T10:00:00Z' }],
+    starredProjectIds: new Set(['archive']), onRestoreProject: (id) => { calls.push(['restore', id]) } }, calls)
+  assert.equal(model.groups.some((held) => held.id === 'starred'), false)
+  assert.equal(group(model, 'archived-projects').header?.startsCollapsed, true)
+  assert.deepEqual(rows(itemsOf(group(model, 'projects').items)).map((held) => held.id),
+    ['projects:active', 'directory', 'new-project'])
+  const archived = row(model, 'archived-projects', 'projects:archive')
+  assert.equal(archived.to, '/projects/archive')
+  assert.equal(archived.tone, 'quiet')
+  assert.equal(archived.star, undefined)
+  assert.ok(archived.menu && 'items' in archived.menu)
+  assert.deepEqual(archived.menu.items.map((item) => item.id), ['restore'])
+  archived.menu.items[0].onPress()
+  assert.deepEqual(calls, [['restore', 'archive']])
+})
+
+
+test('Dashboards expands into the selected project and marks its detail as a child', () => {
+  const dashboardRow = (expanded: boolean, activeDashboardId?: string) =>
+    sections({ currentSectionId: 'dashboards', dashboardsExpanded: expanded, activeDashboardId })
+      .find(item => item.id === 'projects:delivery:dashboards')!
+  const list = dashboardRow(true)
+  assert.equal(list.selection, 'current')
+  assert.equal(list.expansion?.id, 'dashboards:delivery')
+  assert.ok(list.children && isSidebarBranch(list.children))
+  assert.deepEqual(list.children.params, { projectId: 'delivery' })
+  assert.equal(dashboardRow(true, 'weekly').selection, 'ancestor')
+  assert.equal(dashboardRow(false, 'weekly').selection, 'current')
 })

@@ -300,3 +300,30 @@ test('a stale bootstrap never clobbers text already applied', () => {
   const merged = mergeBootstrap(entry, { lastSeq: 0, markdown: 'stale', offset: 5 })
   assert.equal(merged.entry.markdown, 'already streamed content')
 })
+
+test('a zero-sequence edit snapshot never replays an already included splice', () => {
+  const entry = { ...createDocumentStreamEntry({ runId: 'r', sessionId: 's' }), markdown: 'Old title\nBody' }
+  const text = 'New title\nBody'
+  const frames = [
+    { edit: { editIndex: 0, offset: 0, removeLength: 3 }, kind: 'edit' as const },
+    { delta: { content: 'New', offset: 0, seq: 1 }, kind: 'delta' as const },
+  ]
+  const merged = mergeBootstrap(entry, { lastSeq: 0, markdown: text, offset: text.length }, frames, { snapshot: true })
+  assert.equal(merged.entry.markdown, text)
+  assert.equal(merged.needsRefetch, true, 'buffer timing is ambiguous: get a later snapshot without replay')
+  const refreshed = mergeBootstrap(
+    merged.entry, { lastSeq: 0, markdown: text, offset: text.length }, [], { snapshot: true },
+  )
+  assert.equal(refreshed.entry.markdown, text)
+  assert.equal(refreshed.needsRefetch, false)
+})
+
+test('a saved zero-sequence snapshot repairs newer local splice text, including a shorter result', () => {
+  const entry = { ...createDocumentStreamEntry({ runId: 'r', sessionId: 's' }),
+    appliedSeq: 10, markdown: 'nothing ready yet****Start date:', status: 'saved' as const }
+  const text = '**Start date:** 12 October'
+  const merged = mergeBootstrap(entry, { lastSeq: 0, markdown: text, offset: text.length }, [], { snapshot: true })
+  assert.equal(merged.entry.markdown, text)
+  assert.equal(merged.entry.status, 'saved')
+  assert.equal(merged.needsRefetch, false)
+})

@@ -13,7 +13,7 @@ import {
 import { registerPeopleRoutes } from '../src/routes/people.js'
 
 /**
- * `GET /api/people` on an install with no sign-in provider: the install's own
+ * `GET /api/v1/identity/people` on an install with no sign-in provider: the install's own
  * rows are the roster, at the organisation and at any of its teams — which is
  * what fixes the local Team roster, which used to read the provider relay and
  * could only answer "this team has lost its connection".
@@ -138,7 +138,7 @@ type Body = {
 
 dbTest('the organisation’s people, each with their own teams and never a system team', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
-    const { body, status } = await inject('/api/people')
+    const { body, status } = await inject('/api/v1/identity/people')
     assert.equal(status, 200)
     assert.equal(body.data.source, 'local')
     assert.equal(body.meta.total, 4)
@@ -149,30 +149,32 @@ dbTest('the organisation’s people, each with their own teams and never a syste
     assert.equal(mia?.orgRole, 'member')
     assert.deepEqual(mia?.teams, [{ id: designId, name: `Design ${suite}`, role: 'admin' }])
     assert.deepEqual(body.data.permissions, {
-      addMember: true, addToTeam: false, changeActivation: true, changeRole: true,
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: true,
     })
   })
 })
 
 dbTest('the deactivated are their own list, still showing their teams', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
-    const { body } = await inject('/api/people?status=DEACTIVATED')
+    const { body } = await inject('/api/v1/identity/people?status=DEACTIVATED')
     assert.deepEqual(body.data.items.map((person) => [person.displayName, person.status]), [['Ben Deactivated', 'DEACTIVATED']])
     assert.deepEqual(body.data.items[0]?.teams, [{ id: salesId, name: `Sales ${suite}`, role: 'member' }])
   })
 })
 
-dbTest('an administrator reads the roster; every write stays the owner’s', async () => {
+dbTest('an administrator reads the roster with the same management permissions as an owner', async () => {
   await withApp(actorFor(adminId, 'admin'), async (inject) => {
-    const { body, status } = await inject('/api/people')
+    const { body, status } = await inject('/api/v1/identity/people')
     assert.equal(status, 200)
-    assert.ok(Object.values(body.data.permissions).every((allowed) => allowed === false))
+    assert.deepEqual(body.data.permissions, {
+      addMember: true, addToTeam: false, changeActivation: true, changeRole: true, transferOwnership: false,
+    })
   })
 })
 
 dbTest('a member does not read the organisation’s roster', async () => {
   await withApp(actorFor(oscarId, 'member'), async (inject) => {
-    const { body, status } = await inject('/api/people')
+    const { body, status } = await inject('/api/v1/identity/people')
     assert.equal(status, 403)
     assert.equal(body.error?.code, 'ORGANIZATION_ADMIN_REQUIRED')
   })
@@ -180,7 +182,7 @@ dbTest('a member does not read the organisation’s roster', async () => {
 
 dbTest('a team’s own member reads its roster, each with their role in it', async () => {
   await withApp(actorFor(miaId, 'member'), async (inject) => {
-    const { body, status } = await inject(`/api/people?team=${designId}`)
+    const { body, status } = await inject(`/api/v1/identity/people?team=${designId}`)
     assert.equal(status, 200)
     assert.deepEqual(body.data.team, { id: designId, name: `Design ${suite}` })
     assert.deepEqual(body.data.items.map((person) => [person.displayName, person.teamRole]), [
@@ -192,7 +194,7 @@ dbTest('a team’s own member reads its roster, each with their role in it', asy
 
 dbTest('somebody outside a team, and not an administrator, is refused its roster', async () => {
   await withApp(actorFor(miaId, 'member'), async (inject) => {
-    const { body, status } = await inject(`/api/people?team=${salesId}`)
+    const { body, status } = await inject(`/api/v1/identity/people?team=${salesId}`)
     assert.equal(status, 403)
     assert.equal(body.error?.code, 'TEAM_MEMBERSHIP_REQUIRED')
   })
@@ -200,17 +202,17 @@ dbTest('somebody outside a team, and not an administrator, is refused its roster
 
 dbTest('the owner reads any team, and may add people to it', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
-    const active = await inject(`/api/people?team=${salesId}`)
+    const active = await inject(`/api/v1/identity/people?team=${salesId}`)
     assert.deepEqual(active.body.data.items, [])
     assert.equal(active.body.data.permissions.addToTeam, true)
-    const deactivated = await inject(`/api/people?team=${salesId}&status=DEACTIVATED`)
+    const deactivated = await inject(`/api/v1/identity/people?team=${salesId}&status=DEACTIVATED`)
     assert.deepEqual(deactivated.body.data.items.map((person) => person.displayName), ['Ben Deactivated'])
   })
 })
 
 dbTest('a system team is not a team people are listed in', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
-    const { body, status } = await inject(`/api/people?team=${systemTeamId}`)
+    const { body, status } = await inject(`/api/v1/identity/people?team=${systemTeamId}`)
     assert.equal(status, 404)
     assert.equal(body.error?.code, 'TEAM_NOT_FOUND')
   })
@@ -218,11 +220,11 @@ dbTest('a system team is not a team people are listed in', async () => {
 
 dbTest('the roster pages by who joined first, with the shared page contract', async () => {
   await withApp(actorFor(ownerId, 'owner'), async (inject) => {
-    const first = await inject('/api/people?limit=2')
+    const first = await inject('/api/v1/identity/people?limit=2')
     assert.deepEqual(first.body.data.items.map((person) => person.displayName), ['Olivia Owner', 'Adam Admin'])
     assert.equal(first.body.meta.hasMore, true)
     assert.equal(first.body.meta.total, 4)
-    const second = await inject(`/api/people?limit=2&cursor=${encodeURIComponent(first.body.meta.nextCursor ?? '')}`)
+    const second = await inject(`/api/v1/identity/people?limit=2&cursor=${encodeURIComponent(first.body.meta.nextCursor ?? '')}`)
     assert.deepEqual(second.body.data.items.map((person) => person.displayName), ['Mia Member', 'Oscar Outside'])
     assert.equal(second.body.meta.hasMore, false)
   })

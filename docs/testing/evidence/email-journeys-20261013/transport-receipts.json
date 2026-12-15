@@ -1,0 +1,66 @@
+{
+  "recordedAt": "2026-10-13T21:35:55.090Z",
+  "results": [
+    {
+      "mailbox": "hello@nessie.works",
+      "received": true
+    },
+    {
+      "mailbox": "support@nessie.works",
+      "received": true
+    },
+    {
+      "mailbox": "sales@nessie.works",
+      "received": true
+    },
+    {
+      "mailbox": "hello@deepwater.live",
+      "received": true,
+      "afterReload": true
+    },
+    {
+      "mailbox": "support@deepwater.live",
+      "received": true
+    },
+    {
+      "mailbox": "sales@deepwater.live",
+      "received": true
+    },
+    {
+      "mailbox": "hello@deeptest.live",
+      "received": true
+    },
+    {
+      "mailbox": "support@deeptest.live",
+      "received": true
+    },
+    {
+      "mailbox": "sales@deeptest.live",
+      "received": true
+    },
+    {
+      "mailbox": "hello@salesnerd.live",
+      "received": true
+    },
+    {
+      "mailbox": "support@salesnerd.live",
+      "received": true
+    },
+    {
+      "mailbox": "sales@salesnerd.live",
+      "received": true
+    },
+    {
+      "mailbox": "hello@unlikeotherai.com",
+      "received": true
+    },
+    {
+      "mailbox": "support@unlikeotherai.com",
+      "received": true
+    },
+    {
+      "mailbox": "sales@unlikeotherai.com",
+      "received": true
+    }
+  ]
+}

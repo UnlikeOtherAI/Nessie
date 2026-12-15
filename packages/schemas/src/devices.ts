@@ -6,14 +6,14 @@ import { z } from 'zod'
  * Mobile apps register the *native* APNs/FCM device token of each install so
  * the push pipeline can target a user's devices (plan
  * `docs/plans/2026-06-07-native-apps-and-push.md` → "Device-token registry").
- * Backs the authenticated `/api/devices` endpoints. Tokens are user-scoped:
+ * Backs the authenticated `/api/v1/messaging/devices` endpoints. Tokens are user-scoped:
  * a caller only ever registers/removes tokens for themselves.
  */
 
 export const DevicePlatformSchema = z.enum(['ios', 'android'])
 export type DevicePlatform = z.infer<typeof DevicePlatformSchema>
 
-/** Body for `POST /api/devices` — register/refresh a native device token. */
+/** Body for `POST /api/v1/messaging/devices` — register/refresh a native device token. */
 export const RegisterDeviceRequestSchema = z.object({
   platform: DevicePlatformSchema,
   token: z.string().min(1),

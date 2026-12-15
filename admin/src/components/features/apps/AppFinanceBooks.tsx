@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import type { AppDetailRecord, FinanceBooksPreparation } from '@nessie/schemas'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
+import { useTeams } from '../../../facades/projects/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useFinanceBooks, booksErrorKey } from '../../../facades/apps/finance-books-hooks'
+import { Section } from '../../shared/PageBody'
+import { FormField } from '../../shared/FormField'
+import { Select } from '../../shared/FormControls'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { AppFinanceBooksSource } from './AppFinanceBooksSource'
+import { AppFinanceBooksDeclaration } from './AppFinanceBooksDeclaration'
+import { AppFinanceBooksProposals } from './AppFinanceBooksProposals'
+
+/** Xero's existing detail owns setup. Its header/Back/tab registry remains the only navigation owner. */
+export const AppFinanceBooks = ({ app, onOpenAccounts, onOpenConnect }: {
+  app: AppDetailRecord; onOpenAccounts: () => void; onOpenConnect: () => void
+}) => {
+  const me = useOptionalAuthSession()?.me
+  const context = useTeamContentContext()
+  if (app.slug !== 'xero' || !me?.context.teamId || me.context.teamInterface === 'family') return null
+  const identity = JSON.stringify([context.generation, me.user.id, me.session.sessionId,
+    me.context.organizationId, me.context.teamId])
+  return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}
+    onOpenConnect={onOpenConnect} teamId={me.context.teamId} />
+}
+const BooksSetup = ({ app, identity, teamId, onOpenAccounts, onOpenConnect }: {
+  app: AppDetailRecord; identity: string; teamId: string; onOpenAccounts: () => void; onOpenConnect: () => void
+}) => {
+  const { t } = useTranslation('apps')
+  const { data: teams } = useTeams()
+  const [params, setParams] = useSearchParams()
+  const linked = app.connections.find(row => row.id === params.get('connection'))
+  const [selection, setSelection] = useState(app.connections[0]?.id)
+  const connection = linked ?? app.connections.find(row => row.id === selection)
+  const proposalId = linked ? params.get('proposal') ?? undefined : undefined
+  const teamName = teams?.find(row => row.id === teamId)?.name
+  const teamHomonym = (teams?.filter(row => row.name === teamName).length ?? 0) > 1
+  const homonym = (label: string) => app.connections.filter(row => row.displayName === label).length > 1
+  return <section className="grid gap-4" data-nessie-private data-testid="finance-books-setup">
+    <Section description={t('books.explanation')} title={t('books.title')}>
+      <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('books.nativeIndependent')}</p>
+      {!connection ? <div className="grid justify-items-start gap-3"><p>{t('books.connectFirst')}</p>
+        {app.availableForNewConnections !== false ? <button className="admin-button admin-button-secondary"
+          onClick={onOpenConnect} type="button">{t('app.connect')}</button> : null}</div> : <div className="grid max-w-2xl gap-4">
+        <FormField label={t('books.connection')}>
+          <Select onChange={event => {
+            setSelection(event.target.value)
+            if (linked) setParams(previous => {
+              const next = new URLSearchParams(previous)
+              next.delete('connection'); next.delete('proposal')
+              return next
+            }, { replace: true })
+          }} value={connection.id}>
+            {app.connections.map(row => <option key={row.id} value={row.id}>
+              {homonym(row.displayName) ? row.displayName + ' · ' + row.id : row.displayName}
+            </option>)}
+          </Select>
+        </FormField>
+        {teamName ? <BooksConnection connectionId={connection.id} connectionLabel={connection.displayName}
+          disambiguate={homonym(connection.displayName) || teamHomonym}
+          identity={identity} key={connection.id}
+          onOpenAccounts={onOpenAccounts} proposalId={proposalId} teamName={teamName} />
+          : <p role="status">{t('books.teamLoading')}</p>}
+      </div>}
+    </Section>
+  </section>
+}
+const BooksConnection = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onOpenAccounts,
+  proposalId }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onOpenAccounts: () => void; proposalId?: string | undefined
+}) => {
+  const { t } = useTranslation('apps')
+  const navigate = useOpenRoute()
+  const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
+  const [cycle, setCycle] = useState(0)
+  useEffect(() => {
+    const change = () => { setVisible(document.visibilityState !== 'hidden'); setCycle(value => value + 1) }
+    document.addEventListener('visibilitychange', change)
+    window.addEventListener('focus', change)
+    return () => { document.removeEventListener('visibilitychange', change); window.removeEventListener('focus', change) }
+  }, [])
+  // A hidden or newly focused page remounts all declaration controls and discards its checked state.
+  return visible ? <BooksControls connectionId={connectionId} connectionLabel={connectionLabel}
+    disambiguate={disambiguate} identity={identity + ':' + cycle} key={cycle}
+    onOpenAccounts={onOpenAccounts} proposalId={proposalId} teamName={teamName} onPolicy={() => {
+      void navigate('/admin/advanced/access-rules')
+    }} /> : <p>{t('books.checkAgain')}</p>
+}
+const BooksControls = ({ connectionId, connectionLabel, disambiguate, identity, teamName, onPolicy, onOpenAccounts,
+  proposalId }: {
+  connectionId: string; connectionLabel: string; disambiguate: boolean; identity: string; teamName: string
+  onPolicy: () => void; onOpenAccounts: () => void; proposalId?: string | undefined
+}) => {
+  const { t } = useTranslation('apps')
+  const { query, prepare, configure, retire } = useFinanceBooks(connectionId, identity, true)
+  const [preparation, setPreparation] = useState<FinanceBooksPreparation | null>(null)
+  const [retireOpen, setRetireOpen] = useState(false)
+  const [readAfter, setReadAfter] = useState(0)
+  const [completedProposal, setCompletedProposal] = useState<string>()
+  const error = configure.error ?? retire.error ?? prepare.error ?? query.error
+  const setup = !error && query.dataUpdatedAt >= readAfter ? query.data : undefined
+  const reload = () => {
+    setPreparation(null); configure.reset(); retire.reset(); prepare.reset()
+    setReadAfter(Date.now()); void query.refetch()
+  }
+  const busy = prepare.isPending || configure.isPending || retire.isPending
+  const reason = booksErrorKey(error)
+  const policyDenied = reason === 'books.errors.viewDenied' || reason === 'books.errors.adminDenied'
+  const accountRepair = ['connectionMissing', 'connectionInactive', 'booksMissing', 'credentialMissing',
+    'credentialRejected', 'providerDenied', 'booksNotAuthorized'].some(code => reason === 'books.errors.' + code)
+  if (error) return <div className="grid gap-3" role="alert">
+    <p>{t(reason)}</p>
+    <div className="flex flex-wrap gap-2">
+      {policyDenied ? <button className="admin-button admin-button-secondary" onClick={onPolicy}
+        type="button">{t('books.accessRules')}</button> : null}
+      {accountRepair ? <button className="admin-button admin-button-secondary admin-button-wrap" onClick={onOpenAccounts}
+        type="button">{t('books.openAccounts')}</button> : null}
+      <button className="admin-button admin-button-secondary" onClick={reload} type="button">{t('books.checkAgain')}</button>
+    </div>
+  </div>
+  if (!setup) return <p role="status">{t('books.checking')}</p>
+  const active = setup.binding && !setup.binding.retiredAt
+  return <div className="grid gap-4">
+    <AppFinanceBooksSource connectionLabel={connectionLabel} disambiguate={disambiguate}
+      setup={setup} teamName={teamName} />
+    <p role="status">{t(active ? 'books.configured' : setup.binding ? 'books.retired' : 'books.notConfigured')}</p>
+    <p className="text-sm text-[color:var(--tx2)]">{t('books.noFinancialReads')}</p>
+    {setup.canAdmin ? <AppFinanceBooksProposals connectionLabel={connectionLabel}
+      disambiguate={disambiguate} identity={identity} onCompleted={id => { setCompletedProposal(id); reload() }}
+      prepareSource={() => prepare.mutateAsync(undefined)} proposalId={proposalId ?? completedProposal}
+      setup={setup} teamName={teamName} />
+      : null}
+    {!setup.canAdmin ? <div className="grid gap-2"><p>{t('books.errors.adminDenied')}</p>
+      <button className="admin-button admin-button-secondary" onClick={onPolicy} type="button">{t('books.accessRules')}</button>
+    </div> : active ? <>
+      <button className="admin-button admin-button-secondary justify-self-start" onClick={() => setRetireOpen(true)}
+        type="button">{t('books.retire')}</button>
+      <ConfirmDialog body={<div data-nessie-private>{t('books.retireBody', { books: setup.books.name, team: teamName })}</div>}
+        cancelLabel={t('books.cancel')}
+        confirmLabel={t('books.retire')} destructive onCancel={() => setRetireOpen(false)} open={retireOpen}
+        onConfirm={() => retire.mutate({ contractVersion: 1, generationId: setup.binding!.generationId },
+          { onSuccess: () => { setRetireOpen(false); reload() } })}
+        pending={retire.isPending} title={t('books.retireTitle')} />
+    </> : preparation ? <AppFinanceBooksDeclaration busy={busy} connectionLabel={connectionLabel}
+      disambiguate={disambiguate}
+      key={preparation.preparationId} onCancel={() => setPreparation(null)} onConfirm={input =>
+        configure.mutate(input, { onSuccess: reload })} preparation={preparation} teamName={teamName} />
+      : <button className="admin-button admin-button-primary justify-self-start" disabled={busy}
+        onClick={() => prepare.mutate(undefined, { onSuccess: setPreparation })} type="button">{t('books.review')}</button>}
+  </div>
+}

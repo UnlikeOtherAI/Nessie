@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Označit vše jako přečtené",
+  "markAllReadFailed": "Položky se nepodařilo označit jako přečtené. Zkuste to znovu.",
   "alerts": {
     "acceptFailed": "Pozvánku se nepodařilo přijmout. Zkuste to znovu.",
     "title": "Upozornění",
@@ -21,7 +23,13 @@
     "loadError": "Nepřečtené zprávy se nepodařilo načíst.",
     "loading": "Načítání nepřečtených zpráv…",
     "allCaughtUp": "Máte vše vyřízené",
-    "emptyDescription": "Nic tu teď nevyžaduje vaši pozornost."
+    "channelsHeading": "Nepřečtené kanály",
+    "emptyDescription": "Nic tu teď nevyžaduje vaši pozornost.",
+    "filterBySection": "Filtrovat nepřečtené kanály",
+    "markRead": "Označit přečtené",
+    "openConversation": "Otevřít konverzaci",
+    "openTriage": "Zobrazit vše nepřečtené",
+    "selectPreview": "Vyberte nepřečtenou konverzaci pro náhled."
   },
   "threads": {
     "title": "Vlákna",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Někdo",
+    "smsApplicationDecision": {
+      "approved": "Vaše žádost o SMS číslo ({{country}}) byla schválena — vyberte číslo",
+      "rejected": "Vaše žádost o SMS číslo ({{country}}) byla zamítnuta — podívejte se proč",
+      "expired": "Platnost vaší žádosti o SMS číslo ({{country}}) vypršela",
+      "unknown": "O žádosti o SMS číslo bylo rozhodnuto"
+    },
     "teamInvitation": "Pozvánka do týmu",
     "invitedBy": "Pozvánka do {{target}} od {{name}}",
     "invitedTo": "Pozvánka do {{target}}",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} potřebuje pomoc se zákazníkem",
     "clientsRepliesPaused": "Automatické odpovědi zákazníkovi jsou pozastavené: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatické odpovědi zákazníkovi jsou pozastavené",
+    "clientsServicePaused": "Služba na kanálu {{channel}} se zastavila: kdo ji uložil, už kanál nespravuje. Správce ji obnoví tím, že ji znovu uloží",
+    "clientsWebsiteChatBusy": "{{channel}}: dnešní automatické odpovědi dosáhly počtu nastaveného pro upozornění. Agent odpovídá dál",
+    "clientsHotLead": "{{agent}}: Zákazník s vážným zájmem – {{customer}}",
+    "clientsComplaint": "{{agent}}: stížnost – {{customer}}",
+    "clientsNeedsReview": "{{agent}} žádá o kontrolu konverzace – {{customer}}",
+    "clientsMessageFlagged": "Neobvyklá zpráva v konverzaci – {{customer}}",
+    "clientsScreeningLimit": "{{customer}}: kontroly zpráv v tomto kanálu jsou na dnešek vyčerpané, proto odpovědi agenta do zítřka čekají na člověka",
+    "clientsACustomer": "zákazník",
     "clientsAnAgent": "Agent",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM přidal nebo změnil nástroje pro {{team}}, které čekají na udělení přístupu",
     "deepCrmToolsChanged": "DeepCRM přidal nebo změnil nástroje, které čekají na udělení přístupu",
     "deepCrmSyncTeam": "Synchronizace DeepCRM pro {{team}} vyžaduje, abyste se znovu přihlásili",
-    "deepCrmSync": "Synchronizace DeepCRM vyžaduje, abyste se znovu přihlásili"
+    "deepCrmSync": "Synchronizace DeepCRM vyžaduje, abyste se znovu přihlásili",
+    "billingAttention": {
+      "low_credits": "Týmu docházejí kredity",
+      "credits_exhausted": "Tým vyčerpal kredity",
+      "payment_action_required": "Platba za tým vyžaduje pozornost",
+      "card_expired": "Platnost týmové platební karty skončila",
+      "auto_top_up_paused": "Automatické dobíjení se zastavilo",
+      "unknown": "Fakturace týmu vyžaduje pozornost"
+    },
+    "billingFundingRequest": "Člen týmu požádal správce fakturace o kontrolu plateb",
+    "taskDue": "Nastal čas připomínky úkolu",
+    "folderSyncConflict": "Synchronizovaný soubor se změnil na dvou místech a čeká na vaše rozhodnutí.",
+    "folderSyncAttention": "Synchronizace dokumentů na jednom z vašich počítačů potřebuje pozornost.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Synchronizace dokumentů na jednom z vašich počítačů se zastavila. Povolte ji znovu.",
+      "root_missing": "Jeden z vašich počítačů už nemůže najít svou synchronizační složku.",
+      "disk_full": "Jednomu z vašich počítačů došlo místo na disku pro synchronizované dokumenty.",
+      "held_deletes": "Jeden z vašich počítačů zadržuje mazání, dokud nerozhodnete.",
+      "engine_error": "Synchronizace dokumentů na jednom z vašich počítačů narazila na problém."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Čeká na vaše schválení",
+        "question": "Má otázku",
+        "secret": "Žádá o tajný údaj",
+        "waiting": "Čeká na vaši odpověď",
+        "turn_finished": "Dokončila tah",
+        "failed": "Selhala",
+        "closed": "Ukončena"
+      },
+      "named": "{{reason}}: {{title}} na počítači {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: relace programování na počítači {{computer}}",
+      "unnamed": "{{reason}}: relace programování",
+      "unknown": "Relace programování vyžaduje vaši pozornost"
+    },
+    "supervisorConcern": "Něco, o čem byste měli vědět – {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Něco, o čem byste měli vědět, v konverzaci: {{name}}",
+    "safeguardingCase": "Na posouzení čeká případ ochrany osoby",
+    "connectionHealth": {
+      "unknown": "Jeden z vašich e-mailových nebo kalendářových účtů přestal fungovat. Otevřete ho a znovu ho připojte.",
+      "sign_in_again": "Váš účet {{provider}} {{account}} přestal fungovat. Znovu se přihlaste a připojte ho.",
+      "calendar_not_allowed": "{{provider}} už Nessie nedovoluje číst kalendář účtu {{account}}. Znovu kalendář povolte.",
+      "mailbox": "Vaše schránka {{account}} se přestala přihlašovat. Připojte ji znovu s aktuálním heslem.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

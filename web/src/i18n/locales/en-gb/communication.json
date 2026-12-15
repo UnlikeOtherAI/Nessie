@@ -1,0 +1,60 @@
+{
+  "intro": "Most teams talk in one tool and do the work in five others. Somebody reads the question, opens the CRM, finds the document and comes back an hour later with the answer. Nessie is the team chat itself, with channels, threads, direct messages and calls, and your agents are members of it. Ask in the channel, and the answer arrives in the thread under your message.",
+  "channelDemo": {
+    "channel": "orders",
+    "members": "7 people · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "which of today’s orders are still waiting for stock?",
+    "reply": "Three. I listed them in the thread with the supplier’s delivery dates.",
+    "chip": "Answered in the thread · 1 minute"
+  },
+  "chat": {
+    "title": "Everything your team expects from a chat",
+    "items": [
+      "<strong>Channels.</strong> Public ones anyone on the team can join, and protected ones that only their members can open.",
+      "<strong>Threads.</strong> Replies sit under the message they answer, with their own unread count, so the main chat stays readable.",
+      "<strong>Direct messages.</strong> Write to one person or a small group, and turn a conversation into a group when somebody else needs to join.",
+      "<strong>Mentions and notifications.</strong> Mention a person or an agent. Unread counts and a bell show what is waiting, and a mention reaches your computer or phone as a notification.",
+      "<strong>Files.</strong> Drop a file into a message. Every conversation keeps its files in one tab, and one press saves a file to Documents.",
+      "<strong>Reactions, edits and search.</strong> React with an emoji, edit or delete what you wrote, and search a channel’s messages.",
+      "<strong>Calls.</strong> Start a call from a conversation and it rings the people in it. The call itself runs in the meeting service your team uses, such as Google Meet or Jitsi.",
+      "<strong>Webhooks.</strong> Your other systems can post into a channel: the build finished, an order came in."
+    ]
+  },
+  "agents": {
+    "title": "Agents are members of the team, not an integration",
+    "text": "An agent has a name, a picture and a seat in the channels you add it to. Mention it and it answers in the thread under your message; while it works, an eyes reaction marks the message it is working from. Each channel has a <strong>How agents respond</strong> setting, so a busy room does not fill with answers nobody asked for. An agent reads only the channels, documents and apps you gave it.",
+    "link": "See <agents>what an agent is and how you stay in charge of it</agents>."
+  },
+  "approvals": {
+    "title": "Approvals arrive where you already are",
+    "text": "Anything that needs a person waits on a card in the conversation. Read what the agent wants to do, press <strong>Approve</strong> or <strong>Cancel</strong>, and carry on. When the request comes from a conversation you cannot see, the card reaches you through your Personal Assistant instead.",
+    "demo": {
+      "ask": "Send the delivery dates to the three customers who are waiting?",
+      "chip": "Approved by Maria · sent"
+    }
+  },
+  "assistant": {
+    "title": "A Personal Assistant for every person",
+    "text": "Everyone gets an assistant of their own, in a private conversation. Ask it to send a message tomorrow at eight or every Monday morning, or to draft a reply in your voice. You can also call it and say what you need."
+  },
+  "screens": {
+    "title": "On your computer and on your phone",
+    "text": "Nessie runs in the browser and as an app for Mac and Windows. On a phone it works in the browser and sends notifications there. Apps for iPhone, iPad and Android are not out yet."
+  },
+  "control": {
+    "title": "Your conversations stay your team’s",
+    "items": [
+      "<strong>Teams are separate.</strong> Nothing from one team’s channels, documents or agents appears in another team, for the organisation’s owner either.",
+      "<strong>Built and hosted in Europe.</strong> Nessie is made by a European company and hosted with European providers. Enterprise customers can run it on their own infrastructure, set up and supported by our team.",
+      "<strong>Your sign-in, your people.</strong> Your organisation, teams and people come from your identity provider, never a second copy."
+    ],
+    "link": "Read <eu>where your data lives</eu>."
+  },
+  "start": {
+    "title": "Start with one channel",
+    "text": "Nessie does not import a Slack workspace, so start where it costs least: one channel, the people who use it, and one agent with a job in it. People pay per seat and agents do not take one; <pricing>see the pricing</pricing>. The guide to <conversations>working with an agent in a conversation</conversations> shows every button.",
+    "cta": "Request an invitation"
+  }
+}

@@ -1,22 +1,32 @@
+import { canReadCardMessage, cardMessageAccessSelect } from './agent-card-message-access.js'
+import { clientsQuestionDelivery } from './clients-question-delivery.js'
+import { isPrivateBrowserHome } from '@nessie/browser-cloud'
+import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
-import { z } from 'zod'
+import { applyReplyBookkeeping } from '@nessie/runtime'
 import {
+  MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
-  AuthorizedActionContextSchema,
+  AgentPortraitCardRequestSchema,
+  portraitCardJobKey,
+  BrowserSignInCardRecordSchema,
   parseChannelId,
   parseThreadId,
   type AgentCardPresenter,
   type AgentCardSpec,
   type AuthorizedActionContext,
+  type BrowserSignInCardRecord,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
+  isAgentCardChatAnswer,
   presentAgentCardBlocks,
   renderAgentCardResponseText,
   validateAgentCardSubmission,
   AgentCardValueError,
+  type AgentCardValue,
+  type TicketPersonNames,
 } from '@nessie/team-admin'
 
 import { toInputJson } from '../db/prisma-json.js'
@@ -42,7 +52,15 @@ export type LoadedAgentCard = NonNullable<Awaited<ReturnType<typeof loadReadable
  */
 export const loadReadableCard = async (
   prisma: PrismaClient,
-  input: { cardId: string; organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
+  input: {
+    cardId: string
+    sourceActor?: AuthorizedActionContext
+    organizationId: string
+    /** The reader's selected team. */
+    teamId: string
+    uoaIdentity?: UoaSessionIdentity
+    userId: string
+  },
 ) => {
   const card = await prisma.agentCard.findFirst({
     select: {
@@ -57,24 +75,25 @@ export const loadReadableCard = async (
       channelId: true,
       executorAccessChangeId: true,
       executorWorkspacePromotionId: true,
+      createdAt: true,
       expiresAt: true,
       id: true,
-      message: {
-        select: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-          id: true,
-          rootMessageId: true,
-        },
-      },
+      message: { select: cardMessageAccessSelect },
       messageId: true,
       organizationId: true,
+      resolutionOwnAnswers: true,
       resolutionValues: true,
+      responseMessageId: true,
+      run: { select: { id: true, threadId: true } },
       browserLogin: true,
+      modelReplacement: true,
+      mailCompose: true,
+      portraitRequest: true,
+      clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true, id: true } },
+      resolvedBy: { select: { id: true } },
       respondentUserIds: true,
       secretOutcomes: true,
       spec: true,
@@ -91,39 +110,19 @@ export const loadReadableCard = async (
     card.threadId,
     input.userId,
     input.organizationId,
+    input.teamId,
+    input.uoaIdentity, undefined, input.sourceActor,
   )
   if (!thread) return null
 
-  if (card.message.basisScopes.length > 0) {
-    const readable = await canUserReadDisclosureBasis(prisma, {
-      agentId: card.agentId,
-      basis: card.message.basisScopes,
-      channelId: card.channelId,
-      disclosureSources: card.message.disclosureSources,
-      messageId: card.messageId,
-      organizationId: card.organizationId,
-      uoaIdentity: input.uoaIdentity,
-      userId: input.userId,
-    })
-    if (!readable) return null
-  }
+  if (!await canReadCardMessage(prisma, card, input)) return null
 
   return card
 }
 
-/** Expiry is a property of the clock, so a lapsed row reads as expired before any sweep runs. */
-export const readTemporaryBrowserLogin = (value: unknown): {
-  grantId: string
-  mode: 'temporary'
-  origins: string[]
-  service: string
-} | null => {
-  const parsed = z.object({
-    grantId: z.string().uuid(),
-    mode: z.literal('temporary'),
-    origins: z.array(z.string().url()).min(1).max(20),
-    service: z.string().min(1).max(200),
-  }).strict().safeParse(value)
+/** The browser session an agent's sign-in card names, when it is one. */
+export const readBrowserSignIn = (value: unknown): BrowserSignInCardRecord | null => {
+  const parsed = BrowserSignInCardRecordSchema.safeParse(value)
   return parsed.success ? parsed.data : null
 }
 
@@ -153,18 +152,28 @@ const resolveServiceIcon = async (
       trustLevel: { not: 'blocked' },
     },
   })
-  return entry?.iconAttachmentId ? `/api/apps/${entry.id}/icon` : null
+  return entry?.iconAttachmentId ? `/api/v1/integrations/apps/${entry.id}/icon` : null
 }
 
 export const presentAgentCard = async (
   prisma: PrismaClient,
   card: LoadedAgentCard,
   viewerUserId: string,
+  personNames: TicketPersonNames,
 ): Promise<AgentCardPresenter | null> => {
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
-  const spec: AgentCardSpec = parsed.data
+  const spec: AgentCardSpec = card.modelReplacement
+    && !card.respondentUserIds.includes(viewerUserId)
+    ? { ...parsed.data, blocks: parsed.data.blocks.filter((block) => block.type !== 'input') }
+    : parsed.data
   const status = effectiveStatus(card)
+  const portrait = AgentPortraitCardRequestSchema.safeParse(card.portraitRequest).data
+  const portraitJob = portrait?.outcome === 'pending' ? await prisma.queueJob.findUnique({
+    where: { idempotencyKey: portraitCardJobKey(card.id) }, select: { status: true },
+  }) : null
+  const portraitOutcome = portrait?.outcome === 'pending' && (!portraitJob || portraitJob.status === 'dead')
+    ? 'failed' : portrait?.outcome
 
   // The one "is this still actionable?" decision, made here so the client
   // never has to fold status, expiry and respondent membership itself.
@@ -172,19 +181,23 @@ export const presentAgentCard = async (
     card.respondentUserIds.length === 0 || card.respondentUserIds.includes(viewerUserId)
   const action = status === 'open' && isRespondent ? ('respond' as const) : ('none' as const)
 
-  const waitingFor =
-    status === 'open' && card.respondentUserIds.length > 0
-      ? (
-          await prisma.user.findMany({
-            select: { displayName: true, id: true },
-            where: { id: { in: card.respondentUserIds } },
-          })
-        ).map((user) => user.displayName)
-      : []
+  const waitingIds = status === 'open' ? card.respondentUserIds : []
+  const nameIds = [...new Set([...waitingIds, ...(card.resolvedBy ? [card.resolvedBy.id] : [])])]
+  const names = nameIds.length ? await personNames(nameIds) : new Map<string, string | null>()
+  const waitingFor = waitingIds.map(id => names.get(id)).filter((name): name is string => Boolean(name))
+  const resolvedByName = card.resolvedBy ? names.get(card.resolvedBy.id) ?? null : null
 
   const secretLabels: Record<string, string> = {}
+  // Where a typed value goes: a credential store, or — for a secure entry —
+  // straight into a page, labelled by the host it is entered on.
+  const secretDelivery: Record<string, 'store' | 'page'> = {}
   for (const block of spec.blocks) {
     if (block.type !== 'secret') continue
+    secretDelivery[block.key] = block.destination.kind === 'browser_field' ? 'page' : 'store'
+    if (block.destination.kind === 'browser_field') {
+      secretLabels[block.key] = new URL(block.destination.origin).host
+      continue
+    }
     if (block.destination.kind === 'vault_secret') {
       // Named, not described: the person is about to save this under a name
       // they will see again on the Secrets screen, so the label is that name.
@@ -223,22 +236,50 @@ export const presentAgentCard = async (
     secretLabels[block.key] = instance?.catalogEntry?.displayName ?? 'the connector'
   }
 
-  const values = (card.resolutionValues ?? {}) as Record<string, string | number | boolean>
+  const values = (card.resolutionValues ?? {}) as Record<string, AgentCardValue>
+  const ownAnswers = (card.resolutionOwnAnswers ?? {}) as Record<string, string>
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
+  // Answered in words rather than by a press: no action, so no resolution.
+  const chatAnswer = isAgentCardChatAnswer({ ...card, status })
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: resolvedByName }
+    : null
 
   return {
+    ...(portrait ? { portrait: {
+      self: portrait.self, targetName: isRespondent ? portrait.targetName : '',
+      ...(portraitOutcome && (!portrait.personal || isRespondent) ? { outcome: portraitOutcome } : {}),
+    } } : {}),
+    ...(card.clientsQuestionCard ? { clientsQuestion: true,
+      clientsQuestionDelivery: await clientsQuestionDelivery(prisma, card.id) } : {}),
+    ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
+      ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
+    ...(card.run?.threadId === card.threadId ? { postingRunId: card.run.id } : {}),
     agentId: card.agent.id,
     agentName: card.agent.name,
-    blocks: presentAgentCardBlocks(spec, secretLabels),
+    blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>
+      (block.type === 'secret' ? { ...block, delivery: secretDelivery[block.key] ?? 'store' } : block)),
     browserLogin: action === 'respond'
-      ? (() => {
-        const login = readTemporaryBrowserLogin(card.browserLogin)
-        return login ? { ...login, expiresAt: card.expiresAt?.toISOString() ?? new Date().toISOString() } : null
+      ? await (async () => {
+        const signIn = readBrowserSignIn(card.browserLogin)
+        if (!signIn) return null
+        const here = await isPrivateBrowserHome(prisma, {
+          agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId, userId: viewerUserId,
+        })
+        return {
+          mode: signIn.mode, service: signIn.service, session: signIn.session,
+          sites: signIn.sites ?? [], doorway: here ? 'here' as const : 'self' as const,
+          channelId: here ? card.channelId : null,
+          state: await browserSignInProgress(prisma, {
+            agentBrowserId: signIn.agentBrowserId, agentId: card.agentId,
+            userId: viewerUserId, createdAt: card.createdAt,
+          }),
+        }
       })()
       : null,
     cardId: card.id,
+    chatAnswer,
     expiresAt: card.expiresAt?.toISOString() ?? null,
     ...(spec.message === undefined ? {} : { message: spec.message }),
     messageId: card.messageId,
@@ -250,12 +291,13 @@ export const presentAgentCard = async (
               spec.actions.find((candidate) => candidate.key === card.resolvedActionKey)?.label
               ?? card.resolvedActionKey,
             at: (card.resolvedAt ?? new Date()).toISOString(),
-            byName: card.resolvedBy?.displayName ?? null,
+            byName: resolvedByName,
             byUserId: card.resolvedBy?.id ?? null,
+            ownAnswers,
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
-            values,
+            values: portrait && !isRespondent ? {} : values,
           }
         : null,
     service: spec.service
@@ -276,18 +318,7 @@ export const presentAgentCard = async (
   }
 }
 
-/**
- * What a card-waiting run needs to come back. Written by the worker when the
- * run parked, and parsed rather than trusted: it is Json on the row, exactly
- * like `ApprovalRequest.resumeState`.
- */
-export const AgentCardResumeStateSchema = z
-  .object({
-    actorContext: AuthorizedActionContextSchema,
-    interactive: z.boolean(),
-    messageId: z.string().min(1),
-  })
-  .strict()
+export { AgentCardResumeStateSchema } from '@nessie/worker/parked-card'
 
 export type RespondFailure =
   | { code: 'CARD_NOT_RESPONDENT'; message: string }
@@ -308,13 +339,15 @@ export { AgentCardValueError }
  */
 export const buildResponseContent = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secretKeys: string[]
   spec: AgentCardSpec
-  values: Record<string, string | number | boolean>
+  values: Record<string, AgentCardValue>
 }): string =>
   renderAgentCardResponseText({
     actionLabel:
       input.spec.actions.find((action) => action.key === input.actionKey)?.label ?? input.actionKey,
+    ownAnswers: input.ownAnswers,
     secretKeys: input.secretKeys,
     spec: input.spec,
     values: input.values,
@@ -336,6 +369,7 @@ export const buildResponseMetadata = (input: {
 
 export const validateSubmission = (input: {
   actionKey: string
+  ownAnswers: Record<string, string>
   secrets: Record<string, string>
   spec: AgentCardSpec
   values: Record<string, unknown>
@@ -376,14 +410,3 @@ export const buildCardOrchestrationPayload = (input: {
 })
 
 export const applyCardReplyBookkeeping = applyReplyBookkeeping
-
-/** The durable marker attached by the browser-login card generator. */
-export const readBrowserLoginHandoff = (
-  value: unknown,
-): { agentBrowserId: string; service: string } | null => {
-  if (!value || typeof value !== 'object') return null
-  const row = value as { agentBrowserId?: unknown; service?: unknown }
-  if (typeof row.agentBrowserId !== 'string' || typeof row.service !== 'string') return null
-  if (row.agentBrowserId.length === 0 || row.service.length === 0) return null
-  return { agentBrowserId: row.agentBrowserId, service: row.service.slice(0, 200) }
-}

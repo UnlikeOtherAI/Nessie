@@ -1,0 +1,325 @@
+{
+  "intro": "Přihlaste se do týmu, přijměte pozvánku nebo přepněte na jiný tým, ke kterému máte přístup. Otevřete Lidi a zjistěte, kdo je v aktuálním týmu, a pokud ho spravujete, udělujte nebo odebírejte přístup.",
+  "figures": {
+    "calendar": {
+      "alt": "Stránka Kalendář s jedním řádkem pro každého člověka: obsazené bloky, šrafovaná doba nepřítomnosti a mimo pracovní dobu, tři řádky s důvodem, proč se kalendář nezobrazuje, a zelený blok volna v prvním řádku.",
+      "caption": "Volno pro všechny ukazuje, kdy všichni, jejichž kalendář lze ověřit, pracují a mají volno."
+    },
+    "nessieCalendars": {
+      "alt": "Stránka Kalendář s týmovým kalendářem jako řádkem nad lidmi, v němž je jedna událost, a s toutéž událostí v řádku člověka, kterého jmenuje.",
+      "caption": "Týmový kalendář je řádek nad lidmi. Jeho události berou čas lidem, které jmenují."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Přihlaste se do svého týmu",
+      "steps": [
+        "Otevřete adresu týmu, kterou vám poskytla organizace. Pokud vás někdo pozval e-mailem, začněte odkazem v tomto e-mailu.",
+        "Po zobrazení stiskněte <strong>Vstoupit</strong> a postupujte podle kroků přihlášení. Pokud vaše organizace nabízí samostatnou možnost přihlášení, použijte ji.",
+        "Pokud budete vyzváni k výběru týmu, vyberte tým, který chcete otevřít. Pokud vaše zařízení nabízí <strong>Pokračovat v prohlížeči</strong>, dokončete přihlášení tam."
+      ],
+      "after": [
+        "Pokud tým nemůžete otevřít, ověřte, že jste použili účet očekávaný organizací. Pokud se stále nemůžete dostat dovnitř, požádejte týmového administrátora o kontrolu přístupu."
+      ]
+    },
+    "switchTeams": {
+      "title": "Přepínejte týmy nebo účty",
+      "steps": [
+        "Otevřete název nebo obrázek aktuálního týmu a zobrazte <strong>Týmy</strong>.",
+        "Vyberte požadovaný tým. Výběr může zahrnovat týmy z dalších účtů, které jsou na tomto zařízení přihlášené.",
+        "Chcete-li se přihlásit jiným účtem, otevřete nabídku účtu a zvolte <strong>Přidat další účet</strong>."
+      ],
+      "after": [
+        "Pokud Nessie při přepínání vyžádá další ověření, znovu se pro tento tým přihlaste. Po přepnutí před otevřením Lidi nebo sdílením práce zkontrolujte název týmu."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Přijměte pozvánku",
+      "steps": [
+        "Otevřete e-mail s pozvánkou a následujte jeho odkaz. Přihlaste se e-mailovou adresou, na kterou pozvánka přišla.",
+        "Pokud už jste tímto účtem přihlášeni, můžete také otevřít <strong>Týmy</strong> → <strong>Pozvánky</strong> a u týmu stisknout <strong>Přijmout</strong>.",
+        "Po otevření týmu v Nessie zkontrolujte jeho název."
+      ],
+      "after": [
+        "Pokud pozvánka už není platná, požádejte osobu, která vás pozvala, aby zkontrolovala <strong>Čekající pozvánky</strong> nebo poslala novou pozvánku."
+      ]
+    },
+    "where": {
+      "title": "Kde to najdete",
+      "items": [
+        "<strong>Admin</strong> v levém panelu → <strong>Lidé</strong>.",
+        "<strong>Admin</strong> → <strong>Přehled</strong>: pokud čekají pozvání, jejich řádek otevře Lidé na záložce <strong>Nevyřízená pozvání</strong>."
+      ],
+      "after": [
+        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
+      ]
+    },
+    "team": {
+      "title": "Zjistěte, kdo je v týmu",
+      "text": [
+        "<strong>Členové</strong> ukazuje všechny v týmu s jejich e-mailovou adresou a rolí v týmu."
+      ],
+      "steps": [
+        "Stiskněte člověka a otevřete jeho profil.",
+        "Zvolte <strong>Roli</strong> a ihned ji uložte, nebo stiskněte <strong>Odebrat z týmu</strong> a potvrďte. Odebrání platí jen pro tento tým."
+      ],
+      "after": [
+        "Tyto ovládací prvky uvidíte jen tehdy, když smíte měnit členy týmu."
+      ]
+    },
+    "invite": {
+      "title": "Pozvěte někoho",
+      "steps": [
+        "Stiskněte <strong>Pozvat lidi</strong>.",
+        "Zvolte <strong>Z organizace</strong> a vyhledejte jméno, nebo zvolte <strong>Pozvat e-mailem</strong> a zadejte adresu.",
+        "Vyberte existujícího člena, kterého chcete do tohoto týmu přidat, nebo stiskněte <strong>Odeslat pozvánku</strong> a pošlete nové osobě e-mailem odkaz ke vstupu."
+      ],
+      "after": [
+        "V nabídce pro přepnutí týmu můžete přijatou pozvánku přijmout nebo odmítnout.",
+        "Otevřete pozvánku v části <strong>Čekající pozvánky</strong> a zkontrolujte její tým a datum vypršení, pokud se zobrazuje. Pokud pozvánku spravujete, stiskněte <strong>Odeslat znovu</strong> nebo <strong>Zrušit pozvánku</strong>.",
+        "Pokud Nessie požádá o platbu nebo oznámí, že nejsou dostupná místa, podívejte se na <billing>Místa a pozvánky</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Udělujte lidem automatický přístup k týmu",
+      "text": [
+        "Pokud se v části <strong>Administrace</strong> → <strong>Lidé</strong> zobrazí <strong>Automatický přístup k týmu po přihlášení</strong>, můžete pomocí ověřené firemní e-mailové domény přidávat lidi do týmů při jejich přihlášení."
+      ],
+      "steps": [
+        "Jako administrátor organizace stiskněte <strong>Přidat doménu</strong> a zadejte doménu, kterou vaše organizace ovládá.",
+        "Přidejte záznam TXT, který vám Nessie poskytne, do DNS. Stiskněte <strong>Zkontrolovat DNS nyní</strong> a potom proveďte kontrolu znovu nejdříve za deset minut.",
+        "Zvolte <strong>Týmy, do kterých se lidé přidají</strong>. Zapněte <strong>Automaticky přidávat lidi z [doména]</strong> a potvrďte volbou <strong>Zapnout a přidat lidi</strong>."
+      ],
+      "after": [
+        "Lidé se připojí jako členové vybraných týmů. Stávající členové, kteří odpovídají, se po zapnutí přidají na pozadí. Pozastavení pravidla zastaví přidávání nových lidí. Lidé, kteří se připojili dříve, si přístup ponechají."
+      ]
+    },
+    "organisation": {
+      "title": "Spravujte všechny v organizaci",
+      "text": [
+        "Vlastníci a správci organizace mají ještě jednu záložku, <strong>Všichni v organizaci</strong>. Ukazuje každého člověka s jeho rolí v organizaci a s týmy, ve kterých je."
+      ],
+      "steps": [
+        "Otevřete záložku <strong>Všichni v organizaci</strong> a stiskněte člověka.",
+        "Změňte jejich <strong>Roli v organizaci</strong> nebo v části <strong>Přístup k týmu</strong> vyberte týmy, které spravujete. Každá změna se uloží průběžně.",
+        "Stiskněte <strong>Deaktivovat v organizaci</strong>, čímž pozastavíte jeho přístup do všech týmů. Později ho můžete znovu aktivovat."
+      ],
+      "after": [
+        "Vlastníkům a správcům ukazuje záložka <strong>Nevyřízená pozvání</strong> pozvání všech týmů v organizaci, každé s názvem jeho týmu."
+      ]
+    },
+    "accessLevels": {
+      "title": "Vyberte správnou úroveň přístupu",
+      "text": [
+        "Ve Správě otevřete Lidé a nastavte výchozí přístup týmu k sekcím. V detailu člena můžete sekci povolit nebo zakázat jen jemu. Výchozí nastavení platí i pro nové členy. Dokumenty a kanály jsou dostupné vždy. Finance mají vlastní oprávnění.",
+        "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních."
+      ],
+      "items": [
+        "<strong>Vlastník</strong> a <strong>Administrátor</strong> jsou správní role. Vlastníci a administrátoři organizace mohou spravovat organizaci a u hostované fakturace i její platby. Role pro správu týmu platí pro daný tým.",
+        "<strong>Člen</strong> je běžná role pro osobu pracující v týmu. <strong>Prohlížeč</strong>, pokud je k dispozici, poskytuje omezenější přístup.",
+        "Týmy <strong>Pro celou organizaci</strong> zahrnují všechny členy organizace včetně budoucích. Jejich vlastníci a administrátoři pocházejí z organizace, takže Lidé pro tento tým nemají samostatný seznam členů."
+      ],
+      "after": [
+        "Před otevřením práce se přepněte do týmu, kterému patří. I v tomto týmu závisí na přístupu k projektu, konverzaci nebo jiné položce, co může člověk otevřít."
+      ]
+    },
+    "inactive": {
+      "title": "Zobrazit neaktivní lidi",
+      "text": [
+        "Lidé, jejichž přístup je pozastaven, nejsou v seznamech. Chcete-li je vidět, zapněte <strong>Zobrazit neaktivní</strong> na konci řádku záložek, na záložce <strong>Členové</strong> nebo <strong>Všichni v organizaci</strong>. Seznam pak místo aktivních lidí ukáže deaktivované.",
+        "Chce-li někomu vlastník nebo správce vrátit přístup, zapne přepínač, otevře danou osobu na záložce <strong>Všichni v organizaci</strong> a stiskne <strong>Znovu aktivovat v organizaci</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
+      "text": [
+        "<strong>Kalendář</strong> ukazuje čas celého týmu na jedné stránce: každý člověk má svůj řádek a napříč běží hodiny dne. Barevný blok je doba, kdy má daný člověk obsazeno. Šrafovaně je doba, kdy je pryč nebo nepracuje. Zelený blok v prvním řádku, <strong>Volno pro všechny</strong>, je doba, kdy všichni na obrazovce pracují a mají volno.",
+        "Každý si sám volí, co tým z jeho kalendáře uvidí: <strong>Názvy, místa a hosté</strong>, <strong>Názvy a místa</strong>, <strong>Jen obsazené časy</strong> nebo <strong>Nic</strong>. Tuhle volbu za něj nikdo změnit nemůže, ani vlastník nebo správce. Pracovní doba a volno se zobrazují vždy."
+      ],
+      "steps": [
+        "Otevřete <strong>Klienti</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Přehled</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
+        "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
+        "Zkontrolujte část <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek od 9:00 do 17:00: změňte časy, nebo zrušte zaškrtnutí u dne, kdy nepracujete. Dovolenou přidáte v části <strong>Volno</strong>. Pracovní doba platí ve vašem časovém pásmu.",
+        "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
+        "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+      ],
+      "after": [
+        "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete.",
+        "Agenti vidí kalendář týmu jen tolik, kolik každý ukazuje, a jen za člověka, pro kterého pracují. Než agent rozešle pozvánky, zeptá se."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Vedení kalendáře v Nessie",
+      "text": [
+        "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
+        "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá."
+      ],
+      "steps": [
+        "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+        "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce v části <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
+        "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
+        "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi."
+      ],
+      "after": [
+        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Členové pod dohledem",
+      "text": [
+        "Správci týmu mohou běžného člena označit jako člena pod dohledem. Potom mohou číst jeho konverzace s agenty, slovo od slova, aniž by se jich účastnili. Člen o tom ví: každá taková konverzace ukazuje <strong>Správci tohoto týmu mohou tuto konverzaci číst.</strong>",
+        "Číst lze jen konverzace, ve kterých je agent: vlastní konverzace člena s agenty a skupiny, ve kterých je agent. Konverzace jen mezi lidmi zůstávají soukromé. Ve skupině, do které agent přibyl později, lze číst jen to, co zaznělo po jeho příchodu. Konverzace člena s jeho vlastním Osobním asistentem mezi ně nepatří."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Označit člena jako člena pod dohledem",
+      "steps": [
+        "V části <strong>Členové</strong> klikněte na danou osobu.",
+        "V části <strong>Dohled</strong> zapněte <strong>Pod dohledem</strong>.",
+        "Pokud chcete, vyberte <strong>Věk</strong>. Agenti podle něj volí, jak odpovídají."
+      ],
+      "after": [
+        "V Nessie, kterou vaše organizace provozuje bez služby přihlašování, zvolte místo toho <strong>Dohled</strong> v nabídce na řádku dané osoby.",
+        "Může to udělat jen správce týmu, a nikdy sám pro sebe. Vlastníci a správci pod dohledem být nemohou."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pozvat někoho jako člena pod dohledem",
+      "steps": [
+        "Klikněte na <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat e-mailem</strong>.",
+        "Zadejte adresu, zaškrtněte <strong>Pozvat jako člena pod dohledem</strong> a pokud chcete, vyberte věk.",
+        "Klikněte na <strong>Odeslat pozvání</strong>."
+      ],
+      "after": [
+        "Pod dohledem je od chvíle, kdy se připojí. Pokud Nessie dané osobě nemůže poslat pozvánku, například proto, že se už může připojit i bez ní, nejdřív ji přidejte a potom ji označte jako člena pod dohledem."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Číst jeho konverzace",
+      "steps": [
+        "V části <strong>Členové</strong> klikněte na danou osobu a potom na <strong>Číst konverzace</strong>.",
+        "Vyberte konverzaci v části <strong>Konverzace s agenty</strong>."
+      ],
+      "after": [
+        "Jen čtete. Nemůžete tam nic napsat ani na nic odpovědět a v konverzaci se nikdy neobjevíte. <strong>Co si agenti zapamatovali</strong> ukazuje, co se agenti v těchto konverzacích dozvěděli.",
+        "<strong>Nezkontrolováno</strong> u konverzace znamená, že Nessie nemohla v posledních odpovědích zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si ji sami.",
+        "Nejnovější zprávy člena se objeví, jakmile Nessie zkontroluje odpověď agenta, nebo po dvou minutách, pokud žádný agent neodpoví."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Co člen pod dohledem nemůže",
+      "items": [
+        "Přidávat, odebírat nebo měnit agenty.",
+        "Připojit aplikaci nebo účet.",
+        "Zvát nebo odebírat lidi.",
+        "Odpovědět na schválení nebo kliknout na tlačítko karty, které jedná za něj, třeba <strong>Odeslat</strong> u konceptu e-mailu.",
+        "Měnit dohled, pokyny nebo hodiny.",
+        "Ukázat nebo zkopírovat hodnotu přístupového klíče."
+      ],
+      "after": [
+        "Agenti, kteří pracují pro člena pod dohledem, nemohou používat e-mail, hovory, sociální sítě, Klienty, newslettery, prohlížeč ani připojené aplikace a nemohou navrhovat agenty. Stále ale mohou číst vlastní kalendář člena a týden týmu."
+      ]
+    },
+    "memberRules": {
+      "title": "Pokyny, hodiny a agenti pro jednoho člena",
+      "text": [
+        "Ve stejném okně, pod <strong>Dohledem</strong>, správci týmu určují, jak agenti pro jednoho člena pracují. Pokyny a hodiny lze nastavit kterémukoli běžnému členovi. Výběr agentů je jen pro členy pod dohledem."
+      ]
+    },
+    "guidance": {
+      "title": "Pokyny",
+      "text": [
+        "Pokyny jsou instrukce vašimi vlastními slovy, kterými se agenti řídí, když pro tohoto člena pracují, třeba „Dávej nápovědy, ne odpovědi.“ Každý řádek platí pro všechny agenty, nebo pro jednoho."
+      ],
+      "steps": [
+        "V části <strong>Pokyny</strong> napište řádek.",
+        "V poli <strong>Pro</strong> zvolte <strong>Všechny agenty</strong> nebo jednoho agenta.",
+        "Klikněte na <strong>Přidat</strong>."
+      ],
+      "after": [
+        "<strong>Pro všechny členy pod dohledem</strong> obsahuje řádky, které platí pro všechny členy týmu pod dohledem najednou.",
+        "Člen vidí, že pokyny existují, ale ne, co v nich stojí. Změna platí od další odpovědi, kterou agent začne. Řádek pro člena můžete přidat i tak, že o to požádáte svého osobního asistenta."
+      ]
+    },
+    "hours": {
+      "title": "Hodiny",
+      "steps": [
+        "V části <strong>Hodiny</strong> zapněte <strong>Odpovídat jen v nastavený čas</strong>.",
+        "Vyberte <strong>Dny</strong>, časy <strong>Od</strong> a <strong>Do</strong> a <strong>Časové pásmo</strong>."
+      ],
+      "after": [
+        "Mimo tento čas agenti člena neodpovídají a nic se neúčtuje. Když člen napíše, agent jednou odpoví, kdy bude zpátky. Hodiny, které končí dřív, než začínají, pokračují přes půlnoc."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti, které smí používat",
+      "text": [
+        "U člena pod dohledem ukazuje <strong>Agenti, které smí používat</strong> agenty týmu. Zaškrtněte ty, se kterými smí mluvit. Když není zaškrtnutý žádný, může používat všechny agenty. Jeho vlastní osobní asistent je k dispozici vždy.",
+        "Agent, který není zaškrtnutý, se mu nenabízí a neodpovídá mu, ani ve skupinové konverzaci."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Upozornění na člena pod dohledem",
+      "text": [
+        "Po každé odpovědi členovi pod dohledem Nessie posoudí, jestli se konverzace nestočila k něčemu, o čem by správci týmu měli vědět. Pokud ano, každý správce dostane položku ve svém zvonku: <strong>Něco, o čem byste měli vědět</strong> s jménem člena a jedním řádkem důvodu. Položka konverzaci otevře. Člen sám upozornění nikdy nedostane. Upozornění přicházejí jen z konverzací, které správci mohou číst."
+      ],
+      "steps": [
+        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong> → <strong>Oznámení</strong>.",
+        "V části <strong>Členové pod dohledem</strong> vyberte, jaká upozornění chcete."
+      ],
+      "items": [
+        "<strong>Bezpečnost</strong> — někomu může hrozit nebezpečí, někdo mu ubližuje nebo s ním špatně zachází, nebo po něm chce, co by po něm chtít neměl. Zapnuto vždy.",
+        "<strong>Trápení</strong> — je hodně nešťastný nebo vystrašený a nepřechází to.",
+        "<strong>Vaše pokyny</strong> — něco, o čem vaše pokyny říkají, že se to má dostat k vám.",
+        "<strong>Obcházení pravidla</strong> — opakovaně se snaží obejít pravidlo, i když ví, že platí."
+      ],
+      "after": [
+        "Dokud nevyberete, dostáváte Bezpečnost, Trápení a Vaše pokyny. Odkaz <strong>Vyberte, která upozornění chcete dostávat.</strong> u konverzací člena otevře stejné nastavení. Ztlumená oznámení a doba klidu ztiší vaše zařízení, nikdy ne položku ve zvonku."
+      ]
+    },
+    "safeguarding": {
+      "title": "Když člen pod dohledem řekne, že mu možná ubližuje správce",
+      "text": [
+        "Někdy je tím, kdo podle člena pod dohledem ubližuje, jeden ze správců týmu. Kdyby se to správci dozvěděli, mohlo by to člena ohrozit. Když Nessie usoudí, že zdrojem ublížení může být správce:"
+      ],
+      "items": [
+        "Nikdo v týmu nedostane upozornění ani se nic nedozví.",
+        "Konverzace se správcům týmu skryje: když čtou konverzace člena, už v nich není.",
+        "Konverzaci dostane k posouzení pracovník Nessie pro ochranu dětí a mladistvých, který nepatří do vaší organizace."
+      ],
+      "after": [
+        "Vlastní konverzace člena se nemění. Žádný správce to nemůže vypnout.",
+        "Nessie není tísňová služba. Pokud je někdo právě v nebezpečí, volejte místní tísňovou linku."
+      ]
+    },
+    "words": {
+      "title": "Co znamenají tyto pojmy",
+      "items": [
+        "<strong>Členové</strong> — lidé v týmu, ve kterém pracujete.",
+        "<strong>Nevyřízená pozvání</strong> — pozvání, která zatím nikdo nepřijal.",
+        "<strong>Všichni v organizaci</strong> — každý člověk v každém týmu. Pouze vlastníci a správci.",
+        "<strong>Zobrazit neaktivní</strong> — místo aktivních lidí ukáže deaktivované.",
+        "<strong>Deaktivovaný</strong> — tato osoba nemůže používat žádný tým v organizaci, dokud nebude znovu aktivována.",
+        "<strong>Vlastník</strong>, <strong>Správce</strong>, <strong>Člen</strong>, <strong>Čtenář</strong> — role osoby v týmu nebo v organizaci.",
+        "<strong>Pod dohledem</strong> — správci týmu mohou číst konverzace tohoto člena s agenty a člen o tom ví. Konverzace člena s jeho vlastním Osobním asistentem mezi ně nepatří.",
+        "<strong>Nezkontrolováno</strong> — Nessie nemohla v posledních odpovědích konverzace zkontrolovat, jestli v nich není něco, o čem by měl správce vědět."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Týmy jsou oddělené. Stránka Lidé ukazuje vždy jeden tým a celou organizaci vidí jen vlastníci a správci.",
+        "Odebrání někoho z týmu ho neodebere z organizace.",
+        "Vlastníka organizace nelze deaktivovat.",
+        "Dohled patří jednomu týmu. Člen pod dohledem ve vašem týmu není pod dohledem v ostatních týmech organizace.",
+        "Když se člen pod dohledem stane vlastníkem nebo správcem, jeho konverzace už nikdo číst nemůže."
+      ]
+    },
+    "enterprise": {
+      "title": "Vlastní adresa týmu",
+      "steps": [
+        "V části Správa → Enterprise uložte doménu, přidejte uvedené DNS záznamy a otestujte DNS. Původní adresa týmu zůstane funkční."
+      ]
+    }
+  }
+}

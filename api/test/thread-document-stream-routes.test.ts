@@ -42,7 +42,7 @@ const sessionRow = {
 const actorContextFor = (userId: string): AuthorizedActionContext => ({
   actionContext: { requestId: `request-${userId}` },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: '00000000-0000-4000-8000-000000000012' },
 } as unknown as AuthorizedActionContext)
 
 const makeApp = (viewerUserId: string) => {
@@ -65,14 +65,20 @@ const makeApp = (viewerUserId: string) => {
       },
     },
     knowledgeSpace: {
-      findMany: async () => {
+      findMany: async (args: { select: { name?: boolean }; where: { AND: unknown[] } }) => {
+        if (!args.select.name) return []
         targetNameReads += 1
-        return [{ id: SPACE_ID, name: 'Private strategy' }]
+        assert.ok(args.where.AND.length > 1, 'target names require the canonical space predicate')
+        return viewerUserId === INSIDER_ID ? [{ id: SPACE_ID, name: 'Private strategy' }] : []
       },
     },
-    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}` }) },
+    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}`, role: 'member' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    // The viewer's team holds the target space's project.
+    project: { findMany: async () => [{ id: '00000000-0000-4000-8000-000000000011' }] },
     projectMember: { findMany: async () => [] },
+
     teamMember: { findMany: async () => [] },
     run: {
       findUnique: async () => ({ agentId: AGENT_ID, thread: { channelId: CHANNEL_ID } }),
@@ -163,7 +169,7 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
     assert.equal(list.statusCode, 200)
     assert.deepEqual(list.json().data, { sessions: [] })
@@ -172,11 +178,11 @@ test('document-stream list and detail hide a run from a viewer who fails its bas
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     const missing = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 404)
     assert.deepEqual(detail.json(), missing.json(), 'restricted and absent must be indistinguishable')
@@ -197,9 +203,9 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
   try {
     const list = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams?active=1`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams?active=1`,
     })
-    assert.equal(list.statusCode, 200)
+    assert.equal(list.statusCode, 200, list.body)
     const summary = list.json().data.sessions[0]
     assert.equal(summary.sessionId, SESSION_ID)
     assert.equal(summary.title, 'Confidential launch')
@@ -207,7 +213,7 @@ test('document-stream list and detail serve a viewer who satisfies the run basis
 
     const detail = await app.inject({
       method: 'GET',
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}`,
     })
     assert.equal(detail.statusCode, 200)
     assert.equal(detail.json().data.markdown, MARKDOWN)
@@ -224,12 +230,12 @@ test('retarget hides a restricted session and performs no target read or mutatio
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
     const missing = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${MISSING_SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 404)
@@ -255,7 +261,7 @@ test('retarget remains available to a viewer who satisfies the run basis', async
     const retarget = await app.inject({
       method: 'POST',
       payload: { spaceId: SPACE_ID },
-      url: `/api/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
+      url: `/api/v1/messaging/threads/${THREAD_ID}/document-streams/${SESSION_ID}/target`,
     })
 
     assert.equal(retarget.statusCode, 200)

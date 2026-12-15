@@ -58,7 +58,7 @@ export const TransientMenuProvider = ({ children }: { children: ReactNode }) => 
   useEffect(() => {
     if (!isReactNativeWebView()) return
     ;(window as NativeTransientMenuWindow).ReactNativeWebView?.postMessage(
-      JSON.stringify({ type: 'nessie:transient-menu', active: activeMenuId !== null }),
+      JSON.stringify({ type: 'nessie:transient-menu', active: activeMenuId !== null, nativePicker: activeMenuId?.startsWith('native/') === true }),
     )
   }, [activeMenuId])
 
@@ -73,9 +73,10 @@ export const TransientMenuProvider = ({ children }: { children: ReactNode }) => 
   return <TransientMenuContext.Provider value={value}>{children}</TransientMenuContext.Provider>
 }
 
-export const useTransientMenu = () => {
+export const useTransientMenu = (nativePicker = false) => {
   const { activeMenuId, closeMenu, openMenu, toggleMenu } = useTransientMenuContext()
-  const id = useId()
+  const base = useId()
+  const id = nativePicker ? 'native/' + base : base
   const close = useCallback(() => closeMenu(id), [closeMenu, id])
   const open = useCallback(() => openMenu(id), [id, openMenu])
   const toggle = useCallback(() => toggleMenu(id), [id, toggleMenu])

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
-import type { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import {
   type BoardSourceAdapter,
@@ -61,10 +64,11 @@ const boardRow = (over: Record<string, unknown> = {}) => ({
   projectId,
   name: 'Connected work',
   iconEmoji: null,
-  style: 'kanban',
+
   isDefault: true,
   position: 0,
   filter: { sources: 'all' },
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
   columns: [],
   ...over,
 })
@@ -97,7 +101,7 @@ const buildApp = async (input: {
   onTaskQuery?: (query: unknown) => void
 }) => {
   const app = Fastify()
-  const prisma = {
+  const rows = {
     project: { findFirst: async () => ({ id: projectId, organizationId }) },
     boardSource: {
       findMany: async (query: { where?: { boardId?: string; id?: { in?: string[] } } }) => {
@@ -138,6 +142,11 @@ const buildApp = async (input: {
       }),
     },
     organizationMember: { count: async () => 1 },
+    agentTrigger: { findMany: async () => [] },
+  }
+  const prisma = {
+    ...rows,
+    $transaction: async <T>(action: (tx: typeof rows) => Promise<T>): Promise<T> => action(rows),
   } as unknown as PrismaClient
 
   clearBoardSourceAdapters()
@@ -177,7 +186,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
       }),
     ],
   })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   assert.equal(response.statusCode, 200, response.body)
   const [record] = JSON.parse(response.body).data
 
@@ -196,7 +205,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
 
 test('a source with no registration says so rather than claiming to be live', async () => {
   const app = await buildApp({ removals: [], rows: [sourceRow({ webhookExternalId: null })] })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   const [record] = JSON.parse(response.body).data
   assert.equal(record.webhookActive, false)
   clearBoardSourceAdapters()
@@ -211,7 +220,7 @@ test('the default board keeps connected sources visible before they have cards',
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [sourceId])
@@ -230,7 +239,7 @@ test('a native-only board shows no connected sources', async () => {
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data, [])
@@ -254,7 +263,7 @@ test('a non-default board finds a connected source beyond the card render cap', 
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [otherSourceId])
@@ -263,20 +272,54 @@ test('a non-default board finds a connected source beyond the card render cap', 
 })
 
 test('removing a source takes its webhook out of the provider with it', async () => {
+  const prisma = new PrismaClient()
   const removals: string[] = []
-  const app = await buildApp({
-    removals,
-    rows: [sourceRow({ webhookExternalId: 'linear-webhook-1' })],
-  })
-  const response = await app.inject({
-    method: 'DELETE',
-    url: `/api/projects/${projectId}/sources/${sourceId}`,
-  })
-  assert.equal(response.statusCode, 200, response.body)
-  // Otherwise the person's Linear keeps a callback per removed source, each
-  // pointed at a URL that answers 202 and drops the delivery forever.
-  assert.deepEqual(removals, ['linear-webhook-1'])
-  clearBoardSourceAdapters()
+  const app = Fastify()
+  const owner = await prisma.user.create({ data: { displayName: 'Source owner' } })
+  const org = await prisma.organization.create({ data: { name: `Source removal ${randomUUID()}` } })
+  try {
+    await prisma.organizationMember.create({ data: { organizationId: org.id, userId: owner.id } })
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Source project' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Source team' } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
+    await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id, role: 'owner' } })
+    const connection = await prisma.boardSourceConnection.create({ data: {
+      organizationId: org.id, ownerUserId: owner.id, selectedTeamId: team.id,
+      provider: 'linear', externalAccountId: 'linear-user-1', externalTenantId: 'tenant-1',
+    } })
+    const sourceActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
+      tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+    const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: {
+      connectionId: connection.id, organizationId: org.id, teamId: team.id, ownerUserId: owner.id,
+      authorizerOrigin: captureActorAuthorityReference(sourceActor), keyVersion: 'test',
+      accessTokenCiphertext: sealSecret(ENCRYPTION_KEY_RING, 'lin_api_key', 'board-source.credential'),
+    } })
+    await prisma.boardSourceConnection.update({ where: { id: connection.id },
+      data: { currentAuthorityEpochId: epoch.id } })
+    const source = await prisma.boardSource.create({ data: {
+      organizationId: org.id, projectId: project.id, connectionId: connection.id, provider: 'linear',
+      name: 'Source', container: { teamId: 'team-1' }, containerKey: 'team-1',
+      createdByUserId: owner.id, webhookExternalId: 'linear-webhook-1',
+    } })
+    clearBoardSourceAdapters()
+    registerBoardSourceAdapter('linear', () => stubAdapter(removals))
+    const authority = createLocalHumanAuthorityFixture(prisma)
+    registerBoardSourceRoutes(app, {
+      prisma, ...authority, encryptionKeyRing: ENCRYPTION_KEY_RING,
+      requireActorContext: authority.install(app, () => sourceActor),
+      requireProjectModifier: async () => true, isProjectAccessibleToActor: async () => true,
+    } as unknown as RouteDeps)
+    const response = await app.inject({ method: 'DELETE', url: `/api/v1/tasks/projects/${project.id}/sources/${source.id}` })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(removals, ['linear-webhook-1'])
+  } finally {
+    await app.close()
+    clearBoardSourceAdapters()
+    await prisma.organization.deleteMany({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: owner.id } })
+    await prisma.$disconnect()
+  }
 })
 
 test('a source that never registered one is removed without dialling the provider', async () => {
@@ -284,7 +327,7 @@ test('a source that never registered one is removed without dialling the provide
   const app = await buildApp({ removals, rows: [sourceRow({ webhookExternalId: null })] })
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/projects/${projectId}/sources/${sourceId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(removals, [])
@@ -355,7 +398,7 @@ test('attaching somebody else\'s connection is refused before the connection is 
 
   const response = await app.inject({
     method: 'POST',
-    url: `/api/projects/${projectId}/sources`,
+    url: `/api/v1/tasks/projects/${projectId}/sources`,
     payload: { connectionId, container: { teamId: 'team-1' } },
   })
   assert.equal(response.statusCode, 403, response.body)

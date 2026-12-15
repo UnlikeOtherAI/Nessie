@@ -1,0 +1,76 @@
+import { selectedTeamIdOf } from '@nessie/db'
+import { getExecutorForManagement } from '@nessie/executor-manage'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { DevEnvironmentCreateSchema, DevEnvironmentUpdateSchema, DevEnvironmentSchema,
+  DevEnvironmentsResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
+import { createApiResponse, sendApiError } from '../lib/api.js'
+import { changeEnvironment, devEnvironments, presentEnvironment, DevAccessError } from '../services/dev-environments.js'
+import type { RouteDeps } from './types.js'
+
+export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { prisma, requireActorContext, requireUserActor } = deps
+  const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
+  const viewerFor = async (actor: AuthorizedActionContext) => {
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const admission = await consumeActorHumanAuthority(prisma, actor)
+    if (admission?.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
+      && !admission.entitlements.teamIds.includes(teamId))) return null
+    return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+      uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
+  }
+
+  app.get('/api/v1/executors/dev/environments', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const viewer = await viewerFor(actor)
+    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', 'Team access is required.')
+    return createApiResponse(DevEnvironmentsResponseSchema.parse(await devEnvironments(prisma, resolver, viewer)))
+  })
+
+  const mutate = async (actor: AuthorizedActionContext, reply: FastifyReply,
+    change: Parameters<typeof changeEnvironment>[2]) => {
+    const viewer = await viewerFor(actor)
+    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', 'Team access is required.')
+    if (change.action !== 'delete' && change.machineId
+      && !await getExecutorForManagement(prisma, actor, change.machineId)) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Computer not found.')
+    }
+    try {
+      const row = await prisma.$transaction(tx => changeEnvironment(tx, viewer, change))
+      if (!row) return reply.code(204).send()
+      return createApiResponse(DevEnvironmentSchema.parse(await presentEnvironment(prisma, resolver, row, viewer)))
+    } catch (error) {
+      if (!(error instanceof DevAccessError)) throw error
+      return sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 409, error.code,
+        error.code === 'NOT_FOUND'
+          ? 'Environment or computer not found.' : 'The connection cannot be changed in its current state.')
+    }
+  }
+
+  app.post('/api/v1/executors/dev/environments', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const input = DevEnvironmentCreateSchema.safeParse(request.body)
+    if (!input.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid environment.')
+    return mutate(actor, reply, { action: 'create', ...input.data })
+  })
+  const params = z.object({ id: z.string().uuid() })
+  app.patch('/api/v1/executors/dev/environments/:id', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const path = params.safeParse(request.params)
+    const body = DevEnvironmentUpdateSchema.safeParse(request.body)
+    if (!path.success || !body.success) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid environment.')
+    return mutate(actor, reply, { action: 'update', ...path.data, ...body.data })
+  })
+  app.delete('/api/v1/executors/dev/environments/:id', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const path = params.safeParse(request.params)
+    if (!path.success) return sendApiError(reply, 404, 'NOT_FOUND', 'Environment not found.')
+    return mutate(actor, reply, { action: 'delete', ...path.data })
+  })
+}

@@ -51,3 +51,9 @@ test('a tool this dispatcher does not own is still passed on', async () => {
 
   assert.equal(result, null)
 })
+
+test('outside local mode every filesystem builtin is unusable, decided without a registry read', async () => {
+  const { unusableFilesystemBuiltinIds } = await import('./sandboxed-tool-dispatch.js')
+  const ids = await unusableFilesystemBuiltinIds(prisma, 'org')
+  assert.deepEqual([...ids].sort(), ['file_glob', 'file_read', 'file_write'])
+})

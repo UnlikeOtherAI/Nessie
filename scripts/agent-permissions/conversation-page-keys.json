@@ -1,0 +1,8 @@
+[
+  ["01.06", "worker", "human-invoker", "read-source-page", "read", "channel"],
+  ["16.05", "worker-steer", "inherited-run", "read-source-page", "read", "origin-conversation"],
+  ["18.02", "http-voice-handoff", "voice-session-owner", "read-source-page", "read", "origin-conversation"],
+  ["01.02", "http", "human-invoker", "read-source-page", "read", "reply-thread"],
+  ["01.07", "worker", "human-invoker", "read-source-page", "read", "channel"],
+  ["01.07", "mcp", "human-invoker", "read-source-page", "read", "channel"]
+]

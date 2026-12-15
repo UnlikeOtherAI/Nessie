@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import { buildAgentEntitlementWhere } from '@nessie/team-admin'
 import { ExecutorError, EXECUTOR_ERROR_CODES, getExecutorForManagement } from '@nessie/executor-manage'
 import {
@@ -31,6 +32,7 @@ export const listExecutorAgentAccess = async (
     AND: [
       buildAgentEntitlementWhere({
         organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, includeSystemManaged: true,
+        teamId: selectedTeamIdOf(actor.tenant),
         includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
       }),
       candidates ? { NOT: linked } : linked,
@@ -56,7 +58,8 @@ export const listExecutorAgentAccess = async (
         id: true, name: true, visibility: true, createdAt: true,
         executorPrivateAssignments: { where: { executorId, principalKind: 'agent' }, select: { id: true } },
         executorOperationGrants: {
-          where: { executorId, state: 'allowed', operationKey: { in: [...IMPLEMENTED_EXECUTOR_OPERATION_KEYS] } },
+          where: { executorId, state: 'allowed',
+            operationKey: { in: [...IMPLEMENTED_EXECUTOR_OPERATION_KEYS, 'dev.manage'] } },
           orderBy: { operationKey: 'asc' }, select: { operationKey: true },
         },
       },
@@ -66,7 +69,9 @@ export const listExecutorAgentAccess = async (
   return { meta: page.meta, data: page.data.map((agent) => ({
     agentId: agent.id, name: agent.name, visibility: agent.visibility,
     assigned: managed.executor.scope.kind === 'private' && agent.executorPrivateAssignments.length > 0,
-    allowedOperationKeys: agent.executorOperationGrants.map((grant) =>
+    manageDevWork: agent.executorOperationGrants.some(grant => grant.operationKey === 'dev.manage'),
+    allowedOperationKeys: agent.executorOperationGrants.filter(grant => grant.operationKey !== 'dev.manage')
+      .map((grant) =>
       grant.operationKey as ExecutorAgentAccessRecord['allowedOperationKeys'][number]),
   })) }
 }

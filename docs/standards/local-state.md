@@ -60,6 +60,16 @@ configuring one's way out did not work either.
   path. `NESSIE_STORAGE_LOCAL_PATH` overrides it. Local mode only: filesystem
   storage is a local-only capability and every other mode runs object storage.
 
+## Recovering uploads from an older local launcher
+
+The local launcher uses the configured storage provider. Its filesystem default
+is the same shared directory as the API. On startup it copies any missing files
+from this checkout’s old `.nessie/storage`. Before retiring another old checkout,
+run `nessie local recover-uploads <old-checkout>/.nessie/storage` with the
+destination install’s storage configuration. Existing identical files are safe
+to retry. A conflicting file stops recovery and leaves both copies available.
+Local reset preserves uploaded files and old database directories.
+
 ## Moving an existing install
 
 One time, per machine. A container created before this change still carries its

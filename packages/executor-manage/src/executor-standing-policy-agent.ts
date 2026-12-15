@@ -12,7 +12,7 @@ import { suspendStandingPolicyInTransaction, type StandingPolicyActor } from './
  * agent is what drives the author's machines — so its definition is part of
  * what the author agreed to. The digest covers its written instructions (the
  * system prompt, its role, and the published versions of its core documents),
- * how it thinks (provider, model, subscription, local binding, routing,
+ * how it thinks (tier, provider, model, subscription, local binding, routing,
  * execution and delegation modes), its tool policy with every explicit grant,
  * and its connector grants. The provider and model are kept beside the digest
  * for the card to show.
@@ -28,7 +28,7 @@ type Client = PrismaClient | Prisma.TransactionClient
 
 const AGENT_SELECT = {
   delegationMode: true, executionMode: true, localInferenceBindingId: true, model: true, modelSubscriptionId: true,
-  provider: true, role: true, routingProfileId: true, systemPrompt: true, toolPolicy: true,
+  modelTier: true, provider: true, role: true, routingProfileId: true, systemPrompt: true, toolPolicy: true,
   coreDocuments: { select: { page: { select: { publishedVersionId: true } }, role: true } },
 } as const
 

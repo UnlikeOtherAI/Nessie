@@ -1,3 +1,6 @@
+import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
+import { dispatchBoardResearch } from './board-research-dispatch.js'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -14,7 +17,8 @@ import {
   type TicketTriggerEventType,
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards, resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockTriggerLaunchRevision } from '@nessie/db'
+import { lockBoardResearchAgent, resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -27,6 +31,7 @@ import {
   settleTicketDelivery,
   type DeliveryBase,
   type SeamAct,
+  type SettleClaim,
   type SettledDecision,
 } from './ticket-trigger-settle.js'
 import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js'
@@ -46,6 +51,7 @@ import type { RetryContext } from './trigger-run.js'
  */
 
 export type TicketDispatchOptions = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   seam?: TicketWorkSeam
   /** A retry of one failed delivery: only its trigger, reusing its row. */
   retry?: RetryContext & { triggerId: string }
@@ -59,6 +65,7 @@ type LoadedEvent = {
   /** The author a `session` or `token` origin names: the member. */
   by: string | null
   boardId: string | null
+  requestedTriggerId: string | null
   task: { id: string; projectId: string }
 }
 
@@ -83,7 +90,7 @@ const readEvent = async (
         select: {
           id: true, organizationId: true, projectId: true, boardId: true,
           // An epic starts no work (`epic_ticket`); its type as it stands now.
-          type: { select: { role: true } },
+          typeId: true, assigneeAgentId: true,
         },
       },
     },
@@ -116,13 +123,21 @@ const readEvent = async (
   } else {
     boardId = (await resolveTaskHomeBoard(prisma, row.task))?.id ?? null
   }
+  const request = row.payload as { triggerId?: unknown; assigneeAgentId?: string } | null
+  const requestedTriggerId = row.eventType === 'work_start_requested' && typeof request?.triggerId === 'string'
+    ? request.triggerId : null
+  if (row.eventType === 'work_start_requested' && !requestedTriggerId) return null
   return {
+    requestedTriggerId,
     id: row.id,
     eventType: row.eventType,
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
-      ticketIsEpic: row.task.type?.role === 'epic',
+      ticketTypeId: row.task.typeId,
+      assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
+        ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
+        : row.task.assigneeAgentId,
     },
     by: authorship.success ? authorship.data.by ?? null : null,
     boardId,
@@ -185,6 +200,9 @@ const settle = (
     event: LoadedEvent
     decision: SettledDecision
     act?: SeamAct
+    claim?: SettleClaim
+    launchRevision?: string
+    preparationError?: unknown
     retry?: RetryContext
   },
 ): Promise<void> => settleTicketDelivery(prisma, {
@@ -192,6 +210,9 @@ const settle = (
   dedupeKey: `ticket:${input.triggerId}:${input.event.id}`,
   base: deliveryBase(input.event),
   decision: input.decision,
+  preparationError: input.preparationError,
+  launchRevision: input.launchRevision,
+  ...(input.claim ? { claim: input.claim } : {}),
   ...(input.act ? { act: input.act } : {}),
   ...(input.retry ? { retry: input.retry } : {}),
 })
@@ -233,7 +254,7 @@ const settleStaleRetry = async (
 ): Promise<void> => {
   if (!retry?.reuseDeliveryId) return
   await prisma.agentTriggerDelivery.updateMany({
-    where: { id: retry.reuseDeliveryId, status: 'failed' },
+    where: { id: retry.reuseDeliveryId, status: 'failed', nextRetryAt: retry.retryLeaseUntil },
     data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
   })
 }
@@ -248,6 +269,11 @@ export const dispatchTicketEvent = async (
     ? await prisma.agentTrigger.findMany({
         where: {
           type: 'ticket_changed',
+          retiredAt: null,
+          AND: [
+            { OR: [{ ticketEventsAfter: null }, { ticketEventsAfter: { lt: event.createdAt } }] },
+            ...(event.requestedTriggerId ? [{ id: event.requestedTriggerId }] : []),
+          ],
           enabled: true,
           status: 'active',
           agent: { organizationId: job.organizationId },
@@ -257,7 +283,9 @@ export const dispatchTicketEvent = async (
             { ticketWork: { some: { taskId: event.task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
           ],
         },
-        select: { id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true },
+        select: {
+          id: true, agentId: true, config: true, targetChannelId: true, scopeBoardId: true, launchRevision: true,
+        },
         orderBy: { createdAt: 'asc' },
       })
     : []
@@ -266,17 +294,8 @@ export const dispatchTicketEvent = async (
     return
   }
 
-  // Asked once per event, and only of a person's own session: whether its
-  // author can edit the board now, when the dispatcher decides.
-  const authorCanEditBoard = event.facts.origin.kind === 'session' && event.by !== null
-    && await canMemberEditProjectBoards(prisma, {
-      organizationId: job.organizationId,
-      userId: event.by,
-      projectId: event.task.projectId,
-    })
-  const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
   const columnsByBoard = new Map<string, { id: string; category: ColumnCategory }[]>()
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const retry = options.retry ? { retry: options.retry } : {}
 
   for (const row of triggers) {
@@ -300,24 +319,48 @@ export const dispatchTicketEvent = async (
       columns = await prisma.boardColumn.findMany({ where: { boardId }, select: { id: true, category: true } })
       columnsByBoard.set(boardId, columns)
     }
-    const decision = decideTicketTrigger(
-      facts,
-      { agentId: row.agentId, config: config.data, columns },
-      await readWork(prisma, row.id, event),
-    )
-    if (decision.kind === 'ignore') {
+    const work = await readWork(prisma, row.id, event)
+    if (config.data.boardResearch && !work && !event.requestedTriggerId) {
+      await dispatchBoardResearch(prisma, { organizationId: job.organizationId, triggerId: row.id },
+        options.humanAuthorityAdmission)
+      continue
+    }
+    let trigger: TicketWorkTrigger = { id: row.id, agentId: row.agentId, organizationId: job.organizationId,
+      targetChannelId: row.targetChannelId, config: config.data }
+    if (seam.prepare) trigger = await seam.prepare({ trigger, ...(work ? { workId: work.id } : {}) })
+    let authorCanEditBoard = false
+    if (!trigger.ownerPreparationError && event.facts.origin.kind === 'session' && event.by) {
+      try {
+        authorCanEditBoard = (await resolveTicketAuthorizerPerson(prisma, { organizationId: job.organizationId,
+          projectId: event.task.projectId, userId: event.by,
+          ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople })).editor
+      } catch (error) { trigger = { ...trigger, ownerPreparationError: error } }
+    }
+    const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
+    const evaluated = decideTicketTrigger(facts, { agentId: row.agentId, config: config.data, columns }, work)
+    if (evaluated.kind === 'ignore' && !trigger.ownerPreparationError) {
+      const unchanged = await prisma.agentTrigger.findFirst({
+        where: { id: row.id, launchRevision: row.launchRevision }, select: { id: true },
+      })
+      if (!unchanged) throw new QueueRetryAfterError('The ticket rule changed during dispatch.', 1_000)
       await settleStaleRetry(prisma, options.retry)
       continue
     }
-    const trigger: TicketWorkTrigger = {
-      id: row.id,
-      agentId: row.agentId,
-      organizationId: job.organizationId,
-      targetChannelId: row.targetChannelId,
-      config: config.data,
-    }
+    const decision: SettledDecision = evaluated.kind === 'ignore'
+      ? { kind: 'skip', source: 'follow', reason: 'no_longer_applies' } : evaluated
     const act = seamCall(seam, decision, trigger, event)
-    await settle(prisma, { triggerId: row.id, event, decision, ...(act ? { act } : {}), ...retry })
+    await settle(prisma, { triggerId: row.id, event, decision, launchRevision: row.launchRevision,
+      preparationError: trigger.ownerPreparationError,
+      claim: async (tx) => {
+        await lockBoardResearchAgent(tx, trigger.agentId)
+        await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
+        if (!options.retry?.reuseDeliveryId) return true
+        return Boolean(await tx.agentTriggerDelivery.findFirst({
+          where: { id: options.retry.reuseDeliveryId, launchRevision: row.launchRevision, status: 'failed' },
+          select: { id: true },
+        }))
+      },
+      ...(act ? { act } : {}), ...retry })
   }
 }
 
@@ -333,20 +376,22 @@ export const reattemptTicketTriggerDelivery = async (
     payload: unknown
     retryCount: number
     reuseDeliveryId: string
+    retryLeaseUntil?: Date
     triggerId: string
   },
-  options: Pick<TicketDispatchOptions, 'seam'> = {},
+  options: Pick<TicketDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {
-    await prisma.agentTriggerDelivery.update({
-      where: { id: input.reuseDeliveryId },
+    await prisma.agentTriggerDelivery.updateMany({
+      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
       data: { nextRetryAt: null },
     })
     return
   }
   const retry = {
     reuseDeliveryId: input.reuseDeliveryId,
+    retryLeaseUntil: input.retryLeaseUntil,
     retryCount: input.retryCount,
     triggerId: input.triggerId,
   }

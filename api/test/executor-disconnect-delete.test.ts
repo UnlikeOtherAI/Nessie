@@ -12,21 +12,21 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 /** Prepares a lifecycle change and confirms it the way the admin does: token only, no password. */
 const applyLifecycle = async (app: FastifyInstance, executorId: string, action: 'revoke' | 'remove') => {
   const prepared = await app.inject({
-    method: 'POST', url: '/api/executor-access-changes',
+    method: 'POST', url: '/api/v1/executors/executor-access-changes',
     payload: { executorId, change: { kind: 'lifecycle', action } },
   })
   assert.equal(prepared.statusCode, 200, prepared.body)
   const { accessChangeId, confirmationToken, requiresFreshVerification } = prepared.json().data
   assert.equal(requiresFreshVerification, false, `${action} must not ask for a fresh identity check`)
   const confirmed = await app.inject({
-    method: 'POST', url: `/api/executor-access-changes/${accessChangeId}/confirm`,
+    method: 'POST', url: `/api/v1/executors/executor-access-changes/${accessChangeId}/confirm`,
     payload: { confirmationToken },
   })
   assert.equal(confirmed.statusCode, 200, confirmed.body)
 }
 
 const listedIds = async (app: FastifyInstance): Promise<string[]> => {
-  const listed = await app.inject({ method: 'GET', url: '/api/executors' })
+  const listed = await app.inject({ method: 'GET', url: '/api/v1/executors' })
   assert.equal(listed.statusCode, 200, listed.body)
   return (listed.json().data as { id: string }[]).map((executor) => executor.id)
 }
@@ -35,24 +35,30 @@ dbTest('an account without a password disconnects an executor, then deletes it f
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const teamId = randomUUID()
   const pairedId = randomUUID()
   const pendingId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor delete test' } })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: project.id, name: 'Machine team' } })
     // An SSO account: no password hash, so no fresh factor can be checked.
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Owner' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
     await prisma.executor.createMany({ data: [
-      { id: pairedId, organizationId, label: 'Studio Mac', scopeKind: 'organization', pairingOwnerUserId: userId, status: 'offline' },
-      { id: pendingId, organizationId, label: 'Never paired', scopeKind: 'organization', pairingOwnerUserId: userId },
+      { id: pairedId, organizationId, pairingTeamId: teamId, label: 'Studio Mac',
+        scopeKind: 'organization', pairingOwnerUserId: userId, status: 'offline' },
+      { id: pendingId, organizationId, pairingTeamId: teamId, label: 'Never paired',
+        scopeKind: 'organization', pairingOwnerUserId: userId },
     ] })
 
     await applyLifecycle(app, pairedId, 'revoke')
@@ -66,11 +72,11 @@ dbTest('an account without a password disconnects an executor, then deletes it f
     assert.equal(removed.status, 'revoked')
     assert.ok(removed.removedAt, 'the row is kept for history and marked removed')
     assert.deepEqual(await listedIds(app), [pendingId])
-    for (const url of [`/api/executors/${pairedId}`, `/api/executors/${pairedId}/access`]) {
+    for (const url of [`/api/v1/executors/${pairedId}`, `/api/v1/executors/${pairedId}/access`]) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)
     }
     const again = await app.inject({
-      method: 'POST', url: '/api/executor-access-changes',
+      method: 'POST', url: '/api/v1/executors/executor-access-changes',
       payload: { executorId: pairedId, change: { kind: 'lifecycle', action: 'remove' } },
     })
     assert.equal(again.statusCode, 404, 'a deleted executor accepts no further change')

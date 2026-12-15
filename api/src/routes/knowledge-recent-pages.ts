@@ -22,9 +22,9 @@ export const registerKnowledgeRecentPagesRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { requireActorContext, isProjectAccessibleToActor } = deps
-  const { provider, buildViewer, buildDisclosureViewer, filterReadablePages } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, buildDisclosureViewer } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/recent-pages', async (request, reply) => {
+  app.get('/api/v1/knowledge/recent-pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeRecentPagesQuerySchema, request.query, reply, 'query')
@@ -51,14 +51,18 @@ export const registerKnowledgeRecentPagesRoutes = (
       limit: query.limit,
       viewer,
     })
-    // The provider's compact recency projection has only title metadata. Load
-    // the bounded result set through the shared version reader before exposing
-    // those titles; space membership alone is not sufficient for a
-    // private-derived version.
-    const pages = (await Promise.all(data.map((row) =>
-      provider.getPage(actorContext.tenant.organizationId, row.id))))
-      .filter((page): page is NonNullable<typeof page> => page !== null)
-    const readable = new Set((await filterReadablePages(viewer, pages)).map((page) => page.id))
+    if (data.length === 0) return createApiResponse([])
+    // The provider's compact recency projection has only title metadata. Verify
+    // the bounded result set in one batched summary read (without hydrating full
+    // page bodies) so private-derived versions stay withheld.
+    const summaries = await provider.listPageSummaries({
+      organizationId: actorContext.tenant.organizationId,
+      pageIds: data.map((row) => row.id),
+      disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
+      publishedProjection: false,
+      includeRowFacts: false,
+    })
+    const readable = new Set(summaries.map((page) => page.id))
     return createApiResponse(data.filter((row) => readable.has(row.id)))
   })
 }

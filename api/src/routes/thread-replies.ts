@@ -1,4 +1,6 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { followReplyThread, unfollowReplyThread } from '@nessie/runtime'
 import { SetMessageThreadFollowBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
@@ -8,28 +10,31 @@ import {
   messageInclude,
 } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
+import { registerReferenceListRoutes } from './reference-list.js'
 import type { RouteDeps } from './types.js'
 
 // Message-level reply threads (#233): single-message read (with the viewer's
 // follow state) and explicit follow/unfollow of a reply thread.
 export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerReferenceListRoutes(app, deps)
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/messages/:messageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -61,8 +66,12 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse({
       message: ThreadMessageRecordSchema.parse(
         await mapMessageRecordWithAttachments(prisma, message, {
+          signedThreadRead: request.authenticatedWith === 'session',
+          sourceActor: actorContext,
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
+          personDisplays: deps.personDisplays,
+      teamId: actorContext.tenant.teamId ?? null,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }),
@@ -71,7 +80,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     })
   })
 
-  app.put('/api/threads/:threadId/messages/:messageId/follow', async (request, reply) => {
+  app.put('/api/v1/messaging/threads/:threadId/messages/:messageId/follow', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -82,15 +91,16 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const { threadId, messageId } = routeParams(request.params, 'threadId', 'messageId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

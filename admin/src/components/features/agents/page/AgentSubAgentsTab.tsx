@@ -1,29 +1,27 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { AgentSpecialistEdge } from '@nessie/schemas'
 import { useRemoveSpecialist, useSpecialistTeam } from '../../../../facades/specialist-teams/hooks'
 import { useOutcomeJobForRun, useOutcomeJobGraph } from '../../../../facades/outcome-jobs/hooks'
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { agentStatusSentence, runStatusSentence } from '../../../../lib/status-sentences'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
+import { runStatusSentence } from '../../../../lib/status-sentences'
+import { Button } from '../../../primitives/Button'
+import { ConfirmMutationDialog } from '../../../shared/ConfirmMutationDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../../shared/SpecialistTeamDiagram'
+import { ReadyMadeSubAgents } from './ReadyMadeSubAgents'
 import { SpecialistRelationshipEditor } from './SpecialistRelationshipEditor'
 import { SpecialistJobRuns } from './SpecialistJobRuns'
+import { SubAgentRelationshipList } from './SubAgentRelationshipList'
 import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
 export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
   const { t, i18n } = useTranslation('specialistTeams')
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams, patchParams] = useSearchParamPatch()
   const rootRunId = searchParams.get('job') ?? ''
-  const setRootRunId = (nextRunId: string) => setSearchParams((current) => {
-    const next = new URLSearchParams(current)
-    if (nextRunId) next.set('job', nextRunId)
-    else next.delete('job')
-    return next
-  })
+  const setRootRunId = (nextRunId: string) => patchParams({ job: nextRunId || null }, { replace: false })
   const query = useSpecialistTeam(agentId, rootRunId ? { rootRunId } : undefined, !jobOnly)
   const outcomeQuery = useOutcomeJobForRun(rootRunId)
   const selectedOutcome = outcomeQuery.data?.[0]
@@ -35,6 +33,8 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   const remove = useRemoveSpecialist()
   const graph = displayedQuery.data
   const edge = editing && editing !== 'new' ? editing : undefined
+  // A team of one is the first-time view: the explanation and the first step.
+  const firstTime = graph ? graph.edges.every((relation) => relation.temporary) : false
   if (jobOnly && !rootRunId) return <PageBody><Section title={t('title')}
     description={t('outcome.jobOnlyHint')}>{null}</Section></PageBody>
   if (jobOnly && outcomeQuery.isSuccess && !outcomeJobId) {
@@ -42,9 +42,8 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   }
   return (
     <PageBody>
-      <Section title={t('title')} description={t('description')} actions={graph?.canEdit ? (
-        <button className="admin-button admin-button-primary admin-button-compact" type="button"
-          onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
+      <Section title={t('title')} description={t('description')} actions={graph?.canEdit && !firstTime ? (
+        <Button compact onClick={() => setEditing('new')} variant="secondary">{t('addSpecialist')}</Button>
       ) : undefined}>
         <QueryState query={displayedQuery} loadingLabel={t('loading')} errorLabel={t('unavailable')}>
           {() => graph ? (
@@ -66,7 +65,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                   </select>
                 </label>
               ) : null}
-              <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} />
+              {/* A team of one has nothing to draw. */}
+              {graph.edges.length > 0 || graph.rootRunId
+                ? <SpecialistTeamDiagram graph={graph} key={`${agentId}-${rootRunId}`} /> : null}
               {graph.rootRunId ? (
                 <>
                   {outcomeQuery.data?.[0] ? <OutcomeJobDetails id={outcomeQuery.data[0].id} showGraph={false} /> : null}
@@ -74,50 +75,30 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                 </>
               ) : null}
               {graph.truncated ? <p className="text-sm text-[color:var(--tx2)]">{t('truncated')}</p> : null}
-              {graph.edges.filter((relation) => !relation.temporary).length === 0 ? (
-                <p className="text-sm text-[color:var(--tx2)]">{t('empty')}</p>
+              {firstTime ? (
+                <div className="grid max-w-2xl gap-4">
+                  <p className="text-sm text-[color:var(--tx2)]">{t('empty')}</p>
+                  {/* The first step, where the person is: one press adds a ready-made one. */}
+                  {graph.canEdit && !graph.rootRunId ? (
+                    <>
+                      <ReadyMadeSubAgents coordinatorAgentId={agentId} />
+                      <div>
+                        <Button compact onClick={() => setEditing('new')} variant="secondary">
+                          {t('useExisting')}
+                        </Button>
+                      </div>
+                    </>
+                  ) : null}
+                </div>
               ) : (
-                <ul className="divide-y divide-[color:var(--sep)]" data-testid="specialist-relationships">
-                  {graph.edges.filter((relation) => !relation.temporary).map((relation) => {
-                    const coordinator = graph.nodes.find((node) => node.agentId === relation.coordinatorAgentId)
-                    const specialist = graph.nodes.find((node) => node.agentId === relation.specialistAgentId)
-                    if (!coordinator || !specialist) return null
-                    return (
-                      <li className="flex flex-wrap items-start justify-between gap-3 py-4" key={relation.id}>
-                        <div className="grid min-w-0 flex-1 gap-1 text-sm">
-                          <div className="flex flex-wrap items-center gap-1 font-medium">
-                            <Link className="text-[color:var(--lnk)] hover:underline"
-                              to={`/admin/agents/${coordinator.agentId}?tab=sub-agents`}>{coordinator.name}</Link>
-                            <span aria-label={t('assignsTo')}>→</span>
-                            <Link className="text-[color:var(--lnk)] hover:underline"
-                              to={`/admin/agents/${specialist.agentId}?tab=sub-agents`}>{specialist.name}</Link>
-                          </div>
-                          <p className="break-words text-[color:var(--tx2)]">{relation.purpose}</p>
-                          <p className="text-xs text-[color:var(--tx2)]">
-                            {specialist.model ?? t('deploymentModel')}{' · '}
-                            {relation.enabled
-                              ? graph.assignments.some((item) => item.agentId === specialist.agentId)
-                                ? t('inSelectedJob') : agentStatusSentence(specialist.status).sentence
-                              : t('disabled')}
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          {relation.canEdit ? (
-                            <button className="admin-button admin-button-secondary admin-button-compact"
-                              type="button" onClick={() => setEditing(relation)}>{t('edit')}</button>
-                          ) : null}
-                          {relation.canRemove ? (
-                            <button className="admin-button admin-button-secondary admin-button-compact"
-                              type="button" onClick={() => setRemoving(relation)}>{t('remove')}</button>
-                          ) : null}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <SubAgentRelationshipList agentId={agentId} graph={graph}
+                  onEdit={setEditing} onRemove={setRemoving} />
               )}
-              <Link className="text-sm text-[color:var(--lnk)] hover:underline"
-                to={`/admin/agents/${agentId}?tab=activity`}>{t('temporaryHistory')}</Link>
+              {/* Helpers are started for one job, so there are none to see before the first job. */}
+              {graph.jobs.length > 0 ? (
+                <Link className="text-sm text-[color:var(--lnk)] underline"
+                  to={`/admin/agents/${agentId}?tab=activity`}>{t('temporaryHistory')}</Link>
+              ) : null}
             </>
           ) : null}
         </QueryState>
@@ -127,16 +108,17 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
         {...(edge && graph?.nodes.find((node) => node.agentId === edge.specialistAgentId)
           ? { target: graph.nodes.find((node) => node.agentId === edge.specialistAgentId)! } : {})}
         onClose={() => setEditing(null)} /> : null}
-      <ConfirmDialog open={Boolean(removing)} title={t('removeTitle')} body={<>
-        <p>{t('removeDescription')}</p>
-        {remove.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
-          {formErrorMessage(remove.error, t('removeFailed'))}
-        </p> : null}
-      </>}
-        cancelLabel={t('cancel')} confirmLabel={t('remove')} destructive pending={remove.isPending}
-        onCancel={() => setRemoving(null)} onConfirm={() => {
-          if (removing) remove.mutate(removing, { onSuccess: () => setRemoving(null) })
-        }} />
+      <ConfirmMutationDialog
+        body={<p>{t('removeDescription')}</p>}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('remove')}
+        errorFallback={t('removeFailed')}
+        mutation={remove}
+        onClose={() => setRemoving(null)}
+        open={Boolean(removing)}
+        title={t('removeTitle')}
+        variables={removing}
+      />
     </PageBody>
   )
 }

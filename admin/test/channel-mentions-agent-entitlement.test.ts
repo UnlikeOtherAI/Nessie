@@ -7,7 +7,7 @@ import type { AgentRecord } from '../src/lib/api-client'
 import {
   buildAgentMentionEntities,
   buildPersonalAssistantMentionEntities,
-} from '../src/pages/channels/useChannelMentions.js'
+} from '../src/components/features/channels/workspace/useChannelMentions.js'
 
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
@@ -88,10 +88,12 @@ test('a PA mention picker projects its name but inserts the public structured ad
 })
 
 test('an agent mention opens its direct-message conversation rather than the agent designer', () => {
-  const source = readSource('../src/pages/channels/useChannelMentions.tsx')
+  const source = readSource('../src/components/features/channels/workspace/useChannelMentions.tsx')
 
   assert.match(source, /useNavigateToAgentDm/)
-  assert.match(source, /navigateToAgentDm\(entity\.id\)/)
-  assert.match(source, /title=\{t\('channels\.messageRecipient', \{ recipient: entity\.name \}\)\}/)
-  assert.doesNotMatch(source, /to=\{`\/agents\/designer\/\$\{entity\.id\}`\}/)
+  const userBranch = /if \(target\.kind === 'user'\) navigateToDm\(target\.id\)/
+  const agentBranch = /else navigateToAgentDm\(target\.id\)/
+  assert.match(source, new RegExp(userBranch.source + '\\s+' + agentBranch.source))
+  assert.match(source, /t\('channels\.messageRecipient', \{ recipient: target\.name \}\)/)
+  assert.doesNotMatch(source, /\/agents\/designer\//)
 })

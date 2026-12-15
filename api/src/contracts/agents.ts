@@ -1,9 +1,14 @@
 import {
+  advertisingOperation,
   AgentAvatarBackgroundColorSchema,
+  AgentAvatarStyleSchema,
   AgentEffortSchema,
+  AgentContextStrategySchema,
   AgentIdSchema,
+  AgentModelTierSchema,
+  StoredAgentThinkingSchema,
   AgentRecordSchema,
-  AgentRunLimitsSchema,
+  RunCreditLimitSchema,
   AgentSpeakingStyleSchema,
   AgentVisibilitySchema,
   ChannelIdSchema,
@@ -14,6 +19,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { PrepareLocalInferenceBindingBodySchema } from './local-inference.js'
 import { ThreadRecordSchema } from './messaging.js'
 import { NonEmptyStringSchema } from './shared.js'
 import { ChannelRecordSchema } from './team.js'
@@ -25,9 +31,8 @@ export { AgentModelOptionSchema } from '@nessie/schemas'
 export { type AgentRecord } from '@nessie/schemas'
 export { AgentRecordSchema }
 
-// `runLimits` is an ordinary agent-edit field (existing authorization, not a
-// protected tool-policy key): omit it to leave the stored value untouched, send
-// an object to replace it, send `null` to clear every explicit limit.
+// Customer agent edits expose only a UOA-enforced credit cap. Technical run
+// limits remain private worker controls and are rejected from this contract.
 //
 // `routingProfileId` is deliberately absent. `Agent.routingProfileId` is a
 // server/bootstrap-only column (docs/plans/2026-09-02-agent-designer-global-agent.md
@@ -38,6 +43,7 @@ export { AgentRecordSchema }
 // agent is a control-plane capability that does not exist yet; when it ships it
 // arrives with its own authorized write path, not as a silently dropped field.
 export const CreateAgentBodySchema = z.object({
+  executorModelSelection: PrepareLocalInferenceBindingBodySchema.optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema.optional(),
@@ -45,6 +51,15 @@ export const CreateAgentBodySchema = z.object({
   // Spawned-worker lineage controls document access and is server-owned.
   parentAgentId: z.never().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
+  /** A tier of the organisation's models; sent without `provider`/`model`. */
+  modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the level, relative to its Standard: `quick`, `deep`, or null
+   * for Standard. Only with a level; refused when the level does not offer it
+   * (`AGENT_THINKING_UNAVAILABLE`).
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
+  /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),
   /**
@@ -54,7 +69,8 @@ export const CreateAgentBodySchema = z.object({
    */
   modelSubscriptionId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  contextStrategy: AgentContextStrategySchema.optional(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   visibility: AgentVisibilitySchema.optional(),
   todosEnabled: z.boolean().optional(),
   // The voice a call is spoken in, and how the agent talks in every surface.
@@ -62,6 +78,13 @@ export const CreateAgentBodySchema = z.object({
   // which is a choice a person can make and `undefined` cannot express.
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
+}).strict().superRefine((input, context) => {
+  if (!input.executorModelSelection) return
+  if (input.visibility !== 'private' || input.provider !== undefined || input.model !== undefined
+    || input.modelSubscriptionId != null || input.modelTier !== undefined || input.thinking !== undefined) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['executorModelSelection'],
+      message: 'Executor creation requires a private agent and derives its provider and model from the computer.' })
+  }
 })
 
 export const UpdateAgentBodySchema = z.object({
@@ -69,7 +92,7 @@ export const UpdateAgentBodySchema = z.object({
   /**
    * Reassign stewardship. `null` returns the agent to the unowned pool.
    *
-   * Gated by the route's existing `requireOwner` — deliberately NOT widened to
+   * Gated by the route's existing `requireOrgAdmin` — deliberately NOT widened to
    * let an agent's own steward transfer it, because this endpoint also mutates
    * the system prompt, tool policy and run limits, and one gate cannot serve
    * both without handing every steward those powers too.
@@ -84,6 +107,18 @@ export const UpdateAgentBodySchema = z.object({
   role: NonEmptyStringSchema.optional(),
   systemPrompt: z.string().optional(),
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
+  advertisingToolChanges: z.record(
+    z.string().refine(name => Boolean(advertisingOperation(name))), z.boolean(),
+  ).optional(),
+  /** A tier of the organisation's models; sent without `provider`/`model`. */
+  modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the level, relative to its Standard: `quick`, `deep`, or null
+   * for Standard. Only with a level; refused when the level does not offer it
+   * (`AGENT_THINKING_UNAVAILABLE`).
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
+  /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),
   /**
@@ -95,15 +130,27 @@ export const UpdateAgentBodySchema = z.object({
   /** Inactive consent becomes active only as part of this Designer Save. */
   localInferenceBindingId: z.string().uuid().nullish(),
   effort: AgentEffortSchema.optional(),
-  runLimits: AgentRunLimitsSchema.nullish(),
+  contextStrategy: AgentContextStrategySchema.optional(),
+  defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean().optional(),
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
-})
+  /**
+   * `systemPrompt`/`speakingStyle` edits are autosaves: inside ten quiet
+   * minutes they replace the `AGENTS.md`/`personality.md` version the same
+   * person wrote last. `true` seals that version — what leaving the
+   * Instructions tab sends, with or without a last edit.
+   */
+  instructionsVersion: z.literal(true).optional(),
+}).strict()
+
 
 export const UpdateAgentAvatarBodySchema = z.object({
   avatarAttachmentId: z.string().uuid().nullable(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema.optional(),
+  // Set when confirming a generated preview: the style it was drawn in. A
+  // picture confirmed without one is the person's own upload.
+  avatarStyle: AgentAvatarStyleSchema.optional(),
 })
 
 // The image is stored as a normal private attachment. It becomes visible to
@@ -111,6 +158,7 @@ export const UpdateAgentAvatarBodySchema = z.object({
 export const GeneratedAgentAvatarSchema = z.object({
   avatarAttachmentId: z.string().uuid(),
   avatarBackgroundColor: AgentAvatarBackgroundColorSchema,
+  avatarStyle: AgentAvatarStyleSchema,
 })
 
 // Draft fields are accepted for regeneration so the preview can reflect edits
@@ -123,18 +171,15 @@ export const GenerateAgentAvatarBodySchema = z.object({
   // in a hard hat"). Optional; the prompt writer appends it to the agent's
   // purpose within the fixed safety constraints.
   instructions: z.string().max(1_000).optional(),
+  // One portrait in another style than the team's. Ignored when the
+  // organisation or the team locked the style.
+  style: AgentAvatarStyleSchema.optional(),
 })
 
 export const CreateAgentBindingBodySchema = z.object({
   channelId: ChannelIdSchema,
   /** Original @mention to replay after a successful invitation. */
   triggerMessageId: z.string().uuid().optional(),
-  /**
-   * Accepts that the channel's members inherit whatever this agent's browser
-   * is signed in to. Only consulted when there is something to inherit, and
-   * only after the refusal has named the services.
-   */
-  confirmBrowserSharing: z.boolean().optional(),
 })
 
 // Shared with the admin's saved sidebar reads (`@nessie/schemas`).

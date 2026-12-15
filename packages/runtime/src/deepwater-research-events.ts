@@ -101,9 +101,11 @@ export const enqueueDeepWaterResearchEvent = async (
   const parsed = DeepWaterResearchEventJobPayloadSchema.parse(payload)
   return enqueueQueueJob(db, {
     idempotencyKey: deepWaterResearchEventJobKey(parsed.event.event_id),
-    // One try: the watch reads the run again anyway, so a failed handling is
-    // caught by the backstop rather than repeated.
-    maxAttempts: 1,
+    // Ledger's watch cannot recover progress. Retain the accepted snapshot
+    // through transient database failures and worker restarts. The monotone
+    // register makes a retry safe even after a newer snapshot has arrived.
+    // Turn/outcome reads still have the watch as their durable backstop.
+    maxAttempts: parsed.event.type === 'research.progress' ? 5 : 1,
     payload: parsed,
     topic: DEEP_WATER_RESEARCH_EVENT_TOPIC,
   })

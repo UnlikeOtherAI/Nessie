@@ -72,7 +72,8 @@ const mount = async () => {
       'div',
       null,
       h('div', { 'data-testid': 'indicator', ref: indicatorRef }),
-      h('div', { 'data-testid': 'scroller', ref: scrollerRef }),
+      h('div', { 'data-testid': 'scroller', ref: scrollerRef },
+        h('div', { 'data-testid': 'body' }, h('button', { 'data-testid': 'row' }, 'Open row'))),
     )
   }
 
@@ -137,6 +138,31 @@ test('a pull that never crosses the threshold does not refresh', async () => {
 
     assert.equal(view.refreshCalls(), 0, 'a short pull is a cancel, not a refresh')
     assert.notEqual(view.indicator.dataset.refreshing, 'true')
+  } finally {
+    await view.unmount()
+  }
+})
+
+// Route shells can own a fixed header/footer while their list scrolls inside.
+test('a pull inside a scrolled page body cannot refresh its full-height route shell', async () => {
+  const view = await mount()
+  try {
+    const body = view.scroller.querySelector('[data-testid="body"]') as HTMLElement
+    const row = view.scroller.querySelector('[data-testid="row"]') as HTMLElement
+    body.scrollTop = 120
+    const pull = async () => {
+      await act(async () => {
+        row.dispatchEvent(touch('touchstart', 100))
+        row.dispatchEvent(touch('touchmove', 100 + PULL_THRESHOLD_PX * 2))
+        row.dispatchEvent(touch('touchend', 100 + PULL_THRESHOLD_PX * 2))
+      })
+    }
+    await pull()
+    assert.equal(view.refreshCalls(), 0, 'the list is partway down despite the outer shell being at zero')
+    body.scrollTop = 0
+    await pull()
+    assert.equal(view.refreshCalls(), 1, 'pulling from the top of the same inner list refreshes once')
+    await view.resolveRefresh()
   } finally {
     await view.unmount()
   }

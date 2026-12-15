@@ -18,7 +18,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
  * unread counters, search and the model's own transcript like anything else the
  * agent says — and carries the card in its metadata. Nothing about it is
  * interactive on the server: paging happens in the browser against
- * `POST /api/web-search`, so there is no row to claim and no press to settle.
+ * `POST /api/v1/integrations/web-search`, so there is no row to claim and no press to settle.
  *
  * Mirrors `runCardPostTool`'s write path deliberately: same message creation,
  * same reply bookkeeping, same realtime publish. A second way to put an agent's

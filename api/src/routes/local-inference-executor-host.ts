@@ -42,8 +42,8 @@ export const registerLocalInferenceExecutorHostRoute = (
             select: { id: true, organizationId: true, pairingOwnerUserId: true },
           })
           if (!executor) throw new Error('Authorized executor disappeared.')
-          const existing = await tx.localInferenceHost.findUnique({
-            where: { executorId: executor.id },
+          const existing = await tx.localInferenceHost.findFirst({
+            where: { executorId: executor.id, role: 'local_weights' },
             select: { connectionEpoch: true, custodianUserId: true, id: true, organizationId: true, revokedAt: true },
           })
           if (existing) {

@@ -100,6 +100,7 @@ dbTest('a member can discover another person\'s explicitly shared My Docs space'
   const project = await prisma.project.create({
     data: { name: `kb-space-share-project-${suffix}`, organizationId: organization.id },
   })
+  const team = await prisma.team.create({ data: { name: `kb-space-share-team-${suffix}`, projectId: project.id } })
   const personalSpace = await prisma.knowledgeSpace.create({
     data: {
       createdBy: owner.id,
@@ -118,7 +119,7 @@ dbTest('a member can discover another person\'s explicitly shared My Docs space'
     viewer: await loadSpaceViewer(prisma, organization.id, {
       actorId: grantee.id,
       actorType: 'user',
-    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: grantee.id } }),
+    }, { liveEntitlements: { kind: 'local', organizationId: organization.id, userId: grantee.id }, teamId: team.id }),
   })
 
   assert.deepEqual(result.data.map((space) => space.id), [personalSpace.id])

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.RECORD_AUDIO"/><application><service android:name=".DictationKeyboard" android:label="@string/nessie_keyboard"
+ android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+ <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+ <meta-data android:name="android.view.im" android:resource="@xml/dictation_keyboard"/>
+ </service></application></manifest>

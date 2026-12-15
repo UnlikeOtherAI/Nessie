@@ -13,12 +13,16 @@ import type {
   AppSummaryRecord,
   AppAuthMethod,
   AppTrustLevel,
+  CatalogClassification,
   LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
+  NessieAppKind,
 } from '@nessie/schemas'
 
+import { connectionFieldSetOfTransport } from '../connection-fields.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
+import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
 import { deriveAppCardState } from './app-card-state.js'
 import { appIconIsResolvable } from './app-icon-resolve.js'
@@ -26,11 +30,12 @@ import { appIconIsResolvable } from './app-icon-resolve.js'
 /**
  * The projection of an `McpCatalogEntry` onto the App Store wire contract.
  *
- * Two independent guarantees keep a secret out of `/api/apps`, because one is
+ * Two independent guarantees keep a secret out of `/api/v1/integrations/apps`, because one is
  * a habit and two is a rule:
  *
- * 1. `STORE_CATALOG_SELECT` is the only column list a store read may use. It
- *    names no `authConfig`, `defaultTransportConfig`, `sourceUrl`,
+ * 1. `STORE_CATALOG_SELECT` is the store's content column list. The custom
+ *    app Manage decision separately reads only owner, organisation and source.
+ *    Neither read names `authConfig`, `defaultTransportConfig`, `sourceUrl`,
  *    `signature`, or credential-bearing field. It retains `iconUrl` solely as
  *    a private "one declared icon exists" signal for lazy local resolution.
  * 2. Every record below is assembled field by field. Nothing spreads a row, so
@@ -70,6 +75,12 @@ export const STORE_CATALOG_SELECT = {
   tags: true,
   aliases: true,
   trustLevel: true,
+  nessieApproved: true,
+  madeByNessie: true,
+  ownedCatalogId: true,
+  ownedCatalogMaterialDigest: true,
+  ownedCatalogEvidence: true,
+  ownedCatalogLifecycle: true,
   distribution: true,
   // The auth METHOD only — never `authConfig`, which holds the client id and
   // any static secret. A person deserves to know "this will open a sign-in"
@@ -77,7 +88,12 @@ export const STORE_CATALOG_SELECT = {
   // value; the configuration behind it stays server-side like every other
   // credential fact this presenter refuses to emit.
   authMethod: true,
+  // Read only to find an app's declared connection fields
+  // (`connectionFieldSetOfTransport`); the transport itself is never emitted.
+  defaultTransportConfig: true,
   appSource: true,
+  // Which kind of Nessie app the row is, from the manifest sync; the trust state reads it.
+  nessieAppKind: true,
   featured: true,
   featuredOrder: true,
   toolCount: true,
@@ -118,9 +134,18 @@ export type StoreCatalogRow = {
   tags: string[]
   aliases: string[]
   trustLevel: AppTrustLevel
+  /** Server-authored; read for connection fields, never presented. */
+  defaultTransportConfig?: unknown
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  ownedCatalogId?: string | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  ownedCatalogLifecycle?: string | null
   distribution: AppDistribution
   authMethod: AppAuthMethod
   appSource: AppSource
+  nessieAppKind?: NessieAppKind | null
   featured: boolean
   featuredOrder: number | null
   toolCount: number | null
@@ -136,6 +161,7 @@ export type StoreCatalogRow = {
 }
 
 export type AppPresentationContext = {
+  classification?: CatalogClassification
   connectionStatuses: readonly AppConnectionStatus[]
   /**
    * Every lock in force for the caller's organisation (`loadCatalogLocks`):
@@ -144,6 +170,10 @@ export type AppPresentationContext = {
    */
   locks: readonly CatalogLock[]
   serverUnreachable: boolean
+  /** A built-in app's Integrations page (`loadBuiltinApps`); absent for every other app. */
+  integrationPath?: string | null
+  /** A built-in Google product the operator has not enabled (`builtinAppsNotEnabled`). */
+  operatorNotEnabled?: boolean
 }
 
 /** Where the icon bytes are served from once one has been cached locally. */
@@ -157,48 +187,66 @@ export type AppPresentationContext = {
  * which is what stops the grid re-asking on every paint.
  */
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
-  appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
+  (row.appSource === 'nessie' && row.nessieAppKind) || appIconIsResolvable(row) ? `/api/v1/integrations/apps/${row.id}/icon` : null
+
+const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields' | 'fieldsBeforeConnect'> => {
+  const { fields, remoteAddress } = connectionFieldSetOfTransport(transport)
+  return fields.length ? { connectionFields: [...fields], ...(remoteAddress ? { fieldsBeforeConnect: true } : {}) } : {}
+}
 
 export const presentAppSummary = (
   row: StoreCatalogRow,
   context: AppPresentationContext,
-): AppSummaryRecord => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  displayName: row.displayName ?? row.label,
-  shortDescription: row.shortDescription ?? row.description,
-  vendor: row.vendor,
-  iconUrl: appIconUrl(row),
-  primaryCategory: row.primaryCategory,
-  categories: row.categories,
-  tags: row.tags,
-  aliases: row.aliases,
-  trustLevel: row.trustLevel,
-  distribution: row.distribution,
-  authMethod: row.authMethod,
-  appSource: row.appSource,
-  featured: row.featured,
-  featuredOrder: row.featuredOrder,
-  toolCount: row.toolCount,
-  resourceCount: row.resourceCount,
-  promptCount: row.promptCount,
-  managedByIntegration: isManagedIntegrationCatalogRecord(
-    row,
-    row.integratedProducts.map((product) => product.slug),
-  ),
-  locked: context.locks.length > 0,
-  connectionCount: context.connectionStatuses.length,
-  state: deriveAppCardState(
-    {
-      blocked: row.trustLevel === 'blocked',
-      deprecated: row.status === 'deprecated',
-      locked: context.locks.length > 0,
-      serverUnreachable: context.serverUnreachable,
-    },
-    context.connectionStatuses,
-  ),
-})
+): AppSummaryRecord => {
+  const approval = effectiveNessieApproval(row)
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    displayName: row.displayName ?? row.label,
+    shortDescription: row.shortDescription ?? row.description,
+    vendor: row.vendor,
+    iconUrl: appIconUrl(row),
+    primaryCategory: row.primaryCategory,
+    categories: row.categories,
+    tags: row.tags,
+    aliases: row.aliases,
+    trustLevel: row.trustLevel,
+    classification: context.classification ?? 'public_unverified',
+    nessieApproved: Boolean(approval),
+    madeByNessie: effectiveNessieAuthorship(row),
+    nessieApproval: approval,
+    distribution: row.distribution,
+    authMethod: row.authMethod,
+    // What a person enters besides the credential, declared by reviewed code; absent means none.
+    ...connectionFieldsOf(row.defaultTransportConfig),
+    appSource: row.appSource,
+    nessieApp: row.nessieAppKind ?? null,
+    featured: row.featured,
+    featuredOrder: row.featuredOrder,
+    toolCount: row.toolCount,
+    resourceCount: row.resourceCount,
+    promptCount: row.promptCount,
+    managedByIntegration: isManagedIntegrationCatalogRecord(
+      row,
+      row.integratedProducts.map((product) => product.slug),
+    ),
+    locked: context.locks.length > 0,
+    connectionCount: context.connectionStatuses.length,
+    state: deriveAppCardState(
+      {
+        blocked: row.trustLevel === 'blocked',
+        deprecated: row.status === 'deprecated'
+          || Boolean(row.ownedCatalogId && row.ownedCatalogLifecycle !== 'active'),
+        locked: context.locks.length > 0,
+        serverUnreachable: context.serverUnreachable,
+      },
+      context.connectionStatuses,
+    ),
+    ...(row.distribution === 'builtin' && context.integrationPath ? { integrationPath: context.integrationPath } : {}),
+    ...(row.distribution === 'builtin' && context.operatorNotEnabled ? { operatorNotEnabled: true as const } : {}),
+  }
+}
 
 export type CapabilityRow = {
   label: string
@@ -258,6 +306,8 @@ export const presentLockedApp = (
 })
 
 export type AppDetailContext = AppPresentationContext & {
+  canCurate?: boolean
+  canEditTransport: boolean
   agentsWithAccess: AppAgentAccessRecord[]
   capabilities: AppCapabilities
   connections: AppConnectionSummaryRecord[]
@@ -291,6 +341,10 @@ export const presentAppDetail = (
   context: AppDetailContext,
 ): AppDetailRecord => ({
   ...presentAppSummary(row, context),
+  availableForNewConnections: row.status !== 'deprecated' && row.trustLevel !== 'blocked'
+    && (!row.ownedCatalogId || row.ownedCatalogLifecycle === 'active'),
+  canEditTransport: context.canEditTransport,
+  canCurate: context.canCurate ?? false,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
   documentationUrl: sanitizeHttpUrl(row.documentationUrl),

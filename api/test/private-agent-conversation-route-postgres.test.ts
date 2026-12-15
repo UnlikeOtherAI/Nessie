@@ -17,7 +17,7 @@ import { registerChannelRoutes } from '../src/routes/channels.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * `POST /api/channels/conversations` naming a private agent, through the real
+ * `POST /api/v1/messaging/channels/conversations` naming a private agent, through the real
  * route against real rows.
  *
  * What only the route can show is its order: the private-agent arm runs before
@@ -139,7 +139,7 @@ const start = (
     headers: { 'x-test-user': userId },
     method: 'POST',
     payload: body,
-    url: '/api/channels/conversations',
+    url: '/api/v1/messaging/channels/conversations',
   })
 
 const channelCount = (context: Seed): Promise<number> =>

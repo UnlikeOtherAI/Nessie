@@ -1,0 +1,60 @@
+{
+  "intro": "La majoria d’equips parlen en una eina i treballen en cinc més. Algú llegeix la pregunta, obre el CRM, busca el document i torna una hora després amb la resposta. Nessie és el xat de l’equip mateix, amb canals, fils de respostes, missatges directes i trucades, i els teus agents en són membres. Pregunta al canal i la resposta arriba al fil, sota el teu missatge.",
+  "channelDemo": {
+    "channel": "comandes",
+    "members": "7 persones · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "quines de les comandes d’avui encara esperen estoc?",
+    "reply": "Tres. Les he llistat al fil amb les dates d’entrega del proveïdor.",
+    "chip": "Respost al fil · 1 minut"
+  },
+  "chat": {
+    "title": "Tot el que el teu equip espera d’un xat",
+    "items": [
+      "<strong>Canals.</strong> Públics, on pot entrar qualsevol persona de l’equip, i protegits, que només poden obrir els seus membres.",
+      "<strong>Fils de respostes.</strong> Les respostes queden sota el missatge al qual responen, amb el seu propi recompte de no llegits, perquè el xat principal es continuï llegint bé.",
+      "<strong>Missatges directes.</strong> Escriu a una persona o a un grup petit, i converteix la conversa en un grup quan hi ha d’entrar algú més.",
+      "<strong>Mencions i notificacions.</strong> Menciona una persona o un agent. Els recomptes de no llegits i una campana mostren què t’espera, i una menció t’arriba a l’ordinador o al mòbil com a notificació.",
+      "<strong>Fitxers.</strong> Deixa un fitxer en un missatge. Cada conversa guarda els seus fitxers en una sola pestanya, i amb un clic en deses un a Documents.",
+      "<strong>Reaccions, edicions i cerca.</strong> Reacciona amb un emoji, edita o esborra el que has escrit i cerca entre els missatges d’un canal.",
+      "<strong>Trucades.</strong> Inicia una trucada des d’una conversa i sonen els dispositius de les persones que hi són, com en una trucada. La trucada es fa al servei de reunions que fa servir el teu equip, com Google Meet o Jitsi.",
+      "<strong>Webhooks.</strong> Els teus altres sistemes poden publicar en un canal: la compilació ha acabat, ha entrat una comanda."
+    ]
+  },
+  "agents": {
+    "title": "Els agents són membres de l’equip, no una integració",
+    "text": "Un agent té nom, imatge i és membre dels canals on l’afegeixes. Menciona’l i et respon al fil, sota el teu missatge; mentre treballa, una reacció 👀 marca el missatge del qual parteix. Cada canal té un ajust <strong>Com responen els agents</strong>, perquè una sala molt activa no s’ompli de respostes que ningú no ha demanat. Un agent només llegeix els canals, els documents i les aplicacions que li has donat.",
+    "link": "Mira <agents>què és un agent i com en mantens el control</agents>."
+  },
+  "approvals": {
+    "title": "Les aprovacions arriben on ja ets",
+    "text": "Tot el que necessita una persona espera en una targeta a la conversa. Llegeix què vol fer l’agent, prem <strong>Aprova</strong> o <strong>Cancel·la</strong> i continua. Quan la sol·licitud ve d’una conversa que no pots veure, la targeta t’arriba pel teu Assistent personal.",
+    "demo": {
+      "ask": "Envio les dates d’entrega als tres clients que esperen?",
+      "chip": "Aprovat per la Maria · enviat"
+    }
+  },
+  "assistant": {
+    "title": "Un Assistent personal per a cada persona",
+    "text": "Cadascú té un assistent propi, en una conversa privada. Demana-li que enviï un missatge demà a les vuit o cada dilluns al matí, o que redacti una resposta amb el teu estil. També el pots trucar i dir-li què necessites."
+  },
+  "screens": {
+    "title": "A l’ordinador i al mòbil",
+    "text": "Nessie funciona al navegador i com a aplicació per a Mac i Windows. Al mòbil funciona al navegador i hi envia notificacions. Les aplicacions per a iPhone, iPad i Android encara no han sortit."
+  },
+  "control": {
+    "title": "Les teves converses continuen sent del teu equip",
+    "items": [
+      "<strong>Els equips són separats.</strong> Res dels canals, dels documents ni dels agents d’un equip apareix en un altre equip, ni tan sols per al propietari de l’organització.",
+      "<strong>Creat i allotjat a Europa.</strong> Nessie el fa una empresa europea i s’allotja amb proveïdors europeus. Les empreses poden executar-lo a la seva pròpia infraestructura, instal·lat i recolzat pel nostre equip.",
+      "<strong>El teu inici de sessió, la teva gent.</strong> La teva organització, els equips i les persones vénen del teu proveïdor d’identitat, mai d’una segona còpia."
+    ],
+    "link": "Llegeix <eu>on són les teves dades</eu>."
+  },
+  "start": {
+    "title": "Comença amb un canal",
+    "text": "Nessie no importa un espai de treball de Slack, així que comença pel que costa menys: un canal, les persones que l’usen i un agent amb una feina. Es paga per persona; els agents no ocupen cap plaça ni tenen cost d’usuari; <pricing>mira els preus</pricing>. La guia per <conversations>treballar amb un agent en una conversa</conversations> mostra tots els botons.",
+    "cta": "Sol·licita una invitació"
+  }
+}

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { confirmExecutorAccessChange } from '@nessie/executor-manage'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   AuthorizedActionContextSchema,
   ExecutorCapabilityDescriptorSchema,
@@ -11,6 +12,7 @@ import {
 import { applyExecutorAccessChangeEffects } from '../src/executor-access-change-effects.js'
 import { prepareStandingPolicy } from '../src/standing-policy-prepare.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
+import { captureScheduledLaunchOrigin } from '../src/trigger-launch-origin.js'
 
 /**
  * One organisation with a ticket trigger and the machines its author could
@@ -37,8 +39,7 @@ export const CODING_FACTS = {
 } as const
 
 export const INSTRUCTIONS = {
-  general: 'Read the ticket, then have Claude open a pull request and merge it on green.',
-  onPickup: 'Comment that you picked it up.',
+  general: 'Read the ticket and comment that you picked it up. Have the coding agent open a PR and merge on green.',
 }
 
 const descriptorOf = (revision: number, digest: string, codingSessions: Record<string, unknown> | null) =>
@@ -90,6 +91,8 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
     ],
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [authorId, colleagueId].map((userId) => (
+    { role: 'member', teamId: team.id, userId })) })
   const board = await prisma.board.create({
     data: { isDefault: true, name: 'Engineering', organizationId, position: 0, projectId: project.id },
   })
@@ -113,15 +116,24 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
   const engId = await channel('eng')
   const opsId = await channel('ops')
   const agent = await prisma.agent.create({
-    data: { name: 'CTO', organizationId, ownerUserId: authorId, projectId: project.id },
+    data: { name: 'CTO', organizationId, ownerUserId: authorId, projectId: project.id, teamId: team.id },
   })
   for (const channelId of [engId, opsId]) await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
+  const author = AuthorizedActionContextSchema.parse({
+    actionContext: { requestId: randomUUID() },
+    actor: { actorId: authorId, actorType: 'user' },
+    tenant: { organizationId, teamId: team.id },
+  })
+  const prepared = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma, { uoaConfigured: false }), author)
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new Error('Fixture author has no team')
+  const origin = captureScheduledLaunchOrigin({ actorContext: prepared.actorContext, ledgerSigningConfigured: false })
+  if (origin.kind !== 'captured') throw new Error('Fixture author has no launch origin')
   const trigger = await createAgentTrigger(prisma, agent.id, {
     config: { instructions: INSTRUCTIONS, pickup: { columns: [{ name: 'In progress' }] } },
     name: 'Pick up tickets',
     targetChannelId: engId,
     type: 'ticket_changed',
-  }, { authorUserId: authorId })
+  }, { actorContext: prepared.actorContext, authorUserId: authorId, launchOrigin: origin.launchOrigin })
   if (!trigger) throw new Error('The ticket trigger was refused.')
 
   const executors: string[] = []
@@ -141,6 +153,7 @@ export const seedStandingPolicyWorld = async (prisma: PrismaClient) => {
         lastSeenAt: new Date(),
         organizationId,
         pairingOwnerUserId: pairedBy,
+        pairingTeamId: team.id,
         profiles: ['workspace_sandbox'],
         scopeKind: scope,
         status: options.status ?? 'online',

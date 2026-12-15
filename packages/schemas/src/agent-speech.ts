@@ -1,6 +1,20 @@
 import { z } from 'zod'
 
 /**
+ * Shared presentation guidance; machine references remain available to tools.
+ *
+ * It names the text an agent writes into a tool call for a person to read. The
+ * earlier wording ended "use those exact references in tool arguments when
+ * required", and an Outbox draft's reason and findings, which are tool
+ * arguments a reviewer reads, came out as six UUIDs and a version id.
+ */
+export const AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION =
+  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers. This includes answers, progress, '
+  + 'drafts, findings, notes, cards and documents. Keep internal record/version IDs, email UIDs, UIDVALIDITY, provider message or thread IDs, '
+  + 'connection/run IDs and correlation tokens in their machine parameters. A reference in a subject or earlier chat is not a request to show it. '
+  + 'Keep business references such as invoice numbers, company registrations and spreadsheet rows.'
+
+/**
  * How an agent talks to you — one per-agent instruction, two surfaces.
  *
  * The stored value is *text*, never a preset id. The Agent Designer's dropdown

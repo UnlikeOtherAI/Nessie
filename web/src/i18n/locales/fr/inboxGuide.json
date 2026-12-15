@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "À quoi elle sert",
+    "text": [
+      "La <strong>Boîte de réception</strong> réunit vos e-mails et vos conversations Nessie non lues. Vous lisez, triez et répondez au courrier, rattrapez les réponses et transformez un message en travail sans changer d’outil."
+    ]
+  },
+  "where": {
+    "title": "Où la trouver",
+    "items": [
+      "Ouvrez <strong>Canaux</strong>. <strong>Boîte de réception</strong> est la première section du menu, au-dessus de <strong>Favoris</strong>, <strong>Projets</strong>, <strong>Canaux</strong> et <strong>Messages directs</strong>.",
+      "Les <strong>Fils</strong> et les messages non lus sont désormais dans la <strong>Boîte de réception</strong>, et non plus sur des lignes séparées en haut du menu. Les anciens liens vers le courrier, les fils et les non-lus s’y ouvrent.",
+      "Dans <strong>Vos réglages</strong> → <strong>Comptes connectés</strong>, ou <strong>Administration</strong> → <strong>Adresses e-mail</strong>, choisissez <strong>Ouvrir le courrier</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Connecter un compte e-mail",
+    "steps": [
+      "À côté de <strong>Boîte de réception</strong>, appuyez sur <strong>+</strong> et choisissez <strong>Connecter une boîte</strong>.",
+      "Choisissez Gmail, Microsoft 365 ou une autre adresse. Gmail et Microsoft 365 vous demandent de vous connecter chez le fournisseur. Les autres adresses utilisent leurs serveurs IMAP et SMTP et un mot de passe.",
+      "La boîte apparaît sous <strong>Boîte de réception</strong>. Son menu <strong>⋯</strong> propose <strong>Réglages de la boîte</strong> et <strong>Synchroniser</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Boîtes personnelles et d’équipe",
+    "items": [
+      "Une boîte personnelle affiche un cadenas et <strong>Vous seul</strong>. Vos collègues ne voient ni son courrier, ni ses fichiers, brouillons, résultats de recherche ou compteurs de non-lus.",
+      "Une boîte d’équipe est ouverte aux membres de l’équipe sélectionnée qui y ont accès.",
+      "Les canaux clients et les réponses aux messages de la boîte d’envoi expédiés depuis une boîte personnelle sont traités dans <clients>Clients › Boîte de réception</clients>, afin d’attribuer et de suivre les réponses ; le reste du courrier personnel reste privé.",
+      "Avant de copier quoi que ce soit d’une boîte <strong>Vous seul</strong> là où votre équipe le verra, Nessie vous demande confirmation."
+    ]
+  },
+  "organise": {
+    "title": "Lire et organiser le courrier",
+    "items": [
+      "Avec deux boîtes ou plus, <strong>Toutes les boîtes</strong> rassemble leur courrier, le plus récent d’abord. À l’ouverture d’une conversation, le message le plus récent s’affiche en haut.",
+      "La flèche d’une boîte affiche ses dossiers : <strong>Boîte de réception</strong>, <strong>Marqués</strong>, <strong>Brouillons</strong>, <strong>Envoyés</strong>, <strong>Archive</strong>, <strong>Indésirables</strong>, <strong>Corbeille</strong>, ainsi que vos dossiers ou libellés. Les messages envoyés sans réponse restent dans Envoyés tant que personne n’a répondu.",
+      "Affichez <strong>Tous</strong>, <strong>Non lus</strong>, <strong>Marqués</strong> ou <strong>Fichiers</strong>. Dans la recherche, affinez avec <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
+      "Sélectionnez plusieurs conversations pour les marquer comme lues, les signaler, les archiver, les déplacer ou les mettre à la corbeille ensemble."
+    ]
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "text": [
+      "Ils fonctionnent sur ordinateur et avec un clavier relié à un iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversation suivante ou précédente"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Répondre, répondre à tous, transférer"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archiver, mettre à la corbeille"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Signaler, marquer lu ou non lu, déplacer dans un dossier"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nouvel e-mail, recherche"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Envoyer"
+      },
+      {
+        "term": "Espace",
+        "meaning": "Aperçu du fichier sélectionné"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Annuler la sélection ou fermer"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Rattraper les conversations Nessie",
+    "items": [
+      "<strong>Fils</strong> liste les fils de réponses que vous suivez. Il reste dans le menu même sans rien de non lu.",
+      "Une ligne apparaît pour chaque projet contenant des messages non lus, ainsi que pour les canaux <strong>Directs</strong> et <strong>Partagés</strong>. Elle disparaît une fois tout lu.",
+      "Ouvrez une ligne pour voir ses conversations non lues à côté de celle que vous lisez, à partir du premier message non lu. Répondez sur place.",
+      "Un clic droit ou un appui long marque une ligne comme lue."
+    ]
+  },
+  "compose": {
+    "title": "Rédiger et envoyer",
+    "steps": [
+      "Choisissez <strong>Nouvel e-mail</strong>, ou <strong>Répondre</strong>, <strong>Répondre à tous</strong> ou <strong>Transférer</strong> sur un message.",
+      "Vérifiez <strong>De</strong>, ajoutez les destinataires et écrivez. Vous pouvez mettre en forme, ajouter des images et votre signature, ou dicter.",
+      "Pour joindre un fichier, déposez-le, choisissez-le sur votre appareil ou utilisez <strong>Joindre depuis les Documents Nessie</strong>. Joignez une copie ou insérez un lien vers le document.",
+      "Appuyez sur <strong>Envoyer</strong>. Vous avez 15 secondes pour appuyer sur <strong>Annuler</strong>, qui rouvre le brouillon."
+    ]
+  },
+  "files": {
+    "title": "Fichiers et images distantes",
+    "items": [
+      "Ouvrez une pièce jointe pour l’afficher. Sur iPhone et iPad elle s’ouvre dans Coup d’œil, sur Android dans la visionneuse du système.",
+      "Téléchargez le fichier, ou choisissez <strong>Enregistrer dans les Documents</strong> pour en placer une copie dans un dossier des <documents>Documents</documents>.",
+      "Les images distantes des e-mails reçus d’autres personnes sont bloquées, pour que l’expéditeur ignore que vous avez ouvert le message ; choisissez <strong>Charger les images</strong> si vous lui faites confiance. Vos propres e-mails envoyés affichent toujours leurs images."
+    ]
+  },
+  "actions": {
+    "title": "Transformer un e-mail en travail",
+    "terms": [
+      {
+        "term": "Créer un ticket",
+        "meaning": "Crée un ticket avec l’objet, un résumé, un lien vers l’e-mail et les fichiers choisis."
+      },
+      {
+        "term": "Envoyer aux Finances",
+        "meaning": "Transmet une facture ou un reçu aux Finances pour vérification. Il vous faut l’accès Finances dans l’équipe."
+      },
+      {
+        "term": "Accepter, Peut-être, Refuser",
+        "meaning": "Répond à une invitation d’agenda (fichier .ics) et indique si elle chevauche votre agenda."
+      },
+      {
+        "term": "Partager dans un canal",
+        "meaning": "Publie dans un canal ou un message direct un lien vers l’e-mail, ou un extrait que vous confirmez."
+      },
+      {
+        "term": "Demander à un agent",
+        "meaning": "Demande à un agent ayant accès à cette boîte un résumé, un projet de réponse ou la liste des actions."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Utiliser la boîte depuis Claude ou Codex",
+    "text": [
+      "Une application d’IA connectée peut utiliser deux sections d’outils, <strong>Mail</strong> et <strong>Channels · Inbox</strong>. Elle n’atteint que ce que vous pouvez atteindre, avec les autorisations et les boîtes que vous cochez dans <strong>Vos réglages</strong> → <strong>Sécurité</strong> → <strong>Nessie MCP</strong>. Lire, modifier et envoyer sont des autorisations distinctes.",
+      "Une application autorisée à envoyer ne vous demande pas à chaque fois. Chaque e-mail attend 15 secondes pendant lesquelles il peut être annulé. Voir <connect>connecter une application d’IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Sur téléphone et ordinateur",
+    "items": [
+      "iPhone et iPad : écrans de courrier natifs avec balayage et Coup d’œil. L’iPad affiche côte à côte le menu, la liste et le message.",
+      "Android : écrans natifs avec balayage et annulation, liste et message côte à côte sur les grands écrans, visionneuse et enregistrement de fichiers du système.",
+      "Application de bureau : un menu <strong>Mail</strong> avec des raccourcis pour un nouvel e-mail, répondre, répondre à tous, archiver et synchroniser toutes les boîtes."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un agent ne lit une boîte qu’après y avoir reçu accès.",
+      "Ce qu’un agent lit dans une boîte <strong>Vous seul</strong> n’est pas montré à vos collègues.",
+      "La mise à la corbeille peut être annulée depuis la <strong>Corbeille</strong>."
+    ]
+  }
+}

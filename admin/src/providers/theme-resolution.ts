@@ -2,7 +2,7 @@ import type { Theme } from '../lib/theme-storage'
 
 /**
  * Which theme is in force, and why
- * (docs/plans/2026-09-05-organisation-custom-theme.md §5.1).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §5.1).
  *
  * Pure, and tested directly as a table in `admin/test/theme-resolution.test.ts`:
  * this is the whole meaning of "the organisation's theme is the default", and
@@ -18,6 +18,8 @@ export type ThemeResolutionInput = {
   serverChoice: Theme | undefined
   signedIn: boolean
   systemDark: boolean
+  defaultChoice?: Theme
+  availableCustomThemes?: readonly string[]
 }
 
 export type ThemeResolution = {
@@ -32,16 +34,26 @@ export const DEFAULT_THEME: AppliedTheme = 'nessie'
 export const resolveThemeChoice = (input: ThemeResolutionInput): ThemeResolution => {
   // Signed out there is no account to ask, and a server value from a previous
   // session must not outlive it.
-  const explicit = input.signedIn ? input.serverChoice ?? input.localChoice : input.localChoice
+  const local = input.localChoice?.startsWith('custom:') || input.localChoice === 'team-default'
+    ? null : input.localChoice
+  const explicit = input.signedIn ? input.serverChoice ?? local : input.localChoice
   // Only an explicit choice beats the organisation's palette. A person who has
   // never opened the picker is the person the default exists for.
-  const choice: Theme = explicit ?? (input.organizationHasTheme ? 'organization' : DEFAULT_THEME)
+  const inherited = input.defaultChoice ?? (input.organizationHasTheme ? 'organization' : DEFAULT_THEME)
+  const choice: Theme = explicit === 'team-default' || explicit === undefined || explicit === null
+    ? inherited : explicit
+
+  if (choice.startsWith('custom:') && !input.availableCustomThemes?.includes(choice)) {
+    return resolveThemeChoice({ ...input, localChoice: null, serverChoice: undefined,
+      defaultChoice: inherited.startsWith('custom:') && !input.availableCustomThemes?.includes(inherited)
+        ? DEFAULT_THEME : inherited })
+  }
 
   if (choice === 'system') {
-    // Unchanged: System follows the OS between the two built-ins. It does not
+    // System follows the OS between the two built-ins. It does not
     // substitute the organisation palette when the OS mode happens to match its
     // appearance — that person asked for their OS's mode.
-    return { applied: input.systemDark ? 'nebula' : 'daylight', choice }
+    return { applied: input.systemDark ? 'midnight' : 'daylight', choice }
   }
   if (choice === 'organization') {
     // The stored choice is kept even where it cannot render — in an

@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": "Programmatūras darbs Nessie notiek datoros, kurus pievienojat. Aģents, kuram piešķirat CTO lomu, var organizēt biļetes projekta dēlī, paņemt piešķirto darbu un sākt kodēšanas palīgu datorā, ko tas drīkst izmantot. Atveriet ziņotu sesiju savā pārlūkprogrammā vai tālrunī, lai sekotu darbam un atbildētu uz pieprasījumiem, kurus drīkstat apstrādāt."
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>CTO aģents:</strong> atveriet to no <strong>Aģenti</strong> vai runājiet ar to projekta kanālā, kurā tas atrodas.",
+      "<strong>Uzdevumu darbplūsmas:</strong> atveriet projekta dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi… → Iestatīt ar Projektu vadītāju</strong>.",
+      "<strong>Izstrādājamie uzdevumi:</strong> galvenajā sānjoslā atveriet <strong>Dev</strong>. <strong>Work</strong> (Darbs) tos uzskaita, un katra uzdevuma lapā uzskaitītas tā kodēšanas sesijas. <dev>Dev</dev> to izskaidro.",
+      "<strong>Sāciet kodēšanas sesiju paši:</strong> atveriet <strong>Dev → Machines</strong> (Dev → Mašīnas), izvēlieties savu datoru un nospiediet <strong>New session</strong>. Šī darbība paredzēta personai, kas pievienoja datoru.",
+      "<strong>Kas drīkst izmantot datoru:</strong> <strong>Admin › Datori</strong> → dators → <strong>Aģenti</strong> un <strong>Cilvēki</strong>. Projekts uzskaita savus datorus sadaļā <strong>Iestatījumi › Datori</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Instalējiet <strong>Nessie Computer</strong> Mac, PC vai Linux mašīnā, kurā darbam jānotiek, un savienojiet to ar savu komandu. <setup>Iestatīšanas rokasgrāmata</setup> izskaidro, kā to izdarīt.",
+      "Instalējiet un pieteicieties kodēšanas palīgos, ko vēlaties, lai aģenti izmanto — Claude Code, Codex vai jebkuru citu komandrindas rīku —, tajā datorā, zem tā paša konta, kā darbojas Nessie Computer. macOS un Linux termināla sesijām nepieciešams arī tmux.",
+      "Nessie Computer tajā datorā atveriet <strong>Piekļuve</strong> un pievienojiet projekta mapi sadaļā <strong>Mapes</strong>. Claude Code, Codex un T3 Code var darboties uzreiz; jebkura cita programma datorā vispirms jautā jums.",
+      "Jums jābūt projektam ar dēli darbam. Ikviens projekta dalībnieks var mainīt tā dēļa iestatījumus.",
+      "Iestatot programmēšanas sesijas, nenorādiet sesiju skaitu, ja nevēlaties to ierobežot. Iepriekš apstiprinātais skaits paliek spēkā, līdz vēlreiz lietojat attiecīgos iestatījumus. Programmēšanas gājiens nekad netiek apturēts tā ilguma vai izmaksu dēļ."
+    ]
+  },
+  "repositories": {
+    "title": "Izmantojiet Git repozitoriju",
+    "checkout": "Klonējiet repozitoriju datorā, kur darbosies kodēšanas palīgs. Nessie Computer atveriet <strong>Access → Folders</strong> un pievienojiet klonu vai mapi, kurā tas atrodas. Ja uzdevums ietver zara nosūtīšanu vai pull request atvēršanu, pārbaudiet, vai datora konts var izmantot Git attālo repozitoriju un vai tā GitHub kontam ir vajadzīgā repozitorija piekļuve.",
+    "issues": "Lai GitHub jautājumus ievietotu Nessie dēlī, pievienojiet repozitoriju sadaļā <strong>Board settings… → Connected sources</strong>. Izvēlieties <strong>Read only</strong>, lai sekotu jautājumiem, vai <strong>Read & write</strong>, lai nosūtītu atbalstītās izmaiņas atpakaļ. <boardSources>GitHub pievienošana dēlim</boardSources> skaidro konta iestatīšanu un atļaujas."
+  },
+  "cto": {
+    "title": "Iestatiet CTO aģentu",
+    "intro": "CTO ir parasts Nessie aģents, ko jūs izveidojat un nosaucat; Nessie nemaz neinstalē to jums. Dodiet tam uzdevumu vienkāršos vārdos, un tas kopā ar jums plāno, raksta uzdevumus un veic kodēšanas darbu.",
+    "steps": [
+      "Atveriet <strong>Aģenti</strong>, izvēlieties <strong>Jauns aģents</strong> un aprakstiet darbu <strong>Aģentu dizaineram</strong> — piemēram, “CTO, kas mūsu plānus pārvērš uzdevumos Tīmekļa vietnes dēlī un tos būvē mūsu būvēšanas Mac”.",
+      "Pievienojiet aģentu projekta kanālam, lai tas varētu lasīt dēli un tur runāt ar komandu.",
+      "Datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet CTO. Lai tas varētu arī pauzēt un atsākt visu darbu šajā datorā, blakus ieslēdziet <strong>May pause all work</strong> (Drīkst pauzēt visu darbu). Izmaiņas saglabājas uzreiz.",
+      "Lūdziet plānu tā sarunā vai projekta kanālā. Tas var izveidot uzdevumus, uzrakstīt to aprakstus un kontrolsarakstus, uzlikt etiķetes un ievietot tos pareizajā kolonnā."
+    ],
+    "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet Aģentu dizaineram vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru."
+  },
+  "tickets": {
+    "title": "Nosūtiet uzdevumus uz datoru",
+    "intro": "Uzdevumu darbplūsma pastāsta aģentam, kurus uzdevumus strādāt, kā tos strādāt un kad apstāties. Projektu vadītājs to iestata kopā ar jums.",
+    "steps": [
+      "Atveriet dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi…</strong> un nospiediet <strong>Iestatīt ar Projektu vadītāju</strong>.",
+      "Pasakiet Projektu vadītājam, kas jānotiek — piemēram, “Kad uzdevums tiek piešķirts CTO, būvē to datorā, atver pull request un pārvieto uzdevumu uz Pārskatīšanu”. Tas iestata darbplūsmu un jums to atkārto.",
+      "Piešķiriet uzdevumu CTO vai pārvietojiet to kolonnā, no kuras darbplūsma to paņem. Darbs sākas tur: kolonnā redzams <strong>Aģenta darbplūsma: CTO</strong>, un uzdevumā redzams aģents, tā stāvoklis un kad tas sākās.",
+      "Sekojiet uzdevumam sadaļā <strong>Dev → Work</strong>. Tā lapā uzskaitītas visas ar to strādājošās kodēšanas sesijas un kur tas drīkst darboties."
+    ],
+    "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
+    "computers": "Lai uzdevumu darbinātu vienā mašīnā, izvēlieties to uzdevuma lapā sadaļā Dev laukā <strong>Where it runs</strong> (Kur tas darbojas) vai tur pieprasiet platformu; <dev>Dev</dev> to izskaidro. Nosauciet klonu uzdevumā vai sarunā ar CTO un pārliecinieties, ka šajā mašīnā tas ir atļautajās mapēs. Aģents sāk darbu tikai mašīnā, kas var to uzņemt tagad. Ja izvēlētā mašīna ir bezsaistē vai pilna, uzdevums to gaida.",
+    "choice": "Aģents pats izvēlas kodēšanas aģentu: Claude Code vai Codex no tiem, ko piedāvā dators, atkarībā no tā, kas labāk atbilst darbam. Ja viens no tiem ir izrakstījies, kļūdains vai iestrēdzis, aģents pārslēdzas uz otru bez jautājuma. Tas izvēlas arī modeli un domāšanas pūles no tām, ko datora īpašnieks atļauj. Šai izvēlei nepieciešams jaunākais Nessie Computer; vecākas versijas izmanto datorā iestatīto modeli.",
+    "review": "Kad pull request ir atvērts, aģents var sākt otru sesiju, lai to pārskatītu, labāk ar otru kodēšanas aģentu vai citu modeli. Patiesie atradumi tiek nodoti atpakaļ pirmajai sesijai. Pievienojiet GitHub repozitoriju projektam un pull request aprakstā ievietojiet precīzu uzdevuma saiti. Aģents atļauj apvienot pārbaudīto versiju ar main. Kad GitHub apstiprina apvienošanu, aģents izlemj, kad pabeigt uzdevumu un paziņot pieprasītājam. Ja jāgaida vai ir neatrisinātas piezīmes, uzdevums paliek pārskatīšanā. Norādiet pārbaudītāju failā AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Lai apturētu piegādi, pievienojiet uzdevumam komentāru “Hold merge”. Kad pārbaudes ir ieslēgtas konkrētam pieteikumam, tās paliek spēkā arī pēc izmaiņām AGENTS.md. Citos pieteikumos pieprasītājs var atcelt paša noteikto aizturi ar komentāru “Release merge hold”.",
+    "missing": "Ja neviens no datoriem, ko aģents drīkst izmantot, nav tiešsaistē un apstiprināts ar savu īpašnieku, vai uzdevuma dators tam nepiedāvā kodēšanas sesijas, aģents uzdevumā norāda, kas trūkst, un mēģina vēlreiz stundas laikā."
+  },
+  "dev": {
+    "title": "Atrodiet sesiju un skatiet tās rezultātus",
+    "intro": "Sadaļā <strong>Admin → Computers</strong> atveriet <strong>Computer sessions</strong>, lai skatītu visus datorus, vai izvēlieties datoru un atveriet tā cilni <strong>Sessions</strong>. Atveriet savu sesiju vai ar jums koplietotu sesiju, lai lasītu ziņas un ziņotos rīku rezultātus, vai skatītu termināļa sesijas tiešo ekrānu.",
+    "first": "Sadaļā <strong>Dev</strong> lapa <strong>Work</strong> uzskaita uzdevumus, ko aģenti izstrādā; atveriet vienu, lai redzētu tā sesijas. Bez uzdevuma sāktās sesijas ir lapas Work sadaļā <strong>All coding sessions</strong> (Visas kodēšanas sesijas), bet vienas mašīnas sesijas — tās cilnē <strong>Computer sessions</strong> sadaļā <strong>Machines</strong>. <dev>Dev</dev> apraksta katru lapu.",
+    "grouping": "Dev izvēlnē <strong>Needs you</strong> (Gaida jūs) uzskaita uzdevumus, kas gaida jūsu atbildi. Tālāk seko kodēšanas sesijas jūsu datoros; grupa <strong>Working</strong> rāda notiekošās sesijas un sesijas, kas gaida atbildi. Izvērsiet <strong>Settled</strong>, lai atgrieztos pie agrākas sesijas.",
+    "sections": "Izmantojiet <strong>All</strong>, lai redzētu ziņotās sesijas pēc avota, vai atlasiet <strong>Codex</strong> vai <strong>Claude</strong>, lai sašaurinātu sarakstu. Ja parādās, izmantojiet <strong>Load more sessions</strong>. Vecākas sarunas var nebūt pieejamas, ja dators tās vēl nav ziņojis.",
+    "rollout": "Ja <strong>T3</strong> norāda, ka vēsture nav pieejama, Nessie nav autorizētas T3 vēstures, ko tur parādīt. Pārslēdzieties uz <strong>All</strong>, lai redzētu citas ziņotās sesijas.",
+    "transcript": "Atveriet Nessie Computer sesiju <strong>Dev</strong> tīmeklī vai iPhone ierīcē. Atjaunināti datori rāda ziņas, rīku darbības un failu izmaiņas to norises laikā. Nessie glabā saņemtos notikumus 30 dienas. Persona, kas pievienoja datoru, var nosūtīt turpinājuma ziņu vai pārtraukt pašreizējo darba gājienu. Cilvēki ar kopīgotu piekļuvi var sekot sesijai. T3 Code sesija sadaļā Dev ir tikai lasāma; atbildiet uz to T3 Code."
+  },
+  "start": {
+    "title": "Sāciet Codex sesiju pats",
+    "intro": "Jūs varat sākt kodēšanas sesiju datorā, kuru pievienojāt. Jūsu Personal Assistant nosūta sākšanas pieprasījumu uz šo datoru.",
+    "steps": [
+      "Atveriet <strong>Dev → Machines</strong> un izvēlieties mašīnu, kurā ir klons.",
+      "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
+      "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem.",
+      "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
+      "Aprakstiet uzdevumu sadaļā <strong>Ko Codex vajadzētu darīt?</strong> un nospiediet <strong>Sākt</strong>.",
+      "Dialoglodziņš rāda <strong>Codex sāk darbu uz …</strong>, pēc tam atver sesiju. Sūtiet papildjautājumus, nospiediet <strong>Pārtraukt</strong>, lai apturētu soli, un <strong>Aizvērt</strong>, lai to beigtu, kā jebkurā sesijā."
+    ],
+    "assistant": "Sadaļā <strong>Settings → Model</strong> izvēlieties Personal Assistant modeli. Ja modelis darbojas vietējā resursdatorā, pārbaudiet, vai resursdators ir tiešsaistē. Sākšanas dialogā atlasītajā datorā tiek izmantots Codex. Ja sākšanai nepieciešams apstiprinājums vai Nessie nevar noteikt, vai Codex tika sākts, izvēlieties <strong>Open the conversation</strong> un pirms atkārtotas sākšanas pārbaudiet asistenta atbildi.",
+    "before": "Atļaujiet savam Personal Assistant datorā piekļūt sadaļā <strong>Agents</strong>. Ja <strong>New session</strong> nav pieejama, izpildiet datora lapā redzamo ziņu. Atgrieziet bezsaistes datoru tiešsaistē, atsāciet apturētu datoru Nessie Computer vai pievienojiet atļauto mapi, ja tās trūkst. Ja sākšanas pieprasījums nesasniedza Nessie un dialogā ir <strong>Try again</strong>, izmantojiet to paša pieprasījuma atkārtošanai. Ja dators nevar atvērt mapi, izlabojiet apakšmapi vai izvēlieties citu mapi un sāciet sesiju no jauna."
+  },
+  "answer": {
+    "title": "Atbildiet uz to, ko sesija jautā",
+    "intro": "Kodēšanas palīgi apstājas un jautā, pirms izpilda komandu, maina failus, izmanto rīku, vajag atbildi vai atslēgu. Katrs jautājums ir kartīte sesijas sarunas beigās. Ja datora īpašnieks ieslēdz ticketQuestions, uzdevuma aģents savā programmēšanas sesijā var atbildēt uz tehniskiem jautājumiem. Atļauju un slepenu datu pieprasījumi joprojām tiek nosūtīti īpašniekam.",
+    "steps": [
+      "Atveriet sesiju ar atzīmi <strong>Needs approval</strong>, <strong>Has a question</strong> vai <strong>Asks for a secret</strong>.",
+      "Izlasiet kartīti: precīzo komandu un mapi, failus ar <strong>Rādīt izmaiņas</strong> vai jautājumu.",
+      "Nospiediet kādu no pogām, ko piedāvā palīgs. Kartīte parāda, kad dators ir pieņēmis jūsu atbildi.",
+      "Lai vadītu, rakstiet ziņu lauka un nospiediet <strong>Sūtīt</strong>. Kamēr apstiprinājums gaida, poga ir <strong>Noraidīt un sūtīt</strong>: tā noraida pieprasījumu un nodod jūsu ziņu asistentam kā nākamo norādījumu."
+    ],
+    "headers": {
+      "asks": "Kad tas prasa",
+      "answer": "Jūs varat"
+    },
+    "rows": [
+      {
+        "asks": "Izpildīt komandu",
+        "answer": "<strong>Apstiprināt</strong>, <strong>Apstiprināt šai sesijai</strong>, <strong>Noraidīt</strong> vai <strong>Apturēt pašreizējo soli</strong>"
+      },
+      {
+        "asks": "Mainīt failus",
+        "answer": "Pārbaudiet tos ar <strong>Rādīt izmaiņas</strong> un pēc tam atbildiet kā uz komandu"
+      },
+      {
+        "asks": "Izmantot rīku",
+        "answer": "<strong>Atļaut</strong>, <strong>Atļaut šai sesijai</strong> vai <strong>Noraidīt</strong>"
+      },
+      {
+        "asks": "Atbildēt uz jautājumiem",
+        "answer": "Izvēlieties vai ierakstiet atbildi, pārvietojieties ar <strong>Iepriekšējais</strong> un <strong>Nākamais</strong>, pēc tam <strong>Iesniegt</strong>"
+      },
+      {
+        "asks": "Ievadīt noslēpumu, piemēram, API atslēgu",
+        "answer": "Ielīmējiet to tā paša laukā un saglabājiet. Tā nonāk tieši datorā, nekad neparādās sarunā, un Nessie to neglabā"
+      }
+    ],
+    "alerts": "Par to uzzināt, kad esat citur: paziņojums ar <strong>Atvērt sesiju</strong>, kamēr Nessie ir atvērta, un ieraksts jūsu zvaniņā, kad sesija jūsu datorā gaida jūs, pabeidz soli, neizdodas vai tiek aizvērta. <strong>Iestatījumi › Paziņojumi › Kodēšanas sesijas</strong> ieslēdz vai izslēdz push paziņojumus jūsu ierīcēs."
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "headers": {
+      "word": "Ekrānā",
+      "meaning": "Ko tas nozīmē"
+    },
+    "rows": [
+      {
+        "word": "Nepieciešams jūs",
+        "meaning": "Sesija gaida jūsu atbildi vai nākamo ziņu."
+      },
+      {
+        "word": "Darbojas",
+        "meaning": "Sākas vai strādā. Nekas nav jādara."
+      },
+      {
+        "word": "Dīkstāvē",
+        "meaning": "Saglabāta saruna, kuras dzīvo stāvokli dators nevar redzēt, bieži tāda, kas sākta ārpus Nessie."
+      },
+      {
+        "word": "Pabeigta",
+        "meaning": "Pārtraukta, neizdevusies vai aizvērta."
+      },
+      {
+        "word": "Gaida apstiprinājumu Codex",
+        "meaning": "Jautājums pieder programmas pašas logam tajā datorā. Atbildiet tur."
+      },
+      {
+        "word": "sākta ārpus Nessie",
+        "meaning": "Jūs vai kāds cits sākāt šo sesiju pašā datorā."
+      },
+      {
+        "word": "Tikai lasīšana",
+        "meaning": "Sesija ir kopīgota ar jums. Atbildēt vai sūtīt ievadi var tikai persona, kas savienoja datoru."
+      },
+      {
+        "word": "Pauzēts datorā",
+        "meaning": "Tā īpašnieks to pauzēja Nessie Computer. Darbs gaida, līdz viņš to tur atsāk."
+      },
+      {
+        "word": "Izslēgts",
+        "meaning": "Pauzēts Nessie. Aģenti to nevar izmantot, līdz kāds to atkal ieslēdz."
+      },
+      {
+        "word": "Neatbild",
+        "meaning": "Dators ir miegā vai Nessie Computer nedarbojas. Atbildes gaida, līdz tas atkal pieslēdzas."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Claude Code un Codex sesijas, kas jau ir jūsu datorā",
+    "text": "Kad pievienots dators ziņo par jūsu tur sākto Claude Code vai Codex sarunu, meklējiet to šī datora sadaļā <strong>Sessions</strong>. Nessie to atzīmē kā <strong>started outside Nessie</strong>. Tā var tikt rādīta kā neaktīva, ja dators nevar noteikt, vai palīgs darbojas.",
+    "switch": "Slēdzis atrodas datorā: Nessie Computer sadaļā <strong>Piekļuve → Kodēšanas palīgi → Ļaut aģentiem lasīt un sūtīt ziņas jūsu Claude Code un Codex sarunām</strong>. Izslēdzot to, sarunas turpina darboties.",
+    "send": "Sūtīšana tām ir eksperimentāla: <strong>Ievietot Codex rindā</strong> pievieno jūsu ziņu Codex rindai, un <strong>Sūtīt Claude</strong> sasniedz Claude Code sesiju, kas iestatīta saņemt ziņas no Nessie. Nessie nevar apstiprināt, kad kāds no tiem to nolasa. Pieprasījumu, kas gaida šādā programmā, atbild tajā pašā programmā."
+  },
+  "sharing": {
+    "title": "Kopīgojiet datoru",
+    "intro": "Dators sākumā ir tikai jūsu. Kopīgojiet to no tā lapas sadaļā <strong>Admin › Datori</strong> vai no izvēlnes <strong>Piekļuve</strong> blakus tam sarakstā.",
+    "steps": [
+      "Sadaļā <strong>Cilvēki</strong> ieslēdziet <strong>Visi jūsu komandā</strong>, vai izvēlieties <strong>Pievienot cilvēkus</strong> un katram piešķiriet <strong>Var izmantot</strong> vai <strong>Administrators</strong>.",
+      "Sadaļā <strong>Projekti</strong> izvēlieties <strong>Pievienot projektu</strong>, lai ļautu tā dalībniekiem izmantot datoru šī projekta darbam.",
+      "Sadaļā <strong>Aģenti</strong> ieslēdziet katru aģentu, kas drīkst to izmantot."
+    ],
+    "who": "Cilvēki, kas var izmantot datoru, var sākt jebkuru aģentu, kas tajā atļauts, savam darbam. <strong>Administrators</strong> arī pārvalda tā aģentus, kopīgošanu un dzīves ciklu. Kopīgošana ar komandu vai projektu ļauj arī komandas administratoriem to pārvaldīt. Datora izmantošana neatver nevienam citam sarunas tajā.",
+    "drive": "Ja sesijas galvenē ir <strong>Share</strong>, atveriet to, ievadiet skatītāja e-pastu un izvēlieties <strong>Add viewer</strong>. Skatītājs var atvērt sesiju no <strong>Computer sessions</strong> vai tās saites. Skatītāji var sekot izvadei un pieprasījumiem. Sesijas vadītājs nosūta ievadi un atbild uz pieprasījumiem."
+  },
+  "pause": {
+    "title": "Pauzējiet vai izslēdziet datoru",
+    "headers": {
+      "action": "Darbība",
+      "where": "Kur",
+      "effect": "Ko tas dara"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pauzēt</strong> / <strong>Atsākt</strong>",
+        "where": "Nessie Computer, izvēlnes joslā vai paziņojumu apgabalā",
+        "effect": "Aģenti šajā datorā nesāk neko jaunu. Jau sākts darbs pabeidzas. Nessie rāda <strong>Pauzēts datorā</strong>. Varat pauzēt vienu komandu vai visas."
+      },
+      {
+        "action": "<strong>Pause all work</strong> (Pauzēt visu darbu) / <strong>Resume work</strong> (Atsākt darbu)",
+        "where": "Nessie, <strong>Dev → Machines</strong> (Dev → Mašīnas) → dators",
+        "effect": "Notiekošie soļi apstājas uzreiz, un nekas jauns nesākas stundu, līdz rītdienai plkst. 08.00 vai līdz kāds atsāk. Sesijas un to mapes saglabājas. Nessie rāda <strong>All work paused</strong> (Viss darbs pauzēts). Skatiet <dev>Dev</dev>."
+      },
+      {
+        "action": "<strong>Izslēgt pagaidām</strong> / <strong>Ieslēgt</strong>",
+        "where": "Nessie, datora izvēlne <strong>Izslēgt vai noņemt</strong>",
+        "effect": "Nessie datoram nesūta darbu, kamēr to atkal neieslēdz."
+      },
+      {
+        "action": "<strong>Atvienot</strong> vai <strong>Noņemt no Nessie</strong>",
+        "where": "Nessie, tā pati izvēlne",
+        "effect": "Beidz savienojumu uz visiem laikiem. Lai to izmantotu, savienojiet datoru vēlreiz."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "<strong>Programmas darbojas kā jūs.</strong> Kodēšanas palīgs, ko sāk aģents, darbojas zem datora īpašnieka konta, ar šī konta failiem un pieteikšanos. Programmas noteikumi Nessie Computer izlemj, kuras programmas drīkst sākties; tie neierobežo to, ko programma dara pēc tam.",
+      "<strong>Noteikumi atrodas datorā.</strong> Mapes, programmas, tīmekļa vietnes un vietējās lietotnes iestata Nessie Computer un nekur citur. Nessie izlemj, kuri cilvēki un aģenti komandā drīkst izmantot datoru.",
+      "<strong>Termināļi tiek vēroti, nevis rakstīti.</strong> Parastais komandu logs Nessie rāda savu tiešraides ekrānu; neviens no Nessie nevar tajā rakstīt.",
+      "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
+      "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
+    ],
+    "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>. Lielāko ainu lasiet <article>Programmatūras izstrāde ar Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Kodēšanas sesija Dev: pa kreisi sesiju saraksts, pa labi Claude Code jautā, vai palaist projekta testus, ar Apstiprināt, Apstiprināt šai sesijai, Noraidīt un Apturēt pašreizējo soli.",
+      "caption": "Sesija gaida apstiprinājumu. Kartīte rāda precīzo komandu un mapi, kurā tā tiek izpildīta."
+    },
+    "phone": {
+      "alt": "Tā pati apstiprinājuma kartīte tālrunī ar komandu un četrām pogām.",
+      "caption": "Tā pati atbilde no tālruņa."
+    },
+    "people": {
+      "alt": "Datora cilne Cilvēki Nessie: slēdzis visiem komandā, īpašnieks un persona ar Var izmantot, un projekts.",
+      "caption": "Cilvēki izlemj, kas var izmantot datoru; Aģenti izlemj, kuri aģenti."
+    }
+  }
+}

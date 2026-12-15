@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { adoptPersonalBrowserAccessGrant } from '@nessie/browser-cloud'
-import { resolveExecutorAvailability } from '@nessie/executor-manage'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentBrowserScope, browserTeamForChannel } from '@nessie/browser-cloud'
+import { resolveExecutorAvailability, executorHumanAssignmentWhere,
+  executorHumanOrganizationRole, executorInSelectedTeamWhere } from '@nessie/executor-manage'
 import {
   fingerprintMcpToolDescriptor,
   isMcpRegistryRowExposed,
@@ -13,7 +15,9 @@ import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS
 import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
   OutcomeJobError, requireOutcomeJob } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
-import { resumeSuspendedRun } from './run-resume-core.js'
+import { resumeSuspendedRun, ResumeRollback } from '@nessie/team-admin'
+import { prepareCheckpointEvidence } from '@nessie/worker/checkpoint-admission'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 
 type Db = Prisma.TransactionClient
 
@@ -69,13 +73,17 @@ const verifyExecutor = async (
   const operationKey = block.grantOperationKey
   if (!operationKey || !IMPLEMENTED_EXECUTOR_OPERATION_KEYS.some((key) => key === operationKey)) return false
   const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
+  if (!await executorHumanOrganizationRole(tx, context.tenant.organizationId, context.actor.actorId, context)) {
+    return false
+  }
   const [executor, agent, logicalTool, projectEntitled] = await Promise.all([
     tx.executor.findFirst({ where: { id: block.resourceId,
-      organizationId: context.tenant.organizationId, removedAt: null },
+      organizationId: context.tenant.organizationId, removedAt: null,
+      AND: [await executorInSelectedTeamWhere(tx, context.tenant)] },
     include: { capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
       operationGrants: { where: { agentId: block.agentId, operationKey }, take: 1 },
       privateAssignments: { where: { OR: [
-        { principalKind: 'user', userId: context.actor.actorId },
+        executorHumanAssignmentWhere(context.actor.actorId, context),
         { principalKind: 'agent', agentId: block.agentId },
       ] } } } }),
     tx.agent.findUnique({ where: { id: block.agentId }, select: { toolPolicy: true } }),
@@ -106,8 +114,44 @@ const verifyExecutor = async (
       (key) => key === operationKey)),
     logicalToolAllowed: Boolean(logicalTool && record(agent.toolPolicy)[logicalTool.id] === true),
     operationGrantState: executor.operationGrants[0]?.state ?? null,
+    ownerPaused: executor.ownerPausedAt !== null,
     scope,
   }).available
+}
+
+/**
+ * A browser access wait is met once this person has signed in to the session
+ * it names. The wait's `resourceId` is the model's to name, so it counts only
+ * for a session the waiting run could open: in the team its conversation
+ * resolves to (`browserTeamForChannel`: its project's), the team session or
+ * this person's own personal session there.
+ */
+export const browserAccessWaitMet = async (
+  tx: Db,
+  input: {
+    agentBrowserId: string
+    channelId: string
+    organizationId: string
+    userId: string
+  },
+): Promise<boolean> => {
+  const teamId = await browserTeamForChannel(tx, {
+    channelId: input.channelId,
+    organizationId: input.organizationId,
+  })
+  if (!teamId) return false
+  return await tx.agentBrowserLogin.count({ where: {
+    agentBrowserId: input.agentBrowserId,
+    userId: input.userId,
+    agentBrowser: {
+      organizationId: input.organizationId,
+      status: 'active',
+      OR: [
+        agentBrowserScope({ teamId, principalUserId: null }),
+        agentBrowserScope({ teamId, principalUserId: input.userId }),
+      ],
+    },
+  } }) > 0
 }
 
 /** Exact grant check and existing checkpoint claim share one transaction. */
@@ -115,18 +159,23 @@ export const resumeOutcomeJobAccess = async (
   prisma: PrismaClient,
   context: AuthorizedActionContext,
   outcomeJobId: string,
-  blockId: string,
+  blockId: string, admission?: HumanAuthorityAdmission,
 ) => claimOutcomeJobAccessContinuation(prisma, context, outcomeJobId, blockId, {
+  prepareEvidence: prepareCheckpointEvidence(prisma, admission),
   verify: async (tx, block) => {
     if (!block.runId) return false
+    const selectedTeamId = selectedTeamIdOf(context.tenant)
     const run = await tx.run.findFirst({ where: { id: block.runId,
-      outcomeJobId, agentId: block.agentId, status: 'waiting_input' },
+      outcomeJobId, agentId: block.agentId, status: 'waiting_input',
+      thread: { channel: { organizationId: context.tenant.organizationId,
+        ...channelInTeamWhere(selectedTeamId) } } },
     select: { id: true, agentId: true, threadId: true, thread: { select: {
       channelId: true, channel: { select: { projectId: true, teamId: true } },
     } } } })
-    if (!run || !await canUserReadRunBasis(prisma, { organizationId: context.tenant.organizationId,
+    const { viewer } = await requireOutcomeJob(tx, context, outcomeJobId)
+    if (!run || !await canUserReadRunBasis(tx, { organizationId: context.tenant.organizationId,
       runId: run.id, userId: context.actor.actorId,
-      uoaIdentity: context.actionContext.uoaIdentity })) return false
+      uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements })) return false
     if (block.resourceKind === 'connector_tool') {
       const agent = await tx.agent.findUnique({ where: { id: block.agentId },
         select: { agentKind: true } })
@@ -134,21 +183,22 @@ export const resumeOutcomeJobAccess = async (
       const scope = await loadMcpRunScopeContext(prisma, context, {
         agentKind: agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'shared',
         channelId: run.thread.channelId,
+        selectedTeamId,
       })
       return verifyConnectorTool(tx, context, block, run, scope)
     }
     if (block.resourceKind === 'executor') return verifyExecutor(tx, context, outcomeJobId, block, run)
     if (block.resourceKind === 'browser') {
-      return Boolean(await tx.browserPersonalAccessGrant.findFirst({ where: {
-        id: block.resourceId, organizationId: context.tenant.organizationId,
-        agentId: block.agentId, runId: run.id, threadId: run.threadId,
-        userId: context.actor.actorId, status: 'active', expiresAt: { gt: new Date() },
-        session: { status: 'active' },
-      }, select: { id: true } }))
+      return browserAccessWaitMet(tx, {
+        agentBrowserId: block.resourceId,
+        channelId: run.thread.channelId,
+        organizationId: context.tenant.organizationId,
+        userId: context.actor.actorId,
+      })
     }
     return false
   },
-  resume: async (tx, block) => {
+  resume: async (tx, block, admitNarrative) => {
     if (!block.runId) throw new OutcomeJobError('OUTCOME_JOB_RUN_INVALID', 'Blocked run is missing.', 409)
     const run = await tx.run.findUnique({ where: { id: block.runId },
       select: { triggerMessageId: true, threadId: true } })
@@ -168,7 +218,7 @@ export const resumeOutcomeJobAccess = async (
         + 'Check the existing tool effect ledger before any repeated write.',
     } })
     const resumed = await resumeSuspendedRun(tx, {
-      eventPayload: { outcomeAccessBlockId: block.id,
+      admitNarrative, eventPayload: { outcomeAccessBlockId: block.id,
         completedEffects: block.completedEffects as Prisma.InputJsonValue,
         operationKey: block.operationKey },
       interactive: false, organizationId: context.tenant.organizationId,
@@ -176,13 +226,11 @@ export const resumeOutcomeJobAccess = async (
       resumedByUserId: context.actor.actorId,
       runId: block.runId, suspendedStatus: 'waiting_input', triggerMessageId: run.triggerMessageId,
     })
-    if (block.resourceKind === 'browser' && !await adoptPersonalBrowserAccessGrant(tx, {
-      expectedOriginalRunId: block.runId,
-      grantId: block.resourceId,
-      runId: resumed.runId,
-      threadId: run.threadId,
-      userId: context.actor.actorId,
-    })) throw new OutcomeJobError('OUTCOME_JOB_ACCESS_STILL_MISSING', 'Browser access is unavailable.', 409)
     return resumed
   },
+}).catch(error => {
+  if (error instanceof ResumeRollback && error.reason === 'invalid_resume_state') {
+    throw new OutcomeJobError('OUTCOME_JOB_CHECKPOINT_INVALID', 'The access wait has no resumable checkpoint.', 409)
+  }
+  throw error
 })

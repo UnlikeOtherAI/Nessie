@@ -1,0 +1,112 @@
+{
+  "selection": {
+    "family": "dashboard"
+  },
+  "path": "/projects/11111111-1111-4111-8111-000000000002/dashboards/33333333-3333-4333-8333-000000000001",
+  "setup": null,
+  "generation": 0,
+  "descriptor": {
+    "layer": "projects:2:projects:dashboard:33333333-3333-4333-8333-000000000001",
+    "bar": {
+      "title": "Delivery overview",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Dashboards"
+      },
+      "items": [
+        {
+          "id": "dashboard-designer",
+          "label": "Dashboard Designer",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 110,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "dashboard-follow-changes",
+          "label": "Follow changes",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 20,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": true,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "dashboard-history",
+          "label": "History",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 30,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "dashboard-add-widget",
+          "label": "Add widget",
+          "accessibilityLabel": null,
+          "icon": "plus",
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "dashboard-delete",
+          "label": "Delete dashboard",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 10,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": "danger",
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "dashboard-done",
+          "label": "Done",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/projects/11111111-1111-4111-8111-000000000002/dashboards/33333333-3333-4333-8333-000000000001"
+  }
+}

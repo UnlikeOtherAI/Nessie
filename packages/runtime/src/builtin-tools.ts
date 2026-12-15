@@ -1,8 +1,13 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { SYSTEM_TOOL_FEEDBACK_TOOL } from './builtin-system-tool-feedback.js'
 import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
+import { GOAL_TOOL_DEFINITIONS } from './builtin-goal-tools.js'
 import { OUTCOME_JOB_TOOL_DEFINITIONS } from './builtin-outcome-job-tools.js'
 import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
+import { CAPABILITY_USE_TOOL_DEFINITION, DELEGATE_TOOL_DEFINITION, WORKER_REPORT_TOOL,
+  SPAWN_SUBTASK_TOOL } from './builtin-worker-tools.js'
+export { CAPABILITY_USE_TOOL_DEFINITION } from './builtin-worker-tools.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   NESSIE_LINK_TOOL_DEFINITION,
@@ -19,31 +24,52 @@ import {
 } from './builtin-attachment-tools.js'
 import { CARD_TOOL_DEFINITIONS } from './builtin-card-tools.js'
 import { EVENT_RESULT_SUBMIT_TOOL_DEFINITION } from './builtin-internal-event-tools.js'
+import { CLIENTS_SERVICE_RESULT_TOOL_DEFINITION } from './builtin-clients-service-tools.js'
 import { HANDOFF_TOOL_DEFINITIONS } from './builtin-handoff-tools.js'
 import { CHANNEL_TOOL_DEFINITIONS } from './builtin-channel-tools.js'
 import { TEAM_STRUCTURE_TOOL_DEFINITIONS } from './builtin-team-structure-tools.js'
 import { TICKET_BOARD_CREATE_TOOL_DEFINITION, TICKET_TOOL_DEFINITIONS } from './builtin-ticket-tools.js'
 import { AGENT_PEER_DELEGATE_TOOL_DEFINITION } from './builtin-peer-delegation-tools.js'
 import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
+import { KELPIE_TOOL_DEFINITIONS } from './builtin-kelpie-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
+import { CLIENTS_MANAGEMENT_TOOL_DEFINITIONS } from './builtin-clients-management-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
-import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
+import { NEWSLETTER_TOOL_DEFINITIONS } from './builtin-newsletter-tools.js'
+import { CLIENTS_SERVICE_TOOL_DEFINITIONS, EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
+import { EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS } from './builtin-email-trigger-tools.js'
+import { EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS } from './builtin-email-trigger-setup-tools.js'
+import { MEMBER_GUIDANCE_TOOL_DEFINITIONS } from './builtin-member-guidance-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
+import { GOOGLE_FILE_TOOL_DEFINITIONS } from './builtin-google-file-tools.js'
+import { SLACK_TOOL_DEFINITIONS } from './builtin-slack-tools.js'
+import { MICROSOFT_TOOL_DEFINITIONS } from './builtin-microsoft-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
+import { CHANNELS_INBOX_TOOL_DEFINITIONS, MAIL_BRIDGE_TOOL_DEFINITIONS } from './builtin-mail-bridge-tools.js'
 import { MAIL_PRESENT_TOOL_DEFINITION } from './builtin-mail-presentation-tools.js'
 import { CONNECTOR_TOOL_DEFINITIONS } from './builtin-connector-tools.js'
 import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
+import { RETAINED_IMPORT_TOOL_DEFINITIONS } from './builtin-retained-import-tools.js'
+import { CODING_SESSION_GRANT_DEFINITIONS } from './coding-session-grant-definitions.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
+import { PLATFORM_SKILL_TOOL_DEFINITIONS } from './builtin-skill-tools.js'
+import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
+import { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
+export { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
+/** The query document's grammar, as `table_query` offers it; a person's question is drafted against it too. */
+export { queryParameter as TABLE_QUERY_DOCUMENT_SCHEMA } from './builtin-table-tool-parameters.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
-import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
+import { TRAVEL_TOOL_DEFINITIONS } from './builtin-travel-tools.js'
+import { WEB_FETCH_TOOL_DEFINITION, WEB_PICTURE_SAVE_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
 
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
+export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
@@ -66,6 +92,7 @@ export {
   AGENT_CONVERSATION_START_TOOL_ID,
 } from './builtin-agent-tools.js'
 export type { BuiltinToolDefinition } from './builtin-tools-types.js'
+export * from './builtin-kelpie-tools.js'
 export {
   APP_CONNECT_REQUEST_TOOL_DEFINITION,
   APP_CONNECT_REQUEST_TOOL_ID,
@@ -83,55 +110,17 @@ export {
 
 export { CONVERSATION_REFERENCE_TOOL_ID } from './builtin-navigation-tools.js'
 export { HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID } from './builtin-history-tools.js'
-
-// Fan-out to a sub-agent. Advertised to ordinary agent runs so the model can
-// push discovery legwork out of its own context; the worker dispatches it
-// itself (nested loop, isolated MCP view, small fixed budget) rather than
-// through the builtin executor, and never advertises it inside a sub-agent or
-// on a DeepWater launch turn.
-const DELEGATE_TOOL_DEFINITION: BuiltinToolDefinition = {
-  id: 'delegate',
-  category: 'agents',
-  summary: 'Delegate focused discovery work to a sub-agent.',
-  label: 'Delegate to Sub-agent',
-  description:
-    'Dispatch a focused sub-agent to do discovery legwork — searches, fetches, ' +
-    'and external (MCP) lookups — and report back a short digest instead of raw ' +
-    'results. Use one sub-agent per angle to keep bulky pages and transcripts out ' +
-    'of this conversation, then work from the digests. The sub-agent sees only the ' +
-    'task you write, cannot ask you questions, and cannot delegate further.',
-  parameters: {
-    type: 'object',
-    properties: {
-      task: {
-        type: 'string',
-        description:
-          'A self-contained task description for the sub-agent. Include any relevant context — the sub-agent only sees this string, not the rest of your conversation.',
-      },
-      hint: {
-        type: 'string',
-        description:
-          'Optional hint about which tool category to favor (e.g. "web search", "filesystem", "github").',
-      },
-    },
-    required: ['task'],
-  },
-  // NOT safe, and the flag is load-bearing rather than descriptive. `safe` says
-  // a call only reads; a delegation does not, because the sub-agent inherits
-  // the parent run's resolved builtins minus `delegate` itself
-  // (`worker/src/run/execute/agent-loop.ts`) and can therefore send mail, file
-  // a ticket or ring somebody. While this said `true`, the tool-effect ledger
-  // excluded the dispatch on that flag alone — `agents` was already an
-  // effectful category — so a resumed run re-issued the delegation and the
-  // second sub-agent's own calls carried new tool-call ids that matched no
-  // earlier claim. The parent's `delegate` call is the one id stable across
-  // executions, so claiming it is what stops the whole sub-run repeating.
-  // (Consequence, and the right one: `reviewableToolSurface` now offers a
-  // delegation to automated review in organisations whose policy asks for it.)
-  safe: false,
-}
+export {
+  MEMORY_SAVE_KINDS,
+  MEMORY_SAVE_TOOL_ID,
+  MEMORY_SEARCH_TOOL_ID,
+  MEMORY_READ_TOOL_ID,
+  type MemorySaveKind,
+} from './builtin-memory-tools.js'
 
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...PLATFORM_SKILL_TOOL_DEFINITIONS,
+  SYSTEM_TOOL_FEEDBACK_TOOL,
   NESSIE_LINK_TOOL_DEFINITION,
   {
     id: 'team_search',
@@ -183,10 +172,10 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'people_search',
     category: 'team',
-    summary: 'Find organization people by display name or email address.',
+    summary: 'Find team colleagues by display name or email address.',
     label: 'People Search',
     description:
-      'Search people in the current organization by display name or email address.',
+      'Search people in the selected team by display name or email address.',
     parameters: {
       type: 'object',
       properties: {
@@ -310,50 +299,14 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: true,
   },
-  {
-    id: 'spawn_subtask',
-    category: 'agents',
-    summary: 'Create a child agent for a specific subtask.',
-    label: 'Spawn Sub-Task',
-    description:
-      'Delegate a specific sub-task to a new child agent. Use when a task is complex enough to benefit from parallel or specialized work. The child agent will complete the task and report back.',
-    parameters: {
-      type: 'object',
-      properties: {
-        task: {
-          type: 'string',
-          description: 'Clear description of the sub-task to delegate',
-        },
-        role: {
-          type: 'string',
-          description:
-            'Role for the child agent: researcher, builder, reviewer',
-        },
-      },
-      required: ['task'],
-    },
-    // NOT safe — the same correction `delegate` needed, and for a worse
-    // failure. `safe` says a call only reads; this one writes three durable
-    // rows in one transaction (`worker/src/run/subtask-tools.ts`): a child
-    // `Agent`, its `Run`, and its `Task`, then enqueues that run. While this
-    // said `true`, the flag alone kept the dispatch out of `run_tool_effects`
-    // — `agents` was already an effectful category — so a resumed run spawned
-    // the child a SECOND time. Nothing collapses the repeat onto the first:
-    // the child's name embeds a fresh `randomUUID().slice(0, 8)`, so there is
-    // no natural key, and the enqueue's idempotency key is built from that new
-    // child's id. The damage is visible to a person, not just to bookkeeping —
-    // a second agent in the list, a second task on the board, and a second
-    // execution of the work.
-    // (Consequence, and the right one: `reviewableToolSurface` now offers a
-    // spawn to automated review in organisations whose policy asks for one. It
-    // creates a durable agent and dispatches a run; that is precisely the kind
-    // of act a reviewing organisation wants to see before it happens.)
-    safe: false,
-  },
+  SPAWN_SUBTASK_TOOL,
   DELEGATE_TOOL_DEFINITION,
+  CAPABILITY_USE_TOOL_DEFINITION,
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
   WEB_FETCH_TOOL_DEFINITION,
+  WEB_PICTURE_SAVE_TOOL_DEFINITION,
+  ...TRAVEL_TOOL_DEFINITIONS,
   HTTP_FETCH_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
   FILE_WRITE_TOOL_DEFINITION,
@@ -392,6 +345,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: true,
   },
   ...HISTORY_TOOL_DEFINITIONS,
+  WORKER_REPORT_TOOL,
   {
     id: 'message_edit',
     category: 'conversation',
@@ -472,6 +426,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ATTACHMENT_LIST_TOOL_DEFINITION,
   ATTACHMENT_READ_TOOL_DEFINITION,
   EVENT_RESULT_SUBMIT_TOOL_DEFINITION,
+  CLIENTS_SERVICE_RESULT_TOOL_DEFINITION,
   ...CARD_TOOL_DEFINITIONS,
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   ...HANDOFF_TOOL_DEFINITIONS,
@@ -484,22 +439,38 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...AGENT_DESIGN_TOOL_DEFINITIONS,
   ...SPECIALIST_TOOL_DEFINITIONS,
   ...OUTCOME_JOB_TOOL_DEFINITIONS,
+  ...GOAL_TOOL_DEFINITIONS,
   ...DASHBOARD_TOOL_DEFINITIONS,
   ...DASHBOARD_EMBED_TOOL_DEFINITIONS,
   ...KB_COMMENT_TOOL_DEFINITIONS,
   ...KB_TOOL_DEFINITIONS,
+  ...MEMORY_TOOL_DEFINITIONS,
   ...SHEET_TOOL_DEFINITIONS,
+  ...TABLE_TOOL_DEFINITIONS,
   ...CONNECTOR_TOOL_DEFINITIONS,
   ...EXECUTOR_TOOL_DEFINITIONS,
+  ...RETAINED_IMPORT_TOOL_DEFINITIONS,
   ...BROWSER_TOOL_DEFINITIONS,
+  ...KELPIE_TOOL_DEFINITIONS,
   ...INTEGRATION_TOOL_DEFINITIONS,
   ...COMMS_TOOL_DEFINITIONS,
   ...EMAIL_ACCOUNT_TOOL_DEFINITIONS,
+  ...CLIENTS_SERVICE_TOOL_DEFINITIONS,
+  ...EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS,
+  ...EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS,
+  ...MEMBER_GUIDANCE_TOOL_DEFINITIONS,
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
+  ...GOOGLE_FILE_TOOL_DEFINITIONS,
+  ...SLACK_TOOL_DEFINITIONS,
+  ...MICROSOFT_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
+  ...MAIL_BRIDGE_TOOL_DEFINITIONS,
+  ...CHANNELS_INBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
+  ...CLIENTS_MANAGEMENT_TOOL_DEFINITIONS,
   ...SOCIAL_TOOL_DEFINITIONS,
+  ...NEWSLETTER_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,
@@ -528,6 +499,7 @@ export const SYSTEM_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...BUILTIN_TOOL_DEFINITIONS,
   ...WORKFLOW_TOOL_DEFINITIONS.filter((tool) => !BUILTIN_TOOL_IDS.has(tool.id)),
   ...CAPABILITY_GRANT_DEFINITIONS,
+  ...CODING_SESSION_GRANT_DEFINITIONS,
 ]
 
 /** The verbs the `project_operator` grant opens (`BuiltinToolDefinition.projectOperator`). */

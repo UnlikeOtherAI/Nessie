@@ -5,7 +5,7 @@ import { Input } from './FormControls'
 
 /**
  * One colour, entered two ways
- * (docs/plans/2026-09-05-organisation-custom-theme.md §7.3).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §7.3).
  *
  * The OS picker for choosing, a hex box for pasting the value a brand guide
  * gives you — both bound to the same string. `onChange` only ever fires with a
@@ -18,10 +18,13 @@ import { Input } from './FormControls'
 export const ColourField = ({
   disabled = false,
   label,
+  layout = 'inline',
   onChange,
   value,
 }: {
   disabled?: boolean
+  /** Reserve the same 44px picker column as an icon control in the row above. */
+  layout?: 'inline' | 'aligned'
   /**
    * What this colour is, for assistive tech. Three of these sit on the
    * organisation Appearance page, so a shared "Colour picker" would name all
@@ -45,10 +48,12 @@ export const ColourField = ({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={layout === 'aligned'
+      ? 'grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2'
+      : 'flex items-center gap-2'}>
       <input
         aria-label={t('colourField.pickerNamed', { label })}
-        className="admin-input admin-input-colour"
+        className={`admin-input admin-input-colour${layout === 'aligned' ? ' justify-self-center' : ''}`}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value.toLowerCase())}
         type="color"

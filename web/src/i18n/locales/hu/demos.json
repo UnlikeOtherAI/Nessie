@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Címzett: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Jóváhagyásodra vár",
+    "approve": "Jóváhagyom",
+    "approved": "Jóváhagyva",
+    "decline": "Elutasítom"
+  },
+  "cost": {
+    "auditLog": "Auditnapló"
+  }
+}

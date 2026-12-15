@@ -1,12 +1,12 @@
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   KnowledgePageKindSchema,
   KnowledgePageStatusSchema,
   KnowledgeVisibilitySchema,
-} from './knowledge.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+} from '@nessie/executor-protocol/knowledge'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The Documents Finder's wire contract, shared by the API and the admin so a
@@ -110,7 +110,7 @@ export const KnowledgeVirtualRowSchema = z.object({
   id: UuidSchema,
   // Latest excludes folders; every other kind is a change somebody made, and
   // a spreadsheet reaches this listing exactly as its siblings do.
-  kind: z.enum(['document', 'file', 'spreadsheet']),
+  kind: KnowledgePageKindSchema.exclude(['folder']),
   title: NonEmptyStringSchema,
   status: KnowledgePageStatusSchema,
   // file: the current version's attachment mime.
@@ -120,6 +120,7 @@ export const KnowledgeVirtualRowSchema = z.object({
   createdBy: NonEmptyStringSchema,
   createdAt: NonEmptyStringSchema,
   updatedAt: NonEmptyStringSchema,
+  sharedByLink: z.boolean().optional(),
   indexing: KnowledgeIndexingStateSchema,
   home: KnowledgeHomeSchema,
 })
@@ -250,7 +251,7 @@ export type KnowledgeAccessSummary = z.infer<typeof KnowledgeAccessSummarySchema
 export const KnowledgeItemInfoSchema = z.object({
   id: UuidSchema, // page id, or space id for a root folder
   target: z.enum(['page', 'space']),
-  kind: z.enum(['folder', 'document', 'file', 'spreadsheet', 'space']),
+  kind: KnowledgePageKindSchema.or(z.literal('space')),
   title: NonEmptyStringSchema,
   mime: z.string().nullable(), // files only
   // "Size": what a person means — current bytes of every file inside, plus
@@ -302,6 +303,8 @@ export const KnowledgeRootSpaceSchema = z.object({
   ownerAgentId: UuidSchema.nullable(),
   projectId: UuidSchema,
   projectName: z.string().nullable(),
+  projectAvatarEmoji: z.string().nullable().optional(),
+  projectAvatarAttachmentId: UuidSchema.nullable().optional(),
   updatedAt: NonEmptyStringSchema,
 })
 export type KnowledgeRootSpace = z.infer<typeof KnowledgeRootSpaceSchema>
@@ -317,7 +320,7 @@ export const KnowledgeRootSchema = z.object({
   myDocuments: KnowledgeRootSpaceSchema,
   // Every project the viewer can reach, alphabetical: their memberships, or
   // every live non-channel-root project for an organisation owner/admin — the
-  // same set GET /api/projects lists, because a project visible there but
+  // same set GET /api/v1/tasks/projects lists, because a project visible there but
   // folderless here is exactly the drift that hid an owner's own project.
   // `space` is always present: the read provisions the project's Documents
   // folder through the idempotent, advisory-locked ensure rather than showing
@@ -356,6 +359,7 @@ export const TransferPagesBodySchema = z.object({
   target: z.object({
     spaceId: UuidSchema,
     parentPageId: UuidSchema.nullable(), // null = the target root
+    taskId: UuidSchema.optional(), // explicit ticket association for a confirmed copy
   }),
   acknowledged: z.literal(true),
 })

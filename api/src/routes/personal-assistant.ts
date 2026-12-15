@@ -1,17 +1,17 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
 import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
 import { PersonalAssistantBootstrapResponseSchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { ensurePersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensurePersonalAssistantBootstrap } from '../services/personal-assistant.js'
 import {
   addPersonalAssistantPresence,
   removePersonalAssistantPresence,
 } from '../services/personal-assistant-presence.js'
-import { sendAgentAvatarGenerationError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -25,35 +25,21 @@ export const registerPersonalAssistantRoutes = (
 ): void => {
   const { getChannelIfMember, loadPersonalAssistantState, prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/personal-assistant', async (request, reply) => {
+  app.get('/api/v1/messaging/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     return createApiResponse(await loadPersonalAssistantState(actorContext))
   })
 
-  app.post('/api/personal-assistant/bootstrap', async (request, reply) => {
+  app.post('/api/v1/messaging/personal-assistant/bootstrap', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    let bootstrap: Awaited<ReturnType<typeof ensurePersonalAssistantBootstrap>>
-    try {
-      bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      })
-      await ensurePersonalAssistantAvatar({
-        actorContext,
-        config: deps.config.model,
-        fileService: deps.fileService,
-        ledgerIdentity: deps.ledgerIdentity,
-        modelClient: deps.sharedModelClient,
-        organizationId: actorContext.tenant.organizationId,
-        prisma,
-      })
-    } catch (error) {
-      if (sendAgentAvatarGenerationError(reply, error)) return reply
-      throw error
-    }
+    const bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
     const state = await loadPersonalAssistantState(actorContext)
     if (!state?.agent || !state.channel || !state.thread) {
       sendApiError(
@@ -86,15 +72,16 @@ export const registerPersonalAssistantRoutes = (
     )
   })
 
-  app.post('/api/channels/:channelId/personal-assistant', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const channel = await getChannelIfMember(
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
       channelId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     if (!channel) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
@@ -107,13 +94,23 @@ export const registerPersonalAssistantRoutes = (
 
     await ensurePersonalAssistantBootstrap(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     const result = await addPersonalAssistantPresence(prisma, {
       channelId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    })
+    }, { actor: actorContext, admission: deps.humanAuthority })
+    if (result.kind === 'unavailable') {
+      sendApiError(reply, 503, 'PERSONAL_ASSISTANT_AUTHORITY_UNAVAILABLE', 'Current owner authority is unavailable.')
+      return reply
+    }
+    if (result.kind === 'forbidden') {
+      sendApiError(reply, 403, 'PERSONAL_ASSISTANT_PRESENCE_FORBIDDEN', 'Sign in as the assistant owner to add this presence.')
+      return reply
+    }
     if (result.kind !== 'created') {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
@@ -121,7 +118,7 @@ export const registerPersonalAssistantRoutes = (
     return reply.code(201).send(createApiResponse(result.presence))
   })
 
-  app.delete('/api/channels/:channelId/personal-assistant', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
@@ -131,12 +128,13 @@ export const registerPersonalAssistantRoutes = (
       reply,
     )
     if (!body) return reply
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const result = await removePersonalAssistantPresence(prisma, {
       actorUserId: actorContext.actor.actorId,
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       principalUserId: body.principalUserId ?? actorContext.actor.actorId,
     })
     if (result.kind === 'forbidden') {

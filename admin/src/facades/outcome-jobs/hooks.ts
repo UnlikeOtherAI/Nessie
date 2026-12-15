@@ -1,63 +1,46 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AgentSpecialistGraph, OutcomeJobRecord } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import type { AgentSpecialistGraph, CustomerOutcomeJobRecord } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { outcomeJobKeys } from './keys'
 
-export const useOutcomeJob = (jobId: string | null) => {
-  const api = useApiClient()
-  return useQuery({
+export const useOutcomeJob = (jobId: string | null) =>
+  useApiQuery<CustomerOutcomeJobRecord>({
     enabled: Boolean(jobId),
+    path: `/api/v1/agents/outcome-jobs/${jobId}`,
+    placeholderData: undefined,
     queryKey: outcomeJobKeys.detail(jobId ?? ''),
-    queryFn: () => api.get<OutcomeJobRecord>(`/api/outcome-jobs/${jobId}`),
-    // A prior job can carry private artifacts and actions from another origin thread.
-    placeholderData: undefined,
-    refetchInterval: jobId ? 5_000 : false,
   })
-}
 
-export const useOutcomeJobForRun = (rootRunId: string) => {
-  const api = useApiClient()
-  return useQuery({
+export const useOutcomeJobForRun = (rootRunId: string) =>
+  useApiQuery<CustomerOutcomeJobRecord[]>({
     enabled: Boolean(rootRunId),
+    path: withQueryParams('/api/v1/agents/outcome-jobs', { rootRunId }),
+    placeholderData: undefined,
     queryKey: outcomeJobKeys.rootRun(rootRunId),
-    queryFn: () => api.get<OutcomeJobRecord[]>(`/api/outcome-jobs?rootRunId=${encodeURIComponent(rootRunId)}`),
-    // A run can resolve to a different requester-scoped job and disclosure basis.
-    placeholderData: undefined,
-    refetchInterval: rootRunId ? 5_000 : false,
   })
-}
 
-export const useOutcomeJobGraph = (jobId: string | null) => {
-  const api = useApiClient()
-  return useQuery({
+export const useOutcomeJobGraph = (jobId: string | null) =>
+  useApiQuery<AgentSpecialistGraph>({
     enabled: Boolean(jobId),
-    queryKey: outcomeJobKeys.graph(jobId ?? ''),
-    queryFn: () => api.get<AgentSpecialistGraph>(`/api/outcome-jobs/${jobId}/graph`),
-    // Another job's specialist names and assignment controls must not replay here.
+    path: `/api/v1/agents/outcome-jobs/${jobId}/graph`,
     placeholderData: undefined,
-    refetchInterval: jobId ? 5_000 : false,
+    queryKey: outcomeJobKeys.graph(jobId ?? ''),
   })
-}
 
-const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (jobId: string) => api.post<OutcomeJobRecord>(`/api/outcome-jobs/${jobId}/${action}`),
-    onSuccess: (_response, jobId) => cache.invalidateQueries({ queryKey: outcomeJobKeys.detail(jobId) }),
+const useOutcomeJobAction = (action: 'finish' | 'save-team' | 'stop') =>
+  useApiMutation<CustomerOutcomeJobRecord, string>({
+    waitForInvalidation: true,
+    invalidate: (_response, jobId) => [outcomeJobKeys.detail(jobId)],
+    mutationFn: (api, jobId) => api.post<CustomerOutcomeJobRecord>(`/api/v1/agents/outcome-jobs/${jobId}/${action}`),
   })
-}
 
 export const useFinishOutcomeJob = () => useOutcomeJobAction('finish')
 export const useSaveOutcomeTeam = () => useOutcomeJobAction('save-team')
 export const useStopOutcomeJob = () => useOutcomeJobAction('stop')
 
-export const useResumeOutcomeJobAccess = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: ({ jobId, blockId }: { jobId: string; blockId: string }) =>
-      api.post(`/api/outcome-jobs/${jobId}/access/${blockId}/resume`),
-    onSuccess: (_response, { jobId }) => cache.invalidateQueries({ queryKey: outcomeJobKeys.detail(jobId) }),
+export const useResumeOutcomeJobAccess = () =>
+  useApiMutation<unknown, { jobId: string; blockId: string }>({
+    waitForInvalidation: true,
+    invalidate: (_response, { jobId }) => [outcomeJobKeys.detail(jobId)],
+    mutationFn: (api, { jobId, blockId }) => api.post(`/api/v1/agents/outcome-jobs/${jobId}/access/${blockId}/resume`),
   })
-}

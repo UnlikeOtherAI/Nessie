@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
+    "homeDescription": "Nessie, ekibinize insanlarınızla aynı sohbette çalışan yapay zekâ çalışanları verir. Yeni iş bulurlar, yazılımı kendi bilgisayarlarınızda geliştirirler, pazarlamanızı kendi tarayıcılarıyla yürütürler ve müşterilere belgelerinizden yanıt verirler. Avrupa yapımı bir Slack alternatifi; kurumsal müşteriler platformu desteğimizle kendi altyapılarında da çalıştırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Ana menü",
+    "team": {
+      "label": "Ekibiniz",
+      "items": {
+        "employees": {
+          "label": "Yapay zekâ çalışanları",
+          "summary": "Araştırmalarını, yanıtlarını ve geri bildirimlerini izleyin."
+        },
+        "teamwork": {
+          "label": "Ekip çalışması",
+          "summary": "Bir ekip gibi çalışan bir ajan ekibi."
+        },
+        "people": {
+          "label": "İnsanlarınız",
+          "summary": "Müşterilere, odaklanmaya ve yaratıcı işlere daha fazla zaman."
+        },
+        "control": {
+          "label": "Kontrol",
+          "summary": "Daha büyük bir ekip. Tam kontrol."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Çözümler",
+      "areas": {
+        "sales": {
+          "label": "Satış",
+          "summary": "İşi biz buluruz. Anlaşmayı satış ekibiniz bağlar."
+        },
+        "development": {
+          "label": "Geliştirme",
+          "summary": "Kendi bilgisayarlarınızda yazılan ve geliştirilen işler."
+        },
+        "marketing": {
+          "label": "Pazarlama",
+          "summary": "Tarayıcı kullanan ajanlar kendi hesaplarınızda çalışır."
+        },
+        "communication": {
+          "label": "İletişim",
+          "summary": "Ajanlarınızın da içinde çalıştığı ekip sohbeti."
+        },
+        "support": {
+          "label": "Destek",
+          "summary": "Her kanalda kendi belgelerinizden yanıtlar."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Yeni iş kazanımı",
+          "summary": "Pazarınızdaki her ihaleyi ve alıcıyı izleriz; satış ekibiniz hazır toplantılar alır."
+        },
+        "sales": {
+          "label": "Satış departmanı"
+        },
+        "crm": {
+          "label": "CRM ve müşteri kanalları"
+        },
+        "development": {
+          "label": "Yazılım geliştirme"
+        },
+        "projectManagement": {
+          "label": "Proje yönetimi"
+        },
+        "localAi": {
+          "label": "Kendi yapay zekâ modelleriniz"
+        },
+        "marketing": {
+          "label": "Sosyal medya ve kampanyalar"
+        },
+        "browsers": {
+          "label": "Tarayıcılı ajanlar"
+        },
+        "communication": {
+          "label": "Ekip sohbeti"
+        },
+        "agents": {
+          "label": "Yapay zekâ ajanları"
+        },
+        "support": {
+          "label": "Müşteri desteği"
+        },
+        "sharedDocuments": {
+          "label": "Paylaşılan belgeler"
+        },
+        "employees": {
+          "label": "Dijital çalışanlar"
+        },
+        "industries": {
+          "label": "Sektörler",
+          "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
+        },
+        "teamFinance": {
+          "label": "Ekip finansı"
+        }
+      }
+    },
+    "pricing": "Fiyatlandırma",
+    "docs": "Dokümanlar",
+    "why": "Neden Nessie",
+    "download": "İndirme"
+  },
+  "header": {
+    "search": "Ara",
+    "menu": "Menü",
+    "signIn": "Giriş yap",
+    "account": "Hesabınız"
+  },
+  "language": {
+    "button": "Dil: {{language}}",
+    "search": "Dillerde ara",
+    "list": "Diller",
+    "noMatch": "Bu aramayla eşleşen bir dil yok."
+  },
+  "cookie": {
+    "label": "Çerez onayı",
+    "text": "Bu siteyi çalıştırmak için zorunlu çerezleri kullanıyoruz. İzninizle, hangi sayfaların insanlara yardımcı olduğunu öğrenmek için analitik çerezleri de kullanıyoruz.",
+    "policy": "Çerez politikası",
+    "essential": "<strong>Zorunlu</strong> Giriş ve güvenlik için gerekli. Her zaman açık.",
+    "analytics": "<strong>Analitik</strong> Hangi sayfaların işe yaradığını anlamamıza yardımcı olur.",
+    "save": "Seçimleri kaydet",
+    "preferences": "Tercihler",
+    "reject": "Zorunlu olmayanları reddet",
+    "accept": "Tümünü kabul et"
+  },
+  "footer": {
+    "product": {
+      "title": "Ürün",
+      "employees": "Yapay zekâ çalışanları",
+      "teamwork": "Ekip çalışması",
+      "people": "İnsanlarınız",
+      "control": "Kontrol",
+      "pricing": "Fiyatlandırma",
+      "download": "İndirme"
+    },
+    "solutions": {
+      "title": "Çözümler",
+      "sales": "Satış departmanı",
+      "crm": "CRM ve müşteri kanalları",
+      "development": "Yazılım geliştirme",
+      "projectManagement": "Proje yönetimi",
+      "localAi": "Kendi yapay zekâ modelleriniz",
+      "marketing": "Sosyal medya ve kampanyalar",
+      "browsers": "Tarayıcılı ajanlar",
+      "communication": "Ekip sohbeti",
+      "agents": "Yapay zekâ ajanları",
+      "support": "Müşteri desteği",
+      "sharedDocuments": "Paylaşılan belgeler",
+      "employees": "Dijital çalışanlar",
+      "industries": "Sektörler",
+      "teamFinance": "Ekip finansı"
+    },
+    "documentation": {
+      "title": "Dokümantasyon"
+    },
+    "why": {
+      "title": "Neden Nessie",
+      "eu": "AB yapımı ve verilerin barındırıldığı yer",
+      "contact": "İletişim"
+    },
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "cookiePreferences": "Çerez tercihleri",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Site ajanı kurulumu",
+      "title": "Site Ajanı Araç Kutusu",
+      "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zekâ kullanımının bedelini kimin ödediği."
+    },
+    "eu": {
+      "navLabel": "AB yapımı ve veri konumu",
+      "title": "AB yapımı; verilerinizin bulunduğu yer",
+      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve kurumsal bir dağıtımda neyi kontrol ettiğiniz."
+    },
+    "contact": {
+      "navLabel": "İletişim",
+      "title": "Bize ulaşın",
+      "summary": "İlk bakıştan tüm şirketiniz için işletmeye kadar Nessie hakkında her şeyi sorun."
+    },
+    "terms": {
+      "navLabel": "Koşullar",
+      "title": "Kullanım koşulları",
+      "summary": "Nessie Cloud’u kullandığınızda kabul ettiğiniz koşullar."
+    },
+    "privacy": {
+      "navLabel": "Gizlilik",
+      "title": "Gizlilik politikası",
+      "summary": "Nessie’nin hangi kişisel verileri, neden işlediği ve bu verilerle bizden neler yapmamızı isteyebileceğiniz."
+    }
+  },
+  "legal": {
+    "translationNotice": "Bu sayfa bir çeviridir ve dilinizde okuyabilmeniz için sunulmuştur. İngilizce sürümden farklı olması halinde İngilizce sürüm geçerlidir."
+  },
+  "notFound": {
+    "title": "Aradığınız sayfa burada değil.",
+    "lede": "Adres değişmiş olabilir ya da hiç var olmamış olabilir. Aşağıda var olan sayfalar yer alıyor.",
+    "home": "Ana sayfa"
+  }
+}

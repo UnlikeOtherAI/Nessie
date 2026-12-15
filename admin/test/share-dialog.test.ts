@@ -7,8 +7,10 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { makeMe } from '../e2e/live-entitlements/data.js'
 import { ShareDialog } from '../src/components/features/knowledge/finder/ShareDialog.js'
 import { initializeLocalization } from '../src/i18n/i18n.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 import {
   sharedSearchSentence,
   shareIntroSentence,
@@ -48,14 +50,15 @@ const render = (props: Partial<Parameters<typeof ShareDialog>[0]> = {}): string 
       createElement(
         ApiClientProvider,
         { client: apiClient },
-        createElement(ShareDialog, {
-          onClose: () => undefined,
-          open: true,
-          pageId: '00000000-0000-4000-8000-000000000010',
-          subjectKind: 'document',
-          title: 'Plan',
-          ...props,
-        }),
+        createElement(AuthSessionContext.Provider, { value: { me: makeMe() } as AuthSessionContextValue },
+          createElement(ShareDialog, {
+            onClose: () => undefined,
+            open: true,
+            pageId: '00000000-0000-4000-8000-000000000010',
+            subjectKind: 'document',
+            title: 'Plan',
+            ...props,
+          })),
       ),
     ),
   )

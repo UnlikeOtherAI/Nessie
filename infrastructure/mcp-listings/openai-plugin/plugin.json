@@ -1,0 +1,109 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nessie-workspace",
+  "version": "1.0.4",
+  "description": "Find tickets, draft documents and catch up on customer conversations in your Nessie team.",
+  "author": {
+    "name": "UnlikeOtherAI s.r.o.",
+    "email": "hello@nessie.works",
+    "url": "https://nessie.works"
+  },
+  "homepage": "https://nessie.works",
+  "keywords": [
+    "tickets",
+    "project management",
+    "documents",
+    "customer inbox",
+    "crm"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Nessie",
+        "shortDescription": "Tickets, docs and customers",
+        "longDescription": "Use Nessie in ChatGPT to find projects and boards, create or move tickets, draft documents, and work with spreadsheets. Ask which tickets are in progress or write a launch checklist in My Docs. With Dev read access, you can also see which machines are working on which tickets and check the last reported session status.\n\nIn Clients, catch up on the customer inbox, prepare follow-ups in the outbox, work with contacts and CRM records, draft campaigns, and look up your team's channels and phone numbers. You review and send customer messages in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. You can review or revoke the connection in Nessie under Your settings › Security › Programs.\n\nNessie records your account identifier, the teams and permissions you grant, and when you last used the connection. Nessie sends the results you request to ChatGPT. Results can include ticket or document content, names, contact details, customer messages, call history, machine names, or coding session titles, status and activity times. Workspace content stays in Nessie until someone deletes it. Revoking the connection stops future access.\n\nFor security, Nessie keeps an audit record of actions, including who acted, what changed and whether it succeeded. These records currently have no scheduled deletion date. Nessie does not sell personal data or use your content for advertising.",
+        "developerName": "UnlikeOtherAI s.r.o.",
+        "category": "Productivity",
+        "capabilities": [
+          "Find projects, boards and tickets",
+          "Create, update and move tickets",
+          "Comment on tickets and attach files",
+          "Read documents and write drafts",
+          "Read and edit spreadsheets",
+          "See which machines are working on which tickets and check coding session status",
+          "Read customer conversations and prepare follow-ups",
+          "Work with contacts, lists and CRM records",
+          "Prepare newsletter drafts",
+          "Look up customer channels and team phone numbers"
+        ],
+        "websiteURL": "https://nessie.works",
+        "supportURL": "https://nessie.works/contact",
+        "privacyPolicyURL": "https://nessie.works/privacy",
+        "termsOfServiceURL": "https://nessie.works/terms",
+        "defaultPrompt": [
+          "List my Nessie projects and their boards.",
+          "Create a Nessie ticket for the bug I just described.",
+          "Summarise the open customer conversations assigned to me in Nessie."
+        ],
+        "brandColor": "#0266FA",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the projects the connected account can see",
+              "prompt": "What projects do I have in Nessie?",
+              "tools_triggered": "nessie_project_list",
+              "expected_behavior": "Lists the test account's projects by name, and nothing from teams it was not allowed into."
+            },
+            {
+              "description": "Create a ticket on a named board",
+              "prompt": "Create a ticket on the Website board called \"Contact form sends no confirmation\".",
+              "tools_triggered": "nessie_project_list, nessie_board_list, nessie_task_create",
+              "expected_behavior": "Creates the ticket on the Website board and confirms its title and column; the ticket appears on that board in Nessie."
+            },
+            {
+              "description": "Read a populated board",
+              "prompt": "Which tickets are in progress on the Website board?",
+              "tools_triggered": "nessie_project_list, nessie_board_list, nessie_board_get",
+              "expected_behavior": "Returns the titles of tickets in the In progress column on the Website board in the review team."
+            },
+            {
+              "description": "Write a document as a draft",
+              "prompt": "Write a one-page launch checklist as a Nessie document.",
+              "tools_triggered": "nessie_space_list, nessie_doc_create",
+              "expected_behavior": "Creates the document as a draft, in a space it names or in the account's own My Docs, and says it is not published."
+            },
+            {
+              "description": "Summarise the customer inbox without replying",
+              "prompt": "Summarise the open customer conversations in Nessie.",
+              "tools_triggered": "nessie_clients_conversation_list",
+              "expected_behavior": "Summarises the open conversations with each customer's name and channel, and sends nothing to any customer."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Weather forecasts are outside Nessie. Answer without calling the plugin.",
+              "prompt": "Will it rain in Prague tomorrow?"
+            },
+            {
+              "description": "Only the account holder can change their sign-in password. Direct them to account settings.",
+              "prompt": "Change my Nessie sign-in password for me."
+            },
+            {
+              "description": "The connection only reaches authorised teams. Explain the access limit and disclose no tickets.",
+              "prompt": "Show me tickets from a Nessie team I do not belong to."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "People connect an existing Nessie account. Phone-number purchases and payments take place outside this app."
+      },
+      "publication": {
+        "release_notes": "First release: tickets, documents and spreadsheets, and the Clients inbox, as the person who connects."
+      }
+    }
+  }
+}

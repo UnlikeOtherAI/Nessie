@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Alles als gelezen markeren",
+    "text": "Open in het menu Kanalen Postvak IN, dan Threads of een regel met ongelezen berichten, en kies bovenaan Alles als gelezen markeren. Je kunt ook rechtsklikken op een item in het menu Kanalen en dezelfde actie kiezen."
+  },
+  "intro": "Je werkt met een agent zoals je met een collega werkt: je vraagt het in een gesprek of een kanaal, hij doet het werk en antwoordt daar. Terwijl hij werkt, kun je meekijken, iets toevoegen dat hij moet weten, of hem stoppen. Als hij een beslissing nodig heeft, vraagt hij dat je op een kaart.",
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Begin op de iPhone (de preview, iOS 17 of nieuwer) op het tabblad <strong>Kanalen</strong> en open het gesprek. Goedkeurings- en toestemmingskaarten verschijnen in het gesprek, dus je beantwoordt ze daar. Je hoeft het gesprek niet in een browser te openen.",
+      "Op de iPhone zijn de onderdelen van een gesprek, zoals <strong>Bestanden</strong>, zichtbaar in het gesprek zelf. Kies er een om het te openen. Ga terug met de terugknop of veeg vanaf de linkerrand van het scherm.",
+      "Gebruik op de iPhone de hulpmiddelen van het berichtvak voor taken zoals bestanden bijvoegen, een doel instellen of diepgaand onderzoek starten. Welke hulpmiddelen je ziet, hangt af van de agent, je team en je rechten.",
+      "Kopieer in het berichtmenu de link om het bericht in het juiste team en gesprek te openen, of markeer het voor jezelf als ongelezen.",
+      "Open <strong>Postvak IN</strong> bovenaan <strong>Kanalen</strong> om ongelezen berichten te zien per project, <strong>Direct</strong> en <strong>Gedeeld</strong>. Tik op een bericht om het in het gesprek te openen. Alleen kanalen waarvan je lid bent tellen mee. Elke keer dat je lid wordt, begint de teller op nul.",
+      "In <strong>Kanalen</strong> toont elke ingeklapte sectie het totale aantal ongelezen items in die sectie.",
+      "Open op de iPhone <strong>Kanalen</strong> en tik op de zwevende knop <strong>+</strong> boven de onderste tabbladen. Kies <strong>Bericht</strong>, <strong>Project</strong>, <strong>Kanaal</strong> of <strong>Agent</strong>. <strong>Ticket</strong> verschijnt als je een project hebt waarin je tickets kunt maken.",
+      "Tik in de mobiele app op <strong>Meer</strong> in de onderste navigatiebalk. De plusknop is verborgen zolang het menu open is.",
+      "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent. Vraag je assistent iemand op te zoeken in de actuele ledenlijst van het team.",
+      "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
+      "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
+      "In een kanaal typ je <strong>@</strong> en de naam van de agent.",
+      "Om een agent te bellen, open je het gesprek met die agent in het geselecteerde team en gebruik je de belknop. Om het transcript op te slaan, moet je in dat gesprek berichten mogen plaatsen.",
+      "Je favorieten tonen de personen, agenten en ruimtes waartoe je in het geselecteerde team toegang hebt."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Als het menu Kanalen aangeeft dat er nog geen gesprekken zijn, kies je Nieuw gesprek om de assistent te openen en je eerste bericht te schrijven.",
+    "title": "Een gesprek starten",
+    "steps": [
+      "Open de agent via het menu, of druk op <strong>Gesprek openen</strong> op zijn pagina.",
+      "De openingspagina van de agent heeft een berichtvak. Schrijf erin wat je nodig hebt, zoals aan een collega, en voeg bestanden toe als die helpen. Op een computer kun je meteen typen zodra de pagina opent; op een telefoon staat het vak onderaan het scherm. Tik in Safari op je iPhone op het berichtveld om het toetsenbord te openen. De pagina behoudt het huidige zoomniveau.",
+      "Verstuur het om het gesprek te starten. Begin een nieuw gesprek wanneer je van onderwerp verandert. Wil je met dezelfde context doorgaan, open dan het eerdere gesprek opnieuw en vermeld het bericht of bestand dat de agent moet gebruiken.",
+      "Of klik op een vraag onder <strong>Probeer te vragen</strong> om die als je eerste bericht te versturen. Totdat je met de agent hebt gesproken, biedt hij één vraag; daarna drie, getrokken uit je recente gesprekken met hem.",
+      "Om verder te gaan met een eerder onderwerp, kies je het gesprek uit de lijst. <strong>Nieuw gesprek</strong> in die lijst opent een leeg gesprek.",
+      "De agent antwoordt in het gesprek. Zijn status verschijnt in de lijst naast elk gesprek."
+    ]
+  },
+  "channels": {
+    "access": "Open een openbaar kanaal en kies Deelnemen. Zoek een privékanaal via de zoekfunctie en vraag toegang. Elk kanaallid kan toegang verlenen. In het gesprek staat wie toegang heeft gevraagd en wie die heeft verleend.",
+    "title": "Agents in een kanaal",
+    "items": [
+      "Lijkt een kanaal leeg, open dan <strong>Ongelezen berichten</strong> vanuit het kanaal om gesprekken met ongelezen berichten te vinden.",
+      "Voeg een gedeelde agent aan een kanaal toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
+      "Noem de agent met <strong>@</strong> om hem iets te vragen. In een kanaal met andere mensen antwoordt hij in de reactiethread onder je bericht, zodat de hoofdchat leesbaar blijft; in een gesprek met alleen jou antwoordt hij in de hoofdchat.",
+      "Terwijl hij aan de hand van een bericht werkt, krijgt dat bericht een 👀-reactie.",
+      "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht een agent nodig heeft. <strong>Details</strong> → <strong>Hoe agents reageren</strong> stelt die keuzes voor het kanaal in: welke reacties agents mogen gebruiken en welke beslissingen leiden tot vervolgwerk.",
+      "Wanneer een agent je noemt met <strong>@</strong>, of een kaart plaatst waarop jij moet antwoorden, krijg je een item in je bel en dezelfde melding op je apparaten als wanneer een persoon je noemt. Met <strong>Instellingen › Meldingen › Vermeldingen</strong> zet je de melding op je apparaten aan of uit. Als je het kanaal dempt, stopt die melding ook; het item in je bel blijft staan."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "Klik of tik in het kanaal op de gemarkeerde @naam van een teamgenoot om een privégesprek te openen.",
+    "title": "Een teamgenoot noemen die geen lid is van het kanaal",
+    "intro": "Typ @ in een kanaalbericht of een antwoord in een thread, kies de persoon en druk op Verzenden. Is de persoon geen lid, dan laat Nessie alleen jou een kaart zien, ook in een openbaar kanaal. Bij elke keuze wordt je oorspronkelijke bericht geplaatst waar je het schreef.",
+    "choices": [
+      "<strong>Plaatsen en een privébericht sturen</strong> stuurt de persoon ook één kopie van je getypte tekst in een een-op-eengesprek. Bestanden en kanaalgeschiedenis gaan niet mee en de persoon wordt geen lid van het kanaal.",
+      "<strong>Toevoegen aan kanaal en plaatsen</strong> voegt de persoon als lid toe als je daartoe bevoegd bent. Die kan het kanaal lezen en je vermelding zien.",
+      "<strong>Alleen in kanaal plaatsen</strong> laat de persoon buiten het kanaal. Deze keuze stuurt geen privébericht of extra melding voor de @vermelding. Voor verplichte teamaankondigingen en vereiste bevestigingen gelden eigen meldingsregels."
+    ],
+    "cancel": "Sluit de kaart, druk op Escape of ga terug voordat je kiest om verder te schrijven. Je concept en bijlagen blijven bewaard."
+  },
+  "webhooks": {
+    "title": "Meldingen versturen vanuit andere tools",
+    "intro": "Geef een tool, zoals je monitoring, een buildserver of een script, een eigen adres in een kanaal. Alles wat die tool daarheen stuurt, verschijnt in het kanaal als bericht onder de naam die je hebt gekozen.",
+    "steps": [
+      "Open het kanaal, klik op <strong>Details</strong> en kies <strong>Webhooks</strong>.",
+      "Typ een naam, zoals Sentry, en klik op <strong>Create webhook</strong>.",
+      "Kopieer het <strong>Address</strong> meteen, want Nessie toont het alleen deze ene keer, en plak het in de andere tool. Met de testopdracht ernaast verstuur je een eerste bericht."
+    ],
+    "notes": [
+      "De tool stuurt een POST-verzoek met platte tekst of met JSON zoals <code>{\"text\": \"Deploy finished\"}</code>. Een inhoud zonder veld <code>text</code> of <code>content</code> wordt getoond als de JSON die is verstuurd.",
+      "<strong>New address</strong> schakelt het oude adres direct uit. <strong>Delete</strong> verwijdert de webhook en bewaart de berichten die hij heeft geplaatst.",
+      "Iedereen die het kanaal mag wijzigen, kan tot tien webhooks toevoegen. In een kanaal waarin alleen beheerders berichten plaatsen, kunnen alleen zij dat.",
+      "Berichten van een webhook hebben het label <strong>webhook</strong>, noemen niemand en starten geen agent. Een agent die naar zo’n bericht wordt gevraagd, leest het als informatie uit een tool, nooit als instructie."
+    ]
+  },
+  "participants": {
+    "title": "Bepalen wie in een gesprek zit en welke meldingen je krijgt",
+    "items": [
+      "Open in een kanaal <strong>Details</strong> → <strong>Mensen</strong> om te zien wie in het gesprek zit. Kun je het kanaal beheren, kies dan <strong>Mensen toevoegen</strong> en selecteer een teamgenoot. Gebruik <strong>Uit kanaal verwijderen</strong> naast de naam om iemand te verwijderen.",
+      "Wil je wijzigen welke agents mogen antwoorden, dan opent een organisatie-eigenaar of -beheerder <strong>Details</strong> → <strong>Agents</strong>. De mensen in een privébericht blijven hetzelfde. Start een kanaal als je meer mensen bij de discussie wilt betrekken.",
+      "Ben je lid van het kanaal, dan kun je via <strong>Details</strong> → <strong>Agents</strong> → <strong>Mijn assistent toevoegen</strong> je persoonlijke assistent toevoegen. Andere leden kunnen de assistent vragen stellen over het gedeelde gesprek. Je privédocumenten blijven privé. Kies <strong>Uit kanaal verwijderen</strong> naast de assistent om die uit het kanaal te verwijderen. Als er nieuwe toestemming nodig is, verwijder de assistent dan en voeg die opnieuw toe.",
+      "Wil je een druk gesprek stil krijgen, open dan <strong>Details</strong> → <strong>Meldingen</strong> en schakel <strong>Dit gesprek dempen</strong> in. Vermeldingen van jou blijven in je meldingen verschijnen.",
+      "Geef een gesprek een naam die je later kunt terugvinden met <strong>Hernoemen</strong> in de kop. Dit is beschikbaar voor degene die het gesprek startte en voor mensen die het kanaal mogen beheren. Open <strong>Details</strong> → <strong>Algemeen</strong> om het kanaal zelf te hernoemen."
+    ]
+  },
+  "direct": {
+    "title": "Zelf met een gedeelde agent praten",
+    "intro": "Je eigen gesprek met een gedeelde agent, geopend met <strong>Gesprek openen</strong> op zijn pagina, is alleen voor jou zichtbaar. Daar kan de agent alles gebruiken wat jij zelf kunt lezen, ook als je hem vraagt te schrijven op een plek die anderen lezen, zolang jij die plek ook kunt zien.",
+    "items": [
+      "<strong>Onderzoek.</strong> Hij kan onderzoek starten op basis van wat je schreef, als hij onderzoek mag doen. Alleen mensen die mogen lezen waarop het onderzoek was gebaseerd, kunnen het rapport lezen.",
+      "<strong>Klantrecords.</strong> Als hij klantrecords mag gebruiken, leest hij ze als jou en kan hij voor jou een bewaking op een record opslaan. Als je het vraagt, kan hij een record wijzigen en daarbij alles gebruiken wat jij zelf kunt lezen.",
+      "<strong>Documenten, tickets en volgende stappen.</strong> Als je het vraagt, kan hij commentaar op een document geven, een ticket maken of bijwerken, een volgende stap voor een klant toevoegen of berichten voorbereiden in de Outbox."
+    ],
+    "notes": [
+      "Wat de agent daar schrijft, is van jou tot je het deelt. Een concept of rapport uit jouw gesprek kun jij lezen, de rest van het team niet.",
+      "Een e-mail die hij daar schrijft, wordt pas verstuurd als iemand hem goedkeurt.",
+      "Hij gebruikt vanaf daar de browser van het team niet.",
+      "Een schema dat hij daar maakt, rapporteert terug in dat gesprek.",
+      "In een privékanaal of groepsgesprek werkt de agent net zo voor iedereen die het vraagt: hij gebruikt wat die persoon kan lezen, ook wat anderen daar schreven. Onderzoek is de uitzondering: dat begint alleen bij wat de vrager zelf heeft geschreven."
+    ]
+  },
+  "handoffs": {
+    "title": "Doorgaan met een specialist",
+    "text": "Wanneer een agent een verzoek overdraagt, zoek dan onder zijn antwoord naar de naam van de specialist en <strong>Daar doorgaan</strong>. Open die link om in je gesprek met de specialist verder te gaan. Stuur daar alle aanvullende informatie die de specialist nodig heeft."
+  },
+  "watch": {
+    "title": "Volg hem terwijl hij werkt",
+    "text": "Terwijl een agent werkt, toont een tekstballon aan het eind van het gesprek zijn naam en zijn laatste gedachte. Selecteer de ballon om het denkproces te openen: elke stap, tool en uitkomst tot nu toe. De pagina van de agent toont hetzelfde onder <strong>Activiteit</strong> → <strong>Nu bezig</strong>. Sluit op je telefoon of tablet de gedachtegang om terug te keren naar dezelfde plek in het gesprek.",
+    "figureAlt": "Twee agents aan het werk: elke ballon toont de naam van de agent, zijn laatste gedachte en knoppen om te pauzeren en te stoppen",
+    "figureCaption": "De ballon van een werkende agent, met pauzeren en stoppen."
+  },
+  "progress": {
+    "title": "Werk volgen dat uit meerdere stappen bestaat",
+    "items": [
+      "Kies <strong>Doel instellen</strong> in het berichtvak voor werk dat de agent over meerdere runs moet blijven uitvoeren. Beschrijf waaraan je ziet dat het klaar is en verstuur het bericht. De doelkaart toont de status en biedt indien beschikbaar <strong>Pauzeren</strong>, <strong>Hervatten</strong> of <strong>Stoppen</strong>. Stuur een vervolgbericht in hetzelfde gesprek als de vereisten veranderen.",
+      "Wanneer de agent een to-dokaart plaatst, lees dan het aantal voltooide stappen en vouw de resterende stappen uit om te zien wat er nog moet gebeuren. De kaart wordt bijgewerkt terwijl de agent de to-do afwerkt."
+    ]
+  },
+  "steer": {
+    "title": "Verander koers terwijl hij werkt",
+    "steps": [
+      "Typ in het gesprek terwijl de agent nog werkt. In het berichtvak staat <strong>hij leest dit bij zijn volgende stap</strong>.",
+      "Verstuur het. De agent neemt je bericht op vóór zijn volgende stap en past zich aan, zonder opnieuw te beginnen.",
+      "Wil je iets alleen aan de agent zeggen, schrijf het dan in zijn denkproces. Dat bericht wordt <strong>in zijn denkproces bewaard</strong> in plaats van in het gesprek geplaatst, en je ziet waar de agent het heeft gelezen."
+    ],
+    "notes": [
+      "Als de agent een bericht midden in een run niet kan verwerken, zegt het vak in plaats daarvan <strong>hij ziet dit nadat hij klaar is</strong>.",
+      "Als de run eindigt voordat hij een bericht uit het denkproces heeft gelezen, krijgt dat bericht de markering <strong>niet gelezen</strong>. Verstuur het opnieuw als het nog belangrijk is."
+    ]
+  },
+  "stop": {
+    "title": "Een run stoppen",
+    "steps": [
+      "Druk op de stopknop op de ballon van de agent in het gesprek of de antwoordthread, of op zijn status op de pagina van de agent. De ballon heeft ook een pauzeknop.",
+      "Er staat <strong>Stoppen…</strong> terwijl de agent de stap afmaakt waarmee hij bezig is. Hij stopt op een veilig moment en niet midden in een actie.",
+      "Wat hij al heeft gedaan, blijft in het gesprek staan. Als de melding van een gestopte of gepauzeerde run <strong>Doorgaan</strong> aanbiedt, pakt de agent het op waar hij stopte."
+    ],
+    "busy": "Is de AI-dienst te druk om te antwoorden, dan wacht de agent en gaat hij daarna verder waar hij was: eerst na een minuut, daarna na steeds langere pauzes van hooguit vijftien minuten. Intussen blijft hij laten zien dat hij bezig is. Druk op de stopknop om hem meteen te beëindigen. Duurt het wachten twee uur, dan meldt de agent dat één keer in het gesprek en wacht hij verder.",
+    "stalled": "Een agent pauzeert ook uit zichzelf wanneer een lange taak niet meer opschiet: drie keer achter elkaar raakte zijn werkcontext vol en werd die samengevat zonder dat hij iets nieuws had opgeslagen. De melding zegt dat, en <strong>Doorgaan</strong> of een antwoord zet de taak weer in gang.",
+    "document": "Als een agent live een document schrijft, heeft het document zijn eigen <strong>Stoppen</strong>: <strong>Stoppen — er wordt niets opgeslagen</strong>. <strong>Verbergen</strong> laat hem op de achtergrond verder schrijven."
+  },
+  "approvals": {
+    "title": "Beantwoord wat hij vraagt",
+    "intro": "Voordat een agent een actie uitvoert die een persoon nodig heeft, stopt hij en plaatst hij een kaart in het gesprek waarin hij werkt. De kaart zegt wat hij wil doen en waarom.",
+    "steps": [
+      "Lees de kaart. Gebruik waar dat wordt aangeboden <strong>Details tonen</strong> om te bekijken wat de agent wil doen. Vraagt hij om een ticketopmerking met screenshots te plaatsen, controleer dan de opmerking en de afbeeldingen voordat je goedkeurt.",
+      "Druk op <strong>Goedkeuren</strong>, of op <strong>Verzenden</strong> bij een e-mail, om hem door te laten gaan. De agent gaat verder waar hij stopte.",
+      "Druk op <strong>Annuleren</strong> om de voorgestelde actie te weigeren. Wil je een andere wijziging, leg die dan uit in het gesprek zodat de agent een nieuw voorstel kan voorbereiden."
+    ],
+    "notes": [
+      "Elke kaart wordt één keer beantwoord. Een kaart die niemand beantwoordt, verloopt, en er gebeurt niets.",
+      "Sommige kaarten bieden meer dan één antwoord. Het voorstel van de Agent Designer heeft bijvoorbeeld <strong>Accepteren</strong>, <strong>Bewerken</strong> en <strong>Weigeren</strong>.",
+      "Als jij degene bent die moet goedkeuren maar dat gesprek niet kunt zien, komt de kaart ook in je Personal Assistant-gesprek.",
+      "Voor e-mail uit je eigen Gmail bewaart <strong>Goedkeuren en niet meer vragen</strong> of <strong>Stop met vragen voordat e-mail wordt verstuurd</strong> (<strong>voor vandaag</strong>, <strong>voor 30 dagen</strong> of <strong>tot ik het uitzet</strong>) een regel. Je trekt die in via <strong>Gekoppelde accounts</strong>. Hij geldt nooit voor een planning of een automatisering.",
+      "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen.",
+      "Beantwoord een goedkeurings- of toestemmingskaart met de knoppen op de kaart zelf, op de iPhone net als op het web. Vraagt een kaart je om in te loggen bij een aanbieder, doe dat dan vanaf de kaart."
+    ],
+    "figureAlt": "Een kaart van de Agent Designer met een voorstel voor een verkoopagent, met Accepteren, Bewerken en Weigeren",
+    "figureCaption": "Een kaart is de vraag en het antwoord op één plek."
+  },
+  "appearance": {
+    "title": "Het uiterlijk van een agent wijzigen",
+    "text": "Vraag de agent in een gesprek om zijn avatar te wijzigen. Kies een stijl om een portret te maken of behoud het standaardpictogram. Alleen jij ziet het portret van je persoonlijke assistent."
+  },
+  "results": {
+    "title": "Werken met resultaten in het gesprek",
+    "items": [
+      "Kies <strong>Tickets vergelijken</strong> in een ticketlijst. Filter of sorteer de lijst en vink tickets aan voor je selectie. Deel de selectie of vraag de agent de prioriteiten te vergelijken in de thread waarin de ticketlijst is geplaatst. Als je toestemming hebt, kun je een nieuwe prioriteit kiezen en opslaan.",
+      "Open <strong>Onderzoeksplannen vergelijken</strong> in de Deep Water-onderzoeksopzet. Wissel van plan en pas onderdelen of perioden aan. Elk plan bewaart zijn eigen wijzigingen. Start het gewenste plan of vraag om een andere aanpak.",
+      "Vraag om een lijst met documenten, e-mails of CRM-records. Selecteer een rij om de inhoud boven het gesprek te lezen. Sluit de voorvertoning om naar dezelfde pagina terug te gaan of open het volledige record. Je ziet alleen items waartoe je toegang hebt.",
+      "Open het vraagveld bij een webzoekresultaat of kies een periode in een grafiek die dat ondersteunt. Kies een eindperiode om naar een reeks te vragen. Je kunt maximaal zeven opeenvolgende perioden selecteren. Typ je vraag en verstuur deze met je selectie naar de antwoordthread.",
+      "Een nieuwe pagina met webzoekresultaten openen kost één betaalde zoekopdracht. Stel je een vraag over een resultaat op die pagina, dan controleert Nessie je toegang opnieuw en gebruikt de agent het gekozen resultaat voor het antwoord. Voor die vraag wordt geen tweede zoekopdracht in rekening gebracht.",
+      "Een kwartier nadat je de pagina hebt geopend, moet je het resultaat vernieuwen om er een vraag over te stellen. Je vraag blijft in het tekstveld staan. Kies <strong>Zoekopdracht vernieuwen</strong> om toestemming te geven voor één extra betaalde zoekopdracht. Bekijk het resultaat en eventuele wijzigingen en kies <strong>Bevestigen en vragen</strong> om je vraag te versturen. Is het resultaat verdwenen, dan kun je je conceptvraag bij een ander resultaat gebruiken."
+    ]
+  },
+  "cards": {
+    "title": "Kaarten en veilige invoer",
+    "items": [
+      "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
+      "Als Nessie een kaart niet kan weergeven, zie je een samenvatting als tekst in het gesprek, als die beschikbaar is.",
+      "Kies een optie op de witte kaart in het gesprek. Op sommige kaarten kun je meerdere opties kiezen. Na het versturen van je antwoord is in het gesprek te zien wie heeft geantwoord.",
+      "Afhankelijk van je keuze kan er een extra veld verschijnen, bijvoorbeeld voor de ruimte bij een bijeenkomst op locatie. Als je een andere optie kiest en het veld verdwijnt, telt je invoer in dat veld niet mee.",
+      "Klap de details uit om de gegevens op de kaart te bekijken zonder de agent om een nieuw bericht te vragen.",
+      "Je kunt de tekst van oudere berichten nog steeds doorzoeken, ook als de knoppen op de kaarten verdwenen zijn.",
+      "Je kunt in hetzelfde gesprek vragen naar een eerdere beslissing. De agent kan een kaart alleen vanuit de gespreksgeschiedenis heropenen als er geen extra toegangsbeperkingen gelden voor het bericht met de kaart.",
+      "Boven het berichtveld toont <strong>Wacht op jouw antwoord</strong> een kaart waarop je kunt antwoorden. Antwoord daar of ga naar het oorspronkelijke bericht.",
+      "Terwijl de agent een kaart voorbereidt, zie je soms alvast de titel en een fragment. Na plaatsing kun je de knoppen gebruiken. Als de status verwijst naar de taak die de kaart plaatste, kun je die selecteren om de gedachtegang van de agent in dit gesprek te bekijken.",
+      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
+      "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
+      "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld.",
+      "Gmail, Google Calendar, Google Meet en Outlook Mail staan ook bij <strong>Apps</strong>, en een agent kan ze in deze kaart voorstellen. <strong>Koppelen</strong> opent in Nessie de pagina van Google Workspace of Microsoft 365, waar je inlogt. Nadat je het account hebt gekoppeld, brengt de Nessie-app je terug naar het gesprek waarin je begon. De agent wacht intussen niet: laat hem weten wanneer het account gekoppeld is, dan gaat hij verder."
+    ]
+  },
+  "sendFiles": {
+    "title": "Bestanden in een chat versturen en openen",
+    "steps": [
+      "Kies in het berichtvak <strong>Bestanden toevoegen</strong> of sleep bestanden naar het gesprek. Schrijf wat de agent ermee moet doen en verstuur het bericht. Gebruik <strong>Verwijderen</strong> naast een bestand om het vóór het versturen weg te halen.",
+      "Selecteer de naam in het bericht om een verzonden bestand te openen. Gebruik <strong>Downloaden</strong> om een kopie te bewaren of <strong>Opslaan in Docs</strong> om een map te kiezen waarin je kunt schrijven. Sluit het voorbeeld om terug te keren naar het bericht.",
+      "Kon Nessie de bezorging niet bevestigen, kies dan bij de oorspronkelijke poging <strong>Dit bericht opnieuw versturen</strong>. Dit controleert dezelfde verzending en houdt de bijlagen bij elkaar."
+    ]
+  },
+  "files": {
+    "title": "Een bestand uit een gesprek vinden",
+    "intro": "Elk bestand dat in een gesprek is verstuurd, door jou, door iemand anders of door een agent, staat op het tabblad <strong>Bestanden</strong>. Je hoeft niet terug te scrollen naar het bericht waarmee het kwam.",
+    "steps": [
+      "Open het gesprek en kies <strong>Bestanden</strong> in de rij tabbladen boven de berichten.",
+      "De bestanden worden als tegels getoond, nieuwste eerst. Een afbeelding toont zichzelf; elk ander bestand toont een pictogram voor het type. De naam van het bestand staat onder elke tegel, en de volledige naam verschijnt als je erop wijst.",
+      "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>.",
+      "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s."
+    ],
+    "notes": [
+      "Bij een agent omvat het tabblad alle gesprekken die je met hem hebt gehad en hun antwoordthreads, niet alleen het gesprek dat open is.",
+      "In een gesprek met één agent staat bovenaan het tabblad een link met de naam van de agent, zoals <strong>Scout’s documenten</strong>. Die opent de documenten die de agent op zijn eigen pagina bewaart. Dat geldt voor agents die mensen hebben gemaakt, wanneer je hun documenten mag openen. De Personal Assistant en de andere ingebouwde agents hebben geen eigen documenten, dus hun gesprekken tonen geen link.",
+      "Je ziet alleen de bestanden die je mag openen. Een bestand van een verwijderd bericht wordt niet meer getoond.",
+      "Een bestand dat is verstuurd terwijl het tabblad open is, verschijnt de volgende keer dat je het tabblad opent."
+    ]
+  },
+  "failures": {
+    "title": "Wanneer er iets misgaat",
+    "items": [
+      "Als een run mislukt, zegt de agent in het gesprek in gewone woorden waarom: een model dat bezet is, een inlog die moet worden bijgewerkt, een gesprek dat te lang is voor zijn model.",
+      "De pagina van de agent toont ze onder <strong>Activiteit</strong> → <strong>Mislukte runs</strong>.",
+      "Bij de meeste fouten staat erbij wie ze kan oplossen. Vraag het opnieuw zodra het is opgelost."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "items": [
+      "<strong>Bezig</strong> — de agent werkt nu.",
+      "<strong>In de wachtrij</strong> — hij start zodra dat kan.",
+      "<strong>Wacht op goedkeuring</strong> — hij heeft een kaart geplaatst en wacht op een persoon.",
+      "<strong>Wacht op antwoord</strong> — hij heeft jou een vraag gesteld.",
+      "<strong>Klaar</strong>, <strong>Mislukt</strong>, <strong>Geannuleerd</strong> — hoe de laatste run eindigde."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Je gesprek met je Personal Assistant of met een ingebouwde agent is alleen voor jou, en daar werkt de agent met jouw rechten.",
+      "Agents antwoorden zo lang als een collega zou doen. Vraag om meer detail en ze geven het.",
+      "Als een gesprek niet kan worden gestart, blijft je bericht in het vak staan en verschijnt de reden erboven, zodat niets van wat je schreef verloren gaat.",
+      "Zodra je een gesprek met een agent hebt, toont zijn openingspagina <strong>Begin met het laatste gesprek</strong> in de onderhoek. Als dit aanstaat, opent het kiezen van de agent in het menu je laatste gesprek in plaats van de openingspagina. Kies de agent opnieuw vanuit dat gesprek om terug te gaan naar de openingspagina, waar je het kunt uitschakelen.",
+      "Een agent kan werk voor later inplannen als je dat vraagt; zie <automations>triggers en automatiseringen</automations>.",
+      "Om de instructies, tools en het model van een agent te lezen of te wijzigen, klik je op <strong>Agentpagina openen</strong> in de titelbalk van je gesprek met die agent; zie <agents>agents</agents>.",
+      "Een gesprek dat op lokale AI draait, kan alleen antwoorden zolang het lokale model beschikbaar is. Antwoordt het niet, controleer dan of het model draait of probeer het later opnieuw; zie <localModels>lokale modellen</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Spraakgesprekken met een agent",
+    "intro": "Start een live spraakgesprek met een agent vanuit de koptekst van het gesprek. Audio loopt rechtstreeks tussen je apparaat en Fish Audio, OpenAI of Google, terwijl de teksttranscriptie in het gesprek verschijnt.",
+    "steps": [
+      "Open een gesprek met de agent die je wilt bellen en druk op de belknop in de koptekst.",
+      "Over → Model → Meer opties → Stem — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Gebruik Terug naar chat tijdens het gesprek om goedkeuringen, kaarten of antwoorden te bekijken zonder de audio te verbreken."
+    ],
+    "notes": [
+      "Ruwe microfoon- en luidsprekeraudio gaat rechtstreeks naar Fish Audio, OpenAI of Google en wordt nooit als audio opgeslagen of doorgestuurd door Nessie.",
+      "Transcriptfragmenten worden in genummerde batches verzonden en volgen de downloadrechten en het bewaarbeleid van het gesprek.",
+      "Als de verbinding wegvalt vóór de laatste batch is bevestigd, bewaart Nessie de ontvangen tekst en markeert het gespreksverslag en het downloadbestand als gedeeltelijk.",
+      "Een gesprek duurt zolang er credits zijn om het te betalen. Raken ze tijdens het gesprek op, dan hoort u ongeveer een minuut voor het einde drie korte piepjes, neemt de agent afscheid en vermeldt het gespreksverslag dat de credits op waren."
+    ]
+  }
+}

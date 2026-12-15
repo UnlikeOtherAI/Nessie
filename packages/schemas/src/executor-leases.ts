@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { TimestampSchema } from './schema-primitives.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * The two readings of an executor conversation lease

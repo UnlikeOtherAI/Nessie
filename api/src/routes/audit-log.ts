@@ -1,7 +1,8 @@
+import { routeParams } from '../lib/request-input.js'
 import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 
-import { verifyAuditChain } from '@nessie/db'
+import { selectedTeamIdOf, verifyAuditChain } from '@nessie/db'
 import {
   AuditLogExportQuerySchema,
   AuditLogQuerySchema,
@@ -18,17 +19,18 @@ import { describeAuditExportFilters, streamAuditLogCsv } from '../services/audit
 import type { RouteDeps } from './types.js'
 
 export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/audit-log', async (request, reply) => {
+  app.get('/api/v1/workflows/audit-log', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
     const result = await listAuditLogs(prisma, {
       organizationId: actorContext.tenant.organizationId,
+      selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       action: query.action,
       actorId: query.actorId,
       resourceType: query.resourceType,
@@ -47,10 +49,10 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
     return { data: result.data, meta: result.meta }
   })
 
-  app.get('/api/audit-log/summary', async (request, reply) => {
+  app.get('/api/v1/workflows/audit-log/summary', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogSummaryQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -61,6 +63,7 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
       query.groupBy ?? 'action',
       query.from,
       query.to,
+      selectedTeamIdOf(actorContext.tenant),
     )
 
     return createApiResponse(result)
@@ -70,10 +73,10 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   // whether every entry still links to its predecessor and matches its stored
   // hash. Owner-only. Registered before /:entryId (Fastify matches static routes
   // ahead of parametric ones regardless, but keep it explicit).
-  app.get('/api/audit-log/verify', async (request, reply) => {
+  app.get('/api/v1/workflows/audit-log/verify', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const organizationId = actorContext.tenant.organizationId
     // The walk checks only entries written since the chain existed; the ones
@@ -90,10 +93,10 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
   // Every entry the list's filters match, as a CSV file. Owner-only like the
   // trail itself, and recorded in it: a read of everything is worth knowing
   // who took.
-  app.get('/api/audit-log/export', async (request, reply) => {
+  app.get('/api/v1/workflows/audit-log/export', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(AuditLogExportQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -125,16 +128,19 @@ export const registerAuditLogRoutes = (app: FastifyInstance, deps: RouteDeps): v
       .send(Readable.from(streamAuditLogCsv(prisma, {
         ...filters,
         organizationId: actorContext.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       })))
   })
 
-  app.get('/api/audit-log/:entryId', async (request, reply) => {
+  app.get('/api/v1/workflows/audit-log/:entryId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { entryId } = request.params as { entryId: string }
-    const entry = await getAuditLogEntry(prisma, entryId, actorContext.tenant.organizationId)
+    const { entryId } = routeParams(request.params, 'entryId')
+    const entry = await getAuditLogEntry(
+      prisma, entryId, actorContext.tenant.organizationId, selectedTeamIdOf(actorContext.tenant),
+    )
     if (!entry) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Audit log entry not found')
       return reply

@@ -1,0 +1,36 @@
+{
+  "intro": "De meeste bedrijven draaien op software die ouder is dan de mensen die ermee werken: een beheerpaneel, een boekingssysteem, een intern hulpmiddel dat zijn werk doet en dit jaar niet wordt vervangen. Een digitale medewerker is een Nessie-agent die in die software leeft. Plak één snippet in de pagina, en er opent naast de pagina een chat — de ChatGPT-achtige assistent die je team die tool al had willen geven, zonder de tool opnieuw te bouwen.",
+  "how": {
+    "title": "Hoe het werkt",
+    "items": [
+      "<strong>Eén snippet.</strong> In Nessie Admin registreer je het adres van de site en kopieer je het installatiescript. Voeg dat ene script toe aan je webapplicatie of beheerpaneel, en de chat is op elke pagina beschikbaar.",
+      "<strong>Hij ziet de pagina waarop de persoon zit.</strong> De agent leest wat op het scherm staat — het formulier, de tabel, de links — en werkt met de eigen rechten van de persoon in dat systeem. Hij krijgt niet meer toegang dan de persoon heeft.",
+      "<strong>Hij doet dingen.</strong> Met toestemming van de persoon vult hij het formulier in, volgt hij de link, gebruikt hij de bedieningselementen: de klus van twintig klikken wordt één zin.",
+      "<strong>Hij onthoudt hoe.</strong> Een beheerder kan hem vanuit de chat een herbruikbare procedure leren — hoe een terugbetaling in dit systeem wordt verwerkt, hoe een boeking wordt verplaatst. De procedure wordt beoordeeld voordat ze wordt bewaard, en alles wat specifiek is voor een persoon of klant wordt eruit verwijderd.",
+      "<strong>Je corrigeert hem één keer.</strong> Vertel hem wat je niet goed vond en het gebeurt niet opnieuw."
+    ],
+    "demo": {
+      "channel": "Je boekingssysteem · paginaassistent",
+      "members": "1 persoon · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "verplaats de boeking van de Pharaoh-kamer voor de familie Tanaka naar zondag 16:00",
+      "reply": "Klaar — verplaatst naar zondag 16:00 en de bevestigingsmail staat klaar voor jouw goedkeuring.",
+      "chip": "Drie schermen, één zin"
+    }
+  },
+  "team": {
+    "title": "Het werkt met je hele team, in plaats van het te vervangen",
+    "text": "Een digitale medewerker is lid van hetzelfde Nessie-team als je mensen en je andere agents. Wat hij over een procedure in je beheerpaneel leert, is er ook voor de supportagent die een e-mail beantwoordt en de verkoopagent die de CRM bijwerkt. Hij sluit zich aan bij kanalen, je kunt hem in een thread vragen stellen, en de persoon die de tool gebruikt, blijft de baas over elke actie die hij namens die persoon uitvoert."
+  },
+  "suite": {
+    "title": "Onderdeel van het geheel",
+    "text": "Digitale medewerkers staan naast de rest van Nessie: de <crm>CRM en klantkanalen</crm>, de <sales>verkoopafdeling</sales>, en de agents met hun eigen e-mailadressen en telefoonnummers. De agent van een restaurant controleert de voorraad in het voorraadsysteem en vraagt op woensdag of de bestelling geplaatst moet worden; de administratie van een kliniek gaat in het agendasysteem dat hij heeft gekregen. Zie de pagina’s over het <restaurant>restaurant</restaurant>, de <clinic>kliniek</clinic> en het <estateAgents>makelaarskantoor</estateAgents>."
+  },
+  "start": {
+    "title": "Aan de slag",
+    "text": "Mensen melden zich binnen de chat aan met UnlikeOtherAI en kiezen het team dat de inferentie betaalt, onder de bestaande model- en creditregels van dat team. De technische installatie — het exacte oorsprongadres, het script, het Help-paneel dat dezelfde integratie gebruikt — staat op de pagina <siteAgents>installatie van de siteagent</siteAgents>.",
+    "setUp": "Een digitale medewerker instellen",
+    "talk": "Praat eerst met ons"
+  }
+}

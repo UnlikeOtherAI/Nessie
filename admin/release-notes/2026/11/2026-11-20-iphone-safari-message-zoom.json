@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Write messages in Safari on iPhone without the page zooming",
+  "changes": [
+    "Tapping the message box in a conversation or thread opens the keyboard at the current page zoom."
+  ],
+  "pullRequest": 1820
+}

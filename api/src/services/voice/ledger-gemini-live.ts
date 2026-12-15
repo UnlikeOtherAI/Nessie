@@ -70,7 +70,7 @@ export const ledgerDeviceId = (installationId: string, authSecret: string): stri
   ].join('-')
 }
 
-const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): LedgerVoiceCredential => {
+const parseCredential = (payload: unknown, requestedModel?: string): LedgerVoiceCredential => {
   const body = (payload ?? {}) as Record<string, unknown>
   const sessionId = body['sessionId']
   const accessToken = body['accessToken']
@@ -84,24 +84,22 @@ const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): Ledger
     || typeof expiresAt !== 'string'
     || typeof newSessionExpiresAt !== 'string'
     || sessionId.length === 0
-    || accessToken.length === 0
+    || !/^auth_tokens\/[^\s/]+$/u.test(accessToken)
+    || (requestedModel !== undefined && model !== requestedModel)
+    || (body['websocketUrl'] !== undefined && body['websocketUrl'] !== DEFAULT_GEMINI_LIVE_WEBSOCKET_URL)
   ) {
     throw new LedgerVoiceError(
       'VOICE_LEDGER_RESPONSE_INVALID',
       'Ledger returned an invalid Gemini Live credential.',
     )
   }
-  const websocketUrl = body['websocketUrl']
   return {
     sessionId,
     accessToken,
     model,
     expiresAt,
     newSessionExpiresAt,
-    websocketUrl:
-      typeof websocketUrl === 'string' && websocketUrl.length > 0
-        ? websocketUrl
-        : fallbackWebsocketUrl,
+    websocketUrl: DEFAULT_GEMINI_LIVE_WEBSOCKET_URL,
   }
 }
 
@@ -112,20 +110,38 @@ const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): Ledger
  * which is exactly why a browser or phone can hold that credential safely.
  */
 export const DEFAULT_GEMINI_LIVE_WEBSOCKET_URL =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained'
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
 
-/** Mints one credential. Also used for rotation — Ledger supersedes the slot. */
+export type MintGeminiLiveInput = LedgerCallInput & {
+  deviceId: string
+  model?: string
+  voiceName?: string
+  systemInstruction?: string
+  functionDeclarations?: Array<Record<string, unknown>>
+  sessionDurationSeconds?: number
+}
+
+/** Mints one single-use (`uses: 1`) Gemini Live token locked to model, voice, instructions, and tools. */
 export const mintVoiceCredential = async (
-  input: LedgerCallInput & { deviceId: string },
+  input: MintGeminiLiveInput,
 ): Promise<LedgerVoiceCredential> => {
-  const payload = await postLedgerJson<unknown>({
+  const payload = await postLedgerJson({
     ...input,
     path: '/v1/gemini/live-token',
-    body: { deviceId: input.deviceId },
+    body: {
+      deviceId: input.deviceId,
+      ...(input.model ? { model: input.model } : {}),
+      ...(input.voiceName ? { voiceName: input.voiceName } : {}),
+      ...(input.systemInstruction ? { systemInstruction: input.systemInstruction.slice(0, 32_000) } : {}),
+      ...(input.functionDeclarations ? { functionDeclarations: input.functionDeclarations } : {}),
+      ...(input.sessionDurationSeconds !== undefined
+        ? { sessionDurationSeconds: Math.min(1_800, Math.max(60, Math.round(input.sessionDurationSeconds))) }
+        : {}),
+    },
     systemComponent: 'voice-call',
     acceptedStatuses: [402, 403, 429],
   })
-  return parseCredential(payload, DEFAULT_GEMINI_LIVE_WEBSOCKET_URL)
+  return parseCredential(payload, input.model)
 }
 
 export type LedgerUsageRelayInput = LedgerCallInput & {
@@ -153,23 +169,25 @@ export const relayVoiceUsage = async (
   input: LedgerUsageRelayInput,
 ): Promise<LedgerUsageRelayResult> => {
   const path = `/v1/gemini/live-sessions/${encodeURIComponent(input.ledgerSessionId)}/usage`
-  const body = await postLedgerJson<Record<string, unknown>>({
+  const payload = await postLedgerJson({
     ...input,
     path,
     body: {
       sequence: input.sequence,
       model: input.model,
-      usage: input.usage,
+      ...(input.usage ? { usage: input.usage } : {}),
       ...(input.complete ? { complete: true } : {}),
     },
     idempotencyKey: `${input.ledgerSessionId}:${input.sequence}`,
     systemComponent: 'voice-call',
     acceptedStatuses: [409],
   })
-  return {
-    acceptedSequence:
-      typeof body['acceptedSequence'] === 'number' ? body['acceptedSequence'] : input.sequence,
-    duplicate: body['duplicate'] === true,
-    complete: body['complete'] === true,
+  const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown> : {}
+  if (!Number.isSafeInteger(body['acceptedSequence']) || body['acceptedSequence'] !== input.sequence
+    || typeof body['duplicate'] !== 'boolean' || typeof body['complete'] !== 'boolean'
+    || (input.complete && body['complete'] !== true)) {
+    throw new LedgerVoiceError('VOICE_LEDGER_RESPONSE_INVALID', 'Ledger did not acknowledge this usage report.')
   }
+  return { acceptedSequence: input.sequence, duplicate: body['duplicate'], complete: body['complete'] }
 }

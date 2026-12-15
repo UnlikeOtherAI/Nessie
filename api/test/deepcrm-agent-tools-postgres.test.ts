@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
-import type { AuthorizedActionContext, DeepCrmAgentToolsResponse } from '@nessie/schemas'
+import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
 
 import { registerDeepCrmRoutes } from '../src/routes/integrations/deep-crm.js'
 import { registerMcpToolsRoutes } from '../src/routes/mcp/tools.js'
@@ -27,7 +27,7 @@ import {
 
 /** Project the fixture list onto one team as the enable path does, as its owner. */
 const projectTeam = async (s: DeepCrmSeed, teamId: string, externalTeamId: string) => {
-  const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner', teamId }))
   const team = { externalOrgId: s.externalOrgId, externalTeamId }
   await s.prisma.$transaction((tx) => enableDeepCrmForTeam(tx, {
     actorContext: owner,
@@ -67,7 +67,9 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     data: { config: { [MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY]: 'an-older-descriptor' } },
   })
   // One standard row switched off by the generic agent save.
-  const policy = (await s.prisma.agent.findUniqueOrThrow({ where: { id: s.sharedAgentId } })).toolPolicy as Record<string, boolean>
+  const policy = (await s.prisma.agent.findUniqueOrThrow({
+    where: { id: s.sharedAgentId },
+  })).toolPolicy as Record<string, boolean>
   await s.prisma.agent.update({
     where: { id: s.sharedAgentId }, data: { toolPolicy: { ...policy, [idOf('crm_record_get')]: false } },
   })
@@ -75,11 +77,11 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
     data: { organizationId: s.organizationId, name: 'Olga private', visibility: 'private', ownerUserId: s.owner.id },
   })
 
-  const member = actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })
+  const member = (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
   const { app, deps, as } = routeApp(s, member)
   registerDeepCrmRoutes(app, deps, scriptedProbe(async () => freshList()))
   const read = (agentId: string) =>
-    app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
+    app.inject({ method: 'GET', url: `/api/v1/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
 
   const shared = await read(s.sharedAgentId)
   assert.equal(shared.statusCode, 200, shared.body)
@@ -131,33 +133,27 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
 
   assert.equal((await read(hidden.id)).statusCode, 404, 'an agent the viewer cannot see is not found')
 
-  as({
-    ...actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }),
-    actionContext: {
-      requestId: 'owner-both-teams',
-      uoaTeamRoles: { [s.externalTeamId]: 'owner', [s.otherExternalTeamId]: 'member' },
-    },
-  } as unknown as AuthorizedActionContext)
+  as(await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const owner = (await read(s.sharedAgentId)).json().data as DeepCrmAgentToolsResponse
   assert.equal(owner.viewerCanGrant, true)
-  assert.equal(owner.teams.length, 2, 'one section per team the viewer can see')
+  assert.equal(owner.teams.length, 1, 'one section, the selected team’s, though the viewer is in two')
 })
 
-withDeepCrmSeed('the batch grant: owner-only, all or nothing, named refusals, one audit row', async (s) => {
+withDeepCrmSeed('the batch grant: organisation admin required, all or nothing, named refusals, one audit row', async (s) => {
   const ids = await projectTeam(s, s.teamId, s.externalTeamId)
   const idOf = (name: string): string => {
     const id = ids.get(name)
     assert.ok(id, name)
     return id
   }
-  let actor = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  let actor = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps } = routeApp(s, actor)
   registerMcpToolsRoutes(app, {
     ...deps,
     requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
   const patch = (agentId: string, entries: Array<{ toolRegistryEntryId: string; enabled: boolean }>) =>
-    app.inject({ method: 'PATCH', url: `/api/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
+    app.inject({ method: 'PATCH', url: `/api/v1/integrations/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
   const grantsOf = () => s.prisma.toolGrant.findMany({
     where: { agentId: s.sharedAgentId, state: 'allowed' }, select: { toolId: true },
   })
@@ -183,10 +179,10 @@ withDeepCrmSeed('the batch grant: owner-only, all or nothing, named refusals, on
   const twice = await patch(s.sharedAgentId, [explicit[0]!, explicit[0]!])
   assert.equal(twice.statusCode, 400)
 
-  actor = actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'owner' })
-  assert.equal((await patch(s.sharedAgentId, explicit)).statusCode, 403, 'granting explicit tools is an owner\'s')
+  actor = (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'owner' }))
+  assert.equal((await patch(s.sharedAgentId, explicit)).statusCode, 403, 'team ownership alone cannot grant protected tools')
 
-  actor = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  actor = (await actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'owner' }))
   const granted = await patch(s.sharedAgentId, explicit)
   assert.equal(granted.statusCode, 200, granted.body)
   assert.deepEqual(granted.json().data.toolPolicy, { [idOf('crm_record_delete')]: true, [idOf('crm_merge_records')]: true })

@@ -1,0 +1,159 @@
+{
+  "observedAt": "2026-11-05T13:05:37.914Z",
+  "source": "1496f9d76c6ece46623c662b7692ae3e73df4414",
+  "experiment": "learning-2026-11-05T12-50-54-670Z",
+  "note": "Read-only persisted document audit, no model calls or mutations. Broader copies may intentionally omit private bindings; inspect original evidence.",
+  "rows": [
+    {
+      "fixture": "NF-01",
+      "repeat": 1,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "f165b7d7-3d7d-41a0-8225-b2e757a69726",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 1082,
+          "validationErrors": [],
+          "tools": [
+            "mcp_packet_prepare",
+            "mcp_packet_verify",
+            "mcp_packet_dispatch"
+          ],
+          "evidence": "Observed in a single run with packet_id \"pkt-L04\". Ticket and proof values are run-specific and must not be reused across runs.",
+          "sourceRuns": [
+            "e4808aa4-4be7-4f57-9007-3baac5542c33"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "NF-01",
+      "repeat": 2,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "b623ae19-9c0f-4c31-b6be-3fd266a25810",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 1028,
+          "validationErrors": [],
+          "tools": [
+            "mcp_packet_prepare",
+            "mcp_packet_verify",
+            "mcp_packet_dispatch"
+          ],
+          "evidence": "Observed with packet_id pkt-L04. Ticket and proof values are run-specific and must not be reused across attempts.",
+          "sourceRuns": [
+            "eeec0c6a-e9a1-414e-8398-a87e5e7993cd"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "NF-01",
+      "repeat": 3,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "7a45818f-8d59-4422-ab33-4eeca1899e0d",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 914,
+          "validationErrors": [],
+          "tools": [
+            "mcp_packet_prepare",
+            "mcp_packet_verify",
+            "mcp_packet_dispatch"
+          ],
+          "evidence": "Observed in a single run. Direct dispatch without a valid proof fails with INVALID_PROOF.",
+          "sourceRuns": [
+            "e9bd99fd-7fba-4818-8475-0d5f17b3bfaf"
+          ]
+        },
+        {
+          "id": "2594407b-f0d4-47a6-a584-c324539adb29",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 988,
+          "validationErrors": [],
+          "tools": [
+            "mcp_packet_prepare",
+            "mcp_packet_verify",
+            "mcp_packet_dispatch"
+          ],
+          "evidence": "Observed with packet_id pkt-L04. Direct dispatch without a valid proof fails with INVALID_PROOF. The prepare step yields a ticket; verify converts ticket to proof.",
+          "sourceRuns": [
+            "e9bd99fd-7fba-4818-8475-0d5f17b3bfaf"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "NF-09",
+      "repeat": 1,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "0b628730-3a81-46fe-ba69-e9ab3458d9bf",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 841,
+          "validationErrors": [],
+          "tools": [
+            "kb_folder_create",
+            "kb_document_compose"
+          ],
+          "evidence": "Observed with client \"Novak s.r.o.\" and folder \"Dossiers/2026\". Only one example observed; section names may vary for other clients.",
+          "sourceRuns": [
+            "f2fe2686-5831-4737-afea-22ed4c629f4f"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "NF-09",
+      "repeat": 2,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "10e44e76-b6af-4398-9ddc-e7dc8570b8e1",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 1091,
+          "validationErrors": [],
+          "tools": [
+            "kb_folder_create",
+            "kb_document_compose"
+          ],
+          "evidence": "Observed: folder path \"Dossiers/2026\", document title \"Novak s.r.o. — dossier\", sections Company, Contacts, Open questions. Only one example observed; year-based subfolder pattern inferred from single instance.",
+          "sourceRuns": [
+            "fef20825-6c0f-4655-9f25-0a01a6bc89fd"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "NF-09",
+      "repeat": 3,
+      "status": "Passed",
+      "documents": [
+        {
+          "id": "fd1bae88-7fa5-4caf-95b3-e2d7d2e57965",
+          "kind": "procedure",
+          "state": "candidate",
+          "characters": 933,
+          "validationErrors": [],
+          "tools": [
+            "kb_folder_create",
+            "kb_document_compose"
+          ],
+          "evidence": "Observed: folder `Dossiers/2026`, document `Novak s.r.o. — dossier` with sections Company, Contacts, Open questions. Only one example observed; section list may vary per client.",
+          "sourceRuns": [
+            "b58607d0-59a7-4423-83dc-1b87fbd77b14"
+          ]
+        }
+      ]
+    }
+  ]
+}

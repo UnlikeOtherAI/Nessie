@@ -1,0 +1,198 @@
+name: Publish Production Images
+
+permissions:
+  contents: read
+  actions: read
+
+on:
+  # Runs on main after the merge queue verifies and advances a commit.
+  # PR CI runs on `queue/**` skip Docker image packaging so two PRs can verify
+  # side by side in under 30 minutes on build-1; this workflow packages only
+  # changed images on main using the warm Turbo cache those PR runs just filled.
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-images-${{ github.ref }}
+  # Build1 only dispatches image jobs for the current main revision.
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 3 }}
+
+jobs:
+  scope:
+    name: Image Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      image_app: ${{ steps.scope.outputs.image_app }}
+      image_admin: ${{ steps.scope.outputs.image_admin }}
+      image_web: ${{ steps.scope.outputs.image_web }}
+      base: ${{ steps.scope.outputs.base }}
+      base_run_id: ${{ steps.scope.outputs.base_run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 50
+          persist-credentials: false
+
+      - name: Determine image scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: publish-images.yml
+        run: node scripts/ci-scope.mjs
+
+  images:
+    name: Production Image ${{ matrix.name }}
+    needs: scope
+    runs-on: ubuntu-latest
+    # A cold Build1 app image can spend over 90 minutes compiling workspace dependencies.
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: app
+            dockerfile: infrastructure/docker/Dockerfile.app
+            build-args: ""
+          - name: admin
+            dockerfile: infrastructure/docker/Dockerfile.admin
+            build-args: VITE_API_BASE_URL=https://api.nessie.works
+          - name: web
+            dockerfile: infrastructure/docker/Dockerfile.web
+            build-args: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Reuse verified unchanged image on main
+        id: reuse
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] != '1' && needs.scope.outputs.base_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ matrix.name }}
+          IMAGE_BASE: ${{ needs.scope.outputs.base }}
+          IMAGE_BASE_RUN_ID: ${{ needs.scope.outputs.base_run_id }}
+          IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
+        run: node scripts/reuse-ci-image.mjs
+
+      # On build-1, expose the host NVMe Turbo cache (/cache/nessie-ci/turbo,
+      # already populated by PR CI) on localhost so Docker BuildKit gets instant
+      # hits instead of recompiling 47+ packages from scratch, and use host NVMe
+      # BuildKit layer caches instead of slow HTTP `type=gha` transfers.
+      - name: Start host NVMe Turbo cache server and prepare BuildKit local cache
+        id: local_cache
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        shell: bash
+        run: |
+          if [ -d /cache/nessie-ci/turbo ] && [ -w /cache/nessie-ci/turbo ]; then
+            token="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+            ready="$RUNNER_TEMP/local-turbo-cache.json"
+            rm -f "$ready"
+            TURBO_TOKEN="$token" TURBO_CACHE_READY_FILE="$ready" \
+              nohup node scripts/local-turbo-cache-server.mjs /cache/nessie-ci/turbo \
+              >"$RUNNER_TEMP/local-turbo-cache.log" 2>&1 &
+            echo "$!" > "$RUNNER_TEMP/local-turbo-cache.pid"
+            for _ in $(seq 1 50); do
+              [ -s "$ready" ] && break
+              sleep 0.1
+            done
+            url="$(node -e "const d = JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.url)" "$ready")"
+            echo "TURBO_API=$url" >> "$GITHUB_ENV"
+            echo "TURBO_TEAM=nessie" >> "$GITHUB_ENV"
+            echo "TURBO_TOKEN=$token" >> "$GITHUB_ENV"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            mkdir -p "/cache/nessie-ci/buildx-${{ matrix.name }}"
+            if [ -f "/cache/nessie-ci/buildx-${{ matrix.name }}/index.json" ]; then
+              echo "cache_from=type=local,src=/cache/nessie-ci/buildx-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+            else
+              echo "cache_from=" >> "$GITHUB_OUTPUT"
+            fi
+            echo "cache_to=type=local,dest=/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }},mode=max" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "cache_from=type=gha,scope=${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+            echo "cache_to=type=gha,mode=max,scope=${{ matrix.name }},ignore-error=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Fallback Turbo remote cache when host NVMe cache is not mounted (GitHub).
+      - name: Share Turbo's cache
+        id: turbo
+        if: (needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true') && steps.local_cache.outputs.enabled != 'true'
+        uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
+        with:
+          server-port: '0'
+
+      - name: Set up Buildx
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
+
+      - name: Build ${{ matrix.name }} image
+        if: needs.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused != 'true'
+        uses: docker/build-push-action@v6
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          network: host
+          allow: network.host
+          tags: nessie-ci-${{ matrix.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=docker,dest=${{ runner.temp }}/image.tar
+          build-args: |
+            ${{ matrix.build-args }}
+            TURBO_CONCURRENCY=${{ env.COMPILERS }}
+            SKIP_DOCKER_LINT=true
+            VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_SENTRY_RELEASE=${{ github.sha }}
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_API={0}', env.TURBO_API) || '' }}
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
+          secrets: |
+            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
+            "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
+            ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
+          cache-from: ${{ steps.local_cache.outputs.cache_from }}
+          cache-to: ${{ steps.local_cache.outputs.cache_to }}
+
+      - name: Promote BuildKit NVMe cache and stop local Turbo server
+        if: always() && steps.local_cache.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/local-turbo-cache.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/local-turbo-cache.pid")" 2>/dev/null || true
+          fi
+          new_dir="/cache/nessie-ci/buildx-${{ matrix.name }}-new-${{ github.run_id }}"
+          cur_dir="/cache/nessie-ci/buildx-${{ matrix.name }}"
+          if [ -d "$new_dir" ] && [ -f "$new_dir/index.json" ]; then
+            rm -rf "${cur_dir}.old"
+            [ -d "$cur_dir" ] && mv "$cur_dir" "${cur_dir}.old" || true
+            mv "$new_dir" "$cur_dir"
+            rm -rf "${cur_dir}.old"
+          else
+            rm -rf "$new_dir"
+          fi
+
+      - name: Save production image for gated promotion
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-image-${{ matrix.name }}
+          path: ${{ runner.temp }}/image.tar
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 1
+          retention-days: 3

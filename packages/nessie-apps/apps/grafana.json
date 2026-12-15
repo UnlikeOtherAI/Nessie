@@ -1,0 +1,42 @@
+{
+  "catalogId": "1424a81d-2485-40c1-a8ee-023b0800a461",
+  "slug": "grafana",
+  "kind": "connector",
+  "name": "nessie-grafana",
+  "metadata": {
+    "name": "grafana",
+    "displayName": "Grafana Cloud",
+    "description": "Read Grafana Cloud dashboards, alerts and incidents, and query metrics, logs, traces and profiles.",
+    "vendor": "Grafana Labs",
+    "websiteUrl": "https://grafana.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://grafana.com/docs/grafana-cloud/ai-tools/mcp-servers/cloud-mcp/",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.grafana.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Grafana Cloud account. You need the Assistant Cloud MCP User role.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Grafana Cloud account. You need the Assistant Cloud MCP User role.",
+    "aliases": [
+      "grafana",
+      "dashboards",
+      "observability"
+    ]
+  }
+}

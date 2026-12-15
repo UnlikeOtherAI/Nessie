@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
+import { KnowledgeFolderPicker, type KnowledgeFolderTarget } from '../../../shared/KnowledgeFolderPicker'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot } from '@nessie/schemas'
-import { useKnowledgePages, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
+import { type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { MovePagesFailure, useKnowledgeRoot, useMovePages, useTransferPages } from '../../../../facades/knowledge/finder-hooks'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions } from '../../../shared/FormActions'
 import { TransferConsequenceLines, type TransferRefusal } from './TransferPrompt'
@@ -11,7 +11,6 @@ import {
   destinationsFromRoot,
   moveToDialogTitle,
   transferRefusalSentence,
-  type TransferDestination,
 } from './transfer-copy'
 
 /**
@@ -45,55 +44,7 @@ export type MoveToDialogProps = {
   pageById: (pageId: string) => KnowledgePageRecord | undefined
 }
 
-type Target = { spaceId: string; parentPageId: string | null }
-
-type TreeRow = {
-  id: string
-  depth: number
-  title: string
-  parentPageId: string | null
-  disabled?: string
-}
-
-// Hover paint is withheld in JS rather than with a CSS guard: the admin's
-// unlayered `button { font: inherit }` reset is the standing proof that an
-// unlayered rule outranks a layered utility, so a row that carries no hover
-// class at all is the only row a stylesheet cannot repaint.
-const rowClass = (disabled: boolean): string =>
-  'flex w-full items-center gap-2 rounded-[var(--radius-sm)] py-1.5 pr-2 text-left'
-  + (disabled ? ' cursor-default' : ' hover:bg-[color:var(--overlay)]')
-
-/** Every folder under `spaceId`, as rows with a depth, parents before children. */
-const folderRows = (
-  pages: KnowledgePageRecord[],
-  blocked: (pageId: string) => string | undefined,
-): TreeRow[] => {
-  const folders = pages.filter((page) => page.kind === 'folder')
-  const byParent = new Map<string | null, KnowledgePageRecord[]>()
-  for (const folder of folders) {
-    const siblings = byParent.get(folder.parentPageId ?? null) ?? []
-    siblings.push(folder)
-    byParent.set(folder.parentPageId ?? null, siblings)
-  }
-  const rows: TreeRow[] = []
-  const walk = (parentPageId: string | null, depth: number) => {
-    // Depth is capped where the server caps a transfer's subtree; a cycle in
-    // the cache would otherwise render forever.
-    if (depth > 12) return
-    for (const folder of (byParent.get(parentPageId) ?? [])) {
-      rows.push({
-        depth,
-        disabled: blocked(folder.id),
-        id: folder.id,
-        parentPageId: folder.parentPageId ?? null,
-        title: folder.title,
-      })
-      walk(folder.id, depth + 1)
-    }
-  }
-  walk(null, 1)
-  return rows
-}
+type Target = KnowledgeFolderTarget
 
 export const MoveToDialog = ({
   currentParentPageId,
@@ -105,24 +56,27 @@ export const MoveToDialog = ({
   sourceSpaceId,
 }: MoveToDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const rootQuery = useKnowledgeRoot(open && !root)
   const destinations = useMemo(
-    () => destinationsFromRoot(root).filter((space) => space.canWrite),
-    [root],
+    () => destinationsFromRoot(root ?? rootQuery.data).filter((space) => space.canWrite),
+    [root, rootQuery.data],
   )
   const [expanded, setExpanded] = useState<string | null>(sourceSpaceId)
   const [target, setTarget] = useState<Target | null>(null)
+  const [completedIds, setCompletedIds] = useState<string[]>([])
+  const remaining = pages.filter(page => !completedIds.includes(page.id))
   const [refusal, setRefusal] = useState<TransferRefusal | null>(null)
 
   // The item's own root is the one open on arrival, and reopening the dialog on
   // a different item must not leave the previous item's root expanded.
   useEffect(() => {
     if (!open) return
+    setCompletedIds([])
     setExpanded(sourceSpaceId)
     setTarget(null)
     setRefusal(null)
   }, [open, sourceSpaceId])
 
-  const expandedPages = useKnowledgePages(open && expanded ? expanded : undefined)
   const movePages = useMovePages()
   const transferPages = useTransferPages()
 
@@ -145,10 +99,13 @@ export const MoveToDialog = ({
   const sameRootMoveReady = Boolean(
     target && !crossRoot && target.parentPageId !== currentParentPageId,
   )
-  const sharesEnding = pages.reduce((total, page) => total + (page.shareCount ?? 0), 0)
+  const sharesEnding = remaining.reduce((total, page) => total + (page.shareCount ?? 0), 0)
   const pending = movePages.isPending || transferPages.isPending
 
   const fail = (error: unknown) => {
+    if (error instanceof MovePagesFailure) {
+      setCompletedIds(previous => [...previous, ...error.moved.map(page => page.id)])
+    }
     const detail = error as { code?: string; message?: string }
     setRefusal({ code: detail.code, message: detail.message })
   }
@@ -157,9 +114,9 @@ export const MoveToDialog = ({
     if (!target) return
     movePages.mutate(
       {
-        pageIds: pages.map((page) => page.id),
+        pageIds: remaining.map((page) => page.id),
         parentPageId: target.parentPageId,
-        revisions: Object.fromEntries(pages.map((page) => [page.id, page.revision])),
+        revisions: Object.fromEntries(remaining.map((page) => [page.id, pageById(page.id)?.revision ?? page.revision])),
         spaceId: sourceSpaceId,
       },
       { onError: fail, onSuccess: onClose },
@@ -169,128 +126,35 @@ export const MoveToDialog = ({
   const runTransfer = (operation: 'move' | 'copy') => {
     if (!target) return
     transferPages.mutate(
-      { operation, pageIds: pages.map((page) => page.id), sourceSpaceId, target },
+      { operation, pageIds: remaining.map((page) => page.id), sourceSpaceId, target },
       { onError: fail, onSuccess: onClose },
     )
   }
 
-  const rootRow = (space: TransferDestination) => {
-    const isOpen = expanded === space.spaceId
-    const picked = target?.spaceId === space.spaceId && target.parentPageId === null
-    const current = space.spaceId === sourceSpaceId && currentParentPageId === null
-    return (
-      <li key={space.spaceId}>
-        <div className="flex items-center">
-          <button
-            aria-expanded={isOpen}
-            aria-label={t(isOpen ? 'collapseNamed' : 'expandNamed', { name: space.name })}
-            className="flex h-8 w-6 items-center justify-center text-[color:var(--tx3)]"
-            onClick={() => setExpanded(isOpen ? null : space.spaceId)}
-            type="button"
-          >
-            <KnowledgeGlyph
-              className="h-3 w-3"
-              icon={isOpen ? KNOWLEDGE_ICONS.chevronDown : KNOWLEDGE_ICONS.chevronRight}
-            />
-          </button>
-          <button
-            aria-current={picked ? 'true' : undefined}
-            aria-disabled={current ? true : undefined}
-            className={rowClass(current)}
-            data-move-target={space.spaceId}
-            onClick={() => {
-              if (current) return
-              setRefusal(null)
-              setTarget({ parentPageId: null, spaceId: space.spaceId })
-            }}
-            title={current ? undefined : t('moveIntoNamed', { name: space.name })}
-            type="button"
-          >
-            <KnowledgeGlyph
-              className="h-3.5 w-3.5 shrink-0"
-              icon={KNOWLEDGE_ICONS.folder}
-              style={{ color: 'var(--accent)' }}
-            />
-            <span className={picked
-              ? 'min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]'
-              : 'min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]'}
-            >
-              {space.name}
-            </span>
-            {current ? (
-              <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
-            ) : null}
-          </button>
-        </div>
-        {isOpen ? (
-          <ul>
-            {folderRows(expandedPages.data ?? [], blocked(space.spaceId)).map((row) => {
-              const rowPicked = target?.spaceId === space.spaceId
-                && target.parentPageId === row.id
-              const rowCurrent = space.spaceId === sourceSpaceId
-                && currentParentPageId === row.id
-              const off = Boolean(row.disabled) || rowCurrent
-              return (
-                <li key={row.id}>
-                  <button
-                    aria-current={rowPicked ? 'true' : undefined}
-                    aria-disabled={off ? true : undefined}
-                    className={rowClass(off)}
-                    data-move-target={row.id}
-                    onClick={() => {
-                      if (off) return
-                      setRefusal(null)
-                      setTarget({ parentPageId: row.id, spaceId: space.spaceId })
-                    }}
-                    style={{ paddingLeft: `${row.depth * 16 + 24}px` }}
-                    title={row.disabled}
-                    type="button"
-                  >
-                    <KnowledgeGlyph
-                      className={off
-                        ? 'h-3.5 w-3.5 shrink-0 opacity-40'
-                        : 'h-3.5 w-3.5 shrink-0'}
-                      icon={KNOWLEDGE_ICONS.folder}
-                      style={{ color: 'var(--tx3)' }}
-                    />
-                    <span className={off
-                      ? 'min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]'
-                      : 'min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]'}
-                    >
-                      {row.title}
-                    </span>
-                    {rowCurrent ? (
-                      <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('current')}</span>
-                    ) : null}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
-      </li>
-    )
-  }
 
   return (
     <Dialog
       onClose={onClose}
       open={open}
-      title={moveToDialogTitle({ count: pages.length, crossRoot })}
+      title={moveToDialogTitle({ count: remaining.length, crossRoot, title: remaining[0]?.title })}
     >
       <div className="grid gap-3">
-        <ul className="max-h-[320px] overflow-y-auto" data-move-to-tree>
-          {destinations.map(rootRow)}
-        </ul>
+        <KnowledgeFolderPicker roots={destinations} expanded={expanded} onExpand={setExpanded} target={target}
+          current={{ spaceId: sourceSpaceId, parentPageId: currentParentPageId }}
+          blocked={(spaceId, pageId) => blocked(spaceId)(pageId)}
+          onSelect={(next) => { setRefusal(null); setTarget(next) }} disabled={pending} />
 
         {crossRoot && destination ? (
           <TransferConsequenceLines
-            count={pages.length}
+            count={remaining.length}
             destination={destination}
             sharesEnding={sharesEnding}
           />
         ) : null}
 
+        {completedIds.length > 0 ? <p className="text-sm text-[color:var(--tx2)]" role="status">
+          {t('bulk.moveRemaining', { count: completedIds.length })}
+        </p> : null}
         {refusal ? (
           <FormActions>
             <span

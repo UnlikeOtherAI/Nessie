@@ -1,3 +1,4 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -6,14 +7,15 @@ import {
   useSetNewsMuted,
   type NewsArticle,
 } from '../../../facades/announcements/hooks'
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Switch } from '../../primitives/Switch'
 
 const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
-  const imagePath = article.imageUrl?.startsWith('/api/news/')
+  const imagePath = article.imageUrl?.startsWith('/api/v1/billing-platform/news/')
     ? `${article.imageUrl}?v=${encodeURIComponent(article.updatedAt)}` : null
   const uploadedImage = useAuthedObjectUrlFromPath(imagePath, token)
   const poster = uploadedImage ?? (imagePath ? null : article.imageUrl)
@@ -61,9 +63,8 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   )
 }
 
-export const NewsContent = () => {
+export const NewsContent = ({ news }: { news: ReturnType<typeof useNews> }) => {
   const { t } = useTranslation('announcements')
-  const news = useNews()
   const { mutate: markRead } = useMarkNewsRead()
   const mute = useSetNewsMuted()
   const [pendingMute, setPendingMute] = useState<boolean | null>(null)
@@ -74,14 +75,14 @@ export const NewsContent = () => {
   // device and organisation. Publications arriving while it stays open are
   // read as they appear here, without re-acknowledging every poll result.
   useEffect(() => {
-    if (news.isSuccess) {
+    if (news.isSuccess && latestVersion > 0) {
       markRead(latestVersion, {
         onError: () => setError(t('markReadFailed')),
       })
     }
   }, [latestVersion, markRead, news.isSuccess, t])
 
-  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
+  if (news.isPending) return <Skeleton className="py-8" label={t('newsLoading')} variant="feed" />
   if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
 
   return (
@@ -89,11 +90,11 @@ export const NewsContent = () => {
       <div className="mb-4 flex items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-4">
         <span className="text-sm text-[color:var(--tx2)]">{t('newsSubtitle')}</span>
         <label className="flex shrink-0 items-center gap-2 text-sm text-[color:var(--tx)]">
-          <input
+          <Switch
             checked={pendingMute ?? news.data.notificationsMuted}
             disabled={mute.isPending}
-            onChange={(event) => {
-              const next = event.target.checked
+            label={t('muteNotifications')}
+            onChange={(next) => {
               setError(null)
               setPendingMute(next)
               mute.mutate(next, {
@@ -101,7 +102,6 @@ export const NewsContent = () => {
                 onSettled: () => setPendingMute(null),
               })
             }}
-            type="checkbox"
           />
           {t('muteNotifications')}
         </label>

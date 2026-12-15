@@ -9,6 +9,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   canManageInstanceScope,
+  connectionFieldSetOfTransport,
   getCatalogEntry,
   getInstance,
   isManagedIntegrationInstance,
@@ -17,27 +18,34 @@ import {
   storeInstanceSecret,
   type SecretStore,
 } from '@nessie/mcp-manage'
-import { detectSecrets, maskSecretValue, type AgentCardSpec } from '@nessie/schemas'
+import { detectSecrets, maskSecretValue, type AuthorizedActionContext, type AgentCardSpec } from '@nessie/schemas'
 import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
+import type { SecretVaultProvider } from './secret-vault.js'
 import {
-  canManageSecretScope,
-  findLockAboveScope,
+  admitSecretCreation,
+  assertSameSecretCreationScope,
+  lockSecretCreation,
+  SecretVaultAdmissionError,
   putSecretInVault,
   type VaultSecretWrite,
 } from './secret-vault-write.js'
+import type { BrowserbaseCardSecretDeps } from './browserbase-card-connection.js'
 import {
-  BrowserbaseCardConnectionError,
-  type BrowserbaseCardSecretDeps,
-  type PreparedBrowserbaseCardConnection,
-  persistPreparedBrowserbaseCardConnection,
-  prepareBrowserbaseCardConnection,
-} from './browserbase-card-connection.js'
-import {
-  createDashboardMembership,
-  resolveDashboardActor,
-  setSourceCredential,
-  type CredentialStore,
+  DashboardServiceError, type CredentialStore,
 } from '@nessie/dashboard'
+import { prepareDashboardCardCredential, storeDashboardCardCredential,
+  type DashboardSourcePlacement } from './dashboard-card-credential.js'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import {
+  BrowserFieldPlacementError,
+  resolveBrowserFieldPlacement,
+  storeBrowserFieldSecrets,
+  type BrowserFieldPlacement,
+} from './agent-card-browser-field.js'
+import { SecretVaultAuthorityError,
+  type SecretVaultAuthority } from './secret-vault-authority/context.js'
+import { prepareVaultCardAuthority, consumeVaultCardAuthority } from './secret-vault-authority/card-authority.js'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 
 type ConnectorPlacement = {
   authConfig: unknown
@@ -49,6 +57,8 @@ type ConnectorPlacement = {
 }
 
 type VaultPlacement = {
+  authority: SecretVaultAuthority
+  ownerUoaSubject: string | null
   description: string | undefined
   key: string
   name: string
@@ -61,20 +71,12 @@ type VaultPlacement = {
   written: VaultSecretWrite
 }
 
-type DashboardSourcePlacement = {
-  actor: NonNullable<Awaited<ReturnType<typeof resolveDashboardActor>>>
-  headerName: string | undefined
-  key: string
-  mode: 'bearer' | 'header'
-  sourceId: string
-  value: string
-}
-
 /** Mirrors the `{12,}` floor the scanner's assignment grammar already uses. */
 const MIN_REDACTABLE_SECRET_LENGTH = 12
 
 export type AgentCardSecretPlacements = {
-  browserbaseConnection: PreparedBrowserbaseCardConnection[]
+  /** Passwords for a page, sealed for the worker's fill (`agent-card-browser-field.ts`). */
+  browserField: BrowserFieldPlacement[]
   connector: ConnectorPlacement[]
   dashboardSource: DashboardSourcePlacement[]
   mcpAccess: Awaited<ReturnType<typeof resolveMcpUserAccess>> | null
@@ -113,19 +115,26 @@ export class AgentCardSecretPlacementError extends Error {
 export const resolveAgentCardSecretPlacements = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AuthorizedActionContext
+    vaultAuthorityDeps?: UoaRosterDeps
+    /** The server's vault; Infisical when the caller has none to give. */
+    secretVault?: SecretVaultProvider
     browserCloud: BrowserbaseCardSecretDeps
-    isOwner: boolean
+    isOrganizationAdmin: boolean
     organizationId: string
     secrets: Record<string, string>
     spec: AgentCardSpec
+    /** The presser's selected team: a team or project destination must be in it. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentCardSecretPlacements> => {
-  const browserbaseConnection: PreparedBrowserbaseCardConnection[] = []
+  const browserField: BrowserFieldPlacement[] = []
   let mcpAccess: Awaited<ReturnType<typeof resolveMcpUserAccess>> | null = null
   const connector: ConnectorPlacement[] = []
   const dashboardSource: DashboardSourcePlacement[] = []
   const vault: VaultPlacement[] = []
+  let vaultAuthority: SecretVaultAuthority | undefined
   try {
 
     for (const block of input.spec.blocks) {
@@ -135,40 +144,10 @@ export const resolveAgentCardSecretPlacements = async (
 
       if (block.destination.kind === 'vault_secret') {
         const destination = block.destination
-        const scope = await canManageSecretScope({
-          actorId: input.userId,
-          isOwner: input.isOwner,
-          organizationId: input.organizationId,
-          prisma,
-          ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }),
-          scopeType: destination.scopeType,
-        })
-        if (!scope.allowed) {
-          throw new AgentCardSecretPlacementError(
-            403,
-            'SECRET_SCOPE_DENIED',
-            'You cannot manage secrets in this scope.',
-          )
-        }
-        // The same refusal `POST /api/secrets` makes. A card is the other door
-        // to one vault seam, so a lock a level above has to close both — an
-        // agent asking for a personal STRIPE_API_KEY the organisation has
-        // pinned would otherwise write a row the resolver never consults.
-        const lock = await findLockAboveScope({
-          actorId: input.userId,
-          name: destination.name,
-          organizationId: input.organizationId,
-          prisma,
-          scopeType: destination.scopeType,
-        })
-        if (lock) {
-          throw new AgentCardSecretPlacementError(
-            409,
-            'SECRET_LOCKED_ABOVE',
-            `"${destination.name}" is locked at the ${lock.scopeType} level and cannot be `
-            + 'overridden here.',
-          )
-        }
+        vaultAuthority ??= await prepareVaultCardAuthority(prisma, input)
+        const scope = await admitSecretCreation({ authority: vaultAuthority, prisma,
+          name: destination.name, scopeType: destination.scopeType,
+          ...(destination.scopeId === undefined ? {} : { scopeId: destination.scopeId }) })
         const namespace: InfisicalSecretNamespace = {
           organizationId: input.organizationId,
           scopeId: scope.scopeId,
@@ -180,6 +159,8 @@ export const resolveAgentCardSecretPlacements = async (
         // vault configured refuses while the card is still answerable.
         try {
           vault.push({
+            authority: vaultAuthority,
+            ownerUoaSubject: scope.ownerUoaSubject,
             description: destination.description,
             key: block.key,
             name: destination.name,
@@ -194,6 +175,7 @@ export const resolveAgentCardSecretPlacements = async (
                 : { description: destination.description }),
               namespace,
               value,
+              ...(input.secretVault ? { vault: input.secretVault() } : {}),
             }),
           })
         } catch (error) {
@@ -210,56 +192,34 @@ export const resolveAgentCardSecretPlacements = async (
       }
 
       if (block.destination.kind === 'dashboard_source_credential') {
-        const actor = await resolveDashboardActor(prisma, {
-          organizationId: input.organizationId,
-          userId: input.userId,
+        const placement = await prepareDashboardCardCredential(prisma, {
+          organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+          sourceActor: input.sourceActor, sourceId: block.destination.sourceId,
+          key: block.key, value, mode: block.destination.mode, headerName: block.destination.headerName,
         })
-        if (!actor) {
-          throw new AgentCardSecretPlacementError(
-            403,
-            'CARD_SECRET_REFUSED',
-            'Your membership is no longer active in this organisation.',
-          )
-        }
-        const source = await prisma.dashboardDataSource.findFirst({
-          select: { id: true },
-          where: {
-            archivedAt: null,
-            id: block.destination.sourceId,
-            organizationId: input.organizationId,
-          },
-        })
-        if (!source) {
-          throw new AgentCardSecretPlacementError(
-            409,
-            'CARD_SECRET_REFUSED',
-            'That dashboard source no longer exists.',
-          )
-        }
-        dashboardSource.push({
-          actor,
-          headerName: block.destination.headerName,
-          key: block.key,
-          mode: block.destination.mode,
-          sourceId: source.id,
-          value,
-        })
+        if (!placement) throw new AgentCardSecretPlacementError(403, 'CARD_SECRET_REFUSED',
+          'That source is no longer available in your selected team.')
+        dashboardSource.push(placement)
         continue
       }
 
       if (block.destination.kind === 'browserbase_connection') {
+        throw new AgentCardSecretPlacementError(403, 'CARD_SECRET_REFUSED',
+          'Cloud browsers are managed by a Nessie instance superuser. Browserbase keys cannot be submitted in conversations.')
+      }
+
+      // Before the connector fall-through, which would read any other kind as
+      // an instance id.
+      if (block.destination.kind === 'browser_field') {
         try {
-          browserbaseConnection.push(await prepareBrowserbaseCardConnection(prisma, {
-            browserCloud: input.browserCloud,
+          browserField.push(await resolveBrowserFieldPlacement(prisma, {
             destination: block.destination,
-            isOwner: input.isOwner,
             key: block.key,
             organizationId: input.organizationId,
-            userId: input.userId,
             value,
           }))
         } catch (error) {
-          if (error instanceof BrowserbaseCardConnectionError) {
+          if (error instanceof BrowserFieldPlacementError) {
             throw new AgentCardSecretPlacementError(error.httpStatus, error.code, error.message)
           }
           throw error
@@ -286,7 +246,8 @@ export const resolveAgentCardSecretPlacements = async (
           'This first-party connector manages its own credentials.',
         )
       }
-      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId)
+      const access = await resolveMcpUserAccess(prisma, input.organizationId, input.userId,
+        input.teamId, undefined, input.sourceActor)
       mcpAccess = access
       const manageable = canManageInstanceScope(
         access,
@@ -295,7 +256,7 @@ export const resolveAgentCardSecretPlacements = async (
         instance.scopeId,
       )
       if (!manageable) {
-        const visible = await listInstancesVisibleToUser(prisma, input.organizationId, input.userId)
+        const visible = await listInstancesVisibleToUser(prisma, input.organizationId, input.userId, access)
         if (!visible.some((row) => row.id === instance.id)) {
           throw new AgentCardSecretPlacementError(
             403,
@@ -312,6 +273,11 @@ export const resolveAgentCardSecretPlacements = async (
           'That connector is not set up.',
         )
       }
+      // A key alone cannot make a connection whose app needs an address too.
+      if (connectionFieldSetOfTransport(catalogEntry.defaultTransportConfig).fields.length) {
+        throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED',
+          'Open this app in Apps to enter its address and key together.')
+      }
       connector.push({
         authConfig: catalogEntry.authConfig,
         authMethod: catalogEntry.authMethod,
@@ -322,12 +288,25 @@ export const resolveAgentCardSecretPlacements = async (
       })
     }
 
-    return { browserbaseConnection, connector, dashboardSource, mcpAccess, vault }
+    if (vault.length) {
+      const finalAuthority = await prepareVaultCardAuthority(prisma, input)
+      for (const placement of vault) {
+        const scope = await admitSecretCreation({ authority: finalAuthority, prisma, name: placement.name,
+          scopeId: placement.scopeId, scopeType: placement.scopeType })
+        assertSameSecretCreationScope(placement, scope)
+        placement.authority = finalAuthority
+      }
+    }
+    return { browserField, connector, dashboardSource, mcpAccess, vault }
   } catch (error) {
     // A card may carry several secret blocks, and a vault write already
     // happened for every one resolved before the refusal. Without this, a
     // second block denied for scope would strand the first value in Infisical.
     for (const placement of vault) await placement.written.rollback()
+    if (error instanceof SecretVaultAuthorityError) throw new AgentCardSecretPlacementError(error.status,
+      error.status === 503 ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_ACCESS_REVOKED', error.message)
+    if (error instanceof SecretVaultAdmissionError) throw new AgentCardSecretPlacementError(
+      error.status, error.code, error.message)
     throw error
   }
 }
@@ -337,8 +316,13 @@ export const storeAgentCardSecrets = async (
   tx: Prisma.TransactionClient,
   input: {
     browserCloud: Pick<BrowserbaseCardSecretDeps, 'storeSecret'>
+    /** The card pressed: a page password's entry belongs to it and its agent. */
+    card: { agentId: string; id: string }
     dashboardCredentials: CredentialStore
+    /** The deployment ring a page password is sealed under. */
+    encryptionKeyRing: EncryptionKeyRingInput
     mcpSecretStore: SecretStore
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     placements: AgentCardSecretPlacements
     threadId: string
@@ -347,16 +331,28 @@ export const storeAgentCardSecrets = async (
 ): Promise<Record<string, unknown>> => {
   const outcomes: Record<string, unknown> = {}
 
-  for (const placement of input.placements.browserbaseConnection) {
-    // Persist only after the card's conditional claim has won.
-    await persistPreparedBrowserbaseCardConnection(tx, input.browserCloud, placement)
-    outcomes[placement.key] = {
-      kind: 'browserbase_connection',
-      scope: placement.scope,
-    }
-  }
+  Object.assign(outcomes, await storeBrowserFieldSecrets(tx, {
+    card: input.card,
+    encryptionKeyRing: input.encryptionKeyRing,
+    organizationId: input.organizationId,
+    placements: input.placements.browserField,
+    userId: input.userId,
+  }))
 
   for (const placement of input.placements.vault) {
+    try {
+      await consumeVaultCardAuthority(tx, placement.authority, input)
+      await lockSecretCreation(tx, placement.authority, placement.name)
+      const scope = await admitSecretCreation({ authority: placement.authority, prisma: tx, name: placement.name,
+        scopeId: placement.scopeId, scopeType: placement.scopeType })
+      assertSameSecretCreationScope(placement, scope)
+    } catch (error) {
+      if (error instanceof SecretVaultAuthorityError) throw new AgentCardSecretPlacementError(
+        error.status, 'UOA_ACCESS_REVOKED', error.message)
+      if (error instanceof SecretVaultAdmissionError) throw new AgentCardSecretPlacementError(
+        error.status, error.code, error.message)
+      throw error
+    }
     const secret = await tx.secret.create({
       data: {
         createdById: input.userId,
@@ -367,6 +363,7 @@ export const storeAgentCardSecrets = async (
         reference: placement.written.reference,
         scopeId: placement.scopeId,
         scopeType: placement.scopeType,
+        ownerUoaSubject: placement.ownerUoaSubject,
         vaultReference: placement.written.vaultReference,
       },
       select: { id: true, reference: true },
@@ -424,9 +421,29 @@ export const storeAgentCardSecrets = async (
   }
 
   for (const placement of input.placements.connector) {
-    const stored = await storeInstanceSecret(tx, input.mcpSecretStore, {
-      access: input.placements.mcpAccess ?? { role: null },
+    await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${placement.instance.id}::uuid FOR UPDATE`
+    const current = await tx.mcpServerInstance.findFirst({ where: { id: placement.instance.id,
+      organizationId: input.organizationId } })
+    if (!current || current.scopeType !== placement.instance.scopeType || current.scopeId !== placement.instance.scopeId
+      || current.catalogEntryId !== placement.instance.catalogEntryId) {
+      throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED', 'That connector changed. Try again.')
+    }
+    const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
+      OR: [{ organizationId: null }, { organizationId: input.organizationId }] } })
+    if (!catalog || catalog.authMethod !== placement.authMethod
+      || JSON.stringify(catalog.authConfig) !== JSON.stringify(placement.authConfig)) {
+      throw new AgentCardSecretPlacementError(409, 'CARD_SECRET_REFUSED', 'That connector changed. Try again.')
+    }
+    const actor = input.sourceActor
+    const access = await resolveMcpUserAccess(tx as unknown as PrismaClient, input.organizationId, input.userId,
+      actor?.tenant.teamId ?? actor?.actionContext.teamId, undefined, actor)
+    const secretStore = input.mcpSecretStore.putInTransaction ? {
+      put: (value: Parameters<SecretStore['put']>[0]) => input.mcpSecretStore.putInTransaction!(tx, value),
+    } : input.mcpSecretStore
+    const stored = await storeInstanceSecret(tx, secretStore, {
+      access,
       authConfig: placement.authConfig,
+      defaultTransportConfig: catalog.defaultTransportConfig,
       authMethod: placement.authMethod,
       instance: placement.instance,
       secret: placement.value,
@@ -441,20 +458,11 @@ export const storeAgentCardSecrets = async (
   }
 
   for (const placement of input.placements.dashboardSource) {
-    await setSourceCredential(
-      {
-        actor: placement.actor,
-        membership: createDashboardMembership(tx),
-        prisma: tx,
-      },
-      {
-        sourceId: placement.sourceId,
-        mode: placement.mode,
-        ...(placement.headerName ? { headerName: placement.headerName } : {}),
-        plaintext: placement.value,
-      },
-      input.dashboardCredentials,
-    )
+    try { await storeDashboardCardCredential(tx, placement, input.dashboardCredentials) } catch (error) {
+      if (error instanceof DashboardServiceError) throw new AgentCardSecretPlacementError(
+        error.httpStatus === 403 ? 403 : 409, error.code, error.message)
+      throw error
+    }
     outcomes[placement.key] = {
       kind: 'dashboard_source_credential',
       sourceId: placement.sourceId,

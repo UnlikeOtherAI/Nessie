@@ -18,8 +18,8 @@ export type DashboardChannel = {
   label: string
   type: 'standard' | 'dm'
   visibility: 'public' | 'protected' | 'private'
-  projectId: string
-  teamName: string
+  projectId: string | null
+  teamName: string | null
   // Optional: a record built for somebody outside the room omits it, because
   // unread is participation metadata. Sorting reads it as zero.
   unreadCount?: number
@@ -149,19 +149,6 @@ export const summarizeWork = (
   }
   return counts
 }
-
-/**
- * A scrum board shows only the active sprint, so the chips must count the same
- * tasks the "Board →" link lands on — otherwise the dashboard says "Overdue 5"
- * and the board it opens shows two.
- */
-export const scopeTasksToBoard = <T extends DashboardTask>(
-  tasks: readonly T[],
-  input: { isScrum: boolean; activeIterationId?: string | null },
-): T[] =>
-  input.isScrum
-    ? tasks.filter((task) => task.iterationId === (input.activeIterationId ?? null))
-    : tasks.slice()
 
 /**
  * What a person is shown in the Work column, and why that list and not

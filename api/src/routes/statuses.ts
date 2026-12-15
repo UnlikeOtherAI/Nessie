@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import {
@@ -9,7 +10,7 @@ import {
   UpdateUserStatusScheduleBodySchema,
   UserStatusRecordSchema,
 } from '../contracts/users-presence.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   clearActiveUserStatus,
   createUserStatus,
@@ -28,9 +29,6 @@ import {
 } from '../services/user-statuses.js'
 import type { RouteDeps } from './types.js'
 
-type StatusParams = { statusId: string }
-type RuleParams = StatusParams & { ruleId: string }
-type ScheduleParams = StatusParams & { scheduleId: string }
 
 const sendStatusError = (reply: FastifyReply, error: unknown): boolean => {
   if (error instanceof UserStatusServiceError) {
@@ -49,11 +47,12 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (!requireUserActor(actorContext, reply)) return null
     return {
       organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     }
   }
 
-  app.get('/api/statuses', async (request, reply) => {
+  app.get('/api/v1/identity/statuses', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
@@ -61,7 +60,7 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return createApiResponse(UserStatusRecordSchema.array().parse(statuses))
   })
 
-  app.post('/api/statuses', async (request, reply) => {
+  app.post('/api/v1/identity/statuses', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
@@ -72,19 +71,19 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     return reply.code(201).send(createApiResponse(UserStatusRecordSchema.parse(status)))
   })
 
-  app.delete('/api/statuses/active', async (request, reply) => {
+  app.delete('/api/v1/identity/statuses/active', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     await clearActiveUserStatus(prisma, owner)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.get('/api/statuses/:statusId', async (request, reply) => {
+  app.get('/api/v1/identity/statuses/:statusId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       const status = await getUserStatus(prisma, owner, statusId)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -94,14 +93,14 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.patch('/api/statuses/:statusId', async (request, reply) => {
+  app.patch('/api/v1/identity/statuses/:statusId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     const body = parseInput(UpdateUserStatusBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       const status = await updateUserStatus(prisma, owner, statusId, body)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -111,25 +110,25 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.delete('/api/statuses/:statusId', async (request, reply) => {
+  app.delete('/api/v1/identity/statuses/:statusId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       await deleteUserStatus(prisma, owner, statusId)
-      return createApiResponse({ ok: true })
+      return acknowledge()
     } catch (error) {
       if (sendStatusError(reply, error)) return reply
       throw error
     }
   })
 
-  app.post('/api/statuses/:statusId/activate', async (request, reply) => {
+  app.post('/api/v1/identity/statuses/:statusId/activate', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       const status = await setActiveUserStatus(prisma, owner, statusId)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -139,14 +138,14 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.post('/api/statuses/:statusId/schedules', async (request, reply) => {
+  app.post('/api/v1/identity/statuses/:statusId/schedules', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     const body = parseInput(CreateUserStatusScheduleBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       const status = await createUserStatusSchedule(prisma, owner, statusId, body)
       return reply.code(201).send(createApiResponse(UserStatusRecordSchema.parse(status)))
@@ -156,14 +155,14 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.patch('/api/statuses/:statusId/schedules/:scheduleId', async (request, reply) => {
+  app.patch('/api/v1/identity/statuses/:statusId/schedules/:scheduleId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     const body = parseInput(UpdateUserStatusScheduleBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { scheduleId, statusId } = request.params as ScheduleParams
+    const { scheduleId, statusId } = routeParams(request.params, 'statusId', 'scheduleId')
     try {
       const status = await updateUserStatusSchedule(prisma, owner, statusId, scheduleId, body)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -173,11 +172,11 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.delete('/api/statuses/:statusId/schedules/:scheduleId', async (request, reply) => {
+  app.delete('/api/v1/identity/statuses/:statusId/schedules/:scheduleId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const { scheduleId, statusId } = request.params as ScheduleParams
+    const { scheduleId, statusId } = routeParams(request.params, 'statusId', 'scheduleId')
     try {
       const status = await deleteUserStatusSchedule(prisma, owner, statusId, scheduleId)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -187,14 +186,14 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.post('/api/statuses/:statusId/rules', async (request, reply) => {
+  app.post('/api/v1/identity/statuses/:statusId/rules', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     const body = parseInput(CreateUserStatusRuleBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { statusId } = request.params as StatusParams
+    const { statusId } = routeParams(request.params, 'statusId')
     try {
       const status = await createUserStatusRule(prisma, owner, statusId, body)
       return reply.code(201).send(createApiResponse(UserStatusRecordSchema.parse(status)))
@@ -204,14 +203,14 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.patch('/api/statuses/:statusId/rules/:ruleId', async (request, reply) => {
+  app.patch('/api/v1/identity/statuses/:statusId/rules/:ruleId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
     const body = parseInput(UpdateUserStatusRuleBodySchema, request.body, reply)
     if (!body) return reply
 
-    const { ruleId, statusId } = request.params as RuleParams
+    const { ruleId, statusId } = routeParams(request.params, 'statusId', 'ruleId')
     try {
       const status = await updateUserStatusRule(prisma, owner, statusId, ruleId, body)
       return createApiResponse(UserStatusRecordSchema.parse(status))
@@ -221,11 +220,11 @@ export const registerStatusRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.delete('/api/statuses/:statusId/rules/:ruleId', async (request, reply) => {
+  app.delete('/api/v1/identity/statuses/:statusId/rules/:ruleId', async (request, reply) => {
     const owner = ownerFromRequest(request, reply)
     if (!owner) return reply
 
-    const { ruleId, statusId } = request.params as RuleParams
+    const { ruleId, statusId } = routeParams(request.params, 'statusId', 'ruleId')
     try {
       const status = await deleteUserStatusRule(prisma, owner, statusId, ruleId)
       return createApiResponse(UserStatusRecordSchema.parse(status))

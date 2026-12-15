@@ -1,8 +1,10 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
+import { COMMS_CUSTOMER_ATTENTION_REASONS, type CommsAttentionAlertJobPayload, type CommsCustomerAttentionReason,
+  type UiLanguage } from '@nessie/schemas'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -30,7 +32,11 @@ import {
 
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload>
+type ServicePayload = Extract<CommsAttentionAlertJobPayload, { reason: 'service_paused' }>
+type WebsiteChatPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'website_chat_busy' }>
+type CustomerPayload = Extract<CommsAttentionAlertJobPayload, { reason: CommsCustomerAttentionReason }>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload,
+  ChannelPayload | ServicePayload | WebsiteChatPayload | CustomerPayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -61,6 +67,10 @@ const liveGrantHolders = async (
     select: { userId: true },
   })
   if (grants.length === 0) return []
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) return [...new Set(grants.map(grant => grant.userId))].sort()
   const members = await prisma.organizationMember.findMany({
     where: {
       organizationId: input.organizationId,
@@ -118,6 +128,65 @@ const channelCause = async (
   }
 }
 
+/**
+ * A customer service that paused itself (docs/standards/clients-services.md):
+ * its channel's managers, because the remedy is a manager saving it again.
+ * The pause's own timestamp is the transition, so each self-pause alerts once.
+ */
+const serviceCause = async (
+  prisma: PrismaClient,
+  payload: ServicePayload,
+): Promise<CommsAttentionCause | null> => {
+  const service = await prisma.commsEndpointService.findUnique({
+    where: { id: payload.serviceId },
+    select: { organizationId: true, endpointId: true, pausedAt: true, healthReason: true,
+      endpoint: { select: { status: true } } },
+  })
+  // Gone, saved again (which clears the pause), or paused again on a later transition.
+  if (!service || !service.healthReason || service.pausedAt?.toISOString() !== payload.pausedAt
+    || service.endpoint.status === 'disconnected') return null
+  return {
+    reason: payload.reason,
+    organizationId: service.organizationId,
+    endpointId: service.endpointId,
+    conversationId: null,
+    agentId: null,
+    eventKey: `clients-attention:service:${payload.serviceId}:${Date.parse(payload.pausedAt)}`,
+    path: `/comms/accounts/${service.endpointId}`,
+    recipientUserIds: await liveGrantHolders(prisma, {
+      organizationId: service.organizationId, endpointId: service.endpointId, role: 'manager',
+    }),
+  }
+}
+
+/**
+ * A website chat whose automatic replies reached its managers' number for the
+ * day (docs/plans/2026-10-16-website-chat/api.md → "The public-run boundary"):
+ * replies go on, and the managers decide on the chat's own page. Once per
+ * widget and UTC day.
+ */
+const websiteChatCause = async (
+  prisma: PrismaClient,
+  payload: WebsiteChatPayload,
+): Promise<CommsAttentionCause | null> => {
+  const endpoint = await prisma.commsEndpoint.findUnique({
+    where: { id: payload.endpointId }, select: { organizationId: true, status: true },
+  })
+  if (!endpoint || endpoint.status === 'disconnected') return null
+  return {
+    reason: payload.reason,
+    organizationId: endpoint.organizationId,
+    endpointId: payload.endpointId,
+    conversationId: null,
+    agentId: null,
+    eventKey: `clients-attention:website-chat:${payload.endpointId}:busy:${payload.day}`,
+    path: `/comms/accounts/${payload.endpointId}`,
+    recipientUserIds: await liveGrantHolders(prisma, {
+      organizationId: endpoint.organizationId, endpointId: payload.endpointId, role: 'manager',
+    }),
+  }
+}
+
 const conversationCause = async (
   prisma: PrismaClient,
   payload: ConversationPayload,
@@ -163,13 +232,61 @@ const conversationCause = async (
   }
 }
 
+/**
+ * A customer run's `notify` entry, a flagged customer message or a channel's
+ * spent screening day (docs/standards/clients-records.md): automatic replies
+ * go on. It goes to the conversation's assignee while they still hold a role
+ * on the channel, because they are the one answering it; otherwise to the
+ * monitor, else the managers. Its key is the entry, the conversation and day
+ * of the flagged message, or the channel and day, so each rings once.
+ *
+ * The press opens the conversation. The conversation route takes no message
+ * anchor, so the alert cannot scroll to the message that caused it.
+ */
+const customerCause = async (
+  prisma: PrismaClient,
+  payload: CustomerPayload,
+): Promise<CommsAttentionCause | null> => {
+  const conversation = await prisma.commsConversation.findUnique({
+    where: { id: payload.conversationId },
+    select: {
+      organizationId: true, assignedUserId: true,
+      streams: { orderBy: { streamId: 'asc' }, take: 1,
+        select: { stream: { select: { endpoint: { select: { id: true, status: true, monitorUserId: true } } } } } },
+    },
+  })
+  const endpoint = conversation?.streams[0]?.stream.endpoint
+  if (!conversation || !endpoint || endpoint.status === 'disconnected') return null
+  const agent = payload.agentId ? await prisma.agent.findFirst({
+    where: { id: payload.agentId, organizationId: conversation.organizationId }, select: { id: true } }) : null
+  const assignee = conversation.assignedUserId ? await liveGrantHolders(prisma, {
+    organizationId: conversation.organizationId, endpointId: endpoint.id, userId: conversation.assignedUserId,
+  }) : []
+  return {
+    reason: payload.reason,
+    organizationId: conversation.organizationId,
+    endpointId: endpoint.id,
+    conversationId: payload.conversationId,
+    agentId: agent?.id ?? null,
+    eventKey: payload.eventKey,
+    path: `/comms/conversations/${payload.conversationId}`,
+    recipientUserIds: assignee.length > 0 ? assignee
+      : await monitorElseManagers(prisma, conversation.organizationId, endpoint),
+  }
+}
+
+const isCustomerPayload = (payload: CommsAttentionAlertJobPayload): payload is CustomerPayload =>
+  (COMMS_CUSTOMER_ATTENTION_REASONS as readonly string[]).includes(payload.reason)
+
 /** The cause as it stands now, or null when it is gone or has passed. */
 export const resolveCommsAttentionCause = (
   prisma: PrismaClient,
   payload: CommsAttentionAlertJobPayload,
 ): Promise<CommsAttentionCause | null> =>
-  payload.reason === 'channel_needs_reconnecting'
-    ? channelCause(prisma, payload)
+  payload.reason === 'channel_needs_reconnecting' ? channelCause(prisma, payload)
+    : payload.reason === 'service_paused' ? serviceCause(prisma, payload)
+    : payload.reason === 'website_chat_busy' ? websiteChatCause(prisma, payload)
+    : isCustomerPayload(payload) ? customerCause(prisma, payload)
     : conversationCause(prisma, payload)
 
 /**
@@ -211,6 +328,13 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   channel_needs_reconnecting: 'clientsReconnectTitle',
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
+  service_paused: 'clientsServicePausedTitle',
+  website_chat_busy: 'clientsWebsiteChatBusyTitle',
+  customer_hot_lead: 'clientsCustomerAttentionTitle',
+  customer_complaint: 'clientsCustomerAttentionTitle',
+  customer_needs_review: 'clientsCustomerAttentionTitle',
+  customer_message_flagged: 'clientsCustomerAttentionTitle',
+  customer_screening_limit: 'clientsCustomerAttentionTitle',
 }
 
 /**
@@ -230,7 +354,7 @@ export const buildCommsAttentionPush = (
     : `clients-attention:endpoint:${cause.endpointId}`,
 })
 
-export type CommsAttentionAlertDeps = {
+export type CommsAttentionAlertDeps = PushAuthorityDeps & {
   prisma: PrismaClient
   encryptionKeyRing: EncryptionKeyRingInput
   webPush?: WebPushCredentials
@@ -267,6 +391,8 @@ export const handleCommsAttentionAlert = async (
   if (pushableIds.length === 0) return summary
 
   return deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -284,6 +410,7 @@ export const handleCommsAttentionAlert = async (
     // No push surface names a Clients page, so there is no "already looking
     // at it" to compare against; the surface below is never read.
     bypassSurfaceSuppression: true,
+    authorityTarget: { kind: 'comms', endpointId: cause.endpointId },
     surface: { kind: 'ops_usage' },
     now: deps.now ?? (() => new Date()),
   })

@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": "Dev prikazuje razvoj softvera vašeg tima na jednom mjestu: koje tikete agenti razvijaju, koji trebaju vas, šta je svaka programerska sesija uradila i koje mašine mogu preuzeti još posla. Vi odlučujete gdje se tiket smije izvršavati, kada je svaka mašina dostupna i koliko sesija istovremeno prima, a sav rad na mašini možete zaustaviti u svakom trenutku."
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
+      "Meni odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Treba vas</strong> i <strong>Tiketi u toku</strong> s po jednim redom za svaki tiket. Iza njih su navedene programerske sesije na vašim računarima.",
+      "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili tiket.",
+      "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Najmanje jedan računar pokreće <strong>Nessie Computer</strong> i povezan je s vašim timom. <setup>Vodič za podešavanje</setup> vodi kroz to. Dok toga nema, stranice Rad i Mašine pokazuju kako ga povezati.",
+      "Agent radi na tiketima, na primjer CTO agent s tokom rada za tikete. <development>Razvoj</development> objašnjava kako ga podesiti.",
+      "Da bi agenti radili preko T3 Codea, svaki programer povezuje svoj T3 Code. Pogledajte <connect>Povežite T3 Code</connect> u nastavku."
+    ]
+  },
+  "t3": {
+    "title": "Šta je T3 Code",
+    "intro": "T3 Code je aplikacija otvorenog koda koja pokreće programerske agente, kao što su Claude Code i Codex, na programerovoj vlastitoj mašini. Svaki dio posla izvršava se kao nit: razgovor s programerskim agentom u jednoj projektnoj fascikli. T3 Code ima desktop, web i mobilne aplikacije, pa programer može pratiti svoje niti i odgovarati na njih s bilo kojeg mjesta.",
+    "items": [
+      "<strong>Svaki programer ga sam instalira i prijavljuje se.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov dio i ne zamjenjuje ga.",
+      "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada to programer odluči. Programer odobrava vezu u T3 Codeu i tamo je može opozvati.",
+      "<strong>Nit koju Nessie pokrene za tiket obična je T3 Code nit.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
+      "<strong>Na niti odgovarate i usmjeravate ih u T3 Codeu.</strong> Dev prikazuje šta je nit uradila, samo za čitanje, i otvara je u T3 Codeu dugmetom <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Nessie čita samo niti koje je pokrenuo za tikete.</strong> Ostale programerove T3 Code niti nikada se ne navode niti čitaju u Nessieju."
+    ],
+    "native": "Programerske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: pojavljuju se na istim spiskovima, a njihov vlasnik na njih odgovara na njihovoj stranici u odjeljku Dev."
+  },
+  "work": {
+    "title": "Pogledajte koji se tiketi razvijaju",
+    "intro": "<strong>Rad</strong> navodi tikete koje agenti razvijaju, a prvo one koji trebaju vas.",
+    "steps": [
+      "Otvorite <strong>Dev → Rad</strong>. Izabrano je <strong>U toku</strong>. Izaberite <strong>Završeno</strong> da vidite tikete čiji je razvoj okončan.",
+      "Pročitajte svaki red: oznaku, projekat i naslov tiketa; njegovu <strong>Fazu</strong> i, ispod nje, zašto je u njoj; ko <strong>Radi na njemu</strong>, uz broj sesija i mašinu; te njegov <strong>Pull request</strong> sa stanjem provjera.",
+      "Pogledajte <strong>Treba vas</strong> u meniju ili fazu <strong>Treba vas</strong> na spisku. Ti tiketi čekaju odgovor koji samo vi možete dati.",
+      "Otvorite red da vidite razvoj tog tiketa."
+    ],
+    "allSessions": "Ispod spiska, <strong>Sve programerske sesije</strong> prikazuje svaku programersku sesiju na računarima kojima imate pristup, uključujući one pokrenute bez tiketa.",
+    "figure": {
+      "alt": "Stranica Rad u odjeljku Dev: spisak tiketa s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva tiketa na vrhu označena su s Treba vas.",
+      "caption": "Stranica Rad navodi tikete koji se razvijaju. Tiketi koji trebaju vas dolaze prvi."
+    }
+  },
+  "ticket": {
+    "title": "Otvorite tiket i pročitajte šta je sesija uradila",
+    "steps": [
+      "Otvorite tiket sa stranice <strong>Rad</strong> ili iz menija odjeljka Dev.",
+      "Ako sesija čeka na vas, to piše u obavještenju pri vrhu. Za T3 Code sesiju pritisnite <strong>Odgovori u T3 Codeu</strong> i odgovorite tamo. Za Nessie Computer sesiju pritisnite <strong>Odgovori</strong> da odgovorite na njenoj stranici u odjeljku Dev.",
+      "Pod <strong>Rade na njemu</strong> svaki red je jedna programerska sesija: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, mašinom i modelom.",
+      "Otvorite T3 Code sesiju da pročitate šta je uradila: vaše upute, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pritisnite <strong>Prikaži ranije</strong> za starije korake.",
+      "Da odgovorite sesiji ili joj promijenite smjer, pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Šta se desilo</strong> na dnu navodi događaje tiketa, od najnovijih. <strong>Otvori tiket</strong> i <strong>Otvori radni razgovor</strong> pri vrhu vode vas do tiketa na njegovoj tabli i do agentovog razgovora o njemu."
+    ],
+    "readOnly": "Stranica sesije u odjeljku Dev je zapis. Ništa što tamo uradite ne dolazi do sesije; na nju odgovarate u T3 Codeu.",
+    "figure": {
+      "alt": "Stranica tiketa u odjeljku Dev: obavještenje da sesija čeka odobrenje s dugmetom Odgovori u T3 Codeu, sesija koja radi na njemu i spisak mašina koje bi ga mogle izvršiti.",
+      "caption": "Tiket koji čeka odobrenje. Odgovor se daje u T3 Codeu."
+    },
+    "log": {
+      "alt": "Zapisnik T3 Code sesije u odjeljku Dev: upute, poruke agenta i naredbe sa stanjima Završeno, Neuspjelo i U toku te dugme Otvori u T3 Codeu.",
+      "caption": "Zapisnik sesije je samo za čitanje. Otvorite je u T3 Codeu da joj odgovorite."
+    }
+  },
+  "placement": {
+    "title": "Izaberite gdje se tiket izvršava",
+    "intro": "Agent prema zadanim postavkama bira bilo koju mašinu koja može preuzeti posao. To možete suziti na stranici tiketa pod <strong>Gdje se izvršava</strong>.",
+    "steps": [
+      "Otvorite tiket u odjeljku Dev i pomaknite se do <strong>Gdje se izvršava</strong>.",
+      "Da zahtijevate platformu, izaberite je pod <strong>Potrebna platforma</strong>: macOS, Windows ili Linux.",
+      "Da koristite samo jednu mašinu, izaberite je pod <strong>Izvršavaj samo na</strong>. Izabrana mašina ima prednost pred platformom. Izaberite <strong>Bilo koja mašina koja ga može preuzeti</strong> da se vratite na agentov izbor.",
+      "Pročitajte tabelu ispod: za svaku mašinu njene zauzete <strong>Programerske sesije</strong> i da li ga <strong>Može preuzeti sada</strong>. Kada ne može, pored je razlog i, ako je poznato, vrijeme kada se to mijenja."
+    ],
+    "rules": "Agenti započinju rad samo na mašini koja ga može preuzeti. Ako je mašina koju ste izabrali van mreže ili puna, tiket je čeka; ne prelazi na drugu mašinu. Gdje se izvršava mogu mijenjati samo osobe koje smiju uređivati tablu tiketa."
+  },
+  "machines": {
+    "title": "Pročitajte stranicu Mašine",
+    "intro": "<strong>Mašine</strong> odgovara na pitanje kuda posao sada može ići. <strong>Kapacitet</strong> grupiše mašine:",
+    "groups": [
+      "<strong>Timske mašine:</strong> mašine namijenjene radu tima. Tiketi prvo idu ovdje.",
+      "<strong>Vaši računari:</strong> vaš vlastiti rad ima prednost. Timske tikete preuzimaju samo kada ih posudite.",
+      "<strong>Podijeljeno s vama:</strong> računari drugih osoba koje smijete koristiti."
+    ],
+    "columns": "Svaki red prikazuje koliko <strong>Programerskih sesija</strong> radi od koliko ih mašina dopušta (<strong>4 od 6 u upotrebi</strong>) i, ispod toga, <strong>Prima posao</strong> ili zašto ne; da li se smiju pokretati <strong>Buildovi</strong>; te njeno <strong>Opterećenje</strong>, procesor i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da se mašina nije javila u posljednjih 30 sekundi, često zato što je van mreže. Izaberite <strong>Opterećenje uživo</strong> za očitanja uživo sa svih mašina.",
+    "t3": "Odjeljak <strong>T3 Code</strong> na dnu navodi T3 Code veze koje Dev koristi, da li je svaka <strong>Povezana</strong> i računar na kojem <strong>Radi</strong>.",
+    "figure": {
+      "alt": "Stranica Mašine u odjeljku Dev: timske mašine, vaši računari i računari podijeljeni s vama, svaki sa zauzetim programerskim sesijama, buildovima i opterećenjem, a zatim T3 Code veze.",
+      "caption": "Kapacitet prikazuje koliko svaka mašina izvršava i zašto neka ne prima posao."
+    }
+  },
+  "availability": {
+    "title": "Postavite kada mašina radi i koliko",
+    "intro": "Otvorite mašinu sa stranice <strong>Mašine</strong> i izaberite karticu <strong>Dostupnost</strong>. Promjene se čuvaju čim ih napravite.",
+    "steps": [
+      "Pod <strong>Kakva je ovo mašina</strong> izaberite <strong>Lični računar</strong> (rad vlasnika ima prednost) ili <strong>Timska mašina</strong> (namijenjena radu tima; tiketi prvo idu ovdje).",
+      "Pod <strong>Programerske sesije</strong>, <strong>Agenti ovdje smiju raditi na tiketima</strong> uključuje ili isključuje rad na tiketima.",
+      "Pod <strong>Kada</strong> izaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Izvan ovih sati</strong>, zatim označite dane i postavite vrijeme za svaki dan te <strong>Vremensku zonu</strong>. Da poslovni računar koristite noću i vikendom, izaberite <strong>Izvan ovih sati</strong> i unesite svoje radno vrijeme.",
+      "Pod <strong>Koliko odjednom</strong> postavite <strong>Sesija odjednom</strong>: najveći broj programerskih sesija koje smiju istovremeno raditi na mašini, uključujući pomoćne.",
+      "Na ličnom računaru uključite <strong>Posudi timu</strong> da bi se timski tiketi na njemu mogli izvršavati tokom gore navedenih sati.",
+      "Pod <strong>Buildovi</strong>, <strong>Buildovi se smiju pokretati na ovoj mašini</strong> i njeni zasebni sati određuju da li se buildovi i testovi tima smiju tamo izvršavati."
+    ],
+    "rules": "Kada sati završe, ništa novo ne počinje; rad koji već traje se dovršava. Pokretanje preko ograničenja <strong>Sesija odjednom</strong> se odbija, pa se mašina ne može preopteretiti. Posuđivanje nikada ne blokira vaš vlastiti rad. Ove postavke može mijenjati samo osoba koja je povezala računar, neko s administratorskim pristupom računaru ili, za timsku mašinu, administrator tima.",
+    "figure": {
+      "alt": "Kartica Dostupnost jednog računara: izabran je lični računar, programerske sesije uključene su izvan perioda od ponedjeljka do petka od 08:00 do 18:00 po zoni Europe/Prague, dvije sesije odjednom, Posudi timu je isključeno, buildovi su isključeni.",
+      "caption": "Lični računar koji prima programerske sesije izvan radnog vremena, po dvije istovremeno."
+    }
+  },
+  "pause": {
+    "title": "Pauzirajte sav rad na mašini",
+    "intro": "Koristite ovo kada mašina mora odmah stati: treba vam nazad, nešto ne valja ili ćete je premjestiti.",
+    "steps": [
+      "Otvorite mašinu sa stranice <strong>Mašine</strong>.",
+      "Pritisnite <strong>Pauziraj sav rad</strong> pri vrhu i izaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>.",
+      "Koraci koji se izvršavaju staju. Sesije i njihove fascikle se čuvaju. Stranica navodi ko je pauzirao mašinu i do kada, na primjer „Marta je pauzirala sav rad na ovoj mašini do 7. 12. 2026. u 11:00.“, mašina na stranici Mašine prikazuje <strong>Pauzirano</strong>, a njeni tiketi na stranici Rad prikazuju <strong>Pauzirano</strong>.",
+      "Za nastavak pritisnite <strong>Nastavi rad</strong>. Vremenski ograničena pauza završava i sama."
+    ],
+    "rules": "Mašinu može pauzirati svako ko smije mijenjati njenu dostupnost. Ova pauza odvojena je od opcije <strong>Pauziraj</strong> u vlastitom meniju aplikacije Nessie Computer na računaru, koju Dev prikazuje kao <strong>Pauzirano na računaru</strong>, i od opcije <strong>Isključi za sada</strong> u Admin › Računari, prikazane kao <strong>Isključeno</strong>.",
+    "figure": {
+      "alt": "Stranica mašine s obavještenjem da je Marta pauzirala sav rad na njoj do 7. 12. 2026. u 11:00, da su koraci koji su se izvršavali zaustavljeni, a sesije sačuvane, te dugme Nastavi rad.",
+      "caption": "Pauzirana mašina navodi ko ju je pauzirao i do kada."
+    },
+    "agents": "Agent uvijek može pauzirati programersku sesiju koju je sam pokrenuo. Da agentu dozvolite pauziranje i nastavljanje cijelog rada na mašini, otvorite računar u <strong>Admin › Računari</strong>, izaberite karticu <strong>Agenti</strong> i pored tog agenta uključite <strong>Smije pauzirati sav rad</strong>. Prekidač se pojavljuje kada agent smije koristiti računar."
+  },
+  "connect": {
+    "title": "Povežite T3 Code",
+    "intro": "U odjeljku Administracija → Računari otvorite Sesije na privatnom računaru i uključite prikaz T3 sesija. Dok rade T3 Code i Nessie Computer, samo vi vidite listu bez nove prijave. Da bi agenti mogli započinjati razgovore, slijedite ove korake.",
+    "steps": [
+      "U T3 Codeu na toj mašini otvorite <strong>Postavke → Dijeljenje i pristup</strong> i uključite <strong>T3 Connect</strong>, kako bi Nessie mogao doći do njega preko interneta. Na hostu s komandnom linijom pokrenite <code>t3 up</code> i izaberite T3 Connect.",
+      "U Nessieju otvorite <strong>Dev → Mašine</strong> i pritisnite <strong>Poveži T3 Code</strong> u odjeljku <strong>T3 Code</strong>.",
+      "Odaberite server koji je pronašao Nessie Computer ili zalijepite MCP URL iz T3 Codea i povežite se. Kopirajte adresu okruženja: u T3 Codeu, <strong>Postavke → Okruženja</strong>, otvorite meni okruženja i izaberite <strong>Kopiraj MCP URL</strong>.",
+      "T3 Code otvara stranicu za prijavu na kojoj je naveden Nessie. Odobrite kodom za uparivanje iz <strong>Postavke → Dijeljenje i pristup</strong> ili iz preglednika koji je već prijavljen u T3 Code. Izaberite <strong>Pod nadzorom</strong> ili način s više pristupa: <strong>Samo za čitanje</strong> ne dozvoljava Nessieju da pokreće niti.",
+      "Natrag u <strong>Dev → Mašine</strong>, odjeljak T3 Code kaže da je vaš T3 Code povezan, ali ga Dev još ne koristi. Pritisnite <strong>Koristi za Dev</strong>.",
+      "Pod <strong>Radi na</strong> izaberite računar na kojem radi T3 Code. Sati, ograničenje sesija i pauza tog računara tada važe za niti koje agenti tamo pokreću.",
+      "Izaberite koji ga agenti smiju koristiti: u <strong>Admin › Aplikacije i veze</strong> otvorite svoj T3 Code i uključite agente pod <strong>Agenti s pristupom</strong>. Odjeljak T3 Code na stranici Mašine zatim ih navodi."
+    ],
+    "states": "Kolona <strong>Veza</strong> pokazuje <strong>Povezano</strong>, <strong>Ne odgovara</strong> (provjerite radi li T3 Code na toj mašini) ili <strong>Odjavljeno</strong> (povežite ga ponovo). T3 Code prijava za Nessie traje 30 dana; nakon toga ga ponovo povežite. Pristup Nessieja možete opozvati u T3 Codeu pod <strong>Postavke → Dijeljenje i pristup</strong>.",
+    "who": "Samo vi vidite projekte svog T3 Codea i možete mijenjati gdje radi. Ostali u timu vide je li povezan i koji ga agenti smiju koristiti.",
+    "agentPicks": "To je sve što agentu treba. On vidi na kojim računarima radi vaš T3 Code i projekte u njemu te sam bira projekat za svaki tiket; ne unosite mu ni projekat ni adresu."
+  },
+  "apps": {
+    "title": "Dev u aplikacijama za iPhone i iPad",
+    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim tiketi koji trebaju vas i tiketi u toku), a povlačenjem prema dolje na bilo kojem ekranu možete ga ponovo učitati.",
+    "items": [
+      "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite tiket.",
+      "Tiket: pročitajte njegovu fazu, njegove programerske sesije i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gdje se izvršava</strong>. Kada sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
+      "Dnevnik sesije: pročitajte šta je uradila sesija T3 Codea. Da biste odgovorili, pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podijeljene s vama te pogledajte T3 Code veze.",
+      "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za programerske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+    ],
+    "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> mašine, <strong>Opterećenje uživo</strong> na stranici <strong>Mašine</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer sam pokreće otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća tamo gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Tiketi, mašine i ko ih smije mijenjati isti su kao u pregledniku.",
+    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao preglednik."
+  },
+  "words": {
+    "title": "Šta riječi znače",
+    "headers": {
+      "word": "Na ekranu",
+      "meaning": "Šta znači"
+    },
+    "rows": [
+      {
+        "word": "Čeka na početak",
+        "meaning": "Nijedna sesija još ne radi na tiketu. Red ispod kaže zašto: <strong>U redu čekanja</strong>, <strong>Čeka mašinu</strong>, <strong>Čeka nečiji odgovor</strong> ili šta njegovu mašinu sprečava da ga preuzme, na primjer <strong>Nema slobodnog mjesta na njegovoj mašini</strong>."
+      },
+      {
+        "word": "U toku",
+        "meaning": "Sesija radi na tiketu."
+      },
+      {
+        "word": "Treba vas",
+        "meaning": "Sesija čeka odgovor koji samo vi možete dati: <strong>Treba odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajni podatak</strong>."
+      },
+      {
+        "word": "Na pregledu",
+        "meaning": "Sesija pregleda provjerava rad ili je tiket na pregledu na svojoj tabli."
+      },
+      {
+        "word": "Provjere prije spajanja",
+        "meaning": "Otvoren je pull request ili je <strong>Spojeno; čeka da bude označeno kao završeno</strong>."
+      },
+      {
+        "word": "Pauzirano",
+        "meaning": "Sav rad na mašini tiketa je pauziran."
+      },
+      {
+        "word": "Blokirano",
+        "meaning": "Nešto je zaustavilo rad: <strong>Sesija nije uspjela</strong>, <strong>Rad nije uspio</strong>, <strong>Provjere pull requesta ne prolaze</strong> ili <strong>Spajanje je na čekanju</strong>."
+      },
+      {
+        "word": "Završeno",
+        "meaning": "Razvoj tiketa je završen ili je tiket <strong>Otkazan</strong>."
+      },
+      {
+        "word": "Nema slobodnog mjesta",
+        "meaning": "Mašina već izvršava onoliko sesija koliko dopušta <strong>Sesija odjednom</strong>."
+      },
+      {
+        "word": "Izvan svojih sati",
+        "meaning": "Sati dostupnosti mašine sada ne dopuštaju novi rad. Vrijeme pored kaže kada se to mijenja."
+      },
+      {
+        "word": "Nije posuđen timu",
+        "meaning": "Lični računar čiji vlasnik nije uključio <strong>Posudi timu</strong>."
+      },
+      {
+        "word": "Pogrešna platforma",
+        "meaning": "Tiketu treba drugačija platforma od platforme ove mašine."
+      },
+      {
+        "word": "Sav rad je pauziran",
+        "meaning": "Neko je na mašini pritisnuo <strong>Pauziraj sav rad</strong>."
+      },
+      {
+        "word": "Pauzirano na računaru",
+        "meaning": "Vlasnik je pauzirao Nessie Computer na samoj mašini."
+      },
+      {
+        "word": "Isključeno",
+        "meaning": "Računar je isključen u Admin › Računari."
+      },
+      {
+        "word": "Van mreže",
+        "meaning": "Računar spava ili Nessie Computer nije pokrenut."
+      },
+      {
+        "word": "Agent ga ne može koristiti",
+        "meaning": "Agentu nije data ova mašina. Uključite je na kartici <strong>Agenti</strong> tog računara u Admin › Računari."
+      },
+      {
+        "word": "Izabrana je druga mašina",
+        "meaning": "Tiket je pod <strong>Gdje se izvršava</strong> postavljen da se izvršava samo na drugoj mašini."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "<strong>Svaki tim je zaseban.</strong> Dev prikazuje samo tikete, mašine i T3 Code veze izabranog tima.",
+      "<strong>Ko vidi zapisnik sesije.</strong> Svako ko može čitati tiket može čitati zapisnike T3 Code sesija koje rade na njemu.",
+      "<strong>Lični računari ostaju privatni.</strong> Drugi vide kapacitet ličnog računara, ali ne i šta na njemu radi.",
+      "<strong>Ograničenje je čvrsto.</strong> Agenti ne mogu na mašini pokrenuti više sesija nego što dopušta <strong>Sesija odjednom</strong>, šta god odlučili.",
+      "<strong>Rad se ne premješta sam.</strong> Kada se mašina oslobodi, Nessie joj još ne dodjeljuje automatski sljedeći tiket na čekanju; agent započinje rad kada sljedeći put pogleda tiket.",
+      "<strong>Potrošnja i troškovi</strong> iz T3 Codea ne prikazuju se u Nessieju. Kvota koju Nessie Computer očitava iz vaših programerskih aplikacija nalazi se pod <strong>Opterećenje uživo</strong>."
+    ],
+    "more": "Za podešavanje agenata i tokova rada za tikete pogledajte <development>Razvoj</development>. Za same računare pogledajte <computers>Nessie Computer</computers>."
+  }
+}

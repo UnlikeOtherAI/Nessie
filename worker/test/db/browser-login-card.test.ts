@@ -3,29 +3,29 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { BROWSER_LOGIN_REQUEST_TOOL_ID } from '@nessie/runtime'
-import { AgentCardSpecSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { createAgentRecord, renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { cloudBrowserTool } from '../../src/run/browser-cloud/browser-tools.js'
 import { requestBrowserLogin } from '../../src/run/browser-cloud/login-request.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import type { RunContext } from '../../src/run/execute/types.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
+import { suspendRunForCard } from '../../src/run/execute/card-suspend.js'
 import { postAgentCard } from '../../src/run/pa-tools/agent-card-post.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
+import { runWorkerReportTool } from '../../src/run/generic-worker-result.js'
 
 /**
  * `browser_login_request`'s card, against real rows, from a private agent's
- * own home DM — the only surface personal browser state may reach.
+ * own home DM — where the session a sign-in belongs in is its owner's
+ * personal session (plan step 6).
  *
- * It used to write its message, card and pointer through a copy of the card
- * code; it now posts through the one `postAgentCard` door, with the access
- * grant inside the card's own transaction. What this pins is that the move
- * changed nothing a person or the API reads: the same card, the same message
- * and pointer, the grant the card names, the grant's deadline as the card's,
- * the requester alone as respondent, one realtime notice, the requester's
- * bell — and, through the tool's own dispatcher, a result that parks the run
- * on that card.
+ * It posts through the one `postAgentCard` door, with the session it names on
+ * the card's own row. What this pins: the card, its message and pointer, the
+ * session the card names, the requester alone as respondent, no expiry, one
+ * realtime notice, the requester's bell — through the tool's own dispatcher, a
+ * result that parks the run on that card — and the sessions it refuses.
  */
 
 type Seed = {
@@ -50,6 +50,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  // A conversation's browser team is its project's (`browserTeamForChannel`).
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   // A private agent is created with its home: the one-person DM the private
   // browser check (`isPrivateBrowserHome`) accepts.
   const agent = await createAgentRecord(prisma, {
@@ -68,6 +70,16 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const threadId = home.threads[0]?.id
   assert.ok(threadId, 'the home DM has its default thread')
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
+  await prisma.cloudBrowserConnection.create({
+    data: {
+      apiKeyRef: `secret_browserbase_${suffix}`,
+      createdByUserId: owner.id,
+      organizationId: null,
+      projectId: randomUUID(),
+      scope: 'platform',
+    },
+  })
   return {
     agentId: agent.id,
     homeId: home.id,
@@ -80,8 +92,24 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
+/** What the sign-in card's session needs: a store on the shared provider account. */
+const browserDeps = (prisma: PrismaClient) => ({
+  prisma,
+  resolveSecret: async () => 'bb-key',
+  clientFactory: () => ({
+    createSession: async () => { throw new Error('a sign-in card opens no browser') },
+    endSession: async () => undefined,
+    liveView: async () => ({ debuggerFullscreenUrl: 'https://x.browserbase.com/v', pages: [] }),
+    createContext: async () => ({ id: `ctx-${randomUUID()}` }),
+    deleteContext: async () => undefined,
+  }),
+  encryptionSecret: 'test-auth-secret',
+})
+
 const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
+  await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
   await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+  await prisma.cloudBrowserConnection.deleteMany({ where: { scope: 'platform', createdByUserId: s.ownerId } })
   await prisma.user.deleteMany({ where: { id: s.ownerId } })
 }
 
@@ -151,21 +179,21 @@ const homeContext = (
   } as unknown as BuiltinToolRuntimeContext
 }
 
-runDatabaseTest('the sign-in card, its message and its grant are written as one', async (t) => {
+runDatabaseTest('the sign-in card names the owner’s personal session and is written as one', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
   const published: Published[] = []
 
   const outcome = await requestBrowserLogin(
-    { prisma, resolveSecret: async () => null },
+    browserDeps(prisma),
     homeContext(prisma, s, published),
-    { origins: ['https://app.example.com'], reason: 'Read the release notes', service: 'Example' },
+    { reason: 'Read the release notes', service: 'Example', session: null },
   )
 
   assert.equal(outcome.success, true, outcome.output)
   assert.ok(outcome.cardId)
-  assert.match(outcome.output, /^Asked for a sign-in to Example\./)
+  assert.match(outcome.output, /^Asked for a sign-in to Example in the personal browser\./)
 
   const card = await prisma.agentCard.findUniqueOrThrow({
     where: { id: outcome.cardId },
@@ -184,8 +212,7 @@ runDatabaseTest('the sign-in card, its message and its grant are written as one'
   const expectedSpec = {
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
     blocks: [{
-      markdown: 'Open your private browser, sign in to Example, then press Done. '
-        + 'Done lets the agent continue this task.',
+      markdown: 'This needs a sign-in to Example in your personal browser.',
       type: 'text',
     }],
     schemaVersion: 1,
@@ -204,23 +231,22 @@ runDatabaseTest('the sign-in card, its message and its grant are written as one'
   assert.equal(card.message.content, renderAgentCardPlainText(AgentCardSpecSchema.parse(expectedSpec)))
   assert.deepEqual(card.message.metadata, { agentCard: { cardId: outcome.cardId, schemaVersion: 1 } })
 
-  // The grant the card names, for this person, agent, run and origin only —
-  // and its deadline, not the requested fifteen minutes, is the card's.
-  const grant = await prisma.browserPersonalAccessGrant.findFirstOrThrow({
-    where: { runId: s.runId },
-    select: { agentId: true, expiresAt: true, id: true, origins: true, threadId: true, userId: true },
+  // The session the card names: the owner's personal session in this team.
+  const store = await prisma.agentBrowser.findFirstOrThrow({
+    where: { organizationId: s.organizationId, kind: 'personal', principalUserId: s.ownerId },
+    select: { id: true, teamId: true },
   })
+  assert.equal(store.teamId, s.teamId)
   assert.deepEqual(card.browserLogin, {
-    grantId: grant.id,
-    mode: 'temporary',
-    origins: ['https://app.example.com'],
+    agentBrowserId: store.id,
+    mode: 'session',
+    sites: [],
     service: 'Example',
+    session: 'personal',
   })
-  assert.deepEqual(
-    { agentId: grant.agentId, origins: grant.origins, threadId: grant.threadId, userId: grant.userId },
-    { agentId: s.agentId, origins: ['https://app.example.com'], threadId: s.threadId, userId: s.ownerId },
-  )
-  assert.equal(card.expiresAt?.getTime(), grant.expiresAt.getTime())
+  // No expiry: the run waits for Done or for somebody to cancel it, and an
+  // expired card would leave its run parked on a card nobody can press.
+  assert.equal(card.expiresAt, null)
 
   // The new message is announced once, as every card's is.
   const announced = published.filter((payload) =>
@@ -231,9 +257,9 @@ runDatabaseTest('the sign-in card, its message and its grant are written as one'
   assert.deepEqual(
     await prisma.userAlert.findMany({
       where: { messageId: card.message.id },
-      select: { kind: true, threadId: true, userId: true },
+      select: { actorAgentId: true, kind: true, threadId: true, userId: true },
     }),
-    [{ kind: 'mention', threadId: s.threadId, userId: s.ownerId }],
+    [{ actorAgentId: s.agentId, kind: 'mention', threadId: s.threadId, userId: s.ownerId }],
   )
   const rung = published.filter((payload) =>
     payload.event === 'alert.created' && JSON.stringify(payload.data).includes(card.message.id))
@@ -249,8 +275,8 @@ runDatabaseTest('browser_login_request parks its run on the card it posted', asy
 
   const result = await cloudBrowserTool(
     BROWSER_LOGIN_REQUEST_TOOL_ID,
-    { origins: ['https://app.example.com'], reason: 'Read the release notes', service: 'Example' },
-    { ...homeContext(prisma, s, []), cloudBrowser: { prisma, resolveSecret: async () => null } },
+    { reason: 'Read the release notes', service: 'Example' },
+    { ...homeContext(prisma, s, []), cloudBrowser: browserDeps(prisma) },
   )
 
   assert.ok(result, 'the cloud browser dispatcher owns browser_login_request')
@@ -259,46 +285,106 @@ runDatabaseTest('browser_login_request parks its run on the card it posted', asy
   assert.deepEqual(result.pendingInput, { cardId: card.id })
 })
 
-// The grant runs inside the card's transaction: a grant that cannot be written
-// leaves no card asking for a sign-in nobody could complete, and no message.
-runDatabaseTest('a sign-in grant that fails takes its card and message with it', async (t) => {
+// A sign-in is asked only of somebody who could make it, and only for a
+// session that keeps it. Each refusal posts nothing and makes no store.
+runDatabaseTest('generic worker login waits in its parent conversation with the exact child run', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const parentThread = await prisma.thread.create({ data: { channelId: s.homeId } })
+  const parent = await prisma.run.create({ data: { agentId: s.agentId, threadId: parentThread.id, status: 'running' } })
   const context = homeContext(prisma, s, [])
-  const messagesBefore = await prisma.message.count({ where: { threadId: s.threadId } })
+  const assignment = await prisma.agentDelegation.create({ data: {
+    organizationId: s.organizationId, rootRunId: parent.id, parentRunId: parent.id,
+    coordinatorAgentId: s.agentId, targetAgentId: s.agentId, targetRunId: s.runId,
+    returnThreadId: parentThread.id, kind: 'temporary', status: 'working', depth: 1,
+    correlationKey: randomUUID(), brief: 'Přihlas se a vyplň schválený formulář.',
+    actorContext: JSON.parse(JSON.stringify(context.actorContext)), requestingUserId: s.ownerId,
+    workerAssignment: { version: 1, task: 'Přihlas se a vyplň schválený formulář.',
+      capabilityIds: ['browser'], expectedOutput: 'Exact form receipt', authorityAgentId: s.agentId,
+      executionIdentity: 'same_principal', model: { version: 1, lane: 'cloud',
+        provider: 'openai', model: 'fixture-model', effort: 'high' } },
+  } })
+  await prisma.run.update({ where: { id: s.runId }, data: {
+    delegationRootRunId: parent.id, delegationInvocationId: assignment.id, delegationDepth: 1,
+  } })
+  context.runContext!.run.delegationInvocationId = assignment.id
+  context.runContext!.run.delegationRootRunId = parent.id
+  const result = await cloudBrowserTool(BROWSER_LOGIN_REQUEST_TOOL_ID,
+    { reason: 'Vyplň schválený formulář.', service: 'Example' },
+    { ...context, cloudBrowser: browserDeps(prisma) })
+  assert.equal(result?.success, true, result?.output)
+  const task = await prisma.task.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, agentId: s.agentId, runId: s.runId, title: 'Generic login wait' } })
+  context.runContext!.task.id = task.id
+  const card = await prisma.agentCard.findFirstOrThrow({ where: { runId: s.runId } })
+  const checkpoint = await prisma.runCheckpoint.create({ data: { organizationId: s.organizationId,
+    runId: s.runId, agentId: s.agentId, threadId: s.threadId, reason: 'card_response', note: 'Waiting for login.' } })
+  await suspendRunForCard({ prisma, realtimeTransport: context.realtimeTransport } as unknown as ExecutionDependencies,
+    { runId: s.runId, agentId: s.agentId, channelId: s.homeId, threadId: s.threadId,
+      actorContext: context.actorContext, messageId: context.run.messageId,
+      interactive: true } as RunExecuteJobPayload,
+    context.runContext!, { cardId: card.id, checkpointId: checkpoint.id, invocations: [], responseText: '' })
+  const waitingCard = await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })
+  assert.equal(card.threadId, parentThread.id)
+  assert.equal(waitingCard.waitRunId, s.runId)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: s.runId } })).status, 'waiting_input')
+  assert.deepEqual(card.respondentUserIds, [s.ownerId])
+  assert.deepEqual(result?.pendingInput, { cardId: card.id })
+  await runWorkerReportTool(context, { version: 1, state: 'waiting', summary: 'Čekám na přihlášení.', evidence: [] })
+  await assert.rejects(runWorkerReportTool(context, { version: 1, state: 'complete',
+    summary: 'Done.', evidence: [{ kind: 'run', id: s.runId }] }), /remains unresolved/)
+})
 
-  await assert.rejects(
-    postAgentCard(context, context.runContext as RunContext, {
-      browserLogin: async (tx) => {
-        await tx.browserPersonalAccessGrant.create({
-          data: {
-            agentId: s.agentId,
-            expiresAt: new Date(Date.now() + 60_000),
-            organizationId: s.organizationId,
-            origins: ['https://app.example.com'],
-            runId: s.runId,
-            threadId: s.threadId,
-            userId: s.ownerId,
-          },
-        })
-        throw new Error('the grant was refused')
-      },
-      card: {
-        actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
-        blocks: [{ markdown: 'Sign in, then press Done.', type: 'text' }],
-        schemaVersion: 1,
-        title: 'Sign in to Example',
-      },
-      expiresAt: new Date(Date.now() + 60_000),
-      respondentUserIds: [s.ownerId],
-    }),
-    /the grant was refused/,
+runDatabaseTest('the sign-in request refuses a session the asker cannot sign in', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const suffix = randomUUID()
+  const colleague = await prisma.user.create({
+    data: { displayName: 'Colleague', email: `browser-login-colleague-${suffix}@example.test` },
+  })
+  const outsider = await prisma.user.create({
+    data: { displayName: 'Outsider', email: `browser-login-outsider-${suffix}@example.test` },
+  })
+  t.after(async () => {
+    await cleanup(prisma, s)
+    await prisma.user.deleteMany({ where: { id: { in: [colleague.id, outsider.id] } } })
+    await prisma.$disconnect()
+  })
+  for (const user of [colleague, outsider]) {
+    await prisma.organizationMember.create({ data: { organizationId: s.organizationId, role: 'member', userId: user.id } })
+  }
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: colleague.id } })
+  const askedBy = (userId: string): BuiltinToolRuntimeContext => {
+    const context = homeContext(prisma, s, [])
+    return { ...context, run: { ...context.run, originatingUserId: userId } } as BuiltinToolRuntimeContext
+  }
+
+  // A private browser keeps nothing, so there is nothing to sign in to.
+  const privateAsk = await cloudBrowserTool(
+    BROWSER_LOGIN_REQUEST_TOOL_ID,
+    { reason: 'Read the release notes', service: 'Example', session: 'private' },
+    { ...homeContext(prisma, s, []), cloudBrowser: browserDeps(prisma) },
   )
+  assert.equal(privateAsk?.success, false)
+  assert.match(privateAsk?.output ?? '', /private browser keeps nothing/)
+
+  // The owner's personal session, asked by somebody else.
+  const notTheirs = await requestBrowserLogin(browserDeps(prisma), askedBy(colleague.id), {
+    reason: 'Read the release notes', service: 'Example', session: null,
+  })
+  assert.equal(notTheirs.success, false)
+  assert.match(notTheirs.output, /Only the person whose browser this is/)
+
+  // The team session, asked by somebody outside the team.
+  const notMember = await requestBrowserLogin(browserDeps(prisma), askedBy(outsider.id), {
+    reason: 'Read the release notes', service: 'Example', session: 'team',
+  })
+  assert.equal(notMember.success, false)
+  assert.match(notMember.output, /Only a member of this team/)
 
   assert.equal(await prisma.agentCard.count({ where: { threadId: s.threadId } }), 0)
-  assert.equal(await prisma.message.count({ where: { threadId: s.threadId } }), messagesBefore)
-  assert.equal(await prisma.browserPersonalAccessGrant.count({ where: { runId: s.runId } }), 0)
+  assert.equal(await prisma.agentBrowser.count({ where: { organizationId: s.organizationId } }), 0)
 })
 
 const DONE_CARD = {

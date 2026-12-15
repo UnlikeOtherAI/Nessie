@@ -1,20 +1,19 @@
 import { Prisma } from '@prisma/client'
-import { ticketWorkCodingSessionContext, type ExecutorLocalMcpReport } from '@nessie/schemas'
+import { type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
-import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { addTicketWorkCostInTransaction } from './ticket-work-cost.js'
+import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 /**
- * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md →
- * "Server-side closes, limits and spend"): every coding session the machine
- * reports carries what it has cost so far (`totalCostUsd`), and each ticket's
- * sessions on this machine add what they cost since they were last counted to
- * the ticket's `costUsd` and its policy's day — whether or not a run reads the
- * session. A ticket whose agent started a session and ended its turn is still
- * charged while the coding agent works, so `ticketUsd` and `dailyUsd` stop it
- * on the machine's own report, in the same transaction.
+ * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md):
+ * every coding session the machine reports carries what it has cost so far
+ * (`totalCostUsd`), and each ticket's sessions on this machine add what they
+ * cost since they were last counted to the ticket's `costUsd` (and a live
+ * historical policy's day) — whether or not a run reads the session. A ticket
+ * whose agent started a session and ended its turn is still charged while the
+ * coding agent works. This is metering: no total stops the work.
  *
  * A session counts only for the ticket whose owner key filed it on this
  * machine: its own machine and policy (`session_origins`), else the record's.
@@ -57,22 +56,18 @@ export const recordTicketWorkHeartbeatCostsInTransaction = async (
     })
     if (!work) continue
     const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
+    const receipts = ticketWorkStartReceiptsOf(work.sessionOrigins)
     const costs = numberMap(work.sessionCosts)
     const next = { ...costs }
     let delta = 0
-    for (const sessionId of new Set([...work.sessionIds, ...Object.keys(origins)])) {
+    for (const sessionId of costed.keys()) {
+      if (!origins[sessionId] && !receipts[sessionId] && !work.sessionIds.includes(sessionId)) continue
       const session = costed.get(sessionId)
-      const policyId = origins[sessionId]?.policyId ?? work.policyId
-      const machine = origins[sessionId]?.executorId ?? work.executorId
-      if (!session || !policyId || machine !== input.executorId) continue
-      const author = await tx.executorStandingPolicy.findUnique({
-        where: { id: policyId }, select: { authorUserId: true },
-      })
-      if (!author || session.ownerKey !== executorCodingSessionOwnerKey(input.executorId, {
-        actorUserId: author.authorUserId,
-        agentId: work.agentId,
-        contextId: ticketWorkCodingSessionContext(policyId, work.taskId),
-      })) continue
+      const origin = origins[sessionId] ?? receipts[sessionId]?.origin
+      const machine = origin?.executorId ?? work.executorId
+      if (!session || machine !== input.executorId) continue
+      const owner = await ticketWorkSessionOwner(tx, origin, work)
+      if (!owner || session.ownerKey !== executorCodingSessionOwnerKey(input.executorId, owner)) continue
       const total = session.totalCostUsd as number
       if (total > (costs[sessionId] ?? 0)) {
         delta += total - (costs[sessionId] ?? 0)

@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import '../email-composer/email-composer.css'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AnyExtension } from '@tiptap/core'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from '@tiptap/markdown'
+import { NodeSelection } from '@tiptap/pm/state'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 import { Notice } from '../../primitives/Notice'
-import { AttachmentImage, UploadPlaceholder } from './AttachmentImageNode'
+import { AttachmentImage, RichAttachmentImage, UploadPlaceholder } from './AttachmentImageNode'
+import { EmailDocument } from './EmailDocumentNode'
+import { mediaStarterKit } from './media-markdown-extensions'
 import { RichTextToolbar } from './RichTextToolbar'
 import {
   createUploadProgressStore,
@@ -30,15 +35,20 @@ export const MARKDOWN_EDITOR_HEADING_LEVELS = [2, 3] as const
 export const createMarkdownEditorExtensions = ({
   placeholder = '',
   store = null,
+  pictureControls = false,
+  documentCards = false,
 }: {
   placeholder?: string
   store?: UploadProgressStore | null
+  pictureControls?: boolean
+  documentCards?: boolean
 } = {}): AnyExtension[] => [
-  StarterKit.configure({
+  (pictureControls || documentCards ? mediaStarterKit({ pictureControls, documentCards }) : StarterKit).configure({
     heading: { levels: [...MARKDOWN_EDITOR_HEADING_LEVELS] },
     link: { openOnClick: false, autolink: true },
   }),
-  AttachmentImage,
+  pictureControls ? RichAttachmentImage : AttachmentImage,
+  ...(documentCards ? [EmailDocument] : []),
   UploadPlaceholder.configure({ store }),
   Placeholder.configure({ placeholder }),
   Markdown,
@@ -49,6 +59,12 @@ export type MarkdownEditorProps = {
   ariaLabel: string
   autoFocus?: boolean
   className?: string
+  /**
+   * Receives the live Tiptap instance (and `null` on unmount), for a caller
+   * whose own controls act on the selection — the signature editor's
+   * "Insert field" menu. Reading state in render still comes from props.
+   */
+  editorRef?: (editor: Editor | null) => void
   /** Two lines at rest, growing with the text — the comment composer. */
   compact?: boolean
   disabled?: boolean
@@ -61,6 +77,12 @@ export type MarkdownEditorProps = {
    * written as `![alt](/api/attachments/<id>)`.
    */
   onUploadImage?: MarkdownImageUpload
+  /** Edit a selected picture's link, play button and description, or remove it. */
+  pictureControls?: boolean
+  /** Show a paragraph containing only a Documents link as a removable card. */
+  documentCards?: boolean
+  /** A surface's insertion controls, with access to this editor's selection. */
+  renderInsertControls?: (editor: Editor) => ReactNode
   placeholder?: string
   /** Markdown. A change from outside re-seeds only when it differs from what the editor holds. */
   value: string
@@ -74,6 +96,9 @@ export type MarkdownEditorProps = {
  * no HTML crosses the wire. Images are uploads: pasted, dropped or picked
  * files show a placeholder with progress, and become the inline-image form
  * when the bytes land.
+ * Opt in with `pictureControls` to round-trip linked pictures and #play and
+ * edit their descriptions. `documentCards` enables standalone Documents cards.
+ * `renderInsertControls` adds actions alongside formatting at the caret.
  */
 export const MarkdownEditor = ({
   ariaLabel,
@@ -81,10 +106,14 @@ export const MarkdownEditor = ({
   className,
   compact = false,
   disabled = false,
+  documentCards = false,
+  editorRef: exposeEditor,
   onChange,
   onSubmitShortcut,
   onUploadImage,
+  pictureControls = false,
   placeholder,
+  renderInsertControls,
   value,
 }: MarkdownEditorProps) => {
   const { t } = useTranslation('common')
@@ -130,6 +159,18 @@ export const MarkdownEditor = ({
         class: 'kb-prose admin-markdown-editor-prose',
         role: 'textbox',
       },
+      handleClickOn: (view, _pos, node, nodePos, _event, direct) => {
+        if (!direct || !((pictureControls && node.type.name === 'image')
+          || (documentCards && node.type.name === 'emailDocument'))) return false
+        // Focusing can flush a DOM change. Resolve the node in the current
+        // document after focus so the selection and transaction agree.
+        view.focus()
+        const { state } = view
+        if (state.doc.nodeAt(nodePos)?.type === node.type) {
+          view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, nodePos)))
+        }
+        return true
+      },
       handleDrop: (view, event, _slice, moved) => {
         if (moved || !onUploadRef.current) return false
         const files = imageFilesFrom(event.dataTransfer?.files)
@@ -156,7 +197,7 @@ export const MarkdownEditor = ({
         return true
       },
     },
-    extensions: createMarkdownEditorExtensions({ placeholder, store }),
+    extensions: createMarkdownEditorExtensions({ placeholder, store, pictureControls, documentCards }),
     immediatelyRender: false,
     // The toolbar reads `isActive` on every render; it has to see each step.
     shouldRerenderOnTransaction: true,
@@ -166,8 +207,21 @@ export const MarkdownEditor = ({
       emittedRef.current = markdown
       onChangeRef.current(markdown)
     },
-  })
+  }, [pictureControls, documentCards])
   editorRef.current = editor
+  useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
+    format: 'markdown',
+    fill: (markdown, { signal }) => {
+      if (!editor || editor.isDestroyed || !editor.isEditable || disabled || signal?.aborted) return false
+      return editor.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: true })
+    },
+  })
+
+  useEffect(() => {
+    if (!exposeEditor) return undefined
+    exposeEditor(editor && !editor.isDestroyed ? editor : null)
+    return () => exposeEditor(null)
+  }, [editor, exposeEditor])
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
@@ -193,9 +247,11 @@ export const MarkdownEditor = ({
           editor={editor}
           headingLevels={MARKDOWN_EDITOR_HEADING_LEVELS}
           linkShortcut
-          onPickImages={onUploadImage ? (files) => startUploads(imageFilesFrom(files)) : undefined}
+          onPickImages={onUploadImage && !renderInsertControls
+            ? (files) => startUploads(imageFilesFrom(files)) : undefined}
         />
       ) : null}
+      {editor && !disabled ? renderInsertControls?.(editor) : null}
       <EditorContent className="admin-markdown-editor-content" editor={editor} />
       {failures.length > 0 ? (
         <Notice className="mt-2" role="alert" size="sm" tone="danger">

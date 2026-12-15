@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep accepted computer pairings after the code expires",
+  "changes": [
+    "Computer cleanup now retains accepted pairing receipts so reconnecting computers can prove the original connection for coding sessions. Unused codes still expire. Connections whose receipts were already removed require a new explicit pairing."
+  ]
+}

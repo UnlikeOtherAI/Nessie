@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
-import { Dialog } from '../../../components/shared/Dialog'
+import { Button } from '../../../components/primitives/Button'
 import { EmptyState } from '../../../components/shared/EmptyState'
+import { FormDialog } from '../../../components/shared/FormDialog'
 import { fieldErrorAria, renderFieldError } from '../../../components/shared/FormFieldError'
 import { QueryState } from '../../../components/shared/QueryState'
 import {
@@ -56,7 +57,20 @@ export const ModelSubscriptionKeyDialog = ({
   }
 
   return (
-    <Dialog onClose={onClose} open title={t('subscription.linkTitle', { provider: provider.displayName })}>
+    <FormDialog
+      cancelLabel={t('subscription.cancel')}
+      onClose={onClose}
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}
+      open
+      pending={link.isPending}
+      pendingLabel={t('subscription.checking')}
+      submitDisabled={apiKey.trim().length < 8}
+      submitLabel={t('subscription.link')}
+      title={t('subscription.linkTitle', { provider: provider.displayName })}
+    >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[color:var(--tx2)]">{provider.termsNote}</p>
         <label className="flex flex-col gap-1.5">
@@ -78,21 +92,8 @@ export const ModelSubscriptionKeyDialog = ({
           />
         </label>
         {renderFieldError('subscription-key', error ?? undefined)}
-        <div className="flex justify-end gap-2">
-          <button className="admin-button admin-button-secondary admin-button-compact" onClick={onClose} type="button">
-            {t('subscription.cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary admin-button-compact"
-            disabled={apiKey.trim().length < 8 || link.isPending}
-            onClick={() => void submit()}
-            type="button"
-          >
-            {link.isPending ? t('subscription.checking') : t('subscription.link')}
-          </button>
-        </div>
       </div>
-    </Dialog>
+    </FormDialog>
   )
 }
 
@@ -125,14 +126,9 @@ export const ModelSubscriptionSection = ({
     // already overflow a phone on one line.
     <div className="flex flex-wrap gap-2">
       {(providers.data?.providers ?? []).map((provider) => (
-        <button
-          className={`admin-button ${primary ? 'admin-button-primary' : 'admin-button-secondary'} admin-button-compact`}
-          key={provider.key}
-          onClick={() => setLinking(provider)}
-          type="button"
-        >
+        <Button compact key={provider.key} onClick={() => setLinking(provider)} variant={primary ? 'primary' : 'secondary'}>
           {t('subscription.linkProvider', { provider: provider.displayName })}
-        </button>
+        </Button>
       ))}
     </div>
   )

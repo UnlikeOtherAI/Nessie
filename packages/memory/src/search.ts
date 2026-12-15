@@ -30,7 +30,13 @@ export type SearchThoughtsInput = {
   sessionId?: string
   channelId?: string
   projectId?: string | null
-  teamId?: string | null
+  /**
+   * The selected team. Only its thoughts are candidates: the team is admitted
+   * inside the search query, before ranking and the limit, so nothing of
+   * another team (or of none) is ranked, returned, marked accessed or logged
+   * as recalled. Null admits nothing.
+   */
+  teamId: string | null
   threadId?: string | null
   taskId?: string | null
   runId?: string | null
@@ -55,8 +61,12 @@ type ReasoningRow = {
 }
 
 export type SearchResult = {
+  relevanceSimilarity?: number | null
+  lexicalMatch?: boolean
   id: string
   content: string
+  /** Stored type when the scoped projection carries it; never inferred from the text. */
+  memoryType?: string
   ownerType: string
   visibility: string
   importance: number
@@ -83,11 +93,14 @@ export type SearchThoughtsOutput = {
 }
 
 export type SearchConfig = {
+  /** An explicitly selected lexical lane uses the same scoped SQL and lineage gate without an embedding. */
+  lexicalOnly?: boolean
   pool: Queryable
   modelClient: ModelClient
 }
 
 export type SearchExecutionConfig = {
+  lexicalOnly?: boolean
   pool: Pool
   modelClient: ModelClient
 }
@@ -124,11 +137,14 @@ const mapThoughtRows = (
   rows.map((thought, index) => ({
     id: thought.id,
     content: thought.content,
+    ...(thought.memory_type === undefined ? {} : { memoryType: thought.memory_type }),
     ownerType: thought.owner_type,
     visibility: thought.visibility,
     importance: thought.importance,
     metadata: thought.metadata,
     similarity: thought.similarity,
+    ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
+    ...(thought.lexical_match === undefined ? {} : { lexicalMatch: thought.lexical_match }),
     createdAt: String(thought.created_at),
     rankPosition: index + 1,
     retrievalMode: mode,
@@ -142,6 +158,7 @@ const buildRecallLogEntries = (
   results.map((result) => ({
     thoughtId: result.id,
     requesterUserId: input.userId,
+    runId: input.runId ?? null,
     sessionId: input.sessionId,
     channelId: input.channelId,
     outputAudienceType: input.outputAudienceType,
@@ -214,39 +231,50 @@ const attachRecallIds = (
   }))
 }
 
+/**
+ * The query vector a person's search ranks with: the caller's, none for the
+ * lexical lane, or one model call. Callers that hold a connection or a
+ * transaction resolve it first, so the model call holds neither.
+ */
+const resolveSearchEmbedding = async (
+  input: SearchThoughtsInput,
+  config: Pick<SearchConfig, 'modelClient'>,
+): Promise<number[] | null> => {
+  if ((input.mode ?? 'hybrid') === 'lexical' || input.queryEmbedding !== undefined) {
+    return input.queryEmbedding ?? null
+  }
+  try {
+    return await getEmbedding(input.query, config.modelClient, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+      projectId: input.projectId ?? null,
+      teamId: input.teamId,
+      channelId: input.channelId ?? null,
+      sessionId: input.sessionId ?? null,
+      threadId: input.threadId ?? null,
+      taskId: input.taskId ?? null,
+      runId: input.runId ?? null,
+      agentId: input.agentId ?? null,
+      agentKind: input.agentKind ?? null,
+      actorId: input.actorId ?? input.userId,
+      actorType: input.actorType ?? 'user',
+      requestId: input.requestId ?? null,
+      correlationId: input.correlationId ?? null,
+      systemComponent: input.systemComponent ?? 'memory-search',
+    })
+  } catch (err) {
+    throw new SearchEmbeddingError(
+      `Failed to embed search query: ${err instanceof Error ? err.message : 'unknown error'}`,
+    )
+  }
+}
+
 export const searchThoughts = async (
   input: SearchThoughtsInput,
   config: SearchConfig,
 ): Promise<SearchThoughtsOutput> => {
   const mode = input.mode ?? 'hybrid'
-
-  let queryEmbedding = input.queryEmbedding ?? null
-  if (mode !== 'lexical' && input.queryEmbedding === undefined) {
-    try {
-      queryEmbedding = await getEmbedding(input.query, config.modelClient, {
-        organizationId: input.organizationId,
-        userId: input.userId,
-        projectId: input.projectId ?? null,
-        teamId: input.teamId ?? null,
-        channelId: input.channelId ?? null,
-        sessionId: input.sessionId ?? null,
-        threadId: input.threadId ?? null,
-        taskId: input.taskId ?? null,
-        runId: input.runId ?? null,
-        agentId: input.agentId ?? null,
-        agentKind: input.agentKind ?? null,
-        actorId: input.actorId ?? input.userId,
-        actorType: input.actorType ?? 'user',
-        requestId: input.requestId ?? null,
-        correlationId: input.correlationId ?? null,
-        systemComponent: input.systemComponent ?? 'memory-search',
-      })
-    } catch (err) {
-      throw new SearchEmbeddingError(
-        `Failed to embed search query: ${err instanceof Error ? err.message : 'unknown error'}`,
-      )
-    }
-  }
+  const queryEmbedding = await resolveSearchEmbedding(input, config)
 
   const thoughts = await searchThoughtCandidates(
     {
@@ -257,6 +285,7 @@ export const searchThoughts = async (
       outputAudienceType: input.outputAudienceType,
       query: input.query,
       queryEmbedding,
+      teamId: input.teamId,
       threshold: input.threshold,
       userId: input.userId,
     },
@@ -265,6 +294,8 @@ export const searchThoughts = async (
   const mappedResults = mapThoughtRows(thoughts, mode)
   const recalls = buildRecallLogEntries(mappedResults, input, queryEmbedding)
 
+  // Only what the admitted query returned is marked accessed: the team is
+  // already inside it, so no other team's thought is ever touched here.
   await bumpThoughtAccess(
     mappedResults.map((result) => result.id),
     config.pool,
@@ -294,6 +325,7 @@ export type SearchThoughtsInScopesInput = {
   // Null for autonomous runs with no requesting user.
   userId: string | null
   runningAgentId: string
+  selectedTeamId: string | null
   audienceTypes: string[]
   audienceIds: string[]
   threshold?: number
@@ -314,26 +346,30 @@ export type SearchThoughtsInScopesInput = {
   correlationId?: string | null
   /** The session's UOA identity; a signing Ledger refuses the embed without it. */
   uoaIdentity?: LedgerAttribution['uoaIdentity']
+  /**
+   * Who the found memories are for. The room (`channel:<channelId>`) by
+   * default; a search the person asking requested is for that person
+   * (`user:<id>`), because what they fetch is theirs to share (rule 4 of
+   * docs/standards/disclosure-boundaries.md). Every memory must be visible to
+   * all of it (`thought_audience_compatible_with_output`).
+   */
+  outputAudience?: { audienceId: string; audienceType: ThoughtAudienceType }
 }
 
 const IN_SCOPES_MODE: ThoughtSearchMode = 'hybrid'
 
-/** The ranked thoughts and their recall entries, before any bookkeeping. */
-const rankThoughtsInScopes = async (
+/**
+ * The recall's query vector, resolved before the caller takes a connection or
+ * opens a transaction, so the model call holds neither. A recall with no
+ * audience or no room finds nothing and asks for no vector.
+ */
+const embedInScopesQuery = async (
   input: SearchThoughtsInScopesInput,
-  config: SearchConfig,
-): Promise<SearchThoughtsOutput> => {
-  if (input.audienceTypes.length === 0) {
-    return { results: [], recalls: [] }
-  }
-
-  if (!input.channelId) {
-    return { results: [], recalls: [] }
-  }
-
-  let queryEmbedding: number[]
+  config: Pick<SearchConfig, 'lexicalOnly' | 'modelClient'>,
+): Promise<number[] | null> => {
+  if (config.lexicalOnly || input.audienceTypes.length === 0 || !input.channelId) return null
   try {
-    queryEmbedding = await getEmbedding(input.query, config.modelClient, {
+    return await getEmbedding(input.query, config.modelClient, {
       organizationId: input.organizationId,
       userId: input.userId,
       projectId: input.projectId ?? null,
@@ -356,27 +392,40 @@ const rankThoughtsInScopes = async (
       `Failed to embed search query: ${err instanceof Error ? err.message : 'unknown error'}`,
     )
   }
+}
+
+/** The ranked thoughts and their recall entries, before any bookkeeping. */
+const rankThoughtsInScopes = async (
+  input: SearchThoughtsInScopesInput,
+  config: SearchConfig,
+  queryEmbedding: number[] | null,
+): Promise<SearchThoughtsOutput> => {
+  if (input.audienceTypes.length === 0 || !input.channelId) {
+    return { results: [], recalls: [] }
+  }
 
   const thoughts = await searchThoughtCandidatesInScopes(
     {
       audienceIds: input.audienceIds,
       audienceTypes: input.audienceTypes,
-      currentAudienceId: input.channelId,
-      currentAudienceType: 'channel',
+      currentAudienceId: input.outputAudience?.audienceId ?? input.channelId,
+      currentAudienceType: input.outputAudience?.audienceType ?? 'channel',
       limit: input.limit,
       organizationId: input.organizationId,
       query: input.query,
       queryEmbedding,
       runningAgentId: input.runningAgentId,
+      teamId: input.selectedTeamId,
       threshold: input.threshold,
     },
     config.pool,
   )
 
-  const mappedResults = mapThoughtRows(thoughts, IN_SCOPES_MODE)
+  const mappedResults = mapThoughtRows(thoughts, config.lexicalOnly ? 'lexical' : IN_SCOPES_MODE)
   const recalls: RecallLogEntry[] = mappedResults.map((result) => ({
     thoughtId: result.id,
     requesterUserId: input.userId,
+    runId: input.runId ?? null,
     sessionId: input.sessionId,
     channelId: input.channelId,
     outputAudienceType: null,
@@ -427,8 +476,11 @@ const takeThoughts = async (
 export const searchThoughtsInScopes = async (
   input: SearchThoughtsInScopesInput,
   config: SearchConfig,
-): Promise<SearchThoughtsOutput> =>
-  takeThoughts(await rankThoughtsInScopes(input, config), input.includeReasoning, config.pool)
+): Promise<SearchThoughtsOutput> => takeThoughts(
+  await rankThoughtsInScopes(input, config, await embedInScopesQuery(input, config)),
+  input.includeReasoning,
+  config.pool,
+)
 
 /**
  * Picks, from the ranked results, the ones a caller will actually use — a
@@ -453,6 +505,9 @@ export const searchAndLogThoughtsInScopes = async (
   config: SearchExecutionConfig,
   retain?: RetainSearchResults,
 ): Promise<SearchResult[]> => {
+  // The model call comes first: a slow embedding never holds a pooled
+  // connection or keeps a transaction open.
+  const queryEmbedding = await embedInScopesQuery(input, config)
   const client = await config.pool.connect()
 
   try {
@@ -461,7 +516,7 @@ export const searchAndLogThoughtsInScopes = async (
     const ranked = await rankThoughtsInScopes(input, {
       ...config,
       pool: client,
-    })
+    }, queryEmbedding)
     const kept = retain ? await retain(ranked.results, client) : ranked.results
     const keptKeys = new Set(
       kept.map((result) => buildRecallLookupKey(result.id, result.rankPosition)),
@@ -492,12 +547,14 @@ export const searchAndLogThoughts = async (
   input: SearchThoughtsInput,
   config: SearchExecutionConfig,
 ): Promise<SearchResult[]> => {
+  // As above: embed before taking a connection, then search with that vector.
+  const queryEmbedding = await resolveSearchEmbedding(input, config)
   const client = await config.pool.connect()
 
   try {
     await client.query('BEGIN')
 
-    const searchResult = await searchThoughts(input, {
+    const searchResult = await searchThoughts({ ...input, queryEmbedding }, {
       ...config,
       pool: client,
     })

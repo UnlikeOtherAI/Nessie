@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Incoming agent email follows mailbox settings",
+  "changes": ["Each email that matches the agent's incoming instructions can queue one response. Turning off Receive email cancels follow-ups waiting for the agent to finish its current run."]
+}

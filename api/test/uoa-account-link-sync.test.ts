@@ -5,11 +5,6 @@ import {
   setProductTeamEnablement,
   syncUoaProductAccountLinks,
 } from '../src/services/integrations.js'
-import {
-  clearUoaTeamDirectoryCache,
-  readUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
-
 const syncInput = {
   email: 'person@example.com',
   externalSubject: 'uoa-user',
@@ -79,7 +74,6 @@ test('account-link sync fails closed without the canonical Nessie product', asyn
 })
 
 test('account-link sync updates every first-party product under one transaction', async () => {
-  clearUoaTeamDirectoryCache()
   const persistedMetadata: Array<Record<string, unknown>> = []
   const statements: string[] = []
   const orgNameWrites: Array<{ where: unknown; data: unknown }> = []
@@ -124,19 +118,10 @@ test('account-link sync updates every first-party product under one transaction'
   for (const metadata of persistedMetadata) {
     assert.equal('teamDirectory' in metadata, false)
     assert.equal(metadata.provider, 'uoa')
-    assert.deepEqual(metadata.teamIds, syncInput.team.teamIds)
+    assert.equal('teamIds' in metadata, false)
+    assert.equal('orgRole' in metadata, false)
   }
-  assert.deepEqual(
-    readUoaTeamDirectory(syncInput.userId),
-    syncInput.teamDirectory,
-  )
-  // Organization.name is a non-authoritative mirror of UOA's orgName: the
-  // directory-carried name is written onto the matching externalOrgId row.
-  assert.deepEqual(orgNameWrites, [{
-    where: { externalOrgId: 'uoa-org', name: { not: 'Example organization' } },
-    data: { name: 'Example organization' },
-  }])
-  clearUoaTeamDirectoryCache()
+  assert.deepEqual(orgNameWrites, [])
   for (const statement of statements) {
     assert.match(statement, /"uoa_sub" = EXCLUDED\."uoa_sub"/)
     assert.match(
@@ -145,7 +130,7 @@ test('account-link sync updates every first-party product under one transaction'
     )
     assert.match(
       statement,
-      /"metadata_json" = "product_account_links"\."metadata_json" \|\| EXCLUDED\."metadata_json"/,
+      /"metadata_json"[\s\S]*teamIds[\s\S]*\|\| EXCLUDED\."metadata_json"/,
     )
   }
 })

@@ -1,16 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { SecretRecord as SharedSecretRecord, SecretScopeType } from '@nessie/schemas'
-
 import { secretKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type { SecretScopeType }
-
-// The server-enforced shape (`SecretRecordSchema`, parsed on every response
-// in `api/src/routes/secrets.ts`) rather than a hand-copied type, so a field
-// the server adds or renames cannot silently drift from what this client
-// reads.
 export type SecretRecord = SharedSecretRecord
+
+export type SecretLoginFields = {
+  userName?: string | null
+  webAddress?: string | null
+  note?: string | null
+}
 
 export type CreateSecretInput = {
   name: string
@@ -20,32 +19,43 @@ export type CreateSecretInput = {
   scopeType: SecretScopeType
   scopeId?: string
   locked?: boolean
+} & SecretLoginFields
+
+export type UpdateSecretInput = SecretLoginFields & {
+  reference: string
+  name?: string
+  description?: string | null
 }
 
-/** `enabled` lets a summary skip the read for a viewer it shows no keys to. */
-export const useSecrets = (enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery<SecretRecord[]>({
+export const useSecrets = (enabled = true) =>
+  useApiQuery<SecretRecord[]>({
     enabled,
+    path: '/api/v1/workflows/secrets',
     queryKey: secretKeys.all,
-    queryFn: () => apiClient.get('/api/secrets'),
   })
-}
 
-export const useCreateSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: CreateSecretInput) => apiClient.post<SecretRecord>('/api/secrets', input),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useCreateSecret = () =>
+  useApiMutation<SecretRecord, CreateSecretInput>({
+    gcTime: 0,
+    invalidate: [secretKeys.all],
+    mutationFn: (api, input) => api.post('/api/v1/workflows/secrets', input),
   })
-}
 
-export const useRevokeSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (reference: string) => apiClient.post<SecretRecord>(`/api/secrets/${reference}/revoke`, {}),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+export const useRotateSecret = () =>
+  useApiMutation<SecretRecord, { reference: string; value: string }>({
+    gcTime: 0,
+    invalidate: [secretKeys.all],
+    mutationFn: (api, { reference, value }) => api.post(`/api/v1/workflows/secrets/${reference}/rotate`, { value }),
   })
-}
+
+export const useUpdateSecret = () =>
+  useApiMutation<SecretRecord, UpdateSecretInput>({
+    invalidate: [secretKeys.all],
+    mutationFn: (api, { reference, ...changes }) => api.patch(`/api/v1/workflows/secrets/${reference}`, changes),
+  })
+
+export const useRevokeSecret = () =>
+  useApiMutation<SecretRecord, string>({
+    invalidate: [secretKeys.all],
+    mutationFn: (api, reference) => api.post(`/api/v1/workflows/secrets/${reference}/revoke`, {}),
+  })

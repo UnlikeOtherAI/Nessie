@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Check two pull requests in parallel",
+  "pullRequest": 84,
+  "changes": [
+    "The merge queue can check two changes at once. Pull requests run focused tests, with broader checks overnight. Production images build after the merge. This internal change has no visible effect in Nessie."
+  ]
+}

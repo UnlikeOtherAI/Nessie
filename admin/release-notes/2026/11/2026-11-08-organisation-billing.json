@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Organisation billing in one place",
+  "changes": [
+    "View the organisation’s bill so far, confirmed credits and payment controls together.",
+    "Only organisation owners and admins can view organisation billing. Team-only admins can read usage for their own selected team. Members can ask billing admins for credits from the conversation where work stopped.",
+    "Keep confirmed credit balances and permitted payment controls available when the bill is awaiting reconciliation. Turn off existing automatic top-up even when new payment options are unavailable.",
+    "Open billing cycles and invoices without crashing under the hosted browser security policy.",
+    "View live and Sandbox finances separately. Historical team balances are retained separately from the current organisation balance.",
+    "Choose or create a team from an empty organisation portal. The sign-in service checks which teams and creation actions are available."
+  ]
+}

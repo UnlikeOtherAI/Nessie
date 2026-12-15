@@ -1,0 +1,408 @@
+{
+  "intro": "Is comhghleacaí AI é gníomhaire a bhfuil ainm, treoracha, samhail agus na huirlisí a cheadaíonn tú dó aige. Is tusa a chinneann cad a dhéanann sé, cad is féidir leis a úsáid agus cé a fhéadfaidh oibriú leis. Ansin oibríonn sé i do chomhráite, i do chainéil agus i do thionscadail, agus iarrann sé ar dhuine sula ndéanann sé rud a theastaíonn duine dó.",
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "Roghnaigh d’fhoireann, ansin oscail <strong>Admin</strong> → <strong>Agents</strong>. Úsáid <strong>Mine</strong> do do ghníomhairí príobháideacha, <strong>Shared</strong> do ghníomhairí na foirne a fheiceann tú, agus <strong>Built-in</strong> do ghníomhairí atá san áireamh le Nessie.",
+      "<strong>Gníomhaire nua</strong> ag barr an liosta sin, nó an roghchlár <strong>Cruthaigh</strong> → <strong>Gníomhaire</strong>, tosaíonn ceann nua.",
+      "Roghnaigh gníomhaire sa liosta chun a leathanach a oscailt. Má thairgeann sé <strong>Open conversation</strong>, úsáid é chun labhairt leis. Athraigh go <strong>Agent Store</strong> ón scáileán céanna chun gníomhairí is féidir leat a chur le d’fhoireann a aimsiú.",
+      "I gcomhrá le gníomhaire amháin, osclaíonn <strong>Oscail leathanach an ghníomhaire</strong> sa bharra teidil a leathanach. Ar scáileán beag tá sé faoi <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Na trí chineál gníomhaire",
+    "items": [
+      "<strong>Do Chúntóir Pearsanta.</strong> Tá ceann ag gach duine. Is príobháideach duitse a chomhrá, agus oibríonn sé ann le do chuid ceadanna: do dhoiciméid, do chuntais, do thionscadail.",
+      "<strong>Gníomhairí ionsuite.</strong> Marcáilte <strong>Curtha ar fáil ag Nessie</strong> agus mar an gcéanna i ngach foireann. Tá comhrá príobháideach ag gach ceann acu leat, oibríonn sé ann le do chuid ceadanna, agus athraíonn sé ach nuair a nuashonraítear Nessie.",
+      "<strong>Do ghníomhairí féin.</strong> An ceann a chruthaíonn d’fhoireann. Feictear gníomhaire príobháideach faoi <strong>Liom</strong>; feictear gníomhaire comhroinnte faoi <strong>Comhroinnte</strong>."
+    ],
+    "builtInIntro": "Is iad seo na gníomhairí ionsuite:",
+    "builtIn": [
+      "<strong>Dearthóir na nGníomhairí</strong> — dearann sé agus socraíonn sé gníomhairí agus foirne gníomhairí leat.",
+      "<strong>Bainisteoir Seachadta</strong> — stiúrann sé toradh iarrtha tríd an bpleanáil, obair speisialtóra, seiceáil agus seachadadh.",
+      "<strong>Bainisteoir Tionscadail</strong> — eagraíonn sé clár tionscadail agus socraíonn sé cé na gníomhairí a oibríonn ticéid, agus conas.",
+      "<strong>Dearthóir Dashboard</strong> — tógann sé dashboards as do shonraí.",
+      "<strong>CFO</strong> — atógann sé agus coinníonn sé leabhair cuideachta as a taifid fíora, mar dhréachtaí nó go hiomlán.",
+      "<strong>Dearthóir Wireframe</strong> — eagraíonn sé wireframes inchliceáilte.",
+      "<strong>App Release Agent</strong> — Glacann sé freagracht as próiseas eisiúna aipeanna atá ann cheana nó cabhraíonn sé ceann a bhunú. Oscail an comhrá ó liosta na ngníomhairí ionsuite. Ar an gcéad úsáid, roghnaigh ceartúcháin neamhspleácha nó do cheadú deiridh. Ceangail na cuntais agus na ríomhairí riachtanacha. Seiceálann sé nótaí eisiúna, gabhálacha scáileáin, tuairiscí agus comhoiriúnacht API agus leanann sé an sceideal agus na ceadanna foilsithe comhaontaithe. D’fhéadfadh logáil isteach arís a bheith riachtanach má théann an rochtain in éag."
+    ],
+    "hire": "Tá seilf <strong>Curtha ar fáil ag Nessie</strong> san <strong>Agent Store</strong> freisin le gníomhairí ar féidir le d’fhoireann iad a fhostú, mar an <strong>Stiúrthóir Díolacháin</strong>. Níl gníomhaire fostaithe ionsuite: tagann sé isteach i d’fhoireann mar ghnáthghníomhaire comhroinnte ar féidir leat é a athrú. Féach <hire>Fostaigh gníomhaire a chuireann Nessie ar fáil</hire>."
+  },
+  "designer": {
+    "title": "Cruthaigh gníomhaire leis an Dearthóir na nGníomhairí",
+    "intro": "Is é an bealach is tapa an gníomhaire a chur síos agus ligean do Dhearthóir na nGníomhairí é a shocrú.",
+    "steps": [
+      "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> → <strong>Gníomhaire nua</strong>. Tá an cluaisín <strong>Cruthaigh</strong> ar oscailt.",
+      "Sa chomhrá, déan cur síos ar an ngníomhaire i d’fhocail féin: cad é, cé leis a n-oibríonn sé, agus cad nach ndéanfaidh sé riamh.",
+      "Fiafraíonn Dearthóir na nGníomhairí cad eile a theastaíonn uaidh a fháil amach agus líonann sé an <strong>Dréacht</strong> in aice leis an gcomhrá: ainm, ról, treoracha, samhail, rochtain ghréasáin agus cé a fhéadfaidh é a úsáid.",
+      "Athraigh rud ar bith sa dréacht le <strong>Cuir sonraí in eagar</strong>, nó lean ar aghaidh ag labhairt. Glanann <strong>Tosaigh arís</strong> é.",
+      "Brúigh <strong>Cruthaigh gníomhaire</strong>. Osclaíonn do chomhrá leis an ngníomhaire nua, agus tá sé réidh le hobair. Mura n-osclaítear an comhrá, roghnaigh <strong>Oscail comhrá</strong> chun triail eile a bhaint as leis an ngníomhaire atá cruthaithe agat cheana féin."
+    ],
+    "continue": "Aistríonn <strong>Lean ar aghaidh sa chomhrá</strong> an comhrá isteach i do chomhrá féin le Dearthóir na nGníomhairí, agus an dréacht leis. Ansin is féidir leis roinnt gníomhairí a bhfuil oibriú acu le chéile a shocrú freisin, agus taispeánann sé an plean duit sula sábháiltear aon rud.",
+    "figureAlt": "Gníomhaire nua ar an gcluaisín Cruthaigh: comhrá Dhearthóir na nGníomhairí ar thaobh amháin agus an gníomhaire dréachta ar an taobh eile",
+    "figureCaption": "Gníomhaire nua → Cruthaigh. Líonann an dréacht de réir mar a dhéanann tú cur síos ar an ngníomhaire.",
+    "phoneAlt": "Gníomhaire nua ar fhón, le comhrá Dhearthóir na nGníomhairí"
+  },
+  "advanced": {
+    "title": "Socraigh gach rogha tú féin",
+    "steps": [
+      "Oscail <strong>Gníomhaire nua</strong> agus roghnaigh an cluaisín <strong>Ardchéimnithe</strong>.",
+      "Faoi <strong>Féiniúlacht</strong>, tabhair <strong>Ainm</strong> dó agus <strong>Cur síos gearr</strong>, a thaispeántar in aice lena ainm.",
+      "Faoi <strong>Cad a dhéanann sé</strong>, scríobh a <strong>Treoracha</strong>: cad is ea é agus conas ba chóir dó an obair a dhéanamh.",
+      "Faoi <strong>Samhail</strong>, roghnaigh cé chomh cumasach agus ba chóir dó a bheith.",
+      "Faoi <strong>Rochtain</strong>, cas <strong>Comhroinnte leis an bhfoireann</strong> air le haghaidh gníomhaire a fhéadann d’fhoireann a úsáid i gcainéil, nó fág as é ionas nach úsáidfidh ach tú é.",
+      "Faoi <strong>Uirlisí agus aipeanna</strong>, cas as aon rud nach ba chóir dó a úsáid, agus brúigh ansin <strong>Cruthaigh gníomhaire</strong>. Osclaítear do chomhrá leis an ngníomhaire nua."
+    ],
+    "note": "Tosaíonn uirlisí ionsuite ar siúl mura gcasann tú as iad; tosaíonn aipeanna ceangailte agus uirlisí cosanta as."
+  },
+  "hire": {
+    "advertising": "Fostaigh an gníomhaire fógraíochta sa siopa gníomhairí agus oscail an comhrá. Fiafraigh de cé na cliaint ar féidir le d’fhoireann rochtain a fháil orthu le do logáil isteach UnlikeOtherAI. Roghnaigh cliant sula gcuireann tú ceist faoi fheachtas. Seiceáil an cuntas, an méid agus na dátaí sula gceadaíonn tú athrú. Mura bhfuil an toradh soiléir, iarr ar an ngníomhaire an feachtas a sheiceáil sula mbaineann tú triail eile as. Sula bhfoilsítear fógra, seiceáil an t-ábhar agus an spriocdhíriú iarbhír. Ar Amazon seiceáil an táirge agus an tairiscint freisin. Ar Amazon agus Microsoft coinnítear an tsuim don tréimhse go háitiúil. Féadfaidh an caiteachas laethúil dul thar an meán agus níl uasteorainn iomlán deimhnithe ag an soláthraí. Chun íomhá nó físeán a uaslódáil, oscail sócmhainní an chliaint ón iarratas ceadaithe. Iarr foláirimh na foirne agus na cinntí ina loga iniúchta. Tá nasc le beartas oifigiúil buiséid an tsoláthraí san iarratas ar cheadú. Má athraíonn an feachtas agus tú á athbhreithniú, iarr ar an ngníomhaire an leagan reatha a thaispeáint duit agus moladh nua a dhéanamh. Iarr ar an ngníomhaire tír nó teanga a aimsiú don dréacht, sonraí nó íomhá chumhdaigh an fheachtais a chur in eagar, nó téacs a nuashonrú do theanga agus ardán ar leith.",
+    "title": "Fostaigh gníomhaire a chuireann Nessie ar fáil",
+    "intro": "Cuireann Nessie gníomhairí ar fáil a rinneadh d’aon phost amháin. Is é an chéad cheann an <strong>Stiúrthóir Díolacháin</strong>: faigheann sé obair don ghnó agus cabhraíonn sé léi a bhuachan, ag leanúint modh díolacháin Nessie. Nuair a fhostaíonn tú é, cuirtear le d’fhoireann é mar ghníomhaire comhroinnte a bhfuil tú ina úinéir air. Athraíonn tú a threoracha, a mhúnla agus a uirlisí mar a dhéanann tú le gníomhaire ar bith a rinne tú.",
+    "steps": [
+      "Úsáid an t-athraitheoir foirne chun an fhoireann a roghnú a mbeidh an gníomhaire ag obair di.",
+      "Oscail <strong>Admin</strong> → <strong>Agent Store</strong>. Léiríonn cuardach ar “sales” sa siopa an cárta freisin.",
+      "Ar chárta an <strong>Stiúrthóra Díolacháin</strong>, brúigh <strong>Fostaigh</strong>. Osclaíonn leathanach an ghníomhaire, le liosta <strong>Ag tosú</strong> ar a chluaisín <strong>Faoi</strong>.",
+      "Oibrigh síos an liosta. Osclaíonn gach sraith an áit ina socraítear an chéim sin."
+    ],
+    "doorway": "Is féidir leat tosú ó chainéal Clients freisin. Nuair nach ndréachtaíonn ná nach bhfreagraíonn aon duine ar chainéal, cuireann roghnóir an ghníomhaire <strong>Nó fostaigh an Stiúrthóir Díolacháin a chuireann Nessie ar fáil</strong> ar fáil, agus déanann céim <strong>Cé a fhreagraíonn</strong> comhrá suímh gréasáin amhlaidh. Tar éis na fostaíochta fillfidh tú ar an gcainéal agus an Stiúrthóir Díolacháin roghnaithe. Roghnaigh a ról agus brúigh <strong>Cuir gníomhaire leis</strong>.",
+    "rowsIntro": "Cad is brí le gach sraith de <strong>Ag tosú</strong>:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — tugann d’fhoireann obair don Stiúrthóir Díolacháin i gcomhrá tionscadail. Cuireann úinéir nó riarthóir na heagraíochta ansin é.",
+      "<strong>Give it a role on a Clients channel</strong> — le ról ar chainéal léann sé an cainéal, agus le ról a dhréachtaíonn nó a fhreagraíonn freagraíonn sé do chustaiméirí ansin. Tugann bainisteoir an chainéil an ról. Nuair a deir an tsraith go bhfuil gá leis an ról a athnuachan, oscail an cainéal agus athnuaigh é.",
+      "<strong>Let it run research</strong> — ceadaíonn sé dó cuideachtaí agus margaí a thaighde. Ceadaíonn úinéir nó riarthóir na heagraíochta é ar leathanach na seirbhíse taighde. Nuair nach bhfuil taighde ar siúl don fhoireann, deir an tsraith é a chur air ar dtús.",
+      "<strong>Connect your team’s client records</strong> — roghnaíonn an fhoireann cá gcoinnítear a taifid chliant. Taispeántar é go dtí go ndéantar an rogha sin.",
+      "<strong>Let this agent read client records</strong> — cuireann sé an uirlis a léann taifid chliant air. Déanann úinéir nó riarthóir na heagraíochta é; osclaíonn an tsraith an lasc ar Rochtain an ghníomhaire."
+    ],
+    "rowsAfter": "Deir sraith nach féidir leat a dhéanamh tú féin cé a fhéadann, agus níl nasc aici. Nuair a bhíonn gach sraith déanta, cuirtear líne amháin in ionad an liosta: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Go dtí go bhfoilseoidh Nessie an modh díolacháin a n-oibríonn an Stiúrthóir Díolacháin uaidh, deir a chárta <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Ní féidir é a fhostú go dtí sin.",
+      "Tá Stiúrthóir Díolacháin amháin ag foireann. Nuair a fhostaítear é, deir an cárta <strong>In this team</strong> agus osclaíonn sé é. Má tá a ainm ar ghníomhaire eile san fhoireann cheana, athainmnigh an gníomhaire sin agus fostaigh arís.",
+      "Ní thugann fostú aon rud thar an méid a liostaíonn a chárta. Is iad na daoine a thugann i gcónaí iad a thugann taighde, taifid chliant agus an chuid eile de <strong>Ag tosú</strong>.",
+      "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é.",
+      "Is féidir le gníomhaire a chuireann Nessie ar fáil teacht lena fho-ghníomhairí féin. Insíonn a chárta cé mhéad atá ann, agus cruthaíonn a fhostú iad uile, ceangailte leis cheana. Gheobhaidh tú iad ar chluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire.",
+      "Is féidir go dtiocfadh gníomhaire le nótaí chun tosú. Nuair a bhíonn siad ann, osclaítear do chomhrá leis chomh luath agus a fhostaíonn tú é, agus rachaidh an gníomhaire tríd na nótaí leat: cad is gá a nascadh, agus cé na sceidil atá le socrú. Ní shocraíonn an gníomhaire sceideal ach tar éis duit aontú leis. Fanann an dá nóta ina ndoiciméid mar <strong>INSTALL.md</strong> agus <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "Cad a iarrann gníomhaire fostaithe",
+      "intro": "Teastaíonn rochtain ó roinnt gníomhairí a sholáthraíonn Nessie thar a n-uirlisí féin: ticéid a choinneáil ar chláir a dtionscadail, féilirí a léamh mar a roinneann gach duine iad, iontrálacha féilire a athrú don duine a iarrann, brabhsálaí a úsáid, nó ríomhphost an duine a iarrann a léamh. Liostaíonn a gcárta é seo faoi <strong>Má fhostaíonn tú é, ligeann tú dó freisin:</strong> sula mbrúnn tú <strong>Fostaigh</strong>.",
+      "items": [
+        "Tugann <strong>Fostaigh</strong> gach rud ar an liosta ar féidir leatsa a thabhairt. Is féidir le duine ar bith ar féidir leis an gníomhaire a athrú ticéid ar chláir an tionscadail a thabhairt; teastaíonn úinéir nó riarthóir na heagraíochta don chuid eile.",
+        "Marcáiltear an méid nach féidir leat a thabhairt le <strong>(tugann úinéir nó riarthóir foirne é seo)</strong>. Tagann an gníomhaire isteach gan é, agus is féidir le húinéir nó riarthóir é a chasadh air níos déanaí in <strong>Ag tosú</strong> ar chluaisín <strong>Faoi</strong> an ghníomhaire.",
+        "Tá a lasc féin ag gach ceann díobh in <strong>Ag tosú</strong> don té ar féidir leis é a thabhairt nó a bhaint."
+      ],
+      "note": "Ní iarrann an Stiúrthóir Díolacháin aon cheann díobh seo."
+    }
+  },
+  "store": {
+    "title": "Aimsigh agus comhroinn cóipeanna san Agent Store",
+    "intro": "Ligeann an Agent Store duit cóip de ghníomhaire atá foilsithe ag duine eile a chur leis nó ceann de do ghníomhairí féin a ullmhú le cur leis ag daoine eile. Tá a shocruithe agus a rochtain féin ag an gcóip san fhoireann a chuireann leis í.",
+    "install": {
+      "title": "Cuir gníomhaire atá foilsithe ag duine eile leis",
+      "figureAlt": "Liostú san Agent Store agus an cluaisín Checks oscailte, leis an gcnaipe Add to my team le feiceáil.",
+      "figureCaption": "Oscail Checks chun a fheiceáil cathain a seiceáladh an liostú agus an ndearna foireann Nessie athbhreithniú air.",
+      "steps": [
+        "Athraigh go dtí an fhoireann a bhfuil an gníomhaire de dhíth uirthi. Oscail <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Cuardaigh de réir ainm nó cúng na torthaí le <strong>Who it is for</strong> agus <strong>Category</strong>.",
+        "Oscail an liostú agus léigh <strong>What's inside</strong> chun na treoracha beachta a fháil. Féach ar <strong>Checks</strong> chun a fheiceáil cad a seiceáladh agus an ndearna foireann Nessie athbhreithniú air.",
+        "Roghnaigh <strong>Add to my team</strong>. Socraigh an t-ainm, an tsamhail agus <strong>Who can use it</strong>. Roghnaigh cén t-ábhar roghnach atá le cur san áireamh agus cé na huirlisí nó aipeanna nasctha is féidir leis a úsáid. Cuirtear na treoracha san áireamh i gcónaí. Ag an gcéim seo, roghnaíonn tú cibé acu príobháideach nó comhroinnte atá an chóip.",
+        "Brúigh <strong>Add agent</strong>. Oscail a chluaisín <strong>About</strong> agus féach faoi <strong>From the Agent Store</strong> le haghaidh nasc nó deontas atá fós de dhíth air. Mura raibh cuid de na cuimhní a roghnaigh tú luchtaithe, úsáid <strong>Load the rest</strong>."
+      ],
+      "after": "Fanann dintiúir, stair agus deontais an fhoilsitheora leis an mbunaidh. Tagann aon sceidil a cuireadh san áireamh isteach múchta. Má thaispeántar <strong>See what changed</strong>, tá leagan níos nuaí liostaithe. Coinníonn do chóip a leagan reatha."
+    },
+    "publish": {
+      "title": "Foilsigh cóip de do ghníomhaire",
+      "steps": [
+        "Oscail gníomhaire a bhainistíonn tú agus roghnaigh <strong>Publish to the Agent Store</strong>, nó oscail <strong>Agent Store</strong> agus roghnaigh <strong>Publish your agent</strong>.",
+        "Líon isteach an liostú. Faoi <strong>Who can add it</strong>, roghnaigh <strong>Your team</strong> nó <strong>Your organisation</strong>. Is féidir le húinéir nó riarthóir na heagraíochta <strong>Public</strong> a roghnú freisin do bhaill shínithe isteach ar fud an Nessie seo. Teastaíonn athbhreithniú ó fhoireann Nessie ó liostuithe poiblí.",
+        "Faoi <strong>What travels</strong>, roghnaigh an t-ábhar is mian leat a chomhroinnt, ansin roghnaigh <strong>Prepare for publishing</strong>. Cuirtear an dá dhoiciméad treoracha san áireamh. Roghnaigh doiciméid agus ábhar foghlamtha amháin a bhféadfaidh do lucht féachana a léamh.",
+        "Léigh an téacs ullmhaithe. Cuir in eagar nó fág ar lár aon rud a éilíonn na seiceálacha ort a dheisiú. Nuair a iarrtar ort cinneadh a dhéanamh, déan athbhreithniú ar an sliocht sula gceadaíonn tú é. Foilsigh nuair atá na seiceálacha críochnaithe, nó seol leagan poiblí le haghaidh athbhreithnithe."
+      ],
+      "after": "Fill ar <strong>Agent Store</strong> → <strong>Yours</strong> chun dréacht a leanúint nó aighneacht a sheiceáil. Ar ghníomhaire liostaithe, oscail <strong>Manage</strong> chun leagan nua a fhoilsiú nó roghnaigh <strong>Withdraw from the store</strong>. Stopann tarraingt siar suiteálacha nua. Leanann cóipeanna a cuireadh leis cheana ag obair. Ní féidir gníomhairí ionsuite, cúntóirí sealadacha, gníomhairí táirgí seachtracha ná gníomhairí a úsáideann samhail ar do ríomhaire féin a fhoilsiú."
+    }
+  },
+  "page": {
+    "portrait": "Roghnaigh an peann luaidhe ar phortráid gníomhaire chun pictiúr a uaslódáil nó portráid nua a tharraingt i stíl phortráidí d’fhoirne, nó i stíl eile don phortráid aonair sin. Féach ar an réamhamharc sula sábhálann tú í. Gearrtar tarraingt nua ar d’fhoireann.",
+    "title": "Leathanach an ghníomhaire",
+    "intro": "Tá gach rud faoi ghníomhaire amháin ar a leathanach, i sé chluaisín. Déanann duine a bhainistíonn an gníomhaire cuir in eagar ar an láthair, agus sábháiltear gach athrú de réir mar a dhéantar é; feiceann daoine eile na cluaisíní céanna ach gan iad a athrú.",
+    "items": [
+      "<strong>Faoi</strong> — aon rud a theastaíonn aird, a ainm agus a thuairisc ghairid, a threoracha, a mhúnla agus an áit a n-oibríonn sé. Taispeánann gníomhaire a fostaíodh ó <strong>Curtha ar fáil ag Nessie</strong> <strong>Ag tosú</strong> anseo freisin.",
+      "<strong>Scileanna</strong> — na scileanna a threoraíonn conas a oibríonn sé.",
+      "<strong>Le déanamh</strong> — liostaí seiceála in-athúsáidte a oibríonn sé tríd, nuair a bhíonn na cúraimí ar siúl.",
+      "<strong>Fo-ghníomhairí</strong> — na gníomhairí ar féidir leis obair a thabhairt dóibh.",
+      "<strong>Spreagthaí</strong> — gach rud a dhúisíonn é: sceidil, imeachtaí, webhooks agus tosuithe de láimh. Féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
+      "<strong>Ardchéimnithe</strong> — rudaí a osclaíonn tú go hannamh: a <strong>Doiciméid</strong>, a <strong>Cuimhní</strong>, a <strong>Rochtain</strong> (cad is féidir leis a úsáid agus cé a fhéadfaidh é a úsáid) agus a <strong>Gníomhaíocht</strong> (comhráite agus rití a theip), ansin an lasc Le déanamh agus scriosadh an ghníomhaire."
+    ],
+    "header": "Ag barr an leathanaigh, tá <strong>Open conversation</strong> ar fáil do ghníomhairí ar féidir leat labhairt leo go díreach. Más féidir leat gníomhaire comhroinnte a fheiceáil ach mura féidir leat é a chur in eagar, úsáid <strong>Create a copy you own</strong> chun do chóip féin a chruthú. Faoin ainm, ar gach cluaisín, is féidir leat a fheiceáil cad atá an gníomhaire a dhéanamh agus cé a bhainistíonn é. Taispeántar <strong>Stop</strong> agus é ag obair.",
+    "figureAlt": "Leathanach gníomhaire ar an gcluaisín Faoi, le sraith cluaisíní ó Faoi go Ardchéimnithe",
+    "figureCaption": "Leathanach gníomhaire. Is cuid amháin dá shocrú é gach cluaisín.",
+    "assistantTitle": "Faigh cabhair chun gníomhaire a athrú",
+    "assistant": "Ar ghníomhaire a bhainistíonn tú, oscail <strong>Cúntóir</strong> ag an deis is faide ar dheis de bharr an teidil, nó ó <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong> ar scáileán beag. Roghnaigh <strong>Cúntóir Dearaidh</strong>. Iarr air treoracha, ainm, ról, samhail nó uirlisí an ghníomhaire a athrú. Is féidir leat athrú go <strong>Cabhair</strong> le haghaidh treorach scríofa nó go <strong>Cúntóir</strong> le haghaidh cabhrach ghinearálta leis an leathanach. Ar an ngléas seo, cuimhníonn an painéal ar gach leathanach an bhfuil sé oscailte nó dúnta agus ar do rogha Cabhair nó Cúntóir. Nuair a fhágann tú an dearthóir, taispeántar an Cúntóir ginearálta. Coinnítear do chomhrá agus do theachtaireacht neamhchríochnaithe. Tá an Cúntóir Dearaidh ar fáil nuair a bhíonn na treoracha luchtaithe, ach amháin ar Scileanna agus ar Cuimhní."
+  },
+  "portraits": {
+    "title": "Roghnaigh conas a bhreathnaíonn do ghníomhaire",
+    "intro": "Faigheann gach gníomhaire portráid ghleoite, tarraingthe i stíl a roghnaíonn d’fhoireann. Tugann an carachtar leid faoi phost an ghníomhaire, tá aghaidheanna, gruaig agus dathanna craicne éagsúla ag daoine, agus coinníonn gach gníomhaire a dhath cúlra féin.",
+    "steps": [
+      "Oscail <strong>Do shocruithe</strong>, roghnaigh <strong>Cuma</strong>, ansin an cluaisín <strong>Portráidí gníomhaire</strong>.",
+      "Roghnaigh stíl. Sábhálann sé de réir mar a bhrúnn tú é agus baineann sé le gach portráid a tarraingítear ón nóiméad sin ar aghaidh. Le <strong>Iomlán saincheaptha</strong>, déan cur síos ar an stíl i do chuid focal féin.",
+      "Chun na gníomhairí atá agat cheana a thabhairt isteach sa stíl nua, roghnaigh <strong>Aththarraing</strong> faoi <strong>Portráidí atá ann cheana</strong>."
+    ],
+    "styles": [
+      "<strong>Gairmithe cairdiúla</strong> — comhghleacaithe daonna léirithe.",
+      "<strong>Gairmithe fótaréalacha</strong> — comhghleacaithe a dhealraíonn cosúil le daoine fíora.",
+      "<strong>Treoirí coille</strong> — ainmhithe coille as páipéar gearrtha.",
+      "<strong>Cúntóirí retro</strong> — róbait clóscríofa scáileáin.",
+      "<strong>Deasc draíochta</strong> — earraí deasca a thagann chun beatha.",
+      "<strong>Nessies beaga</strong> — créatúir bheaga locha.",
+      "<strong>Iomlán saincheaptha</strong> — aon stíl a dhéanann tú cur síos uirthi."
+    ],
+    "notes": [
+      "Roghnaíonn úinéirí agus riarthóirí stíl na foirne, agus is féidir leo stíl amháin a shocrú do gach foireann san eagraíocht. Feiceann daoine eile an stíl atá in úsáid agus cé leis ar cheart labhairt.",
+      "Tagann portráid tarraingthe cheana i ngach stíl ag gníomhairí ón Agent Store agus ón Stiúrthóir Díolacháin, seachas Iomlán saincheaptha, mar sin ní chosnaíonn a bportráid aon rud. Gearrtar gach tarraingt eile ar d’fhoireann.",
+      "Coinníonn aththarraingt pictiúir a uaslódáil daoine agus portráidí atá sa stíl seo cheana."
+    ]
+  },
+  "instructions": {
+    "title": "Inis dó cad is gá a dhéanamh",
+    "items": [
+      "Is anseo a thosaíonn gach rith <strong>Treoracha</strong>, ar an gcluaisín <strong>Faoi</strong>. Abair cad is ea an gníomhaire, conas ba chóir dó oibriú agus cathain ba chóir dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire. Fanann na sainroghanna a fhoghlaimíonn an gníomhaire ó chomhrá ina chuimhne. Chun a chuid treoracha buana a athrú, cuir in eagar anseo iad.",
+      "Is féidir leis na treoracha a bheith chomh fada agus a theastaíonn ón obair: léann an gníomhaire ina n-iomláine iad i gcónaí. Nuair atá siad fada, deir <strong>Faoi</strong> é sin, mar fágann treoracha níos giorra níos mó spáis don obair féin.",
+      "Tá <strong>Tuilleadh roghanna</strong> faoi na treoracha, agus ann <strong>Guth agus modh</strong>: conas a labhraíonn an gníomhaire le daoine (roghnaigh stíl, mar <strong>Gonta agus díreach</strong>, agus cuir an focal in eagar ansin) agus an guth a labhraíonn sé i nglao. Coinnítear a stíl oibre i <code>personality.md</code>.",
+      "<strong>Ardchéimnithe</strong> → <strong>Doiciméid</strong> is spás doiciméad féin an ghníomhaire. Cuir ábhar tagartha ann, agus léann sé é agus é ag obair. Is féidir doiciméad a roinnt níos cúinge ná an gníomhaire féin.",
+      "Má thaispeánann <strong>About</strong> <strong>Restore required instructions</strong>, chuir duine comhad a theastaíonn ón ngníomhaire i gcartlann. Is féidir leis an duine a bhainistíonn an gníomhaire <strong>Restore required file</strong> a roghnú chun é a athchóiriú lena stair shábháilte.",
+      "Coinnigh rúin amach as treoracha agus doiciméid. Is féidir le duine ar bith atá in ann doiciméid an ghníomhaire a léamh iad a léamh."
+    ]
+  },
+  "skills": {
+    "title": "Tabhair scileanna dó",
+    "intro": "Is éard is scil ann tacar treoracha foilsithe d’aon chineál oibre amháin, mar mhodh díolacháin Nessie. Liostálann cluaisín <strong>Scileanna</strong> an ghníomhaire na scileanna ar féidir leis a úsáid, gach ceann acu le dhá lasc.",
+    "items": [
+      "<strong>… can use this</strong>, le hainm an ghníomhaire — tá a fhios ag an ngníomhaire go bhfuil an scil ann agus osclaíonn sé í nuair a bhíonn gá léi ag tasc.",
+      "<strong>Read it at the start of every task</strong> — faigheann an gníomhaire príomhleathanach na scile ag tús gach tasc. Is féidir níos mó leathanach a bheith ag scil. Insítear a n-ainmneacha don ghníomhaire agus ní léann sé leathanach ach nuair a bhíonn gá leis ag an tasc."
+    ],
+    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í. Má tá príomhleathanaigh na scileanna sin le chéile rófhada le luí in aice leis an tasc, léann an gníomhaire na cinn nár luigh sula dtosaíonn sé ag obair."
+  },
+  "access": {
+    "title": "Roghnaigh cad is féidir leis a úsáid",
+    "intro": "Oscail cluaisín <strong>Ardchéimnithe</strong> an ghníomhaire agus roghnaigh <strong>Rochtain</strong>. Sábháiltear gach lasc de réir mar a bhrúnn tú é, agus casann lasc na roinne an roinn ar fad ar nó as.",
+    "items": [
+      "<strong>Cé a fhéadfaidh é a úsáid</strong> — an gníomhaire príobháideach nó comhroinnte leis an bhfoireann, agus cé is úinéir dó.",
+      "<strong>Uirlisí agus aipeanna</strong> — uirlisí Nessie féin, mar chuardach gréasáin, doiciméid agus ticéid, agus na haipeanna a nasc d’fhoireann.",
+      "<strong>Seisiúin ríomhchláraithe</strong> — ceadanna ar leith chun seisiúin a léamh agus a rialú. Ní chuireann cead oibríocht nach dtacaítear léi ar fáil.",
+      "<strong>Brabhsálaí sa scamall</strong> — ligeann sé don ghníomhaire láithreáin ghréasáin a úsáid i mbrabhsálaí na foirne. Casann úinéir nó riarthóir na heagraíochta air. Féach <browsers>gníomhairí a úsáideann brabhsálaithe</browsers>.",
+      "<strong>Ríomhphost</strong> — tugann sé seoladh ríomhphoist dá chuid féin don ghníomhaire.",
+      "Nascann <strong>Computers, apps and research</strong> leis an áit a ndeonaíonn tú rochtain. Úsáid cluaisín <strong>Agents</strong> ríomhaire, <strong>Agents with access</strong> aipe, nó leathanach na seirbhíse taighde. Chun ligean don ghníomhaire cuntas a cheangail tú a úsáid, lean an nasc chuig <strong>Connected accounts</strong> agus bainistigh an rochtain ar an gcuntas féin.",
+      "<strong>Cainéil Clients</strong> — gach cainéal Clients a bhfuil an gníomhaire air san fhoireann seo: a chineál, ról an ghníomhaire ansin, an bhfuil treoracha ag an ngníomhaire dó, agus i gcás comhrá suímh gréasáin na fillteáin as a bhfreagraíonn sé agus freagraí uathoibríocha an lae inniu. Osclaíonn gach sraith leathanach an chainéil, áit a n-athraítear an ról agus na treoracha. Deir an chuid freisin: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
+    ],
+    "check": "Má tá rochtain riarthóra córais UnlikeOtherAI agat, tairgeann <strong>Tools and apps</strong> <strong>Check access</strong> chun a fheiceáil cad is féidir leis an ngníomhaire a bhaint amach agus cén fáth.",
+    "protected": "Is le húinéir nó riarthóir na heagraíochta na huirlisí brabhsálaí sa scamall, tionscadail agus uirlisí cosanta eile a dheonú.",
+    "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe, le lasca dá uirlisí agus a aipeanna ceangailte",
+    "figureCaption": "Rochtain: sábháiltear gach lasc de réir mar a bhrúnn tú é."
+  },
+  "email": {
+    "title": "A sheoladh ríomhphoist",
+    "steps": [
+      "Tá seoladh ag gach gníomhaire ar leith. Oscail cluaisín <strong>Ardchéimnithe</strong> an ghníomhaire, roghnaigh <strong>Rochtain</strong> agus téigh go <strong>Ríomhphost</strong> chun an seoladh a fheiceáil, chomh maith leis an ainm a sheolann sé faoi: ainm an ghníomhaire agus ainm d’fhoirne.",
+      "Cas ar <strong>Glac le ríomhphost</strong>. Is féidir le baill d’fhoirne ríomhphost a sheoladh chuige ansin. Seiceálann Jev gach teachtaireacht ar dtús agus cuireann sé aon rud a iarrann smacht ar an ngníomhaire i <strong>Coraintín</strong>.",
+      "Faoi <strong>Nuair a thagann ríomhphost</strong>, scríobh cad ba chóir dó a dhéanamh lena phost, mar shampla ticeád a oscailt do gach foláireamh Sentry, agus brúigh <strong>Sábháil treoracha</strong>. Gan treoracha coinníonn sé an post ina bhosca isteach agus ní dhéanann sé tada leis.",
+      "Chun ligean do dhuine lasmuigh den fhoireann ríomhphost a sheoladh chuige, cuir isteach iad i <strong>Seoltóirí ceadaithe</strong>: seoladh, nó @ agus fearann do gach duine ann. Cuirtear daoine a seolann sé ríomhphost chucu go huathoibríoch tar éis duit <strong>Seol</strong> a bhrú. Téann post ó <strong>Seoltóirí faoi bhac</strong> díreach go <strong>Turscar</strong>.",
+      "Cas ar <strong>Is féidir leis ríomhphoist a scríobh duit a sheoladh</strong> má chóir dó ríomhphoist a scríobh. Brúigh tú <strong>Seol</strong> ar gach ceann acu.",
+      "Cas ar <strong>Seol chugam an rud a sheolann sé</strong> chun na ríomhphoist a sheolann sé chuig na daoine a iarrann iad, mar thuarascáil seachtainiúil, a fháil. Cuireann gach duine air agus as dó féin. Ceadaíonn úinéir nó riarthóir foirne don ghníomhaire ríomhphost a sheoladh chucu ar dtús, agus fanann ríomhphost a luann rud nach mbeadh le feiceáil ag duine dá léitheoirí go mbrúnn úinéir an ghníomhaire <strong>Seol</strong>.",
+      "Úsáid <strong>Oscail bosca isteach</strong> chun a phost agus na snáitheanna iomlána a léamh. Ní féidir leat scríobh as sin; iarr ar an ngníomhaire é sin a dhéanamh. Scriosfar post i <strong>Turscar</strong> nó i <strong>Coraintín</strong> tar éis seacht lá. Aisghabhann <strong>Aisghabh go dtí an Bosca isteach</strong> teachtaireacht, agus <strong>Scaoil go dtí an Bosca isteach</strong> an ceann eile; cuireann <strong>Cuir cosc ar an seoltóir</strong> cosc ar dhuine go buan."
+    ],
+    "note": "Braitheann ríomhphost ar conas a shocraítear do Nessie. Mura ndéantar é, deir Rochtain <strong>Níl ríomhphost ar fáil anseo go fóill.</strong>"
+  },
+  "phone": {
+    "title": "A ghuth ar an bhfón",
+    "text": "<strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth teileafóin</strong> roghnaíonn an tsamhail agus an guth a labhraíonn an gníomhaire i nglao fóin. Socraítear uimhreacha teileafóin na foirne féin i Clients; féach <crm>uimhreacha teileafóin agus cainéil custaiméirí</crm>. Ar ghlao le haoi, cuireann an gníomhaire fáilte roimh an nglaoiteoir gan a chuid treoracha príobháideacha a úsáid."
+  },
+  "model": {
+    "title": "Roghnaigh a shamhail",
+    "steps": [
+      "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
+      "Faoi <strong>Cé chomh cumasach is ba chóir dó a bheith?</strong>, roghnaigh leibhéal, ó <strong>Íseal</strong> go <strong>Ultra</strong>. Taispeánann gach ceann an tsamhail a rithfidh sé uirthi agus thart ar chomh minic agus a cheannaíonn líon creidmheasanna freagraí nó tascanna níos faide; costaíonn leibhéal níos airde níos mó don obair chéanna. Tá leibhéal nach féidir leat a roghnú liath agus insíonn sé cén fáth; féach <levelAccess>Cé is féidir leibhéal a roghnú</levelAccess>.",
+      "Faoi <strong>Smaoineamh</strong>, coinnigh <strong>Caighdeánach</strong>, nó roghnaigh <strong>Tapa</strong> le haghaidh freagraí níos tapúla nó <strong>Domhain</strong> le haghaidh freagraí níos cúramaí; féach <thinking>Smaoineamh</thinking>.",
+      "Oscail <strong>Tuilleadh roghanna</strong> chun an gníomhaire a rith ar cheann de do shamhlacha féin ina ionad, chun an <strong>Iarracht</strong> (cé chomh crua is a smaoiníonn an tsamhail) a shocrú ar do shamhail féin, agus don <strong>Comhthéacs oibre</strong>, rud a fhágann go bhféadfaidh an gníomhaire cinneadh a dhéanamh cad atá le cuimhneamh ar thascanna fada."
+    ],
+    "notes": [
+      "Roghnaíonn tú leibhéal, ní samhail de réir ainm riamh. Roghnaíonn daoine a riarann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh crua is a smaoiníonn sí. Nuair a athraíonn siad í, úsáideann do ghníomhaire an tsamhail nua ón gcéad rith eile.",
+      "Is féidir le Claude smaoineamh fós ag an socrú iarrachta réasúnaíochta is ísle.",
+      "Braitheann na samhlacha taobh thiar de na leibhéil freisin ar cá gceadaíonn d’fhoireann samhlacha a rith; féach <residency>Cá rithfidh samhlacha</residency>. Nuair a rithfidh d’fhoireann i réigiún amháin, insíonn an líne faoin leibhéal é, mar shampla “Próiseáiltear san Aontas Eorpach.”",
+      "Chun gníomhaire a rith ar phlean AI a íocann tú cheana, nasc é i <strong>Cuntais nasctha</strong>. Is féidir le gníomhaire rith ar shamhail ar do ríomhaire féin freisin; féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
+      "Mura bhfuil samhail socraithe do na háiteanna ar féidir le samhlacha d’fhoirne rith ann, deir an réimse samhla é. Roghnaigh ceann de do shamhlacha féin, nó iarr ar úinéir nó riarthóir cá rithfidh samhlacha a athrú.",
+      "Chun é a rith ar shamhail a óstálann tú féin, le Ollama nó freastalaí samhla eile ar do ríomhaire féin nó ar do líonra áitiúil, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>. Ní thiteann samhlacha áitiúla siar go soláthraí scamaill riamh."
+    ],
+    "thinking": {
+      "title": "Smaoineamh",
+      "intro": "Socraíonn Smaoineamh cé chomh fada agus a smaoiníonn samhail an ghníomhaire roimh gach céim. Tá gach leibhéal socraithe chun méid áirithe smaointe a dhéanamh, agus déanann Smaoineamh an gníomhaire níos tapúla nó níos cúramaí ná mar a bheadh sé ar an leibhéal sin. Taispeántar é faoi réimse na samhla agus an gníomhaire ar leibhéal.",
+      "words": [
+        "<strong>Tapa</strong> — smaoiníonn sé níos lú roimh gach céim. Tagann freagraí níos luaithe.",
+        "<strong>Caighdeánach</strong> — an méid smaointe a bhfuil an leibhéal socraithe dó. Tosaíonn gach gníomhaire anseo.",
+        "<strong>Domhain</strong> — smaoiníonn sé níos faide roimh gach céim. Is moille na freagraí, agus úsáideann rith de ghnáth 10–30% níos mó creidmheasanna. Nuair a rithfidh Domhain ag socrú is airde na samhla, cuireann an réimse leis go bhféadfadh tasc fada 30 nóiméad nó níos mó a thógáil."
+      ],
+      "notes": [
+        "Tá rogha nach dtairgeann an leibhéal liath, agus insíonn an líne faoi é sin.",
+        "Socraíonn daoine a riarann Nessie cad a chiallaíonn Caighdeánach agus Domhain ar gach leibhéal. Coinníonn do rogha a bhrí nuair a bhogann tú an gníomhaire go leibhéal eile.",
+        "Má stopann leibhéal de rogha an ghníomhaire a thairiscint, úsáideann an gníomhaire Caighdeánach, agus insíonn a réimse samhla sin.",
+        "Taispeántar Tapa nó Domhain taobh leis an leibhéal ar chluaisín <strong>Faoi</strong> an ghníomhaire agus i bpainéal gníomhaire cainéil, mar shampla <strong>Ard · smaoineamh domhain</strong>. Ní chuireann Caighdeánach aon ní leis.",
+        "Ar do shamhail féin níl rialú Smaoinimh ann: coinníonn <strong>Tuilleadh roghanna</strong> <strong>Iarracht</strong>, ar scála an sholáthraí féin."
+      ]
+    },
+    "residency": {
+      "title": "Cá rithfidh samhlacha",
+      "intro": "Socraíonn úinéirí agus riarthóirí cá bpróiseáiltear iarratais ar shamhlacha na heagraíochta. Ansin ní rithfidh gach gníomhaire ar leibhéal ach ar shamhlacha a phróiseáiltear ansin. Baineann sé seo leis an bpróiseáil: ní athraíonn sé cá stórálann Nessie do shonraí.",
+      "steps": [
+        "Oscail <strong>Admin</strong> → <strong>Samhlacha AI</strong>.",
+        "Faoi <strong>Cá rithfidh samhlacha</strong>, roghnaigh <strong>Áit ar bith</strong>, <strong>Na Stáit Aontaithe amháin</strong> nó <strong>An tAontas Eorpach amháin</strong>. Taispeánann gach cárta a phraghas agus na samhlacha a rithfidh a leibhéil.",
+        "Léigh an dialóg. Liostaíonn sé cad a athraíonn: cá bpróiseáiltear iarratais, an praghas, agus aon leibhéal a rithfidh ar shamhail eile ansin. Dearbhaigh leis an gcnaipe a ainmníonn an áit, mar shampla <strong>Úsáid an tAontas Eorpach amháin</strong>.",
+        "Chun gach foireann a bheith ag rith san áit seo le socruithe leibhéal na heagraíochta, cas air <strong>Éiligh na socruithe seo do gach foireann</strong>. Gan é, is réamhshocrú amháin í an áit, agus is féidir le gach foireann a rogha féin a dhéanamh.",
+        "Chun foireann amháin a roghnú agus an lasc as, athraigh go dtí an fhoireann sin. Faoi <strong>Cá rithfidh samhlacha do</strong> agus ainm na foirne, roghnaigh <strong>Lean an eagraíocht</strong> nó ceann de na trí áit, agus dearbhaigh. Is féidir le húinéirí agus riarthóirí na foirne féin é seo a dhéanamh freisin."
+      ],
+      "words": [
+        "<strong>Áit ar bith</strong> — próiseálann gach soláthraí iarratas ina réigiún ar bith a roghnaíonn sé. <strong>Praghas caighdeánach</strong>. Úsáideann eagraíocht nach ndearna rogha ar bith an áit seo.",
+        "<strong>Na Stáit Aontaithe amháin</strong> — próiseáiltear gach iarratas sna Stáit Aontaithe. <strong>10% níos daoire</strong>.",
+        "<strong>An tAontas Eorpach amháin</strong> — próiseáiltear gach iarratas san Aontas Eorpach. <strong>10% níos daoire</strong>.",
+        "<strong>Lean an eagraíocht</strong> — úsáideann an fhoireann áit na heagraíochta agus athraíonn sí nuair a athraíonn an eagraíocht í.",
+        "<strong>Níl ar fáil</strong> — níl aon samhlacha socraithe don áit sin ar an Nessie seo, mar sin ní féidir í a roghnú. Iarr ar na daoine a riarann do Nessie."
+      ],
+      "notes": [
+        "Costaíonn foireann a rithfidh i réigiún amháin 10% níos mó ná Áit ar bith. Gearrann na soláthraithe samhlacha é seo as próiseáil i réigiún amháin. Téann sé chucu, ní chuig Nessie.",
+        "Fad atá an lasc as, is féidir le foireann aon áit a roghnú, Áit ar bith san áireamh, fiú nuair a roghnaigh an eagraíocht réigiún. Leanann foireann nach ndearna rogha an eagraíocht.",
+        "Má chasann tú an lasc air, bogtar gach foireann go háit na heagraíochta; insíonn an dialóg cé mhéad foireann a bhogfar. Má chasann tú as arís é, faigheann gach foireann ar ais an áit a roghnaigh sí roimhe sin.",
+        "Athraíonn gach gníomhaire ar a rith eile. Críochnaíonn rithe atá ar siúl san áit ina dtosaíonn siad. Ní théann sé seo i bhfeidhm ar ghníomhairí ar shamhail phearsanta duine.",
+        "Is féidir le leibhéal rith ar shamhail amháin in áit amháin agus ar shamhail eile in áit eile, toisc nach dtairgtear samhail ach san áit ar féidir lena soláthraí í a phróiseáil. Taispeánann <strong>Leibhéil a roghnaíonn daoine as</strong> ar an leathanach céanna cad a rithfidh gach leibhéal don fhoireann.",
+        "Ní chuimsíonn Áit ar bith an tSín: ní thairgeann Nessie samhlacha ó sholáthraithe Sínigh.",
+        "Feiceann gach duine eile faoi <strong>Admin</strong> → <strong>Samhlacha AI</strong> cá rithfidh samhlacha a bhfoirne, cé a shocraigh é, a bpraghas agus cé le hiarraidh. Taispeánann leathanach na foirne é freisin, faoi <strong>Sáruithe</strong>.",
+        "Clúdaíonn an rogha na samhlacha a íocann d’eagraíocht astu. Fanann samhail ar ríomhaire duine a bhfuil rochtain aige ar fáil dó; <strong>AI ar ríomhairí daoine</strong> ar an leathanach céanna ceadaíonn nó stopann an socrú sin."
+      ]
+    },
+    "levelAccess": {
+      "title": "Cé is féidir leibhéal a roghnú",
+      "intro": "Socraíonn úinéirí agus riarthóirí, leibhéal ar leibhéal, cé atá in ann an leibhéal sin a roghnú do ghníomhaire.",
+      "words": [
+        "<strong>Gach duine</strong> — aon bhall a bhfuil cead aige samhail an ghníomhaire a athrú. Tosaíonn gach leibhéal anseo.",
+        "<strong>Riarthóirí amháin</strong> — riarthóirí amháin: úinéirí agus riarthóirí na heagraíochta, agus úinéirí agus riarthóirí fhoireann an ghníomhaire.",
+        "<strong>Gan duine</strong> — ní thairgtear an leibhéal sa réimse samhla."
+      ],
+      "steps": [
+        "Oscail <strong>Admin</strong> → <strong>Samhlacha AI</strong> agus téigh go <strong>Leibhéil a roghnaíonn daoine as</strong>.",
+        "Ag deireadh líne an leibhéil, roghnaigh <strong>Gach duine</strong>, <strong>Riarthóirí amháin</strong> nó <strong>Gan duine</strong>. Clúdaíonn an colún <strong>Eagraíocht</strong> gach foireann; clúdaíonn an colún faoi ainm na foirne an fhoireann sin amháin. Is féidir le húinéirí agus riarthóirí na foirne colún na foirne a athrú.",
+        "Má tá gníomhairí ar leibhéal a shocraigh tú go <strong>Gan duine</strong>, insíonn dialóg cé mhéad acu agus cé acu leibhéal a rithfidh siad air. Dearbhaigh le <strong>Stop a thairiscint</strong> agus ainm an leibhéil."
+      ],
+      "notes": [
+        "Is féidir le foireann leibhéal a dhéanamh níos déine ná mar atá san eagraíocht, ní níos scaoilte. Tosaíonn a liosta le <strong>Mar an eagraíocht</strong>.",
+        "Agus <strong>Éiligh na socruithe seo do gach foireann</strong> ar siúl, úsáideann gach foireann socruithe na heagraíochta, agus tá rogha amháin ag gach leibhéal.",
+        "Coinníonn gníomhaire atá ar leibhéal a bhíonn <strong>Riarthóirí amháin</strong> é sin. Is féidir le duine nach riarthóir é a fhágáil mar sin nó an gníomhaire a bhogadh go leibhéal eile, ach ní féidir leis an ngníomhaire a bhogadh air.",
+        "Ón gcéad rith eile, rithfidh gníomhaire ar leibhéal a bhíonn <strong>Gan duine</strong> ar an leibhéal is gaire thíos a thairgtear fós, nó ar an leibhéal is ísle thuas. Coinníonn sé an leibhéal mar a rogha shábháilte agus filleann sé air má thairgtear arís é.",
+        "Ní mór leibhéal amháin ar a laghad a bheith ar fáil.",
+        "Socraíonn sé seo cé atá in ann leibhéal a roghnú do ghníomhaire. Ní socraíonn sé cé atá in ann labhairt le gníomhaire.",
+        "Feiceann gach duine eile ar an leathanach céanna cé na leibhéil nach féidir ach le riarthóirí iad a roghnú, agus cé nach dtairgtear."
+      ]
+    },
+    "computer": {
+      "title": "Rith é ar Codex nó Claude Code ar do ríomhaire",
+      "intro": "Má tá Codex nó Claude Code suiteáilte agus logáilte isteach ar ríomhaire a nasc tú le Nessie, is féidir le do ghníomhaire freagairt leis. Coinníonn do ghníomhaire a threoracha, a uirlisí agus a chomhráite in Nessie; scríobhann an clár ar do ríomhaire gach freagra, ag úsáid do phlean OpenAI nó Anthropic féin.",
+      "before": "Sula dtosaíonn tú: suiteáil Nessie Computer ar an ríomhaire sin agus nasc é leis an bhfoireann seo (féach <computers>Nessie Computer</computers>), agus logáil isteach i Codex nó Claude Code ann. Tairgeann Nessie Computer gach clár logáilte isteach don fhoireann dó féin; tá a lasc sa chluaisín AI ar siúl mura gcasann tú as é.",
+      "steps": [
+        "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
+        "Faoi <strong>Do ríomhairí</strong>, roghnaigh <strong>Codex ar</strong> nó <strong>Claude Code ar</strong> agus ansin ainm an ríomhaire.",
+        "Léigh an nóta faoin bpáirc: deir sé go dtéann spriocanna agus freagraí chuig OpenAI nó Anthropic faoi do phlean. Sábháil."
+      ],
+      "wordsIntro": "Nuair nach féidir leis an gclár freagairt, insíonn páirc samhla an ghníomhaire, <strong>AI a rithfidh ar an ríomhaire seo</strong> ar an ríomhaire agus an comhrá cén fáth:",
+      "words": [
+        "<strong>Casta as</strong> ar an ríomhaire: chas tú an clár as i gcluaisín AI de Nessie Computer ann. Cas ar ais é.",
+        "<strong>Logáilte amach</strong>: rith <code>codex</code> nó <code>claude</code> ar an ríomhaire sin agus logáil isteach.",
+        "<strong>Gan ar</strong> an ríomhaire: tá an clár nó an cuntas a chuir tú leis imithe. Suiteáil é agus logáil isteach.",
+        "<strong>As líne</strong> nó <strong>Curtha ar sos</strong>: níl Nessie Computer ag rith ann, nó chuir tú ar sos é."
+      ],
+      "notes": [
+        "Ní fhanann spriocanna agus freagraí ar do ríomhaire: téann siad chuig OpenAI (Codex) nó Anthropic (Claude Code) faoi do phlean féin. Ní chuireann Nessie táille tátail leis agus ní úsáideann sé creidmheasanna foirne dóibh.",
+        "Ní féidir ach le húinéir an ríomhaire é a roghnú, dá ghníomhaithe féin. Ar ghníomhaire foirne, ní féidir le comhghleacaithe labhairt leis an ngníomhaire ar do ríomhaire ach fad a roinneann tú an ríomhaire sin le gach duine san fhoireann.",
+        "Ní rithfidh an clár uirlisí riamh féin. Molann sé iad, agus rithfidh Nessie iad le ceadanna an ghníomhaire, mar a dhéanann sé le haon tsamhail eile.",
+        "Ní iarrtar ort fuinneog comhthéacs: bainistíonn an clár a chuid féin."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Cé a fhéadfaidh é a úsáid agus cé a fhéadfaidh athrú a dhéanamh air",
+    "items": [
+      "<strong>Príobháideach</strong> — ní fhéadfaidh ach tusa an gníomhaire a fheiceáil nó teachtaireacht a sheoladh chuige, agus ní oibríonn sé ach i do chomhrá príobháideach leis.",
+      "<strong>Comhroinnte</strong> — is féidir leis an ngníomhaire oibriú i gcainéil chomhroinnte. Is féidir le daoine a fheiceann na cainéil sin é a aimsiú; is féidir le daoine a phostálann ansin labhairt leis. Cuir leis cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>.",
+      "Roghnaítear an gníomhaire a bheith príobháideach nó comhroinnte nuair a chruthaítear é, agus ní féidir é a athrú ina dhiaidh sin."
+    ],
+    "ownershipIntro": "Oscail <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> chun a fheiceáil cé a bhainistíonn an gníomhaire:",
+    "ownership": [
+      "Ciallaíonn <strong>Owned by you</strong> gur féidir leat an gníomhaire a athrú. Is féidir le húinéirí agus riarthóirí na heagraíochta gníomhaire comhroinnte atá agat a athrú freisin.",
+      "<strong>Aistrigh úinéireacht chuig an bhfoireann</strong> — is féidir le gach duine a bhfuil rochtain acu ar an ngníomhaire trí chainéal a cuid treoracha, samhail, uirlisí agus teorainneacha a chur in eagar. Taispeántar mar <strong>Le húinéireacht na foirne</strong> é.",
+      "<strong>Glac úinéireacht</strong> — déanann sé gníomhaire le húinéireacht na foirne arís leatsa, ionas nach féidir ach leatsa agus le húinéirí agus riarthóirí na heagraíochta é a chur in eagar."
+    ],
+    "store": "Chun cóip a thabhairt do dhaoine eile, <store>foilsigh san Agent Store é</store>. Chun gníomhaire a choinneáil mar chomhad, oscail <strong>Advanced</strong> agus roghnaigh <strong>Download as a package</strong>. Is féidir leis an bpacáiste a fho-ghníomhairí, treoracha, socruithe, doiciméid, seicliostaí, scileanna agus pictiúir a áireamh. Fanann comhráite, cuimhní, taifid chustaiméirí, logáil isteach agus eochracha amach as an bpacáiste.",
+    "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe: cé a fhéadfaidh é a úsáid, cé a fhéadfaidh athrú a dhéanamh air, agus an cnaipe Aistrigh úinéireacht chuig an bhfoireann",
+    "figureCaption": "Rochtain: cé a fhéadfaidh an gníomhaire a úsáid agus cé a fhéadfaidh athrú a dhéanamh air."
+  },
+  "supervision": {
+    "title": "Roghnaigh na gníomhairí is féidir le ball faoi mhaoirseacht a úsáid",
+    "items": [
+      "Is féidir le riarthóirí foirne <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> a oscailt i bhfoireann an bhaill agus an duine a roghnú. Faoi <strong>Agents they may use</strong>, cuir tic leis na gníomhairí ar féidir leo labhairt leo. Fág gach bosca glan chun na gníomhairí ar fad is féidir leo a úsáid ar shlí eile a cheadú. Fanann a gCúntóir Pearsanta ar fáil. Féach <memberRules>treoir, uaireanta agus gníomhairí ceadaithe</memberRules>.",
+      "Nuair a thagann comhrá faoi mhaoirseacht, feiceann an ball <strong>Admins of this team can read this conversation.</strong> Tá rochtain inléite amháin ag riarthóirí trí <strong>Read conversations</strong> ar leathanach an bhaill. Fanann comhráite Chúntóir Pearsanta an bhaill príobháideach. Féach <supervision>conas a oibríonn maoirseacht</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Cad a chuimhníonn sé air",
+    "intro": "Foghlaimíonn gníomhairí agus iad ag obair: conas is maith leat a bheith seolta, céimeanna jab a rinne siad go maith, fíorais faoi d’obair. <strong>Ardchéimnithe</strong> → <strong>Cuimhní</strong> taispeánann cad a d’fhoghlaim gníomhaire.",
+    "items": [
+      "Coinníonn <strong>Leatsa</strong> conas is maith leat a bheith déileáilte leat agus an rud a d’fhoghlaim an gníomhaire leat. Coinníonn <strong>Comhroinnte leis an bhfoireann</strong> an méid a choinníonn sé do gach duine.",
+      "Rud a luann tú fút féin i gcaitheamh an chomhrá, mar aiste bia, na huaireanta a mbíonn tú as láthair nó teorainn chaiteachais, coinnítear i gcuimhne é ar leithligh ón tasc a raibh tú ag fiafraí faoi. Cuimhníonn an gníomhaire air ansin nuair a fhiafraíonn tú faoi rud eile, agus sin amháin nuair is tusa a fhiafraíonn.",
+      "Roghnaigh cuimhne chun a fheiceáil cá bhfoghlaimíodh í. Maidir le cuimhne fhoghlamtha, sábhálann <strong>Correct</strong> dréacht de ghnáth agus fanann an leagan reatha in úsáid. Teastaíonn seiceáil eile ó cheartú ar nós imeachta áitiúil neamhfhíoraithe. Maidir le cuimhne a d’iarr tú go sainráite ar an ngníomhaire a shábháil, cuireann <strong>Update memory</strong> an leagan sábháilte ina áit.",
+      "Múch <strong>Keep memories for this agent</strong> chun stop a chur leis ag foghlaim nósanna imeachta in-athúsáidte agus an tseirbhís chuimhne a úsáid. Is féidir leat cuimhní atá ann cheana a léamh nó dearmad a dhéanamh orthu fós. Fanann <strong>Saved memories</strong> a d’iarr tú air a choinneáil ar fáil nuair atá cuimhne fhoghlamtha múchta nó dícheangailte.",
+      "Nuair a deir tú le gníomhaire go bhfuil athrú tagtha ar rud a d’fhoghlaim sé, mar phróiseas nua nó luach nua, coinníonn sé an leagan nua agus stopann sé de leagan na sean a úsáid. Chun a fheiceáil conas a bhí rud roimhe seo, iarr ar an ngníomhaire é; is féidir leis na leaganacha roimhe seo a liostáil leis na dátaí a athraíodh iad."
+    ],
+    "note": "Ní fheiceann tú ach cuimhní a foghlaimíodh in áiteanna is féidir leat a oscailt. Úsáid Forget chun gach leagan a bhaint do gach duine a coinníodh dóibh é. Fanann teachtaireachtaí a seoladh cheana sna comhráite.",
+    "figureAlt": "Cuimhní gníomhaire, oscailte ó Ardchéimnithe: an lasc Coinnigh cuimhní don ghníomhaire seo, agus liostaí Leatsa agus Comhroinnte leis an bhfoireann",
+    "figureCaption": "Cuimhní: léigh, ceartaigh nó dearmad a dhéanamh ar a d’fhoghlaim an gníomhaire."
+  },
+  "specialists": {
+    "title": "Tabhair fo-ghníomhairí dó",
+    "intro": "Is féidir le gníomhaire codanna de jab a thabhairt do ghníomhairí eile, ar a dtugtar a fho-ghníomhairí: taighdeoir, athbhreithnitheoir, scríbhneoir. Is gníomhaire coitianta é gach fo-ghníomhaire, le leibhéal samhla, treoracha agus rochtain dá chuid féin.",
+    "steps": [
+      "Oscail cluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire.",
+      "Le haghaidh ceann réidh, brúigh <strong>Cuir Researcher leis</strong>. Cruthaíonn Nessie é agus naisc é. Féachann an Researcher suas rudaí ar an ngréasán agus tuairiscíonn sé ar ais don ghníomhaire, ar an leibhéal is saoire a bhfuil cead agat a roghnú.",
+      "Chun gníomhaire atá agat cheana a úsáid, brúigh <strong>Cuir fo-ghníomhaire leis</strong>, nó <strong>Úsáid gníomhaire atá agat cheana</strong> an chéad uair. Roghnaigh é faoi <strong>Gníomhaire</strong>, abair faoi <strong>Cad a dhéanann sé don ghníomhaire seo</strong> cathain ba chóir obair a thabhairt dó agus cad ba chóir dó a thabhairt ar ais, agus brúigh <strong>Cuir an gníomhaire seo leis</strong>.",
+      "Níos déanaí, brúigh <strong>Cuir in eagar</strong> chun an rud a dhéanann fo-ghníomhaire a athrú, nó chun <strong>Is féidir leis an ngníomhaire seo obair a thabhairt dó</strong> a dhíchumasú, nó <strong>Bain</strong> chun stop a chur le hobair a thabhairt dó. Ní bhaineann sé an gníomhaire féin."
+    ],
+    "notes": [
+      "Is féidir leat a iarraidh go simplí freisin. Abair le gníomhaire fo-ghníomhaire nó cúntóir níos saoire a úsáid le haghaidh jab, agus cuirfidh sé an Researcher lena fhoireann féin, nó cruthóidh sé fo-ghníomhaire le haghaidh jab eile a thuairisceoidh tú. Ní dhéanann sé seo ach do dhuine a fhéadann é a chur in eagar.",
+      "Is féidir le Dearthóir na nGníomhairí an fhoireann ar fad a dhearadh leat ina chomhrá, agus taispeánann sé an léaráid sula sábhálann sé í.",
+      "Tosaíonn an Researcher le cuardach gréasáin agus léamh leathanach. Chun ligean dó brabhsálaí nó taighde domhain a úsáid, tabhair iad dó ar a leathanach <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>.",
+      "Ní thugann gníomhaire a rochtain féin ar iasacht riamh. Oibríonn gach fo-ghníomhaire lena shocrú féin agus le rochtain an duine a d’iarr.",
+      "Taispeánann an chairt cé a thugann obair do cé. Faoina, tagann fo-ghníomhairí an ghníomhaire féin ar dtús, gach ceann acu lena ndéanann sé agus a leibhéal.",
+      "Le haghaidh jab amháin, is féidir le gníomhaire cúntóir sealadach a thosú freisin. Feictear cúntóirí faoi <strong>Ardchéimnithe</strong> → <strong>Gníomhaíocht</strong> → <strong>Cúntóirí a thosaigh sé</strong> agus ní shábháiltear san fhoireann riamh iad.",
+      "Nuair a bhíonn jab ar siúl, roghnaigh é faoi <strong>Taispeáin</strong> chun a bhrainsí a fheiceáil; stopann <strong>Stop an jab</strong> é."
+    ],
+    "figureAlt": "Cluaisín Fo-ghníomhairí de ghníomhaire: léaráid le gníomhaire ag an mbarr agus fo-ghníomhairí a thugann sé obair dóibh faoi",
+    "figureCaption": "Fo-ghníomhairí: taispeánann an chairt cé a thugann obair do cé."
+  },
+  "delete": {
+    "title": "Scrios gníomhaire",
+    "text": "Oscail <strong>Admin</strong> → <strong>Gníomhairí</strong> i bhfoireann an ghníomhaire. Is féidir leat do ghníomhairí féin a scriosadh; is féidir le húinéirí agus riarthóirí na heagraíochta gníomhairí comhroinnte a scriosadh freisin. Úsáid cnaipe scriosta na sraithe, nó oscail an gníomhaire → <strong>Ardchéimnithe</strong> → <strong>Scrios an gníomhaire seo</strong>. Tairgeann an dearbhú <strong>Íoslódáil ZIP</strong> ionas gur féidir leat a dhoiciméid a choinneáil ar dtús. Cuimsíonn an ZIP comhaid uaslódáilte, téacs doiciméad, spreadsheets agus fillteáin, suas le 500 mír agus 60 MiB d’ábhar comhaid. Fágann íoslódáil theipthe an gníomhaire agus a dhoiciméid mar atá siad. Roghnaigh <strong>Scrios gníomhaire</strong> chun an gníomhaire agus a fhillteáin doiciméad a bhaint, a spreagthaí a scriosadh agus na rithe reatha a chealú. Fanann teachtaireachtaí agus tagairtí roimhe seo faoi <strong>Gníomhaire Scortha</strong>."
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "items": [
+      "<strong>Curtha ar fáil ag Nessie</strong> — ar ghníomhaire: gníomhaire ionsuite. Is féidir leat a leathanach a léamh, ach ní athraíonn a shocrú ach nuair a nuashonraítear Nessie. San Agent Store: an tseilf gníomhairí ar féidir le d’fhoireann iad a fhostú agus a thagann chun bheith ag d’fhoireann féin ansin.",
+      "<strong>Príobháideach</strong> / <strong>Comhroinnte</strong> — cé a fheiceann agus a úsáideann an gníomhaire.",
+      "<strong>Is leatsa</strong> / <strong>Le húinéireacht na foirne</strong> — cé a fhéadfaidh é a athrú.",
+      "<strong>Cúntóir</strong> — gníomhaire sealadach a thosaigh gníomhaire eile le haghaidh cuid dá obair.",
+      "<strong>Teastaíonn aird</strong> — ar an gcluaisín Faoi: rud éigin a stopann an gníomhaire ó obair mar ba chóir, mar shamhail nach dtairgtear a thuilleadh nó spreagadh a stop. Naisc sé leis an deisiú."
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Baineann gníomhaire le foireann amháin. Ní fheiceann foirne eile san eagraíocht an gníomhaire, a chomhráite nó a dhoiciméid riamh.",
+      "Ní fheiceann aon duine eile do ghníomhairí príobháideacha, úinéirí agus riarthóirí na heagraíochta san áireamh.",
+      "Fanann gach ríomhphost a scríobhann gníomhaire go dtí go mbrúnn duine <strong>Seol</strong>.",
+      "Chun labhairt le gníomhairí, a gcuid oibre a threorú agus freagra a thabhairt ar a bhfiafraíonn siad, féach <conversations>obair le gníomhaire</conversations>.",
+      "Is féidir le haip nasctha, mar ChatGPT nó Claude, gníomhaire a athrú duit a luaithe a cheadaíonn tú <strong>Gníomhairí a chruthú agus a athrú</strong>; féach <connectAgents>Gníomhaire a athrú ó aip nasctha</connectAgents>."
+    ]
+  }
+}

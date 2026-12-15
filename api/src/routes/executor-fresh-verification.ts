@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver, UoaOrgRequestDeps } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/schemas'
@@ -6,7 +7,8 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { verifyPassword } from '../auth/password.js'
 import { sendApiError } from '../lib/api.js'
 import type { RateLimiter } from '../services/rate-limit.js'
-import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { rateLimitForRules } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { executorSsoVerification } from '../services/executor-sso-verification.js'
 import { sendExecutorSsoError } from './executor-sso-verification.js'
 
@@ -18,6 +20,8 @@ import { sendExecutorSsoError } from './executor-sso-verification.js'
  * upward import into `routes/`.
  */
 export const requireFreshExecutorVerification = async (input: {
+  assuranceResolver?: UoaAssuranceResolver
+  transport?: UoaOrgRequestDeps
   actorContext: AuthorizedActionContext
   currentPassword: string | undefined
   sso?: { accessChangeId: string; confirmationToken: string; verification: ExecutorSsoVerification }
@@ -47,7 +51,8 @@ export const requireFreshExecutorVerification = async (input: {
   if (!user?.passwordHash) {
     if (input.sso) {
       try {
-        const proof = await executorSsoVerification(input.prisma, input.actorContext, input.sso)
+        const proof = await executorSsoVerification(input.prisma, input.actorContext, input.sso,
+          input.assuranceResolver, input.transport)
         return 'verified' in proof && proof.verified
       } catch (error) {
         if (sendExecutorSsoError(input.reply, error)) return false

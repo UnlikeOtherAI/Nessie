@@ -7,6 +7,8 @@ import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider } from '@nessie/client-core'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
@@ -19,11 +21,10 @@ import { secretScopeWritable } from '../src/lib/secret-scopes.js'
 
 await initializeTestLocalization()
 import {
-  belongsToSecretsPage,
+  reachesViewer,
   resolveSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
-  type SecretPageScope,
   type SecretsTab,
 } from '../src/components/features/settings/SecretMetadataTable.js'
 import { ExpandableTable } from '../src/components/shared/ExpandableTable.js'
@@ -48,6 +49,10 @@ const secret: SecretRecord = {
   scopeType: 'personal',
   status: 'active',
   updatedAt: '2026-08-31T12:00:00.000Z',
+  userName: null,
+  webAddress: null,
+  note: null,
+  viewerMayManage: true,
 }
 
 const organizationSecret: SecretRecord = {
@@ -56,6 +61,7 @@ const organizationSecret: SecretRecord = {
   reference: 'secret_org',
   scopeId: 'org-1',
   scopeType: 'organization',
+  viewerMayManage: false,
 }
 
 const project: ProjectRecord = {
@@ -75,7 +81,6 @@ const precedenceContext = { userId: 'user-1', teamId: 'team-1', projectId: 'proj
 // helper does what `SecretsPanel` does before rendering.
 type TableCase = {
   isLoading?: boolean
-  pageScope?: SecretPageScope
   revokingReference?: string | null
   secrets?: SecretRecord[]
   tab?: SecretsTab
@@ -83,20 +88,22 @@ type TableCase = {
 
 const tableElement = ({
   isLoading = false,
-  pageScope = 'personal',
   revokingReference = null,
   secrets = [secret],
   tab = 'active',
 }: TableCase = {}) =>
-  createElement(SecretMetadataTable, {
-    isLoading,
-    onRevoke: () => undefined,
-    pageScope,
-    revokingReference,
-    rows: resolveSecretRows(secrets, pageScope, precedenceContext)
-      .filter((row) => secretMatchesTab(row, tab)),
-    tab,
-  })
+  // Show and Copy read the API client and the query client, as on the page.
+  createElement(QueryClientProvider, { client: new QueryClient() },
+    createElement(ApiClientProvider, { client: {} as never },
+      createElement(SecretMetadataTable, {
+        isLoading,
+        onEdit: () => undefined,
+        onRevoke: () => undefined,
+        revokingReference,
+        rows: resolveSecretRows(secrets, precedenceContext)
+          .filter((row) => secretMatchesTab(row, tab)),
+        tab,
+      })))
 
 const renderTable = (props: TableCase = {}): string => renderToStaticMarkup(tableElement(props))
 
@@ -106,7 +113,9 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   // `max(…, 100%)`: the scroll viewport's own `min-width: 100%` is a stylesheet
   // rule an inline `min-width` outranks, which left the table narrower than the
   // frame drawn around it.
-  assert.match(html, /<table class="admin-table w-full border-collapse" style="min-width:max\(46rem, 100%\)">/)
+  // Fixed widths keep Actions in view beside the settings sidebar at 1280 px.
+  assert.match(html, new RegExp('<table class="admin-table w-full border-collapse" data-layout="fixed" '
+    + 'style="min-width:max\\(52rem, 100%\\);table-layout:fixed">'))
   assert.match(html, /<caption class="sr-only">Secrets table<\/caption>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Secret key<\/span><\/th>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
@@ -115,6 +124,24 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   assert.match(html, /aria-label="Copy Secret key"/)
   assert.match(html, /aria-label="Copy Reference"/)
   assert.match(html, /type="button"[^>]*>Revoke<\/button>/)
+  // The value is behind Show and Copy, in private DOM, under the key the viewer may manage.
+  assert.match(html, /data-nessie-private="secret-value"/)
+  assert.match(html, /aria-label="Show the value of STRIPE_API_KEY"/)
+  assert.match(html, /aria-label="Copy the value of STRIPE_API_KEY"/)
+  assert.match(html, /aria-label="Edit STRIPE_API_KEY"/)
+})
+
+test('a key the viewer may not manage offers no Show, Copy or Edit', () => {
+  const html = renderTable({ secrets: [organizationSecret] })
+  assert.doesNotMatch(html, /data-nessie-private="secret-value"/)
+  assert.doesNotMatch(html, />Show</)
+  assert.doesNotMatch(html, />Edit</)
+  assert.match(html, />Revoke</, 'Revoke stays: the server decides it')
+})
+
+test('a key\'s login details sit under its name', () => {
+  const html = renderTable({ secrets: [{ ...secret, userName: 'ops@example.com', webAddress: 'https://dash.example' }] })
+  assert.match(html, /ops@example\.com · https:\/\/dash\.example/)
 })
 
 test('the table is never wrapped in a card of its own', () => {
@@ -138,8 +165,8 @@ test('the loading table keeps its shape with skeleton rows; the empty state brea
   // Empty: no genuinely empty table pretending to hold rows — the shared
   // EmptyState card replaces the frame entirely.
   assert.doesNotMatch(empty, /<table/)
-  assert.match(empty, /border-dashed/)
-  assert.match(empty, /No secrets reach you yet/)
+  assert.match(empty, /admin-empty-state/)
+  assert.match(empty, /No keys reach you yet/)
 })
 
 test('the two tabs split live secrets from dead ones, and each drops the column the other needs', () => {
@@ -163,46 +190,35 @@ test('the two tabs split live secrets from dead ones, and each drops the column 
   assert.doesNotMatch(dead, />Revoke<\/button>/)
 })
 
-test('the organisation page drops the Scope column; the pages below keep it', () => {
-  const organization = renderTable({
-    pageScope: 'organization',
-    secrets: [organizationSecret],
-  })
-  const personal = renderTable({ secrets: [organizationSecret, secret] })
+test('the list names whose each key is, since it shows every level that reaches the person', () => {
+  const teamSecret = { ...secret, reference: 'secret_team', scopeId: 'team-1', scopeType: 'team' as const }
+  const html = renderTable({ secrets: [organizationSecret, teamSecret, secret] })
 
-  // Every row there is the organisation's, so the column would say one word
-  // the page title already says.
-  assert.doesNotMatch(organization, /<span[^>]*>Scope<\/span>/)
-  assert.match(personal, /<span[^>]*>Scope<\/span>/)
-  assert.match(personal, /Organisation/)
-  assert.match(personal, /Personal/)
+  assert.match(html, /<span[^>]*>Scope<\/span>/)
+  assert.match(html, /Organisation/)
+  assert.match(html, /Team/)
+  assert.match(html, /Personal/)
 })
 
-test('a page shows its own level and every level above it, never a sibling below', () => {
+test('the list shows every level that reaches the person, never another team’s or another person’s', () => {
   const teamSecret = { ...secret, reference: 'secret_team', scopeId: 'team-1', scopeType: 'team' as const }
+  const projectSecret = { ...secret, reference: 'secret_project', scopeId: 'project-1', scopeType: 'project' as const }
 
-  assert.equal(belongsToSecretsPage(organizationSecret, 'organization', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(teamSecret, 'organization', precedenceContext), false)
-  assert.equal(belongsToSecretsPage(secret, 'organization', precedenceContext), false)
+  assert.equal(reachesViewer(organizationSecret, precedenceContext), true)
+  assert.equal(reachesViewer(teamSecret, precedenceContext), true)
+  assert.equal(reachesViewer(projectSecret, precedenceContext), true)
+  assert.equal(reachesViewer(secret, precedenceContext), true)
 
-  assert.equal(belongsToSecretsPage(organizationSecret, 'team', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(teamSecret, 'team', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(secret, 'team', precedenceContext), false)
-
-  assert.equal(belongsToSecretsPage(organizationSecret, 'personal', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(teamSecret, 'personal', precedenceContext), true)
-  assert.equal(belongsToSecretsPage(secret, 'personal', precedenceContext), true)
-
-  // Another team's secret is nobody else's business, on any page.
-  const otherTeam = { ...teamSecret, reference: 'secret_other', scopeId: 'team-9' }
-  assert.equal(belongsToSecretsPage(otherTeam, 'team', precedenceContext), false)
-  assert.equal(belongsToSecretsPage(otherTeam, 'personal', precedenceContext), false)
+  // Another team's, project's or person's secret is nobody else's business.
+  assert.equal(reachesViewer({ ...teamSecret, scopeId: 'team-9' }, precedenceContext), false)
+  assert.equal(reachesViewer({ ...projectSecret, scopeId: 'project-9' }, precedenceContext), false)
+  assert.equal(reachesViewer({ ...secret, scopeId: 'user-9' }, precedenceContext), false)
 })
 
 test('the tab split belongs to the page, so the strip can count both tabs at once', () => {
   const revoked: SecretRecord = { ...secret, reference: 'secret_dead', status: 'revoked' }
   const expired: SecretRecord = { ...secret, reference: 'secret_old', status: 'expired' }
-  const rows = resolveSecretRows([secret, revoked, expired], 'personal', precedenceContext)
+  const rows = resolveSecretRows([secret, revoked, expired], precedenceContext)
 
   assert.deepEqual(
     rows.filter((row) => secretMatchesTab(row, 'active')).map((row) => row.reference),
@@ -434,16 +450,17 @@ test('an enabled content table opens in a near-fullscreen dialog', async () => {
   }
 })
 
+/** The form's "Available to" choice, when the page has more than one to offer. */
+const audiences = () => [...dom.window.document.querySelectorAll<HTMLElement>('[role="dialog"] [role="radio"]')]
+
 type DialogHarnessProps = {
   onCreate: (input: CreateSecretInput) => Promise<unknown>
-  pageScope?: 'personal' | 'team' | 'organization'
-  viewerIsOwner?: boolean
+  viewerIsOrganizationAdmin?: boolean
 }
 
 const SecretDialogHarness = ({
   onCreate,
-  pageScope = 'personal',
-  viewerIsOwner = true,
+  viewerIsOrganizationAdmin = true,
 }: DialogHarnessProps) => {
   const [open, setOpen] = useState(false)
   return h(
@@ -455,11 +472,10 @@ const SecretDialogHarness = ({
       onCreate,
       onSaved: () => setOpen(false),
       open,
-      pageScope,
       pending: false,
       projects: [project],
-      scopeId: pageScope === 'team' ? 'team-1' : 'org-1',
-      viewerIsOwner,
+      scopeIds: { organization: 'org-1', team: 'team-1' },
+      viewerIsOrganizationAdmin,
     }),
   )
 }
@@ -516,6 +532,35 @@ test('the secret dialog opens and closes through the shared modal shell', async 
   }
 })
 
+test('the secret dialog shows field errors on submit instead of disabling Save', async () => {
+  const restoreDom = installDom()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  let creates = 0
+
+  try {
+    await openDialog(container, root, { onCreate: async () => { creates += 1 } })
+    const form = dom.window.document.querySelector<HTMLFormElement>('[role="dialog"] form')
+    const save = [...(form?.querySelectorAll('button') ?? [])].find((button) =>
+      button.textContent?.includes('Save secret'))
+    assert.ok(form)
+    assert.ok(save)
+    assert.equal(form.noValidate, true)
+    assert.equal(save.disabled, false)
+
+    await act(async () => save.click())
+    assert.equal(dom.window.document.querySelector('input[aria-invalid="true"]') !== null, true)
+    assert.match(dom.window.document.body.textContent ?? '', /Enter a key name\./)
+    assert.match(dom.window.document.body.textContent ?? '', /Enter a value\./)
+    assert.equal(creates, 0)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    restoreDom()
+  }
+})
+
 test('the lock switch exists exactly where something sits below', async () => {
   const restoreDom = installDom()
   const container = dom.window.document.createElement('div')
@@ -528,14 +573,19 @@ test('the lock switch exists exactly where something sits below', async () => {
     // the API refuses it outright, so the control is absent rather than inert.
     await openDialog(container, root, { onCreate: async () => undefined })
     assert.equal(lockSwitch(), null)
-    // The personal page still offers Project, which does have levels below it.
-    assert.ok(dom.window.document.querySelector('select'))
-
-    await act(async () => root.render(h('div')))
-    await openDialog(container, root, { onCreate: async () => undefined, pageScope: 'team' })
-    assert.ok(lockSwitch())
-    // The team page writes one scope, so it shows no scope picker at all.
+    // One form saves a key for any level the viewer's role may write, opening
+    // on their own. It names the working team and no other: nothing here is a
+    // list of teams to pick from.
+    assert.deepEqual(audiences().map((radio) => radio.textContent),
+      ['Only me', 'A project', 'This team', 'The whole organisation'])
+    assert.equal(audiences()[0]?.getAttribute('aria-checked'), 'true')
     assert.equal(dom.window.document.querySelector('select'), null)
+
+    // The team's and the organisation's have levels below them.
+    await act(async () => audiences()[2]?.click())
+    assert.ok(lockSwitch())
+    await act(async () => audiences()[3]?.click())
+    assert.ok(lockSwitch())
   } finally {
     await act(async () => root.unmount())
     container.remove()
@@ -627,15 +677,13 @@ test('a lock is sent only from a scope that can hold one', () => {
   )
 })
 
-test('no page offers a scope above its own level', () => {
-  assert.deepEqual(SECRET_CREATION_SCOPES.organization, ['organization'])
-  assert.deepEqual(SECRET_CREATION_SCOPES.team, ['team'])
-  assert.deepEqual(SECRET_CREATION_SCOPES.personal, ['personal', 'project'])
+test('a key is saved for one of four levels, the narrowest first', () => {
+  assert.deepEqual(SECRET_CREATION_SCOPES, ['personal', 'project', 'team', 'organization'])
 })
 
 test('only personal is anyone’s; every level above it is an organisation owner’s', () => {
-  const owner = { viewerIsOwner: true }
-  const other = { viewerIsOwner: false }
+  const owner = { viewerIsOrganizationAdmin: true }
+  const other = { viewerIsOrganizationAdmin: false }
   for (const scope of ['project', 'team', 'organization'] as const) {
     assert.equal(secretScopeWritable(scope, owner), true, scope)
     // `canManageSecretScope` refuses a member and an admin alike.
@@ -643,41 +691,27 @@ test('only personal is anyone’s; every level above it is an organisation owner
   }
   assert.equal(secretScopeWritable('personal', other), true)
 
-  assert.deepEqual(secretCreationScopes('personal', owner), ['personal', 'project'])
-  assert.deepEqual(secretCreationScopes('personal', other), ['personal'])
-  // The owner doorways leave nothing for anyone else, reached by address or not.
-  assert.deepEqual(secretCreationScopes('team', other), [])
-  assert.deepEqual(secretCreationScopes('organization', other), [])
-  assert.deepEqual(secretCreationScopes('team', owner), ['team'])
+  assert.deepEqual(secretCreationScopes(owner), ['personal', 'project', 'team', 'organization'])
+  // Anybody else saves their own and is told who saves the rest.
+  assert.deepEqual(secretCreationScopes(other), ['personal'])
 })
 
-test('a page offers "New secret" only to a viewer with something to write there', () => {
+test('everybody is offered "Add a key": their own is always theirs to save', () => {
   const panel = readFileSync(
     fileURLToPath(new URL('../src/pages/settings/SecretsPanel.tsx', import.meta.url)),
     'utf8',
   )
-  assert.match(panel, /const viewerIsOwner = useIsOwner\(\)/)
-  assert.match(
-    panel,
-    /const canCreate = secretCreationScopes\(scope, \{ viewerIsOwner \}\)\.length > 0/,
-  )
-  assert.match(panel, /actions=\{canCreate \? \[/)
-  assert.match(panel, /\{canCreate \? \(\s*<CreateSecretDialog/)
-  assert.match(panel, /viewerIsOwner=\{viewerIsOwner\}/)
+  assert.match(panel, /const viewerIsOrganizationAdmin = useIsOrganizationAdmin\(\)/)
+  assert.match(panel, /label: t\('secrets\.addKey'\)/)
+  assert.match(panel, /viewerIsOrganizationAdmin=\{viewerIsOrganizationAdmin\}/)
+  assert.doesNotMatch(panel, /canCreate/)
 })
 
-// A select changes through React's `change` path, which its IE input fallback
-// never touches. That is why these cases assert what the form offers rather
-// than typing a key into it: once an earlier file left a focused input from
-// another window, the fallback throws on every focus and typed text never
-// reaches state. What a save posts is `buildSecretCreateInput`, above.
-const choose = async (select: HTMLSelectElement, value: string) => {
-  await act(async () => {
-    select.value = value
-    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
-  })
-}
-
+// Who a key is for is a row of radios; picking one is a click. These cases
+// assert what the form offers rather than typing a key into it: once an
+// earlier file left a focused input from another window, React's IE input
+// fallback throws on every focus and typed text never reaches state. What a
+// save posts is `buildSecretCreateInput`, above.
 const pickers = () => [...dom.window.document.querySelectorAll<HTMLSelectElement>('select')]
 
 test('an organisation owner may pick Project, and is then asked which project', async () => {
@@ -687,18 +721,28 @@ test('an organisation owner may pick Project, and is then asked which project', 
   const root = createRoot(container)
 
   try {
-    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOwner: true })
-    const [scope] = pickers()
-    assert.ok(scope, 'a Scope picker')
-    assert.deepEqual(Array.from(scope.options, (option) => option.value), ['personal', 'project'])
+    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: true })
+    const [own, forProject] = audiences()
+    assert.ok(own && forProject, 'a choice of who the key is for')
+    assert.deepEqual(audiences().map((radio) => radio.textContent),
+      ['Only me', 'A project', 'This team', 'The whole organisation'])
     // Personal first, as it always opens.
-    assert.equal(scope.value, 'personal')
+    assert.equal(own.getAttribute('aria-checked'), 'true')
     assert.doesNotMatch(dom.window.document.body.textContent ?? '', /Only an organisation owner/)
 
-    await choose(scope, 'project')
-    const [, project] = pickers()
+    await act(async () => forProject.click())
+    const [project] = pickers()
     assert.ok(project, 'picking Project asks which project')
     assert.deepEqual(Array.from(project.options, (option) => option.value), ['', 'project-1'])
+    const form = project.closest('form')
+    const save = [...(form?.querySelectorAll('button') ?? [])].find((button) =>
+      button.textContent?.includes('Save secret'))
+    assert.ok(form)
+    assert.ok(save)
+    assert.equal(project.required, false)
+    await act(async () => save.click())
+    assert.equal(project.getAttribute('aria-invalid'), 'true')
+    assert.match(dom.window.document.body.textContent ?? '', /Choose a project\./)
   } finally {
     await act(async () => root.unmount())
     container.remove()
@@ -713,13 +757,14 @@ test('anyone else is offered their own key only, and told who saves a project’
   const root = createRoot(container)
 
   try {
-    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOwner: false })
+    await openDialog(container, root, { onCreate: async () => undefined, viewerIsOrganizationAdmin: false })
     assert.ok(dom.window.document.querySelector('[role="dialog"]'))
-    // No Project to pick, so no picker at all: Personal is the only write left.
+    // No Project to pick, so no choice at all: Personal is the only write left.
+    assert.equal(audiences().length, 0)
     assert.equal(pickers().length, 0)
     assert.match(
       dom.window.document.body.textContent ?? '',
-      /Saved as your own secret\. Only an organisation owner can save a Project secret\./,
+      /Saved as your own secret\. Only an organisation owner or admin can save a Project, Team, Organisation secret\./,
     )
   } finally {
     await act(async () => root.unmount())

@@ -49,8 +49,8 @@ do not seed the agents, project, board, or prospect tasks through SQL or HTTP.
    small run limits and grant the required tools explicitly (Configure's Tools
    and apps, or the agent page's Access tab). Bind both agents to the planning
    channel.
-3. Enable reusable to-dos (the agent page's Settings) and author a
-   prospect-research template (Instructions → Checklists). Its steps
+3. Give the coordinator the ticket read/write tools; Checklist inherits that
+   ticket reach. Its task-owned prospect-research steps
    cover venue/legal-entity resolution, existing relationships or hold-offs,
    cited business evidence, buyer-role hypothesis, gaps, proposed approach,
    and the coordinator's decision with a next action.
@@ -60,9 +60,11 @@ do not seed the agents, project, board, or prospect tasks through SQL or HTTP.
 5. Have the coordinator create the sales board and one task per agreed prospect.
    Each task contains source links, the reason to approach it, the proposed
    approach, an assignee, and the next action. Verify board isolation.
-6. Apply the reusable checklist to a new prospect task and an existing task.
-   Record and clear a result independently of its checkbox. Reopen or reload;
-   results and completion must persist. Reapplying must preserve progress.
+6. Create Checklist directly on a new prospect task and an existing task.
+   Add, relabel, reorder, complete and remove steps. Record and clear a result
+   independently of its checkbox. Reopen or reload; stable step ids, results and
+   completion must persist. Creating again must refuse an existing checklist.
+   Private agent to-dos/templates must remain unchanged.
 7. Inspect the same task in a second session. A saved checklist change should
    refresh there while preserving an unfinished local edit.
 8. Check the existing Google `calendar_event_create` flow, including the
@@ -359,3 +361,13 @@ vendor claims, not verified customer needs. KiloTalk remains the research
 portal; Respond.io use is not a hospitality qualification requirement. The
 brief references the existing board and all four ticket IDs and requires the
 coordinator to correct the earlier first-step result.
+
+## Task-owned Checklist rendering regression (2026-10-02)
+
+On 2026-10-02 the headless Checklist journey passed at 1440×980 and 390×844:
+create a title, add two steps, reorder, relabel and edit instructions, check a
+step, save its result, rename the checklist and remove the other step. The
+remaining completion and result stayed intact, no private template endpoint
+was called, and neither viewport overflowed horizontally. Screenshots were
+visually inspected. This is deterministic rendering proof; durable API, MCP
+and builtin writes are covered separately by the database regressions.

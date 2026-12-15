@@ -39,6 +39,11 @@ const source = (content = CONTENT) => ({
 
 const prismaFor = (message: ReturnType<typeof source> | null, writes: SqlLike[]): PrismaClient => ({
   message: { findFirst: async () => message },
+  $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
+    message: { findFirst: async () => message },
+    $queryRaw: async (query: SqlLike) => query.sql.includes('UPDATE messages') ? [{ source: 'deployment' }] : [],
+    $executeRaw: async () => 1,
+  }),
   $executeRaw: async (query: SqlLike) => {
     writes.push(query)
     return 1
@@ -156,7 +161,7 @@ test('message embed records a terminal skip, not a retry, for an origin-less cla
 
 test('message embedding migration takes its vector width from the shared dimensions contract', async () => {
   const migration = await readFile(new URL(
-    '../../api/prisma/migrations/20260911110002_message_embedding_projection/migration.sql',
+    '../../api/prisma/historical-test-fixtures/20260911110002_message_embedding_projection/migration.sql',
     import.meta.url,
   ), 'utf8')
   assert.match(migration, new RegExp(`"embedding" vector\\(${EMBEDDING_DIMENSIONS}\\)`))

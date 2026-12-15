@@ -17,12 +17,12 @@ const easConfig = JSON.parse(
   >
 }
 
-test('the phone-delivery build is standalone and opens the live Nessie service', () => {
+test('the phone-delivery build is standalone and leaves the service address to the app variant', () => {
   const profile = easConfig.build.device
 
   assert.equal(profile.developmentClient, false)
   assert.equal(profile.distribution, 'internal')
-  assert.equal(profile.env?.EXPO_PUBLIC_ADMIN_URL, 'https://app.nessie.works')
+  assert.equal(profile.env?.EXPO_PUBLIC_ADMIN_URL, undefined)
 })
 
 test('preview retains the standalone phone-delivery configuration', () => {

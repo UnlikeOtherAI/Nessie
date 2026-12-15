@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Označiť všetko ako prečítané",
+    "text": "V ponuke Kanály otvorte Doručenú poštu, potom Vlákna alebo riadok s neprečítanými správami a navrchu zvoľte Označiť všetko ako prečítané. Rovnakú akciu ponúka aj pravé tlačidlo na položke v ponuke Kanály."
+  },
+  "intro": "S agentom pracujete tak, ako pracujete s kolegom: pýtate sa v konverzácii alebo v kanáli, on urobí prácu a odpovie tam. Kým pracuje, môžete sledovať, pridať niečo, čo by mal vedieť, alebo ho zastaviť. Keď potrebuje rozhodnutie, opýta sa vás na karte.",
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "Na iPhone (ukážka, iOS 17 alebo novší) začnite na karte <strong>Kanály</strong> a otvorte konverzáciu. Karty na schválenie a oprávnenia sa zobrazujú v konverzácii, takže na ne odpovedáte tam. Konverzáciu nemusíte otvárať v prehliadači.",
+      "Na iPhone sú sekcie konverzácie, napríklad <strong>Súbory</strong>, viditeľné priamo v konverzácii. Vyberte jednu, aby sa otvorila. Späť sa vrátite klepnutím na tlačidlo späť alebo potiahnutím od ľavého okraja obrazovky.",
+      "Na iPhone použite nástroje poľa správy na úlohy ako pripojenie súborov, nastavenie cieľa alebo spustenie hĺbkového výskumu. Ktoré nástroje sa zobrazia, závisí od agenta, vášho tímu a vašich oprávnení.",
+      "V ponuke správy skopírujte odkaz, ktorý ju otvorí v správnom tíme a konverzácii, alebo si ju označte ako neprečítanú.",
+      "Otvorte <strong>Doručenú poštu</strong> navrchu v <strong>Kanáloch</strong> a uvidíte neprečítané správy po projektoch a v častiach <strong>Priame</strong> a <strong>Zdieľané</strong>. Ťuknutím správu otvoríte v konverzácii. Do počtu neprečítaných sa rátajú len kanály, ktorých ste členom. Po každom pripojení ku kanálu sa počet začína od nuly.",
+      "V časti <strong>Kanály</strong> zobrazuje každá zbalená sekcia celkový počet neprečítaných položiek, ktoré obsahuje.",
+      "Na iPhone otvorte <strong>Kanály</strong> a ťuknite na plávajúce tlačidlo <strong>+</strong> nad spodnými kartami. Vyberte <strong>Správa</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> alebo <strong>Agent</strong>. Možnosť <strong>Úloha</strong> sa zobrazí, ak máte projekt, v ktorom môžete vytvárať úlohy.",
+      "V mobilnej aplikácii ťuknite na <strong>Viac</strong> v dolnej navigačnej lište. Tlačidlo plus zostane skryté, kým je ponuka otvorená.",
+      "<strong>Osobný asistent</strong> v ľavom menu je konverzácia s vaším vlastným asistentom. Požiadajte asistenta, aby niekoho vyhľadal v aktuálnom zozname členov tímu.",
+      "Každý agent, s ktorým hovoríte, má konverzácie pod svojím menom v menu. <strong>Nová konverzácia</strong> začne ďalšiu.",
+      "Na stránke agenta: <strong>Otvoriť konverzáciu</strong>.",
+      "V kanáli napíšte <strong>@</strong> a meno agenta.",
+      "Ak chcete agentovi zavolať, otvorte jeho konverzáciu vo vybranom tíme a stlačte tlačidlo hovoru. Na uloženie prepisu potrebujete oprávnenie prispievať do tejto konverzácie.",
+      "V obľúbených nájdete ľudí, agentov a miestnosti, ku ktorým máte prístup vo vybranom tíme."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Keď sa v ponuke Kanály zobrazí, že zatiaľ nemáte žiadne konverzácie, vyberte Nová konverzácia. Otvorí sa asistent, ktorému môžete napísať prvú správu.",
+    "title": "Začnite konverzáciu",
+    "steps": [
+      "Otvorte agenta z menu alebo stlačte <strong>Otvoriť konverzáciu</strong> na jeho stránke.",
+      "Úvodná stránka agenta má pole správy. Napíšte do nej, čo potrebujete, ako by ste napísali kolegovi, a v prípade potreby priložte súbory. Na počítači môžete písať hneď, ako sa stránka otvorí; na telefóne je pole dole na obrazovke. V Safari na iPhone ťuknite na pole správy. Otvorí sa klávesnica a priblíženie stránky sa nezmení.",
+      "Odošlite ju, aby ste začali konverzáciu. Keď zmeníte tému, začnite novú. Ak chcete pokračovať v rovnakom kontexte, znova otvorte predchádzajúcu konverzáciu a uveďte správu alebo súbor, ktorý má agent použiť.",
+      "Alebo stlačte otázku pod <strong>Skúste sa opýtať</strong>, aby sa odoslala ako vaša prvá správa. Kým s agentom nehovoríte, ponúkne jednu otázku; potom tri, vybrané z vašich nedávnych konverzácií s ním.",
+      "Ak chcete pokračovať v skoršej téme, vyberte jej konverzáciu zo zoznamu. <strong>Nová konverzácia</strong> v tomto zozname otvorí prázdnu.",
+      "Agent odpovedá v konverzácii. Jeho stav sa zobrazuje v zozname pri každej konverzácii."
+    ]
+  },
+  "channels": {
+    "access": "Otvorte verejný kanál a vyberte možnosť pripojiť sa. Súkromný kanál nájdite vo vyhľadávaní a požiadajte o prístup. Prístup môže udeliť ktorýkoľvek člen kanála. V konverzácii ostane záznam o tom, kto požiadal o prístup a kto ho udelil.",
+    "title": "Agenti v kanáli",
+    "items": [
+      "Ak kanál vyzerá prázdny, otvorte v ňom <strong>Neprečítané správy</strong> a nájdete konverzácie s neprečítanými správami.",
+      "Zdieľaného agenta pridáte do kanála z <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanála. Súkromní agenti pracujú iba v súkromnej konverzácii svojho vlastníka.",
+      "Agenta označte <strong>@</strong>, keď sa ho chcete niečo opýtať. V kanáli s ďalšími ľuďmi odpovie vo vlákne pod vašou správou, takže hlavný chat zostane čitateľný; v konverzácii, kde ste len vy, odpovie v hlavnom chate.",
+      "Kým agent pracuje na správe, táto správa má reakciu 👀.",
+      "Bez označenia Jev, rozhodovací model Nessie, posúdi, či správa vôbec potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Ako agenti reagujú</strong> nastavujú tieto voľby pre kanál: ktoré reakcie môžu agenti používať a ktoré rozhodnutia vedú k ďalšej práci.",
+      "Keď vás agent označí <strong>@</strong> alebo zverejní kartu, ktorá vás menuje ako toho, kto má odpovedať, dostanete záznam vo svojom zvončeku a rovnaké upozornenie na svoje zariadenia, ako keď vás označí človek. <strong>Nastavenia › Upozornenia › Zmienky</strong> zapína alebo vypína upozornenie na zariadeniach. Zastaví ho aj stlmenie kanála; záznam vo zvončeku zostane."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "V kanáli kliknite alebo ťuknite na zvýraznené @meno kolegu a otvorí sa priama konverzácia.",
+    "title": "Spomeňte kolegu, ktorý nie je členom kanála",
+    "intro": "V príspevku do kanála alebo v odpovedi vo vlákne napíšte @, vyberte kolegu a stlačte Odoslať. Ak nie je členom kanála, Nessie zobrazí kartu, ktorú vidíte iba vy. Platí to aj vo verejnom kanáli. Každá možnosť zverejní pôvodnú správu tam, kde ste ju napísali.",
+    "choices": [
+      "<strong>Zverejniť a poslať priamu správu</strong> pošle kolegovi aj jednu kópiu zadaného textu v súkromnom chate. Súbory ani história kanála sa neposielajú a kolega sa nestane členom.",
+      "<strong>Pridať do kanála a zverejniť</strong> pridá kolegu medzi členov, ak na to máte oprávnenie. Potom si môže prečítať kanál a vidieť vašu zmienku.",
+      "<strong>Zverejniť iba v kanáli</strong> ponechá kolegu mimo kanála. Táto voľba neodošle priamu správu ani ďalšie upozornenie na zmienku pomocou @. Povinné tímové oznámenia a vyžadované potvrdenia majú vlastné pravidlá upozorňovania."
+    ],
+    "cancel": "Ak chcete pokračovať v písaní, pred výberom kartu zavrite, stlačte Escape alebo sa vráťte späť. Koncept aj prílohy sa zachovajú."
+  },
+  "webhooks": {
+    "title": "Posielanie upozornení z iných nástrojov",
+    "intro": "Dajte nástroju, napríklad vášmu monitoringu, build serveru alebo skriptu, vlastnú adresu v kanáli. Všetko, čo na ňu pošle, sa v kanáli zobrazí ako správa pod menom, ktoré ste zvolili.",
+    "steps": [
+      "Otvorte kanál, stlačte <strong>Details</strong> a vyberte <strong>Webhooks</strong>.",
+      "Zadajte názov, napríklad Sentry, a stlačte <strong>Create webhook</strong>.",
+      "Hneď skopírujte <strong>Address</strong>, pretože Nessie ju ukáže len tentoraz, a vložte ju do druhého nástroja. Testovací príkaz vedľa nej pošle prvú správu."
+    ],
+    "notes": [
+      "Nástroj posiela požiadavku POST s obyčajným textom alebo s JSON, napríklad <code>{\"text\": \"Deploy finished\"}</code>. Telo bez poľa <code>text</code> alebo <code>content</code> sa zobrazí ako odoslaný JSON.",
+      "<strong>New address</strong> starú adresu okamžite zruší. <strong>Delete</strong> odstráni webhook a správy, ktoré poslal, ponechá.",
+      "Ktokoľvek, kto môže kanál upravovať, môže pridať až desať webhookov. V kanáli, kde píšu len správcovia, to môžu len oni.",
+      "Správy z webhooku majú štítok <strong>webhook</strong>, nikoho neoznačujú a nespúšťajú žiadneho agenta. Agent, ktorého sa na takúto správu opýtate, ju číta ako informáciu z nástroja, nikdy ako pokyn."
+    ]
+  },
+  "participants": {
+    "title": "Spravujte účastníkov konverzácie a upozornenia, ktoré dostávate",
+    "items": [
+      "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Ľudia</strong>, aby ste videli, kto je v konverzácii. Ak môžete spravovať kanál, vyberte <strong>Pridať ľudí</strong> a zvoľte člena tímu. Ak chcete niekoho odstrániť, použite pri jeho mene <strong>Odstrániť z kanála</strong>.",
+      "Ak chcete zmeniť agentov, ktorí môžu odpovedať, vlastník alebo správca organizácie otvorí <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Ľudia v priamej správe zostávajú rovnakí. Ak potrebujete zapojiť viac ľudí do diskusie, začnite kanál.",
+      "Ak ste členom kanála, cez <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Pridať môjho asistenta</strong> môžete pridať svojho osobného asistenta. Ostatní členovia sa ho môžu pýtať na spoločnú konverzáciu. Vaše súkromné dokumenty zostanú súkromné. Ak chcete asistenta z kanála odstrániť, vyberte pri ňom <strong>Odstrániť z kanála</strong>. Ak potrebuje nové oprávnenie, odstráňte ho a znova pridajte.",
+      "Ak chcete stíšiť rušnú konverzáciu, otvorte <strong>Podrobnosti</strong> → <strong>Upozornenia</strong> a zapnite <strong>Stlmiť túto konverzáciu</strong>. Zmienky o vás sa vo vašich upozorneniach stále zobrazia.",
+      "Ak chcete konverzácii dať názov, ktorý neskôr nájdete, v jej hlavičke vyberte <strong>Premenovať</strong>. Je to dostupné osobe, ktorá ju začala, a ľuďom, ktorí môžu spravovať jej kanál. Ak chcete premenovať samotný kanál, otvorte <strong>Podrobnosti</strong> → <strong>Všeobecné</strong>."
+    ]
+  },
+  "direct": {
+    "title": "Pracujte so zdieľaným agentom sami",
+    "intro": "Vaša vlastná konverzácia so zdieľaným agentom, ktorú otvoríte tlačidlom <strong>Otvoriť konverzáciu</strong> na jeho stránke, je súkromná. Agent v nej smie používať čokoľvek, čo si môžete prečítať sami, aj keď ho požiadate, aby písal niekam, kde to čítajú ostatní, ak to miesto vidíte aj vy.",
+    "items": [
+      "<strong>Výskum.</strong> Z toho, čo ste napísali, môže spustiť výskum, ak smie výskum robiť. Správu si prečítajú iba ľudia, ktorí smú čítať to, z čoho výskum vychádzal.",
+      "<strong>Záznamy klientov.</strong> Ak smie používať záznamy klientov, číta ich ako vy a môže vám uložiť sledovanie záznamu. Keď o to požiadate, môže záznam zmeniť a použiť pritom čokoľvek, čo si môžete prečítať sami.",
+      "<strong>Dokumenty, tikety a ďalšie kroky.</strong> Keď o to požiadate, môže okomentovať dokument, vytvoriť alebo upraviť tiket, pridať ďalší krok pri klientovi alebo pripraviť správy v Odchádzajúcich."
+    ],
+    "notes": [
+      "To, čo tam agent napíše, je vaše, kým to nezdieľate. Koncept alebo správu vytvorenú z vašej konverzácie čítate vy, nie zvyšok tímu.",
+      "E-mail, ktorý tam napíše, sa odošle, až keď ho niekto schváli.",
+      "Prehliadač tímu odtiaľ nepoužíva.",
+      "Plán, ktorý tam vytvorí, hlási výsledok späť do tej konverzácie.",
+      "V súkromnom kanáli alebo skupinovej konverzácii agent pracuje rovnako pre každého, kto ho požiada: používa to, čo si ten človek môže prečítať, vrátane toho, čo tam napísali ostatní. Výnimkou je výskum: začne len z toho, čo napísal sám ten, kto žiada."
+    ]
+  },
+  "handoffs": {
+    "title": "Pokračujte so špecialistom",
+    "text": "Keď agent odovzdá požiadavku, pod jeho odpoveďou vyhľadajte meno špecialistu a možnosť <strong>Pokračovať tam</strong>. Otvorte tento odkaz a pokračujte v konverzácii so špecialistom. Ďalšie podrobnosti, ktoré špecialista potrebuje, odošlite tam."
+  },
+  "watch": {
+    "title": "Sledujte, ako pracuje",
+    "text": "Kým agent pracuje, na konci konverzácie sa zobrazuje bublina s jeho menom a jeho posledným krokom úvahy. Kliknutím ju otvoríte a uvidíte proces uvažovania: každý krok, nástroj a výsledok doteraz. Stránka agenta zobrazuje to isté v časti <strong>Aktivita</strong> → <strong>Práve teraz</strong>. Na telefóne alebo tablete zatvorte priebeh uvažovania a vrátite sa na rovnaké miesto v konverzácii.",
+    "figureAlt": "Dvaja agenti pri práci: každá bublina ukazuje meno agenta, jeho posledný krok úvahy a tlačidlá pozastavenia a zastavenia",
+    "figureCaption": "Bublina pracujúceho agenta s tlačidlami pozastaviť a zastaviť."
+  },
+  "progress": {
+    "title": "Sledujte prácu, ktorá má viacero krokov",
+    "items": [
+      "Pri práci, v ktorej má agent pokračovať aj počas ďalších spustení, vyberte v poli správy <strong>Nastaviť cieľ</strong>. Opíšte, čo bude znamenať dokončenie, a odošlite správu. Karta cieľa zobrazuje jeho stav a podľa potreby ponúka možnosti <strong>Pozastaviť</strong>, <strong>Pokračovať</strong> alebo <strong>Zastaviť</strong>. Ak sa požiadavky zmenia, odošlite doplňujúcu správu v rovnakej konverzácii.",
+      "Keď agent zverejní kartu úloh, prečítajte si počet dokončených krokov a rozbaľte zostávajúce kroky, aby ste videli, čo ešte ostáva. Karta sa aktualizuje, keď agent postupuje zoznamom úloh."
+    ]
+  },
+  "steer": {
+    "title": "Zmeňte smer, kým pracuje",
+    "steps": [
+      "Počas práce agenta píšte do konverzácie. Pole správy hovorí, že <strong>agent to prečíta pri svojom ďalšom kroku</strong>.",
+      "Pošlite správu. Agent ju zachytí pred ďalším krokom a prispôsobí sa, bez toho, aby začínal od začiatku.",
+      "Ak chcete agentovi povedať niečo len vy dvaja, napíšte namiesto toho do jeho procesu uvažovania. Táto správa sa <strong>uchová v jeho procese uvažovania</strong> namiesto zverejnenia v konverzácii a vidíte, kde ju agent prečítal."
+    ],
+    "notes": [
+      "Keď agent správu počas behu nedokáže prijať, pole napíše, že <strong>to uvidí, až keď dokončí</strong>.",
+      "Ak beh skončí skôr, než prečítal správu z procesu uvažovania, správa bude označená <strong>nečítal som to</strong>. Ak je to stále dôležité, pošlite ju znova."
+    ]
+  },
+  "stop": {
+    "title": "Zastavte beh",
+    "steps": [
+      "Stlačte tlačidlo zastavenia na bubline agenta v konverzácii alebo vo vlákne odpovede, alebo na jeho stave na stránke agenta. Bublina má aj tlačidlo pozastavenia.",
+      "Zobrazuje <strong>Zastavuje sa…</strong>, kým agent dokončí krok, na ktorom je. Zastaví sa na bezpečnom mieste, nie uprostred akcie.",
+      "Čo už urobil, zostáva v konverzácii. Keď oznámenie o zastavenom alebo pozastavenom behu ponúkne <strong>Pokračovať</strong>, agent pokračuje tam, kde skončil."
+    ],
+    "busy": "Ak je služba AI príliš vyťažená na to, aby odpovedala, agent počká a potom pokračuje tam, kde skončil: najprv po minúte, potom po stále dlhších pauzách až do pätnástich minút. Medzitým naďalej ukazuje, že pracuje. Tlačidlom zastavenia ho okamžite ukončíte. Ak čakanie trvá dve hodiny, agent vám to raz napíše do konverzácie a čaká ďalej.",
+    "stalled": "Agent sa tiež sám pozastaví, keď sa dlhá úloha prestane posúvať: jeho pracovný kontext sa trikrát po sebe zaplnil a zhustil bez toho, aby uložil čokoľvek nové. Oznámenie to uvedie a <strong>Pokračovať</strong> alebo odpoveď úlohu znova rozbehnú.",
+    "document": "Keď agent píše dokument naživo, dokument má vlastné tlačidlo <strong>Zastaviť</strong>: <strong>Zastaviť — nič sa neuloží</strong>. <strong>Skryť</strong> nechá písanie bežať na pozadí."
+  },
+  "approvals": {
+    "title": "Odpovedajte na to, čo sa pýta",
+    "intro": "Pred akciou, ktorá potrebuje človeka, agent zastaví a zverejní kartu v konverzácii, v ktorej pracuje. Karta hovorí, čo chce urobiť a prečo.",
+    "steps": [
+      "Prečítajte si kartu. Ak sa zobrazí možnosť <strong>Zobraziť podrobnosti</strong>, použite ju a skontrolujte, čo chce agent urobiť. Ak žiada zverejniť komentár k tiketu so snímkami obrazovky, pred schválením skontrolujte komentár aj obrázky.",
+      "Stlačte <strong>Schváliť</strong>, alebo pri e-maile <strong>Odoslať</strong>, a nechajte ho pokračovať. Agent pokračuje tam, kde zastavil.",
+      "Stlačením tlačidla <strong>Zrušiť</strong> odmietnete navrhovanú akciu. Ak chcete inú zmenu, vysvetlite ju v konverzácii, aby agent mohol pripraviť nový návrh."
+    ],
+    "notes": [
+      "Na každú kartu sa odpovedá raz. Karta, na ktorú nikto neodpovie, expiruje a nič sa nestane.",
+      "Niektoré karty ponúkajú viac odpovedí. Návrh Dizajnéra agentov má napríklad <strong>Prijať</strong>, <strong>Upraviť</strong> a <strong>Odmietnuť</strong>.",
+      "Ak ste osoba, ktorá musí schváliť, ale nevidíte túto konverzáciu, karta príde aj do vašej konverzácie s Osobným asistentom.",
+      "Pri e-maile z vášho vlastného Gmailu <strong>Schváliť a už nepýtať</strong> alebo <strong>Prestať sa pýtať pred odoslaním e-mailu</strong> (<strong>na dnes</strong>, <strong>na 30 dní</strong> alebo <strong>dokým to nevypnem</strong>) uloží pravidlo. Môžete ho zrušiť v <strong>Pripojených účtoch</strong>. Nikdy sa neuplatňuje na plán ani na automatizáciu.",
+      "Samostatný zoznam schválení neexistuje. Vždy sú v konverzácii, z ktorej prišli.",
+      "Na kartu na schválenie alebo oprávnenie odpovedajte ovládacími prvkami priamo na nej, na iPhone rovnako ako na webe. Ak vás karta žiada o prihlásenie k poskytovateľovi, urobte to z karty."
+    ],
+    "figureAlt": "Karta z Dizajnéra agentov navrhujúca predajného agenta, s tlačidlami Prijať, Upraviť a Odmietnuť",
+    "figureCaption": "Karta je otázka aj odpoveď na jednom mieste."
+  },
+  "appearance": {
+    "title": "Zmena vzhľadu agenta",
+    "text": "Požiadajte agenta v konverzácii, aby si zmenil avatar. Vyberte štýl na vytvorenie portrétu alebo si ponechajte predvolenú ikonu. Portrét svojho osobného asistenta vidíte iba vy."
+  },
+  "results": {
+    "title": "Práca s výsledkami v konverzácii",
+    "items": [
+      "V zozname tiketov vyberte <strong>Porovnať tikety</strong>. Zoznam môžete filtrovať alebo triediť a označiť tikety do užšieho výberu. Výber môžete zdieľať alebo požiadať agenta o porovnanie priorít vo vlákne, v ktorom bol zoznam tiketov zverejnený. Ak máte oprávnenie, vyberte novú prioritu a uložte ju.",
+      "V zadaní Deep Water otvorte <strong>Porovnať plány výskumu</strong>. Prepínajte medzi plánmi a upravujte kapitoly alebo obdobia. Každý plán si zachová svoje úpravy. Spustite zvolený plán alebo požiadajte o iný prístup.",
+      "Požiadajte o zoznam dokumentov, e-mailov alebo záznamov CRM. Výberom riadka otvoríte náhľad nad konverzáciou. Zatvorte ho, aby ste sa vrátili na rovnakú stranu, alebo otvorte celý záznam. Vidíte len dostupné položky.",
+      "Otvorte pole na otázku pri výsledku vyhľadávania na webe alebo vyberte obdobie v grafe, ktorý to umožňuje. Ak sa chcete opýtať na interval, vyberte koncové obdobie. Môžete zahrnúť najviac sedem po sebe idúcich období. Napíšte otázku a odošlite ju spolu s výberom do vlákna odpovedí.",
+      "Otvorenie novej stránky výsledkov vyhľadávania na webe sa účtuje ako jedno vyhľadanie. Keď sa opýtate na výsledok z tejto stránky, Nessie znova overí váš prístup a agent odpovie na základe zvoleného výsledku. Za otázku sa druhé vyhľadanie neúčtuje.",
+      "Po 15 minútach od otvorenia stránky s výsledkami treba výsledok obnoviť. Rozpísaná otázka zostane v poli. Výberom možnosti <strong>Obnoviť vyhľadávanie</strong> schválite jedno ďalšie platené vyhľadanie. Skontrolujte výsledok vrátane prípadných zmien a vyberte <strong>Potvrdiť a opýtať sa</strong>, čím otázku odošlete. Ak už výsledok nie je dostupný, môžete rozpísanú otázku použiť pri inom výsledku."
+    ]
+  },
+  "cards": {
+    "title": "Karty a bezpečné zadanie",
+    "items": [
+      "Agenti používajú karty na všetko, o čom máte rozhodnúť alebo čo máte vyplniť: návrh e-mailu na odoslanie, výber medzi možnosťami, plán na schválenie.",
+      "Ak Nessie nemôže zobraziť kartu, v konverzácii uvidíte jej textové zhrnutie, ak je k dispozícii.",
+      "Na bielej karte v konverzácii vyberte možnosť. Niektoré karty umožňujú vybrať viac možností. Po odoslaní odpovede je v konverzácii vidieť, kto odpovedal.",
+      "Podľa výberu sa môže zobraziť ďalšie pole, napríklad na zadanie miestnosti pri osobnom stretnutí. Ak zmeníte výber a pole zmizne, jeho obsah sa pri odoslaní nezohľadní.",
+      "Rozbaľte podrobnosti a prezrite si údaje na karte bez toho, aby ste od agenta žiadali ďalšiu správu.",
+      "Staršie správy môžete aj naďalej vyhľadávať podľa textu, aj keď už tlačidlá na ich kartách nie sú k dispozícii.",
+      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent môže z histórie znova otvoriť kartu len vtedy, ak správa s kartou nemá ďalšie obmedzenia prístupu.",
+      "Nad poľom správy sa pod označením <strong>Čaká sa na vás</strong> zobrazí karta, na ktorú môžete odpovedať. Odpovedzte priamo tam alebo prejdite na pôvodnú správu.",
+      "Kým agent pripravuje kartu, môžete vidieť jej názov a úryvok. Po zverejnení použite dostupné tlačidlá. Ak stav odkazuje na beh, ktorý kartu zverejnil, vyberte ho a pozrite si postup agenta v tejto konverzácii.",
+      "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí.",
+      "Keď agent nemôže niečo otvoriť, pretože na to potrebuje účet, napríklad odkaz na súbor v súkromnom repozitári, ponúkne pripojenie v karte. Vyberte aplikáciu a prihláste sa priamo v karte; použiť ju môžete len vy. Ak vaša požiadavka toto pripojenie potrebuje, agent pokračuje, len čo začne fungovať.",
+      "Karta navrhuje aplikácie vytvorené alebo skontrolované Nessie, vlastné aplikácie vašej organizácie a aplikácie, ktoré už máte pripojené. Aplikáciu, ktorú Nessie neskontrolovala, navrhne len vtedy, keď ju vydáva priamo tvorca danej služby, a agent vám povie, že ju Nessie neskontrolovala.",
+      "Gmail, Google Calendar, Google Meet a Outlook Mail nájdete aj v <strong>Aplikáciách</strong> a agent ich môže navrhnúť v tejto karte. <strong>Pripojiť</strong> otvorí v Nessie stránku Google Workspace alebo Microsoft 365, kde sa prihlásite. Po pripojení účtu vás aplikácia Nessie vráti do konverzácie, z ktorej ste začali. Agent medzitým nečaká: povedzte mu, keď bude účet pripojený, a bude pokračovať."
+    ]
+  },
+  "sendFiles": {
+    "title": "Odosielajte a otvárajte súbory v chate",
+    "steps": [
+      "V poli správy vyberte <strong>Priložiť súbory</strong> alebo presuňte súbory do konverzácie. Napíšte, čo s nimi má agent urobiť, a potom odošlite správu. Ak chcete súbor pred odoslaním odstrániť, použite pri ňom <strong>Odstrániť</strong>.",
+      "Ak chcete otvoriť súbor, ktorý vám niekto poslal, vyberte jeho názov v správe. Pomocou možnosti <strong>Stiahnuť</strong> si ponechajte kópiu alebo vyberte <strong>Uložiť do Dokumentov</strong> a zvoľte priečinok, do ktorého môžete zapisovať. Náhľad zatvorte a vráťte sa k správe.",
+      "Ak Nessie nedokázala potvrdiť doručenie, vyberte pri pôvodnom pokuse <strong>Skúsiť odoslať túto správu znova</strong>. Skontroluje sa rovnaké odoslanie a prílohy zostanú spolu."
+    ]
+  },
+  "files": {
+    "title": "Nájdite súbor z konverzácie",
+    "intro": "Každý súbor poslaný v konverzácii — vami, niekým iným alebo agentom — je na jej karte <strong>Súbory</strong>. Nemusíte sa vracať k správe, s ktorou prišiel.",
+    "steps": [
+      "Otvorte konverzáciu a vyberte <strong>Súbory</strong> v rade kariet nad správami.",
+      "Súbory sa zobrazujú ako dlaždice, najnovšie ako prvé. Obrázok sa zobrazí sám; ostatné súbory majú ikonu svojho typu. Názov súboru je pod každou dlaždicou a celý názov sa zobrazí, keď nad ním podržíte ukazovateľ.",
+      "Stlačením dlaždice súbor otvoríte. Odtiaľ ho môžete <strong>Stiahnuť</strong> alebo <strong>Uložiť do Dokumentov</strong>.",
+      "Ak konverzácia obsahuje viac súborov, než sa zmestí na jednu stranu, <strong>Ďalej</strong> a <strong>Späť</strong> pod dlaždicami prepínajú strany."
+    ],
+    "notes": [
+      "S agentom karta pokrýva každú konverzáciu, ktorú ste s ním mali, aj ich vlákna odpovedí, nielen tú, ktorá je otvorená.",
+      "V konverzácii s jedným agentom je na vrchu karty odkaz s menom agenta, napríklad <strong>Scoutove dokumenty</strong>. Otvorí dokumenty, ktoré agent drží na svojej stránke. Je tam pre agentov, ktorých vytvorili ľudia, keď smiete otvárať ich dokumenty. Osobný asistent a ostatní vstavaní agenti nemajú vlastné dokumenty, takže ich konverzácie žiadny odkaz nezobrazujú.",
+      "Vidíte iba súbory, ktoré smiete otvoriť. Súbor na zmazanej správe sa už nezobrazuje.",
+      "Súbor odoslaný, kým je karta otvorená, sa zobrazí až pri ďalšom otvorení karty."
+    ]
+  },
+  "failures": {
+    "title": "Keď sa niečo pokazí",
+    "items": [
+      "Ak beh zlyhá, agent v konverzácii slovami povie prečo: model je zaneprázdnený, poverenie treba aktualizovať, konverzácia je pre jeho model príliš dlhá.",
+      "Stránka agenta ich uvádza v časti <strong>Aktivita</strong> → <strong>Behy, ktoré zlyhali</strong>.",
+      "Väčšina chýb hovorí, kto ich môže opraviť. Po oprave sa opýtajte znova."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú slová",
+    "items": [
+      "<strong>Beží</strong> — agent práve pracuje.",
+      "<strong>Vo fronte</strong> — spustí sa, hneď ako to bude možné.",
+      "<strong>Čaká na schválenie</strong> — zverejnil kartu a čaká na človeka.",
+      "<strong>Čaká na odpoveď</strong> — položil vám otázku.",
+      "<strong>Hotovo</strong>, <strong>Zlyhalo</strong>, <strong>Zrušené</strong> — ako posledný beh skončil."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Vaša konverzácia s Osobným asistentom alebo so vstavaným agentom je súkromná pre vás a tam agent pracuje s vašimi oprávneniami.",
+      "Agenti odpovedajú v takej dĺžke, ako by odpovedal kolega. Ak chcete viac podrobností, dostanete ich.",
+      "Ak sa konverzáciu nepodarí začať, vaša správa zostane v poli a dôvod sa zobrazí nad ním, takže nič, čo ste napísali, sa nestratí.",
+      "Keď máte konverzáciu s agentom, jeho úvodná stránka v dolnom rohu zobrazuje <strong>Začať s poslednou konverzáciou</strong>. Keď je zapnuté, výber agenta v menu otvorí vašu poslednú konverzáciu namiesto úvodnej stránky. Ak chcete späť na úvodnú stránku, vyberte agenta znova zo vnútra tej konverzácie, kde ju môžete vypnúť.",
+      "Agent môže naplánovať prácu na neskôr, keď ho o to požiadate; pozri <automations>spúšťače a automatizácie</automations>.",
+      "Ak chcete prečítať alebo zmeniť pokyny, nástroje a model agenta, stlačte <strong>Otvoriť stránku agenta</strong> na lište názvu vašej konverzácie s ním; pozri <agents>agentov</agents>.",
+      "Konverzácia, ktorá beží na lokálnej AI, môže odpovedať, iba kým je lokálny model dostupný. Ak neodpovedá, skontrolujte, či model beží, alebo to skúste neskôr; pozrite <localModels>lokálne modely</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Hlasové hovory s agentom",
+    "intro": "Spustite živý hlasový hovor s agentom priamo z hlavičky konverzácie. Zvuk prúdi priamo medzi vaším zariadením a Fish Audio, OpenAI alebo Googlom, pričom textový prepis sa priebežne ukladá do konverzácie.",
+    "steps": [
+      "Otvorte konverzáciu s agentom, ktorému chcete zavolať, a stlačte tlačidlo hovoru v hlavičke.",
+      "O agentovi → Model → Ďalšie možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Počas hovoru použite Späť do chatu na zobrazenie schválení, kariet alebo odpovedí bez ukončenia hovoru."
+    ],
+    "notes": [
+      "Hrubý zvuk z mikrofónu a reproduktora ide priamo k Fish Audio, OpenAI alebo Googlu a Nessie ho nikdy neukladá ani neprenáša ako zvuk.",
+      "Časti prepisu sa zapisujú v číslovaných dávkach a riadia sa oprávneniami na stiahnutie a dobou uchovania konverzácie.",
+      "Ak spojenie vypadne pred potvrdením poslednej dávky, Nessie zachová prijatý text a označí záznam aj stiahnutý prepis ako čiastočný.",
+      "Hovor trvá, kým sú kredity na jeho zaplatenie. Ak sa počas hovoru minú, asi minútu pred koncom budete počuť tri krátke pípnutia, agent sa rozlúči a záznam hovoru uvedie, že sa minuli kredity."
+    ]
+  }
+}

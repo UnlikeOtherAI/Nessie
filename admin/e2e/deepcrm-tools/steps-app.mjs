@@ -44,7 +44,7 @@ const assertAbout = async (page, state) => {
   const about = page.getByTestId('app-capabilities')
   await about.waitFor()
   if (state === 'not_selected' || state === 'not_synced') {
-    await about.getByText('DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.',
+    await about.getByText('DeepCRM\'s tools appear here once it is linked to this team and its tools have been read.',
       { exact: true }).waitFor()
     return
   }
@@ -63,10 +63,12 @@ const EXPECTED = {
     member: { buttons: [], line: /^On for Sales 75 tools in 8 groups · synced .+$/u, link: null },
   },
   not_selected: {
-    owner: { buttons: [], line: /^Not this team's CRM\. Sales has not chosen DeepCRM as its CRM\.$/u,
-      link: ['Choose DeepCRM in Clients › CRM settings', '/comms/crm-settings'] },
-    member: { buttons: [], line: /^Not this team's CRM\. Sales has not chosen DeepCRM as its CRM\.$/u, link: null,
-      note: 'Ask a team owner or admin to choose DeepCRM as the team\'s CRM.' },
+    owner: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'),
+      link: ['Check DeepCRM connection', '/comms/crm-settings'] },
+    member: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'), link: null,
+      note: 'Ask a team owner or admin to check the connection.' },
   },
   not_synced: {
     owner: { buttons: ['Sync as me'], line: /^DeepCRM is Sales's CRM, but its tools have not been read yet\.$/u,
@@ -125,7 +127,7 @@ export const appRefreshAndSync = async (browser, viewport) => {
     assert.equal(await pressed.innerText(), 'Reading DeepCRM\'s tools…')
     assert.equal(await pressed.isDisabled(), true, 'one read at a time')
     assert.deepEqual((await writes(page)).at(-1), {
-      body: { adoptIdentity: false }, method: 'POST', path: '/api/integrations/products/deep-crm/sync',
+      body: { adoptIdentity: false }, method: 'POST', path: '/api/v1/integrations/products/deep-crm/sync',
     }, 'Refresh keeps the sync identity')
     await shoot(page, 'app-refresh-in-flight', viewport)
     await drive(page, 'releaseSync', 'unreachable')
@@ -181,7 +183,7 @@ export const appAgentsTab = async (browser, viewport) => {
   await close('app agents tab')
 }
 
-/** 44: Clients › CRM settings under a saved DeepCRM choice, and the line after a save. */
+/** 44: Clients › CRM settings under a saved DeepCRM choice, and a field name that saves when it is left. */
 export const crmSettings = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=crm-settings&state=ready&viewer=owner')
@@ -193,13 +195,15 @@ export const crmSettings = async (browser, viewport) => {
     assert.equal(await line.getByTestId('deep-crm-team-control').count(), 0, 'nothing to repair')
     await shoot(page, 'crm-settings-ready', viewport)
 
-    // Saving the choice again says agent access is on, and where tools are chosen.
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
-    const success = page.getByText('DeepCRM is ready for this team.', { exact: false })
-    await success.waitFor()
-    assert.ok((await success.innerText()).includes('Agents use it as the person they act for — choose which tools on each '
-      + 'agent\'s Access tab. Open agents'), 'the line says where tools are chosen')
-    assert.equal((await writes(page)).at(-1).path, '/api/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
+    // Nothing on the page asks for Save: a field name saves when the person leaves it.
+    // The page names DeepCRM "Nessie records" to the people choosing it.
+    assert.equal(await page.getByRole('button', { exact: true, name: 'Save' }).count(), 0)
+    // Sales keeps an email attribute, so the field names stand open without being asked for.
+    const phone = page.getByRole('textbox', { name: 'Phone attribute (optional)' })
+    await phone.fill('phone')
+    await phone.press('Tab')
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+    assert.equal((await writes(page)).at(-1).path, '/api/v1/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
     await shoot(page, 'crm-settings-saved', viewport)
     await close('crm settings ready')
   }

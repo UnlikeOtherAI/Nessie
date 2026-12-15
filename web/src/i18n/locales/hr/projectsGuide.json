@@ -1,0 +1,163 @@
+{
+  "purpose": {
+    "title": "Čemu služe projekti",
+    "text": [
+      "Projekt objedinjuje ploče, ulaznice, dokumente, razgovore i nadzorne ploče za jedan dio posla."
+    ]
+  },
+  "where": {
+    "title": "Gdje ih pronaći",
+    "items": [
+      "<strong>Projekti</strong> u glavnoj navigaciji popisuje projekte vašeg tima. Proširite jedan da dođete do njegova <strong>Pregleda</strong>, <strong>Ploča</strong>, <strong>Dokumenata</strong>, <strong>Nadzornih ploča</strong> i <strong>Postavki</strong>.",
+      "<strong>Pregledaj sve projekte</strong> ispod popisa prikazuje projekte u trenutačnom timu, uključujući javne projekte kojima se niste pridružili.",
+      "<strong>Novi projekt</strong>, ispod popisa, i <strong>Stvori novo</strong> → <strong>Projekt</strong> pokreću novi.",
+      "Na telefonu upotrijebite prošireni projekt u odjeljku <strong>Projekti</strong> da biste odabrali njegov odjeljak."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "text": [
+      "Morate biti prijavljeni u tim. Projekt pripada timu u kojem radite i ništa u njemu se ne prikazuje drugim timovima.",
+      "Otvorite e-poruku s pozivnicom, prihvatite je i nastavite u Nessie. Prijavite se ako se to zatraži; Nessie otvara tim koji vas je pozvao."
+    ]
+  },
+  "create": {
+    "title": "Stvorite projekt",
+    "steps": [
+      "U <strong>Projektima</strong> odaberite <strong>Novi projekt</strong>.",
+      "Dajte mu <strong>Naziv</strong>.",
+      "Odaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete promijeniti kasnije.",
+      "Odaberite <strong>Stvori projekt</strong>."
+    ],
+    "after": [
+      "Novi projekt ima jednu ploču, <strong>Glavna ploča</strong>, sa stupcima Za napraviti, U tijeku, Pregled i Gotovo te vrstama zadataka Bug, Feature i Epic. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Ploče i zadatke</boards>."
+    ]
+  },
+  "overview": {
+    "title": "Pregled",
+    "text": [
+      "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Ploče</strong>, <strong>Dokumente</strong>, <strong>Nadzorne ploče</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>."
+    ]
+  },
+  "people": {
+    "title": "Ljudi i vidljivost",
+    "text": [
+      "Članovi su ljudi koji rade u projektu. Svaki član, kao i svaki vlasnik ili administrator organizacije, može mijenjati projekt: njegove postavke, ljude, ploče, stupce i polja."
+    ]
+  },
+  "addPeople": {
+    "title": "Dodajte ili uklonite ljude",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> projekta i odaberite <strong>Osobe</strong>. <strong>Članovi</strong> pri vrhu većine stranica projekta otvara isti popis.",
+      "Pod <strong>Dodaj u ovaj projekt</strong> pronađite osobu i odaberite <strong>Dodaj</strong>.",
+      "Da nekoga uklonite, odaberite <strong>Ukloni iz projekta</strong> pokraj njegova imena."
+    ],
+    "after": [
+      "Ako projekt zrcali tim iz vašeg pružatelja prijave, njegovi ljudi se tamo upravljaju, a popis to kaže."
+    ]
+  },
+  "visibility": {
+    "title": "Javni ili zaštićeni",
+    "items": [
+      "<strong>Javno</strong> daje osobama u trenutačnom timu pristup projektu, uz poštivanje dozvola za njegov sadržaj.",
+      "<strong>Zaštićeno</strong> daje pristup članovima projekta te vlasnicima i administratorima organizacije u trenutačnom timu. Ako se niste pridružili, upotrijebite <strong>Pretraži</strong> za pronalaženje projekta po nazivu. Rezultat može prikazati naziv, opis i članove kako biste znali koga pitati."
+    ],
+    "after": [
+      "Promijenite u <strong>Postavke</strong> → <strong>Općenito</strong> → <strong>Vidljivost</strong>. Stranica kaže što promjena znači čim je napravite."
+    ]
+  },
+  "agents": {
+    "title": "Agenti u projektu",
+    "text": [
+      "Agenti nisu članovi; u projektu rade kroz ono što im dodijelite. Dodijelite zadatak agentu, dodajte agenta u jedan od kanala projekta ili neka Project Manager postavi ploču da agenti sami preuzimaju posao. <boards>Ploče i zadaci</boards> objašnjavaju svaki od tih načina.",
+      "Rad na programiranju koji agenti obavljaju na vašim računalima obrađen je u <development>Razvoj</development>. Računala podijeljena s projektom navedena su pod <strong>Postavke</strong> → <strong>Računala</strong>."
+    ]
+  },
+  "docs": {
+    "title": "Docs, razgovori i nadzorne ploče",
+    "items": [
+      "Odaberite <strong>Dokumenti</strong> ispod projekta u bočnoj traci ili na njegovoj pločici <strong>Pregled</strong> da biste pregledali bilješke, proračunske tablice, datoteke i mape. Pogledajte <documents>Dokumente</documents> za rad s njima.",
+      "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite izbornik na retku projekta i odaberite <strong>Dodaj kanal projektu</strong>.",
+      "<strong>Nadzorne ploče</strong> prikazuje brojke uživo iz servisa koje projekt povezuje. Pokrenite jednu iz <strong>Prazna nadzorna ploča</strong> ili opišite što želite pomoću <strong>Pitaj Dashboard Designera</strong>; pogledajte <dashboards>Nadzorne ploče</dashboards>."
+    ]
+  },
+  "general": {
+    "title": "Naziv, opis i slika",
+    "text": [
+      "U odjeljku <strong>Postavke</strong> → <strong>Općenito</strong> promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Slika projekta</strong>. Odaberite emoji ili prenesite sliku. Promjene se spremaju čim ih napravite."
+    ]
+  },
+  "shortcut": {
+    "title": "Dodajte prečac",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> → <strong>Općenito</strong> projekta.",
+      "Uključite <strong>Dodaj na bočnu traku/traku kartica</strong>."
+    ],
+    "after": [
+      "Projekt dobiva vlastiti unos u bočnoj traci ili traci kartica telefona. Isključite prekidač da biste ga uklonili ili promijenite njegov redoslijed u odjeljku <strong>Izgled</strong> → <strong>Odjeljci</strong>. Na telefonu provjerite <strong>Više</strong> ako je traka kartica puna.",
+      "Svatko tko može otvoriti projekt može postaviti vlastiti prečac. Arhivirani projekt ili projekt kojem izgubite pristup nestaje iz navigacije."
+    ]
+  },
+  "archive": {
+    "title": "Arhivirajte projekt",
+    "steps": [
+      "U <strong>Projektima</strong> otvorite izbornik na retku projekta.",
+      "Odaberite <strong>Arhiviraj projekt</strong>, zatim potvrdite s <strong>Arhiviraj projekt</strong>."
+    ],
+    "after": [
+      "Arhivirani projekt prelazi u <strong>Arhivirani projekti</strong> na dnu popisa. Sve u njemu i dalje se može čitati, ali ga nitko ne može uređivati niti dodavati dokumente, ploče ili nadzorne ploče, a njegove nadzorne ploče zadržavaju podatke koje su imale. Da ga vratite, na njegovu retku tamo otvorite izbornik i odaberite <strong>Vrati</strong>."
+    ]
+  },
+  "delete": {
+    "title": "Obrišite projekt",
+    "steps": [
+      "Otvorite <strong>Postavke</strong> → <strong>Općenito</strong> projekta.",
+      "Pod <strong>Obriši projekt</strong> odaberite <strong>Obriši projekt</strong>, zatim <strong>Obriši</strong>."
+    ],
+    "after": [
+      "Brisanje se ne može poništiti. Nessie odbija dok projekt još drži dokumente ili su s njim podijeljena računala i vodi vas do svakog od njih, pa se ništa ne gubi slučajno. Projekt koji zrcali tim ne može se obrisati. Kad ga samo želite maknuti s puta, umjesto toga ga arhivirajte. Nakon što premjestite ili izbrišete preostale dokumente, pokušajte ponovno izbrisati projekt."
+    ]
+  },
+  "words": {
+    "title": "Što znače pojmovi",
+    "items": [
+      "<strong>Član</strong>: osoba dodana projektu. Članovi ga mogu mijenjati.",
+      "<strong>Javno</strong> i <strong>Zaštićeno</strong>: tko može otvoriti projekt, kako je gore opisano.",
+      "<strong>Označeno zvjezdicom</strong>: projekti koje ste označili zvjezdicom, držani na vrhu vašeg popisa.",
+      "<strong>Arhivirano</strong>: samo za čitanje dok ga netko ne vrati."
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Projekt pripada jednom timu. Timovi u organizaciji su odvojeni: drugi tim nikad ne vidi vaše projekte, čak ni njegovi administratori.",
+      "Samo članovi te vlasnici i administratori organizacije mogu mijenjati projekt. Svi ostali koji ga mogu otvoriti mogu ga čitati i raditi na zadacima koji su im dodijeljeni."
+    ]
+  },
+  "figures": {
+    "overview": {
+      "alt": "Pregled projekta: popis Projekti lijevo, s projektom proširenim u Pregled, Ploče, Dokumenti, Nadzorne ploče i Postavke, a desno pločice za Ploče, Dokumenti, Nadzorne ploče, Kanali, Osobe i Postavke iznad osobnog posla i zadnjih dokumenata.",
+      "caption": "Pregled projekta, s njegovim odjeljcima na popisu Projects."
+    },
+    "create": {
+      "alt": "Dijaloški okvir Stvori projekt s poljem Naziv, izborom Vidljivost postavljenim na Javno i gumbom Stvori projekt.",
+      "caption": "Stvaranje projekta."
+    },
+    "people": {
+      "alt": "Postavke Osobe projekta: tri člana s adresama e-pošte i gumbom za uklanjanje, a ispod njih Dodaj u ovaj projekt s gumbom Dodaj.",
+      "caption": "Postavke → Osobe."
+    },
+    "archive": {
+      "alt": "Dijaloški okvir pod naslovom Archive Spring menu launch? koji objašnjava da se sve i dalje može pregledavati, ali ne može uređivati, s gumbima Odustani i Arhiviraj projekt.",
+      "caption": "Arhiviranje zadržava sve čitljivim."
+    }
+  },
+  "activity": {
+    "title": "Pronađite nedavni rad i dokumente",
+    "items": [
+      "Otvorite <strong>Pregled</strong> i pogledajte ispod pločica. <strong>Vaš rad</strong> prikazuje otvorene ulaznice dodijeljene vama. Ako ih nemate, popis prikazuje <strong>Za obaviti</strong> ulaznice ako postoje, a zatim <strong>Otvoren rad</strong>.",
+      "Odaberite ulaznicu da biste je otvorili na vlastitoj ploči. Upotrijebite nazive ploča iznad popisa da biste vidjeli ostatak rada. Brojači <strong>Prekoračeno</strong>, <strong>Hitno</strong>, <strong>Neuspjelo</strong> i <strong>Čeka odobrenje</strong> označavaju rad koji zahtijeva pažnju.",
+      "<strong>Najnoviji dokumenti</strong> prikazuju nedavno promijenjene dokumente. Odaberite jedan da biste ga otvorili ili odaberite <strong>Dokumenti</strong> za pregled mapa projekta."
+    ]
+  }
+}

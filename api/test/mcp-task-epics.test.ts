@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, taskHierarchyRefusalSentence } from '@nessie/schemas'
-import { listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, listBoardTaskTypes, seedBoardTaskTypes } from '@nessie/team-admin'
 
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -64,7 +64,8 @@ const contextFor = (prisma: PrismaClient, s: Seed, hidden: Set<string>): McpTool
   // The caller's own read gate: a task it may not read is no task to it.
   getTask: async (taskId) => (hidden.has(taskId)
     ? null
-    : getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never),
+    : getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never),
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,
@@ -84,8 +85,8 @@ runDatabaseTest('an agent builds an epic, fills it, reads it back and moves a ta
     const typeKeyed = (key: string) => types.find((type) => type.systemNameKey === key)!.id
 
     // What a type is, is chosen when it is made.
-    const initiative = await run('nessie_task_type_create', {
-      projectId: s.projectId, name: 'Initiative', icon: 'epic', role: 'epic',
+    const initiative = await run('nessie_task_type_write', {
+      action: 'create', projectId: s.projectId, name: 'Initiative', icon: 'epic', role: 'epic',
     })
     assert.equal((initiative.type as { role: string }).role, 'epic', JSON.stringify(initiative))
 

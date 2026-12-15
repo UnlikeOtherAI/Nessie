@@ -1,0 +1,73 @@
+{
+  "intro": "Marketing w małej firmie to jedna osoba i lista, która nigdy się nie skraca: posty na ten tydzień, newsletter, komentarze, na które nikt nie odpowiedział, nowe ceny konkurencji. Większość tej pracy dzieje się na stronach, z którymi żadne narzędzie się nie łączy. Agenci Nessie mają przeglądarki, więc pracują tam, gdzie praca się dzieje, zalogowani na twoje konta, a to, co wychodzi, zatwierdzasz ty.",
+  "socialDemo": {
+    "network": "Twój Instagram · konto firmowe",
+    "post": "Nowość na kranie w tym tygodniu: jesienny porter.",
+    "person": "Luca Bianchi",
+    "comment": "Wysyłacie do Mediolanu?",
+    "reply": "Wysyłamy. Zamówienia złożone do czwartku dotrą w weekend.",
+    "chip": "Opublikowano i odpowiedziano · post zatwierdziłeś ty"
+  },
+  "browsers": {
+    "title": "Agenci pracują na twoich kontach przez przeglądarkę",
+    "text": "Facebook, Instagram i TikTok nie dają małej firmie żadnego połączenia, z którego mógłby korzystać agent. Przeglądarka go nie potrzebuje. Osoba loguje konto firmowe w przeglądarce zespołu jeden raz, a agent z dostępem do przeglądarki pracuje tam tak jak ty: publikuje post, który zatwierdziłeś, odpowiada na komentarze w twoim stylu i raportuje, co się stało. Hasło trafia prosto na stronę; agent nigdy go nie widzi. Możesz oglądać przeglądarkę, gdy agent pracuje, i w każdej chwili przejąć kontrolę.",
+    "link": "Jak to działa i do czego jeszcze sięgają: <browsers>agenci z przeglądarkami</browsers>."
+  },
+  "jobs": {
+    "title": "Co robi agent marketingowy w ciągu tygodnia",
+    "items": [
+      "<strong>Posty.</strong> Przygotowuje posty na tydzień na podstawie tego, co firma w tym tygodniu wydała albo uruchomiła, pokazuje je tobie na kanale i publikuje te, które zatwierdzisz.",
+      "<strong>Komentarze.</strong> Czyta komentarze na twoich stronach i odpowiada na te, na które potrafi; resztę przynosi tobie.",
+      "<strong>Research.</strong> Przeszukuje sieć, czyta w swojej przeglądarce strony i cenniki konkurencji, a to, co się zmieniło, zapisuje w dokumencie.",
+      "<strong>Raport poniedziałkowy.</strong> W stałym czasie, który ustawisz (na przykład w każdy poniedziałek o dziewiątej), czyta twoje połączone konto Google Analytics i mówi na kanale, które liczby się zmieniły."
+    ],
+    "after": "Nessie nie generuje obrazów do postów. Agent używa zdjęć i grafik, które trzymasz w Dokumentach."
+  },
+  "newsletters": {
+    "title": "Newslettery z twojej własnej skrzynki",
+    "text": "Złóż newsletter z bloków: nagłówek, tekst, obraz, przycisk. Wyślij próbę na własną skrzynkę, a potem wyślij lub zaplanuj go do listy kontaktów z adresu twojego zespołu. Raport pokazuje, kto otworzył, kliknął, zrezygnował lub do kogo nie dotarł, na tle twojej średniej. Agent może odezwać się do osób, które kliknęły, a to, co wyśle, zatwierdza człowiek. Nowi subskrybenci zapisują się przez formularz, który potwierdzają e-mailem.",
+    "guide": "Każdy krok: <guide>Newslettery i formularze</guide>."
+  },
+  "outreach": {
+    "title": "Krótka wiadomość do wielu osób",
+    "text": "Na przykład: „W poniedziałek sklep jest zamknięty; nowe menu startuje w piątek.” Wysyłka zbiorcza wysyła jedną krótką wiadomość SMS-em lub e-mailem do listy, dla każdego przetłumaczoną na język z jego rekordu kontaktu, a próbkę w każdym języku czytasz, zanim wyjdzie. Dostaje ją tylko ten, kto zgodził się na wiadomości marketingowe. Gdy agent pisze do każdego osobno, każda wiadomość czeka w skrzynce wychodzącej wraz z uzasadnieniem agenta, aż osoba ją wyśle.",
+    "guide": "Każdy krok: <guide>Kontakt i Skrzynka nadawcza</guide>."
+  },
+  "lists": {
+    "title": "Jedna lista kontaktów",
+    "text": "Przenieś kontakty z arkusza, wklejonego tekstu, odbiorców z Mailchimpa albo swoich kontaktów z LinkedIna. Każdy, kto do ciebie napisze, też zostaje dodany. Listy, zgody i każda rozmowa są w jednym rekordzie w <crm>CRM</crm>, wspólnym ze sprzedażą i obsługą klienta."
+  },
+  "control": {
+    "title": "Nic nie wychodzi nieprzeczytane",
+    "items": [
+      "Każdy post, newsletter i wysyłkę zbiorczą przed wysłaniem zatwierdza człowiek.",
+      "Zanim przeglądarka agenta wejdzie na stronę, której nikt jej nie zlecił, pyta o zgodę.",
+      "Każdy post i każda wiadomość jest na kanale albo w rekordzie kontaktu i każdy z zespołu może ją przeczytać."
+    ]
+  },
+  "start": {
+    "title": "Zacznij od jednego konta",
+    "text": "Zaloguj jedno konto społecznościowe w przeglądarce zespołu, daj jednemu agentowi dostęp do przeglądarki i poproś go o posty na przyszły tydzień. Zobacz, jak używa tego <brewery>browar</brewery>, <restaurant>restauracja</restaurant> albo <shop>sklep</shop>, lub jak na tych samych kontaktach działa <sales>sprzedaż</sales>.",
+    "cta": "Poproś o zaproszenie"
+  },
+  "week": {
+    "title": "Jeden agent marketingowy, jeden przykładowy tydzień",
+    "posts": "Posty",
+    "drafted": "Napisane przez agenta",
+    "approved": "Zatwierdzone przez ciebie",
+    "published": "Opublikowane",
+    "comments": "Komentarze, dzień po dniu",
+    "answered": "Odpowiedział agent",
+    "brought": "Przekazane tobie",
+    "days": [
+      "Pn",
+      "Wt",
+      "Śr",
+      "Czw",
+      "Pt",
+      "Sob",
+      "Nd"
+    ],
+    "note": "Przykład, nie pomiar."
+  }
+}

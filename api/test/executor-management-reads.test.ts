@@ -35,28 +35,34 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   const otherUserId = randomUUID()
   const executorId = randomUUID()
   const ids = Array.from({ length: 8 }, () => randomUUID())
+  // The selected team every listed agent is in.
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor list test' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: anchor.id, name: 'Machine team' } })
     await prisma.user.createMany({ data: [userId, otherUserId].map((id) => ({ id, email: `${id}@example.test`, displayName: id })) })
     await prisma.organizationMember.createMany({ data: [
       { organizationId, userId, role: 'owner' }, { organizationId, userId: otherUserId, role: 'owner' },
     ] })
     await prisma.executor.create({ data: {
-      id: executorId, organizationId, label: 'Private workstation', scopeKind: 'private', pairingOwnerUserId: userId,
+      id: executorId, organizationId,
+      pairingTeamId: teamId, label: 'Private workstation', scopeKind: 'private', pairingOwnerUserId: userId,
       privateAssignments: { create: { principalKind: 'user', userId, role: 'admin' } },
     } })
     const prepared = await prepareExecutorAccessChange(prisma, actor, {
       executorId, change: { kind: 'descriptor_review', revision: 1, status: 'active' },
     })
-    const reviewUrl = `/api/executor-access-changes/${prepared.accessChangeId}`
+    const reviewUrl = `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}`
     const unavailable = await app.inject({ method: 'GET', url: reviewUrl })
     assert.equal(unavailable.statusCode, 200)
     assert.equal(unavailable.json().data.verificationMethod, 'unavailable')
@@ -68,7 +74,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     const names = ['Alpha roster', 'Beta grant', 'Gamma own private', 'Hidden private', 'Add candidate',
       'Hidden candidate', 'System shared', 'Deleted agent']
     await prisma.agent.createMany({ data: ids.map((id, index) => ({
-      id, name: names[index]!, organizationId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
+      id, name: names[index]!, organizationId, teamId, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, index)),
       visibility: index === 2 || index === 3 || index === 5 ? 'private' : 'team',
       ownerUserId: index === 2 ? userId : index === 3 || index === 5 ? otherUserId : null,
       systemManaged: index === 6, deletedAt: index === 7 ? new Date() : null,
@@ -85,17 +91,17 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
       authorizationRevision: 1, updatedByUserId: userId,
     } })
     const first = await listExecutorAgentAccess(prisma, actor, executorId, { limit: 1 })
-    const routed = await app.inject({ method: 'GET', url: `/api/executors/${executorId}/agents?limit=1` })
+    const routed = await app.inject({ method: 'GET', url: `/api/v1/executors/${executorId}/agents?limit=1` })
     assert.equal(routed.statusCode, 200)
     assert.deepEqual(routed.json(), first)
     assert.equal(first.meta.total, 3, 'neither another person’s private agent nor a deleted agent leaks in the count')
     assert.deepEqual(first.data, [{
-      agentId: ids[0], name: names[0], visibility: 'team', assigned: true, allowedOperationKeys: ['file.read'],
+      agentId: ids[0], name: names[0], visibility: 'team', assigned: true, manageDevWork: false, allowedOperationKeys: ['file.read'],
     }])
     assert.ok(first.meta.nextCursor)
     const second = await listExecutorAgentAccess(prisma, actor, executorId, { limit: 1, cursor: first.meta.nextCursor })
     assert.deepEqual(second.data, [{
-      agentId: ids[1], name: names[1], visibility: 'team', assigned: false, allowedOperationKeys: ['file.read'],
+      agentId: ids[1], name: names[1], visibility: 'team', assigned: false, manageDevWork: false, allowedOperationKeys: ['file.read'],
     }])
     assert.ok(second.meta.prevCursor)
     const previous = await listExecutorAgentAccess(prisma, actor, executorId, {
@@ -155,7 +161,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     } })
     const continuations = await prisma.executorContinuation.count({ where: { executorId } })
     const direct = (agentId: string, state: string) => app.inject({ method: 'PUT',
-      url: `/api/executors/${executorId}/agents`, payload: { agentId, state },
+      url: `/api/v1/executors/${executorId}/agents`, payload: { agentId, state },
     })
     assert.equal((await direct(ids[4]!, 'allowed')).statusCode, 200, 'assignment needs no password or review')
     assert.equal(await prisma.executorPrivateAssignment.count({ where: { executorId, agentId: ids[4] } }), 1)
@@ -175,19 +181,21 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   }
 })
 
-dbTest('agent policy and executor access commit together only after a valid continuation', async () => {
+dbTest('agent policy and executor access commit together only after a valid continuation', async (t) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
   const agentId = randomUUID()
   const executorId = randomUUID()
   const secondExecutorId = randomUUID()
+  const teamId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   const prepare = (state: 'allowed' | 'denied') => prepareExecutorAccessChange(prisma, actor, {
@@ -203,20 +211,22 @@ dbTest('agent policy and executor access commit together only after a valid cont
     confirmExecutorAccessChange(prisma, actor, {
       ...prepared, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       if (failAfterPolicy) throw new Error('Downstream access mutation failed')
     })
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Atomic executor access test' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: anchor.id, name: 'Machine team' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Admin' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
     const policyKey = tools.get('file.read')!
     await prisma.agent.create({ data: {
-      id: agentId, name: agentId, organizationId, toolPolicy: { [policyKey]: true },
+      id: agentId, name: agentId, organizationId, teamId, toolPolicy: { [policyKey]: true },
     } })
     await prisma.executor.create({ data: {
-      id: executorId, organizationId, pairingOwnerUserId: userId,
+      id: executorId, organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
       label: 'Shared workstation', scopeKind: 'organization', status: 'online',
     } })
     const descriptor = ExecutorCapabilityDescriptorSchema.parse({
@@ -241,15 +251,19 @@ dbTest('agent policy and executor access commit together only after a valid cont
       if (reason === 'rejected') await prisma.executorContinuation.update({
         where: { id: prepared.accessChangeId }, data: { status: 'rejected' },
       })
-      if (reason === 'expired') await prisma.executorContinuation.update({
-        where: { id: prepared.accessChangeId }, data: { expiresAt: new Date(0) },
-      })
       const before = await snapshot()
-      const response = await app.inject({
-        method: 'POST', url: `/api/executor-access-changes/${prepared.accessChangeId}/confirm`,
-        payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
-      })
-      assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)
+      // The original deadline is immutable; expiry is the clock passing it.
+      if (reason === 'expired') t.mock.timers.enable({ apis: ['Date'], now: prepared.expiresAt.getTime() + 1 })
+      try {
+        const response = await app.inject({
+          method: 'POST', url: `/api/v1/executors/executor-access-changes/${prepared.accessChangeId}/confirm`,
+          payload: { confirmationToken: reason === 'wrong_token' ? 'x'.repeat(43) : prepared.confirmationToken },
+        })
+        assert.ok(response.statusCode >= 400 && response.statusCode < 500, `${reason}: ${response.body}`)
+        if (reason === 'expired') assert.equal(response.json().error.code, 'EXECUTOR_ACCESS_CHANGE_EXPIRED')
+      } finally {
+        if (reason === 'expired') t.mock.timers.reset()
+      }
       assert.deepEqual(await snapshot(), before, `${reason} cannot mutate policy, grants, roster or authorization`)
     }
 
@@ -287,7 +301,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const confirming = confirmExecutorAccessChange(prisma, actor, {
       ...winningConfirm, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       policyApplied.resolve(backend!.pid)
       await completeConfirmation.promise
@@ -331,7 +345,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     // Hold the new grant transaction after its policy write. Removal from the
     // old machine must wait before reading grants elsewhere, then see this grant.
     await prisma.executor.create({ data: {
-      id: secondExecutorId, organizationId, pairingOwnerUserId: userId,
+      id: secondExecutorId, organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
       label: 'Second machine', scopeKind: 'organization', status: 'online',
     } })
     await prisma.executorCapabilityRevision.create({ data: {
@@ -351,7 +365,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     const adding = confirmExecutorAccessChange(prisma, actor, {
       ...addSecond, freshVerificationSatisfied: true,
     }, async (tx, change) => {
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
       markPolicyWritten()
       await mayCommit
     })
@@ -361,7 +375,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     }, async (tx, change) => {
       const [backend] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
       markRemoveStarted(backend!.pid)
-      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId })
+      await applyExecutorAgentPolicyChange(tx, { ...change, organizationId, actorUserId: userId, actorTeamId: teamId })
     })
     try {
       const pid = await removeStarted

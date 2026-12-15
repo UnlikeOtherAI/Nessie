@@ -1,22 +1,18 @@
-import { Prisma } from '@prisma/client'
+import { reconcileParkedCardBestEffort } from '@nessie/worker/parked-card'
+import { resolveHumanMessageMentions } from './message-human-mentions.js'
+import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   notificationPreview,
-  resolveMessageMentions,
-  type ReplyRootMetadata,
 } from '@nessie/runtime'
-import { claimMessageEmbeddingInTransaction } from '@nessie/db'
+import { projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
-  type AgentMention,
   type AuthorizedActionContext,
-  type MessageEmbedOrigin,
 } from '@nessie/schemas'
 import {
   enqueueTicketWorkThreadMessage,
@@ -25,11 +21,31 @@ import {
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
-import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
-import { listAnnouncementRecipients, persistAnnouncementAudience } from './announcement-audience.js'
-import { findPendingAgentInvites, resolveAgentMentionsForSend,
-  type ChannelAgent } from './message-agent-mentions.js'
+import {
+  assertCommsActivityPost, canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert,
+} from './channel-posting-policy.js'
+import {
+  announcementAudienceProjectSelect,
+  prepareAnnouncementAudience,
+  persistAnnouncementAudience,
+} from './announcement-audience.js'
+import {
+  findPendingAgentInvites,
+  replayMessageWithoutPendingAgentInvitesIfUnaddressed,
+  replayMessageWithPendingAgentInvites,
+  resolveAgentMentionsForSend,
+} from './message-agent-mentions.js'
+import { answerWaitingCardInChat, prepareWaitingCardChatAnswer, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
+import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
+import { replayMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
+import { linkMessageAttachments } from './message-attachment-link.js'
+import { enqueueMessageAgentWake } from './message-agent-wake.js'
+import { claimSentMessageEmbedding } from './message-embedding.js'
+import { recordThoughtSteerChatSend } from './run-steering-inputs.js'
+export { messageEmbeddingForSender } from './message-embedding.js'
+export type { MessageEmbeddingRequest } from './message-embedding.js'
+export type { CreateThreadMessageResult } from './message-create-contract.js'
 
 // ─── Message creation: a person's send ─────────────────────────────────────
 //
@@ -42,68 +58,6 @@ import { enqueuePushDispatch } from '../queue/pgqueue.js'
 // Placeholder body for the "Also send to #channel" copy of an attachment-only
 // reply (the copy never carries the attachments themselves).
 const ATTACHMENT_ONLY_BROADCAST_CONTENT = 'Shared an attachment'
-
-// The message a previous attempt with this idempotency key created, if any.
-const findMessageByClientKey = async (
-  prisma: PrismaClient,
-  threadId: string,
-  clientMessageId: string,
-): Promise<MessageWithReactions | null> =>
-  prisma.message.findFirst({
-    where: { threadId, clientMessageId },
-    include: messageInclude,
-  })
-
-// Two attempts of the same send can race past the pre-check; the unique index
-// `(thread_id, client_message_id)` then rejects the loser, and the losing
-// attempt replays the winner's row rather than surfacing a conflict a person
-// would read as "your message failed".
-const isDuplicateClientKey = (error: unknown): boolean =>
-  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-
-export type CreateThreadMessageResult =
-  | {
-      // The exact message this thread already holds for the caller's
-      // idempotency key. A retried send lands here instead of creating a
-      // second copy; the route replays the original response shape.
-      kind: 'replayed'
-      message: MessageWithReactions
-    }
-  | {
-      kind: 'created'
-      message: MessageWithReactions
-      channelAgents: ChannelAgent[]
-      // Direct @mentions (excluding the author) that received a durable alert.
-      alertedUserIds: string[]
-      // Agents @mentioned in the message that are not members of the channel.
-      // They are NOT dispatched; the client offers to invite them.
-      pendingAgentInvites: { id: string; name: string }[]
-      // Structured agent mentions retained from the validated message.
-      agentMentions?: AgentMention[]
-      // Set when the message is a reply: the root id plus its post-bookkeeping
-      // metadata, so the route can publish `message.reply.meta` without a
-      // re-read.
-      replyRoot?: { rootMessageId: string; metadata: ReplyRootMetadata }
-      // Slack-parity "Also send to #channel": the top-level copy of a reply.
-      broadcastMessage?: MessageWithReactions
-      // Set only when this message named its conversation (the first top-level
-      // user message in an agent thread still carrying the default title), so
-      // the client can show the new name without a re-read. Additive: absent on
-      // every other send.
-      conversationTitle?: string
-    }
-  | {
-      kind: 'thread_not_found'
-    }
-  | {
-      // rootMessageId did not reference a top-level message in this thread.
-      kind: 'invalid_root'
-    }
-  | {
-      // A mention was not an agent identity the sender may address here.
-      // Never treat client-provided ids as an authority.
-      kind: 'invalid_agent_mention'
-    }
 
 /**
  * Who a conversation's short title is made for: the person sending, with the
@@ -120,88 +74,20 @@ const conversationTitleOrigin = (
     : undefined
 }
 
-/** The embedding claim a send makes, when the deployment embeds at all. */
-export type MessageEmbeddingRequest = { model: string; origin?: MessageEmbedOrigin }
-
-/**
- * A person's send claims its own embedding while their session exists. The
- * sweep that would otherwise claim it has no session, and a signing deployment
- * refuses an embed without the sender's UOA identity.
- */
-export const messageEmbeddingForSender = (
-  sharedModelClient: { embeddingModel: string } | null | undefined,
-  actorContext: AuthorizedActionContext,
-): MessageEmbeddingRequest | undefined => {
-  if (!sharedModelClient) return undefined
-  const uoaIdentity = actorContext.actionContext.uoaIdentity
-  return {
-    model: sharedModelClient.embeddingModel,
-    ...(uoaIdentity && actorContext.actor.actorType === 'user'
-      ? { origin: { userId: actorContext.actor.actorId, uoaIdentity } }
-      : {}),
-  }
-}
-
-const claimSentMessageEmbedding = async (
-  tx: Prisma.TransactionClient,
-  embedding: MessageEmbeddingRequest | undefined,
-  message: { content: string; id: string },
-  organizationId: string,
-): Promise<void> => {
-  if (!embedding) return
-  await claimMessageEmbeddingInTransaction(tx, {
-    content: message.content,
-    embeddingModel: embedding.model,
-    id: message.id,
-    organizationId,
-    ...(embedding.origin ? { origin: embedding.origin } : {}),
-  })
-}
-
 export const createThreadMessage = async (
   prisma: PrismaClient,
-  input: {
-    content: string
-    threadId: string
-    userId: string
-    rootMessageId?: string
-    alsoSendToChannel?: boolean
-    requiresConfirmation?: boolean
-    agentMentions?: AgentMention[]
-    /**
-     * Set only by a route whose request is a signed-in person's composer send
-     * (`POST /api/threads/:threadId/messages` and a conversation's opening
-     * line). Stamped as `metadata.authorship`, the allowlist marker an
-     * executor conversation lease carries on; a voice hand-off is written by
-     * the voice model's tool call and leaves it unset.
-     */
-    authorship?: typeof PERSON_MESSAGE_AUTHORSHIP
-    actorContext?: AuthorizedActionContext
-    /**
-     * Set only by the message route, for a person who can edit the board
-     * writing in a ticket's work thread: stamped as `metadata.ticketWorkSteer`,
-     * the mark a `ticket.work` run's conversation admits a person's words by,
-     * with the `ticket-work.thread-message` job enqueued in the same
-     * transaction (docs/standards/ticket-work.md → "The work thread").
-     */
-    ticketWorkSteer?: true
-    clientMessageId?: string
-    embedding?: MessageEmbeddingRequest
-  },
+  input: CreateThreadMessageInput,
 ): Promise<CreateThreadMessageResult> => {
   // Idempotent send: the same key in the same thread is the same message. The
   // pre-check answers the common retry without a write; the unique index
   // `(thread_id, client_message_id)` is what makes two simultaneous attempts
   // resolve to one row, and the catch below turns that race into a replay.
-  if (input.clientMessageId) {
-    const existing = await findMessageByClientKey(
-      prisma,
-      input.threadId,
-      input.clientMessageId,
-    )
-    if (existing) {
-      return { kind: 'replayed', message: existing }
-    }
+  const existingMessage = input.clientMessageId
+    ? await replayMessageByClientKey(prisma, input)
+    : null
+  if (existingMessage) {
+    const replay = replayMessageWithoutPendingAgentInvitesIfUnaddressed(existingMessage)
+    if (replay) return replay
   }
 
   const thread = await prisma.thread.findUnique({
@@ -232,8 +118,8 @@ export const createThreadMessage = async (
           organizationId: true,
           teamId: true,
           organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true } },
-          project: { select: { channelRoot: true } },
+          team: { select: { externalTeamId: true, organizationWide: true } },
+          project: announcementAudienceProjectSelect,
           adminOnlyPosting: true,
           mandatoryAnnouncements: true,
           systemChannelType: true,
@@ -249,9 +135,19 @@ export const createThreadMessage = async (
     },
   })
 
-  if (!thread) {
-    return { kind: 'thread_not_found' }
+  if (existingMessage) {
+    return replayMessageWithPendingAgentInvites(prisma, {
+      channel: thread?.channel, message: existingMessage,
+      teamId: selectedTeamIdOf(input.actorContext?.tenant), userId: input.userId,
+    })
   }
+  if (!thread) return { kind: 'thread_not_found' }
+  if (input.directTextRecipientId && (thread.agentId || thread.channel.agentBindings.length
+    || thread.channel.type !== 'dm' || thread.channel.members.length !== 2
+    || !thread.channel.members.some(member => member.user.id === input.directTextRecipientId))) {
+    throw new ChannelPostForbiddenError('The direct conversation has changed.')
+  }
+  await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
   )
@@ -265,51 +161,71 @@ export const createThreadMessage = async (
     (thread.channel.mandatoryAnnouncements && isVerifiedAdmin && input.authorship === PERSON_MESSAGE_AUTHORSHIP)
     || input.requiresConfirmation,
   )
-  const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
-    : []
+  const announcementAudience = isAnnouncement && input.actorContext
+    ? await prepareAnnouncementAudience(prisma, thread.channel, input.actorContext, input.userId)
+    : { recipients: [] }
+  const announcementRecipients = announcementAudience.recipients
 
+  // An agent summoned by name comes from the team the sender stands in, whose
+  // rooms are the only ones they reach (docs/standards/team-model.md).
+  const mentionTeamId = selectedTeamIdOf(input.actorContext?.tenant)
+  const ticketReference = await input.admitTicketReference?.()
+  if (ticketReference && !input.rootMessageId) return { kind: 'invalid_root' }
+  const target = ticketReference?.target
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
-    content: input.content,
+    teamId: mentionTeamId,
     userId: input.userId,
-    agentMentions: input.agentMentions,
+    agentMentions: target ? [target] : input.agentMentions,
   })
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
-  const { agentMentions, channelAgents: resolvedChannelAgents,
-    mentionedAgentIds } = resolvedAgentMentions
+  const { agentMentions, ordinaryMentionIds } = resolvedAgentMentions
+  const resolvedChannelAgents = target
+    ? resolvedAgentMentions.channelAgents.filter(agent =>
+      agent.id === target.agentId && agent.principalUserId === target.principalUserId)
+    : resolvedAgentMentions.channelAgents
+  if (target && resolvedChannelAgents.length !== 1) {
+    return { kind: 'invalid_agent_mention' }
+  }
 
-  // Resolve human + broadcast mentions on the inbound content. Agent mentions
-  // are resolved below for engagement; here we record every mention class on
-  // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
-  // when the channel is open. A non-member of a private or protected channel is
-  // never a candidate, so a send that did not invite them writes no alert, no
-  // follow and no mention push for them.
-  const openMentionCandidates = input.content.includes('@')
-    ? await listOpenChannelMentionCandidates(prisma, thread.channel)
-    : []
-  const mentions = resolveMessageMentions(input.content, {
-    members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
-      openMentionCandidates,
-    ),
+  if (input.admitInvestigation && (resolvedChannelAgents.length === 0 || agentMentions.some(mention =>
+    !resolvedChannelAgents.some(agent => agent.id === mention.agentId
+      && agent.principalUserId === mention.principalUserId)))) {
+    return { kind: 'invalid_agent_mention' }
+  }
+
+  const mentions = await resolveHumanMessageMentions(prisma, {
+    channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    channelMentionUserIds: input.directTextRecipientId ? [input.directTextRecipientId] : input.channelMentionUserIds,
+    identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
   const mergedMentions = {
     ...mentions,
-    agentIds: mentionedAgentIds,
+    agentIds: ordinaryMentionIds,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
   }
   // Built here from server-resolved facts only; no client metadata reaches a
   // row, so `authorship` cannot arrive from a request body.
   const authorship = input.authorship === PERSON_MESSAGE_AUTHORSHIP ? { authorship: input.authorship } : {}
+  const investigation = await input.admitInvestigation?.()
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(investigation ? { investigation } : {}),
+    ...(ticketReference ? { ticketReference: ticketReference.intent } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
+      ? { wireframeContext: input.wireframeContext } : {}),
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
+    ...(input.mailSurfaceDoorway ? { mailSurfaceDoorway: input.mailSurfaceDoorway } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
+      ? { explicitGoalIntent: true } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.kelpieDeviceId
+      ? { kelpieDeviceId: input.kelpieDeviceId } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.nativeBrowserClientId
+      ? { nativeBrowserClientId: input.nativeBrowserClientId } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.nativeBrowserInstallationId
+      ? { nativeBrowserInstallationId: input.nativeBrowserInstallationId } : {}),
     ...(input.ticketWorkSteer ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
   } as Prisma.InputJsonValue
 
@@ -321,10 +237,12 @@ export const createThreadMessage = async (
   }
 
   let message: MessageWithReactions
+  let linkedAttachmentCount = 0
   let alertedUserIds: string[] = []
   let broadcastMessage: MessageWithReactions | undefined
   let conversationTitle: string | undefined
-  let replyRoot: { rootMessageId: string; metadata: ReplyRootMetadata } | undefined
+  let answeredCard: ChatAnsweredCard | undefined
+  let replyRoot: Extract<CreateThreadMessageResult, { kind: 'created' }>['replyRoot']
 
   if (input.rootMessageId) {
     const rootMessageId = input.rootMessageId
@@ -390,13 +308,21 @@ export const createThreadMessage = async (
               mentions: mergedMentions,
               replyBroadcast: { rootMessageId },
               ...authorship,
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
+      ? { wireframeContext: input.wireframeContext } : {}),
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
+    ...(input.mailSurfaceDoorway ? { mailSurfaceDoorway: input.mailSurfaceDoorway } : {}),
             } as Prisma.InputJsonValue,
           },
           include: messageInclude,
         })
         : undefined
+      const linkedAttachmentCount = await linkMessageAttachments(tx, { attachmentIds: input.attachmentIds,
+        organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
+      await projectCreatedMessageTicketLinks(tx, { id: created.id, metadata: messageMetadata })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
+      await recordThoughtSteerChatSend(tx, created)
       if (broadcast) {
         await claimSentMessageEmbedding(tx, input.embedding, broadcast, thread.channel.organizationId)
       }
@@ -418,7 +344,7 @@ export const createThreadMessage = async (
         rootMessageId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -438,7 +364,11 @@ export const createThreadMessage = async (
         contentSnippet: notificationPreview(created.content, 140),
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
+      await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
+        agentMentions, channelId: thread.channel.id,
+        selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
+        linkedAttachmentCount,
         alertedUserIds: alerted,
         broadcast,
         kind: 'created' as const,
@@ -447,7 +377,7 @@ export const createThreadMessage = async (
       }
     }).catch(async (error: unknown) => {
       if (input.clientMessageId && isDuplicateClientKey(error)) {
-        const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
+        const won = await replayMessageByClientKey(prisma, input)
         if (won) return { kind: 'raced' as const, message: won }
       }
       throw error
@@ -456,13 +386,17 @@ export const createThreadMessage = async (
       return { kind: 'invalid_root' }
     }
     if (txResult.kind === 'raced') {
-      return { kind: 'replayed', message: txResult.message }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.message, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
+    linkedAttachmentCount = txResult.linkedAttachmentCount
     alertedUserIds = txResult.alertedUserIds
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
+    const candidate = await prepareWaitingCardChatAnswer(prisma, input, thread.channel, resolvedChannelAgents)
     // Top-level posts atomically establish a follow and durable mention alerts.
     const txResult = await prisma.$transaction(async (tx) => {
       const channelPolicy = await prepareChannelMessageInsert(tx, {
@@ -488,8 +422,12 @@ export const createThreadMessage = async (
         },
         include: messageInclude,
       })
+      const linkedAttachmentCount = await linkMessageAttachments(tx, { attachmentIds: input.attachmentIds,
+        organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
+      await projectCreatedMessageTicketLinks(tx, { id: created.id, metadata: messageMetadata })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
+      await recordThoughtSteerChatSend(tx, created)
       await followReplyThread(tx, {
         rootMessageId: created.id,
         // A direct mention is an explicit invitation into this reply
@@ -503,7 +441,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -530,21 +468,30 @@ export const createThreadMessage = async (
         messageId: created.id,
         organizationId: thread.channel.organizationId,
         origin: conversationTitleOrigin(input.actorContext),
+        requestingUserId: input.userId,
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })
+      const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
+      await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
+        agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered),
+        selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
         message: created,
+        linkedAttachmentCount,
         alertedUserIds: alerted,
+        answered,
         conversationTitle: namedTitle,
         raced: null,
       }
     }).catch(async (error: unknown) => {
       if (input.clientMessageId && isDuplicateClientKey(error)) {
-        const won = await findMessageByClientKey(prisma, input.threadId, input.clientMessageId)
+        const won = await replayMessageByClientKey(prisma, input)
         if (won) {
           return {
+            linkedAttachmentCount: 0,
             alertedUserIds: [] as string[],
+            answered: null,
             conversationTitle: undefined,
             message: won,
             raced: won,
@@ -554,23 +501,29 @@ export const createThreadMessage = async (
       throw error
     })
     if (txResult.raced) {
-      return { kind: 'replayed', message: txResult.raced }
+      return replayMessageWithPendingAgentInvites(prisma, {
+        channel: thread.channel, message: txResult.raced, teamId: mentionTeamId, userId: input.userId,
+      })
     }
     message = txResult.message
+    linkedAttachmentCount = txResult.linkedAttachmentCount
     alertedUserIds = txResult.alertedUserIds
     conversationTitle = txResult.conversationTitle
+    answeredCard = txResult.answered ?? undefined
+    // Parking can commit between the initial card read and the message claim. Both sides
+    // reconcile the same durable answer so whichever commits last can wake the run.
+    if (answeredCard && candidate?.waitingForPark) {
+      await reconcileParkedCardBestEffort(prisma, answeredCard.id, input.humanAuthority)
+    }
   }
 
-  const pendingAgentInvites = await findPendingAgentInvites(prisma, {
-    channel: thread.channel,
-    content: input.content,
-    userId: input.userId,
-    resolved: resolvedAgentMentions,
-  })
+  const pendingAgentInvites = ticketReference || input.directTextRecipientId
+    ? [] : findPendingAgentInvites(resolvedAgentMentions)
 
   return {
     kind: 'created',
     message,
+    linkedAttachmentCount,
     channelAgents: resolvedChannelAgents,
     alertedUserIds,
     pendingAgentInvites,
@@ -578,5 +531,6 @@ export const createThreadMessage = async (
     ...(replyRoot ? { replyRoot } : {}),
     ...(broadcastMessage ? { broadcastMessage } : {}),
     ...(conversationTitle ? { conversationTitle } : {}),
+    ...(answeredCard ? { answeredCard } : {}),
   }
 }

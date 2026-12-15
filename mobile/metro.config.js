@@ -1,3 +1,4 @@
-const { getDefaultConfig } = require('expo/metro-config')
+const { getSentryExpoConfig } = require('@sentry/react-native/metro')
 
-module.exports = getDefaultConfig(__dirname)
+const withDictation = require('./metro-dictation')
+module.exports = withDictation(getSentryExpoConfig(__dirname))

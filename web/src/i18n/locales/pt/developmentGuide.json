@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": "O trabalho de software no Nessie é executado nos computadores que você conecta. Um agente ao qual você atribui a função de CTO pode organizar tickets em um quadro de projeto, assumir trabalhos atribuídos e iniciar um assistente de programação em um computador que ele possa usar. Abra uma sessão relatada pelo navegador ou telefone para acompanhar o trabalho e responder a solicitações que você tem permissão para tratar."
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "<strong>O agente CTO:</strong> abra-o em <strong>Agentes</strong>, ou fale com ele num canal do projeto em que esteja.",
+      "<strong>Fluxos de trabalho de tickets:</strong> abra o quadro do projeto e depois <strong>Configurar → Definições do quadro… → Configurar com o Gestor de Projetos</strong>.",
+      "<strong>Tickets em desenvolvimento:</strong> abra <strong>Dev</strong> na barra lateral principal. <strong>Work</strong> (Trabalho) lista-os, e a página de cada ticket lista as suas sessões de programação. <dev>Dev</dev> explica.",
+      "<strong>Inicie uma sessão de programação você mesmo:</strong> abra <strong>Dev → Machines</strong> (Máquinas), escolha o seu computador e carregue em <strong>New session</strong> (Nova sessão). Esta ação é para a pessoa que ligou o computador.",
+      "<strong>Quem pode usar um computador:</strong> <strong>Admin › Computadores</strong> → o computador → <strong>Agentes</strong> e <strong>Pessoas</strong>. Um projeto lista os seus computadores em <strong>Definições › Computadores</strong>."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Instale o <strong>Nessie Computer</strong> no Mac, PC ou máquina Linux onde o trabalho deve correr, e ligue-o à sua equipa. O <setup>guia de configuração</setup> percorre o processo.",
+      "Instale e inicie sessão nos assistentes de programação que quer que os agentes usem — Claude Code, Codex ou qualquer outra ferramenta de linha de comandos — nesse computador, na mesma conta com que o Nessie Computer é executado. Em macOS e Linux, as sessões de terminal também precisam do tmux.",
+      "No Nessie Computer desse computador, abra <strong>Acesso</strong> e acrescente a pasta do projeto em <strong>Pastas</strong>. O Claude Code, o Codex e o T3 Code podem executar-se de imediato; qualquer outro programa pergunta-lhe primeiro, no computador.",
+      "Tenha um projeto com um quadro para o trabalho. Qualquer membro do projeto pode alterar as definições do quadro.",
+      "Ao configurar as sessões de programação, omita o número de sessões se não quiser impor um limite. As configurações anteriores mantêm o número aprovado até serem aplicadas novamente. Um turno de programação nunca é interrompido pela sua duração nem pelo que gasta."
+    ]
+  },
+  "repositories": {
+    "title": "Use um repositório Git",
+    "checkout": "Clone o repositório no computador onde o assistente de programação será executado. No Nessie Computer, abra <strong>Acesso → Pastas</strong> e adicione o checkout ou uma pasta que o contenha. Se a tarefa envolver enviar uma branch ou abrir uma pull request, verifique se a conta do computador pode usar o remoto Git e se a conta do GitHub tem o acesso necessário ao repositório.",
+    "issues": "Para trazer issues do GitHub para um quadro do Nessie, conecte o repositório em <strong>Configurações do quadro… → Fontes conectadas</strong>. Escolha <strong>Somente leitura</strong> para acompanhar issues ou <strong>Leitura e gravação</strong> para enviar alterações compatíveis de volta. <boardSources>Conecte o GitHub a um quadro</boardSources> explica a configuração da conta e as permissões."
+  },
+  "cto": {
+    "title": "Configurar o agente CTO",
+    "intro": "O CTO é um agente normal do Nessie que você cria e nomeia; o Nessie não instala um por si. Dê-lhe a função por palavras simples e ele planeia consigo, escreve tickets e faz o trabalho de programação.",
+    "steps": [
+      "Abra <strong>Agentes</strong>, escolha <strong>Novo agente</strong> e descreva a função ao <strong>Designer de Agentes</strong> — por exemplo, «Um CTO que transforma os nossos planos em tickets no quadro do Site e os constrói no nosso Mac de compilação».",
+      "Acrescente o agente ao canal do projeto, para que possa ler o quadro e falar com a equipa aí.",
+      "Na página do computador, abra <strong>Agents</strong> (Agentes) e ative o CTO. Para que ele também possa pausar e retomar todo o trabalho nesse computador, ative <strong>May pause all work</strong> (Pode pausar todo o trabalho) ao lado dele. As alterações são guardadas de imediato.",
+      "Peça-lhe um plano na sua conversa ou no canal do projeto. Pode criar tickets, escrever as suas descrições e listas de verificação, etiquetá-los e colocá-los na coluna certa."
+    ],
+    "operator": "Para que o CTO também configure consigo projetos, quadros, colunas, etiquetas e fluxos de trabalho de tickets, um proprietário ou administrador da organização pode dar-lhe a permissão de <strong>operador de projeto</strong> — peça ao Designer de Agentes ou ao seu Assistente Pessoal. Passa então a agir com exatamente os direitos da pessoa que lhe fala, apenas num canal de projeto em que esteja, e nunca no seu próprio calendário ou no trabalho de tickets. Não pode alterar quem está num projeto nem quem pode usar um computador."
+  },
+  "tickets": {
+    "title": "Enviar tickets para um computador",
+    "intro": "Um fluxo de trabalho de tickets diz ao agente que tickets trabalhar, como os trabalhar e quando parar. O Gestor de Projetos configura-o consigo.",
+    "steps": [
+      "Abra o quadro, depois <strong>Configurar → Definições do quadro…</strong>, e carregue em <strong>Configurar com o Gestor de Projetos</strong>.",
+      "Diga ao Gestor de Projetos o que deve acontecer — por exemplo, «Quando um ticket é atribuído ao CTO, construa-o num computador, abra um pedido de integração e mova o ticket para Revisão». Ele configura o fluxo de trabalho e lho repete.",
+      "Atribua um ticket ao CTO, ou mova-o para uma coluna de onde o fluxo de trabalho o pega. O trabalho começa aí: a coluna mostra <strong>Fluxo de trabalho do agente: CTO</strong>, e o ticket mostra o agente, o seu estado e quando começou.",
+      "Acompanhe o ticket em <strong>Dev → Work</strong>. A página dele lista cada sessão de programação que o trabalha e onde pode ser executado."
+    ],
+    "rules": "Um novo trabalho só começa quando uma pessoa atribui um ticket ou o move para uma coluna de início. Os tickets que um agente cria ou move por si próprio não iniciam trabalho, por isso um plano que o CTO escreve aguarda por si. Mover o ticket para Concluído — ou para a coluna final que o fluxo de trabalho indica — termina o trabalho. Também pode configurar um fluxo de trabalho a partir da página do agente: <strong>Agendamento → Novo gatilho → Alteração de ticket</strong>.",
+    "computers": "Para executar um ticket numa máquina específica, escolha-a em <strong>Where it runs</strong> (Onde é executado) na página do ticket no Dev, ou exija aí uma plataforma; <dev>Dev</dev> explica. Indique o checkout no ticket ou na conversa com o CTO e confirme que essa máquina o tem nas pastas permitidas. O agente só inicia trabalho numa máquina que o possa receber agora. Se a máquina escolhida estiver offline ou cheia, o ticket espera por ela.",
+    "choice": "O próprio agente escolhe o agente de programação: Claude Code ou Codex, entre os que o computador oferece, o que melhor se adequar ao trabalho. Se um estiver com a sessão terminada, com falhas ou bloqueado, muda para o outro sem perguntar. Também escolhe o modelo e o esforço de raciocínio entre os que o proprietário do computador permite. Esta escolha exige a versão mais recente do Nessie Computer; as versões anteriores usam o modelo definido no computador.",
+    "review": "Quando o pull request estiver aberto, o agente pode iniciar uma segunda sessão para o rever, de preferência com o outro agente de programação ou com outro modelo. Os problemas reais voltam para a primeira sessão. Ligue o repositório GitHub ao projeto e inclua a ligação exata do ticket na descrição do pull request. O agente autoriza a integração da revisão analisada em main. Depois de o GitHub confirmar a integração, o agente decide quando concluir o pedido e avisar quem o fez. Se for preciso aguardar ou houver observações por resolver, o pedido continua em revisão. Indique o revisor em AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Para suspender a entrega, adicione o comentário «Hold merge» ao pedido. Uma vez ativadas num ticket, as verificações mantêm-se mesmo que o AGENTS.md mude. Nos outros tickets, quem pediu a suspensão pode levantá-la com o comentário «Release merge hold».",
+    "missing": "Se nenhum dos computadores que o agente pode usar estiver online e confirmado pelo proprietário, ou se o computador do ticket não lhe oferecer sessões de programação, o agente indica no ticket o que falta e tenta de novo dentro de uma hora."
+  },
+  "dev": {
+    "title": "Encontre uma sessão e veja seus resultados",
+    "intro": "Em <strong>Administração → Computadores</strong>, abra <strong>Sessões de computador</strong> para consultar vários computadores ou escolha um computador e abra a aba <strong>Sessões</strong>. Abra sua própria sessão ou uma compartilhada com você para ler as mensagens e os resultados de ferramentas relatados, ou veja a tela ao vivo de uma sessão de terminal.",
+    "first": "No <strong>Dev</strong>, <strong>Work</strong> lista os tickets que os agentes estão a desenvolver; abra um para ver as suas sessões. As sessões iniciadas sem ticket estão em <strong>All coding sessions</strong> (Todas as sessões de programação) em Work, e as de uma máquina estão no separador <strong>Computer sessions</strong> (Sessões de computadores) dela, em <strong>Machines</strong>. <dev>Dev</dev> descreve cada página.",
+    "grouping": "No menu do Dev, <strong>Needs you</strong> (Precisa de si) lista os tickets à espera da sua resposta. Seguem-se as sessões de programação nos seus computadores; <strong>Working</strong> (Em curso) mostra as que estão a correr ou à espera de uma resposta. Expanda <strong>Settled</strong> (Em repouso) para voltar a uma sessão anterior.",
+    "sections": "Use <strong>Todas</strong> para ver sessões relatadas por origem ou selecione <strong>Codex</strong> ou <strong>Claude</strong> para restringir a lista. Use <strong>Carregar mais sessões</strong> se aparecer. Conversas mais antigas podem estar ausentes se o computador ainda não as tiver relatado.",
+    "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas.",
+    "transcript": "Abra uma sessão do Nessie Computer em <strong>Dev</strong> na web ou no iPhone. Os computadores atualizados mostram mensagens, atividade das ferramentas e alterações nos ficheiros em tempo real. O Nessie guarda os eventos comunicados durante 30 dias. Quem ligou o computador pode enviar outra mensagem ou interromper o turno. As pessoas com acesso partilhado podem acompanhar a sessão. Uma sessão do T3 Code é só de leitura no Dev; responda-lhe no T3 Code."
+  },
+  "start": {
+    "title": "Iniciar você mesmo uma sessão de Codex",
+    "intro": "Pode iniciar uma sessão de programação num computador que tenha ligado. O seu Assistente pessoal envia o pedido de início para esse computador.",
+    "steps": [
+      "Abra <strong>Dev → Machines</strong> e escolha a máquina com o checkout.",
+      "Carregue em <strong>Nova sessão</strong> no topo da página.",
+      "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso.",
+      "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>.",
+      "Descreva a tarefa em <strong>O que deve o Codex fazer?</strong> e carregue em <strong>Iniciar</strong>.",
+      "A janela mostra <strong>A iniciar o Codex em …</strong> e depois abre a sessão. Envie seguimentos, carregue em <strong>Interromper</strong> para parar uma intervenção, e em <strong>Fechar</strong> para terminar, como em qualquer sessão."
+    ],
+    "assistant": "Escolha o modelo do Assistente pessoal em <strong>Configurações → Modelo</strong> dele. Se esse modelo for executado em um host local, verifique se o host está online. A caixa de diálogo de início usa o Codex no computador selecionado. Se o início precisar de aprovação ou o Nessie não puder dizer se o Codex foi iniciado, selecione <strong>Abrir a conversa</strong> e confira a resposta do assistente antes de iniciar novamente.",
+    "before": "Permita o uso do seu Assistente pessoal no computador em <strong>Agentes</strong>. Se <strong>Nova sessão</strong> estiver indisponível, siga a mensagem na página do computador. Coloque um computador offline novamente online, retome um computador pausado no Nessie Computer ou adicione uma pasta permitida se ela estiver ausente. Se a solicitação de início não tiver chegado ao Nessie e a caixa de diálogo oferecer <strong>Tentar novamente</strong>, use-a para repetir a mesma solicitação. Se o computador não conseguir abrir a pasta, corrija a subpasta ou escolha outra pasta e inicie a sessão novamente."
+  },
+  "answer": {
+    "title": "Responda ao que uma sessão pede",
+    "intro": "Os assistentes de programação param para perguntar antes de executar um comando, alterar ficheiros, usar uma ferramenta, precisar de uma resposta ou de uma chave. Cada pergunta é um cartão no fim da conversa da sessão. Se o proprietário do computador ativar ticketQuestions, o agente do ticket pode responder a perguntas técnicas na sua própria sessão de programação. Os pedidos de permissões e de dados secretos continuam a ser enviados ao proprietário.",
+    "steps": [
+      "Abra a sessão marcada como <strong>Precisa de aprovação</strong>, <strong>Tem uma pergunta</strong> ou <strong>Solicita um segredo</strong>.",
+      "Leia o cartão: o comando exato e a pasta, os ficheiros com <strong>Mostrar as alterações</strong>, ou a pergunta.",
+      "Carregue num dos botões que o assistente oferece. O cartão indica quando o computador aceitou a sua resposta.",
+      "Para orientar em vez disso, escreva no campo de mensagem e carregue em <strong>Enviar</strong>. Enquanto uma aprovação aguarda, o botão diz <strong>Recusar e enviar</strong>: recusa o pedido e entrega a sua mensagem ao assistente como próxima instrução."
+    ],
+    "headers": {
+      "asks": "Quando pede para",
+      "answer": "Pode"
+    },
+    "rows": [
+      {
+        "asks": "Executar um comando",
+        "answer": "<strong>Aprovar</strong>, <strong>Aprovar para esta sessão</strong>, <strong>Recusar</strong> ou <strong>Parar a intervenção</strong>"
+      },
+      {
+        "asks": "Alterar ficheiros",
+        "answer": "Verificá-los com <strong>Mostrar as alterações</strong>, e depois responder como para um comando"
+      },
+      {
+        "asks": "Usar uma ferramenta",
+        "answer": "<strong>Permitir</strong>, <strong>Permitir para esta sessão</strong> ou <strong>Recusar</strong>"
+      },
+      {
+        "asks": "Responder a perguntas",
+        "answer": "Escolher ou escrever uma resposta, navegar com <strong>Anterior</strong> e <strong>Seguinte</strong>, e depois <strong>Enviar</strong>"
+      },
+      {
+        "asks": "Ter um segredo, como uma chave de API",
+        "answer": "Colá-lo no seu próprio campo e guardá-lo. Segue diretamente para o computador, nunca aparece na conversa, e o Nessie não o guarda"
+      }
+    ],
+    "alerts": "Fica a saber quando está noutro lado: um aviso com <strong>Abrir sessão</strong> enquanto o Nessie está aberto, e uma entrada no seu sino quando uma sessão do seu computador espera por si, termina uma intervenção, falha ou fecha. <strong>Definições › Notificações › Sessões de programação</strong> ativa ou desativa as notificações push nos seus dispositivos."
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "headers": {
+      "word": "No ecrã",
+      "meaning": "O que significa"
+    },
+    "rows": [
+      {
+        "word": "Precisa de si",
+        "meaning": "A sessão aguarda a sua resposta ou a sua próxima mensagem."
+      },
+      {
+        "word": "A executar",
+        "meaning": "A iniciar ou a trabalhar. Não tem nada a fazer."
+      },
+      {
+        "word": "Inativa",
+        "meaning": "Uma conversa guardada cujo estado em direto o computador não consegue ver, muitas vezes uma iniciada fora do Nessie."
+      },
+      {
+        "word": "Terminada",
+        "meaning": "Interrompida, falhada ou fechada."
+      },
+      {
+        "word": "A aguardar aprovação no Codex",
+        "meaning": "A pergunta pertence à janela do próprio programa nesse computador. Responda-lhe aí."
+      },
+      {
+        "word": "iniciada fora do Nessie",
+        "meaning": "Você ou outra pessoa iniciou esta sessão no próprio computador."
+      },
+      {
+        "word": "Só de leitura",
+        "meaning": "A sessão está partilhada consigo. Apenas a pessoa que ligou o computador pode responder ou enviar dados."
+      },
+      {
+        "word": "Em pausa no computador",
+        "meaning": "O seu proprietário pô-la em pausa no Nessie Computer. O trabalho aguarda até ele a retomar aí."
+      },
+      {
+        "word": "Desligado",
+        "meaning": "Em pausa no Nessie. Os agentes não o podem usar até alguém o voltar a ligar."
+      },
+      {
+        "word": "Sem resposta",
+        "meaning": "O computador está em suspensão ou o Nessie Computer não está a correr. As respostas aguardam até voltar a ligar-se."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Sessões do Claude Code e do Codex já no seu computador",
+    "text": "Quando um computador conectado relatar uma conversa do Claude Code ou do Codex que você iniciou nele, procure-a nas <strong>Sessões</strong> desse computador. O Nessie a marca como <strong>iniciada fora do Nessie</strong>. Ela pode aparecer como inativa quando o computador não consegue dizer se o assistente está trabalhando.",
+    "switch": "O interruptor está no computador: no Nessie Computer, <strong>Acesso → Assistentes de programação → Permitir que os agentes leiam e enviem mensagens às suas conversas do Claude Code e do Codex</strong>. Desligá-lo deixa as conversas a correr.",
+    "send": "Enviar-lhes mensagens é experimental: <strong>Pôr na fila do Codex</strong> acrescenta a sua mensagem à fila do Codex, e <strong>Enviar para o Claude</strong> chega a uma sessão do Claude Code preparada para receber mensagens do Nessie. O Nessie não consegue confirmar quando qualquer uma delas é lida. Um pedido que aguarde nesses programas é respondido nesse programa."
+  },
+  "sharing": {
+    "title": "Partilhar um computador",
+    "intro": "Um computador começa só seu. Partilhe-o a partir da sua página em <strong>Admin › Computadores</strong>, ou a partir do menu <strong>Acesso</strong> ao lado dele na lista.",
+    "steps": [
+      "Em <strong>Pessoas</strong>, ative <strong>Todos na</strong> sua equipa, ou escolha <strong>Adicionar pessoas</strong> e dê a cada pessoa <strong>Pode usar</strong> ou <strong>Administrador</strong>.",
+      "Em <strong>Projetos</strong>, escolha <strong>Adicionar um projeto</strong> para permitir que os seus membros usem o computador no trabalho desse projeto.",
+      "Em <strong>Agentes</strong>, ative cada agente que o possa usar."
+    ],
+    "who": "As pessoas que podem usar um computador podem iniciar qualquer agente nele permitido, para o seu próprio trabalho. Um <strong>Administrador</strong> gere também os seus agentes, a partilha e o ciclo de vida. Partilhar com a equipa ou com um projeto permite também que os administradores da equipa o gerem. Usar um computador não abre as conversas de mais ninguém nele.",
+    "drive": "Se o cabeçalho da sessão oferecer <strong>Compartilhar</strong>, abra-o, informe o e-mail do visualizador e escolha <strong>Adicionar visualizador</strong>. O visualizador pode abrir a sessão em <strong>Sessões de computador</strong> ou pelo link. Visualizadores podem acompanhar a saída e as solicitações. A pessoa que controla a sessão envia entradas e responde às solicitações."
+  },
+  "pause": {
+    "title": "Pôr em pausa ou desligar um computador",
+    "headers": {
+      "action": "Ação",
+      "where": "Onde",
+      "effect": "O que faz"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pausar</strong> / <strong>Retomar</strong>",
+        "where": "Nessie Computer, na barra de menus ou na área de notificações",
+        "effect": "Os agentes não iniciam nada de novo neste computador. O trabalho já iniciado termina. O Nessie mostra <strong>Em pausa no computador</strong>. Pode pôr em pausa uma equipa ou todas."
+      },
+      {
+        "action": "<strong>Pause all work</strong> (Pausar todo o trabalho) / <strong>Resume work</strong> (Retomar o trabalho)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → o computador",
+        "effect": "Os passos em curso param de imediato e nada de novo começa, durante uma hora, até às 08:00 de amanhã ou até alguém retomar. As sessões e as respetivas pastas são mantidas. O Nessie mostra <strong>All work paused</strong> (Todo o trabalho em pausa). Veja <dev>Dev</dev>."
+      },
+      {
+        "action": "<strong>Desligar por agora</strong> / <strong>Ligar</strong>",
+        "where": "Nessie, no menu <strong>Desligar ou remover</strong> do computador",
+        "effect": "O Nessie não envia trabalho ao computador até ser ligado de novo."
+      },
+      {
+        "action": "<strong>Desligar</strong> ou <strong>Remover do Nessie</strong>",
+        "where": "Nessie, no mesmo menu",
+        "effect": "Termina a ligação de forma definitiva. Ligue o computador de novo para o voltar a usar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "<strong>Os programas são executados em seu nome.</strong> Um assistente de programação que um agente inicia é executado com a conta do proprietário do computador, com os ficheiros e os inícios de sessão dessa conta. As regras de programas no Nessie Computer decidem que programas podem iniciar; não limitam o que um programa faz depois disso.",
+      "<strong>As regras ficam no computador.</strong> As pastas, os programas, os sites e as aplicações locais são definidos no Nessie Computer e em mais lado nenhum. O Nessie decide que pessoas e agentes da equipa podem usar o computador.",
+      "<strong>Os terminais são acompanhados, não escritos.</strong> Uma janela de comandos simples mostra o seu ecrã em direto no Nessie; ninguém lhe pode escrever a partir do Nessie.",
+      "<strong>Cada equipa é independente.</strong> Um computador ligado a uma equipa nunca aparece noutra, mesmo para a mesma pessoa.",
+      "<strong>Observar não inicia nada.</strong> Abra a sessão para verificar seu status. Se o computador não responder, espere a reconexão antes de enviar uma entrada. Use <strong>Fechar</strong> se a sessão oferecer essa opção e você quiser encerrá-la."
+    ],
+    "more": "Para acompanhar tickets, máquinas e o T3 Code, veja <dev>Dev</dev>. Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>. Para a visão geral, leia <article>Desenvolvimento de software com o Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Uma sessão de programação no Dev: a lista de sessões à esquerda e, à direita, o Claude Code a pedir para executar os testes do projeto, com Aprovar, Aprovar para esta sessão, Recusar e Parar a intervenção.",
+      "caption": "Uma sessão a aguardar aprovação. O cartão mostra o comando exato e a pasta onde é executado."
+    },
+    "phone": {
+      "alt": "O mesmo cartão de aprovação num telemóvel, com o comando e os quatro botões.",
+      "caption": "A mesma resposta a partir de um telemóvel."
+    },
+    "people": {
+      "alt": "O separador Pessoas de um computador no Nessie: um interruptor para toda a equipa, o proprietário e uma pessoa com Pode usar, e um projeto.",
+      "caption": "Pessoas decide quem pode usar o computador; Agentes decide que agentes."
+    }
+  }
+}

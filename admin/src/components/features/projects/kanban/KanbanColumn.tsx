@@ -9,7 +9,7 @@ type KanbanColumnProps = {
   count: number
   children: ReactNode
   headerAction?: ReactNode
-  /** A read-only line under the header — "Moving here starts work: CTO" — for everyone. */
+  /** A read-only line under the header — "Agent workflow: CTO" — for everyone. */
   headerBadge?: ReactNode
   // Ordered task ids in this column — the SortableContext items for reordering.
   itemIds: string[]
@@ -21,6 +21,9 @@ type KanbanColumnProps = {
    * place a ticket in — so it reads as a column and refuses the drop.
    */
   droppable?: boolean
+  previewSorting?: boolean
+  invalidTarget?: boolean
+  invalidTargetLabel?: string
 }
 
 export const KanbanColumn = ({
@@ -34,6 +37,9 @@ export const KanbanColumn = ({
   itemIds,
   dense = false,
   droppable = true,
+  previewSorting = true,
+  invalidTarget = false,
+  invalidTargetLabel,
 }: KanbanColumnProps) => {
   // The column is itself a drop target so cards can be dropped into an empty
   // column or below the last card. It is also the scroll container for its own
@@ -44,8 +50,11 @@ export const KanbanColumn = ({
 
   return (
     <div
-      className="flex min-h-0 min-w-[300px] flex-1 flex-col"
+      className={`flex min-h-0 min-w-[300px] flex-1 flex-col ${invalidTarget ? 'opacity-40' : ''}`}
       data-kanban-column={columnId}
+      data-kanban-invalid-target={invalidTarget ? '' : undefined}
+      aria-disabled={invalidTarget || undefined}
+      aria-label={invalidTarget ? `${label}: ${invalidTargetLabel}` : undefined}
     >
       {/* As tall as a header action (44px), so a column with a menu and one
           without start their tracks on the same line. */}
@@ -68,13 +77,15 @@ export const KanbanColumn = ({
           'kanban-track rounded-t-lg p-2 transition-colors',
           isOver ? 'bg-[color:var(--overlay)]' : 'bg-[color:var(--sb)]',
         ].join(' ')}
+        data-kanban-scroll={columnId}
         data-drop-over={isOver ? '' : undefined}
         data-kanban-dropzone={droppable ? columnId : undefined}
       >
         {/* At the head of the track rather than above it, so a column with the
             badge starts its track on the same line as its neighbours. */}
         {headerBadge ? <div className="shrink-0">{headerBadge}</div> : null}
-        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+        {invalidTarget ? <p className="text-xs text-[color:var(--tx2)]">{invalidTargetLabel}</p> : null}
+        <SortableContext items={itemIds} strategy={previewSorting ? verticalListSortingStrategy : () => null}>
           {children}
         </SortableContext>
       </div>

@@ -21,6 +21,10 @@ export type GraphRequest = {
   token?: string
   json?: unknown
   form?: Record<string, string>
+  /** A file upload; its boundary is set by the transport. */
+  multipart?: FormData
+  /** An upload carries megabytes, so it may take longer than the usual deadline. */
+  timeoutMs?: number
 }
 
 const unknownOutcome = (httpStatus: number | null = null) =>
@@ -81,13 +85,15 @@ export const graphRequest = async (
     'accept-encoding': 'identity',
   }
   if (request.token) headers.authorization = `Bearer ${request.token}`
-  let body: string | undefined
+  let body: string | FormData | undefined
   if (request.json !== undefined) {
     headers['content-type'] = 'application/json'
     body = JSON.stringify(request.json)
   } else if (request.form) {
     headers['content-type'] = 'application/x-www-form-urlencoded'
     body = new URLSearchParams(request.form).toString()
+  } else if (request.multipart) {
+    body = request.multipart
   }
   let response: Response
   try {
@@ -95,7 +101,7 @@ export const graphRequest = async (
       method: request.method,
       headers,
       ...(body === undefined ? {} : { body }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(request.timeoutMs ?? TIMEOUT_MS),
     }, { credentialsPresent: true, maxRedirects: 0 })
   } catch {
     // A timeout, a refused address or a network failure: whether Meta saw the

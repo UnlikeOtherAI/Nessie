@@ -103,6 +103,8 @@ const createPrisma = (options: { swapWins?: boolean } = {}) => {
         return { count: 1 }
       },
     },
+    // The owner's health alert (recordCommsConnectionHealth); this fake claims no change.
+    $queryRaw: async () => [],
     $transaction: async (
       callback: (tx: typeof transaction) => Promise<unknown>,
     ) => {

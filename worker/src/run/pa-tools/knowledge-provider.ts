@@ -13,9 +13,10 @@ import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from 
 import { enqueueQueueJob } from '../../queue.js'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import type { BoardResearchDossierOperation } from '../board-research-dossier.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 
-const buildOrigin = (
+export const buildWorkerKnowledgeOrigin = (
   context: BuiltinToolRuntimeContext,
 ): KnowledgeInferenceOrigin | null => {
   const userId =
@@ -63,14 +64,25 @@ export const mergeCurrentWorkerVersionDisclosure = (
 // pre-existing duplication of the queue write itself).
 export const createWorkerKnowledgeProvider = (
   context: BuiltinToolRuntimeContext,
+  operation?: { boardResearchDossier: BoardResearchDossierOperation },
 ): KnowledgeProvider => {
   const native = createNativeKnowledgeProvider(context.prisma, {
+    onPackageChanged: async event => {
+      await context.realtimeTransport.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
+        pageId: event.pageId, revision: event.revision,
+      })
+    },
+    // An agent's saved HTML reaches the windows that have the file open, as a person's upload does.
+    onFileChanged: async ({ pageId, organizationId }) => {
+      await context.realtimeTransport.publishDocumentEphemeral(pageId, organizationId, 'file.changed', { pageId })
+    },
     readMarkdownAttachment: async (attachmentId, organizationId) => {
       const opened = await fileServiceFor(context.prisma).openStream(attachmentId, organizationId)
       return opened?.stream ?? null
     },
     onVersionChunksReplaced: async (tx, event) => {
-      const origin = buildOrigin(context)
+      if (event.inferenceOrigin === null) return
+      const origin = event.inferenceOrigin ?? buildWorkerKnowledgeOrigin(context)
       if (!origin) {
         throw new Error(
           'KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED: '
@@ -90,7 +102,10 @@ export const createWorkerKnowledgeProvider = (
     // An agent's save opens a watching document trigger's quiet window like
     // anybody's: whether it wakes an agent is the dispatcher's decision, and
     // its own saves must still move the marker the next review starts from.
-    onVersionCreated: documentTriggerOnVersionCreated,
+    onVersionCreated: async (tx, event) => {
+      await operation?.boardResearchDossier.consume(tx, event)
+      await documentTriggerOnVersionCreated(tx, event)
+    },
     // A publish an agent's tool makes (kb_document_compose, kb_document_edit)
     // opens the window of a document trigger that fires on publish, as a
     // person's publish does.

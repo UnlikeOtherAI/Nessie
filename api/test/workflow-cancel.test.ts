@@ -76,6 +76,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       createdByActorId: user.id,
       createdByActorType: 'user',
       organizationId: org.id,
+      teamId: team.id,
       workflowTemplateId: template.id,
       workflowTemplateVersion: 1,
     },
@@ -219,7 +220,7 @@ runDatabaseTest('cancelWorkflowRun propagates to the child run, instance, and to
   const actorContext: AuthorizedActionContext = {
     actor: { actorId: seedValue.userId, actorType: 'user', roles: ['owner'] },
     actionContext: { requestId: 'wf-cancel-test' },
-    tenant: { organizationId: seedValue.organizationId },
+    tenant: { organizationId: seedValue.organizationId, teamId: seedValue.teamId },
   }
 
   const record = await cancelWorkflowRun(prisma, actorContext, seedValue.workflowRunId, {

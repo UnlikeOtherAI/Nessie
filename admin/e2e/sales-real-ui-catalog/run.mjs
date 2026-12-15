@@ -38,12 +38,12 @@ try {
   assert.equal(completionResponse.status(), 200)
   await expectChecked(complete, true)
   await result.fill('Saved result 1')
+  // The result saves when the field is left; there is no Save button.
   const [savedResponse] = await Promise.all([
     page.waitForResponse((response) => response.url().includes('/checklist/steps/') && response.request().method() === 'PATCH', { timeout: 20_000 }),
-    checklist.getByRole('button', { name: 'Save result', exact: true }).click(),
+    result.blur(),
   ])
   assert.equal(savedResponse.status(), 200)
-  await checklist.getByText('Saved.', { exact: true }).waitFor({ timeout: 20_000 })
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'New task', exact: true }).first().waitFor({ timeout: 25_000 })
   await page.getByText(taskTitle, { exact: true }).first().click()
@@ -56,10 +56,9 @@ try {
   await restored.getByLabel(`Result for ${stepTitle}`).fill('')
   const [clearedResponse] = await Promise.all([
     page.waitForResponse((response) => response.url().includes('/checklist/steps/') && response.request().method() === 'PATCH', { timeout: 20_000 }),
-    restored.getByRole('button', { name: 'Save result', exact: true }).click(),
+    restored.getByLabel(`Result for ${stepTitle}`).blur(),
   ])
   assert.equal(clearedResponse.status(), 200)
-  await restored.getByText('Saved.', { exact: true }).waitFor({ timeout: 20_000 })
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'New task', exact: true }).first().waitFor({ timeout: 25_000 })
   await page.getByText(taskTitle, { exact: true }).first().click()

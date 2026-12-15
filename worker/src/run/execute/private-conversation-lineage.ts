@@ -15,6 +15,29 @@ const ChannelDecisionLineageSchema = z.object({
   disclosureSources: z.array(PrivateConversationSourceSchema),
 })
 
+const FundingNoticeMetadataSchema = z.object({
+  postedByRunId: z.string().uuid(),
+  runRestart: z.object({ restartable: z.literal(true), runId: z.string().uuid() }).strict(),
+})
+
+/** Funding admission writes this fixed remedy before any prompt is consumed. */
+const isFundingAdmissionNotice = (message: RawHumanMessage): boolean => {
+  if (message.role !== 'assistant' || !message.agentId || originalHumanAuthorId(message)) return false
+  const metadata = FundingNoticeMetadataSchema.safeParse(message.metadata)
+  return metadata.success && metadata.data.postedByRunId === metadata.data.runRestart.runId
+}
+
+const LocalSourceRefusalMetadataSchema = z.object({
+  postedByRunId: z.string().uuid(),
+  agentFailureNotice: z.object({ key: z.literal('local_source_permission') }).strict(),
+}).strict()
+
+/** This server key contains no prompt material, even when its failed run read some. */
+const isLocalSourceRefusal = (message: RawHumanMessage & { content?: string }): boolean =>
+  message.role === 'assistant' && Boolean(message.agentId) && !message.userId && !message.onBehalfOfUserId
+  && message.content === 'local_source_permission'
+  && LocalSourceRefusalMetadataSchema.safeParse(message.metadata).success
+
 export type PrivateConversationLineage = {
   basisScopes: readonly BasisScope[]
   disclosureSources: readonly {
@@ -39,15 +62,19 @@ export { originalHumanAuthorId }
  * read turns alike, so they admit them through this one definition.
  */
 export const conversationTurnLineage = (
-  message: RawHumanMessage & PrivateConversationLineage,
+  message: RawHumanMessage & PrivateConversationLineage & { content?: string },
   channel: { id: string; visibility: string },
 ): { basisScopes: BasisScope[]; disclosureSources: PrivateConversationSource[] } => {
+  // A permission refusal must not perpetuate a bad/legacy source stamp after
+  // the underlying reader is repaired. Only the exact source-free server key
+  // qualifies; human, edited, partial and ordinary agent text keep all lineage.
+  if (isLocalSourceRefusal(message)) return { basisScopes: [], disclosureSources: [] }
   const disclosureSources = [...message.disclosureSources]
   if (channel.visibility !== 'public') {
     const authorUserId = originalHumanAuthorId(message)
     if (authorUserId) {
       disclosureSources.push({ sourceAuthorUserId: authorUserId, sourceChannelId: channel.id })
-    } else if (message.disclosureSources.length === 0) {
+    } else if (message.disclosureSources.length === 0 && !isFundingAdmissionNotice(message)) {
       disclosureSources.push({ sourceAuthorUserId: null, sourceChannelId: channel.id })
     }
   }

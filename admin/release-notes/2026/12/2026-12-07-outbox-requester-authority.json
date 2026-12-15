@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Ask an agent for Outbox messages from anywhere you can read",
+  "changes": [
+    "When you ask a shared agent to prepare or rewrite Outbox messages, it may now use anything you can read yourself, in your direct conversation with it or in a team channel after it searched documents. It used to refuse with \"needs an exact request\" or \"read the private material of an agent\".",
+    "Scheduled and triggered runs still use only what the whole team can read, and an agent never uses something the person asking cannot read."
+  ]
+}

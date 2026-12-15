@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
+    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, jotka työskentelevät samassa chatissa kuin ihmisesi. Ne löytävät uusia asiakkaita ja toimeksiantoja, rakentavat ohjelmistoja omilla koneillasi, hoitavat markkinointisi omilla selaimillaan ja vastaavat asiakkaille dokumenttiesi pohjalta. Eurooppalainen vaihtoehto Slackille, jota yritysasiakkaat voivat ajaa myös omassa infrastruktuurissaan meidän tuellamme. Yhdistä oma koneesi asentamalla Nessie Computer.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Päävalikko",
+    "team": {
+      "label": "Tiimisi",
+      "items": {
+        "employees": {
+          "label": "Tekoälytyöntekijät",
+          "summary": "Seuraa, kun ne etsivät tietoa, vastaavat ja raportoivat takaisin."
+        },
+        "teamwork": {
+          "label": "Tiimityö",
+          "summary": "Agenttitiimi, joka toimii kuin oikea tiimi."
+        },
+        "people": {
+          "label": "Tiimisi ihmiset",
+          "summary": "Enemmän aikaa asiakkaille, keskittymiseen ja luovaan työhön."
+        },
+        "control": {
+          "label": "Hallinta",
+          "summary": "Isompi tiimi. Täysi hallinta."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Ratkaisut",
+      "areas": {
+        "sales": {
+          "label": "Myynti",
+          "summary": "Löydämme tilaukset. Myyjäsi tekevät kaupat."
+        },
+        "development": {
+          "label": "Kehitys",
+          "summary": "Tiketit kirjoitetaan ja toteutetaan omilla koneillasi."
+        },
+        "marketing": {
+          "label": "Markkinointi",
+          "summary": "Selaimia käyttävät agentit työskentelevät omilla tileilläsi."
+        },
+        "communication": {
+          "label": "Viestintä",
+          "summary": "Tiimin chat, jossa agenttisi työskentelevät myös."
+        },
+        "support": {
+          "label": "Tuki",
+          "summary": "Vastaukset omista dokumenteistasi, kaikilla kanavilla."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Uusasiakashankinta",
+          "summary": "Seuraamme jokaista tarjouspyyntöä ja ostajaa markkinallasi; myyjäsi saavat valmiiksi sovitut tapaamiset."
+        },
+        "sales": {
+          "label": "Myyntiosasto"
+        },
+        "crm": {
+          "label": "CRM ja asiakaskanavat"
+        },
+        "development": {
+          "label": "Ohjelmistokehitys"
+        },
+        "projectManagement": {
+          "label": "Projektinhallinta"
+        },
+        "localAi": {
+          "label": "Omat tekoälymallit"
+        },
+        "marketing": {
+          "label": "Some ja kampanjat"
+        },
+        "browsers": {
+          "label": "Selaimia käyttävät agentit"
+        },
+        "communication": {
+          "label": "Tiimin chat"
+        },
+        "agents": {
+          "label": "Tekoälyagentit"
+        },
+        "support": {
+          "label": "Asiakastuki"
+        },
+        "sharedDocuments": {
+          "label": "Jaetut dokumentit"
+        },
+        "employees": {
+          "label": "Digitaaliset työntekijät"
+        },
+        "industries": {
+          "label": "Toimialat",
+          "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
+        },
+        "teamFinance": {
+          "label": "Tiimin talous"
+        }
+      }
+    },
+    "pricing": "Hinnat",
+    "docs": "Dokumentaatio",
+    "why": "Miksi Nessie",
+    "download": "Lataa"
+  },
+  "header": {
+    "search": "Hae",
+    "menu": "Valikko",
+    "signIn": "Kirjaudu sisään",
+    "account": "Oma tili"
+  },
+  "language": {
+    "button": "Kieli: {{language}}",
+    "search": "Hae kieliä",
+    "list": "Kielet",
+    "noMatch": "Haulla ei löytynyt kieltä."
+  },
+  "cookie": {
+    "label": "Evästeiden hyväksyntä",
+    "text": "Käytämme välttämättömiä evästeitä sivuston toimintaan. Luvallasi käytämme myös analytiikkaevästeitä, jotta näemme, mitkä sivut auttavat ihmisiä.",
+    "policy": "Evästekäytäntö",
+    "essential": "<strong>Välttämättömät</strong> Tarvitaan kirjautumiseen ja turvallisuuteen. Aina päällä.",
+    "analytics": "<strong>Analytiikka</strong> Auttaa meitä ymmärtämään, mitkä sivut ovat hyödyllisiä.",
+    "save": "Tallenna valinnat",
+    "preferences": "Asetukset",
+    "reject": "Hylkää muut kuin välttämättömät",
+    "accept": "Hyväksy kaikki"
+  },
+  "footer": {
+    "product": {
+      "title": "Tuote",
+      "employees": "Tekoälytyöntekijät",
+      "teamwork": "Tiimityö",
+      "people": "Tiimisi ihmiset",
+      "control": "Hallinta",
+      "pricing": "Hinnat",
+      "download": "Lataa"
+    },
+    "solutions": {
+      "title": "Ratkaisut",
+      "sales": "Myyntiosasto",
+      "crm": "CRM ja asiakaskanavat",
+      "development": "Ohjelmistokehitys",
+      "projectManagement": "Projektinhallinta",
+      "localAi": "Omat tekoälymallit",
+      "marketing": "Some ja kampanjat",
+      "browsers": "Selaimia käyttävät agentit",
+      "communication": "Tiimin chat",
+      "agents": "Tekoälyagentit",
+      "support": "Asiakastuki",
+      "sharedDocuments": "Jaetut dokumentit",
+      "employees": "Digitaaliset työntekijät",
+      "industries": "Toimialat",
+      "teamFinance": "Tiimin talous"
+    },
+    "documentation": {
+      "title": "Dokumentaatio"
+    },
+    "why": {
+      "title": "Miksi Nessie",
+      "eu": "Tehty EU:ssa ja datan sijainti",
+      "contact": "Yhteys"
+    },
+    "privacy": "Tietosuoja",
+    "terms": "Käyttöehdot",
+    "cookiePreferences": "Evästeasetukset",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Sivuagentin asennus",
+      "title": "Site Agent Toolbox",
+      "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
+    },
+    "eu": {
+      "navLabel": "Tehty EU:ssa ja datan sijainti",
+      "title": "Tehty EU:ssa, ja missä datasi on",
+      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä yrityskäyttöönotossa hallitaan."
+    },
+    "contact": {
+      "navLabel": "Yhteys",
+      "title": "Ota yhteyttä",
+      "summary": "Kysy meiltä mitä tahansa Nessiestä, ensivilkaisusta koko yrityksesi käyttöön."
+    },
+    "terms": {
+      "navLabel": "Käyttöehdot",
+      "title": "Käyttöehdot",
+      "summary": "Ehdot, joihin sitoudut käyttäessäsi Nessie Cloudia."
+    },
+    "privacy": {
+      "navLabel": "Tietosuoja",
+      "title": "Tietosuojaseloste",
+      "summary": "Mitä henkilötietoja Nessie käsittelee, miksi, ja mitä voit pyytää meitä tekemään niille."
+    }
+  },
+  "legal": {
+    "translationNotice": "Tämä sivu on käännös, jotta voit lukea sen omalla kielelläsi. Jos se poikkeaa englanninkielisestä versiosta, englanninkielinen versio on voimassa."
+  },
+  "notFound": {
+    "title": "Tätä sivua ei ole täällä.",
+    "lede": "Osoite on ehkä muuttunut, tai sitä ei ole koskaan ollut. Nämä ovat sivut, jotka ovat olemassa.",
+    "home": "Etusivu"
+  }
+}

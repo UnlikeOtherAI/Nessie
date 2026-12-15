@@ -1,0 +1,34 @@
+{
+  "catalogId": "8f3a5a00-0e64-4d10-a517-0d0b69c1d111",
+  "slug": "deep-water",
+  "kind": "product",
+  "product": "deep-water",
+  "listing": {
+    "name": "deep-water",
+    "displayName": "Deep Water",
+    "vendor": "UnlikeOtherAI",
+    "shortDescription": "Ask a research question and get a written, cited report back — the searching, reading, and cross-checking happens for you.",
+    "longDescription": "Deep Water takes a question that would cost you an afternoon of tabs — a market, a vendor, a technical trade-off, a regulation that just changed — and works it properly: it searches, reads what it finds, follows the threads that matter, and comes back with a written report and the sources behind every claim.\n\nYour agents can launch a run from inside a conversation and file the finished report into Knowledge, so the research ends up beside the work it was for instead of in somebody's notes. Long runs continue in the background and report back when they land.",
+    "primaryCategory": "ai_search",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "research",
+      "reports",
+      "sources",
+      "citations",
+      "analysis"
+    ],
+    "aliases": [
+      "research",
+      "deep research",
+      "deepwater",
+      "literature review",
+      "market research",
+      "due diligence",
+      "report"
+    ],
+    "featuredOrder": 1
+  }
+}

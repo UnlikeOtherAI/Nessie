@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Mikä MCP on",
+    "body": "Model Context Protocol on pieni, avoin sopimus työkalujen kuvaamiseen kielimallille ja niiden kutsumiseen. Palvelin ilmoittaa, mitä se osaa — luettelon nimetyistä työkaluista, joista kullakin on JSON-skeema argumenteilleen — ja asiakas löytää luettelon ja kutsuu työkaluja mallin puolesta. Se on tarkoituksella tylsä: arvo on siinä, että kerran kirjoitettu integraatio toimii jokaisen mallin ja jokaisen sitä puhuvan tuotteen kanssa."
+  },
+  "bothSides": {
+    "heading": "Nessie on molemmilla puolilla",
+    "intro": "Tästä kannattaa olla tarkka, koska kaksi puolta on helppo sekoittaa, ja ne asuvat tarkoituksella eri poluilla.",
+    "items": [
+      "<strong>Ulospäin.</strong> Nessie on MCP-<em>asiakas</em>. Yhdistät palvelimia, joita joku muu ylläpitää, ja niiden tarjoamat työkalut tulevat agenttiesi käytettävissä oleviksi työkaluiksi. Hallintapinta on <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Sisäänpäin.</strong> Nessie on myös MCP-<em>palvelin</em>. Muualla toimiva agentti — Claude Code tai Codex kehittäjän koneella — voi kutsua taulujasi ja dokumenttejasi. Tuo päätepiste on <code>POST /mcp</code>, tarkoituksella <code>/api</code>-polun ulkopuolella, jotta kaksi vastakkaista merkitystä eivät ole yhden polkusegmentin päässä toisistaan."
+    ]
+  },
+  "connectService": {
+    "title": "Yhdistä palvelu Appsissa",
+    "steps": [
+      "Haku on sovellussivun yläreunassa. Avaa <strong>Apps › Julkinen kauppa</strong> ja etsi palvelu. Jos luotettava palveluntarjoaja on toimittanut MCP-etäosoitteen, valitse <strong>Lisää mukautettu sovellus</strong>, liitä HTTPS-URL-osoite <strong>Sovelluksen osoitteeseen</strong> ja valitse <strong>Lisää sovellus</strong>.",
+      "Valitse sovellustiedoista <strong>Yhdistä puolestasi</strong>, jos haluat käyttää sitä omissa keskusteluissasi. Jos sovellus tarjoaa <strong>Yhdistä projektille tai kanavalle</strong>, valitse se määrittääksesi yhteyden kyseiselle projektille tai kanavalle.",
+      "Tarkista yhteys ja viimeistele palveluntarjoajan kirjautuminen. Jos sovellus pyytää avainta, valitse <strong>Lisää avain</strong> ja kirjoita se kohtaan <strong>API-avain tai -tunnus</strong>. Nessie tallentaa sen salattuna eikä näytä sitä uudelleen.",
+      "Jos kyseessä on projekti- tai kanavayhteys, valitse <strong>Agents with access</strong> -toiminnolla, mitkä edustajat voivat käyttää sitä."
+    ]
+  },
+  "reconnectService": {
+    "title": "Korjaa palvelu tai katkaise yhteys",
+    "items": [
+      "Jos palveluntarjoajan ikkuna oli estetty, valitse yhteysvalintaikkunassa <strong>Avaa kirjautuminen ↗</strong>. Kirjaudu sisään tilillä, jonka aiot yhdistää.",
+      "Jos yhteys ilmoittaa <strong>Tarvitsee yhteyden uudelleen</strong>, avaa se sovellussivulla ja valitse <strong>Yhdistä uudelleen</strong>. Viimeistele palveluntarjoajan kirjautuminen tai anna uusi avain pyydettäessä.",
+      "Jos haluat lopettaa tilin käytön tulevaisuudessa sovelluksen kautta, avaa yhteys ja valitse <strong>Katkaise yhteys</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP-palvelimen yhdistäminen Nessieen",
+    "objects": {
+      "heading": "Luettelomerkinnät ja ilmentymät",
+      "intro": "Kohteita on kaksi, ja ero on tärkeä:",
+      "items": [
+        "<strong>Luettelomerkintä</strong> on palvelimen määritelmä — sen nimi, kuljetus ja se, miten se todentaa. Se kirjoitetaan kerran, ja sitä voi jakaa.",
+        "<strong>Ilmentymä</strong> on tuo merkintä asennettuna yhdelle laajuudelle, ja sen tavoittamiseen tarvittavat tunnistetiedot. Voit yhdistää minkä tahansa sovelluksen osalta niin monta ilmentymää kuin tarvitset — eri tiimeihin tai samalle yleisölle."
+      ],
+      "appStore": "Avaa <strong>Sovellukset</strong> löytääksesi tiedot ja hallinnoidaksesi niiden yhteyksiä. Operaattorit voivat lukea taustalla olevat merkinnät ja esiintymät osoitteesta <code>/api/v1/integrations/mcp/catalog</code> ja <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jos palvelinta ei ole vielä luettelossa, <code>POST /api/v1/integrations/mcp/discover</code> ottaa URL-osoitteen ja palauttaa, mitä palvelin kertoo itsestään, ja <code>POST /api/v1/integrations/mcp/library/import</code> hakee merkinnän julkisesta palvelinkirjastosta. Ensimmäisen käyttökerran yhteyden voi luoda suoraan URL-osoitteesta myös kutsulla <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Kuljetukset",
+      "http": "Nessie yhdistää etäpalvelimiin HTTP:n kautta. Kaksi kuljetusta toimii: striimattava HTTP (nykyinen MCP-kuljetus) ja vanhempi HTTP+SSE-kuljetus. Valitse <code>http</code>, ellei palvelin tarjoa vain <code>sse</code>-kuljetusta.",
+      "stdio": "<strong><code>stdio</code>-kuljetus evätään itse laatimillesi liittimille.</strong> stdio tarkoittaa, että MCP-palvelin on paikallinen prosessi, jonka isäntä käynnistää, eikä ylläpitäjä voi järkevästi tarkastaa mielivaltaisten ohjelmien ajamista Nessie-palvelimen sisällä. Palvelimet, jotka julkaistaan vain paketteina ajettaviksi paikallisesti, pudotetaan kirjastotuonneista samasta syystä. Protokollakentässä on arvo <code>ws</code>, mutta sitä ei ole toteutettu — yhteys, joka sitä käyttää, epäonnistuu, kun Nessie yrittää avata sen."
+    },
+    "authentication": {
+      "heading": "Miten Nessie todentaa palvelimelle",
+      "methods": "Luettelomerkintä ilmoittaa yhden viidestä menetelmästä: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> tai <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> on otsikon lisäämistä, ja merkintä kertoo, mikä otsikko ja mikä etuliite — joten <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ja <code>X-Auth-Token: Token …</code> ovat kaikki sama menetelmä eri asetuksin. Avain liitetään kerran kutsulla <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>, eikä sitä voi koskaan lukea uudelleen; mikään ilmentymäreittien vastaus ei sisällä tunnistetietoviitettä.",
+      "oauth": "<code>oauth2</code> on kahdessa muodossa. Palvelimella, jolla on kiinteät päätepisteet, ne ovat sen luettelomerkinnässä. Palvelin, joka julkaisee vakiometatiedot, ei tarvitse mitään asetettavaa: Nessie lukee suojatun resurssin ja valtuutuspalvelimen asiakirjat ja luo itselleen asiakkaan joko dynaamisen asiakasrekisteröinnin tai asiakastunnus-metatietoasiakirjan kautta, jonka se julkaisee omalla well-known-polullaan. Kummassakin tapauksessa kättely on <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code> ja sen jälkeen palveluntarjoajan uudelleenohjaus takaisin osoitteeseen <code>GET /api/mcp/oauth/callback</code>. Tilatunniste on kertakäyttöinen, tallennettu tietokantaan ja voimassa kymmenen minuuttia, ja PKCE on aina käytössä.",
+      "personal": "Yksi sääntö yllättää ihmiset: edes organisaation omistaja ei voi liittää henkilökohtaista tai OAuth-tunnusta jollekulle toiselle. Jaettu tunnistetieto on mahdollinen vain API-avainmerkinnälle, joka on validoitu sellaiseksi; kaikki muu evätään. Henkilölle kuuluva tunnistetieto pysyy henkilölle kuuluvana."
+    },
+    "credentials": {
+      "heading": "Missä tunnistetiedot asuvat",
+      "body": "Liittimien salaisuudet ja OAuth-tunnuspaketit tallennetaan omaan Postgres-tietokantaasi, käyttötarkoitukseen sidottuina AES-256-GCM-kuorina käyttöönoton itsenäisesti versioidun salausavainrenkaan alla, ja niihin viitataan vain läpinäkyvillä <code>secret_*</code>-viitteillä. Ne <em>eivät</em> ole tarkoituksella siinä ulkoisessa salaisuusvarastossa, joka pitää muut Nessien salaisuudet. Tuotantokäyttöönotto, jota ei ole määritetty salatulle varastolle, kieltäytyy käynnistymästä sen sijaan, että suorittaisi OAuth-kättelyn, jonka se sitten pudottaisi."
+    },
+    "reach": {
+      "heading": "Mihin yhteys yltää",
+      "scopes": "Ilmentymä asennetaan yhdelle kuudesta laajuudesta: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> tai <code>user</code>. Laajuus on kova katto sille, mitkä ajot voivat sitä käyttää, ja oikeudet voivat vain kaventaa sitä, eivät koskaan laajentaa — joten omalla tililläsi asennettu liitin ei voi hiljaa muuttua koko organisaation liittimeksi.",
+      "who": "Kuka saa asentaa minnekin, noudattaa samaa muotoa: organisaation omistajat ja ylläpitäjät hallitsevat asennuksia millä tahansa laajuudella; kaikki muut asentavat liittimet omalle <code>user</code>-laajuudelleen ja näkevät ne jaetut asennukset, joihin heillä on oikeus."
+    },
+    "tools": {
+      "heading": "Agentin työkalun antaminen",
+      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun ilmentymä asennetaan, Nessie tutkii sen ja projisoi jokaisen sen ilmoittaman työkalun työkalurekisteriin; juuri tämän ylläpito näyttää kohdassa <code>/admin/advanced/tools</code> — sisäänrakennetut työkalut, MCP-työkalut, paketti-työkalut ja tietokonetyökalut yhdessä luettelossa, kukin lähteensä ja tilansa kanssa.",
+      "status": "Projisoidulla työkalulla on yksi kolmesta tilasta: <code>active</code>, <code>pending_review</code> tai <code>disabled</code>. Jaetun laajuuden asennuksen työkalut saapuvat tilaan <code>pending_review</code> ja ne on hyväksyttävä sillä sivulla, ennen kuin agentti näkee ne; oman <code>user</code>-laajuuden asennuksen työkalut ovat heti aktiivisia, koska ainoa altistuva henkilö olet sinä. Tarkistus on toistuva, ei kertaluonteinen toimitus: jos myöhempi tutkimus huomaa työkalun kuvauksen tai skeeman ajautuneen, se palaa tilaan <code>pending_review</code> eikä sitä tarjota, ennen kuin joku tarkistaa muutoksen.",
+      "whoMayCall": "Mitkä agentit saavat sitten kutsua aktiivista työkalua, ratkaistaan kahdella tavalla:",
+      "callItems": [
+        "Sovelluskaupan kautta luotu yhteys <strong>vaatii nimenomaisen oikeuden</strong>. Agentti saa työkalun vain, kun oikeus nimeää sen, ja oikeus tarkistetaan työkalun nykyistä sormenjälkeä vasten, joten muuttunut työkalu vaatii uuden päätöksen.",
+        "Muuten työkalu on oletuksena päällä laajuutensa piirissä oleville agenteille, ja yksittäiset agentit kytketään pois työkalun tietopaneelista."
+      ],
+      "grants": "Oikeus nimeää täsmälleen yhden toimijan — roolin tai agentin, ei kumpaakaan yhtä aikaa — ja kielto voittaa sallinnan. <code>user</code>-laajuuden yhteydessä kysymystä ei synny: mikä tahansa agentti, jonka kanssa tuo henkilö puhuu, voi käyttää sitä, ja ainoa asia, joka sen pidättää, on nimenomainen pois kytkeminen.",
+      "wrongPlace": "Yksi asia on helppo etsiä väärästä paikasta: ylläpidon <code>/settings/accounts</code> on <em>yhdistetyt tilit</em> — Slack, postilaatikot, mallitilaukset ja OAuth-linkit Linearille, Jiralle, GitHubille ja Trellolle, jotka tukevat ulkoisia tauluja. MCP-liittimet ovat osoitteessa <code>/admin/apps</code>, ja niiden tuottamat työkalut osoitteessa <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Hyväksyntäportit työkalukutsuissa",
+      "body": "Jotkin työkalukutsut pysähtyvät ja odottavat henkilöä. Kun niin käy, ajo ei epäonnistu: kutsu jäädytetään — työkalun nimi, sen argumenttien tiiviste ja tarpeeksi tilaa jatkamiseen — ja hyväksyntäpyyntö ilmestyy osoitteeseen <code>/api/v1/workflows/approvals</code>, jotta joku voi vastata siihen. Jatkaminen on idempotenttia, joten kahdennettu hyväksyntä ei voi ajaa kutsua kahdesti. Päättävä henkilö näkee rajatun yhteenvedon siitä, mitä kysytään; tarkat argumentit ja alkuperäinen ajo pysyvät palvelimella.",
+      "intro": "On kaksi selvästi erillistä porttia, ja ne määritetään eri tavalla.",
+      "items": [
+        "<strong>Rakenteelliset portit</strong> ovat tiettyjen sisäänrakennettujen työkalujen ominaisuus, eikä niitä voi määrittää. Agentin oman postilaatikon tai yhdistetyn postilaatikon kautta lähetettävä posti, Gmail-luonnoksen lähettäminen, postitilin irrottaminen, kalenteritapahtuman luominen, muuttaminen tai peruminen sekä selaintoiminto, joka kirjoittaisi sivustolle, johon selain ei ole kirjautunut, ovat kaikki porttien takana. Niille on 24 tunnin ikkuna vastata tavallisen 30 minuutin sijaan.",
+        "<strong>Käytäntöportit</strong> tulevat <code>tool</code>/<code>invoke</code>-parin käytäntösäännöistä. Kutsun sallivassa säännössä voi olla <code>requiresApproval</code>, ja ilman vahvistettua hyväksyntää arviointi palauttaa <code>APPROVAL_REQUIRED</code> sen sijaan, että ajaisi kutsun. Säännöt arvioidaan ensin kielto, ja ne järjestetään laajuuden mukaan."
+      ],
+      "gap": "Mikä ylläpitonäkymä kirjoittaa työkalulle <code>requiresApproval</code>-käytäntösäännön, on epäselvää — tietomalli ja täytäntöönpano ovat molemmat paikallaan, mutta emme ole pystyneet vahvistamaan näkymää, joka kirjoittaa tällaisen säännön."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Viralliset yhdistimet",
+    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Googlen, Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin, LinkedInin, Slackin, Twilioin, WhatsApp Businessin ja Google Adsin.",
+    "supported": {
+      "heading": "Kaikki sovellukset, joita Nessie tukee",
+      "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä.",
+      "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä.",
+      "accounts": "Mikä tahansa sovellus voi sisältää niin monta yhdistettyä tiliä kuin tarvitset, myös saman yleisön sisällä. Anna yhdistäessäsi valinnainen tilin nimi — esimerkiksi Testi tai Tuotanto — tai muokkaa sitä myöhemmin kohdasta Muokkaa yleisöä. Odoon, Google Analyticsin, Stripen ja Fermentean kohdalla jokaisella tilillä on lisäksi <strong>Accounts</strong>-kohdassa kytkin <strong>Basic tools</strong> ja <strong>Full toolset</strong>: Basic antaa agenteille arkipäivän työkalut ja Full lisää kaikki palvelun dokumentoimat toiminnot.",
+      "required": "Jokainen jäsen yhdistää oman tilinsä kuhunkin pakolliseen sovellukseen. Tiimin ylläpitäjä voi määrätä sovelluksen tiimille pakolliseksi. Organisaation ylläpitäjä voi tehdä saman myös koko organisaatiolle tai projektille. Valitse kirjautumisen tai sivun päivityksen jälkeen kunkin pakollisen sovelluksen vierestä Yhdistä. Pienemmät prioriteettinumerot näkyvät ensin."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Agentit voivat lukea, luoda, muuttaa ja poistaa Odoo-tietueita tilisi oikeuksilla. Hyväksyt jokaisen muutoksen.",
+      "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Odoo</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Odoo</strong>.",
+      "before": "Käytä Odoo 19:ää tai uudempaa versiota, jossa on ulkoisen API:n käyttöoikeus. Odoo Online edellyttää Custom-tilausta. Luo API-avain kohdassa <strong>Preferences → Account Security → New API Key</strong>. Katso <odooApi>Odoon ulkoisen JSON-2 API:n opas</odooApi>. Ota Odoo-sivustosi HTTPS-osoite valmiiksi. Lisää tietokannan nimi vain, jos palvelimesi sitä tarvitsee.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Valitse projekti- tai kanavayhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi suoritettavissa ajoissa. Anna Odoo-sivuston HTTPS-osoite, tietokannan nimi tarvittaessa ja API-avain. Valitse sitten <strong>Save key</strong>.",
+        "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
+      ],
+      "goodToKnow": "Anna API-avain vain peitettyyn kenttään, älä koskaan keskusteluun. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
+      "purpose": "Yhdistä Google-tilisi, niin agentit, joiden kanssa keskustelet, voivat käyttää Gmailiasi, Google Calendaria, Meetiä, yhteystietojasi, Driveä, Docsia, Sheetsiä ja Slidesia. Valitset jokaisen luvan itse, ja agentit käyttävät tiliäsi vain omissa keskusteluissasi.",
+      "where": "Valitse asetuksista <strong>Google</strong>. Myös <strong>Apps</strong>-kohdassa Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides vievät sinne: valitse <strong>Connect</strong> ja sitten <strong>Manage Google services</strong>.",
+      "before": "Käytä omaa Google-tiliäsi. Google Workspace -organisaatiossa ylläpitäjä päättää, mitä lupia saa antaa.",
+      "steps": [
+        "Ota kohdassa <strong>Permissions</strong> käyttöön, mitä agentit saavat tehdä, esimerkiksi <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> tai <strong>Add and change rows in your Google Sheets</strong>.",
+        "Valitse <strong>Grant selected permissions</strong> tai koko luettelolle <strong>Grant all permissions</strong>.",
+        "Hyväksy luvat Googlen suostumusnäkymässä. Palaat Nessieen, jossa tilisi näkyy luettelossa.",
+        "Jos haluat lisätä luvan myöhemmin, avaa tili ja valitse sen vierestä <strong>Grant</strong>. Jos haluat pysäyttää luvan katkaisematta yhteyttä, valitse <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agentit toimivat puolestasi ja näkevät vain sen, minkä Google-tilisi voi avata. Ennen kuin agentti luo Google-dokumentin, lisää siihen tekstiä tai muuttaa Google-taulukkoa, Nessie näyttää sinulle tarkan tekstin tai jokaisen solun ja odottaa hyväksyntääsi. Agentit eivät muuta, siirrä, jaa tai poista Driven tiedostoja. Jos agentti tarvitsee luvan, jota et ole antanut, se lisää painikkeen Google-asetuksiisi keskusteluusi henkilökohtaisen avustajasi kanssa. Lupa, jossa on merkintä <strong>Not available yet</strong>, ei ole vielä käytössä Nessie-asennuksessasi; asennuksen ylläpitäjä voi ottaa sen käyttöön."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Lue GA4-raportteja ja hallitse mittauskokonaisuuksia, datastriimejä, tärkeimpiä tapahtumia ja omia määrityksiä.",
+      "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Google Analytics</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Google Analytics</strong>.",
+      "before": "Kirjaudu Google-tilillä, jolla on lukuoikeus tarvitsemiisi GA4-ominaisuuksiin. Jos kirjautuminen ei ole käytettävissä, pyydä Nessie-ylläpitäjää määrittämään Google Analytics -yhteys.",
+      "steps": [
+        "Kirjaudu Googleen ja tarkista oikeudet. Salli muutokset yhdistämällä vain lukuun käytetty tili uudelleen.",
+        "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
+      ],
+      "goodToKnow": "Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>. Projekti- tai kanavayhteys ei jaa Google-kirjautumistasi. Jokaisen, jonka ajoissa yhteyttä käytetään, on yhdistettävä oma Google-tilinsä."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Yhdistä Brave Search API -avain, jotta agentti voi hakea verkosta, uutisista ja kuvista. Yhteys vain lukee hakutuloksia.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Brave Search. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo API-avain Brave Search API -hallintapaneelissa. Jokainen haku, myös yhteyden tarkistus, lasketaan Brave-pakettiisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse projektin tai kanavan yhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi tehtävissä ajoissa. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Brave Search. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Syötä avain vain peitettyyn lomakkeeseen, älä koskaan keskusteluun. Henkilökohtaista yhteyttä voivat käyttää keskusteluissasi agentit, joiden kanssa puhut, ellei niiltä ole estetty pääsyä. Projektin tai kanavan yhteyttä voivat käyttää vain siellä työskentelevät agentit, kun niille on annettu pääsy kohdassa <strong>Agents with access</strong>. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Yhdistä Discord-botti, jotta agentti voi listata palvelimet ja kanavat, jotka botti näkee, lukea viimeaikaisia viestejä ja julkaista viestejä bottina.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Discord. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo Discord Developer Portalissa sovellus, jossa on botti, ja kopioi botin token. Kutsu botti palvelimellesi oikeuksilla nähdä kanavat, lukea viestihistoriaa ja lähettää viestejä. Jotta botti voi lukea viestien tekstiä, ota käyttöön sen Message Content intent.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse projektin tai kanavan yhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi tehtävissä ajoissa. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Discord. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti julkaisee viestin, se kysyy sinulta keskustelussa, ja viesti julkaistaan vasta hyväksyntäsi jälkeen. Tämä pätee agentin omista hyväksyntäasetuksista riippumatta. Syötä avain vain peitettyyn lomakkeeseen, älä koskaan keskusteluun. Henkilökohtaista yhteyttä voivat käyttää keskusteluissasi agentit, joiden kanssa puhut, ellei niiltä ole estetty pääsyä. Projektin tai kanavan yhteyttä voivat käyttää vain siellä työskentelevät agentit, kun niille on annettu pääsy kohdassa <strong>Agents with access</strong>. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Yhdistä Freshdesk-tili, niin agentti voi lukea tikettejä, niiden keskusteluja ja yhteystietoja, vastata asiakkaille ja lisätä yksityisiä muistiinpanoja.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Freshdesk. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä Freshdesk-aliverkkotunnuksesi valmiina: osoitteesi ensimmäinen osa, esimerkiksi yourcompany osoitteessa yourcompany.freshdesk.com. Kopioi API-avaimesi Freshdeskin profiiliasetuksista. Agentti toimii sen Freshdesk-käyttäjän oikeuksin, jonka avainta käytät.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Anna <strong>Freshdesk subdomain</strong>. Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Freshdesk. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti vastaa asiakkaalle tai lisää muistiinpanon, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Freshdesk-avain on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa. Anna avain vain peitettyyn lomakkeeseen, ei koskaan keskusteluun."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Yhdistä Zendesk-tili, niin agentti voi lukea ja hakea tikettejä, niiden kommentteja ja käyttäjiä sekä lisätä tikettiin julkisen vastauksen tai sisäisen muistiinpanon.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Zendesk. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä Zendesk-aliverkkotunnuksesi valmiina: osoitteesi ensimmäinen osa, esimerkiksi yourcompany osoitteessa yourcompany.zendesk.com. Zendesk kirjaa sinut sisään OAuthilla. Jos Nessie pyytää omaa OAuth-asiakastasi, Zendeskin ylläpitäjä luo sen Admin Centerissä kohdassa Apps and integrations → APIs → OAuth clients Nessien näyttämällä uudelleenohjausosoitteella.",
+      "steps": [
+        "Anna <strong>Zendesk subdomain</strong> ja valitse <strong>Connect Zendesk</strong>.",
+        "Kirjaudu Zendeskiin avautuvassa ikkunassa ja salli käyttö. Kun Zendesk palauttaa sinut, yhteys on valmis.",
+        "Jos Nessie tarvitsee oman OAuth-asiakkaasi, yhdistä mieluummin keskustelusta: kun agentti tarjoaa Zendeskiä, valitse <strong>Connect Zendesk</strong>, anna aliverkkotunnus, valitse <strong>Continue to Zendesk sign-in</strong> ja anna sitten asiakkaan tunniste ja salaisuus."
+      ],
+      "goodToKnow": "Ennen kuin agentti lisää kommentin, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Agentti toimii sisäänkirjautuneen Zendesk-käyttäjän oikeuksin. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen tai katkaista yhteyden."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Yhdistä Telegram-botti, niin agentti voi lukea viestejä, joita ihmiset lähettävät botille, katsoa keskustelun tiedot ja lähettää viestejä bottina.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Telegram. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Avaa Telegramissa @BotFather, luo botti komennolla /newbot ja kopioi saamasi tunnus. Lisää botti ryhmiin tai kanaville, joilla sen pitää toimia. Nessie lukee botille odottavat päivitykset, joten botilla ei saa olla webhookia.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Telegram. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää viestin, se kysyy sinulta keskustelussa, eikä mitään lähetetä ennen hyväksyntääsi. Telegram säilyttää botin päivityksiä 24 tuntia, eikä lukeminen merkitse niitä käsitellyiksi. Botin tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa. Anna tunnus vain peitettyyn lomakkeeseen, ei koskaan keskusteluun."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Yhdistä WordPress.com, jotta agentti voi lukea sivustojesi artikkeleita ja sivuja, kirjoittaa uusia luonnoksia ja julkaista luonnoksen.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae WordPress.com. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kirjaudu sillä WordPress.com-tilillä, joka hallitsee sivustoa. Myös Jetpackin kautta WordPress.comiin yhdistetyt sivustot toimivat; itse ylläpidetty sivusto ilman Jetpackia ei toimi.",
+      "steps": [
+        "Valitse <strong>Connect WordPress.com</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "Agentti voi tallentaa luonnoksen kysymättä, koska luonnosta ei näe kukaan ennen julkaisua. Ennen julkaisua se kysyy sinulta keskustelussa, eikä mitään julkaista ennen hyväksyntääsi."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Yhdistä WooCommerce-kauppa, jotta agentti voi lukea tilauksia, niiden muistiinpanoja, tuotteita ja asiakkaita sekä lisätä tilaukseen muistiinpanon.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae WooCommerce. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Avaa WordPressissä käyttäjäprofiilisi ja luo sovelluksen salasana. Pidä kaupan verkkotunnus valmiina, esimerkiksi shop.example.com, sekä WordPress-käyttäjänimesi. Agentti toimii tämän käyttäjän oikeuksilla.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Anna <strong>Store domain</strong> ja <strong>WooCommerce user name</strong>. Liitä sovelluksen salasana kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun WooCommerce. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lisää muistiinpanon, se kysyy sinulta keskustelussa, eikä mitään lisätä ennen hyväksyntääsi. Asiakkaalle tarkoitetun muistiinpanon WooCommerce lähettää hänelle sähköpostilla. Salasana on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "shopifyAdmin": "Avaa sovelluksista Shopify Admin ja valitse henkilökohtainen yhteys. Julkaise organisaatiosi sovellus tarvittavilla käyttöoikeuksilla Shopify Dev Dashboardissa ja asenna se kauppaasi. Anna Nessielle kaupan aliverkkotunnus, asiakastunnus ja asiakkaan salaisuus. Pyydä agenttia tarkistamaan oikeutensa tai lukemaan kaupan tietoja. Hyväksy jokainen muutos keskustelussa.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Yhdistä Shopify-kauppa, jotta agentti voi lukea tilauksia, tuotteita ja asiakkaita sekä korvata tilauksen muistiinpanon.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Shopify. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä kaupan aliverkkotunnus valmiina: osa ennen .myshopify.com. Kunnes Nessiellä on oma Shopify-sovellus, kaupan omistaja luo sovelluksen Shopify Dev Dashboardissa Nessien näyttämällä uudelleenohjausosoitteella ja antaa sen asiakastunnuksen ja salaisuuden, kun agentti tarjoaa Shopifyta keskustelussa.",
+      "steps": [
+        "Anna <strong>Shopify subdomain</strong> ja valitse <strong>Connect Shopify</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "Ennen kuin agentti muuttaa tilauksen muistiinpanoa, se kysyy sinulta keskustelussa, eikä mikään muutu ennen hyväksyntääsi. Uusi muistiinpano korvaa vanhan."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Yhdistä Square, jotta agentti voi lukea toimipaikkojasi, maksujasi, tilauksiasi, asiakkaitasi ja laskujasi, luoda tilauksen ja tehdä sille laskuluonnoksen.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Square. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Avaa sovelluksesi Square Developer Consolessa, valitse Production ja kopioi sen käyttötunnus. Tunnus antaa pääsyn koko Square-tiliisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Square. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti luo tilauksen, se kysyy sinulta keskustelussa. Laskuluonnoksen se voi tehdä kysymättä, koska Square ei lähetä asiakkaalle mitään ennen kuin julkaiset laskun Squaressa. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Yhdistä QuickBooks Online, jotta agentti voi hakea asiakkaita, laskuja, ostolaskuja ja muita tietueita, ajaa tuloslaskelman, taseen ja rahavirtalaskelman sekä luoda laskun.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae QuickBooks Online. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä QuickBooksin yritystunnus valmiina; QuickBooks näyttää sen yrityksesi tiliasetuksissa. Kunnes Nessiellä on oma Intuit-sovellus, käytä Intuit Developer -portaalin sovellusta Nessien näyttämällä uudelleenohjausosoitteella.",
+      "steps": [
+        "Anna <strong>QuickBooks Online company ID</strong> ja valitse <strong>Connect QuickBooks Online</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "QuickBooksissa ei ole laskuluonnoksia, joten hyväksytty lasku menee suoraan kirjanpitoon. Ennen kuin agentti luo laskun, se kysyy sinulta keskustelussa, eikä Nessie koskaan lähetä sitä sähköpostilla."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Yhdistä Mailchimp, jotta agentti voi lukea yleisöjäsi, yhteystietojasi ja kampanjoiden tuloksia sekä lisätä yhteystiedon yleisöön.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Mailchimp. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo API-avain Mailchimp-tilisi API Keys -osiossa. Avain antaa pääsyn koko Mailchimp-tiliisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Mailchimp. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lisää yhteystiedon, se kysyy sinulta keskustelussa, eikä mitään lisätä ennen hyväksyntääsi. Tilassa pending lisätty yhteystieto saa Mailchimpiltä vahvistussähköpostin. Avain on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Yhdistä Vercel, jotta agentti voi lukea tiimejäsi, projektejasi, käyttöönottojasi ja koontilokejasi sekä ottaa olemassa olevan käyttöönoton uudelleen käyttöön.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Vercel. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo käyttötunnus Vercel-tilisi asetuksissa, ja anna sille pääsy tiimeihin, jotka agentin pitää nähdä.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Vercel. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen uudelleenkäyttöönottoa agentti kysyy sinulta keskustelussa, eikä mitään koota ennen hyväksyntääsi. Uusi käyttöönotto tuotantoon muuttaa sitä, mitä kävijäsi näkevät. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Yhdistä BambooHR, jotta agentti voi lukea yrityksen henkilöhakemistoa, työntekijän tietoja, poissaolopyyntöjä ja sitä, kuka on poissa.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae BambooHR. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Pidä yrityksen verkkotunnus valmiina: osa ennen .bamboohr.com BambooHR-osoitteessasi. Luo API-avain valitsemalla BambooHR:ssä nimesi ja sitten API Keys. Agentti näkee vain sen, mitä tämä käyttäjä saa nähdä.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Anna <strong>BambooHR subdomain</strong>. Liitä avain kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun BambooHR. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Yhteys vain lukee: agentit eivät voi muuttaa mitään BambooHR:ssä. Avain on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Yhdistä LinkedIn, jotta agentti voi lukea hallinnoimiasi yrityssivuja ja niiden julkaisuja sekä julkaista julkaisun.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae LinkedIn. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kirjaudu sillä LinkedIn-tilillä, joka hallinnoi sivuja. LinkedInin on hyväksyttävä sovellus, jolla Nessie kirjautuu, ennen kuin se sallii pääsyn sivuille; siihen asti LinkedIn hylkää kirjautumisen.",
+      "steps": [
+        "Valitse <strong>Connect LinkedIn</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "Ennen kuin agentti julkaisee, se kysyy sinulta keskustelussa, eikä mitään julkaista ennen hyväksyntääsi. LinkedInissä ei ole luonnoksia, joten hyväksytty julkaisu on heti julkinen."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Yhdistä oma Slack-tilisi, jotta agentit, joiden kanssa puhut, voivat hakea Slack-viesteistä, jotka Nessie tuo puolestasi, lukea kokonaisia ketjuja ja julkaista puolestasi, kun olet hyväksynyt sen.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Slackia. Sen Connect avaa Slack-sivun, jolla kirjaudut sisään.",
+      "before": "Jokainen yhdistää oman Slack-tilinsä. Slack-työtilan ylläpitäjän voi ensin olla sallittava Nessien Slack-sovellus.",
+      "steps": [
+        "Valitse <strong>Connect Slack</strong>, kirjaudu Slackiin avautuvassa ikkunassa ja salli pääsy.",
+        "Avaa kohdassa <strong>Accounts</strong> Slack-tili ja kytke päälle jokainen kanava tai yksityisviesti, jonka Nessien pitää tuoda. Kanavat ovat aluksi päällä, yksityisviestit pois."
+      ],
+      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Ennen kuin agentti julkaisee puolestasi, se näyttää sinulle tarkan tekstin, eikä mitään julkaista ennen hyväksyntääsi. Tili, joka yhdistettiin ennen julkaisemisen lisäämistä, on ensin yhdistettävä uudelleen. Agentit eivät voi reagoida mihinkään, muokata tai poistaa mitään Slackissa. Nessien ylläpitäjän on ensin otettava julkaiseminen käyttöön; siihen asti Slack-sivulla lukee, ettei se ole vielä käytettävissä."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Yhdistä oma Twilio-tilisi, jotta agentti voi lukea sen viestit, puhelut ja puhelinnumerot, lähettää tekstiviestin ja soittaa puhelun.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Twilio. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kopioi Twilio Consolen tilinäkymästä Account SID ja Auth Token. Tunnus antaa pääsyn koko Twilio-tiliisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Kirjoita AC-alkuinen Account SID kenttään <strong>Twilio account ID</strong>. Liitä Auth Token kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Twilio. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää tekstiviestin tai soittaa, se kysyy sinulta keskustelussa, eikä mitään lähde ennen hyväksyntääsi. Twilio veloittaa jokaisesta tiliäsi. Puhelu noudattaa TwiML-ohjeita osoitteessa, jonka agentti antaa. Nessien omat agenttien puhelinnumerot eivät käytä tätä tiliä. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Yhdistä WhatsApp Business -numero Metan Cloud API:n kautta, jotta agentti voi lukea numeron tiedot ja viestipohjasi sekä lähettää WhatsApp-viestejä.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae WhatsApp Business. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo Meta Business Settingsissä järjestelmäkäyttäjä WhatsApp Business -tilillesi ja luo sille tunnus oikeuksilla whatsapp_business_messaging ja whatsapp_business_management. Kopioi sovelluksesi WhatsApp API Setup -sivulta puhelinnumeron ID ja WhatsApp Business -tilin ID.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Kirjoita molemmat ID:t kenttiin <strong>WhatsApp Business phone number ID</strong> ja <strong>WhatsApp Business account ID</strong>. Liitä tunnus kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Meta. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää viestin, se kysyy sinulta keskustelussa, eikä mitään lähde ennen hyväksyntääsi. Hyväksytyn pohjan voi lähettää milloin tahansa; vapaa teksti tavoittaa ihmisen vain 24 tunnin kuluessa hänen viimeisestä viestistään sinulle. Meta veloittaa viesteistä tiliäsi. Tämä ei lisää WhatsAppia kohtaan <strong>Clients</strong>, jossa se ei ole vielä käytettävissä. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Yhdistä Google Ads, jotta agentti voi luetella mainostilit, joihin sinulla on pääsy, ja raportoida kampanjoista, avainsanoista, budjeteista ja niiden tuloksista. Yhteys vain lukee.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Google Ads. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kirjaudu Google-tilillä, joka hallinnoi mainoksiasi. Jos käytät tiliä hallintatilin kautta, kirjoita ensin sen 10-numeroinen ID kenttään <strong>Google Ads manager account ID</strong>. Google vastaa oikeiden mainostilien osalta vain, jos Nessien kirjautumisen takana olevalla Google-projektilla on Google Ads API:in vähintään Explorer-tason pääsy.",
+      "steps": [
+        "Valitse <strong>Connect Google Ads</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "Agentit eivät voi muuttaa kampanjaa, hintatarjousta tai budjettia, ja Google soveltaa kirjautuneen tilin oikeuksia. Kerro, mitä päivämääriä ja kampanjoita tarkoitat, esimerkiksi klikkaukset ja kulut kampanjoittain viimeisten 30 päivän ajalta."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Avaa sovelluksista Stripe ja lisää rajoitettu avain. Luo avain Stripessä avaamalla <strong>Developers → API keys → Create secret key</strong>, valitsemalla <strong>Sharing with a third-party service</strong> ja asettamalla avaimen oikeudet. Nessie pyytää hyväksyntäsi jokaiselle muutokselle, myös maksunpalautuksille. Tuotantoavaimella Nessie vain lukee, joten tee muutokset testiympäristön avaimella."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Vaihda tiimin avatar",
+      "consent": "Avaa tiimi ja yhdistä ohjelma tai muodosta yhteys uudelleen. Valitse Nessien hyväksyntänäytössä nykyinen tiimi ja salli avatarin vaihtaminen. Peru lupa poistamalla ohjelman yhteys suojausasetuksissa.",
+      "upload": "Pyydä ohjelmaa vaihtamaan avatar. Työkalu <code>nessie_team_avatar_upload</code> hyväksyy enintään 1 MiB:n PNG-, JPEG- tai WebP-kuvan Base64-koodattuna kentässä <code>contentBase64</code>."
+    },
+    "heading": "Ulkoisen agentin yhdistäminen Nessieen",
+    "intro": "Toinen suunta. Nessie ajaa omaa MCP-palvelintaan osoitteessa <code>POST /mcp</code> striimattavan HTTP:n yli, ja se on tilaton: jokainen kutsu kantaa oman tunnistetietonsa ja ratkaisee oman toimijansa, joten yhtään istuntoa ei ole sidottava yhteen replikaan. ChatGPT, Claude, Claude Code, Codex tai agentti jonkun kannettavalla voi työskennellä taulujesi, dokumenttiesi ja asiakkaidesi kanssa sen työkalun sisältä, jota henkilö jo käyttää. Vaihe vaiheelta kullekin sovellukselle on kohdassa <connect>Yhdistä ChatGPT, Claude ja muut tekoälysovellukset</connect>.",
+    "credential": {
+      "heading": "Mikä parityksen tunnistetieto todella on",
+      "intro": "Tämä on se osa, joka on ymmärrettävä oikein, koska ilmeinen mielikuva — API-avain, johon on liitetty oikeuksia — on väärä.",
+      "notIdentity": "Paritettu tunnustieto yksilöi henkilön, joka on valtuuttanut sen. Kutsu tarkistaa myönnetyt valtuudet ja henkilön nykyiset käyttöoikeudet. Jotkin toimet edellyttävät myös henkilön hyväksyntää.",
+      "liveness": "Elinvoimaisuus luetaan uudelleen jokaisella kutsulla, eikä sitä koskaan luoteta tunnuksesta: peruutus, vanheneminen, käyttäjän tunnusversio, hänen organisaatiojäsenyytensä ja nykyinen roolinsa. Alennus, passivointi tai ”kirjaa minut ulos kaikkialta” osuu agentin seuraavaan kutsuun sen sijaan, että odotettaisiin tunnistetiedon vanhenemista.",
+      "token": "Tunnus on läpinäkyvä, etuliitteeltään <code>nag1_</code>, ja tallennetaan vain SHA-256-tiivisteenä. Uusiva yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään; ei-uusiva yhteys on voimassa, kunnes hyväksyjän kirjautuminen päättyy. Se hylätään erityisellä <code>403</code>-koodilla millä tahansa muulla reitillä kuin MCP-päätepisteessä — sen esittäminen muualla ei ole osittainen onnistuminen, jota voi yrittää uudelleen, ja juuri tämä estää sen, että ”lainasin agentille taulujani” tarkoittaisi ”lainasin sille tilini”."
+    },
+    "connect": {
+      "heading": "Kaksi tapaa yhdistää",
+      "browser": "Sovellus, joka voi avata selaimen — ChatGPT, Claude, Claude Code, Codex — käyttää MCP-valtuutusprofiilia: OAuth 2.1 PKCE-menetelmällä (S256), dynaamista asiakasrekisteröintiä osoitteessa <code>POST /mcp/oauth/register</code>, uusimistunnuksia ja resurssi-indikaattoreita. Sovellus ohjaa henkilön osoitteeseen <code>/settings/security</code>, he valitsevat, mitä se saa tehdä ja mihin heidän tiimeistään se yltää, ja selain palaa sovellukseen koodin kanssa. Sen käyttöoikeustunnus on voimassa tunnin, ja jokainen uusimistunnus toimii kerran; yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään.",
+      "device": "Komentorivin agentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se pariutuu laitekoodi-valtuutuksella (RFC 8628).",
+      "steps": [
+        "Agentti kutsuu <code>POST /mcp/auth/device</code> kentillä <code>clientName</code> ja <code>scopes</code>, jotka se haluaa. Se saa takaisin <code>device_code</code>-koodin, lyhyen <code>user_code</code>-koodin, <code>verification_uri</code>-osoitteen ja <code>verification_uri_complete</code>-osoitteen, jossa koodi on jo kyselyssä, sekä kyselyn <code>interval</code>-arvon ja <code>expires_in</code>-arvon. Se tulostaa osoitteen.",
+        "Henkilö avaa tuon osoitteen kirjautuneena sisään osoitteessa <code>/settings/security</code>. He näkevät, mikä agentti pyytää, minkä tilin nimissä se toimisi, kuinka kauan, ja tarkalleen, mitä se voisi tehdä — ja valitsevat <strong>Salli</strong> tai <strong>Älä salli</strong>.",
+        "Agentti kysyy <code>POST /mcp/auth/token</code> -päätepistettä <code>deviceCode</code>-koodilla ja noudattaa tilojen <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code> ohjeita. Onnistuessaan se saa <code>{ access_token, token_type, scope, expires_at }</code>. Agentti, joka aloitti asetuksella <code>\"refresh\": true</code>, saa lisäksi <code>refresh_token</code>- ja <code>expires_in</code>-arvot, uusii yhteytensä samassa päätepisteessä ja pitää sen voimassa niin kauan kuin sitä käytetään."
+      ],
+      "humanStep": "Kaikki pyydetyt oikeudet on valittu. Poista valinta, jos haluat valita oikeudet yksitellen, tai valitse kaikki ja poista ne, joita et halua antaa. Yksittäisvalinnassa mitään oikeutta ei ole aluksi valittu. Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
+    },
+    "discovery": {
+      "heading": "Löytäminen",
+      "chain": "Todentamaton <code>POST /mcp</code> vastaa <code>401</code>-koodilla ja <code>WWW-Authenticate</code>-otsikolla, joka osoittaa kohteeseen <code>/.well-known/oauth-protected-resource</code> (RFC 9728), joka nimeää tämän alkuperän valtuutuspalvelimeksi; sen metatiedot osoitteessa <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nimeävät rekisteröinnin, valtuutuksen, tunnuksen ja peruutuksen päätepisteet. Tuo ketju on kaikki, mitä asiakas tarvitsee, kun sillä on osoite. Osoitteen löytämiseksi domainista agentti lukee osoitteen <code>/.well-known/ai-catalog.json</code>, joka nimeää palvelinkortin osoitteessa <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Laitevaltuutuksen päätepisteet on lueteltu suojatun resurssin asiakirjassa kohdassa <code>x-nessie-device-authorization</code>.",
+      "alias": "Käyttöönotto voi vastata myös toisessa, lyhyemmässä osoitteessa: Nessie Cloudin <code>https://nessie.works/mcp</code> välitetään API:lle, ja asiakas, joka tuli sitä kautta, saa takaisin tuon osoitteen resurssina, kun kirjautuminen pysyy API:ssa. Uudelleenohjaus ei riittäisi, koska asiakas hylkää metatiedot, jotka nimeävät muun osoitteen kuin sen, jonka se sai. Ylläpitäjä listaa nämä alkuperät kohdassa <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "Kohdassa Clients › Lähtevät › Tarkistettavat yhdistetty sovellus, jolla on kirjoitusoikeus Clientsissa, voi valita yhdistetyn yksityisen sähköpostiosoitteesi Lähettäjä-kenttään. Lähetä luonnos itse Lähtevät-kansiosta.",
+      "heading": "Laajuudet ja työkalut",
+      "intro": "Tarkista ohjelman käyttöoikeudet ja lisää nykyinen tiimisi valitsemalla <strong>Asetuksesi › Suojaus › Nessie MCP</strong>. <strong>Kaikki tiimini</strong> sisältää joukkueet, joihin liityt myöhemmin. Käytä <code>nessie_team_list</code>-komentoa nähdäksesi yhdistetyt tiimit ja <code>nessie_team_target</code>-työkalun avulla voit etsiä joukkueita.",
+      "scopeHeader": "Laajuus",
+      "reachesHeader": "Ulottuu",
+      "htmlEdit": "Kun haluat muokata HTML-tiedostoa Asiakirjat-osiossa, anna avustajalle tiedostossa vain kerran esiintyvä teksti ja sen tilalle tuleva teksti.",
+      "archiveUpload": "Pyydä yhdistettyä avustajaa lataamaan ZIP-tiedosto Asiakirjoihin. Se voi säilyttää arkiston, purkaa sen kansioon tai tuoda <code>.wf.zip</code>-tiedoston muokattavaksi käyttöliittymäluonnokseksi.",
+      "rows": {
+        "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
+        "boardsWrite": "Luo, muokkaa ja siirrä lippuja. Poista Nessie-liput pysyvästi ja poista checklist-kohdat tai kokonaiset checklistit.",
+        "documentsRead": "Lue käytettävissä olevat tietämysavaruudet, asiakirjat, taulukkolaskennat ja taulukot.",
+        "documentsWrite": "Luo tiimin asiakirja-avaruuksia ja muokkaa asiakirjoja sekä taulukkolaskentoja. Muokkaa taulukoita ja poista rivejä, sarakkeita tai taulukoita. Hallitse jakamiskäytäntöä ja peru julkiset linkit siinä sallituissa rajoissa.",
+        "clientsRead": "Lue keskustelut, yhteystiedot, uutiskirjeet, toimitusraportit ja kanava-asetukset, joihin sinulla on pääsy.",
+        "clientsWrite": "Hallitse keskusteluja, yhteystietoja, tallennettuja vastauksia, kanavia, kanava-agentteja ja sähköpostin allekirjoituksia. Valmista tuontia ja uutiskirjeitä, poista luonnoksia ja peru ajoitettua lähetystä. Valmistele uutiskirjeiden uudelleenlähetysluonnoksia.",
+        "clientsSend": "Lähetä viestejä ja tarkastettuja yhteydenottoja. Lähetä, ajoita, testaa tai jatka uutiskirjeitä. Selvitä yleisö ennen lähettämistä tai ajoittamista.",
+        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita.",
+        "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
+        "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Muokkaa niiden agenttien <code>AGENTS.md</code>- ja <code>personality.md</code>-tiedostoja, joita sinulla on tällä hetkellä oikeus muokata. Julkaiseminen vaatii hyväksynnän.",
+        "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
+        "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, sekä luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia.",
+        "codingSessionsRead": "Lue koodaamiseen liittyvät keskustelut ja sallitut tiedostojärjestelmät yhdistetyiltä tietokoneilta edellyttäen, että sinulla on pääsy kuhunkin keskusteluun.",
+        "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, pyydä tallennettuja tuonteja ja peru tuonto-oikeudet, jos se on sallittua. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historiaan tutustumiseen tarvitaan oma lupansa.",
+        "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta. Esikatsele pankin CSV-tiedostoja, etsi vastaavia kuitteja ja lataa tallennettuja raportteja.",
+        "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
+        "mailRead": "Etsi ja lue live-postia postilaatikoista, jotka hyväksyt tai jotka tilin käyttöoikeusasetus tekee saataville.",
+        "mailWrite": "Postin järjestäminen näissä laatikoissa, luonnokset ja sähköpostiin liittyvät toiminnot",
+        "mailSend": "Lähettäminen näistä laatikoista kysymättä joka kerta. Jokaisen viestin voi kumota 15 sekunnin ajan",
+        "channelsRead": "Lukemattomien yhteenveto, ketjut, kanavat ja yksityisviestit",
+        "channelsWrite": "Keskustelujen merkitseminen luetuiksi ja viestien julkaiseminen nimissäsi"
+      },
+      "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
+      "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
+    },
+    "inheritance": {
+      "heading": "Paritettujen sovellusten käyttöoikeus (Let paired apps use my access)",
+      "body": "Ota tämä käyttöön asetuksissasi > Turvallisuus > Nessie MCP. Olemassa olevat ja tulevat, laitepariksi yhdistetyt sovellukset, joissa ei ole token- tai resurssirajoituksia, voivat käyttää nykyisiä lupiasi niissä tiimeissä, joihin ne ovat valtuutettu pääsemään. OAuth-sovellukset säilyttävät nykyisen tokeninsa laajuudet ja sen päätepisteen, jota varten se myönnettiin. Tietylle tiimin päätepisteelle pariksi yhdistetyt sovellukset säilyttävät alkuperäiset oikeutensa.",
+      "limits": "Tiimijäsenyys ja käyttöoikeudet kuhunkin resurssiin ovat edelleen voimassa. <code>mail_read</code>-oikeudella pätevät sovellukset voivat lukea omaan yhteyteesi kuuluvaa postilaatikkoa ja mitä tahansa postilaatikkoa, jota voit lukea valtuutetussa tiimissä. Kytke asetus pois päältä tästä palauttaaksesi kunkin sovelluksen alkuperäiset laajuudet ja postilaatikkovalinnat tai peruuta yksittäisen sovelluksen käyttöoikeudet."
+    },
+    "publishing": {
+      "heading": "Dokumentin julkaiseminen on hyväksyntä, ei laajuus",
+      "rule": "Henkilö hyväksyy asiakirjan ja version ennen kuin se julkaistaan.",
+      "approval": "<code>nessie_doc_publish</code> avaa hyväksyntäpyynnön ja palauttaa arvon <code>{ status: \"awaiting_approval\", approvalId }</code>. Toistuva pyyntö samalle luonnokselle palauttaa olemassa olevan hyväksynnän.",
+      "noScope": "<code>nessie_doc_publish</code> edellyttää valtuutta <code>documents_write</code> pyytääkseen hyväksynnän.",
+      "identities": "Pyynnössä kirjataan kaksi henkilöllisyyttä, ja ero on kantava. <strong>Pyytäjä on tunnistetieto</strong>, ei koskaan ihminen, jonka nimissä se toimii. <strong>Vaadittu hyväksyjä on tuo ihminen</strong>, ja vain hän voi vastata. Jos pyyntö nimeäisi henkilön pyytäjäksi, sääntö, joka estää kenenkään hyväksymästä omaa pyyntöään, hylkäisi juuri sen ainoan henkilön, jolla on oikeus päättää."
+    },
+    "revoking": {
+      "heading": "Pariutettujen tunnistetietojen näkeminen ja peruminen",
+      "list": "Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong> nähdäksesi ja peruuttaaksesi omia yhteyksiäsi. Organisaation omistajat ja järjestelmänvalvojat voivat tarkastella ja peruuttaa organisaatioyhteyksiä kohdassa <strong>Järjestelmänvalvoja › Suojaus › Nessie MCP</strong>.",
+      "audit": "Tunnistetiedon kautta tehdyt kirjoitukset kirjataan lainaavalle ihmiselle, ja tunnistetiedon tunnus kulkee tarkastuksen metatiedoissa, joten loki osaa erottaa henkilön oman muokkauksen siitä, jonka hänen agenttinsa teki hänen puolestaan."
+    },
+    "gaps": {
+      "heading": "Käyttöoikeudet ja hyväksynnät",
+      "intro": "Joissakin toimissa on omat vaatimuksensa.",
+      "items": [
+        "Yksityiset laukaisut näkyvät vain omistajalleen ja suoritetaan tyypillisesti tämän henkilön puolesta. Tiimikohtaiset laukaisut suoritetaan tyypillisesti agentin puolesta. Sentry-webhook-eilla ja työnkulkulaukaisuilla on omat valtuutensa. MCP-laukaisujen muuttaminen edellyttää lisäksi organisaation omistajan tai pääkäyttäjän käyttöoikeutta.",
+        "Uutiskirjeraportit ovat vain luku -tilassa. Ratkaise uusi yleisö ennen toimitusta.",
+        "Hyväksy dokumenttien julkaiseminen Nessiessä. Rahoitustoimet, kuten rahan kirjaaminen, tositteiden kuittaus sekä laskujen myöntäminen tai lähettäminen, edellyttävät silti ihmistä."
+      ]
+    }
+  }
+}

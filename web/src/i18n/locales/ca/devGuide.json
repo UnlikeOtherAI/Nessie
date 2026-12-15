@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": "Dev mostra en un sol lloc el desenvolupament de programari del teu equip: quins tiquets estan desenvolupant els agents, quins t’esperen, què ha fet cada sessió de programació i quines màquines poden acceptar més feina. Tu decideixes on es pot executar un tiquet, quan està disponible cada màquina i quantes sessions accepta alhora, i pots aturar tota la feina d’una màquina en qualsevol moment."
+  },
+  "where": {
+    "title": "On trobar-lo",
+    "items": [
+      "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
+      "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les sessions de programació dels teus ordinadors.",
+      "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
+      "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "Almenys un ordinador executa <strong>Nessie Computer</strong> i està connectat al teu equip. La <setup>guia de configuració</setup> t’hi acompanya. Fins llavors, Work i Machines mostren com connectar-ne un.",
+      "Un agent treballa els tiquets, per exemple un agent CTO amb un flux de treball de tiquets. <development>Desenvolupament</development> explica com configurar-lo.",
+      "Perquè els agents treballin a través de T3 Code, cada desenvolupador connecta el seu propi T3 Code. Consulta <connect>Connecta T3 Code</connect> més avall."
+    ]
+  },
+  "t3": {
+    "title": "Què és T3 Code",
+    "intro": "T3 Code és una aplicació de codi obert que executa agents de programació com Claude Code i Codex a la màquina del mateix desenvolupador. Cada feina s’executa com un fil: una conversa amb un agent de programació en una carpeta de projecte. T3 Code té aplicacions d’escriptori, web i mòbil, de manera que un desenvolupador pot seguir i respondre els seus fils des de qualsevol lloc.",
+    "items": [
+      "<strong>Cada desenvolupador l’instal·la i hi inicia la sessió pel seu compte.</strong> Nessie no instal·la T3 Code, no en conté res ni el substitueix.",
+      "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
+      "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",
+      "<strong>Respons i dirigeixes els fils a T3 Code.</strong> Dev mostra, només de lectura, què ha fet un fil i l’obre a T3 Code amb <strong>Open in T3 Code</strong> (Obre a T3 Code).",
+      "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie."
+    ],
+    "native": "Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: apareixen a les mateixes llistes i el propietari les respon a la seva pàgina de Dev."
+  },
+  "work": {
+    "title": "Veure quins tiquets s’estan desenvolupant",
+    "intro": "<strong>Work</strong> llista els tiquets que desenvolupen els agents, primer els que t’esperen.",
+    "steps": [
+      "Obre <strong>Dev → Work</strong>. Està seleccionat <strong>In progress</strong> (En curs). Tria <strong>Done</strong> (Fets) per veure els tiquets amb el desenvolupament acabat.",
+      "Llegeix cada fila: la clau, el projecte i el títol del tiquet; el seu <strong>Stage</strong> (Fase) i, a sota, per què hi és; qui hi està <strong>Working on it</strong> (Treballant-hi), amb el nombre de sessions i la màquina; i la <strong>Pull request</strong> amb l’estat de les comprovacions.",
+      "Mira <strong>Needs you</strong> al menú, o la fase <strong>Needs you</strong> a la llista. Aquests tiquets esperen una resposta que només tu pots donar.",
+      "Obre una fila per veure el desenvolupament d’aquell tiquet."
+    ],
+    "allSessions": "Sota la llista, <strong>All coding sessions</strong> (Totes les sessions de programació) mostra cada sessió de programació dels ordinadors als quals tens accés, també les iniciades sense tiquet.",
+    "figure": {
+      "alt": "La pàgina Work de Dev: una llista de tiquets amb la fase, l’agent i les sessions que hi treballen i la pull request. Dos tiquets de dalt estan marcats com a Needs you.",
+      "caption": "Work llista els tiquets en desenvolupament. Els que t’esperen van primer."
+    }
+  },
+  "ticket": {
+    "title": "Obrir un tiquet i llegir què ha fet una sessió",
+    "steps": [
+      "Obre el tiquet des de <strong>Work</strong> o des del menú de Dev.",
+      "Si una sessió t’espera, un avís a dalt ho diu. En una sessió de T3 Code, prem <strong>Answer in T3 Code</strong> (Respon a T3 Code) i respon-hi allà. En una sessió de Nessie Computer, prem <strong>Answer it</strong> (Respon) per respondre a la seva pàgina de Dev.",
+      "A <strong>Working on it</strong>, cada fila és una sessió de programació: una <strong>Main session</strong> (Sessió principal), una <strong>Review session</strong> (Sessió de revisió) o una <strong>Helper session</strong> (Sessió auxiliar), amb l’estat, la màquina i el model.",
+      "Obre una sessió de T3 Code per llegir què ha fet: les teves instruccions, els missatges de l’agent i cada eina que ha executat, amb <strong>Show output</strong> (Mostra la sortida) per al resultat. Prem <strong>Show earlier</strong> (Mostra les anteriors) per veure passos més antics.",
+      "Per respondre a la sessió o canviar-ne el rumb, prem <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Què ha passat), a baix, llista els esdeveniments del tiquet, els més nous primer. <strong>Open ticket</strong> (Obre el tiquet) i <strong>Open work conversation</strong> (Obre la conversa de feina), a dalt, et porten al tiquet al seu tauler i a la conversa de l’agent sobre ell."
+    ],
+    "readOnly": "La pàgina de la sessió a Dev és un registre. Res del que hi facis arriba a la sessió; li respons a T3 Code.",
+    "figure": {
+      "alt": "La pàgina d’un tiquet a Dev: un avís que una sessió espera aprovació amb el botó Answer in T3 Code, la sessió que hi treballa i la llista de màquines que el podrien executar.",
+      "caption": "Un tiquet pendent d’aprovació. La resposta es dona a T3 Code."
+    },
+    "log": {
+      "alt": "El registre d’una sessió de T3 Code a Dev: instruccions, missatges de l’agent i ordres amb Done, Failed i Running, i un botó Open in T3 Code.",
+      "caption": "El registre d’una sessió és només de lectura. Obre-la a T3 Code per respondre-hi."
+    }
+  },
+  "placement": {
+    "title": "Triar on s’executa un tiquet",
+    "intro": "Per defecte, un agent tria qualsevol màquina que pugui acceptar la feina. Ho pots acotar a la pàgina del tiquet, a <strong>Where it runs</strong> (On s’executa).",
+    "steps": [
+      "Obre el tiquet a Dev i baixa fins a <strong>Where it runs</strong>.",
+      "Per exigir una plataforma, tria-la a <strong>Platform it needs</strong> (Plataforma que necessita): macOS, Windows o Linux.",
+      "Per fer servir una sola màquina, tria-la a <strong>Run only on</strong> (Executa només a). Una màquina triada passa per davant de la plataforma. Tria <strong>Any machine that can take it</strong> (Qualsevol màquina que el pugui acceptar) per tornar l’elecció a l’agent.",
+      "Llegeix la taula de sota: per a cada màquina, les <strong>Coding sessions</strong> (Sessions de programació) en ús i si <strong>Can take it now</strong> (El pot acceptar ara). Quan no pot, el motiu és al costat, amb l’hora en què canvia si se sap."
+    ],
+    "rules": "Els agents només comencen feina en una màquina que la pugui acceptar. Si la màquina triada està fora de línia o plena, el tiquet l’espera; no passa a cap altra. Només qui pot editar el tauler del tiquet pot canviar on s’executa."
+  },
+  "machines": {
+    "title": "Llegir la pàgina Machines",
+    "intro": "<strong>Machines</strong> respon on pot anar la feina ara. <strong>Capacity</strong> (Capacitat) agrupa les màquines:",
+    "groups": [
+      "<strong>Team machines (Màquines de l’equip):</strong> màquines reservades per a la feina de l’equip. Els tiquets hi van primer.",
+      "<strong>Your computers (Els teus ordinadors):</strong> la teva feina va primer. Només accepten tiquets de l’equip quan els prestes.",
+      "<strong>Shared with you (Compartits amb tu):</strong> ordinadors d’altres persones que pots fer servir."
+    ],
+    "columns": "Cada fila mostra quantes <strong>Coding sessions</strong> s’executen de les que permet la màquina (<strong>4 of 6 in use</strong>, és a dir, 4 de 6 en ús) i, a sota, <strong>Taking work</strong> (Accepta feina) o per què no; si s’hi poden executar <strong>Builds</strong> (Compilacions); i la seva <strong>Load</strong> (Càrrega), CPU i memòria. La càrrega es llegeix mentre la pàgina és oberta; <strong>No reading</strong> (Sense lectura) vol dir que la màquina no ha informat en els últims 30 segons, sovint perquè està fora de línia. Tria <strong>Live load</strong> (Càrrega en directe) per veure les lectures en viu de totes les màquines.",
+    "t3": "La secció <strong>T3 Code</strong> de baix llista les connexions de T3 Code que fa servir Dev, si cadascuna està <strong>Connected</strong> (Connectada) i l’ordinador on s’executa (<strong>Runs on</strong>, S’executa a).",
+    "figure": {
+      "alt": "La pàgina Machines de Dev: màquines de l’equip, els teus ordinadors i ordinadors compartits amb tu, cadascun amb les sessions de programació en ús, les compilacions i la càrrega, i després les connexions de T3 Code.",
+      "caption": "La capacitat mostra quant executa cada màquina i per què alguna no accepta feina."
+    }
+  },
+  "availability": {
+    "title": "Fixar quan i quant treballa una màquina",
+    "intro": "Obre la màquina des de <strong>Machines</strong> i tria la pestanya <strong>Availability</strong>. Els canvis es desen a mesura que els fas.",
+    "steps": [
+      "A <strong>What this machine is</strong> (Què és aquesta màquina), tria <strong>A personal computer</strong> (Un ordinador personal; la feina del propietari va primer) o <strong>A team machine</strong> (Una màquina d’equip; reservada per a la feina de l’equip, els tiquets hi van primer).",
+      "A <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Els agents poden treballar tiquets aquí) activa o desactiva la feina amb tiquets.",
+      "A <strong>When</strong> (Quan), tria <strong>Any time</strong> (A qualsevol hora), <strong>Only during these hours</strong> (Només en aquest horari) o <strong>Not during these hours</strong> (Fora d’aquest horari); després marca els dies i fixa les hores de cadascun i el <strong>Time zone</strong> (Fus horari). Per fer servir un ordinador de feina a la nit i els caps de setmana, tria <strong>Not during these hours</strong> i introdueix el teu horari laboral.",
+      "A <strong>How many at once</strong> (Quantes alhora), fixa <strong>Sessions at once</strong> (Sessions simultànies): el màxim de sessions de programació que es poden executar juntes a la màquina, auxiliars incloses.",
+      "En un ordinador personal, activa <strong>Lend to the team</strong> (Presta a l’equip) perquè els tiquets de l’equip s’hi puguin executar durant l’horari anterior.",
+      "A <strong>Builds</strong>, <strong>Builds may run on this machine</strong> (S’hi poden executar compilacions) i el seu propi horari decideixen si les compilacions i proves de l’equip s’hi poden executar."
+    ],
+    "rules": "Quan s’acaba l’horari, no comença res de nou; la feina ja en marxa acaba. Un inici per sobre de <strong>Sessions at once</strong> es rebutja, de manera que la màquina no es pot sobrecarregar. Prestar-la mai no bloqueja la teva feina. Només poden canviar aquests paràmetres qui ha connectat l’ordinador, algú amb accés d’administrador o, en una màquina d’equip, un administrador de l’equip.",
+    "figure": {
+      "alt": "La pestanya Availability d’un ordinador: ordinador personal seleccionat, sessions de programació fora de dilluns a divendres de 08:00 a 18:00 a Europe/Prague, dues sessions simultànies, Lend to the team desactivat i compilacions desactivades.",
+      "caption": "Un ordinador personal que accepta sessions de programació fora de l’horari laboral, de dues en dues."
+    }
+  },
+  "pause": {
+    "title": "Posar en pausa tota la feina d’una màquina",
+    "intro": "Fes-ho servir quan una màquina s’hagi d’aturar ara: la necessites, alguna cosa va malament o l’estàs a punt de moure.",
+    "steps": [
+      "Obre la màquina des de <strong>Machines</strong>.",
+      "Prem <strong>Pause all work</strong> a dalt i tria <strong>For 1 hour</strong> (Durant 1 hora), <strong>Until tomorrow at 08:00</strong> (Fins demà a les 08:00) o <strong>Until I resume it</strong> (Fins que la reprengui).",
+      "Els passos en curs s’aturen. Les sessions i les seves carpetes es conserven. La pàgina diu qui ha posat la màquina en pausa i fins quan, per exemple «Marta paused all work on this machine until 7 Dec 2026, 11:00.» (Marta ha posat en pausa tota la feina d’aquesta màquina fins al 7 de desembre de 2026, 11:00), la màquina apareix com a <strong>Paused</strong> (En pausa) a Machines i els seus tiquets apareixen com a <strong>Paused</strong> a Work.",
+      "Per tornar a començar, prem <strong>Resume work</strong> (Reprèn la feina). Una pausa amb hora de fi també s’acaba sola."
+    ],
+    "rules": "Qualsevol que pugui canviar la disponibilitat de la màquina la pot posar en pausa. Aquesta pausa és diferent de <strong>Pause</strong> (Pausa) al menú del mateix Nessie Computer a l’ordinador, que Dev mostra com a <strong>Paused on the computer</strong> (En pausa a l’ordinador), i de <strong>Turn off for now</strong> (Apaga de moment) a Admin › Computers, que es mostra com a <strong>Turned off</strong> (Apagat).",
+    "figure": {
+      "alt": "La pàgina d’una màquina amb un avís que Marta hi ha posat en pausa tota la feina fins al 7 de desembre de 2026, 11:00, que els passos en curs s’han aturat i les sessions es conserven, i un botó Resume work.",
+      "caption": "Una màquina en pausa diu qui l’ha aturat i fins quan."
+    },
+    "agents": "Un agent sempre pot posar en pausa una sessió de programació que ha iniciat ell. Perquè un agent pugui posar en pausa i reprendre tota la feina d’una màquina, obre l’ordinador a <strong>Admin › Computers</strong> (Admin › Ordinadors), tria la pestanya <strong>Agents</strong> i activa <strong>May pause all work</strong> (Pot posar en pausa tota la feina) al costat d’aquell agent. L’interruptor apareix quan l’agent ja pot fer servir l’ordinador."
+  },
+  "connect": {
+    "title": "Connecta T3 Code",
+    "intro": "A Administració → Ordinadors, obre Sessions al teu ordinador privat i activa la visualització de les sessions de T3. Mentre T3 Code i Nessie Computer estiguin en marxa, només tu veuràs la llista sense tornar a iniciar sessió. Perquè els agents puguin iniciar fils, segueix aquests passos.",
+    "steps": [
+      "A T3 Code en aquella màquina, obre <strong>Settings → Sharing & access</strong> i activa <strong>T3 Connect</strong>, perquè Nessie hi arribi per internet. En un amfitrió de línia d’ordres, executa <code>t3 up</code> i tria T3 Connect.",
+      "A Nessie, obre <strong>Dev → Machines</strong> i prem <strong>Connect T3 Code</strong> (Connecta T3 Code) a la secció <strong>T3 Code</strong>.",
+      "Tria un servidor detectat per Nessie Computer o enganxa l’URL MCP de T3 Code i connecta-t’hi. Copia l’adreça de l’entorn: a T3 Code, a <strong>Settings → Environments</strong>, obre el menú de l’entorn i tria <strong>Copy MCP URL</strong>.",
+      "T3 Code obre una pàgina d’inici de sessió que anomena Nessie. Aprova-la amb un codi d’emparellament de <strong>Settings → Sharing & access</strong>, o des d’un navegador que ja tingui la sessió de T3 Code iniciada. Tria <strong>Supervised</strong> o un mode amb més accés: <strong>Read only</strong> no deixa que Nessie iniciï fils.",
+      "De tornada a <strong>Dev → Machines</strong>, la secció T3 Code diu que el teu T3 Code està connectat però que Dev encara no el fa servir. Prem <strong>Use for Dev</strong> (Fes-lo servir a Dev).",
+      "A <strong>Runs on</strong>, tria l’ordinador on s’executa T3 Code. L’horari, el límit de sessions i la pausa d’aquell ordinador s’apliquen llavors als fils que els agents hi iniciïn.",
+      "Tria quins agents el poden fer servir: a <strong>Admin › Apps and connections</strong>, obre el teu T3 Code i activa els agents a <strong>Agents with access</strong> (Agents amb accés). La secció T3 Code de Machines els llista després."
+    ],
+    "states": "La columna <strong>Connection</strong> (Connexió) diu <strong>Connected</strong>, <strong>Not answering</strong> (No respon; comprova que T3 Code s’executi en aquella màquina) o <strong>Signed out</strong> (Sessió tancada; torna’l a connectar). L’inici de sessió de Nessie a T3 Code dura 30 dies; després, torna’l a connectar. Pots revocar l’accés de Nessie a T3 Code a <strong>Settings → Sharing & access</strong>.",
+    "who": "Només tu veus els projectes del teu T3 Code i pots canviar on s’executa. La resta de l’equip veu si està connectat i quins agents el poden fer servir.",
+    "agentPicks": "És tot el que necessita un agent. Veu en quins ordinadors s’executa el teu T3 Code i els projectes que conté, i tria ell mateix el projecte de cada tiquet; no li indiques cap projecte ni adreça."
+  },
+  "apps": {
+    "title": "Dev a les aplicacions per a iPhone i iPad",
+    "intro": "A les aplicacions per a iPhone i iPad, obre la pestanya <strong>More</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, després els tiquets que t’esperen i els tiquets en curs), i pots baixar el dit des de dalt a qualsevol pantalla per tornar-la a llegir.",
+    "items": [
+      "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
+      "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",
+      "El registre d’una sessió: llegeix què ha fet una sessió de T3 Code. Per respondre-la, prem <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: llegeix <strong>Capacity</strong> de les màquines de l’equip, dels teus ordinadors i dels ordinadors compartits amb tu, i mira les connexions de T3 Code.",
+      "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
+    ],
+    "pages": "Les pestanyes <strong>Monitor</strong> i <strong>Sessions</strong> d’una màquina, <strong>Live load</strong> a <strong>Machines</strong>, <strong>Failing CI</strong> i una sessió que Nessie Computer executa ell mateix s’obren dins l’aplicació com les mateixes pàgines que mostra el navegador. Enrere et porta on eres. Un telèfon en horitzontal mostra tot Dev com a pàgines. Els tiquets, les màquines i qui els pot canviar són els mateixos que al navegador.",
+    "android": "A Android, l’aplicació mostra Dev com les mateixes pàgines que el navegador."
+  },
+  "words": {
+    "title": "Què volen dir les paraules",
+    "headers": {
+      "word": "A la pantalla",
+      "meaning": "Què vol dir"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Esperant per començar)",
+        "meaning": "Encara no hi treballa cap sessió. La línia de sota diu per què: <strong>Queued</strong> (A la cua), <strong>Waiting for a machine</strong> (Esperant una màquina), <strong>Waiting for someone’s answer</strong> (Esperant la resposta d’algú), o què impedeix que la seva màquina l’accepti, per exemple <strong>No free slot on its machine</strong> (Sense cap lloc lliure a la màquina)."
+      },
+      {
+        "word": "In progress (En curs)",
+        "meaning": "Una sessió treballa el tiquet."
+      },
+      {
+        "word": "Needs you (T’espera)",
+        "meaning": "Una sessió espera una resposta que només tu pots donar: <strong>Needs approval</strong> (Cal aprovació), <strong>Has a question</strong> (Té una pregunta) o <strong>Asks for a secret</strong> (Demana un secret)."
+      },
+      {
+        "word": "In review (En revisió)",
+        "meaning": "Una sessió de revisió comprova la feina, o el tiquet està en revisió al seu tauler."
+      },
+      {
+        "word": "Checks before merge (Comprovacions abans de fusionar)",
+        "meaning": "Hi ha una pull request oberta, o <strong>Merged; waiting to be marked done</strong> (Fusionada; pendent de marcar com a feta)."
+      },
+      {
+        "word": "Paused (En pausa)",
+        "meaning": "Tota la feina de la màquina del tiquet està en pausa."
+      },
+      {
+        "word": "Blocked (Bloquejat)",
+        "meaning": "Alguna cosa ha aturat la feina: <strong>A session failed</strong> (Una sessió ha fallat), <strong>The work failed</strong> (La feina ha fallat), <strong>Pull request checks fail</strong> (Les comprovacions de la pull request fallen) o <strong>Merge is on hold</strong> (La fusió està en espera)."
+      },
+      {
+        "word": "Done (Fet)",
+        "meaning": "El desenvolupament del tiquet s’ha acabat, o el tiquet s’ha <strong>Cancelled</strong> (Cancel·lat)."
+      },
+      {
+        "word": "No free slot (Sense lloc lliure)",
+        "meaning": "La màquina ja executa tantes sessions com permet <strong>Sessions at once</strong>."
+      },
+      {
+        "word": "Outside its hours (Fora del seu horari)",
+        "meaning": "L’horari de disponibilitat de la màquina no permet feina nova ara. L’hora del costat diu quan canvia."
+      },
+      {
+        "word": "Not lent to the team (No prestada a l’equip)",
+        "meaning": "Un ordinador personal el propietari del qual no ha activat <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Plataforma incorrecta)",
+        "meaning": "El tiquet necessita una plataforma diferent de la d’aquesta màquina."
+      },
+      {
+        "word": "All work paused (Tota la feina en pausa)",
+        "meaning": "Algú ha premut <strong>Pause all work</strong> a la màquina."
+      },
+      {
+        "word": "Paused on the computer (En pausa a l’ordinador)",
+        "meaning": "El propietari ha posat en pausa Nessie Computer a la mateixa màquina."
+      },
+      {
+        "word": "Turned off (Apagat)",
+        "meaning": "L’ordinador està apagat a Admin › Computers."
+      },
+      {
+        "word": "Offline (Fora de línia)",
+        "meaning": "L’ordinador està en repòs o Nessie Computer no s’executa."
+      },
+      {
+        "word": "The agent cannot use it (L’agent no la pot fer servir)",
+        "meaning": "A l’agent no se li ha donat aquesta màquina. Activa’l a la pestanya <strong>Agents</strong> de l’ordinador a Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (S’ha triat una altra màquina)",
+        "meaning": "El tiquet està configurat a <strong>Where it runs</strong> per executar-se només en una altra màquina."
+      }
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "<strong>Cada equip és independent.</strong> Dev només mostra els tiquets, les màquines i les connexions de T3 Code de l’equip seleccionat.",
+      "<strong>Qui veu el registre d’una sessió.</strong> Qui pot llegir un tiquet pot llegir els registres de les sessions de T3 Code que hi treballen.",
+      "<strong>Els ordinadors personals continuen sent privats.</strong> Els altres veuen la capacitat d’un ordinador personal, però no el que s’hi executa.",
+      "<strong>El límit és estricte.</strong> Els agents no poden iniciar en una màquina més sessions de les que permet <strong>Sessions at once</strong>, decideixin el que decideixin.",
+      "<strong>La feina no es mou sola.</strong> Quan una màquina queda lliure, Nessie encara no li passa automàticament el tiquet següent en espera; l’agent comença la feina la pròxima vegada que mira el tiquet.",
+      "<strong>L’ús i els costos</strong> de T3 Code no es mostren a Nessie. La quota que Nessie Computer llegeix de les teves aplicacions de programació és a <strong>Live load</strong>."
+    ],
+    "more": "Per configurar agents i fluxos de treball de tiquets, consulta <development>Desenvolupament</development>. Per als ordinadors en si, consulta <computers>Nessie Computer</computers>."
+  }
+}

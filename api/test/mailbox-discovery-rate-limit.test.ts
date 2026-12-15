@@ -3,10 +3,8 @@ import test from 'node:test'
 
 import { loadConfig } from '@nessie/config'
 
-import {
-  rateLimitFor,
-  resolveGlobalRateLimitBucket,
-} from '../src/routes/auth-rate-limit.js'
+import { rateLimitFor } from '../src/services/rate-limit-rules.js'
+import { resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 
 /**
  * Mailbox discovery fans one address out to DNS and several bounded HTTPS
@@ -19,7 +17,7 @@ test('mailbox discovery resolves to its own bucket, capped at thirty per minute'
   const bucket = resolveGlobalRateLimitBucket({
     isPublic: false,
     method: 'POST',
-    routePath: '/api/mailbox-connections/discover',
+    routePath: '/api/v1/comms/mailbox-connections/discover',
   })
   assert.equal(bucket, 'mailboxDiscoverIp')
 
@@ -34,27 +32,33 @@ test('discovery is only limited on the write; reading connections is not', () =>
     resolveGlobalRateLimitBucket({
       isPublic: false,
       method: 'GET',
-      routePath: '/api/mailbox-connections',
+      routePath: '/api/v1/comms/mailbox-connections',
     }),
     null,
   )
 })
 
 test('local daemon pairing is tight before proof and flood-limited after proof', () => {
+  // A model host spends one challenge per connection, so it does not share the
+  // pairing challenge's allowance: one failing host used all of it.
   assert.equal(
     resolveGlobalRateLimitBucket({
       isPublic: true,
       method: 'POST',
       routePath: '/api/local-inference/daemon/challenge',
     }),
+    'localInferenceChallengeIp',
+  )
+  assert.equal(
+    resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath: '/api/executor-daemon/challenge' }),
     'executorDaemonIp',
   )
+  // Attempts, frames and heartbeats ride the host's signed socket now; only the
+  // claim handshake and the executor-host enrollment remain HTTP requests.
   for (const routePath of [
     '/api/local-inference/daemon/claim',
-    '/api/local-inference/daemon/heartbeat',
-    '/api/local-inference/daemon/attempts/poll',
-    '/api/local-inference/daemon/attempts/frame',
-    '/api/local-inference/daemon/attempts/result',
+    '/api/local-inference/daemon/executor-host',
+    '/api/local-inference/daemon/executor-cli-host',
   ]) {
     assert.equal(
       resolveGlobalRateLimitBucket({ isPublic: true, method: 'POST', routePath }),

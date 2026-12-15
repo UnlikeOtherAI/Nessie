@@ -5,9 +5,8 @@ import type { TeamRecord } from '../../../lib/api-client'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { callProviderLabel } from '../../../facades/calls/call-presentation'
 import { useUpdateTeamCallProvider } from '../../../facades/projects/hooks'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
-import { Card } from '../../../components/shared/Card'
 import { FormError } from '../../../components/shared/FormActions'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 
 type CallProvider = TeamRecord['callProvider']
 
@@ -91,19 +90,15 @@ export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
   }
 
   return (
-    <Card as="section">
-      <SectionLabel>{t('organization.calls')}</SectionLabel>
-      <p className="mt-2 text-sm text-[color:var(--tx2)]">
-        {t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })}
-      </p>
-      <div className="mt-4">
+    <SettingsGroup title={t('organization.calls')}>
+      <SettingsRow description={t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })} title={t('organization.calls')}>
         <CallProviderSelect
           disabled={updateProvider.isPending}
           onChange={(provider) => void changeProvider(provider)}
           team={team}
         />
-      </div>
-      <FormError className="mt-2">{error}</FormError>
-    </Card>
+        <FormError className="mt-2">{error}</FormError>
+      </SettingsRow>
+    </SettingsGroup>
   )
 }

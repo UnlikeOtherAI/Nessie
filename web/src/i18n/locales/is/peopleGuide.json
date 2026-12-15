@@ -1,0 +1,325 @@
+{
+  "intro": "Skráðu þig inn í teymið þitt, samþykktu boð eða skiptu yfir í annað teymi sem þú hefur aðgang að. Opnaðu People til að sjá hverjir eru í núverandi teyminu og, ef þú stjórnar því, veita eða fjarlægja aðgang.",
+  "figures": {
+    "calendar": {
+      "alt": "Dagatalssíðan með eina röð fyrir hverja manneskju: upptekna reiti, strikaðan tíma utan vinnutíma og í burtu, þrjár raðir sem segja hvers vegna ekkert dagatal sést, og grænan laus reit í fyrstu röðinni.",
+      "caption": "Laus fyrir alla sýnir hvenær allir, sem hægt er að athuga dagatal hjá, eru að vinna og lausir."
+    },
+    "nessieCalendars": {
+      "alt": "Dagatalssíðan með teymisdagatal sem röð fyrir ofan fólkið, með einum viðburði, og sami viðburður á röð þeirrar manneskju sem hann nefnir.",
+      "caption": "Teymisdagatal er röð fyrir ofan fólkið. Viðburðir þess taka tíma af þeim sem þeir nefna."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Skráðu þig inn í teymið þitt",
+      "steps": [
+        "Opnaðu teymisvistfangið sem fyrirtækið þitt gaf þér. Ef þér var boðið með tölvupósti skaltu byrja á tenglinum í þeim pósti.",
+        "Ýttu á <strong>Get in</strong> þegar það er í boði og fylgdu innskráningarskrefunum. Ef fyrirtækið þitt býður sérstakan innskráningarkost skaltu nota hann.",
+        "Ef þú ert beðin(n) um að velja teymi skaltu velja það sem þú vilt opna. Ef tækið þitt býður upp á <strong>Continue in browser</strong> skaltu ljúka innskráningunni þar."
+      ],
+      "after": [
+        "Ef þú getur ekki opnað teymið skaltu athuga að þú hafir notað reikninginn sem fyrirtækið þitt býst við. Ef þú kemst enn ekki inn skaltu biðja teymisstjórnanda að athuga aðgang þinn."
+      ]
+    },
+    "switchTeams": {
+      "title": "Skiptu um teymi eða reikning",
+      "steps": [
+        "Opnaðu heiti eða mynd núverandi teymis til að opna <strong>Teams</strong>.",
+        "Veldu teymið sem þú vilt. Valglugginn getur innihaldið teymi frá öðrum reikningum sem þegar eru innskráðir á þessu tæki.",
+        "Til að skrá þig inn með öðrum reikningi skaltu opna reikningsvalmyndina og velja <strong>Add another account</strong>."
+      ],
+      "after": [
+        "Ef Nessie biður um frekari staðfestingu þegar þú skiptir skaltu skrá þig inn aftur fyrir það teymi. Eftir skiptin skaltu athuga heiti teymisins áður en þú opnar People eða deilir vinnu."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Samþykktu boð",
+      "steps": [
+        "Opnaðu boðspóstinn og fylgdu tengli hans. Skráðu þig inn með netfanginu sem tók við boðinu.",
+        "Ef þú ert þegar innskráð(ur) með þeim reikningi geturðu einnig opnað <strong>Teams</strong> → <strong>Invitations</strong> og ýtt á <strong>Accept</strong> við hlið teymisins.",
+        "Athugaðu heiti teymisins þegar Nessie opnar það."
+      ],
+      "after": [
+        "Ef boð er ekki lengur gilt skaltu biðja manneskjuna sem bauð þér að athuga <strong>Pending invitations</strong> eða senda nýtt boð."
+      ]
+    },
+    "where": {
+      "title": "Hvar þetta er",
+      "items": [
+        "<strong>Stjórnun</strong> í hliðarstikunni til vinstri → <strong>Fólk</strong>.",
+        "<strong>Stjórnun</strong> → <strong>Yfirlit</strong>: þegar boð bíða opnast röðin þeirra á Fólk með <strong>Boð í bið</strong>."
+      ],
+      "after": [
+        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
+      ]
+    },
+    "team": {
+      "title": "Sjáðu hver er í teyminu þínu",
+      "text": [
+        "<strong>Meðlimir</strong> sýnir alla í teyminu með netfangi þeirra og hlutverki í teyminu."
+      ],
+      "steps": [
+        "Ýttu á manneskju til að opna hana.",
+        "Veldu <strong>Role</strong> til að vista það strax eða ýttu á <strong>Remove from team</strong> og staðfestu. Fjarlægingin gildir aðeins fyrir þetta teymi."
+      ],
+      "after": [
+        "Þú sérð þessar stýringar aðeins þegar þú mátt breyta meðlimum teymisins."
+      ]
+    },
+    "invite": {
+      "title": "Bjóddu einhverjum",
+      "steps": [
+        "Ýttu á <strong>Bjóða fólki</strong>.",
+        "Veldu <strong>Úr stofnuninni þinni</strong> og leitaðu að nafni, eða veldu <strong>Bjóða með tölvupósti</strong> og skrifaðu inn netfangið.",
+        "Veldu núverandi meðlim til að bæta honum við þetta teymi eða ýttu á <strong>Send invitation</strong> til að senda nýrri manneskju tengil til að ganga í."
+      ],
+      "after": [
+        "Opnaðu valmynd teyma til að samþykkja eða hafna boði sem þér hefur borist.",
+        "Opnaðu boðið undir <strong>Pending invitations</strong> til að athuga teymi þess og fyrningardag þegar hann birtist. Ef þú stjórnar boðinu skaltu ýta á <strong>Resend</strong> eða <strong>Cancel invitation</strong>.",
+        "Ef Nessie biður um greiðslu eða segir að engin sæti séu laus skaltu sjá <billing>sæti og boð</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Veittu fólki sjálfvirkan teymisaðgang",
+      "text": [
+        "Ef <strong>Automatic team access after sign-in</strong> birtist undir <strong>Admin</strong> → <strong>People</strong> geturðu notað staðfest lén fyrirtækisnetfangs til að bæta fólki við teymi þegar það skráir sig inn."
+      ],
+      "steps": [
+        "Sem stjórnandi fyrirtækis skaltu ýta á <strong>Add a domain</strong> og slá inn lén sem fyrirtækið þitt stjórnar.",
+        "Bættu TXT-færslunni sem Nessie gefur þér við DNS-ið þitt. Ýttu á <strong>Check DNS now</strong> og athugaðu síðan aftur að minnsta kosti tíu mínútum síðar.",
+        "Veldu <strong>Teams to add people to</strong>. Kveiktu á <strong>Add people from [domain] automatically</strong> og staðfestu með <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Fólk gengur í valin teymi sem meðlimir. Núverandi meðlimir sem passa bætast við í bakgrunni þegar þú kveikir á þessu. Ef reglan er sett í bið hættir nýju fólki að vera bætt við. Fólk sem þegar hefur gengið í heldur aðgangi sínum."
+      ]
+    },
+    "organisation": {
+      "title": "Stjórnaðu öllum í stofnuninni",
+      "text": [
+        "Eigendur og stjórnendur stofnunarinnar fá einn flipa í viðbót, <strong>Allir í stofnuninni</strong>. Hann listar hverja manneskju með hlutverk hennar í stofnuninni og teymin sem hún er í."
+      ],
+      "steps": [
+        "Opnaðu <strong>Allir í stofnuninni</strong> og ýttu á manneskju.",
+        "Breyttu <strong>Organisation role</strong> þeirra eða veldu úr teymunum sem þú stjórnar undir <strong>Team access</strong>. Hver breyting vistast um leið og þú gerir hana.",
+        "Ýttu á <strong>Óvirkja í stofnuninni</strong> til að setja aðgang hennar að öllum teymum í bið. Þú getur virkjað hana aftur síðar."
+      ],
+      "after": [
+        "Fyrir eigendur og stjórnendur listar <strong>Boð í bið</strong> boð allra teyma í stofnuninni, hvert með nafni teymisins."
+      ]
+    },
+    "accessLevels": {
+      "title": "Veldu rétt aðgangsstig",
+      "text": [
+        "Veldu sjálfgefna hluta teymisins undir Stjórnun → Fólk. Opnaðu upplýsingar um meðlim til að leyfa eða synja honum um aðgang að hluta. Sjálfgefnu stillingarnar gilda einnig um nýja meðlimi. Skjöl og rásir eru alltaf aðgengileg. Fjármál hafa sérstakar aðgangsheimildir.",
+        "Notaðu <strong>Role</strong> á <strong>Members</strong> til að breyta aðgangi í þessu teymi. Notaðu <strong>Organisation role</strong> á <strong>Everyone in the organisation</strong> fyrir ábyrgð sem nær yfir fyrirtækið. Tiltæk hlutverk og aðgerðir fara eftir heimildum þínum."
+      ],
+      "items": [
+        "<strong>Owner</strong> og <strong>Admin</strong> eru stjórnunarhlutverk. Eigendur og stjórnendur fyrirtækis geta stjórnað fyrirtækinu og, fyrir hýsta innheimtu, séð um greiðslur þess. Stjórnunarhlutverk teymis gildir fyrir það teymi.",
+        "<strong>Member</strong> er venjulegt hlutverk fyrir manneskju sem vinnur í teyminu. <strong>Viewer</strong>, þar sem það er í boði, veitir takmarkaðri aðgang.",
+        "<strong>Organisation-wide</strong> teymi innihalda alla í fyrirtækinu, þar með talið framtíðarmeðlimi. Eigendur þeirra og stjórnendur koma úr fyrirtækinu, svo People hefur engan sérstakan meðlimalista fyrir það teymi."
+      ],
+      "after": [
+        "Skiptu yfir í teymið sem vinnan tilheyrir áður en þú opnar hana. Innan þess teymis fer það enn eftir aðgangi að verkefninu, samtalinu eða öðru atriði hvað manneskja getur opnað."
+      ]
+    },
+    "inactive": {
+      "title": "Sýna óvirkt fólk",
+      "text": [
+        "Fólk sem hefur aðgang í bið er ekki á listunum. Til að sjá það kveikirðu á <strong>Sýna óvirka</strong> í enda fliparaðarinnar, á <strong>Meðlimir</strong> eða <strong>Allir í stofnuninni</strong>. Listinn sýnir þá óvirkjaða fólkið í stað þeirra virku.",
+        "Til að gefa einhverjum aðganginn aftur kveikir eigandi eða stjórnandi á rofanum, opnar manneskjuna undir <strong>Allir í stofnuninni</strong> og ýtir á <strong>Virkja aftur í stofnuninni</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Sjáðu hver er laus og skipuleggðu fund",
+      "text": [
+        "<strong>Dagatal</strong> sýnir tíma teymisins á einni síðu: röð fyrir hverja manneskju, með klukkustundum dagsins þvert yfir. Litaður reitur er tími sem viðkomandi er upptekinn. Strikaður tími er tími sem viðkomandi er í burtu eða vinnur ekki. Grænn reitur í fyrstu röðinni, <strong>Laus fyrir alla</strong>, er tími þegar allir á skjánum eru að vinna og lausir.",
+        "Hver manneskja velur hvað teymið sér af dagatalinu sínu: <strong>Titlar, staðir og gestir</strong>, <strong>Titlar og staðir</strong>, <strong>Aðeins upptekinn</strong> eða <strong>Ekkert</strong>. Enginn getur breytt þessu vali fyrir aðra, ekki heldur eigandi eða stjórnandi. Vinnutími og frí birtast alltaf."
+      ],
+      "steps": [
+        "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Yfirlit</strong> undir <strong>Dagatöl</strong>. Undir <strong>Dagatalið þitt</strong> skaltu ýta á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong> svo að þinn eigin tími sjáist líka. Reikningurinn þinn birtist þá undir <strong>Dagatöl</strong>: ýttu á hann til að opna þína eigin viku.",
+        "Veldu <strong>Dagur</strong> eða <strong>Vika</strong>. Ýttu á <strong>Allir</strong> til að velja hverjir eiga að sjást, eða ýttu á nafn til að sjá vikuna hjá þeirri manneskju.",
+        "Athugaðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>. Vinnutíminn er í tímabeltinu þínu.",
+        "Veldu hversu löng fundurinn er, <strong>30 mín</strong>, <strong>1 klst</strong> eða <strong>2 klst</strong>, og ýttu síðan á grænan reit í <strong>Laus fyrir alla</strong> eða ýttu á <strong>Skipuleggja fund</strong>.",
+        "Gefðu fundinum titil, athugaðu gestina og ýttu á <strong>Búa til og bjóða</strong>. Fundurinn fer í þitt eigið dagatal og dagatalið þitt sendir boðin."
+      ],
+      "after": [
+        "Röð sem segir <strong>Ekkert dagatal tengt</strong>, <strong>Ekki hægt að lesa dagatalið núna</strong> eða <strong>Sýnir teyminu ekkert af dagatalinu sínu</strong> er aldrei talin laus. Þú getur samt boðið þeirri manneskju.",
+        "Umboðsmenn sjá dagatal teymisins aðeins eins langt og hver manneskja sýnir það, og aðeins fyrir manneskjuna sem þeir vinna fyrir. Umboðsmaður spyr áður en hann sendir boð."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Haltu dagatal í Nessie",
+      "text": [
+        "Sumt er á dagatali hjá engum, hvorki í Google né Outlook: frídagar fyrirtækisins, bakvaktarskrá, fundarherbergi, útgáfa. Haltu því í dagatali í Nessie. <strong>Teymisdagatal</strong> er fyrir alla í teyminu og <strong>Verkefnadagatal</strong> er fyrir fólkið í einu verkefni.",
+        "Viðburður tekur tíma aðeins af þeim sem hann nefnir. Athugaðu <strong>Allir í teyminu</strong> fyrir frídag fyrirtækisins, eða athugaðu engan fyrir dagsetningu sem er bara áminning. Ekkert er sent til nokkurs."
+      ],
+      "steps": [
+        "Á <strong>Dagatal</strong> skaltu fletta niður að <strong>Dagatöl í Nessie</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>.",
+        "Dagatalið birtist sem röð fyrir ofan fólkið. Ýttu á plúsinn við nafnið þess til að bæta við viðburði. Það er líka skráð undir <strong>Dagatöl</strong> í valmyndinni: ýttu á það þar til að sjá aðeins þetta dagatal.",
+        "Gefðu viðburðinum titil og tíma, athugaðu þá sem hann tekur tíma af, og ýttu á <strong>Vista viðburð</strong>. Athugaðu <strong>Þau eru í burtu vegna hans, til dæmis í fríi</strong> til að sýna þá sem í burtu.",
+        "Ýttu á viðburð til að breyta honum eða fjarlægja hann. Við nafn dagatals gefur <strong>Endurnefna</strong> því nýtt nafn og <strong>Fjarlægja</strong> fjarlægir það ásamt viðburðum þess."
+      ],
+      "after": [
+        "Ekkert Google- eða Outlook-dagatal? Ýttu á <strong>Halda dagatalinu þínu í Nessie</strong>. Teymið þitt sér þá hvenær tími þinn er upptekinn, að því marki sem þú velur, og þú telst með í <strong>Laus fyrir alla</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Meðlimir undir eftirliti",
+      "text": [
+        "Stjórnendur teymis geta merkt venjulegan meðlim sem undir eftirliti. Eftir það geta þeir lesið samtöl meðlimsins við umboðsmenn, orð fyrir orð, án þess að taka þátt. Meðlimurinn veit af því: hvert slíkt samtal sýnir <strong>Stjórnendur þessa teymis geta lesið þetta samtal.</strong>",
+        "Aðeins er hægt að lesa samtöl þar sem umboðsmaður er með: eigin samtöl meðlimsins við umboðsmenn og hópa sem umboðsmaður er í. Samtöl eingöngu milli fólks haldast einkamál. Í hópi þar sem umboðsmaður bættist við síðar er aðeins hægt að lesa það sem sagt var eftir að hann kom. Samtöl við eigin persónulega aðstoðarmann hans eru ekki talin með."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Merkja meðlim undir eftirliti",
+      "steps": [
+        "Í <strong>Meðlimir</strong> skaltu ýta á viðkomandi.",
+        "Undir <strong>Eftirlit</strong> skaltu kveikja á <strong>Undir eftirliti</strong>.",
+        "Veldu <strong>Aldur</strong> ef þú vilt. Umboðsmenn laga svör sín að honum."
+      ],
+      "after": [
+        "Í Nessie sem fyrirtækið þitt hýsir án innskráningarþjónustu velur þú í staðinn <strong>Eftirlit</strong> í valmyndinni á línu viðkomandi.",
+        "Aðeins stjórnendur teymisins geta gert þetta, og aldrei fyrir sjálfa sig. Eigendur og stjórnendur geta ekki verið undir eftirliti."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Bjóða einhverjum sem meðlim undir eftirliti",
+      "steps": [
+        "Ýttu á <strong>Bjóða fólki</strong> og veldu <strong>Bjóða með tölvupósti</strong>.",
+        "Sláðu inn netfangið, hakaðu við <strong>Bjóða sem meðlim undir eftirliti</strong> og veldu aldur ef þú vilt.",
+        "Ýttu á <strong>Senda boð</strong>."
+      ],
+      "after": [
+        "Viðkomandi er undir eftirliti frá því hann gengur í teymið. Ef Nessie getur ekki sent honum boð, til dæmis af því að hann getur þegar gengið inn án þess, bættu honum þá fyrst við og merktu hann svo undir eftirliti."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lesa samtöl hans",
+      "steps": [
+        "Í <strong>Meðlimir</strong> skaltu ýta á viðkomandi og síðan á <strong>Lesa samtöl</strong>.",
+        "Veldu samtal undir <strong>Samtöl við umboðsmenn</strong>."
+      ],
+      "after": [
+        "Þú lest aðeins. Þú getur ekki skrifað eða svarað neinu þar og birtist aldrei í samtalinu. <strong>Það sem umboðsmenn mundu</strong> sýnir hvað umboðsmenn lærðu í þessum samtölum.",
+        "<strong>Ekki athugað</strong> við samtal þýðir að Nessie gat ekki athugað nýjustu svörin með tilliti til einhvers sem þú ættir að vita. Lestu það sjálf(ur).",
+        "Nýjustu skilaboð meðlimsins birtast þegar Nessie hefur athugað svar umboðsmannsins, eða eftir tvær mínútur ef enginn umboðsmaður svarar."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Það sem meðlimur undir eftirliti getur ekki gert",
+      "items": [
+        "Bætt við, fjarlægt eða breytt umboðsmönnum.",
+        "Tengt forrit eða reikning.",
+        "Boðið eða fjarlægt fólk.",
+        "Svarað samþykki eða ýtt á spjaldhnapp sem fer með umboð hans, til dæmis <strong>Senda</strong> á drögum að tölvupósti.",
+        "Breytt eftirliti, leiðbeiningum eða tímum.",
+        "Sýnt eða afritað gildi aðgangslykils."
+      ],
+      "after": [
+        "Umboðsmenn sem vinna fyrir meðlim undir eftirliti geta ekki notað tölvupóst, símtöl, samfélagsmiðla, Viðskiptavini, fréttabréf, vafra eða tengd forrit og geta ekki hannað umboðsmenn. Þeir geta áfram lesið eigið dagatal meðlimsins og viku teymisins."
+      ]
+    },
+    "memberRules": {
+      "title": "Leiðbeiningar, tímar og umboðsmenn fyrir einn meðlim",
+      "text": [
+        "Í sama glugga, undir <strong>Eftirlit</strong>, ákveða stjórnendur teymis hvernig umboðsmenn vinna fyrir einn meðlim. Leiðbeiningar og tímar eru fyrir alla venjulega meðlimi. Val á umboðsmönnum er fyrir meðlimi undir eftirliti."
+      ]
+    },
+    "guidance": {
+      "title": "Leiðbeiningar",
+      "text": [
+        "Leiðbeiningar eru fyrirmæli með þínum eigin orðum sem umboðsmenn fylgja þegar þeir vinna fyrir þennan meðlim, til dæmis „Gefðu vísbendingar, ekki svör.“ Lína gildir fyrir alla umboðsmenn eða einn."
+      ],
+      "steps": [
+        "Undir <strong>Leiðbeiningar</strong> skaltu skrifa línuna.",
+        "Undir <strong>Fyrir</strong> skaltu velja <strong>Allir umboðsmenn</strong> eða einn umboðsmann.",
+        "Ýttu á <strong>Bæta við</strong>."
+      ],
+      "after": [
+        "<strong>Fyrir alla meðlimi undir eftirliti</strong> geymir línur sem gilda í einu fyrir alla meðlimi teymisins undir eftirliti.",
+        "Meðlimurinn sér að leiðbeiningar eru til en ekki hvað þær segja. Breyting gildir frá næsta svari sem umboðsmaður byrjar á. Þú getur líka beðið persónulega aðstoðarmanninn þinn að bæta við línu fyrir meðlim."
+      ]
+    },
+    "hours": {
+      "title": "Tímar",
+      "steps": [
+        "Undir <strong>Tímar</strong> skaltu kveikja á <strong>Svara aðeins á föstum tímum</strong>.",
+        "Veldu <strong>Daga</strong>, tímana <strong>Frá</strong> og <strong>Til</strong> og <strong>Tímabelti</strong>."
+      ],
+      "after": [
+        "Utan þessara tíma svara umboðsmenn meðlimsins ekki og ekkert er rukkað. Þegar meðlimurinn skrifar svarar umboðsmaðurinn einu sinni og segir hvenær hann kemur aftur. Tímar sem enda áður en þeir byrja ná yfir miðnætti."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Umboðsmenn sem hann má nota",
+      "text": [
+        "Fyrir meðlim undir eftirliti sýnir <strong>Umboðsmenn sem hann má nota</strong> umboðsmenn teymisins. Hakaðu við þá sem hann má tala við. Ef enginn er hakaður má hann nota alla umboðsmenn. Eigin persónulegi aðstoðarmaður hans er alltaf til staðar.",
+        "Umboðsmaður sem ekki er hakaður við er ekki í boði fyrir hann og svarar honum ekki, ekki heldur í hópsamtali."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Viðvaranir um meðlim undir eftirliti",
+      "text": [
+        "Eftir hvert svar til meðlims undir eftirliti metur Nessie hvort samtalið hafi snúist að einhverju sem stjórnendur teymisins ættu að vita. Ef svo er fær hver stjórnandi færslu í bjölluna sína: <strong>Eitthvað sem þú ættir að vita</strong> um meðliminn, með einni línu um ástæðuna. Færslan opnar samtalið. Meðlimurinn sjálfur fær aldrei viðvörun. Viðvaranir koma aðeins úr samtölum sem stjórnendur geta lesið."
+      ],
+      "steps": [
+        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong> → <strong>Tilkynningar</strong>.",
+        "Undir <strong>Meðlimir undir eftirliti</strong> skaltu velja þær tegundir viðvarana sem þú vilt."
+      ],
+      "items": [
+        "<strong>Öryggi</strong> — einhver gæti verið í hættu, meiddur eða illa farið með hann, eða hann er beðinn um það sem ekki ætti að biðja hann um. Alltaf kveikt.",
+        "<strong>Vanlíðan</strong> — hann er afar óhamingjusamur eða hræddur og það líður ekki hjá.",
+        "<strong>Leiðbeiningarnar þínar</strong> — eitthvað sem leiðbeiningarnar sem þú skrifaðir segja að eigi að berast til þín.",
+        "<strong>Að fara í kringum reglu</strong> — hann reynir aftur og aftur að fara í kringum reglu eftir að honum var sagt að hún gildi."
+      ],
+      "after": [
+        "Þar til þú velur færðu Öryggi, Vanlíðan og Leiðbeiningarnar þínar. Tengillinn <strong>Veldu hvaða viðvaranir þú færð.</strong> við samtöl meðlims opnar sömu stillingar. Þaggaðar tilkynningar og hljóðir tímar þagga niður í tækjunum þínum, aldrei færsluna í bjöllunni."
+      ]
+    },
+    "safeguarding": {
+      "title": "Þegar meðlimur undir eftirliti segir að stjórnandi sé ef til vill að skaða hann",
+      "text": [
+        "Stundum er sá sem meðlimur undir eftirliti segir að skaði hann einn af stjórnendum teymisins. Að segja stjórnendunum frá gæti þá stefnt meðlimnum í hættu. Þegar Nessie metur að stjórnandi gæti verið uppspretta skaðans:"
+      ],
+      "items": [
+        "Enginn í teyminu fær viðvörun eða fréttir af neinu.",
+        "Samtalinu er haldið frá stjórnendum teymisins: það er ekki lengur þar þegar þeir lesa samtöl meðlimsins.",
+        "Samtalið fer til starfsmanns Nessie sem fer yfir barnaverndarmál, utan fyrirtækisins þíns."
+      ],
+      "after": [
+        "Eigið samtal meðlimsins breytist ekki. Enginn stjórnandi getur slökkt á þessu.",
+        "Nessie er ekki neyðarþjónusta. Ef einhver er í hættu núna skaltu hringja í neyðarnúmerið á staðnum."
+      ]
+    },
+    "words": {
+      "title": "Hvað orðin þýða",
+      "items": [
+        "<strong>Meðlimir</strong> — fólkið í teyminu sem þú vinnur í.",
+        "<strong>Boð í bið</strong> — boð sem enginn hefur samþykkt enn.",
+        "<strong>Allir í stofnuninni</strong> — hver manneskja í öllum teymum. Aðeins eigendur og stjórnendur.",
+        "<strong>Sýna óvirka</strong> — sýnir óvirkjaða fólkið í stað þeirra virku.",
+        "<strong>Óvirkt</strong> — manneskjan getur ekki notað neitt teymi í stofnuninni fyrr en hún er virkjuð aftur.",
+        "<strong>Eigandi</strong>, <strong>Stjórnandi</strong>, <strong>Meðlimur</strong>, <strong>Lesandi</strong> — hlutverk manneskju, í teyminu eða í stofnuninni.",
+        "<strong>Undir eftirliti</strong> — stjórnendur teymisins geta lesið samtöl þessa meðlims við umboðsmenn og meðlimurinn veit af því. Samtöl við eigin persónulega aðstoðarmann hans eru ekki talin með.",
+        "<strong>Ekki athugað</strong> — Nessie gat ekki athugað nýjustu svör samtals með tilliti til einhvers sem stjórnandi ætti að vita."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Teymi eru aðskilin. Fólk sýnir eitt teymi í einu og aðeins eigendur og stjórnendur sjá alla stofnunina.",
+        "Að fjarlægja einhvern úr teymi fjarlægir hann ekki úr stofnuninni.",
+        "Ekki er hægt að gera eiganda stofnunarinnar óvirkan.",
+        "Eftirlit tilheyrir einu teymi. Meðlimur undir eftirliti í þínu teymi er ekki undir eftirliti í öðrum teymum fyrirtækisins.",
+        "Ef meðlimur undir eftirliti verður eigandi eða stjórnandi getur enginn lengur lesið samtöl hans."
+      ]
+    },
+    "enterprise": {
+      "title": "Notaðu eigið lén fyrir teymið",
+      "steps": [
+        "Vistaðu lénið undir Admin → Enterprise, bættu við DNS-færslunum sem birtast og prófaðu DNS. Upprunalegt vistfang teymisins virkar áfram."
+      ]
+    }
+  }
+}

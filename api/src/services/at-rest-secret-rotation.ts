@@ -1,11 +1,16 @@
+import { rotateCheckpointSecrets } from './checkpoint-secret-rotation.js'
+import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
+import { rotateTeamDatabaseSecrets } from './team-database-secret-rotation.js'
+import { rotateBankCredentials } from './finance-bank/rotation.js'
+import { packedReplacement, rotatePages, countsFor,
+  type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
+export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 import type { PrismaClient } from '@prisma/client'
 import { withMcpOAuthSecretLock } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE,
   decryptWithKeyRing,
   encryptWithKeyRing,
-  openSecret,
-  sealSecret,
   toEncryptionKeyRing,
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
@@ -18,28 +23,6 @@ import {
  * is replaced. Every write compares the ciphertext read from Postgres, so a
  * concurrent credential refresh or normal write wins without being reverted.
  */
-export type AtRestSecretRotationResult = Record<string, {
-  conflicts: number
-  rotated: number
-}>
-
-export class AtRestSecretRotationError extends Error {
-  constructor(store: string, cause: unknown) {
-    super(`[at-rest-secret-rotation] ${store} could not be authenticated and re-encrypted.`)
-    this.name = 'AtRestSecretRotationError'
-    this.cause = cause
-  }
-}
-
-type RotationCounts = { conflicts: number; rotated: number }
-type Page<T> = { id: string; row: T }
-
-const packedReplacement = (
-  encryption: EncryptionKeyRingInput,
-  purpose: string,
-  packed: string,
-): string => sealSecret(encryption, openSecret(encryption, packed, purpose), purpose)
-
 const envelopeReplacement = (
   encryption: EncryptionKeyRingInput,
   purpose: string,
@@ -50,58 +33,33 @@ const envelopeReplacement = (
   return encryptWithKeyRing(keyRing, purpose, opened.plaintext)
 }
 
-const commandReplacement = (
+const jsonEnvelopeReplacement = (
   encryption: EncryptionKeyRingInput,
+  purpose: string,
   ciphertext: string,
 ): string => {
   let parsed: { authTag: string; ciphertext: string; iv: string }
   try {
     parsed = JSON.parse(ciphertext) as typeof parsed
   } catch (error) {
-    throw new Error('executor command ciphertext is not JSON', { cause: error })
+    throw new Error('encrypted JSON envelope is not JSON', { cause: error })
   }
   return JSON.stringify(envelopeReplacement(
     encryption,
-    AT_REST_SECRET_PURPOSE.executorCommand,
+    purpose,
     parsed,
   ))
 }
 
 const mcpSecretPurpose = (ref: string): string => {
   if (ref.startsWith('secret_oauth_')) return AT_REST_SECRET_PURPOSE.mcpOauth
+  if (ref.startsWith('secret_hubspot_sync_')) return AT_REST_SECRET_PURPOSE.mcpOauth
   if (ref.startsWith('secret_mcp_')) return AT_REST_SECRET_PURPOSE.mcpCredential
   if (ref.startsWith('secret_push_')) return AT_REST_SECRET_PURPOSE.pushCredential
   if (ref.startsWith('secret_browserbase_')) return AT_REST_SECRET_PURPOSE.browserConnection
   if (ref.startsWith('secret_dashboard_')) return AT_REST_SECRET_PURPOSE.dashboardCredential
   throw new Error(`unrecognised durable secret reference '${ref.slice(0, 32)}'`)
 }
-
-const rotatePages = async <T>(
-  store: string,
-  load: (after: string | null) => Promise<Array<Page<T>>>,
-  rotate: (row: T) => Promise<boolean>,
-  counts: RotationCounts,
-): Promise<void> => {
-  let after: string | null = null
-  while (true) {
-    const page = await load(after)
-    if (page.length === 0) return
-    for (const item of page) {
-      try {
-        if (await rotate(item.row)) counts.rotated += 1
-        else counts.conflicts += 1
-      } catch (error) {
-        throw new AtRestSecretRotationError(store, error)
-      }
-    }
-    after = page.at(-1)?.id ?? null
-  }
-}
-
-const countsFor = (
-  result: AtRestSecretRotationResult,
-  store: string,
-): RotationCounts => (result[store] = { conflicts: 0, rotated: 0 })
 
 /**
  * Authenticate and rewrite every durable at-rest ciphertext under the active
@@ -121,6 +79,21 @@ export const rotateDurableAtRestSecrets = async (
   }
   const keyRing = toEncryptionKeyRing(encryption)
   const result: AtRestSecretRotationResult = {}
+
+  await rotatePages(
+    'uoa_assurance_credentials',
+    async (after) => (await prisma.uoaAssuranceCredential.findMany({
+      ...(after ? { where: { id: { gt: after } } } : {}), orderBy: { id: 'asc' },
+      select: { id: true, ciphertext: true, iv: true, authTag: true }, take: batchSize,
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const replacement = envelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.uoaAssurance, row)
+      const updated = await prisma.uoaAssuranceCredential.updateMany({
+        where: { id: row.id, ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag }, data: replacement,
+      })
+      return updated.count === 1
+    }, countsFor(result, 'uoa_assurance_credentials'),
+  )
 
   await rotatePages(
     'uoa_session_credentials',
@@ -201,6 +174,8 @@ export const rotateDurableAtRestSecrets = async (
     },
     countsFor(result, 'product_webhook_secrets'),
   )
+
+  await rotateBoardSourceEpochSecrets(prisma, encryption, batchSize, result)
 
   await rotatePages(
     'board_source_connection_credentials',
@@ -285,6 +260,30 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotatePages(
+    'comms_customer_import_batches',
+    async (after) => (await prisma.commsCustomerImportBatch.findMany({
+      orderBy: { id: 'asc' },
+      select: { id: true, stagingCiphertext: true },
+      take: batchSize,
+      where: {
+        ...(after ? { id: { gt: after } } : {}),
+        stagingCiphertext: { not: null },
+      },
+    })).map((row) => ({ id: row.id, row })),
+    async (row) => {
+      const current = row.stagingCiphertext
+      if (!current) return true
+      const stagingCiphertext = packedReplacement(encryption, `comms.customer-import.${row.id}`, current)
+      const update = await prisma.commsCustomerImportBatch.updateMany({
+        where: { id: row.id, stagingCiphertext: current },
+        data: { stagingCiphertext },
+      })
+      return update.count === 1
+    },
+    countsFor(result, 'comms_customer_import_batches'),
+  )
+
+  await rotatePages(
     'mailbox_connection_credentials',
     async (after) => (await prisma.mailboxConnectionCredential.findMany({
       ...(after ? { where: { id: { gt: after } } } : {}),
@@ -353,8 +352,8 @@ export const rotateDurableAtRestSecrets = async (
   )
 
   await rotatePages(
-    'cloud_browser_sessions',
-    async (after) => (await prisma.cloudBrowserSession.findMany({
+    'cloud_browsers',
+    async (after) => (await prisma.cloudBrowser.findMany({
       orderBy: { id: 'asc' },
       select: { connectCapabilityCiphertext: true, id: true },
       take: batchSize,
@@ -369,13 +368,13 @@ export const rotateDurableAtRestSecrets = async (
       const connectCapabilityCiphertext = packedReplacement(
         encryption, AT_REST_SECRET_PURPOSE.browserSessionCapability, current,
       )
-      const update = await prisma.cloudBrowserSession.updateMany({
+      const update = await prisma.cloudBrowser.updateMany({
         where: { id: row.id, connectCapabilityCiphertext: current },
         data: { connectCapabilityCiphertext },
       })
       return update.count === 1
     },
-    countsFor(result, 'cloud_browser_sessions'),
+    countsFor(result, 'cloud_browsers'),
   )
 
   await rotatePages(
@@ -394,10 +393,10 @@ export const rotateDurableAtRestSecrets = async (
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
       const deliveryPayloadCiphertext = row.deliveryPayloadCiphertext
-        ? commandReplacement(encryption, row.deliveryPayloadCiphertext)
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.executorCommand, row.deliveryPayloadCiphertext)
         : null
       const resultCiphertext = row.resultCiphertext
-        ? commandReplacement(encryption, row.resultCiphertext)
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.executorCommand, row.resultCiphertext)
         : null
       const update = await prisma.executorCommand.updateMany({
         where: {
@@ -412,5 +411,26 @@ export const rotateDurableAtRestSecrets = async (
     countsFor(result, 'executor_commands'),
   )
 
+  await rotatePages(
+    'kelpie_jobs',
+    async after => (await prisma.kelpieJob.findMany({ orderBy: { id: 'asc' }, take: batchSize,
+      where: after ? { id: { gt: after } } : {},
+      select: { id: true, inputCiphertext: true, resultCiphertext: true },
+    })).map(row => ({ id: row.id, row })),
+    async row => {
+      const inputCiphertext = jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.kelpieJob, row.inputCiphertext)
+      const resultCiphertext = row.resultCiphertext
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.kelpieJob, row.resultCiphertext) : null
+      const changed = await prisma.kelpieJob.updateMany({
+        where: { id: row.id, inputCiphertext: row.inputCiphertext, resultCiphertext: row.resultCiphertext },
+        data: { inputCiphertext, resultCiphertext },
+      })
+      return changed.count === 1
+    }, countsFor(result, 'kelpie_jobs'),
+  )
+
+  await rotateCheckpointSecrets(prisma, encryption, result, { batchSize })
+  await rotateTeamDatabaseSecrets(prisma, encryption, result, { batchSize })
+  await rotateBankCredentials(prisma, encryption, result, batchSize)
   return result
 }

@@ -37,7 +37,7 @@ import { readUpstreamSnapshot } from '../registry/registry-schema.js'
  * - **Self-healing.** A row that gains a website later resolves the next time it
  *   is viewed; no backfill job, no re-sweep.
  * - **Shared.** The result is one attachment served cross-org by
- *   `GET /api/apps/:id/icon` under the same store-visibility floor as the
+ *   `GET /api/v1/integrations/apps/:id/icon` under the same store-visibility floor as the
  *   record, so the second viewer — in any organisation — pays nothing.
  *
  * Why an icon may still be absent: the MCP Registry publishes an `icons` field

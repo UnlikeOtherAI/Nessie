@@ -9,7 +9,7 @@ import {
   type DeepSignalMcpIdentityService,
   type LedgerAttribution,
 } from '@nessie/runtime'
-import type { IntegrationUiCard, McpTransportConfig } from '@nessie/schemas'
+import type { McpTransportConfig } from '@nessie/schemas'
 
 import { createSystemAuthoredMessage, ensureDefaultThread } from '@nessie/team-admin'
 import { callDeepSignalMcpTool } from './deepsignal-mcp-call.js'
@@ -282,7 +282,7 @@ const upsertTurns = async (
   for (const turn of ordered) {
     const external = { product: resolved.slug, conversationId, turnId: turn.id }
     if (turn.role === 'colleague') {
-      const uiCards: IntegrationUiCard[] = mapChatResultToUiCards(resolved.slug, {
+      const uiCards = mapChatResultToUiCards(resolved.slug, {
         activities: turn.activities,
         cards: turn.cards,
       })

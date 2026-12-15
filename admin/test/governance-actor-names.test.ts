@@ -14,7 +14,7 @@ import type { ApiClient } from '@nessie/client-core'
  * things that were wrong and the one that must not become wrong:
  *
  * 1. an ordinary agent is named;
- * 2. the Personal Assistant is named, although `GET /api/agents` omits it —
+ * 2. the Personal Assistant is named, although `GET /api/v1/agents` omits it —
  *    the reason resolution goes through `AgentIdentityProvider` and not a map
  *    built from the agents list;
  * 3. a person, a service and a named system component read as themselves;
@@ -54,6 +54,19 @@ const ASSISTANT = 'a0000000-0000-4000-8000-000000000002'
 const DELETED_AGENT = 'a0000000-0000-4000-8000-000000000009'
 const PERSON = 'b0000000-0000-4000-8000-000000000001'
 
+const agentRecord = (id: string, name: string, role: string) => ({
+  id,
+  name,
+  role,
+  channelIds: [],
+  createdAt: '2026-09-16T09:00:00.000Z',
+  lastActivityAt: '2026-09-16T09:00:00.000Z',
+  status: 'idle',
+  todosEnabled: false,
+  updatedAt: '2026-09-16T09:00:00.000Z',
+  visibility: 'team',
+})
+
 const unusedApiClient = {
   delete: async () => {
     throw new Error('unexpected request')
@@ -75,14 +88,11 @@ const unusedApiClient = {
 /** Seeds the directories every actor resolves through. */
 const directories = (): QueryClient => {
   const queryClient = new QueryClient()
-  queryClient.setQueryData(agentKeys.allScopes, [
-    { id: SALES_AGENT, name: 'Sales Assistant', role: 'Sales' },
-  ])
-  queryClient.setQueryData(agentKeys.all, [
-    { id: SALES_AGENT, name: 'Sales Assistant', role: 'Sales' },
-  ])
+  const agents = [agentRecord(SALES_AGENT, 'Sales Assistant', 'Sales')]
+  queryClient.setQueryData(agentKeys.allScopes, agents)
+  queryClient.setQueryData(agentKeys.all, agents)
   queryClient.setQueryData(personalAssistantKeys.all, {
-    agent: { id: ASSISTANT, name: 'Personal Assistant', role: 'Assistant' },
+    agent: { ...agentRecord(ASSISTANT, 'Personal Assistant', 'Assistant'), systemManaged: true },
   })
   queryClient.setQueryData(userKeys.all, [
     { avatarUrl: null, displayName: 'Ondrej Rafaj', email: 'o@example.com', id: PERSON },

@@ -16,8 +16,9 @@ import { seed } from './disclosure-read-fixtures.js'
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const CURSOR_SECRET = 'agent-history-pagination-test-secret'
 
-const visibility = (organizationId: string, userId: string) => ({
+const visibility = (organizationId: string, userId: string, teamId: string) => ({
   organizationId,
+  teamId,
   uoaIdentity: undefined,
   userId,
 })
@@ -29,6 +30,7 @@ const loadPage = (
     cursor?: string
     direction?: 'backward' | 'forward'
     organizationId: string
+    teamId: string
     userId: string
   },
 ) => loadAgentMessages(prisma, input.agentId, {
@@ -36,7 +38,7 @@ const loadPage = (
   cursorSecret: CURSOR_SECRET,
   direction: input.direction,
   limit: 25,
-  visibility: visibility(input.organizationId, input.userId),
+  visibility: visibility(input.organizationId, input.userId, input.teamId),
 })
 
 const cleanup = (prisma: PrismaClient, suffix: string) => async () => {

@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseThreadId, type AgentMessagePage } from '@nessie/schemas'
+import { readAgentMessageNoticeForMessage, parseThreadId, type AgentMessagePage } from '@nessie/schemas'
 import { isSystemManagedAgent } from '@nessie/team-admin'
 
 import {
@@ -250,6 +250,7 @@ export const loadAgentMessages = async (
         role: message.role,
         contentPreview: message.content.slice(0, 500),
         fullContent: message.content,
+        ...(readAgentMessageNoticeForMessage(message) ? { notice: readAgentMessageNoticeForMessage(message)! } : {}),
         threadId: parseThreadId(message.threadId),
         timestamp: message.createdAt.toISOString(),
       })),

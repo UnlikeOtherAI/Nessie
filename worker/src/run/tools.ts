@@ -1,4 +1,17 @@
+import { dispatchFinanceNativeTool } from './finance-native-tools.js'
+import { dispatchTicketTool } from './ticket-tool-dispatch.js'
+import { dispatchFileTool } from './file-tool-dispatch.js'
+import { AGENT_PORTRAIT_CARD_TOOL } from '@nessie/schemas'
+import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
+import { runScheduleMessageTool } from './schedule-message-tool.js'
+import {
+  MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+} from '@nessie/runtime'
+import { runMemberGuidanceAddTool } from './pa-tools/member-guidance.js'
 import { runNessieLink } from './nessie-link.js'
+import { runSystemToolFeedback } from './system-tool-feedback.js'
+import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
+import { runMemoryReadTool } from './pa-tools/memory-read.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
@@ -6,10 +19,8 @@ import {
   runAppConnectRequestTool,
   runAppSearchTool,
   runCardPostTool,
-  runAttachmentListTool,
-  runAttachmentReadTool,
-  runAttachmentUploadTool,
-  runAgentConversationStartTool, runAgentConversationsListTool,
+  runAgentCommunicationsListTool, runAgentCommunicationReadTool,
+  runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -28,20 +39,6 @@ import {
   runPeopleSearchTool,
   runPersonalAssistantJoinChannelTool,
   runSendMessageTool,
-  runTicketArchiveDoneTool,
-  runTicketAssignTool,
-  runTicketBoardReadTool,
-  runTicketFieldsReadTool,
-  runTicketCreateTool,
-  runTicketIterationSetTool,
-  runTicketListTool,
-  runTicketMoveTool,
-  runTicketPeopleReadTool,
-  runTicketReadTool,
-  runTicketSearchRemoteTool,
-  runTicketSearchTool,
-  runTicketTransitionTool,
-  runTicketUpdateTool,
   runUpdatePreferencesTool,
   runTodoStartTool,
   runTodoStepUpdateTool,
@@ -57,42 +54,41 @@ import {
   runWorkflowUpdateTool,
   runTeamSearchTool,
   runAgentPeerDelegateTool,
-  runTicketBoardCreateTool,
-  runTicketChecklistApplyTool,
-  runTicketChecklistReadTool,
-  runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
+import { dispatchMicrosoftTool } from './microsoft-tool-dispatch.js'
 import { dispatchClientsTool } from './clients-tool-dispatch.js'
 import { dispatchSocialTool } from './social-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
-import { cloudBrowserTool } from './browser-cloud/browser-tools.js'
+import { browserTool } from './browser-tool-dispatch.js'
 import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
-import {
-  runCancelScheduledTaskTool,
-  runListScheduledTasksTool,
-  runScheduleTaskTool,
-} from './schedule-tools.js'
+import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from './schedule-tools.js'
 import {
   coercePositiveInteger,
   runDocumentReadTool,
   runWebFetchTool,
   runWebSearchTool,
 } from './content-tools.js'
-import { runSpawnSubtaskTool } from './subtask-tools.js'
-import { runAgentSpecialistDelegateTool, runAgentSpecialistStatusTool } from './delegation/tools.js'
+import { dispatchDelegationTool } from './delegation/tools.js'
 import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
+import { dispatchTableTool } from './table-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
 import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
 import { PROJECT_STRUCTURE_TOOL_RUNNERS } from './pa-tools/provisioning-structure.js'
 import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
+import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
+import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
+import { TRAVEL_TOOL_RUNNERS } from './pa-tools/flight-search.js'
+import { GOOGLE_FILE_TOOL_RUNNERS } from './pa-tools/google-file-tool-runners.js'
+import { SLACK_TOOL_RUNNERS } from './pa-tools/slack-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { dispatchSandboxedBuiltinTool } from './sandboxed-tool-dispatch.js'
 
@@ -102,7 +98,6 @@ export {
   runWebFetchTool,
   runWebSearchTool,
   shouldUseDocumentRead,
-  shouldUseWebFetch,
   shouldUseWebSearch,
 } from './content-tools.js'
 export {
@@ -124,7 +119,7 @@ export type BuiltinToolDependencies = {
   }
 }
 
-import { coerceJsonEncodedToolArguments } from './tool-argument-coercion.js'
+import { coerceJsonEncodedToolArguments, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 
 const DEFAULT_BUILTIN_TOOL_DEPENDENCIES: Required<BuiltinToolDependencies> = {
   dashboard: {
@@ -139,7 +134,14 @@ const executeBuiltinToolUncorrected = async (
   context: BuiltinToolRuntimeContext,
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
+  const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
+  if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
+  const ticket = dispatchTicketTool(toolName, args, context, inputSummary)
+  if (ticket) return ticket
+  const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
+  if (platformSkillTool) return platformSkillTool
+  if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
     return wrapTool(inputSummary, () => runTaskSetTool(toolName, context, args))
@@ -148,11 +150,13 @@ const executeBuiltinToolUncorrected = async (
   if (executorTool) return wrapTool(inputSummary, executorTool)
   const agentTool = agentManagementTool(toolName, args, context)
   if (agentTool) return wrapTool(inputSummary, agentTool)
+  const delegationTool = dispatchDelegationTool(toolName, context, args)
+  if (delegationTool) return wrapTool(inputSummary, delegationTool)
   const outcomeJobTool = dispatchOutcomeJobTool(toolName, context, args)
   if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
-  const browserResult = cloudBrowserTool(toolName, args, context)
+  const browserResult = browserTool(toolName, args, context)
   if (browserResult) return browserResult
   const knowledgeBaseResult = dispatchKbTool(toolName, args, context, inputSummary)
   if (knowledgeBaseResult) return knowledgeBaseResult
@@ -160,8 +164,12 @@ const executeBuiltinToolUncorrected = async (
   if (messageReadResult) return messageReadResult
   const spreadsheetResult = dispatchSheetTool(toolName, args, context, inputSummary)
   if (spreadsheetResult) return spreadsheetResult
+  const tableResult = dispatchTableTool(toolName, args, context, inputSummary)
+  if (tableResult) return tableResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
   if (mailResult) return mailResult
+  const microsoftResult = dispatchMicrosoftTool(toolName, args, context, inputSummary)
+  if (microsoftResult) return microsoftResult
   const clientsResult = dispatchClientsTool(toolName, args, context, inputSummary)
   if (clientsResult) return clientsResult
   const socialResult = dispatchSocialTool(toolName, args, context, inputSummary)
@@ -170,14 +178,24 @@ const executeBuiltinToolUncorrected = async (
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives
   // inside, the read that turns their NAMES into ids, and what a project is
-  // made of), `check_back_in` and `event_result_submit`: dispatched by table.
+  // made of), `check_back_in`, `event_result_submit`, the newsletter tools,
+  // `clients_service_result`, the Slack reads, the Google Drive, Docs,
+  // Sheets and Slides tools, flight search and saving a web picture:
+  // dispatched by table.
   const tableTool = [
     TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, INTERNAL_EVENT_TOOL_RUNNERS,
+    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS, SLACK_TOOL_RUNNERS, GOOGLE_FILE_TOOL_RUNNERS,
+    TRAVEL_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
+  const fileResult = dispatchFileTool(toolName, args, context, inputSummary)
+  if (fileResult) return fileResult
+
   switch (toolName) {
     case 'card_post':
       return wrapTool(inputSummary, () => runCardPostTool(context, args))
+    case AGENT_PORTRAIT_CARD_TOOL:
+      return wrapTool(inputSummary, () => runAgentPortraitOfferTool(context, args))
     // Default-on for every agent that can talk, exactly like `card_post`: what
     // a viewer sees is decided per viewer by the card's own read, and the
     // handler bounds which conversations may be pointed at.
@@ -191,6 +209,19 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runTeamSearchTool(context, String(args.query ?? ''), args.limit),
       )
+    case MEMORY_SEARCH_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemorySearchTool(context,
+          { history: args.history, limit: args.limit, query: String(args.query ?? '') }),
+      }))
+    case MEMORY_READ_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemoryReadTool(context, { id: String(args.id ?? ''), offset: args.offset }),
+      }))
+    case MEMORY_SAVE_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemorySaveTool(context, { content: String(args.content ?? ''), kind: args.kind }),
+      }))
     case 'authored_message_search':
       return wrapTool(inputSummary, () =>
         runAuthoredMessageSearchTool(context, String(args.query ?? ''), args.limit),
@@ -199,6 +230,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runPeopleSearchTool(context, String(args.query ?? ''), args.limit),
       )
+    case MEMBER_GUIDANCE_ADD_TOOL_ID:
+      return wrapTool(inputSummary, () => runMemberGuidanceAddTool(context, args))
     case 'send_message':
       return wrapTool(inputSummary, () =>
         runSendMessageTool(context, {
@@ -214,10 +247,6 @@ const executeBuiltinToolUncorrected = async (
       )
     case 'agent_peer_delegate':
       return wrapTool(inputSummary, () => runAgentPeerDelegateTool(context, args))
-    case 'agent_specialist_delegate':
-      return wrapTool(inputSummary, () => runAgentSpecialistDelegateTool(context, args))
-    case 'agent_specialist_status':
-      return wrapTool(inputSummary, () => runAgentSpecialistStatusTool(context, args))
     case 'workflow_transform_preview':
       return wrapTool(inputSummary, () =>
         runWorkflowTransformPreviewTool(
@@ -294,45 +323,15 @@ const executeBuiltinToolUncorrected = async (
     // (the same create-trigger body the route parses), so they take `args` whole.
     case 'channel_create':
       return wrapTool(inputSummary, () => runChannelCreateTool(context, args))
-    case 'ticket_list':
-      return wrapTool(inputSummary, () => runTicketListTool(context, args))
-    case 'ticket_search':
-      return wrapTool(inputSummary, () => runTicketSearchTool(context, args))
-    case 'ticket_search_remote':
-      return wrapTool(inputSummary, () => runTicketSearchRemoteTool(context, args))
-    case 'ticket_people_read':
-      return wrapTool(inputSummary, () => runTicketPeopleReadTool(context, args))
-    case 'ticket_read':
-      return wrapTool(inputSummary, () => runTicketReadTool(context, args))
-    case 'ticket_checklist_read':
-      return wrapTool(inputSummary, () => runTicketChecklistReadTool(context, args))
-    case 'ticket_checklist_apply':
-      return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
-    case 'ticket_checklist_step_update':
-      return wrapTool(inputSummary, () => runTicketChecklistStepUpdateTool(context, args))
-    case 'ticket_board_read':
-      return wrapTool(inputSummary, () => runTicketBoardReadTool(context, args))
-    case 'ticket_board_create':
-      return wrapTool(inputSummary, () => runTicketBoardCreateTool(context, args))
-    case 'ticket_fields_read':
-      return wrapTool(inputSummary, () => runTicketFieldsReadTool(context, args))
-    case 'ticket_create':
-      return wrapTool(inputSummary, () => runTicketCreateTool(context, args))
-    case 'ticket_update':
-      return wrapTool(inputSummary, () => runTicketUpdateTool(context, args))
-    case 'ticket_assign':
-      return wrapTool(inputSummary, () => runTicketAssignTool(context, args))
-    case 'ticket_move':
-      return wrapTool(inputSummary, () => runTicketMoveTool(context, args))
-    case 'ticket_transition':
-      return wrapTool(inputSummary, () => runTicketTransitionTool(context, args))
-    case 'ticket_iteration_set':
-      return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
-    case 'ticket_archive_done':
-      return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.
+    case 'agent_communications_list':
+      return wrapTool(inputSummary, () => runAgentCommunicationsListTool(context, args))
+    case 'agent_communication_read':
+      return wrapTool(inputSummary, () => runAgentCommunicationReadTool(context, args))
+    case 'agent_conversation_send':
+      return wrapTool(inputSummary, () => runAgentConversationSendTool(context, args))
     case 'agent_conversation_start':
       return wrapTool(inputSummary, () => runAgentConversationStartTool(context, args))
     case 'agent_conversations_list':
@@ -355,6 +354,8 @@ const executeBuiltinToolUncorrected = async (
     // agent's tool policy; each call runs the same service function the REST
     // route runs and inherits its authorization.
     case 'dashboard_list':
+    case 'dashboard_delta_apply':
+    case 'dashboard_ticket_data':
     case 'dashboard_create':
     case 'dashboard_source_list':
     case 'dashboard_source_probe':
@@ -386,18 +387,13 @@ const executeBuiltinToolUncorrected = async (
       )
     }
     case 'web_fetch':
-      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? '')))
+      return wrapTool(inputSummary, () => runWebFetchTool(context, String(args.url ?? '')))
+    case 'schedule_message':
+      return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':
-      return wrapTool(inputSummary, () =>
-        runScheduleTaskTool(context, {
-          instructions: args.instructions,
-          name: args.name,
-          schedule: args.schedule,
-          target: args.target,
-        }),
-      )
+      return wrapTool(inputSummary, () => runScheduleTaskTool(context, args))
     case 'list_scheduled_tasks':
-      return wrapTool(inputSummary, () => runListScheduledTasksTool(context))
+      return wrapTool(inputSummary, () => runListScheduledTasksTool(context, { id: args.id }))
     case 'cancel_scheduled_task':
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),
@@ -423,38 +419,8 @@ const executeBuiltinToolUncorrected = async (
           ...(args.remove === true ? { remove: true } : {}),
         }),
       )
-    case 'attachment_upload':
-      return wrapTool(inputSummary, () =>
-        runAttachmentUploadTool(context, {
-          contentBase64:
-            typeof args.contentBase64 === 'string' ? args.contentBase64 : undefined,
-          filename: typeof args.filename === 'string' ? args.filename : undefined,
-          mime: typeof args.mime === 'string' ? args.mime : undefined,
-        }),
-      )
-    case 'attachment_list':
-      return wrapTool(inputSummary, () =>
-        runAttachmentListTool(context, {
-          channelId: typeof args.channelId === 'string' ? args.channelId : undefined,
-          limit: args.limit,
-          threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
-        }),
-      )
-    case 'attachment_read':
-      return wrapTool(inputSummary, () =>
-        runAttachmentReadTool(context, {
-          id: typeof args.id === 'string' ? args.id : undefined,
-        }),
-      )
     case 'document_read':
       return wrapTool(inputSummary, () => runDocumentReadTool(String(args.query ?? '')))
-    case 'spawn_subtask':
-      return wrapTool(inputSummary, () =>
-        runSpawnSubtaskTool(context, {
-          role: args.role,
-          task: args.task,
-        }),
-      )
     case 'deep_water_run_update':
       return wrapTool(inputSummary, () => runDeepWaterRunUpdateTool(context, args))
     case 'comms_connect_card':
@@ -480,10 +446,11 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  return executeBuiltinToolUncorrected(
-    toolName,
-    coerceJsonEncodedToolArguments(toolName, args),
-    context,
-    dependencies,
-  )
+  let corrected: Record<string, unknown>
+  try { corrected = coerceJsonEncodedToolArguments(toolName, args) } catch (error) {
+    const failure = toolArgumentShapeFailure(error)
+    if (failure) return failure
+    throw error
+  }
+  return executeBuiltinToolUncorrected(toolName, corrected, context, dependencies)
 }

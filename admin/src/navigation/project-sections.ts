@@ -7,17 +7,13 @@
  * dropdown — so a section missing from this list is a section nobody can
  * reach (AGENTS.md → "Rule zero").
  *
- * Backlog and Insights are project-level, so they appear when *any* board of
- * the project runs sprints, not only when the board on screen does.
  */
 
 import {
   BookOpen,
-  ChartColumn,
   ChartPie,
   Columns3,
   Gauge,
-  ListChecks,
   Settings,
   type LucideIcon,
 } from 'lucide-react'
@@ -53,7 +49,6 @@ export const PROJECT_SETTINGS_SECTIONS = [
   'people',
   'boards',
   'fields',
-  'sources',
   'computers',
 ] as const
 
@@ -89,7 +84,6 @@ export const projectSectionIdFromPathname = (pathname: string): ProjectSectionId
 type ProjectSectionsInput = {
   /** Work in this project waiting on the reader, shown against Board. */
   assignedWorkCount?: number
-  isScrum: boolean
   /** Knowledge in this project waiting on the reader, shown against Docs. */
   knowledgeCount?: number
   projectId: string
@@ -100,7 +94,6 @@ const withCount = (label: string, count: number): string =>
 
 export const projectSections = ({
   assignedWorkCount = 0,
-  isScrum,
   knowledgeCount = 0,
   projectId,
 }: ProjectSectionsInput): ProjectSection[] => [
@@ -115,22 +108,6 @@ export const projectSections = ({
     label: withCount('Boards', assignedWorkCount),
     to: `/projects/${projectId}/board`,
   },
-  ...(isScrum
-    ? ([
-        {
-          icon: ListChecks,
-          id: 'backlog',
-          label: 'Backlog',
-          to: `/projects/${projectId}/backlog`,
-        },
-        {
-          icon: ChartColumn,
-          id: 'insights',
-          label: 'Insights',
-          to: `/projects/${projectId}/insights`,
-        },
-      ] satisfies ProjectSection[])
-    : []),
   {
     icon: BookOpen,
     id: 'docs',

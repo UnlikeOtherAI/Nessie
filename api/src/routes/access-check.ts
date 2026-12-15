@@ -1,18 +1,26 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   AccessCheckResultSchema,
   parseAccessCheckContext,
   parseListedAccountId,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
+import {
+  readUoaSystemAdminCapability,
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
+} from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { runAccessCheck } from '../services/accounts/access-check/access-check.js'
-import { accountViewer } from './accounts.js'
+import { accountViewer } from '../services/accounts/account-viewer.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/accounts/:accountId/access-check?agentId=&context=direct|unattended|channel:<id>`
+ * `GET /api/v1/identity/accounts/:accountId/access-check?agentId=&context=direct|unattended|channel:<id>`
  *
  * Check access (plan §6.7, §10.13): the steps the runtime takes for one
  * agent, one account and one place it is asked from. A read: it opens no
@@ -32,10 +40,51 @@ const NOT_FOUND = {
   context: ['CONTEXT_NOT_FOUND', 'That conversation could not be found.'],
 } as const
 
-export const registerAccessCheckRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  app.get('/api/accounts/:accountId/access-check', async (request, reply) => {
+export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<boolean>
+
+const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
+  if (!actor.actionContext.uoaIdentity) return false
+  try {
+    return await readUoaSystemAdminCapability(
+      actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity,
+    )
+  } catch (error) {
+    if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) return false
+    throw error
+  }
+}
+
+export const registerAccessCheckRoutes = (
+  app: FastifyInstance,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'uoaAssuranceResolver'>,
+  authorizeSystemAdmin: SystemAdminAuthority = liveSystemAdminAuthority,
+): void => {
+  app.get('/api/v1/identity/accounts/access-check-capability', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      return createApiResponse({ allowed: await authorizeSystemAdmin(actor) })
+    } catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access could not be verified. Please retry.')
+      return reply
+    }
+  })
+  app.get('/api/v1/identity/accounts/:accountId/access-check', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    try {
+      if (!await authorizeSystemAdmin(actor)) {
+        sendApiError(reply, 403, 'SYSTEM_ADMIN_REQUIRED', 'System administrator access required.')
+        return reply
+      }
+    } catch (error) {
+      if (!(error instanceof UoaRosterUnavailableError)) throw error
+      sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access could not be verified. Please retry.')
+      return reply
+    }
     const query = parseInput(Query, request.query, reply, 'query')
     if (!query) return reply
     const context = parseAccessCheckContext(query.context)
@@ -43,12 +92,12 @@ export const registerAccessCheckRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Name a context: direct, unattended or channel:<id>.', 'context')
       return reply
     }
-    const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+    const target = parseListedAccountId(routeParams(request.params, 'accountId').accountId)
     if (!target) {
       sendApiError(reply, 404, NOT_FOUND.account[0], NOT_FOUND.account[1])
       return reply
     }
-    const outcome = await runAccessCheck(deps.prisma, accountViewer(actor), actor, {
+    const outcome = await runAccessCheck(deps.prisma, accountViewer(actor, deps), actor, {
       agentId: query.agentId,
       context,
       target,

@@ -21,18 +21,20 @@ const seedRun = (store: TenantStore) => {
       status: 'running',
       cancelRequestedAt: null,
       cancelRequestedByUserId: null,
+      pauseRequestedAt: null,
+      pauseRequestedByUserId: null,
       triggerMessageId: null,
       restartOfRunId: null,
     },
   ])
 }
 
-test('GET /api/runs/active never lists another org\'s runs', async () => {
+test('GET /api/v1/agents/runs/active never lists another org\'s runs', async () => {
   const store = new TenantStore()
   seedRun(store)
   const app = makeApp(registerRunRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/runs/active' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/agents/runs/active' })
   assert.equal(res.statusCode, 200)
   const body = res.json() as { data: { runs: unknown[]; restartable: unknown[] } }
   assert.deepEqual(body.data.runs, [])
@@ -40,24 +42,36 @@ test('GET /api/runs/active never lists another org\'s runs', async () => {
   await app.close()
 })
 
-test('POST /api/runs/:id/cancel 404s on another org\'s run and leaves it running', async () => {
+test('POST /api/v1/agents/runs/:id/cancel 404s on another org\'s run and leaves it running', async () => {
   const store = new TenantStore()
   const rows = seedRun(store)
   const app = makeApp(registerRunRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'POST', url: `/api/runs/${RUN_A}/cancel` })
+  const res = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${RUN_A}/cancel` })
   assert.equal(res.statusCode, 404)
   assert.equal(rows[0]?.['status'], 'running')
   assert.equal(rows[0]?.['cancelRequestedAt'], null)
   await app.close()
 })
 
-test('POST /api/runs/:id/restart 404s on another org\'s run', async () => {
+test('POST /api/v1/agents/runs/:id/pause 404s on another org\'s run and leaves it unflagged', async () => {
+  const store = new TenantStore()
+  const rows = seedRun(store)
+  const app = makeApp(registerRunRoutes, store, foreignOwner())
+
+  const res = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${RUN_A}/pause` })
+  assert.equal(res.statusCode, 404)
+  assert.equal(rows[0]?.['status'], 'running')
+  assert.equal(rows[0]?.['pauseRequestedAt'], null)
+  await app.close()
+})
+
+test('POST /api/v1/agents/runs/:id/restart 404s on another org\'s run', async () => {
   const store = new TenantStore()
   seedRun(store)
   const app = makeApp(registerRunRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'POST', url: `/api/runs/${RUN_A}/restart` })
+  const res = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${RUN_A}/restart` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })

@@ -1,64 +1,27 @@
+import { useEffect } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { OrganizationTheme } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
+import { INTERFACE_APP_BASE_PATH } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSessionQueryClient } from '../../providers/session-query-client'
+import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
+import { resolveTenantHost, type TenantHost, type TenantTeam } from '../../lib/tenant-host'
+import {
+  forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
+} from '../../lib/tenant-team-storage'
+import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
+import { isNativeShell } from '../../lib/tenant-navigation'
+import { nativeInterfaceApp } from '../../lib/native-shell'
+export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
- * Resolving the hostname the browser is on to the tenant it means.
- *
- * `<org>.<base>` is an organisation's portal; `<team>.<org>.<base>` is a team.
- * Anything else — `app.nessie.works`, localhost, a deployment with no tenant
- * base domain configured — resolves to `null` and the app behaves exactly as it
- * always has.
- *
- * `useTenantHost` needs no session: the branded landing page has to render for
- * somebody not signed in yet, which is the entire point of it. That endpoint
- * answers about the ORGANISATION only and has no access to a team id, so it
- * cannot leak one.
- *
- * `useTenantTeam` is the authenticated other half — the ids behind a team
- * hostname, fetched only when there is a session to switch. Resolving is still
- * not authorization: the switch that follows re-checks live membership.
+ * Public organisation resolution and authenticated team-path admission are
+ * separate. The first supplies branding before sign-in; the second names only
+ * a team the caller currently holds. Shared browser entry and local installs
+ * have no tenant. Legacy two-label hosts remain readable during migration.
  */
-
-export type TenantOrganisation = {
-  externalOrgId: string
-  name: string
-  slug: string
-  iconUrl: string | null
-  /**
-   * The organisation's own palette, so a tenant address paints in their
-   * colours before anybody signs in.
-   *
-   * The deliberate exception to "the sign-in screen is instance state, not
-   * tenant state" (docs/plans/2026-09-05-organisation-custom-theme.md §4.3):
-   * that rule holds because the shared login cannot know whose visitor it has,
-   * and one tenant must not choose it for the rest. A tenant hostname knows,
-   * and reaches only itself.
-   */
-  theme: OrganizationTheme | null
-}
-
-export type TenantTeam = {
-  externalOrgId: string
-  externalTeamId: string
-}
-
-export type TenantHost =
-  | { kind: null }
-  | {
-      /** `organisation` is a tenant's portal; `team` is a team inside one. */
-      kind: 'organisation' | 'team'
-      organisation: TenantOrganisation
-      /**
-       * The product's canonical origin, where sign-in happens. A tenant host is
-       * never a registered OAuth redirect target — UOA matches redirect URLs
-       * byte-for-byte and tenant hostnames are made at runtime — so a
-       * signed-out visitor is handed off there and returned here.
-       */
-      signInOrigin: string | null
-    }
 
 /**
  * A hostname that could not possibly be a tenant host.
@@ -76,68 +39,133 @@ const couldBeTenantHost = (hostname: string): boolean => {
   return hostname.split('.').filter(Boolean).length >= 2
 }
 
+const canonicalNativeHost = (): TenantHost => {
+  const interfaceApp = nativeInterfaceApp()
+  return interfaceApp ? { kind: null, interfaceApp } : { kind: null }
+}
+
 export const useTenantHost = () => {
-  const apiClient = useApiClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
-  const enabled = couldBeTenantHost(hostname)
+  const canonicalNative = typeof window !== 'undefined' && isNativeShell()
+    && (window as Window & { __nessieNativeAdminOrigin?: string }).__nessieNativeAdminOrigin === window.location.origin
+  // Older shells publish only their origin. When launched under the interface
+  // folder, ask the host resolver which app lives there before creating the router.
+  const pathname = typeof window === 'undefined' ? '' : window.location.pathname
+  const inAppFolder = pathname === INTERFACE_APP_BASE_PATH || pathname.startsWith(`${INTERFACE_APP_BASE_PATH}/`)
+  // A shell that names its app (Nessie Family), or one at its origin's root,
+  // needs no lookup: the answer is known before the router exists.
+  const knownNative = canonicalNative && (nativeInterfaceApp() !== null || !inAppFolder)
+  const enabled = couldBeTenantHost(hostname) && !knownNative
+  // One answer per document, read by the bootstrap, the gate and screens
+  // inside a team's own client alike (session-query-client.ts).
+  const queryClient = useSessionQueryClient()
 
   return useQuery({
     queryKey: tenantHostKeys.resolve(hostname),
     enabled,
+    // The installed wrapper owns its canonical origin. This is routing only:
+    // selected-team access is still admitted by the API, never by this hint.
+    // Nessie Family's origin is the family address, whose app lives in a
+    // folder; the app says which it is, so it routes as a browser there does.
+    initialData: knownNative ? canonicalNativeHost() : undefined,
     // The answer cannot change while the page is open — the hostname is fixed
     // for the document — so never refetch it.
     staleTime: Infinity,
     gcTime: Infinity,
-    // One retry, because this answer is cached for the life of the page and
-    // everything downstream reads a failure as "not a tenant host". A single
-    // dropped request would otherwise leave the whole document believing it is
-    // on the canonical origin: the branding never appears and a team switch
-    // stays put instead of leaving for an origin that can serve it.
+    // Retry one dropped read before the gate offers recovery. A failed public
+    // lookup never establishes that the browser is on the ordinary host.
     retry: 1,
     placeholderData: keepPreviousData,
     queryFn: () =>
-      apiClient.get<TenantHost>(`/api/hosts/resolve?host=${encodeURIComponent(hostname)}`),
-  })
+      // This is a public hostname lookup. A stale bearer must not turn its
+      // answer into a session refresh or hide the tenant's sign-in doorway.
+      resolveTenantHost(hostname),
+  }, queryClient)
 }
 
-/** The ids behind a team hostname. Requires a session; null without one. */
-export const useTenantTeam = (enabled: boolean) => {
-  const apiClient = useApiClient()
+/**
+ * The ids of the team this hostname opens for the caller. Requires a session;
+ * null without one, for a team they are not in, and on an organisation's
+ * address where they have no team or several.
+ *
+ * It runs as soon as a usable bearer exists, beside the startup `/me` rather
+ * than after it, on the session's own client: the content generation that
+ * `/me` activates must not abort it (`createSessionReadClient`). Every session
+ * boundary still drops its answer (`clearPrivateSessionQueries`).
+ *
+ * The team an address opened for a person is remembered per (origin, team
+ * path, person) and seeded into the cache when that person is known, so a
+ * return visit mounts without waiting for the read; the read still runs behind
+ * the seed and its answer replaces it. A seed is never written over an answer
+ * already in the cache — a redeemed handoff's `tenantTeam` is the server's own.
+ */
+export const useTenantTeam = (enabled: boolean, userId: string | null) => {
+  const { admission, refreshAccessToken, sessionMode, token } = useAuthSession()
+  const queryClient = useSessionQueryClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
+  const slug = currentTeamPath().slice(1) || null
+  const queryKey = tenantHostKeys.team(hostname, slug)
+  const address = userId && typeof window !== 'undefined'
+    ? { origin: window.location.origin, slug, userId } : null
+  const allowed = couldBeTenantHost(hostname)
 
-  return useQuery({
-    queryKey: tenantHostKeys.team(hostname),
-    enabled: enabled && couldBeTenantHost(hostname),
+  if (address && allowed && queryClient.getQueryData(queryKey) === undefined) {
+    const remembered = readTenantTeamAnswer(address)
+    if (remembered) {
+      queryClient.setQueryData(queryKey, { team: remembered.team }, { updatedAt: remembered.savedAt })
+      // Fresh forever by policy, so mark the seed stale: the read runs once.
+      queryClient.getQueryCache().find({ queryKey, exact: true })?.invalidate()
+    }
+  }
+
+  const query = useQuery({
+    queryKey,
+    enabled: enabled && allowed,
     staleTime: Infinity,
     gcTime: Infinity,
-    retry: false,
+    // An unavailable resolver is different from a verified no-team answer.
+    // One bounded retry recovers a dropped upstream read on a cold link.
+    retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      apiClient.get<{ team: TenantTeam | null }>(
-        `/api/hosts/team?host=${encodeURIComponent(hostname)}`,
-      ),
-  })
+    queryFn: () => {
+      const renew = () => refreshAccessToken({ mode: sessionMode, token })
+      return createSessionReadClient(token, renew, admission, renewExpiredBearer(sessionMode, renew))
+        .get<{ team: TenantTeam | null }>(tenantTeamQuery(hostname, slug))
+    },
+  }, queryClient)
+
+  const answeredTeam = query.isSuccess && !query.isPlaceholderData ? query.data.team : undefined
+  const failed = query.isError
+  const addressKey = address ? JSON.stringify([address.origin, address.slug, address.userId]) : null
+  useEffect(() => {
+    if (!address) return
+    if (failed) forgetTenantTeamAnswer(address)
+    else if (answeredTeam) rememberTenantTeamAnswer(address, answeredTeam, query.dataUpdatedAt)
+    // `address` is rebuilt every render; `addressKey` is its identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addressKey, answeredTeam, failed, query.dataUpdatedAt])
+
+  return query
 }
 
 /**
  * Where a team lives, as a URL, or null.
  *
- * Null covers every case a caller should treat identically: this deployment
- * does not route tenants by hostname, UOA could not be reached, or the team has
- * no address. Callers navigate when they get one and stay put when they do not,
- * so host mode being off is not a special case they have to know about.
+ * Null means that no address was returned. Unavailable reads throw so a caller
+ * can offer retry without treating an outage as a verified absence.
  */
 export const fetchTeamHostUrl = async (
   apiClient: { get: <T>(path: string) => Promise<T> },
   teamId: string,
+  options: { throwOnError?: boolean } = {},
 ): Promise<string | null> => {
   try {
     const { url } = await apiClient.get<{ url: string | null }>(
-      `/api/hosts/address?teamId=${encodeURIComponent(teamId)}`,
+      `/api/hosts/address?teamId=${encodeURIComponent(teamId)}&shape=path`,
     )
     return url ?? null
-  } catch {
+  } catch (error) {
+    if (options.throwOnError) throw error
     return null
   }
 }
-

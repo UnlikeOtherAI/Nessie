@@ -20,12 +20,17 @@ const nodeBin = process.execPath
 const nodeModuleBin = (packageName, binPath) =>
   resolve(REPO_ROOT, 'node_modules', packageName, binPath)
 
-export const waitForUrl = async (url, { label, timeoutMs = 120_000 }) => {
+export const waitForUrl = async (url, { label, timeoutMs = 120_000, child }) => {
   const deadline = Date.now() + timeoutMs
   let lastError = 'no attempt made'
   while (Date.now() < deadline) {
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(`${label} exited before becoming ready (${child.signalCode ?? child.exitCode})`)
+    }
     try {
-      const response = await fetch(url, { redirect: 'manual' })
+      const response = await fetch(url, { redirect: 'manual',
+        signal: AbortSignal.timeout(Math.max(1, Math.min(5_000, deadline - Date.now()))),
+      })
       if (response.status < 500) {
         await response.arrayBuffer()
         return
@@ -137,7 +142,7 @@ export const stopProcess = async (server) => {
 // script: nodemon's `--env-file=../.env` requires a .env that CI does not
 // have. Local mode keeps the embedded worker and the localhost dev-login
 // route, which is one of the suite's two ways in.
-export const startApi = async ({ reuseExisting = true } = {}) => {
+export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000, entry, modelProvider = 'openai' } = {}) => {
   if (await alreadyRunning(`${API_URL}/api/health`)) {
     if (!reuseExisting) {
       throw new Error(
@@ -149,7 +154,7 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
   }
   const database = databaseUrl()
   const server = startProcess({
-    args: [
+    args: entry ? [entry] : [
       nodeModuleBin('tsx', 'dist/cli.mjs'),
       resolve(REPO_ROOT, 'api', 'src', 'index.ts'),
     ],
@@ -157,6 +162,9 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
     cwd: resolve(REPO_ROOT, 'api'),
     env: {
       DATABASE_URL: database,
+      // The admin this suite drives is the one local mode trusts as an origin
+      // and returns people to (api/src/lib/local-admin.ts).
+      NESSIE_ADMIN_PORT: String(ADMIN_PORT),
       NESSIE_API_PORT: String(API_PORT),
       NESSIE_AUTH_SECRET: process.env.NESSIE_AUTH_SECRET ?? 'navigation-e2e-secret-navigation-e2e',
       NESSIE_DB_URL: database,
@@ -165,21 +173,21 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
       // Navigation cases normally leave inference unreachable. Full-pipeline
       // browser evaluations may supply their own deterministic mock endpoint.
       NESSIE_MODEL_BASE_URL: process.env.NESSIE_MODEL_BASE_URL ?? 'http://127.0.0.1:1/v1',
-      NESSIE_MODEL_PROVIDER: 'openai',
+      NESSIE_MODEL_PROVIDER: modelProvider,
       NESSIE_STORAGE_BACKEND: 'filesystem',
     },
     label: 'api',
   })
   try {
-    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: 180_000 })
+    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: readyTimeoutMs, child: server.child })
   } catch (error) {
     await stopProcess(server)
-    throw new Error(`${error.message}\n--- api output ---\n${server.output().slice(-4000)}`)
+    throw new Error(`${error.message}\n--- api output ---\n${server.output().replace(/(bootstrap\?token=)[\da-f-]+/gi, '$1[redacted]').slice(-4000)}`)
   }
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {}, configFile, readyTimeoutMs = 180_000 } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -190,24 +198,27 @@ export const startAdmin = async ({ reuseExisting = true } = {}) => {
     return adopted('admin')
   }
   const mode = adminMode()
-  if (mode === 'preview' && !existsSync(resolve(ADMIN_ROOT, 'dist', 'index.html'))) {
-    throw new Error('NAV_E2E_ADMIN_MODE=preview needs admin/dist — run pnpm --filter @nessie/admin build')
+  const previewDirectory = resolve(ADMIN_ROOT, process.env.NAV_E2E_ADMIN_DIST ?? 'dist')
+  if (mode === 'preview' && !existsSync(resolve(previewDirectory, 'index.html'))) {
+    throw new Error(`Admin preview needs a built index.html in ${previewDirectory}`)
   }
   const server = startProcess({
     args: [
       nodeModuleBin('vite', 'bin/vite.js'),
       mode === 'preview' ? 'preview' : '',
+      ...(mode === 'preview' ? ['--outDir', previewDirectory] : []),
+      ...(configFile ? ['--config', configFile] : []),
       '--port',
       String(ADMIN_PORT),
       '--strictPort',
     ].filter(Boolean),
     command: nodeBin,
     cwd: ADMIN_ROOT,
-    env: { NESSIE_API_PORT: String(API_PORT) },
+    env: { ...env, NESSIE_API_PORT: String(API_PORT) },
     label: 'admin',
   })
   try {
-    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: 180_000 })
+    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: readyTimeoutMs, child: server.child })
   } catch (error) {
     await stopProcess(server)
     throw new Error(`${error.message}\n--- admin output ---\n${server.output().slice(-4000)}`)

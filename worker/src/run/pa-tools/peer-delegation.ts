@@ -12,6 +12,7 @@ import { actingFaceOf, resolveOperatorProjectCall } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines } from './tool-output.js'
 import { assertProjectWriteDestination, projectFor, ticketProjectIdFor } from './ticket-context.js'
+import { nextConversationDeliveryHop } from './agent-conversation-delivery.js'
 import { requireConsumedSources } from './tool-message-basis.js'
 
 const MAX_PEER_DELEGATION_DEPTH = 4
@@ -22,7 +23,6 @@ const BoardInput = z.object({
   // project-operator arm reaches another project than this channel's.
   projectId: z.string().uuid().optional(),
   iconEmoji: z.string().nullable().optional(),
-  style: z.enum(['kanban', 'scrum']).optional(),
 })
 
 const requesterAndProject = async (context: BuiltinToolRuntimeContext) => {
@@ -56,6 +56,7 @@ export const runAgentPeerDelegateTool = async (
     throw new Error('This review has reached its bounded peer-delegation limit.')
   }
   const { member, projectId } = await requesterAndProject(context)
+  const nextDepth = await nextConversationDeliveryHop(context)
   const target = await context.prisma.agent.findFirst({
     where: {
       id: args.agentId,
@@ -88,7 +89,8 @@ export const runAgentPeerDelegateTool = async (
         correlationId,
         fromAgentId: context.agentId,
         organizationId: member.organizationId,
-        peerDelegationDepth: depth + 1,
+        originatingRunId: context.run.id,
+        peerDelegationDepth: nextDepth,
         // The authenticated tuple is immutable run provenance. Its later
         // Ledger use still verifies the original human's live account link,
         // so this does not create a second identity authority or store a token.
@@ -104,19 +106,24 @@ export const runAgentPeerDelegateTool = async (
   } catch (error) {
     if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
     const existing = await context.prisma.agentMailboxMessage.findFirst({
-      where: { correlationId, organizationId: member.organizationId, toAgentId: target.id }, select: { id: true },
+      where: {
+        correlationId, organizationId: member.organizationId, toAgentId: target.id,
+        fromAgentId: context.agentId, channelId: context.channel.id, threadId: context.run.threadId,
+        OR: [{ originatingRunId: context.run.id }, { originatingRunId: null }],
+      },
+      select: { id: true },
     })
     if (!existing) throw error
     mail = existing
   }
-  return { toolName: 'agent_peer_delegate', inputSummary: `agentId=${target.id}`, outputPreview: `Asked ${target.name} for a bounded project review. mailboxMessageId=${mail.id} depth=${depth + 1}` }
+  return { toolName: 'agent_peer_delegate', inputSummary: `agentId=${target.id}`, outputPreview: `Asked ${target.name} for a bounded project review. mailboxMessageId=${mail.id} depth=${nextDepth}` }
 }
 
 /**
  * The Personal Assistant works across projects, so it names one (from
  * project_list) and makes the board as the person asking, through the gate
  * every ticket tool's PA arm uses (`projectFor`) — which is
- * `POST /api/projects/:projectId/boards`'s `requireProjectModifier`, since the
+ * `POST /api/v1/tasks/projects/:projectId/boards`'s `requireProjectModifier`, since the
  * people who may change a project are the people who may read it.
  */
 const personalAssistantBoardProject = async (

@@ -1,3 +1,5 @@
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import i18n from '../../i18n/i18n'
 import { getNotificationApi } from './permission'
 import {
   buildMessageNotificationPath,
@@ -18,10 +20,13 @@ type BrowserNotificationInput = {
  * API elsewhere. The in-app toast remains the foreground fallback.
  */
 export const showBrowserNotification = (input: BrowserNotificationInput): void => {
+  const context = readTeamContentContext()
+  const title = 'Nessie'
+  const body = i18n.t('notifications.newMessage', { ns: 'common' })
   if (showDesktopNativeNotification({
-    body: input.body,
+    body,
     path: buildMessageNotificationPath(input),
-    title: input.title,
+    title,
   })) {
     return
   }
@@ -30,11 +35,13 @@ export const showBrowserNotification = (input: BrowserNotificationInput): void =
   if (!notificationApi || notificationApi.permission !== 'granted') return
 
   try {
-    const notification = new notificationApi(input.title, {
-      body: input.body,
+    const notification = new notificationApi(title, {
+      body,
       tag: input.rootMessageId ?? input.threadId ?? input.channelId,
     })
+    context.signal.addEventListener('abort', () => notification.close(), { once: true })
     notification.addEventListener('click', () => {
+      if (!isCurrentTeamContent(context)) { notification.close(); return }
       input.openChannel(input.channelId, input.threadId, input.rootMessageId)
       notification.close()
     })

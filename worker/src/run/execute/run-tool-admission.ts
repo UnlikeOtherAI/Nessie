@@ -1,9 +1,17 @@
-import { BUILTIN_TOOL_DEFINITIONS, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
-import { TICKET_WORK_PURPOSE, type InternalEventDefinition } from '@nessie/schemas'
+import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import {
+  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
+  ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
+} from '@nessie/schemas'
+import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
-import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
-import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET } from './clients-reply-setup.js'
+import {
+  CONFINED_RUN_MEMORY_TOOL_IDS, PRIVATE_TICKET_HISTORY_TOOL_IDS, TICKET_WORK_STANDING_WITHHELD_TOOL_IDS,
+} from './run-tool-restrictions.js'
+import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET, WEBSITE_CHAT_SERVICE_TOOL_IDS,
+  WEBSITE_CHAT_WITHHELD_TOOL_IDS } from './clients-reply-setup.js'
+import { newsletterWithheldToolIds, type NewsletterRunAccess } from '../pa-tools/newsletter-access.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
 /** The public-comment tools, by the category they declare: withheld from a run that reaches no channel's comments. */
@@ -15,9 +23,11 @@ const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
  * only change what it authored, and v1 keeps those to the Personal Assistant.
  */
 export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
+  'ticket_research_ready',
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
   'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',
+  'ticket_evals_read', 'ticket_evals_update',
   'ticket_labels_read', 'ticket_label_create', 'ticket_comment_list', 'ticket_comment_add',
   'ticket_attachment_list', 'ticket_attachment_add',
 ])
@@ -43,8 +53,13 @@ export const isProjectDelegatedRun = (run: {
   purpose?: string | null
   /** The project of the work record a `ticket.work` run serves; null when none matched. */
   ticketWorkProjectId?: string | null
+  privateTicketWorkAuthority?: boolean
 }): boolean => {
+  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE) {
+    return run.agentKind === 'shared' && run.actorType === 'agent' && run.channelProjectId !== null
+  }
   if (run.purpose === TICKET_WORK_PURPOSE) {
+    if (run.privateTicketWorkAuthority && run.ticketWorkProjectId) return true
     return run.agentKind === 'shared'
       && run.channelProjectId !== null
       && run.ticketWorkProjectId === run.channelProjectId
@@ -75,7 +90,7 @@ export const resolveProjectDelegatedToolIds = (
           PEER_PROJECT_TOOL_IDS.has(tool.id)
           && (!ticketWork || TICKET_WORK_PROJECT_TOOL_IDS.has(tool.id))
           && tool.projectDelegatedOnly
-          && toolPolicy?.[tool.id] === true,
+          && ticketInheritedToolPolicyValue(tool.id, toolPolicy) === true,
       )
       .map((tool) => tool.id)
     : [],
@@ -99,11 +114,14 @@ export const holdsProjectWriteTools = (
  * handoff guard refuses the call, so result delivery cannot hide inside a
  * sub-agent), the to-do builtins on an agent whose owner has to-dos off (an
  * owner-configured capability, not a registry grant), the Clients tools from
- * an agent with no channel, everything but the Clients tools and knowledge
+ * an agent with no channel, the Clients reads from a run that may read nothing
+ * of Clients and the channel writes from a `read` role
+ * (`resolveAgentClientsAccess`), everything but the Clients tools and knowledge
  * reads from a customer's wake, and what an internal event's wake may not
  * hold — `event_result_submit` from every run but a wake of an event that
  * takes a result, and everything its entry's categories do not name from an
- * untrusted event's wake (`internal-event-run-setup.ts`).
+ * untrusted event's wake (`internal-event-run-setup.ts`), and the newsletter
+ * tools from a run with nobody to act for (`newsletter-access.ts`).
  *
  * Handed to `resolveAgentTools` so unavailable operations never enter the
  * run's unified catalog, its capability guide, or its provider projection.
@@ -117,16 +135,34 @@ export const resolveWithheldRunToolIds = (input: {
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
   ticketWorkStanding?: boolean
+  privateTicketWork?: boolean
   /**
    * Whether the agent holds an access row on a connected Clients channel.
    * Required, so no caller can forget it: without one the four Clients tools
    * are withheld and never enter the catalog.
    */
   clientsChannels: boolean
+  /**
+   * The roles of those rows, when run setup read them: all `read` withholds the
+   * channel writes. Absent, `clientsChannels` stands for one writing role.
+   */
+  clientsChannelModes?: readonly CommsAgentMode[]
+  /** A person at the keyboard: keeps their record read for an agent with no channel. */
+  liveRequester?: boolean
   /** A customer's wake (`clients.reply`): only what `clients-reply-setup.ts` allows. */
   clientsReply?: boolean
+  /** A website visitor's wake: only the six tools `clients-reply-setup.ts` names for one. */
+  websiteChat?: boolean
+  /** A visitor's wake whose channel offers a service that keys on nobody: the two service tools too. */
+  websiteChatServices?: boolean
   /** The event whose wake this run is (`internalEventEntryOfRun`); null or absent for any other run. */
   internalEvent?: InternalEventDefinition | null
+  /**
+   * A customer service's run (`clients.service`): its own withholding is
+   * `clientsServiceWithheldToolIds`. Every other run withholds
+   * `clients_service_result`, the service run's one way to speak.
+   */
+  clientsService?: boolean
   /**
    * Whether the run reaches a channel's public comments — its own in a
    * comment's wake, or one its person manages (`runHasSocialReach`), which
@@ -134,16 +170,50 @@ export const resolveWithheldRunToolIds = (input: {
    * never enter the catalog; every call re-resolves the reach all the same.
    */
   socialReach?: boolean
+  /**
+   * Who the newsletter tools could act for (`newsletterRunAccess`): a person
+   * holds them all, a follow-up wake its own campaign's reads, anything else
+   * none of them. Absent withholds nothing; every call resolves it again.
+   */
+  newsletterAccess?: NewsletterRunAccess
+  /**
+   * The filesystem builtins that would refuse by construction here
+   * (`unusableFilesystemBuiltinIds`): not offered, so no turn is spent on them.
+   */
+  filesystemToolsWithoutRoots?: ReadonlySet<string>
+  /**
+   * Tables are on in this deployment (`NESSIE_TEAM_DATA`, `settings.enabled`).
+   * Anything but true withholds every table tool, so a deployment without
+   * Tables never offers one.
+   */
+  tablesEnabled?: boolean
 }): ReadonlySet<string> => new Set([
+  ...(input.filesystemToolsWithoutRoots ?? []),
+  ...(input.tablesEnabled === true ? [] : TABLE_TOOL_IDS),
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
-  ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),
+  ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID, CAPABILITY_USE_TOOL_ID] : []),
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
+  ...(input.privateTicketWork ? PRIVATE_TICKET_HISTORY_TOOL_IDS : []),
   ...(input.clientsChannels ? [] : CLIENTS_TOOL_ID_SET),
+  ...clientsAccessWithheldToolIds({
+    access: resolveAgentClientsAccess({
+      channelModes: input.clientsChannelModes ?? (input.clientsChannels ? ['on_request'] : []),
+      clientsReply: input.clientsReply === true || input.websiteChat === true,
+      internalEvent: input.internalEvent ?? null,
+    }),
+    liveRequester: input.liveRequester === true,
+    confined: input.clientsReply === true || input.websiteChat === true
+      || input.internalEvent?.trust === 'untrusted' || input.clientsService === true,
+  }),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
+  ...(input.websiteChat ? WEBSITE_CHAT_WITHHELD_TOOL_IDS : []),
+  ...(input.websiteChat && !input.websiteChatServices ? WEBSITE_CHAT_SERVICE_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),
+  ...(input.clientsService ? [] : [CLIENTS_SERVICE_RESULT_TOOL_ID]),
+  ...(input.clientsReply || input.internalEvent?.trust === 'untrusted' ? CONFINED_RUN_MEMORY_TOOL_IDS : []),
   ...(input.socialReach === false ? SOCIAL_TOOL_IDS : []),
+  ...(input.newsletterAccess ? newsletterWithheldToolIds(input.newsletterAccess) : []),
 ])
-

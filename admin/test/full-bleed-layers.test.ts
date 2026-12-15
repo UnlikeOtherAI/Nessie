@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   holdNativeChromeSuspended,
   nativeChromeSuspended,
+  nativeChromeOverlayOwner,
   subscribeNativeChromeSuspended,
 } from '../src/navigation/full-bleed-layers'
 
@@ -51,4 +52,20 @@ test('subscribers are told on both edges', () => {
   unsubscribe()
   holdNativeChromeSuspended()()
   assert.deepEqual(seen, [true, false], 'an unsubscribed listener must stop hearing')
+})
+
+test('Help ownership follows the exact covering overlay and restores its outer owner', () => {
+  const before = nativeChromeOverlayOwner()
+  const outer = holdNativeChromeSuspended()
+  const owner = nativeChromeOverlayOwner()
+  assert.notEqual(owner, before)
+  const inner = holdNativeChromeSuspended()
+  assert.notEqual(nativeChromeOverlayOwner(), owner, 'a newer modal cannot inherit the old Help request')
+  inner()
+  assert.equal(nativeChromeOverlayOwner(), owner)
+  outer()
+  assert.equal(nativeChromeOverlayOwner(), before)
+  const replacement = holdNativeChromeSuspended()
+  assert.notEqual(nativeChromeOverlayOwner(), owner, 'a later modal cannot revive old ownership')
+  replacement()
 })

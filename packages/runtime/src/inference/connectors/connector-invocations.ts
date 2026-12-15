@@ -1,3 +1,4 @@
+import { kimiProtocolErrorCode } from './kimi-protocol-errors.js'
 import { randomUUID } from 'node:crypto'
 import {
   ProviderHttpError,
@@ -83,6 +84,14 @@ const formatProviderErrorDetail = (rawBody: string, body: unknown): string | und
   return redacted.slice(0, MAX_PROVIDER_ERROR_DETAIL_LENGTH).trim()
 }
 
+/** `Retry-After` as seconds or an HTTP date, in milliseconds from now; absent or unreadable is none. */
+export const retryAfterMsFromHeader = (value: string | null, now = Date.now()): number | undefined => {
+  const text = value?.trim()
+  if (!text) return undefined
+  const ms = /^\d+$/u.test(text) ? Number(text) * 1000 : Date.parse(text) - now
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms)) : undefined
+}
+
 /**
  * Normalize a provider's non-2xx response. The structured provider code and
  * HTTP status are still the only inputs to recovery decisions, but the
@@ -102,8 +111,11 @@ export const providerHttpError = async (input: {
   } catch {
     body = undefined
   }
-  const providerCode = providerCodeFromBody(body)
+  const providerCode = input.provider === 'kimi' && !input.ledgerRouted
+    ? kimiProtocolErrorCode(input.response.status, extractProviderErrorMessage(body)) ?? providerCodeFromBody(body)
+    : providerCodeFromBody(body)
   const detail = formatProviderErrorDetail(rawBody, body)
+  const retryAfterMs = retryAfterMsFromHeader(input.response.headers.get('retry-after'))
   const baseMessage = `${input.provider} ${input.operation} request failed with HTTP ${input.response.status}`
   return new ProviderHttpError(
     detail ? `${baseMessage}: ${detail}` : baseMessage,
@@ -113,6 +125,7 @@ export const providerHttpError = async (input: {
         ? { creditRefusal: 'ledger' as const }
         : {}),
       providerCode,
+      ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
       statusCode: input.response.status,
     },
   )
@@ -150,6 +163,8 @@ export const providerError = (input: {
   operationType: InvocationRecord['operationType']
   provider: InvocationRecord['provider']
   requestId: string
+  usage?: InvocationUsage
+  finishReason?: NormalizedFinishReason
 }): ProviderInvocationError => {
   const message = input.cause instanceof Error
     ? input.cause.message
@@ -160,14 +175,14 @@ export const providerError = (input: {
     message,
     createInvocationRecord({
       correlationId: input.correlationId,
-      finishReason: 'error',
+      finishReason: input.finishReason ?? 'error',
       latencyMs: input.latencyMs,
       metadata: input.metadata,
       model: input.model,
       operationType: input.operationType,
       provider: input.provider,
       requestId: input.requestId,
-      usage: {},
+      usage: input.usage ?? {},
     }),
     input.cause,
     details,

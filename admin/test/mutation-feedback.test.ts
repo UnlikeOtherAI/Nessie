@@ -39,9 +39,19 @@ const stripComments = (source: string): string =>
     .join('\n')
 
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
-// Any of the four reads the rejection: an inline `onError`, a `try`/`catch`
-// or `.catch(`, or either of the two shared helpers in facades/forms/form-errors.ts.
-const READS_ITS_OWN_ERROR = /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b/
+// Any of these reads the rejection: an inline `onError`, a `try`/`catch`
+// or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
+// the billing helper, the SMS one (facades/sms/error-message.ts), which
+// renders a refusal's code as a sentence beside the action, or `useAutosave`,
+// whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry"),
+// or the Tables one (components/features/tables/refusals.ts), which renders a
+// refusal's code as the interface's own sentence beside the action. Finance books
+// maps a refused mutation to the alert and recovery action in the connection setup.
+const READS_ITS_OWN_ERROR = new RegExp([
+  '\\bonError\\b', '\\bcatch\\b', '\\btoFormErrors\\b', '\\bformErrorMessage\\b',
+  '\\bbillingActionErrorMessage\\b', '\\bsmsErrorMessage\\b', '\\buseAutosave\\b',
+  '\\.autosave\\.error\\b', '\\btableRefusalMessage\\b', '\\bbooksErrorKey\\s*\\(',
+].join('|'))
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
@@ -55,14 +65,67 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
-  'components/features/task-sets/TaskSetItemEditor.tsx':
-    'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
-  'components/features/comms/CommsQueue.tsx':
-    'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
-    + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
+  'pages/project/SharedBoardPage.tsx':
+    'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
+  'pages/project/settings/BoardSharingSection.tsx':
+    'The sharing dialog renders save.isError as a FormError and stays open with the chosen team and access.',
+  'components/features/channels/TicketPriorityControl.tsx':
+    'Save renders save.isError beside the priority field. A revision conflict keeps the draft for review and retry.',
+  'components/features/channels/WebSearchResultsCard.tsx':
+    'EvidenceQuestion renders refresh.isError as an inline alert beside the preserved question and Refresh search button.',
+  'components/features/knowledge/PageAutosaveEditor.tsx':
+    'Saving moved to usePageAutosave, which catches a refused save and shows it on the editor. What remains here is '
+    + 'Publish, which has always relied on the app-wide MutationCache.onError toast, as the reader\'s Publish does.',
+  'family/notes/FamilyNotesPage.tsx':
+    'New note hands its create to NewNoteDialog, which awaits it, catches the rejection and shows "could not" in the '
+    + 'dialog.',
+  'components/features/comms/newsletter/designs/BrandSettings.tsx':
+    'Each write reads its rejection with .then(saved, refused): useBrandWrite shows the refusal in that row\'s own '
+    + 'FormError, and the trade choice hands its promise to SavedSelect, which catches it and shows it under the select.',
+  'facades/person-settings/hooks.ts':
+    'useSetPersonColour and useSetFormOfAddress hand the scoped-setting write to their own mutation, so a refusal '
+    + 'reaches PersonColourChoice and FormOfAddressField, which show it under the control.',
+  'family/lists/FamilyListsPage.tsx':
+    'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
+    + '"could not create" under the name field.',
+  'family/lists/ListView.tsx':
+    'Rename hands updateBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
+    + '"could not rename" under the name field; remove uses ConfirmMutationDialog, which catches and renders failures.',
+  'pages/settings/SecretsPanel.tsx':
+    'Create hands createSecret.mutateAsync to CreateSecretDialog (FormDialog), which catches rejections and '
+    + 'renders the error inside the dialog; revoke uses ConfirmMutationDialog, which catches and renders failures.',
+  'facades/team-calendar/availability-settings.ts':
+    'useSetWorkingHours and useSetTimeOff hand the scoped-setting write to their own mutation, so a refusal reaches '
+    + 'WorkingHoursEditor and TimeOffEditor, whose onError shows it under the control.',
+  'facades/team-calendar/hooks.ts':
+    'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
+    + 'CalendarVisibilityChoice, which shows it under the control.',
+  'family/setup/useSetupProgress.ts':
+    'Returns the save itself: FamilySetupPage awaits it and says under the step that it was not saved.',
+  'family/chat/useAssistantChat.ts':
+    'open() rejects to the screen that asked: AskNessie, ChildHelpersCard, YourHelpers and usePhotoToList each '
+    + 'catch it and say beside the action that the chat could not be opened.',
+  'family/chat/useFamilyChatActions.ts':
+    'Every action returns its promise to the screen that asked: FamilyNewChatPage and FamilyChatManage read the '
+    + 'rejection in the second argument of `.then` and show "could not" beside the action.',
+  'pages/admin/OrganizationSsoPage.tsx':
+    'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
+  'pages/admin/ModelProfilesPage.tsx':
+    'Hands its write to ModelProfilesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
+  'components/features/agent-portraits/AgentPortraitsSettings.tsx':
+    'Hands both style writes to PortraitStylePanel, whose useAutosave catches a rejected save and shows '
+    + '"could not save" under the picker; a refused redraw start renders startRedraw.isError in PortraitRedrawOffer.',
+  'components/features/agent-portraits/PlatformPortraitRedrawSection.tsx':
+    'The one-off redraw renders start.isError as an inline alert under its counts.',
+  'components/features/comms/newsletter/SetupRows.tsx':
+    'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
+    + 'says the refusal under the control that made it.',
+  'components/features/comms/newsletter/SubscriberAlertSettings.tsx':
+    'Each preference write goes through SavedSelect (SavedFields.tsx), which catches a rejected save and shows '
+    + 'the failure beside the select that made it.',
   'components/features/agents/AgentOwnershipState.tsx': REASON,
-  'components/features/billing/UoaBillingRecurringAddonsPanel.tsx': REASON,
-  'components/features/channels/AppSetupCard.tsx': REASON,
+  'components/features/agents/todos/AgentTodosTab.tsx':
+    'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,
@@ -75,19 +138,28 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/workflows/WorkflowInstallationDetail.tsx': REASON,
   'components/features/workflows/WorkflowRunDetail.tsx': REASON,
   'components/features/projects/kanban/TaskDocuments.tsx': REASON,
-  'facades/channels/dm-navigation.ts': REASON,
+  'facades/connections/authorization.ts':
+    'The awaited authorization promise propagates start and launcher errors to GoogleConnect, '
+    + 'ConnectionPermissions and CommsAccountSections, which render their own inline errors. '
+    + 'The Google permissions browser suite verifies these failure surfaces.',
   'layouts/admin-shell/user-menu/StatusSection.tsx': REASON,
   'pages/OpsHealthPage.tsx': REASON,
-  'pages/ChannelsPage.tsx':
+  'components/features/channels/workspace/ChannelWorkspace.tsx':
     'The Join press predates the app-wide MutationCache.onError default and still relies on it: a refused '
     + 'join toasts. The file passed only while the start handler of the agent home, now useAgentSessionHome, lived here.',
   'pages/WorkflowsPage.tsx': REASON,
   'pages/channels/ThreadInboxCard.tsx': REASON,
-  'pages/channels/ChannelConversationSurface.tsx':
+  'components/features/channels/workspace/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
-  'pages/channels/useChannelTitleFavorite.ts': REASON,
-  'pages/project/ProjectBacklogTab.tsx': REASON,
+  'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
+  'components/features/channels/useDocumentStreamDialog.tsx':
+    'Stop in the leave confirmation cancels every document being written and lets the navigation go, so a refused '
+    + 'cancel has no screen left to say so on and relies on the app-wide MutationCache.onError toast, as it always '
+    + 'has. The call passed only while this hook shared DocumentStreamDialog.tsx with the popup\'s own Stop.',
   'pages/project/ProjectBoardTab.tsx': REASON,
+  'facades/comms/records.ts':
+    'useDecideCommsRecord rethrows a refused Approve or Cancel to CommsRecordLines, which catches it and says '
+    + 'records.decideError beside the entry\'s buttons.',
 }
 
 type MutationFile = {
@@ -95,12 +167,35 @@ type MutationFile = {
   path: string
 }
 
+// Some components render the mutation's failure directly beside the control.
+const showsMutationNotices = (source: string): boolean => {
+  const calls = [...source.matchAll(/(?<![.\w])(\w+)\.mutate(?:Async)?\(/g)]
+  const guardPattern = /(?<![.\w])(\w+\.isError(?:\s*\|\|\s*\w+\.isError)*)\s*(?:&&|\?)/g
+  const displayed = [...source.matchAll(guardPattern)]
+    .filter((guard) => {
+      const notice = source.slice(guard.index + guard[0].length)
+      return /^\s*(?:<Notice\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
+    })
+    .flatMap((guard) => [...guard[1]!.matchAll(/(\w+)\.isError/g)].map((part) => part[1]))
+  return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
+    && calls.every((call) => displayed.includes(call[1]))
+}
+
+test('an inline notice must belong to the mutation that can fail', () => {
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))
+  assert.ok(showsMutationNotices('add.mutate(value); bind.mutate(id); '
+    + '{add.isError || bind.isError ? <p role="alert"/> : null}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {save.isError && <p role="note"/>}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {query.isError && <Notice />}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); remove.mutate(id); {save.isError && <Notice />}'))
+})
+
 const mutationFiles: MutationFile[] = []
 for (const path of walk(SRC).filter((file) => file.endsWith('.ts') || file.endsWith('.tsx'))) {
   const source = stripComments(readFileSync(path, 'utf8'))
   if (!MUTATE_CALL.test(source)) continue
   mutationFiles.push({
-    guarded: READS_ITS_OWN_ERROR.test(source),
+    guarded: READS_ITS_OWN_ERROR.test(source) || showsMutationNotices(source),
     path: relative(SRC, path).replaceAll('\\', '/'),
   })
 }

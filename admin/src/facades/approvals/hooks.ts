@@ -1,78 +1,108 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ApprovalRequestRecord, EmailDraftPreview } from '@nessie/schemas'
-
+import { ApiClientError } from '@nessie/client-core'
+import type { ApprovalGateMetadata, ApprovalRequestRecord, EmailDraftPreview, ResolveApprovalBody } from '@nessie/schemas'
+import { DocumentPublicationOutcomeSchema, TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 import { approvalKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { useCommsEndpoints } from '../comms/hooks'
+import { clientsApprovalPresentation } from './presentation'
 
-// The server-enforced shape (`ApprovalRequestRecordSchema`, parsed on every
-// response in `api/src/routes/approvals.ts`) rather than a hand-copied type,
-// so a field the server adds or removes cannot silently drift from what this
-// client reads.
 export type ApprovalRequest = ApprovalRequestRecord
-
 export type PendingApprovalCount = { count: number }
 
-export const useApprovalRequests = (enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery<ApprovalRequest[]>({
+export const useApprovalRequests = (enabled = true) =>
+  useApiQuery<ApprovalRequest[]>({
     enabled,
+    path: '/api/v1/workflows/approvals?limit=50',
     queryKey: approvalKeys.all,
-    queryFn: () => apiClient.get('/api/approvals?limit=50'),
   })
-}
 
-/** A card resolves its opaque id through the same entitlement-scoped API as /approvals. */
-export const useApprovalRequest = (approvalId: string | undefined) => {
-  const apiClient = useApiClient()
-  return useQuery<ApprovalRequest>({
+export const useApprovalRequest = (approvalId: string | undefined) =>
+  useApiQuery<ApprovalRequest>({
     enabled: Boolean(approvalId),
+    keepPrevious: true,
+    path: `/api/v1/workflows/approvals/${approvalId}`,
     queryKey: approvalKeys.detail(approvalId),
-    queryFn: () => apiClient.get(`/api/approvals/${approvalId}`),
-    placeholderData: keepPreviousData,
+    refetchInterval: (query) => (query.state.data?.documentPublicationOutcome === 'processing' ? 10_000 : false),
   })
+
+export const useApprovalPresentation = (gate: ApprovalGateMetadata | null) => {
+  const approval = useApprovalRequest(gate?.approvalId)
+  const exact = !approval.isError && approval.data?.id === gate?.approvalId ? approval.data : undefined
+  const endpoints = useCommsEndpoints(gate?.toolName === 'clients_reply' && Boolean(exact))
+  return {
+    approval: { ...approval, data: exact },
+    clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints),
+  }
 }
 
-type MailSendToolName = 'gmail_draft_send' | 'mailbox_send'
+type MailSendToolName = 'email_send' | 'email_subscribers_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
 
-/** The exact frozen send, visible only to its pinned approver. */
+const MAIL_SEND_TOOLS: readonly MailSendToolName[] = [
+  'mailbox_send', 'gmail_draft_send', 'clients_reply', 'email_send', 'email_subscribers_send',
+]
+
+const mailSendDraftPath = (toolName: MailSendToolName | undefined, approvalId: string | undefined) =>
+  toolName === 'gmail_draft_send' ? `/api/v1/comms/gmail/drafts/approvals/${approvalId}/draft`
+    : toolName === 'email_send' ? `/api/v1/comms/agent-email/approvals/${approvalId}/draft`
+      : toolName === 'email_subscribers_send' ? `/api/v1/comms/agent-email/approvals/${approvalId}/subscriber-email`
+        : toolName === 'clients_reply' ? `/api/v1/comms/approvals/${approvalId}/draft`
+          : `/api/v1/comms/mailbox-connections/approvals/${approvalId}/draft`
+
 export const useMailSendApprovalDraft = (
   toolName: MailSendToolName | undefined,
   approvalId: string | undefined,
   active: boolean,
-) => {
-  const apiClient = useApiClient()
-  return useQuery<EmailDraftPreview>({
+) =>
+  useApiQuery<EmailDraftPreview>({
     enabled: Boolean(approvalId && toolName && active),
+    path: mailSendDraftPath(toolName, approvalId),
     queryKey: approvalKeys.mailSendDraft(toolName ?? 'mailbox_send', approvalId),
-    queryFn: () => apiClient.get(toolName === 'gmail_draft_send'
-      ? `/api/gmail/drafts/approvals/${approvalId}/draft`
-      : `/api/mailbox-connections/approvals/${approvalId}/draft`),
-    // A different approval can contain somebody else's complete private email.
-    // Never paint the previous approval while this exact identity resolves.
-    placeholderData: undefined,
   })
-}
 
-/** The sidebar badge answers the one decision it represents: is something waiting on me? */
-export const usePendingApprovalCount = (enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery<PendingApprovalCount>({
+export const usePendingApprovalCount = (enabled = true) =>
+  useApiQuery<PendingApprovalCount>({
     enabled,
+    path: '/api/v1/workflows/approvals/pending/count',
     queryKey: approvalKeys.pendingCount,
-    queryFn: () => apiClient.get('/api/approvals/pending/count'),
   })
-}
 
-export const useResolveApproval = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string; resolution: 'approved' | 'rejected' }) =>
-      apiClient.post(`/api/approvals/${input.id}/resolve`, { resolution: input.resolution }),
-    onSuccess: (_data, input) => {
+export const useTicketPublicationDraft = (approvalId: string | undefined, enabled: boolean) =>
+  useApiQuery({
+    enabled: Boolean(approvalId && enabled),
+    gcTime: 0,
+    path: `/api/v1/workflows/approvals/${approvalId}/ticket-comment`,
+    queryKey: approvalKeys.ticketPublication(approvalId),
+    retry: false,
+    schema: TicketCommentPublicationPreviewSchema,
+    staleTime: 0,
+  })
+
+export const useResolveApproval = () =>
+  useApiMutation<ApprovalRequest, ResolveApprovalBody & { id: string }>({
+    mutationFn: (api, { id, ...input }) => api.post(`/api/v1/workflows/approvals/${id}/resolve`, input),
+    onError: (error, input, { queryClient }) => {
+      if (!(error instanceof ApiClientError)) return
+      const details = error.details
+      const status = details && typeof details === 'object' && 'status' in details ? details.status : undefined
+      if (status !== 'expired' && status !== 'approved' && status !== 'rejected' && status !== 'cancelled') return
+      const outcome = DocumentPublicationOutcomeSchema.safeParse(
+        details && typeof details === 'object' && 'documentPublicationOutcome' in details
+          ? details.documentPublicationOutcome
+          : undefined,
+      )
+      queryClient.setQueryData<ApprovalRequest>(approvalKeys.detail(input.id), (row) => (
+        row?.id === input.id
+          ? { ...row, status, ...(outcome.success ? { documentPublicationOutcome: outcome.data } : {}) }
+          : row
+      ))
+    },
+    onSettled: (_data, _error, _vars, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
-      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })
-      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('gmail_draft_send', input.id) })
+    },
+    onSuccess: (row, input, { queryClient }) => {
+      if (row?.id === input.id) queryClient.setQueryData(approvalKeys.detail(input.id), row)
+      for (const tool of MAIL_SEND_TOOLS) {
+        queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft(tool, input.id) })
+      }
     },
   })
-}

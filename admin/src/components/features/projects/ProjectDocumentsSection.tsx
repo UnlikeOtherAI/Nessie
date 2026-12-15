@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useProjectRecentPages } from '../../../facades/knowledge/recent-pages-hooks'
 import { Skeleton } from '../../primitives/Skeleton'
@@ -29,7 +30,7 @@ export const ProjectDocumentsSection = ({
   projectId,
 }: ProjectDocumentsSectionProps) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const docsHref = `/projects/${projectId}/docs`
   const { data: pages, isError, isPending } = useProjectRecentPages(projectId, RECENT_PAGE_LIMIT)
 

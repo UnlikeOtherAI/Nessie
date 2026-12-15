@@ -154,7 +154,7 @@ runDatabaseTest(
 )
 
 runDatabaseTest(
-  'PATCH /api/workflow-installations/:id still answers 404 WORKFLOW_INSTALLATION_CHANNEL_NOT_FOUND over HTTP',
+  'PATCH /api/v1/workflows/workflow-installations/:id still answers 404 WORKFLOW_INSTALLATION_CHANNEL_NOT_FOUND over HTTP',
   async (t) => {
     const prisma = new PrismaClient()
     const seed = await seedTeam(prisma)
@@ -175,7 +175,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'PATCH',
       payload: { channelId: randomUUID() },
-      url: `/api/workflow-installations/${installation.id}`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}`,
     })
 
     assert.equal(response.statusCode, 404)

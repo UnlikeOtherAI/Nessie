@@ -56,7 +56,7 @@ const withApp = async (run: (harness: Harness) => Promise<void>): Promise<void> 
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
   }
   registerExecutorDaemonRoutes(app, deps as never)
@@ -119,6 +119,7 @@ const screenshotCall = async ({ app, world }: Harness, options: { delivered?: bo
 
 const viewer = (world: AttachmentWorld, userId: string) => ({
   organizationId: world.organizationId,
+  teamId: world.teamId,
   uoaIdentity: undefined,
   userId,
 })
@@ -127,7 +128,7 @@ const thinkingLogAs = async (harness: Harness, userId: string) => {
   harness.as(userId)
   return harness.app.inject({
     method: 'GET',
-    url: `/api/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
+    url: `/api/v1/messaging/threads/${harness.world.threadId}/runs/${harness.world.runId}/thinking`,
   })
 }
 

@@ -5,13 +5,16 @@ import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-rou
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ScreenBarLayerProvider } from '../../src/navigation/ScreenBarLayer'
-import { publishCurrentLayerKey } from '../../src/navigation/screen-bar'
+import { currentScreenLayerKey, screenBarFor, publishCurrentLayerKey } from '../../src/navigation/screen-bar'
 import { NativePhoneNavigationBridge } from '../../src/layouts/admin-shell/NativePhoneNavigationBridge'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { buildShellItems } from '../../src/layouts/admin-shell/shell-items'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+import { TransientMenuProvider } from '../../src/layouts/admin-shell/TransientMenuContext'
+import { NativeScreenBarMenu } from '../../src/layouts/admin-shell/NativeScreenBarMenu'
+import { NativeTabMenu } from '../../src/layouts/admin-shell/NativeTabMenu'
 import { NativeShellFixture } from './NativeShellFixture'
 
 const ROOT = new URLSearchParams(window.location.search).get('fixture') === 'other-root'
@@ -20,8 +23,10 @@ const DETAIL = 'channels:1:detail'
 const fixture = new URLSearchParams(window.location.search).get('fixture')
 const stage = fixture === 'stage'
 const rootPath = fixture === 'other-root' ? '/projects' : '/channels'
-const target = window as Window & { __screenBarEvents?: string[] }
+const target = window as Window & { __screenBarEvents?: string[]; __screenBarReady?: (layer: string) => boolean }
 target.__screenBarEvents = []
+target.__screenBarReady = (layer) => currentScreenLayerKey() === layer
+  && Boolean(screenBarFor(layer)?.bar.items.some((item) => item.id === 'options'))
 const record = (event: string) => target.__screenBarEvents?.push(event)
 
 const Fixture = () => {
@@ -34,7 +39,8 @@ const Fixture = () => {
   const [focus, setFocus] = useState(false)
   const [generation, setGeneration] = useState(0)
   const root = pathname === rootPath
-  useLayoutEffect(() => { publishCurrentLayerKey(root ? ROOT : DETAIL) }, [root])
+  const detailLayer = pathname === '/channels/room' ? DETAIL : 'fixture:destination'
+  useLayoutEffect(() => { publishCurrentLayerKey(root ? ROOT : detailLayer) }, [detailLayer, root])
   useLayoutEffect(() => {
     const bridge = (window as Window & {
       ReactNativeWebView?: { postMessage: (raw: string) => void }
@@ -56,6 +62,8 @@ const Fixture = () => {
         account: <button onClick={() => shellItems.handlers.account?.()} type="button">Account menu</button> },
       rootItemsEnabled: phoneLayout, teamLabel: 'Example team', shellItems }}>
       <NativePhoneNavigationBridge />
+      <NativeScreenBarMenu />
+      <NativeTabMenu />
       <NativeShellFixture items={shellItems} />
       <main data-fixture-path={pathname} className="min-h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
         <div style={{ display: root ? undefined : 'none' }}>
@@ -66,7 +74,7 @@ const Fixture = () => {
             } /></Routes>
           </ScreenBarLayerProvider>
         </div>
-        {!root ? <ScreenBarLayerProvider layerKey={DETAIL}>
+        {!root ? <ScreenBarLayerProvider layerKey={detailLayer}>
           <ScreenHeader role={stage ? 'panel' : 'screen'} title={stage ? 'Edit document' : 'Room'} subtitle="Connected account" onBack={() => navigate(rootPath)} flowOwnsBack
             actions={[
               { id: 'shared', label: 'Detail action', icon: 'star', selected: true, tone: 'danger', priority: 100, primary: true, disabled,
@@ -101,5 +109,5 @@ await initializeLocalization()
 const element = document.getElementById('root')
 if (!element) throw new Error('Missing fixture root')
 createRoot(element).render(<MemoryRouter initialEntries={[fixture && !['channels-root', 'other-root'].includes(fixture) ? '/channels/room' : rootPath]}><LocalBackProvider>
-  <PhoneNavigationProvider><Fixture /></PhoneNavigationProvider>
+  <PhoneNavigationProvider><TransientMenuProvider><Fixture /></TransientMenuProvider></PhoneNavigationProvider>
 </LocalBackProvider></MemoryRouter>)

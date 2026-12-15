@@ -1,148 +1,12 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
-
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { PinnedFetch } from '@nessie/runtime'
-
 import { registerOrganizationMembersRoutes } from '../src/routes/organization-members.js'
-
-/**
- * `/api/organization/members` — the ORG-wide roster, resolved from the
- * session's organization (never through a Team row). Mirrors
- * `uoa-team-members.test.ts`'s harness: Fastify + an injected roster
- * egress seam, nothing reaches a live service.
- */
-
-const organizationId = '00000000-0000-4000-8000-000000000001'
-const teamId = '00000000-0000-4000-8000-000000000003'
-const userId = '00000000-0000-4000-8000-00000000000a'
-const externalOrgId = 'org_acme'
-const externalTeamId = 'team_design'
-const uoaPrivateKeyPem = String(
-  generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-    format: 'pem',
-    type: 'pkcs8',
-  }),
-)
-
-const uoaEnv = {
-  UOA_BASE_URL: 'https://uoa.test',
-  UOA_CLIENT_SECRET: 'test-client-secret',
-  UOA_CONFIG_JWT_KID: 'test-kid',
-  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(uoaPrivateKeyPem).toString('base64'),
-  UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
-  UOA_DOMAIN: 'nessie.test',
-  UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
-  UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
-}
-
-const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
-  const previous = { ...process.env }
-  Object.assign(process.env, uoaEnv)
-  try {
-    await run()
-  } finally {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previous)) delete process.env[key]
-    }
-    Object.assign(process.env, previous)
-  }
-}
-
-const makePrisma = (): PrismaClient =>
-  ({
-    // The org roster resolves the UOA org from the ORGANIZATION row directly —
-    // a fixture with no Team rows at all is the point: this route never joins
-    // through a team the way the team roster does.
-    organization: {
-      findUnique: async ({ where }: { where: { id: string } }) =>
-        where.id === organizationId ? { externalOrgId } : null,
-    },
-    // Nobody in this fixture has ever signed in locally, so the local-principal
-    // join finds nothing and every row keeps only its UOA subject.
-    user: {
-      findMany: async () => [],
-    },
-  }) as unknown as PrismaClient
-
-const actorContextFor = (roles: string[]): AuthorizedActionContext => ({
-  actor: { actorType: 'user', actorId: userId, roles },
-  tenant: { organizationId, projectId: null, teamId },
-  actionContext: {
-    requestId: 'req-organization-members',
-    uoaIdentity: {
-      organizationId: externalOrgId,
-      subject: 'usr_ada',
-      teamId: externalTeamId,
-      tokenVersion: 7,
-    },
-  },
-})
-
-type StubCall = {
-  url: string
-  method: string
-  hasAccessToken: boolean
-  subjectAssertion?: string
-  body?: string
-}
-
-type Responder = (call: StubCall) => Response
-
-const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
-  (async (url: URL, init) => {
-    const headers = new Headers(init?.headers as HeadersInit)
-    calls.push({
-      url: url.toString(),
-      method: init?.method ?? 'GET',
-      // UOA reads a present-but-blank access token as a malformed credential,
-      // so the signed-subject path keeps it absent in every form.
-      hasAccessToken: headers.has('x-uoa-access-token'),
-      subjectAssertion: headers.get('x-uoa-subject-assertion') ?? undefined,
-      ...(typeof init?.body === 'string' ? { body: init.body } : {}),
-    })
-    return respond(calls[calls.length - 1]!)
-  }) as PinnedFetch
-
-const json = (payload: unknown, status = 200): Response =>
-  new Response(JSON.stringify(payload), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-
-const rosterDeps = (calls: StubCall[], respond: Responder, orgRole = 'admin') => ({
-  fetchImpl: stubFetch(calls, (call) => new URL(call.url).pathname === '/org/me'
-    ? json({ ok: true, org: { org_id: externalOrgId, org_role: orgRole } })
-    : respond(call)),
-  // The egress is IP-pinned; stub DNS so the pinned transport still runs.
-  resolveHost: async () => ['93.184.216.34'],
-})
-
-const forbidUpstream = (message: string) => ({
-  fetchImpl: (async () => {
-    assert.fail(message)
-  }) as unknown as PinnedFetch,
-  resolveHost: async () => ['93.184.216.34'],
-})
-
-const makeApp = async (
-  actorContext: AuthorizedActionContext,
-  deps: Parameters<typeof registerOrganizationMembersRoutes>[2],
-) => {
-  const app = Fastify({ logger: false })
-  registerOrganizationMembersRoutes(
-    app,
-    {
-      prisma: makePrisma(),
-      requireActorContext: () => actorContext,
-    } as unknown as Parameters<typeof registerOrganizationMembersRoutes>[1],
-    deps,
-  )
-  return app
-}
+import {
+  actorContextFor, base, query, json, withUoaEnv, rosterDeps, makeApp, forbidUpstream,
+  externalTeamId, uoaEnv, type StubCall,
+} from './uoa-organization-members-fixture.js'
 
 const orgMembers = {
   data: [
@@ -171,10 +35,7 @@ const orgMembers = {
   },
 }
 
-const base = `https://uoa.test/org/organisations/${externalOrgId}`
-const query = `?domain=nessie.test&config_url=${encodeURIComponent(uoaEnv.UOA_CONFIG_URL)}`
-
-test('GET /api/organization/members returns the org-wide roster with org roles', async () => {
+test('GET /api/v1/identity/organization/members returns the org-wide roster with org roles', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = await makeApp(
@@ -185,7 +46,7 @@ test('GET /api/organization/members returns the org-wide roster with org roles',
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/organization/members?status=all&limit=25',
+        url: '/api/v1/identity/organization/members?status=all&limit=25',
       })
 
       assert.equal(response.statusCode, 200)
@@ -230,7 +91,7 @@ test('GET /api/organization/members returns the org-wide roster with org roles',
   })
 })
 
-test('GET /api/organization/member-invitations maps UOA invite authority to the shared roster capability', async () => {
+test('GET /api/v1/identity/organization/member-invitations maps UOA invite authority to the shared roster capability', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = await makeApp(
@@ -250,7 +111,7 @@ test('GET /api/organization/member-invitations maps UOA invite authority to the 
     try {
       const response = await app.inject({
         method: 'GET',
-        url: '/api/organization/member-invitations?limit=25',
+        url: '/api/v1/identity/organization/member-invitations?limit=25',
       })
 
       assert.equal(response.statusCode, 200)
@@ -290,14 +151,14 @@ test('the org invite dialog receives only UOA-authorized targets and repeats the
     try {
       const targets = await app.inject({
         method: 'GET',
-        url: '/api/organization/member-invitation-targets?limit=25',
+        url: '/api/v1/identity/organization/member-invitation-targets?limit=25',
       })
       assert.equal(targets.statusCode, 200)
       assert.deepEqual(targets.json().data.items, [{ id: 'team_product', name: 'Product' }])
 
       const invitation = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations',
+        url: '/api/v1/identity/organization/member-invitations',
         payload: { email: 'new@acme.test', teamId: 'team_product' },
       })
       assert.equal(invitation.statusCode, 200)
@@ -320,7 +181,7 @@ test('the org invite dialog receives only UOA-authorized targets and repeats the
       // resend rather than Nessie persisting or guessing invitation state.
       const repeated = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations',
+        url: '/api/v1/identity/organization/member-invitations',
         payload: { email: 'new@acme.test', teamId: 'team_product' },
       })
       assert.equal(repeated.statusCode, 200)
@@ -347,7 +208,7 @@ test('organization invitations enforce UOA’s 120-character optional name limit
     try {
       const accepted = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations',
+        url: '/api/v1/identity/organization/member-invitations',
         payload: {
           email: 'new@acme.test',
           name: 'a'.repeat(120),
@@ -367,7 +228,7 @@ test('organization invitations enforce UOA’s 120-character optional name limit
 
       const rejected = await app.inject({
         method: 'POST',
-        url: '/api/organization/member-invitations',
+        url: '/api/v1/identity/organization/member-invitations',
         payload: {
           email: 'new@acme.test',
           name: 'a'.repeat(121),
@@ -401,7 +262,7 @@ test('an organization with no UOA link 404s and never reaches UOA', async () => 
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/organization/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/organization/members' })
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'ORGANIZATION_NOT_LINKED')
     } finally {
@@ -419,7 +280,7 @@ test('a UOA member cannot read the organization roster through Nessie', async ()
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/organization/members' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/organization/members' })
       assert.equal(response.statusCode, 403)
       assert.equal(response.json().error.code, 'ORGANIZATION_ADMIN_REQUIRED')
       assert.deepEqual(calls.map((call) => new URL(call.url).pathname), ['/org/me'])
@@ -440,7 +301,7 @@ test('the API accepts UOA administration even when the local projection says vie
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/organization/members/usr_ada/role',
+        url: '/api/v1/identity/organization/members/usr_ada/role',
         payload: { role: 'admin' },
       })
       assert.equal(response.statusCode, 200)
@@ -470,14 +331,14 @@ test('team access is read from UOA and only writes the selected exact teams', as
     try {
       const read = await app.inject({
         method: 'GET',
-        url: '/api/organization/members/usr_grace/teams',
+        url: '/api/v1/identity/organization/members/usr_grace/teams',
       })
       assert.equal(read.statusCode, 200)
       assert.deepEqual(read.json().data.items, access.data)
 
       const update = await app.inject({
         method: 'PUT',
-        url: '/api/organization/members/usr_grace/teams',
+        url: '/api/v1/identity/organization/members/usr_grace/teams',
         payload: { teamIds: ['team_design'] },
       })
       assert.equal(update.statusCode, 200)
@@ -512,7 +373,7 @@ test('team access never writes a team UOA did not authorize for the caller', asy
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/organization/members/usr_grace/teams',
+        url: '/api/v1/identity/organization/members/usr_grace/teams',
         payload: { teamIds: ['team_secret'] },
       })
 
@@ -542,20 +403,20 @@ test('owners and admins drive the org-role and activation mutations', async () =
       try {
         const roleResponse = await app.inject({
           method: 'PUT',
-          url: '/api/organization/members/usr_grace/role',
+          url: '/api/v1/identity/organization/members/usr_grace/role',
           payload: { role: 'admin' },
         })
         assert.equal(roleResponse.statusCode, 200)
 
         const deactivateResponse = await app.inject({
           method: 'POST',
-          url: '/api/organization/members/usr_grace/deactivate',
+          url: '/api/v1/identity/organization/members/usr_grace/deactivate',
         })
         assert.equal(deactivateResponse.statusCode, 200)
 
         const reactivateResponse = await app.inject({
           method: 'POST',
-          url: '/api/organization/members/usr_grace/reactivate',
+          url: '/api/v1/identity/organization/members/usr_grace/reactivate',
         })
         assert.equal(reactivateResponse.statusCode, 200)
 
@@ -590,7 +451,7 @@ test('an upstream refusal surfaces as a client error, not an outage', async () =
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/organization/members/usr_ghost/role',
+        url: '/api/v1/identity/organization/members/usr_ghost/role',
         payload: { role: 'admin' },
       })
       assert.equal(response.statusCode, 404)

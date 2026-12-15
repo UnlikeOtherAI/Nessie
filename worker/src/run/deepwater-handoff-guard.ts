@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  CAPABILITY_USE_TOOL_ID,
   DEEP_WATER_START_FAILURE_DETAIL,
   type DeepWaterHandoffLookup,
   type DeepWaterHandoffRun,
@@ -418,7 +419,7 @@ const createGuard = (
       }
     },
     suppressBuiltin: async (toolName) => {
-      if (toolName === 'delegate') return true
+      if (toolName === 'delegate' || toolName === CAPABILITY_USE_TOOL_ID) return true
       if (!toolName.startsWith('kb_') && toolName !== 'deep_water_run_update') {
         return false
       }

@@ -1,24 +1,35 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 import {
   ExecutorPairingClaimRequestSchema,
   ExecutorPairingClaimResponseSchema,
   ExecutorPairingOptionsSchema,
   ExecutorPairingPreviewSchema,
-  ExecutorRecordResponseSchema,
+  ExecutorPairingOutcomeSchema,
   type ExecutorPairingClaimRequest,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 
-export const useExecutorPairingOptions = (enabled: boolean) => {
-  const client = useApiClient()
-  return useQuery({
+/** A duplicate resolves to its existing computer without another setup action. */
+export const useExecutorPairingOutcome = (pairingId: string | null) =>
+  useApiQuery({
+    enabled: pairingId !== null,
+    queryKey: executorKeys.pairingOutcome(pairingId),
+    placeholderData: undefined,
+    queryFn: (client) => client.get(`/api/executor-pairing/${pairingId}/outcome`, ExecutorPairingOutcomeSchema),
+    refetchInterval: query => query.state.data?.status === 'waiting' || !query.state.data ? 3_000 : false,
+    retry: false,
+  })
+
+export const useExecutorPairingOptions = (enabled: boolean) =>
+  useApiQuery({
     enabled,
     queryKey: executorKeys.pairingOptions,
-    queryFn: () => client.get('/api/executor-pairing/options', ExecutorPairingOptionsSchema),
+    queryFn: (client) => client.get('/api/executor-pairing/options', ExecutorPairingOptionsSchema),
     staleTime: 0,
   })
-}
 
 // Codes are transient form input, never query keys, URLs or persisted state.
 export const usePreviewExecutorPairing = () => {
@@ -43,18 +54,5 @@ export const useClaimExecutorPairing = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: executorKeys.all })
     },
-  })
-}
-
-export const useExecutorPairingStatus = (executorId: string | null) => {
-  const client = useApiClient()
-  return useQuery({
-    enabled: executorId !== null,
-    queryKey: executorKeys.pairingStatus(executorId),
-    // A previous machine's consent must never mark a fresh attempt as paired.
-    placeholderData: undefined,
-    queryFn: () => client.get(`/api/executors/${executorId}`, ExecutorRecordResponseSchema),
-    refetchInterval: (query) => query.state.data?.status === 'pending_pairing' ? 3_000 : false,
-    retry: false,
   })
 }

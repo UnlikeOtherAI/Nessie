@@ -4,7 +4,7 @@ import { executorOperationLabel } from './executor-presentation'
 export const executorChangePresentation = (
   change: Record<string, unknown>,
   agentName?: string,
-  personName?: string,
+  personName?: string | null,
 ): { title: string; description: string; action: string; reviewable: boolean } => {
   if (change.kind === 'lifecycle') {
     const states: Record<string, [string, string]> = {

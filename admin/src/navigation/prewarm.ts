@@ -24,6 +24,7 @@ import { useCallback, useRef } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { ApiClient, ChannelRecord } from '../lib/api-client'
 import { agentKeys } from '../facades/agents/keys'
+import { agentStoreKeys } from '../facades/agent-store/keys'
 import { appKeys } from '../facades/apps/keys'
 import { channelKeys } from '../facades/channels/keys'
 import { dashboardKeys } from '../facades/dashboards/keys'
@@ -31,18 +32,21 @@ import { executorKeys } from '../facades/executors/keys'
 import { knowledgeKeys } from '../facades/knowledge/keys'
 import { projectKeys } from '../facades/projects/keys'
 import { useApiClient } from '../providers/ApiClientProvider'
-import { fetchAgentDocuments, fetchAgentStatus } from '../facades/agents/queries'
-import { fetchApp } from '../facades/apps/hooks'
-import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/hooks'
+import { agentDetailQueryOptions, fetchAgentDocuments } from '../facades/agents/queries'
+import { fetchAgentListing } from '../facades/agent-store/fetchers'
+import { fetchApp } from '../facades/apps/fetchers'
+import { fetchBoardTasks, fetchProjectBoards } from '../facades/boards/fetchers'
 import { taskKeys } from '../facades/tasks/keys'
-import { fetchDashboard } from '../facades/dashboards/hooks'
-import { fetchExecutorAccess } from '../facades/executors/hooks'
+import { fetchDashboard } from '../facades/dashboards/fetchers'
 import {
   fetchKnowledgeSpace,
   fetchKnowledgeSpacePages,
-} from '../facades/knowledge/hooks'
+} from '../facades/knowledge/fetchers'
 import { threadMessagesInfiniteQueryOptions } from '../facades/threads/queries'
-import { normalizeNavigationPathname } from './surfaces'
+import { readTeamContentContext } from '../lib/team-content-context'
+import { useTeamContentContext } from '../providers/useTeamContentContext'
+import { preloadConversationScreenCode } from './screen-code'
+import { matchSurface, normalizeNavigationPathname } from './surfaces'
 
 /**
  * How long a prewarmed destination stays "recently prewarmed". Long enough to
@@ -149,16 +153,22 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     // `sessions` is the computers' session list, never a machine id.
     pattern: /^\/admin\/computers\/(?!sessions$)([^/]+)$/,
     run: (executorId, context) => {
-      prefetch(context, executorKeys.access(executorId), () =>
-        fetchExecutorAccess(context.apiClient, executorId))
+      prefetch(context, executorKeys.access(executorId), async () => {
+        const { fetchExecutorAccess } = await import('../facades/executors/hooks')
+        return fetchExecutorAccess(context.apiClient, executorId)
+      })
     },
   },
   {
     // `new` is the creation flow, never an agent id.
     pattern: /^\/admin\/agents\/(?!new$)([^/]+)$/,
     run: (agentId, context) => {
-      prefetch(context, agentKeys.status(agentId), () =>
-        fetchAgentStatus(context.apiClient, agentId))
+      // Status is an activity read that deliberately refuses built-in agents.
+      // Its 404 used to retire the detail record as the Settings page opened.
+      const content = readTeamContentContext()
+      if (content.key === null) return
+      void context.queryClient.prefetchQuery(agentDetailQueryOptions(context.apiClient, content, agentId))
+        .catch(() => undefined)
     },
   },
   {
@@ -182,7 +192,7 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     run: (spaceId, context) => {
       prefetch(context, knowledgeKeys.space(spaceId), () =>
         fetchKnowledgeSpace(context.apiClient, spaceId))
-      prefetch(context, knowledgeKeys.pages(spaceId), () =>
+      prefetch(context, knowledgeKeys.pageSummaries(spaceId), () =>
         fetchKnowledgeSpacePages(context.apiClient, spaceId))
     },
   },
@@ -190,6 +200,12 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     pattern: /^\/admin\/apps\/([^/]+)$/,
     run: (slug, context) => {
       prefetch(context, appKeys.detail(slug), () => fetchApp(context.apiClient, slug))
+    },
+  },
+  {
+    pattern: /^\/admin\/agent-store\/([^/]+)$/,
+    run: (slug, context) => {
+      prefetch(context, agentStoreKeys.detail(slug), () => fetchAgentListing(context.apiClient, slug))
     },
   },
 ]
@@ -210,30 +226,44 @@ export const matchPrewarm = (
 }
 
 /**
+ * The destination's code, started with the same intent as its first query.
+ * The conversation screen loads on demand (docs/standards/admin/first-load.md)
+ * and every screen of the Channels section is one or opens one, so a
+ * navigation into that section asks for its code before the push. It has no
+ * TTL to honour: a download that has started, or finished, is not started again.
+ */
+export const prewarmScreenCode = (to: string): void => {
+  if (matchSurface(to)?.surface.section === 'channels') preloadConversationScreenCode()
+}
+
+/**
  * `prewarm(to)` — call it from a navigating row's `pointerdown`, `touchstart`
  * or `focus`, with the same path the row's click will push.
  */
 export const usePrewarm = (): ((to: string) => void) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const content = useTeamContentContext()
   // Per-hook rather than module-global: the map is cleared with the component
   // tree, so a signed-out session leaves nothing behind.
   const recent = useRef(new Map<string, number>())
 
   return useCallback((to: string) => {
+    prewarmScreenCode(to)
     const matched = matchPrewarm(to)
     if (!matched) return
 
     const now = Date.now()
-    const seen = recent.current.get(to)
+    const destination = `${content.generation}:${to}`
+    const seen = recent.current.get(destination)
     if (seen !== undefined && now - seen < PREWARM_TTL_MS) return
     for (const [path, at] of recent.current) {
       if (now - at >= PREWARM_TTL_MS) recent.current.delete(path)
     }
-    recent.current.set(to, now)
+    recent.current.set(destination, now)
 
     matched.entry.run(matched.id, { apiClient, queryClient }, to)
-  }, [apiClient, queryClient])
+  }, [apiClient, content.generation, queryClient])
 }
 
 export type PrewarmRowHandlers = {

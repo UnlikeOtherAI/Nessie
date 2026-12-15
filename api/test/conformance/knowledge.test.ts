@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify from 'fastify'
+import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../../src/routes/knowledge-base.js'
 import { IDS, foreignOwner } from './harness.js'
+import { createLocalHumanAuthorityFixture } from '../fixtures/local-human-authority.js'
 
 /**
  * The knowledge base delegates row-level `organizationId` filtering to the
@@ -14,7 +16,7 @@ import { IDS, foreignOwner } from './harness.js'
  * is always the authenticated caller's tenant, never a value a client could
  * influence. A foreign owner therefore can only ever query their own org.
  */
-test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider', async () => {
+test('GET /api/v1/knowledge/spaces forwards the caller\'s org to the provider', async () => {
   const seenOrgIds: string[] = []
   const actor: AuthorizedActionContext = foreignOwner()
 
@@ -43,6 +45,9 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
       },
     ],
     projectMember: { findMany: async () => [{ projectId: IDS.projectB }] },
+    // The caller's team holds its project.
+    project: { findMany: async () => [{ id: IDS.projectB }] },
+
     // This fixture contains no agents. The user viewer still resolves the
     // shared agent-visibility query, so the delegate must exist and return the
     // empty result for every scoped where/select combination.
@@ -52,26 +57,30 @@ test('GET /api/knowledge-base/spaces forwards the caller\'s org to the provider'
     // organisation with an active membership.
     channelMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   }
+  const admittedActor = await createLocalHumanAuthorityFixture(prisma as unknown as PrismaClient).prepare(actor)
 
   const app = Fastify({ logger: false })
   registerKnowledgeBaseRoutes(app, {
     prisma,
     knowledgeProvider: provider,
-    requireActorContext: () => actor,
+    requireActorContext: () => admittedActor,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
 
   // Even if a client tries to smuggle a foreign org in the query, the route must
   // ignore it and use the authenticated tenant.
   const res = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/spaces?organizationId=${IDS.orgA}`,
+    url: `/api/v1/knowledge/spaces?organizationId=${IDS.orgA}`,
   })
 
-  assert.equal(res.statusCode, 200)
+  assert.equal(res.statusCode, 200, res.body)
   // The caller's org (orgB) is used; the smuggled orgA is never forwarded.
   assert.deepEqual(seenOrgIds, [IDS.orgB])
   await app.close()

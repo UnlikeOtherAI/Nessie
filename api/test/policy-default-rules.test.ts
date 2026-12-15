@@ -46,9 +46,13 @@ test('every default is exactly one of restored or protected', () => {
 
 const rulesPrisma = (seedKey: string | null | undefined) => {
   const deleted: string[] = []
+  const rule = seedKey === undefined ? null : { seedKey, resourceType: seedKey?.split(':')[1] ?? 'channel' }
   const prisma = {
     policyRule: {
-      findFirst: async () => (seedKey === undefined ? null : { seedKey }),
+      findFirst: async ({ where }: { where: { organizationId: string; resourceType?: string } }) => {
+        const matchesResource = !where.resourceType || where.resourceType === rule?.resourceType
+        return where.organizationId === ORG && matchesResource ? rule : null
+      },
       delete: async ({ where }: { where: { id: string } }) => {
         deleted.push(where.id)
         return {}
@@ -140,13 +144,26 @@ test('the delete route answers a protected default with 409 and its reason', asy
   registerPolicyRoutes(app, {
     prisma: rulesPrisma(PROTECTED_KEY).prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireSuperAdmin: async () => true,
   } as unknown as Parameters<typeof registerPolicyRoutes>[1])
   try {
-    const response = await app.inject({ method: 'DELETE', url: '/api/policy/rules/rule-1' })
+    const response = await app.inject({ method: 'DELETE', url: '/api/v1/workflows/policy/rules/rule-1' })
     assert.equal(response.statusCode, 409)
     assert.equal(JSON.parse(response.body).error.code, 'POLICY_RULE_PROTECTED')
   } finally {
     await app.close()
+  }
+})
+
+test('policy directory serializes Prisma import/export actions using the public contract names', async () => {
+  for (const [stored, publicAction] of [['export_action', 'export'], ['import_action', 'import']]) {
+    const prisma = { policyRule: { count: async () => 1, findMany: async () => [{
+      id: ORG, organizationId: ORG, scope: 'organization', scopeId: ORG,
+      resourceType: 'knowledge_page', action: stored, effect: 'allow', priority: 100,
+      conditions: null, createdBy: ORG, createdAt: new Date('2026-10-16T12:00:00Z'),
+      updatedAt: new Date('2026-10-16T12:00:00Z'), seedKey: null, bindings: [],
+    }] } } as unknown as PrismaClient
+    const result = await listPolicyRules(prisma, ORG)
+    assert.equal(result.data[0]?.action, publicAction)
   }
 })

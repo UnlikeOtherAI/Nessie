@@ -1,6 +1,5 @@
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import { formatBytes } from '../../../lib/upload-xhr'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 
@@ -9,8 +8,10 @@ import type { ComposerAttachments as ComposerAttachmentsState } from './useCompo
 // above the toolbar; collapses to nothing when nothing is staged.
 export const ComposerAttachments = ({
   attachments,
+  disabled = false,
 }: {
   attachments: ComposerAttachmentsState
+  disabled?: boolean
 }) => {
   const { t } = useTranslation('channels')
   if (attachments.staged.length === 0 && !attachments.error) {
@@ -47,12 +48,13 @@ export const ComposerAttachments = ({
                 </span>
                 <button
                   aria-label={t('composer.removeAttachment', { name: entry.filename })}
-                  className="flex h-4 w-4 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[var(--overlay)] hover:text-[color:var(--tx)]"
+                  className="composer-file-control flex h-4 w-4 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[var(--overlay)] hover:text-[color:var(--tx)]"
+                  disabled={disabled}
                   onClick={() => attachments.removeStaged(entry.clientId)}
                   title={t('composer.removeAttachmentTitle')}
                   type="button"
                 >
-                  <FontAwesomeIcon className="h-3 w-3" icon={faXmark} />
+                  <Icon className="h-3 w-3" name="x" size="xs" />
                 </button>
               </div>
               {entry.status === 'uploading' ? (

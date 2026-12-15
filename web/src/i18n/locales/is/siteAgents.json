@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Gefðu hverri vöru sinn eigin vefsíðufulltrúa",
+    "text": "Site Agent Toolbox tengir fulltrúa við vefvöru sem teymið þitt notar. Í Nessie Admin býrðu til uppsetningu fyrir þá vöru, stillir tengingu hennar og afritar kóðabrot hennar inn á vefsvæðið. Þú getur bætt við annarri uppsetningu fyrir aðra vöru án þess að deila tengingu hennar, uppsetningarglósum eða aðgangi að vefsvæði."
+  },
+  "can": {
+    "title": "Hvað fulltrúinn getur gert",
+    "inspect": "Þegar manneskja er skráð inn á tengda vefsvæðið og hefur heimild til að framkvæma aðgerðir getur fulltrúinn skoðað núverandi síðu, fylgt sýnilegum tengli, fyllt út eyðublað og notað stjórntæki þess. Hann sér síðuna sem manneskjan er á og notar þær heimildir sem vefsvæðið veitir nú þegar. Spjallið helst innan núverandi vafralotu. Nessie geymir hvorki afrit af samtali né keyrslusögu fyrir þennan síðuaðstoðarmann.",
+    "teach": "Stjórnandi uppsetningar getur kennt endurnýtanlegt síðuverklag úr spjallinu. Jev yfirfer hverja tillögu að minni. Upplýsingar sem eru sértækar fyrir manneskju eða teymi eru fjarlægðar og yfirfarnar aftur áður en hægt er að vista verklag. Kennsluskrár lýsa stjórntækjum og skrefum á síðunni, ekki viðskiptavinum eða efni teymisins."
+  },
+  "pays": {
+    "title": "Teymið þitt, sem er skráð inn, greiðir fyrir notkun gervigreindar",
+    "signIn": "Fólk skráir sig inn með UnlikeOtherAI í spjalli Nessie og velur teymið sem greiðir fyrir ályktanir. Notkun fylgir þeim reglum um líkön og inneign sem þegar gilda hjá því teymi. Uppsetning virkjar hvorki áskrift né prufutímabil; endurtekin uppsetningargjöld og prufutímabil eru ekki í boði enn.",
+    "frame": "Vefsvæðið fær tenginguna við síðuverkfærin. Nessie-rammi heldur innskráningu, vali á teymi og ályktunarbeiðnum á uppruna Nessie."
+  },
+  "start": {
+    "title": "Að byrja",
+    "text": "Í Nessie Admin opnarðu Vefsíðufulltrúar fyrir valið teymi, skráir nákvæman öruggan uppruna vefsvæðisins og afritar uppsetningarskriftu þess. Bættu þessari einu skriftu við vefsvæðið til að sýna spjallið. Nessie notar sömu samþættingu í hjálparskúffunni sinni, þar sem fólk getur skipt á milli hjálpar á síðunni og spjalls.",
+    "setUp": "Settu upp vefsíðufulltrúa"
+  }
+}

@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailMessage, EmailMessageRecord } from '@nessie/schemas'
+import { emailTextParts } from './email-text-links'
+import { EmailHtmlFrame } from './EmailHtmlFrame'
 
 /**
  * One email's body.
@@ -22,18 +25,26 @@ const bodyOf = (message: RenderableMailMessage): { html: string | null; text: st
   return { html: message.htmlBody, text: message.textBody }
 }
 
-export const EmailMessageBody = ({ message, preview = false }: {
+export const EmailMessageBody = ({ alwaysLoadImages = false, message, preview = false }: {
+  alwaysLoadImages?: boolean
   message: RenderableMailMessage
   preview?: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
-  const [imagesLoaded, setImagesLoaded] = useState(false)
   const body = bodyOf(message)
+  const imageIdentity = `${message.id}:${body.html ?? ''}`
+  const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('mail:loaded-images', null)
+  const [darkContrast, setDarkContrast] = useTranscriptRowState<boolean>('mail:dark-contrast', false)
+  const ownMessage = alwaysLoadImages
+    || ('direction' in message && message.direction === 'outbound')
+    || ('providerSent' in message && message.providerSent === true)
+  const imagesLoaded = ownMessage || loadedImageIdentity === imageIdentity
   const previewText = useMemo(() => {
     if (!preview) return body.text
     let text = body.text
     if (body.html) {
       const document = new DOMParser().parseFromString(body.html, 'text/html')
+      document.querySelectorAll('style').forEach((element) => element.remove())
       document.querySelectorAll('br, p, div, li, tr, h1, h2, h3, blockquote').forEach((element) => element.append('\n'))
       text = document.body.textContent ?? ''
     }
@@ -57,31 +68,42 @@ export const EmailMessageBody = ({ message, preview = false }: {
 
   if (!html) {
     return (
-      <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{body.text}</p>
+      <div className="email-body email-body-text" dir="auto">
+        {emailTextParts(body.text).map((part, index) => part.href ? (
+          <a href={part.href} key={index} rel="noopener noreferrer nofollow" target="_blank">{part.text}</a>
+        ) : part.text)}
+      </div>
     )
   }
 
   return (
     <div>
-      {hasBlockedImages && !imagesLoaded && (
-        <div className="mb-2 flex items-center gap-2 rounded-md bg-[var(--surface-2)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+      {hasBlockedImages && !imagesLoaded ? (
+        <div className="email-remote-images">
           <span>{t('mail.remoteImagesBlocked')}</span>
           <button
-            className="underline"
-            onClick={() => setImagesLoaded(true)}
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setLoadedImageIdentity(imageIdentity)}
             type="button"
           >
             {t('mail.loadImages')}
           </button>
         </div>
-      )}
-      <div
-        className="email-body text-sm text-[color:var(--tx2)]"
-        // Sanitized at ingest by the parser-based allowlist in
-        // @nessie/agent-mail (sanitize-html/htmlparser2), with scripts,
-        // handlers and unsafe URL schemes removed; this renders the stored
-        // safe form.
-        dangerouslySetInnerHTML={{ __html: html }}
+      ) : null}
+      <div className="mb-1.5 flex justify-end">
+        <button
+          className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+          onClick={() => setDarkContrast(!darkContrast)}
+          type="button"
+        >
+          {darkContrast ? t('mail.lightPaper') : t('mail.darkContrast')}
+        </button>
+      </div>
+      <EmailHtmlFrame
+        darkContrast={darkContrast}
+        html={html}
+        imagesLoaded={imagesLoaded}
+        title={message.subject || t('compose.conversation')}
       />
     </div>
   )

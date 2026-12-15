@@ -1,34 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { refreshPersonDirectory } from './directory-realtime'
 import type { UserRecord } from '../../lib/api-client'
-import { peopleKeys, userKeys } from './keys'
+import { userKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
-export const useUsers = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<UserRecord[]>({
+export const useUsers = (enabled = true) =>
+  useApiQuery<UserRecord[]>({
     enabled,
+    path: '/api/v1/identity/users',
     queryKey: userKeys.all,
-    queryFn: () => apiClient.get('/api/users'),
   })
-}
 
 /**
  * A local write changes the directory and the People roster read from the same
- * rows (`GET /api/people` on an install with no sign-in provider).
+ * rows (`GET /api/v1/identity/people` on an install with no sign-in provider).
  */
-const useLocalMemberMutation = <TInput, TResult = UserRecord>(
-  run: (apiClient: ReturnType<typeof useApiClient>, input: TInput) => Promise<TResult>,
+const useLocalMemberMutation = <TInput,>(
+  run: (apiClient: ReturnType<typeof useApiClient>, input: TInput) => Promise<UserRecord>,
 ) => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: TInput) => run(apiClient, input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: userKeys.all })
-      void queryClient.invalidateQueries({ queryKey: peopleKeys.all })
-    },
+  return useApiMutation<UserRecord, TInput>({
+    mutationFn: run,
+    onSuccess: (user, _input, { queryClient }) =>
+      refreshPersonDirectory(queryClient, apiClient, { kind: 'person', id: user.id, source: 'local' })
+        .catch(() => undefined),
   })
 }
 
@@ -39,15 +34,15 @@ export const useCreateUser = () =>
     email: string
     password: string
     role?: string
-  }>((apiClient, input) => apiClient.post<UserRecord>('/api/users', input))
+  }>((apiClient, input) => apiClient.post<UserRecord>('/api/v1/identity/users', input))
 
 export const useUpdateUserRole = () =>
   useLocalMemberMutation<{ userId: string; role: string }>((apiClient, input) =>
-    apiClient.patch<UserRecord>(`/api/users/${input.userId}`, { role: input.role }))
+    apiClient.patch<UserRecord>(`/api/v1/identity/users/${input.userId}`, { role: input.role }))
 
 export const useSetUserDeactivated = () =>
   useLocalMemberMutation<{ userId: string; deactivated: boolean }>((apiClient, input) =>
     apiClient.post<UserRecord>(
-      `/api/users/${input.userId}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
+      `/api/v1/identity/users/${input.userId}/${input.deactivated ? 'deactivate' : 'reactivate'}`,
       {},
     ))

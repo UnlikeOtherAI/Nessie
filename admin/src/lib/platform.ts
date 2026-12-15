@@ -16,7 +16,8 @@ type PlatformNavigator = Navigator & {
   userAgentData?: { platform?: string }
 }
 
-const readPlatformHint = (): string => {
+/** The browser's own word for its platform, for a label that names it; never for a security decision. */
+export const readPlatformHint = (): string => {
   if (typeof navigator === 'undefined') return ''
   const agent = navigator as PlatformNavigator
   return agent.userAgentData?.platform || agent.platform || agent.userAgent || ''

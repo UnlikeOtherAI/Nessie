@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Għalxiex hu",
+    "text": [
+      "It-tweġibiet ta’ aġent jinkitbu minn mudell. Normalment dan huwa mudell li l-organizzazzjoni tiegħek toffri permezz ta’ Nessie, imħallas b’krediti tat-tim. Nessie Computer iħalli aġent jagħmel użu mill-IA minn kompjuter tiegħek minflok: pjan tal-IA li diġà tħallas għalih, jew mudell li jaħdem fuq il-hardware tiegħek stess.",
+      "L-aġent jibqa’ f’Nessie bil-mod kollu: l-istruzzjonijiet, l-għodod, il-permessi u l-konversazzjonijiet tiegħu ma jiċċaqlqux. Dak li jinkiteb huwa biss li jseħħ f’post ieħor."
+    ]
+  },
+  "kinds": {
+    "title": "Fejn jimxi l-mudell",
+    "text": [
+      "Agħżel konnessjoni skont fejn trid li l-mudell jipproċessa t-talbiet tiegħek."
+    ],
+    "terms": [
+      {
+        "term": "Il-pjan tal-IA tiegħek: Codex jew Claude Code",
+        "meaning": "Installa u idħol f’Codex jew Claude Code fuq il-kompjuter tiegħek. Nessie Computer tgħaddi t-talbiet lill-programm, li jibgħathom lil OpenAI jew Anthropic għall-ipproċessar taħt il-pjan tiegħek."
+      },
+      {
+        "term": "Mudell li tospita int: Ollama jew server ieħor tal-mudelli",
+        "meaning": "Mexxi Ollama jew server ta’ mudell kompatibbli ma’ OpenAI bħal llama.cpp, LM Studio, vLLM jew Strata fuq il-ħardwer tiegħek. Nessie Computer tibgħat it-talbiet direttament lil dak is-server, fuq l-istess magna jew fuq in-netwerk lokali tiegħek."
+      }
+    ],
+    "after": [
+      "Fiż-żewġ każijiet Nessie għadu jibni t-talba, għalhekk il-kuntest tal-aġent — il-konversazzjoni u dak li qara għax-xogħol — jivvjaġġa lejn dak il-kompjuter, u, b’pjan, sa OpenAI jew Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibha",
+    "items": [
+      "<strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong> › <strong>IA fuq il-kompjuters ta’ persuni</strong>: jekk in-nies jistgħu jużaw l-IA fuq il-kompjuters tagħhom stess. Sidien u amministraturi tal-organizzazzjoni biss.",
+      "Fuq Mac u Windows, iftaħ Nessie Computer, agħżel it-tim fuq nett, imbagħad iftaħ it-tab <strong>AI</strong>. Sib Claude Code u Codex taħt <strong>Fuq dan il-kompjuter</strong>, u s-servers taħt <strong>Servers tal-mudelli</strong>.",
+      "It-tab <strong>Impostazzjonijiet</strong> tal-aġent › <strong>Mudell</strong>, taħt <strong>Il-kompjuters tiegħek</strong>: hawn tagħżel.",
+      "<strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Fornitur tal-inferenza tal-IA</strong>: il-mudelli lokali ta’ kull kompjuter, b’<strong>Ipawża l-mudelli lokali</strong> u <strong>Iddiskonnetti l-mudelli lokali</strong>."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Nessie Computer installat fuq il-kompjuter u miżjud mat-tim li taħdem fih. Ara <setup>Waqqaf Nessie Computer</setup>.",
+      "Għal pjan: Codex jew Claude Code installati u mdaħħla fuq dak il-kompjuter.",
+      "Għal mudell fuq il-ħardwer tiegħek, ibda Ollama jew is-server tal-mudell tiegħek u għabbi l-mudell li trid qabel iżżid l-indirizz tiegħu.",
+      "Aġent li int tippossjedi. Is-sid tal-kompjuter biss jista’ jagħżel l-IA tiegħu għall-aġenti tiegħu stess."
+    ]
+  },
+  "allow": {
+    "title": "Ippermetti l-IA fuq il-kompjuters ta’ nies",
+    "text": [
+      "Sid jew amministratur tal-organizzazzjoni jagħmel dan darba. Jippermetti l-issettjar u xejn iktar: ebda kompjuter jew mudell ta’ ħadd ma jintgħażel minnu."
+    ],
+    "steps": [
+      "Iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli tal-IA</strong>.",
+      "Fuq <strong>IA fuq il-kompjuters ta’ persuni</strong>, ixgħel <strong>Ħalli n-nies jużaw l-IA fuq il-kompjuters tagħhom stess</strong>. Issa jgħid <strong>Mixgħul għal kulħadd</strong>.",
+      "Biex iżomm lil kull tim milli jbiddlu għalih innifsu, ixgħel ukoll <strong>Lock AI on people’s own computers for every team</strong>."
+    ],
+    "after": [
+      "Ir-ringiela taħtha, imsemmija għat-tim li qed taħdem fih, issettjah għal dak it-tim biss. Biex tissettjah għal tim ieħor, aqleb għal dak it-tim l-ewwel. Tim ma jistax jixgħel dak li l-organizzazzjoni tfiet, u meta l-organizzazzjoni tillokkja s-setting, ir-ringiela tat-tim ma tintwerix.",
+      "Jekk Nessie ma jkunx jista’ jiċċekkja l-issettjar, is-swiċċ jinħeba. Erġa’ pprova mill-istess ringiela."
+    ]
+  },
+  "plan": {
+    "title": "Uża Codex jew Claude Code",
+    "steps": [
+      "Fuq il-kompjuter, idħol f’Codex jew Claude Code darba: mexxi <code>codex</code> jew <code>claude</code> f’terminal.",
+      "Iftaħ Nessie Computer, agħżel it-tim, u iftaħ <strong>AI</strong>. Taħt <strong>Fuq dan il-kompjuter</strong>, il-programm juri l-kont li hu mdaħħal fih, u l-iswiċċ tiegħu huwa mixgħul.",
+      "F’Nessie, iftaħ <strong>Impostazzjonijiet</strong> › <strong>Mudell</strong> tal-aġent. Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel <strong>Codex fuq</strong> jew <strong>Claude Code fuq</strong> u l-isem tal-kompjuter.",
+      "Aqra n-nota taħt il-kamp — it-talbiet u t-tweġibiet tiegħek imorru lil OpenAI jew Anthropic taħt il-pjan tiegħek — u sejvja."
+    ],
+    "after": [
+      "Aktar dettall, inkluż x’tagħmel meta jkun hemm logout: <agents>Mexxih fuq Codex jew Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "It-tab AI ta’ Nessie Computer għal tim wieħed: Claude Code mdaħħal bl-iswiċċ mixgħul, Codex mhux installat, l-ebda pjan ta’ ChatGPT, u server tal-mudell wieħed, Studio GPU, online bil-mudell li jirrapporta.",
+      "caption": "It-tab AI juri dak li dan il-kompjuter joffri lit-tim magħżul: Claude Code u Codex bid-dħul tagħhom stess, u s-servers tal-mudelli li żidt."
+    }
+  },
+  "server": {
+    "title": "Żid server tal-mudell",
+    "text": [
+      "Ollama fuq il-port tas-soltu fuq il-kompjuter innifsu jinstab waħdu. Kull server ieħor — jew Ollama f’post ieħor — iżidu darba, bl-indirizz tiegħu."
+    ],
+    "steps": [
+      "Fuq il-kompjuter, iftaħ Nessie Computer, agħżel it-tim, u iftaħ <strong>AI</strong>.",
+      "Taħt <strong>Servers tal-mudelli</strong>, agħfas <strong>Żid server tal-mudell</strong>.",
+      "<strong>Isem</strong>: kwalunkwe isem li tafu, bħal “Studio GPU”. Huwa l-isem fil-lista tal-mudelli tal-aġent.",
+      "<strong>Indirizz tas-server</strong>: l-indirizz tal-API tiegħu, ġeneralment li jispiċċa b’<code>/v1</code>. Server fuq dan il-kompjuter fuq il-port 8080 huwa <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Fejn jaħdem</strong>: <strong>Fuq dan il-kompjuter</strong>, jew <strong>Fuq in-netwerk lokali tiegħi</strong> għal magna oħra.",
+      "<strong>Ċavetta tal-API (fakultattiv)</strong>: biss jekk is-server tiegħek jitolbha.",
+      "Agħfas <strong>Issejvja s-server</strong>. Meta s-server iwieġeb, juri <strong>Online</strong> bil-mudelli li jirrapporta."
+    ],
+    "after": [
+      "<strong>Iċċekkja l-konnessjonijiet</strong> jistaqsi lil kull server mill-ġdid. <strong>Immaniġġa</strong> fuq server jibdel l-isem, l-indirizz jew iċ-ċavetta tiegħu, jew jneħħih.",
+      "Nessie juża l-mudelli li s-server jgħid li għandu, bid-daqs tal-kuntest u l-appoġġ għall-istampi li jirrapporta. L-indirizz għandu jkun server verament tal-mudelli fuq il-hardware tiegħek, mhux relay għal servizz tal-cloud; Nessie ma jistax jgħid id-differenza.",
+      "Jekk <strong>Iċċekkja l-konnessjonijiet</strong> għadu juri <strong>Offline</strong>, iftaħ is-server tal-mudell u vverifika li l-indirizz u l-port tiegħu jaqblu. Għal server fuq kompjuter ieħor, iċċekkja l-indirizz mill-magna li qed tħaddem Nessie Computer."
+    ],
+    "figure": {
+      "alt": "It-tab AI ta’ Nessie Computer, bil-formola tas-Server tal-mudell miftuħa: Isem, Indirizz tas-server, Fejn jaħdem issettjat għal Fuq dan il-kompjuter, u Ċavetta tal-API fakultattiva.",
+      "caption": "Żid server tal-mudell darba għal kull tim fuq dak il-kompjuter. Il-lista tal-mudelli tal-aġent imbagħad turi kull mudell li jirrapporta."
+    }
+  },
+  "network": {
+    "title": "Server fuq magna oħra",
+    "text": [
+      "Agħżel <strong>Fuq in-netwerk lokali tiegħi</strong> meta l-mudell jaħdem fuq magna oħra, pereżempju kaxxa GPU fl-uffiċċju. Il-kompjuter b’Nessie Computer biss għandu bżonnha; il-magna tas-server ma teħtieġ xejn minn Nessie, imma trid tisma’ fuq indirizz li dak il-kompjuter jista’ jilħaq, mhux biss fuq il-loopback tagħha stess."
+    ],
+    "items": [
+      "Aċċettat: loopback, indirizzi privati (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) u indirizzi IPv6 privati (<code>fc00::/7</code>), jew isem li jirriżolvi biss għal dawk.",
+      "Miċħud: indirizzi pubbliċi, indirizzi link-local, u firxiet ta’ VPN barra minn dawk, bħal <code>100.x.x.x</code> ta’ Tailscale. Isem li jirriżolvi għal taħlita ta’ indirizzi privati u pubbliċi huwa miċħud ukoll.",
+      "Il-kompjuter b’Nessie Computer irid ikun mixgħul u konness biex l-aġent juża s-server."
+    ]
+  },
+  "choose": {
+    "title": "Agħżilu għal aġent",
+    "steps": [
+      "Iftaħ it-tab <strong>Impostazzjonijiet</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
+      "Iftaħ il-kamp tal-mudell. Taħt <strong>Il-kompjuters tiegħek</strong>, agħżel il-mudell; mudell minn server li żidt jismu wara s-server, bħal “Studio GPU · qwen3:8b”. Li tikteb fil-kamp ifittex b’wieħed mill-isemijiet.",
+      "Sejvja. Il-paġna tal-aġent imbagħad tgħid fejn jaħdem."
+    ],
+    "after": [
+      "M’hemm l-ebda approvazzjoni fuq il-kompjuter: l-għażla u s-salvataġġ huma l-approvazzjoni, u sid il-kompjuter biss jista’ jagħmel dan."
+    ]
+  },
+  "check": {
+    "title": "Iċċekkja li jaħdem",
+    "steps": [
+      "Staqsi lill-aġent xi ħaġa qasira fil-konversazzjoni tiegħu.",
+      "Iċċekkja li jwieġeb, u li l-intestatura tal-konversazzjoni jew il-paġna tiegħu jsemmu l-kompjuter li jaħdem fuqu.",
+      "Jekk ma jwieġebx, aqra l-messaġġ taħt il-kamp tal-mudell tiegħu, il-<strong>IA li taħdem fuq dan il-kompjuter</strong> tal-kompjuter f’<strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong>, u <strong>Fornitur tal-inferenza tal-IA</strong> fl-issettjar tiegħek. Il-kliem jiġi spjegat hawn taħt."
+    ],
+    "after": [
+      "Kompjuter li juri <strong>Online</strong> mhuwiex l-istess bħal mudelli disponibbli: il-konnessjoni u s-servers tal-mudelli jirrapportaw separatament. Filwaqt li Nessie Computer jaħdem fuqu, jipprova jerġa’ jikkonnettja waħdu, għalhekk iftaħ dak il-kompjuter minflok ma tiskonnettjah jew terġa’ tiżidu."
+    ]
+  },
+  "share": {
+    "title": "Ħalli t-tim tiegħek jużah",
+    "text": [
+      "Aġent tat-tim li jaħdem fuq il-kompjuter tiegħek iwieġeb lill-kollegi tiegħek biss waqt li taqsam dak il-kompjuter ma’ kulħadd fit-tim: <strong>Kulħadd fih</strong> it-tim tiegħek, fil-menu <strong>Aċċess</strong> tal-kompjuter fil-lista Kompjuters jew fit-tab <strong>Persuni</strong> tiegħu. Il-kollegi tiegħek imbagħad jaraw “Jaħdem fuq” il-kompjuter, maqsum mat-tim tiegħek. Itfi l-qsim u l-messaġġ li jmiss tagħhom jistenna lilek.",
+      "Kulħadd jaqsam il-kapaċità tal-kompjuter. Server tal-mudell jilqa’ talba waħda f’daqqa, sakemm is-sid ma jgħollix dak il-limitu. Claude Code jew Codex fuq kompjuter jilqgħu erba’ talbiet f’daqqa, u pjan ta’ ChatGPT tnejn. It-talbiet ta’ iktar minn hekk jistennew it-turn tagħhom; ħadd ma jmur l-ewwel."
+    ]
+  },
+  "words": {
+    "title": "X’ifissru l-kliem",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Is-server tal-mudell wieġeb u rrapporta l-mudelli tiegħu."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer jew is-server tal-mudell ma qegħdux iwieġbu. Waqfa qasira tal-konnessjoni tirkupra awtomatikament meta l-kompjuter u s-server tal-mudell jerġgħu jkunu jistgħu jintlaħqu; m’għandekx bżonn terġa’ tgħaqqad jew tagħżel il-mudell mill-ġdid. Jekk jibqa’ offline, iftaħ Nessie Computer fuq dak il-kompjuter u iċċekkja li s-server jaħdem."
+      },
+      {
+        "term": "Ebda mudell ma ġie rrapportat",
+        "meaning": "Is-server wieġeb iżda ma telenka l-ebda mudell. Itgħabbi mudell fuqu, imbagħad agħfas <strong>Iċċekkja l-konnessjonijiet</strong>."
+      },
+      {
+        "term": "Il-mudell lokali okkupat — messaġġi ġodda jistennew it-turn tagħhom",
+        "meaning": "Talba ta’ xi ħadd ieħor qed taħdem fuq dak il-kompjuter. Tiegħek jaħdem wara."
+      },
+      {
+        "term": "Mudell lokali mhux maqsum mat-tim tiegħek",
+        "meaning": "L-aġent jaħdem fuq kompjuter ta’ ħabib tax-xogħol li ma qasamx mat-tim. Biss huwa jista’ jaqsmu."
+      },
+      {
+        "term": "Agħżel mill-ġdid",
+        "meaning": "Il-mudell inbidel jew telaq mis-server. Erġa’ agħżlu fil-kamp tal-mudell tal-aġent u sejvja."
+      },
+      {
+        "term": "Ħareġ mill-kont, Mitfi fuq, Mhux fuq",
+        "meaning": "Għal Codex u Claude Code: idħol mill-ġdid, erġa’ ixgħel il-programm fit-tab <strong>AI</strong> ta’ Nessie Computer, jew installa l-programm. Ara <agents>Mexxih fuq Codex jew Claude Code</agents>."
+      },
+      {
+        "term": "Ipawżat",
+        "meaning": "Xi ħadd jagħfas <strong>Ipawża l-mudelli lokali</strong>, jew is-sid tal-kompjuter jipawżahom. Kompli minn hemm."
+      }
+    ]
+  },
+  "good": {
+    "title": "Affarijiet utli li jridu jkunu magħrufa",
+    "items": [
+      "Aġent fuq il-kompjuter tiegħek qatt ma jaqleb għal mudell tal-cloud. Jekk il-kompjuter ikun mitfi, l-aġent jgħidlek għaliex u jistenna.",
+      "Codex u Claude Code mhumiex mudelli lokali. Jaħdmu fuq il-cloud ta’ OpenAI u Anthropic, taħt il-pjan tiegħek.",
+      "Kompjuter miżjud ma’ żewġ organizzazzjonijiet iżomm servers tal-mudelli u permessi separati għal kull wieħed.",
+      "Sa 32 server tal-mudelli jistgħu jiġu sejvjati għal kull tim fuq kompjuter.",
+      "Il-bidla fl-indirizz ta’ server jew it-tneħħija tiegħu tfisser li tagħżel mill-ġdid il-mudell tal-aġent; qatt ma jgħaddi għal server ieħor waħdu."
+    ]
+  },
+  "chatgpt": {
+    "title": "Qabbad pjan ta’ ChatGPT",
+    "text": [
+      "Jekk Nessie Computer installata tiegħek toffri <strong>Żid pjan ChatGPT</strong>, tista’ tikkonnettja kont ChatGPT li huwa tiegħek għall-aġenti tiegħek. Id-dħul u t-talbiet lil OpenAI jibqgħu fuq il-kompjuter tiegħek. Nessie ospitata tiskeda x-xogħol u tirċievi t-tweġibiet."
+    ],
+    "steps": [
+      "Iftaħ Nessie Computer, agħżel it-tim tiegħek, u iftaħ it-tab <strong>AI</strong>.",
+      "Agħżel <strong>Żid pjan ta’ ChatGPT</strong>. Agħti lill-konnessjoni isem li tafu, bħal “ChatGPT OR Main” jew “Kont tax-xogħol”.",
+      "Agħżel <strong>Idħol ma’ ChatGPT</strong> u segwi kwalunkwe konferma murija mill-verżjoni installata tiegħek.",
+      "Il-browser tiegħek jiftaħ id-dħul ta’ OpenAI. Agħżel il-kont bil-pjan li tixtieq tuża u lesti d-dħul.",
+      "Erġa’ mur f’Nessie Computer. Meta l-pjan juri <strong>Mdaħħal</strong>, iftaħ <strong>L-impostazzjonijiet tiegħek</strong> › <strong>Kontijiet konnessi</strong> › <strong>Pjanijiet tal-IA</strong> ta’ Nessie.",
+      "Sib il-konnessjoni ChatGPT b’isimha u agħżel <strong>Mudell</strong> tagħha. Il-lista ġejja mill-kont imdaħħal fuq il-kompjuter tiegħek; pereżempju, Sol, Terra jew Luna jidhru biss jekk dak il-kont joffrihom."
+    ],
+    "after": [
+      "Jekk il-browser ma jinfetaħx, aqra l-messaġġ aħmar fid-djalogu. <strong>Iċċekkja mill-ġdid</strong> iżomm l-isem li daħħalt u jerġa’ jwettaq il-kontroll. Aġġornament tal-kompjuter, konnessjoni tas-server u problema tal-kont għandhom messaġġi differenti.",
+      "Il-konnessjoni taħdem ukoll ma’ Nessie ospitat: Nessie ospitat ma jidħolx f’OpenAI u ma jirċievi l-kredenzjali tiegħek ta’ ChatGPT. Il-kompjuter tiegħek irid jibqa’ mixgħul u konness.",
+      "Kull konnessjoni għandha d-dħul tagħha stess. Meta toħroġ, il-kredenzjali ta’ dik il-konnessjoni jitneħħew minn dan il-kompjuter. Ix-xogħol fl-isfond jibqa’ mitfi sakemm tagħtih permess b’mod espliċitu.",
+      "L-għażla tal-mudell tapplika għall-aġenti privati tiegħek li diġà jużaw din il-konnessjoni, inklużi l-għażliet tiegħek għall-Personal Assistant u d-Designer. Jekk xi kompitu qed juża l-konnessjoni, stenna sakemm jitlesta u agħżel mill-ġdid. Konnessjoni mingħajr għażla ta’ mudell iżżomm l-għażliet eżistenti ta’ kull aġent.",
+      "Tista’ tasal għall-istess kontroll tal-mudell minn <strong>Amministrazzjoni</strong> › <strong>Kompjuters</strong>: iftaħ il-kompjuter u l-pjanijiet ChatGPT tiegħu. Il-kredenzjali tal-kont tiegħek u t-talbiet lil OpenAI jibqgħu fuq Nessie Computer meta tbiddel il-mudell f’Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Dettatura lokali bl-Ingliż",
+    "text": [
+      "Fl-app nattiva ta’ Nessie, iftaħ <strong>Amministrazzjoni</strong> › <strong>Mudelli AI</strong> › <strong>Vuċi u awdjo</strong>. Jekk <strong>Dettatura lokali bl-Ingliż</strong> tkun disponibbli fuq it-tagħmir tiegħek, niżżel il-mudell tagħha u ħalli l-aċċess għall-mikrofonu meta tirrekordja għall-ewwel darba. Uża l-mikrofonu f’konverżazzjoni biex tiddetta u tirrevedi t-test qabel tibgħatu.",
+      "Fuq builds Mac u Windows b’<strong>Nessie Dictation</strong> fil-menu tal-avatar, agħżelha biex tiftaħ it-tieqa tad-dettatura. Fuq Mac tista’ wkoll tfittex taħt <strong>Nessie</strong> › <strong>Għodod</strong> għal <strong>Dettatura</strong>. Uża app nattiva biex twaqqaf dettatura lokali mill-browser.",
+      "Ir-rikonoxximent jimxi fuq it-tagħmir tiegħek. Tniżżil ikompli waqt li l-app tkun miftuħa u jerġa’ jibda meta terġa’ tiftaħha. L-app tiċċekkja l-fajls qabel tagħmel il-mudell disponibbli."
+    ]
+  },
+  "article": {
+    "caption": "Reġistrazzjoni bl-Ingliż issir abbozz editjabbli.",
+    "limits": "Iċċekkja d-daqs tat-tniżżil u r-rekwiżiti tat-tagħmir fl-app. Dak li tibgħat isegwi r-regoli tas-soltu tal-aċċess tal-konverżazzjoni.",
+    "guide": "Issettja d-dettatura lokali",
+    "cta": "Niżżel Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Iddetta f’qasam tat-test fuq it-telefon tiegħek",
+    "text": [
+      "Jekk l-app installata ta’ Nessie toffri <strong>Setup tat-tastiera</strong> fid-Dettatura, niżżel il-mudell u ħalli l-aċċess għall-mikrofonu f’Nessie l-ewwel. Iftaħ <strong>Setup tat-tastiera</strong> biex tattiva t-tastiera.",
+      "Fuq Android, attiva <strong>Nessie Dictation</strong> fis-settings tat-tastiera tat-telefon u agħżelha f’qasam tat-test. Tektek <strong>Iġbor dettatura</strong>, tkellem, imbagħad tektek <strong>Waqqaf u daħħal</strong>. Jekk tara <strong>Ħalli l-mikrofonu</strong> jew <strong>Waqqaf id-dettatura</strong>, iftaħha biex tlesti s-setup f’Nessie.",
+      "Fuq iPhone, żid <strong>Nessie Dictation</strong> taħt <strong>Settings</strong> › <strong>Ġenerali</strong> › <strong>Tastiera</strong> › <strong>Tastieri</strong> u ixgħel <strong>Ħalli Aċċess Sħiħ</strong> għad-dettatura. Agħżelha bil-buttuna tal-globu f’qasam tat-test normali. Agħżel <strong>Iddetta f’Nessie</strong>, irreġistra f’Nessie, imbagħad erġa’ lura u tektek it-traskrizzjoni fi żmien żewġ minuti biex iddaħħalha."
+    ]
+  },
+  "dictationAppearance": "Fuq Windows u Mac, agħżel tema f’Is-settings tiegħek → Dehra → Kuluri. It-tieqa tad-dettatura u l-istrixxa tar-reġistrazzjoni jaġġornaw ruħhom waqt li jkunu miftuħa. Id-dettatura tuża l-istess tema wkoll meta tiftaħha minn Nessie fuq iOS jew Android.",
+  "dictationLibrary": {
+    "title": "Noti, Dizzjunarju u mudelli",
+    "items": [
+      "Fuq Mac jew Windows, iftaħ <strong>Noti</strong> › <strong>Nota ġdida</strong> biex tittraskrivi dak li jisma’ l-mikrofonu. Agħżel <strong>Waqqaf u ssejvja</strong>, imbagħad semmi mill-ġdid jew ikkopja n-nota. In-noti jibqgħu fuq dan il-kompjuter.",
+      "Iftaħ <strong>Dizzjunarju</strong> u agħżel <strong>Żid kelma</strong>. Daħħal l-ortografija preferuta tiegħek u, jekk meħtieġ, l-ortografiji li d-dettatura normalment tipproduċi. Id-dettatura u n-Noti jużaw dawn is-sostituzzjonijiet fuq dan it-tagħmir.",
+      "Taħt <strong>Settings</strong> › <strong>Mudelli</strong>, agħżel <strong>Il-lingwi tiegħek</strong> u qabbel il-gradi tal-mudelli. Sing ifisser li m’hemmx kejl. Agħżel <strong>Niżżel</strong> għal mudell kompatibbli, imbagħad <strong>Uża</strong>. It-telefowns jużaw il-mudell Ingliż."
+    ],
+    "text": [
+      "Iftaħ it-tieqa tad-dettatura fuq Mac jew Windows. Uża dawn l-għodod meta jidhru fis-sidebar jew taħt <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Uża d-dettatura f’apps desktop oħra",
+    "steps": [
+      "Fl-ewwel użu, agħżel <strong>Attiva f’kull app</strong> għas-shortcut globali jew <strong>F’Nessie biss</strong>. Ibdelha aktar tard taħt <strong>Settings</strong> › <strong>Ġenerali</strong> › <strong>Uża d-dettatura f’kull app</strong> fit-tieqa tad-dettatura.",
+      "Fuq Mac, agħżel <strong>Iftaħ is-settings tal-Aċċessibbiltà</strong> u ħalli lil Nessie tittajpja f’apps oħra. Jekk ir-reġistrazzjoni tfalli, iċċekkja l-aċċess għall-mikrofonu fis-settings tas-sistema.",
+      "Poġġi l-kursur fl-app fejn trid tittajpja u uża s-shortcut muri fis-settings tad-Dettatura. Biex tissettja shortcut ta’ modifikatur biss, agħżel <strong>Ibdel</strong>, agħfas Alt+Shift fuq Windows jew Option+Shift fuq Mac, imbagħad itlaq iż-żewġ tasti."
+    ],
+    "after": [
+      "Uża <strong>Storja</strong> biex issib u tikkopja traskrizzjoni. Biex tibdel kemm tinżamm, iftaħ <strong>Settings</strong>. Fuq builds Apple appoġġjati, l-iskrin tal-istorja juri jekk it-test hux qed jiġi sinkronizzat permezz ta’ iCloud. It-tħassir jiġi sinkronizzat ukoll. L-awdjo jibqa’ fuq it-tagħmir.",
+      "Fuq Mac u Windows, apps lokali kompatibbli jistgħu jużaw is-servizz tad-dettatura. F’<strong>Vuċi u awdjo</strong> › <strong>Apps oħra</strong>, itfi l-aċċess jew oħloq ċavetta ġdida."
+    ],
+    "text": [
+      "Meta tara <strong>Attiva f’kull app</strong> fuq Mac jew Windows, tista’ twaqqaf id-dettatura fl-app fejn jinsab il-kursur tiegħek."
+    ]
+  }
+}

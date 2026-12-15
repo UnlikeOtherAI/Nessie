@@ -29,17 +29,15 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
   const actorContext = deps.requireActorContext(request, reply)
   if (!actorContext) return null
   if (!deps.requireUserActor(actorContext, reply)) return null
-  const accessible = await deps.listAccessibleProjectIds(actorContext)
   const task = /^[0-9a-f-]{36}$/i.test(taskId)
     ? await getTask(
         deps.prisma,
         taskId,
         actorContext.tenant.organizationId,
-        accessible === 'all'
-          ? undefined
-          : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId },
+        await deps.taskVisibilityFor(actorContext),
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
+        deps.personDisplays,
       )
     : null
   if (!task) {
@@ -54,6 +52,7 @@ const MESSAGES: Record<string, [number, string]> = {
   COMMENT_NOT_FOUND: [404, 'Comment not found'],
   COMMENT_NOT_AUTHOR: [403, 'Only the author can change this comment'],
   COMMENT_NOT_WRITABLE: [409, 'This comment cannot be changed from Nessie'],
+  GROUP_CHANGED: [409, 'The board changed while ordering tickets. Read it again before retrying.'],
   CURSOR_INVALID: [400, 'Invalid comment cursor'],
   ATTACHMENT_NOT_ON_TASK: [404, 'Attachment not found on this task'],
   ATTACHMENT_NOT_REMOVABLE: [403, 'That file is a copy the external source keeps; it cannot be removed here.'],

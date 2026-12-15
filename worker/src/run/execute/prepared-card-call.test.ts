@@ -112,7 +112,18 @@ test('a prepared button is refused where the press could not make the decision w
       actions: [{ key: 'friday', label: 'Fri 14:00', style: 'primary', submits: true }],
     }),
     prepared: { friday: book },
-  }), /no input or secret fields/)
+  }), /no input, choice or secret fields/)
+  // A chosen answer could no more reach the prepared arguments than a typed one.
+  await assert.rejects(post({
+    card: card({
+      blocks: [{
+        type: 'choice', key: 'slot', label: 'Which slot?', mode: 'single',
+        options: [{ value: 'thu', label: 'Thu 10:00' }, { value: 'fri', label: 'Fri 14:00' }],
+      }],
+      actions: [{ key: 'friday', label: 'Fri 14:00', style: 'primary', submits: true }],
+    }),
+    prepared: { friday: book },
+  }), /no input, choice or secret fields/)
   await assert.rejects(post({
     card: card(), prepared: { friday: { arguments: {}, tool: 'card_post' } },
   }), /cannot post another card/)
@@ -163,4 +174,22 @@ test('an approval continuation\'s payload call runs first, under a provider-safe
   assert.equal(row.preparedExecution, null)
   assert.equal(isClaimedPreparedCall(prepared, payloadCall.toolName, payloadCall.arguments,
     prepared!.call.toolCallId), true)
+})
+
+test('a Dev start’s payload call runs first on a fresh run, exactly as written, and the assistant reads it', async () => {
+  const { prisma, row } = cardStore()
+  const startId = '5b1d2c50-4c1b-4d5e-9d40-2b7b5f7e8a08'
+  const start = { arguments: { agent: 'codex', path: 'apps/web', root: 'nessie', task: 'Fix the pricing test.' },
+    toolCallId: `dev-start:${startId}`, toolName: 'coding_session_start' }
+  // A launch's own message answers no card, and the run continues nothing.
+  const prepared = await claimPreparedCardCall(prisma, { messageId: startId, preparedToolCalls: [start] },
+    { agent: { id: AGENT_ID }, run: { id: OTHER_RUN_ID } })
+  assert.deepEqual(prepared, {
+    cardId: null, call: { ...start, toolCallId: 'dev_start_5b1d2c50_4c1b_4d5e_9d40_2b7b5f7e8a08' },
+  })
+  assert.equal(row.preparedExecution, null, 'no card is claimed')
+  assert.deepEqual(preparedLoopInput(prepared, null), { preparedToolCalls: [prepared!.call] })
+  assert.equal(isClaimedPreparedCall(prepared, start.toolName, start.arguments, prepared!.call.toolCallId), true)
+  assert.equal(isClaimedPreparedCall(prepared, start.toolName, { ...start.arguments, root: 'web' },
+    prepared!.call.toolCallId), false, 'only the exact arguments bypass the model')
 })

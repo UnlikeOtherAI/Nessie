@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Markera alla som lästa",
+    "text": "Öppna Inkorg i menyn Kanaler, sedan Trådar eller en rad med olästa meddelanden, och välj Markera alla som lästa högst upp. Du kan också högerklicka på ett objekt i menyn Kanaler och välja samma åtgärd."
+  },
+  "intro": "Du arbetar med en agent på samma sätt som med en kollega: du frågar i en konversation eller en kanal, den utför arbetet och svarar där. Medan den arbetar kan du följa med, lägga till något den bör veta, eller stoppa den. När den behöver ett beslut frågar den dig på ett kort.",
+  "where": {
+    "title": "Så hittar du det",
+    "items": [
+      "På iPhone (förhandsversionen, iOS 17 eller senare) börjar du på fliken <strong>Kanaler</strong> och öppnar konversationen. Godkännande- och behörighetskort visas i konversationen, så du svarar på dem där. Du behöver inte öppna konversationen i en webbläsare.",
+      "På iPhone syns konversationens avsnitt, till exempel <strong>Filer</strong>, i själva konversationen. Välj ett för att öppna det. Gå tillbaka med bakåtknappen eller svep in från skärmens vänstra kant.",
+      "På iPhone använder du verktygen i meddelanderutan för uppgifter som att bifoga filer, sätta ett mål eller starta djupgående research. Vilka verktyg som visas beror på agenten, ditt team och dina behörigheter.",
+      "Kopiera länken i meddelandets meny för att öppna det i rätt team och konversation, eller markera det som oläst för dig själv.",
+      "Öppna <strong>Inkorg</strong> högst upp i <strong>Kanaler</strong> för att se olästa per projekt, <strong>Direkta</strong> och <strong>Delade</strong>. Tryck på ett meddelande för att öppna det i konversationen. Bara kanaler du är med i räknas. Varje gång du går med i en kanal börjar räknaren på noll.",
+      "Under <strong>Kanaler</strong> visar varje hopfällt avsnitt det totala antalet olästa objekt i avsnittet.",
+      "Öppna <strong>Kanaler</strong> på iPhone och tryck på den flytande <strong>+</strong>-knappen ovanför flikarna längst ned. Välj <strong>Meddelande</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Ärende</strong> visas om du har ett projekt där du kan skapa ärenden.",
+      "Tryck på <strong>Mer</strong> i det nedre navigeringsfältet i mobilappen. Plusknappen är dold medan menyn är öppen.",
+      "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation. Be din assistent hitta någon i teamets aktuella medlemslista.",
+      "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
+      "På agentens sida, <strong>Öppna konversation</strong>.",
+      "I en kanal skriver du <strong>@</strong> och agentens namn.",
+      "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
+      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet."
+    ]
+  },
+  "start": {
+    "emptyMenu": "När menyn Kanaler visar att det inte finns några konversationer än väljer du Ny konversation för att öppna assistenten och skriva ditt första meddelande.",
+    "title": "Starta en konversation",
+    "steps": [
+      "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",
+      "Agentens startsida har ett meddelandefält. Skriv vad du behöver där, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. På en dator kan du börja skriva så fort sidan öppnas; på en telefon finns fältet längst ner på skärmen. I Safari på iPhone öppnas tangentbordet när du trycker på meddelandefältet. Sidan behåller sin zoomnivå.",
+      "Skicka det för att starta konversationen. Starta en ny när du byter ämne. Om du vill fortsätta med samma sammanhang öppnar du den tidigare konversationen igen och nämner meddelandet eller filen som du vill att agenten ska använda.",
+      "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den.",
+      "För att fortsätta ett tidigare ämne väljer du dess konversation från listan i stället. <strong>Ny konversation</strong> i listan öppnar en tom.",
+      "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation."
+    ]
+  },
+  "channels": {
+    "access": "Öppna en offentlig kanal och välj att gå med. Hitta en privat kanal via sökningen och begär åtkomst. Alla kanalmedlemmar kan bevilja åtkomst. I samtalet står det vem som begärde åtkomst och vem som beviljade den.",
+    "title": "Agenter i en kanal",
+    "items": [
+      "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",
+      "Lägg till en delad agent i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Privata agenter arbetar bara i deras ägares privata konversation.",
+      "Nämn agenten med <strong>@</strong> för att fråga den något. I en kanal med andra personer svarar den i svarstråden under ditt meddelande, så att huvudchatten förblir lättläst; i en konversation med bara dig svarar den i huvudchatten.",
+      "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion.",
+      "Utan en nämning avgör Jev, Nessies beslutsmodell, om ett meddelande över huvud taget behöver en agent. <strong>Detaljer</strong> → <strong>Hur agenter svarar</strong> anger de valen för kanalen: vilka reaktioner agenter får använda och vilka beslut som leder till uppföljningsarbete.",
+      "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "Klicka eller tryck på en teammedlems markerade @namn i kanalen för att öppna en direktkonversation.",
+    "title": "Nämn en kollega som inte har gått med i kanalen",
+    "intro": "Skriv @ i ett kanalinlägg eller ett svar i en tråd, välj personen och tryck på Skicka. Om personen inte är medlem visar Nessie ett kort som bara du kan se, även i en offentlig kanal. Oavsett vad du väljer publiceras ditt ursprungliga meddelande där du skrev det.",
+    "choices": [
+      "<strong>Publicera och skicka ett direktmeddelande</strong> skickar också en kopia av texten du skrev till personen i en enskild chatt. Personen går inte med i kanalen och varken filer eller kanalhistorik följer med.",
+      "<strong>Lägg till i kanalen och publicera</strong> lägger till personen som medlem om du har behörighet. Då kan personen läsa kanalen och se ditt omnämnande.",
+      "<strong>Publicera endast i kanalen</strong> låter personen stå utanför kanalen. Valet skickar inget direktmeddelande eller någon extra avisering om @omnämnandet. Obligatoriska teammeddelanden och krav på bekräftelse har egna aviseringsregler."
+    ],
+    "cancel": "Stäng kortet, tryck på Escape eller gå tillbaka innan du väljer om du vill fortsätta skriva. Utkastet och bilagorna finns kvar."
+  },
+  "webhooks": {
+    "title": "Skicka aviseringar från andra verktyg",
+    "intro": "Ge ett verktyg, till exempel din övervakning, en byggserver eller ett skript, en egen adress i en kanal. Allt det skickar dit visas i kanalen som ett meddelande under namnet du valde.",
+    "steps": [
+      "Öppna kanalen, klicka på <strong>Details</strong> och välj <strong>Webhooks</strong>.",
+      "Skriv ett namn, till exempel Sentry, och klicka på <strong>Create webhook</strong>.",
+      "Kopiera <strong>Address</strong> direkt, eftersom Nessie bara visar den den här enda gången, och klistra in den i det andra verktyget. Testkommandot bredvid skickar ett första meddelande."
+    ],
+    "notes": [
+      "Verktyget skickar en POST-begäran med vanlig text eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Ett innehåll utan fältet <code>text</code> eller <code>content</code> visas som den JSON det skickade.",
+      "<strong>New address</strong> stoppar den gamla adressen direkt. <strong>Delete</strong> tar bort webhooken och behåller meddelandena den har skickat.",
+      "Alla som kan ändra kanalen kan lägga till upp till tio webhooks. I en kanal där bara administratörer skriver kan bara de göra det.",
+      "Meddelanden från en webhook har etiketten <strong>webhook</strong>, nämner ingen och startar ingen agent. En agent som får frågor om ett sådant meddelande läser det som information från ett verktyg, aldrig som en instruktion."
+    ]
+  },
+  "participants": {
+    "title": "Hantera vilka som deltar i en konversation och vilka aviseringar du får",
+    "items": [
+      "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Personer</strong> för att se vilka som deltar i konversationen. Om du kan hantera kanalen väljer du <strong>Lägg till personer</strong> och väljer en teammedlem. Om du vill ta bort någon använder du <strong>Ta bort från kanal</strong> bredvid personens namn.",
+      "Om du vill ändra vilka agenter som kan svara öppnar en organisationsägare eller administratör <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerna i ett direktmeddelande förblir desamma. Starta en kanal om du behöver ta med fler personer i diskussionen.",
+      "Om du är medlem i kanalen öppnar du <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Lägg till min assistent</strong> för att lägga till din personliga assistent. Andra medlemmar kan ställa frågor till den om den gemensamma konversationen. Dina privata dokument förblir privata. Välj <strong>Ta bort från kanal</strong> bredvid assistenten för att ta bort den från kanalen. Om den behöver ett nytt godkännande tar du bort den och lägger till den igen.",
+      "Om du vill tysta en livlig konversation öppnar du <strong>Detaljer</strong> → <strong>Aviseringar</strong> och aktiverar <strong>Stäng av ljudet för den här konversationen</strong>. Omnämnanden av dig visas fortfarande i dina aviseringar.",
+      "Om du vill ge en konversation ett namn som du kan hitta senare väljer du <strong>Byt namn</strong> i dess rubrik. Det är tillgängligt för personen som startade den och för personer som kan hantera dess kanal. Om du vill byta namn på själva kanalen öppnar du <strong>Detaljer</strong> → <strong>Allmänt</strong>."
+    ]
+  },
+  "direct": {
+    "title": "Prata med en delad agent på tu man hand",
+    "intro": "Din egen konversation med en delad agent, som du öppnar med <strong>Öppna konversation</strong> på dess sida, är privat för dig. Där kan agenten använda allt du själv kan läsa, även när du ber den skriva någonstans som andra läser, så länge du också kan se den platsen.",
+    "items": [
+      "<strong>Research.</strong> Den kan starta research utifrån det du skrev, om den får köra research. Bara personer som får läsa det som researchen byggde på kan läsa rapporten.",
+      "<strong>Kundposter.</strong> Om den får använda kundposter läser den dem som du och kan spara en bevakning av en post åt dig. När du ber om det kan den ändra en post och använda allt du själv kan läsa.",
+      "<strong>Dokument, tickets och nästa steg.</strong> När du ber om det kan den kommentera ett dokument, skapa eller uppdatera en ticket, lägga till ett nästa steg för en kund eller förbereda meddelanden i Utkorgen."
+    ],
+    "notes": [
+      "Det agenten skriver där är ditt tills du delar det. Ett utkast eller en rapport från din konversation kan du läsa, men inte resten av teamet.",
+      "E-post som den skriver där skickas först när en person har godkänt den.",
+      "Den använder inte teamets webbläsare därifrån.",
+      "Ett schema den skapar där rapporterar tillbaka till den konversationen.",
+      "I en privat kanal eller gruppkonversation arbetar agenten på samma sätt för den som frågar: den använder det personen kan läsa, även det andra har skrivit där. Research är undantaget: den utgår bara från det personen som frågar själv har skrivit."
+    ]
+  },
+  "handoffs": {
+    "title": "Fortsätt med en specialist",
+    "text": "När en agent lämnar över en begäran letar du efter specialistens namn och <strong>Fortsätt där</strong> under agentens svar. Öppna länken för att fortsätta konversationen med specialisten. Skicka eventuella ytterligare uppgifter som specialisten behöver där."
+  },
+  "watch": {
+    "title": "Följ arbetet",
+    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>. Stäng vyn för tankegången på telefonen eller surfplattan för att komma tillbaka till samma ställe i samtalet.",
+    "figureAlt": "Två agenter i arbete: varje bubbla visar agentens namn, dess senaste tanke samt knappar för paus och stopp",
+    "figureCaption": "Bubblan för en agent i arbete, med paus och stopp."
+  },
+  "progress": {
+    "title": "Följ arbete som tar flera steg",
+    "items": [
+      "För arbete som agenten ska fortsätta med mellan körningar väljer du <strong>Ange mål</strong> i meddelanderutan. Beskriv vad som räknas som färdigt och skicka meddelandet. Målkortet visar dess status och erbjuder <strong>Pausa</strong>, <strong>Återuppta</strong> eller <strong>Stoppa</strong> när de är tillgängliga. Skicka en uppföljning i samma konversation om kraven ändras.",
+      "När agenten publicerar ett uppgiftskort läser du antalet slutförda steg och expanderar de återstående stegen för att se vad som återstår. Kortet uppdateras medan agenten arbetar sig igenom uppgiften."
+    ]
+  },
+  "steer": {
+    "title": "Ändra riktning medan den arbetar",
+    "steps": [
+      "Skriv i konversationen medan agenten fortfarande arbetar. Meddelanderutan säger att <strong>den läser detta vid nästa steg</strong>.",
+      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om.",
+      "Vill du säga något bara till agenten skriver du i dess tankeprocess i stället. Meddelandet <strong>sparas i dess tankeprocess</strong> i stället för att läggas ut i konversationen, och du kan se var agenten läste det."
+    ],
+    "notes": [
+      "När agenten inte kan ta emot ett meddelande mitt i körningen står det i rutan att <strong>den ser detta när den har slutat</strong> i stället.",
+      "Om körningen avslutas innan den läst ett meddelande från tankeprocessen markeras meddelandet <strong>läste inte detta</strong>. Skicka det igen om det fortfarande är viktigt."
+    ]
+  },
+  "stop": {
+    "title": "Stoppa en körning",
+    "steps": [
+      "Tryck på stoppknappen på agentens bubbla i konversationen eller svarstråden, eller på dess status på agentens sida. Bubblan har också en pausknapp.",
+      "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd.",
+      "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
+    ],
+    "busy": "Om AI-tjänsten har för mycket att göra för att svara väntar agenten och fortsätter sedan där den var: först efter en minut, sedan efter allt längre pauser på upp till femton minuter. Under tiden visar den fortfarande att den arbetar. Tryck på stoppknappen för att avsluta den direkt. Om väntan varar i två timmar säger agenten det en gång i samtalet och fortsätter vänta.",
+    "stalled": "En agent pausar också sig själv när en lång uppgift slutar gå framåt: tre gånger i rad blev dess arbetskontext full och komprimerades utan att den sparade något nytt. Meddelandet säger det, och <strong>Fortsätt</strong> eller ett svar sätter igång uppgiften igen.",
+    "document": "När en agent skriver ett dokument live har dokumentet en egen <strong>Stoppa</strong>: <strong>Stoppa — inget sparas</strong>. <strong>Dölj</strong> låter den fortsätta skriva i bakgrunden."
+  },
+  "approvals": {
+    "title": "Svara på det den frågar om",
+    "intro": "Innan en åtgärd som kräver en person stannar agenten och lägger ett kort i konversationen den arbetar i. Kortet säger vad den vill göra och varför.",
+    "steps": [
+      "Läs kortet. Använd <strong>Visa detaljerna</strong> när det erbjuds för att granska vad agenten vill göra. Om den ber om att publicera en ärendekommentar med skärmbilder kontrollerar du kommentaren och bilderna innan du godkänner.",
+      "Tryck på <strong>Godkänn</strong>, eller <strong>Skicka</strong> för ett e-postmeddelande, för att låta den gå vidare. Agenten fortsätter där den stannade.",
+      "Tryck på <strong>Avbryt</strong> för att neka den föreslagna åtgärden. Om du vill ha en annan ändring förklarar du det i konversationen så att agenten kan förbereda ett nytt förslag."
+    ],
+    "notes": [
+      "Varje kort besvaras en gång. Ett kort som ingen svarar på löper ut, och ingenting händer.",
+      "Vissa kort erbjuder mer än ett svar. Agent Designers förslag har till exempel <strong>Acceptera</strong>, <strong>Redigera</strong> och <strong>Neka</strong>.",
+      "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
+      "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
+      "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från.",
+      "Svara på ett godkännande- eller behörighetskort med kontrollerna på själva kortet, på iPhone som på webben. Om ett kort ber dig logga in hos en leverantör gör du det från kortet."
+    ],
+    "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
+    "figureCaption": "Ett kort är frågan och svaret på samma ställe."
+  },
+  "appearance": {
+    "title": "Ändra en agents utseende",
+    "text": "Be agenten i en konversation att ändra sin avatar. Välj en stil för att skapa ett porträtt eller behåll standardikonen. Bara du kan se porträttet av din personliga assistent."
+  },
+  "results": {
+    "title": "Arbeta med resultat i samtalet",
+    "items": [
+      "Välj <strong>Jämför ärenden</strong> i en ärendelista. Filtrera eller sortera listan och kryssa för de ärenden du vill ta med. Dela urvalet eller be agenten jämföra prioriteringarna i den tråd där ärendelistan publicerades. Om du har behörighet kan du välja en ny prioritet och spara den.",
+      "Öppna <strong>Jämför forskningsplaner</strong> i underlaget från Deep Water. Växla mellan planerna och ändra avsnitt eller datumintervall. Varje plan behåller sina ändringar. Starta den valda planen eller be om ett annat upplägg.",
+      "Be om en lista med dokument, mejl eller CRM-poster. Välj en rad för att läsa den ovanpå samtalet. Stäng förhandsvisningen för att återgå till samma sida eller öppna hela posten. Du ser bara sådant du har åtkomst till.",
+      "Öppna frågefältet vid ett webbsökresultat eller välj en period i ett diagram som har det alternativet. Välj en slutperiod om frågan gäller ett intervall. Du kan ta med upp till sju perioder i följd. Skriv frågan och skicka den tillsammans med ditt val till svarstråden.",
+      "Att öppna en ny sida med webbsökresultat kostar en sökning. Om du frågar om en träff på sidan kontrollerar Nessie din åtkomst igen och agenten använder den valda träffen för att svara. Frågan medför ingen extra sökavgift.",
+      "När det har gått 15 minuter sedan du öppnade resultatsidan behöver du uppdatera resultatet. Din fråga ligger kvar i fältet. Välj <strong>Uppdatera sökningen</strong> för att godkänna ytterligare en betald sökning. Granska resultatet och eventuella ändringar och välj sedan <strong>Bekräfta och fråga</strong> för att skicka frågan. Om resultatet är borta kan du använda utkastet för en annan träff."
+    ]
+  },
+  "cards": {
+    "title": "Kort och säker inmatning",
+    "items": [
+      "Agenter använder kort för allt du ska bestämma eller fylla i: ett e-postutkast att skicka, ett val mellan alternativ, en plan att godkänna.",
+      "Om Nessie inte kan visa ett kort visas en sammanfattning i textform i samtalet, om en sådan finns.",
+      "Välj ett alternativ på det vita kortet i samtalet. På vissa kort kan du välja flera. När du skickar ditt svar syns det i samtalet vem som svarade.",
+      "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
+      "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
+      "Du kan fortfarande söka i texten i äldre meddelanden även om knapparna på korten har försvunnit.",
+      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan bara öppna kortet igen från samtalshistoriken om meddelandet med kortet saknar ytterligare åtkomstbegränsningar.",
+      "Ovanför meddelandefältet visar <strong>Väntar på dig</strong> ett kort som du kan besvara. Svara där eller gå till det ursprungliga meddelandet.",
+      "Medan agenten förbereder kortet kan du se rubriken och ett utdrag. Använd knapparna när kortet har publicerats. Om statusen länkar till körningen som publicerade kortet kan du välja den för att se hur agenten resonerade i samtalet.",
+      "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen.",
+      "När en agent inte kan öppna något eftersom det krävs ett konto, till exempel en länk till en fil i ett privat repository, erbjuder den anslutningen i ett kort. Välj appen och logga in direkt i kortet; bara du kan använda det. Om din begäran behöver anslutningen fortsätter agenten så snart den fungerar.",
+      "Kortet föreslår appar som Nessie har gjort eller granskat, organisationens egna appar och appar du redan har anslutit. En app som Nessie inte har granskat föreslås bara när tjänstens egen utvecklare publicerar den, och agenten berättar för dig att Nessie inte har granskat den.",
+      "Gmail, Google Calendar, Google Meet och Outlook Mail finns också under <strong>Appar</strong>, och en agent kan föreslå dem i det här kortet. <strong>Anslut</strong> öppnar sidan för Google Workspace eller Microsoft 365 i Nessie, där du loggar in. När du har anslutit kontot tar Nessie-appen dig tillbaka till konversationen du började från. Agenten väntar inte under tiden: säg till när kontot är anslutet så fortsätter den."
+    ]
+  },
+  "sendFiles": {
+    "title": "Skicka och öppna filer i chatten",
+    "steps": [
+      "I meddelanderutan väljer du <strong>Bifoga filer</strong> eller drar filer till konversationen. Skriv vad agenten ska göra med dem och skicka meddelandet. Använd <strong>Ta bort</strong> bredvid en fil för att ta bort den innan du skickar.",
+      "Om du vill öppna en fil som någon har skickat väljer du dess namn i meddelandet. Använd <strong>Ladda ner</strong> för att spara en kopia eller <strong>Spara i Dokument</strong> för att välja en mapp som du kan skriva till. Stäng förhandsvisningen för att återgå till meddelandet.",
+      "Om Nessie inte kunde bekräfta leveransen väljer du <strong>Försök skicka meddelandet igen</strong> på det ursprungliga försöket. Det kontrollerar samma sändning och håller bilagorna samlade."
+    ]
+  },
+  "files": {
+    "title": "Hitta en fil från en konversation",
+    "intro": "Varje fil som skickas i en konversation, av dig, av någon annan eller av en agent, finns på fliken <strong>Filer</strong>. Du behöver inte scrolla tillbaka till meddelandet den kom med.",
+    "steps": [
+      "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena.",
+      "Filerna visas som brickor, nyast först. En bild visar sig själv; övriga filer visar en ikon för sin typ. Filens namn står under varje bricka, och hela namnet visas när du pekar på den.",
+      "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>.",
+      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna."
+    ],
+    "notes": [
+      "Med en agent omfattar fliken alla konversationer du haft med den och deras svarstrådar, inte bara den som är öppen.",
+      "I en konversation med en agent visas en länk med agentens namn, som <strong>Scouts dokument</strong>, överst på fliken. Den öppnar dokumenten agenten har på sin egen sida. Den finns för agenter som personer skapat, när du får öppna deras dokument. Den personliga assistenten och de andra inbyggda agenterna har inga egna dokument, så deras konversationer visar ingen länk.",
+      "Du ser bara de filer du får öppna. En fil på ett raderat meddelande finns inte längre med i listan.",
+      "En fil som skickas medan fliken är öppen visas nästa gång du öppnar fliken."
+    ]
+  },
+  "failures": {
+    "title": "När något går fel",
+    "items": [
+      "Om en körning misslyckas säger agenten varför i konversationen, med ord: en modell som är upptagen, en autentisering som behöver uppdateras, en konversation som är för lång för sin modell.",
+      "Agentens sida listar dem under <strong>Aktivitet</strong> → <strong>Körningar som misslyckades</strong>.",
+      "De flesta fel säger vem som kan åtgärda dem. Fråga igen när det är åtgärdat."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "items": [
+      "<strong>Kör</strong> — agenten arbetar nu.",
+      "<strong>I kö</strong> — den startar så snart den kan.",
+      "<strong>Väntar på godkännande</strong> — den har lagt ett kort och väntar på en person.",
+      "<strong>Behöver svar</strong> — den har ställt en fråga till dig.",
+      "<strong>Klar</strong>, <strong>Misslyckades</strong>, <strong>Avbruten</strong> — hur den senaste körningen slutade."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Din konversation med din personliga assistent, eller med en inbyggd agent, är privat för dig, och där arbetar agenten med dina behörigheter.",
+      "Agenter svarar i den längd en kollega skulle göra. Be om mer detaljer så ger de det.",
+      "Om en konversation inte kan startas stannar ditt meddelande kvar i rutan och skälet visas ovanför den, så ingenting du skrivit går förlorat.",
+      "När du har en konversation med en agent visar dess startsida <strong>Börja med senaste konversationen</strong> i nedre hörnet. När det är på öppnar det att välja agenten i menyn din senaste konversation i stället för startsidan. Välj agenten igen inifrån konversationen för att komma tillbaka till startsidan, där du kan stänga av det.",
+      "En agent kan schemalägga arbete till senare när du ber om det; se <automations>utlösare och automatiseringar</automations>.",
+      "För att läsa eller ändra en agents instruktioner, verktyg och modell, tryck på <strong>Öppna agentsidan</strong> i namnraden i din konversation med den; se <agents>agenter</agents>.",
+      "En konversation som körs på lokal AI kan bara svara medan den lokala modellen är tillgänglig. Svarar den inte, kontrollera att modellen körs eller försök igen senare; se <localModels>lokala modeller</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Röstsamtal med en agent",
+    "intro": "Starta ett röstsamtal i realtid med en agent direkt från samtalets sidhuvud. Ljudet går direkt mellan din enhet och Fish Audio, OpenAI eller Google medan texttranskriptionen strömmas in i konversationen.",
+    "steps": [
+      "Öppna en konversation med agenten du vill ringa och tryck på samtalsknappen i sidhuvudet.",
+      "Om → Modell → Fler alternativ → Röst — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Använd Tillbaka till chatten under samtalet för att se godkännanden, kort eller svar utan att avsluta ljudet."
+    ],
+    "notes": [
+      "Råmikrofon- och högtalarljud skickas direkt till Fish Audio, OpenAI eller Google och sparas eller vidarebefordras aldrig som ljud av Nessie.",
+      "Transkriptionsdelar sparas i numrerade batchar och följer konversationens nedladdningsrättigheter och lagringstid.",
+      "Om anslutningen bryts innan sista batchen bekräftas behåller Nessie mottagen text och markerar posten och filen som partiella.",
+      "Ett samtal pågår så länge det finns krediter att betala det med. Om de tar slut under samtalet hör du tre korta pip ungefär en minut före slutet, agenten säger hej då och samtalsposten anger att krediterna tog slut."
+    ]
+  }
+}

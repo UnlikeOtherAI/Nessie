@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { Prisma } from '@prisma/client'
 import {
   WebPushConfigResponseSchema,
   WebPushSubscribeRequestSchema,
@@ -28,9 +29,9 @@ const MAX_USER_AGENT_LENGTH = 512
 export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { config, prisma, requireActorContext } = deps
 
-  // GET /api/push/web/config — advertise whether web push is enabled and the
+  // GET /api/v1/messaging/push/web/config — advertise whether web push is enabled and the
   // VAPID public key browsers need to subscribe. Requires auth.
-  app.get('/api/push/web/config', async (request, reply) => {
+  app.get('/api/v1/messaging/push/web/config', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -39,7 +40,7 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     const registrations = await prisma.webPushSubscription.findMany({
-      where: { organizationId, userId },
+      where: { organizationId, userId, inactiveAt: null },
       select: { endpoint: true },
     })
     const { publicKey, privateKey, subject } = config.webPush
@@ -54,10 +55,10 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     )
   })
 
-  // POST /api/push/web/subscribe — register or refresh a browser push
+  // POST /api/v1/messaging/push/web/subscribe — register or refresh a browser push
   // subscription. Upsert by (organizationId, userId, endpoint) so re-subscribing
   // is idempotent and only ever touches the caller's own current-tenant row.
-  app.post('/api/push/web/subscribe', async (request, reply) => {
+  app.post('/api/v1/messaging/push/web/subscribe', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -97,12 +98,16 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         auth: body.keys.auth,
         userAgent,
         lastSeenAt: new Date(),
+        uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        inactiveAt: null,
       },
       update: {
         p256dh: body.keys.p256dh,
         auth: body.keys.auth,
         userAgent,
         lastSeenAt: new Date(),
+        uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        inactiveAt: null,
       },
     })
 
@@ -122,11 +127,11 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     )
   })
 
-  // POST /api/push/web/unsubscribe — remove the caller's own subscription.
+  // POST /api/v1/messaging/push/web/unsubscribe — remove the caller's own subscription.
   // Idempotent: a missing row is not an error. It removes the server enrollment
   // only: the browser's shared PushSubscription remains available to another
   // explicitly enrolled tenant.
-  app.post('/api/push/web/unsubscribe', async (request, reply) => {
+  app.post('/api/v1/messaging/push/web/unsubscribe', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -148,10 +153,10 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(204).send()
   })
 
-  // POST /api/push/web/logout — remove this browser endpoint from every
+  // POST /api/v1/messaging/push/web/logout — remove this browser endpoint from every
   // enrollment held by the person ending their session. The PushSubscription
   // itself remains browser-owned, but a later person must explicitly enroll it.
-  app.post('/api/push/web/logout', async (request, reply) => {
+  app.post('/api/v1/messaging/push/web/logout', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(WebPushUnsubscribeRequestSchema, request.body, reply)

@@ -1,21 +1,28 @@
 import { openApprovalCard } from '../approval-card.js'
 import {
   canWriteSpace,
+  knowledgeVersionCaption,
   type KnowledgeAuthorType,
 } from '@nessie/knowledge'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import {
   APPROVAL_EXPIRY_UNATTENDED_MS,
   createApprovalRequestOnce,
+  reviewedKnowledgePublication,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildSpaceViewerPrincipal } from './access.js'
+import { buildSpaceViewerPrincipal, resolveRunTeamId } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import {
   canReadPageVersions,
   recordPageVersionRead,
   resolveKnowledgeAccessViewers,
 } from './knowledge.js'
+import { openReadablePage, loadReadableVersion } from './knowledge-page-gate.js'
+import { recordKnowledgeVersionRead } from './knowledge-basis.js'
+import { formatNessieResourceLink } from '../nessie-resource-link.js'
+import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
@@ -59,6 +66,7 @@ export const runKbDraftWriteTool = async (
   input: {
     spaceId?: string
     pageId?: string
+    baseVersionId?: string
     title?: string
     body: string
     summary?: string
@@ -72,11 +80,16 @@ export const runKbDraftWriteTool = async (
 ): Promise<ToolExecutionResult> => {
   assertSafeBody(input.body)
   assertValidLabels(input.labels)
+  if (input.baseVersionId !== undefined && (!input.pageId || input.title !== undefined
+    || input.summary !== undefined || input.labels !== undefined)) {
+    throw new Error('A published-base amendment requires pageId and writes only the revised body draft.')
+  }
 
   const organizationId = String(context.channel.organizationId)
   const provider = createWorkerKnowledgeProvider(context)
   const principal = buildSpaceViewerPrincipal(context)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const access = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer } = access
   const author = resolveAuthor(context)
 
   const existingPage = input.pageId ? await provider.getPage(organizationId, input.pageId) : null
@@ -103,30 +116,54 @@ export const runKbDraftWriteTool = async (
   if (!canWriteSpace(space, viewer)) {
     throw new Error('You do not have write access to this knowledge space.')
   }
-  if (existingPage && !(await canReadPageVersions(context, existingPage, disclosureViewer))) {
-    throw new Error('You do not have access to this knowledge page.')
+  let amendmentCaption: string | null = null
+  if (existingPage) {
+    if (publishedOnlyKnowledgeRead(context) && input.baseVersionId === undefined) {
+      throw new Error('Use the current publishedVersionId as baseVersionId for this email review amendment.')
+    }
+    const opened = await openReadablePage(context, existingPage.id, access)
+    if ('refused' in opened) throw new Error(opened.refused)
+    if (input.baseVersionId !== undefined) {
+      if (input.baseVersionId !== existingPage.publishedVersionId || existingPage.kind !== 'document') {
+        throw new Error('Read this page’s current published version before amending it.')
+      }
+      const base = await loadReadableVersion(context, opened, input.baseVersionId)
+      if ('refused' in base) throw new Error(base.refused)
+      recordKnowledgeVersionRead(context, base, opened.space.id)
+      amendmentCaption = knowledgeVersionCaption(base.body)
+    } else {
+      if (!(await canReadPageVersions(context, existingPage, disclosureViewer))) {
+        throw new Error('You do not have access to this knowledge page.')
+      }
+      await recordPageVersionRead(context, existingPage)
+    }
   }
-  if (existingPage) recordPageVersionRead(context, existingPage)
 
   if (existingPage) {
-    const updated = await provider.updatePage(existingPage.id, {
+    // Writing the whole page, in the room while the version is saved.
+    const updated = await writingInPage(context, existingPage, null, () => provider.updatePage(existingPage.id, {
       organizationId,
       authorId: author.authorId,
       authorType: author.authorType,
       body: input.body,
+      ...(input.baseVersionId !== undefined ? { baseVersionId: input.baseVersionId } : {}),
       ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.labels !== undefined ? { labels: input.labels } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.changeComment !== undefined ? { changeComment: input.changeComment } : {}),
-    })
+    }))
     if (!updated || !updated.latestVersion) {
       throw new Error(`Knowledge page not found: ${existingPage.id}`)
     }
     return {
       inputSummary: `pageId=${existingPage.id}`,
       outputPreview:
-        `Added draft version ${updated.latestVersion.versionNumber} to page "${updated.title}" ` +
-        `(pageId=${updated.id}). Call kb_publish_request when it is ready for review.`,
+        (input.baseVersionId !== undefined
+          ? `Added a draft amendment to page "${amendmentCaption}" (pageId=${updated.id}, `
+            + `versionId=${updated.latestVersion.id}). `
+          : `Added draft version ${updated.latestVersion.versionNumber} to page "${updated.title}" `
+            + `(pageId=${updated.id}). `)
+        + 'Call kb_publish_request when it is ready for review.',
       toolName: 'kb_draft_write',
     }
   }
@@ -209,7 +246,7 @@ export const runKbFileTool = async (
   if (!(await canReadPageVersions(context, page, disclosureViewer))) {
     throw new Error('You do not have access to this knowledge page.')
   }
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   // An agent keeps its authorship limits even when it is delegated to a person
   // for space access. `principal` deliberately becomes that person in a PA or
@@ -291,11 +328,12 @@ const DEFAULT_PUBLISH_REASON = 'Agent-authored draft ready for review.'
 
 export const runKbPublishRequestTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { pageId: string; reason?: string },
+  input: { pageId: string; reason?: string; publishedOnly?: boolean },
 ): Promise<ToolExecutionResult> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createWorkerKnowledgeProvider(context)
-  const { disclosureViewer, viewer } = await resolveKnowledgeAccessViewers(context)
+  const access = await resolveKnowledgeAccessViewers(context)
+  const { disclosureViewer, viewer } = access
 
   const page = await provider.getPage(organizationId, input.pageId)
   if (!page) {
@@ -310,11 +348,6 @@ export const runKbPublishRequestTool = async (
   if (!canWriteSpace(space, viewer)) {
     throw new Error('You do not have write access to this knowledge space.')
   }
-  if (!(await canReadPageVersions(context, page, disclosureViewer))) {
-    throw new Error('You do not have access to this knowledge page.')
-  }
-  recordPageVersionRead(context, page)
-
   if (
     page.status !== 'draft'
     || page.latestVersion?.authorType !== 'agent'
@@ -322,12 +355,29 @@ export const runKbPublishRequestTool = async (
   ) {
     throw new Error('Only agent-authored drafts can be submitted for publication with this tool.')
   }
+  const readable = await openReadablePage(context, page.id, access)
+  if ('refused' in readable) throw new Error(readable.refused)
+  const draft = await loadReadableVersion(context, readable, page.latestVersion.id)
+  if ('refused' in draft) throw new Error(draft.refused)
+  const metadataReadable = !publishedOnlyKnowledgeRead(context, input.publishedOnly)
+    && await canReadPageVersions(context, page, disclosureViewer)
+  if (metadataReadable) await recordPageVersionRead(context, page)
+  else recordKnowledgeVersionRead(context, draft, page.spaceId)
 
-  // Approval reasons and the title copied into its context are durable output
-  // outside the version reader. Keep private-derived drafts there until the
-  // exact-content authorization route exists.
-  if (context.consumedSources?.privateConversationSources().length) {
-    throw new Error('Private conversation-derived drafts cannot be submitted for publication yet.')
+  // Review stays on the version-gated document surface. Never copy private
+  // titles/reasons into broader approval records or treat publishing as release.
+  if (!metadataReadable || context.consumedSources?.privateConversationSources().length) {
+    const link = formatNessieResourceLink({
+      kind: 'document', id: page.id,
+      name: metadataReadable ? page.title : knowledgeVersionCaption(draft.body) || page.id, spaceId: page.spaceId,
+    })
+    return {
+      inputSummary: `pageId=${page.id} versionId=${page.latestVersion.id}`,
+      outputPreview: `Your draft is ready for human review: ${link} (versionId=${page.latestVersion.id}). `
+        + 'A person with current access to every source can review and publish it there. '
+        + 'Publishing retains its source restrictions; it does not authorize sharing private conversation content.',
+      toolName: 'kb_publish_request',
+    }
   }
 
   const versionId = page.latestVersion.id
@@ -339,16 +389,14 @@ export const runKbPublishRequestTool = async (
   // not one version's slice of it — two different versions may race, and both
   // must see the same count.
   const opened = await createApprovalRequestOnce(context.prisma, {
-    action: APPROVAL_ACTIONS.knowledgePagePublish,
+    action: APPROVAL_ACTIONS.knowledgePagePublishV2,
     actorContext: context.actorContext,
     channelId: context.channel.id,
-    context: { pageId: page.id, versionId, spaceId: page.spaceId, title: page.title },
+    ...reviewedKnowledgePublication(page, versionId),
     // A person may take days to review a draft and nobody is suspended on the
     // answer — the same week a paired credential's request gets.
     expiresInMs: APPROVAL_EXPIRY_UNATTENDED_MS,
     lockKey: `kb-publish:${organizationId}:${context.agentId}`,
-    matches: (pending) =>
-      pending.context?.['pageId'] === page.id && pending.context?.['versionId'] === versionId,
     // Scoped to the page being decided, not to whatever the session claim
     // happens to carry.
     projectId: page.projectId,
@@ -372,6 +420,7 @@ export const runKbPublishRequestTool = async (
   // that expires.
   await openApprovalCard(context, {
     agentId: context.agentId,
+    teamId: resolveRunTeamId(context),
     // No pinned approver and no required role: anyone who can read this
     // conversation may answer, which is exactly what the in-channel card is.
     approverUserIds: [],

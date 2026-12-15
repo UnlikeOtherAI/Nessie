@@ -12,6 +12,9 @@ import {
 export type UoaTeamDirectoryEntry = {
   organizationId: string
   teamId: string
+  role?: 'owner' | 'admin'
+  orgSlug?: string
+  teamSlug?: string
   avatarImageUrl?: string
   label: string
   orgName?: string
@@ -131,7 +134,7 @@ const parseTeamDirectoryEntries = (
    */
   const teams = org.team_directory
   if (!Array.isArray(teams)) return []
-  return teams.flatMap((team) => {
+  return teams.flatMap<UoaTeamDirectoryEntry>((team) => {
     if (!team || typeof team !== 'object' || Array.isArray(team)) return []
     const entry = team as Record<string, unknown>
     const organizationId = trimString(entry.orgId)
@@ -145,13 +148,17 @@ const parseTeamDirectoryEntries = (
     // product's own domain and 404s silently for the rest.
     const teamSlug = trimString(entry.slug)
     const orgSlug = trimString(entry.orgSlug)
-    const avatarImageUrl = parseAvatarImageUrl(entry.avatarImageUrl, baseUrl)
     if (!organizationId || !teamId || !label) return []
+    // Older directory responses omit the image. The public team URL also serves UOA's generated artwork.
+    const avatarImageUrl = parseAvatarImageUrl(
+      entry.avatarImageUrl ?? `/teams/${encodeURIComponent(teamId)}/avatar`, baseUrl,
+    )
     return [{
       organizationId,
       teamId,
       ...(avatarImageUrl ? { avatarImageUrl } : {}),
       label,
+      ...(entry.role === 'owner' || entry.role === 'admin' ? { role: entry.role } : {}),
       ...(orgName ? { orgName } : {}),
       ...(teamSlug ? { teamSlug } : {}),
       ...(orgSlug ? { orgSlug } : {}),

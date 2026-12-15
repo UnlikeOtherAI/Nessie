@@ -1,17 +1,20 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 
-import { seedDefaultBoard } from '@nessie/team-admin'
+import {
+  createTeamEnvironmentInTransaction,
+} from '@nessie/team-admin'
 import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
 } from './identity-display.js'
-import type { UoaTeamDirectoryEntry } from './uoa-team-directory.js'
 import {
   NO_UOA_ROLE_CLAIMS,
+  requireUoaRoleClaims,
   resolveUoaRoleClaims,
   type UoaRoleClaims,
 } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
+import { applyProvisionedTeamInterface } from './provisioned-team-interface.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
 
@@ -22,63 +25,9 @@ export class TeamExternalBindingConflictError extends Error {
   }
 }
 
-// A birth-time placeholder name: the UOA access token carries team ids
-// only, so it is healed from UOA's verified team directory by
-// `syncExternalTeamNames` (at login and token refresh), mirroring
-// org-name healing. `Team.name`/`Project.name` for a UOA-bound team are
-// non-authoritative mirrors of UOA's label.
-const teamDisplayName = (externalTeamId: string): string =>
-  `Team ${externalTeamId.slice(0, 8)}`
-
-/**
- * Mirror UOA's team labels onto the local Team rows and their owning
- * Projects. `Team.name`/`Project.name` for a UOA-bound team are
- * non-authoritative display data (the same doctrine as `Organization.name`),
- * so this runs best-effort beside `syncExternalOrganizationNames` wherever
- * the verified team directory arrives, and only rewrites rows whose
- * stored name differs. An entry with a blank label never blanks a real name.
- */
-export const syncExternalTeamNames = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  directory: UoaTeamDirectoryEntry[] | undefined,
-): Promise<void> => {
-  if (!directory) return
-  const labelByExternalTeamId = new Map<string, string>()
-  for (const entry of directory) {
-    const label = entry.label?.trim()
-    if (label) labelByExternalTeamId.set(entry.teamId, label)
-  }
-  for (const [externalTeamId, label] of labelByExternalTeamId) {
-    await mirrorExternalTeamName(prisma, externalTeamId, label)
-  }
-}
-
-/**
- * Write one UOA team label onto the local rows that mirror it: the Team
- * and the Project fabricated to hold it, which `createTeamEnvironment`
- * names identically (`docs/standards/team-model.md`). Shared with the
- * rename relay so a rename lands on exactly the rows the next directory sync
- * would heal — a rename that touched only the Team would be half-reverted the
- * moment either row was read for a label.
- */
-export const mirrorExternalTeamName = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  externalTeamId: string,
-  label: string,
-): Promise<void> => {
-  await prisma.team.updateMany({
-    where: { externalTeamId, name: { not: label } },
-    data: { name: label },
-  })
-  await prisma.project.updateMany({
-    where: { teams: { some: { externalTeamId } }, name: { not: label } },
-    data: { name: label },
-  })
-}
-
 // The environment a login resolves to: the project/team plus its #general
 // channel, the role the joining user should get in that team, and the verified
-// UOA claims that are re-projected onto the memberships on every login.
+// UOA claims used transiently for admission.
 export type TeamTarget = {
   projectId: string
   teamId: string
@@ -120,36 +69,15 @@ export const lockExternalTeam = async (
 }
 
 // Create the project + team + #general channel for a brand-new team inside
-// the shared org, bound to the UOA team id. The first person in owns it.
+// its exact bound organization. No local role is inferred from creation order.
 const createTeamEnvironment = async (
   transaction: Prisma.TransactionClient,
   input: { organizationId: string; externalTeamId: string; externalOrgId: string | null },
-): Promise<{ projectId: string; teamId: string; channelId: string }> => {
-  const name = teamDisplayName(input.externalTeamId)
-  const project = await transaction.project.create({
-    data: { name, organizationId: input.organizationId },
+): Promise<{ projectId: string; teamId: string; channelId: string }> =>
+  createTeamEnvironmentInTransaction(transaction, {
+    ...input,
+    name: null,
   })
-  await seedDefaultBoard(transaction, project)
-  const team = await transaction.team.create({
-    data: {
-      name,
-      projectId: project.id,
-      externalTeamId: input.externalTeamId,
-      externalOrgId: input.externalOrgId,
-    },
-  })
-  const channel = await transaction.channel.create({
-    data: {
-      label: 'general',
-      slug: 'general',
-      organizationId: input.organizationId,
-      projectId: project.id,
-      teamId: team.id,
-      visibility: 'public',
-    },
-  })
-  return { projectId: project.id, teamId: team.id, channelId: channel.id }
-}
 
 // The target branch itself: join the existing bound team (validating the
 // binding against this organization and selection), or provision a fresh
@@ -159,9 +87,13 @@ export const materializeTeamTargetInTransaction = async (
   organizationId: string,
   externalTeamId: string,
   team: ExternalAuthTeam | undefined,
+  // The UOA subject of the person entering: when they created this
+  // organisation in the product, the interface they chose is applied to the
+  // team born here (provisioned-team-interface.ts).
+  enteringUoaSub?: string,
 ): Promise<TeamTarget> => {
   const externalOrgId = resolveExternalTeamSelection(team).organizationId
-  const claims = resolveUoaRoleClaims(team, externalTeamId)
+  const claims = requireUoaRoleClaims(resolveUoaRoleClaims(team, externalTeamId))
   const existing = await tx.team.findUnique({
     where: { externalTeamId: externalTeamId },
     select: {
@@ -185,7 +117,7 @@ export const materializeTeamTargetInTransaction = async (
       projectId: existing.projectId,
       teamId: existing.id,
       channelId: await publicChannelId(tx, existing.id),
-      teamRole: claims.teamRole ?? 'member',
+      teamRole: claims.teamRole,
       claims,
     }
   }
@@ -195,13 +127,14 @@ export const materializeTeamTargetInTransaction = async (
     externalTeamId,
     externalOrgId,
   })
+  await applyProvisionedTeamInterface(tx, {
+    teamId: created.teamId, externalOrgId, externalTeamId, uoaSub: enteringUoaSub,
+  })
   return {
     projectId: created.projectId,
     teamId: created.teamId,
     channelId: created.channelId,
-    // The first person to materialize a team owns its team — but only
-    // when UOA sent no role for it. A verified claim is the authority.
-    teamRole: claims.teamRole ?? 'owner',
+    teamRole: claims.teamRole,
     claims,
   }
 }

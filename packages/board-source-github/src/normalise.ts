@@ -1,3 +1,4 @@
+import { githubIssueState, GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 import {
   type NormalisedAttachment,
   type NormalisedComment,
@@ -38,33 +39,7 @@ export type GitHubIssue = {
   pull_request?: unknown
 }
 
-/**
- * GitHub's state vocabulary is `open` / `closed`, with a reason. There is no
- * in-progress and no review — those only exist on a Projects v2 board or as a
- * label somebody binds, which is why an Issues container maps to two states and
- * not four.
- */
-export const githubIssueState = (issue: GitHubIssue): {
-  id: string
-  name: string
-  category: 'todo' | 'done' | 'archived'
-} => {
-  if (issue.state === 'open') return { id: 'open', name: 'Open', category: 'todo' }
-  if (issue.state_reason === 'not_planned') {
-    return { id: 'closed:not_planned', name: 'Closed as not planned', category: 'archived' }
-  }
-  return { id: 'closed:completed', name: 'Closed', category: 'done' }
-}
-
-export const GITHUB_ISSUE_STATES = [
-  { id: 'open', name: 'Open', suggestedCategory: 'todo' as const },
-  { id: 'closed:completed', name: 'Closed', suggestedCategory: 'done' as const },
-  {
-    id: 'closed:not_planned',
-    name: 'Closed as not planned',
-    suggestedCategory: 'archived' as const,
-  },
-]
+export { githubIssueState, GITHUB_ISSUE_STATES } from './issue-workflow.js'
 
 const HEX_COLOUR = /^[0-9a-f]{6}$/
 
@@ -199,6 +174,7 @@ export const normaliseGitHubIssue = (
   ])
   return {
     ...normaliseGitHubIssueFields(issue),
+    normalizationVersion: GITHUB_REPOSITORY_IMPORT_VERSION,
     ...(comments ? { comments } : {}),
     attachments,
   }
@@ -241,7 +217,7 @@ const normaliseGitHubIssueFields = (issue: GitHubIssue): NormalisedItem => {
     fields: { labels: labels.map((label) => label.id) },
     createdAt: issue.created_at,
     updatedAt: issue.updated_at,
-    archived: state.category === 'archived',
+    archived: false,
   }
 }
 

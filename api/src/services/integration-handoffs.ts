@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -17,7 +18,7 @@ import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { enqueueRunExecution } from '@nessie/db'
 import { publishMessageNew } from './message-delivery.js'
 import { mapMessageRecord } from './message-read-model.js'
-import { createSystemAuthoredMessage } from '@nessie/team-admin'
+import { createSystemAuthoredMessage, recordManualStartDelivery } from '@nessie/team-admin'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
 type UserActorContext = AuthorizedActionContext & {
@@ -76,6 +77,7 @@ export const createPersonalAssistantIntegrationHandoff = async (
 
   await (deps.ensureBootstrap ?? ensurePersonalAssistantBootstrap)(deps.prisma, {
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   const paState = await deps.loadPersonalAssistantState(actorContext)
@@ -119,6 +121,9 @@ export const createPersonalAssistantIntegrationHandoff = async (
     // A product handoff prompt is server-authored and never carries files.
     const messageRecord = mapMessageRecord(message, 0)
 
+    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
+      kind: 'integration_handoff', subjectId: threadState.id, actionKey: message.id,
+    })
     await input.beforeEnqueue?.(tx, {
       channelId: channelState.id,
       messageId: message.id,
@@ -134,6 +139,7 @@ export const createPersonalAssistantIntegrationHandoff = async (
         // `integrationLaunch` metadata to reject cancel with a research_cancel
         // hint (see api/src/services/runs.ts).
         triggerMessageId: message.id,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
       select: { agentId: true, id: true, threadId: true },
     })

@@ -11,6 +11,7 @@ import type {
 import { SourceHttpError, itemFingerprint } from '@nessie/board-sources'
 
 import { buildRepositoryHookBody, createGitHubAdapter } from '../src/adapter.js'
+import { GITHUB_COMMENT_PAGE_SIZE } from '../src/lanes.js'
 import type { GitHubTransport } from '../src/http.js'
 import {
   type GitHubComment,
@@ -161,7 +162,8 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
     }),
   ])
   const adapter = adapterWith(transport)
-  const first = await adapter.fetchPage(ctx, repo, { phase: 'initial' }, { syncWindowDays: 30 })
+  const first = await adapter.fetchPage(ctx, repo,
+    { phase: 'initial', githubRepositoryImportVersion: 3 }, { syncWindowDays: 30 })
   assert.equal(first.hasMore, true)
   assert.equal(first.checkpoint.lane, 'comments')
   assert.equal(first.checkpoint.commentsSince, '1970-01-01T00:00:00.000Z')
@@ -170,6 +172,7 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
   assert.deepEqual(second.comments?.map((c) => [c.externalId, c.issueExternalId]), [['901', 'I_node17']])
   assert.equal(second.hasMore, false)
   assert.equal(second.checkpoint.lane, 'items')
+  assert.equal(second.checkpoint.githubRepositoryImportVersion, 3)
   // The clock advances past every row read, less a minute of overlap.
   assert.equal(second.checkpoint.commentsSince, '2026-09-04T23:59:00.000Z')
   const laneUrl = new URL(calls[1]?.input.url as string)
@@ -180,18 +183,22 @@ test('the issues lane hands over to the comment lane, which resolves issue numbe
 })
 
 test('a full comment page keeps the lane open on the next page number', async () => {
-  const page = Array.from({ length: 50 }, (_, i) => comment({ id: 1000 + i }))
+  const page = Array.from({ length: GITHUB_COMMENT_PAGE_SIZE }, (_, i) => comment({ id: 1000 + i }))
   const { transport } = recorded([
     () => page,
     () => ({ data: { repository: { i17: { __typename: 'Issue', id: 'I_node17' } } } }),
   ])
-  const checkpoint: SyncCheckpoint = { phase: 'incremental', lane: 'comments', commentsSince: '2026-09-01T00:00:00.000Z' }
+  const checkpoint: SyncCheckpoint = {
+    phase: 'incremental', lane: 'comments', commentsSince: '2026-09-01T00:00:00.000Z',
+    githubRepositoryImportVersion: 3,
+  }
   const next = await adapterWith(transport).fetchPage(ctx, repo, checkpoint, { syncWindowDays: 30 })
   assert.equal(next.hasMore, true)
   assert.equal(next.checkpoint.lane, 'comments')
   assert.equal(next.checkpoint.commentsCursor, '2')
+  assert.equal(next.checkpoint.githubRepositoryImportVersion, 3)
   assert.equal(next.checkpoint.commentsSince, '2026-09-01T00:00:00.000Z')
-  assert.equal(next.comments?.length, 50)
+  assert.equal(next.comments?.length, GITHUB_COMMENT_PAGE_SIZE)
 })
 
 test('the webhook path re-reads an issue with its comments', async () => {

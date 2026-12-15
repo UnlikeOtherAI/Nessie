@@ -1,3 +1,5 @@
+import { AgentPortraitCardRequestSchema, parseAgentId, parseOrganizationId, parseUserId } from '@nessie/schemas'
+import { agentRealtimeScopes } from '@nessie/db'
 import { forgetMessageThoughts } from "@nessie/memory";
 import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
 
@@ -58,6 +60,25 @@ export const announceAgentCardResponse = async (
   },
 ): Promise<void> => {
   const { actorContext, card } = input;
+  const portrait = AgentPortraitCardRequestSchema.safeParse(card.portraitRequest).data
+  if (portrait && input.actionKey === 'default') {
+    await afterCommit('avatar reset publish', card.id, async () => deps.realtimeHub.publishWs(
+      portrait.personal ? [{
+        kind: 'user', organizationId: parseOrganizationId(card.organizationId), userId: parseUserId(input.userId),
+      }] : await agentRealtimeScopes(deps.prisma, {
+        agentId: portrait.targetAgentId, organizationId: card.organizationId,
+      }),
+      { event: 'agent.updated', data: { agentId: parseAgentId(portrait.targetAgentId) } },
+    ))
+  }
+  if (card.modelReplacement) {
+    await afterCommit("agent.updated publish", card.id, async () => deps.realtimeHub.publishWs(
+      await agentRealtimeScopes(deps.prisma, {
+        agentId: card.agentId, organizationId: actorContext.tenant.organizationId,
+      }),
+      { event: 'agent.updated', data: { agentId: parseAgentId(card.agentId) } },
+    ));
+  }
   // `emitAuditEvent` already swallows its own failure; it is the audit trail,
   // so it runs first and is never skipped by a failed publish.
   await emitAuditEvent(deps.prisma, {
@@ -81,7 +102,7 @@ export const announceAgentCardResponse = async (
       channelId: card.channelId,
       organizationId: card.organizationId,
       systemChannelType: card.channel.systemChannelType,
-      visibility: card.channel.visibility,
+      visibility: card.clientsQuestionCard ? 'private' : card.channel.visibility,
     });
   });
   const publish = (step: string, action: (built: NonNullable<typeof scopes>) => Promise<unknown>) =>
@@ -148,7 +169,7 @@ export const announceAgentCardResponse = async (
           id: card.channelId,
           organizationId: card.organizationId,
           systemChannelType: card.channel.systemChannelType,
-          visibility: card.channel.visibility,
+          visibility: card.clientsQuestionCard ? 'private' : card.channel.visibility,
         },
         message: {
           content: input.content,

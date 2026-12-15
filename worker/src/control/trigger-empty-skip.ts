@@ -76,6 +76,8 @@ export const recordEmptyFireSkip = async (
   prisma: Pick<PrismaClient, 'agentTriggerDelivery'>,
   input: {
     dedupeKey: string
+    launchRevision: string
+    visibilityRevision: string | null
     payload: Prisma.InputJsonValue
     source: string
     triggerId: string
@@ -86,6 +88,8 @@ export const recordEmptyFireSkip = async (
       data: {
         triggerId: input.triggerId,
         dedupeKey: input.dedupeKey,
+        launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision,
         payload: input.payload,
         source: input.source,
         status: 'skipped',

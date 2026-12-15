@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Dezvoltați-vă echipa cu angajați AI",
+    "homeDescription": "Nessie oferă echipei dvs. angajați AI care lucrează în același chat cu oamenii dvs. Găsesc clienți noi, construiesc software pe propriile computere, vă conduc marketingul prin browsere proprii și răspund clienților pe baza documentelor dvs. O alternativă europeană la Slack; clienții business o pot rula și pe propria infrastructură, cu sprijinul nostru. Instalați Nessie Computer pentru a vă conecta propriul computer.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Principal",
+    "team": {
+      "label": "Echipa",
+      "items": {
+        "employees": {
+          "label": "Angajați AI",
+          "summary": "Urmăriți-i cum cercetează, răspund și vă raportează."
+        },
+        "teamwork": {
+          "label": "Lucrul în echipă",
+          "summary": "O echipă de agenți care lucrează așa cum lucrează o echipă."
+        },
+        "people": {
+          "label": "Oamenii dvs.",
+          "summary": "Mai mult timp pentru clienți, concentrare și muncă creativă."
+        },
+        "control": {
+          "label": "Control",
+          "summary": "O echipă mai mare. Control deplin."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Soluții",
+      "areas": {
+        "sales": {
+          "label": "Vânzări",
+          "summary": "Noi găsim comenzile. Vânzătorii dvs. încheie contractul."
+        },
+        "development": {
+          "label": "Dezvoltare",
+          "summary": "Tichete scrise și realizate pe propriile computere."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenți cu browser lucrează în conturile dvs."
+        },
+        "communication": {
+          "label": "Comunicare",
+          "summary": "Chatul echipei, în care lucrează și agenții dvs."
+        },
+        "support": {
+          "label": "Asistență",
+          "summary": "Răspunsuri din documentele dvs., pe orice canal."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Câștigarea de comenzi noi",
+          "summary": "Urmărim fiecare licitație și fiecare cumpărător din piața dvs.; vânzătorii dvs. primesc întâlniri programate."
+        },
+        "sales": {
+          "label": "Departamentul de vânzări"
+        },
+        "crm": {
+          "label": "CRM și canale de comunicare cu clienții"
+        },
+        "teamFinance": {
+          "label": "Finanțele echipei"
+        },
+        "development": {
+          "label": "Dezvoltare software"
+        },
+        "projectManagement": {
+          "label": "Managementul proiectelor"
+        },
+        "localAi": {
+          "label": "Modele AI proprii"
+        },
+        "marketing": {
+          "label": "Rețele sociale și campanii"
+        },
+        "browsers": {
+          "label": "Agenți cu browsere"
+        },
+        "communication": {
+          "label": "Chatul echipei"
+        },
+        "agents": {
+          "label": "Agenți AI"
+        },
+        "support": {
+          "label": "Asistență clienți"
+        },
+        "sharedDocuments": {
+          "label": "Documente partajate"
+        },
+        "employees": {
+          "label": "Angajați digitali"
+        },
+        "industries": {
+          "label": "Industrii",
+          "summary": "Camere de evadare, restaurante, arhitecți, constructori, berării și multe altele."
+        }
+      }
+    },
+    "pricing": "Prețuri",
+    "docs": "Documentație",
+    "why": "De ce Nessie",
+    "download": "Descărcare"
+  },
+  "header": {
+    "search": "Caută",
+    "menu": "Meniu",
+    "signIn": "Autentificare",
+    "account": "Contul meu"
+  },
+  "language": {
+    "button": "Limbă: {{language}}",
+    "search": "Caută limbi",
+    "list": "Limbi",
+    "noMatch": "Nicio limbă nu corespunde căutării."
+  },
+  "cookie": {
+    "label": "Consimțământ pentru cookie-uri",
+    "text": "Folosim cookie-uri esențiale pentru a rula acest site. Cu acordul dvs., folosim și cookie-uri de analiză, ca să aflăm ce pagini ajută oamenii.",
+    "policy": "Politica privind cookie-urile",
+    "essential": "<strong>Esențiale</strong> Necesare pentru autentificare și securitate. Întotdeauna active.",
+    "analytics": "<strong>Analiză</strong> Ne ajută să înțelegem ce pagini sunt utile.",
+    "save": "Salvați alegerile",
+    "preferences": "Preferințe",
+    "reject": "Refuzați cele neesențiale",
+    "accept": "Acceptați tot"
+  },
+  "footer": {
+    "product": {
+      "title": "Produs",
+      "employees": "Angajați AI",
+      "teamwork": "Lucrul în echipă",
+      "people": "Oamenii dvs.",
+      "control": "Control",
+      "pricing": "Prețuri",
+      "download": "Descărcare"
+    },
+    "solutions": {
+      "title": "Soluții",
+      "sales": "Departamentul de vânzări",
+      "crm": "CRM și canale de comunicare cu clienții",
+      "teamFinance": "Finanțele echipei",
+      "development": "Dezvoltare software",
+      "projectManagement": "Managementul proiectelor",
+      "localAi": "Modele AI proprii",
+      "marketing": "Rețele sociale și campanii",
+      "browsers": "Agenți cu browsere",
+      "communication": "Chatul echipei",
+      "agents": "Agenți AI",
+      "support": "Asistență clienți",
+      "sharedDocuments": "Documente partajate",
+      "employees": "Angajați digitali",
+      "industries": "Industrii"
+    },
+    "documentation": {
+      "title": "Documentație"
+    },
+    "why": {
+      "title": "De ce Nessie",
+      "eu": "Realizat în UE și rezidența datelor",
+      "contact": "Contact"
+    },
+    "privacy": "Confidențialitate",
+    "terms": "Termeni",
+    "cookiePreferences": "Preferințele pentru cookie-uri",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Configurarea agentului de site",
+      "title": "Site Agent Toolbox",
+      "summary": "Cum se instalează un angajat digital: originea, scriptul, ce are voie să facă și cine plătește utilizarea AI."
+    },
+    "eu": {
+      "navLabel": "Realizat în UE și rezidența datelor",
+      "title": "Realizat în UE și locul unde se află datele dvs.",
+      "summary": "Unde este construit Nessie, unde se află datele dvs. și ce controlează o implementare enterprise."
+    },
+    "contact": {
+      "navLabel": "Contact",
+      "title": "Contactați-ne",
+      "summary": "Întrebați-ne orice despre Nessie, de la o primă privire până la folosirea lui în toată compania."
+    },
+    "terms": {
+      "navLabel": "Termeni",
+      "title": "Termeni și condiții",
+      "summary": "Termenii pe care îi acceptați când folosiți Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Confidențialitate",
+      "title": "Politica de confidențialitate",
+      "summary": "Ce date personale prelucrează Nessie, de ce, și ce ne puteți cere să facem cu ele."
+    }
+  },
+  "legal": {
+    "translationNotice": "Această pagină este o traducere, oferită ca s-o puteți citi în limba dvs. Dacă diferă de versiunea în engleză, se aplică versiunea în engleză."
+  },
+  "notFound": {
+    "title": "Pagina aceasta nu este aici.",
+    "lede": "Adresa s-ar putea să fi fost schimbată sau s-ar putea să nu fi existat niciodată. Iată paginile care există.",
+    "home": "Pagina de pornire"
+  }
+}

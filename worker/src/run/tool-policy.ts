@@ -1,4 +1,4 @@
-import { AGENT_HANDOFF_TOOL_ID, type BuiltinToolDefinition } from '@nessie/runtime'
+import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, AGENT_HANDOFF_TOOL_ID, explicitGrantKey, type BuiltinToolDefinition } from '@nessie/runtime'
 import { isPersonalAssistantToolEligible } from '@nessie/schemas'
 
 type ToolPolicy = Record<string, boolean>
@@ -28,14 +28,20 @@ type ResolvedToolSet = {
 // run is the safe default until a request is elevated through the existing
 // approval path. Memory recall itself is separately destination-contained.
 export const PA_PRESENCE_PRIVATE_READ_TOOL_IDS = new Set([
+  'agent_conversation_start', 'agent_conversations_list', 'agent_conversation_send',
+  'agent_communications_list', 'agent_communication_read',
   'attachment_list',
   'attachment_read',
   'authored_message_search',
   'history_lookup',
   'kb_comments_list',
   'kb_list',
+  'kb_page_activity',
   'kb_page_diff',
+  'kb_page_presence',
   'kb_page_read',
+  'kb_page_versions',
+  'kb_workbook_read',
   'kb_search',
   'message_history',
   'message_search',
@@ -63,7 +69,7 @@ const isWithheldFromPersonalAssistantPresence = (
 ): boolean =>
   tool.personalAssistantOnly === true
   || PA_PRESENCE_PRIVATE_READ_TOOL_IDS.has(tool.id)
-  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[tool.id] !== true)
+  || (tool.requiresExplicitGrant === true && agentToolPolicy?.[explicitGrantKey(tool.id)] !== true)
 
 export type ToolDenialReason =
   | 'agent_policy_denied'
@@ -81,7 +87,8 @@ export type ToolDenialReason =
  * cancellation and shared spend envelope, rather than by an ancestry ban.
  */
 const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set([
-  'agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID,
+  'agent_specialist_delegate', 'agent_specialist_hire', AGENT_HANDOFF_TOOL_ID,
+  'create_goal', 'get_goal', 'update_goal',
   'outcome_job_start', 'outcome_job_open', 'outcome_job_design', 'outcome_job_propose', 'outcome_job_present',
   'outcome_job_approve', 'outcome_job_artifact', 'outcome_job_access_block',
   'outcome_job_save_team', 'outcome_job_finish', 'outcome_job_stop',
@@ -149,6 +156,8 @@ export const authorizeToolCall = (
   options: ToolAuthorizationOptions = {},
 ): ToolAuthorizationDecision => {
   const definition = allToolDefinitions.find((tool) => tool.id === toolId)
+  // Intrinsic product feedback, independent of registry switches or agent grants.
+  if (definition && toolId === 'system_tool_feedback') return { allowed: true }
   if (!definition) {
     return { allowed: false, reason: 'unknown_tool' }
   }
@@ -169,7 +178,8 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'shared_agent_only' }
   }
 
-  if (!personalAssistantHolds && hasPolicyDeny(agentToolPolicy, toolId)) {
+  const intrinsicSchedule = ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(toolId)
+  if (!personalAssistantHolds && !intrinsicSchedule && hasPolicyDeny(agentToolPolicy, toolId)) {
     return { allowed: false, reason: 'agent_policy_denied' }
   }
 
@@ -227,7 +237,7 @@ export const authorizeToolCall = (
   if (
     definition.requiresExplicitGrant
     && !personalAssistantHolds
-    && agentToolPolicy?.[toolId] !== true
+    && agentToolPolicy?.[explicitGrantKey(toolId)] !== true
     && !operatorAdmitted
   ) {
     return { allowed: false, reason: 'tool_not_granted' }
@@ -241,7 +251,7 @@ export const authorizeToolCall = (
     return { allowed: false, reason: 'global_agent_handoff_denied' }
   }
 
-  if (!enabledToolIds.has(toolId)) {
+  if (!intrinsicSchedule && !enabledToolIds.has(toolId)) {
     return { allowed: false, reason: 'tool_not_granted' }
   }
 

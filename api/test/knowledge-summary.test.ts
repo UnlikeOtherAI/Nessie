@@ -174,7 +174,7 @@ test('synthesizeSummary returns null when both attempts fail', async () => {
   assert.equal(result, null)
 })
 
-// ─── route: POST /api/knowledge-base/search-summary ─────────────────────────
+// ─── route: POST /api/v1/knowledge/search-summary ─────────────────────────
 
 const makeProvider = (overrides: Partial<KnowledgeProvider> = {}): KnowledgeProvider =>
   ({
@@ -200,6 +200,7 @@ const makeProvider = (overrides: Partial<KnowledgeProvider> = {}): KnowledgeProv
     getPage: async () => null,
     getSpace: async () => null,
     listPages: async () => [],
+    listPageSummaries: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
     listVersions: async () => [],
@@ -218,6 +219,8 @@ const makeApp = (
   sharedModelClient: ModelClient | null = fakeModelClient(async () => ({ answer: 'unused', citations: [] })),
 ) => {
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow('allow')],
     auditLog: { create: async () => {} },
     projectMember: { findMany: async () => [{ projectId }] },
@@ -254,7 +257,7 @@ test('search-summary short-circuits on no hits without calling the model', async
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 
@@ -276,7 +279,7 @@ test('search-summary returns 503 MODEL_UNAVAILABLE when there is no shared model
 
   const response = await app.inject({
     method: 'POST',
-    url: '/api/knowledge-base/search-summary',
+    url: '/api/v1/knowledge/search-summary',
     payload: { query: 'anything' },
   })
 

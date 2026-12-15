@@ -30,7 +30,7 @@ export {
  *
  * The PA acts as its owner, so every operation here re-derives the acting
  * user's rights from the database via the same `@nessie/mcp-manage` helpers
- * the `/api/mcp/*` routes use: members self-serve at their own user scope,
+ * the `/api/v1/integrations/mcp/*` routes use: members self-serve at their own user scope,
  * owners/admins can additionally install at the shared scopes ("make this
  * available to the whole team/org"). Credentials enter through the masked
  * card or Settings form, never a model tool argument.
@@ -38,8 +38,10 @@ export {
 
 const formatLibraryEntry = (entry: McpLibraryEntry): string =>
   [
-    `- ${entry.label} (${entry.name}) [${entry.source}]`,
+    `- ${entry.label} (${entry.name}) [${entry.source}] catalogEntryId=${entry.catalogEntryId ?? 'custom'}`,
     `  url=${entry.url} transport=${entry.transport} | ${describeAuth(entry.authMethod, entry.authHint)}`,
+    `  Current Nessie approval: ${entry.nessieApproved === true ? 'yes' : 'no'}; `
+      + `made by Nessie: ${entry.madeByNessie === true ? 'yes' : 'no'}`,
     entry.description ? `  ${truncate(entry.description, 160)}` : null,
   ]
     .filter((line): line is string => line !== null)
@@ -72,7 +74,7 @@ const formatInstanceLine = (
     && !instance.credentialRef
     && instance.lifecycleState !== 'active'
   return [
-    `- ${catalogLabel} | scope=${instance.scopeType} | state=${instance.lifecycleState}`
+    `- ${catalogLabel}${instance.accountLabel ? ` (${instance.accountLabel})` : ''} | scope=${instance.scopeType} | state=${instance.lifecycleState}`
     + ` | tools=${discoveredToolCount(instance)} | instanceId=${instance.id}`,
     needsCredential ? `  ${authMethod === 'oauth2'
       ? 'Use connector_authorize for provider consent.'
@@ -168,7 +170,7 @@ export const runConnectorLibrarySearchTool = async (
     ].join('\n'),
   )
 
-  const { entries, registryError } = await searchMcpLibrary(query)
+  const { entries, registryError } = await searchMcpLibrary(context.prisma, ctx.actorContext, query)
   const libraryLines = entries.slice(0, 10).map(formatLibraryEntry)
 
   const sections = [
@@ -282,7 +284,8 @@ export const runConnectorTestTool = async (
       toolName: 'connector_test',
     }
   }
-  const summary = await runTestAndDescribe(context, ctx.organizationId, input.instanceId, ctx.userId)
+  const summary = await runTestAndDescribe(context, ctx.organizationId, input.instanceId,
+    ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
   return {
     inputSummary: `instanceId=${input.instanceId}`,
     outputPreview: summary,

@@ -61,18 +61,14 @@ withFixture('Retry lifts a retryable block and enqueues the delivery once per ac
   assert.deepEqual(jobs[0]?.payload.identity, fixture.identity)
 })
 
-withFixture('a changed sign-in is lifted only by the same person signing in again', async (fixture) => {
+withFixture('a later sign-in cannot replace the original research authority', async (fixture) => {
   const runId = await blocked(fixture, 'requester_identity_changed')
-  const someoneElse = { ...fixture.identity, subject: `${fixture.identity.subject}-other` }
-  assert.equal((await retry(fixture, runId, randomUUID(), someoneElse)).kind, 'identity_mismatch')
-  assert.equal((await deliverJobs(fixture, runId)).length, 0)
-
   const renewed = { ...fixture.identity, tokenVersion: fixture.identity.tokenVersion + 1 }
-  const started = await retry(fixture, runId, randomUUID(), renewed)
-  assert.equal(started.kind, 'started')
-  if (started.kind !== 'started') return
-  assert.equal(started.run.deliveryBlockedReason, null)
-  assert.deepEqual(started.run.uoaIdentity, renewed)
+  assert.equal((await retry(fixture, runId, randomUUID(), renewed)).kind, 'identity_mismatch')
+  assert.equal((await deliverJobs(fixture, runId)).length, 0)
+  const [stored] = await fixture.prisma.productIntegrationRun.findMany({ where: { id: runId } })
+  assert.equal(stored?.deliveryBlockedReason, 'requester_identity_changed')
+  assert.deepEqual(stored?.uoaIdentity, fixture.identity)
 })
 
 withFixture('a delivery that is not blocked, or blocked for good, has nothing to retry', async (fixture) => {

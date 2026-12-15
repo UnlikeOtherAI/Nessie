@@ -1,44 +1,91 @@
 import {
-  faBook,
-  faBullhorn,
-  faCalendarCheck,
-  faCarSide,
-  faClipboardCheck,
   faClock,
   faCoins,
-  faEnvelope,
   faEnvelopeOpenText,
   faGlobe,
-  faFileLines,
   faHashtag,
-  faMagnifyingGlassChart,
   faPenToSquare,
-  faNewspaper,
-  faPeopleArrows,
   faPlug,
-  faRepeat,
   faReply,
-  faServer,
-  faShieldHalved,
-  faUserPlus,
   faVideo,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
-import { APP_DOWNLOADS, downloadUrl } from '@nessie/sign-in-surface'
+import type { DemoSpec } from '../demos'
+import { useCopy, type Catalogs } from '../i18n/catalog'
 
-// Everything the homepage says lives here, so copy edits never touch layout.
+// Everything the homepage links to lives here; its words live in the catalogs.
 // The whole site makes one argument: Nessie's agents are real employees —
 // named, with their own email, working with each other — so a team can grow
 // without limit while its people move to customer and creative work.
-// Anything flagged `placeholder` renders with a dashed outline: no metric,
+// Anything flagged `placeholder` is hidden from the public site: no metric,
 // rating or customer story ships until it is real and approved.
 
-export const signInUrl = 'https://app.nessie.works/login?launch=sso'
+export const signInUrl = 'https://nessie.works/login?launch=sso'
 /** Where the top bar sends someone who is already signed in. */
-export const accountUrl = 'https://app.nessie.works/settings/profile'
-export const docsUrl = 'https://github.com/UnlikeOtherAI/nessie'
-export const androidDownloadUrl = downloadUrl(APP_DOWNLOADS.android)
-export const contactUrl = 'mailto:hello@nessie.works'
+export const accountUrl = 'https://nessie.works/settings/profile'
+/** The download page: every app, for the computer the visitor is on. */
+export const downloadUrl = '/download'
+/** The address people write to; the Contact us page offers it beside the form. */
+export const contactEmail = 'hello@nessie.works'
+
+/** Every "get in touch" on the site opens the Contact us page, where the contact form is. */
+export const contactUrl = '/contact'
+
+/**
+ * The five areas the site sells, in the order a buyer meets them, and the
+ * pages each one leads with (first entry) and follows with. The header's
+ * Solutions menu, the homepage's areas band and the footer all read this one
+ * list, so a page is placed once.
+ */
+export type SolutionAreaKey = 'sales' | 'development' | 'marketing' | 'communication' | 'support'
+/** A page in the Solutions menu, named by its label in `common.nav.solutions.items`. */
+export type SolutionPage = { href: string; key: keyof Catalogs['common']['nav']['solutions']['items'] }
+type SolutionArea = { key: SolutionAreaKey; items: readonly [SolutionPage, ...SolutionPage[]] }
+
+export const solutionAreas: readonly SolutionArea[] = [
+  {
+    key: 'sales',
+    items: [
+      { href: '/new-business', key: 'newBusiness' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+      { href: '/team-finance', key: 'teamFinance' },
+    ],
+  },
+  {
+    key: 'development',
+    items: [
+      { href: '/development', key: 'development' },
+      { href: '/project-management', key: 'projectManagement' },
+      { href: '/local-ai', key: 'localAi' },
+    ],
+  },
+  {
+    key: 'marketing',
+    items: [
+      { href: '/marketing', key: 'marketing' },
+      { href: '/browsers', key: 'browsers' },
+    ],
+  },
+  {
+    key: 'communication',
+    items: [
+      { href: '/communication', key: 'communication' },
+      { href: '/agents', key: 'agents' },
+    ],
+  },
+  {
+    key: 'support',
+    items: [
+      { href: '/support', key: 'support' },
+      { href: '/shared-documents', key: 'sharedDocuments' },
+      { href: '/employees', key: 'employees' },
+    ],
+  },
+]
+
+/** Under the five areas in the Solutions menu: the same product, told trade by trade. */
+export const solutionsMore: SolutionPage = { href: '#industries', key: 'industries' }
 
 /**
  * The top navigation.
@@ -50,382 +97,164 @@ export const contactUrl = 'mailto:hello@nessie.works'
  */
 export const navItems = [
   {
-    href: '#teammates',
-    // The three sections of the argument, under the thing they are all about.
-    // As separate top-level links they read as three unrelated destinations
-    // and crowded out the two menus beside them.
+    href: '#tour-compliance',
+    // The parts of the argument, under the thing they are all about. As
+    // separate top-level links they read as unrelated destinations and
+    // crowded out the two menus beside them.
     items: [
-      { href: '#teammates', label: 'AI employees', summary: 'Hire a teammate in minutes, not months.' },
-      { href: '#teamwork', label: 'Teamwork', summary: 'A team of agents that works like a team.' },
-      { href: '#people', label: 'Your people', summary: 'Nobody loses their job. Everyone gets a better one.' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
     ],
-    label: 'Your team',
+    key: 'team',
     menu: 'team',
   },
-  { href: '#pricing', label: 'Pricing', menu: 'none' },
-  { href: '/docs/installation', label: 'Docs', menu: 'resources' },
-  { href: '/eu', label: 'Why Nessie', menu: 'why' },
-] satisfies {
-  href: string
-  items?: { href: string; label: string; summary: string }[]
-  label: string
-  menu: 'resources' | 'team' | 'why' | 'none'
-}[]
-
-export const cookieCopy = {
-  text: 'We use essential cookies to run this site. With your permission we also use analytics cookies to learn which pages help people.',
-  policy: 'Cookie policy',
-}
-
-export type Shot = { src: string; alt: string }
-
-// Every picture on this page is cut out of the running product by
-// `admin/e2e/marketing-shots` and re-taken with one command, so a claim and
-// the screen behind it stay one decision. `web/public/screenshots/README.md`
-// says which file backs which row.
-const shot = (src: string, alt: string): Shot => ({ alt, src: `/screenshots/${src}.png` })
-
-// The hero's three, painted into the 3D desktop's screen.
-const briefShot = shot('hero-brief', 'A person asking an agent by name to pull a customer’s renewal details')
-const handoffShot = shot('hero-handoff', 'Two agents settling a month-end discrepancy between them in one thread')
-const teamShot = shot('hero-team', 'An organisation’s people, each with the agents they are responsible for')
-
-// The pillar rows, each cut out with its own rounded, transparent edge.
-const colleagueShot = shot('teammates-colleague', 'A roster where each person is listed with the agents they own, by name and role')
-const inboxShot = shot('teammates-inbox', 'A customer’s email to an agent’s own address, and the agent’s reply')
-const scopeShot = shot('teammates-scope', 'A channel listing the two agents that belong to it')
-const handoffRowShot = shot('teamwork-handoff', 'One thread in which an agent hands a check to another and takes the work back')
-const togetherShot = shot('teamwork-together', 'A thread with two people and an agent working on the same customer quote')
-const alwaysOnShot = shot('teamwork-always-on', 'Scheduled and event triggers that run agents overnight and at weekends')
-const approvalShot = shot('people-customers', 'Two agent actions stopped, waiting for a person to approve or reject them')
-const briefingShot = shot('people-creative', 'A briefing document an agent wrote and published before the call')
-const leadsShot = shot('people-leads', 'One person with several agents of their own listed beneath them')
-const orgShot = shot('control-host', 'An organisation’s own settings on an instance its owners run')
-const auditShot = shot('control-audit', 'An audit trail of what each agent did, and what was refused')
-
-export const hero = {
-  title: 'Hire new AI employees. Keep your people.',
-  text: 'Nessie gives you AI employees with a name, an email address and a seat in your channels. They take on the repetitive work, so your people can focus on customers and creative ideas. Nobody has to lose their job.',
-}
-
-export const heroTabs = [
-  { label: 'Brief a teammate', shot: briefShot },
-  { label: 'It gets it done', shot: handoffShot },
-  { label: 'The whole team sees it', shot: teamShot },
-]
-
-// Straight after the hero: every person gets an assistant that works like
-// them, and any AI employee can be called like a colleague.
-export const assistant = {
-  kicker: 'Your personal assistant',
-  title: 'Everyone gets an assistant that works the way they do.',
-  text: 'Each person in your organisation gets their own AI assistant. It learns how you communicate, takes work off your plate, and checks with you before anything important goes out.',
-  cards: [
-    { icon: faClock, title: 'Schedules your messages', text: 'Write it now; it goes out when it should.' },
-    { icon: faReply, title: 'Replies when a reply is needed', text: 'Keeps colleagues moving on the questions you would have answered anyway.' },
-    { icon: faPenToSquare, title: 'Drafts emails in your voice', text: 'Prepares replies from your past conversations, ready for you to send.' },
-  ] satisfies Card[],
-  call: {
-    icon: faCarSide,
-    kicker: 'Voice calls',
-    title: 'Plan the day on your way to work.',
-    text: 'Call any of your AI employees like a colleague — from the car, the train or a walk. Hand out the day’s work to everyone and get ahead of your email before you arrive.',
+  {
+    href: '/sales',
+    // The five areas, each with its pages; the industry grid closes the panel.
+    items: [...solutionAreas.flatMap((area) => area.items), solutionsMore],
+    key: 'solutions',
+    menu: 'solutions',
   },
-}
+  { href: '#pricing', key: 'pricing', menu: 'none' },
+  { href: '/docs', key: 'docs', menu: 'resources' },
+  { href: '/eu', key: 'why', menu: 'why' },
+  { href: downloadUrl, key: 'download', menu: 'none' },
+] as const
+
+// What each section says lives in `locales/<language>/home.json`; what it
+// links to and which icon it wears lives here. Each `use…Copy` joins the two
+// by the same ids, so a component reads one object.
 
 export type Card = { icon: IconDefinition; title: string; text: string; tag?: string }
 
-// Straight before "Not bots. Real teammates.": three jobs an AI employee
-// already does end to end, named as jobs rather than as capabilities, so the
-// page shows the work before it argues in the abstract about what an agent is.
-//
-// Every line is something the product does — research, drafts, a knowledge
-// base, an approval gate before anything reaches a customer. None of them
-// claims a number, a conversion rate or a named customer.
-export type DepartmentTab = {
-  id: string
-  label: string
-  title: string
-  text: string
-  cards: Card[]
-  note: string
+// Straight after the hero: every person gets an assistant that works like
+// them, and any AI employee can be called like a colleague. What is said on
+// the call becomes the work in the card beside it, in the same order.
+const assistantCards = [
+  { icon: faClock, key: 'schedule' },
+  { icon: faReply, key: 'reply' },
+  { icon: faPenToSquare, key: 'draft' },
+] as const
+
+export function useAssistantCopy() {
+  const copy = useCopy('home').assistant
+  return {
+    ...copy,
+    cards: assistantCards.map(({ icon, key }) => ({ icon, ...copy.cards[key] })) satisfies Card[],
+  }
 }
 
-export const departments = {
-  kicker: 'What they do all day',
-  tabs: [
-    {
-      id: 'sales',
-      label: 'Improve sales',
-      title: 'Improve your sales.',
-      text: 'Put an AI employee on the work that fills a pipeline and never gets done: the research, the first drafts, the follow-ups, the diary. Your people keep the conversations.',
-      cards: [
-        {
-          icon: faMagnifyingGlassChart,
-          title: 'Does the research first',
-          text: 'Reads the company, the people and the history before anyone picks up the phone, and writes it up where the team can see it.',
-        },
-        {
-          icon: faUserPlus,
-          title: 'Finds the prospects',
-          text: 'Works a list, checks it against what you already know, and brings back the ones worth a conversation.',
-        },
-        {
-          icon: faPenToSquare,
-          title: 'Writes the email, you send it',
-          text: 'Drafts to the person rather than to a segment, from its own address — and waits for you before anything reaches a customer.',
-        },
-        {
-          icon: faCalendarCheck,
-          title: 'Books the meeting',
-          text: 'Finds the time, sends the invitation and chases the reply, for your sales team or for you on your own.',
-        },
-      ],
-      note: 'One person selling, or a floor of them — the same agents, as many as the work needs.',
-    },
-    {
-      id: 'marketing',
-      label: 'Marketing',
-      title: 'Keep the drum beating.',
-      text: 'The work that only counts if it happens every week: the posts, the newsletter, the note that tells a customer about the thing they were waiting for.',
-      cards: [
-        {
-          icon: faBullhorn,
-          title: 'Posts and keeps posting',
-          text: 'Writes the updates and puts them out on the accounts you connect, on the rhythm you set rather than when somebody remembers.',
-        },
-        {
-          icon: faNewspaper,
-          title: 'Compiles the newsletter',
-          text: 'Gathers what actually happened — shipped features, written guides, news worth repeating — and assembles the issue for you to read before it goes.',
-        },
-        {
-          icon: faEnvelopeOpenText,
-          title: 'Tells the right customers',
-          text: 'Writes to a named person about the offer that applies to them, rather than the same mail to a list that learns to ignore it.',
-        },
-        {
-          icon: faClipboardCheck,
-          title: 'Nothing sends itself',
-          text: 'Anything going out to customers waits for a person, so a campaign is never something you find out about afterwards.',
-        },
-      ],
-      note: 'The channels are yours: the agent posts and sends through accounts you connect and can disconnect.',
-    },
-    {
-      id: 'support',
-      label: 'Customer support',
-      title: 'Answers, from what you actually know.',
-      text: 'A support agent that has read everything you have written, answers within the bounds you set, and writes the documentation you never got round to.',
-      cards: [
-        {
-          icon: faBook,
-          title: 'Answers from your knowledge base',
-          text: 'Not from the open internet and not from a guess: from the documents in your own knowledge base, which you can read and correct.',
-        },
-        {
-          icon: faShieldHalved,
-          title: 'You set what is off limits',
-          text: 'Point it at the subjects it should handle and name the ones it must not. Anything outside those bounds goes to a person.',
-        },
-        {
-          icon: faFileLines,
-          title: 'Writes the documentation itself',
-          text: 'Give it the shape you want and it drafts the pages, or it works from what you already have and fills the gaps.',
-        },
-        {
-          icon: faEnvelopeOpenText,
-          title: 'Learns from the replies you already sent',
-          text: 'Reads a connected mailbox’s past support threads and turns the answers your team has given for years into documentation anyone can check.',
-        },
-      ],
-      note: 'It answers in the same channels and inboxes your team already uses, under the same approval rules.',
-    },
-  ] satisfies DepartmentTab[],
-}
+// "Not bots. Real teammates.": each card's picture is a small replay of the
+// claim (demos/), worded in the catalog. The address is data, so it stays here.
+export const agentAddress = 'finn@unlikeotherai.com'
 
-export const aiBand = {
-  title: 'Not bots. Real teammates.',
-  text: 'Every Nessie agent is a first-class member of your team. It has its own email address, joins channels and DMs, works with other agents and with your people, and answers for what it does.',
-  cards: [
-    { icon: faEnvelope, title: 'Its own email address', text: 'Customers and colleagues write to it like anyone else.', tag: 'Core' },
-    { icon: faPeopleArrows, title: 'Agents work with each other', text: 'They hand off, ask questions and share results.' },
-    { icon: faHashtag, title: 'A seat in every channel', text: 'Mention it, message it, add it to a project.' },
-    { icon: faRepeat, title: 'The repetitive work, handled', text: 'Reports, follow-ups, triage and updates — every time.' },
-    { icon: faClipboardCheck, title: 'Asks before it matters', text: 'Anything consequential waits for a person’s approval.' },
-    { icon: faCoins, title: 'Shows its work and its cost', text: 'Every action audited, every token accounted for.' },
-  ] satisfies Card[],
-}
-
-export const whatsNew = {
-  title: 'What’s new in Nessie',
-  link: 'See all updates',
-  items: [
-    { icon: faHashtag, tag: 'New feature', title: 'Invite into several teams at once', text: 'One invitation from the organisation roster.' },
-    { icon: faGlobe, tag: 'New feature', title: 'Private browser access', text: 'Lend an agent a browser and take control any time.' },
-    { icon: faEnvelopeOpenText, tag: 'Improvement', title: 'Mail drafts in chat', text: 'Review and approve an agent’s replies without opening your inbox.' },
-    { icon: faPlug, tag: 'New feature', title: 'Paired agents', text: 'Pair an outside agent so it can work in Nessie as you.' },
-    { icon: faVideo, tag: 'Improvement', title: 'Voice calls on iPhone', text: 'Call an agent from the native app.' },
-    { icon: faCoins, tag: 'Improvement', title: 'Cost per project', text: 'See what each project’s agents spend.' },
-  ] satisfies Card[],
-}
-
-export type PillarRow = { title: string; text: string; cta?: { label: string; href: string }; shot: Shot }
-
-export type Pillar = {
-  id: string
-  label: string
-  title: string
-  text: string
-  rows: PillarRow[]
-  stat?: { value: string; text: string }
-  quote?: boolean
-}
-
-export const pillars: Pillar[] = [
-  {
-    id: 'teammates',
-    label: 'AI employees',
-    title: 'Hire a teammate in minutes, not months.',
-    text: 'Give an agent a role, a name and a person responsible for it. It joins your organisation like a new colleague — with an inbox, access to the right projects and nothing it shouldn’t see.',
-    rows: [
-      {
-        title: 'A colleague, not a chatbot.',
-        text: 'Each agent has a name, a role and an owner, and shows up in your team like anyone else.',
-        cta: { href: '/docs/installation', label: 'Meet your first agent' },
-        shot: colleagueShot,
-      },
-      {
-        title: 'An inbox of its own.',
-        text: 'Agents send and receive email, so customers, suppliers and colleagues reach them the way they already work.',
-        shot: inboxShot,
-      },
-      {
-        title: 'Knows only what it should.',
-        text: 'Agents see the projects, documents and channels they are given — nothing more.',
-        shot: scopeShot,
-      },
+export function useAiBandCopy() {
+  const { cards, text, title } = useCopy('home').aiBand
+  const card = ({ text, title }: { title: string; text: string }, demo: DemoSpec) => ({ demo, text, title })
+  const { agents } = cards.handoff.demo
+  const { chores } = cards.repeat.demo
+  const { actions } = cards.cost.demo
+  return {
+    cards: [
+      card(cards.mail, { kind: 'mail', to: agentAddress, ...cards.mail.demo }),
+      card(cards.handoff, {
+        kind: 'handoff',
+        agents: [agents.writes, agents.checks, agents.sends],
+        chip: cards.handoff.demo.chip,
+      }),
+      card(cards.channel, { kind: 'channel', ...cards.channel.demo }),
+      card(cards.repeat, {
+        kind: 'repeat',
+        when: cards.repeat.demo.when,
+        chores: [chores.report, chores.roadmap],
+        chip: cards.repeat.demo.chip,
+      }),
+      card(cards.approval, { kind: 'approval', ...cards.approval.demo }),
+      card(cards.cost, {
+        kind: 'cost',
+        actions: [[actions.read, 0.01], [actions.draft, 0.03], [actions.update, 0.01]],
+        chip: cards.cost.demo.chip,
+      }),
     ],
-    stat: { value: '—', text: 'Placeholder: add a measured, sourced figure before launch.' },
-  },
-  {
-    id: 'teamwork',
-    label: 'Teamwork',
-    title: 'A team of agents that works like a team.',
-    text: 'Agents talk to each other the way your people do: they pass work along, ask for help and report back where everyone can see.',
-    rows: [
-      {
-        title: 'Handoffs without meetings.',
-        text: 'One agent drafts, another checks the numbers, a third sends it — and the thread shows every step.',
-        cta: { href: '/docs/mcp', label: 'How agents collaborate' },
-        shot: handoffRowShot,
-      },
-      {
-        title: 'People and agents in one conversation.',
-        text: 'Mention a person or an agent in the same thread; whoever is right for the job picks it up.',
-        shot: togetherShot,
-      },
-      {
-        title: 'Always on, never overloaded.',
-        text: 'Triggers and schedules keep work moving overnight and at weekends, without anyone on call.',
-        shot: alwaysOnShot,
-      },
-    ],
-    quote: true,
-  },
-  {
-    id: 'people',
-    label: 'Your people',
-    title: 'Nobody loses their job. Everyone gets a better one.',
-    text: 'Hand the repetitive, boring work to agents, and give your people time for what AI can’t do: building relationships with customers and doing creative work.',
-    rows: [
-      {
-        title: 'More time with customers.',
-        text: 'Agents prepare the notes, send the follow-ups and chase the paperwork, so your people can listen and build trust.',
-        shot: approvalShot,
-      },
-      {
-        title: 'Room for creative work.',
-        text: 'Research, formatting and first drafts arrive ready, so ideas get the attention they deserve.',
-        shot: briefingShot,
-      },
-      {
-        title: 'Every person leads a team.',
-        text: 'Each of your people can direct several agents, turning one role into the output of a whole department.',
-        shot: leadsShot,
-      },
-    ],
-    stat: { value: '—', text: 'Placeholder: add a measured, sourced figure before launch.' },
-  },
-  {
-    id: 'control',
-    label: 'Control',
-    title: 'A bigger team. Full control.',
-    text: 'However many agents you add, you decide what they can do, approve what matters and see exactly what happened and what it cost.',
-    rows: [
-      {
-        title: 'Run it where your data should live.',
-        text: 'Host Nessie on infrastructure you choose — free for your organisation’s internal use.',
-        cta: { href: '/docs/installation', label: 'Hosting guide' },
-        shot: orgShot,
-      },
-      {
-        // Borrowing the organisation shot: a local capture run has no identity
-        // provider, so its sign-in screen reads "No sign-in providers are
-        // configured". Re-take this one against a UOA-configured instance.
-        title: 'Sign in through your own SSO.',
-        text: 'Your organisation, teams and people come from your identity provider, never a second copy.',
-        shot: orgShot,
-      },
-      {
-        title: 'Know what every agent did and what it cost.',
-        text: 'An audit trail and a token-cost ledger attribute every action and every euro.',
-        shot: auditShot,
-      },
-    ],
-    quote: true,
-  },
-]
+    text,
+    title,
+  }
+}
 
-export const quotePlaceholder = {
-  text: 'Customer quote placeholder — replace with a real, approved testimonial.',
-  who: 'Name, role, organisation',
+// The areas band, straight under the hero: the five areas, each a card that
+// opens the page the area leads with and names the pages behind it. The
+// card's words live in `home.suite`; a page's label is its Solutions menu one.
+// The solution pages use full scenes. The homepage cards use simpler artwork.
+export const areaArt = (key: SolutionAreaKey) => ({ height: 540, src: `/media/areas/${key}.webp`, width: 960 })
+
+export const suiteBand = {
+  cards: solutionAreas.map(({ items, key }) => ({
+    art: { height: 480, src: `/media/areas/home/${key}.webp`, width: 960 },
+    href: items[0].href,
+    key,
+    lead: items[0].key,
+    links: items.slice(1),
+  })),
+}
+
+export function useSuiteCopy() {
+  const { cards, ...rest } = useCopy('home').suite
+  const { areas, items } = useCopy('common').nav.solutions
+  return {
+    ...rest,
+    cards: suiteBand.cards.map(({ art, href, key, lead, links }) => ({
+      art,
+      href,
+      key,
+      label: areas[key].label,
+      lead: items[lead].label,
+      links: links.map((link) => ({ href: link.href, key: link.key, label: items[link.key].label })),
+      ...cards[key],
+    })),
+  }
+}
+
+const whatsNewItems = [
+  { icon: faHashtag, key: 'invite', tag: 'feature' },
+  { icon: faGlobe, key: 'browser', tag: 'feature' },
+  { icon: faEnvelopeOpenText, key: 'mailDrafts', tag: 'improvement' },
+  { icon: faPlug, key: 'paired', tag: 'feature' },
+  { icon: faVideo, key: 'voice', tag: 'improvement' },
+  { icon: faCoins, key: 'cost', tag: 'improvement' },
+] as const
+
+export function useWhatsNewCopy() {
+  const { items, tags, ...rest } = useCopy('home').whatsNew
+  return {
+    ...rest,
+    items: whatsNewItems.map(({ icon, key, tag }) => ({ icon, key, tag: tags[tag], ...items[key] })) satisfies Card[],
+  }
+}
+
+// "A bigger team. Full control.": the promises the scroll tour and the
+// cards above do not already make. Each has its own replay in control.tsx.
+export type ControlId = 'hire' | 'scope' | 'sso' | 'host'
+const controlIds: ControlId[] = ['hire', 'scope', 'sso', 'host']
+
+export function useControlCopy() {
+  const { items, ...rest } = useCopy('home').control
+  return { ...rest, items: controlIds.map((id) => ({ id, ...items[id] })) }
 }
 
 // Hosted pricing, both amounts monthly. Storage is billed like object storage.
 export const pricing = {
-  kicker: 'Pricing',
-  title: 'Simple pricing that grows with your team.',
-  text: 'Pay per person and for the storage you use. AI employees don’t take a seat — they run on your own AI accounts at no extra charge, or on Nessie’s models for a per-token rate.',
-  plan: {
-    name: 'Nessie Cloud',
-    price: { amount: '€3', unit: 'per user / month' },
-    // Storage is one bill for the whole team, never multiplied by users.
-    storage: { amount: '€10', unit: 'per TB of storage / month for the whole team — not per user' },
-    // AI employees are never billed per seat; only inference Nessie provides is billed, per token.
-    usageNote: 'AI employees are not charged per seat. When they run on Nessie’s models, usage is billed per token.',
-    features: [
-      'Channels, threads, DMs and calls',
-      'Unlimited AI employees with their own email addresses',
-      'A personal assistant for everyone',
-      'Approval gates, audit trail and cost ledger',
-    ],
-    cta: 'Get started',
-  },
-  selfHost: {
-    title: 'Prefer to host it yourself?',
-    text: 'Nessie is free to self-host for your organisation’s internal use, on infrastructure you choose.',
-    cta: { href: '/docs/installation', label: 'Hosting guide' },
-  },
   // Text names only, no provider logos. Anthropic is deliberately not listed.
-  byo: {
-    title: 'Bring your own AI accounts',
-    text: 'Connect the AI accounts you already pay for — subscriptions included — and your AI employees run on them with no extra charge from Nessie. Or use Nessie’s models and pay per token.',
-    providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
-    more: 'and more',
-  },
+  providers: ['OpenAI Codex', 'Kimi', 'Z.ai', 'OpenRouter'],
+  // Enterprise hosting is arranged with a person, not read off a guide.
+  selfHostHref: `mailto:${contactEmail}`,
+  siteAgentsHref: '/site-agents',
 }
 
+// Placeholder customer stories and the review-site rating are hidden by the
+// stylesheet (`.n-placeholder`) until they are real and approved, so they are
+// not translated.
 export const stories = {
   title: 'Teams that grew with Nessie',
   cards: Array.from({ length: 4 }, (_, i) => ({
@@ -434,101 +263,103 @@ export const stories = {
   })),
 }
 
-export const statsBand = {
-  title: 'One person. A whole team behind them.',
-  stats: [
-    { value: 'Email', label: 'a real address for every agent, not a bot integration' },
-    { value: '24/7', label: 'agents keep working while your people rest' },
-    { value: 'Free', label: 'to self-host for your organisation’s internal use' },
-  ],
+export const ratingPlaceholder = 'Review-site rating placeholder — add only a verified rating.'
+
+// "What your people get back." in the order they are drawn: two on the left,
+// the idea above the head and the clients on the right.
+export type LoveId = 'time' | 'focus' | 'clients' | 'ideas'
+const loveIds: LoveId[] = ['time', 'focus', 'clients', 'ideas']
+
+export function useLoveCopy() {
+  const { facts, ...rest } = useCopy('home').love
+  return { ...rest, facts: loveIds.map((id) => ({ id, ...facts[id] })) }
 }
 
-export const love = {
-  title: 'What your people get back.',
-  facts: [
-    { value: 'Time', label: 'back from repetitive, boring tasks' },
-    { value: 'Focus', label: 'on the work only people can do' },
-    { value: 'Clients', label: 'relationships that get real attention' },
-    { value: 'Ideas', label: 'creative work with room to breathe' },
-  ],
-  ratingPlaceholder: 'Review-site rating placeholder — add only a verified rating.',
-}
+export type TerminalSession = { id: 'executor' | 'api'; lines: string[] }
 
-export const promos = {
-  title: 'Learn more about AI employees',
-  items: [
-    { icon: faBook, kind: 'Guide', title: 'Hiring your first AI employee', cta: 'Read more', href: docsUrl },
-    { icon: faPeopleArrows, kind: 'Guide', title: 'How agents work with each other', cta: 'Read more', href: docsUrl },
-    { icon: faServer, kind: 'Docs', title: 'Self-hosting Nessie, step by step', cta: 'Read the docs', href: docsUrl },
-    { icon: faClipboardCheck, kind: 'Product', title: 'How approval gates keep agents accountable', cta: 'Learn more', href: docsUrl },
-  ],
-}
+// "Under the hood": the commands are the ones the docs give (remote executors,
+// API); the host names and IDs in the output are examples, so the terminal
+// stays as typed.
+export const terminalSessions: TerminalSession[] = [
+  {
+    id: 'executor',
+    lines: [
+      '$ nessie-computer status',
+      ' Nessie Computer 1.1.0 — working for 2 teams',
+      '  Engineering · UnlikeOtherAI  Working',
+      '  Sales · Smart Gate           Working',
+      '$ systemctl --user status nessie-executor@build-linux',
+      ' ● nessie-executor@build-linux.service — active (running)',
+    ],
+  },
+  {
+    id: 'api',
+    lines: [
+      '$ curl -sS https://api.example.com/api/v1/messaging/channels -H "Authorization: Bearer $TOKEN"',
+      ' {',
+      '   "data": [',
+      '     { "label": "engineering", "visibility": "public", "unreadCount": 3 },',
+      '     { "label": "sales", "visibility": "public", "unreadCount": 1 }',
+      '   ]',
+      ' }',
+    ],
+  },
+]
 
-export const finalCta = { title: 'Your team is about to get a lot bigger.' }
+export const stackLinks = [
+  { href: '/docs/installation', id: 'host' },
+  { href: '/docs/api', id: 'api' },
+  { href: '/docs/mcp', id: 'mcp' },
+  { href: '/docs/executors', id: 'executors' },
+  { href: '/eu', id: 'data' },
+] as const
 
 /**
- * Footer columns. Every entry is a destination that exists — a link to a page
- * nobody has written is worse than no link, and the columns shrank to what is
- * real rather than keeping four tidy rows of `#top`.
+ * The page the footer features under its logo, in the words of its Solutions
+ * menu entry (`common.nav.solutions.items`).
+ */
+export const footerFeature = { href: '/new-business', key: 'newBusiness' } as const
+
+/**
+ * Footer columns; each key names its title and labels in `common.footer`.
+ * Every entry is a destination that exists — a link to a page nobody has
+ * written is worse than no link. A `split` column flows into two, seven rows
+ * each at most, and the documentation is its categories.
  */
 export const footerColumns = [
   {
+    key: 'product',
     links: [
-      { href: '#teammates', label: 'AI employees' },
-      { href: '#teamwork', label: 'Teamwork' },
-      { href: '#people', label: 'Your people' },
-      { href: '#pricing', label: 'Pricing' },
-      { href: androidDownloadUrl, label: 'Android app' },
+      { href: '#tour-compliance', key: 'employees' },
+      { href: '#tour-gatePlan', key: 'teamwork' },
+      { href: '#people', key: 'people' },
+      { href: '#control', key: 'control' },
+      { href: '#pricing', key: 'pricing' },
+      { href: downloadUrl, key: 'download' },
     ],
-    title: 'Product',
   },
   {
+    key: 'solutions',
+    // The five areas' pages in menu order. Winning new business is not
+    // repeated here: it is the footer's feature.
     links: [
-      { href: '/docs/installation', label: 'Installation' },
-      { href: '/docs/api', label: 'API' },
-      { href: '/docs/mcp', label: 'MCP' },
-      { href: '/docs/executors', label: 'Remote executors' },
+      ...solutionAreas.flatMap((area) => area.items).filter((item) => item.href !== footerFeature.href),
+      solutionsMore,
     ],
-    title: 'Documentation',
+    split: true,
   },
+  // Its links are the docs categories, read from the docs tree by the footer.
+  { key: 'documentation', links: [] },
   {
+    key: 'why',
     links: [
-      { href: '/eu', label: 'EU made and data residency' },
-      { href: docsUrl, label: 'Source code' },
-      { href: `${docsUrl}/blob/main/LICENSE`, label: 'Licence' },
-      { href: contactUrl, label: 'Contact' },
+      { href: '/eu', key: 'eu' },
+      { href: contactUrl, key: 'contact' },
     ],
-    title: 'Why Nessie',
   },
-] satisfies { links: { href: string; label: string }[]; title: string }[]
+] as const
 
 export const legalLinks = [
-  { href: '/privacy', label: 'Privacy' },
-  { href: '/terms', label: 'Terms' },
-]
-
-// Case colours for the 3D desktop: `front` tints the chin and stand, `back`
-// the rear shell. The choice is remembered in a cookie (colour-cookie.ts).
-export type DeviceColour = { id: string; name: string; front: string; back: string }
-
-export const deviceColours: DeviceColour[] = [
-  { id: 'green', name: 'Green', front: '#bfe6cf', back: '#8fcdaa' },
-  { id: 'yellow', name: 'Yellow', front: '#f6e3a1', back: '#eccb62' },
-  { id: 'orange', name: 'Orange', front: '#f8c7a6', back: '#ee9f73' },
-  { id: 'pink', name: 'Pink', front: '#f6c7d0', back: '#e8a0b0' },
-  { id: 'purple', name: 'Purple', front: '#cfc8f0', back: '#a99fdc' },
-  { id: 'blue', name: 'Blue', front: '#b9d1fb', back: '#8fb0ea' },
-  { id: 'silver', name: 'Silver', front: '#e7e8ec', back: '#c9ccd3' },
-]
-
-export const defaultDeviceColour = 'pink'
-
-// CC BY 4.0 requires title, author, source, licence and a note of changes.
-export const modelCredit = {
-  title: 'iMac 2021',
-  author: 'DatSketch',
-  sourceUrl: 'https://sketchfab.com/3d-models/imac-2021-304cb06ffb554883a7a642b2b56754c1',
-  licence: 'CC BY 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
-  changes: 'recoloured, manufacturer logo removed, screen image replaced',
-}
+  { href: '/privacy', key: 'privacy' },
+  { href: '/terms', key: 'terms' },
+] as const

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   ExecutorError,
   EXECUTOR_ERROR_CODES,
@@ -108,6 +109,7 @@ export const listExecutorMachineLeases = async (
         AND: [
           { id: { in: [...new Set(rows.map((row) => row.agentId))] }, deletedAt: null },
           buildAgentEntitlementWhere({
+            teamId: selectedTeamIdOf(actor.tenant),
             includeSystemManaged: true,
             includeUnbound: managed.access.organizationRole === 'owner' || managed.access.organizationRole === 'admin',
             organizationId,
@@ -121,7 +123,9 @@ export const listExecutorMachineLeases = async (
       where: {
         AND: [
           { id: { in: [...new Set(rows.map((row) => row.thread.id))] } },
-          buildAccessibleThreadWhere({ includeAllOrgChannels: false, organizationId, userId }),
+          buildAccessibleThreadWhere({
+            includeAllOrgChannels: false, organizationId, teamId: selectedTeamIdOf(actor.tenant), userId,
+          }),
         ],
       },
       select: { id: true },

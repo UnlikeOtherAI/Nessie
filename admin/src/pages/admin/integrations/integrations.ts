@@ -27,6 +27,11 @@ export type Integration = {
   /** Catalog key for the one-line description. */
   about: string
   /**
+   * The description while the operator has not enabled something `about`
+   * offers, so the page never promises what the installation cannot do yet.
+   */
+  aboutUntilEnabled?: { about: string; setting: 'slackPosting' }
+  /**
    * The community app of the same service in All apps, said once in words so
    * nobody connects both — never offered beside the sign-in.
    */
@@ -56,7 +61,9 @@ const ticketsTool = (slug: 'jira' | 'linear' | 'github' | 'trello', name: string
   },
 })
 
-export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
+type DedicatedIntegrationSlug = Exclude<IntegrationSlug, 'odoo' | 'google-analytics'>
+
+export const INTEGRATIONS: Record<DedicatedIntegrationSlug, Integration> = {
   'cloud-browser': {
     about: 'services.cloud-browser.about',
     communityNote: null,
@@ -120,6 +127,18 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
       you: { here: true, sentence: 'services.local-ai.you' },
     },
   },
+  memory: {
+    about: 'services.memory.about',
+    communityNote: null,
+    name: 'Memory',
+    purpose: 'AI',
+    slug: 'memory',
+    ways: {
+      company: { here: true, sentence: 'services.memory.company' },
+      project: NOT_FOR_A_PROJECT('services.memory.project'),
+      you: { href: '/admin/agents', hrefLabel: 'openAgents', sentence: 'services.memory.you' },
+    },
+  },
   'microsoft-365': {
     about: 'services.microsoft-365.about',
     communityNote: 'services.microsoft-365.community',
@@ -138,6 +157,7 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
   },
   slack: {
     about: 'services.slack.about',
+    aboutUntilEnabled: { about: 'services.slack.aboutPostingOff', setting: 'slackPosting' },
     communityNote: 'services.slack.community',
     name: 'Slack',
     purpose: 'Chat',
@@ -152,8 +172,8 @@ export const INTEGRATIONS: Record<IntegrationSlug, Integration> = {
 }
 
 export const integrationFor = (slug: string | undefined): Integration | null =>
-  slug && (INTEGRATION_SLUGS as readonly string[]).includes(slug)
-    ? INTEGRATIONS[slug as IntegrationSlug]
+  slug && slug !== 'odoo' && slug !== 'google-analytics' && (INTEGRATION_SLUGS as readonly string[]).includes(slug)
+    ? INTEGRATIONS[slug as DedicatedIntegrationSlug]
     : null
 
-export const integrationPath = (slug: IntegrationSlug): string => `/admin/apps/integrations/${slug}`
+export { integrationPath } from '../../../components/features/apps/integrations-shelf'

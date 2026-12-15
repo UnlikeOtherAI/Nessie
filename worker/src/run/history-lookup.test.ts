@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
@@ -57,7 +58,9 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
       executed.push({ args, toolName })
       return { inputSummary: toolName, output: 'Messages in #random, newest first (0)', success: true }
     },
-    runInference: async (_messages, tools) => {
+    runInference: async (messages, tools) => {
+      assert.ok(messages.some((message) => message.role === 'system'
+        && message.content?.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION)))
       offered.push(tools)
       if (!loaded) {
         loaded = true
@@ -74,19 +77,30 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
   return { authorized, context, executed, offered }
 }
 
-test('the sub-agent starts with one gateway and no read schemas', async () => {
+test('the sub-agent starts with the gateway and intrinsic feedback, without history read schemas', async () => {
   const { context, offered } = makeContext([inference('Nothing was said about it.')])
 
   const result = await runHistoryLookup({ question: 'Was the launch date mentioned?' }, context)
 
   assert.equal(result.success, true)
   assert.equal(result.output, 'Nothing was said about it.')
-  assert.deepEqual(offered[0]?.map((tool) => tool.toolName), ['tool_catalog'])
+  assert.deepEqual(offered[0]?.map((tool) => tool.toolName), ['tool_catalog', 'system_tool_feedback'])
   for (const tool of offered[0] ?? []) {
     const schema = tool.inputSchema as { properties: Record<string, unknown>; required: string[] }
     assert.equal('channelId' in schema.properties, false)
     assert.equal(schema.required.includes('channelId'), false)
   }
+})
+
+test('intrinsic feedback keeps its strict procedural arguments without a history channel injection', async () => {
+  const args = { title: 'History procedure', expected: 'Clear paging.', discovered: 'Use the cursor.',
+    effort: 'Several extra reads.', tools: ['message_history'] }
+  const { context, executed } = makeContext([
+    inference('', [{ toolCallId: 'report', toolName: 'system_tool_feedback', arguments: args }]),
+    inference('Finished.'),
+  ])
+  await runHistoryLookup({ question: 'Find the launch decision.' }, context)
+  assert.deepEqual(executed, [{ args, toolName: 'system_tool_feedback' }])
 })
 
 test('every nested read is bound to the lookup\'s conversation, whatever the model passes', async () => {
@@ -106,7 +120,7 @@ test('every nested read is bound to the lookup\'s conversation, whatever the mod
 
   assert.equal(result.success, true)
   assert.deepEqual(offered[1]?.map((tool) => tool.toolName).sort(),
-    ['message_history', 'message_search', 'tool_catalog'])
+    ['message_history', 'message_search', 'system_tool_feedback', 'tool_catalog'])
   assert.deepEqual(executed, [
     { args: { channelId: CHANNEL_ID, limit: 50 }, toolName: 'message_history' },
     { args: { channelId: CHANNEL_ID, query: 'launch' }, toolName: 'message_search' },
@@ -122,14 +136,15 @@ test('the shared job budget can stop a bound history read before dispatch', asyn
     inference('', [{ arguments: { channelId: OTHER_CHANNEL_ID }, toolCallId: 'budget-call', toolName: 'message_history' }]),
     inference('The job budget prevented this read.'),
   ], {
-    wrapToolCall: async (name, args) => {
+    wrapToolCall: async (name, args, work) => {
       metered.push(name)
-      assert.equal(args['channelId'], CHANNEL_ID)
+      if (name === 'tool_catalog') return work()
+      assert.equal(args['channelId'], OTHER_CHANNEL_ID)
       throw new Error('The supervising job reached its shared tool-call limit.')
     },
   })
   await runHistoryLookup({ question: 'What was decided?' }, context)
-  assert.deepEqual(metered, ['message_history'])
+  assert.deepEqual(metered, ['tool_catalog', 'message_history'])
   assert.deepEqual(executed, [])
 })
 

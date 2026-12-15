@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Local code search for Nessie contributors",
+  "changes": [
+    "Contributors can index a Nessie checkout with Gortex and measure the context used for code lookups."
+  ]
+}

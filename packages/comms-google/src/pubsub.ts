@@ -50,15 +50,20 @@ export const decodePubSubNotification = (
     throw new GmailPubSubDecodeError('message.data is not base64 JSON')
   }
   const inner = asRecord(decoded)
-  if (!inner || typeof inner.emailAddress !== 'string') {
+  if (!inner || typeof inner.emailAddress !== 'string'
+    || inner.emailAddress.length > 320 || !/^[^\s@]+@[^\s@]+$/.test(inner.emailAddress)) {
     throw new GmailPubSubDecodeError('missing emailAddress')
   }
-  if (inner.historyId === undefined || inner.historyId === null) {
+  // Real push deliveries also use JSON numbers. Normalize only exact integers;
+  // decimal strings retain their full uint64 precision.
+  const historyId = typeof inner.historyId === 'number' && Number.isSafeInteger(inner.historyId)
+    ? String(inner.historyId) : inner.historyId
+  if (typeof historyId !== 'string' || !/^\d{1,30}$/.test(historyId)) {
     throw new GmailPubSubDecodeError('missing historyId')
   }
   return {
-    emailAddress: inner.emailAddress,
-    historyId: String(inner.historyId),
+    emailAddress: inner.emailAddress.toLowerCase(),
+    historyId,
     messageId: typeof message.messageId === 'string' ? message.messageId : undefined,
     subscription:
       typeof envelope.subscription === 'string' ? envelope.subscription : undefined,

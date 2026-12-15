@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { FormEvent, RefObject } from 'react'
+import { useState, type FormEvent, type RefObject } from 'react'
 
 import type { MailboxDiscoveryResult } from '../../../lib/api-client'
+import { Icon } from '../../primitives/icons'
+import { BrandGlyph } from '../brand-marks'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import {
   isHighConfidenceDiscovery,
   isUsableEmailAddress,
@@ -45,14 +48,17 @@ const ProviderRow = ({
   icon,
   label,
   onClick,
+  pending = false,
   unavailable = false,
 }: {
   icon: string
   label: string
   onClick: () => void
+  pending?: boolean
   unavailable?: boolean
 }) => {
   const { t } = useTranslation('mailConnections')
+  const glyph = providerIcon(icon)
   return (
   <button
     className={[
@@ -60,7 +66,7 @@ const ProviderRow = ({
       'last:border-b-0',
       unavailable ? 'cursor-not-allowed opacity-60' : '',
     ].join(' ')}
-    disabled={unavailable}
+    disabled={unavailable || pending}
     onClick={onClick}
     type="button"
   >
@@ -71,7 +77,9 @@ const ProviderRow = ({
         'border-[color:var(--sep)] text-base text-[color:var(--tx2)]',
       ].join(' ')}
     >
-      <FontAwesomeIcon icon={providerIcon(icon)} />
+      {glyph.kind === 'brand'
+        ? <BrandGlyph className="h-4 w-4" name={glyph.iconName} />
+        : <Icon name="mail" size="md" />}
     </span>
     <span className="font-medium text-[color:var(--tx)]">{label}</span>
     {unavailable ? (
@@ -101,22 +109,35 @@ export const MailboxAddressStart = ({
   technicalDetails,
 }: MailboxAddressStartProps) => {
   const { t } = useTranslation('mailConnections')
+  const [addressError, setAddressError] = useState('')
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!isUsableEmailAddress(address)) {
+      setAddressError(t('setup.validEmail'))
+      return
+    }
+    setAddressError('')
+    onContinue(event)
+  }
   return (
-  <form className="grid gap-5" onSubmit={onContinue}>
+  <form className="grid gap-5" noValidate onSubmit={submit}>
     <p className="text-center text-sm text-[color:var(--tx2)]">{t('setup.emailPrompt')}</p>
 
-    <div className="grid gap-2">
-      <input
+    <FormField error={addressError} label={t('setup.email')} required>
+      <Input
         autoCapitalize="none"
         autoComplete="email"
-        className="admin-input text-base"
+        className="text-base"
         inputMode="email"
-        onChange={(event) => onAddressChange(event.target.value)}
+        onChange={(event) => { setAddressError(''); onAddressChange(event.target.value) }}
         placeholder="name@company.com"
         ref={emailInput}
         type="email"
+        required
         value={address}
       />
+    </FormField>
+    <div className="grid gap-2">
       {discovery && isHighConfidenceDiscovery(discovery) ? (
         <p className="text-sm text-[color:var(--tx2)]">{t('setup.providerDetected', { provider: discovery.ui.providerName })}</p>
       ) : isDiscovering ? (
@@ -127,7 +148,7 @@ export const MailboxAddressStart = ({
     <div className="flex justify-end">
       <button
         className="admin-button admin-button-primary"
-        disabled={!isUsableEmailAddress(address) || pending}
+        disabled={pending}
         type="submit"
       >
         {pending ? t('setup.finding') : t('setup.continue')}
@@ -146,6 +167,7 @@ export const MailboxAddressStart = ({
         icon="google"
         label="Google"
         onClick={() => onProvider('google')}
+        pending={pending}
         unavailable={providerAvailability.google === false}
       />
       <ProviderRow

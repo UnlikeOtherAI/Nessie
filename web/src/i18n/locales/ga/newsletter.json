@@ -1,0 +1,14 @@
+{
+  "label": "Síniú suas don nuachtlitir",
+  "title": "Faigh nuashonruithe ó Nessie",
+  "description": "Nuacht agus nuashonruithe táirge ó Nessie.",
+  "requiredNote": "ag léiriú réimse riachtanach",
+  "emailLabel": "Seoladh ríomhphoist",
+  "submit": "Liostáil leis an nuachtlitir",
+  "success": "Beagnach críochnaithe. Chuireamar ríomhphost chugat – deimhnigh do sheoladh trí bhrú ar an nasc atá ann.",
+  "errors": {
+    "email": "Cuir isteach seoladh ríomhphoist bailí.",
+    "failed": "Chuaigh rud éigin amú. Bain triail eile as.",
+    "required": "Tá an réimse seo riachtanach."
+  }
+}

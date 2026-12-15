@@ -1,14 +1,11 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
 import type { AgentMessage, AgentMessagePage } from '@nessie/schemas'
-import { useAgentMailbox } from '../../../../facades/agent-mailbox/hooks'
-import { useAgentTodoTemplates, useAgentTodos } from '../../../../facades/agent-todos/hooks'
-import { useAgentActivity, useAgentChildren, useAgentStatus } from '../../../../facades/agents/hooks'
+import { useAgentActivity, useAgentChildren } from '../../../../facades/agents/hooks'
 import { agentKeys } from '../../../../facades/agents/keys'
 import { usePagedList, usePagedListReset } from '../../../../facades/pagination/usePagedList'
 import type { AgentRecord } from '../../../../lib/api-client'
-import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
@@ -17,7 +14,6 @@ import { AgentRunFailuresPanel } from '../AgentRunFailuresPanel'
 import { SubAgentTree } from '../SubAgentTree'
 import { ToolExecutionLog } from '../ToolExecutionLog'
 import { AgentConversationList } from '../conversations/AgentConversationList'
-import { TodoInstances } from '../todos/TodoInstances'
 
 const foldSummaryClass = 'cursor-pointer text-sm font-medium text-[color:var(--tx2)]'
 
@@ -32,12 +28,6 @@ const LazyFold = ({ children, summary, testId }: { children: ReactNode; summary:
   )
 }
 
-const TodoList = ({ agent }: { agent: AgentRecord }) => {
-  const templates = useAgentTodoTemplates(agent.id, { enabled: true, includeArchived: true })
-  const todos = useAgentTodos(agent.id, true)
-  return <TodoInstances agent={agent} query={todos} templates={templates.data ?? []} />
-}
-
 /**
  * The raw message log, folded: it repeats what Conversations already shows,
  * and whether to keep it at all is a decision the plan leaves open (§12.4), so
@@ -46,10 +36,10 @@ const TodoList = ({ agent }: { agent: AgentRecord }) => {
 const MessageDetails = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agentPage')
   const resetMessagePage = usePagedListReset('agentMessages-')
-  const messageList = usePagedList<AgentMessage, AgentMessagePage>({
+  const messageList = usePagedList<AgentMessage, AgentMessagePage>({ preferenceKey: 'agent-messages',
     items: (page) => page.items,
     paramPrefix: 'agentMessages-',
-    path: `/api/agents/${agentId}/messages`,
+    path: `/api/v1/agents/${agentId}/messages`,
     queryKey: agentKeys.messages(agentId),
     scope: agentId,
   })
@@ -72,7 +62,6 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
         canNext={messageList.canNext}
         canPrevious={messageList.canPrevious}
         className="pt-4"
-        hideWhenSinglePage
         label={messageList.query.isPending
           ? t('activity.loadingMessagesLabel')
           : messages.length === 0
@@ -89,57 +78,32 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
 }
 
 /**
- * Activity: what this agent has done and is doing — its conversations (ticket
- * and document threads folded), its current run, its to-dos, the runs that
- * failed, its mailbox, the helpers it started (only when it has any), and two
- * technical folds: the tool log and the raw message details. The thought
- * stream placeholder that promised a feature nobody built is gone.
+ * Activity, opened from Advanced: what this agent has done — its conversations
+ * (ticket and document threads folded), the unattended runs that failed, the
+ * helpers it started (only when it has any), and two technical folds: the tool
+ * log and the raw message details. What it is doing now is said above every
+ * tab, and what failed is announced on About, which links here.
  */
 export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
-  const { data: status } = useAgentStatus(agent.id)
+  const navigate = useOpenRoute()
   const { data: activity } = useAgentActivity(agent.id)
   const { data: childAgents = [] } = useAgentChildren(agent.id)
-  const mailbox = useAgentMailbox(agent.id)
   const toolEntries = useMemo(() => {
     if (!activity) return []
     return activity.recentToolCalls.length > 0
       ? activity.recentToolCalls
       : activity.currentRun?.toolCalls ?? []
   }, [activity])
-  const now = status?.currentToolName
-    ? t('about.workingUsing', { tool: status.currentToolName })
-    : activity?.currentRun
-      ? t('activity.workingOnRequest')
-      : agentStatusSentence(agent.status).sentence
 
   return (
     <PageBody>
-      <Section title={t('activity.rightNow')}>
-        <p className="text-sm text-[color:var(--tx2)]">{now}</p>
-      </Section>
       <Section title={t('activity.conversations')}>
         <AgentConversationList agentId={agent.id} />
       </Section>
-      {agent.todosEnabled ? (
-        <Section title={t('activity.todos')}>
-          <TodoList agent={agent} />
-        </Section>
-      ) : null}
       <Section title={t('activity.failedRuns')}>
         <AgentRunFailuresPanel agentId={agent.id} />
       </Section>
-      {mailbox.data ? (
-        <Section title={t('activity.mailbox')}>
-          <p className="text-sm text-[color:var(--tx2)]">
-            {mailbox.data.address}.{' '}
-            <Link className="text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}/mailbox`}>
-              {t('activity.openMail')}
-            </Link>
-          </p>
-        </Section>
-      ) : null}
       {childAgents.length > 0 ? (
         <Section title={t('activity.helpersStarted')}>
           <SubAgentTree

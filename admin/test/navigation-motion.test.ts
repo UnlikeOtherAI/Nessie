@@ -196,7 +196,18 @@ test('the expand decelerates on the same curve as the stack', () => {
 
 test('the expand belongs to split alone, because the stack already slides a push', () => {
   const page = readSource('../src/pages/project/ProjectDashboardPage.tsx')
-  assert.match(page, /navigationLayout === 'split' && expandFrom !== null/)
+  const single = page.match(/if \(navigationLayout !== 'split'\) \{([\s\S]*?)\n    \}/)
+  assert.ok(single, 'single layout has an explicit branch before tile motion')
+  assert.match(single[1], /consumeRectangle\(\)/)
+  assert.match(single[1], /return undefined/)
+  assert.doesNotMatch(single[1], /runExpandTransition/)
+  const motionStart = page.indexOf('const run = runExpandTransition(')
+  assert.ok(motionStart > page.indexOf(single[0]) + single[0].length,
+    'single layout returns before a tile expansion can start')
+  assert.match(page, /if \(!expandFrom\) return undefined/)
+  assert.match(page, /delete nextState\.expandFrom/)
+  assert.match(page, /if \(alive\) consumeRectangle\(\)/)
+  assert.match(page, /run\.cancel\(\)/)
   // A layout effect, not a passive one: in a passive effect the page paints at
   // full size for a frame before the small pose lands.
   assert.match(page, /useLayoutEffect/)

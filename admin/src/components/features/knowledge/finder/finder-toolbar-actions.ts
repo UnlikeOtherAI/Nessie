@@ -60,6 +60,7 @@ export type FinderToolbarInput = {
   agentDraftCount: number
   /** The active column can be written to: not virtual, and its space allows it. */
   canWrite: boolean
+  spaceReadPending?: boolean
   /** The active space has something to manage — visibility, members. */
   canManageSpace: boolean
   /** True at the Knowledge root, where New creates a space rather than a folder. */
@@ -67,11 +68,14 @@ export type FinderToolbarInput = {
   /** Latest and Shared with me are ordered by time; Sort has nothing to say. */
   isVirtualColumn: boolean
   needsReviewOnly: boolean
+  onSelectDocuments?: () => void
   onCreateDocument: () => void
-  onCreateFolder: () => void
+  onCreateFolder?: () => void
   /** Absent where the spreadsheet dialogs are not mounted; the rows are then absent. */
+  onCreateWireframe?: () => void
   onCreateSpreadsheet?: () => void
-  onImportSpreadsheet?: () => void
+  /** Absent where Tables are off; the row is then absent. */
+  onCreateTable?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -136,19 +140,24 @@ const sortMenuItems = (
 
 export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeaderAction[] => {
   const writable = input.canWrite && !input.isVirtualColumn
+  const canCreateRoot = input.isRootColumn && Boolean(input.onCreateFolder)
   const views = finderViewOptions()
   const selectedView = views.find((option) => option.value === input.view)
 
   return [
+    ...(input.onSelectDocuments ? [{ id: 'select-documents',
+      label: finderText('bulk.select', 'Select documents'), icon: 'check' as const,
+      onSelect: input.onSelectDocuments, priority: 1 }] : []),
     // One New. Folder, document and upload are four words apart, not two
     // buttons apart: a toolbar that asks "which button" before "which kind"
     // makes the person answer the same question twice.
-    ...(writable || input.isRootColumn
+    ...(writable || canCreateRoot || (input.spaceReadPending && !input.isVirtualColumn && !input.isRootColumn)
       ? [{
           icon: 'plus' as const,
           id: 'new',
+          disabled: Boolean(input.spaceReadPending),
           items: [
-            ...(writable || input.isRootColumn
+            ...(input.onCreateFolder && (writable || canCreateRoot)
               ? [{
                   icon: 'folderPlus' as const,
                   id: 'new-folder',
@@ -166,12 +175,11 @@ export const buildFinderToolbarActions = (input: FinderToolbarInput): PageHeader
             ...(writable
               ? newFileTypeItems({
                   openCreate: () => input.onCreateDocument(),
+                  openWireframeCreate: input.onCreateWireframe,
                   openSpreadsheetCreate: input.onCreateSpreadsheet
                     ? () => input.onCreateSpreadsheet?.()
                     : undefined,
-                  openSpreadsheetImport: input.onImportSpreadsheet
-                    ? () => input.onImportSpreadsheet?.()
-                    : undefined,
+                  openTableCreate: input.onCreateTable,
                   openUploadPicker: () => input.onUploadFile(),
                   // The active folder is already bound into each callback by
                   // `useFinderToolbar`; the registry's own `parentPageId` is

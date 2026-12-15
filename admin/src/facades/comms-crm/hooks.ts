@@ -1,95 +1,98 @@
+import { useInfiniteQuery } from '@tanstack/react-query'
 import {
-  useInfiniteQuery, useMutation, useQuery, useQueryClient,
-} from '@tanstack/react-query'
-import {
-  CommsCustomerAuthoritiesSchema, CommsCustomerDirectoryPageSchema, CommsCustomerSummarySchema,
+  CommsCustomerAuthoritiesSchema,
+  CommsCustomerDirectoryPageSchema,
+  CommsCustomerSummarySchema,
   type CommsCustomerAuthorities as CustomerAuthorities,
   type CommsCustomerDirectoryPage as CustomerPage,
   type CommsCustomerKey as CustomerKey,
   type CommsCustomerSummary as CustomerSummary,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { usePagedList } from '../pagination/usePagedList'
 import { customerCommsKeys } from '../comms/keys'
+import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsCrmKeys } from './keys'
+import { useCrmIdentity } from './records'
 
-export type { CustomerKey, CustomerSummary, CustomerAuthorities, CustomerPage }
+export type { CustomerAuthorities, CustomerKey, CustomerPage, CustomerSummary }
 
-export const useCustomerAuthorities = () => {
-  const api = useApiClient()
-  return useQuery<CustomerAuthorities>({
-    queryKey: commsCrmKeys.authorities,
-    queryFn: async () => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')),
+export const useCustomerAuthorities = (enabled = true) => {
+  const identity = useCrmIdentity()
+  return useApiQuery<CustomerAuthorities>({
+    enabled,
+    placeholderData: undefined,
+    queryFn: async (api) => CommsCustomerAuthoritiesSchema.parse(await api.get('/api/v1/comms/crm-authorities')),
+    queryKey: commsCrmKeys.authoritiesFor(identity),
   })
 }
 
-/** One team's CRM records, searched in the CRM itself; the link dialog's chooser. */
 export const useCustomers = (teamId: string, query: string, enabled = true) => {
   const api = useApiClient()
+  const identity = useCrmIdentity()
   return useInfiniteQuery<CustomerPage>({
-    queryKey: commsCrmKeys.customers(teamId, query),
+    queryKey: commsCrmKeys.customersFor(identity, teamId, query),
+    placeholderData: undefined,
     enabled,
     initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => teamId ? lastPage.nextCursor : null,
-    queryFn: async ({ pageParam }) => {
-      const params = new URLSearchParams()
-      if (teamId) params.set('teamId', teamId)
-      if (query.trim()) params.set('query', query.trim())
-      if (pageParam) params.set('cursor', String(pageParam))
-      return CommsCustomerDirectoryPageSchema.parse(await api.get(
-        `/api/comms/customers?${params.toString()}`,
-      ))
-    },
+    getNextPageParam: (lastPage) => (teamId ? lastPage.nextCursor : null),
+    queryFn: async ({ pageParam }) =>
+      CommsCustomerDirectoryPageSchema.parse(
+        await api.get(withQueryParams('/api/v1/comms/customers', {
+          teamId,
+          query: query.trim(),
+          cursor: typeof pageParam === 'string' ? pageParam : undefined,
+        })),
+      ),
   })
 }
 
-export const useCustomer = (key: CustomerKey | null) => {
-  const api = useApiClient()
-  return useQuery<CustomerSummary>({
-    queryKey: key ? commsCrmKeys.customer(key) : commsCrmKeys.customerPlaceholder,
-    queryFn: async () => CommsCustomerSummarySchema.parse(await api.get(
-      `/api/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
-    )),
+export const useCustomer = (key: Pick<CustomerKey, 'provider' | 'teamId' | 'recordId'> | null) => {
+  const identity = useCrmIdentity()
+  return useApiQuery<CustomerSummary>({
     enabled: key !== null,
+    placeholderData: undefined,
+    queryFn: async (api) =>
+      CommsCustomerSummarySchema.parse(
+        await api.get(
+          `/api/v1/comms/customers/${key?.provider}/${encodeURIComponent(key?.teamId ?? '')}/${encodeURIComponent(key?.recordId ?? '')}`,
+        ),
+      ),
+    queryKey: commsCrmKeys.customerFor(identity, key),
   })
 }
 
-export const useCreateCustomer = () => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (body: { teamId: string; displayName: string; email?: string }) =>
-      api.post<CustomerSummary>('/api/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
+export const useCreateCustomer = () =>
+  useApiMutation({
+    invalidate: [commsCrmKeys.all, customerCommsKeys.overview],
+    mutationFn: (api, body: { teamId: string; displayName: string; email?: string }) =>
+      api.post<CustomerSummary>('/api/v1/comms/customers', body).then((value) => CommsCustomerSummarySchema.parse(value)),
     onError: () => undefined,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
-      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview })
-    },
+  })
+
+export const useCustomerDirectory = (teamId: string, query: string) => {
+  const identity = useCrmIdentity()
+  return usePagedList<CustomerSummary, CustomerPage>({
+    preferenceKey: 'customer-records',
+    backward: 'trail',
+    items: (data) => data.records,
+    meta: (data) => ({
+      hasMore: Boolean(teamId && data.nextCursor),
+      nextCursor: data.nextCursor,
+      prevCursor: null,
+    }),
+    params: { teamId: teamId || undefined, query: query.trim() || undefined },
+    path: '/api/v1/comms/customers',
+    queryKey: commsCrmKeys.customersDirectory(identity),
+    schema: CommsCustomerDirectoryPageSchema,
   })
 }
 
-/** Every entitled CRM on page one; continuing requires an explicit team. */
-export const useCustomerDirectory = (teamId: string, query: string) => usePagedList<CustomerSummary, CustomerPage>({
-  backward: 'trail',
-  items: (data) => data.records,
-  meta: (data) => ({ hasMore: Boolean(teamId && data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
-  params: { teamId: teamId || undefined, query: query.trim() || undefined },
-  path: '/api/comms/customers',
-  queryKey: commsCrmKeys.customersRoot,
-  schema: CommsCustomerDirectoryPageSchema,
-})
-
-export const useSelectCustomerAuthority = () => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { teamId: string; body: Record<string, unknown> }) =>
-      api.put(`/api/comms/crm-authorities/${input.teamId}`, input.body),
-    // The Customer CRM page names the refusal (`setup-errors.ts`). Declaring
-    // the handler here keeps the app-wide "Something went wrong" toast floor,
-    // which cannot see a per-call handler, from covering that sentence.
+export const useSelectCustomerAuthority = () =>
+  useApiMutation({
+    invalidate: [commsCrmKeys.authorities],
+    mutationFn: (api, input: { teamId: string; body: Record<string, unknown> }) =>
+      api.put(`/api/v1/comms/crm-authorities/${input.teamId}`, input.body),
     onError: () => undefined,
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: commsCrmKeys.authorities }) },
   })
-}

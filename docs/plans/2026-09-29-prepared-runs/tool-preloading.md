@@ -1,214 +1,168 @@
-# Tool preloading
+# Bounded retained tool selections
 
-Every agent starts a run holding one tool, `tool_catalog`, and pays two model
-rounds per capability before it can call anything — each round a full-prefix
-cache miss ([current-state.md → The tool catalog today](current-state.md#the-tool-catalog-today)).
-Run preparation seeds the active set before the first call from structural
-facts and one Jev question per capability, pins the seed for the run, and
-keeps it sticky across the conversation. The sticky rules are in
-[prompt-layout.md → The tool set](prompt-layout.md#the-tool-set); this
-chapter is what gets seeded and why.
+This replaces the September full sticky-set, pinned-preload and Jev-first
+proposal. It defines R2 and the R3 integration contract; it is not implemented.
+Use the existing catalogue and execution lifecycle. No upstream pin bump,
+conversation-compaction generation or skills picker is a prerequisite.
 
-## Opening sets, declared on the tool
+## Scope and authority
 
-Each capability has an **opening set**: the operations most work in it starts
-with, in the order the model needs them — DeepCRM's `CORE_TOOLS`
-(`deepcrm-routing.ts:23-26`) generalised to every capability, as one
-mechanism. A builtin declares membership on its definition, beside `category`
-(`packages/runtime/src/builtin-tools-types.ts:15`): `opening: true`. A
-category with no opening operations preloads nothing when picked and the
-model opens it as today. The Designer's `agent-design` capability is a guide;
-its opening set is the identity verbs the run may hold, and the guide stays
-behind `open`. Connected apps and local programs have no static set; a
-connected app's group is ranked instead (below), and local program operations
-enter the catalog only when the run inspects the program
-(`worker/src/run/local-program-catalog.ts:56-78`), which is an executor read
-this plan does not move ahead of the model. Usage data tunes opening sets
-later through the same declaration; there is no second mechanism.
+Initial R2 retention covers ordinary interactive fresh turns. Unattended wakes,
+handoffs and independent durable worker admissions prepare without optional
+retention until their own ordered scope contract is explicitly integrated.
+Their existing required operations and continuation checkpoints still work.
 
-**Budget.** Preloads take at most **half** the catalog budget — 12,000 bytes,
-3,000 tokens (`tool-catalog.ts:40-41`), twelve operations — after the sticky
-set has been restored whole. The other half stays for the model's own loads,
-so a preloaded run is never refused its first `load` with `schema_budget`.
-Anything over is dropped in precedence order and the drop is recorded.
+The retention key includes the actual effective principal, selected team,
+agent, conversation thread/reply root and admitted work kind. An isolated
+assignment/inline-work identity additionally separates helpers. Organisation
+alone, agent alone, destination alone or a shared Personal Assistant identity
+is insufficient. Do not share hints between two people using that assistant.
 
-## Structural sources
+Persist only stable operation/source references, exact descriptor revisions,
+selection/use recency and bounded receipt metadata. No credentials, copied human
+profiles, guide bodies or cached authorization decisions belong in the hints.
+Resource binding/installation/consent epochs are validation inputs, not grants.
 
-Each is a fact the platform holds, in the sense of `AGENTS.md:169-172`, in
-precedence order:
+On every admission, rebuild the permitted catalogue from current policy and
+selected-team/principal access. Validate each hinted operation's identity,
+schema/description revision, source and current binding independently. An
+unrelated catalogue change must not discard every valid selection; a changed
+operation must not silently keep its former descriptor. Record bounded drop
+reasons. Do not copy `ToolCatalog` mutable state from a previous run or parent.
 
-1. **Whole small catalog.** When the run's entire catalog, after policy and
-   any temporary context session (`worker/src/run/execute/tool-registry.ts:62-140`),
-   fits the half budget, every operation is active from the start. This alone
-   closes Task Set items (two operations, `processor.ts:184-188`),
-   `history_lookup` (two, `history-lookup.ts:111-115`) and a customer's Clients
-   wake.
-2. **The sticky set**, restored whole within the full budget before anything
-   else (Rule 2).
-3. **The picked skill's tools** ([skills.md](skills.md)): exact operation ids
-   or `group:<id>` entries, in the skill's priority order.
-4. **History.** For a run with an anchor — a trigger (`Run.triggerId`,
-   `schema.prisma:4186`), a ticket's work, a Task Set — the operations called
-   in the last five completed runs of that anchor, from `tool_calls`, ranked
-   by how many of those runs called them, `tool_catalog` excluded.
-5. **DeepCRM core**, when the run holds DeepCRM. The routing block then says
-   the core operations are loaded and to open `deep-crm` only for another.
-6. **A prepared card call's tool** (`agent-loop.ts:384`): one id, since the
-   model's follow-up usually needs it.
-7. **A `delegate` sub-agent inherits its parent's active set**, intersected
-   with the child catalog (`worker/src/run/execute/inline-workers.ts:63-68`).
-8. **Jev's picks**, by probability.
+Current action authorization, source admission and disclosure checks still run
+at their existing boundaries. A connector or personal/lease-bound program may
+contribute a hint only when its current scope is valid for this requester and
+reply. A source that would expand reply disclosure stays behind explicit model
+selection unless the existing admission contract permits it. Never resurrect
+consumed-source stamps or consent from the prior receipt.
 
-The union is deduplicated by id and cut in that order under the half budget;
-every drop is recorded with its source and reason (`budget`, `unknown`,
-`revision`). A sticky or history id whose descriptor changed is dropped by
-the availability-revision check `restoreRunCatalog` uses
-(`tool-catalog-adapter.ts:184-189`); an id the run's policy no longer allows
-is not in the catalog and is `unknown`. Nothing a preload does can widen what
-`authorize` allows (`catalog-dispatch.ts:37-42`).
+## Local program reconstruction
 
-## The Jev pick
+Retain reviewed source identities alongside selected IDs: executor binding,
+program/server, original tool identity and exact schema/description digest.
+For a bound computer, resolve the current binding rather than treating an omitted
+executor ID as globally interchangeable.
 
-One yes/no per capability the run's catalog holds — at most 24: the 21
-categories (`packages/schemas/src/tool-categories.ts:19-284`) plus
-`connected-apps`, `deep-crm`, `local-computers`, `agent-design` — in the one
-preparation request ([run-preparation.md → One Jev request](run-preparation.md#one-jev-request)):
+Before offering a retained program operation, validate current machine/program
+grants, binding/host/consent epochs and availability. Inspect that reviewed source
+through the existing authorized catalogue read, rebuild its operation and dispatch
+mapping, and compare its digest. An unchanged operation may be retained; changed,
+missing, revoked or unavailable operations are omitted with a receipt. Cache
+inspection only behind a bounded validity rule with live authority checks; the
+cached catalogue is never an authority. A catalogue refresh is real work and
+must appear in timings even if it requires no model-issued discovery call.
 
-> Will answering this message need the *Projects & tickets* tools?
-> — yes: the person asks for something these tools do, or the work plainly
-> needs them; no: it can be answered without them.
+Inspect only previously reviewed sources within the admitted projection. Do not
+enumerate other computers or programs to improve recall. A failed refresh leaves
+the normal explicit discovery path available, without a cloud/model fallback or
+fabricated successfully loaded descriptor.
 
-with the capability's brief as its description. Per-capability yes/no rather
-than a ranking because the capability is the unit the model reasons in, "none"
-is a first-class answer, and one request answers all of them.
+## Budget and release
 
-- **Threshold 0.7** (`TOOL_PRELOAD_MINIMUM_PROBABILITY`): a wrong preload
-  costs a few hundred cached tokens per call of one run; a wrong skip costs a
-  whole round on the full prompt; nothing about safety turns on it.
-- **At most three** capabilities from Jev (`TOOL_PRELOAD_MAX_CAPABILITIES`),
-  highest probability first, each contributing its opening set within the
-  half budget. Below 0.7 nothing is preloaded from Jev.
-- **Connected apps, second stage.** When `connected-apps` is picked, `rank`
-  over the run's app groups (label plus summary, batches of 20) and preload
-  the top group's operations up to the remaining budget. This second request
-  runs only when the first picked that capability. DeepCRM's core set is
-  structural and needs no ranking.
+For ordinary R2 retention, let B be the main catalogue limits: 24,000 serialized
+UTF-8 schema bytes and 6,000 estimated schema tokens. Capability workers retain
+their adapter's separate schema budget and actual provider-capacity checks;
+R2 does not replace that group-loading envelope. Count the gateway and every required intrinsic
+operation first, including context/report/feedback/capability-helper operations
+when their owning changes require them. Required launched-operation schemas
+also count. Directory and instruction text have a separate context reserve in
+[prompt-layout.md](prompt-layout.md), and are not free schema capacity.
 
-**What Jev never decides.** Whether a tool may be called: authorization,
-approvals, disclosure and the per-call gates are untouched. A preload is
-visibility, exactly as a `load` is.
+> **2026-11-10:** the main catalogue limits are now 64,000 bytes and 16,000
+> estimated tokens, capped at a quarter of the run's model context window and
+> never below the former 6,000 tokens (`mainCatalogSchemaBudget` in
+> `packages/runtime/src/tool-catalog.ts`). Loaded schemas sit ahead of the
+> conversation in every request, so each load or release voids the provider's
+> cached prefix. Over 21 days half of all uncached input tokens went to the step
+> right after such a change; the old ceiling caused 38 `schema_budget` refusals
+> (5.8k–8.5k tokens needed) and 51 `release` calls made only to free room. The
+> capability-worker budget (96,000 / 24,000) and the 24 KB directory guard are
+> unchanged.
 
-## A preload is side-effect free
+For the first implementation, mandatory schemas plus optional retained schemas
+must fit **half of B in both dimensions**. This leaves the other half for an
+explicit later load. If mandatory schemas alone exceed that envelope, retain no
+optional schemas and report the actual remaining capacity; do not promise the
+half-budget guarantee. A single optional operation exceeding the envelope is
+skipped and remains discoverable.
 
-The disclosure rule for connector content does not change. Connector-authored
-text that enters the model's context stamps that connector's source scope on
-the run:
-- a `load`, because the schemas carry the connector's own descriptions
-  (`worker/src/run/execute/agent-loop.ts:336-340` → `recordMcpLoadedSources`,
-  `worker/src/run/mcp-disclosure.ts:100-117`)
-- an `open` of its guide page (`agent-loop.ts:328-331`)
-- every call (`mcp-toolset.ts:343-354`; DeepCRM at `deepcrm-call.ts:155-163`)
+Keep operations actually used most recently first, with deterministic identity
+tie-breaking; selected-but-unused operations rank below used ones. Evict optional
+retained selections on every fresh seed until both limits fit. Do not wait for a
+conversation checkpoint or fill the whole budget with a sticky set first.
+Snapshots continue sorting descriptor IDs for stable serialization.
 
-A preload is a `load`, so it stamps the same way.
+Retained operations are **releasable**. A model may release an unnecessary retained
+selection and load another. Only operations already required by the execution
+contract remain intrinsic. Refusals expose the active/required/optional counts,
+remaining capacity and bounded suggestions to release or use a helper. There is
+no promise that every possible whole group will fit.
 
-What keeps a preload free of visible effect is what it may choose. Preloading
-never changes who may read the reply, so a connected-app or DeepCRM group
-is preloaded only when its source scope adds nothing to the reply's basis. That
-holds when either:
-- the destination already implies the scope (`subtractImpliedScopes`,
-  `packages/runtime/src/disclosure-reply-basis.ts:118`). Examples: a team
-  connector in a room of that team, or a person's own connector in their DM
-  with the agent.
-- the run's consumed sources already hold it.
+## Explicit lifecycle and receipts
 
-Every other app group stays behind the model's own `load`, exactly as today.
-The check is structural: it compares scope rows, never content. It applies to
-every preload source (Jev, sticky, history and skill), and a group it refuses
-is recorded as `dropped: 'disclosure'` in the preparation record.
+Seeding takes an explicit mode: fresh turn or crash continuation. Existing active
+IDs do not indicate a resume: intrinsic operations may already be active on a
+fresh turn. A continuation revalidates its checkpointed sources and restores
+valid selections under the same authority and actual capacity; it does not apply
+a new predictor or silently change admitted requirements.
 
-A crash resume re-records nothing today, because a restored set never went
-through `execute` (`tool-catalog.ts:216-225`). `restore` now re-runs
-`recordMcpLoadedSources` for the restored ids, so a resumed run carries the
-same stamps as the run it continues.
+Persist immutable, bounded per-run retention receipts in the existing run
+persistence domain at the fenced terminal transition. **The terminal receipt and
+fresh-turn predecessor pin are new R2 work.** The existing thread-run lock in
+`packages/db/src/thread-run-claim.ts` serializes claim/drain, but it does not
+record normal-completion tool receipts or a retention predecessor.
 
-## Pinned for the run
+Extend the canonical locked admission/terminal transactions with bounded receipt
+storage, a server-assigned monotonic order within the exact retention scope and
+an immutable successor predecessor reference. The atomic admission/fence and
+stored reference are authoritative; timestamps may support lookup, never decide
+which late finisher wins. The existing scheduling lock's nullable
+`principalUserId` is not the complete retention identity: validate the actual
+requester, reply root and selected team/current channel through existing live
+predicates, including `channelInTeamWhere`.
 
-A preloaded operation stays for the run: `release` of a preloaded id is
-refused with "preloaded for this run; release what you loaded yourself"
-(Rule 1). The set shrinks only at the conversation boundary (Rule 3). A
-`schema_budget` refusal names which active ids were preloaded so the model
-knows what it cannot release and picks from the rest.
+Do not reuse `admitReplyCheckpoint` as a normal-completion receipt reader. It
+claims stopped/paused/approval checkpoints for eligible interactive replies;
+ordinary completion creates none. If no completed valid receipt exists for the
+pinned predecessor, prepare without retention. Do not add an unfenced shared
+mutable conversation cache or a second checkpoint resumer.
 
-**Preloaded operations without their guide.** The model sees a schema but not
-the capability's operating guide, which `open` serves
-(`tool-catalog-adapter.ts:147-154`). The run's own block (prompt block 6)
-carries one line naming the preloaded capabilities and saying their guides
-are one `open` away; the gateway text stays constant so the prefix does.
+A receipt records seed mode, predecessor/run references, admitted scope identity,
+per-operation source/revision, selected/used/dropped counts, drop reasons,
+schema sizes and refresh time. Storage is bounded before write; it contains no
+tool arguments, secret envelopes or raw user text. Crash persistence and terminal
+retention are distinct contracts even if they share typed serialization helpers.
 
-## By run kind
+## Helpers and dynamic groups
 
-| Run kind | Structural | Jev | Notes |
-| --- | --- | --- | --- |
-| PA in its DM, team agent in its per-person DM, Designer DM | sticky, skill, DeepCRM core, prepared call | folded into the one-on-one call | the common case |
-| PA presence or team agent in a shared room | sticky, skill, DeepCRM core | preparation's own request, beside setup | |
-| `ticket.work`, scheduled, webhook and event triggers | history, sticky, whole-small-catalog when the lent set fits | only on the first wake, when history is empty | the run is on the Ledger route |
-| Task Sets, `history_lookup` | whole small catalog | none | |
-| `delegate` sub-agent | parent's set | none | |
-| Personal-subscription and local-model lanes | all structural sources | none (`decide` is null) | |
-| Crash resume | the checkpoint's `activeToolIds` | none | preparation is skipped |
+R3 extends PR #1212's adapter. The parent supplies a self-contained task through
+`capability_use`; a group-load request alone does not define that task. Relevance
+and task decomposition remain model decisions, not keyword routing or automatic
+intent inference in catalogue code.
 
-## The seed API
+Construct the helper's catalogue from its current permitted capability/group
+projection, including dynamically inspected sources validated as above. Retain
+source identities and reconstruct a private mapping; never copy the parent's
+mutable catalogue/call map. The child must not inspect another program/group
+through broad parent executor wrappers. Intrinsic context, report and feedback
+operations required by their owners survive the projection; nested worker
+creation remains disabled. Guides and purpose metadata use the same source gates.
 
-One function in `@nessie/runtime` beside `ToolCatalog`, over deep.agent's
-`seedToolSet`:
+PR #1212 extracts `runCatalogMembers`, while the frozen feedback PR adds intrinsic
+exceptions in `createRunToolCatalog`. Whichever integration lands second must
+reconcile the shared member builder, constructor and capability-worker filter:
+append required intrinsic membership after capability/group restriction, include
+its schemas in the measured budget, and prove feedback survives each path. An
+exception only in the old constructor is insufficient after that extraction.
 
-```ts
-export type PreloadSource = 'catalog' | 'sticky' | 'skill' | 'history' | 'deep-crm' | 'prepared' | 'parent' | 'jev'
-export type PreloadRequest = { ids: readonly string[]; source: PreloadSource; detail?: { capabilityId: string; probability: number } }
-export type PreloadReceipt = { loaded: string[]; bySource: Partial<Record<PreloadSource, string[]>>;
-  dropped: Array<{ id: string; source: PreloadSource; reason: 'budget' | 'unknown' | 'revision' }>;
-  pinned: string[]; revision: string; schemaBytes: number; schemaTokens: number }
-export const seedToolCatalog = (catalog: ToolCatalog, requests: readonly PreloadRequest[],
-  budget?: { bytes?: number; tokens?: number; maxOperations?: number }): PreloadReceipt
-```
+`capability_use` sessions are per run, with its durable working view surviving a
+crash; a later call can continue that view, while the crashed call's own loop is
+not resumed. They do not continue across ordinary turns. Use `spawn_subtask` for
+durable work that needs clarification, login, approval, restart or continuation;
+pass an explicit narrow capability projection rather than relying on broad
+defaults. Extensions through `needs_capability` widen discovery within existing
+grants through the canonical resume service, never authorize new resources.
 
-Inputs are ids, never text; a group resolves as `load` does
-(`tool-catalog.ts:335-341`); provenance is kept per id; the `sticky` request
-is applied within the whole budget and every other request within the half;
-seeding a catalog that already has active ids (a crash restore) is a no-op
-that returns the current set. The receipt is the `tools` block of the
-preparation record.
-
-## Measurement
-
-Read back from `run_preparations` (the receipt), `tool_calls` and
-`token_ledger_events`, and from `run.timing`, which gains `catalogRounds`
-(model-issued `tool_catalog` calls), `preloadedCount`, `preloadedUsedCount`
-and `firstUsefulToolMs` (claim to the first call of anything but
-`tool_catalog`). Acceptance in [delivery.md → Measurable wins](delivery.md#measurable-wins):
-median `catalogRounds` per tool-using PA turn from about 2 to at most 0.5, a
-Task Set item from 1–2 to 0, `preloadedUsedCount / preloadedCount` at 0.5 or
-more (below that, the threshold or the opening sets are wrong, and the
-number says which capability), and no rise in "outside the active catalog"
-refusals.
-
-## Tests
-
-- `@nessie/runtime`: `seedToolCatalog` — the sticky request within the whole
-  budget, every other cut at the half in request order, group resolution,
-  unknown ids, a no-op on a restored catalog, deterministic byte order for
-  the same set from different sources, the half budget never blocking a
-  later `load` of the other half, `release` of a pinned id refused.
-- Worker unit: the sources over a fake Prisma (`run.findFirst` on the
-  conversation key, `toolCall.findMany`), precedence and the drop record, the
-  `run.timing` fields, `delegate` and `history_lookup` inheritance, a Task
-  Set item that searches on its first iteration with no `tool_catalog` call.
-- Mock-LLM: a first turn calling `channel_list` directly succeeds when seeded
-  and is refused with "Load channel_list with tool_catalog before calling
-  it." when not; a crash resume keeps the preloaded ids and re-records their
-  stamps; a team connector's group is preloaded in its team's room, and a
-  personal connector's group is not preloaded in a shared room (it is dropped
-  with `disclosure`, and the reply's basis is unchanged).
-- Cache key: two runs seeded from the same sticky set produce the same
-  `promptCacheKey`; a Jev pick that adds a capability changes it exactly
-  once, before the first call.
+Neither helpers nor retained schemas are automatically cheaper. Include the
+parent, child, discovery, review and retry costs in [R4](delivery.md).

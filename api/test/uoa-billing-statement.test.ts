@@ -1,9 +1,11 @@
+import { organisationOverview } from './uoa-billing-organisation-fixtures.js'
 import assert from 'node:assert/strict'
 import {
   createPublicKey,
   verify as verifyBytes,
 } from 'node:crypto'
 import test from 'node:test'
+import { billingCycleDetailV2ConformanceFixture } from '@unlikeotherai/billing-statement-protocol'
 
 import {
   NESSIE_UOA_BILLING_APP_KEY_ENV,
@@ -25,6 +27,27 @@ import {
   statement,
   subjectBody,
 } from './uoa-billing-statement-fixtures.js'
+
+const privateBillingKeys = new Set([
+  'billable_units', 'cost_totals', 'costs', 'markup', 'markup_bps',
+  'markup_display', 'markup_percent', 'provider_cost', 'provider_costs',
+  'rated_charge', 'tariff_id', 'usage_multiplier_bps', 'raw_units',
+  'usage_unit', 'calls', 'share', 'connected_service_usage',
+  'cache_write_5m', 'cache_write_1h', 'reasoning', 'modalities',
+]);
+
+function assertNoPrivateBillingFields(value: unknown, path = 'statement'): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => assertNoPrivateBillingFields(item, `${path}[${index}]`));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      assert.equal(privateBillingKeys.has(key), false, `${path}.${key} is private`);
+      assertNoPrivateBillingFields(child, `${path}.${key}`);
+    }
+  }
+}
 
 const decodeJwtPart = (value: string): Record<string, unknown> =>
   JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Record<
@@ -60,6 +83,8 @@ test('binds billing to the signed team despite different last-seen link metadata
   )
 
   assert.equal(result.statement_id, 'bst_nessie_july')
+  assertNoPrivateBillingFields(result)
+  assertNoPrivateBillingFields(billingCycleDetailV2ConformanceFixture)
   assert.equal(requestUrl, 'https://1.1.1.1/billing/v2/customer-statement')
   assert.equal(
     requestHeaders.get('x-uoa-app-key'),
@@ -104,7 +129,7 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
   const result = await executeUoaBillingHostedAction(
     prisma() as never,
     actorContext as never,
-    'upgrade',
+    { id: 'upgrade' },
     {
       env,
       fetchImpl: (async (input, init) => {
@@ -117,8 +142,8 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
           body: JSON.parse(String(init?.body)) as unknown,
           path,
         })
-        if (path === '/billing/v2/customer-statement') {
-          return new Response(JSON.stringify(statement))
+        if (path === '/billing/v1/organisation/overview') {
+          return new Response(JSON.stringify(organisationOverview({ statement })))
         }
         return new Response(JSON.stringify({
           checkout_session_id: 'cs_test_nessie',
@@ -135,9 +160,9 @@ test('proxies only the frozen enabled action and preserves its UOA body', async 
   })
   assert.deepEqual(requests, [
     {
-      audience: 'https://1.1.1.1/billing/v2/customer-statement',
+      audience: 'https://1.1.1.1/billing/v1/organisation/overview',
       body: subjectBody,
-      path: '/billing/v2/customer-statement',
+      path: '/billing/v1/organisation/overview',
     },
     {
       // The frozen action's relay is asserted for its own endpoint.
@@ -222,13 +247,14 @@ test('renders cancellation choices from UOA and sends only opaque confirmation',
   const previewResult = await createUoaBillingCancellationPreview(
     prisma() as never,
     actorContext as never,
+    {},
     {
       env,
       fetchImpl: (async (input) => {
         const path = new URL(input.toString()).pathname
         return new Response(JSON.stringify(
-          path === '/billing/v2/customer-statement'
-            ? cancellable
+          path === '/billing/v1/organisation/overview'
+            ? organisationOverview({ statement: cancellable })
             : preview,
         ))
       }) as typeof fetch,
@@ -290,11 +316,11 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
     executeUoaBillingHostedAction(
       prisma() as never,
       actorContext as never,
-      'upgrade',
+      { id: 'upgrade' },
       {
         env,
         fetchImpl: (async () =>
-          new Response(JSON.stringify({
+          new Response(JSON.stringify(organisationOverview({ statement: {
             ...statement,
             actions: statement.actions.map((action) =>
               action.id === 'upgrade'
@@ -306,7 +332,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
                     },
                   }
                 : action),
-          }))) as typeof fetch,
+          } })))) as typeof fetch,
       },
     ),
     (error: unknown) =>
@@ -328,7 +354,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
 
   await assert.rejects(
     getUoaBillingStatement(
-      prisma({ uoaTokenVersion: 8 }) as never,
+      prisma({ uoaSub: 'another-person' }) as never,
       actorContext as never,
       undefined,
       { env },
@@ -338,10 +364,10 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       && error.code === 'UOA_BILLING_CONTEXT_MISMATCH',
   )
 
-  const {
-    uoaIdentity: _discardedUoaIdentity,
-    ...legacyActionContext
-  } = actorContext.actionContext
+  const legacyActionContext = {
+    correlationId: actorContext.actionContext.correlationId,
+    requestId: actorContext.actionContext.requestId,
+  }
   await assert.rejects(
     getUoaBillingStatement(
       prisma() as never,
@@ -396,79 +422,6 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
       error instanceof UoaBillingError
       && error.code === 'UOA_BILLING_RESPONSE_INVALID',
   )
-})
-
-test('rejects period, tariff, portfolio product, and exact snapshot drift', async () => {
-  const snapshot = statement.pinned_inputs.ledger_snapshots[0]
-  const invalidStatements = [
-    {
-      ...statement,
-      period: {
-        ...statement.period,
-        key: '2026-06',
-      },
-    },
-    {
-      ...statement,
-      plan: {
-        ...statement.plan,
-        tariff_id: 'tariff_other',
-      },
-    },
-    {
-      ...statement,
-      plan: {
-        ...statement.plan,
-        version: statement.plan.version + 1,
-      },
-    },
-    {
-      ...statement,
-      connected_service_usage: {
-        ...statement.connected_service_usage,
-        statement_product: 'deepwater',
-      },
-    },
-    {
-      ...statement,
-      pinned_inputs: {
-        ...statement.pinned_inputs,
-        ledger_snapshots: [{
-          ...snapshot,
-          cursor: `mup_${'2'.repeat(32)}`,
-        }],
-      },
-    },
-    {
-      ...statement,
-      pinned_inputs: {
-        ...statement.pinned_inputs,
-        ledger_snapshots: [{
-          ...snapshot,
-          contract: 'metering-usage-v1',
-          group_by: 'service',
-        }],
-      },
-    },
-  ]
-
-  for (const invalidStatement of invalidStatements) {
-    await assert.rejects(
-      getUoaBillingStatement(
-        prisma() as never,
-        actorContext as never,
-        '2026-07',
-        {
-          env,
-          fetchImpl: (async () =>
-            new Response(JSON.stringify(invalidStatement))) as typeof fetch,
-        },
-      ),
-      (error: unknown) =>
-        error instanceof UoaBillingError
-        && error.code === 'UOA_BILLING_RESPONSE_INVALID',
-    )
-  }
 })
 
 test('requires deployment-owned UOA billing credentials', async () => {

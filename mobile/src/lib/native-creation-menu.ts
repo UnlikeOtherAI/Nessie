@@ -1,4 +1,6 @@
 import type { NativeCreationAction } from './native-shell-layout'
+import { mixColor } from './chrome-transition'
+import { nativeReadableForeground } from './native-readable-foreground'
 
 /**
  * Font Awesome 6 solid glyphs — the very ones the web create menu draws
@@ -65,6 +67,18 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
   channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
   agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
   ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
+}
+
+/** Keep the authored glyph when it is readable over the badge's tinted fill. */
+export const nativeCreationOptionColors = (
+  action: NativeCreationOption['action'],
+  palette: { monochrome: boolean; surface: string; text: string },
+): NativeCreationOptionColors => {
+  const colors = palette.monochrome
+    ? { glyph: palette.text, wash: palette.text, washOpacity: 0.12 }
+    : NATIVE_CREATION_OPTION_COLORS[action]
+  const fill = mixColor(palette.surface, colors.wash, colors.washOpacity)
+  return { ...colors, glyph: nativeReadableForeground(fill, colors.glyph, palette.text) }
 }
 
 export type NativeCreationSheetPalette = {

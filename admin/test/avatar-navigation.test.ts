@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { teamAvatarPath } from '../src/components/primitives/TeamAvatar.js'
-import { placePopover } from '../src/components/overlays/placePopover.js'
-import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
+import { teamAvatarPath } from '../src/lib/team-avatar.js'
+import { placePopover } from '../src/lib/popover-placement.js'
+import { teamSwitchFailureMessage } from '../src/lib/team-switch-message.js'
 
 const sourceRoot = fileURLToPath(new URL('../src', import.meta.url))
 
@@ -58,46 +58,48 @@ test('the team menu caps its own width in CSS, not from a window read', () => {
 })
 
 test('team pictures prefer the team relay and accept the UOA public fallback', () => {
-  assert.equal(teamAvatarPath(), '/api/team/avatar')
+  assert.equal(teamAvatarPath(), '/api/v1/identity/team/avatar')
   assert.equal(teamAvatarPath(null), null)
   assert.equal(
     teamAvatarPath('team/with spaces'),
-    '/api/teams/team%2Fwith%20spaces/avatar',
+    '/api/v1/identity/teams/team%2Fwith%20spaces/avatar',
   )
 
-  const avatar = readFileSync(`${sourceRoot}/components/primitives/TeamAvatar.tsx`, 'utf8')
+  const avatar = readFileSync(`${sourceRoot}/hooks/useTeamAvatarUrl.ts`, 'utf8')
+  const tile = readFileSync(`${sourceRoot}/components/shared/TeamAvatar.tsx`, 'utf8')
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
-  // The public UOA URL is passed through unchanged; see team-avatar-shell.test.ts
-  // for why a cache-buster on this lane breaks the image outright.
-  assert.match(avatar, /relayedUrl \?\? imageUrl \?\? null/)
-  assert.match(menu, /imageUrl=\{team\.avatarImageUrl\}/)
+  // UOA public image versions are shared by every shell identity surface;
+  // only its supported v parameter changes.
+  assert.match(avatar, /return read\.useDirectoryImage \? directory \?\? relayed : relayed \?\? directory/)
+  assert.match(tile, /const url = useTeamAvatarUrl\(/)
+  assert.match(menu, /imageUrl: team\.avatarImageUrl, directoryImageFirst: true/)
   assert.ok(
     switcher.match(/imageUrl=\{active\?\.avatarImageUrl\}/g)?.length === 2,
     'both web team triggers must render the public avatar fallback',
   )
-  assert.match(switcher, /faChevronDown/)
+  assert.match(switcher, /name="chevronDown"/)
   assert.match(switcher, /bottom-0\.5 right-0\.5/)
   assert.match(switcher, /h-\[10px\] w-\[10px\][\s\S]*?rounded-\[3px\]/)
-  assert.match(switcher, /<FontAwesomeIcon[\s\S]*?className=\{\[[\s\S]*?rotate-180/)
-  assert.match(switcher, /icon=\{faChevronDown\}/)
+  assert.match(switcher, /<Icon[\s\S]*?className=\{\[[\s\S]*?rotate-180/)
   assert.match(switcher, /open \? 'rotate-180' : 'rotate-0'/)
   // The menu's own fade/mount timer is gone: opening and closing is the
   // Popover primitive's motion, on the overlay scale's popover token.
   assert.match(menu, /<Popover/)
   assert.doesNotMatch(menu, /transition-\[opacity,transform\]/)
   assert.doesNotMatch(switcher, /setMenuMounted/)
-  assert.match(switcher, /open=\{open\}/)
+  assert.match(switcher, /open=\{open && !openingTeam\}/)
 })
 
 test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', () => {
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
   const select = readFileSync(`${sourceRoot}/layouts/admin-shell/useTeamSelect.ts`, 'utf8')
-  assert.match(
-    select,
-    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId\s*\}\)/,
-  )
+  // The exact team is opened from the sign-in this session holds, with no browser…
+  assert.match(select, /const target = \{ organizationId: team\.organizationId, teamId: team\.teamId \}/)
+  assert.match(select, /recoveryExchange\(\{ teamSession: true, activeTeamHandoff: true \},\s*target,/)
+  // …and the session's own UOA team is the ordinary rotation, still with its address handoff.
+  assert.match(select, /switchUoaTeam\(\{ \.\.\.target, browserHandoff: true \}\)/)
   assert.match(
     switcher,
     /startExternalSignIn\(providerId, signInTheme\)/,
@@ -133,13 +135,24 @@ test('team-switch errors make the retained team explicit', () => {
 
 test('session ownership wraps the app inside the shared tenant query cache', () => {
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
+  // The session provider mounts inside the shared query cache and above the
+  // host lookup, so its startup read runs beside `/api/hosts/resolve`. Between
+  // them sit the desktop window's frame and the entry stage, which hold nothing
+  // of the session's.
   assert.match(
     appProvider,
-    /<QueryProvider>\s*<AuthSessionProvider>\s*<ExternalAuthProvider>\s*<ApiClientProvider>/,
+    new RegExp('<QueryProvider>\\s*<AuthSessionProvider onHandoffConsumed=\\{consumeTenantHandoff\\}>'
+      + '\\s*<DesktopWindowFrame>\\s*<EntryStageProvider>'
+      + '\\s*<TenantRouterBootstrap\\b[^>]*\\/>'
+      + '\\s*<\\/EntryStageProvider>\\s*<\\/DesktopWindowFrame>'
+      + '\\s*<\\/AuthSessionProvider>\\s*<\\/QueryProvider>'),
   )
+  assert.match(appProvider, /return <RoutedProviders basename=/)
+  assert.match(appProvider, /<ExternalAuthProvider>\s*<ApiClientProvider>/)
   const authProvider = readFileSync(`${sourceRoot}/providers/AuthSessionProvider.tsx`, 'utf8')
-  assert.match(authProvider, /await queryClient\.cancelQueries\(\)\.catch\(\(\) => undefined\)/)
-  assert.match(authProvider, /queryClient\.clear\(\)/)
+  // The shared reset owner preserves only public provider and host discovery. Its
+  // deferred-query regression exercises private query and mutation retirement.
+  assert.match(authProvider, /retireTeamContent\(\)[\s\S]*?await clearPrivateSessionQueries\(queryClient\)/)
 })
 
 test('every shared UserAvatar usage supplies the SSO user identity source', () => {

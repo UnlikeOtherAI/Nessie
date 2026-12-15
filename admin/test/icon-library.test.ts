@@ -21,36 +21,25 @@ const LIBRARY = 'components/primitives/icons/'
 const ENFORCED_ROOTS = ['components/primitives/', 'components/shared/', 'layouts/admin-shell/']
 
 const DRAWS_ITS_OWN: Record<string, string> = {
-  'components/primitives/LabelPill.tsx': 'the link and remove marks',
   'components/primitives/PresenceBadge.tsx': 'not a mark: presence is drawn as a status shape',
-  'components/primitives/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
-  'components/primitives/TabBar.tsx': 'the overflow chevron',
+  'components/shared/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
-  'layouts/admin-shell/CreateMenuTrigger.tsx': 'the create menu',
-  'layouts/admin-shell/TeamMenu.tsx': 'the team menu',
-  'layouts/admin-shell/TeamSwitcher.tsx': 'the team switcher',
   'layouts/admin-shell/TopBar.tsx': 'back and forward',
   'layouts/admin-shell/TopBarSearch.tsx': 'the search glyph',
   'layouts/admin-shell/UserMenuPopover.tsx': 'the account menu',
   'layouts/admin-shell/topbar-navigation.tsx': 'the history button',
   'layouts/admin-shell/user-menu/AccountsSection.tsx': 'the account menu',
   'layouts/admin-shell/user-menu/StatusSection.tsx': 'the account menu',
-  'components/shared/AgentVisibilityPill.tsx': 'existing shared marks at first enforcement',
-  'components/shared/AssigneePicker.tsx': 'existing shared marks at first enforcement',
   'components/shared/DataTable.tsx': 'existing shared marks at first enforcement',
   'components/shared/Dialog.tsx': 'existing shared marks at first enforcement',
-  'components/shared/DropZoneOverlay.tsx': 'existing shared marks at first enforcement',
-  'components/shared/EmojiReactionButton.tsx': 'existing shared marks at first enforcement',
   'components/shared/ExpandableTable.tsx': 'existing shared marks at first enforcement',
-  'components/shared/PersonPicker.tsx': 'existing shared marks at first enforcement',
-  'components/shared/RoomVisibilityGlyph.tsx': 'existing shared marks at first enforcement',
-  'components/shared/SessionDebugDialog.tsx': 'existing shared marks at first enforcement',
   'components/shared/SidePanel.tsx': 'existing shared marks at first enforcement',
-  'components/shared/TokenInput.tsx': 'existing shared marks at first enforcement',
-  'components/shared/channel-members/icons.tsx': 'existing shared marks at first enforcement',
-  'components/shared/column-browser/ColumnBrowserItem.tsx': 'existing shared marks at first enforcement',
-  'components/shared/file-icons.ts': 'existing shared marks at first enforcement',
-  'components/shared/markdown-editor/RichTextToolbar.tsx': 'existing shared marks at first enforcement',
+  // Moved here unchanged from components/features, so the Clients menu draws
+  // them without loading feature code (docs/standards/admin/first-load.md).
+  // Brand and provider marks are identity and stay outside the library.
+  'components/shared/CommsProviderMark.tsx': 'not a navigation mark: the networks a channel is on, and their email envelope',
+  'components/shared/GoogleProductIcon.tsx': "not a navigation mark: Google's own product marks",
+  'components/shared/MailProviderMark.tsx': "not a navigation mark: the mail services' own marks",
 }
 
 const sourceFiles = (directory: string): string[] =>
@@ -96,10 +85,11 @@ test('the list of files still drawing their own marks only shrinks', () => {
   }
 })
 
-test('the library is the one place lucide is named, and draws one line at every size', () => {
+test('the library owns navigation strokes and the smaller corner badge', () => {
   const registry = readFileSync(`${sourceRoot}${LIBRARY}registry.ts`, 'utf8')
   const imports = [...registry.matchAll(/from '([^']+)'/g)].map((match) => match[1])
-  assert.deepEqual(imports, ['lucide-react'], 'the registry draws from lucide alone')
+  assert.deepEqual(imports, ['lucide-react', '../../../lib/project-icon-geometry'],
+    'the registry draws from lucide with the shared web/native shortcut geometry')
 
   // The design system's 1.8 stroke on a 24-unit grid, at the 16px it names.
   assert.equal(ICON_SIZES.md, 16)
@@ -107,13 +97,14 @@ test('the library is the one place lucide is named, and draws one line at every 
 
   const icon = readFileSync(`${sourceRoot}${LIBRARY}Icon.tsx`, 'utf8')
   assert.match(icon, /absoluteStrokeWidth/, 'the line, not the stroke, is what stays constant')
-  assert.match(icon, /strokeWidth=\{ICON_LINE_PX\}/)
+  assert.match(icon, /absoluteStrokeWidth: true, strokeWidth: ICON_LINE_PX/)
+  assert.equal(ICON_SIZES.badge, 6)
 })
 
 test('every mark the menus draw today has a name in the library', () => {
   const needed = [
     // Controls.
-    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users',
+    'chevronDown', 'plus', 'ellipsis', 'star', 'settings', 'lock', 'channel', 'refresh', 'users', 'shortcutArrow', 'reorder',
     // Admin, Your settings and Clients.
     'person', 'team', 'organisation', 'checklist', 'aiModels', 'connections', 'computer', 'apps',
     'automations', 'barChart', 'credits', 'security', 'tools', 'accessRules', 'pricing',
@@ -127,4 +118,10 @@ test('every mark the menus draw today has a name in the library', () => {
   ]
   const missing = needed.filter((name) => !(name in ICONS))
   assert.deepEqual(missing, [])
+})
+
+test('no file in admin/src imports @fortawesome', () => {
+  const offenders = sourceFiles('')
+    .filter((path) => /from ['"]@fortawesome\//.test(readFileSync(`${sourceRoot}${path}`, 'utf8')))
+  assert.deepEqual(offenders, [], 'use <Icon> from components/primitives/icons or inline brand marks instead of @fortawesome')
 })

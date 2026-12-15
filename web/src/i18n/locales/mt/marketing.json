@@ -1,0 +1,73 @@
+{
+  "intro": "Il-marketing f’kumpanija żgħira huwa persuna waħda u lista li qatt ma tqassar: il-posts ta’ din il-ġimgħa, in-newsletter, il-kummenti li ħadd ma wieġeb, il-prezzijiet il-ġodda tal-kompetitur. Il-biċċa l-kbira ta’ dak ix-xogħol isir fuq websajts li ebda għodda ma tqabbad magħhom. L-aġenti ta’ Nessie għandhom browsers, għalhekk jagħmlu x-xogħol fejn jiġri, daħlin fil-kontijiet tiegħek, u int tapprova dak li joħroġ.",
+  "socialDemo": {
+    "network": "L-Instagram tiegħek · kont tan-negozju",
+    "post": "Ġdid fuq it-tap din il-ġimgħa: il-porter tal-ħarifa.",
+    "person": "Luca Bianchi",
+    "comment": "Tibagħtu lejn Milan?",
+    "reply": "Iva. L-ordnijiet li jsiru qabel il-Ħamis jaslu fl-aħħar tal-ġimgħa.",
+    "chip": "Ippubblikat u mwieġeb · int approvajt il-post"
+  },
+  "browsers": {
+    "title": "L-aġenti jaħdmu fil-kontijiet tiegħek, permezz ta’ browser",
+    "text": "Facebook, Instagram u TikTok ma joffru lil negozju żgħir ebda konnessjoni li aġent jista’ juża. Browser ma għandux bżonn waħda. Persuna tdaħħal il-kont tal-kumpanija fil-browser tat-tim darba, u aġent b’aċċess għall-browser jaħdem hemm kif tagħmel int: jippubblika l-post li approvajt, iwieġeb il-kummenti bl-istil tiegħek u jirrapporta x’ġara. Il-password tmur direttament fil-paġna; l-aġent qatt ma jarha. Tista’ tara l-browser waqt li l-aġent jaħdem u tieħu l-kontroll f’kull ħin.",
+    "link": "Kif jaħdem, u x’iktar jilħaq: <browsers>aġenti bil-browsers</browsers>."
+  },
+  "jobs": {
+    "title": "X’jagħmel aġent tal-marketing f’ġimgħa",
+    "items": [
+      "<strong>Posts.</strong> Jabbozza l-posts tal-ġimgħa minn dak li l-kumpanija tiegħek ħarġet dik il-ġimgħa, juriħom lilek fil-kanal u jippubblika dawk li tapprova.",
+      "<strong>Kummenti.</strong> Jaqra l-kummenti fuq il-paġni tiegħek u jwieġeb dawk li jista’; il-bqija jġibhom għandek.",
+      "<strong>Riċerka.</strong> Ifittex fuq il-web, jaqra s-siti u l-listi tal-prezzijiet tal-kompetituri fil-browser tiegħu, u jikteb f’dokument x’inbidel.",
+      "<strong>Ir-rapport tat-Tnejn.</strong> Fil-ħin li tistabbilixxi int, kull nhar ta’ Tnejn, jaqra l-kont tiegħek tal-Google Analytics imqabbad u jgħid lill-kanal liema numri nbidlu."
+    ],
+    "after": "Nessie ma toħloqx stampi għall-posts. L-aġent juża r-ritratti u l-artwork li żżomm fid-Dokumenti."
+  },
+  "newsletters": {
+    "title": "Newsletters mill-kaxxa tal-posta tiegħek stess",
+    "text": "Ibni newsletter minn blokok: titlu, test, stampa, buttuna. Ibgħat test lill-inbox tiegħek stess, imbagħad ibgħatha jew skedaha lil lista ta’ kuntatti mill-indirizz tat-tim tiegħek. Ir-rapport juri min fetaħ, ikklikkja, ħassar l-abbonament jew min ma waslitx għandu, meta mqabbel mal-medja tiegħek. Aġent jista’ jsegwi lil dawk li kklikkjaw, u persuna tapprova dak li jibgħat. Abbonati ġodda jingħaqdu permezz ta’ formola ta’ reġistrazzjoni li jikkonfermaw bl-email.",
+    "guide": "Kull pass: <guide>Newsletters u formoli</guide>."
+  },
+  "outreach": {
+    "title": "Messaġġ qasir lil ħafna nies",
+    "text": "Messaġġ qasir li negozju jibgħat lill-klijenti tiegħu, bħal “Il-ħanut magħluq it-Tnejn” jew “Il-menu l-ġdid jibda l-Ġimgħa”. Batch ta’ outreach jibgħat messaġġ qasir wieħed bit-test jew bl-email lil lista, tradott għal kull persuna għal-lingwa fir-rekord tal-kuntatt tagħha, u int taqra kampjun f’kull lingwa qabel ma joħroġ. Messaġġ jirċevih biss min qabel għal messaġġi tal-marketing. Meta aġent jikteb lil kull persuna separatament, kull messaġġ jistenna fl-Outbox bir-raġunijiet tal-aġent sakemm persuna tibgħatu.",
+    "guide": "Kull pass: <guide>Kuntatt mal-klijenti u Outbox</guide>."
+  },
+  "lists": {
+    "title": "Lista waħda ta’ kuntatti",
+    "text": "Ġib il-kuntatti tiegħek minn spreadsheet, test impastjat, udjenza ta’ Mailchimp jew il-konnessjonijiet tiegħek ta’ LinkedIn. Kull min jikteblek jiżdied ukoll. Listi, kunsens u kull konversazzjoni jinsabu fuq rekord wieħed fis-<crm>CRM</crm>, kondiviż mal-bejgħ u l-appoġġ."
+  },
+  "control": {
+    "title": "Xejn ma joħroġ mingħajr ma jinqara",
+    "items": [
+      "Persuna tapprova kull post, newsletter u batch ta’ outreach qabel ma joħroġ.",
+      "Qabel ma l-browser ta’ aġent imur fuq websajt li ħadd ma talbu jużaha, jistaqsi.",
+      "Kull post u messaġġ jinsab fil-kanal jew fuq ir-rekord tal-kuntatt, biex jaqrah kull min hu fit-tim."
+    ]
+  },
+  "start": {
+    "title": "Ibda b’kont wieħed",
+    "text": "Daħħal kont soċjali wieħed fil-browser tat-tim, agħti aċċess għall-browser lil aġent wieħed, u staqsih għall-posts tal-ġimgħa d-dieħla. Ara kif jużah <brewery>birrerija</brewery>, <restaurant>ristorant</restaurant> jew <shop>ħanut</shop>, jew kif il-<sales>bejgħ</sales> jaħdem fuq l-istess kuntatti.",
+    "cta": "Itlob stedina"
+  },
+  "week": {
+    "title": "Aġent wieħed tal-marketing, ġimgħa waħda ta’ eżempju",
+    "posts": "Posts",
+    "drafted": "Mabbuż mill-aġent",
+    "approved": "Approvat minnek",
+    "published": "Ippubblikat",
+    "comments": "Kummenti, jum b’jum",
+    "answered": "Mwieġba mill-aġent",
+    "brought": "Mogħti lilek",
+    "days": [
+      "Tne",
+      "Tli",
+      "Erb",
+      "Ħam",
+      "Ġim",
+      "Sib",
+      "Ħad"
+    ],
+    "note": "Eżempju, mhux kejl."
+  }
+}

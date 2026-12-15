@@ -10,10 +10,13 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "test:tenant-organization": "node --test --import tsx test/pkce.test.ts",
+    "test:enterprise-sso": "node --test --import tsx test/enterprise-sso.test.ts test/pkce.test.ts",
+    "test:selected-team-admission": "node --test --import tsx test/request-admission.test.ts",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@nessie/schemas": "workspace:*",
@@ -24,8 +27,8 @@
     "react": "^19.2.0"
   },
   "devDependencies": {
-    "@tanstack/react-query": "^5.96.2",
-    "@types/react": "^19.2.2",
-    "react": "^19.2.0"
+    "@tanstack/react-query": "^5.108.4",
+    "@types/react": "~19.2.18",
+    "react": "19.2.4"
   }
 }

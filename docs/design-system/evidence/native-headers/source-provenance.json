@@ -1,0 +1,128 @@
+{
+  "baseRevision": "c004348f7c26cf22320839e6be87bbb18ed1874b",
+  "fixtureRevision": "0ad94085cfa6c365e6824cb67e1f5d435c671f4b",
+  "before": {
+    "spa": "exact git archive of c004348f7c26cf22320839e6be87bbb18ed1874b",
+    "mobileJavaScript": "c004 helper; all other mobile runtime source unchanged from c004",
+    "helperSha256": "c9439bbb47f966fbeceee99f5946717baf545e0e9344de7b40a9d5bb510b20c8"
+  },
+  "container": {
+    "kind": "shared unsigned Debug iOS Simulator dev client; not represented as a c004 compiled artifact",
+    "binarySha256": "ac40a46eb71517f1a83ba029441390a98ca59da80ee34a8cf1536aeebbecabec"
+  },
+  "runtime": {
+    "mode": "Expo --no-dev; same client and mode for both phases",
+    "adminOrigin": "http://localhost:5497 through SSH loopback to fixed Maxis 5497",
+    "theme": "Nebula",
+    "language": "English",
+    "statusBar": "09:41, full charged battery, full Wi-Fi/cellular",
+    "fixtureAvatar": "Both tablet phases return404 for absent user avatar bytes; same initials fallback. Original204 fixture had transient broken-image artifact and affected tablet frames were replaced.",
+    "dashboardHover": "Wide editing Before repaired to match final first metric hover. Actual grid handles stayed display:block with2px border; react-grid-layout hover rule changed opacity0 to1 after a harmless metric-body tap. One old missing-menu Before frame was replaced."
+  },
+  "devices": {
+    "phone": {
+      "udid": "8BD71BDF-BD6A-4626-949A-8FBE8C2F73FC",
+      "model": "iPhone 17 Pro",
+      "os": "iOS 26.5",
+      "points": [
+        402,
+        874
+      ],
+      "pixels": [
+        1206,
+        2622
+      ],
+      "installedBinarySha256": "ac40a46eb71517f1a83ba029441390a98ca59da80ee34a8cf1536aeebbecabec"
+    },
+    "wide-phone": {
+      "udid": "FA29BE26-D2DA-4B95-9E09-77A8A8542163",
+      "model": "iPhone 17 Pro Max",
+      "os": "iOS 26.5",
+      "points": [
+        440,
+        956
+      ],
+      "pixels": [
+        1320,
+        2868
+      ],
+      "installedBinarySha256": "ac40a46eb71517f1a83ba029441390a98ca59da80ee34a8cf1536aeebbecabec"
+    },
+    "tablet-full": {
+      "udid": "AC8D5CEC-ADC8-4462-BC28-7A6039C9D478",
+      "model": "iPad Pro 13-inch (M5)",
+      "os": "iPadOS 26.5",
+      "points": [
+        1032,
+        1376
+      ],
+      "pixels": [
+        2064,
+        2752
+      ],
+      "installedBinarySha256": "ac40a46eb71517f1a83ba029441390a98ca59da80ee34a8cf1536aeebbecabec"
+    },
+    "tablet-compact": {
+      "udid": "17202E80-F7A5-4631-9522-D868C8536285",
+      "model": "iPad Pro 11-inch (M5)",
+      "os": "iPadOS 26.5",
+      "points": [
+        834,
+        1210
+      ],
+      "pixels": [
+        1668,
+        2420
+      ],
+      "installedBinarySha256": "ac40a46eb71517f1a83ba029441390a98ca59da80ee34a8cf1536aeebbecabec"
+    }
+  },
+  "limits": [
+    "iOS Simulator only; no Android rendered proof",
+    "No real-provider actions or push delivery claim",
+    "Existing narrow-label ellipsis preserved; not a full-label visibility claim"
+  ],
+  "after": {
+    "spa": "Restored complete final admin/src in owned Maxis warm checkout; explicit NESSIE_HEADER_SOURCE_ROOT points to that checkout",
+    "sourceRevision": "86143b04f80f24ffb72a93b09ea172eabcfc7cc7",
+    "wholeAdminAndHelperVerification": {
+      "method": "git ls-tree blob IDs compared to git hash-object --stdin-paths for each actual filesystem file",
+      "files": 2889,
+      "mismatches": 0
+    },
+    "helperSha256": "fa86916300204a9461c06a4ae113a8a797758afb5b7b724c49660164725593f0"
+  },
+  "dependencies": {
+    "proof": "package-runtime-equivalence.json",
+    "compiledRuntimeJavaScriptFiles": 382,
+    "mismatches": 0,
+    "method": "AST equivalence against c004 source emitted with package ESM build context; warmed dist reused, not independently rebuilt base dependencies",
+    "sourceExports": "Screen-bar/sign-in-surface/site-agent-browser/website-chat unchanged from c004",
+    "knownSourceDrift": "LandingTeam href schema now accepts null in source; reused runtime remains c004 non-null schema. Landing validation branch is outside captured header fixtures, which use non-null team links."
+  },
+  "fixtureBoundaries": {
+    "finalCaptureFixture": "86143b04f8",
+    "wideDashboardBeforeRepair": "0ad94085cf (read-only grid observer added; same actual data and base product)",
+    "evolution": "Earlier fixture commits added named branches and corrected schema/route prerequisites; each saved descriptor records actual selection and publisher. Final production source remained frozen."
+  },
+  "capture": {
+    "pairs": 67,
+    "images": 134,
+    "manifest": "native-comparison.json",
+    "method": "Full uncropped simulator PNG; genuine actual-page descriptors matched per pair; no synthesized native chrome",
+    "readiness": "Owning route/title/action IDs observed before capture; More opened through actual native UI"
+  },
+  "checks": {
+    "mobileTurbo": {
+      "passed": 219,
+      "skipped": 0,
+      "host": "Windows Maxis"
+    },
+    "mobileTypeScript": "passed on Maxis",
+    "scopedEslint": "helper/tests/header fixtures/HTTP adapter/comparator all passed max-warnings0 on Maxis",
+    "nativeBuild": "macOS unsigned Debug simulator build and CocoaPods passed, no release/cloud build",
+    "pairedManifest": "67 dimensions/selections/actual route-title-action-ID signatures passed",
+    "descriptorScope": "Comparator checks route/title/authored action-ID arrays and fixture selection, not full descriptor identity. Disabled state was checked during capture readiness; selected/open flags and generation may vary with native runtime/menu activity."
+  },
+  "devicesViewportMeaning": "points and pixels describe full app/simulator frame, uncropped. Observed wide-phone WebView content viewport440\u00d7830 points; other content viewport sizes are not inferred."
+}

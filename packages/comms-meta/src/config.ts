@@ -7,6 +7,7 @@ export const META_ENV = {
   appSecret: 'NESSIE_META_APP_SECRET',
   webhookVerifyToken: 'NESSIE_META_WEBHOOK_VERIFY_TOKEN',
   loginConfigId: 'NESSIE_META_LOGIN_CONFIG_ID',
+  whatsAppLoginConfigId: 'NESSIE_WHATSAPP_LOGIN_CONFIG_ID',
   graphVersion: 'NESSIE_META_GRAPH_VERSION',
   humanAgentTag: 'NESSIE_META_HUMAN_AGENT_TAG',
 } as const
@@ -19,6 +20,7 @@ export type MetaAppConfig = {
   webhookVerifyToken: string
   /** A Facebook Login for Business configuration; without it the permissions are sent as `scope`. */
   loginConfigId: string | null
+  whatsAppLoginConfigId?: string
   graphVersion: string
   /** True only when Meta granted this deployment the Human Agent feature. */
   humanAgentTag: boolean
@@ -67,6 +69,8 @@ export const readMetaAppConfig = (env: Record<string, string | undefined>): Meta
       appSecret,
       webhookVerifyToken,
       loginConfigId: read(env, META_ENV.loginConfigId),
+      ...(read(env, META_ENV.whatsAppLoginConfigId)
+        ? { whatsAppLoginConfigId: read(env, META_ENV.whatsAppLoginConfigId)! } : {}),
       graphVersion,
       humanAgentTag: read(env, META_ENV.humanAgentTag) === 'true',
     },

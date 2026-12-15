@@ -30,7 +30,7 @@ const messageHistoryPath = (
   if (before) search.set('before', before)
   if (rootMessageId) search.set('rootMessageId', rootMessageId)
   const suffix = search.size > 0 ? `?${search.toString()}` : ''
-  return `/api/threads/${encodeURIComponent(threadId)}/messages${suffix}`
+  return `/api/v1/messaging/threads/${encodeURIComponent(threadId)}/messages${suffix}`
 }
 
 /** One message-history page, retaining the cursor envelope for older reads. */
@@ -72,6 +72,14 @@ export const threadMessagesInfiniteQueryOptions = (
     : threadKeys.messages(threadId),
 })
 
+/** One message by id — what it says and the reply root it hangs under. */
+export const fetchThreadMessage = (
+  apiClient: ApiClient,
+  threadId: string,
+  messageId: string,
+): Promise<{ message: ThreadMessageRecord }> =>
+  apiClient.get(`/api/v1/messaging/threads/${threadId}/messages/${messageId}`)
+
 /** Chronological, duplicate-free rows from newest-page-first query data. */
 export const flattenThreadMessagePages = (
   pages: ThreadMessagePages | undefined,
@@ -92,7 +100,7 @@ export const flattenThreadMessagePages = (
   })
 }
 
-/** Put a just-finished streamed message in the newest page until REST settles. */
+/** Put an accepted send or finished stream in the newest page until REST settles. */
 export const upsertNewestThreadMessage = (
   pages: ThreadMessagePages | undefined,
   message: ThreadMessageRecord,

@@ -1,17 +1,26 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ExecutionDependencies } from '../run/execute/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { routeInferenceTo } from '../run/inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('the real processor transport commits ordered results, dependencies and one artifact without a receiver', async (t) => {
+dbTest('processor effort targets permit ordered results, dependencies and one artifact without a receiver', async (t) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({ scenario: parseScenario({
     name: 'task-set-results', turns: [{ text: '{"summary":"完成"}', usage: { inputTokens: 12, outputTokens: 8 } }],
   }) })
   t.after(() => server.close())
   const values = { NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_API_KEY: 'mock-token',
-    OPENAI_API_KEY: 'mock-token', NESSIE_MODEL_BASE_URL: `${server.url}/v1` }
+    OPENAI_API_KEY: 'mock-token', NESSIE_MODEL_BASE_URL: `${server.url}/v1`,
+    NESSIE_RUN_BACKSTOP_MAX_TOKENS: '1', NESSIE_RUN_BACKSTOP_MAX_COST_CENTS: '1',
+    NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS: '1', NESSIE_RUN_BACKSTOP_MAX_ITERATIONS: '1',
+    NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS: '1' }
   for (const [key, value] of Object.entries(values)) {
     const previous = process.env[key]
     process.env[key] = value
@@ -28,12 +37,15 @@ dbTest('the real processor transport commits ordered results, dependencies and o
   t.after(() => { globalThis.fetch = fetch })
   // The production inference factory captures its config at module load.
   const { executeTaskSet } = await import('./execute.js')
-  const { taskSetFinalizationFixture } = await import('./finalization-fixture.js')
+  const { seedCompletedTaskSetStart, taskSetFinalizationFixture } = await import('./finalization-fixture.js')
   const fixture = async (context: Parameters<typeof taskSetFinalizationFixture>[0], count = 1) => {
     const f = await taskSetFinalizationFixture(context, 0)
-    await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
-      processor: { provider: 'openai', model: 'mock-model' }, totalItems: count, nextSequence: 1,
+    const configured = await f.prisma.taskSet.update({ where: { id: f.set.id }, data: {
+      processor: { provider: 'openai', model: 'mock-model' },
+      processorPin: { kind: 'ledger', provider: 'openai', model: 'mock-model' },
+      totalItems: count, nextSequence: 1,
     } })
+    await seedCompletedTaskSetStart(f.prisma, configured, f.origin.tenant.teamId)
     const first = await f.prisma.taskSetItem.create({ data: {
       taskSetId: f.set.id, sequence: 1, clientKey: 'one', prompt: 'Shrň tenhle záznam prosím.',
       input: { label: 'První řádek' }, disclosure: f.disclosure,
@@ -58,7 +70,14 @@ dbTest('the real processor transport commits ordered results, dependencies and o
   assert.equal(afterFirst.completedItems, 1)
   assert.equal((await f.prisma.taskSetItem.findUniqueOrThrow({ where: { id: second.id } })).status, 'pending')
   await executeTaskSet(f.deps, f.set.id)
+  const afterSecond = await f.prisma.taskSet.findUniqueOrThrow({ where: { id: f.set.id } })
+  assert.equal(afterSecond.nextSequence, 3, afterSecond.reason ?? 'second item must complete')
   assert.equal(server.stats().requests, 2)
+  for (const request of requests) {
+    assert.ok(request.messages.some(message => message.content.includes('Nessie basics:')))
+    assert.match(request.messages.at(-1)?.content ?? '', /projects=no; channels=no; docs=no; files=no/)
+    assert.match(request.messages.at(-1)?.content ?? '', /conversation=/)
+  }
   const input = JSON.parse(requests[1]!.messages.find((message) => message.role === 'user')!.content) as {
     dependencies: Array<{ id: string; result: string }>;
   }
@@ -72,12 +91,21 @@ dbTest('the real processor transport commits ordered results, dependencies and o
   assert.equal(f.stored(), 1)
   assert.equal(server.stats().requests, 2)
   assert.equal(await f.prisma.agentMailboxMessage.count({ where: { taskSetId: f.set.id } }), 0)
-  const runs = await f.prisma.run.findMany({ where: { threadId: f.thread.id }, select: { id: true } })
+  const runs = await f.prisma.run.findMany({ where: { threadId: f.thread.id },
+    select: { id: true, goalBudgetRootRunId: true, goalBudgetState: true } })
   assert.equal(await f.prisma.tokenLedgerEvent.count({ where: { runId: { in: runs.map((run) => run.id) } } }), 2)
+  for (const run of runs) {
+    assert.equal(run.goalBudgetRootRunId, run.id)
+    const budget = run.goalBudgetState as { reservations: Array<{ state: string; calls: number; tokens: number }> }
+    assert.equal(budget.reservations.reduce((total, entry) => total + entry.calls, 0), 1)
+    assert.equal(budget.reservations.reduce((total, entry) => total + entry.tokens, 0), 20)
+    assert.ok(budget.reservations.every((entry) => entry.state === 'confirmed'))
+  }
 
   await t.test('oversized context blocks before dispatch and retains the row', async (context) => {
     const large = await fixture(context)
-    await large.prisma.taskSetItem.update({ where: { id: large.first.id }, data: { input: '文'.repeat(10_000) } })
+    // Past the window planned for a model that reports none.
+    await large.prisma.taskSetItem.update({ where: { id: large.first.id }, data: { input: '文'.repeat(40_000) } })
     await executeTaskSet(large.deps, large.set.id)
     const blocked = await large.prisma.taskSet.findUniqueOrThrow({ where: { id: large.set.id } })
     assert.equal(blocked.reason, 'input_too_large')

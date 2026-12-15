@@ -4,8 +4,10 @@ import { copyFile, mkdir, readFile, rm, symlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { prepareExecutorRuntime } from '../../executor/scripts/prepare-runtime.mjs'
+import { prepareMacExecutorRuntime } from '../../executor/packaging/macos/prepare-runtime.mjs'
 import { signMacApp, notarizeAndStaple } from '../../executor/packaging/macos/sign-app.mjs'
+import { prepareAppleProfile } from '../../native/dictation/scripts/prepare-apple-profile.mjs'
+import { embedSignedMacChromium } from '../../vendor/kelpie/scripts/sign-macos-app.mjs'
 import {
   codesignArguments, gatekeeperAssessArguments, hdiutilArguments, resolveBuildMode,
 } from '../../executor/packaging/macos/dmg-plan.mjs'
@@ -13,6 +15,8 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 if (process.platform !== 'darwin') throw new Error('Build and sign the Mac desktop on macOS.')
 const mode = resolveBuildMode(process.env, { requireSigned: true })
+process.env.APPLE_SIGNING_IDENTITY = mode.identity
+await prepareAppleProfile('desktop')
 if (!process.env.TAURI_SIGNING_PRIVATE_KEY) throw new Error('The direct desktop updater signing key is required.')
 const target = process.argv[2]
 const targets = { arm64: 'aarch64-apple-darwin', x64: 'x86_64-apple-darwin' }
@@ -24,22 +28,22 @@ const execute = (command, args) => {
   if (result.status !== 0) throw new Error(`${command} failed (${result.status}).`)
 }
 const config = JSON.parse(await readFile(join(root, 'desktop/src-tauri/tauri.conf.json'), 'utf8'))
-await prepareExecutorRuntime({
-  entryPoint: join(root, 'executor/src/index.ts'),
-  outputDirectory: join(root, 'desktop/src-tauri/resources/executor-runtime'),
-  executorVersion: config.version,
-})
+await prepareMacExecutorRuntime(join(root, 'executor'), join(root, 'desktop/src-tauri/resources/executor-runtime'), config.version)
 // Build an intermediate app, then seal it ourselves. No ad-hoc installer is produced.
 execute('pnpm', ['--dir', 'desktop', 'exec', 'tauri', 'build', '--target', target,
   '--features', 'direct-updater', '--bundles', 'app', '--no-sign',
   '--config', 'src-tauri/tauri.direct-updater.conf.json'])
 const app = join(root, 'desktop/src-tauri/target', target, 'release/bundle/macos/Nessie.app')
-const runtime = await prepareExecutorRuntime({
-  entryPoint: join(root, 'executor/src/index.ts'),
-  outputDirectory: join(app, 'Contents/Resources/executor-runtime'),
-  executorVersion: config.version,
+const runtime = await prepareMacExecutorRuntime(join(root, 'executor'), join(app, 'Contents/Resources/executor-runtime'), config.version)
+await signMacApp(app, mode, runtime, { bundleEntitlements: join(root, 'desktop/src-tauri/Entitlements.plist') })
+const revision = (await run('git', ['-C', join(root, 'vendor/kelpie'), 'rev-parse', 'HEAD'])).stdout.trim()
+await embedSignedMacChromium({
+  app, source: join(root, '.artifacts/kelpie-macos', process.arch === 'arm64' ? 'arm64' : 'x86_64', revision),
+  identity: mode.identity, team: mode.teamId,
 })
-await signMacApp(app, mode, runtime)
+await run('codesign', codesignArguments({ entitlements: join(root, 'desktop/src-tauri/Entitlements.plist'),
+  identity: mode.identity, path: app }))
+await run('codesign', ['--verify', '--deep', '--strict', app])
 await notarizeAndStaple(app, mode.notary)
 await run('spctl', gatekeeperAssessArguments(app, 'exec'))
 const output = join(root, 'dist/desktop-macos')

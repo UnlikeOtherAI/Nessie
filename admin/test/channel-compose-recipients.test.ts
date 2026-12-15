@@ -54,7 +54,7 @@ test('a member can address a global agent and the Personal Assistant', () => {
 })
 
 test('ordinary agents take organisation admin standing, matching the route', () => {
-  // Owner-or-admin, not owner-only: `POST /api/channels/conversations` takes
+  // Owner-or-admin, not owner-only: `POST /api/v1/messaging/channels/conversations` takes
   // `requireOrgAdmin` when the body names agents, and an admin seeing no shared
   // agents at all was one of the three symptoms the visibility change fixed.
   const asAdmin = selectAddressableAgents([ordinary, designer], { isAdmin: true })
@@ -67,7 +67,7 @@ test('ordinary agents take organisation admin standing, matching the route', () 
 
 test('a member can address their own private agent, which opens its home', () => {
   // The server lists a private agent only to its owner and marks it
-  // `dmAddressable`, because `POST /api/channels/conversations` resolves it to
+  // `dmAddressable`, because `POST /api/v1/messaging/channels/conversations` resolves it to
   // the owner-only home DM at member level. It used to need admin standing
   // here and then failed on the server anyway, binding it into a new DM.
   const own = agent({ dmAddressable: true, id: 'pirate', name: 'Pirate', visibility: 'private' })
@@ -140,4 +140,20 @@ test('same-named agents are distinguished by visibility', () => {
     options([teamAgent, privateAgent], 'private').map((entry) => entry.id),
     ['private-summary'],
   )
+})
+
+test('the reader is offered as themselves, marked, and found by their own name', () => {
+  const me = { displayName: 'Ondrej Rafaj', email: 'me@example.test', id: 'me' } as UserRecord
+  const colleague = { displayName: 'Jakub', email: 'jakub@example.test', id: 'jakub' } as UserRecord
+  const listed = buildRecipientOptions({
+    agents: [],
+    limit: 8,
+    query: 'ondrej',
+    selectedKeys: new Set<string>(),
+    self: { label: 'Ondrej Rafaj (you)', userId: 'me' },
+    users: [me, colleague],
+  })
+  assert.deepEqual(listed.map((entry) => [entry.id, entry.label]), [['me', 'Ondrej Rafaj (you)']])
+  // The avatar keeps the plain name, so its initials stay the person's.
+  assert.equal(listed[0]?.user?.displayName, 'Ondrej Rafaj')
 })

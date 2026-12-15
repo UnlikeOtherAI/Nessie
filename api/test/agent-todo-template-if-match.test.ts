@@ -43,7 +43,7 @@ dbTest('PUT todo-template refuses a stale If-Match with a revision conflict', as
       const created = await app.inject({
         method: 'POST',
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       assert.equal(created.statusCode, 201)
       const template = (created.json() as { data: AgentTodoTemplateRecord }).data
@@ -52,7 +52,7 @@ dbTest('PUT todo-template refuses a stale If-Match with a revision conflict', as
         headers: { 'if-match': String(template.version) },
         method: 'PUT',
         payload: { name: 'First edit', version: template.version },
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
       })
       assert.equal(staleEdit.statusCode, 200)
 
@@ -62,7 +62,7 @@ dbTest('PUT todo-template refuses a stale If-Match with a revision conflict', as
         headers: { 'if-match': String(template.version) },
         method: 'PUT',
         payload: { name: 'Second edit', version: template.version },
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
       })
       assert.equal(conflict.statusCode, 409)
       const body = conflict.json() as {
@@ -83,7 +83,7 @@ dbTest('PUT todo-template refuses a malformed If-Match header', async () => {
       const created = await app.inject({
         method: 'POST',
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       assert.equal(created.statusCode, 201)
       const template = (created.json() as { data: AgentTodoTemplateRecord }).data
@@ -92,7 +92,7 @@ dbTest('PUT todo-template refuses a malformed If-Match header', async () => {
         headers: { 'if-match': 'not-a-revision' },
         method: 'PUT',
         payload: { name: 'Edited', version: template.version },
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
       })
       assert.equal(response.statusCode, 400)
       assert.equal(
@@ -112,7 +112,7 @@ dbTest('PUT todo-template without If-Match falls back to body.version', async ()
       const created = await app.inject({
         method: 'POST',
         payload: activeTemplatePayload,
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       assert.equal(created.statusCode, 201)
       const template = (created.json() as { data: AgentTodoTemplateRecord }).data
@@ -120,7 +120,7 @@ dbTest('PUT todo-template without If-Match falls back to body.version', async ()
       const response = await app.inject({
         method: 'PUT',
         payload: { name: 'No header edit', version: template.version },
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
       })
       assert.equal(response.statusCode, 200)
       const edited = (response.json() as { data: AgentTodoTemplateRecord }).data

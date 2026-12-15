@@ -24,6 +24,7 @@ import type { McpTransportConfig } from '@nessie/schemas'
 export type McpDispatchInput = {
   transport: McpTransportConfig
   toolName: string
+  meta?: Record<string, unknown>
   args: unknown
   /** Optional ms timeout for the `tools/call` round-trip. */
   timeoutMs?: number
@@ -39,6 +40,11 @@ export type McpDispatchOutput = McpToolResult
 
 const defaultManagerFactory = (): McpClientManager => new McpClientManager()
 
+/** A first-party connector's tools run in-process (`mcp-first-party.ts`); one reaching here is refused. */
+const FIRST_PARTY_NOT_DIALLED = 'A first-party connector is never dialled over MCP; its tools run inside Nessie'
+/** A built-in app lists a Nessie connector and has no tools of its own; one reaching here is refused. */
+const BUILTIN_NOT_DIALLED = 'A built-in app is never dialled over MCP; it connects on its Integrations page'
+
 const assertTransportSafe = async (
   config: McpTransportConfig,
   resolveHost?: ResolveHost,
@@ -51,6 +57,10 @@ const assertTransportSafe = async (
     case 'ws':
       await assertSafeUrl(config.url, { resolveHost })
       return
+    case 'first_party':
+      throw new Error(FIRST_PARTY_NOT_DIALLED)
+    case 'builtin':
+      throw new Error(BUILTIN_NOT_DIALLED)
     default: {
       const _never: never = config
       void _never
@@ -73,6 +83,10 @@ const toConnectionSpec = (config: McpTransportConfig): Parameters<McpClientManag
       return { transport: 'sse', url: config.url, headers: config.headers }
     case 'ws':
       throw new Error('ws transport is not yet supported by the MCP client')
+    case 'first_party':
+      throw new Error(FIRST_PARTY_NOT_DIALLED)
+    case 'builtin':
+      throw new Error(BUILTIN_NOT_DIALLED)
     default: {
       const _never: never = config
       void _never
@@ -91,6 +105,7 @@ export const runMcpTool = async (
     connectionId = await manager.open(toConnectionSpec(input.transport))
     return await manager.callTool(connectionId, input.toolName, input.args, {
       timeoutMs: input.timeoutMs,
+      meta: input.meta,
       abort: input.abort,
     })
   } finally {

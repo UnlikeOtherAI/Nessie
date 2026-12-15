@@ -1,4 +1,5 @@
-import type { ScreenBarItem, ScreenBarLeading, ScreenBarMenuEntry } from '@nessie/screen-bar'
+import { isAuthGateRoute } from './native-shell-layout'
+import type { ScreenBarItem, ScreenBarLeading } from '@nessie/screen-bar'
 import type { IpadTopChromeMode } from './ipad-native-chrome'
 
 export const nativeScreenBarSlotBudget = (width: number, leading: ScreenBarLeading | null): number =>
@@ -37,34 +38,19 @@ export const partitionNativeScreenBarItems = (
     if (cost <= remaining) { visible.push(item); remaining -= cost }
     else overflow.push(item)
   }
-  return { visible: [...visible, ...pinned], overflow }
+  // Priority selects what fits; authored order determines reading and menu order.
+  // One compact action occupies the same slot as the overflow button that would hide it.
+  const single = overflow.length === 1 ? overflow[0] : undefined
+  if (single && nativeScreenBarItemSlots(single) === 1) {
+    visible.push(single)
+    overflow.length = 0
+  }
+  const retained = new Set(visible)
+  const collapsed = new Set(overflow)
+  return { visible: [...items.filter((item) => retained.has(item)), ...pinned],
+    overflow: items.filter((item) => collapsed.has(item)) }
 }
 
-export type NativeBarSheetRow = {
-  id: string
-  kind: 'item' | 'separator' | 'note'
-  label: string
-  detail: string | null
-  disabled: boolean
-  checked: boolean | null
-  checkbox: boolean
-  tone: 'danger' | null
-}
-
-export const nativeBarSheetRows = (items: readonly ScreenBarItem[]): NativeBarSheetRow[] => items.map((item) => ({
-  id: item.id, kind: 'item', label: item.badge ? `${item.label} (${item.badge})` : item.label,
-  detail: null, disabled: item.disabled,
-  checked: item.kind === 'toggle' || item.kind === 'focus' ? item.checked : item.selected,
-  checkbox: item.kind === 'toggle' || item.kind === 'focus', tone: item.tone,
-}))
-
-export const nativeBarMenuRows = (entries: readonly ScreenBarMenuEntry[]): NativeBarSheetRow[] =>
-  entries.map((entry) => entry.kind === 'item' ? { ...entry, tone: null } : {
-    ...entry, label: entry.kind === 'note' ? entry.label : '', detail: null, disabled: true,
-    checked: null, checkbox: false, tone: null,
-  })
-
-export const nativeBarSheetLabel = (row: NativeBarSheetRow): string => [
-  `${row.checked === true ? '✓ ' : row.checkbox ? '□ ' : ''}${row.label}`,
-  row.detail,
-].filter(Boolean).join('\n')
+/** Team identity is available throughout the authenticated shell. */
+export const nativeTeamNameVisible = (pathname: string | null): boolean =>
+  pathname !== null && !isAuthGateRoute(pathname)

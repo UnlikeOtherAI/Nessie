@@ -33,6 +33,7 @@ export const mapAgentTodoTemplateRecord = (
 ): AgentTodoTemplateRecord =>
   AgentTodoTemplateRecordSchema.parse({
     ...row,
+    visibility: row.principalUserId ? 'private' : 'team',
     steps: AgentTodoTemplateStepsSchema.parse(row.steps),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -44,6 +45,7 @@ export const mapAgentTodoRecord = (
 ): AgentTodoRecord =>
   AgentTodoRecordSchema.parse({
     ...row,
+    visibility: row.principalUserId ? 'private' : 'team',
     activeRunId: row.activeRunId && row.activeRun?.threadId
       && !isTerminalAgentTodoRunStatus(row.activeRun.status)
       && accessibleThreadIds?.has(row.activeRun.threadId)

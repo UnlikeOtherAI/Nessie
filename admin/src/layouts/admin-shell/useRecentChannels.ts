@@ -1,3 +1,4 @@
+import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useEffect, useState } from 'react'
 
 // Recently-opened channels, persisted to localStorage so the top bar's history
@@ -9,9 +10,11 @@ const STORAGE_KEY = 'nessie.recentChannels'
 const MAX_RECENTS = 8
 const CHANGE_EVENT = 'nessie:recent-channels'
 
-const read = (): RecentChannel[] => {
+const read = (context = readTeamContentContext()): RecentChannel[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const key = scopedContentStorageKey(STORAGE_KEY, context)
+    if (!key) return []
+    const raw = localStorage.getItem(key)
     const parsed = raw ? (JSON.parse(raw) as unknown) : []
     if (!Array.isArray(parsed)) return []
     return parsed.filter(
@@ -26,10 +29,13 @@ const read = (): RecentChannel[] => {
   }
 }
 
-export const recordRecentChannel = (channel: RecentChannel): void => {
-  const next = [channel, ...read().filter((entry) => entry.id !== channel.id)].slice(0, MAX_RECENTS)
+export const recordRecentChannel = (channel: RecentChannel, context = readTeamContentContext()): void => {
+  if (!isCurrentTeamContent(context)) return
+  const key = scopedContentStorageKey(STORAGE_KEY, context)
+  if (!key) return
+  const next = [channel, ...read(context).filter((entry) => entry.id !== channel.id)].slice(0, MAX_RECENTS)
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    localStorage.setItem(key, JSON.stringify(next))
     // Notify same-tab listeners (the native `storage` event only fires cross-tab).
     window.dispatchEvent(new Event(CHANGE_EVENT))
   } catch {

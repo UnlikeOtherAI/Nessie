@@ -1,0 +1,39 @@
+{
+  "open": "PDF per E-Mail senden",
+  "title": "PDF per E-Mail senden",
+  "close": "Schließen",
+  "back": "Zurück",
+  "retry": "Erneut senden",
+  "send": "E-Mail senden",
+  "record": "Versand erfassen",
+  "check": "Versandstatus prüfen",
+  "review": "E-Mail prüfen",
+  "failed": "Dieser Schritt konnte nicht abgeschlossen werden. Prüfen Sie den Versandstatus, bevor Sie es erneut versuchen.",
+  "working": "Versandstatus wird geprüft…",
+  "noMailboxes": "Verbinden Sie in Mail ein mit diesem Team geteiltes Postfach, um das PDF zu senden.",
+  "from": "Von",
+  "to": "An",
+  "subject": "Betreff",
+  "attachment": "Anhang",
+  "message": "Nachricht",
+  "acceptedAt": "Vom Server angenommen am",
+  "chooseMailbox": "Team-Postfach auswählen",
+  "retryUnavailable": "Nur die Person, die den Versand begonnen hat, kann ihn mit Zugriff auf das Postfach wiederholen.",
+  "defaultBody": "Im Anhang finden Sie das PDF zu {{number}}.",
+  "state": {
+    "ready": "Der Server hat die E-Mail nicht angenommen. Sie können dieselbe E-Mail erneut senden.",
+    "sending": "Wir warten auf den Mailserver.",
+    "unknown": "Der Mailserver könnte die E-Mail angenommen haben. Prüfen Sie Ihre Mailprotokolle, bevor Sie eine weitere Kopie senden.",
+    "accepted": "Der Mailserver hat die E-Mail angenommen. Sie können den Versandnachweis speichern.",
+    "recorded": "Der Mailserver hat die E-Mail angenommen. Der Versand ist in Finanzen erfasst."
+  },
+  "blocked": {
+    "recipient_missing": "Für dieses Dokument ist keine E-Mail-Adresse für den Versand gespeichert. Wenn Sie es auf anderem Weg senden, können Sie einen unabhängigen Nachweis erfassen.",
+    "issue_date": "Der Versand per E-Mail ist am im PDF angegebenen Ausstellungsdatum nach UTC möglich.",
+    "existing_delivery": "In Finanzen ist bereits eine Zustellung oder ein ungeklärter Zustellversuch erfasst.",
+    "other_pdf": "Für eine andere festgeschriebene PDF-Version dieses Dokuments gibt es bereits einen Versandversuch.",
+    "recipient_changed": "Die E-Mail-Adresse auf diesem Dokument wurde in Kunden geändert. Prüfen Sie vor dem Versand die aktuelle Adresse."
+  },
+  "openMail": "Mail öffnen",
+  "sendingEmail": "E-Mail wird gesendet…"
+}

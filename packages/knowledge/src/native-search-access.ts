@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
-import type { SpaceViewer, SpaceViewerAgentScopes } from './access.js'
+import { isAdminRole } from '@nessie/schemas'
+import type { SpaceViewer, SpaceViewerAgentScopes, SpaceViewerTeam } from './access.js'
 
 // Builds the same read-access rule as `canReadSpace` (access.ts), but as a SQL
 // subquery so chunk/page search candidates can be scoped in the database
@@ -16,7 +17,10 @@ export const readableSpaceIdsSql = (
     throw new Error('readableSpaceIdsSql requires a non-bypass viewer with a userId')
   }
   const userId = viewer.userId
-  const projectIds = Array.from(viewer.projectIds)
+  const projectIds = Array.from(
+    isAdminRole(viewer.organizationRole)
+      ? viewer.team?.projectIds ?? [] : viewer.projectIds,
+  )
   const visibleAgentIds = Array.from(viewer.visibleAgentIds)
   return Prisma.sql`
     SELECT s.id
@@ -81,12 +85,14 @@ const scopedVisibilityArm = (
 // Mirrors `canReadSpace`'s agent arm exactly: restricted spaces are excluded
 // outright, then privateToAgentId / creator / explicit member / owner-or-parent
 // grants, then visibility-scoped reach (organization / project / team /
-// channel). `private` visibility has no reach arm, matching the app-level rule.
+// channel), then the folders the call's channel lists (`answerSpaceIds`).
+// `private` visibility has no reach arm, matching the app-level rule.
 export const readableSpaceIdsSqlForAgent = (
   organizationId: string,
   agent: SpaceViewerAgentScopes,
 ): Prisma.Sql => {
   const memberSpaceIds = Array.from(agent.memberSpaceIds)
+  const answerSpaceIds = Array.from(agent.answerSpaceIds ?? [])
   const ownerAgentIds = [agent.id, ...(agent.parentAgentId ? [agent.parentAgentId] : [])]
   return Prisma.sql`
     SELECT s.id
@@ -107,21 +113,38 @@ export const readableSpaceIdsSqlForAgent = (
         ${scopedVisibilityArm('project', 's.project_id', agent.projectIds)}
         ${scopedVisibilityArm('team', 's.team_id', agent.teamIds)}
         ${scopedVisibilityArm('channel', 's.channel_id', agent.channelIds)}
+        ${answerSpaceIds.length > 0
+          ? Prisma.sql`OR s.id IN (${Prisma.join(answerSpaceIds.map((id) => Prisma.sql`${id}::uuid`))})`
+          : Prisma.empty}
       )
   `
 }
+
+// `isSpaceInViewerTeam` as SQL, over the same sets the viewer loaded.
+const inViewerTeamSql = (team: SpaceViewerTeam): Prisma.Sql => Prisma.sql`(
+  (s.owner_agent_id IS NOT NULL AND s.owner_agent_id = ANY(${[...team.agentIds]}::uuid[]))
+  OR (s.owner_agent_id IS NULL AND s.project_id = ANY(${[...team.projectIds]}::uuid[]))
+)`
 
 // Picks the readable-space-ids fragment for whichever viewer kind is present:
 // no filter for a bypass (service) viewer, the agent arm for an agent viewer,
 // the user arm otherwise. Returns null when no filter should be applied
 // (bypass, or no viewer supplied) — callers skip the `space_id IN (...)`
-// predicate entirely in that case.
+// predicate entirely in that case. The selected team is applied here, around
+// either arm, so every search, recent and link read stays inside it.
 export const readableSpaceIdsSqlForViewer = (
   organizationId: string,
   viewer: SpaceViewer,
 ): Prisma.Sql | null => {
   if (viewer.bypass) return null
-  if (viewer.baseEntitled === false) return Prisma.sql`SELECT s.id FROM knowledge_spaces s WHERE FALSE`
-  if (viewer.agent) return readableSpaceIdsSqlForAgent(organizationId, viewer.agent)
-  return readableSpaceIdsSql(organizationId, viewer)
+  if (viewer.baseEntitled === false || !viewer.team) {
+    return Prisma.sql`SELECT s.id FROM knowledge_spaces s WHERE FALSE`
+  }
+  const readable = viewer.agent
+    ? readableSpaceIdsSqlForAgent(organizationId, viewer.agent)
+    : readableSpaceIdsSql(organizationId, viewer)
+  return Prisma.sql`
+    SELECT s.id FROM knowledge_spaces s
+    WHERE s.id IN (${readable}) AND ${inViewerTeamSql(viewer.team)}
+  `
 }

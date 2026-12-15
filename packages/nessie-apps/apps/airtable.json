@@ -1,0 +1,43 @@
+{
+  "catalogId": "ccd28b37-379e-419d-9a5f-f559a7401f2f",
+  "slug": "airtable",
+  "kind": "connector",
+  "name": "nessie-airtable",
+  "metadata": {
+    "name": "airtable",
+    "displayName": "Airtable",
+    "description": "Search, create and update records, bases, interfaces and automation drafts in Airtable.",
+    "vendor": "Airtable",
+    "websiteUrl": "https://airtable.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://support.airtable.com/articles/9897799762-Using-the-Airtable-MCP-server",
+    "categories": [
+      "data_databases",
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.airtable.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Airtable account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Airtable account when prompted.",
+    "aliases": [
+      "airtable",
+      "bases",
+      "records"
+    ]
+  }
+}

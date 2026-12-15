@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "See which trigger woke a Clients responder",
+  "changes": [
+    "Open the channel in an agent’s Triggers tab to see its reply deliveries.",
+    "Taking over a Clients email stops further agent replies. A reply with uncertain delivery keeps its send claim while Nessie checks its status."
+  ]
+}

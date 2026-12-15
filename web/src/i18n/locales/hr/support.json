@@ -1,0 +1,63 @@
+{
+  "intro": "Na većinu pitanja za podršku već je odgovoreno. Radno vrijeme, pravila povrata, gdje je narudžba: odgovor je negdje zapisan, a netko ga ipak mora pronaći i ponovno otipkati, u koje god doba kupac napisao. U Nessieju agent odgovara na ta pitanja iz vaših dokumenata, a vaši ljudi preuzimaju razgovore kojima treba osoba.",
+  "inbox": {
+    "title": "Svi kanali za kupce u jednom sandučiću",
+    "text": "Chat na vašoj web-stranici, e-pošta, tekstualne poruke, WhatsApp te poruke s Facebooka i Instagrama stižu u <strong>Clients</strong>. Vaš tim vidi što nitko nije preuzeo, što je njegovo i što čeka kupca. Svatko može dodijeliti razgovor, ostaviti bilješku za kolege, pretvoriti ga u zadatak ili ga riješiti.",
+    "guide": "Kako radi sandučić: <guide>vodič za sandučić Clients</guide>. Kako povezati svaki kanal: <channels>Povežite kanale s kupcima</channels>."
+  },
+  "answers": {
+    "title": "Odgovori iz vaših dokumenata, i samo iz njih",
+    "text": "Stavite što znate u Dokumente: cjenik, pravila povrata, priručnik, odgovore na dvadeset pitanja koja dobivate svaki dan. Za chat na web-stranici određujete mape iz kojih agent smije odgovarati. Pretražuje ih po značenju, a ne samo po točnim riječima, i odgovara iz onoga što ondje pronađe. Ne može čitati ništa izvan tih mapa, a posjetitelji uvijek saznaju da odgovara AI.",
+    "after": "Kad promijenite dokument, sljedeći odgovor koristi novi tekst. Nijedan AI model ne treba ponovno trenirati. <documents>Kako dokumenti rade u Nessieju</documents>."
+  },
+  "roles": {
+    "title": "Vi birate koliko agent radi",
+    "text": "Svaki agent na kanalu ima jednu ulogu, a možete je promijeniti u bilo kojem trenutku.",
+    "items": [
+      "<strong>Pomaže na zahtjev.</strong> Agent se ne miješa u razgovor dok ga netko od vaših ljudi ne zatraži nacrt ili podatak.",
+      "<strong>Nacrti za odobrenje.</strong> Agent piše svaki odgovor, a osoba ga pročita i pošalje.",
+      "<strong>Odgovara automatski.</strong> Agent odgovara sam i staje kad nije siguran."
+    ],
+    "after": "Kod e-pošte agent uvijek priprema odgovor, a osoba pritišće Pošalji, pa ništa s adrese vaše tvrtke ne odlazi nepročitano."
+  },
+  "handover": {
+    "title": "Osoba je uvijek na jedan pritisak",
+    "items": [
+      "<strong>Pita umjesto da pogađa.</strong> Kad agent ne može odgovoriti, to kaže, predaje razgovor vašem timu i označava ga u sandučiću.",
+      "<strong>Preuzmi razgovor.</strong> Svatko u timu može pritisnuti <strong>Preuzmi razgovor</strong>, odgovoriti kupcu i vratiti razgovor agentu s <strong>Nastavi automatske odgovore</strong>.",
+      "<strong>Upozorenja za ono što je važno.</strong> Agent upozorava osobu kojoj je razgovor dodijeljen na pritužbu ili na kupca koji je spreman kupiti.",
+      "<strong>Ograničenja koja postavljate.</strong> Određujete koliko automatskih odgovora kanal smije poslati dnevno. Poruka koja agentu pokušava davati upute označava se, a njegov odgovor čeka kao nacrt."
+    ]
+  },
+  "language": {
+    "title": "Na jeziku kupca",
+    "text": "Kupac piše na japanskom. Poruku čitate na svom jeziku uz <strong>Prevedi poruku</strong>, odgovor pišete na svom jeziku, a kupac ga prima na svom. Agent odgovara na jeziku na kojem je kupac pisao."
+  },
+  "services": {
+    "title": "Više od odgovora",
+    "text": "Neka pitanja završavaju poslom: rezervirati stol, provjeriti narudžbu. Opisujete svaku uslugu koju agent smije nuditi na kanalu. Agent ispunjava zahtjev za tu uslugu i ništa drugo, a vi odlučujete odobrava li svaki zahtjev osoba. Može i predložiti da se kupac premjesti u sljedeću fazu u CRM-u, a i to odobrava osoba.",
+    "link": "Unutar vašeg softvera <employees>digitalni zaposlenik</employees> pomaže osobi koja ga koristi, na stranici na kojoj se nalazi."
+  },
+  "start": {
+    "title": "Počnite s chatom na web-stranici",
+    "steps": [
+      "Otvorite <strong>Clients</strong> i pritisnite <strong>Isprobaj Clients besplatno mjesec dana</strong>.",
+      "Stavite svoje odgovore u jednu mapu u odjeljku <strong>Dokumenti</strong>.",
+      "Dodajte <channels>chat na web-stranici</channels>, odaberite agenta i tu mapu te zalijepite jedan redak koda u svoju stranicu.",
+      "Počnite s <strong>Nacrti za odobrenje</strong> i čitajte što agent piše. Prebacite na <strong>Odgovara automatski</strong> kad mu vjerujete."
+    ],
+    "see": "Pogledajte ga na djelu u <restaurant>restoranu</restaurant>, <shop>trgovini</shop> ili <hotel>hotelu</hotel>, ili pročitajte o <crm>CRM-u i kanalima za kupce</crm> na kojima podrška počiva.",
+    "cta": "Zatražite pozivnicu"
+  },
+  "flow": {
+    "label": "Kako se odgovara na pitanje kupca",
+    "channels": "Gdje kupci pišu",
+    "inbox": "Jedan sandučić",
+    "inboxText": "Svaki razgovor stiže u Clients.",
+    "agent": "Agent",
+    "agentText": "Pretražuje mape koje ste odabrali.",
+    "answer": "Odgovara iz vaših dokumenata",
+    "handover": "Ili predaje osobi",
+    "handoverText": "Kad u dokumentima nema odgovora."
+  }
+}

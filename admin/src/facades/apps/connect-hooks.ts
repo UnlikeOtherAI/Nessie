@@ -1,13 +1,17 @@
+import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { AppDetailRecord, McpServerScopeType } from '@nessie/schemas'
+import { useQueryClient } from '@tanstack/react-query'
+import { useConnectApp } from './connect-mutations'
+export { useConnectApp, useAddCustomApp, useSetAppConnectionSecret } from './connect-mutations'
+import type { AppDetailRecord } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
 import {
   CONNECT_AUTHORIZATION_TIMEOUT_MS,
   CONNECT_STILL_WAITING_MS,
   connectMarkerKey,
+  authorizationLinkIsFresh,
   connectReducer,
   initialConnectState,
   parseAppConnectResponse,
@@ -33,7 +37,7 @@ import {
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
-import { useReconnectAppConnection } from './connection-hooks'
+import { useReconnectAppConnection, useSaveOwnAppClient } from './connection-hooks'
 
 /**
  * Driving the universal Connect flow.
@@ -52,35 +56,30 @@ import { useReconnectAppConnection } from './connection-hooks'
  * the connection exists.
  */
 
-export type AppConnectScope = {
-  /** Absent for `user` scope, where the server resolves the caller. */
-  scopeId?: string
-  scopeType: McpServerScopeType
-}
+export type { AppConnectScope, CustomAppInput, CustomAppResult } from './connect-mutations'
+import type { AppConnectScope } from './connect-mutations'
 
 export type AppConnectFlow = {
   /** Start a connect for this scope. */
   connect: (scope: AppConnectScope) => void
   /** Reauthorize this exact existing account without creating another one. */
   reconnect: (connectionId: string) => void
+  /** Verify a saved secret on this exact existing account without forcing re-entry. */
+  verifyConnection: (connectionId: string) => void
   /** Abandon the flow and put the panel away. */
   dismiss: () => void
+  /** Resume the same pending OAuth state before a user-clicked link opens it. */
+  followAuthorizationLink: () => boolean
   /** "Didn't open? Open it again" — re-issues the same authorization URL. */
   reopenAuthorization: () => void
   /** Run the last connect again after an error. */
   retry: () => void
   state: ConnectState
+  /** In `needs_client`: the person's own client for this connection, then its sign-in. */
+  submitClient: (client: AppOwnClientInput) => void
 }
 
-export type CustomAppInput = {
-  name?: string
-  url: string
-}
-
-export type CustomAppResult = {
-  app: AppDetailRecord
-  appId: string
-}
+export type AppOwnClientInput = { clientId: string; clientSecret: string; connectionFields?: Record<string, string> }
 
 /** How often we look at the sign-in window to see whether it went away. */
 const POPUP_WATCH_INTERVAL_MS = 700
@@ -101,9 +100,9 @@ export const createAppConnectAuthorizationLauncher = (
   ? createNativeConnectorAuthorizationLauncher(host)
   : createWindowAuthLauncher(host)
 
-const readMarker = (slug: string, now: number) => {
+const readMarker = (key: string | null, now: number) => {
   try {
-    return parseConnectMarker(sessionStorage.getItem(connectMarkerKey(slug)), now)
+    return key ? parseConnectMarker(sessionStorage.getItem(key), now) : null
   } catch {
     // Storage can be unavailable (private mode, blocked cookies). A flow that
     // cannot leave a marker still works; it just looks idle on return.
@@ -111,78 +110,20 @@ const readMarker = (slug: string, now: number) => {
   }
 }
 
-/**
- * `POST /api/apps/:slug/connect`.
- *
- * Exposed on its own because the response is the whole contract — the three
- * outcomes a caller may have to render — and because a caller that only wants
- * to kick a connect off (a wizard, a retry from elsewhere) should not have to
- * take the window machinery with it. The body is unvalidated at this layer; the
- * flow parses it before believing it.
- */
-export const useConnectApp = (slug: string) => {
-  const apiClient = useApiClient()
-
-  return useMutation({
-    mutationFn: (scope: AppConnectScope) => {
-      const body = scope.scopeId
-        ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
-        : { scopeType: scope.scopeType }
-      return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
-    },
-  })
-}
-
-/**
- * Adds an app by address after discovering its connection requirements. The
- * resulting detail page opens the shared review dialog; it cannot create the
- * first account until the person confirms there.
- */
-export const useAddCustomApp = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: CustomAppInput) =>
-      apiClient.post<CustomAppResult>('/api/apps/custom', input),
-    onSuccess: (result) => {
-      queryClient.setQueryData(appKeys.detail(result.app.slug ?? result.app.id), result.app)
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
-  })
-}
-
-/**
- * Stores one person's key for a pending app connection. The server accepts the
- * plaintext once and returns no secret material; all app reads are then
- * invalidated so the connection state re-renders from the authoritative row.
- */
-export const useSetAppConnectionSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { connectionId: string; secret: string; shared: boolean }) =>
-      apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
-        secret: input.secret,
-        shared: input.shared,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
-    },
-  })
-}
-
 export const useAppConnectFlow = (input: {
   /** Injected by tests and by a native shell; the web popup is the default. */
   launcher?: ExternalAuthLauncher
+  expectsSignIn?: boolean
   slug: string
 }): AppConnectFlow => {
   const { slug } = input
+  const contentContext = useRef(readTeamContentContext()).current
+  const markerKey = scopedContentStorageKey(connectMarkerKey(slug), contentContext)
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const connectApp = useConnectApp(slug)
   const reconnectApp = useReconnectAppConnection()
+  const submitOwnClient = useSaveOwnAppClient()
   const [state, dispatch] = useReducer(connectReducer, initialConnectState)
 
   const launcher = useMemo(
@@ -197,33 +138,39 @@ export const useAppConnectFlow = (input: {
   )
 
   const handleRef = useRef<AuthHandle | null>(null)
+  useEffect(() => () => {
+    handleRef.current?.close()
+    handleRef.current = null
+  }, [])
   const attemptRef = useRef<
-    | { kind: 'connect'; scope: AppConnectScope }
+    | { kind: 'connect'; scope: AppConnectScope; connectionId?: string }
     | { connectionId: string; kind: 'reconnect' }
+    | { connectionId: string; kind: 'verify' }
     | null
   >(null)
   const startedAtRef = useRef<number>(0)
 
   const forgetMarker = useCallback(() => {
     try {
-      sessionStorage.removeItem(connectMarkerKey(slug))
+      if (markerKey) sessionStorage.removeItem(markerKey)
     } catch {
       // See readMarker: storage is a convenience, never a precondition.
     }
-  }, [slug])
+  }, [markerKey])
 
   const rememberMarker = useCallback(
     (connectionId: string, authorizationUrl: string | null, startedAt: number) => {
       try {
+        if (!markerKey) return
         sessionStorage.setItem(
-          connectMarkerKey(slug),
+          markerKey!,
           serializeConnectMarker({ authorizationUrl, connectionId, startedAt }),
         )
       } catch {
         // See readMarker.
       }
     },
-    [slug],
+    [markerKey],
   )
 
   /**
@@ -238,7 +185,7 @@ export const useAppConnectFlow = (input: {
     async (connectionId: string): Promise<boolean> => {
       try {
         const detail = await apiClient.get<AppDetailRecord>(
-          `/api/apps/${encodeURIComponent(slug)}`,
+          `/api/v1/integrations/apps/${encodeURIComponent(slug)}`,
         )
         queryClient.setQueryData(appKeys.detail(slug), detail)
         const connected = detail.connections.some(
@@ -263,61 +210,81 @@ export const useAppConnectFlow = (input: {
     [launcher],
   )
 
-  const begin = useCallback(
-    async (scope: AppConnectScope) => {
-      attemptRef.current = { kind: 'connect', scope }
+  /**
+   * One server step of the flow — connect, reconnect or an own client — read
+   * the same way: a body this client does not understand is not a success,
+   * because reading it optimistically would tell somebody they were connected
+   * when the server said something else entirely.
+   */
+  const runStep = useCallback(
+    async (request: () => Promise<unknown>, reserve = false) => {
+      const popup = reserve ? launcher.reserve?.() : undefined
+      if (popup) handleRef.current = popup
       startedAtRef.current = Date.now()
       dispatch({ type: 'start' })
       try {
-        const result = parseAppConnectResponse(await connectApp.mutateAsync(scope))
+        const result = parseAppConnectResponse(await request())
+        if (contentContext.signal.aborted || (popup && handleRef.current !== popup)) return
         if (!result) {
-          // A body this client does not understand is not a success. Reading it
-          // optimistically would tell somebody they were connected when the
-          // server said something else entirely.
           dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' })
           return
+        }
+        if (result.connectionId && attemptRef.current?.kind === 'connect') {
+          attemptRef.current = { ...attemptRef.current, connectionId: result.connectionId }
         }
         dispatch({ result, type: 'server_result' })
         if (result.status === 'authorize') {
           rememberMarker(result.connectionId, result.authorizationUrl, startedAtRef.current)
-          launch(result.authorizationUrl)
+          if (popup === undefined) launch(result.authorizationUrl)
+          else dispatch({ opened: popup?.navigate(result.authorizationUrl) ?? false, type: 'launcher_result' })
         }
       } catch (error) {
         const { code, detail } = normalizeConnectError(error)
         dispatch({ code, detail, type: 'failed' })
       }
     },
-    [connectApp, launch, rememberMarker],
+    [contentContext, launch, launcher, rememberMarker],
+  )
+
+  const begin = useCallback(
+    async (scope: AppConnectScope) => {
+      attemptRef.current = { kind: 'connect', scope }
+      await runStep(() => connectApp.mutateAsync(scope), input.expectsSignIn)
+    },
+    [connectApp, input.expectsSignIn, runStep],
   )
 
   const beginReconnect = useCallback(
     async (connectionId: string) => {
       attemptRef.current = { connectionId, kind: 'reconnect' }
-      startedAtRef.current = Date.now()
-      dispatch({ type: 'start' })
-      try {
-        const result = parseAppConnectResponse(await reconnectApp.mutateAsync(connectionId))
-        if (!result) {
-          dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' })
-          return
-        }
-        dispatch({ result, type: 'server_result' })
-        if (result.status === 'authorize') {
-          rememberMarker(result.connectionId, result.authorizationUrl, startedAtRef.current)
-          launch(result.authorizationUrl)
-        }
-      } catch (error) {
-        const { code, detail } = normalizeConnectError(error)
-        dispatch({ code, detail, type: 'failed' })
-      }
+      await runStep(() => reconnectApp.mutateAsync(connectionId))
     },
-    [launch, reconnectApp, rememberMarker],
+    [reconnectApp, runStep],
+  )
+
+  const beginVerify = useCallback(
+    async (connectionId: string) => {
+      attemptRef.current = { connectionId, kind: 'verify' }
+      await runStep(() => reconnectApp.mutateAsync({ connectionId, verify: true }))
+    },
+    [reconnectApp, runStep],
+  )
+
+  /** The person's own client for the pending connection; its sign-in opens as any other. */
+  const submitClient = useCallback(
+    async (client: AppOwnClientInput) => {
+      const connectionId = state.connectionId
+      if (!connectionId) return
+      attemptRef.current = { connectionId, kind: 'reconnect' }
+      await runStep(() => submitOwnClient.mutateAsync({ connectionId, ...client }), true)
+    },
+    [runStep, state.connectionId, submitOwnClient],
   )
 
   // A flow this tab started and walked away from. Without this the page looks
   // idle on return from the provider, which reads as "nothing happened".
   useEffect(() => {
-    const marker = readMarker(slug, Date.now())
+    const marker = readMarker(markerKey, Date.now())
     if (!marker) return
     startedAtRef.current = marker.startedAt
     dispatch({
@@ -326,7 +293,7 @@ export const useAppConnectFlow = (input: {
       type: 'resume',
       waitedMs: Date.now() - marker.startedAt,
     })
-  }, [slug])
+  }, [markerKey])
 
   // ─── Waiting for the provider ─────────────────────────────────────────────
   //
@@ -426,7 +393,7 @@ export const useAppConnectFlow = (input: {
 
   // ─── Settling ─────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (phase !== 'connected' && phase !== 'error' && phase !== 'needs_secret') return
+    if (phase !== 'connected' && phase !== 'error' && phase !== 'needs_secret' && phase !== 'needs_client') return
     forgetMarker()
     handleRef.current?.close()
     handleRef.current = null
@@ -442,9 +409,30 @@ export const useAppConnectFlow = (input: {
   const retry = useCallback(() => {
     const attempt = attemptRef.current
     if (!attempt) return
-    if (attempt.kind === 'connect') void begin(attempt.scope)
-    else void beginReconnect(attempt.connectionId)
-  }, [begin, beginReconnect])
+    if (attempt.kind === 'connect') {
+      void begin(attempt.connectionId ? { ...attempt.scope, connectionId: attempt.connectionId } : attempt.scope)
+    } else if (attempt.kind === 'verify') {
+      void beginVerify(attempt.connectionId)
+    } else {
+      void beginReconnect(attempt.connectionId)
+    }
+  }, [begin, beginReconnect, beginVerify])
+
+  const followAuthorizationLink = useCallback((): boolean => {
+    const { authorizationUrl, connectionId, error, phase } = state
+    if (phase !== 'error' || error?.code !== 'AUTH_CANCELLED'
+      || !authorizationUrl || !connectionId) return false
+    const now = Date.now()
+    if (!authorizationLinkIsFresh(startedAtRef.current, now)) {
+      dispatch({ code: 'AUTH_EXPIRED', detail: null, type: 'failed' })
+      return false
+    }
+    const elapsed = now - startedAtRef.current
+    handleRef.current = null
+    rememberMarker(connectionId, authorizationUrl, startedAtRef.current)
+    dispatch({ authorizationUrl, connectionId, type: 'resume', waitedMs: elapsed })
+    return true
+  }, [rememberMarker, state])
 
   const reopenAuthorization = useCallback(() => {
     const url = state.authorizationUrl
@@ -456,6 +444,7 @@ export const useAppConnectFlow = (input: {
   const dismiss = useCallback(() => {
     handleRef.current?.close()
     handleRef.current = null
+    attemptRef.current = null
     forgetMarker()
     dispatch({ type: 'reset' })
   }, [forgetMarker])
@@ -465,5 +454,11 @@ export const useAppConnectFlow = (input: {
     [beginReconnect],
   )
 
-  return { connect, reconnect, dismiss, reopenAuthorization, retry, state }
+  const verifyConnection = useCallback(
+    (connectionId: string) => void beginVerify(connectionId),
+    [beginVerify],
+  )
+
+  return { connect, reconnect, verifyConnection, dismiss, followAuthorizationLink, reopenAuthorization, retry, state,
+    submitClient: (client) => void submitClient(client) }
 }

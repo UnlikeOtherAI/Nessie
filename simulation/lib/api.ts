@@ -121,68 +121,68 @@ export type WorkflowInstallation = {
   name: string
 }
 
-export const listChannels = (token: string): Promise<Channel[]> => request(token, 'GET', '/api/channels')
+export const listChannels = (token: string): Promise<Channel[]> => request(token, 'GET', '/api/v1/messaging/channels')
 
 export const createChannel = (
   token: string,
   body: { label: string; visibility?: 'public' | 'protected' | 'private' },
-): Promise<Channel> => request(token, 'POST', '/api/channels', body)
+): Promise<Channel> => request(token, 'POST', '/api/v1/messaging/channels', body)
 
-export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/agents')
+export const listAgents = (token: string): Promise<Agent[]> => request(token, 'GET', '/api/v1/agents')
 
 export const listUsers = (token: string): Promise<{ id: string; email: string; displayName: string }[]> =>
-  request(token, 'GET', '/api/users')
+  request(token, 'GET', '/api/v1/identity/users')
 
 export const createAgent = (
   token: string,
   body: { name: string; role?: string; systemPrompt?: string; provider?: string; model?: string },
-): Promise<Agent> => request(token, 'POST', '/api/agents', body)
+): Promise<Agent> => request(token, 'POST', '/api/v1/agents', body)
 
 export const bindAgent = (token: string, agentId: string, channelId: string): Promise<unknown> =>
-  request(token, 'POST', `/api/agents/${agentId}/bindings`, { channelId })
+  request(token, 'POST', `/api/v1/agents/${agentId}/bindings`, { channelId })
 
 export const createDmChannel = (token: string, targetUserId: string): Promise<Channel> =>
-  request(token, 'POST', `/api/dm/${targetUserId}`)
+  request(token, 'POST', `/api/v1/messaging/dm/${targetUserId}`)
 
 export const postMessage = (token: string, threadId: string, content: string): Promise<unknown> =>
-  request(token, 'POST', `/api/threads/${threadId}/messages`, { content })
+  request(token, 'POST', `/api/v1/messaging/threads/${threadId}/messages`, { content })
 
 export const bootstrapPersonalAssistant = (token: string): Promise<unknown> =>
-  request(token, 'POST', '/api/personal-assistant/bootstrap', {})
+  request(token, 'POST', '/api/v1/messaging/personal-assistant/bootstrap', {})
 
 export const getPersonalAssistant = (token: string): Promise<{ agent: Agent | null; channel: Channel | null }> =>
-  request(token, 'GET', '/api/personal-assistant')
+  request(token, 'GET', '/api/v1/messaging/personal-assistant')
 
 export const listWorkflows = (token: string): Promise<WorkflowTemplate[]> =>
-  request(token, 'GET', '/api/workflows')
+  request(token, 'GET', '/api/v1/workflows')
 
 export const createWorkflow = (
   token: string,
   body: { name: string; description?: string; graph?: { steps: { id: string; type: string; title?: string; input?: Record<string, unknown> }[] } },
-): Promise<WorkflowTemplate> => request(token, 'POST', '/api/workflows', body)
+): Promise<WorkflowTemplate> => request(token, 'POST', '/api/v1/workflows', body)
 
 export const addChannelMember = (
   token: string,
   channelId: string,
   userId: string,
-): Promise<unknown> => request(token, 'POST', `/api/channels/${channelId}/members`, { userId })
+): Promise<unknown> => request(token, 'POST', `/api/v1/messaging/channels/${channelId}/members`, { userId })
 
 export const installWorkflow = (
   token: string,
   templateId: string,
   body: { name?: string; config?: unknown },
 ): Promise<WorkflowInstallation> =>
-  request(token, 'POST', `/api/workflows/${templateId}/install`, body)
+  request(token, 'POST', `/api/v1/workflows/${templateId}/install`, body)
 
 export const runWorkflowInstallation = (
   token: string,
   installationId: string,
   body: { input?: unknown } = {},
 ): Promise<unknown> =>
-  request(token, 'POST', `/api/workflow-installations/${installationId}/run`, body)
+  request(token, 'POST', `/api/v1/workflows/workflow-installations/${installationId}/run`, body)
 
 export const listInstallations = (token: string): Promise<WorkflowInstallation[]> =>
-  request(token, 'GET', '/api/workflow-installations')
+  request(token, 'GET', '/api/v1/workflows/workflow-installations')
 
 export const createAgentTrigger = (
   token: string,
@@ -196,10 +196,10 @@ export const createAgentTrigger = (
     nextRunAt?: string
     targetChannelId?: string
   },
-): Promise<unknown> => request(token, 'POST', `/api/agents/${agentId}/triggers`, body)
+): Promise<unknown> => request(token, 'POST', `/api/v1/workflows/agents/${agentId}/triggers`, body)
 
 export const fireTrigger = (
   token: string,
   triggerId: string,
   body: { prompt?: string; payload?: unknown; source?: string } = {},
-): Promise<unknown> => request(token, 'POST', `/api/triggers/${triggerId}/fire`, body)
+): Promise<unknown> => request(token, 'POST', `/api/v1/workflows/triggers/${triggerId}/fire`, body)

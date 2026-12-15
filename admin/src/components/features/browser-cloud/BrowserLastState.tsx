@@ -1,18 +1,33 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useOpenedOnce } from '../../../hooks/useOpenedOnce'
 
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
-import { useAgentBrowserTabs, useResumeAgentBrowser } from '../../../facades/browser-cloud/hooks'
+import {
+  useAgentBrowserTabs,
+  useDirectBrowser,
+  useResumeAgentBrowser,
+  useResumeDirectBrowser,
+} from '../../../facades/browser-cloud/hooks'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
 import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
-import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
+import { browserRestingSurface } from './browser-resting-surface'
+import { browserBillingRecovery } from './browser-billing-recovery'
+import { ChromeCookieImportDialog } from './chrome-cookie-import-doorway'
+import { DirectSessionNotes, DirectSessionPicker } from './DirectBrowserSession'
 
 type BrowserLastStateProps = {
-  agent: AgentRecord
+  /** Personal Chrome imports belong to private homes, never public dashboard conversations. */
+  allowCookieImport?: boolean
+  /** Null for the person's own browser in their conversation with themselves. */
+  agent: AgentRecord | null
+  /** With no agent: which session the person opens, and how they change it. */
+  direct?: { onChange: (session: DirectBrowserSession) => void; session: DirectBrowserSession }
   threadId: string | null
   /**
    * A resumed session is on its way: the resume answered, and the panel is
@@ -47,12 +62,18 @@ type ResumeRecovery = {
   message: string
 }
 
-const describeResumeError = (error: unknown, t: (key: string) => string): ResumeRecovery | null => {
+const describeResumeError = (
+  error: unknown,
+  t: (key: string) => string,
+  direct: boolean,
+): ResumeRecovery | null => {
   if (!error) return null
   if (error instanceof ApiClientError) {
     const recovery = error.details as { recovery?: { href?: unknown } } | undefined
     const serverRecovery = recovery?.recovery
     const href = typeof serverRecovery?.href === 'string' ? serverRecovery.href : undefined
+    const billing = browserBillingRecovery(error.code, t, error.status)
+    if (billing) return billing
     if (error.code === 'CLOUD_BROWSER_NO_CONNECTION') {
       return { message: t('resume.noConnection') }
     }
@@ -60,7 +81,10 @@ const describeResumeError = (error: unknown, t: (key: string) => string): Resume
       return { message: t('resume.authFailed') }
     }
     if (error.code === 'CLOUD_BROWSER_SESSION_ALREADY_OPEN') {
-      return { message: t('resume.alreadyOpen') }
+      return { message: t(direct ? 'direct.alreadyOpen' : 'resume.alreadyOpen') }
+    }
+    if (error.code === 'AGENT_BROWSER_QUARANTINED') {
+      return { message: t('lastState.quarantined') }
     }
     if (error.code === 'CLOUD_BROWSER_CAPACITY') {
       return { message: t('resume.capacity') }
@@ -84,8 +108,8 @@ const describeResumeError = (error: unknown, t: (key: string) => string): Resume
  * its bar, so it is unmistakably a browser and says honestly what it knows —
  * where the page was, not what it looked like.
  */
-const PlaceholderWindow = ({ address, caption }: { address: string | null; caption: string }) => (
-  <div aria-hidden="true" className="flex aspect-[16/10] w-full flex-col bg-[color:var(--bg2)]">
+const PlaceholderWindow = ({ address }: { address: string | null }) => (
+  <div aria-hidden="true" className="absolute inset-0 flex flex-col bg-[color:var(--bg2)]">
     <div className="flex items-center gap-1.5 border-b border-[color:var(--sep)] px-3 py-2">
       <span className="h-2 w-2 rounded-full bg-[color:var(--tx3)] opacity-40" />
       <span className="h-2 w-2 rounded-full bg-[color:var(--tx3)] opacity-40" />
@@ -94,9 +118,6 @@ const PlaceholderWindow = ({ address, caption }: { address: string | null; capti
         {address ?? ''}
       </span>
     </div>
-    <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-[color:var(--tx3)]">
-      {caption}
-    </div>
   </div>
 )
 
@@ -104,23 +125,39 @@ const PlaceholderWindow = ({ address, caption }: { address: string | null; capti
  * The browser panel's idle face: where the browser left off, not an apology.
  *
  * A persistent Browser button is pressed far more often than the agent is
- * browsing. What answers that press is the window itself — the tabs the
- * browser was left with, what each was showing, and when — and the window is
- * the control: tapping it brings the same browser back on the same sign-ins
- * at the same addresses, full screen, with the controls in the person's
- * hands. A browser that has never opened a page still gets a window, drawn,
- * so there is always something to tap. The tab strip is the design system's
+ * browsing. What answers that press is the window itself — the tabs this
+ * agent left in its session, what each was showing, and when — under a play
+ * button, and the window is the control: pressing it brings the same browser
+ * back on the same sign-ins at the same addresses, full screen. A browser that
+ * has never run here shows the start page it will open on
+ * (`browserRestingSurface`), so it is never an empty rectangle. In a team
+ * session the tabs are only this agent's. The tab strip is the design system's
  * `TabBar`, the same control the live viewer uses for live tabs, so the two
  * faces read as one; the still picture with "Seen …" under it is what says
  * these are remembered.
+ *
+ * With no agent it is the person's own browser, in their conversation with
+ * themselves: they pick the session — their personal one, the team's, or a
+ * private window — and the face shows *their* tabs there, never an agent's.
  */
-export const BrowserLastState = ({ agent, onResumed, opening, threadId }: BrowserLastStateProps) => {
+export const BrowserLastState = ({
+  agent, direct, onResumed, opening, threadId, allowCookieImport = true,
+}: BrowserLastStateProps) => {
   const { t, i18n } = useTranslation('browserCloud')
-  const tabs = useAgentBrowserTabs(threadId, agent.id)
-  const resume = useResumeAgentBrowser(threadId, agent.id)
+  const openRoute = useOpenRoute()
+  const directSession = agent === null ? direct?.session ?? 'personal' : null
+  const agentTabs = useAgentBrowserTabs(threadId, agent?.id ?? null)
+  const directFace = useDirectBrowser(threadId, directSession)
+  const tabs = directSession ? directFace : agentTabs
+  const resumeAgent = useResumeAgentBrowser(threadId, agent?.id ?? null)
+  const resumeDirect = useResumeDirectBrowser(threadId)
+  const resume = directSession ? resumeDirect : resumeAgent
   const rows = tabs.data?.tabs ?? []
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  // In the tree from its first opening onwards: it plays its close motion and
+  // keeps a request under way between two openings.
+  const importOpened = useOpenedOnce(importOpen)
   // Follow the first tab until the reader picks one, and never point at a tab
   // a fresh capture has since removed.
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0] ?? null
@@ -130,9 +167,16 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
   const canOpen = threadId !== null && !busy && !quarantined
   const start = () => {
     if (!canOpen) return
-    resume.mutate(undefined, { onSuccess: (result) => onResumed(result.sessionId) })
+    const onSuccess = (result: { sessionId: string }) => onResumed(result.sessionId)
+    if (directSession) resumeDirect.mutate(directSession, { onSuccess })
+    else resumeAgent.mutate(undefined, { onSuccess })
   }
-  const recovery = describeResumeError(resume.error, t)
+  const surface = browserRestingSurface({
+    hasTabs: rows.length > 0,
+    selected,
+    startPage: tabs.data?.startPage ?? null,
+  })
+  const recovery = describeResumeError(resume.error, t, directSession !== null)
   const seen = selected?.capturedAt ? t('lastState.seen', { date: formatWhen(selected.capturedAt, i18n.language) }) : null
   const instruction = busy
     ? t('lastState.opening')
@@ -141,7 +185,7 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-shrink-0 items-center gap-2 px-4 py-2">
-        <span className="truncate text-sm font-medium text-[color:var(--tx)]">{agent.name}</span>
+        <span className="truncate text-sm font-medium text-[color:var(--tx)]">{agent?.name ?? t('direct.you')}</span>
         <Pill size="sm" tone="muted">
           {t(tabs.data?.hasBrowser ? 'viewer.pillClosed' : 'lastState.notOpened')}
         </Pill>
@@ -154,6 +198,12 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           {busy ? t('lastState.opening') : t('lastState.openBrowser')}
         </button>
       </div>
+
+      {directSession && direct ? (
+        <div className="flex-shrink-0 px-3 pb-2">
+          <DirectSessionPicker disabled={busy} onChange={direct.onChange} value={directSession} />
+        </div>
+      ) : null}
 
       {quarantined ? (
         <FormError className="mx-3 mb-2">
@@ -181,9 +231,10 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
         <FormError className="mx-3 mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{recovery.message}</span>
           {recovery.href && recovery.action ? (
-            <Link className="font-semibold text-[color:var(--lnk)] hover:underline" to={recovery.href}>
+            <button className="font-semibold text-[color:var(--lnk)] hover:underline" type="button"
+              onClick={() => { if (recovery.href) openRoute(recovery.href) }}>
               {recovery.action}
-            </Link>
+            </button>
           ) : recovery.action ? (
             <button
               className="font-semibold text-[color:var(--lnk)] hover:underline"
@@ -209,24 +260,23 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           onClick={start}
           type="button"
         >
-          {selected?.screenshotDataUrl ? (
-            <img
-              alt=""
-              className="block aspect-[16/10] w-full object-cover object-top"
-              src={selected.screenshotDataUrl}
-            />
-          ) : (
-            <PlaceholderWindow
-              address={selected ? hostOf(selected.url) : null}
-              caption={
-                selected
-                  ? t('lastState.noPicture')
-                  : tabs.isLoading
-                    ? t('common.loading')
-                    : t('lastState.nothingOpen')
-              }
-            />
-          )}
+          <span className="relative block aspect-[16/10] w-full overflow-hidden">
+            {surface.kind === 'plain' ? (
+              <PlaceholderWindow address={selected ? hostOf(selected.url) : null} />
+            ) : (
+              <img
+                alt={surface.kind === 'start-page' ? t('lastState.startPagePicture') : ''}
+                className="absolute inset-0 block h-full w-full object-cover object-top"
+                data-resting-surface={surface.kind}
+                src={surface.src}
+              />
+            )}
+            <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--accent)] text-[color:var(--on-accent)] shadow-[0_2px_12px_rgba(0,0,0,0.35)] transition-transform group-hover:scale-105">
+                <Icon filled name="play" size="lg" />
+              </span>
+            </span>
+          </span>
           <span className="grid gap-0.5 border-t border-[color:var(--sep)] px-3 py-2">
             {selected ? (
               <>
@@ -244,12 +294,21 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           </span>
         </button>
 
-        {agent.systemManaged ? (
-          agent.browserEnabled === true && threadId ? (
+        {agent === null ? (
+          <DirectSessionNotes
+            canReset={directFace.data?.canReset === true}
+            hasBrowser={directFace.data?.hasBrowser === true}
+            session={directSession ?? 'personal'}
+            threadId={threadId}
+          />
+        ) : agent.systemManaged ? (
+          allowCookieImport && agent.browserEnabled === true && threadId ? (
             <div className="px-3 pb-3">
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
                 onClick={() => setImportOpen(true)}
+                onFocus={ChromeCookieImportDialog.preload}
+                onPointerEnter={ChromeCookieImportDialog.preload}
                 type="button"
               >
                 {t('agent.importSelected')}
@@ -262,13 +321,15 @@ export const BrowserLastState = ({ agent, onResumed, opening, threadId }: Browse
           </div>
         )}
       </div>
-      {threadId ? (
-        <ChromeCookieImportDialog
-          agent={agent}
-          onClose={() => setImportOpen(false)}
-          open={importOpen}
-          threadId={threadId}
-        />
+      {allowCookieImport && threadId && agent && importOpened ? (
+        <Suspense fallback={null}>
+          <ChromeCookieImportDialog
+            agent={agent}
+            onClose={() => setImportOpen(false)}
+            open={importOpen}
+            threadId={threadId}
+          />
+        </Suspense>
       ) : null}
     </div>
   )

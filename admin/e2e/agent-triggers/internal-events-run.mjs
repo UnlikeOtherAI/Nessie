@@ -40,7 +40,7 @@ export const internalEventForm = async (browser, { name, options }) => {
     `${name}: a new event trigger starts on the catalogue's first event`)
   await what.selectOption(FINANCE)
   assert.match(await dialog.getByTestId('internal-event-description').innerText(), /every research request the finance team sends/)
-  assert.deepEqual(await optionTexts(dialog.locator('#trigger-channel')), ['engineering'],
+  assert.deepEqual(await optionTexts(dialog.locator('#trigger-channel')), ['Nessie / #engineering'],
     `${name}: an event whose threads open in a project channel offers the public one only`)
   await dialog.getByText(/the agent opens a thread here for every request/).waitFor()
   assert.equal(await dialog.getByTestId('trigger-event-advanced').count(), 0, `${name}: no open names for a catalogue event`)
@@ -77,7 +77,7 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.waitFor({ state: 'detached' })
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
-  assert.equal(creates[1].path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(creates[1].path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(creates[1].body.type, 'event')
   assert.equal(creates[1].body.targetChannelId, CHANNEL_ID)
   assert.deepEqual(creates[1].body.config, { event: FINANCE, instructions: { general: INSTRUCTIONS } },

@@ -33,6 +33,8 @@ export const PresenceEntrySchema = z.object({
   statusId: z.string().uuid().nullable(),
   statusEmoji: z.string().nullable(),
   statusLabel: z.string().nullable(),
+  /** When `state` began; null when no write has recorded it yet. */
+  since: TimestampSchema.nullable(),
 })
 export type PresenceEntry = z.infer<typeof PresenceEntrySchema>
 

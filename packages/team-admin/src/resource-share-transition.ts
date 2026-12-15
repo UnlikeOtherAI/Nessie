@@ -34,12 +34,12 @@ export const findResourceShareAtRevision = async (
   expectedRevision: number,
 ): Promise<ResourceShareTransitionRow> => {
   const share = await prisma.resourceShare.findFirst({
-    where: { id: shareId, revision: expectedRevision },
+    where: { id: shareId, memberManaged: false, revision: expectedRevision },
     select: TRANSITION_SELECT,
   })
   if (share) return share
   const exists = await prisma.resourceShare.findUnique({
-    where: { id: shareId },
+    where: { id: shareId, memberManaged: false },
     select: { id: true },
   })
   if (exists) denyResourceShareLifecycle('conflict')
@@ -68,6 +68,7 @@ export const transitionResourceShare = async (
     SELECT "id"
     FROM "resource_shares"
     WHERE "id" = ${input.shareId}::uuid
+      AND NOT "member_managed"
       AND "revision" = ${input.expectedRevision}
     FOR UPDATE
   `)

@@ -1,15 +1,23 @@
 import {
+  InvestigationSelectionSchema, PagedSearchEvidenceSchema, TicketReferenceIntentSchema, WireframeAuthoringContextSchema,
+} from '@nessie/schemas'
+import {
   AgentIdSchema,
+  AttachmentRecordSchema,
+  type AttachmentRecord,
+  AgentMessageNoticeSchema,
   AgentMentionSchema,
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
   MESSAGE_ATTACHMENT_LIMIT,
   MessageRoleSchema,
-  OrganizationIdSchema,
   RunIdSchema,
+  RunCreditBudgetIntentSchema,
+  StreamCardPreviewEventSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
+  ChatSurfaceSchema,
   ToolCallAttachmentSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -32,7 +40,7 @@ export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
 // assistant/system messages (resolved via agentMap / a literal label instead).
 export const MessageAuthorSchema = z.object({
   id: z.string().uuid(),
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullish(),
   avatarAttachmentId: z.string().uuid().nullish(),
 })
@@ -48,6 +56,8 @@ export const ThreadMessageRecordSchema = z.object({
   userId: z.string().uuid().nullish(),
   author: MessageAuthorSchema.nullish(),
   role: MessageRoleSchema,
+  // Echoed to the author on readable rows in the thread feed.
+  clientMessageId: z.string().optional(),
   content: z.string(),
   createdAt: TimestampSchema,
   editedAt: TimestampSchema.nullish(),
@@ -58,9 +68,11 @@ export const ThreadMessageRecordSchema = z.object({
   // root they belong to); the metadata fields are materialized on roots.
   rootMessageId: z.string().uuid().nullish(),
   replyCount: z.number().int().nonnegative().optional(),
+  unreadReplyCount: z.number().int().nonnegative().optional(),
   lastReplyAt: TimestampSchema.nullish(),
   replyParticipantIds: z.array(z.string().uuid()).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
+  chatSurface: ChatSurfaceSchema.optional(),
   reactions: MessageReactionRecordSchema.array().optional(),
   // How many files this message carries. Lets the feed skip the per-message
   // attachment fetch entirely for the (overwhelming) majority that carry none.
@@ -89,36 +101,8 @@ export type ThreadRecord = z.infer<typeof ThreadRecordSchema>
 // ─── File uploads / attachments (Slack-parity files slice) ──────────────────
 // sizeBytes is a BigInt column (uploads up to 5 GB), serialized as a decimal
 // string so it survives JSON without precision loss.
-export const AttachmentRecordSchema = z.object({
-  id: z.string().uuid(),
-  organizationId: OrganizationIdSchema,
-  uploaderId: z.string().uuid().optional(),
-  messageId: z.string().uuid().optional(),
-  knowledgePageId: z.string().uuid().optional(),
-  emailMessageId: z.string().uuid().optional(),
-  kind: NonEmptyStringSchema,
-  mime: NonEmptyStringSchema,
-  filename: NonEmptyStringSchema,
-  sizeBytes: z.union([z.bigint(), z.number(), z.string()]).transform((value) => value.toString()),
-  width: z.number().int().nonnegative().optional(),
-  height: z.number().int().nonnegative().optional(),
-  createdAt: TimestampSchema,
-  // Cheap preview served from GET /api/attachments/:id/thumbnail. Present only
-  // once one exists; clients fall back to the original (or a download chip)
-  // when it is absent — including for every attachment stored before this
-  // existed, which is never backfilled. `thumbnailSizeBytes` is a BigInt
-  // column, serialized as a decimal string like `sizeBytes`.
-  hasThumbnail: z.boolean(),
-  thumbnailStatus: z.enum(['pending', 'ready', 'unavailable']).optional(),
-  thumbnailMime: NonEmptyStringSchema.optional(),
-  thumbnailSizeBytes: z
-    .union([z.bigint(), z.number(), z.string()])
-    .transform((value) => value.toString())
-    .optional(),
-  thumbnailWidth: z.number().int().nonnegative().optional(),
-  thumbnailHeight: z.number().int().nonnegative().optional(),
-})
-export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
+export { AttachmentRecordSchema } from '@nessie/schemas'
+export type { AttachmentRecord } from '@nessie/schemas'
 
 // Shape the FileService / Prisma attachment row carries when building a record.
 type AttachmentRowLike = {
@@ -182,16 +166,65 @@ export const toAttachmentRecord = (row: AttachmentRowLike): AttachmentRecord =>
 // The durable counterpart of the live `stream.reasoning` /
 // `stream.thinking.tool` SSE events. Chunk ids are BigInt columns, serialized
 // as decimal strings (same rule as `Attachment.sizeBytes`).
+//
+// `message` is a message the run read mid-run. This reader accepts it a release
+// before anything writes one: the routes parse their output through this
+// schema, so a replica whose enum lacks a kind answers 500 for every log that
+// holds one (docs/standards/horizontal-scaling/storage-and-realtime.md).
 export const RunThinkingEntrySchema = z.object({
   id: NonEmptyStringSchema,
-  kind: z.enum(['reasoning', 'tool', 'status']),
+  kind: z.enum(['reasoning', 'tool', 'status', 'message']),
   content: z.string(),
   createdAt: TimestampSchema,
   // A tool line's screenshots, on the full log only: the images the call it
   // became returned, as refs the attachment routes serve. Absent when none.
   attachments: ToolCallAttachmentSchema.array().optional(),
+  // A `message` entry's chat message, when it was one; absent for every other
+  // kind and for a thought steer, which lives only in the thought log.
+  messageId: z.string().uuid().nullish(),
+  // Who wrote a `message` entry: the chat message's author, or for a thought
+  // steer the author of the input it was read from. Present (null when the
+  // person is gone or only an agent wrote it) on every `message` entry,
+  // absent on every other kind. An agent can also carry a delegating person;
+  // the dialog renders the agent when `authorAgentId` is present.
+  authorUserId: z.string().uuid().nullish(),
+  // An agent-authored context message names the agent, independently of its person slot.
+  authorAgentId: AgentIdSchema.nullish(),
 })
 export type RunThinkingEntry = z.infer<typeof RunThinkingEntrySchema>
+
+// ─── Thought steers ─────────────────────────────────────────────────────────
+// A thought steer is typed into a working run's thought process and addressed
+// to that run alone (`POST /api/v1/agents/runs/:runId/steer`); it is never a chat
+// message. The row is kept with its outcome: waiting until the run reads it,
+// then `taken` with the chunk it was read as, or `dropped` with why the run
+// ended first. Both thinking reads return the viewer's own inputs.
+export const RunSteeringInputViewSchema = z.object({
+  id: z.string().uuid(),
+  runId: RunIdSchema,
+  content: z.string(),
+  createdAt: TimestampSchema,
+  state: z.enum(['waiting', 'taken', 'dropped']),
+  dropReason: z.enum(['finished', 'stopped', 'paused', 'suspended']).nullable(),
+  // The `message` chunk the run read it as, a decimal string like every chunk id.
+  chunkId: NonEmptyStringSchema.nullable(),
+  sentToChatAt: TimestampSchema.nullable(),
+  sentMessageId: z.string().uuid().nullable(),
+})
+export type RunSteeringInputView = z.infer<typeof RunSteeringInputViewSchema>
+
+export const SteerRunBodySchema = z
+  .object({
+    // Client-made retry key (the composer's `clientMessageId`): a repeat of
+    // the same id by the same person for the same run is the same input.
+    id: z.string().uuid(),
+    content: z
+      .string()
+      .max(CHAT_MESSAGE_MAX_CHARS)
+      .refine((content) => content.trim().length > 0, { message: 'A steer needs some text' }),
+  })
+  .strict()
+export type SteerRunBody = z.infer<typeof SteerRunBodySchema>
 
 export const RunThinkingLogSchema = z.object({
   run: z.object({
@@ -204,6 +237,9 @@ export const RunThinkingLogSchema = z.object({
   entries: RunThinkingEntrySchema.array(),
   // True when older entries were elided from the head of the log.
   truncated: z.boolean(),
+  // The viewer's own thought steers to this run, oldest first — also once the
+  // run has ended, so a dropped one and its offer survive a reload.
+  steeringInputs: RunSteeringInputViewSchema.array(),
 })
 export type RunThinkingLog = z.infer<typeof RunThinkingLogSchema>
 
@@ -215,18 +251,28 @@ export const ThreadThinkingSchema = z.object({
     agentId: AgentIdSchema,
     rootMessageId: z.string().uuid().nullable(),
     startedAt: TimestampSchema.nullable(),
+    // `Run.steeringRequesterUserId`: who this run takes steers from mid-run,
+    // null when it takes nothing. A surface compares it with the viewer.
+    steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
+    cardPreviews: StreamCardPreviewEventSchema.array().optional(),
+    cardPreviewWatermark: z.string().regex(/^\d+$/).optional(),
+    // The viewer's own thought steers to this run, oldest first; empty for a
+    // run whose thinking the viewer is withheld.
+    steeringInputs: RunSteeringInputViewSchema.array(),
   })),
 })
 export type ThreadThinking = z.infer<typeof ThreadThinkingSchema>
 
 export const CreateThreadMessageBodySchema = z
   .object({
+    /** UOA-enforced cap for each agent run this message starts. */
+    creditBudgetIntent: RunCreditBudgetIntentSchema.optional(),
     // Optional: an attachment-only post (drag-drop / paperclip with no text) is
     // a valid message. The refine below keeps "neither text nor files" out.
     content: z.string().max(CHAT_MESSAGE_MAX_CHARS).optional(),
-    // Attachments are uploaded first via POST /api/uploads; the returned ids are
+    // Attachments are uploaded first via POST /api/v1/knowledge/uploads; the returned ids are
     // linked to the message after it is created (uploader-scoped, see the route).
     attachmentIds: z.array(z.string().uuid()).max(MESSAGE_ATTACHMENT_LIMIT).optional(),
     // Reply threads (#233): when set, the message is a reply under this root
@@ -236,14 +282,35 @@ export const CreateThreadMessageBodySchema = z
     // referencing the reply thread.
     alsoSendToChannel: z.boolean().optional(),
     requiresConfirmation: z.boolean().optional(),
+    /** Explicit Set goal action; only the signed-in author can use it in an agent conversation. */
+    explicitGoalIntent: z.literal(true).optional(),
+    /** Exact account-owned browser selected in the composer. */
+    kelpieDeviceId: z.string().uuid().optional(),
+    nativeBrowserClientId: z.string().uuid().optional(),
+    nativeBrowserInstallationId: z.string().uuid().optional(),
+    investigation: InvestigationSelectionSchema.optional(),
+    pagedEvidence: PagedSearchEvidenceSchema.optional(),
+    ticketReference: TicketReferenceIntentSchema.optional(),
+    wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),
+    // Only the DM write sees this assertion of its intended person pair.
+    directTextRecipientId: z.string().uuid().optional(),
+    // A composer can narrow the server-resolved mentions to selected room members.
+    channelMentionUserIds: z.array(z.string().uuid()).max(50).optional(),
     // Idempotency key minted by the client for one unsent draft. A retried send
     // carrying the same key resolves to the message the first attempt created
     // rather than posting a second copy. Also accepted as an `Idempotency-Key`
     // request header; the body field wins when both are present.
     clientMessageId: z.string().min(1).max(200).optional(),
+  })
+  .refine(body => !body.directTextRecipientId || (!!body.clientMessageId && !!body.content?.trim()
+    && Object.keys(body).every(key => ['content', 'clientMessageId', 'directTextRecipientId'].includes(key))), {
+    message: 'A direct text copy contains only the authored text, recipient and send key.',
+  })
+  .refine(body => !body.pagedEvidence || body.investigation?.kind === 'search', {
+    message: 'Paged evidence requires a search investigation.',
   })
   .refine(
     (body) =>
@@ -271,11 +338,13 @@ export type ListThreadMessagesQuery = z.infer<typeof ListThreadMessagesQuerySche
 // Omit rootMessageId when the visible surface is the channel feed. Supplying a
 // root acknowledges only that one reply conversation.
 export const MarkThreadReadBodySchema = z.object({
+  unread: z.literal(true).optional(),
+  preserveUnreadMarks: z.literal(true).optional(),
   rootMessageId: z.string().uuid().optional(),
   // The client only supplies a message it rendered through the disclosure
   // predicate. This is the exact read cursor for a reply conversation.
   lastReadMessageId: z.string().uuid().optional(),
-})
+}).refine((body) => !body.unread || Boolean(body.rootMessageId && body.lastReadMessageId))
 export type MarkThreadReadBody = z.infer<typeof MarkThreadReadBodySchema>
 
 // Explicit follow/unfollow of a reply thread (#233).
@@ -295,6 +364,7 @@ export const MessageSearchResultSchema = z.object({
   channelId: ChannelIdSchema,
   channelLabel: z.string(),
   snippet: z.string(),
+  notice: AgentMessageNoticeSchema.optional(),
   createdAt: TimestampSchema,
   authorName: z.string(),
   agentId: AgentIdSchema.nullish(),

@@ -57,6 +57,9 @@ const seed = async (): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { name: `dw-art-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `dw-art-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [requester.id, member.id].map((userId) => ({
+    teamId: team.id, userId, role: 'member',
+  })) })
   const base = { organizationId: organization.id, projectId: project.id, teamId: team.id, type: 'standard' as const }
   const publicChannel = await prisma.channel.create({
     data: { ...base, label: `research-${suffix}`, slug: `research-${suffix}`, visibility: 'public' },
@@ -138,6 +141,7 @@ const seedRun = async (s: Seed, shape: RunShape) => {
     channelId: privateOrigin ? s.privateChannelId : s.publicChannelId,
     threadId: privateOrigin ? s.privateThreadId : s.publicThreadId,
     identity: { subject: `uoa|${s.requesterId}`, organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
+    sourceActor: actorFor(s, s.requesterId),
     input: {
       schemaVersion: 1,
       topic: 'Heat pumps in older houses',
@@ -221,7 +225,7 @@ const buildApp = async (s: Seed, actor: () => AuthorizedActionContext) => {
 }
 
 const path = (runId: string, artifact: string) =>
-  `/api/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
+  `/api/v1/integrations/products/deep-water/research-runs/${runId}/artifacts/${artifact}`
 
 dbTest('the requester downloads the exact report and sources, and copies the markdown', async (t) => {
   const s = await seed()
@@ -234,13 +238,15 @@ dbTest('the requester downloads the exact report and sources, and copies the mar
   assert.equal(report.statusCode, 200)
   assert.equal(report.body, REPORT)
   assert.equal(report.headers['content-type'], 'text/markdown')
-  assert.equal(report.headers['content-disposition'], 'attachment; filename="heat-pumps-in-older-houses.md"')
+  assert.equal(report.headers['content-disposition'],
+    'attachment; filename="heat-pumps-in-older-houses.md"; filename*=UTF-8\'\'heat-pumps-in-older-houses.md')
   assert.equal(report.headers['x-content-type-options'], 'nosniff')
 
   const sources = await app.inject({ method: 'GET', url: path(runId, 'sources.csv') })
   assert.equal(sources.statusCode, 200)
   assert.equal(sources.body, SOURCES)
-  assert.equal(sources.headers['content-disposition'], 'attachment; filename="heat-pumps-in-older-houses.csv"')
+  assert.equal(sources.headers['content-disposition'],
+    'attachment; filename="heat-pumps-in-older-houses.csv"; filename*=UTF-8\'\'heat-pumps-in-older-houses.csv')
 
   const copy = await app.inject({ method: 'GET', url: path(runId, 'report') })
   assert.equal(copy.statusCode, 200)

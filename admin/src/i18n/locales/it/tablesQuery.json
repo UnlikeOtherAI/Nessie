@@ -1,0 +1,280 @@
+{
+  "fields": {
+    "id": "Riga",
+    "created_at": "Aggiunta il",
+    "updated_at": "Ultima modifica",
+    "created_by": "Aggiunta da",
+    "updated_by": "Modificata da"
+  },
+  "filter": {
+    "all": "tutte",
+    "any": "almeno una",
+    "match": "Mostra le righe che soddisfano <choice/> di queste condizioni",
+    "matchLabel": "Mostra le righe che soddisfano tutte o almeno una di queste condizioni",
+    "groupMatch": "Righe che soddisfano <choice/> di queste condizioni",
+    "groupMatchLabel": "Questo gruppo è soddisfatto da tutte o da almeno una delle sue condizioni",
+    "none": "Ancora nessuna condizione: si vedono tutte le righe.",
+    "undrawable": "Questo filtro è più dettagliato di quanto si possa mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure toglilo.",
+    "clear": "Togli il filtro",
+    "removeGroup": "Togli questo gruppo",
+    "addCondition": "Aggiungi una condizione",
+    "addGroup": "Aggiungi un gruppo",
+    "column": "Colonna",
+    "operator": "Confronto",
+    "remove": "Togli questa condizione",
+    "matchCapitals": "Distingui le maiuscole",
+    "op": {
+      "is": "è",
+      "isNot": "non è",
+      "contains": "contiene",
+      "startsWith": "inizia con",
+      "moreThan": "più di",
+      "atLeast": "almeno",
+      "lessThan": "meno di",
+      "atMost": "al massimo",
+      "between": "tra",
+      "inLast": "negli ultimi… giorni",
+      "thisWeek": "questa settimana",
+      "thisMonth": "questo mese",
+      "lastMonth": "il mese scorso",
+      "isYes": "è sì",
+      "isNo": "è no",
+      "isAnyOf": "è uno tra",
+      "isBlank": "è vuoto",
+      "isFilledIn": "è compilato",
+      "inTable": "è in una colonna di un’altra tabella",
+      "notInTable": "non è in una colonna di un’altra tabella"
+    },
+    "value": "Valore",
+    "from": "Da",
+    "to": "A",
+    "and": "e",
+    "choose": "Scegli…",
+    "amount": "Numero di giorni",
+    "days_one": "giorno",
+    "days_many": "giorni",
+    "days_other": "giorni",
+    "noOtherTables": "Non c’è un’altra tabella in cui cercare.",
+    "otherTable": "Tabella",
+    "chooseTable": "Scegli una tabella…",
+    "otherColumn": "La sua colonna",
+    "chooseColumn": "Scegli una colonna…",
+    "lookupReads": "{{column}} in <strong>{{table}}</strong>"
+  },
+  "sort": {
+    "none": "Nessun ordinamento: le righe sono nell’ordine in cui sono state aggiunte.",
+    "column": "Ordina per",
+    "direction": "Ordine",
+    "remove": "Togli questo ordinamento",
+    "add": "Aggiungi un ordinamento",
+    "dir": {
+      "text_asc": "Dalla A alla Z",
+      "text_desc": "Dalla Z alla A",
+      "number_asc": "Dal più piccolo",
+      "number_desc": "Dal più grande",
+      "date_asc": "Dal più vecchio",
+      "date_desc": "Dal più recente"
+    }
+  },
+  "columns": {
+    "showAll": "Mostra tutte",
+    "label": "Colonne mostrate"
+  },
+  "summarise": {
+    "undrawable": "Questo riepilogo è più dettagliato di quanto si possa mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure mostra le righe.",
+    "showRows": "Mostra le righe",
+    "groupBy": "Raggruppa le righe per",
+    "noGroups": "Scegli una colonna per raggruppare le righe.",
+    "groupColumn": "Raggruppa per",
+    "grainLabel": "Come raggruppare le date",
+    "grain": {
+      "day": "per giorno",
+      "week": "per settimana",
+      "month": "per mese",
+      "year": "per anno"
+    },
+    "grainName": {
+      "day": "{{column}}, per giorno",
+      "week": "{{column}}, per settimana",
+      "month": "{{column}}, per mese",
+      "year": "{{column}}, per anno"
+    },
+    "removeGroup": "Smetti di raggruppare per questo",
+    "addGroup": "Aggiungi una colonna per raggruppare",
+    "showFor": "Mostra per ogni gruppo",
+    "measureLabel": "Cosa mostrare",
+    "measureColumn": "Della colonna",
+    "removeMeasure": "Togli",
+    "addMeasure": "Aggiungi qualcosa da mostrare",
+    "option": {
+      "count": "Numero di righe",
+      "filled": "Righe con un valore in una colonna",
+      "sum": "Totale",
+      "avg": "Media",
+      "min": "Minimo",
+      "max": "Massimo",
+      "countDistinct": "Valori diversi"
+    },
+    "measure": {
+      "count": "Numero di righe",
+      "filled": "Righe con un valore in {{column}}",
+      "sum": "Totale di {{column}}",
+      "avg": "Media di {{column}}",
+      "min": "Minimo di {{column}}",
+      "max": "Massimo di {{column}}",
+      "countDistinct": "Valori diversi di {{column}}"
+    }
+  },
+  "saveView": {
+    "body": "Dai un nome a questa vista, per esempio <em>Da approfondire</em>. Conserva questo filtro per te e per il tuo team.",
+    "name": "Nome",
+    "needsName": "Dai un nome alla vista.",
+    "cancel": "Annulla",
+    "save": "Salva come vista"
+  },
+  "ask": {
+    "title": "Chiedi con parole tue",
+    "question": "La tua domanda",
+    "placeholder": "Quanti ristoranti a Torino hanno un indirizzo email?",
+    "working": "Sto cercando la risposta…",
+    "ask": "Chiedi",
+    "buildByHand": "Componi a mano",
+    "unavailable": "Al momento non siamo riusciti a capirlo. Componila a mano.",
+    "run": "Esegui",
+    "changeIt": "Modifica",
+    "editCode": "Modifica come codice (avanzato)",
+    "more": "Altro per questa domanda",
+    "close": "Chiudi la domanda",
+    "showRows": "Mostra queste righe"
+  },
+  "builder": {
+    "rowsWhere": "Righe in cui",
+    "summariseBy": "Riepiloga per",
+    "sort": "Ordina",
+    "showColumns": "Mostra colonne",
+    "undrawable": "Questo filtro è più dettagliato di quanto l’editor possa mostrare. Resta come codice, ed Esegui lo usa così com’è scritto."
+  },
+  "code": {
+    "label": "Come codice",
+    "apply": "Applica",
+    "close": "Chiudi il codice",
+    "kept": "L’editor non può mostrarlo, quindi resta qui come codice. Esegui lo usa così com’è scritto.",
+    "problems": {
+      "json": "Questo non è JSON valido. Controlla parentesi, virgole e virgolette.",
+      "oneOf": "In {{at}}, usa uno di questi: {{allowed}}.",
+      "exactly": "In {{at}}, usa {{allowed}}.",
+      "unknownKeys": "In {{at}}, questi elementi non sono riconosciuti: {{keys}}.",
+      "missing": "Manca qualcosa in {{at}}.",
+      "wrongType": "In {{at}}, il valore è del tipo sbagliato. Controlla se deve essere testo tra virgolette, un numero, un elenco o true/false.",
+      "tooSmall": "In {{at}}, il valore è vuoto o troppo piccolo.",
+      "tooBig": "In {{at}}, il valore è troppo lungo o troppo grande.",
+      "notAKey": "In {{at}}, usa il nome con cui lo chiamano gli agenti: lettere minuscole, numeri e _.",
+      "notRight": "Qualcosa in {{at}} non va.",
+      "otherTable": "Questo è scritto per un’altra tabella. Usa «{{key}}» dopo \"from\".",
+      "unknownColumn": "Non c’è nessuna colonna chiamata «{{key}}» (in {{at}}). Questa tabella ha: {{columns}}.",
+      "needs_text": "In {{at}}, {{column}} non contiene testo, quindi non può contenere parole né iniziare con esse.",
+      "needs_number": "In {{at}}, {{column}} non contiene numeri, quindi non si può sommare né farne la media.",
+      "needs_time": "In {{at}}, {{column}} non contiene date, quindi non si può leggere per giorno, settimana o mese.",
+      "unknownTable": "Non c’è nessuna tabella chiamata «{{key}}» in cui puoi cercare (in {{at}}). Le tue altre tabelle: {{tables}}.",
+      "noTables": "nessuna"
+    }
+  },
+  "sentence": {
+    "lead": {
+      "rows": "Così si vedranno le righe",
+      "count": "Così si conteranno le righe",
+      "measures": "Così si calcolerà {{measures}}"
+    },
+    "where": "{{lead}} in cui {{conditions}}.",
+    "all": "{{lead}}.",
+    "search": "Solo le righe con «{{text}}» in una colonna di testo.",
+    "groups": "Una riga per ogni {{groups}}.",
+    "sort": "Ordinate per {{orders}}.",
+    "measure": {
+      "count": "il numero di righe",
+      "filled": "il numero di righe con un valore in {{column}}",
+      "sum": "il totale di {{column}}",
+      "avg": "la media di {{column}}",
+      "min": "il minimo di {{column}}",
+      "max": "il massimo di {{column}}",
+      "countDistinct": "il numero di valori diversi di {{column}}"
+    },
+    "condition": {
+      "is": "{{column}} è {{value}}",
+      "isNot": "{{column}} non è {{value}}",
+      "moreThan": "{{column}} è più di {{value}}",
+      "atLeast": "{{column}} è almeno {{value}}",
+      "lessThan": "{{column}} è meno di {{value}}",
+      "atMost": "{{column}} è al massimo {{value}}",
+      "between": "{{column}} è tra {{from}} e {{to}}",
+      "contains": "{{column}} contiene «{{value}}»",
+      "startsWith": "{{column}} inizia con «{{value}}»",
+      "isBlank": "{{column}} è vuoto",
+      "isFilledIn": "{{column}} è compilato",
+      "isYes": "{{column}} è sì",
+      "isNo": "{{column}} è no",
+      "isAnyOf": "{{column}} è {{values}}",
+      "isNoneOf": "{{column}} non è {{values}}",
+      "inLast_day_one": "{{column}} è nell’ultimo giorno",
+      "inLast_day_many": "{{column}} è negli ultimi {{count}} giorni",
+      "inLast_day_other": "{{column}} è negli ultimi {{count}} giorni",
+      "inLast_week_one": "{{column}} è nell’ultima settimana",
+      "inLast_week_many": "{{column}} è nelle ultime {{count}} settimane",
+      "inLast_week_other": "{{column}} è nelle ultime {{count}} settimane",
+      "inLast_month_one": "{{column}} è nell’ultimo mese",
+      "inLast_month_many": "{{column}} è negli ultimi {{count}} mesi",
+      "inLast_month_other": "{{column}} è negli ultimi {{count}} mesi",
+      "inCurrent_day": "{{column}} è oggi",
+      "inCurrent_week": "{{column}} è questa settimana",
+      "inCurrent_month": "{{column}} è questo mese",
+      "inPrevious_day": "{{column}} era ieri",
+      "inPrevious_week": "{{column}} era la settimana scorsa",
+      "inPrevious_month": "{{column}} era il mese scorso",
+      "inTable": "{{column}} è in {{table}}",
+      "notInTable": "{{column}} non è in {{table}}",
+      "matchCapitals": "{{condition}} (con le stesse maiuscole)",
+      "not": "non ({{condition}})",
+      "group": "({{conditions}})"
+    },
+    "order": {
+      "text_asc": "{{column}} dalla A alla Z",
+      "text_desc": "{{column}} dalla Z alla A",
+      "number_asc": "{{column}}, dal più piccolo",
+      "number_desc": "{{column}}, dal più grande",
+      "date_asc": "{{column}}, dal più vecchio",
+      "date_desc": "{{column}}, dal più recente"
+    },
+    "shown": {
+      "rows": "Ecco le righe",
+      "count": "Ecco il numero di righe",
+      "measures": "Ecco {{measures}}"
+    }
+  },
+  "answer": {
+    "where": "{{lead}} in cui {{conditions}}.",
+    "all": "{{lead}}.",
+    "count_one": "{{formatted}} riga",
+    "count_many": "{{formatted}} righe",
+    "count_other": "{{formatted}} righe",
+    "filled_one": "{{formatted}} riga con un valore in {{column}}",
+    "filled_many": "{{formatted}} righe con un valore in {{column}}",
+    "filled_other": "{{formatted}} righe con un valore in {{column}}",
+    "sum": "Un totale di {{column}} pari a {{value}}"
+  },
+  "live": {
+    "agentLine": "{{name}} sta aggiornando questa tabella · <button>Vedi cosa è cambiato</button>"
+  },
+  "bulk": {
+    "deletedByFilter_one": "{{formatted}} riga eliminata. Resta per 30 giorni nella Cronologia.",
+    "deletedByFilter_many": "{{formatted}} righe eliminate. Restano per 30 giorni nella Cronologia.",
+    "deletedByFilter_other": "{{formatted}} righe eliminate. Restano per 30 giorni nella Cronologia."
+  },
+  "conflict": {
+    "named": "{{name}} ha appena modificato questa riga. Ora mostra la versione più recente."
+  },
+  "typePreview": {
+    "allConvert_one": "Il valore si converte ({{formatted}}).",
+    "allConvert_many": "Tutti i {{formatted}} valori si convertono.",
+    "allConvert_other": "Tutti i {{formatted}} valori si convertono."
+  }
+}

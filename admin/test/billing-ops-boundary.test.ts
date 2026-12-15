@@ -10,19 +10,15 @@ const readSource = (relativePath: string): string =>
 test('customer credits page cannot import Nessie operational billing logic', () => {
   const source = readSource('../src/pages/TokenUsagePage.tsx')
 
-  assert.match(source, /UoaBillingCreditsPanel/)
-  assert.match(source, /UoaBillingRecurringAddonsPanel/)
-  assert.match(source, /UoaBillingStatementPanel/)
-  assert.doesNotMatch(source, /\/api\/ledger\//)
+  assert.match(source, /UoaOrganisationBillingOverview/)
+  assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/ledger\//)
   assert.doesNotMatch(source, /BudgetManager/)
   assert.doesNotMatch(source, /PricingManager/)
   assert.doesNotMatch(source, /Estimated Cost/)
   assert.doesNotMatch(source, /Monthly Projection/)
 })
 
-test('local calculations remain on the owner-only operations surfaces', () => {
-  // Usage and limits keeps local usage and budgets; its breakdowns moved to
-  // Advanced › Telemetry and its prices to Advanced › Model pricing (plan §6.4).
+test('customer credit limits and private operational telemetry retain separate gates', () => {
   const pages = {
     pricing: readSource('../src/pages/admin/ModelPricingPage.tsx'),
     telemetry: readSource('../src/pages/admin/TelemetryPage.tsx'),
@@ -36,33 +32,27 @@ test('local calculations remain on the owner-only operations surfaces', () => {
     '../src/layouts/admin-shell/admin-nav-items.tsx',
   )
 
-  // The refusal sentence moved into the shared <OwnerGate>; what this line
-  // pins is that each page is still owner-gated, not where the words live.
-  for (const [name, source] of Object.entries(pages)) {
-    assert.match(source, /<OwnerGate>/, `${name} is owner-gated`)
-    assert.doesNotMatch(source, /\/api\/billing\//, `${name} reads no billing projection`)
+  for (const [name, source] of Object.entries({
+    pricing: pages.pricing, telemetry: pages.telemetry,
+  })) {
+    assert.match(source, /<SuperAdminGate>/, `${name} is instance-operator-gated`)
+    assert.doesNotMatch(source, /\/api\/v1\/billing-platform\/billing\//, `${name} reads no billing projection`)
     assert.doesNotMatch(source, /UoaBilling/, `${name} renders no billing panel`)
   }
-  assert.match(pages.usage, /LocalUsageSection/)
-  assert.match(pages.usage, /BudgetsSection/)
+  assert.match(pages.usage, /CreditBudgetsSection/)
+  assert.match(pages.usage, /StorageQuotasSection/)
+  assert.match(pages.usage, /isSuperAdmin \? <LocalUsageSection/)
   assert.doesNotMatch(pages.usage, /TelemetrySections|PricingDialog/)
-  assert.match(facade, /\/api\/ledger\/usage/)
-  assert.match(facade, /\/api\/ledger\/tokens\/summary/)
-  assert.doesNotMatch(facade, /\/api\/billing\//)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/usage/)
+  assert.match(facade, /\/api\/v1\/billing-platform\/ledger\/tokens\/summary/)
+  assert.doesNotMatch(facade, /\/api\/v1\/billing-platform\/billing\//)
 
   assert.match(router, /path: '\/admin\/usage', element: lazyElement\(UsagePage/)
   assert.match(router, /path: '\/admin\/advanced\/telemetry', element: lazyElement\(TelemetryPage/)
   assert.match(router, /path: '\/admin\/advanced\/pricing', element: lazyElement\(ModelPricingPage/)
-  for (const [path, label] of [
-    ['/admin/usage', 'Usage and limits'],
-    ['/admin/advanced/pricing', 'Model pricing'],
-    ['/admin/advanced/telemetry', 'Telemetry'],
-  ]) {
-    assert.match(
-      navigation,
-      new RegExp(`path: '${path.replace(/\//g, '\\/')}',[\\s\\S]{0,120}label: '${label}',[\\s\\S]{0,120}ownerOnly: true`),
-    )
-  }
+  assert.match(navigation, /path: '\/admin\/advanced\/pricing',[\s\S]{0,150}isSuperAdmin/)
+  assert.match(navigation, /path: '\/admin\/advanced\/telemetry',[\s\S]{0,150}isSuperAdmin/)
+  assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}canManageBilling/)
 })
 
 test('local usage says what it is and never how it is built', () => {

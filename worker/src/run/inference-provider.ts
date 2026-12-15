@@ -1,27 +1,28 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig, ModelProvider } from '@nessie/config'
-import { isLedgerEndpoint } from '@nessie/runtime'
+import { isLedgerEndpoint, resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
+export { resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
 import {
+  assertAgentModelFunding,
+  type AgentFundingPin,
+  type FundingOwnerAuthority,
   resolveSubscriptionCredential,
+  ModelSubscriptionError,
+  SUBSCRIPTION_ERROR_CODES,
   type SubscriptionSecretStore,
 } from '@nessie/model-subscriptions'
-
-const DEFAULT_MODEL_BY_PROVIDER: Record<ModelProvider, string> = {
-  kimi: 'kimi-for-coding',
-  deepseek: 'deepseek-v4-flash',
-  openai: 'gpt-5-mini',
-}
 
 /**
  * Providers this worker can actually dispatch to. Wider than the deployment
  * `ModelProvider` union: `openai-compatible` carries Ledger's arbitrary service
- * ids, and `codex-subscription` exists only on a personal-subscription lane.
+ * ids, and Responses subscription connectors exist only on personal lanes.
  */
 export type RunnableProvider =
   | ModelProvider
   | 'openai-compatible'
   | 'codex-subscription'
+  | 'grok-subscription'
 
 export type ResolvedProviderConfig = {
   apiKey: string
@@ -49,29 +50,12 @@ export type ResolvedProviderConfig = {
  * subscription-routed run.
  */
 export type StageSubscriptionBinding = {
+  /** The run's admitted grant and its owner's live proof; checked around every credential read. */
+  funding?: { pin: AgentFundingPin; ownerAuthority: FundingOwnerAuthority }
+  epoch?: number
   subscriptionId: string
   ownerUserId: string
   secretStore: SubscriptionSecretStore | null
-}
-
-export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | null => {
-  const normalized = providerKey.trim().toLowerCase()
-  if (normalized === 'openai') {
-    return 'openai'
-  }
-  if (normalized === 'openai-compatible') {
-    return 'openai-compatible'
-  }
-  if (normalized === 'kimi') {
-    return 'kimi'
-  }
-  if (normalized === 'deepseek') {
-    return 'deepseek'
-  }
-  if (normalized === 'codex-subscription') {
-    return 'codex-subscription'
-  }
-  return null
 }
 
 /**
@@ -79,7 +63,7 @@ export const resolveRuntimeProvider = (providerKey: string): RunnableProvider | 
  * have a default model and a legacy environment key.
  *
  * `openai-compatible` is excluded because Ledger supplies its model id, and
- * `codex-subscription` because it only ever exists on a personal-subscription
+ * the Responses subscription connectors because they only exist on a personal
  * lane, which returns above with its own credential and model.
  */
 const isDeploymentProvider = (
@@ -88,11 +72,7 @@ const isDeploymentProvider = (
   provider !== null
   && provider !== 'openai-compatible'
   && provider !== 'codex-subscription'
-
-export const resolveModelName = (
-  provider: ModelProvider,
-  requestedModel?: string | null,
-): string => requestedModel?.trim() || DEFAULT_MODEL_BY_PROVIDER[provider]
+  && provider !== 'grok-subscription'
 
 const resolveLegacyApiKey = (provider: ModelProvider, modelConfig: ModelConfig): string => {
   if (provider === 'openai') {
@@ -166,6 +146,11 @@ export const resolveStageProviderConfig = async (
   // the effective base URL is not a Ledger origin, so the existing identity
   // resolver already declines to attach Nessie/UOA assertions to it.
   if (input.subscription) {
+    const funding = input.subscription.funding
+    if (funding) await assertAgentModelFunding(prisma, {
+      organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
+      ownerUserId: input.subscription.ownerUserId, pin: funding.pin, ownerAuthority: funding.ownerAuthority,
+    })
     const resolved = await resolveSubscriptionCredential(
       { prisma, secretStore: input.subscription.secretStore },
       {
@@ -174,6 +159,18 @@ export const resolveStageProviderConfig = async (
         subscriptionId: input.subscription.subscriptionId,
       },
     )
+    if (funding) {
+      if (funding.pin.model !== input.requestedModel) throw new ModelSubscriptionError(
+        SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE, 'This model is not authorized by the agent’s personal connection assignment.')
+      await assertAgentModelFunding(prisma, {
+        organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
+        ownerUserId: input.subscription.ownerUserId, pin: funding.pin, ownerAuthority: funding.ownerAuthority,
+      })
+    }
+    if (input.subscription.epoch !== undefined && input.subscription.epoch !== resolved.epoch) {
+      throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT,
+        'This run’s personal subscription changed. Start a new run after reconnecting.')
+    }
     return {
       apiKey: resolved.accessToken,
       baseUrl: resolved.baseUrl,
@@ -226,29 +223,6 @@ export const resolveStageProviderConfig = async (
   const providerRecord = providerRows[0]
   if (input.routeSource === 'routing-profile' && !providerRecord) {
     throw new Error(`Routing profile provider ${input.providerKey} is not runnable`)
-  }
-
-  if (providerRecord) {
-    const modelRows = await prisma.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`
-        SELECT id
-        FROM inference_models
-        WHERE organization_id = ${input.organizationId}::uuid
-          AND provider_id = ${providerRecord.id}::uuid
-          AND model = ${input.requestedModel}
-          AND enabled = true
-          AND lifecycle_status = 'approved'
-        LIMIT 1
-      `,
-    )
-
-    const modelRecord = modelRows[0]
-
-    if (!modelRecord && input.routeSource === 'routing-profile') {
-      throw new Error(
-        `Routing profile model ${input.requestedModel} for provider ${input.providerKey} is not runnable`,
-      )
-    }
   }
 
   const connectorKind =

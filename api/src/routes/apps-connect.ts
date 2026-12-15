@@ -1,8 +1,11 @@
+import { buildOAuthClientResolution } from '../lib/oauth-client-config.js'
 import {
   addCustomApp,
   APP_CONNECT_ERROR_CODES,
   AppConnectError,
   connectApp,
+  setAppConnectionToolset,
+  setAppConnectionAudience,
   createMcpSecretResolver,
   createPgOAuthStateStore,
   createPgSecretStore,
@@ -10,6 +13,7 @@ import {
   getStoreApp,
   reconnectAppConnection,
   refreshAppConnectionCapabilities,
+  storeOwnOAuthClient,
   type AppConnectContext,
   type AppConnectErrorCode,
   type AppConnectOutcome,
@@ -20,8 +24,10 @@ import {
   type SecretStore,
 } from '@nessie/mcp-manage'
 import {
+  AppConnectionRequestClientSchema,
+  ConnectionFieldInputSchema,
   isHttpUrl,
-  McpServerScopeTypeSchema,
+  AppCustomAudienceSchema, McpServerScopeTypeSchema,
   type AuthorizedActionContext,
   type McpServerScopeType,
 } from '@nessie/schemas'
@@ -31,8 +37,10 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { PublicOriginConfigError } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { recordExternalAppConnectOutcome } from '../services/app-connection-external-form.js'
 
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { buildOAuthCallbackUrl } from './mcp/oauth.js'
 import { sendMcpError } from './mcp/shared.js'
 import type { RouteDeps } from './types.js'
@@ -48,7 +56,7 @@ import type { RouteDeps } from './types.js'
  * These handlers validate input, pick a status code, and write the audit
  * entry; nothing else.
  *
- * Member-level (`requireActorContext`), like the rest of `/api/apps`: whether a
+ * Member-level (`requireActorContext`), like the rest of `/api/v1/integrations/apps`: whether a
  * person may connect *this app at this scope* is a scope question the shared
  * service answers, not a role gate on the door. And as everywhere on this
  * surface, no response carries a credential ref, an auth or transport config,
@@ -57,12 +65,26 @@ import type { RouteDeps } from './types.js'
 
 const ConnectBodySchema = z
   .object({
-    scopeType: McpServerScopeTypeSchema,
+    connectionId: z.string().uuid().optional(),
+    scopeType: McpServerScopeTypeSchema.optional(),
+    customAudience: AppCustomAudienceSchema.optional(),
     // Optional because user and organisation scopes are implied by the caller;
     // channel, project, and team scopes name their explicit target.
     scopeId: z.string().uuid().optional(),
+    accountLabel: z.string().trim().min(1).max(80).regex(/^[^\x00-\x1f\x7f]+$/).optional(),
+    // Where a sign-in happens, for an app at the customer's own address.
+    connectionFields: ConnectionFieldInputSchema.optional(),
   })
   .strict()
+  .superRefine((value, ctx) => {
+    if (!value.connectionId && !value.scopeType) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['scopeType'],
+        message: 'scopeType is required when creating a new connection',
+      })
+    }
+  })
 
 const CustomAppBodySchema = z
   .object({
@@ -81,10 +103,12 @@ const APP_CONNECT_STATUS: Record<AppConnectErrorCode, number> = {
   [APP_CONNECT_ERROR_CODES.SERVER_INVALID]: 400,
   // The app's server, or its authorization server, failed us — not the caller.
   [APP_CONNECT_ERROR_CODES.SERVER_UNREACHABLE]: 502,
+  [APP_CONNECT_ERROR_CODES.SERVER_ACCESS_DENIED]: 424,
   [APP_CONNECT_ERROR_CODES.OAUTH_DISCOVERY_FAILED]: 502,
   [APP_CONNECT_ERROR_CODES.CLIENT_APPROVAL_REQUIRED]: 424,
   [APP_CONNECT_ERROR_CODES.CLIENT_REGISTRATION_FAILED]: 502,
   [APP_CONNECT_ERROR_CODES.CONNECTION_FAILED]: 502,
+  [APP_CONNECT_ERROR_CODES.BUILTIN_APP]: 409,
 }
 
 /**
@@ -112,6 +136,10 @@ const resolveScopeId = (
   scopeType: McpServerScopeType,
   provided: string | undefined,
 ): string | null => {
+  if (scopeType === 'team') {
+    const selected = actorContext.tenant.teamId
+    return selected && (!provided || provided === selected) ? selected : null
+  }
   if (provided) return provided
   if (scopeType === 'user') return actorContext.actor.actorId
   if (scopeType === 'organization') return actorContext.tenant.organizationId
@@ -135,7 +163,7 @@ export type AppsConnectDeps = RouteDeps & {
 /**
  * The one way an authenticated Apps surface obtains connect orchestration.
  * A chat card uses the same token vault, callback origin, OAuth state store,
- * SSRF policy and manager factory as `/api/apps/:slug/connect`; it is not a
+ * SSRF policy and manager factory as `/api/v1/integrations/apps/:slug/connect`; it is not a
  * second connection path merely because its human doorway is a message.
  */
 export const buildAppConnectContext = (
@@ -150,6 +178,7 @@ export const buildAppConnectContext = (
       prisma: deps.prisma,
       actorContext,
       oauth: {
+        clientResolution: buildOAuthClientResolution({ apiPublicUrl: deps.config.api.publicUrl, env: process.env }),
         callbackUrl: buildOAuthCallbackUrl(request, deps.config),
         stateStore: deps.oauthStateStore ?? createPgOAuthStateStore(deps.prisma),
         secretStore: deps.oauthSecretStore ?? createPgSecretStore(deps.prisma, encryptionSecret),
@@ -196,10 +225,14 @@ export const registerAppsConnectRoutes = (
   deps: AppsConnectDeps,
 ): void => {
   const { prisma, requireActorContext } = deps
+  // An app that needs the person's own client says where its sign-in returns, to register there.
+  const withRedirectUri = (request: FastifyRequest, outcome: AppConnectOutcome) =>
+    outcome.status === 'needs_client' && !outcome.serviceAccount
+      ? { ...outcome, redirectUri: buildOAuthCallbackUrl(request, deps.config) } : outcome
 
   /**
    * Connect dials third-party servers and mints OAuth state, so it carries the
-   * same brute-force guard as `POST /api/mcp/instances/:id/oauth/start` — the
+   * same brute-force guard as `POST /api/v1/integrations/mcp/instances/:id/oauth/start` — the
    * same bucket, because it is the same scarce thing being sprayed.
    */
   /**
@@ -214,8 +247,8 @@ export const registerAppsConnectRoutes = (
     detail: {
       appId: string
       connectionId?: string
-      scopeType: McpServerScopeType
-      scopeId: string
+      scopeType?: McpServerScopeType
+      scopeId?: string
       status?: AppConnectOutcome['status']
       errorCode?: string
     },
@@ -229,14 +262,14 @@ export const registerAppsConnectRoutes = (
       reason: detail.errorCode,
       metadata: {
         appId: detail.appId,
-        scopeType: detail.scopeType,
-        scopeId: detail.scopeId,
+        ...(detail.scopeType ? { scopeType: detail.scopeType } : {}),
+        ...(detail.scopeId ? { scopeId: detail.scopeId } : {}),
         ...(detail.status ? { status: detail.status } : {}),
       },
     })
   }
 
-  app.post('/api/apps/:slug/connect', async (request, reply) => {
+  app.post('/api/v1/integrations/apps/:slug/connect', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -246,8 +279,8 @@ export const registerAppsConnectRoutes = (
     const body = parseInput(ConnectBodySchema, request.body ?? {}, reply)
     if (!body) return reply
 
-    const scopeId = resolveScopeId(actorContext, body.scopeType, body.scopeId)
-    if (!scopeId) {
+    const scopeId = body.scopeType ? resolveScopeId(actorContext, body.scopeType, body.scopeId) : null
+    if (!body.connectionId && !scopeId) {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'scopeId is required for this scope', 'scopeId')
       return reply
     }
@@ -255,25 +288,32 @@ export const registerAppsConnectRoutes = (
     if (!ctx) return reply
 
     try {
-      const { app: record, outcome } = await connectApp(ctx, {
+      const { app: record, outcome, scope } = await connectApp({
+        ...ctx, oauth: { ...ctx.oauth, connectionFields: body.connectionFields },
+      }, {
         identifier: params.slug,
-        scopeType: body.scopeType,
-        scopeId,
+        ...(body.connectionId ? { connectionId: body.connectionId } : {}),
+        ...(body.customAudience ? { customAudience: body.customAudience } : {}),
+        ...(body.accountLabel ? { accountLabel: body.accountLabel } : {}),
+        ...(body.scopeType ? { scopeType: body.scopeType } : {}),
+        ...(scopeId ? { scopeId } : {}),
       })
+      await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await auditConnect(actorContext, {
         appId: record.id,
         connectionId: outcome.connectionId,
-        scopeType: body.scopeType,
-        scopeId,
+        scopeType: scope.scopeType,
+        scopeId: scope.scopeId,
         status: outcome.status,
       })
-      return createApiResponse(outcome)
+      return createApiResponse(withRedirectUri(request, outcome))
     } catch (error) {
       if (error instanceof AppConnectError) {
         await auditConnect(actorContext, {
           appId: params.slug,
-          scopeType: body.scopeType,
-          scopeId,
+          ...(body.connectionId ? { connectionId: body.connectionId } : {}),
+          ...(body.scopeType ? { scopeType: body.scopeType } : {}),
+          ...(scopeId ? { scopeId } : {}),
           errorCode: error.code,
         })
       }
@@ -288,7 +328,7 @@ export const registerAppsConnectRoutes = (
    * members can always do, and a wider scope is a deliberate choice the shared
    * service still checks.
    */
-  app.post('/api/apps/custom', async (request, reply) => {
+  app.post('/api/v1/integrations/apps/custom', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
@@ -318,7 +358,7 @@ export const registerAppsConnectRoutes = (
         name: body.name,
       })
       // Read back through the store presenter rather than shaping a catalogue
-      // row by hand: it is the one thing that decides what `/api/apps` may say
+      // row by hand: it is the one thing that decides what `/api/v1/integrations/apps` may say
       // about an app, and the client needs the slug to reach `/admin/apps/:slug`.
       const record = await getStoreApp(prisma, actorContext, entry.id)
       return reply.code(201).send(createApiResponse({ appId: entry.id, app: record }))
@@ -328,18 +368,21 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.post('/api/app-connections/:id/reconnect', async (request, reply) => {
+  app.post('/api/v1/integrations/app-connections/:id/reconnect', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
 
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
     if (!params) return reply
+    const body = parseInput(z.object({ verify: z.boolean().optional() }).strict(), request.body ?? {}, reply)
+    if (!body) return reply
     const ctx = buildAppConnectContext(request, reply, actorContext, deps)
     if (!ctx) return reply
 
     try {
-      const outcome = await reconnectAppConnection(ctx, params.id)
+      const outcome = await reconnectAppConnection(ctx, params.id, { verify: body.verify })
+      await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'app.connected',
@@ -348,14 +391,97 @@ export const registerAppsConnectRoutes = (
         outcome: 'success',
         metadata: { status: outcome.status, reconnect: true },
       })
-      return createApiResponse(outcome)
+      return createApiResponse(withRedirectUri(request, outcome))
     } catch (error) {
       if (sendAppsConnectError(reply, error)) return reply
       throw error
     }
   })
 
-  app.post('/api/app-connections/:id/refresh-capabilities', async (request, reply) => {
+  /**
+   * A person's own sign-in client for their own connection, from the Apps
+   * connect dialog: the same writer as the chat card's form
+   * (`storeOwnOAuthClient`), then the sign-in starts with it. The secret is
+   * sealed and never returned; the answer is a connect outcome.
+   */
+  app.post('/api/v1/integrations/app-connections/:id/client', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    if (!params) return reply
+    const body = parseInput(AppConnectionRequestClientSchema, request.body, reply)
+    if (!body) return reply
+    const ctx = buildAppConnectContext(request, reply, actorContext, deps)
+    if (!ctx) return reply
+
+    try {
+      const connection = await prisma.mcpServerInstance.findFirst({
+        where: { id: params.id, organizationId: actorContext.tenant.organizationId },
+        include: { catalogEntry: { select: { defaultTransportConfig: true } } },
+      })
+      if (!connection || !ctx.oauth.secretStore) {
+        throw new AppConnectError(APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND, 'Connected account not found')
+      }
+      await storeOwnOAuthClient(prisma, ctx.oauth.secretStore, {
+        connection, userId: actorContext.actor.actorId, client: body,
+        urlSafety: { resolveHost: ctx.oauth.resolveHost },
+      })
+      const outcome = await reconnectAppConnection({ ...ctx, oauth: { ...ctx.oauth,
+        ...(body.connectionFields ? { connectionFields: body.connectionFields } : {}) } }, params.id)
+      await emitAuditEvent(prisma, {
+        actorContext,
+        action: 'app.connected',
+        resourceType: 'mcp_server_instance',
+        resourceId: params.id,
+        outcome: 'success',
+        metadata: { status: outcome.status, ownClient: true },
+      })
+      return createApiResponse(withRedirectUri(request, outcome))
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.put('/api/v1/integrations/app-connections/:id/audience', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    const body = parseInput(z.object({
+      scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
+      scopeId: z.string().uuid().optional(),
+      customAudience: AppCustomAudienceSchema.optional(),
+      accountLabel: z.string().trim().max(80).regex(/^[^\x00-\x1f\x7f]*$/).optional(),
+    }).strict(), request.body, reply)
+    if (!params || !body) return reply
+    try {
+      const result = await setAppConnectionAudience(prisma, actor, params.id, body)
+      return createApiResponse(result)
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/v1/integrations/app-connections/:id/toolset', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    const body = params && parseInput(z.object({ full: z.boolean() }).strict(), request.body, reply)
+    if (!params || !body) return reply
+    const ctx = buildAppConnectContext(request, reply, actorContext, deps)
+    if (!ctx) return reply
+    try {
+      return createApiResponse(await setAppConnectionToolset(ctx, params.id, body.full))
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/v1/integrations/app-connections/:id/refresh-capabilities', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -381,7 +507,7 @@ export const registerAppsConnectRoutes = (
     }
   })
 
-  app.delete('/api/app-connections/:id', async (request, reply) => {
+  app.delete('/api/v1/integrations/app-connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

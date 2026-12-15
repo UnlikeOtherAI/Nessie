@@ -10,7 +10,7 @@ import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.j
  * transition queued the job; this writes the bell rows and rings the devices.
  */
 export const registerWorkerClientsAlertSubscriptions = (
-  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'humanAuthorityAdmission' | 'personDisplays' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
 ): void => {
   const { abortSignal, config, encryptionKeyRing, prisma, subscribe } = deps
   // The core subscriptions already warned once if this configuration is invalid.
@@ -22,6 +22,8 @@ export const registerWorkerClientsAlertSubscriptions = (
       await handleCommsAttentionAlert(
         {
           prisma,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
           encryptionKeyRing,
           ...(webPush.status === 'configured' ? { webPush: webPush.credentials } : {}),
         },

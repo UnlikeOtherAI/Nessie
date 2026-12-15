@@ -1,6 +1,9 @@
 import type { Prisma } from '@prisma/client'
+import { isHtmlFilePage } from './html-source.js'
+import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 
 import type { MarkdownAttachmentReader } from './markdown-projection.js'
+import type { KnowledgePageRecord } from './types.js'
 
 /**
  * What the native knowledge provider tells the application about, inside the
@@ -11,6 +14,8 @@ import type { MarkdownAttachmentReader } from './markdown-projection.js'
  */
 
 export type KnowledgeVersionIndexedEvent = {
+  /** Explicit null forbids falling back to the snapshot caller. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   organizationId: string
   pageId: string
   versionId: string
@@ -50,10 +55,16 @@ export type KnowledgeVersionCreatedEvent = {
 }
 
 export type NativeKnowledgeProviderOptions = {
+  /** Invalidate an open file preview only after its new version commits. */
+  onFileChanged?: (input: { organizationId: string; pageId: string }) => Promise<void>
+  /** Advisory live invalidation after a package mutation commits, including generic saves and restores. */
+  onPackageChanged?: (event: { organizationId: string; pageId: string; revision: number }) => Promise<void>
   // FileService is the sole byte authority. The native provider uses this
-  // reader to derive Markdown projections and never accepts caller text next
+  // reader for Markdown projections and one-time Word imports. It never accepts caller text next
   // to an attachment id as proof of what was stored.
   readMarkdownAttachment?: MarkdownAttachmentReader
+  /** Human uploads import Word files once; synchronized files retain their source authority. */
+  importDocxOnCreate?: boolean
   // Invoked inside the same transaction that wrote a version's chunk rows —
   // the api wires this to enqueue the `knowledge.embed` job, so a failed
   // enqueue rolls the save back instead of silently losing the embedding pass.
@@ -77,6 +88,20 @@ export type NativeKnowledgeProviderOptions = {
     tx: Prisma.TransactionClient,
     event: KnowledgeVersionCreatedEvent,
   ) => Promise<void>
+}
+
+export const notifyDocumentChange = async <T extends KnowledgePageRecord | null>(
+  page: T, options: NativeKnowledgeProviderOptions,
+): Promise<T> => {
+  if (page?.kind === 'package') {
+    // A notification outage cannot roll back a committed save; reconnect refetches current content.
+    await options.onPackageChanged?.({
+      organizationId: page.organizationId, pageId: page.id, revision: page.revision,
+    }).catch(() => undefined)
+  } else if (page && isHtmlFilePage(page)) {
+    await options.onFileChanged?.({ organizationId: page.organizationId, pageId: page.id }).catch(() => undefined)
+  }
+  return page
 }
 
 /** A migration's version is not an edit, whichever writer carried it. */

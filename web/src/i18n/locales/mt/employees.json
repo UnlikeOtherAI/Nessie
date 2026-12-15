@@ -1,0 +1,36 @@
+{
+  "intro": "Ħafna kumpaniji jaħdmu fuq software li huwa iktar qadim mill-persuni li jużawh: pannell amministrattiv, sistema tal-prenotazzjonijiet, għodda interna li taqdi x-xogħol u ma tinbidilx din is-sena. Impjegat diġitali huwa aġent ta’ Nessie li jgħix ġewwa dak is-software. Tqiegħed snippet waħda fil-paġna, u jinfetaħ chat ħdejha — l-assistent fl-istil ta’ ChatGPT li t-tim tiegħek jixtieq li dak l-għodda kellha, mingħajr ma terġa’ tibni l-għodda.",
+  "how": {
+    "title": "Kif taħdem",
+    "items": [
+      "<strong>Snippet waħda.</strong> Fl-Amministrazzjoni ta’ Nessie tirreġistra l-indirizz tas-sit u tikkopja l-iskript tal-installazzjoni tiegħu. Żid dak l-iskript waħdu mal-applikazzjoni tal-web jew mal-pannell amministrattiv tiegħek, u l-chat ikun hemm fuq kull paġna.",
+      "<strong>Jara l-paġna li fuqha tinsab il-persuna.</strong> L-aġent jaqra dak li hu fuq l-iskrin — il-formola, it-tabella, il-links — u jaħdem bil-permessi tal-persuna stess f’dak is-sistema. Ma jieħux aktar aċċess mill-persuna.",
+      "<strong>Jagħmel affarijiet.</strong> Bil-permess tal-persuna jimla l-formola, isegwi l-link, juża l-kontrolli: ix-xogħol ta’ għoxrin klikk isir sentenza waħda.",
+      "<strong>Ifakkar kif isir.</strong> Amministratur jista’ jgħallmu proċedura li tintuża għal kollox mill-chat — kif jitħallas refund f’dan is-sistema, kif tinbidel prenotazzjoni. Il-proċedura tiġi rivista qabel ma tinżamm, u kull ma hu speċifiku għal persuna jew klijent jitneħħa minnha.",
+      "<strong>Tikkoreġih darba.</strong> Għidlu x’ma għoġbokx u ma jerġax jiġri."
+    ],
+    "demo": {
+      "channel": "Is-sistema tal-prenotazzjonijiet tiegħek · assistent tal-paġna",
+      "members": "persuna waħda · aġent wieħed",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "ibdel il-prenotazzjoni tal-kamra Pharaoh għall-familja Tanaka għall-Ħadd fis-16:00",
+      "reply": "Lest — inbidel għall-Ħadd fis-16:00 u l-email tal-konferma qed tistenna l-approvazzjoni tiegħek.",
+      "chip": "Tliet skrins, sentenza waħda"
+    }
+  },
+  "team": {
+    "title": "Jaħdem mat-tim kollu tiegħek, mhux minflok it-tim",
+    "text": "Impjegat diġitali huwa membru tat-tim ta’ Nessie l-istess bħan-nies tiegħek u l-aġenti l-oħra tiegħek. Dak li jitgħallem dwar proċedura fil-pannell amministrattiv tiegħek jibqa’ hemm għall-aġent tas-support li jwieġeb email u għall-aġent tal-bejgħ li jaġġorna s-CRM. Jingħaqad mal-kanali, jista’ jitlob fil-thread, u l-persuna li tuża l-għodda tibqa’ fil-kmand ta’ kull azzjoni li jieħu f’ismha."
+  },
+  "suite": {
+    "title": "Parti mill-kollox",
+    "text": "Impjegati diġitali joqogħdu ħdejn il-bqija ta’ Nessie: il-<crm>CRM u l-kanali tal-klijenti</crm>, id-<sales>dipartiment tal-bejgħ</sales>, u l-aġenti b’indirizzi tal-email u numri tat-telefon tagħhom stess. L-aġent ta’ restorant jiċċekkja l-istokk fis-sistema tal-istokk u jistaqsi nhar it-Tlieta jekk għandux jagħmel l-ordni; il-kotba ta’ klinika jidħlu fis-sistema tad-diary li ngħatat lilha. Ara l-paġni tal-<restaurant>restorant</restaurant>, tal-<clinic>klinika</clinic> u tal-<estateAgents>aġenzija tal-proprjetà</estateAgents>."
+  },
+  "start": {
+    "title": "Kif tibda",
+    "text": "In-nies jidħlu permezz ta’ UnlikeOtherAI ġewwa l-chat u jagħżlu t-tim li jħallas għall-inferenza, skont ir-regoli eżistenti tal-mudell u tal-krediti ta’ dak it-tim. Is-setup tekniku — l-oriġini eżatta, l-iskript, il-cassett tal-Għajnuna li juża l-istess integrazzjoni — jinsab fil-paġna tal-<siteAgents>setup tal-aġent tas-sit</siteAgents>.",
+    "setUp": "Waqqaf impjegat diġitali",
+    "talk": "Ikkomunika magħna l-ewwel"
+  }
+}

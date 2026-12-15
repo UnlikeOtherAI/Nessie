@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { loadAgentActivity, loadAgentStatus } from '../src/services/agent-read-model.js'
 import { listPlans, getPlan } from '../src/services/plans.js'
@@ -179,18 +180,33 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   const publicPlan = await prisma.plan.create({ data: { agentId: s.agentId, channelId: s.channelId, createdByActorId: s.insiderId, createdByActorType: 'user', goal: 'public plan', organizationId: s.organizationId, runId: publicRun.id } })
 
   const ownerTasks = await listTasks(prisma, s.organizationId, {}, undefined, ownerId, undefined)
-  assert.deepEqual(ownerTasks.map((task) => task.id).sort(), [humanTask.id, publicChildTask.id, publicSearchTask.id, publicTask.id].sort())
-  assert.equal(await getTask(prisma, privateTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, restrictedPublicTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal(await getTask(prisma, activeRestrictedTask.id, s.organizationId, undefined, ownerId, undefined), null)
-  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, undefined, ownerId, undefined))?.purpose, 'public task')
+  assert.deepEqual(
+    ownerTasks.map((task) => task.id).sort(),
+    [humanTask.id, publicChildTask.id, publicSearchTask.id, publicTask.id].sort(),
+  )
+  const personDisplays = createLivePersonDisplayResolver()
+  assert.equal(
+    await getTask(prisma, privateTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays),
+    null,
+  )
+  assert.equal(
+    await getTask(prisma, restrictedPublicTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays),
+    null,
+  )
+  assert.equal(
+    await getTask(prisma, activeRestrictedTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays),
+    null,
+  )
+  assert.equal((await getTask(prisma, publicTask.id, s.organizationId, undefined, ownerId, undefined, personDisplays))?.purpose, 'public task')
   const search = await searchTasksForUser(
     prisma,
     s.organizationId,
     { text: 'search', limit: 10 },
-    'all',
+    { accessibleProjectIds: [s.projectId], isOrganizationAdmin: true },
     'run-derived-records-test-secret',
     ownerId,
+    undefined,
+    s.teamId,
     undefined,
   )
   assert.deepEqual(search.data.map((task) => task.id), [publicSearchTask.id])
@@ -198,18 +214,22 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   assert.equal(search.data.some((task) => task.id === activeSearchTask.id), false)
   assert.equal(search.data.some((task) => task.id === humanTask.id), false)
   assert.equal(
-    (await listPlans(prisma, s.organizationId, ownerId, undefined, {})).some((plan) => plan.id === privatePlan.id),
+    (await listPlans(prisma, s.organizationId, ownerId, undefined, s.teamId, {}))
+      .some((plan) => plan.id === privatePlan.id),
     false,
   )
-  assert.equal(await getPlan(prisma, s.organizationId, privatePlan.id, ownerId, undefined), null)
-  assert.equal((await getPlan(prisma, s.organizationId, publicPlan.id, ownerId, undefined))?.plan.goal, 'public plan')
-  const ownerActivity = await loadAgentActivity(prisma, s.agentId, {
-    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, uoaIdentity: undefined, userId: ownerId },
-  })
+  assert.equal(await getPlan(prisma, s.organizationId, privatePlan.id, ownerId, undefined, s.teamId), null)
+  assert.equal((await getPlan(prisma, s.organizationId, publicPlan.id, ownerId, undefined, s.teamId))?.plan.goal, 'public plan')
+  const ownerVisibility = {
+    includeAllOrgChannels: true,
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    uoaIdentity: undefined,
+    userId: ownerId,
+  }
+  const ownerActivity = await loadAgentActivity(prisma, s.agentId, { visibility: ownerVisibility })
   assert.equal(ownerActivity?.subAgents.some((child) => child.taskId === childRestrictedTask.id), false)
-  const ownerStatus = await loadAgentStatus(prisma, s.agentId, {
-    visibility: { includeAllOrgChannels: true, organizationId: s.organizationId, uoaIdentity: undefined, userId: ownerId },
-  })
+  const ownerStatus = await loadAgentStatus(prisma, s.agentId, { visibility: ownerVisibility })
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === childRestrictedTask.id), false)
   assert.equal(ownerStatus?.activeSubAgents.some((child) => child.taskId === publicChildTask.id), true)
 
@@ -219,9 +239,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     prisma,
     s.organizationId,
     { text: 'search', limit: 10 },
-    'all',
+    { accessibleProjectIds: [s.projectId], isOrganizationAdmin: false },
     'run-derived-records-test-secret',
     s.insiderId,
+    undefined,
+    s.teamId,
     undefined,
   )
   assert.equal(
@@ -231,11 +253,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
   )
   assert.deepEqual(sourceAuthorSearch.data.map((task) => task.id), [publicSearchTask.id])
   assert.equal(
-    (await getPlan(prisma, s.organizationId, privatePlan.id, s.insiderId, undefined))?.steps[0]?.title,
+    (await getPlan(prisma, s.organizationId, privatePlan.id, s.insiderId, undefined, s.teamId))?.steps[0]?.title,
     'B-PRIVATE-STEP-CANARY',
   )
   const sourceAuthorActivity = await loadAgentActivity(prisma, s.agentId, {
-    visibility: { organizationId: s.organizationId, uoaIdentity: undefined, userId: s.insiderId },
+    visibility: { organizationId: s.organizationId, teamId: s.teamId, uoaIdentity: undefined, userId: s.insiderId },
   })
   assert.equal(sourceAuthorActivity?.subAgents.some((child) => child.taskId === childRestrictedTask.id), true)
   const memberTasks = await listTasks(prisma, s.organizationId, {}, undefined, member.id, undefined)

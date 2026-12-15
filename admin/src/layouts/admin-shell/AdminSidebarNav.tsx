@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
-import { useFailedWorkflowRuns } from '../../facades/workflows/hooks';
+import { useTeamArchiveAccess } from '../../facades/auth/team-archive';
+import { useFailedWorkflowRunCount } from '../../facades/workflows/hooks';
 import { isReactNativeWebView, requestNativeFullRefresh } from '../../lib/native-shell';
 import { buildAdminMenuModel } from './admin-menu/buildAdminMenuModel';
-import { useAdminMenuExpansion } from './admin-menu/useAdminMenuExpansion';
 import {
   ADMIN_NAV,
   isAdminNavGroupVisible,
@@ -38,19 +38,25 @@ export const AdminSidebarNav = ({
 }: AdminSidebarNavProps) => {
   const { t } = useTranslation('shell');
   const billing = useUoaBillingCapability();
+  const archiveAccess = useTeamArchiveAccess();
   const viewer = useMemo<AdminNavViewer>(
     () => ({
-      billingAvailable: billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
+      billingAvailable: billing.isSuccess,
+      canManageBilling: billing.data?.canManageBilling === true,
+      canReadTeamUsage: billing.data?.canReadTeamUsage === true,
+      canSeeTeamDanger: archiveAccess.isSuccess && archiveAccess.data?.visible === true,
+      canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession,
     }),
-    [billing.isSuccess, canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
+    [archiveAccess.isSuccess, archiveAccess.data?.visible, billing.isSuccess, billing.data?.canManageBilling,
+      billing.data?.canReadTeamUsage,
+      canManageOrganization, isAdmin, isOwner, isSuperAdmin, isUoaSession],
   );
-  const expansion = useAdminMenuExpansion(pathname);
   // W29: the count is the entitlement-scoped failed-runs feed the triage
   // column reads.
-  const { data: failedWorkflowRuns = [] } = useFailedWorkflowRuns();
+  const { data: failedWorkflowRuns = 0 } = useFailedWorkflowRunCount();
 
   const model = buildAdminMenuModel({
-    failedWorkflowRuns: failedWorkflowRuns.length,
+    failedWorkflowRuns,
     // The native shell keeps the cache-busting full refresh, as the menu's
     // last row under a rule of its own.
     onFullRefresh: isReactNativeWebView() ? requestNativeFullRefresh : undefined,
@@ -59,5 +65,5 @@ export const AdminSidebarNav = ({
     viewer,
   });
 
-  return <SidebarMenu expansion={expansion} model={model} />;
+  return <SidebarMenu expansion={nothingFolds} model={model} />;
 };

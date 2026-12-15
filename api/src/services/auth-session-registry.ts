@@ -130,3 +130,34 @@ export const revokeAuthSessionRows = (
   },
   data: { revokedAt: new Date() },
 })
+
+/**
+ * Remember (or, with `teamId: null`, forget) the organisation-wide team this
+ * session entered. The identity provider proves only a team the person is a
+ * member of, and a refresh rebuilds the session there; a refresh reads this
+ * to land back in the organisation-wide team instead
+ * (`organization-wide-session.ts`).
+ */
+export const rememberEnteredOrganizationWideTeam = async (
+  tx: AuthSessionStore,
+  input: { sessionId: string; teamId: string | null },
+): Promise<void> => {
+  if (!isUuid(input.sessionId)) return
+  await tx.authSession.updateMany({
+    where: { id: input.sessionId },
+    data: { organizationWideTeamId: input.teamId },
+  })
+}
+
+/** The organisation-wide team this session entered, if it remembers one. */
+export const readEnteredOrganizationWideTeam = async (
+  tx: AuthSessionStore,
+  sessionId: string,
+): Promise<string | null> => {
+  if (!isUuid(sessionId)) return null
+  const row = await tx.authSession.findUnique({
+    where: { id: sessionId },
+    select: { organizationWideTeamId: true },
+  })
+  return row?.organizationWideTeamId ?? null
+}

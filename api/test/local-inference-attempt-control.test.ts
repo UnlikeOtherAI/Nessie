@@ -22,8 +22,11 @@ test('control accepts and renews a leased attempt', async () => {
     attemptId: 'attempt', dispatchFence: 3, hostId: 'host', now,
     stillAuthorized: async () => true,
     tx: {
+      $queryRaw: async () => [],
+      run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
       localInferenceAttempt: {
-        findFirst: async () => ({ deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
+        findFirst: async () => ({ id: 'attempt', runId: 'run', leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
+          deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
         updateMany: async (input: unknown) => { update = input; return { count: 1 } },
       },
     } as never,
@@ -40,8 +43,11 @@ test('a terminal transition winning the renew CAS never reports active', async (
     attemptId: 'attempt', dispatchFence: 3, hostId: 'host', now,
     stillAuthorized: async () => true,
     tx: {
+      $queryRaw: async () => [],
+      run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
       localInferenceAttempt: {
-        findFirst: async () => ({ deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
+        findFirst: async () => ({ id: 'attempt', runId: 'run', leaseExpiresAt: new Date('2026-09-20T12:01:00.000Z'),
+          deadlineAt: new Date('2026-09-20T12:01:00.000Z'), dispatchFence: 3, state: 'leased' }),
         updateMany: async () => ({ count: 0 }),
       },
     } as never,

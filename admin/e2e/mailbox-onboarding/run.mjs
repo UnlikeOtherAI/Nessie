@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { createOnboardingFixtures, verdicts } from './fixtures.mjs'
+import { checkGoogleOnboarding } from './google.mjs'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -75,6 +76,8 @@ const run = async () => {
   const newPage = async (fixture) => {
     const context = await browser.newContext({
       deviceScaleFactor: 2,
+      // The copy asserted below is the en-GB catalogue's; never the host browser's language.
+      locale: 'en-GB',
       viewport: { height: 900, width: 1280 },
     })
     await context.addInitScript(() => {
@@ -96,12 +99,22 @@ const run = async () => {
   }
 
   try {
+    await checkGoogleOnboarding({ adminUrl, check, newPage, shot })
+    if (process.argv.includes('--google')) {
+      if (failures.length) throw new Error(failures.join('\n'))
+      process.stdout.write('\nGoogle email onboarding passed.\n')
+      return
+    }
     await check('an undiscoverable domain asks for a password, not a form', async () => {
       const fixture = createOnboardingFixtures()
       fixture.scriptConnects([verdicts.ok])
       const { close, page } = await newPage(fixture)
       try {
         const dialog = await openConnectDialog(page)
+        await dialog.getByRole('button', { name: 'Continue' }).click()
+        assert(await dialog.getByLabel('Email').getAttribute('aria-invalid') === 'true',
+          'an empty address did not receive a field error')
+        await dialog.getByText('Enter a valid email address.').waitFor()
         await shot(page, '01-address')
         await enterAddress(dialog, 'person@example.com')
 
@@ -114,6 +127,10 @@ const run = async () => {
         )
         await shot(page, '02-password')
 
+        await connect(dialog).click()
+        assert(await dialog.getByLabel('Password').getAttribute('aria-invalid') === 'true',
+          'an empty password did not receive a field error')
+        await dialog.getByText('Required', { exact: true }).waitFor()
         await dialog.getByLabel('Password').fill('correct horse')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -160,6 +177,9 @@ const run = async () => {
           await dialog.getByLabel('Password').inputValue() === 'correct horse',
           'the password was cleared on the way to the server step',
         )
+        await connect(dialog).click()
+        assert(await dialog.getByLabel('Mail server').getAttribute('aria-invalid') === 'true',
+          'an empty server did not receive a field error')
         await dialog.getByLabel('Mail server').fill('mail.example.com')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
@@ -185,18 +205,18 @@ const run = async () => {
         await dialog.getByRole('heading', { name: 'Outgoing mail server' }).waitFor()
         // The server's per-leg sentence must survive; the generic code-keyed
         // message for SERVER_UNAVAILABLE says nothing about which leg failed.
-        await dialog.getByText('Your password is right and incoming mail is working on mail.example.com.').waitFor()
+        await dialog.getByText('Your password is correct and incoming mail works on mail.example.com.', { exact: false }).waitFor()
         assert(
           await dialog.getByLabel('Password').count() === 0,
           'the leg step asked for the password again after proving it works',
         )
         assert(
-          await dialog.getByText('Incoming server (IMAP)').count() === 0,
+          await dialog.getByText('Incoming mail server (IMAP)').count() === 0,
           'the leg step showed the leg that already resolved',
         )
         await shot(page, '04-leg')
 
-        await dialog.getByLabel('Outgoing server (SMTP)').fill('smtp.example.com')
+        await dialog.getByLabel('Outgoing mail server (SMTP)').fill('smtp.example.com')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
 
@@ -222,7 +242,7 @@ const run = async () => {
         await connect(dialog).click()
         await dialog.getByRole('heading', { name: 'Outgoing mail server' }).waitFor()
 
-        await dialog.getByLabel('Outgoing server (SMTP)').fill('smtp.example.com')
+        await dialog.getByLabel('Outgoing mail server (SMTP)').fill('smtp.example.com')
         await connect(dialog).click()
         // A rung never repeats itself: a second failure on the leg screen is
         // the point at which there is nothing narrower left to ask.
@@ -243,7 +263,7 @@ const run = async () => {
         await dialog.getByLabel('Password').fill('wrong')
         await connect(dialog).click()
 
-        await dialog.getByText('The email address or password was not accepted.').waitFor()
+        await dialog.getByText('Your email address or password was not accepted.').waitFor()
         // Escalating here would ask somebody to fix a server that is fine.
         await dialog.getByRole('heading', { name: 'Enter your password' }).waitFor()
         assert(

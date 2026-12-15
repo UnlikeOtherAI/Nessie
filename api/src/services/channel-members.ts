@@ -1,8 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
+import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
+import { admitChannelMember, pendingRequestWhere } from './channel-access-requests.js'
 
 /**
  * Changing who is in a channel is a disclosure decision, so it takes the same
@@ -33,6 +36,7 @@ type MemberChangeChannel = {
   // status code.
   actorCanSee: boolean
   systemChannelType: string | null
+  dashboardId: string | null
   type: string
 }
 
@@ -42,9 +46,14 @@ const loadChannelForMemberChange = async (
   channelId: string,
 ): Promise<MemberChangeChannel | null> => {
   const channel = await prisma.channel.findFirst({
-    where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
+    where: { id: channelId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
+      AND: [channelInTeamWhere(selectedTeamIdOf(actorContext.tenant)), {
+        OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }],
+      }],
+    },
     select: {
       systemChannelType: true,
+      dashboardId: true,
       type: true,
       visibility: true,
       dmKey: true,
@@ -68,6 +77,7 @@ const loadChannelForMemberChange = async (
       || channel.visibility === 'public'
       || (isStandardNonDm && isAdminActor(actorContext)),
     systemChannelType: channel.systemChannelType,
+    dashboardId: channel.dashboardId,
     type: channel.type,
   }
 }
@@ -84,7 +94,7 @@ const resolveChannelForMemberChange = async (
 ): Promise<{ refusal: ChannelMemberChange } | { channel: MemberChangeChannel }> => {
   const channel = await loadChannelForMemberChange(prisma, actorContext, channelId)
   if (!channel || !channel.actorCanSee) return { refusal: { kind: 'channel_not_found' } }
-  if (channel.systemChannelType) return { refusal: { kind: 'system_managed' } }
+  if (channel.systemChannelType || channel.dashboardId) return { refusal: { kind: 'system_managed' } }
   if (channel.type === 'dm') return { refusal: { kind: 'dm_members_fixed' } }
   return { channel }
 }
@@ -99,6 +109,7 @@ const refuseUnlessManager = async (
     channelId,
     isOrganizationAdmin: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
   if (manage) return null
@@ -123,25 +134,16 @@ export const addMemberToChannel = async (
   )
   if (refusal) return refusal
 
-  // The channel is already proven to be in this organisation, so the target is
-  // checked against the same one: a cross-org user can never be added.
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: actorContext.tenant.organizationId, userId: input.userId },
-  })
-  if (!isOrgMember) return { kind: 'target_not_in_organization' }
+  const people = await listLiveTeamPeople(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
+  if (!people.some(person => person.userId === input.userId)) return { kind: 'target_not_in_organization' }
 
-  await prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
-    create: { channelId: input.channelId, userId: input.userId },
-    update: {},
-  })
-  await emitAuditEvent(prisma, {
-    actorContext,
-    action: 'channel.member_added',
-    resourceId: input.channelId,
-    resourceType: 'channel',
-    outcome: 'success',
-    metadata: { memberUserId: input.userId },
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`
+    await admitChannelMember(tx, actorContext, input.channelId, input.userId)
   })
   return { kind: 'changed' }
 }
@@ -170,8 +172,14 @@ export const removeMemberFromChannel = async (
     if (refusal) return refusal
   }
 
-  await prisma.channelMember.deleteMany({
-    where: { channelId: input.channelId, userId: input.userId },
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`
+    const removed = await tx.channelMember.deleteMany({ where: { channelId: input.channelId, userId: input.userId } })
+    if (removed.count) {
+      // A request followed by a separate invitation cannot restore access after leaving.
+      await tx.message.updateMany({ where: pendingRequestWhere(input.channelId, input.userId),
+        data: { metadata: { channelAccess: 'requestClosed' } } })
+    }
   })
   await emitAuditEvent(prisma, {
     actorContext,

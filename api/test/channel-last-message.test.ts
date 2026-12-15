@@ -94,7 +94,7 @@ test('the channel list carries lastMessageAt, null for a channel with no message
       }),
   } as unknown as PrismaClient
 
-  const channels = await listChannelsForUser(prisma, userId, organizationId)
+  const channels = await listChannelsForUser(prisma, userId, organizationId, { selectedTeamId: teamId })
 
   assert.equal(channels.length, 2)
   assert.equal(channels[0]?.lastMessageAt, lastMessageAt.toISOString())
@@ -137,7 +137,7 @@ test('a room is as recent as its newest message in any thread, conversations inc
       }),
   } as unknown as PrismaClient
 
-  const [dm] = await listChannelsForUser(prisma, userId, organizationId)
+  const [dm] = await listChannelsForUser(prisma, userId, organizationId, { selectedTeamId: teamId })
   assert.equal(dm?.lastMessageAt, lastMessageAt.toISOString())
   // The General thread still names the room's own feed.
   assert.equal(dm?.defaultThreadId, threadId)

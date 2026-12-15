@@ -43,6 +43,7 @@ export type McpDispatchSpec = {
   /** Resolved MCP transport config (stdio/http/sse). */
   connection: McpTransportConfig
   toolName: string
+  meta?: Record<string, unknown>
 }
 
 export type HttpDispatchSpec = {
@@ -78,7 +79,9 @@ export const applyBearerSecretToMcpTransport = (
   transport: McpTransportConfig,
   secret?: string | null,
 ): McpTransportConfig => {
-  if (!secret || transport.transport === 'stdio') return transport
+  // A first-party transport carries no headers; `runMcpTool` refuses it anyway.
+  if (!secret || transport.transport === 'stdio' || transport.transport === 'first_party'
+    || transport.transport === 'builtin') return transport
   return {
     ...transport,
     headers: {
@@ -116,6 +119,7 @@ export const dispatchTool = async (
           input.secret,
         ),
         toolName: input.spec.toolName,
+        meta: input.spec.meta,
         args: input.args,
         timeoutMs: input.timeoutMs,
         abort: input.abort,

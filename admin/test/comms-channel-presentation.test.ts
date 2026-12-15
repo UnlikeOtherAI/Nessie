@@ -21,9 +21,22 @@ test('a channel’s pill names what to act on first', () => {
   assert.equal(channelState({ status: 'active', connection: null }), 'connected')
 })
 
+test('a WhatsApp number Meta has not confirmed is finishing setup, until it needs reconnecting or is gone', () => {
+  const whatsApp = { provider: 'whatsapp' as const, audience: 'team' as const }
+  assert.equal(channelState({ ...whatsApp, status: 'read_only', connection: connection('active') }), 'finishing_setup')
+  assert.equal(channelState({ ...whatsApp, status: 'read_only', connection: connection('needs_reauthorization') }),
+    'needs_reconnecting')
+  assert.equal(channelState({ ...whatsApp, status: 'disconnected', connection: connection('disconnected') }),
+    'disconnected')
+  assert.equal(channelState({ ...whatsApp, status: 'active', connection: connection('active') }), 'connected')
+  // A template sender kept from before audiences is not set up here, so it reads as it always did.
+  assert.equal(channelState({ ...whatsApp, audience: null, status: 'read_only', connection: null }), 'read_only')
+})
+
 test('the pill’s tone: success when connected, warning when it needs reconnecting, quiet otherwise', () => {
   assert.equal(CHANNEL_STATE_TONE.connected, 'success')
   assert.equal(CHANNEL_STATE_TONE.needs_reconnecting, 'warning')
+  assert.equal(CHANNEL_STATE_TONE.finishing_setup, 'warning')
   assert.equal(CHANNEL_STATE_TONE.read_only, 'muted')
   assert.equal(CHANNEL_STATE_TONE.disconnected, 'muted')
 })

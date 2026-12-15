@@ -28,6 +28,7 @@ const projectedEntries =
       enabled: true,
       id: `00000000-0000-4000-8000-${String(100 + index).padStart(12, '0')}`,
       metadata: { requiresExplicitGrant: true },
+      inputSchema: tool.inputSchema,
       status: 'active',
       transportConfig: { toolName: tool.name },
     }))
@@ -80,7 +81,7 @@ const makeMemberApp = () => {
   registerIntegrationProductRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context, reply) => {
+    requireOrgAdmin: (_context, reply) => {
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },
@@ -94,7 +95,7 @@ test('member Deep Water access GET exposes PA readiness but strips shared agents
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -112,7 +113,7 @@ test('member Deep Water access PATCH is owner-only', async () => {
     const response = await app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 403)
@@ -157,13 +158,13 @@ test('disabled integration still reports a retained bundle as revocable', async 
   registerIntegrationProductRoutes(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -186,6 +187,10 @@ const makeOwnerBootstrapApp = () => {
   const agentBindings: Array<{ agentId: string; channelId: string }> = []
   const db = {
     $executeRaw: async () => 0,
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      assert.match(strings.join(''), /pg_advisory_xact_lock/)
+      return [{ '?column?': 1 }]
+    },
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
     agent: {
@@ -202,6 +207,7 @@ const makeOwnerBootstrapApp = () => {
           agentKind: 'personal_assistant',
           id: personalAssistantId,
           name: 'Personal Assistant',
+          ownerUserId: null,
           role: 'assistant',
           toolPolicy: personalAssistantPolicy,
         }
@@ -239,8 +245,10 @@ const makeOwnerBootstrapApp = () => {
     },
     team: {
       create: async () => ({ id: systemTeamId }),
+      // The selected team is real; under its root the shared-channel team is found by name.
       findFirst: async ({ where }: { where: { id?: string; name?: string } }) =>
-        where.name === 'Standalone channels' ? { id: 'root-team', projectId } : null,
+        where.name === 'Standalone channels' ? { id: 'root-team', projectId }
+          : where.id === teamId ? { id: teamId } : null,
       findUnique: async () => ({
         project: { id: projectId, organizationId },
       }),
@@ -249,6 +257,11 @@ const makeOwnerBootstrapApp = () => {
       // The root has held its default channels, so nothing is seeded here.
       count: async () => 1,
     },
+    // The organisation has no connected mail to grant during assistant bootstrap.
+    mailboxConnection: { findMany: async () => [] },
+    mailboxConnectionAgentAccess: { createMany: async () => ({ count: 0 }) },
+    commsConnection: { findMany: async () => [] },
+    gmailMailboxAgentAccess: { createMany: async () => ({ count: 0 }) },
     mcpServerInstance: {
       findFirst: async () => ({ id: connectorId }),
       findMany: async () => [],
@@ -269,10 +282,12 @@ const makeOwnerBootstrapApp = () => {
       findMany: async () => [],
     },
   }
-  const prisma = {
+  // The assistant's home is ensured in one transaction (`ensurePersonalAssistantHome`),
+  // so the transaction client is the whole fixture.
+  const prisma: Record<string, unknown> = {
     ...db,
-    $transaction: async <T>(action: (client: typeof db) => Promise<T>) =>
-      action(db),
+    $transaction: async <T>(action: (client: unknown) => Promise<T>) =>
+      action(prisma),
     agentBinding: {
       createMany: async (args: {
         data: Array<{ agentId: string; channelId: string }>
@@ -293,6 +308,7 @@ const makeOwnerBootstrapApp = () => {
       },
     },
     channel: { ...db.channel, upsert: async () => ({ id: channelId }) },
+    knowledgeSpace: { findMany: async () => [] },
     channelMember: {
       deleteMany: async () => ({ count: 0 }),
       upsert: async () => ({}),
@@ -301,7 +317,7 @@ const makeOwnerBootstrapApp = () => {
       create: async () => ({ id: threadId }),
       findFirst: async () => null,
     },
-  } as unknown as PrismaClient
+  }
   const actorContext: AuthorizedActionContext = {
     actionContext: { requestId: 'request-owner-agent-access' },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
@@ -309,9 +325,9 @@ const makeOwnerBootstrapApp = () => {
   }
   const app = Fastify({ logger: false })
   registerIntegrationProductRoutes(app, {
-    prisma,
+    prisma: prisma as unknown as PrismaClient,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
   return {
@@ -334,10 +350,10 @@ test('owner grant bootstraps the Personal Assistant and grants the exact bundle'
     const response = await state.app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.equal(state.personalAssistantExists, true)
     assert.equal(response.json().data.personalAssistant.enabled, true)
     // Every projected tool, the run updater and the team's bundle marker.

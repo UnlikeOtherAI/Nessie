@@ -20,3 +20,7 @@ export const supportsLargeDisplayRotation = ({
 )
 
 export const isLandscape = ({ height, width }: PhoneDimensions): boolean => width > height
+
+export const isLargeLandscapeWindow = ({ height, width }: PhoneDimensions): boolean => (
+  height >= LARGE_DISPLAY_MIN_SHORT_EDGE_DP && isLandscape({ height, width })
+)

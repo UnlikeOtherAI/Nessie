@@ -8,7 +8,7 @@ import type {
   DeepSignalMcpIdentityService,
   LedgerAttribution,
 } from '@nessie/runtime'
-import type { McpTransportConfig } from '@nessie/schemas'
+import { BASIC_CATALOG_ID, type McpTransportConfig } from '@nessie/schemas'
 
 import { syncExternalAgentChannel } from '../src/services/external-agent-sync.js'
 
@@ -138,9 +138,11 @@ const toolResult = (value: unknown): McpToolResult => ({
   structuredContent: value as Record<string, unknown>,
 })
 
+const resultSurface = { version: '1.0', createSurface: { catalogId: BASIC_CATALOG_ID, surfaceId: 'signal',
+  components: [{ id: 'root', component: 'Text', text: 'Signal details' }] } }
 const historyTurns = () => [
-  { id: 't2', role: 'colleague', reply: 'Second', activities: [], cards: [], createdAt: '2026-07-09T10:05:00Z' },
-  { id: 't1', role: 'user', input: 'First', createdAt: '2026-07-09T10:00:00Z' },
+  { id: 't2', role: 'colleague', reply: 'Second', activities: [{ label: 'Read signals' }], cards: [resultSurface], createdAt: '2026-07-09T10:05:00Z' },
+  { id: 't1', role: 'user', input: 'First', cards: [resultSurface], createdAt: '2026-07-09T10:00:00Z' },
 ]
 
 test('hydration adopts the most recent conversation from conversation_list', async () => {
@@ -247,6 +249,10 @@ test('hydration is idempotent on turnId across repeated syncs', async () => {
   // Roles + external key mapped correctly.
   const colleague = fake.messages.find((m) => m.role === 'assistant')
   const user = fake.messages.find((m) => m.role === 'user')
+  const cards = colleague?.metadata.uiCards as Array<Record<string, unknown>>
+  assert.equal(cards[0]?.role, 'activity')
+  assert.deepEqual(cards[1], resultSurface)
+  assert.equal(user?.metadata.uiCards, undefined)
   assert.equal((colleague?.metadata.external as { turnId: string }).turnId, 't2')
   assert.equal((user?.metadata.external as { turnId: string }).turnId, 't1')
 })

@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agjent",
+    "agentNames": {
+      "assistant": "Asistenti",
+      "compliance": "Përputhshmëria",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Hulumtuesi",
+      "sales": "Shitjet",
+      "tester": "Testuesi"
+    },
+    "handoff": "{{from}} e kaloi te {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanalet",
+      "clients": "Klientët",
+      "docs": "Docs",
+      "projects": "Projektet"
+    },
+    "search": "Kërkoni në UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projektet",
+      "starred": "Me yll",
+      "threads": "Fijet",
+      "unread": "Mesazhe të palexuara"
+    },
+    "tabs": {
+      "agent": "Agjenti",
+      "board": "Tabela",
+      "docs": "Docs",
+      "files": "Skedarët",
+      "messages": "Mesazhet",
+      "triggers": "Trigerat"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agjenti shfleton",
+    "approval": {
+      "approve": "Miratoni",
+      "approved": "Miratuar nga {{name}}",
+      "askForChanges": "Kërkoni ndryshime",
+      "waiting": "Në pritje: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Përfunduar",
+        "progress": "Në punë",
+        "testing": "Në testim",
+        "todo": "Për t'u bërë"
+      },
+      "name": "Tabela kryesore",
+      "summary": "{{name}} · detyra: {{count}}",
+      "ticketPill": "Tabela kryesore · Për t'u bërë"
+    },
+    "draft": {
+      "approveAndSend": "Miratoni dhe dërgoni",
+      "approveAndSendAll": "Miratoni dhe dërgoni të gjitha",
+      "draft": "Skicë",
+      "edit": "Ndryshoni",
+      "sent": "Dërguar"
+    },
+    "mailTo": "Për",
+    "research": {
+      "done": "Përfunduar · burime: {{sources}}",
+      "reading": "Burime të lexuara: {{sources}}",
+      "title": "Kërkimi DeepWater"
+    },
+    "severity": {
+      "high": "E lartë",
+      "low": "E ulët",
+      "medium": "Mesatare"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · gati për shqyrtim",
+    "composer": "Shkruani te CTO",
+    "hint": "Kërkoni çfarëdo — punon në sfond dhe ju njofton kur të mbarojë.",
+    "history": [
+      "Ekzekutoni testet e natës në Mac-un e zyrës",
+      "Shqyroni PR-të e Smart Gate",
+      "Cilat detyra kanë mbetur në këtë sprint?"
+    ],
+    "loadMore": "Ngarkoni më shumë",
+    "newConversation": "Bisedë e re",
+    "newConversationWith": "Bisedë e re me CTO",
+    "reply": "Gati. Refaktorimi i së martës rrumbullakoi TVSH-në për çdo rresht, në vend se për çdo porosi. E rregullova, shtova një test regresioni dhe hapa PR #128 për shqyrtimin tuaj.",
+    "request": "Testet e checkout-it dështojnë në main. A mund të gjeni arsyen, ta rregulloni dhe të hapni një PR?",
+    "status": "po punon",
+    "toast": "Gati — PR #128 është gati për shqyrtim",
+    "toastTitle": "CTO · Njoftim",
+    "work": [
+      "Lexova 12 commit-et e fundit në main",
+      "Ekzekutova paketën e testeve të checkout-it — 3 dështojnë",
+      "Rregullova rrumbullakimin e TVSH-së në cart/total.ts",
+      "Të 214 testet kalojnë · hapa PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "A jemi në përputhje me Aktin e BE-së për AI-në? Kontrolloni faqen tonë, dokumentet dhe kodin.",
+    "composer": "Shkruani te Përputhshmëria",
+    "findings": [
+      "Thuaje qartë kur një email për klientin është shkruar nga një agjent",
+      "Regjistro cilin model dhe cilat të dhëna përdor çdo agjent",
+      "Shto një njoftim për AI-në te chati i faqes"
+    ],
+    "pageTitles": [
+      "Nessie — punonjës AI për ekipin tuaj",
+      "Privatësia dhe njoftimi për AI-në",
+      "Rregullorja (BE) 2024/1689 — detyrimet e transparencës"
+    ],
+    "reading": [
+      "Lexova 23 faqe në unlikeotherai.com",
+      "Lexova rregullat e transparencës të Aktit për AI-në",
+      "Lexova 14 dokumente në Docs",
+      "Skanova 1,284 skedarë në repon nessie"
+    ],
+    "saved": "U ruajt te Docs · Rishikimi i Aktit për AI-në",
+    "status": "po shqyrton",
+    "sub": "Politika, kontrata dhe rregullore",
+    "summary": "Pothuajse në rregull. Tre gjëra për t'u rregulluar, më e rëndësishmja e para:",
+    "toast": "Rishikimi i Aktit për AI-në u krye — 3 rekomandime",
+    "toastTitle": "Përputhshmëria · Njoftim"
+  },
+  "grants": {
+    "ack": "Asnjë problem — do ta shqyrtoj dhe do t'ju njoftoj.",
+    "applications": [
+      "Projekti i bashkëpunimit ZIM · aplikim",
+      "Skica KMU-innovativ · Smart Gate",
+      "Aplikim i shkurtër për EIC Accelerator",
+      "Letër intenti · partner kërkimi",
+      "Kërkesë për konfirmimin e bashkëfinancimit"
+    ],
+    "ask": "A ka grante në Gjermani që mund t'i shfrytëzojmë?",
+    "clock": "Mar 08:30",
+    "composer": "Shkruani te Asistenti",
+    "day": "E martë",
+    "found": [
+      "ZIM — Programi qendror për inovacion për NVM-të",
+      "KMU-innovativ: teknologjitë e informacionit dhe të komunikimit",
+      "EIC Accelerator — Horizon Evropa"
+    ],
+    "no": "Jo tani",
+    "question": "Të kërkoj grante të reja çdo dy javë?",
+    "ready": "Pesë aplikime janë gati, të shkruara nga dokumentet e projektit. Miratojini dhe do t'i dërgoj.",
+    "researchQuestion": "Grante për një kompani softueri AI në Gjermani, dhe si t'i fitojmë më të mirat",
+    "researching": "duke kërkuar",
+    "sub": "Asistenti juaj personal",
+    "toast": "5 aplikime u dërguan — do të kontrolloj përsëri pas dy javësh",
+    "toastTitle": "Asistenti · Njoftim",
+    "trigger": "Trigeri u krijua · çdo dy javë, të hënën, 08:00",
+    "writing": [
+      "Lexova rregullat e financimit për tre më të mirët",
+      "Mora planin e produktit dhe buxhetin nga Docs",
+      "Po shkruaj pesë aplikime"
+    ],
+    "writingStatus": "duke shkruar aplikime",
+    "yes": "Po, çdo dy javë"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Të pesë detyrat janë kryer. Po ia kaloj GATE-5 testuesit.",
+      "machine": "Mac-u i zyrës · emulator Android",
+      "released": "Lëshuar 1.0.0 në Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 kaloi të gjitha testet në Mac. Ta lëshojmë në Play Store?",
+      "releaseTitle": "Publikimi për miratim",
+      "testLines": [
+        "U lidh me Mac-un e zyrës · macOS 15",
+        "Nisi emulatorin Android Automotive",
+        "Instaloi Smart Gate 1.0.0 (ndërtimi 42)",
+        "Ekzekutoi 18 teste UI · porta u hap për 1,4 s"
+      ],
+      "testing": "në testim",
+      "toast": "Smart Gate 1.0.0 është live",
+      "toastTitle": "CTO · Njoftim"
+    },
+    "composer": "Shkruani te #general",
+    "plan": {
+      "approvalDetail": "Pesë detyra, rreth dy javë. CTO ndërton, Testuesi kontrollon në një Mac të vërtetë.",
+      "approvalTitle": "Plani për miratim",
+      "ask": "@Hulumtuesi @PM na duhet që portat tona të hapen automatikisht nga sistemi multimedial i makinës ndërsa po hyjmë me makinë.",
+      "findings": [
+        "Kontrolluesit Came, Nice dhe FAAC mund të komandohen të gjithë përmes një moduli Wi-Fi",
+        "Android Automotive lejon një veprim me një prekje kur makina hyn në një zonë gjeografike"
+      ],
+      "handoff": "shkruaj detyrat",
+      "researchQuestion": "Cilat sisteme portash janë më të përdorura, dhe si mund t'i hapë një makinë?",
+      "researching": "duke kërkuar",
+      "toast": "Plani u miratua — 5 detyra në Tabelën kryesore",
+      "toastTitle": "PM · Njoftim",
+      "wroteOne": "Shtoi {{count}} detyrë në Tabelën kryesore.",
+      "wroteOther": "Shtoi {{count}} detyra në Tabelën kryesore."
+    },
+    "sub": "Smart Gate · 3 anëtarë · 4 agjentë",
+    "tickets": [
+      "Zona gjeografike te hyrja",
+      "Ura me kontrolluesin e portës",
+      "Ekrani i portës në makinë",
+      "Lidh makinën me portën",
+      "Testi i njësisë kryesore"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Përshtatja",
+      "fitValue": "E lartë",
+      "need": "Nevoja",
+      "needValue": "Emailet e transportuesve dhe planifikimi i dispeçerimit",
+      "next": "Hapi tjetër",
+      "nextValue": "Telefonatë demo këtë javë",
+      "plan": "Plani",
+      "planValue": "Nessie Cloud · 40 përdorues · 120 € në muaj"
+    },
+    "composer": "Shkruani te #shitjet",
+    "draftSubject": "Re: Agjentë AI për ekipin tuaj të dispeçimit? · dy termine për demo",
+    "lookups": [
+      "Kërkova Nordlicht Logistics: 320 punonjës, tre depo, Hamburg",
+      "Lexova faqen e karrierës: po punësojnë gjashtë dispeçerë",
+      "Kontrollova CRM-in: asnjë kontakt më parë"
+    ],
+    "mailSnippet": "Ne kemi 40 dispeçerë në tre depo, dhe gjysmën e ditës e kalojmë duke iu përgjigjur të njëjtave emaile nga transportuesit. A mund t'ju ndihmojnë agjentët tuaj?",
+    "mailSubject": "Agjentë AI për ekipin tonë të dispeçimit?",
+    "morning": "Pipeline i mëngjesit: 12 oferta të hapura, 2 presin një përgjigje nga ne.",
+    "replied": "U përgjigj · potenciali u shtua në CRM",
+    "status": "duke analizuar",
+    "sub": "4 anëtarë · 1 agjent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Agjentë AI për ekipin tonë të dispeçimit?",
+      "ping": "Nordlicht Logistics u përgjigj — u ofruan terminet për demo",
+      "pingTitle": "Shitjet · Njoftim"
+    },
+    "verdict": "Një potencial i fortë. Ja përmbledhja dhe një përgjigje për miratimin tuaj."
+  }
+}

@@ -8,12 +8,11 @@ import { Link } from 'react-router-dom'
 
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
-import { Pill } from '../../../primitives/Pill'
-import { useAgentIdentityLookup } from '../../../../providers/AgentIdentityProvider'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { EvidenceChips } from './EvidenceChips'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { customerRecordSeed } from '../customer-avatar'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
-import { channelKey, evidenceChips, standingEndpoint } from './contact-presentation'
+import { channelKey, contactHomePath, evidenceChips, standingEndpoint } from './contact-presentation'
 
 type SuggestionRowProps = {
   /** Busy while this row's own answer is on its way. */
@@ -38,21 +37,22 @@ const recordMatch = (record: CommsCustomerSummary, contact: CommsContactSummary)
     ?? record.emails[0] ?? record.phones[0] ?? null
 }
 
-const ContactSide = ({ contact }: { contact: CommsContactSummary }) => {
+const ContactSide = ({ contact, mirrored = false }: { contact: CommsContactSummary; mirrored?: boolean }) => {
   const { t } = useTranslation('commsCrm')
   const newest = contact.channels[0]
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
-      <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} />
+    <div className={`flex min-w-0 items-center gap-2.5 ${mirrored ? 'flex-row-reverse text-right' : ''}`}>
+      <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
       <div className="min-w-0">
         <Link
           className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"
-          to={`/comms/customers/${encodeURIComponent(contact.id)}`}
+          to={contactHomePath(contact)}
         >
           {contact.label}
         </Link>
         {newest ? (
-          <div className="flex min-w-0 items-center gap-1 text-xs text-[color:var(--tx3)]">
+          <div className={`flex min-w-0 items-center gap-1 text-xs text-[color:var(--tx3)] ${mirrored
+            ? 'flex-row-reverse' : ''}`}>
             <CommsProviderMark provider={newest.provider} size={12} />
             <span className="min-w-0 truncate">
               {newest.endpoints[0]
@@ -92,7 +92,6 @@ export const SuggestionRow = ({
   busy = false, from, manages, onDismiss, onReopen, onReview, suggestion,
 }: SuggestionRowProps) => {
   const { t } = useTranslation('commsCrm')
-  const lookupAgent = useAgentIdentityLookup()
   const { contact, other, record } = suggestion
   const merge = suggestion.kind === 'merge'
   const left = merge && other && from === other.id ? other : contact
@@ -101,20 +100,7 @@ export const SuggestionRow = ({
   const endpoint = standingEndpoint(right ? [left, right] : [left], manages)
   const standing = suggestion.canAct ? undefined
     : endpoint ? t('contact.standing', { endpoint }) : t('contact.standingAny')
-  const chips = evidenceChips(suggestion.evidence).map((chip) => (
-    <Pill
-      height="control"
-      key={chip.kind}
-      size="sm"
-      title={chip.reason}
-      tone={chip.kind === 'model_judgement' || chip.kind === 'agent' ? 'info' : 'muted'}
-      uppercase={false}
-    >
-      {t(`suggestions.evidence.${chip.kind}`, {
-        agent: chip.agentId ? lookupAgent(chip.agentId)?.name ?? t('suggestions.anAgent') : '',
-      })}
-    </Pill>
-  ))
+  const chips = <EvidenceChips chips={evidenceChips(suggestion.evidence)} />
   const reviewLabel = merge ? t(from ? 'suggestions.review' : 'suggestions.merge') : t('suggestions.link')
   const review = (
     <button
@@ -163,9 +149,8 @@ export const SuggestionRow = ({
     )
   }
 
-  // Wide: both sides, the evidence and the answer on one line. Narrow (a
-  // phone, a half-width card): the sides stack, and the evidence and the
-  // answer share the line beneath them.
+  // Keep the comparison on one line, mirrored around the arrows. In a
+  // narrow container, the evidence and answer move below the comparison.
   return (
     <div
       aria-label={t(merge ? 'suggestions.group' : 'suggestions.groupLink', names)}
@@ -173,10 +158,10 @@ export const SuggestionRow = ({
       role="group"
     >
       <div className="grid gap-2.5 @min-[720px]:flex @min-[720px]:items-center @min-[720px]:gap-4">
-        <div className="flex min-w-0 flex-col gap-2 @min-[480px]:flex-row @min-[480px]:items-center @min-[480px]:gap-3 @min-[720px]:flex-1">
-          <div className="min-w-0 @min-[480px]:flex-1"><ContactSide contact={left} /></div>
-          <Icon className="hidden shrink-0 text-[color:var(--tx3)] @min-[480px]:block" name="arrowLeftRight" size="sm" />
-          <div className="min-w-0 @min-[480px]:flex-1">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 @min-[480px]:gap-8 @min-[720px]:flex-1">
+          <ContactSide contact={left} mirrored />
+          <Icon className="shrink-0 text-[color:var(--tx3)]" name="arrowLeftRight" size="sm" />
+          <div className="min-w-0">
             {right ? <ContactSide contact={right} />
               : record ? <RecordSide contact={left} record={record} /> : null}
           </div>

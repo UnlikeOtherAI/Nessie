@@ -1,4 +1,6 @@
-import { AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema } from '@nessie/schemas'
+import {
+  AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, WorkflowStepBranchSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
@@ -31,6 +33,9 @@ export const WorkflowStepRunStatusSchema = z.enum([
 export type WorkflowStepRunStatus = z.infer<typeof WorkflowStepRunStatusSchema>
 
 export const WorkflowStepDefinitionSchema = z.object({
+  // The classifier outcome this step runs on. A step whose classifier chose
+  // another outcome, or never ran, is marked `skipped` and the run continues.
+  branch: WorkflowStepBranchSchema.optional(),
   id: NonEmptyStringSchema,
   input: z.record(z.unknown()).optional(),
   title: z.string().optional(),
@@ -191,7 +196,12 @@ export const WorkflowListQuerySchema = z.object({
   workflowTemplateId: z.string().uuid().optional(),
 })
 
+export const WorkflowRunListQuerySchema = WorkflowListQuerySchema.extend({
+  countOnly: z.enum(['true', 'false']).optional(),
+})
+
 export const WorkflowRunRecordSchema = z.object({
+  privateManualStart: z.boolean().optional(),
   id: z.string().uuid(),
   installationId: z.string().uuid(),
   organizationId: OrganizationIdSchema,

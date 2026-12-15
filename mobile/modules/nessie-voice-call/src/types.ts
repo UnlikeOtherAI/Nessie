@@ -17,6 +17,7 @@ export type NativeVoiceCallPhase =
   | 'failed'
 
 export type NativeVoiceCallState = {
+  ownerKey: string | null
   phase: NativeVoiceCallPhase
   muted: boolean
   /** Present only in `failed`, and already written for a person to read. */
@@ -35,10 +36,11 @@ export type NativeVoiceCallState = {
  * This is the *initial provisioning path only*: the SPA mints the voice-scoped
  * device credential on its ordinary session and passes it across the bridge
  * once. From then on the native side renews it against
- * `POST /api/voice/device-token/refresh`, because a locked phone has no
+ * `POST /api/v1/messaging/voice/device-token/refresh`, because a locked phone has no
  * foreground WebView to ask.
  */
 export type NativeVoiceCallProvisioning = {
+  ownerKey: string
   /** Absolute origin of the Nessie API — the WebView's own origin is not it. */
   apiBaseUrl: string
   /** The `nvc1_`-prefixed voice-scoped device credential. */
@@ -57,6 +59,7 @@ export type NativeVoiceCallStateEvent = {
 }
 
 export const IDLE_NATIVE_VOICE_CALL_STATE: NativeVoiceCallState = {
+  ownerKey: null,
   phase: 'idle',
   muted: false,
   error: null,

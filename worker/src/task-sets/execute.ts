@@ -1,4 +1,11 @@
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { prepareNestedEventPublishers } from '../run/execute/nested-event-publishers.js'
+import { assertContributingRunAuthority } from '../run/execute/nested-manual-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
+import {
+  IndependentRunAdmissionError, lockRunTriggerContributors, RunAuthorityOriginError,
+  runHasCurrentStartOccurrence, validateRunExecutionOrigin,
+} from '@nessie/db'
 import { AuthorizedActionContextSchema, TaskSetSourceSchema, TaskSetDisclosureSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { TaskSetSourceError } from '@nessie/knowledge'
@@ -26,7 +33,7 @@ const PendingOutcomeSchema = z.union([
 
 /** Cursor, result, run and next wakeup commit together under the current fence. */
 export const settleTaskSetItem = async (
-  deps: Pick<Deps, 'prisma'>, claim: TaskSetClaim, fence: string, outcome: Outcome,
+  deps: Pick<Deps, 'prisma'>, claim: TaskSetClaim, fence: string, proposed: Outcome,
 ): Promise<boolean> => deps.prisma.$transaction(async (tx) => {
   await lockTaskSet(tx, claim.set.id)
   await assertTaskSetFence(tx, claim, fence)
@@ -35,6 +42,16 @@ export const settleTaskSetItem = async (
   if (set.currentItemId !== item.id || item.currentAttemptId !== claim.attempt.id) {
     throw new RunFencedError(claim.attempt.runId)
   }
+  let withdrawn = false
+  if ('result' in proposed) {
+    try {
+      await lockRunTriggerContributors(tx, claim.attempt.runId)
+    } catch (error) {
+      if (!(error instanceof IndependentRunAdmissionError)) throw error
+      withdrawn = true
+    }
+  }
+  const outcome = withdrawn ? { reason: 'independent_run_admission_required', waiting: false } : proposed
   const run = await tx.run.findUniqueOrThrow({ where: { id: claim.attempt.runId } })
   if (run.inferenceResourceAdmissionId) {
     const released = await releaseLocalInferenceResource(tx, { admissionId: run.inferenceResourceAdmissionId })
@@ -95,7 +112,10 @@ export const settleTaskSetItem = async (
 })
 
 const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
+  if (error instanceof HumanAuthorityDeferredError) return { reason: 'task_set_authorization', waiting: true }
   if (error instanceof TaskSetWait) return { reason: error.reason, waiting: true, offline: error.offline }
+  if (error instanceof IndependentRunAdmissionError) return { reason: 'independent_run_admission_required', waiting: false }
+  if (error instanceof RunAuthorityOriginError) return { reason: 'task_set_authorization', waiting: false }
   if (error instanceof TaskSetBlocked) return { reason: error.reason, waiting: false }
   if (error instanceof TaskSetError) return { reason: error.code.toLowerCase(), waiting: false }
   if (error instanceof TaskSetSourceError) return { reason: error.code, waiting: false }
@@ -104,11 +124,16 @@ const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
   return { reason: 'processor_failed', waiting: false }
 }
 
-export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSignal): Promise<void> => {
+export const executeTaskSet = async (
+  deps: Deps, id: string, signal?: AbortSignal, revision?: number,
+): Promise<void> => {
   let claim: TaskSetClaim | null = null
+  let expectedRevision = revision
   try {
     const set = await deps.prisma.taskSet.findUnique({ where: { id } })
     if (!set) return
+    if (revision !== undefined && set.revision !== revision) return
+    expectedRevision = set.revision
     if (set.status === 'completed') {
       if (set.deliveryStatus === 'pending') await finalizeTaskSet(deps, id)
       return
@@ -116,6 +141,8 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
     if (!['running', 'waiting', 'importing'].includes(set.status) && !set.currentItemId) return
     const authorize = async () => {
       const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+      if (claim) await assertContributingRunAuthority(deps, claim.attempt.runId)
+      await createWorkerHumanAuthority(deps, actor)()
       await assertTaskSetActor(deps.prisma, actor)
       await assertTaskSetDisclosure(deps.prisma, actor, set.disclosure)
       if (!set.source) return
@@ -125,31 +152,58 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
       if (source.attachmentId !== set.sourceAttachmentId) throw new TaskSetBlocked('source_revision_changed')
     }
     if (!set.currentItemId) await authorize()
-    if (set.status === 'importing') { await importTaskSetSource(deps.prisma, deps.fileService, id, signal); return }
-    const admitted = await claimTaskSetItem(deps.prisma, id)
+    if (set.status === 'importing') {
+      await importTaskSetSource(deps.prisma, deps.fileService, id, signal, set.revision)
+      return
+    }
+    const admitted = await claimTaskSetItem(deps.prisma, id, set.revision)
+    if (admitted === 'stale') return
     if (!admitted) { await finalizeTaskSet(deps, id); return }
     if ('blocked' in admitted) throw new TaskSetBlocked(admitted.blocked)
+    if (admitted.attempt.status !== 'settling'
+      && !await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
+      const previous = await deps.prisma.run.findUniqueOrThrow({
+        where: { id: admitted.attempt.runId }, select: { startedAt: true },
+      })
+      if (!previous.startedAt) throw new TaskSetBlocked('independent_run_admission_required')
+    } else {
+      await assertContributingRunAuthority(deps, admitted.attempt.runId)
+    }
     claim = admitted
     await withRunExecutorFence(claim.attempt.runId, async () => {
-      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId)
+      // A task set's pause and cancel set the attempt run's `cancel_requested_at`;
+      // the claim admits it so the attempt settles (`TaskSetWait('paused')`)
+      // under this claim instead of being left unclaimed.
+      const publishers = await prepareNestedEventPublishers(deps, admitted.attempt.runId)
+      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId, { cancelRequested: 'admit' }, publishers)
       if (!execution.claimed) return
       const heartbeat = startExecutorHeartbeat(deps.prisma, admitted.attempt.runId)
       try {
         let outcome: Outcome
-        if (admitted.attempt.status === 'settling') {
-          outcome = PendingOutcomeSchema.parse(admitted.attempt.pendingOutcome)
-        } else {
-          try {
+        try {
+          if (!await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
+            throw new TaskSetBlocked('independent_run_admission_required')
+          }
+          await validateRunExecutionOrigin(deps.prisma, admitted.attempt.runId,
+            AuthorizedActionContextSchema.parse(admitted.set.launchOrigin),
+            { agentId: admitted.set.executionAgentId, threadId: admitted.set.executionThreadId })
+          await authorize()
+          if (admitted.attempt.status === 'settling') {
+            outcome = PendingOutcomeSchema.parse(admitted.attempt.pendingOutcome)
+          } else {
             if (['paused', 'cancelled'].includes(admitted.set.status)) throw new TaskSetWait('paused')
-            await authorize()
+            if (!await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
+              throw new TaskSetBlocked('independent_run_admission_required')
+            }
             outcome = await processTaskSetItem({
               ...deps,
               searchTools: deps.searchTools ?? ((entry, context) => buildTaskSetSearchTools(deps, entry, context)),
-            }, admitted, execution.token, signal)
-          } catch (error) {
-            if (error instanceof RunFencedError || signal?.aborted) throw error
-            outcome = classify(error)
+            }, admitted, execution.token, execution.priorStatus, signal)
+            await authorize()
           }
+        } catch (error) {
+          if (error instanceof RunFencedError || signal?.aborted) throw error
+          outcome = classify(error)
         }
         await settleTaskSetItem(deps, admitted, execution.token, outcome)
       } finally { heartbeat.stop() }
@@ -157,6 +211,6 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
   } catch (error) {
     if (error instanceof RunFencedError || signal?.aborted) return
     if (claim) throw error // failed database commits must replay; never advance on an uncertain commit
-    await changeTaskSetHealth(deps.prisma, id, classify(error))
+    await changeTaskSetHealth(deps.prisma, id, { ...classify(error), expectedRevision })
   }
 }

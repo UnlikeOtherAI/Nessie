@@ -1,9 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
+import { DEV_T3_CATALOG_ID, devThreadGrantees } from '@nessie/mcp-manage'
 import {
+  consumeActorHumanAuthority,
   BROWSER_OPEN_TOOL_ID,
   CALENDAR_EVENTS_LIST_TOOL_ID,
   GMAIL_SEARCH_TOOL_ID,
+  GOOGLE_TOOL_DEFINITIONS,
+  MICROSOFT_TOOL_DEFINITIONS,
   MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID,
   agentHoldsExplicitBuiltin,
@@ -17,12 +21,15 @@ import {
   type GrantSubjectKind,
 } from '@nessie/schemas'
 import {
+  hasGmailMailboxScopes,
   listAgentToolPolicyTargets,
+  mailboxPersonalAssistantWhere,
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
 } from '@nessie/team-admin'
 
 import { listExecutorAgentAccess } from '../executor-management-reads.js'
+import { viewerTeamIds } from './account-reads.js'
 import type { AccountViewer } from './account-sources.js'
 
 /**
@@ -47,33 +54,37 @@ type AgentRow = {
   visibility: 'team' | 'private'
 }
 
+const grantAgentSelect = {
+  agentKind: true, id: true, modelSubscriptionId: true, name: true,
+  ownerUserId: true, role: true, toolPolicy: true, visibility: true,
+} satisfies Prisma.AgentSelect
+
 const listVisibleAgents = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
   extra: Prisma.AgentWhereInput = {},
-): Promise<AgentRow[]> =>
-  prisma.agent.findMany({
+): Promise<AgentRow[]> => {
+  const decision = viewer.actorContext && await consumeActorHumanAuthority(prisma, viewer.actorContext)
+  const uoaMembershipVerified = decision?.status === 'allowed' && decision.entitlements.kind === 'uoa'
+    && decision.entitlements.teamIds.includes(viewer.teamId)
+  return prisma.agent.findMany({
     orderBy: { name: 'asc' },
-    select: {
-      agentKind: true,
-      id: true,
-      modelSubscriptionId: true,
-      name: true,
-      ownerUserId: true,
-      role: true,
-      toolPolicy: true,
-      visibility: true,
-    },
+    select: grantAgentSelect,
     where: {
       AND: [
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
-        // A system agent never holds a per-account row (`setMailboxAgentAccess`
-        // refuses one); it is covered by each rule's own sentence instead.
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+          uoaMembershipVerified,
+        }),
+        // The private owner's Personal Assistant is appended only by that mailbox's reader.
         { systemManaged: false },
         extra,
       ],
     },
   })
+}
 
 const grant = (
   agent: AgentRow,
@@ -98,6 +109,10 @@ export const mailboxToolsState = (agent: ToolHolder): 'on' | 'off' =>
     ? 'on'
     : 'off'
 
+export const gmailToolsState = (agent: ToolHolder): 'on' | 'off' =>
+  GOOGLE_TOOL_DEFINITIONS.some((tool) => tool.id.startsWith('gmail_') && agentHoldsExplicitBuiltin(agent, tool.id))
+    ? 'on' : 'off'
+
 /** The agent's own switch for a Google account: may it read mail or a calendar. */
 export const googleToolsState = (agent: ToolHolder): 'on' | 'off' =>
   agentHoldsExplicitBuiltin(agent, GMAIL_SEARCH_TOOL_ID)
@@ -105,30 +120,37 @@ export const googleToolsState = (agent: ToolHolder): 'on' | 'off' =>
     ? 'on'
     : 'off'
 
+/** The agent's own switch for a Microsoft account: may it read the calendar, chats or files. */
+export const microsoftToolsState = (agent: ToolHolder): 'on' | 'off' =>
+  MICROSOFT_TOOL_DEFINITIONS.some((tool) => tool.safe && agentHoldsExplicitBuiltin(agent, tool.id)) ? 'on' : 'off'
+
 const readMailboxGrants = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
   connectionId: string,
 ): Promise<AccountAgentGrants | null> => {
   const connection = await prisma.mailboxConnection.findFirst({
-    select: { agentAccess: { select: { agentId: true } }, ownerUserId: true, teamId: true },
+    select: { agentAccess: { select: { agentId: true, grantedByUserId: true } }, ownerUserId: true, teamId: true },
     where: { id: connectionId, organizationId: viewer.organizationId },
   })
   if (!connection) return null
   const own = connection.ownerUserId === viewer.userId
   if (!own && !connection.teamId) return null
-  if (!own && !viewer.isManager) {
-    const member = await prisma.teamMember.findFirst({
-      select: { teamId: true },
-      where: { teamId: connection.teamId ?? '', userId: viewer.userId },
-    })
-    if (!member) return null
-  }
+  // A shared mailbox is its team's: another team's is not found, for an owner
+  // or admin too (docs/standards/team-model.md).
+  if (!own && connection.teamId !== viewer.teamId) return null
+  if (!own && !(await viewerTeamIds(prisma, viewer)).includes(viewer.teamId)) return null
   const canManage = own || viewer.isManager
   const allowed = new Set(connection.agentAccess.map((row) => row.agentId))
   const agents = await listVisibleAgents(prisma, viewer)
+  if (own) agents.push(...await prisma.agent.findMany({
+    where: { organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId) },
+    select: grantAgentSelect, orderBy: { name: 'asc' },
+  }))
   return {
-    agents: agents.map((agent) => grant(agent, allowed.has(agent.id), mailboxToolsState(agent))),
+    agents: agents.map((agent) => grant(agent, allowed.has(agent.id)
+      && (agent.agentKind !== 'personal_assistant' || connection.agentAccess.some((row) =>
+        row.agentId === agent.id && row.grantedByUserId === viewer.userId)), mailboxToolsState(agent))),
     canManage,
     manageReason: canManage
       ? null
@@ -146,6 +168,7 @@ const readAppGrants = async (
 ): Promise<AccountAgentGrants | null> => {
   const instance = await prisma.mcpServerInstance.findFirst({
     select: {
+      catalogEntryId: true, installedBy: true,
       scopeId: true,
       scopeType: true,
       toolRegistryEntries: {
@@ -157,6 +180,18 @@ const readAppGrants = async (
   })
   if (!instance) return null
   const subjectId = formatAccountId('app', instanceId)
+  if (instance.catalogEntryId === DEV_T3_CATALOG_ID) {
+    if (instance.scopeType !== 'user' || instance.installedBy !== viewer.userId || instance.scopeId !== viewer.userId) return null
+    const registered = await prisma.devEnvironment.count({ where: { instanceId, teamId: viewer.teamId,
+      organizationId: viewer.organizationId } })
+    const allowed = await devThreadGrantees(prisma, instanceId, viewer.organizationId)
+    const agents = await listVisibleAgents(prisma, viewer)
+    agents.push(...await prisma.agent.findMany({ where: { organizationId: viewer.organizationId,
+      ...mailboxPersonalAssistantWhere(viewer.userId) }, select: grantAgentSelect, orderBy: { name: 'asc' } }))
+    return { subjectId, agents: agents.map(agent => grant(agent, allowed.includes(agent.id), null)),
+      canManage: registered === 1, manageReason: registered ? null : 'Register this environment in Dev first.',
+      rule: 'listed', toolsLabel: null }
+  }
   if (instance.scopeType === 'user') {
     // A person's own connection reaches any agent they talk to, in their own
     // conversations, unless an agent's policy says no to one of its tools
@@ -179,9 +214,11 @@ const readAppGrants = async (
   // A shared connection is granted per agent, one policy entry per
   // capability it provides — the app page's own switch, and owner-only as
   // the route that writes it is.
-  if (!viewer.isOwner) return null
+  if (!viewer.isOrganizationAdmin) return null
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
-  const targets = await listAgentToolPolicyTargets(prisma, viewer.organizationId, viewer.userId)
+  const targets = await listAgentToolPolicyTargets(
+    prisma, viewer.organizationId, viewer.userId, viewer.teamId,
+  )
   return {
     agents: targets
       .filter((target) => target.agentKind === 'shared')
@@ -261,8 +298,11 @@ export const readAccountAgentGrants = async (
   const subjectId = formatAccountId(target.kind, target.id)
   if (target.kind === 'comms') {
     const connection = await prisma.commsConnection.findFirst({
-      select: { provider: true },
-      where: { id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId },
+      select: { provider: true, status: true, grantedScopes: true,
+        mailboxAgentAccess: { where: { ownerUserId: viewer.userId }, select: { agentId: true } } },
+      where: {
+        id: target.id, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
+      },
     })
     if (!connection) return null
     if (connection.provider !== 'google') {
@@ -276,25 +316,35 @@ export const readAccountAgentGrants = async (
       }
     }
     const agents = await listVisibleAgents(prisma, viewer)
+    if (!hasGmailMailboxScopes(connection.grantedScopes)) return {
+      agents: agents.map(agent => grant(agent, null, googleToolsState(agent))), canManage: false,
+      manageReason: 'Agents can use your other Google services in your conversations when their Google tools are on.',
+      rule: 'requester', subjectId, toolsLabel: 'Google tools',
+    }
+    agents.push(...await prisma.agent.findMany({ where: {
+      organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId),
+    }, select: grantAgentSelect, orderBy: { name: 'asc' } }))
+    const allowed = new Set(connection.mailboxAgentAccess.map((row) => row.agentId))
     return {
-      agents: agents.map((agent) => grant(agent, null, googleToolsState(agent))),
-      canManage: false,
-      manageReason:
-        'Any agent you talk to may use your Google account in your own conversations when its Google tools are on.',
-      rule: 'requester',
-      subjectId,
-      toolsLabel: 'Google tools',
+      agents: agents.map((agent) => grant(agent, allowed.has(agent.id), gmailToolsState(agent))),
+      canManage: connection.status !== 'disconnected',
+      manageReason: null, rule: 'listed', subjectId, toolsLabel: 'Gmail tools',
     }
   }
   if (target.kind === 'ai-plan') {
-    const agents = await listVisibleAgents(prisma, viewer, { ownerUserId: viewer.userId })
+    const [agents, grants] = await Promise.all([
+      listVisibleAgents(prisma, viewer),
+      prisma.modelSubscriptionAgentGrant.findMany({ where: {
+        organizationId: viewer.organizationId, subscriptionId: target.id, supplierUserId: viewer.userId,
+      }, include: { agent: true } }),
+    ])
+    const allowed = new Set(grants.map((row) => row.agentId))
+    const homes = grants.filter((row) => row.scopeUserId === viewer.userId && row.agent.systemManaged)
     return {
-      agents: agents.map((agent) => grant(agent, agent.modelSubscriptionId === target.id, null)),
+      agents: [...agents, ...homes.map((row) => row.agent)].map((agent) => grant(agent, allowed.has(agent.id), null)),
       canManage: false,
-      manageReason: 'Choose the plan an agent runs on in that agent’s model settings.',
-      rule: 'owned_agents',
-      subjectId,
-      toolsLabel: null,
+      manageReason: 'Assign or replace a personal AI connection in that agent’s model settings.',
+      rule: 'assigned_agents', subjectId, toolsLabel: null,
     }
   }
   if (target.kind === 'browser') {

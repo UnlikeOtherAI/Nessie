@@ -1,3 +1,4 @@
+import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import { Readable } from 'node:stream'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
@@ -11,6 +12,7 @@ import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
+import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
@@ -106,7 +108,9 @@ export const runKbDocumentComposeTool = async (
     throw new Error('spaceId is required.')
   }
 
-  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context)
+  const dossier = await prepareBoardResearchDossier(context, { taskId: input.taskId, spaceId })
+  const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context,
+    dossier ? { boardResearchDossier: dossier } : undefined)
   const principal = buildSpaceViewerPrincipal(context)
   const space = await provider.getSpace(organizationId, spaceId)
   if (!space) {
@@ -173,6 +177,7 @@ export const runKbDocumentComposeTool = async (
 
   try {
     const page = await provider.createPage({
+      ...(dossier ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
       authorId: context.agentId,
       authorType: 'agent',
@@ -214,8 +219,11 @@ export const runKbDocumentComposeTool = async (
           chars: markdown.length,
           finishedAt: new Date(),
           pageId: page.id,
+          parentPageId,
           published,
+          spaceId,
           status: 'saved',
+          title: filename,
           versionNumber,
         },
         sessionId: session.sessionId,
@@ -223,10 +231,13 @@ export const runKbDocumentComposeTool = async (
       })
       : 'applied'
 
+    if (session && settled === 'applied') await recorder?.saved(session.sessionId)
+
     return {
       inputSummary: `spaceId=${spaceId} title=${filename}`,
       outputPreview:
-        `Saved "${filename}" (${markdown.length} characters) to space "${space.name}"`
+        `Saved ${formatNessieResourceLink({ kind: 'document', id: page.id, name: filename, spaceId })} `
+        + `(${markdown.length} characters) to space "${space.name}"`
         + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
         + `. pageId=${page.id}, version ${versionNumber}. `
         + (published
@@ -236,12 +247,13 @@ export const runKbDocumentComposeTool = async (
           ? ' Another executor took this run over while the document was being filed, so the '
             + 'document window may still show it as interrupted; the document itself is saved.'
           : ''),
+      knowledgeDiscovery: { kind: 'write' },
       toolName: 'kb_document_compose',
     }
   } catch (error) {
     // Never leave bytes behind that no page points at.
     await fileService
-      .delete(attachment.id, organizationId, attribution)
+      .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
     throw error
   }

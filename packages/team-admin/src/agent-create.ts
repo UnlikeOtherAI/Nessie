@@ -1,17 +1,31 @@
+import { isActiveAgentOwner, type AgentOwnerSource } from './agent-owner-authority.js'
+import { prepareDerivedActorHumanAuthority, type UoaAssuranceResolver } from '@nessie/runtime'
+import { prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
+import type { AgentContextStrategy } from '@nessie/schemas'
+
+import { randomUUID } from 'node:crypto'
 import { randomInt } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AGENT_AVATAR_BACKGROUND_COLORS,
   type AgentAvatarBackgroundColor,
+  type AgentAvatarOrigin,
+  type AgentAvatarStyle,
   type AgentEffort,
+  type AgentModelTier,
+  type StoredAgentThinking,
   type AgentRecord,
   type AgentRunLimits,
   type AgentVisibility,
 } from '@nessie/schemas'
 
+import { resolveOrganizationHomeTeamId } from '@nessie/db'
+import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@nessie/knowledge'
+
+import { assertNoOrganisationModelPair } from './agent-model-tier-admission.js'
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { agentOwnerPrincipalSelect, mapAgentRecord } from './agent-record.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
 
 // `Agent.runLimits` write value. `undefined` leaves the stored limits alone
@@ -56,6 +70,7 @@ export const AGENT_MANAGEMENT_ERROR_CODES = {
   LOCAL_BINDING_CONFLICT: 'AGENT_LOCAL_BINDING_CONFLICT',
   LOCAL_BINDING_REPLACEMENT_REQUIRED: 'AGENT_LOCAL_BINDING_REPLACEMENT_REQUIRED',
   TODOS_IN_USE: 'AGENT_TODOS_IN_USE',
+  NAME_CONFLICT: 'AGENT_NAME_CONFLICT',
 } as const
 
 export class AgentManagementError extends Error {
@@ -66,13 +81,22 @@ export class AgentManagementError extends Error {
   }
 }
 
+/** Database uniqueness protects every writer; its refusal never identifies a private owner. */
+export const rejectAgentNameConflict = (error: unknown): never => {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT,
+      'An agent name or identifier is already reserved in this team. Choose another name.')
+  }
+  throw error
+}
+
 // Shape of the row every agent read returns, kept next to the writer so a new
 // field is mapped the same way whichever surface created the agent.
-export const agentRecordInclude = {
+export const agentRecordInclude = (organizationId: string) => ({
   bindings: {
     select: { channelId: true },
   },
-  ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+  ownerPrincipal: agentOwnerPrincipalSelect(organizationId),
   messages: {
     orderBy: { createdAt: 'desc' },
     select: { createdAt: true },
@@ -93,29 +117,43 @@ export const agentRecordInclude = {
     orderBy: { createdAt: 'desc' },
     take: 1,
   },
-} satisfies Prisma.AgentInclude
+} satisfies Prisma.AgentInclude)
 
 /**
- * Create a shared agent. Used by `POST /api/agents` and by the personal
+ * Create a shared agent. Used by `POST /api/v1/agents` and by the personal
  * assistant's `agent_create` tool, so an agent described in chat is the same
  * record the Agent Designer would have written — including the refusal of
  * personal-assistant provenance and of protected tool-policy keys.
  */
-export type CreateAgentRecordInput = {
+export type CreateAgentRecordInput = AgentOwnerSource & {
+  /** App-owned resolver for canonical transfer targets; never serialized. */
+  assuranceResolver?: UoaAssuranceResolver
+  /** Portable choices resolved inside creation; they grant no app or resource authority. */
+  skillPolicy?: PortableAgentSkillPolicy
   /** Reserved by a durable setup application for crash-safe retries. */
   id?: string
   agentKind?: 'personal_assistant' | 'shared'
   avatarAttachmentId?: string
   avatarBackgroundColor?: AgentAvatarBackgroundColor
+  /** How the picture was made; a picture with none is the creator's own upload. */
+  avatarOrigin?: AgentAvatarOrigin
+  avatarStyle?: AgentAvatarStyle
+  contextStrategy?: AgentContextStrategy
   effort?: AgentEffort
+  defaultRunCreditCap?: string | null
+  /** A person's own model only (`subscription/…`, `local/…`, `executor/…`); never an organisation-paid pair. */
   model?: string
+  /** The tier on the organisation's models; omitted leaves the default. Ignored on a person's own model. */
+  modelTier?: AgentModelTier
+  /** Thinking on the tier (`quick`, `deep`); omitted or null is Standard. Ignored on a person's own model. */
+  thinking?: StoredAgentThinking
   /** Which linked personal subscription this agent spends, if any. */
   modelSubscriptionId?: string | null
   name: string
   organizationId: string
   /**
    * The person this agent belongs to. Every human-initiated path supplies it —
-   * `POST /api/agents` from the session actor, the assistant's `agent_create`
+   * `POST /api/v1/agents` from the session actor, the assistant's `agent_create`
    * from the live acting member — so a member never loses sight of an agent
    * they just made. Omitted only where no acting person exists (seeds,
    * bootstraps), which leaves the agent unowned rather than mis-attributed.
@@ -126,6 +164,16 @@ export type CreateAgentRecordInput = {
   provider?: string
   /** Internal creation path pins the selected curated route identity. */
   routingProfileId?: string
+  /**
+   * The Nessie recruit this agent is hired as; only `hireNessieRecruit` sets it
+   * (docs/standards/nessie-recruits.md).
+   */
+  recruitKey?: string
+  /**
+   * The ready-made sub-agent this agent is made from; only
+   * `addSubAgentTemplate` sets it (docs/standards/specialist-teams.md).
+   */
+  subAgentTemplate?: string
   role: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
@@ -142,27 +190,15 @@ export type CreateAgentRecordInput = {
   visibility?: AgentVisibility
 }
 
-/**
- * The owner must be an active member of the agent's organization. The composite
- * foreign key already makes a cross-tenant owner impossible, and the retained
- * deactivated row would satisfy it — so this check exists to refuse in words,
- * and to catch deactivation, rather than to be the only line of defence.
- */
+/** Owner admission uses the same original source as the write, including under locks. */
 export const assertAgentOwnerIsActiveMember = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
-  organizationId: string,
-  ownerUserId: string | undefined,
+  prisma: PrismaClient | Prisma.TransactionClient, organizationId: string,
+  ownerUserId: string | undefined, source: AgentOwnerSource = {},
 ): Promise<void> => {
   if (!ownerUserId) return
-  const membership = await prisma.organizationMember.findFirst({
-    where: { deactivatedAt: null, organizationId, userId: ownerUserId },
-    select: { id: true },
-  })
-  if (!membership) {
-    throw new AgentManagementError(
-      AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
-      'An agent can only be owned by an active member of its organization.',
-    )
+  if (!await isActiveAgentOwner(prisma, organizationId, ownerUserId, source)) {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
+      'An agent can only be owned by an active member of its organization.')
   }
 }
 
@@ -172,6 +208,7 @@ export const validateAgentCreateInput = async (
   input: Pick<
     CreateAgentRecordInput,
     'organizationId' | 'ownerUserId' | 'parentAgentId' | 'toolPolicy' | 'visibility'
+      | 'teamId' | 'sourceActor' | 'ownerMembershipSnapshot'
   >,
 ): Promise<void> => {
   if (!input.organizationId) {
@@ -188,7 +225,7 @@ export const validateAgentCreateInput = async (
     )
   }
 
-  await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId)
+  await assertAgentOwnerIsActiveMember(prisma, input.organizationId, input.ownerUserId, input)
 
   if (input.parentAgentId) {
     const parent = await prisma.agent.findFirst({
@@ -214,6 +251,26 @@ export const createAgentRecord = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
 ): Promise<AgentRecord> => {
+  if ('$transaction' in prisma) {
+    const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+      select: { externalOrgId: true } })
+    if (organization?.externalOrgId && input.ownerUserId) {
+      if (!input.sourceActor) throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
+        'The original agent owner authority is unavailable.')
+      const prepared = await prepareDerivedActorHumanAuthority(input.sourceActor, input.sourceActor)
+      if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
+        throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.OWNER_NOT_A_MEMBER,
+          'The original agent owner authority is unavailable.')
+      }
+      const sourceActor = prepared.actorContext
+      const actingHuman = sourceActor.actionContext.effectiveUserId
+        ?? (sourceActor.actor.actorType === 'user' ? sourceActor.actor.actorId : undefined)
+      const ownerMembershipSnapshot = input.ownerUserId === actingHuman ? undefined
+        : await prepareTeamMembershipSnapshot(prisma, sourceActor, input.assuranceResolver)
+      return prisma.$transaction(tx => createAgentRecord(tx, { ...input, sourceActor, ownerMembershipSnapshot }))
+    }
+    if (input.skillPolicy) return prisma.$transaction(tx => createAgentRecord(tx, input))
+  }
   if (
     input.agentKind === PERSONAL_ASSISTANT_AGENT_KIND
     || input.systemManaged === true
@@ -223,15 +280,41 @@ export const createAgentRecord = async (
     throw new Error('PERSONAL_ASSISTANT_CREATE_REQUIRES_BOOTSTRAP')
   }
 
+  // Only a tier names the organisation's models, whoever writes the agent.
+  assertNoOrganisationModelPair(input)
   const visibility = input.visibility ?? 'team'
+  const modelFundingVersion = randomUUID()
+  // An ordinary agent always records its team (docs/standards/team-model.md):
+  // the selected team its creator stands in, or — for a seed or bootstrap
+  // with nobody standing anywhere — the organisation's home team.
+  // The organisation check below still refuses a create without one.
+  const teamId = input.teamId
+    ?? (input.organizationId ? await resolveOrganizationHomeTeamId(prisma, input.organizationId) : null)
+    ?? undefined
+
   const createData = (): Prisma.AgentUncheckedCreateInput => ({
+    modelFundingVersion,
+    ...(input.modelSubscriptionId && input.ownerUserId && input.model && input.provider ? {
+      modelSubscriptionGrants: { create: { organizationId: input.organizationId,
+        supplierUserId: input.ownerUserId, subscriptionId: input.modelSubscriptionId,
+        model: input.model, provider: input.provider, version: modelFundingVersion } },
+    } : {}),
     ...(input.id ? { id: input.id } : {}),
     agentKind: 'shared',
     avatarAttachmentId: input.avatarAttachmentId,
     avatarBackgroundColor: input.avatarBackgroundColor ?? randomAgentAvatarBackgroundColor(),
+    ...(input.avatarAttachmentId
+      ? { avatarOrigin: input.avatarOrigin ?? 'uploaded', ...(input.avatarStyle ? { avatarStyle: input.avatarStyle } : {}) }
+      : {}),
     delegationMode: 'none',
     effort: input.effort ?? 'medium',
+    contextStrategy: input.contextStrategy ?? 'standard',
+    defaultRunCreditCap: input.defaultRunCreditCap === undefined
+      ? undefined : input.defaultRunCreditCap === null
+        ? null : new Prisma.Decimal(input.defaultRunCreditCap),
     model: input.model,
+    ...(input.modelTier ? { modelTier: input.modelTier } : {}),
+    ...(input.thinking ? { thinking: input.thinking } : {}),
     modelSubscriptionId: input.modelSubscriptionId ?? null,
     name: input.name,
     organizationId: input.organizationId,
@@ -240,12 +323,14 @@ export const createAgentRecord = async (
     projectId: input.projectId,
     provider: input.provider,
     routingProfileId: input.routingProfileId,
+    ...(input.recruitKey ? { recruitKey: input.recruitKey } : {}),
+    ...(input.subAgentTemplate ? { subAgentTemplate: input.subAgentTemplate } : {}),
     role: input.role,
     runLimits: runLimitsWriteValue(input.runLimits),
     surfacePolicy: 'shared',
     systemPrompt: input.systemPrompt,
     systemManaged: false,
-    teamId: input.teamId,
+    teamId,
     todosEnabled: input.todosEnabled ?? false,
     voiceName: input.voiceName ?? null,
     speakingStyle: speakingStyleWriteValue(input.speakingStyle) ?? null,
@@ -260,8 +345,10 @@ export const createAgentRecord = async (
     await validateAgentCreateInput(prisma, input)
     const agent = await prisma.agent.create({
       data: createData(),
-      include: agentRecordInclude,
-    })
+      include: agentRecordInclude(input.organizationId),
+    }).catch(rejectAgentNameConflict)
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(prisma as Prisma.TransactionClient,
+      agent.id, input.skillPolicy)
     return mapAgentRecord(agent)
   }
 
@@ -278,20 +365,21 @@ export const createAgentRecord = async (
       data: createData(),
       select: { id: true },
     })
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(tx, agent.id, input.skillPolicy)
     const homeChannelId = await ensurePrivateAgentHome(tx, {
       agentId: agent.id,
       label: input.name,
       organizationId: input.organizationId,
       ownerUserId,
-      teamId: input.teamId,
+      teamId,
     })
     const record = await tx.agent.findUniqueOrThrow({
       where: { id: agent.id },
-      include: agentRecordInclude,
+      include: agentRecordInclude(input.organizationId),
     })
     return mapAgentRecord({ ...record, homeChannelId })
   }
   return '$transaction' in prisma
-    ? prisma.$transaction(createPrivate)
-    : createPrivate(prisma)
+    ? prisma.$transaction(createPrivate).catch(rejectAgentNameConflict)
+    : createPrivate(prisma).catch(rejectAgentNameConflict)
 }

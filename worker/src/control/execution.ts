@@ -4,18 +4,15 @@ import { loadProvisioningContext, loadTerminationContext } from './execution/cla
 import { cleanupProvisionedInstance } from './execution/environment-cleanup.js'
 import { acknowledgeLease } from './execution/leases.js'
 import {
-  buildUnverifiedTerminationMessage,
   markProvisionFailure,
   persistDerivedProviderInstanceRef,
   persistProvisionSuccess,
   persistTermination,
 } from './execution/persistence.js'
 import { provisionProviderInstance, terminateProviderInstance } from './execution/providers.js'
-import { asObject } from './execution/stored-json.js'
 import {
-  buildWorkflowInstanceOutput,
   loadWorkflowInstanceState,
-  maybeContinueWorkflowForInstance,
+  reconcileAllocatedWorkflowStep,
 } from './execution/workflow-continuation.js'
 
 export { buildGcloudRunJobArgs } from './execution/gcloud-provider.js'
@@ -40,21 +37,7 @@ export const allocateExecutionEnvironmentInstance = async (
     input.runnerLabelPrefix ?? `${process.env.HOSTNAME ?? 'local-worker'}`,
   )
   if (!context) {
-    const terminalInstance = await loadWorkflowInstanceState(prisma, input.instanceId)
-    if (terminalInstance?.status === 'failed') {
-      await maybeContinueWorkflowForInstance(prisma, {
-        instance: terminalInstance,
-        output: buildWorkflowInstanceOutput({
-          errorMessage: terminalInstance.errorMessage,
-          instanceId: terminalInstance.id,
-          metadata: terminalInstance.metadata,
-          providerInstanceRef: terminalInstance.providerInstanceRef,
-          status: terminalInstance.status,
-        }),
-        success: false,
-        summary: terminalInstance.errorMessage ?? 'Execution environment allocation failed.',
-      })
-    }
+    await reconcileAllocatedWorkflowStep(prisma, input.instanceId)
     return false
   }
 
@@ -78,54 +61,23 @@ export const allocateExecutionEnvironmentInstance = async (
     const persisted = await persistProvisionSuccess(prisma, context, provisioned)
 
     if (!persisted) {
-      await cleanupProvisionedInstance(context, provisioned, {
-        commandRunner: input.commandRunner,
-      })
       const terminalInstance = await loadWorkflowInstanceState(prisma, context.instance.id)
-      if (terminalInstance && ['failed', 'terminated'].includes(terminalInstance.status)) {
-        await maybeContinueWorkflowForInstance(prisma, {
-          instance: terminalInstance,
-          output: buildWorkflowInstanceOutput({
-            errorMessage: terminalInstance.errorMessage,
-            instanceId: terminalInstance.id,
-            metadata: terminalInstance.metadata,
-            providerInstanceRef: terminalInstance.providerInstanceRef,
-            status: terminalInstance.status,
-          }),
-          success: false,
-          summary:
-            terminalInstance.errorMessage
-            ?? (terminalInstance.status === 'terminated'
-              ? 'Execution environment terminated before activation completed.'
-              : 'Execution environment activation did not complete.'),
-        })
+      // A replacement can adopt the same provider resource. A nonterminal row
+      // may still be adopting it; only compensate once the instance is retired.
+      if (!terminalInstance || ['failed', 'terminated'].includes(terminalInstance.status)
+        || (terminalInstance.status === 'ready' && terminalInstance.providerInstanceRef !== provisioned.providerInstanceRef)) {
+        await cleanupProvisionedInstance(context, provisioned, { commandRunner: input.commandRunner })
       }
+      if (terminalInstance?.workflowStepRunId) await reconcileAllocatedWorkflowStep(prisma, input.instanceId)
       return false
     }
-
-    await maybeContinueWorkflowForInstance(prisma, {
-      instance: context.instance,
-      output: buildWorkflowInstanceOutput({
-        instanceId: context.instance.id,
-        metadata: {
-          runnerId: context.runnerId,
-          ...(provisioned.metadata ?? {}),
-        },
-        providerInstanceRef: provisioned.providerInstanceRef,
-        status: provisioned.status,
-      }),
-      success: true,
-      summary:
-        provisioned.status === 'terminated'
-          ? 'Execution environment completed and terminated.'
-          : 'Execution environment is ready.',
-    })
-
-    return true
   } catch (error) {
     await markProvisionFailure(prisma, context, error)
     return false
   }
+
+  if (context.instance.workflowStepRunId) await reconcileAllocatedWorkflowStep(prisma, input.instanceId)
+  return true
 }
 
 export const terminateExecutionEnvironmentInstance = async (
@@ -138,46 +90,13 @@ export const terminateExecutionEnvironmentInstance = async (
     return false
   }
   if (context.instance.status === 'terminated') {
-    await maybeContinueWorkflowForInstance(prisma, {
-      instance: context.instance,
-      output: buildWorkflowInstanceOutput({
-        instanceId: context.instance.id,
-        metadata: context.instance.metadata,
-        providerInstanceRef: context.instance.providerInstanceRef,
-        status: context.instance.status,
-      }),
-      success: false,
-      summary: 'Execution environment was terminated.',
-    })
+    if (context.instance.workflowStepRunId) await reconcileAllocatedWorkflowStep(prisma, instanceId)
     return true
   }
 
   const termination = await terminateProviderInstance(context, dependencies)
   await persistTermination(prisma, context, termination)
 
-  // A workflow step waiting on this environment is told what the row says, not
-  // what was asked for: an `unverified` terminate leaves the instance `failed`
-  // with the container still possibly running, and a step told `terminated`
-  // would be the same lie one layer up.
-  const verified = termination.outcome === 'terminated'
-  const unverifiedMessage = verified ? null : buildUnverifiedTerminationMessage(context)
-
-  await maybeContinueWorkflowForInstance(prisma, {
-    instance: context.instance,
-    output: buildWorkflowInstanceOutput({
-      errorMessage: unverifiedMessage,
-      instanceId: context.instance.id,
-      metadata: {
-        ...asObject(context.instance.metadata),
-        terminationRequestedAt: null,
-        ...termination.metadata,
-      },
-      providerInstanceRef: context.instance.providerInstanceRef,
-      status: verified ? 'terminated' : 'failed',
-    }),
-    success: false,
-    summary: unverifiedMessage ?? 'Execution environment was terminated.',
-  })
-
-  return verified
+  if (context.instance.workflowStepRunId) await reconcileAllocatedWorkflowStep(prisma, instanceId)
+  return termination.outcome === 'terminated'
 }

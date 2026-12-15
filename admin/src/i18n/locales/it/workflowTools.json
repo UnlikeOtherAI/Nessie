@@ -78,6 +78,11 @@
     "denied": "negato"
   },
   "review": {
+    "selectedHeading_one": "Esamina {{count}} strumento selezionato",
+    "selectedHeading_other": "Esamina {{count}} strumenti selezionati",
+    "selectedHeading_few": "Esamina {{count}} strumenti selezionati",
+    "selectedTitle": "Esamina gli strumenti selezionati",
+    "disableHelp": "Disattiva: nessun agente può usare questi strumenti.",
     "title": "Revisione",
     "pending": "In attesa di revisione: gli agenti non possono usare questo strumento finché non viene approvato.",
     "approved": "Approvato. Gli agenti autorizzati qui sotto possono usare questo strumento.",
@@ -85,7 +90,7 @@
     "approve": "Approva",
     "disable": "Disattiva",
     "error": "Impossibile aggiornare questo strumento. Riprova.",
-    "selectedCount": "{{selected}} di {{total}} selezionati",
+    "selectedCount": "{{selected}} di {{total}} strumenti selezionabili selezionati",
     "availableCount_one": "{{count}} strumento del connettore da rivedere",
     "availableCount_other": "{{count}} strumenti del connettore da rivedere",
     "clear": "Cancella selezione",
@@ -93,7 +98,7 @@
     "applying": "Applicazione…",
     "approveSelected": "Approva selezionati",
     "disableSelected": "Disattiva selezionati",
-    "help": "L’approvazione consente agli agenti autorizzati di usare uno strumento. Controlla prima cosa fa ciascuno: un connettore può esporre azioni distruttive insieme a quelle di sola lettura.",
+    "help": "Approva: gli agenti autorizzati possono usare questi strumenti. Controlla prima cosa fa ciascuno strumento; alcuni possono modificare o eliminare dati.",
     "batchError": "Impossibile aggiornare questi strumenti. Riprova.",
     "availableCount": "{{count}} strumento del connettore da rivedere",
     "availableCount_few": "{{count}} strumenti del connettore da rivedere"
@@ -114,14 +119,14 @@
     "source": {
       "builtin": "Integrato",
       "custom": "Su misura",
-      "executor": "Executor",
+      "executor": "Computer",
       "mcp": "MCP",
       "session": "Sessione"
     }
   },
   "transport": {
     "direct": "Diretto",
-    "executor": "Esecutore",
+    "executor": "Computer",
     "mcp": "MCP",
     "http": "HTTP",
     "stdio": "stdio",

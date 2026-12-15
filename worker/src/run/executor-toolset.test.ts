@@ -87,10 +87,8 @@ test('the bounded backend exposes only an exact session-bound browser bundle and
   })
 
   assert.deepEqual(toolset.descriptors.map((descriptor) => descriptor.toolName), [
-    'executor_browser_act',
-    'executor_browser_observe',
-    'executor_browser_open',
     'executor_sandbox_stop',
+    'executor_browser_control',
   ])
 })
 

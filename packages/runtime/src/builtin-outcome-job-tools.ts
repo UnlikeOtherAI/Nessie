@@ -53,11 +53,12 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'outcome_job_propose', category: 'agents', label: 'Propose Job Team',
-    summary: 'Present one concrete team, scope and budget for approval.',
+    summary: 'Present one concrete team and scope for approval.',
     description: 'Save a concrete setup revision and present its approval card in the originating conversation. '
       + 'Include roles, actual profile ids where selected, allowed actions and resources, destination and audience, '
-      + 'deliverables, cost estimate with source/date/units, and enforceable budget. Do not create agents or grant '
-      + 'resources before approval. An accepted setup is reused for ordinary assignments without another team approval.',
+      + 'deliverables, and a cost estimate with source/date/units. A suggested effort is optional advice and never '
+      + 'stops the job. Do not create agents or grant resources before approval. An accepted setup is reused for '
+      + 'ordinary assignments without another team approval.',
     safe: false,
     parameters: { type: 'object', properties: {
       jobId,
@@ -74,7 +75,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         maxCostCents: { type: 'integer', minimum: 0 },
         maxTokens: { type: 'integer', minimum: 1 },
         maxToolCalls: { type: 'integer', minimum: 1 },
-      }, required: ['currency'], description: 'At least one explicit monetary, token or tool-call limit.' },
+      }, required: ['currency'], description: 'Optional suggested effort in money, tokens or tool calls. Advice only.' },
       estimate: { type: 'object', properties: {
         amountCents: { type: 'integer', minimum: 0 }, currency: { type: 'string' },
         unit: { type: 'string' }, source: { type: 'string' }, asOf: { type: 'string', format: 'date-time' },
@@ -93,7 +94,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       deliverables: { type: 'array', items: { type: 'string' } },
       diagram: { type: 'object', description: 'Optional inert proposed operating diagram with nodes, edges, '
         + 'readiness and evidence. Use the card diagram vocabulary; this grants no authority.' },
-    }, required: ['jobId', 'scope', 'budget', 'proposedAgents', 'members', 'deliverables'] },
+    }, required: ['jobId', 'scope', 'proposedAgents', 'members', 'deliverables'] },
   },
   {
     id: 'outcome_job_present', category: 'agents', label: 'Present Job Setup',
@@ -140,7 +141,8 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       operation: { type: 'string', description: 'The exact action to retry after access is verified.' },
       resourceKind: { type: 'string', enum: ['connector_tool', 'executor', 'browser'] },
       resourceId: { type: 'string', format: 'uuid',
-        description: 'MCP instance, executor or browser grant id, according to resourceKind.' },
+        description: 'MCP instance or executor id, or for browser the browser session id '
+          + 'browser_login_request reported, according to resourceKind.' },
       toolId: { type: 'string', format: 'uuid',
         description: 'ToolRegistryEntry id required for connector_tool.' },
       grantOperationKey: { type: 'string',

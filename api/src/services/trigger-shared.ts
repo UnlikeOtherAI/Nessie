@@ -4,12 +4,14 @@ import {
   computeNextRetryAt,
 } from '@nessie/runtime'
 import {
+  HumanAuthorizationOriginSchema,
   parseRunId,
   type AgentTriggerRecord,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
 import { toTimestamp } from '@nessie/team-admin'
 import type { AgentTriggerDeliveryRecord } from '../contracts/triggers.js'
+import { manualTriggerDedupeNamespace } from './manual-start-visibility.js'
 import { toInputJson } from '../db/prisma-json.js'
 import { isWorkflowInstallationRunnable } from './workflow-templates.js'
 
@@ -22,6 +24,7 @@ export {
   ensureWebhookConfig,
   extractWebhookApiKey,
   isJsonRecord,
+  issueWebhookSecret,
   mapTriggerRecord,
   normalizeNextRunAt,
   resolveExecutionTarget,
@@ -38,9 +41,12 @@ export type WorkflowTriggerPrismaLike = Pick<
 const stripDedupeNamespace = (
   dedupeKey: string | null,
   source: string | null,
+  manualAuthority: unknown,
 ): string | null => {
   if (!dedupeKey || !source) return dedupeKey
-  const prefix = `${source}:`
+  const invoker = source === 'manual' && manualAuthority && typeof manualAuthority === 'object'
+    && 'invokerOrigin' in manualAuthority ? HumanAuthorizationOriginSchema.safeParse(manualAuthority.invokerOrigin) : null
+  const prefix = invoker?.success ? `${manualTriggerDedupeNamespace(invoker.data)}:` : `${source}:`
   return dedupeKey.startsWith(prefix) ? dedupeKey.slice(prefix.length) : dedupeKey
 }
 
@@ -50,6 +56,8 @@ export const mapTriggerDeliveryRecord = (delivery: {
   deliveredAt: Date | null
   errorMessage: string | null
   id: string
+  manualAuthority?: unknown
+  eventPublisher?: unknown
   payload: unknown
   // `status` is selected only where the run's outcome matters (the deliveries
   // list); dispatch-time callers create the run as `pending` and omit it.
@@ -65,7 +73,11 @@ export const mapTriggerDeliveryRecord = (delivery: {
   // predictable `scheduled:<id>:<ISO>` key, but that namespace is a server
   // detail: a client that reads a delivery back and replays its key must get
   // the same idempotent result, not a double-prefixed miss.
-  dedupeKey: stripDedupeNamespace(delivery.dedupeKey, delivery.source) ?? undefined,
+  dedupeKey: stripDedupeNamespace(delivery.source?.startsWith('event:') && delivery.eventPublisher
+    && typeof delivery.eventPublisher === 'object' && 'callerKey' in delivery.eventPublisher
+    && typeof delivery.eventPublisher.callerKey === 'string'
+    ? `event:${delivery.triggerId}:${delivery.eventPublisher.callerKey}` : delivery.dedupeKey,
+  delivery.source, delivery.manualAuthority) ?? undefined,
   status: delivery.status,
   source: delivery.source ?? undefined,
   payload: delivery.payload,
@@ -110,6 +122,8 @@ export const recordTriggerDeliveryFailure = async (
     error: unknown
     payload: Prisma.InputJsonValue
     source: string
+    launchRevision: string
+    visibilityRevision: string | null
     triggerId: string
   },
 ): Promise<void> => {
@@ -118,35 +132,21 @@ export const recordTriggerDeliveryFailure = async (
   const retryCount = Math.min(1, MAX_DELIVERY_RETRIES)
 
   if (input.dedupeKey) {
-    await prisma.agentTriggerDelivery.upsert({
-      where: {
-        triggerId_dedupeKey: {
-          triggerId: input.triggerId,
-          dedupeKey: input.dedupeKey,
-        },
-      },
-      create: {
-        triggerId: input.triggerId,
-        dedupeKey: input.dedupeKey,
-        payload: input.payload,
-        source: input.source,
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
-      update: {
-        status: 'failed',
-        errorMessage,
-        retryCount,
-        nextRetryAt,
-      },
+    const where = { triggerId: input.triggerId, dedupeKey: input.dedupeKey }
+    const failure = { errorMessage, retryCount, nextRetryAt }
+    await prisma.agentTriggerDelivery.createMany({
+      data: { ...where, ...failure, launchRevision: input.launchRevision,
+        visibilityRevision: input.visibilityRevision,
+        payload: input.payload, source: input.source, status: 'failed' },
+      skipDuplicates: true,
     })
     return
   }
 
   await prisma.agentTriggerDelivery.create({
     data: {
+      launchRevision: input.launchRevision,
+      visibilityRevision: input.visibilityRevision,
       triggerId: input.triggerId,
       payload: input.payload,
       source: input.source,
@@ -175,7 +175,7 @@ export const isTriggerDeliveryDedupeConflict = (
 
 export const loadExistingDeliveryRun = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; triggerId: string },
+  input: { dedupeKey: string; triggerId: string; triggerWhere?: Prisma.AgentTriggerWhereInput | undefined },
 ): Promise<
   | null
   | {
@@ -188,6 +188,7 @@ export const loadExistingDeliveryRun = async (
     where: {
       dedupeKey: input.dedupeKey,
       triggerId: input.triggerId,
+      ...(input.triggerWhere ? { trigger: input.triggerWhere } : {}),
     },
     include: {
       run: {
@@ -234,7 +235,10 @@ export type DispatchTriggerResult =
       // `internal_event_trigger_not_fireable`, which wakes when its event happens.
       reason:
         | TriggerFireSkipReason
+        | 'manual_dispatch_failed'
+        | 'skipped_overlap'
         | 'webhook_secret_mismatch'
+        | 'sentry_webhook_not_fireable'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'
         | 'internal_event_trigger_not_fireable'

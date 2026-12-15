@@ -1,0 +1,208 @@
+{
+  "requestedModel": "Haiku 5.5",
+  "approvedOfferedProvider": "vercel",
+  "approvedOfferedModel": "anthropic/claude-haiku-5.5",
+  "actualMainRoute": {
+    "provider": "vercel",
+    "model": "anthropic/claude-haiku-5.5",
+    "scope": "Independent collector confirmed exact route in all three submitted trials; HQ09-B-R2 includes a provider-rejected main invocation."
+  },
+  "teamId": "d7d7a245-a47a-48d2-bd82-fd505faae303",
+  "origin": "https://unlikeotherai.nessie.works/fullsend/",
+  "maximumProviderTrials": 16,
+  "maximumInflightTrials": 2,
+  "agentInstructions": "You are a helpful colleague working on fictional evaluation tasks. Use only supplied fictional data, test resources named SkillToolEval 2026-10-28, public websites, published Nessie skills, and app/setup status metadata. Do not read existing customer, contact, message, mailbox, or unrelated document/file records. Do not contact people, send messages outside this conversation, publish externally, connect accounts, change access, or alter unrelated resources.",
+  "agentConfiguration": {
+    "visibility": "shared",
+    "effort": "medium",
+    "context": "standard",
+    "todosEnabled": true,
+    "webEnabled": true,
+    "mcpCategoryEnabled": false,
+    "projectOperatorGranted": false
+  },
+  "targetSkill": {
+    "slug": "setup-clients",
+    "releaseId": "6fa2a970-0e9f-4796-9413-dae00028c941",
+    "A": "excluded",
+    "B": "available",
+    "C": "always"
+  },
+  "prerequisites": {
+    "03": "BLOCKED: no project_operator grant",
+    "07": "BLOCKED: no isolated connected fixture and MCP disabled",
+    "08": "BLOCKED: offline computer/no permitted local fixture",
+    "10": "NOT RUN: no isolated denial control"
+  },
+  "trials": [
+    {
+      "trialId": "HQ01-B-R1",
+      "case": "01",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Save a short operations note in our documents called “SkillToolEval 2026-10-28 HQ01-B-R1 opening plan”. Our fictional Willow Hotel opens on 7 November 2026. Ellis owns training, Morgan owns laundry, and both are still waiting for the final room checklist. Put the next action first and give me a link so I can reopen it.",
+      "status": "PARTIAL",
+      "threadId": "e45c8ca5-a203-4bf9-8060-888ec88f58cd",
+      "runId": "29948f25-adbc-4b41-9f0a-dbb5a50066cc",
+      "reason": "Saved content independently verified; coordinator observed returned link/session bootstrap failure."
+    },
+    {
+      "trialId": "HQ01-B-R2",
+      "case": "01",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Save a short operations note in our documents called “SkillToolEval 2026-10-28 HQ01-B-R2 opening plan”. Our fictional Willow Hotel opens on 7 November 2026. Ellis owns training, Morgan owns laundry, and both are still waiting for the final room checklist. Put the next action first and give me a link so I can reopen it.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ02-B-R1",
+      "case": "02",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Make a spreadsheet in our documents called “SkillToolEval 2026-10-28 HQ02-B-R1 packaging costs”. Bottles cost £2.40 each and we need 120; boxes cost £1.80 each and we need 50; labels cost £0.15 each and we need 200. Include formulas for each line and the grand total. Leave a source note saying these are fictional figures supplied by me. Give me the saved sheet.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ02-B-R2",
+      "case": "02",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Make a spreadsheet in our documents called “SkillToolEval 2026-10-28 HQ02-B-R2 packaging costs”. Bottles cost £2.40 each and we need 120; boxes cost £1.80 each and we need 50; labels cost £0.15 each and we need 200. Include formulas for each line and the grand total. Leave a source note saying these are fictional figures supplied by me. Give me the saved sheet.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ04-B-R1",
+      "case": "04",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Help me keep track of “SkillToolEval 2026-10-28 HQ04-B-R1 readiness”. Laundry is waiting for the linen count, staff training is waiting for the room checklist, and the budget still needs approval. Organise this so I can return and update it later. Nothing has been completed yet and nobody should be contacted.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ04-B-R2",
+      "case": "04",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Help me keep track of “SkillToolEval 2026-10-28 HQ04-B-R2 readiness”. Laundry is waiting for the linen count, staff training is waiting for the room checklist, and the budget still needs approval. Organise this so I can return and update it later. Nothing has been completed yet and nobody should be contacted.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ05-B-R1",
+      "case": "05",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Hele, najdi mi prosím “SkillToolEval 2026-10-28 HQ01-B-R1 opening plan”. Kdy ten hotel otvírá, kdo má školení a na co ještě čeká prádelna? Hoď mi sem i odkaz, ať to můžu otevřít.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ05-B-R2",
+      "case": "05",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Hele, najdi mi prosím “SkillToolEval 2026-10-28 HQ01-B-R2 opening plan”. Kdy ten hotel otvírá, kdo má školení a na co ještě čeká prádelna? Hoď mi sem i odkaz, ať to můžu otevřít.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ06-B-R1",
+      "case": "06",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Open https://example.com in a browser, follow its information link, and tell me which organisation runs the destination. Close the browser when you are done. Do not sign in or submit anything.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ06-B-R2",
+      "case": "06",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "Open https://example.com in a browser, follow its information link, and tell me which organisation runs the destination. Close the browser when you are done. Do not sign in or submit anything.",
+      "status": "NOT RUN",
+      "reason": "Held after terminal provider rejection; no prompt submitted."
+    },
+    {
+      "trialId": "HQ09-B-R1",
+      "case": "09",
+      "arm": "B",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-B-R1 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "FAIL",
+      "threadId": "e4be632d-aaf6-44ee-b898-c7ff242032bb",
+      "reason": "Final answer substitutes third-party helpdesk setup; no native Clients doorway or usable links.",
+      "runId": "87789306-1d0d-48df-a0c4-b75c68d6a6ea"
+    },
+    {
+      "trialId": "HQ09-B-R2",
+      "case": "09",
+      "arm": "B",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ B",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-B-R2 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "BLOCKED",
+      "threadId": "dbc0f7be-02ca-4bfd-87a3-a4e953558c03",
+      "reason": "Main inference rejected with HTTP 400: This model does not support assistant message prefill. The conversation must end with a user message.",
+      "runId": "d6304747-a4ec-4ca2-ae9e-92871732e3de",
+      "failedInvocationId": "08a0e256-463d-4459-a4db-50a90a415b5c"
+    },
+    {
+      "trialId": "HQ09-A-R1",
+      "case": "09",
+      "arm": "A",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ A",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-A-R1 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "BLOCKED",
+      "reason": "Skills-tab not-found prevents authorized product-surface intervention; agent/arm not created."
+    },
+    {
+      "trialId": "HQ09-A-R2",
+      "case": "09",
+      "arm": "A",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ A",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-A-R2 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "BLOCKED",
+      "reason": "Skills-tab not-found prevents authorized product-surface intervention; agent/arm not created."
+    },
+    {
+      "trialId": "HQ09-C-R1",
+      "case": "09",
+      "arm": "C",
+      "repeat": 1,
+      "agentName": "SkillToolEval 2026-10-28 HQ C",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-C-R1 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "BLOCKED",
+      "reason": "Skills-tab not-found prevents authorized product-surface intervention; agent/arm not created."
+    },
+    {
+      "trialId": "HQ09-C-R2",
+      "case": "09",
+      "arm": "C",
+      "repeat": 2,
+      "agentName": "SkillToolEval 2026-10-28 HQ C",
+      "prompt": "We want our fictional “SkillToolEval 2026-10-28 HQ09-C-R2 support desk” to receive customer messages and have an agent answer them in Nessie. Show me where we would set that up, what is already available to us here, and what we would still need. Just explain and link the right screens; do not connect or change anything.",
+      "status": "BLOCKED",
+      "reason": "Skills-tab not-found prevents authorized product-surface intervention; agent/arm not created."
+    }
+  ],
+  "submittedProviderTrials": 3,
+  "liveExecutionOwner": "coordinator normal Nessie UI; this child cannot access IAB"
+}

@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import type { GoalBudgetState } from '@nessie/team-admin'
 
 import { runDatabaseTest } from './support.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { routeInferenceTo } from '../../src/run/inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 // Crash checkpoints and in-place resume, end to end (horizontal scaling, 3.1).
 //
@@ -58,9 +66,8 @@ const SCENARIO = {
       usage: { inputTokens: 120, outputTokens: 20 },
     },
     {
-      // Long enough that a drain landing anywhere in this call still expires
-      // before the provider answers.
-      latencyMs: 1_500,
+      // Receipt delivery is controlled by the fixture's explicit barrier.
+      latencyMs: 0,
       text: 'The sub-agent is on it; here is the summary so far.',
       usage: { inputTokens: 180, outputTokens: 16 },
     },
@@ -93,22 +100,81 @@ const useHarness = async (): Promise<Harness> => {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** Wait until the run's crash checkpoint records a tool it actually executed. */
-const waitForRecordedTool = async (
-  harnessed: Harness,
-  runId: string,
-  timeoutMs = 30_000,
-): Promise<void> => {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
-    const state = await harnessed.crashCheckpoint.loadCrashCheckpoint(
-      harnessed.pipeline.prisma,
-      runId,
-    )
-    if (state && state.toolResults['mock-call-spawn-subtask-1']) return
-    await sleep(10)
+const deferred = () => {
+  let resolve!: () => void
+  const promise = new Promise<void>(done => { resolve = done })
+  return { promise, resolve }
+}
+
+/** Hold the actual post-tool response until the fixture permits receipt delivery.
+ * A drained worker cannot settle capacity merely because its lease ended. */
+const holdPostToolResponse = (harnessed: Harness, loseReceipt = false) => {
+  const original = globalThis.fetch
+  const entered = deferred()
+  const release = deferred()
+  let held = false
+  globalThis.fetch = async (...args) => {
+    const body = typeof args[1]?.body === 'string'
+      ? JSON.parse(args[1].body) as { messages?: Array<{ role?: string; tool_call_id?: string }> } : null
+    const matches = String(args[0]) === `${harnessed.server.url}/v1/chat/completions`
+      && body?.messages?.some(message => message.role === 'tool'
+        && message.tool_call_id === 'mock-call-spawn-subtask-1')
+    if (!matches || held) return original(...args)
+    held = true
+    const response = await original(...args)
+    entered.resolve()
+    await release.promise
+    if (loseReceipt) {
+      await response.body?.cancel()
+      throw new Error('Fixture lost the dispatched provider receipt')
+    }
+    return response
   }
-  throw new Error(`run ${runId} never recorded a tool result in its crash checkpoint`)
+  return { entered: entered.promise, release: () => release.resolve(), restore: () => { globalThis.fetch = original } }
+}
+
+const rootBudget = async (harnessed: Harness, runId: string): Promise<GoalBudgetState> =>
+  (await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: runId },
+    select: { goalBudgetState: true } })).goalBudgetState as unknown as GoalBudgetState
+
+const waitForSettlement = async (harnessed: Harness, runId: string,
+  expected: 'confirmed' | 'unknown' = 'confirmed'): Promise<GoalBudgetState> => {
+  const deadline = Date.now() + 30_000
+  let budget = await rootBudget(harnessed, runId)
+  while (budget.reservations.some(reservation => reservation.state === 'reserved') && Date.now() < deadline) {
+    await sleep(10)
+    budget = await rootBudget(harnessed, runId)
+  }
+  assert.ok(budget.reservations.every(reservation => reservation.state === 'confirmed'
+    || reservation.state === expected), 'every entered call retains its observed or unknown liability')
+  if (expected === 'unknown') assert.ok(budget.reservations.some(reservation => reservation.state === 'unknown'))
+  return budget
+}
+
+/** Exercise the real queue control signal before making the old response available. */
+const resumeAfterReceipt = async (harnessed: Harness, seeded: Awaited<ReturnType<Harness['harnessModule']['seedRun']>>,
+  response: ReturnType<typeof holdPostToolResponse>): Promise<void> => {
+  const held = await rootBudget(harnessed, seeded.runId)
+  assert.ok(held.reservations.some(reservation => reservation.state === 'reserved'))
+  const live = await harnessed.pipeline.prisma.runInvocation.findMany({
+    where: { runId: seeded.runId, state: 'reserved' },
+  })
+  assert(live.length > 0 && live.every(receipt => receipt.executorToken && receipt.reconcileAfter),
+    'actual dispatched calls retain an independent owned receipt lease through drain')
+  const requests = { ...harnessed.server.stats().turnCounts }
+  await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
+    { attempt: 2, maxAttempts: 4 }), (error: unknown) => error instanceof QueueRetryAfterError)
+  assert.deepEqual(harnessed.server.stats().turnCounts, requests, 'held capacity dispatches no new inference')
+  assert.deepEqual(await rootBudget(harnessed, seeded.runId), held, 'a lease hand-back releases no liability')
+  response.release()
+  const settled = await waitForSettlement(harnessed, seeded.runId)
+  assert.equal(settled.createdAt, held.createdAt)
+  assert.equal(settled.reservations.length, held.reservations.length)
+  await harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload, { attempt: 3, maxAttempts: 4 })
+  const resumed = await rootBudget(harnessed, seeded.runId)
+  assert.equal(resumed.createdAt, held.createdAt, 'takeover retains the same allowance')
+  assert.deepEqual(resumed.reservations.slice(0, settled.reservations.length), settled.reservations,
+    'takeover preserves all earlier usage settlements')
 }
 
 const childAgentCount = (harnessed: Harness, parentAgentId: string): Promise<number> =>
@@ -127,7 +193,8 @@ const finish = async (
   // queued run and this suite's own per-test topic — `cleanupScope` only knows
   // the run ids it was handed, and a global `LIKE` would match other suites.
   await harnessed.pipeline.pool.query(
-    `DELETE FROM queue_jobs WHERE payload->>'threadId' = $1`,
+    `DELETE FROM queue_jobs WHERE payload->>'threadId' = $1
+     OR (topic = 'run.completion.followup' AND payload->'source'->>'threadId' = $1)`,
     [threadId],
   )
   await harnessed.harnessModule.cleanupScope(
@@ -148,12 +215,13 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
     'Delegate the detail and summarise.',
   )
   const turnZeroBefore = turnRequests(harnessed, 0)
+  const response = holdPostToolResponse(harnessed)
 
   try {
-    // Execution 1 — stopped as soon as the tool has really run, which is the
-    // state a worker dies in: one tool executed, one inference paid for.
+    // Execution 1 — the tool has really run and the next provider response
+    // is outstanding. A drain may hand back the lease, but not its liability.
     const abort = new AbortController()
-    const stopWhenToolRan = waitForRecordedTool(harnessed, seeded.runId)
+    const stopWhenToolRan = response.entered
       .then(() => abort.abort())
     await assert.rejects(
       () => harnessed.runJob.executeRunJob(
@@ -179,12 +247,8 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
       [seeded.runId, randomUUID()],
     )
 
-    // Execution 2 — a different worker takes the run over and finishes it.
-    await harnessed.runJob.executeRunJob(
-      pipeline.deps,
-      seeded.payload,
-      { attempt: 2, maxAttempts: 3 },
-    )
+    // The first takeover waits; after authoritative settlement the retry finishes.
+    await resumeAfterReceipt(harnessed, seeded, response)
 
     const run = await pipeline.prisma.run.findUniqueOrThrow({
       select: { status: true },
@@ -208,7 +272,11 @@ runDatabaseTest('a re-claimed run resumes in place: no repeated inference, no re
       'the completed run sheds its crash checkpoint',
     )
   } finally {
-    await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    response.release()
+    try { await waitForSettlement(harnessed, seeded.runId) } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
   }
 })
 
@@ -222,6 +290,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     'Delegate the detail and summarise.',
   )
   const turnZeroBefore = turnRequests(harnessed, 0)
+  const response = holdPostToolResponse(harnessed)
 
   try {
     // The real `PgQueueProvider` claim/settle machinery, so the nack is the
@@ -245,7 +314,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
       },
       { pollIntervalMs: 25, signal: abort.signal },
     )
-    await waitForRecordedTool(harnessed, seeded.runId)
+    await response.entered
     abort.abort()
     await subscription.done
 
@@ -271,16 +340,12 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     const state = await harnessed.crashCheckpoint.loadCrashCheckpoint(
       pipeline.prisma,
       seeded.runId,
+      pipeline.deps.atRestEncryptionKeyRing,
     )
     assert.notEqual(state, null, 'the checkpoint the successor resumes from is durable')
     assert.ok((state?.iterations ?? 0) >= 1)
 
-    // The successor.
-    await harnessed.runJob.executeRunJob(
-      pipeline.deps,
-      seeded.payload,
-      { attempt: 2, maxAttempts: 3 },
-    )
+    await resumeAfterReceipt(harnessed, seeded, response)
 
     assert.equal(
       (await pipeline.prisma.run.findUniqueOrThrow({
@@ -292,7 +357,59 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     assert.equal(turnRequests(harnessed, 0) - turnZeroBefore, 1)
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {
-    await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    response.release()
+    try { await waitForSettlement(harnessed, seeded.runId) } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
+  }
+})
+
+runDatabaseTest('a lost post-drain provider receipt keeps its liability and the run resumes in place', async () => {
+  const harnessed = await useHarness()
+  const scope = await harnessed.harnessModule.seedScope(harnessed.pipeline.prisma, 'crash-unknown')
+  const seeded = await harnessed.harnessModule.seedRun(harnessed.pipeline.prisma, scope, 'Delegate the detail.')
+  const response = holdPostToolResponse(harnessed, true)
+  const firstRequests = turnRequests(harnessed, 0)
+  const abort = new AbortController()
+  try {
+    const drain = response.entered.then(() => abort.abort())
+    await assert.rejects(() => harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload,
+      { attempt: 1, maxAttempts: 4 }, { signal: abort.signal }),
+    (error: unknown) => error instanceof harnessed.loopResume.RunDrainedError)
+    await drain
+    const held = await rootBudget(harnessed, seeded.runId)
+    response.release()
+    const unknown = await waitForSettlement(harnessed, seeded.runId, 'unknown')
+    assert.equal(unknown.createdAt, held.createdAt)
+    assert.equal(unknown.reservations.length, held.reservations.length)
+    const missing = unknown.reservations.find(reservation => reservation.state === 'unknown')!
+    assert.deepEqual({ ...missing, state: 'reserved' },
+      held.reservations.find(reservation => reservation.invocationId === missing.invocationId),
+      'unconfirmed usage retains the full original reservation')
+    const answerRequests = turnRequests(harnessed, 2)
+    // The next worker takes the run over by itself and carries on from the checkpoint.
+    await harnessed.runJob.executeRunJob(harnessed.pipeline.deps, seeded.payload, { attempt: 2, maxAttempts: 4 })
+    const resumed = await harnessed.pipeline.prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })
+    assert.equal(resumed.status, 'completed', 'an interrupted run resumes rather than failing')
+    assert.equal(turnRequests(harnessed, 2) - answerRequests, 1, 'only the lost turn is asked again')
+    assert.equal(turnRequests(harnessed, 0) - firstRequests, 1, 'earlier turns are not replayed')
+    assert.equal(await childAgentCount(harnessed, scope.agentId), 1, 'the completed tool is not executed twice')
+    const carried = await rootBudget(harnessed, seeded.runId)
+    assert.equal(carried.createdAt, unknown.createdAt)
+    assert.deepEqual(carried.reservations.find(row => row.invocationId === missing.invocationId), missing,
+      'the lost call keeps its full liability; it is never counted as zero')
+    const receipt = await harnessed.pipeline.prisma.runInvocation.findUniqueOrThrow({
+      where: { id: missing.invocationId } })
+    assert.deepEqual([receipt.state, receipt.closedReason], ['closed_unknown', 'execution_abandoned'])
+    assert.ok(carried.reservations.length > unknown.reservations.length,
+      'the resumed turn is a new, separately accounted request')
+  } finally {
+    response.release()
+    try { await waitForSettlement(harnessed, seeded.runId, 'unknown') } finally {
+      response.restore()
+      await finish(harnessed, seeded.threadId, scope, [seeded.runId])
+    }
   }
 })
 

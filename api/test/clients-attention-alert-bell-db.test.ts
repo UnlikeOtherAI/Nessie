@@ -141,7 +141,23 @@ runDatabaseTest('a page of Clients alerts is read without a query per row', asyn
     const { organizationId, memberId } = fixture
     const counted = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
     let queries = 0
-    counted.$on('query', () => { queries += 1 })
+    const barrierSql = 'SELECT 1 /* clients_alert_query_barrier */'
+    let barrierDone: (() => void) | undefined
+    counted.$on('query', (event) => {
+      if (event.query === barrierSql) barrierDone?.()
+      else queries += 1
+    })
+    const readMeasured = async () => {
+      queries = 0
+      const page = await listUserAlerts(counted, { organizationId, userId: memberId })
+      // Results can overtake their query logs. The marker's own log event
+      // drains the ordered event stream before this measurement is captured.
+      const drained = new Promise<void>((resolve) => { barrierDone = resolve })
+      await counted.$queryRawUnsafe(barrierSql)
+      await drained
+      barrierDone = undefined
+      return { page, count: queries }
+    }
     try {
       const agent = await fixture.prisma.agent.create({ data: { organizationId, name: 'Jūno' } })
       const addAlert = async (index: number) => {
@@ -151,20 +167,17 @@ runDatabaseTest('a page of Clients alerts is read without a query per row', asyn
         await conversationAlert(fixture, { conversationId: conversation.id, reason: 'agent_needs_help', agentId: agent.id })
       }
       await addAlert(1)
-      queries = 0
-      const one = await listUserAlerts(counted, { organizationId, userId: memberId })
-      const forOne = queries
+      const { page: one, count: forOne } = await readMeasured()
 
       for (let index = 2; index <= 6; index += 1) await addAlert(index)
-      queries = 0
-      const six = await listUserAlerts(counted, { organizationId, userId: memberId })
+      const { page: six, count: forSix } = await readMeasured()
       assert.equal(one.data.length, 1)
       assert.equal(six.data.length, 6)
       assert.deepEqual(
         six.data.map((record) => record.clientsAttention?.customerLabel).sort(),
         ['Zákazník č. 1', 'Zákazník č. 2', 'Zákazník č. 3', 'Zákazník č. 4', 'Zákazník č. 5', 'Zákazník č. 6'],
       )
-      assert.equal(queries, forOne, `one row took ${forOne} queries, six took ${queries}`)
+      assert.equal(forSix, forOne, `one row took ${forOne} queries, six took ${forSix}`)
     } finally {
       await counted.$disconnect()
     }

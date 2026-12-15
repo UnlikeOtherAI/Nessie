@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Interrupted dictation model downloads continue where they stopped",
+  "changes": [
+    "If the network drops, the app closes or the phone restarts during the local dictation model download, the download continues from the bytes already saved instead of starting again.",
+    "A download you started continues automatically when Nessie opens again, and on phones when you return to the app. Progress shows the saved amount straight away.",
+    "Finished files are still checked for their exact size and SHA-256 before use; a file that fails the check, or that the catalogue has since replaced, is downloaded again."
+  ]
+}

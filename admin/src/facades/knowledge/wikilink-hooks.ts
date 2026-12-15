@@ -1,25 +1,37 @@
-import { useQuery } from '@tanstack/react-query'
-import type { KnowledgeSearchHit } from '../search/hooks'
+import { useApiQuery } from '../shared/api-hooks'
 import { knowledgeKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
 const WIKILINK_SUGGESTION_LIMIT = 6
 
-// Keyword-search suggestions for the `[[` wikilink popup. ACL filtering
-// happens server-side (POST /api/knowledge-base/search), so the client never
-// needs to scope by space itself.
-export const useWikilinkSuggestions = (query: string, enabled: boolean) => {
-  const apiClient = useApiClient()
-  const trimmed = query.trim()
+interface KnowledgeSearchPassage {
+  content: string
+  startOffset: number
+  endOffset: number
+  score: number
+}
 
-  return useQuery<KnowledgeSearchHit[]>({
-    queryKey: knowledgeKeys.wikilinkSuggestions(trimmed),
-    queryFn: () =>
-      apiClient.post<KnowledgeSearchHit[]>('/api/knowledge-base/search', {
+export interface KnowledgeSearchHit {
+  page: {
+    id: string
+    spaceId: string
+    title: string
+    summary: string | null
+  }
+  snippet: string
+  passages?: KnowledgeSearchPassage[]
+  score?: number
+}
+
+export const useWikilinkSuggestions = (query: string, enabled: boolean) => {
+  const trimmed = query.trim()
+  return useApiQuery<KnowledgeSearchHit[]>({
+    enabled: enabled && trimmed.length > 0,
+    queryFn: (api) =>
+      api.post<KnowledgeSearchHit[]>('/api/v1/knowledge/search', {
         query: trimmed,
         mode: 'keyword',
         limit: WIKILINK_SUGGESTION_LIMIT,
       }),
-    enabled: enabled && trimmed.length > 0,
+    queryKey: knowledgeKeys.wikilinkSuggestions(trimmed),
   })
 }

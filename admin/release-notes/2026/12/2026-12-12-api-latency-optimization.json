@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Faster API responses across conversations, alerts, boards, agents, documents, and dashboards",
+  "changes": [
+    "Cut per-request authentication and admission round trips and removed duplicate admission checks on authenticated profile routes.",
+    "Pruned unused alert and agent-mailbox SQL predicates and eliminated N+1 database queries across channel search, board tasks, agent status and activity, recent documents, and dashboards.",
+    "Added composite database indexes for request admission, channels, threads, alerts, tasks, runs, messages, and rate limiting."
+  ]
+}

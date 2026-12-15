@@ -1,10 +1,15 @@
-import { randomUUID } from 'node:crypto'
+import { routeParams } from '../lib/request-input.js'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { verifyHmacSignature } from '@nessie/runtime'
+import { decodeSentryWebhook } from '@nessie/team-admin'
 import {
   isInternalEventName,
+  readSentryWebhookSettings,
+  triggerVisibilityRevision,
+  type SentryWebhookEvent,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
   type TriggerEventDispatchJobPayload,
   type TriggerWebhookDispatchJobPayload,
@@ -12,7 +17,7 @@ import {
 import { PublishEventBodySchema } from '../contracts/triggers.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RequestWithRawBody } from '../lib/server-context.js'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, publicEventOccurrenceKey } from '@nessie/db'
 import { resolveTriggerFireReadiness } from '../services/trigger-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -28,8 +33,9 @@ const SIGNATURE_HEADER = 'x-nessie-signature'
 const verifySignedWebhookRequest = (
   request: FastifyRequest,
   signingSecret: string,
+  sentry = false,
 ): boolean => {
-  const headerValue = request.headers[SIGNATURE_HEADER]
+  const headerValue = request.headers[sentry ? 'sentry-hook-signature' : SIGNATURE_HEADER]
   const provided = Array.isArray(headerValue) ? headerValue[0] : headerValue
 
   // The JSON content-type parser captures the unparsed buffer on `rawBody`; the
@@ -42,7 +48,7 @@ const verifySignedWebhookRequest = (
   return verifyHmacSignature({
     encoding: 'hex',
     payload: rawBody,
-    prefix: 'sha256=',
+    ...(sentry ? {} : { prefix: 'sha256=' }),
     secret: signingSecret,
     signature: provided,
   })
@@ -58,7 +64,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     readWebhookApiKey,
     isJsonContentType,
     readFirstHeader,
@@ -68,7 +74,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
   // Shared by the bearer-key endpoint and the HMAC-signed endpoint below.
   //
   // It enqueues and acks, like every other receiver in this codebase
-  // (`board-sources/webhooks.ts`, `comms-webhooks.ts`, and `POST /api/events`
+  // (`board-sources/webhooks.ts`, `comms-webhooks.ts`, and `POST /api/v1/workflows/events`
   // just below). The fire itself — the launch-origin preflight, the UOA identity
   // and channel-access rechecks, the delivery row, the kickoff message, the
   // thread claim, the run and its task — used to run inline, holding the sender's
@@ -83,14 +89,18 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     request: FastifyRequest,
     reply: FastifyReply,
     triggerId: string,
+    launchRevision: string,
+    visibilityRevision: string | undefined,
+    sentryEvent?: SentryWebhookEvent,
   ) => {
     // The sender's own delivery id when it offers one; otherwise a key unique to
     // this request, which is what a sender with nothing to dedupe on honestly
     // has. Both the enqueue and the `agent_trigger_deliveries` row are keyed on
     // it, so a provider retry collapses at both layers and a sender without a
     // delivery id keeps firing every time — exactly as it did inline.
-    const dedupeKey =
-      readFirstHeader(request, [
+    const dedupeKey = sentryEvent
+      ? createHash('sha256').update((request as RequestWithRawBody).rawBody!).digest('hex')
+      : readFirstHeader(request, [
         'x-nessie-delivery-id',
         'x-github-delivery',
         'x-request-id',
@@ -108,8 +118,10 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     }
 
     const payload: TriggerWebhookDispatchJobPayload = {
+      launchRevision,
+      ...(visibilityRevision ? { visibilityRevision } : {}),
       dedupeKey,
-      payload: request.body,
+      payload: sentryEvent ?? request.body,
       triggerId,
     }
     const enqueued = await enqueueQueueJob(prisma, {
@@ -119,7 +131,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     })
 
     // `dedupeKey` is the handle a caller has on the fire: it is the key
-    // `GET /api/triggers/:id/deliveries` reports, so a sender can find the
+    // `GET /api/v1/workflows/triggers/:id/deliveries` reports, so a sender can find the
     // delivery this ack accepted. The delivery record and `runId` the inline
     // path used to return cannot be: neither row exists yet.
     return reply.code(202).send(
@@ -154,8 +166,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     // `20260907120000_agent_trigger_webhook_key_index`. A trigger holding a
     // `signingSecret` is excluded here exactly as before: it MUST use the
     // HMAC-signed endpoint below and bearer-key auth is never accepted for it.
-    const matched = await prisma.$queryRaw<Array<{ id: string }>>`
-      SELECT "id"
+    const matched = await prisma.$queryRaw<Array<{ id: string; launchRevision: string; visibilityRevision: string | null }>>`
+      SELECT "id", "launch_revision" AS "launchRevision", "config" ->> 'visibilityRevision' AS "visibilityRevision"
       FROM "agent_triggers"
       WHERE "type" = 'webhook'::"AgentTriggerType"
         AND "signing_secret" IS NULL
@@ -169,7 +181,9 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    return acceptVerifiedWebhook(request, reply, matchedTrigger.id)
+    return acceptVerifiedWebhook(
+      request, reply, matchedTrigger.id, matchedTrigger.launchRevision, triggerVisibilityRevision(matchedTrigger),
+    )
   })
 
   // sp-webhook: HMAC-signed intake. The trigger is identified by path so its
@@ -183,10 +197,10 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      const { triggerId } = request.params as { triggerId: string }
+      const { triggerId } = routeParams(request.params, 'triggerId')
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
-        select: { id: true, signingSecret: true },
+        select: { id: true, signingSecret: true, config: true, launchRevision: true },
       })
 
       if (!trigger || !trigger.signingSecret) {
@@ -194,22 +208,37 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      if (!verifySignedWebhookRequest(request, trigger.signingSecret)) {
+      const sentry = readSentryWebhookSettings(trigger.config)
+      if (!verifySignedWebhookRequest(request, trigger.signingSecret, sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')
         return reply
       }
 
-      return acceptVerifiedWebhook(request, reply, trigger.id)
+      const visibilityRevision = triggerVisibilityRevision(trigger.config)
+      if (sentry) {
+        let event: SentryWebhookEvent | null
+        try {
+          event = decodeSentryWebhook(readFirstHeader(request, ['sentry-hook-resource']), request.body, sentry)
+        } catch {
+          sendApiError(reply, 400, 'SENTRY_WEBHOOK_PAYLOAD_INVALID', 'Sentry webhook data is invalid.')
+          return reply
+        }
+        if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
+          return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
+        }
+        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision, event)
+      }
+      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision)
     },
   )
 
-  app.post('/api/events', async (request, reply) => {
+  app.post('/api/v1/workflows/events', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -238,7 +267,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       source: `event:${body.eventType}`,
     }
     const queueIdempotencyKey = payload.dedupeKey
-      ? `trigger-event:${actorContext.tenant.organizationId}:${payload.dedupeKey}`
+      ? publicEventOccurrenceKey(actorContext, payload.eventType, payload.dedupeKey)
       : undefined
 
     const enqueued = await enqueueQueueJob(prisma, {

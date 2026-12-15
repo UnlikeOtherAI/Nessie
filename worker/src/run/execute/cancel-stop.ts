@@ -1,3 +1,6 @@
+import { hasInvestigation } from './investigation-receipts.js'
+import { PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
@@ -5,7 +8,13 @@ import { persistInvocationLedgerEvents } from '../inference.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { buildScopes } from './scopes.js'
-import { setAgentStatus, updateRunStatus, updateTaskStatus, applyRunReplyBookkeeping } from './lifecycle.js'
+import {
+  applyRunReplyBookkeeping,
+  claimRunForExecution,
+  setAgentStatus,
+  updateRunStatus,
+  updateTaskStatus,
+} from './lifecycle.js'
 import {
   publishAgentStatus,
   publishMessageCreated,
@@ -20,7 +29,7 @@ import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 
 // A run that ends because a human requested cancellation through
-// `POST /api/runs/:id/cancel`. The cooperative flag on the Run row is polled by
+// `POST /api/v1/agents/runs/:id/cancel`. The cooperative flag on the Run row is polled by
 // the agentic loop between iterations and tool-call batches; when it exits, this
 // module gives the run a stable, user-facing outcome — mirroring the budget-stop
 // framing — instead of a silent empty reply. Partial assistant text is always
@@ -30,12 +39,9 @@ import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 // user always sees why the run stopped. `hadPartialText` switches between "the
 // answer above is incomplete" and "no answer was produced" framing, matching
 // `buildBudgetStopNotice`.
-export const buildCancelStopNotice = (hadPartialText: boolean): string =>
-  hadPartialText
-    ? '_⚠️ This run was cancelled. The answer above may be incomplete — '
-      + 'send a new message to continue._'
-    : '⚠️ This run was cancelled before it produced an answer. '
-      + 'Send a new message to try again.'
+export const buildCancelStopNotice = (hadPartialText: boolean): AgentRunNotice => ({
+  version: 1, key: 'cancelled', partial: hadPartialText,
+})
 
 // Structured, queryable record of the cancellation on the run's task, mirroring
 // the `run.budget_exhausted` event (the Run row has no metadata column). Carries
@@ -83,7 +89,7 @@ export const finalizeCancelledRun = async (
     invocations: InvocationRecord[]
     responseText: string
     hadPartialText: boolean
-    notice: string
+    notice: AgentRunNotice
   },
 ): Promise<void> => {
   await persistInvocationLedgerEvents(deps.prisma, {
@@ -95,14 +101,16 @@ export const finalizeCancelledRun = async (
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
   const terminalContent = input.hadPartialText
-    ? `${input.responseText}\n\n${input.notice}`
-    : input.notice
+    ? input.responseText
+    : input.notice.key
 
   // Partial text is drawn from the same context the completed reply would have
   // used, so cancellation stamps exactly like completion.
+  await context.assertInvestigationCurrent?.()
   const message = await createAgentMessage(deps.prisma, context, {
     agentId: context.agent.id,
     content: terminalContent,
+    metadata: { runStop: { notice: input.notice } },
     role: 'assistant',
     threadId: context.run.threadId,
     ...(context.replyRootMessageId
@@ -116,26 +124,27 @@ export const finalizeCancelledRun = async (
   // used, so cancellation publishes exactly like completion: a restricted
   // partial answer closes the stream without its content, and the WS event
   // carries no preview. Neither wire can be filtered per viewer.
-  const restricted = message.basis.length > 0
+  const restricted = hasInvestigation(context) || message.basis.length > 0
 
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),
     content: restricted ? '' : terminalContent,
+    ...(restricted ? {} : { metadata: { runStop: { notice: input.notice } } }),
     createdAt: message.createdAt.toISOString(),
     messageId: message.id,
     runId: parseRunId(context.run.id),
     ...(restricted ? { restricted: true } : {}),
   })
   await publishMessageCreated(deps.realtimeTransport, context, {
-    content: terminalContent,
+    content: input.hadPartialText ? terminalContent : '',
     messageId: message.id,
     role: 'assistant',
     ...(restricted ? { restricted: true } : {}),
     ...(reply ? { reply } : {}),
   })
   const replyPushMessage = {
-    content: message.content,
-    contentVisibility: message.basis.length > 0 ? 'generic' as const : 'full' as const,
+    content: '',
+    contentVisibility: 'generic' as const,
     id: message.id,
   }
 
@@ -233,4 +242,31 @@ export const handleCancelStop = async (
     notice: buildCancelStopNotice(hadPartialText),
     responseText,
   })
+}
+
+/**
+ * A claim found the run's Stop requested (`claimRunForExecution` refused it
+ * with `cancel_requested`), so the run must end without executing. Until the
+ * terminal primitive's call sites land (docs/plans/2026-10-12-run-liveness-and-ownership.md,
+ * D0 and D2: `transitionRunTerminal` under the `no_live_executor` guard, its
+ * notice posted by the `run.terminal.followup` handler), it ends the way the
+ * loop's own Stop would have ended it at its first boundary: claimed for the
+ * cancellation alone — fenced, so only one claimant writes it — then finalized
+ * by `handleCancelStop` with nothing run. Returns false when another execution
+ * holds or ended the run first; nothing is written then.
+ */
+export const cancelRunAtClaim = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+): Promise<boolean> => {
+  const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit',
+    personalInferenceSnapshot: context.run.personalInferenceSnapshot
+      ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null,
+  })
+  if (!claim.claimed) return false
+  await handleCancelStop(deps, payload, context, null, {
+    invocations: [], iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0,
+  }, '')
+  return true
 }

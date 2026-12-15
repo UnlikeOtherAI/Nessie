@@ -91,7 +91,7 @@ const buildIntakeApp = async (
   registerTriggerIntakeRoutes(app, {
     prisma,
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     readWebhookApiKey: () => undefined,
     isJsonContentType: (request: FastifyRequest) =>
       /^application\/([a-z0-9.+-]+\+)?json($|;)/i.test(

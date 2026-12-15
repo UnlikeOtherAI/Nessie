@@ -1,4 +1,6 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { CloudBrowserSessionDetailSchema, CloudBrowserSessionListSchema, CloudBrowserSessionScreenshotSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
@@ -25,28 +27,32 @@ export const registerBrowserCloudViewerRoutes = (
   const captureScreenshot = deps.browserViewerOperations?.captureLiveBrowserScreenshot
     ?? captureLiveBrowserScreenshot
   const loadSession = deps.browserViewerOperations?.loadViewableSession ?? loadViewableSession
-  app.get('/api/threads/:threadId/browser-sessions', async (request, reply) => {
+  app.get('/api/v1/executors/threads/:threadId/browser-sessions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
-    const { active } = request.query as { active?: string }
+    const { active } = scalarQuery.parse(request.query)
     const activeOnly = active === '1' || active === 'true'
     const candidates = await prisma.cloudBrowserSession.findMany({
       where: {
         threadId: thread.id,
         organizationId: actorContext.tenant.organizationId,
-        interactionTransport: 'mediated',
+        browser: { interactionTransport: 'mediated' },
         ...(activeOnly ? { status: { in: ['allocating', 'active', 'releasing'] } } : {}),
       },
       select: { id: true },
@@ -73,11 +79,11 @@ export const registerBrowserCloudViewerRoutes = (
     }))
   })
 
-  app.get('/api/browser-sessions/:sessionId', async (request, reply) => {
+  app.get('/api/v1/executors/browser-sessions/:sessionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const session = await loadSession(prisma, { actorContext, sessionId })
     if (!session) {
       // An unauthorized session is shaped exactly like an absent one.
@@ -105,13 +111,11 @@ export const registerBrowserCloudViewerRoutes = (
         controlLeaseActive: session.controlLeaseActive,
         canControl: session.canControl,
         viewerMode: session.viewerMode,
+        sessionKind: session.sessionKind,
         shared: session.shared,
         viewport: session.viewport,
         expiresAt: session.expiresAt.toISOString(),
         liveViewUrl: null,
-        privateAccess: session.personalAccess && session.personalAccessGrantId
-          ? { grantId: session.personalAccessGrantId, expiresAt: session.expiresAt.toISOString() }
-          : null,
         tabs: [],
       }),
     )
@@ -122,10 +126,10 @@ export const registerBrowserCloudViewerRoutes = (
    * capability stay server-side; this response is deliberately never cached
    * or persisted, especially for a personal browser session.
    */
-  app.get('/api/browser-sessions/:sessionId/screenshot', async (request, reply) => {
+  app.get('/api/v1/executors/browser-sessions/:sessionId/screenshot', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
     const session = await loadSession(prisma, { actorContext, sessionId })
     if (!session) {
       sendApiError(reply, 404, 'CLOUD_BROWSER_SESSION_NOT_FOUND', 'Session not found')

@@ -1,0 +1,60 @@
+{
+  "title": "Chat",
+  "newChat": "New chat",
+  "familyChat": "Family chat",
+  "nessie": "Nessie",
+  "nessieRole": "Your family helper",
+  "you": "You",
+  "someone": "Someone",
+  "listSeparator": ", ",
+  "listLabel": "Your chats",
+  "lastLine": {
+    "mine": "You: {{text}}",
+    "theirs": "{{name}}: {{text}}",
+    "file": "A file",
+    "none": "No messages yet"
+  },
+  "unread_one": "{{count}} new message",
+  "unread_other": "{{count}} new messages",
+  "loading": "Loading your chats…",
+  "error": "Your chats could not be loaded.",
+  "pick": "Pick a chat on the left, or start a new one.",
+  "everyone": "Everyone in the family",
+  "missing": "This chat is not here any more.",
+  "backToChats": "Back to chats",
+  "manage": {
+    "menu": "Chat options",
+    "rename": "Rename",
+    "addPeople": "Add people",
+    "leave": "Leave",
+    "renameTitle": "Rename this chat",
+    "nameLabel": "Name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "addTitle": "Add to this chat",
+    "add": "Add",
+    "nobodyToAdd": "Everyone in the family is already in this chat.",
+    "leaveTitle": "Leave this chat?",
+    "leaveBody": "You will stop getting its messages. Anyone still in it can add you back.",
+    "leaveConfirm": "Leave chat",
+    "failed": "That did not work. Try again."
+  },
+  "new": {
+    "title": "New chat",
+    "who": "Who's in it?",
+    "helpers": "Add a helper",
+    "name": "Name",
+    "nameHint": "(if you want one)",
+    "namePlaceholder": "Football weekend",
+    "start": "Start chat",
+    "starting": "Starting…",
+    "cancel": "Cancel",
+    "nobody": "Nobody else is in the family yet.",
+    "oneToOneOnly": "{{name}} chats one to one. Start a chat with {{name}} on its own.",
+    "failed": "The chat could not be started. Try again."
+  },
+  "composer": {
+    "family": "Message the family. Type @ to ask a helper",
+    "chat": "Message {{name}}"
+  }
+}

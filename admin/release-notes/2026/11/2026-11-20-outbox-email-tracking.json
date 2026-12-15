@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Track opens and delivery reports for Outbox emails",
+  "changes": [
+    "Turn open tracking on or off beside Message before sending or scheduling an email. Team admins can turn it off for the whole Outbox under Clients settings.",
+    "Sent emails show the first image load and any matched mailbox delivery report."
+  ]
+}

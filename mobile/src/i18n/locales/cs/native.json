@@ -45,10 +45,16 @@
     "createTicket": "Vytvořit úkol"
   },
   "updates": {
-    "title": "Aktualizovat Nessie?",
+    "title": "Aktualizovat {app}?",
     "ready": "Verze {version} je připravena ke stažení. Android vás požádá o potvrzení instalace.",
     "skip": "Přeskočit tuto verzi",
     "remindTomorrow": "Připomenout zítra",
     "update": "Aktualizovat"
+  },
+  "connection": {
+    "title": "{app} není dostupná",
+    "description": "Zkontrolujte připojení, nebo to zkuste znovu za minutu.",
+    "retry": "Zkusit znovu",
+    "retrying": "Připojování…"
   }
 }

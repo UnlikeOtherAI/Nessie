@@ -56,7 +56,8 @@ withBriefApi('opening a brief is refused before anything is written when DeepWat
   assert.equal(off.response.statusCode, 409)
   assert.equal(off.response.body.error?.code, 'DEEP_WATER_NOT_READY')
   assert.deepEqual(off.response.body.error?.details, { reason: 'team_off' })
-  assert.equal(await fixture.prisma.productIntegrationRun.count({ where: { organizationId: fixture.ids.organization } }), 0)
+  assert.equal(await fixture.prisma.productIntegrationRun.count({
+    where: { organizationId: fixture.ids.organization } }), 0)
 })
 
 withBriefApi('a person\'s brief is theirs alone until it launches', async (fixture) => {
@@ -78,7 +79,8 @@ withBriefApi('a person\'s brief is theirs alone until it launches', async (fixtu
   const launched = await fixture.request('GET', `${RUNS}/${runId}`)
   assert.equal(launched.statusCode, 200)
   assert.equal(launched.body.data?.status, 'running')
-  assert.deepEqual(launched.body.data?.viewer, { canEdit: false, canStart: false, canCancel: false, canRetryDelivery: false })
+  assert.deepEqual(launched.body.data?.viewer, {
+    canEdit: false, canStart: false, canCancel: false, canRetryDelivery: false })
 })
 
 withBriefApi('a reply is judged against the brief Nessie last saw, one action at a time', async (fixture) => {
@@ -152,7 +154,8 @@ withBriefApi('an owner cancels someone else\'s research with their own identity,
     },
   })
   const noSession = await fixture.request('POST', `${RUNS}/${runId}/cancel`, { actionId: randomUUID() })
-  assert.deepEqual(noSession.body.error?.details, { reason: 'account_not_linked' }, 'DeepWater is asked as the owner')
+  assert.equal(noSession.body.error?.code, 'DEEP_WATER_NOT_READY',
+    'a missing original session cannot borrow owner privileges')
 
   fixture.signIn('owner', ownerIdentity)
   const cancelId = randomUUID()

@@ -1,3 +1,5 @@
+import { revalidateInvestigation } from './investigation-receipts.js'
+import { judgeMailAutomationOutcome, restoreMailAutomationDeliveryState } from './mail-automation-outcome.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -7,17 +9,19 @@ import { handleCancelStop } from './cancel-stop.js'
 import { completeRunExecution } from './completion.js'
 import { prepareApprovalSuspend, suspendRunForApproval } from './approval-suspend.js'
 import { prepareCardSuspend, suspendRunForCard } from './card-suspend.js'
+import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'
 import { suspendRunForOutcomeAccess } from './access-suspend.js'
+import { suspendRunForKelpie } from './kelpie-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
-import { stripLeadingSectionTag } from './memory.js'
+import { stripLeadingSectionTag } from './notification-summary.js'
 import type { RunInference } from './run-inference.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from '../output-finalization.js'
 import type { RunExecutionSetup } from './run-setup.js'
 import {
   applyRunStopContinuation,
+  prepareRunPause,
   prepareRunStop,
-  prepareWindDownHandover,
 } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { resolveRollingWatch } from './watch-status-gate.js'
@@ -49,6 +53,7 @@ export const handleRunLoopOutcome = async (
     streamStarted: boolean
   },
 ): Promise<RunLoopOutcome> => {
+  await revalidateInvestigation(deps, payload, context)
   const responseText = stripLeadingSectionTag(input.loopResult.finalText)
 
   if (input.loopResult.pendingApproval && !input.handoffLocator) {
@@ -77,6 +82,32 @@ export const handleRunLoopOutcome = async (
   }
 
   if (input.loopResult.pendingInput && !input.handoffLocator) {
+    if ('kelpieJobId' in input.loopResult.pendingInput) {
+      await input.documentStream.finalizeOutstanding('kelpie_result')
+      await suspendRunForKelpie(deps, payload, context, {
+        jobId: input.loopResult.pendingInput.kelpieJobId, goal: input.prompt, inference: input.inference,
+        invocations: input.invocations, loopResult: input.loopResult, responseText,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      return null
+    }
+    if ('workerAssignmentId' in input.loopResult.pendingInput) {
+      const assignmentId = input.loopResult.pendingInput.workerAssignmentId
+      if (assignmentId !== context.run.delegationInvocationId) throw new Error('Worker wait assignment changed')
+      await input.documentStream.finalizeOutstanding('capability_required')
+      await persistSuspensionCheckpoint(deps, context, {
+        eventPayload: { workerAssignmentId: assignmentId }, reason: 'capability_required',
+        workingNote: 'The exact worker assignment is waiting for the parent to extend permitted capability discovery. '
+          + 'The admitted working view and evidence remain durable; resume this assignment with the expanded projection.',
+        goal: input.prompt, inference: input.inference, invocationSink: input.invocations,
+        lastAssistantText: responseText, messages: input.loopResult.messages,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      await applySuspendedState(deps, payload, context, {
+        agentStatus: 'waiting_input', runStatus: 'waiting_input', invocations: input.loopResult.invocations,
+      })
+      return null
+    }
     if ('accessBlockId' in input.loopResult.pendingInput) {
       await input.documentStream.finalizeOutstanding('access_required')
       await suspendRunForOutcomeAccess(deps, payload, context, {
@@ -94,7 +125,9 @@ export const handleRunLoopOutcome = async (
     // half-streamed becomes durable while a person is deciding.
     await input.documentStream.finalizeOutstanding('card_response')
     const suspendPlan = await prepareCardSuspend(deps, context, {
-      cardId: input.loopResult.pendingInput.cardId,
+      cardId: 'appConnectionRequestId' in input.loopResult.pendingInput
+        ? input.loopResult.pendingInput.appConnectionRequestId : input.loopResult.pendingInput.cardId,
+      appConnection: 'appConnectionRequestId' in input.loopResult.pendingInput,
       goal: input.prompt,
       inference: input.inference,
       invocationSink: input.invocations,
@@ -123,6 +156,30 @@ export const handleRunLoopOutcome = async (
     return 'cancelled'
   }
 
+  // Stop abandons; pause keeps the run's place. It lands only at a settled
+  // boundary, so a document still writing here was stopped by the person.
+  if (input.loopResult.paused && !input.handoffLocator) {
+    await input.documentStream.finalizeOutstanding('cancelled')
+    const hadPartialText = responseText.trim().length > 0
+    const pause = await prepareRunPause(deps, payload, context, {
+      goal: input.prompt,
+      hadPartialText,
+      inference: input.inference,
+      invocationSink: input.invocations,
+      loopResult: input.loopResult,
+      priorGeneration: input.setup.checkpoint?.generation ?? 0,
+    })
+    await completeRunExecution(deps, payload, context, input.planContext, {
+      invocations: input.loopResult.invocations,
+      iterations: input.loopResult.iterations,
+      memories: input.setup.memories,
+      messageMetadata: { runStop: pause.runStopMetadata },
+      responseText: hadPartialText ? responseText : pause.notice.key,
+      toolCallsUsed: input.loopResult.toolCallsUsed,
+    })
+    return 'completed'
+  }
+
   if (input.loopResult.exhaustedBudget && !input.handoffLocator) {
     await input.documentStream.finalizeOutstanding('budget_stopped')
     const hadPartialText = responseText.trim().length > 0
@@ -143,7 +200,7 @@ export const handleRunLoopOutcome = async (
         iterations: input.loopResult.iterations,
         memories: input.setup.memories,
         messageMetadata: { runStop: stopPlan.runStopMetadata },
-        responseText: `${responseText}\n\n${stopPlan.notice}`,
+        responseText: responseText,
         toolCallsUsed: input.loopResult.toolCallsUsed,
       })
     } else {
@@ -157,7 +214,7 @@ export const handleRunLoopOutcome = async (
         error: new Error(`Run stopped at ${classifyBudgetStop(input.loopResult.exhaustedBudget)}`),
         planContext: input.planContext,
         streamStarted: input.streamStarted,
-        terminalMessage: stopPlan.notice,
+        terminalMessage: stopPlan.notice.key,
         terminalMessageMetadata: { runStop: stopPlan.runStopMetadata },
       })
     }
@@ -176,9 +233,7 @@ export const handleRunLoopOutcome = async (
       runId: context.run.id,
     })
     await handleRunExecutionFailure(deps, payload, context, {
-      error: input.loopResult.incompleteReason === 'follow_up_limit'
-        ? new Error('The agent did not complete its work after two corrective continuations')
-        : input.loopResult.incompleteReason === 'provider_output_limit'
+      error: input.loopResult.incompleteReason === 'provider_output_limit'
         ? new ProviderOutputLimitError()
         : new EmptyProviderResponseError(),
       planContext: input.planContext,
@@ -188,35 +243,30 @@ export const handleRunLoopOutcome = async (
     return 'failed'
   }
 
-  const windDownMetadata =
-    input.loopResult.woundDown
-    && !input.handoffLocator
-    && responseText.trim().length > 0
-      ? await prepareWindDownHandover(deps, payload, context, {
-        goal: input.prompt,
-        inference: input.inference,
-        invocationSink: input.invocations,
-        loopResult: input.loopResult,
-        priorGeneration: input.setup.checkpoint?.generation ?? 0,
-      })
-      : null
-  const rollingWatch = await resolveRollingWatch(deps, payload, context, {
+  await restoreMailAutomationDeliveryState(deps, context)
+  const mailOutcome = context.mailAutomationNeedsAttention ? 'notify'
+    : context.mailAutomation ? await judgeMailAutomationOutcome(input.inference.runUtility, {
+    prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
+  }) : undefined
+  const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
+  const concludedQuietly = mailOutcome === 'silent'
+    || (!reactionWasTheAnswer && concludesQuietly(payload, responseText, context.run.triggerId))
+  const rollingWatch = concludedQuietly ? null : await resolveRollingWatch(deps, payload, context, {
     decide: input.inference.decide,
     responseText,
     runUtility: input.inference.runUtility,
   })
-  const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
   // A prepared call that ran on its own has nothing to say: its answer is marked done.
   const markedDone = (input.loopResult.preparedCompleted === true && !input.reacted)
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
-  const concludedQuietly = !reactionWasTheAnswer && concludesQuietly(payload, responseText)
 
   await completeRunExecution(deps, payload, context, input.planContext, {
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
-    ...(windDownMetadata ? { messageMetadata: { runStop: windDownMetadata } } : {}),
-    responseText,
+    responseText: context.mailDecisionCardDelivered && !context.mailAutomationToolFailed ? '' : responseText,
+    ...(input.loopResult.notificationSummary ? { notificationSummary: input.loopResult.notificationSummary } : {}),
+    ...(mailOutcome ? { mailOutcome } : {}),
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),
     ...(markedDone ? { markedDone: true } : {}),

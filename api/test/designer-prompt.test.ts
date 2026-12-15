@@ -5,7 +5,9 @@ import type { AgentToolCatalog } from '@nessie/team-admin'
 import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog.js'
 
 import {
+  buildDesignerFormContext,
   buildDesignerSystemPrompt,
+  DESIGNER_QUICK_SETUP_DIRECTIVE,
   DESIGNER_TOOLS,
   type DesignerChatInput,
 } from '../src/services/designer-prompt.js'
@@ -16,8 +18,6 @@ import {
  * catalogue from the server's own read of this organisation, and the closing
  * instruction tells the truth about *this* transport — a form nobody has saved.
  */
-
-const organizationId = '00000000-0000-4000-8000-000000000001'
 
 const formState = (
   overrides: Partial<DesignerChatInput['formState']> = {},
@@ -78,11 +78,6 @@ const prompt = (
   overrides: Partial<Parameters<typeof buildDesignerSystemPrompt>[0]> = {},
 ): string =>
   buildDesignerSystemPrompt({
-    availableModels: models,
-    catalogue,
-    executors: null,
-    formState: formState(),
-    organizationId,
     webSearchAvailable: true,
     ...overrides,
   })
@@ -90,6 +85,11 @@ const prompt = (
 test('the persona is the blueprint\'s, not a second one written for the sidebar', () => {
   assert.match(prompt(), /You are the Agent Designer/)
   assert.match(prompt(), /Understand the work before you configure anything/)
+  assert.doesNotMatch(prompt(), /agent_create|agent_update|agent_design_discover/)
+  assert.match(prompt(), /Continue in chat for discovery/)
+  assert.match(prompt(), /Only the owner can set sharing/)
+  assert.match(prompt(), /switch off Shared with the team[\s\S]*before choosing Create agent/)
+  assert.ok(!DESIGNER_TOOLS.some((tool) => /visibility|sharing/.test(tool.function.name)))
 })
 
 test('the tool catalogue is the generated one, with policy keys', () => {
@@ -118,7 +118,7 @@ test('an unavailable catalogue tells the model to leave the field alone', () => 
 })
 
 test('the prompt states the selected model so it is not reset needlessly', () => {
-  const rendered = prompt({
+  const rendered = buildDesignerFormContext({
     formState: formState({ model: 'kimi-k2', provider: 'kimi' }),
   })
 
@@ -126,7 +126,7 @@ test('the prompt states the selected model so it is not reset needlessly', () =>
 })
 
 test('an empty model reads as the blocker it is', () => {
-  assert.match(prompt(), /- Model: \(none selected/)
+  assert.match(buildDesignerFormContext({ formState: formState() }), /- Model: \(none selected/)
 })
 
 test('the sidebar never claims it created an agent', () => {
@@ -156,7 +156,8 @@ test('set_model is declared, and takes both fields together', () => {
 })
 
 test('the current designer page limits the assistant to controls a person can reach', () => {
-  const rendered = prompt({
+  const rendered = buildDesignerFormContext({
+    formState: formState(),
     pageContext: {
       title: 'Tools',
       description: 'Review and change this agent’s tool access.',
@@ -171,7 +172,35 @@ test('the current designer page limits the assistant to controls a person can re
     /Controls available on this page: enable or disable tools, then save the changes/,
   )
   assert.match(
-    rendered,
+    prompt(),
     /Only call a control-changing tool when[\s\S]*current page lists that/,
   )
+})
+
+/**
+ * Simple setup's "Suggest a setup" is a mode the screen is in. The directive
+ * rides on the flag alone: the same description without it adds nothing, and
+ * nothing in the message can switch it on.
+ */
+test('the quick-setup directive is added only when the client says it is in Simple setup', () => {
+  const plain = prompt()
+  assert.equal(plain.includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+  assert.doesNotMatch(plain, /Simple setup/)
+  assert.equal(prompt({ quickSetup: false }).includes(DESIGNER_QUICK_SETUP_DIRECTIVE), false)
+
+  const quick = prompt({ quickSetup: true })
+  assert.ok(quick.endsWith(DESIGNER_QUICK_SETUP_DIRECTIVE), 'the directive closes this turn’s instructions')
+  assert.ok(quick.startsWith(plain), 'everything else is the ordinary prompt, unchanged')
+})
+
+test('the quick-setup directive asks for the whole draft, the cheapest capable model and the web question', () => {
+  const directive = DESIGNER_QUICK_SETUP_DIRECTIVE.replace(/\s+/g, ' ')
+  assert.match(directive, /without asking a question unless the description is unusable/)
+  assert.match(directive, /Set a short name and a role, and write the agent's instructions/)
+  assert.match(directive, /lowest offered model that can do the work/)
+  assert.match(directive, /cheapest first/)
+  assert.match(directive,
+    /web_search, web_fetch and http_fetch on only if the work needs public or current information/)
+  assert.match(directive, /Change no other tool/)
+  assert.match(directive, /at most two sentences what you chose and why/)
 })

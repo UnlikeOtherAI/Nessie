@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import {
   useCallback,
   useContext,
@@ -8,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { UNSAFE_LocationContext, useNavigate } from 'react-router-dom'
+import { UNSAFE_LocationContext, useLocation } from 'react-router-dom'
 import {
   getPhoneNavigationDirection,
   type PhoneNavigationDirection,
@@ -29,16 +30,20 @@ import {
 } from './phone-navigation-stack'
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
-import { beginStackTransition } from '../../navigation/transition-state'
+import {
+  publishNativeStackState, requestNativeStackChange, useNativeSplitStack, useNativeStack,
+} from '../../navigation/native-stack'
+import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import type { NavigationLayout } from '../../navigation/layout'
 import { NestedStageHostContext, type NestedStageHost } from '../../navigation/NestedStage'
 import { haptic } from '../../lib/haptics'
 import { announceScreen, blurBeforePush, layerHoldsFocus, settleFocus } from '../../navigation/settle'
 import { resolveBack } from '../../navigation/back'
+import { readMenuReturnTo } from '../../navigation/menu-return'
 import { usePhoneBackSwipeGesture } from './usePhoneBackSwipe'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   PhoneNavigationLayer,
   type LayerPayload,
@@ -47,6 +52,11 @@ import {
 
 type PhoneNavigationViewportProps = {
   children: ReactNode
+  // A native screen covers this stack (an installed shell's own conversation
+  // over a web page): the stack keeps the screen it was on, live and
+  // untouched, so the shell can return to it without a reload or a redraw.
+  // The route and children handed in while frozen are ignored.
+  frozen?: boolean
   // `single` is the one stack over the whole content region; `split` is
   // the stack inside a pinned list column's detail area, where the root is
   // the column itself, in-parent nested rows swap in place, and no edge
@@ -68,7 +78,10 @@ type ActiveTransition = {
   // Whether the leaving screen held focus when the transition began; the
   // settle reads it to decide where focus lands (docs/navigation/overview.md §12).
   outgoingHadFocus: boolean
-  phase: 'preparing' | 'running'
+  // `held`: an installed shell with its own navigation stack runs the motion.
+  // The outgoing layer stays on screen until the shell commits the change
+  // (navigation/native-stack.ts); nothing here animates.
+  phase: 'held' | 'preparing' | 'running'
   toLayerKey: string
 }
 
@@ -85,11 +98,19 @@ const TRANSITION_FALLBACK_SLACK_MS = 100
 // layout one sits in each detail column (docs/navigation/overview.md §4–§6).
 export const PhoneNavigationViewport = ({
   children,
+  frozen = false,
   layout = 'single',
   pathname,
   seed,
 }: PhoneNavigationViewportProps) => {
-  const navigate = useNavigate()
+  // One bar and one motion on the installed shell's stack: a phone's whole
+  // screen, or the detail column beside a list drawn by the installed shell.
+  // Any other `split` keeps the web's.
+  const splitStack = useNativeSplitStack()
+  const nativeStack = useNativeStack() && (layout === 'single' || splitStack)
+  const navigate = useOpenRoute()
+  const { key: locationKey, state: locationState } = useLocation()
+  const menuReturnTo = readMenuReturnTo(pathname, locationState)
   const navigation = usePhoneNavigation()
   // Subscribing here re-arms the gesture when an owner registers or leaves.
   useLocalBackSnapshot()
@@ -112,11 +133,12 @@ export const PhoneNavigationViewport = ({
       kind: 'screen',
       locationContext,
       screen: children,
-    }, layout, seedEntries)
+    }, layout, seedEntries, undefined, menuReturnTo ?? undefined)
   }
   const [stack, setStack] = useState<Stack>(initialStack.current)
   const stackRef = useRef(stack)
   const [transition, setTransition] = useState<ActiveTransition | null>(null)
+  useStackTransitionGuard(transition !== null)
   const transitionRef = useRef<ActiveTransition | null>(null)
   const transitionId = useRef(0)
   // A committed interactive swipe has already animated one exact target into
@@ -162,6 +184,13 @@ export const PhoneNavigationViewport = ({
     // A push closes the soft keyboard on purpose, not as a side effect of
     // the outgoing layer becoming inert.
     if (direction === 'forward') blurBeforePush(active)
+    if (nativeStack) {
+      transitionId.current += 1
+      commitTransition({
+        direction, fromLayerKey, id: transitionId.current, outgoingHadFocus, phase: 'held', toLayerKey,
+      })
+      return
+    }
     // Announced as the transition starts, from this layout effect — ahead of
     // the bridge's passive effect, and well ahead of the incoming layer
     // mounting and publishing its own descriptor. Only `single` announces: a
@@ -186,18 +215,33 @@ export const PhoneNavigationViewport = ({
       phase: direction === 'forward' && !reducedMotion ? 'preparing' : 'running',
       toLayerKey,
     })
-  }, [commitTransition, layout, reducedMotion])
+  }, [commitTransition, layout, nativeStack, reducedMotion])
+
+  // The shell's commit is the whole transition on a native stack: the layers
+  // swap in one frame, under the shell's picture of the outgoing screen.
+  const heldId = transition?.phase === 'held' ? transition.id : null
+  useLayoutEffect(() => {
+    const held = transitionRef.current
+    if (heldId === null || !held || held.id !== heldId) return undefined
+    return requestNativeStackChange(
+      { direction: held.direction, from: held.fromLayerKey, to: held.toLayerKey },
+      () => finishTransition(heldId),
+    )
+  }, [finishTransition, heldId])
 
   // Route children are captured only after the route commits. Until this
   // layout effect, React continues to render the previous stack unchanged;
   // a retained lower layer can therefore never receive the incoming route's
   // children for a frame.
   useLayoutEffect(() => {
+    if (frozen) return
     const current = stackRef.current
     const committed = committedPhoneNavigationRoute(current)
     const payload: LayerPayload = { kind: 'screen', locationContext, screen: children }
     if (committed.pathname === pathname) {
-      commitStack(refreshPhoneNavigationRoute(current, payload))
+      commitStack(menuReturnTo
+        ? advancePhoneNavigationStack(current, pathname, payload, layout, seedEntries, menuReturnTo)
+        : refreshPhoneNavigationRoute(current, payload))
       return
     }
 
@@ -209,7 +253,7 @@ export const PhoneNavigationViewport = ({
     if (running) finishTransition(running.id)
     const base = stackRef.current
     const direction = getPhoneNavigationDirection(committed.pathname, pathname, layout)
-    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries)
+    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries, menuReturnTo ?? undefined)
     const suppressed = suppressNextRouteAnimation.current === pathname
     suppressNextRouteAnimation.current = null
 
@@ -238,8 +282,10 @@ export const PhoneNavigationViewport = ({
     commitStack,
     commitTransition,
     finishTransition,
+    frozen,
     layout,
     locationContext,
+    menuReturnTo,
     pathname,
     seedEntries,
     startTransition,
@@ -368,9 +414,6 @@ export const PhoneNavigationViewport = ({
       if (document.visibilityState === 'hidden') finishTransition(id)
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
-    // Anything that must not run mid-slide (a data-arrival redirect, focus
-    // after settle) waits on this signal; it ends with the transition.
-    const endTransition = beginStackTransition()
     let closed = false
     void run.finished.then(() => {
       if (!closed) finishTransition(id)
@@ -384,7 +427,6 @@ export const PhoneNavigationViewport = ({
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.clearTimeout(timer)
       run.cancel()
-      endTransition()
     }
   }, [finishTransition, reducedMotion, transition])
 
@@ -398,15 +440,26 @@ export const PhoneNavigationViewport = ({
   // Which layer the native bar should be reading. The bridge cannot derive
   // this: `nessie:screen` carries a pathname, and a pathname cannot name a
   // layer — a stage does not change it, and a channel and its info route
-  // share a classifier key. Only `single` publishes: a split layout's detail
-  // column is not the phone's one bar (screen-bar.ts).
+  // share a classifier key. Only `single` publishes, and the detail column an
+  // iPad shell draws a bar for: any other split layout's detail column is not
+  // the phone's one bar (screen-bar.ts).
   useEffect(() => {
-    if (layout !== 'single') return undefined
+    if (layout !== 'single' && !nativeStack) return undefined
     publishCurrentLayerKey(topEntry.layerKey)
     return () => publishCurrentLayerKey(null)
-  }, [layout, topEntry.layerKey])
+  }, [layout, nativeStack, topEntry.layerKey])
   const gestureArmed = backAction?.kind === 'route'
     || (backAction?.kind === 'owner' && backAction.swipeable && topEntry.key === backAction.id)
+
+  // The shell's own edge swipe pops this layer, so it must know before the
+  // finger lands whether Back here is a plain return or something that can
+  // refuse (an editor mid-save, an open dialog).
+  const swipeBack = !frozen && stack.currentIndex > 0 && transition === null && gestureArmed
+  // Every history entry reports, even one that reuses its layer: the shell reads which
+  // screen a route belongs to from the report that follows it.
+  useEffect(() => {
+    if (nativeStack && !frozen) publishNativeStackState({ layerKey: topEntry.layerKey, swipeBack })
+  }, [frozen, locationKey, nativeStack, swipeBack, topEntry.layerKey])
 
   const performGestureBack = useCallback(() => {
     const activeTransition = transitionRef.current
@@ -438,7 +491,8 @@ export const PhoneNavigationViewport = ({
 
   usePhoneBackSwipeGesture({
     layerKey: topEntry.layerKey,
-    enabled: layout === 'single' && stack.currentIndex > 0 && transition === null && gestureArmed,
+    locationKey,
+    enabled: layout === 'single' && !nativeStack && stack.currentIndex > 0 && transition === null && gestureArmed,
     onCommit: performGestureBack,
     // The gesture's own settle, which `startTransition` never sees: the
     // viewport suppresses the route animation because this already ran it.

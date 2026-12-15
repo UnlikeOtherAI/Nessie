@@ -56,6 +56,7 @@ export type WatchReport = {
 
 /** Tools that only look. Later tools that wait on or list work join here. */
 export const OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'browser_observe', // Page-changing actions require a fresh observation.
   'executor_mcp_tools', // Internal transport; retained for non-model callers.
   // `executorToolName('mcp.tools')`, spelled out so this module stays free of
   // the executor toolset's imports; a test pins that the two agree.
@@ -197,6 +198,23 @@ export const restoreLoopCounts = (saved: Record<string, number> | undefined): Ma
     .filter(([key]) => RESTORED_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
     .map(([key, count]) => [restoredKeyOf(key), count]))
 
+const isObservationCall = (toolName: string, args: Record<string, unknown>): boolean => {
+  const commonObservation = (toolName === 'browser_control' || toolName === 'executor_browser_control')
+    && isRecord(args.request)
+    && ['tab.snapshot', 'tab.screenshot', 'tabs.list'].includes(String(args.request.method))
+  return OBSERVATION_TOOL_NAMES.has(toolName) || commonObservation
+}
+
+const terminalSessionPrefixOf = (args: Record<string, unknown>): string =>
+  `${TERMINAL_KEY_PREFIX}${JSON.stringify(sessionOf(args) ?? null)}:`
+
+/** The one count a call adds when it is counted, and gives back when it is released. */
+const countKeyOf = (toolName: string, args: Record<string, unknown>): string => {
+  if (WATCH_TOOL_NAMES.has(toolName) || isObservationCall(toolName, args)) return streakKeyOf(toolName, args)
+  if (toolName === 'terminal_session_write') return `${terminalSessionPrefixOf(args)}${JSON.stringify(args)}`
+  return `${REPEAT_KEY_PREFIX}${toolName}:${JSON.stringify(args)}`
+}
+
 /**
  * Count one call, in the order the model made it, and say whether it must be
  * refused. Mutates `counts`, which is the run's checkpointed state.
@@ -206,10 +224,9 @@ export const countToolCall = (
   toolName: string,
   args: Record<string, unknown>,
 ): LoopVerdict | null => {
-  const signature = `${toolName}:${JSON.stringify(args)}`
   const streakKey = streakKeyOf(toolName, args)
   const streak = (counts.get(streakKey) ?? 0) + 1
-  const observation = OBSERVATION_TOOL_NAMES.has(toolName)
+  const observation = isObservationCall(toolName, args)
   // Any call ends every streak it does not continue, so at most one survives;
   // a call that can change something also ends every settled wait.
   for (const key of [...counts.keys()]) {
@@ -229,20 +246,30 @@ export const countToolCall = (
     if (streak < OBSERVATION_LOOP_THRESHOLD) return null
     return CODING_OBSERVATION_TOOL_NAMES.has(toolName) ? REPEATED_CODING_OBSERVATION : REPEATED_OBSERVATION
   }
+  const key = countKeyOf(toolName, args)
+  const count = (counts.get(key) ?? 0) + 1
   if (toolName === 'terminal_session_write') {
-    const sessionPrefix = `${TERMINAL_KEY_PREFIX}${JSON.stringify(sessionOf(args) ?? null)}:`
-    const key = `${sessionPrefix}${JSON.stringify(args)}`
-    const count = (counts.get(key) ?? 0) + 1
+    const sessionPrefix = terminalSessionPrefixOf(args)
     for (const previous of counts.keys()) {
       if (previous.startsWith(sessionPrefix)) counts.delete(previous)
     }
-    counts.set(key, count)
-    return count >= LOOP_DETECTION_THRESHOLD ? REPEATED_CALL : null
   }
-  const repeatKey = `${REPEAT_KEY_PREFIX}${signature}`
-  const count = (counts.get(repeatKey) ?? 0) + 1
-  counts.set(repeatKey, count)
+  counts.set(key, count)
   return count >= LOOP_DETECTION_THRESHOLD ? REPEATED_CALL : null
+}
+
+/**
+ * Give back the count `countToolCall` took for a call that was never sent —
+ * the person wrote while it was queued — so calling it again is its first
+ * attempt. Only the call's own count is returned; a streak its counting
+ * ended stays ended.
+ */
+export const releaseToolCall = (counts: Map<string, number>, toolName: string, args: Record<string, unknown>): void => {
+  const key = countKeyOf(toolName, args)
+  const count = counts.get(key)
+  if (count === undefined) return
+  if (count <= 1) counts.delete(key)
+  else counts.set(key, count - 1)
 }
 
 /**

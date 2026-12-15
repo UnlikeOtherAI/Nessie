@@ -74,13 +74,13 @@ test('ready: on for the team, its tools and groups, when it was synced — Refre
   assert.deepEqual(copy.link, { href: '/admin/apps/deep-crm?tab=agents', label: 'Choose which tools each agent holds' })
 })
 
-test('not selected: the way to the one switch, or who to ask', () => {
+test('not selected: repair the automatic connection, or identify who to ask', () => {
   const owner = readinessCopy(readiness({ state: 'not_selected' }), context)
-  assert.equal(owner.headline, "Not this team's CRM.")
-  assert.deepEqual(owner.link, { href: '/comms/crm-settings', label: 'Choose DeepCRM in Clients › CRM settings' })
+  assert.equal(owner.headline, "DeepCRM could not be linked to this team.")
+  assert.deepEqual(owner.link, { href: '/comms/customers', label: 'Try linking again' })
   const asked = readinessCopy(readiness({ state: 'not_selected', viewer: member }), context)
   assert.equal(asked.link, null)
-  assert.equal(asked.note, "Ask a team owner or admin to choose DeepCRM as the team's CRM.")
+  assert.equal(asked.note, "Ask a team owner or admin to check the connection.")
 })
 
 test('not synced and needs reauthorization offer Sync as me, and say it keeps the list current as you', () => {
@@ -134,7 +134,7 @@ test('the Clients CRM settings line: agents and a link when ready, Sync as me wh
 test('a refused Refresh or Sync as me is said in words for each code', () => {
   const refusal = (code: string, status: number, details?: unknown) =>
     syncFailureCopy(new ApiClientError('refused', code, status, details))
-  assert.match(refusal('DEEP_CRM_NOT_TEAM_CRM', 409), /not this team's CRM any more/)
+  assert.match(refusal('DEEP_CRM_NOT_TEAM_CRM', 409), /not linked to this team\. Check its connection/)
   assert.match(refusal('DEEPCRM_SIGN_IN_REQUIRED', 403), /Sign in with UnlikeOtherAI/)
   assert.match(refusal('DEEP_CRM_SYNC_FORBIDDEN', 403), /Only a team owner or admin/)
   assert.equal(refusal('DEEP_CRM_UNAVAILABLE', 503, { reason: 'not_configured' }), 'DeepCRM is not set up on this Nessie.')

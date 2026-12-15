@@ -53,7 +53,7 @@ export const registerLocalInferenceDesktopEnrollmentRoute = (
   app: FastifyInstance,
   { prisma, requireActorContext, requireUserActor }: RouteDeps,
 ): void => {
-  app.post('/api/local-inference/hosts/enroll', async (request, reply) => {
+  app.post('/api/v1/inference/local/hosts/enroll', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const body = parseInput(EnrollLocalInferenceHostBodySchema, request.body, reply)

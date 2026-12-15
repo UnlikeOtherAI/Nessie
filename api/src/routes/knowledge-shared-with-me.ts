@@ -55,7 +55,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
   const { prisma, requireActorContext } = deps
   const { buildViewer, filterReadablePages } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/shared-with-me', async (request, reply) => {
+  app.get('/api/v1/knowledge/shared-with-me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeSharedWithMeQuerySchema, request.query, reply, 'query')
@@ -84,6 +84,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
     const cursor = decodeKeysetCursor(query.cursor)
     const shares = await listSharesForGrantee(prisma, {
       organizationId,
+      teamId: actorContext.tenant.teamId ?? null,
       userId: viewer.userId,
       cursor,
       take: limit + 1,
@@ -118,7 +119,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
     const spacesById = new Map(spaces.map((space) => [space.id, space]))
     const paths = await pageAncestorPaths(prisma, {
       organizationId,
-      pageIds: [...pages.keys()],
+      pageIds: [...readable], viewer,
     })
     const indexing = await indexingStatesFor(prisma, [...pages.values()].map((record) => ({
       id: record.id,
@@ -164,6 +165,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
         createdBy: record.createdBy,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
+        sharedByLink: record.sharedByLink === true,
         indexing: indexing.get(record.id) ?? { state: 'not_applicable' },
         home: {
           spaceId: space.id,

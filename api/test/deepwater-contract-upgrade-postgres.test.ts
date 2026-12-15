@@ -24,6 +24,7 @@ import {
 } from '../src/services/deepwater-agent-access.js'
 import {
   briefDescriptors,
+  briefTeam,
   launcherTeam,
   legacyRun,
   ownerContext,
@@ -55,13 +56,49 @@ withSeed('a team still on the launcher contract is outdated, and opens no brief,
   assert.equal(access.contractOutdated, true)
   assert.equal(access.configured, false)
   // Its launcher access is still what it was: every launcher tool is granted.
-  const launcherAccess = await loadDeepWaterPolicyKeys(s.prisma, { ...team(s), contractToolNames: DEEP_WATER_LAUNCHER_TOOL_NAMES })
+  const launcherAccess = await loadDeepWaterPolicyKeys(s.prisma, {
+    ...team(s), contractToolNames: DEEP_WATER_LAUNCHER_TOOL_NAMES,
+  })
   assert.equal(launcherAccess.policyKeys.length, DEEP_WATER_LAUNCHER_TOOL_NAMES.length + 1)
   // Both brief creators refuse on this read, under the team lock.
   assert.deepEqual(await readDeepWaterTeamConnector(s.prisma, team(s)), {
     state: 'contract_outdated',
     instanceId: s.instanceId,
   })
+})
+
+withSeed('a seven-setting brief upgrades composition in place and refreshes existing bundle grants', async (s) => {
+  const before = await briefTeam(s)
+  const previous = structuredClone(briefDescriptors)
+  for (const tool of previous) {
+    const schema = tool.inputSchema as { properties?: { settings?: { properties?: Record<string, unknown> } } }
+    const settings = schema.properties?.settings?.properties
+    if (settings) delete settings.report_length
+    await s.prisma.toolRegistryEntry.updateMany({ where: {
+      mcpInstanceId: s.instanceId, transportConfig: { path: ['toolName'], equals: tool.name },
+    }, data: { inputSchema: tool.inputSchema as object } })
+  }
+  await s.prisma.mcpServerInstance.update({ where: { id: s.instanceId }, data: {
+    discoveredTools: previous as unknown as object,
+  } })
+  assert.equal((await readDeepWaterTeamConnector(s.prisma, team(s))).state, 'contract_outdated')
+  assert.equal((await loadDeepWaterPolicyKeys(s.prisma, team(s))).contractOutdated, true)
+  await ensureDeepWaterTeamInstance(s.prisma, ownerContext(s), team(s))
+  assert.deepEqual(await registryIds(s), before, 'all eight tool registry ids survive')
+  assert.equal((await readDeepWaterTeamConnector(s.prisma, team(s))).state, 'ready')
+  assert.equal((await loadDeepWaterPolicyKeys(s.prisma, team(s))).configured, true)
+  const entries = await s.prisma.toolRegistryEntry.findMany({ where: { mcpInstanceId: s.instanceId } })
+  const grants = await s.prisma.toolGrant.findMany({ where: { agentId: s.personalAssistantId, roleId: null } })
+  for (const entry of entries) {
+    const grant = grants.find((row) => row.toolId === entry.id)
+    assert.ok(grant)
+    assert.equal(isCurrentAllowedMcpToolGrant(grant, fingerprintMcpToolDescriptor({
+      annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
+      description: entry.description, inputSchema: entry.inputSchema,
+      name: (entry.transportConfig as { toolName: string }).toolName,
+      outputSchema: entry.outputSchema,
+    })), true, 'grants refer to the upgraded descriptor')
+  }
 })
 
 withSeed('an upgrade that would strand an open launcher run is refused and changes nothing', async (s) => {
@@ -99,7 +136,9 @@ withSeed('once the launcher run ends the upgrade keeps shared ids and re-grants 
 
   // The Personal Assistant held the bundle marker, so it holds the new bundle,
   // each grant pinned to the descriptor the worker will authorize.
-  const briefAccess = await loadDeepWaterPolicyKeys(s.prisma, { ...team(s), contractToolNames: DEEP_WATER_BRIEF_TOOL_NAMES })
+  const briefAccess = await loadDeepWaterPolicyKeys(s.prisma, {
+    ...team(s), contractToolNames: DEEP_WATER_BRIEF_TOOL_NAMES,
+  })
   assert.equal(briefAccess.configured, true)
   const policy = await policyOf(s, s.personalAssistantId)
   assert.ok(briefAccess.policyKeys.every((key) => policy[key] === true))

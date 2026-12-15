@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dajte svakom proizvodu sopstvenog agenta za sajt",
+    "text": "Site Agent Toolbox povezuje agenta sa veb proizvodom koji vaš tim koristi. U Nessie Admin za taj proizvod pravite instalaciju, podešavate njegovu vezu i kopirate njegov sopstveni isečak koda u sajt. Za drugi proizvod možete dodati drugu instalaciju, bez deljenja njene veze, beleški o podešavanju ili pristupa sajtu."
+  },
+  "can": {
+    "title": "Šta agent može da radi",
+    "inspect": "Kada je osoba prijavljena na povezani sajt i ima dozvolu za rad, agent može da pregleda trenutnu stranicu, prati vidljiv link, popunjava formular i koristi njegove kontrole. Vidi stranicu na kojoj se osoba nalazi i koristi postojeće dozvole sajta. Čet ostaje u trenutnoj sesiji pregledača. Nessie ne čuva transkript niti istoriju izvršavanja za ovog asistenta na stranici.",
+    "teach": "Administrator instalacije može iz četa naučiti agenta ponovljivom postupku na stranici. Jev pregleda svaki predloženi zapis u memoriji. Informacije specifične za osobu ili tim uklanjaju se i ponovo pregledaju pre nego što se postupak može sačuvati. Zapisi o učenju opisuju kontrole i korake na stranici, a ne kupce ili sadržaj tima."
+  },
+  "pays": {
+    "title": "Upotrebu AI-ja plaća tim u kom ste prijavljeni",
+    "signIn": "Ljudi se prijavljuju preko UnlikeOtherAI u Nessie četu i biraju tim koji plaća inferenciju. Upotreba prati postojeća pravila tog tima za modele i kredite. Instalacija ne aktivira pretplatu niti probni period; periodične naknade za instalaciju i probni periodi još nisu dostupni.",
+    "frame": "Veb sajt prima vezu za alate stranice. Nessie okvir drži prijavu, izbor tima i zahteve za inferenciju na Nessie-jevom poreklu (origin)."
+  },
+  "start": {
+    "title": "Početak rada",
+    "text": "U Nessie Admin otvorite Agente za sajt za izabrani tim, registrujte tačno bezbedno poreklo (origin) sajta i kopirajte njegovu instalacionu skriptu. Dodajte tu jednu skriptu u sajt da bi se čet prikazao. Nessie koristi istu integraciju u svojoj fioci Pomoć, gde ljudi mogu da biraju između pomoći na stranici i četa.",
+    "setUp": "Podesite agenta za sajt"
+  }
+}

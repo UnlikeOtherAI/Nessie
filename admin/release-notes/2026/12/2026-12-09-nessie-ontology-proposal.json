@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Plan for one shared way to name, link and find things in Nessie",
+  "changes": [
+    "Adds a design proposal and six research reports under docs/plans/2026-12-09-nessie-ontology. Internal planning documents only; nothing in the app changes."
+  ],
+  "pullRequest": 67
+}

@@ -1,16 +1,16 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
   SPREADSHEET_IMPORT_LIMITS,
   exportSpreadsheet,
   stageFileConversion,
-  stageSpreadsheetImport,
   type XlsxImportWarning,
 } from '@nessie/knowledge'
-import { enqueueQueueJob } from '@nessie/db'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
+import { enqueueSpreadsheetImport, importSpreadsheetUpload } from '../services/spreadsheet-import.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
   attachPageEnvelope,
@@ -46,12 +46,6 @@ import {
  * parent directory) is closed by the temp-directory helper.
  */
 
-/**
- * The worker topic the parse rides. Declared here beside its only publisher;
- * `worker/src/control/spreadsheet-import.ts` is its only consumer.
- */
-export const SPREADSHEET_IMPORT_TOPIC = 'spreadsheet.import'
-
 const ImportQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
   parentPageId: z.string().uuid().optional(),
@@ -77,39 +71,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
   const { service, access } = context
   const { buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
 
-  /**
-   * Hand the parse to the worker. Enqueued *after* the page and the upload
-   * committed, so a job can never name a page that does not exist; a failed
-   * enqueue leaves an empty spreadsheet and a stored upload, which the retry
-   * (or a second convert) finishes — never a half-parsed workbook.
-   */
-  const enqueueImport = async (
-    actorContext: Parameters<typeof spreadsheetActorFor>[1],
-    staged: { page: { id: string }; attachmentId: string },
-    filename: string,
-  ): Promise<void> => {
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `sheet-import:${staged.page.id}:${staged.attachmentId}`,
-      topic: SPREADSHEET_IMPORT_TOPIC,
-      payload: {
-        organizationId: actorContext.tenant.organizationId,
-        pageId: staged.page.id,
-        attachmentId: staged.attachmentId,
-        filename,
-        actorId: actorContext.actor.actorId,
-        actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
-      },
-    })
-  }
-
-  app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(ImportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     // Same rule as creating an empty one: the space's write grant, or an `edit`
     // share on the parent the workbook is being filed under.
@@ -124,14 +93,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
 
     const file = await request.file()
     if (!file) return sendApiError(reply, 400, 'NO_FILE', 'No file part found in the upload')
-    const bytes = await readStreamCapped(file.file, SPREADSHEET_IMPORT_LIMITS.maxImportBytes)
+    const bytes = await readStreamCapped(file.file, SPREADSHEET_IMPORT_LIMITS.maxImportBytes, { drain: true })
     if (!bytes) {
       return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'That workbook exceeds the import limit')
     }
     const filename = file.filename || 'workbook.xlsx'
 
     try {
-      const staged = await stageSpreadsheetImport(service, {
+      const staged = await importSpreadsheetUpload(prisma, actorContext, service, {
         organizationId: actorContext.tenant.organizationId,
         spaceId,
         projectId: space.projectId,
@@ -144,7 +113,6 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         attribution: spreadsheetAttribution(actorContext),
         createdBy: actorContext.actor.actorId,
       })
-      await enqueueImport(actorContext, staged, filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
@@ -174,14 +142,14 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/convert-to-spreadsheet', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ConvertBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const source = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!source) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
@@ -213,7 +181,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         attribution: spreadsheetAttribution(actorContext),
         ...(body.title ? { title: body.title } : {}),
       })
-      await enqueueImport(actorContext, staged, staged.filename)
+      await enqueueSpreadsheetImport(prisma, actorContext, staged, staged.filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
@@ -239,13 +207,13 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     }
   })
 
-  app.get('/api/knowledge-base/pages/:pageId/spreadsheet/export', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/spreadsheet/export', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
     const query = parseInput(ExportQuerySchema, request.query, reply, 'query')
     if (!query) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const page = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page || page.kind !== 'spreadsheet') {
       return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Spreadsheet not found')

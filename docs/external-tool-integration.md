@@ -183,8 +183,12 @@ Example:
 assistant needs to send an owner to one connector's unreviewed tools.
 `GET /api/mcp/instances` carries `pendingToolCount` per instance (counted only
 over instances the caller is already entitled to see).
-- On `/admin/advanced/tools`, reviewable rows carry a checkbox plus **Select all
-  shown**, and a review bar offers **Approve selected** / **Disable selected**.
+- On `/admin/advanced/tools`, reviewable rows carry a checkbox. The table header's
+  **Select all shown** checkbox selects only reviewable app tools on that page.
+  After selecting tools, **Review selected tools** opens a dialog naming the
+  selection, explaining approval and disabling, and offering **Approve selected** /
+  **Disable selected**. Cancel leaves the selection unchanged; successful updates
+  close the dialog and clear the selection; failures retain it for retry.
   The selected tool's detail column also has single **Approve** / **Disable**
   buttons.
 - Both call `POST /api/mcp/tools/status` (owner-gated) with
@@ -229,14 +233,11 @@ Non-technical users (and the personal assistant) don't hand-author transport
 configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
 (`library.ts`, `discovery.ts`), close the gap:
 
-- `GET /api/mcp/library?search=` — unified search over (a) a **curated list**
-  of well-known officially hosted remote servers (key-based: DeepWiki,
-  Context7, GitHub, Stripe, Zapier, Hugging Face, PayPal, Square, Cloudflare
-  Docs, Semgrep; OAuth sign-in: Notion, Linear, Sentry, Atlassian, Asana) and
-  (b) the **official MCP registry** (`registry.modelcontextprotocol.io`),
-  filtered to HTTP/SSE remotes (stdio/package-only servers are dropped) with
-  auth classified from the registry's header metadata. Registry outages
-  degrade to curated-only.
+- `GET /api/mcp/library?search=` — searches the same authorized operational
+  projection as Apps, populated by the public
+  [Nessie catalog](standards/mcp-public-catalog.md). Search makes no upstream
+  request; `curatedOnly=true` selects current Nessie approvals. Package-only
+  components remain in the public source repository.
 - `POST /api/mcp/discover` `{ url }` — probes a pasted link for an MCP
   endpoint: the URL itself plus well-known suffixes (`/mcp`, `/sse`,
   `/mcp/sse`), streamable HTTP first then legacy SSE, every candidate through
@@ -245,9 +246,10 @@ configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
   `oauth2` proposal when the server publishes genuine RFC 9728/8414 metadata
   (sign-in based, nothing to paste), else a `bearer` proposal with guidance
   to obtain a key. Redirects are never followed.
-- `POST /api/mcp/library/import` — turns a library entry / discovery proposal
-  into a catalog entry: private self-published for members, or (owners with
-  `shareToOrg: true`) published straight into the org store.
+- `POST /api/mcp/library/import { catalogEntryId }` — reuses the selected
+  public operational row after a fresh server authorization/availability check.
+  Explicit custom proposals still create private self-published entries, or
+  (owners with `shareToOrg: true`) publish into the organization store.
 
 The personal assistant and the remote API use these for guided setup. In the
 browser, `/admin/apps` owns the human path: **Add a custom app** accepts the address,
@@ -303,7 +305,7 @@ rights through the same `@nessie/mcp-manage` helpers as the routes):
 | Tool | Purpose |
 | --- | --- |
 | `connector_list` | Instances the user can reach (own + shared), state + tool counts |
-| `connector_library_search` | Org catalog + curated library + official registry, by service name |
+| `connector_library_search` | Authorized catalog + public catalog projection, by service name |
 | `connector_discover` | Probe a pasted URL for an MCP endpoint + auth requirements |
 | `connector_install` | Install from catalog id, or register + install from url/transport/auth; owners/admins may target `organization`/`team`/`channel` scope; OAuth connectors get their sign-in link minted immediately |
 | `connector_authorize` | Mint an OAuth sign-in link for the user to open in their browser (dynamic discovery + registration under the hood) |
@@ -385,11 +387,16 @@ system still discovers tools, creates registry entries, and requires approval.
 
 ### deep.agent Crawl Web Scanning Connector
 
-deep.agent crawl is the preferred first catalog template for agent web scanning
-because it exposes browser-backed crawling, markdown extraction, screenshots,
-PDF capture, JavaScript execution, and multi-URL crawl as MCP tools. Nessie
-should use it through the MCP universal connector, not by embedding Crawl4AI's
-Python package or spawning a crawler process inside the API/worker.
+Basic page reading lives in the shared Deep Agent library and is adapted into
+Nessie's existing Web capability; see [web gathering](testing/web-gathering.md).
+The [crawler comparison](testing/research-crawler-evaluation.md) did not justify
+adding Scrapling or a crawler service to the default path.
+
+The `deep-agent-crawl` catalog template is an optional external MCP connector.
+An installed, approved connector can expose browser-backed operations; a catalog
+template alone makes no tools available to agents. Keep Python crawling behind
+that external boundary. A public connector endpoint does not prove that its
+browser redirects and subrequests enforce public-only egress.
 
 Connector shape:
 
@@ -421,6 +428,37 @@ Operational rules:
   approved, granted tools.
 
 ### External-Agent Products (DeepSignal)
+
+**Implemented host context v1.** Every `external_mcp` chat sends
+`{ input, conversationId?, hostContext: { version: 1, product: "nessie", concepts, access } }`.
+`input` remains the original user message. `concepts` is the canonical compact
+glossary from `@nessie/runtime`; `access` is rebuilt from the current agent and
+destination conversation on each turn, explicitly scoped to Nessie. All Nessie
+operation flags are `no` because this proxy exposes no Nessie tool bridge, even
+when the upstream product has its own similarly named capabilities.
+
+The authenticated host supplies these bounded strings (1–2048 characters each);
+they are descriptive context, never authorization, credentials, tenant selection,
+or durable conversation content. DeepSignal validates the field after its
+existing application/actor/provenance authentication, binds it into the request
+replay fingerprint, and injects it at every model invocation, including awaited
+child role packs. Direct DeepSignal conversations have no Nessie context.
+Successful results acknowledge `hostContextVersion: 1`; an absent or unsupported
+acknowledgement produces an explicit update-required failure, never silent
+coverage. Deploy upstream support before deploying this sender. Other external
+products must implement the same contract before they can complete a chat.
+
+The chat call advertises the supported A2UI profile in
+`params._meta["nessie.works/a2ui"]`. Return a plain-text `reply` and, optionally,
+complete v1.0 Basic `createSurface` envelopes in `cards[]`. Each turn can display
+four distinct surfaces, each with up to 64 components and 16,384 characters of
+literal and model text. Supported components are Column, Row, Card, Text and
+Divider. Use component IDs of up to 64 ASCII letters, digits or underscores.
+Start each ID with a letter or underscore. Text can bind to a single string key
+in the envelope's data model. Other components, actions, function calls and
+per-component catalog overrides cause Nessie to skip that surface.
+Activity records stay in `activities[]`. Older flat result cards can coexist
+with Basic envelopes in order. Conversation history uses the same representation.
 
 Some first-party products (e.g. **DeepSignal**) are surfaced not as a *toolset
 inside* an agent run but as a **peer conversation** — a per-user DM channel whose

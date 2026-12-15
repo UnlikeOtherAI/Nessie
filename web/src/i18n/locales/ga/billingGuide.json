@@ -1,0 +1,77 @@
+{
+  "access": {
+    "title": "Cé atá in ann billeáil a fheiceáil",
+    "text": [
+      "Oscail <strong>Admin</strong> → <strong>Credits and billing</strong>, nó lean an nasc billeála i bhfoláireamh nó i bhfógra rochtana.",
+      "Is féidir le húinéirí agus riarthóirí na heagraíochta an bille, creidmheasanna, síntiúis agus stair íocaíochtaí a fheiceáil do gach foireann san eagraíocht. Mura ndéanann tú ach foireann a riar, athraigh go dtí an fhoireann sin agus oscail <strong>Credits and billing</strong> chun a <strong>Team usage</strong> a fheiceáil. Ní féidir ach le bainisteoirí billeála na heagraíochta an t-iarmhéid comhroinnte a fheiceáil nó íocaíochtaí a dhéanamh."
+    ]
+  },
+  "setup": {
+    "title": "Billeáil a shocrú",
+    "steps": [
+      "Mar úinéir nó riarthóir na heagraíochta, oscail <strong>Credits and billing</strong>. Má iarrtar ort, socraigh an <strong>Billing region</strong>. Socraíonn sé seo an t-airgeadra agus ní féidir é a athrú níos déanaí.",
+      "Seiceáil <strong>Your plan</strong> don phraghas, cad a ghearrtar ar leithligh agus na gníomhartha is féidir leat a dhéanamh. Má iarrann sé <strong>Seats to purchase</strong>, cuir isteach líon na suíochán sula leanann tú ar aghaidh.",
+      "Lean an gníomh íocaíochta atá ar fáil chun cárta a chur leis nó an íocaíocht a cheadú. Ar fhilleadh duit, fan go seiceálfaidh Nessie an íocaíocht. Úsáid <strong>Check again</strong> má theastaíonn seiceáil eile uaithi."
+    ],
+    "after": [
+      "Má tá leagan App Store de Nessie á úsáid agat, oscail d’fhoireann i mbrabhsálaí gréasáin chun íocaíochtaí a dhéanamh."
+    ]
+  },
+  "seats": {
+    "title": "Suíocháin agus cuirí",
+    "text": [
+      "Braitheann riachtanais suíochán ar do phlean. Ar phlean suíochán seasta, d’fhéadfadh cuireadh suíochán atá ar fáil a éileamh. Má deir Nessie nach bhfuil aon cheann ann, cealaigh cuireadh nár úsáideadh nó déan teagmháil le tacaíocht le haghaidh tuilleadh suíochán.",
+      "Má theastaíonn íocaíocht chun seoladh nó athsheoladh, lean an chéad chéim eile a thaispeántar sa chuireadh. Is féidir le húinéir nó riarthóir na heagraíochta <strong>Credits and billing</strong> a oscailt, an íocaíocht a chríochnú, ansin filleadh agus an cuireadh a sheoladh arís."
+    ]
+  },
+  "credits": {
+    "title": "Úsáid réamhíoctha",
+    "text": [
+      "Íocann creidmheasanna as obair mhéadraithe amhail AI agus brabhsálaithe scamall. Seiceáil <strong>Credit balance</strong> sula dtosaíonn tú ar obair íoctha. Tá síntiús ar leith ag uimhreacha teileafóin. Coinníonn cuntais do sholáthraithe féin agus samhlacha áitiúla a maoiniú féin.",
+      "Nuair a ritheann creidmheasanna amach, cuirtear obair a dteastaíonn creidmheasanna uaithi ar sos. Úsáid <strong>Ask for credits</strong> nuair a thairgtear é chun bainisteoir billeála a chur ar an eolas, nó déan teagmháil le riarthóir na foirne. Nuair atá creidmheasanna ar fáil, bain triail eile as an ngníomh tú féin."
+    ]
+  },
+  "creditBudgets": {
+    "title": "Buiséid chreidmheasa",
+    "text": [
+      "Ní stopann buiséid chreidmheasa obair íoctha riamh; ní stopann ach rith as creidmheas í. Is comhairle í sprioc chreidmheasa a shocraítear do rith amháin, nó mar réamhshocrú gníomhaire: déanann an gníomhaire iarracht fanacht laistigh di agus críochnaíonn sé an obair mar sin féin.",
+      "Feiceann úinéirí, riarthóirí agus bainisteoirí billeála gach buiséad agus a bhfuil caite aige faoi <strong>Admin</strong> → <strong>Operations usage</strong>. Má deir buiséad níos sine go stopann sé obair íoctha ag a theorainn, roghnaigh riail eile ina ró nó brúigh <strong>Delete</strong>."
+    ]
+  },
+  "topUp": {
+    "title": "Ceannaigh creidmheasanna nó socraigh breisiú uathoibríoch",
+    "steps": [
+      "In <strong>Credits and billing</strong>, brúigh <strong>Buy credits</strong> agus roghnaigh tairiscint atá ar fáil.",
+      "Críochnaigh an tseiceáil amach sa bhrabhsálaí. Tar éis do Nessie an íocaíocht a dheimhniú, seiceáil <strong>Credit balance</strong> sula mbaineann tú triail eile as an obair.",
+      "Nuair atá sé ar fáil, oscail <strong>Automatic top-up</strong> chun a roghnú cathain is ceart creidmheasanna a chur leis, cá mhéad atá le cur leis agus an teorainn mhíosúil."
+    ],
+    "after": [
+      "Má athraíonn tairiscint, brúigh <strong>Review updated options</strong> agus roghnaigh arís. Má stopann an breisiú uathoibríoch, seiceáil an modh íocaíochta agus an foláireamh billeála don chéad chéim eile."
+    ]
+  },
+  "history": {
+    "title": "Déan athbhreithniú ar thimthriall billeála nó íoslódáil sonrasc",
+    "steps": [
+      "Oscail <strong>Credits and billing</strong> → <strong>Billing history</strong>.",
+      "Brúigh <strong>View billing cycles</strong> agus oscail an mhí chun muirir síntiúis, úsáid agus creidmheasanna don tréimhse sin a fheiceáil.",
+      "Le haghaidh taifid íocaíochta agus doiciméad dlíthiúil, brúigh <strong>Invoices and payments</strong>. Roghnaigh <strong>Charge month</strong>, oscail <strong>View invoice</strong> agus brúigh <strong>Download legal invoice PDF</strong> nuair atá sé ar fáil."
+    ],
+    "after": [
+      "Má tá an stair fós á réiteach, brúigh <strong>Refresh history</strong> chun seiceáil arís. Má fheiceann tú stair ar leith <strong>Live billing</strong> agus <strong>Sandbox · test payments</strong>, roghnaigh an ceann atá uait."
+    ]
+  },
+  "addOns": {
+    "title": "Bainistigh síntiúis agus breiseáin",
+    "text": [
+      "Nuair a thaispeántar <strong>Subscriptions & add-ons</strong> in <strong>Credits and billing</strong>, is féidir le húinéirí agus riarthóirí na heagraíochta na tairiscintí atá ar fáil agus na síntiúis reatha a athbhreithniú. Má roghnaíonn tú breiseán a chealú, seiceáil <strong>Ends</strong>, ansin brúigh <strong>Confirm cancellation</strong>."
+    ]
+  },
+  "recovery": {
+    "title": "Rochtain a athchóiriú",
+    "text": [
+      "Oscail <strong>Alerts</strong> ó roghchlár an chuntais nó úsáid an cloigín chun meabhrúcháin trialach, spriocdhátaí íocaíochta agus rabhaidh creidmheasa a fheiceáil.",
+      "Má tá an síntiús gan íoc agus rochtain ar sos, oscail seoladh d’fhoirne chun an fógra a bhaint amach. Sábháiltear obair na foirne. Má bhainistíonn tú billeáil, lean an gníomh a thaispeántar, amhail <strong>Update payment method</strong> nó <strong>Approve payment</strong>. Brúigh <strong>Check again</strong> agus fill ar do chuid oibre nuair a athchóirítear rochtain.",
+      "Mura mbainistíonn tú billeáil, iarr ar úinéir nó riarthóir na heagraíochta rochtain a athchóiriú."
+    ]
+  }
+}

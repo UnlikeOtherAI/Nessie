@@ -194,7 +194,7 @@ Signed capabilities prove which host responded, not that its answer is true.
 
 ## API and event contract
 
-New contracts belong to `packages/schemas/src/local-agent-inference.ts` and
+New contracts belong to `executor/packages/protocol/src/local-agent-inference.ts` and
 domain-owned API contracts; derive TypeScript DTOs from schemas. Every listed
 identifier, path, query and stored JSON field is validated. New list responses
 use the existing cursor/limit/total schema, with limit at most 100.
@@ -254,7 +254,10 @@ active binding (including owner equals live host custodian), resolves the
 owner's current stored-identity UOA entitlement, and requires that viewer to
 satisfy the complete, unsubtracted consumed basis. Unknown or another person's
 private-conversation lineage returns `source_not_allowed`; neither a sharing
-grant nor a local retry substitutes for host consent.
+grant nor a local retry substitutes for host consent. The author half of that
+was superseded on 2026-11-16: the current rule, and the notices that name a
+refusal's real cause, are in
+[local models](../../standards/local-ollama-agents.md#execution-and-storage).
 
 Use `agent.updated` as a content-free cache invalidation during compatibility
 rollout. Once all replicas understand it, `agent.availability` may carry only

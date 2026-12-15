@@ -1,0 +1,36 @@
+{
+  "intro": "Większość firm korzysta z oprogramowania starszego od osób, które go używają: panelu administracyjnego, systemu rezerwacji czy narzędzia wewnętrznego, które spełnia swoje zadanie i nie zostanie wymienione w tym roku. Cyfrowy pracownik to agent Nessie działający wewnątrz takiego programu. Wklej jeden fragment kodu na stronę, a obok otworzy się czat — asystent w stylu ChatGPT, którego zespołowi brakuje w tym narzędziu, bez konieczności jego przebudowy.",
+  "how": {
+    "title": "Jak to działa",
+    "items": [
+      "<strong>Jeden fragment kodu.</strong> W Nessie Admin rejestrujesz adres witryny i kopiujesz skrypt instalacyjny. Dodaj ten skrypt do aplikacji internetowej lub panelu administracyjnego, a czat pojawi się na każdej stronie.",
+      "<strong>Widzi stronę otwartą przez użytkownika.</strong> Agent odczytuje zawartość ekranu — formularz, tabelę, linki — i działa z uprawnieniami danej osoby w tym systemie. Nie otrzymuje większego dostępu niż ona.",
+      "<strong>Wykonuje zadania.</strong> Za zgodą użytkownika wypełnia formularz, otwiera linki i używa kontrolek: zadanie wymagające dwudziestu kliknięć można zlecić jednym zdaniem.",
+      "<strong>Zapamiętuje sposób działania.</strong> Administrator może nauczyć go w czacie procedury wielokrotnego użytku — na przykład obsługi zwrotu lub zmiany rezerwacji w danym systemie. Procedura jest sprawdzana przed zapisaniem, a informacje dotyczące konkretnej osoby lub klienta są z niej usuwane.",
+      "<strong>Wystarczy jedna poprawka.</strong> Powiedz mu, co Ci się nie podobało, a sytuacja się nie powtórzy."
+    ],
+    "demo": {
+      "channel": "Twój system rezerwacji · asystent strony",
+      "members": "1 osoba · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "przenieś rezerwację pokoju Pharaoh dla rodziny Tanaka na niedzielę na 16:00",
+      "reply": "Gotowe — rezerwacja została przeniesiona na niedzielę na 16:00, a wiadomość z potwierdzeniem czeka na Twoją zgodę.",
+      "chip": "Trzy ekrany, jedno zdanie"
+    }
+  },
+  "team": {
+    "title": "Współpracuje z całym zespołem, nie zastępuje go",
+    "text": "Cyfrowy pracownik należy do tego samego zespołu Nessie co Twoi pracownicy i pozostali agenci. To, czego nauczy się o procedurze w panelu administracyjnym, jest dostępne agentowi obsługi odpowiadającemu na e-mail i agentowi sprzedaży aktualizującemu CRM. Dołącza do kanałów, można go o coś poprosić w wątku, a osoba korzystająca z narzędzia zachowuje kontrolę nad każdym działaniem podejmowanym w jej imieniu."
+  },
+  "suite": {
+    "title": "Część całości",
+    "text": "Cyfrowi pracownicy działają obok pozostałych funkcji Nessie: <crm>CRM i kanałów obsługi klientów</crm>, <sales>działu sprzedaży</sales> oraz agentów z własnymi adresami e-mail i numerami telefonów. Agent restauracji sprawdza zapasy w systemie magazynowym i w środę pyta, czy złożyć zamówienie; agent kliniki zapisuje wizyty w udostępnionym mu kalendarzu. Zobacz strony dla <restaurant>restauracji</restaurant>, <clinic>kliniki</clinic> i <estateAgents>agencji nieruchomości</estateAgents>."
+  },
+  "start": {
+    "title": "Pierwsze kroki",
+    "text": "Użytkownicy logują się w czacie przez UnlikeOtherAI i wybierają zespół, który płaci za wnioskowanie, zgodnie z obowiązującymi w nim zasadami korzystania z modeli i kredytów. Konfigurację techniczną — dokładny adres źródłowy, skrypt oraz panel pomocy korzystający z tej samej integracji — opisano na stronie <siteAgents>konfiguracji agenta witryny</siteAgents>.",
+    "setUp": "Skonfiguruj cyfrowego pracownika",
+    "talk": "Najpierw porozmawiajmy"
+  }
+}

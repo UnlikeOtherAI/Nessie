@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { gmailKeys } from '../gmail/keys'
@@ -26,7 +27,7 @@ export const useGrantFromApproval = () => {
       boundary?: string
     }) =>
       apiClient.post<{ id: string; expiresAt: string | null }>(
-        '/api/gmail/send-grants/from-approval',
+        '/api/v1/comms/gmail/send-grants/from-approval',
         input,
       ),
     onSuccess: () => {

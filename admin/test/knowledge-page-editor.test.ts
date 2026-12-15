@@ -10,25 +10,31 @@ const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/components/features/knowledge/${relativePath}`, import.meta.url), 'utf8')
 
 const editor = read('PageEditor.tsx')
+const form = read('PageEditorForm.tsx')
+// The editor and the saving half it shares with the family's note (`usePageAutosave`).
+const autosaving = read('PageAutosaveEditor.tsx') + read('usePageAutosave.ts')
 const preview = read('PagePreview.tsx')
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
 const workspace = read('KnowledgeWorkspace.tsx')
 
 test('the page editor is a borderless writing canvas with descriptive placeholders', () => {
-  assert.match(editor, /placeholder=\{t\('titlePlaceholder'\)\}/)
+  assert.match(form, /placeholder=\{t\('titlePlaceholder'\)\}/)
   assert.equal(enGBKnowledgeContent.titlePlaceholder, 'Give this document a title…')
-  assert.match(editor, /aria-label=\{t\('documentTitle'\)\}/)
-  assert.match(editor, /kb-document-title/)
-  assert.match(editor, /title=\{mode === 'create' \? t\('newDocument'\) : t\('editDocument'\)\}/)
+  assert.match(form, /aria-label=\{t\('documentTitle'\)\}/)
+  assert.match(form, /kb-document-title/)
+  assert.match(editor, /title=\{editorTitle \?\? \(mode === 'create' \? t\('newDocument'\) : t\('editDocument'\)\)\}/)
   assert.match(editor, /\? t\('publish'\)/)
   assert.match(editor, /label: pending \? t\('saving'\) : t\('saveDraft'\)/)
-  assert.match(editor, /mode === 'create' && publishOnCreate\.current/)
-  assert.match(styles, /\.kb-document-title\s*\{[^}]*font-size: 3rem/)
-  assert.match(styles, /@media \(min-width: 640px\)[\s\S]*?\.kb-document-title\s*\{[^}]*font-size: 4rem/)
-  assert.doesNotMatch(editor, /Create page|New page|Edit page/)
-  assert.match(editor, /placeholder=\{t\('editorPlaceholder'\)\}/)
-  assert.match(editor, /placeholder=\{committedLabels\.length \? t\('addAnotherLabel'\) : t\('addLabels'\)\}/)
-  assert.doesNotMatch(editor, /label="Title"|label="Summary"|label="Body"/)
+  assert.match(editor, /mode === 'create' && createAction === 'publish' && publishOnCreate\.current/)
+  assert.match(editor, /createAction = 'publish'/)
+  assert.match(styles, /\.kb-reader,\s*\.kb-editor-body\s*\{[^}]*container-type: inline-size/)
+  assert.match(form, /className="[^"]*kb-editor-body/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*font-size: clamp\(1\.5rem, 8cqi, 4rem\)/)
+  assert.match(styles, /\.kb-document-title\s*\{[^}]*overflow-wrap: anywhere/)
+  assert.doesNotMatch(editor + form + autosaving, /Create page|New page|Edit page/)
+  assert.match(form, /placeholder=\{t\('editorPlaceholder'\)\}/)
+  assert.match(form, /placeholder=\{committedLabels\.length \? t\('addAnotherLabel'\) : t\('addLabels'\)\}/)
+  assert.doesNotMatch(form, /label="Title"|label="Summary"|label="Body"/)
 
   const richText = read('RichTextEditor.tsx')
   assert.doesNotMatch(richText, /kb-editor[^\n]*rounded[^\n]*border/)
@@ -43,18 +49,20 @@ test('document title uses self-hosted Source Serif 4 and the rich-text toolbar u
   assert.match(styles, /\.kb-document-title\s*\{[^}]*font-weight: 400/)
   assert.match(preview, /<h1 className="kb-document-title mt-3">/)
   assert.match(toolbar, /admin-compose-action flex h-7 w-7/)
-  for (const icon of ['faBold', 'faItalic', 'faHeading', 'faListUl', 'faListOl', 'faQuoteLeft', 'faCode', 'faFileCode', 'faLink']) {
-    assert.match(toolbar, new RegExp(`\\b${icon}\\b`))
+  for (const icon of ['bold', 'italic', 'heading', 'list', 'listOrdered', 'quote', 'code', 'fileCode', 'link']) {
+    assert.match(toolbar, new RegExp(`name="${icon}"`))
   }
   assert.doesNotMatch(toolbar, /label="🔗"|label="❝"|label="\{ \}"/)
 })
 
 test('new pages can choose only an existing folder as their parent', () => {
-  assert.match(editor, /aria-label=\{t\('folder'\)\}/)
-  assert.match(editor, /page\.kind === 'folder'/)
-  assert.match(editor, /parentOptions\(pages\)/)
-  assert.match(editor, /parentPageId: mode === 'create' \? draftParentPageId : undefined/)
-  assert.match(workspace, /pages=\{pages\}/)
+  assert.match(form, /aria-label=\{t\('folder'\)\}/)
+  assert.match(form, /page\.kind === 'folder'/)
+  assert.match(form, /parentOptions\(pages\)/)
+  assert.match(editor, /parentPageId: mode === 'create' \|\| locationEditable \? draftParentPageId : undefined/)
+  assert.match(editor, /locationEditable = false/)
+  assert.match(workspace, /<KnowledgeEditorPane/)
+  assert.match(read('KnowledgeEditorPane.tsx'), /pages=\{pages\}/)
   // "Documents", not "Pages": the section, the root row and the editor's
   // breadcrumb all say the word the owner uses.
   assert.match(workspace, /spaceName=\{spaceDisplayName\}/)
@@ -73,12 +81,14 @@ test('published pages use a three-dot actions menu instead of redundant publicat
   assert.doesNotMatch(preview, /<Pill[^>]*>[\s\S]*?published[\s\S]*?<\/Pill>/)
 })
 
-test('archiving a page uses the existing endpoint and returns to its parent', () => {
+test('archiving returns to the parent only when the deleted page is in the open path', () => {
   const hooks = read('../../../facades/knowledge/hooks.ts')
   const mutations = read('useKnowledgeMutations.ts')
-  assert.match(hooks, /apiClient\.delete<KnowledgePageRecord>/)
-  assert.match(mutations, /const nextPath = pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
-  assert.match(mutations, /setOpenPageId\(nextPath\.at\(-1\)\)/)
+  assert.match(hooks,
+    /useArchiveKnowledgePage[\s\S]*?api\.delete\(`\/api\/v1\/knowledge\/pages\/\$\{input\.pageId\}`\)/)
+  assert.match(mutations,
+    /if \(pageIndex >= 0\) \{\s*browseTo\(currentPath\.slice\(0, pageIndex\)\)\s*closeOverlays\(\)/)
+  assert.doesNotMatch(mutations, /pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
 })
 
 test('the document preview shows a clickable breadcrumb trail from its space', () => {
@@ -91,24 +101,43 @@ test('the document preview shows a clickable breadcrumb trail from its space', (
 test('saving follows a parent changed in the editor location picker', () => {
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(mutations, /const parentPageId = input\.parentPageId \?\? null/)
-  assert.match(mutations, /setPagePath\(\[\.\.\.parentPath, created\.id\]\)/)
+  assert.match(mutations, /openPagePath\(\[\.\.\.parentPath, created\.id\]\)/)
 })
 
 test('new documents can be published in the create flow while drafts stay unpublished', () => {
-  const mutations = read('useKnowledgeMutations.ts')
-  assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
-  assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
-  assert.match(mutations, /if \(publish\) await publishPageMutation\.mutateAsync\(\{ pageId: created\.id \}\)/)
-  assert.match(editor, /mode === 'create'[\s\S]*?\? t\('publish'\)[\s\S]*?: t\('saveVersion'\)/)
+  assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
+  // A submitting scope (platform skills) keeps its explicit save; Documents autosave.
+  assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
+})
+
+test('an open Documents page autosaves and mints its version on Publish, Name this version or leaving', () => {
+  const pane = read('KnowledgeEditorPane.tsx')
+  assert.match(pane, /<PageEditor\s+autosave/)
+  assert.match(editor, /props\.autosave && mode === 'edit' && page && page\.kind !== 'spreadsheet'/)
+  assert.match(autosaving, /useAutosave<PageAutosavePatch>\(send/)
+  assert.match(autosaving, /revision: revision\.current/)
+  assert.match(autosaving, /KNOWLEDGE_PAGE_REVISION_CONFLICT/)
+  assert.match(autosaving, /common\('autosave\.conflict'\)/)
+  assert.match(autosaving, /label: t\('nameVersion'\)/)
+  assert.match(autosaving, /label: t\('done'\)/)
+  assert.doesNotMatch(autosaving, /saveVersion|useDraft|t\('cancel'\)/)
+  // Leaving the editor seals what the sitting wrote.
+  assert.match(autosaving, /if \(unsealed\.current\) sealOnLeave\.current\(\)/)
+  assert.equal(enGBKnowledgeContent.nameVersion, 'Name this version…')
 })
 
 test('the open folder expands into the next column of the Finder', () => {
   // The page hierarchy used to be a disclosure tree inside the navy sidebar.
   // With the sidebar gone, walking into a folder is what opens the next
   // column — one browser, not a tree beside it (browser-ui.md §4, Rejected).
+  // The level derivation lives in useFinderLevels.ts; opening stays in the Finder.
+  const levels = read('finder/useFinderLevels.ts')
+  assert.match(levels, /key: `folder:\$\{folder\.id\}`/)
+  assert.match(levels, /parentPageId: folder\.id/)
   const finder = read('finder/DocumentsFinder.tsx')
-  assert.match(finder, /key: `folder:\$\{folder\.id\}`/)
-  assert.match(finder, /parentPageId: folder\.id/)
-  assert.match(finder, /browseTo\(\[\.\.\.prefix, page\.id\]\)/)
-  assert.match(finder, /dispatch\(\{ columnKey: `folder:\$\{page\.id\}`, type: 'enterColumn' \}\)/)
+  const opening = read('finder/useFinderPageOpening.tsx')
+  assert.match(finder, /useFinderLevels/)
+  assert.match(finder, /useFinderPageOpening/)
+  assert.match(opening, /navigation\.browseTo\(\[\.\.\.prefix, page\.id\]\)/)
+  assert.match(opening, /dispatch\(\{ columnKey: `folder:\$\{page\.id\}`, type: 'enterColumn' \}\)/)
 })

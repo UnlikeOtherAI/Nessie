@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open public project boards in your team",
+  "changes": [
+    "Team members can open a public project from the directory and read its boards and tickets without joining the project.",
+    "A refused members, sources or ticket types request no longer clears the Projects sidebar."
+  ]
+}

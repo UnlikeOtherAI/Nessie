@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
-import { enqueueQueueJob } from '@nessie/db'
-import { canReadSpace, canWriteSpace } from '@nessie/knowledge'
+import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
+import { createTaskActivityGate } from './task-activity-gate.js'
+import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
-  KNOWLEDGE_TRANSFER_TOPIC,
   TransferPagesBodySchema,
   TransferResultSchema,
   TransferStatusSchema,
@@ -22,7 +22,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
-import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
+import { apiKnowledgeProviderOptions } from '../services/knowledge-provider-options.js'
 import {
   finishTransferCopy,
   runTransferTransaction,
@@ -49,8 +49,8 @@ import { sendFileServiceError } from './uploads.js'
  *
  * Contract: docs/plans/2026-09-16-documents-finder-ui/transfer.md §2–5.
  *
- *   POST /api/knowledge-base/transfers
- *   GET  /api/knowledge-base/transfers/:transferId
+ *   POST /api/v1/knowledge/transfers
+ *   GET  /api/v1/knowledge/transfers/:transferId
  */
 
 // `TransferPagesBodySchema.acknowledged` is `z.literal(true)`, so a caller that
@@ -108,7 +108,8 @@ export const registerKnowledgeTransferRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { prisma, requireActorContext, fileService } = deps
-  const { provider, buildViewer } = createKnowledgeAccess(deps)
+  const taskGate = createTaskActivityGate(deps)
+  const { provider, buildViewer, accessPageSpace } = createKnowledgeAccess(deps)
 
   // A copied published document is chunked inside the copy's own transaction
   // and must enqueue its embed pass there too, exactly as an ordinary save
@@ -119,7 +120,7 @@ export const registerKnowledgeTransferRoutes = (
   // so it opens no document trigger's quiet window.
   const providerOptions = apiKnowledgeProviderOptions(deps)
 
-  app.post('/api/knowledge-base/transfers', async (request, reply) => {
+  app.post('/api/v1/knowledge/transfers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(LenientTransferBodySchema, request.body, reply)
@@ -173,24 +174,28 @@ export const registerKnowledgeTransferRoutes = (
       provider.getSpace(organizationId, sourceSpaceId),
       provider.getSpace(organizationId, body.target.spaceId),
     ])
-    if (!sourceSpace || !targetSpace) {
+    // Neither end may be in another team, and one that is reads as missing.
+    if (
+      !sourceSpace || !targetSpace
+      || !isSpaceInViewerTeam(sourceSpace, viewer) || !isSpaceInViewerTeam(targetSpace, viewer)
+    ) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return reply
     }
     // A copy only reads its source — a person with read access to a shared root
     // may take a copy home. A move removes items from it and needs write.
-    const sourceOk = body.operation === 'copy'
-      ? canReadSpace(sourceSpace, viewer)
-      : canWriteSpace(sourceSpace, viewer)
-    if (!sourceOk) {
-      sendApiError(
-        reply,
-        403,
-        'POLICY_DENIED',
-        body.operation === 'copy'
-          ? `You can't read items in ${sourceSpace.name}.`
-          : `You can't remove items from ${sourceSpace.name}.`,
-      )
+    if (body.operation === 'copy') {
+      const subtree = await collectTransferSubtree(prisma, { organizationId, pageIds })
+      for (const node of subtree) {
+        const page = await provider.getPage(organizationId, node.id)
+        if (!page || page.spaceId !== sourceSpaceId) {
+          sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+          return reply
+        }
+        if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
+      }
+    } else if (!canWriteSpace(sourceSpace, viewer)) {
+      sendApiError(reply, 403, 'POLICY_DENIED', 'You cannot remove items from this root folder')
       return reply
     }
     if (!canWriteSpace(targetSpace, viewer)) {
@@ -201,6 +206,18 @@ export const registerKnowledgeTransferRoutes = (
         `You can't add items to ${targetSpace.name}.`,
       )
       return reply
+    }
+    if (body.target.taskId) {
+      if (body.operation !== 'copy' || body.target.parentPageId !== null) {
+        return sendApiError(reply, 400, 'TRANSFER_TASK_BOUND', 'Ticket copies belong at the project Documents root')
+      }
+      const admitted = await taskGate(request, reply, body.target.taskId)
+      if (!admitted || admitted.actor.userId === null) return reply
+      const task = await findAccessibleTask(prisma, admitted.actor, body.target.taskId)
+      if (!task?.projectId || task.projectId !== targetSpace.projectId
+        || !(await canModifyProject(prisma, admitted.actor, task.projectId))) {
+        return sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+      }
     }
     if (targetSpace.id === sourceSpaceId) {
       sendApiError(
@@ -224,6 +241,7 @@ export const registerKnowledgeTransferRoutes = (
         operation: body.operation,
         pageIds,
         parentPageId: body.target.parentPageId,
+        taskId: body.target.taskId,
         providerOptions,
         sourceSpace,
         targetSpaceId: targetSpace.id,
@@ -243,27 +261,6 @@ export const registerKnowledgeTransferRoutes = (
     }
 
     if (outcome.kind === 'queued') {
-      await enqueueQueueJob(prisma, {
-        idempotencyKey: transferJobIdempotencyKey(transferId),
-        // One attempt: a failed transfer is reported and retried by the person
-        // from the tray, not silently re-run by the queue over rows a partial
-        // move has already changed.
-        maxAttempts: 1,
-        payload: {
-          organizationId,
-          transferId,
-          operation: body.operation,
-          pageIds,
-          target: { spaceId: targetSpace.id, parentPageId: body.target.parentPageId },
-          actor: {
-            actorId: actorContext.actor.actorId,
-            actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
-          },
-          acknowledgedAudience: true,
-          progress: { done: 0, total: outcome.total, error: null },
-        },
-        topic: KNOWLEDGE_TRANSFER_TOPIC,
-      })
       reply.code(202)
       return createApiResponse(TransferResultSchema.parse({
         status: 'queued',
@@ -307,7 +304,7 @@ export const registerKnowledgeTransferRoutes = (
     }))
   })
 
-  app.get('/api/knowledge-base/transfers/:transferId', async (request, reply) => {
+  app.get('/api/v1/knowledge/transfers/:transferId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(TransferParamsSchema, request.params, reply, 'params')

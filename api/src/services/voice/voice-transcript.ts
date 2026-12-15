@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 
-import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import type { AgentKind, Prisma, PrismaClient, VoiceSession } from '@prisma/client'
 import {
   attributionFromActorContext,
   type FileService,
@@ -8,8 +8,12 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, MessageRole, VoiceTranscriptLine } from '@nessie/schemas'
 
+/** The one reason an app reports for ending a call itself. */
+type VoiceCallEnding = 'credits_exhausted'
+
 import { compactCallTranscript } from './voice-compaction.js'
-import { VoiceSessionError } from './voice-session.js'
+import { isOpenAiVoiceModel } from './ledger-openai-live.js'
+import { VoiceSessionError } from './voice-session-caps.js'
 
 /**
  * The one durable record a call leaves behind.
@@ -71,6 +75,7 @@ export const renderTranscriptMarkdown = (input: {
   lines: VoiceTranscriptLine[]
   startedAt: Date
   userDisplayName: string
+  partial?: boolean
 }): string => {
   const header = [
     `# Voice call with ${input.agentName}`,
@@ -78,8 +83,9 @@ export const renderTranscriptMarkdown = (input: {
     `- Started: ${input.startedAt.toISOString()}`,
     `- Duration: ${formatDuration(input.durationMs)}`,
     `- Turns: ${input.lines.length}`,
+    ...(input.partial ? ['- Status: Partial transcript (connection dropped before the final batch was saved).'] : []),
     '',
-    '_Transcribed on the caller’s device during the call._',
+    '_Nessie saves the transcript. Call audio goes directly to the voice provider._',
     '',
     '---',
     '',
@@ -101,8 +107,8 @@ export const renderTranscriptMarkdown = (input: {
  * The admin's call card reads it as the card's title, so both shapes of record
  * — compacted and fallback — have to open with it.
  */
-const renderCallHeader = (durationMs: number, turns: number): string =>
-  `Voice call · ${formatDuration(durationMs)} · ${turns} ${turns === 1 ? 'turn' : 'turns'}`
+export const renderCallHeader = (durationMs: number, turns: number, partial = false): string =>
+  `Voice call · ${formatDuration(durationMs)} · ${turns} ${turns === 1 ? 'turn' : 'turns'}${partial ? ' · Partial' : ''}`
 
 /**
  * The message body when compaction succeeded: the header, then prose.
@@ -115,8 +121,9 @@ export const renderCompactedCallSummary = (input: {
   compaction: string
   durationMs: number
   turnCount: number
+  partial?: boolean
 }): string =>
-  [renderCallHeader(input.durationMs, input.turnCount), '', input.compaction].join('\n')
+  [renderCallHeader(input.durationMs, input.turnCount, input.partial), '', input.compaction].join('\n')
 
 /**
  * The message body when compaction is unavailable: the spoken turns, verbatim,
@@ -129,9 +136,10 @@ export const renderCompactedCallSummary = (input: {
 export const renderCallSummary = (input: {
   durationMs: number
   lines: VoiceTranscriptLine[]
+  partial?: boolean
 }): string => {
   const turns = input.lines.length
-  const opening = [renderCallHeader(input.durationMs, turns)]
+  const opening = [renderCallHeader(input.durationMs, turns, input.partial)]
   if (turns === 0) {
     opening.push('', 'Nothing was said before the call ended.')
     return opening.join('\n')
@@ -160,9 +168,12 @@ export const renderCallSummary = (input: {
 }
 
 export type WriteCallRecordInput = {
+  authorizeWrite: () => Promise<void>
   actorContext: AuthorizedActionContext
+  agentKind: AgentKind
   agentName: string
   durationMs: number
+  endedFor?: VoiceCallEnding | undefined
   fileService: FileService
   lines: VoiceTranscriptLine[]
   /** Absent on a deployment with no model service; the record still lands. */
@@ -187,9 +198,11 @@ export type WriteCallRecordInput = {
  * assistant's voice versus a list of spoken turns, and the card renders each
  * as what it is.
  */
-const callMetadata = (input: {
+export const callMetadata = (input: {
   compacted: boolean
   durationMs: number
+  partial?: boolean
+  endedFor?: VoiceCallEnding | undefined
   session: VoiceSession
   transcriptAttachmentId: string | null
   turnCount: number
@@ -200,6 +213,9 @@ const callMetadata = (input: {
     turnCount: input.turnCount,
     transcriptAttachmentId: input.transcriptAttachmentId,
     compacted: input.compacted,
+    ...(input.partial ? { partial: true } : {}),
+    // Reported by the caller's app when it ended the call for want of credits.
+    ...(input.endedFor ? { endedFor: input.endedFor } : {}),
   },
 })
 
@@ -238,13 +254,14 @@ export const writeVoiceCallRecord = async (
   // resolve to null here, and the verbatim summary is written instead. The
   // call is over and unreproducible — losing its record to a failed
   // summarisation would be the worst possible trade.
+  await input.authorizeWrite()
   const compaction = await compactCallTranscript({
     agentName: input.agentName,
     lines: input.lines,
     modelClient: input.modelClient,
     usage: attributionFromActorContext(input.actorContext, {
       agentId: input.session.agentId,
-      agentKind: 'personal_assistant',
+      agentKind: input.agentKind,
       systemComponent: 'voice-call-compaction',
     }),
     userDisplayName: input.userDisplayName,
@@ -263,7 +280,7 @@ export const writeVoiceCallRecord = async (
 
   const attribution = attributionFromActorContext(input.actorContext, {
     agentId: input.session.agentId,
-    agentKind: 'personal_assistant',
+    agentKind: input.agentKind,
     systemComponent: 'voice-call',
   })
 
@@ -279,6 +296,7 @@ export const writeVoiceCallRecord = async (
   // Storing first inverts which way a failure falls. Nothing is committed, the
   // slot stays unclaimed, and the same submission simply works when it is sent
   // again.
+  if (hasTranscript) await input.authorizeWrite()
   const stored = hasTranscript
     ? await input.fileService.store({
       attribution,
@@ -307,6 +325,7 @@ export const writeVoiceCallRecord = async (
 
   let message: { id: string; role: MessageRole }
   try {
+    await input.authorizeWrite()
     message = await prisma.$transaction(async (tx) => {
       const created = await tx.message.create({
         data: {
@@ -317,6 +336,7 @@ export const writeVoiceCallRecord = async (
           metadata: callMetadata({
             compacted: compaction !== null,
             durationMs: input.durationMs,
+            endedFor: input.endedFor,
             session: input.session,
             transcriptAttachmentId: attachmentId,
             turnCount: input.lines.length,
@@ -327,6 +347,7 @@ export const writeVoiceCallRecord = async (
         where: { id: input.session.id, transcriptMessageId: null },
         data: {
           transcriptMessageId: created.id,
+          transcriptComplete: true,
           status: 'ended',
           endedAt: input.session.endedAt ?? new Date(),
         },
@@ -376,9 +397,12 @@ export const writeVoiceCallRecord = async (
  * bug or a fabrication, and neither belongs in the conversation.
  */
 export const assertTranscriptPlausible = (
-  session: VoiceSession,
+  session: Pick<VoiceSession, 'model' | 'lastUsageSequence'> & { lastTranscriptBatch?: number },
   lines: VoiceTranscriptLine[],
 ): void => {
+  // Fish has no client usage reports. Its transcript outbox can be the first
+  // delivery when the conversation socket was unavailable during the call.
+  if (session.model === 'live-3' || isOpenAiVoiceModel(session.model) || (session.lastTranscriptBatch ?? 0) > 0) return
   if (lines.length > 0 && session.lastUsageSequence === 0) {
     throw new VoiceSessionError(
       'VOICE_TRANSCRIPT_UNSUPPORTED',

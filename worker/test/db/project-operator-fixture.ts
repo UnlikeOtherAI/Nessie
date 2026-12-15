@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
+import { PERSON_MESSAGE_AUTHORSHIP, type AuthorizedActionContext } from '@nessie/schemas'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { admitLocalActor } from './support.js'
 
 /**
  * The world the project-operator suites run in: a CTO bound to #eng of
@@ -100,11 +101,11 @@ export const seedProjectOperatorWorld = async (prisma: PrismaClient) => {
   const dm = await channel(nessie, 'dm', { dmKey: `dm:${owner.id}:${suffix}`, type: 'dm', visibility: 'private' })
   // A system conversation: the Agent Designer's real home DM for the owner.
   const system = { id: (await ensureGlobalAgentBootstrap(prisma, {
-    blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId: organization.id, userId: owner.id,
+    blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId: organization.id, teamId: team.id, userId: owner.id,
   })).channelId }
   const agent = (name: string, toolPolicy: Record<string, boolean>) =>
     prisma.agent.create({
-      data: { name, organizationId: organization.id, projectId: project.id, toolPolicy, visibility: 'team' },
+      data: { name, organizationId: organization.id, projectId: project.id, teamId: team.id, toolPolicy, visibility: 'team' },
       select: { id: true },
     })
   const cto = await agent('CTO', { project_operator: true })
@@ -208,10 +209,9 @@ export const operatorContext = async (
   })
   const channelRow = await prisma.channel.findUniqueOrThrow({
     where: { id: channelId },
-    select: { projectId: true, systemChannelType: true },
+    select: { projectId: true, systemChannelType: true, dmKey: true },
   })
-  return {
-    actorContext: {
+  const sourceActor: AuthorizedActionContext = {
       actionContext: {
         requestId: `project-operator-${randomUUID()}`,
         teamId: s.teamId,
@@ -224,13 +224,18 @@ export const operatorContext = async (
         roles: ['member'],
       },
       tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    },
+    }
+  const hasHumanSource = shape.actorType !== 'agent'
+    && (!shape.effectiveUserId || shape.effectiveUserId === actingUserId)
+  return {
+    actorContext: hasHumanSource ? await admitLocalActor(prisma, sourceActor) : sourceActor,
     agentId: s.ctoId,
     agentKind: 'shared',
     channel: {
       id: channelId,
       organizationId: s.organizationId,
       projectId: channelRow.projectId,
+      dmKey: channelRow.dmKey,
       systemChannelType: channelRow.systemChannelType,
     },
     consumedSources: createConsumedSourceSink(),

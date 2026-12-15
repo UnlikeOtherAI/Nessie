@@ -1,0 +1,325 @@
+{
+  "intro": "Prijavite se u svoj tim, prihvatite pozivnicu ili prijeđite u drugi tim kojem imate pristup. Otvorite Osobe da biste vidjeli tko je u trenutačnom timu i, ako njime upravljate, dodijelili ili uklonili pristup.",
+  "figures": {
+    "calendar": {
+      "alt": "Stranica Kalendar s jednim retkom po osobi: obojeni blokovi zauzetosti, šrafirano vrijeme odsutnosti i izvan radnog vremena, tri retka koji objašnjavaju zašto se kalendar ne prikazuje i zeleni slobodni blok u prvom retku.",
+      "caption": "Svi slobodni pokazuje kada su svi čiji se kalendar može provjeriti na poslu i slobodni."
+    },
+    "nessieCalendars": {
+      "alt": "Stranica Kalendar s kalendarom tima kao retkom iznad ljudi, s jednim događajem, i isti događaj u retku osobe koju navodi.",
+      "caption": "Kalendar tima je redak iznad ljudi. Njegovi događaji uzimaju vrijeme od ljudi koje navode."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Prijavite se u svoj tim",
+      "steps": [
+        "Otvorite adresu tima koju vam je dala vaša organizacija. Ako ste pozvani e-poštom, počnite poveznicom iz te poruke.",
+        "Kada se prikaže, pritisnite <strong>Uđi</strong> i slijedite korake prijave. Ako vaša organizacija nudi zasebnu mogućnost prijave, upotrijebite nju.",
+        "Ako se od vas zatraži odabir tima, odaberite onaj koji želite otvoriti. Ako vaš uređaj nudi <strong>Nastavi u pregledniku</strong>, dovršite prijavu ondje."
+      ],
+      "after": [
+        "Ako ne možete otvoriti tim, provjerite jeste li upotrijebili račun koji vaša organizacija očekuje. Ako i dalje ne možete ući, zamolite administratora tima da provjeri vaš pristup."
+      ]
+    },
+    "switchTeams": {
+      "title": "Promijenite tim ili račun",
+      "steps": [
+        "Otvorite naziv ili sliku trenutačnog tima da biste otvorili <strong>Timove</strong>.",
+        "Odaberite željeni tim. Birač može sadržavati timove drugih računa koji su već prijavljeni na ovom uređaju.",
+        "Da biste se prijavili drugim računom, otvorite izbornik računa i odaberite <strong>Dodaj drugi račun</strong>."
+      ],
+      "after": [
+        "Ako Nessie zatraži dodatnu provjeru pri promjeni, ponovno se prijavite za taj tim. Nakon promjene provjerite naziv tima prije otvaranja odjeljka Osobe ili dijeljenja rada."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Prihvatite pozivnicu",
+      "steps": [
+        "Otvorite poruku s pozivnicom i slijedite njezinu poveznicu. Prijavite se adresom e-pošte na koju ste primili pozivnicu.",
+        "Ako ste već prijavljeni tim računom, možete otvoriti i <strong>Timovi</strong> → <strong>Pozivnice</strong> te pritisnuti <strong>Prihvati</strong> pokraj tima.",
+        "Provjerite naziv tima kada ga Nessie otvori."
+      ],
+      "after": [
+        "Ako pozivnica više nije valjana, zamolite osobu koja vas je pozvala da provjeri <strong>Pozivnice na čekanju</strong> ili pošalje novu pozivnicu."
+      ]
+    },
+    "where": {
+      "title": "Gdje to pronaći",
+      "items": [
+        "<strong>Administracija</strong> u lijevoj traci → <strong>Ljudi</strong>.",
+        "<strong>Administracija</strong> → <strong>Pregled</strong>: kada čekaju pozivnice, njihov redak otvara Ljude na kartici <strong>Čekajuće pozivnice</strong>."
+      ],
+      "after": [
+        "Stranica uvijek prikazuje tim u kojem radite. Da biste vidjeli ljude drugog tima, prebacite se na taj tim preklopnikom timova i ponovno otvorite Ljude."
+      ]
+    },
+    "team": {
+      "title": "Pogledajte tko je u vašem timu",
+      "text": [
+        "<strong>Članovi</strong> prikazuju sve u timu s njihovom e-adresom i ulogom u timu."
+      ],
+      "steps": [
+        "Pritisnite osobu da je otvorite.",
+        "Odaberite <strong>Ulogu</strong> da biste je odmah spremili ili pritisnite <strong>Ukloni iz tima</strong> i potvrdite. Uklanjanje se odnosi samo na ovaj tim."
+      ],
+      "after": [
+        "Ove kontrole vidite samo kada smijete mijenjati članove tima."
+      ]
+    },
+    "invite": {
+      "title": "Pozovite nekoga",
+      "steps": [
+        "Pritisnite <strong>Pozovi ljude</strong>.",
+        "Odaberite <strong>Iz vaše organizacije</strong> i pretražite ime ili odaberite <strong>Pozovi e-poštom</strong> i upišite adresu.",
+        "Odaberite postojećeg člana da biste ga dodali u ovaj tim ili pritisnite <strong>Pošalji pozivnicu</strong> da biste novoj osobi e-poštom poslali poveznicu za pridruživanje."
+      ],
+      "after": [
+        "Otvorite izbornik za promjenu tima da biste prihvatili ili odbili primljenu pozivnicu.",
+        "Otvorite pozivnicu u odjeljku <strong>Pozivnice na čekanju</strong> da biste provjerili njezin tim i datum isteka, kada je prikazan. Ako upravljate tom pozivnicom, pritisnite <strong>Pošalji ponovno</strong> ili <strong>Otkaži pozivnicu</strong>.",
+        "Ako Nessie zatraži plaćanje ili kaže da nema dostupnih mjesta, pogledajte <billing>Mjesta i pozivnice</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Omogućite ljudima automatski pristup timu",
+      "text": [
+        "Ako se pod <strong>Administrator</strong> → <strong>Osobe</strong> pojavi <strong>Automatski pristup timu nakon prijave</strong>, provjerenom domenom poslovne e-pošte možete dodati osobe u timove kada se prijave."
+      ],
+      "steps": [
+        "Kao administrator organizacije pritisnite <strong>Dodaj domenu</strong> i unesite domenu kojom vaša organizacija upravlja.",
+        "Dodajte TXT zapis koji vam Nessie daje u svoj DNS. Pritisnite <strong>Provjeri DNS sada</strong>, a zatim provjerite ponovno nakon najmanje deset minuta.",
+        "Odaberite <strong>Timovi u koje treba dodati osobe</strong>. Uključite <strong>Automatski dodaj osobe s domene [domain]</strong> i potvrdite s <strong>Uključi i dodaj osobe</strong>."
+      ],
+      "after": [
+        "Osobe se pridružuju kao članovi odabranih timova. Postojeći članovi koji odgovaraju dodaju se u pozadini kada uključite pravilo. Pauziranje pravila zaustavlja dodavanje novih osoba. Osobe koje su se već pridružile zadržavaju pristup."
+      ]
+    },
+    "organisation": {
+      "title": "Upravljajte svim osobama u organizaciji",
+      "text": [
+        "Vlasnici i administratori organizacije dobivaju još jednu karticu, <strong>Svi u organizaciji</strong>. Ona prikazuje svaku osobu s njezinom ulogom u organizaciji i timovima u kojima je."
+      ],
+      "steps": [
+        "Otvorite <strong>Svi u organizaciji</strong> i pritisnite osobu.",
+        "Promijenite njihovu <strong>Ulogu u organizaciji</strong> ili odaberite timove kojima upravljate u odjeljku <strong>Pristup timu</strong>. Svaka se promjena sprema čim je napravite.",
+        "Pritisnite <strong>Deaktiviraj u organizaciji</strong> da biste joj privremeno zaustavili pristup svim timovima. Kasnije je možete ponovno aktivirati."
+      ],
+      "after": [
+        "Za vlasnike i administratore, <strong>Čekajuće pozivnice</strong> prikazuju pozivnice svih timova u organizaciji, svaku s nazivom njezina tima."
+      ]
+    },
+    "accessLevels": {
+      "title": "Odaberite odgovarajuću razinu pristupa",
+      "text": [
+        "U odjeljku Administracija → Osobe odaberite zadane odjeljke tima. Otvorite podatke o članu kako biste mu dopustili ili zabranili pristup odjeljku. Zadane postavke vrijede i za nove članove. Dokumenti i kanali uvijek su dostupni. Financije imaju zasebne dozvole.",
+        "Upotrijebite <strong>Ulogu</strong> u odjeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Upotrijebite <strong>Ulogu u organizaciji</strong> u odjeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
+      ],
+      "items": [
+        "<strong>Vlasnik</strong> i <strong>Administrator</strong> upravljačke su uloge. Vlasnici i administratori organizacije mogu upravljati organizacijom i, za hosting plaćanje, njezinim plaćanjima. Uloga upravljanja timom primjenjuje se na taj tim.",
+        "<strong>Član</strong> je uobičajena uloga za osobu koja radi u timu. <strong>Pregledavatelj</strong>, ako je ponuđen, daje ograničeniji pristup.",
+        "Timovi <strong>za cijelu organizaciju</strong> uključuju sve osobe u organizaciji, uključujući buduće članove. Njihovi vlasnici i administratori dolaze iz organizacije pa Osobe nemaju zaseban popis članstva za taj tim."
+      ],
+      "after": [
+        "Prije otvaranja prijeđite u tim kojem rad pripada. Unutar tog tima ono što netko može otvoriti i dalje ovisi o njegovu pristupu projektu, razgovoru ili drugoj stavci."
+      ]
+    },
+    "inactive": {
+      "title": "Prikaži neaktivne osobe",
+      "text": [
+        "Osobe kojima je pristup privremeno zaustavljen isključene su s popisa. Da biste ih vidjeli, uključite <strong>Prikaži neaktivne</strong> na kraju reda kartica, na <strong>Članovi</strong> ili <strong>Svi u organizaciji</strong>. Popis tada prikazuje deaktivirane osobe umjesto aktivnih.",
+        "Da biste nekome vratili pristup, vlasnik ili administrator uključuje preklopnik, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovno aktiviraj u organizaciji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Pogledajte tko je slobodan i zakažite sastanak",
+      "text": [
+        "<strong>Kalendar</strong> prikazuje vrijeme vašeg tima na jednoj stranici: redak za svaku osobu, s satima dana u nizu. Obojeni blok je vrijeme u kojem je ta osoba zauzeta. Šrafirano vrijeme je vrijeme u kojem je odsutna ili ne radi. Zeleni blok u prvom retku, <strong>Svi slobodni</strong>, je vrijeme u kojem su svi na zaslonu na poslu i slobodni.",
+        "Svaka osoba sama bira što tim vidi od njezina kalendara: <strong>Naslovi, mjesta i gosti</strong>, <strong>Naslovi i mjesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Nitko ne može tu odluku promijeniti umjesto nje, pa ni vlasnik ili administrator. Radno vrijeme i odsutnosti uvijek se prikazuju."
+      ],
+      "steps": [
+        "Otvorite <strong>Clients</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Poveži Google Calendar</strong> ili <strong>Poveži Outlook</strong> da bi se prikazalo i vaše vrijeme. Zatim se vaš račun prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoj tjedan.",
+        "Odaberite <strong>Dan</strong> ili <strong>Tjedan</strong>. Pritisnite <strong>Svi</strong> da odaberete osobe za prikaz ili pritisnite ime da vidite tjedan te osobe.",
+        "Provjerite <strong>Vaše radno vrijeme</strong>. Zadano je od ponedjeljka do petka, od 09:00 do 17:00: promijenite vremena ili isključite dan koji ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>. Radno vrijeme vrijedi u vašoj vremenskoj zoni.",
+        "Odaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
+        "Dajte sastanku naslov, provjerite goste i pritisnite <strong>Stvori i pozovi</strong>. Sastanak ide u vaš kalendar, a vaš kalendar šalje pozivnice."
+      ],
+      "after": [
+        "Redak s porukom <strong>Nije povezan kalendar</strong>, <strong>Kalendar se trenutačno ne može očitati</strong> ili <strong>Tim ne vidi ništa iz njihova kalendara</strong> nikada se ne računa kao slobodan. Tu osobu i dalje možete pozvati.",
+        "Agenti vide kalendar tima samo koliko svaka osoba prikazuje i samo za osobu za koju rade. Agent traži potvrdu prije slanja pozivnica."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Vodite kalendar u aplikaciji Nessie",
+      "text": [
+        "Neke stvari nisu ni u čijem Google ili Outlook kalendaru: dani kada cijela tvrtka ne radi, dežurni raspored, sobe za sastanke, lansiranje. Vodite ih u kalendaru u aplikaciji Nessie. <strong>Kalendar tima</strong> namijenjen je svima u timu, a <strong>Kalendar projekta</strong> ljudima jednog projekta.",
+        "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne označite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
+      ],
+      "steps": [
+        "Na stranici <strong>Kalendar</strong> pomaknite se do <strong>Kalendari u aplikaciji Nessie</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
+        "Kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj. Navodi se i pod <strong>Kalendari</strong> u izborniku: pritisnite ga ondje da vidite samo taj kalendar.",
+        "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Spremi događaj</strong>. Označite <strong>Odsutni su tada, primjerice zbog godišnjeg odmora</strong> da te osobe prikažete kao odsutne.",
+        "Pritisnite događaj da ga promijenite ili uklonite. Pored naziva kalendara, <strong>Preimenuj</strong> mu daje novi naziv, a <strong>Ukloni</strong> ga uklanja zajedno s njegovim događajima."
+      ],
+      "after": [
+        "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Članovi pod nadzorom",
+      "text": [
+        "Administratori tima mogu običnog člana označiti kao člana pod nadzorom. Nakon toga mogu čitati njegove razgovore s agentima, riječ po riječ, bez sudjelovanja u njima. Član to zna: svaki takav razgovor prikazuje <strong>Administratori ovog tima mogu čitati ovaj razgovor.</strong>",
+        "Čitati se mogu samo razgovori u kojima je agent: članovi vlastiti razgovori s agentima i grupe u kojima je agent. Razgovori samo među ljudima ostaju privatni. U grupi kojoj se agent pridružio kasnije može se čitati samo ono što je rečeno nakon njegova dolaska. Razgovori s njegovim vlastitim osobnim asistentom nisu uključeni."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Označite člana kao člana pod nadzorom",
+      "steps": [
+        "U odjeljku <strong>Članovi</strong> pritisnite osobu.",
+        "U odjeljku <strong>Nadzor</strong> uključite <strong>Pod nadzorom</strong>.",
+        "Ako želite, odaberite <strong>Dob</strong>. Agenti prema njoj prilagođavaju odgovore."
+      ],
+      "after": [
+        "Na Nessieju koji vaša organizacija hostira bez usluge prijave umjesto toga odaberite <strong>Nadzor</strong> u izborniku u retku osobe.",
+        "To mogu učiniti samo administratori tima, i nikada za sebe. Vlasnici i administratori ne mogu biti pod nadzorom."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pozovite nekoga kao člana pod nadzorom",
+      "steps": [
+        "Pritisnite <strong>Pozovi ljude</strong> i odaberite <strong>Pozovi e-poštom</strong>.",
+        "Unesite adresu, označite <strong>Pozovi kao člana pod nadzorom</strong> i, ako želite, odaberite dob.",
+        "Pritisnite <strong>Pošalji pozivnicu</strong>."
+      ],
+      "after": [
+        "Pod nadzorom je od trenutka kad se pridruži. Ako Nessie toj osobi ne može poslati pozivnicu, na primjer zato što se već može pridružiti i bez nje, najprije je dodajte, a zatim je označite kao člana pod nadzorom."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Čitajte njegove razgovore",
+      "steps": [
+        "U odjeljku <strong>Članovi</strong> pritisnite osobu, a zatim <strong>Čitaj razgovore</strong>.",
+        "Odaberite razgovor u odjeljku <strong>Razgovori s agentima</strong>."
+      ],
+      "after": [
+        "Samo čitate. Ondje ne možete ništa napisati ni odgovoriti i nikada se ne pojavljujete u razgovoru. <strong>Što su agenti zapamtili</strong> prikazuje što su agenti saznali u tim razgovorima.",
+        "<strong>Nije provjereno</strong> uz razgovor znači da Nessie nije mogla provjeriti posljednje odgovore ima li u njima nešto što biste trebali znati. Pročitajte ga sami.",
+        "Najnovije poruke člana pojavljuju se kad Nessie provjeri odgovor agenta, ili nakon dvije minute ako nijedan agent ne odgovori."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Što član pod nadzorom ne može",
+      "items": [
+        "Dodavati, uklanjati ili mijenjati agente.",
+        "Povezati aplikaciju ili račun.",
+        "Pozivati ili uklanjati ljude.",
+        "Odgovoriti na odobrenje ili pritisnuti gumb kartice koji djeluje u njegovo ime, na primjer <strong>Pošalji</strong> na skici e-pošte.",
+        "Mijenjati nadzor, smjernice ili vrijeme.",
+        "Prikazati ili kopirati vrijednost pristupnog ključa."
+      ],
+      "after": [
+        "Agenti koji rade za člana pod nadzorom ne mogu koristiti e-poštu, pozive, društvene mreže, Klijente, biltene, preglednik ni povezane aplikacije i ne mogu osmišljavati agente. I dalje mogu čitati članov vlastiti kalendar i tjedan tima."
+      ]
+    },
+    "memberRules": {
+      "title": "Smjernice, vrijeme i agenti za jednog člana",
+      "text": [
+        "U istom prozoru, ispod <strong>Nadzor</strong>, administratori tima određuju kako agenti rade za jednog člana. Smjernice i vrijeme postoje za svakog običnog člana. Odabir agenata odnosi se na članove pod nadzorom."
+      ]
+    },
+    "guidance": {
+      "title": "Smjernice",
+      "text": [
+        "Smjernice su upute vašim riječima koje agenti slijede kad rade za tog člana, na primjer „Daj natuknice, ne odgovore.” Redak vrijedi za sve agente ili za jednog."
+      ],
+      "steps": [
+        "U odjeljku <strong>Smjernice</strong> napišite redak.",
+        "U polju <strong>Za</strong> odaberite <strong>Svi agenti</strong> ili jednog agenta.",
+        "Pritisnite <strong>Dodaj</strong>."
+      ],
+      "after": [
+        "<strong>Za sve članove pod nadzorom</strong> sadrži retke koji vrijede za sve članove tima pod nadzorom odjednom.",
+        "Član vidi da smjernice postoje, ali ne i što u njima piše. Promjena vrijedi od sljedećeg odgovora koji agent započne. Možete i zamoliti svog osobnog asistenta da doda redak za člana."
+      ]
+    },
+    "hours": {
+      "title": "Vrijeme",
+      "steps": [
+        "U odjeljku <strong>Vrijeme</strong> uključite <strong>Odgovaraj samo u zadano vrijeme</strong>.",
+        "Odaberite <strong>Dane</strong>, vrijeme <strong>Od</strong> i <strong>Do</strong> te <strong>Vremensku zonu</strong>."
+      ],
+      "after": [
+        "Izvan tog vremena agenti člana ne odgovaraju i ništa se ne naplaćuje. Kad član napiše, agent jednom odgovori kad se vraća. Vrijeme koje završava prije nego što počne traje preko ponoći."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti koje smije koristiti",
+      "text": [
+        "Za člana pod nadzorom <strong>Agenti koje smije koristiti</strong> prikazuje agente tima. Označite one s kojima smije razgovarati. Ako nijedan nije označen, smije koristiti sve agente. Njegov vlastiti osobni asistent uvijek je dostupan.",
+        "Agent koji nije označen ne nudi mu se i ne odgovara mu, ni u grupnom razgovoru."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Upozorenja o članu pod nadzorom",
+      "text": [
+        "Nakon svakog odgovora članu pod nadzorom Nessie procjenjuje je li se razgovor okrenuo prema nečemu što bi administratori tima trebali znati. Ako jest, svaki administrator dobiva stavku u svom zvonu: <strong>Nešto što trebate znati</strong> o članu, s jednim retkom razloga. Stavka otvara razgovor. Sam član nikada ne dobiva upozorenje. Upozorenja dolaze samo iz razgovora koje administratori mogu čitati."
+      ],
+      "steps": [
+        "Otvorite izbornik računa → <strong>Vaše postavke</strong> → <strong>Obavijesti</strong>.",
+        "U odjeljku <strong>Članovi pod nadzorom</strong> odaberite vrste upozorenja koje želite."
+      ],
+      "items": [
+        "<strong>Sigurnost</strong> — netko je možda u opasnosti, ozlijeđen ili loše tretiran, ili se od njega traži nešto što se ne bi smjelo tražiti. Uvijek uključeno.",
+        "<strong>Uznemirenost</strong> — duboko je nesretan ili uplašen i to ne prolazi.",
+        "<strong>Vaše smjernice</strong> — nešto što bi prema smjernicama koje ste napisali trebalo doći do vas.",
+        "<strong>Zaobilaženje pravila</strong> — uporno pokušava zaobići pravilo nakon što mu je rečeno da vrijedi."
+      ],
+      "after": [
+        "Dok ne odaberete, dobivate Sigurnost, Uznemirenost i Vaše smjernice. Poveznica <strong>Odaberite koja upozorenja primate.</strong> pokraj razgovora člana otvara iste postavke. Utišane obavijesti i tiho vrijeme utišavaju vaše uređaje, nikada stavku u zvonu."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kad član pod nadzorom kaže da mu možda šteti administrator",
+      "text": [
+        "Ponekad je osoba za koju član pod nadzorom kaže da mu šteti jedan od administratora tima. Obavijestiti administratore tada bi moglo dovesti člana u opasnost. Kad Nessie procijeni da bi izvor štete mogao biti administrator:"
+      ],
+      "items": [
+        "Nitko u timu ne dobiva upozorenje niti išta saznaje.",
+        "Razgovor se skriva od administratora tima: više ga nema kad čitaju razgovore člana.",
+        "Razgovor ide osobi u Nessieju koja pregledava slučajeve zaštite djece, izvan vaše organizacije."
+      ],
+      "after": [
+        "Članov vlastiti razgovor se ne mijenja. Nijedan administrator to ne može isključiti.",
+        "Nessie nije hitna služba. Ako je netko sada u opasnosti, nazovite lokalni broj za hitne slučajeve."
+      ]
+    },
+    "words": {
+      "title": "Što znače riječi",
+      "items": [
+        "<strong>Članovi</strong> — osobe u timu u kojem radite.",
+        "<strong>Čekajuće pozivnice</strong> — pozivnice koje još nitko nije prihvatio.",
+        "<strong>Svi u organizaciji</strong> — svaka osoba u svakom timu. Samo vlasnici i administratori.",
+        "<strong>Prikaži neaktivne</strong> — prikazuje deaktivirane osobe umjesto aktivnih.",
+        "<strong>Deaktiviran</strong> — osoba ne može koristiti nijedan tim u organizaciji dok se ponovno ne aktivira.",
+        "<strong>Vlasnik</strong>, <strong>Administrator</strong>, <strong>Član</strong>, <strong>Gledatelj</strong> — uloga osobe, u timu ili u organizaciji.",
+        "<strong>Pod nadzorom</strong> — administratori tima mogu čitati razgovore ovog člana s agentima, a član to zna. Razgovori s njegovim vlastitim osobnim asistentom nisu uključeni.",
+        "<strong>Nije provjereno</strong> — Nessie nije mogla provjeriti posljednje odgovore razgovora ima li u njima nešto što bi administrator trebao znati."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Timovi su odvojeni. Ljudi prikazuju jedan tim u isto vrijeme, a cijelu organizaciju vide samo vlasnici i administratori.",
+        "Uklanjanje nekoga iz tima ne uklanja ga iz organizacije.",
+        "Vlasnika organizacije nije moguće deaktivirati.",
+        "Nadzor pripada jednom timu. Član pod nadzorom u vašem timu nije pod nadzorom u drugim timovima organizacije.",
+        "Ako član pod nadzorom postane vlasnik ili administrator, više nitko ne može čitati njegove razgovore."
+      ]
+    },
+    "enterprise": {
+      "title": "Vlastita adresa tima",
+      "steps": [
+        "U odjeljku Admin → Enterprise spremite domenu, dodajte prikazane DNS zapise i testirajte DNS. Izvorna adresa tima i dalje radi."
+      ]
+    }
+  }
+}

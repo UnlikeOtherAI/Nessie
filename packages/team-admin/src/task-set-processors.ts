@@ -1,15 +1,21 @@
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import type {
   AuthorizedActionContext, TaskSetProcessor, TaskSetProcessorOption,
 } from '@nessie/schemas'
-import { listAgentModelOptionsForUser } from './agent-model-options.js'
-import { assertAgentModelSelection } from './agent-model-selection.js'
+import { AGENT_MODEL_TIER_ERROR_CODES } from '@nessie/schemas'
+import { listSubscriptionModelOptions } from './agent-model-options.js'
+import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
+import { listAdmittedModelTiers } from './agent-model-tier-admission.js'
+import { modelPairKey } from './inference-model-availability.js'
+import { isPersonalModelProvider } from './model-lanes.js'
 import { ledgerAgentModelCatalogRequestHeaders } from './ledger-agent-model-catalog.js'
 import { assertTaskSetActor, TaskSetError } from './task-set-access.js'
 
 export type TaskSetModelDeps = {
+  subscriptionSecrets?: SubscriptionSecretStore | null
   prisma: PrismaClient
   modelConfig: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
@@ -47,27 +53,52 @@ export const listTaskSetProcessors = async (
       reason, setupUrl: '/admin/computers',
     })
   }
-  let hosted: TaskSetProcessorOption[] = []
-  try {
-    const result = await listAgentModelOptionsForUser(deps.prisma, {
-      config: deps.modelConfig, organizationId: actor.tenant.organizationId, userId,
-      teamId: actor.tenant.teamId,
-      requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
-        actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
-      }),
-    })
-    hosted = result.options.map((option) => ({
+  // The organisation's models are the models its team's tiers run on, each
+  // offered once however many tiers share it; a person's own plans as named.
+  const [offers, subscriptions] = await Promise.allSettled([
+    organisationTierModels(deps, actor),
+    listSubscriptionModelOptions(deps.prisma, {
+      subscriptionSecrets: deps.subscriptionSecrets, organizationId: actor.tenant.organizationId, userId,
+    }),
+  ])
+  if (offers.status === 'rejected' && subscriptions.status === 'rejected' && local.length === 0) throw offers.reason
+  const organisation: TaskSetProcessorOption[] = offers.status === 'fulfilled'
+    ? offers.value.map((offer) => ({
+      id: `${offer.provider}:${offer.model}:`,
+      label: `${offer.displayName} · ${offer.providerDisplayName}`,
+      provider: offer.provider, model: offer.model, source: 'ledger' as const,
+      resourceLabel: offer.providerDisplayName, available: true, reason: null, setupUrl: null,
+    }))
+    : []
+  const hosted: TaskSetProcessorOption[] = [...organisation, ...(subscriptions.status === 'fulfilled'
+    ? subscriptions.value.map((option) => ({
       id: `${option.provider}:${option.model}:${option.modelSubscriptionId ?? ''}`,
       label: `${option.displayName} · ${option.accountLabel ?? option.providerDisplayName}`,
       provider: option.provider, model: option.model,
       ...(option.modelSubscriptionId ? { modelSubscriptionId: option.modelSubscriptionId } : {}),
-      source: option.source === 'subscription' ? 'subscription' as const : 'ledger' as const,
+      source: 'subscription' as const,
       resourceLabel: option.accountLabel ?? option.providerDisplayName,
       available: true, reason: null, setupUrl: null,
     }))
-    if (result.ledgerError && hosted.length === 0 && local.length === 0) throw result.ledgerError
-  } catch (error) { if (local.length === 0) throw error }
+    : [])]
   return [...local, ...hosted]
+}
+
+/** The distinct models the team's tiers run on, in tier order. */
+const organisationTierModels = async (deps: TaskSetModelDeps, actor: AuthorizedActionContext) => {
+  const offers = await listAdmittedModelTiers(deps.prisma, {
+    config: deps.modelConfig, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+    requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
+      actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
+    }),
+  })
+  const seen = new Set<string>()
+  return offers.tiers.filter((offer) => {
+    const key = modelPairKey(offer.provider, offer.model)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 export const resolveTaskSetProcessor = async (
@@ -76,7 +107,7 @@ export const resolveTaskSetProcessor = async (
   const { userId } = await assertTaskSetActor(deps.prisma, actor)
   if (processor.provider === 'local/ollama') {
     if (!processor.localInferenceBindingId || processor.modelSubscriptionId) {
-      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Select an already approved local model binding.')
+      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Select a local model already saved on one of your agents.')
     }
     const binding = await deps.prisma.agentLocalInferenceBinding.findFirst({ where: {
       id: processor.localInferenceBindingId, organizationId: actor.tenant.organizationId,
@@ -89,7 +120,7 @@ export const resolveTaskSetProcessor = async (
       id: binding.hostId, custodianUserId: userId, organizationId: actor.tenant.organizationId, revokedAt: null,
     } }) : null
     if (!binding || !agent || !host) {
-      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Approve this exact local model in Agent Designer first.', 403)
+      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Save this local model on one of your agents in Agent Designer first.', 403)
     }
     return { agentId: agent.id, capacityKey: `local:${host.inferenceResourceId ?? host.id}`, pin: {
       kind: 'local', bindingId: binding.id, hostId: host.id,
@@ -97,7 +128,15 @@ export const resolveTaskSetProcessor = async (
     } }
   }
   if (processor.localInferenceBindingId) throw new TaskSetError('TASK_SET_PROCESSOR', 'Invalid processor binding.')
-  await assertAgentModelSelection(deps.prisma, {
+  if (!isPersonalModelProvider(processor.provider)) {
+    // An organisation model is admitted only while one of the team's tiers runs on it.
+    if (processor.modelSubscriptionId || !(await organisationTierModels(deps, actor)).some((offer) =>
+      offer.provider === processor.provider && offer.model === processor.model)) {
+      throw new AgentModelSelectionError(AGENT_MODEL_TIER_ERROR_CODES.TIER_UNAVAILABLE,
+        'That model is not offered to this team. Choose one of the models listed.')
+    }
+  } else await assertAgentModelSelection(deps.prisma, {
+    subscriptionSecrets: deps.subscriptionSecrets,
     ...processor, actingUserId: userId, ownerUserId: userId,
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
     config: deps.modelConfig,

@@ -1,12 +1,14 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   COLUMN_CATEGORIES,
   type BoardFilter,
   type BoardRecord,
   type ColumnCategory,
   statusToCategory,
+  BoardColumnStateBindingsSchema,
+  linearIssueDestination,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
-import type { Prisma } from '@prisma/client'
 
 import {
   countTaskAttachments,
@@ -14,6 +16,7 @@ import {
   projectTaskInclude,
   type ProjectTaskRecord,
 } from './project-task-records.js'
+import { readLinearBoardProjection } from './linear-board-projection.js'
 import type { BoardRef } from './task-labels.js'
 
 /**
@@ -152,15 +155,31 @@ export const resolveProjectTaskDetailPlacement = async (
     },
     select: {
       id: true,
-      columns: { select: { id: true, category: true, position: true } },
+      managedSourceId: true,
+      managedSource: { select: { linearBoardConfig: true } },
+      columns: { select: { id: true, category: true, position: true, stateBindings: true } },
     },
   })
   if (!board) return null
 
   const pin = await prisma.taskBoardPlacement.findUnique({
     where: { taskId_boardId: { taskId: task.id, boardId: board.id } },
-    select: { columnId: true, position: true },
+    select: { columnId: true, position: true, sourceId: true,
+      task: { select: { externalLink: { select: { sourceId: true, remoteStateId: true,
+        remoteProjectKnown: true, remoteProjectId: true } } } } },
   })
+  const config = parseLinearBoardConfig(board.managedSource?.linearBoardConfig)
+  if (board.managedSourceId && config) {
+    const link = pin?.task.externalLink
+    const route = link?.remoteProjectKnown ? linearIssueDestination(config, link.remoteProjectId) : null
+    const exact = link?.remoteProjectKnown && link.sourceId === board.managedSourceId
+      && pin?.sourceId === link.sourceId
+      && route?.projectId === task.projectId && route.boardId === board.id
+      && board.columns.some(column => column.id === pin.columnId
+        && BoardColumnStateBindingsSchema.parse(column.stateBindings).some(binding =>
+          binding.sourceId === link.sourceId && binding.externalStateId === link.remoteStateId))
+    return { boardId: board.id, columnId: exact ? pin!.columnId : null, position: exact ? pin!.position : null }
+  }
   const placement = resolveBoardPlacement(task, board.columns, pin ?? undefined)
   return {
     boardId: board.id,
@@ -178,7 +197,7 @@ export const resolveProjectTaskDetailPlacement = async (
  * is why "the ticket's labels" and "its board's labels" are the same set.
  */
 export const resolveTaskHomeBoard = async (
-  db: PrismaClient | Prisma.TransactionClient,
+  db: Pick<Prisma.TransactionClient, 'board'>,
   task: { projectId: string | null; boardId: string | null },
 ): Promise<BoardRef | null> => {
   if (!task.projectId) return null
@@ -239,15 +258,17 @@ export const boardTaskPoolWhere = (board: {
 export const listBoardTasks = async (
   prisma: PrismaClient,
   board: BoardRecord,
-  options: { limit: number; iterationId?: string | null },
+  options: { limit: number; iterationId?: string | null; accessibleProjectIds?: readonly string[] },
 ): Promise<{ tasks: BoardTaskRecord[]; truncated: boolean }> => {
+  const managed = board.managedSourceId ? await readLinearBoardProjection(prisma, board.id,
+    options.accessibleProjectIds) : null
   const tasks = await prisma.task.findMany({
     where: {
-      projectId: board.projectId,
+      ...(managed ? {} : { projectId: board.projectId }),
       ...(options.iterationId !== undefined
         ? { iterationId: options.iterationId }
         : {}),
-      AND: [boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
+      AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -255,19 +276,28 @@ export const listBoardTasks = async (
   })
   const truncated = tasks.length > options.limit
   const page = truncated ? tasks.slice(0, options.limit) : tasks
+  if (page.length === 0) return { tasks: [], truncated }
 
-  const pins = await prisma.taskBoardPlacement.findMany({
-    where: { boardId: board.id, taskId: { in: page.map((task) => task.id) } },
-    select: { taskId: true, columnId: true, position: true },
-  })
+  const pageIds = page.map((task) => task.id)
+  // Cards show placement + paperclip counts; fetch both in one round trip.
+  const [pins, attachmentCounts] = await Promise.all([
+    prisma.taskBoardPlacement.findMany({
+      where: { boardId: board.id, taskId: { in: pageIds } },
+      select: { taskId: true, columnId: true, position: true },
+    }),
+    countTaskAttachments(prisma, pageIds),
+  ])
   const pinByTask = new Map(pins.map((pin) => [pin.taskId, pin]))
-  // Cards show a paperclip count, so the page's counts come in one grouped read.
-  const attachmentCounts = await countTaskAttachments(prisma, page.map((task) => task.id))
   const mapProjectTask = (task: (typeof page)[number]) =>
     mapProjectTaskWithContext(task, { attachmentCount: attachmentCounts.get(task.id) ?? 0 })
 
   const placed: BoardTaskRecord[] = []
   for (const task of page) {
+    const pin = pinByTask.get(task.id)
+    if (managed && pin && board.columns.some(column => column.id === pin.columnId)) {
+      placed.push({ ...mapProjectTask(task), columnId: pin.columnId, position: pin.position })
+      continue
+    }
     const archived = Boolean(task.archivedAt) || statusToCategory(task.status) === null
     if (archived) {
       placed.push({ ...mapProjectTask(task), columnId: null, position: null })
@@ -299,13 +329,16 @@ export const listBoardTasks = async (
 export const listBoardSourceIds = async (
   prisma: PrismaClient,
   board: BoardRecord,
-  options: { iterationId?: string | null },
+  options: { iterationId?: string | null; accessibleProjectIds?: readonly string[] },
 ): Promise<string[]> => {
+  const managed = board.managedSourceId ? await readLinearBoardProjection(prisma, board.id,
+    options.accessibleProjectIds) : null
   const tasks = await prisma.task.findMany({
     where: {
-      projectId: board.projectId,
+      ...(managed ? {} : { projectId: board.projectId }),
       ...(options.iterationId !== undefined ? { iterationId: options.iterationId } : {}),
-      AND: [boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
+      externalLink: { isNot: null },
+      AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     select: { externalLink: { select: { sourceId: true } } },
   })
@@ -373,4 +406,19 @@ export const boardFilterWhere = (filter: BoardFilter): Prisma.TaskWhereInput => 
   }
 
   return clauses.length === 0 ? {} : { AND: clauses }
+}
+
+/** Materialize one column's order without changing ticket fields or lifecycle events. */
+export const writeBoardColumnOrder = async (
+  tx: Prisma.TransactionClient, boardId: string, columnId: string, ordered: readonly string[],
+): Promise<void> => {
+  if (!ordered.length) return
+  const values = Prisma.join(ordered.map((taskId, position) =>
+    Prisma.sql`(${taskId}::uuid, ${boardId}::uuid, ${columnId}::uuid, ${position}::int, now())`))
+  await tx.$executeRaw`
+    INSERT INTO "task_board_placements" ("task_id", "board_id", "column_id", "position", "updated_at")
+    VALUES ${values}
+    ON CONFLICT ("task_id", "board_id")
+    DO UPDATE SET "column_id" = EXCLUDED."column_id", "position" = EXCLUDED."position", "updated_at" = now()
+  `
 }

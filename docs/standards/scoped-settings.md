@@ -21,8 +21,20 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   above them to lock or inherit. `ScopedSetting` rows carry an organisation on
   every row, which is the wrong shape for a choice that must not flip when a
   person switches team
-  ([the reasoning](../plans/2026-09-05-organisation-custom-theme.md)). The day
+  ([the reasoning](../done/2026-09-05-organisation-custom-theme.md)). The day
   such a setting gains an organisation or team level, it moves here.
+- **An installation-wide default sits above the cascade, in its own table.**
+  `ScopedSetting` rows carry an organisation on every row, which the
+  installation has none of, so a default the instance operator sets for every
+  organisation is one `InstallationSetting` row (`installation_settings`, no
+  tenant column, written only by `User.superAdmin`) under the same key. It is
+  composed in front of the cascade, never beside it as a second ordering: its
+  lock is the answer for everybody, otherwise the organisation-and-team walk
+  answers and the installation's value fills in where nothing below set one,
+  and the answer names `installation` as where it came from. The simple model
+  choices are the one such key today
+  ([model availability](inference-model-availability.md#simple-model-choices));
+  no generic installation-settings route exists.
 - **A lock may carry no value.** A row that sets only `locked` pins whatever
   resolved above it. That is how a setting whose value lives in its own table —
   the cloud browser's credential rows — is governed by this cascade instead of
@@ -38,31 +50,43 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   control they cannot operate), and says which level decided. Offering an edit
   the server will refuse is the failure this replaces. The same treatment for
   a control that is another role's rather than another level's — the
-  owner-only cloud browser account shown to an admin — is `InertGate`, which
+  shared cloud browser account shown to a member — is `InertGate`, which
   `ScopedSettingGate` is built on, so there is one greyed-and-says-who look.
-- **A setting with levels is one page with a scope switch; a team's page only
+- **A setting with levels is one page for everybody; a team's page only
   summarises it.** The Organisation pages whose data exists at the
-  organisation and at each team — AI models, Company connections, Keys and
-  People — are each one page switched by `?scope=organisation|team:<id>`,
-  through one hook (`useAdminScope`; the rules in `admin/src/lib/admin-scope.ts`,
-  each page's scopes in `admin/src/pages/admin/scope-entitlements.ts`). The
-  scopes follow the API gate behind each one, never the session's team: one
-  the viewer could hold with more standing is listed disabled with the reason;
-  an address naming a team the page does not offer is an error, never a
-  fall-back to the organisation or the working team; and when the
-  organisation is not the viewer's, the team they land on is written into the
-  address before anything is shown, so a write always targets a scope the
-  address names. People reads one route at both scopes (`GET /api/people`,
-  the people read model in [team-model.md](team-model.md)), which answers for
-  the team the address names, so its team scopes are every team for the
-  organisation's administrators and the viewer's own teams for anybody else —
-  never only the team the session is working in — and each roster action sends
-  that team as `?team=`. A team's page never re-implements a setting: its Overrides
-  tab reads each value at the team level and shows where it comes from and who
-  locked it as chips — "Set by organisation", "Set by this team", "Locked by
-  organisation", "Locked by this team", from the same `setAtScope` /
-  `lockedAtScope` answer `ScopedSettingGate` greys a control from — each row
-  opening the owning page at the team's scope.
+  organisation and at each team — AI models, Company connections and Access
+  keys — each show the organisation's value and the working team's together,
+  on one page, with no choice of whose to show. A page that also has a
+  person's own level is still one page: Security shows a person's keys,
+  programs and devices to everybody and adds the organisation's parts for its
+  administrators, with no personal and organisation copies to switch between.
+  Appearance does the same for the agent portrait style: its Agent portraits
+  tab is the working team's style and, for an owner or admin, the
+  organisation's under it. Whoever may change a level changes
+  it in place; anybody else reads what is in force and is told whom to ask
+  (`AdministratorContact`: the owners and admins among the people the viewer
+  already sees, `useAdministratorContacts`, and the role alone when none is in
+  their team). The working team is the session's (`useSessionTeam`): another
+  team's settings are reached by switching team, never by naming a team on
+  the page or in its address — an older link's `?scope=` is ignored. Who a
+  new item is for, where a page creates one, is a field of the item (Access
+  keys' "Available to": only me, a project, this team or the whole
+  organisation).
+  People follows the same rule for its two rosters: the page is the working
+  team's people, and whoever administers the organisation gets the whole
+  roster as one more tab, Everyone (`?tab=organisation`), never a choice of
+  another team. Pending invitations (`?tab=pending`) and Automatic team access
+  are tabs with or without a team roster: the organisation's for whoever
+  administers it, the team's otherwise. It reads one route for both (`GET /api/v1/identity/people`, the people
+  read model in [team-model.md](team-model.md)) and each roster action sends
+  the working team as
+  `?team=`. A team's page never re-implements a setting: its Overrides tab,
+  drawn for the working team, reads each value at the team level and shows
+  where it comes from and who locked it as chips — "Set by organisation",
+  "Set by this team", "Locked by organisation", "Locked by this team", from
+  the same `setAtScope` / `lockedAtScope` answer `ScopedSettingGate` greys a
+  control from — each row opening the owning page
+  (`team-setting-doorways.ts`); another team's tab says to switch to it.
 - **The team level must actually reach the person.** A personal surface passes
   the session's team down, or the middle of the cascade is invisible there and
   somebody whose team locked a setting connects an account their team's work
@@ -87,7 +111,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `locked` semantics and the same greyed-out-and-say-who treatment below a
   lock. The rule is written once as a pure function in `@nessie/schemas`
   `secret-precedence.ts` and consumed by both the screen and
-  `POST /api/secrets`, because the failure this standard exists to prevent is
+  `POST /api/v1/workflows/secrets`, because the failure this standard exists to prevent is
   two orderings, not two tables. See
   [docs/secret-management-spec.md](../secret-management-spec.md) → "Scope".
 - **Authorship mirrors the routes a person's buttons already call.** The
@@ -95,7 +119,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   person's own. Teams carry no `organization_id` of their own — tenancy runs
   through their project — so the FK cannot prove tenancy and the service must.
 - **A selected person is an exception with a named key, not a generic reader
-  capability.** `GET /api/settings/scoped` ordinarily resolves personal
+  capability.** `GET /api/v1/workflows/settings/scoped` ordinarily resolves personal
   settings only for its caller. A registered administrator-authored key may
   name one active local member for a personal-scope read when the same live
   organisation-administration authority required by its write is present. The
@@ -106,7 +130,13 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   and written only with organisation-administration standing:
   `resolveOrganizationAdministrationAccess` answers from the sign-in
   provider's live capability on a bound organisation, and from the local
-  owner or admin role on an unbound local install. `/api/organizations/current`
+  owner or admin role on an unbound local install. Scoped-settings registration
+  passes the API instance's `uoaAssuranceResolver` through `rosterDeps`, just as
+  organisation routes do. The live UOA request must use the signed-in person's
+  original assurance; when that assurance cannot be recovered, the route returns
+  503 without making an upstream request or granting access from a stale local role. A live
+  UOA member receives 403 even when the local role still says owner.
+  `/api/v1/identity/organizations/current`
   answers with that same resolver, so the admin reads the one status through
   `useOrganizationAdministration` (`admin/src/facades/organization/hooks.ts`)
   and never re-derives it from roles — a second derivation is how a local
@@ -114,7 +144,36 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   such a setting follows the same answer: without the standing it is greyed
   and says who holds it.
 
-- **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
+- **A fixed team fact may live here without being editable here.** A team's
+  interface (`team.interface`, `work` or `family`) is a team-scope row written
+  once, when the team is created, by `writeTeamInterface`
+  (`@nessie/team-admin` `team-interface.ts`) and read by `readTeamInterface`.
+  `writeScopedSetting` and `PUT /api/v1/workflows/settings/scoped/:key` both refuse the key
+  at every scope, so no organisation or personal row exists and the team's row
+  is the whole cascade's answer; no row means `work`.
+
+- **A personal choice nobody else may set is a key with one level.** What a
+  person's team sees of their calendar (`calendar.teamVisibility`) is written
+  only at the personal level and never locked: `writeScopedSetting` throws
+  `PERSONAL_SETTING` for any other level or a lock, the route answers 400
+  `SETTING_PERSONAL_ONLY`, and its reader reads the personal row alone, so no
+  organisation or team value can widen it. Its default is in code (only busy)
+  and an unreadable value means nothing. See
+  [the team calendar](team-calendar.md). A person's colour (`person.colour`)
+  and what agents call them (`person.formOfAddress`) are the same kind of key.
+  All three are listed once, in `@nessie/schemas` `personal-only-settings.ts`,
+  which the writer and the route both consult; the route also refuses a
+  `userId` naming anybody but the caller
+  ([person settings](person-settings.md)).
+
+- **A key with every level may still refuse a lock.** A person's time zone
+  (`clock.timeZone`) is set at the organisation and team as a default and at
+  the person as their own, and resolves through this cascade like any key;
+  `timeZoneSettingRefusal` refuses a lock at every level, because a zone says
+  where somebody keeps time, and refuses `followsDevice` above the person
+  ([person settings](person-settings.md#time-zone)).
+
+- **A write is audited, never the value.** `PUT /api/v1/workflows/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
   which scope and level the write landed at and whether it was locked; the
   value itself is not put in the metadata at all, and audit metadata is

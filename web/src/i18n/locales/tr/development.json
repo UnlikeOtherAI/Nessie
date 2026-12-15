@@ -1,0 +1,74 @@
+{
+  "intro": "Yazılım ekipleri, bir plan ile çalışan kod arasındaki boşlukta günler kaybeder: planı görevlere çevirmek, her işi kurmak ve iki saat önce durmuş bir kodlama asistanını, kimsenin görmediği tek bir soruyu sormak için beklemek. Nessie’de CTO adını verdiğiniz bir ajan görevleri yazar ve kendi makinelerinizde geliştirir; Dev ise geliştirilen her görevi, sizi bekleyenler önde olacak şekilde gösterir.",
+  "plan": {
+    "title": "CTO bir planı görevlere çevirir",
+    "text": "CTO’ya neyin yapılmasını istediğinizi, onun sohbetinde ya da proje kanalında söyleyin. Neyi bilmesi gerektiğini sorar, ardından proje panonuza görevleri yazar — açıklamaları, kontrol listeleri, etiketleri ve doğru sütunu — hiçbir şey başlamadan önce sizin okuyabilmeniz için. Proje operatörü izni verildiğinde, yeni panoları, sütunları ve görev iş akışlarını da sizinle birlikte kurar; tam olarak sizin yetkilerinizle ve bir fazlasıyla değil."
+  },
+  "machines": {
+    "title": "Görevler kendi makinelerinize gider",
+    "text": "İş, siz söylediğinizde başlar. Bir görevi CTO’ya atayın ya da iş akışının aldığı sütuna taşıyın; CTO o görev için makinelerinizden birinde bir kodlama oturumu başlatır: ofisteki derleme Mac’i, bir Linux makinesi ya da kendi dizüstü bilgisayarınız. Oturum, her geliştiricinin kendisinin kurup oturum açtığı açık kaynaklı uygulama T3 Code’da ya da Nessie Computer’da çalışır ve o makinenin araçları ve oturum açmalarıyla deponuzda iş görür. Bir görevin birden çok oturumu olabilir: biri kodu yazar, diğeri inceler; CTO da sizinle birlikte Project Manager’ın yazdığı iş akışını izler.",
+    "steps": [
+      "<strong>Plan.</strong> İşi siz tarif edersiniz; CTO görevleri yazar.",
+      "<strong>Ata.</strong> Bir görevi atarsınız ya da alma sütununa sürüklersiniz.",
+      "<strong>Derle.</strong> CTO, görevi alabilecek bir makinede onun için bir kodlama oturumu başlatır.",
+      "<strong>Yanıtla.</strong> Bir oturum onay istediğinde ya da sorusu olduğunda T3 Code’da, Nessie Computer oturumu içinse Dev’de yanıtlarsınız.",
+      "<strong>İncele.</strong> Görev İnceleme’ye taşınır ve sonucu siz kontrol edersiniz."
+    ]
+  },
+  "dev": {
+    "title": "Geliştirilen her görev ve sizi bekleyenler",
+    "text": "Dev oturumdan değil görevden başlar. Work, geliştirilen her görevi aşaması, üzerinde çalışan oturumlar, çalıştıkları makine ve pull request’iyle listeler; yanıtınızı bekleyen görevler en üsttedir. Her görev neden orada olduğunu söyler: makinesinde boş yer yok, bir oturum başarısız oldu, kontroller geçmiyor. Her oturumun adım adım ne yaptığını okumak için görevi açın. T3 Code oturumu tek düğmeyle T3 Code’da açılır; onu masaüstünde, web’de ya da telefonda orada yanıtlar ve yönlendirirsiniz. Nessie Computer’ın kendisinin çalıştırdığı oturumlar Dev’de yanıtlanır; biri size ihtiyaç duyduğunda, bittiğinde ya da başarısız olduğunda masaüstünüze ya da telefonunuza bildirim gelir."
+  },
+  "computers": {
+    "title": "Makineleriniz, kurallarınız",
+    "text": "Dev’deki Machines sayfası işin şu an nereye gidebileceğini gösterir: ekibin işi için ayrılmış ekip makineleri, kendi bilgisayarlarınız ve sizinle paylaşılanlar; her biri kullanımdaki oturumları, yükü ve iş almama nedeniyle. Bir Mac, PC ya da Linux makinesini Nessie’ye bağlayan küçük uygulama Nessie Computer dışarı doğru bağlanır; bu yüzden hiçbir şey ağınıza uzanmaz.",
+    "items": [
+      "<strong>Her makinede kesin bir sınır.</strong> Bir makinenin aynı anda kaç kodlama oturumu çalıştıracağını siz belirlersiniz. Ajan neye karar verirse versin sınırı aşan başlatma reddedilir, böylece makine aşırı yüklenemez.",
+      "<strong>Kişisel bilgisayarlar için saatler ve ödünç verme.</strong> Bir makinenin ne zaman iş alacağını söyleyin; örneğin yalnızca gece ve hafta sonları. Kişisel bilgisayar ekip görevlerini yalnızca sahibi ödünç verdiği sürece alır ve sahibinin kendi işi her zaman önce gelir.",
+      "<strong>Görevin nerede çalışacağını siz seçersiniz.</strong> Görevin sayfasında bir platform zorunlu kılın ya da tek bir makine seçin. Ajanlar işe yalnızca onu alabilecek bir makinede başlar; seçilen meşgulse görev onu bekler.",
+      "<strong>Tüm işi duraklatma.</strong> Tek bir düğme, makinedeki çalışan adımları bir saatliğine, ertesi sabaha kadar ya da biri sürdürene kadar durdurur. Oturumlar ve klasörleri korunur; makine kimin ne zamana kadar duraklattığını söyler.",
+      "<strong>Neye ve kime açık olduğunu siz seçersiniz.</strong> Klasörler, programlar ve web siteleri bilgisayarın kendisinde ayarlanır. Hangi kişi ve ajanların kullanabileceğini ve hangi ajanların üzerindeki tüm işi duraklatabileceğini siz seçersiniz."
+    ]
+  },
+  "today": {
+    "title": "Bugün neler çalışıyor, neler henüz yok",
+    "now": "<strong>Bugün:</strong> CTO’nun görev yazması ve üzerinde çalışması, Project Manager ile kurulan görev iş akışları, Dev’in Work, görev ve Machines sayfaları, Mac, Windows ve Linux’ta T3 Code ve Nessie Computer üzerinden kodlama oturumları, oturum sınırları, saatler, ödünç verme, görevin nerede çalışacağını seçme ve Pause all work.",
+    "coming": "<strong>Henüz yok:</strong> yeri boşalan bir makine sıradaki bekleyen görevi kendiliğinden almaz; CTO göreve bir sonraki bakışında işe başlar. Nessie, T3 Code’dan kullanım ya da maliyet göstermez. CTO, kendiniz oluşturup tarif ettiğiniz bir ajandır; henüz hazır olanı yok."
+  },
+  "start": {
+    "title": "Başlayın",
+    "text": "İşin çalışacağı makineye Nessie Computer’ı kurun, geliştiricileriniz kullanıyorsa T3 Code’u bağlayın, CTO’nuzu oluşturun ve panonuzun iş akışını kurun. <guide>Geliştirme rehberi</guide> her adımı gösterir, <dev>Dev</dev> Work, Machines ve T3 Code’u anlatır, <setup>Nessie Computer’ı kurma</setup> ise kurulumu kapsar.",
+    "cta": "Davet isteyin"
+  },
+  "figure": {
+    "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar, makine ve pull request’iyle bir görev listesi. Üstteki iki görev sizi bekliyor.",
+    "caption": "Work, geliştirilen görevleri sizi bekleyenler önde olacak şekilde listeler."
+  },
+  "flow": {
+    "label": "Plandan incelenmiş koda",
+    "you": "Siz",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "İşi siz anlatırsınız."
+      },
+      {
+        "title": "Görevler",
+        "text": "CTO bunları panoya yazar."
+      },
+      {
+        "title": "Oturum",
+        "text": "Claude Code veya Codex bilgisayarınızda çalışır."
+      },
+      {
+        "title": "Onay",
+        "text": "Sorularını T3 Code’da ya da Dev’de yanıtlarsınız."
+      },
+      {
+        "title": "İnceleme",
+        "text": "Sonucu siz kontrol edersiniz."
+      }
+    ]
+  }
+}

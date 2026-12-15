@@ -5,7 +5,7 @@ import { NAV_MOTION, OVERLAY_MOTION } from './motion'
 // one motion. Every number here is mirrored as a token in styles.css
 // (`--layer-*`); admin/test/navigation-overlay.test.ts pins the two equal.
 
-export type OverlayKind = 'modal' | 'sheet' | 'popover' | 'modalPopover' | 'card' | 'blocking'
+export type OverlayKind = 'modal' | 'sheet' | 'popover' | 'sheetPopover' | 'modalPopover' | 'card' | 'blocking'
 
 // The layer scale. A card never covers a modal; a confirm over a modal (the
 // one sanctioned nesting) sits in `blocking`; the navigation stack's own
@@ -28,9 +28,15 @@ export const OVERLAY_LAYER = Object.freeze({
   tooltip: 45,
   popover: 50,
   sheet: 60,
+  sheetPopover: 65,
   modal: 70,
   modalPopover: 75,
+  nativePopover: 76,
   blocking: 80,
+  // Not a kind: the one waiting card on the way into a team
+  // (components/overlays/EntryStageSurface.tsx). It is drawn above the router,
+  // over everything the app has on screen, a blocking overlay included.
+  entryStage: 90,
 })
 
 // Back precedence in the local-back registry: an open overlay outranks every
@@ -39,8 +45,10 @@ export const OVERLAY_LAYER = Object.freeze({
 export const OVERLAY_BACK_PRIORITY = Object.freeze({
   popover: 70,
   sheet: 80,
+  sheetPopover: 85,
   modal: 90,
   modalPopover: 95,
+  nativePopover: 96,
   blocking: 100,
 })
 
@@ -56,6 +64,7 @@ export const overlayDurationMs = (kind: OverlayKind, reducedMotion: boolean): nu
     case 'blocking':
       return OVERLAY_MOTION.modalMs
     case 'popover':
+    case 'sheetPopover':
     case 'modalPopover':
       return OVERLAY_MOTION.popoverMs
     case 'sheet':
@@ -81,7 +90,7 @@ export const overlayKeyframes = (
   const shown: Keyframe = kind === 'sheet'
     ? { transform: 'translate3d(0, 0, 0)' }
     : { opacity: '1', transform: 'translate3d(0, 0, 0)' }
-  if ((kind === 'popover' || kind === 'modalPopover') && revealOrigin) {
+  if ((kind === 'popover' || kind === 'sheetPopover' || kind === 'modalPopover') && revealOrigin) {
     const point = `${revealOrigin.x}px ${revealOrigin.y}px`
     hidden.clipPath = `circle(0px at ${point})`
     shown.clipPath = `circle(150% at ${point})`

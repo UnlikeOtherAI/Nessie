@@ -112,6 +112,24 @@ test('resolver refreshes an expired token and persists the renewed bundle', asyn
   assert.equal(state.updates, 1)
 })
 
+test('Analytics refresh narrows consent to the scopes Google returned and persists it', async () => {
+  const { prisma, state } = makePrisma()
+  const readonly = 'https://www.googleapis.com/auth/analytics.readonly'
+  const ref = await createPgSecretStore(prisma, SECRET).put({
+    accessToken: 'old', refreshToken: 'refresh', clientId: 'client', tokenEndpoint: TOKEN_ENDPOINT, expiresIn: -10,
+    analyticsScopes: [readonly, 'https://www.googleapis.com/auth/analytics.edit'],
+  })
+  const resolver = createPgSecretResolver(prisma, SECRET, { fetchImpl: async () => Response.json({
+    access_token: 'new', expires_in: 3600, scope: readonly,
+  }) })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const credential = await resolver.resolve(ref)
+    assert.ok(credential)
+    assert.deepEqual(JSON.parse(credential), { token: 'new', analyticsScopes: [readonly] })
+  }
+  assert.equal(state.updates, 1)
+})
+
 test('resolver returns the stale token when the provider refuses the refresh', async () => {
   const { prisma, state } = makePrisma()
   const store = createPgSecretStore(prisma, SECRET)
@@ -139,6 +157,15 @@ test('bundles without refresh metadata resolve without any network traffic', asy
   assert.equal(await resolver.resolve(ref), 'api-key-123')
   assert.equal(await resolver.resolve('secret_unknown_ref'), null)
   assert.equal(await resolver.resolve('NOT_A_SECRET_REF'), null)
+})
+
+test('HubSpot sync bearer and personal-key references resolve from encrypted OAuth-purpose bundles', async () => {
+  const { prisma, rows } = makePrisma()
+  for (const refPrefix of ['secret_hubspot_sync_', 'secret_hubspot_sync_personal_']) {
+    const ref = await createPgSecretStore(prisma, SECRET, { refPrefix }).put({ accessToken: 'fixture-key' })
+    assert.ok(!JSON.stringify(rows.get(ref)).includes('fixture-key'))
+    assert.equal(await createPgSecretResolver(prisma, SECRET).resolve(ref), 'fixture-key')
+  }
 })
 
 const rotationRing = {
@@ -210,4 +237,29 @@ test('refreshes legacy and prior-version credentials without dropping a rotated 
     assert.equal(refreshed.expiresIn, 3600, name)
     assert.ok(typeof refreshed.expiresAt === 'number' && refreshed.expiresAt > Date.now(), name)
   }
+})
+
+test('a service account\'s expired token is renewed with its own client, not a refresh token', async () => {
+  const { prisma, state } = makePrisma()
+  const store = createPgSecretStore(prisma, SECRET)
+  const ref = await store.put({
+    accessToken: 'stale-token', expiresIn: -10, tokenEndpoint: TOKEN_ENDPOINT,
+    clientId: 'mdb_sa_id_1', clientSecret: 'mdb_sa_sk_1', grant: 'client_credentials', scope: 'mcp',
+  })
+  let sent: { body: URLSearchParams; authorization: string | null } | null = null
+  const fetchImpl = (async (_url: string | URL | Request, init?: RequestInit) => {
+    sent = { body: new URLSearchParams(String(init?.body)),
+      authorization: new Headers(init?.headers).get('authorization') }
+    return Response.json({ access_token: 'fresh-sa-token', expires_in: 3600, token_type: 'Bearer' })
+  }) as typeof fetch
+  const resolver = createPgSecretResolver(prisma, SECRET, { fetchImpl })
+  assert.equal(await resolver.resolve(ref), 'fresh-sa-token')
+  assert.equal(state.updates, 1)
+  assert.equal(sent!.body.get('grant_type'), 'client_credentials')
+  assert.equal(sent!.body.get('scope'), 'mcp')
+  assert.equal(sent!.body.get('refresh_token'), null)
+  assert.equal(sent!.authorization, `Basic ${Buffer.from('mdb_sa_id_1:mdb_sa_sk_1').toString('base64')}`)
+  // Fresh now: no second token request.
+  assert.equal(await resolver.resolve(ref), 'fresh-sa-token')
+  assert.equal(state.updates, 1)
 })

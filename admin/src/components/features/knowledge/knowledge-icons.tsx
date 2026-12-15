@@ -18,6 +18,7 @@ export type KnowledgeIconName = IconName
 const FAMILY_ICONS: Record<FileFamily, LucideIcon> = {
   folder: KNOWLEDGE_ICONS.folder,
   document: KNOWLEDGE_ICONS.fileText,
+  wireframe: KNOWLEDGE_ICONS.shapes,
   spreadsheet: KNOWLEDGE_ICONS.spreadsheet,
   pdf: KNOWLEDGE_ICONS.fileText,
   word: KNOWLEDGE_ICONS.fileText,

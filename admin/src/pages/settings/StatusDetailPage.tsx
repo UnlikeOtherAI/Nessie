@@ -1,27 +1,33 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useNavigate, useParams } from 'react-router-dom'
-import { useActivateStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
+import { useParams } from 'react-router-dom'
+import { useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
-import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
-import { FormActions, FormError } from '../../components/shared/FormActions'
-import { Input } from '../../components/shared/FormControls'
+import { Button } from '../../components/primitives/Button'
+import { Icon } from '../../components/primitives/icons'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
+import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
+import { Input, Select } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { Pill } from '../../components/primitives/Pill'
+import { Switch } from '../../components/primitives/Switch'
 import { StatusEmojiPicker } from './statuses/StatusEmojiPicker'
 import { StatusScheduleForm } from './statuses/StatusScheduleForm'
 import { groupStatusSchedules } from './statuses/status-presentation'
+import { useAutosave } from '../../hooks/useAutosave'
+
+type StatusPatch = { clearAfterMinutes?: number | null; emoji?: string | null; label?: string }
 
 /**
  * One status: what it is called and the schedules that turn it on.
  *
- * Reached by opening a row in the Status table. "Set active" and Delete are
- * the screen's own header actions rather than controls buried in the editor,
- * so what changes the world sits apart from what edits a draft.
+ * Reached by opening a row in the Status table. Whether it is active leads
+ * the page as a switch; its picture, words and automatic end are one line
+ * under it; Delete sits in a group of its own at the bottom.
  *
  * A status can also store a response agent, its instructions and contact
  * rules. Nothing reads them yet — inbound messages are not routed by them —
@@ -31,7 +37,7 @@ import { groupStatusSchedules } from './statuses/status-presentation'
  */
 export const StatusDetailPage = () => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const { statusId } = useParams<{ statusId?: string }>()
   const statuses = useStatuses()
@@ -41,14 +47,33 @@ export const StatusDetailPage = () => {
   const updateStatus = useUpdateStatus()
   const deleteStatus = useDeleteStatus()
   const activateStatus = useActivateStatus()
+  const clearActiveStatus = useClearActiveStatus()
   const createSchedule = useCreateStatusSchedule()
   const deleteSchedule = useDeleteStatusSchedule()
 
   const [label, setLabel] = useState('')
   const [emoji, setEmoji] = useState('')
   const [clearAfterMinutes, setClearAfterMinutes] = useState<number | null>(null)
-  const [saveError, setSaveError] = useState<string | undefined>(undefined)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+  // Each part saves as it changes: the words when they are left, the picture
+  // when it is picked, the automatic end when it is chosen. The route takes
+  // what it is sent and leaves the rest alone; a refusal puts back what it held.
+  const autosave = useAutosave<StatusPatch>(
+    (patch) => updateStatus.mutateAsync({ ...patch, statusId: statusId ?? '' }),
+    (patch, error) => {
+      const { fieldErrors, formError } = toFormErrors(error)
+      setSaveError(fieldErrors.label ?? formError ?? t('statuses.saveFailed'))
+      if (patch.label !== undefined) setLabel(status?.label ?? '')
+      if (patch.emoji !== undefined) setEmoji(status?.emoji ?? '')
+      if (patch.clearAfterMinutes !== undefined) setClearAfterMinutes(status?.clearAfterMinutes ?? null)
+    },
+  )
+  const change = (patch: StatusPatch) => {
+    setSaveError(null)
+    autosave.save(patch)
+  }
 
   // Seed the editor once per status (key on id only). Keying on every field
   // would let a background ['statuses'] refetch — e.g. after toggling active —
@@ -57,7 +82,7 @@ export const StatusDetailPage = () => {
     setLabel(status?.label ?? '')
     setEmoji(status?.emoji ?? '')
     setClearAfterMinutes(status?.clearAfterMinutes ?? null)
-    setSaveError(undefined)
+    setSaveError(null)
     setConfirmingDelete(false)
     // The fields are read at this render, never depended on — see above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,8 +94,9 @@ export const StatusDetailPage = () => {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
-      <SettingsPanel backLabel={t('statuses.back')} eyebrow={t('statuses.title')} onBack={backToList} title={t('statuses.status')}>
-        <QueryState
+      <SettingsPanel backLabel={t('statuses.back')} eyebrow={t('statuses.title')}
+        onBack={backToList} pending={statuses.isLoading} title={t('statuses.status')}>
+        <QueryState loadingVariant="detail"
           className="py-12"
           emptyLabel={t('statuses.notFound')}
           errorLabel={t('statuses.loadFailed')}
@@ -84,101 +110,107 @@ export const StatusDetailPage = () => {
     )
   }
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!label.trim()) return
-    setSaveError(undefined)
-    try {
-      await updateStatus.mutateAsync({
-        clearAfterMinutes,
-        emoji: emoji.trim() || null,
-        label: label.trim(),
-        statusId: status.id,
-      })
-    } catch (error) {
-      const { fieldErrors, formError } = toFormErrors(error)
-      setSaveError(fieldErrors.label ?? formError ?? t('statuses.saveFailed'))
+  // A status always has words: an emptied field goes back to the ones it has.
+  const commitLabel = () => {
+    const next = label.trim()
+    if (!next) {
+      setLabel(status.label)
+      return
     }
+    if (next !== status.label) change({ label: next })
   }
-
-  const remove = async () => {
-    setConfirmingDelete(false)
-    await deleteStatus.mutateAsync(status.id)
-    void navigate(settingsPath('/settings/status'), { replace: true })
-  }
-
-  const actions: PageHeaderAction[] = [
-    {
-      icon: 'trash',
-      id: 'delete-status',
-      label: deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus'),
-      onSelect: () => setConfirmingDelete(true),
-      priority: 10,
-    },
-    ...(status.activeNow
-      ? []
-      : [{
-        id: 'set-active',
-        label: t('statuses.setActive'),
-        onSelect: () => activateStatus.mutate(status.id),
-        primary: true,
-        priority: 100,
-      } satisfies PageHeaderAction]),
-  ]
 
   return (
     <SettingsPanel
-      actions={actions}
       backLabel={t('statuses.back')}
       eyebrow={t('statuses.title')}
       onBack={backToList}
-      subtitle={
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill height="control" tone={status.activeNow ? 'success' : 'muted'} uppercase={false}>
-            {status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
-          </Pill>
-          <p className="text-sm text-[color:var(--tx3)]">
-            {t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
-          </p>
-        </div>
-      }
+      subtitle={t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
       title={status.label}
     >
-      <div className="grid max-w-4xl gap-7">
-        <form className="grid gap-5" onSubmit={save}>
-          <div className="grid gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
-            <StatusEmojiPicker className="h-[72px] w-[88px] justify-center [&>span:first-child]:text-4xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
-            <Input className="h-[72px] rounded-2xl px-5 text-2xl font-semibold" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
+      <div className="grid gap-8">
+        {/* One object: what the status is — its picture, its words, when it
+            ends by itself, each saved as it changes — and under a rule whether
+            people see it right now. */}
+        <SettingsGroup title={t('statuses.status')}>
+          <div className="settings-group-inset grid gap-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusEmojiPicker
+                className="h-9 w-11 justify-center [&>span:first-child]:text-xl [&>svg]:hidden"
+                label={t('statuses.statusIcon')}
+                onChange={(next) => {
+                  setEmoji(next)
+                  change({ emoji: next.trim() || null })
+                }}
+                value={emoji}
+              />
+              <Input
+                aria-label={t('statuses.statusLabelPlaceholder')}
+                className="min-w-40 flex-1"
+                onBlur={commitLabel}
+                onChange={(event) => setLabel(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commitLabel()
+                }}
+                placeholder={t('statuses.statusLabelPlaceholder')}
+                value={label}
+              />
+              <label className="text-sm text-[color:var(--tx2)]" htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
+              <Select
+                className="max-w-44"
+                id="status-clear-after"
+                onChange={(event) => {
+                  const next = event.target.value === '' ? null : Number(event.target.value)
+                  setClearAfterMinutes(next)
+                  change({ clearAfterMinutes: next })
+                }}
+                value={clearAfterMinutes ?? ''}
+              >
+                <option value="">{t('statuses.clearNever')}</option>
+                {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
+              </Select>
+            </div>
+            <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]">
-            <label htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
-            <select className="admin-input h-11 min-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
-              <option value="">{t('statuses.clearNever')}</option>
-              {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
-            </select>
-          </div>
-          <FormError>{saveError}</FormError>
-          <FormActions><button className="admin-button admin-button-primary" type="submit">{t('statuses.saveStatus')}</button></FormActions>
-        </form>
+          <SettingsRow
+            layout="compact-action"
+            title={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
+          >
+            <Switch
+              checked={status.activeNow}
+              disabled={activateStatus.isPending || clearActiveStatus.isPending}
+              label={t('statuses.setActive')}
+              onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
+            />
+          </SettingsRow>
+        </SettingsGroup>
 
         <StatusScheduleForm
           createSchedule={createSchedule}
           deleteSchedule={deleteSchedule}
           selectedStatus={status}
         />
+
+        <SettingsGroup title={t('statuses.deleteStatus')}>
+          <SettingsRow layout="compact-action" title={status.label}>
+            <Button compact onClick={() => setConfirmingDelete(true)} variant="danger">
+              <Icon name="trash" size="sm" />
+              {deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus')}
+            </Button>
+          </SettingsRow>
+        </SettingsGroup>
       </div>
 
-      <ConfirmDialog
-        body={status.rules.length > 0
-          ? t('statuses.deleteConfirmation')
-          : t('statuses.deleteSchedulesConfirmation')}
+      <ConfirmMutationDialog
+        body={status.rules.length > 0 ? t('statuses.deleteConfirmation') : t('statuses.deleteSchedulesConfirmation')}
         confirmLabel={t('common.delete')}
-        destructive
-        onCancel={() => setConfirmingDelete(false)}
-        onConfirm={() => void remove()}
+        errorFallback={t('statuses.saveFailed')}
+        mutation={deleteStatus}
+        onClose={() => setConfirmingDelete(false)}
+        onSuccess={() => void navigate(settingsPath('/settings/status'), { replace: true })}
         open={confirmingDelete}
-        pending={deleteStatus.isPending}
         title={t('statuses.deleteConfirmationTitle', { label: status.label })}
+        variables={status.id}
       />
     </SettingsPanel>
   )

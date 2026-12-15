@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
   DEEP_CRM_PRODUCT_SLUG,
@@ -27,6 +28,7 @@ import {
   LedgerIdentityConfigurationUnsetError,
   setDeepWaterTeamEnablement,
 } from '../../services/deepwater-activation.js'
+import { automaticallyConnectDeepCrm, type DeepCrmConnectCalls } from '../../services/deepcrm-auto-connect.js'
 import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
 import type { DeepCrmProbeFn } from '../../services/deepcrm-sync.js'
 import { resolveDeepWaterResearchReadiness } from '../../services/deepwater-research-readiness.js'
@@ -42,13 +44,14 @@ export const registerIntegrationProductRoutes = (
   deps: RouteDeps,
   // DeepCRM cannot be reached from a test; its sync's probe is the seam.
   deepCrmProbe?: DeepCrmProbeFn,
+  deepCrmConnectCalls: DeepCrmConnectCalls = {},
 ): void => {
   // DeepCRM's Refresh / Sync as me and the member-safe agent-tools read.
   registerDeepCrmRoutes(app, deps, deepCrmProbe)
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     requireUserActor,
   } = deps
 
@@ -85,10 +88,18 @@ export const registerIntegrationProductRoutes = (
     { teamId, available: Boolean(deps.deepCrmMcpIdentity) },
   )
 
-  app.get('/api/integrations/products', async (request, reply) => {
+  app.get('/api/v1/integrations/products', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
+
+    try {
+      await automaticallyConnectDeepCrm(deps, actorContext, request.id, {
+        ...deepCrmConnectCalls, ...(deepCrmProbe ? { readTools: deepCrmProbe } : {}),
+      })
+    } catch (error) {
+      request.log.warn({ err: error }, 'Automatic DeepCRM connection will retry on the next read')
+    }
 
     const products = await listIntegratedProducts(prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -101,7 +112,7 @@ export const registerIntegrationProductRoutes = (
     ))
   })
 
-  app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/manifest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -118,7 +129,7 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(IntegrationPluginManifestSchema.parse(manifest))
   })
 
-  app.get('/api/integrations/products/:productSlug/agent-access', async (request, reply) => {
+  app.get('/api/v1/integrations/products/:productSlug/agent-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -140,20 +151,20 @@ export const registerIntegrationProductRoutes = (
       teamId,
       userId: actorContext.actor.actorId,
     })
-    const isOwner = actorContext.actor.roles?.includes('owner') ?? false
+    const isOrganizationAdmin = isAdminActor(actorContext)
     return createApiResponse(DeepWaterAgentAccessResponseSchema.parse({
       ...access,
       // Ordinary members need the PA readiness gate for launch, but only an
       // owner gets the organization-wide shared-agent administration list.
-      sharedAgents: isOwner ? access.sharedAgents : [],
+      sharedAgents: isOrganizationAdmin ? access.sharedAgents : [],
     }))
   })
 
-  app.patch('/api/integrations/products/:productSlug/agent-access', async (request, reply) => {
+  app.patch('/api/v1/integrations/products/:productSlug/agent-access', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -184,6 +195,7 @@ export const registerIntegrationProductRoutes = (
       if (!agentId && body.enabled) {
         const bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
           organizationId: actorContext.tenant.organizationId,
+          teamId,
           userId: actorContext.actor.actorId,
         })
         agentId = bootstrap.agentId
@@ -224,7 +236,7 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(DeepWaterAgentAccessResponseSchema.parse(access))
   })
 
-  app.patch('/api/integrations/products/:productSlug/team-enablement', async (request, reply) => {
+  app.patch('/api/v1/integrations/products/:productSlug/team-enablement', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -241,7 +253,7 @@ export const registerIntegrationProductRoutes = (
       )
       return reply
     }
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     const body = parseInput(SetProductTeamEnablementRequestSchema, request.body, reply)
     if (!body) return reply
 

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type {
   WorkflowInstallationRecord,
   WorkflowRunRecord,
@@ -13,23 +12,24 @@ import {
   useWorkflowInstallationTriggers,
 } from '../../../facades/workflows/hooks'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
-import { workflowKeys } from '../../../facades/workflows/keys'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
+import { triggerStateSentence } from '../../../lib/status-sentences'
 import { EmptyState } from '../../shared/EmptyState'
 import { KeyValueList } from '../../shared/KeyValueList'
-import { PaginationFooter } from '../../shared/PaginationFooter'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import {
-  TRIGGER_TYPE_ICONS,
+  TRIGGER_TYPE_ICON_NAMES,
   getScheduleSummary,
   getTriggerStatusColor,
 } from '../triggers/trigger-presentation'
 import {
   formatDuration,
+  workflowReasonText,
   formatRelativeTime,
   formatTimestamp,
   getInstallationTone,
@@ -44,6 +44,8 @@ import {
  */
 
 type WorkflowInstallationDetailProps = {
+  canManageTriggers: boolean
+  runsList: ReturnType<typeof usePagedList<WorkflowRunRecord>>
   installation: WorkflowInstallationRecord
   onSelectRun: (runId: string | undefined) => void
   selectedRunId?: string
@@ -52,18 +54,15 @@ type WorkflowInstallationDetailProps = {
 }
 
 export const WorkflowInstallationDetail = ({
+  canManageTriggers,
   installation,
+  runsList,
   onSelectRun,
   selectedRunId,
   template,
   templates,
 }: WorkflowInstallationDetailProps) => {
   const { t } = useTranslation('workflows')
-  const runsList = usePagedList<WorkflowRunRecord>({
-    path: `/api/workflow-installations/${installation.id}/runs`,
-    paramPrefix: 'runs-',
-    queryKey: workflowKeys.installationRuns(installation.id),
-  })
   const runs = runsList.items
   const { data: triggers = [] } = useWorkflowInstallationTriggers(installation.id)
   const { data: channels = [] } = useChannels()
@@ -91,7 +90,7 @@ export const WorkflowInstallationDetail = ({
   const canStartRun = installation.active && installation.status !== 'disabled'
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid gap-5">
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -138,13 +137,13 @@ export const WorkflowInstallationDetail = ({
       <section>
         <div className="flex items-center justify-between gap-3">
           <SectionLabel>{t('triggers')}</SectionLabel>
-          <button
+          {canManageTriggers && <button
             className="admin-button admin-button-secondary"
             onClick={() => setTriggerDialogOpen(true)}
             type="button"
           >
             {t('addTrigger')}
-          </button>
+          </button>}
         </div>
         {sortedTriggers.length === 0 ? (
           <EmptyState className="mt-3">
@@ -157,9 +156,10 @@ export const WorkflowInstallationDetail = ({
                 href={triggerUrl(trigger.id)}
                 key={trigger.id}
                 leading={
-                  <FontAwesomeIcon
-                    className="h-3 w-3 text-[color:var(--tx3)]"
-                    icon={TRIGGER_TYPE_ICONS[trigger.type]}
+                  <Icon
+                    className="text-[color:var(--tx3)]"
+                    name={TRIGGER_TYPE_ICON_NAMES[trigger.type]}
+                    size="xs"
                   />
                 }
                 subtitle={getScheduleSummary(trigger)}
@@ -173,8 +173,9 @@ export const WorkflowInstallationDetail = ({
                     ) : null}
                     <span
                       className="h-2 w-2 rounded-full"
-                      style={{ background: getTriggerStatusColor(trigger.status) }}
-                      title={t(`triggerStatus.${trigger.status}`, { defaultValue: trigger.status })}
+                      style={{ background: getTriggerStatusColor(trigger) }}
+                      title={trigger.done ? triggerStateSentence(trigger).label
+                        : t(`triggerStatus.${trigger.status}`, { defaultValue: trigger.status })}
                     />
                   </>
                 }
@@ -216,7 +217,7 @@ export const WorkflowInstallationDetail = ({
                       }
                       onClick={() => onSelectRun(run.id === selectedRunId ? undefined : run.id)}
                       selected={run.id === selectedRunId}
-                      subtitle={run.errorMessage ? undefined : run.summary ?? undefined}
+                      subtitle={run.errorMessage ? undefined : workflowReasonText(run.summary, t) ?? undefined}
                       title={
                         <span className="flex items-baseline gap-2">
                           <span>{t(`runStatus.${run.status}`, { defaultValue: run.status })}</span>
@@ -241,18 +242,7 @@ export const WorkflowInstallationDetail = ({
                   )
                 })}
               </RowList>
-              <PaginationFooter
-                canNext={runsList.canNext}
-                canPrevious={runsList.canPrevious}
-                className="mt-3"
-                hideWhenSinglePage
-              label={runsList.label}
-              onPageChange={runsList.onPageChange}
-              onPageSizeChange={runsList.onPageSizeChange}
-              page={runsList.page}
-              pageCount={runsList.pageCount}
-              pageSize={runsList.pageSize}
-              />
+
             </>
           )}
         </QueryState>

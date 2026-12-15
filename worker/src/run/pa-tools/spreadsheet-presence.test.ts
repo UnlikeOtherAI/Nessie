@@ -86,7 +86,7 @@ test('a draft is clipped to the presence frame cap rather than refused', () => {
     rows: [[long]],
     now: at,
   })
-  // `SpreadsheetPresenceFrameSchema` caps a draft at 256 characters and would
+  // `CollabSpreadsheetDetailSchema` caps a draft at 256 characters and would
   // otherwise reject the frame — which would silently drop the one thing the
   // person is watching for.
   assert.equal(plan.drafts[0]?.frame.draft?.text.length, 256)
@@ -132,25 +132,15 @@ test('the draft choreography survives an otherwise idle process', () => {
         new URL('./spreadsheet-presence.ts', import.meta.url).href,
       )})
       const published = []
-      const publisher = m.createAgentPresencePublisher(
-        { publish: async (event) => { published.push(event) } },
-        {
-          actor: {
-            type: 'agent',
-            id: 'agent-1',
-            displayName: 'Sheets',
-            color: '#2563eb',
-            agentId: '00000000-0000-4000-8000-000000000009',
-          },
-          canWrite: true,
-          clientId: 'run:00000000-0000-4000-8000-000000000003',
-          organizationId: '00000000-0000-4000-8000-000000000001',
-          pageId: '00000000-0000-4000-8000-000000000002',
-        },
-      )
-      await publisher.announce({
+      const publisher = {
+        announce: async (location, detail) => { published.push({ location, detail }) },
+        heartbeatWhile: async (work) => work(),
+        settle: async () => undefined,
+        leave: async () => undefined,
+      }
+      const presence = m.createSpreadsheetPresence(publisher, { mode: 'writing' })
+      await presence.announce({
         sheet: 0,
-        sheetName: 'Sheet1',
         selection: { r0: 2, c0: 2, r1: 2, c1: 3 },
         rows: [['hello', 'there']],
       })
@@ -165,7 +155,7 @@ test('the draft choreography survives an otherwise idle process', () => {
   // plan rather than a transport.
   assert.match(
     run.stdout,
-    /FRAMES:\d/u,
+    /FRAMES:3/u,
     `the choreography stopped in an idle process — stdout ${JSON.stringify(run.stdout)}, stderr ${run.stderr}`,
   )
 })

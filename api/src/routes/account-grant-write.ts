@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify'
-import { setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
-import { parseAgentId, type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
+import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
+import { DEV_T3_CATALOG_ID, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
 import {
   loadManageableMailboxConnection,
   registryEntryRequiresExplicitPolicy,
@@ -12,7 +13,8 @@ import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
 import { sendExecutorError } from './executor-route-errors.js'
-import { mailboxActingMember, sendMailboxConnectionRefusal } from './mailbox-connections.js'
+import { mailboxActingMember } from '../services/mailbox-acting-member.js'
+import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
 import { sendMcpError } from './mcp/shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -53,18 +55,26 @@ const writeMailbox = async (
   deps: RouteDeps,
   reply: FastifyReply,
   actor: AuthorizedActionContext,
-  input: { agentId: string; allowed: boolean; connectionId: string },
+  input: { agentId: string; allowed: boolean; connectionId: string; source?: 'gmail' },
 ): Promise<WriteOutcome> => {
   try {
-    const connection = await loadManageableMailboxConnection(deps.prisma, {
-      actor: mailboxActingMember(actor),
-      connectionId: input.connectionId,
-      organizationId: actor.tenant.organizationId,
-    })
+    if (input.source === 'gmail') {
+      if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
+        sendApiError(reply, 403, 'USER_REQUIRED', 'Only the mailbox owner can change agent access.')
+        return 'refused'
+      }
+    } else {
+      await loadManageableMailboxConnection(deps.prisma, {
+        actor: mailboxActingMember(actor), connectionId: input.connectionId,
+        organizationId: actor.tenant.organizationId,
+      })
+    }
     await setMailboxAgentAccess(deps.prisma, {
+      actorContext: actor, teamId: selectedTeamIdOf(actor.tenant),
       agentId: input.agentId,
       allowed: input.allowed,
-      connectionId: connection.id,
+      connectionId: input.connectionId,
+      ...(input.source ? { source: input.source } : {}),
       grantedByUserId: actor.actor.actorId,
       organizationId: actor.tenant.organizationId,
     })
@@ -73,8 +83,8 @@ const writeMailbox = async (
       actorContext: actor,
       metadata: { agentId: input.agentId },
       outcome: 'success',
-      resourceId: connection.id,
-      resourceType: 'mailbox_connection',
+      resourceId: input.connectionId,
+      resourceType: input.source === 'gmail' ? 'comms_connection' : 'mailbox_connection',
     })
     return 'written'
   } catch (error) {
@@ -92,6 +102,7 @@ const writeApp = async (
   const organizationId = actor.tenant.organizationId
   const instance = await deps.prisma.mcpServerInstance.findFirst({
     select: {
+      catalogEntryId: true, installedBy: true, scopeId: true,
       scopeType: true,
       toolRegistryEntries: {
         select: { handlerKind: true, id: true, metadata: true, toolId: true },
@@ -104,13 +115,18 @@ const writeApp = async (
     sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
     return 'refused'
   }
-  if (instance.scopeType === 'user') {
+  const personalDev = instance.catalogEntryId === DEV_T3_CATALOG_ID && instance.scopeType === 'user'
+  if (personalDev && (instance.installedBy !== actor.actor.actorId || instance.scopeId !== actor.actor.actorId)) {
+    sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
+    return 'refused'
+  }
+  if (instance.scopeType === 'user' && !personalDev) {
     return refuseNotGrantable(
       reply,
       'Any agent you talk to may use your own connection in your own conversations. Nothing needs allowing.',
     )
   }
-  if (!deps.requireOwner(actor, reply)) return 'refused'
+  if (!personalDev && !deps.requireOrgAdmin(actor, reply)) return 'refused'
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   if (explicit.length === 0) {
     return refuseNotGrantable(reply, 'This connection has no capabilities to allow yet.')
@@ -119,6 +135,7 @@ const writeApp = async (
     for (const entry of explicit) {
       await setAgentToolPolicyForRegistryEntry(deps.prisma, {
         actorUserId: actor.actor.actorId,
+        actorTeamId: selectedTeamIdOf(actor.tenant),
         agentId: input.agentId,
         enabled: input.allowed,
         organizationId,
@@ -130,10 +147,7 @@ const writeApp = async (
     throw error
   }
   await deps.realtimeHub?.publishWs(
-    [
-      { kind: 'organization', organizationId },
-      { agentId: parseAgentId(input.agentId), kind: 'agent' },
-    ],
+    await agentRealtimeScopes(deps.prisma, { agentId: input.agentId, organizationId }),
     { data: { agentId: input.agentId }, event: 'agent.updated' },
   )
   return 'written'
@@ -172,6 +186,18 @@ export const writeAccountAgentAccess = async (
   input: { agentId: string; allowed: boolean },
 ): Promise<WriteOutcome> => {
   switch (target.kind) {
+    case 'comms': {
+      const connection = await deps.prisma.commsConnection.findFirst({
+        where: { id: target.id, organizationId: actor.tenant.organizationId,
+          ownerUserId: actor.actor.actorId, teamId: selectedTeamIdOf(actor.tenant) }, select: { provider: true },
+      })
+      if (!connection) {
+        sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
+        return 'refused'
+      }
+      if (connection.provider !== 'google') return refuseNotGrantable(reply, NOT_GRANTABLE.comms!)
+      return writeMailbox(deps, reply, actor, { ...input, connectionId: target.id, source: 'gmail' })
+    }
     case 'mailbox':
       return writeMailbox(deps, reply, actor, { ...input, connectionId: target.id })
     case 'app':

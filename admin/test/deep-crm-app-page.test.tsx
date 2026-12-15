@@ -67,6 +67,7 @@ const render = (element: ReactElement, groups?: DeepCrmToolGroupsResponse): Docu
 const app = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
   agentsWithAccess: [],
   aliases: [],
+  canEditTransport: false,
   canLock: false,
   locks: [],
   lockScopes: [],
@@ -130,13 +131,13 @@ test('About lists DeepCRM\'s groups in its order, each with its tools and how ma
   ])
   const summary = text(page.querySelector('[data-testid="app-capabilities"]'))
   assert.ok(summary.startsWith('35 tools in 4 groups'), summary)
-  assert.ok(summary.includes('stays off for every agent until an organisation owner grants it'))
+  assert.ok(summary.includes('stays off for every agent until an organisation owner or admin grants it'))
 })
 
 test('About says when the team\'s DeepCRM tools have not been read, and says so while they load', () => {
   assert.equal(text(render(createElement(AppCapabilityList, { app: app() }), { team: null })
     .querySelector('[data-testid="app-capabilities"]')),
-  'DeepCRM\'s tools are listed here once it is this team\'s CRM and its tools have been read.')
+  'DeepCRM\'s tools appear here once it is linked to this team and its tools have been read.')
   assert.equal(text(render(createElement(AppCapabilityList, { app: app() }))
     .querySelector('[data-testid="app-capabilities"]')), 'Reading DeepCRM\'s tools…')
 })
@@ -151,13 +152,28 @@ test('another app\'s About is its own capability list', () => {
 })
 
 test('Manage offers DeepCRM no review of new capabilities, and every other app one', () => {
-  const deepCrm = text(render(createElement(AppManageTab, { app: app() })).body)
+  const deepCrm = text(render(createElement(AppManageTab, { administers: true, app: app() })).body)
   assert.equal(deepCrm.includes('Review new capabilities'), false)
   assert.ok(deepCrm.includes('Lock'), 'Lock is offered as for any managed entry')
   const github = text(render(createElement(AppManageTab, {
+    administers: true,
     app: app({ slug: 'github', name: 'github', displayName: 'GitHub', managedByIntegration: false }),
   })).body)
   assert.ok(github.includes('Review new capabilities'))
+})
+
+test('Manage shows a custom app\'s author its connection, and none of what an administrator decides', () => {
+  // Manage opens for somebody who may correct the app's saved transport
+  // without administering the organisation (docs/standards/app-store.md).
+  const page = render(createElement(AppManageTab, {
+    administers: false,
+    app: app({ slug: 'our-tool', name: 'our-tool', displayName: 'Our tool', managedByIntegration: false,
+      appSource: 'custom', canEditTransport: true }),
+  }))
+  const manage = text(page.body)
+  assert.ok(manage.includes('Server connection'), manage)
+  assert.equal(manage.includes('Review new capabilities'), false)
+  assert.equal(page.querySelector('[data-testid="app-lock"]') === null, true)
 })
 
 /** The team's managed instance, as the API returns it for the DeepCRM app. */

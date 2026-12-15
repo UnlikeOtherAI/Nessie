@@ -1,0 +1,92 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": [
+      "Anslut ditt Microsoft 365-konto, så kan agenterna du pratar med arbeta med Outlook, Teams, OneDrive, SharePoint och Excel för din räkning: läsa din kalender och hitta ledig tid, läsa dina chattar och kanaler, hitta och läsa filer och läsa arbetsböcker. När en agent vill skapa en händelse, skicka ett meddelande eller ändra en arbetsbok frågar Nessie dig först."
+    ]
+  },
+  "where": {
+    "title": "Var du hittar det",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: logga in och välj vad agenter får göra. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint och Microsoft Excel under <strong>Apps</strong> öppnar samma sida.",
+      "Ditt kontos egen sida, från listan på den sidan eller från <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong>: dess <strong>Behörigheter</strong>.",
+      "I en konversation: när en agent behöver en behörighet du inte har gett, lägger den upp ett kort med en knapp till Microsoft 365-sidan."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Inloggning med Microsoft måste vara konfigurerad på din Nessie. Står det på sidan att Microsoft inte är konfigurerat, fråga en administratör.",
+      "Teams, SharePoint och Excel kräver ett arbets- eller skolkonto. Ett personligt Microsoft-konto kan använda Outlook och OneDrive.",
+      "För att läsa meddelanden i Teams-kanaler måste din Microsoft 365-administratör godkänna Nessie för din organisation. Vissa organisationer kräver det godkännandet för varje behörighet."
+    ]
+  },
+  "connect": {
+    "title": "Anslut ditt konto",
+    "steps": [
+      "Öppna <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Slå på de behörigheter du vill ge. De som är märkta <strong>Kräver godkännande av administratör</strong> är avslagna från början.",
+      "Välj <strong>Ge valda behörigheter</strong> eller <strong>Ge allt du kan ge själv</strong>.",
+      "Logga in hos Microsoft och godkänn. Du kommer tillbaka till Nessie, och ditt konto visas under <strong>Konton</strong>."
+    ],
+    "after": [
+      "Om du vill ändra åtkomsten senare öppnar du kontots <strong>Behörigheter</strong>. Välj <strong>Bevilja</strong> för att begära en behörighet från Microsoft eller <strong>Blockera</strong> för att stänga av den i Nessie."
+    ]
+  },
+  "products": {
+    "title": "Vad agenter kan göra i varje app",
+    "items": [
+      "<strong>Outlook Calendar</strong>: lista och läsa dina händelser, se när du är upptagen, skapa, ändra och ställa in händelser och svara på inbjudningar.",
+      "<strong>Microsoft Teams</strong>: lista dina chattar, team och kanaler, läsa deras senaste meddelanden och skicka ett meddelande i en chatt eller en kanal. Din personliga assistent kan också skapa en Teams-möteslänk eller starta ett samtal med den.",
+      "<strong>OneDrive</strong>: söka i din OneDrive, lista dess mappar och läsa ett dokument, en PDF, ett spreadsheet eller en textfil.",
+      "<strong>SharePoint</strong>: hitta webbplatserna du kan öppna, lista deras dokumentbibliotek och läsa deras filer.",
+      "<strong>Microsoft Excel</strong>: läsa celler i en arbetsbok, lägga till rader och ändra celler."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie frågar innan något ändras",
+    "text": [
+      "Att skapa en Outlook-händelse, skicka ett Teams-meddelande, skriva i en kanal, lägga till rader och ändra celler väntar var för sig på ditt godkännande. Kortet visar vad som skickas eller skrivs, och godkännandet kör exakt det. Om du avböjer, eller begäran går ut, skickas eller ändras ingenting. Kontrollera både teamet och kanalen på kortet innan du godkänner ett inlägg i en Teams-kanal."
+    ]
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "terms": [
+      {
+        "term": "Beviljad",
+        "meaning": "Microsoft tillåter det, och agenter kan använda det."
+      },
+      {
+        "term": "Blockerad här",
+        "meaning": "Microsoft tillåter det, men du har stängt av det i Nessie. För att ta bort det hos Microsoft också kopplar du från kontot och tar bort Nessie från ditt Microsoft-konto."
+      },
+      {
+        "term": "Kräver godkännande av administratör",
+        "meaning": "Din Microsoft 365-administratör måste godkänna Nessie innan du kan ge det."
+      },
+      {
+        "term": "Inte beviljad av Microsoft",
+        "meaning": "Nessie bad om det och Microsoft beviljade det inte. Välj Fråga igen, eller fråga din administratör."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "Ditt konto används bara i dina egna konversationer, när du ber om det, eller enligt ett schema du själv har satt upp. Det en agent läser därifrån ser bara du.",
+      "Filer läses, de kopieras inte till Nessie, och en fil över 20 MB läses inte.",
+      "Agenter ändrar bara arbetsböcker i din OneDrive. Arbetsböcker i SharePoint kan läsas men inte ändras.",
+      "I <strong>Kanaler › Inkorg</strong> kan du läsa, sortera och skicka Outlook-post. En agent behöver åtkomst till brevlådan och frågar innan den skickar."
+    ]
+  },
+  "recovery": {
+    "title": "Återställ åtkomst eller byt Microsoft-konto",
+    "items": [
+      "Om ditt konto visar <strong>Behöver ny auktorisering</strong> öppnar du det från <strong>Dina inställningar › Anslutna konton</strong>. Under <strong>Status och data</strong> väljer du <strong>Logga in på Microsoft igen</strong> och använder samma konto.",
+      "Om en behörighet visar <strong>Behöver administratörsgodkännande</strong> ber du Microsoft 365-administratören godkänna Nessie för organisationen. Återvänd sedan till <strong>Behörigheter</strong> och begär den igen.",
+      "Behörigheter markerade <strong>Blockerad här</strong> förblir blockerade efter en ny Microsoft-inloggning. Välj <strong>Avblockera</strong> för att låta agenter använda en igen.",
+      "Om du vill ansluta ett annat konto öppnar du <strong>Appar › Microsoft 365</strong> och väljer <strong>Logga in med ett annat Microsoft-konto</strong>.",
+      "Om du vill ta bort anslutningen öppnar du kontot från <strong>Dina inställningar › Anslutna konton</strong> och väljer <strong>Koppla från</strong> under <strong>Status och data</strong>. Om du även vill återkalla Nessies behörighet hos Microsoft tar du bort Nessie från ditt Microsoft-konto."
+    ]
+  }
+}

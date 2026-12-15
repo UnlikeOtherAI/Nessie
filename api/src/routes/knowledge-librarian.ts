@@ -18,7 +18,7 @@ export const registerKnowledgeLibrarianRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.post('/api/knowledge-base/librarian', async (request, reply) => {
+  app.post('/api/v1/knowledge/librarian', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Same gate as creating a knowledge space: bootstrapping the org's

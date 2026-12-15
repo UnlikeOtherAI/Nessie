@@ -1,177 +1,104 @@
-# Prepared runs: context, skills and tool preloads
+# Prepared runs: discovery and retained tool selections
 
-Date: 2026-09-29. Base: Nessie `75449fec2` (code at `09bc94e7f`); deep.agent
-`1fd3d43`, seven commits past Nessie's pin `9a746c62`. A plan, not code.
+Written 2026-09-29; rebased 2026-10-12 against Nessie
+`f93ef848e46f90966dddd8c7e8c9e5a81ddaa5df` after PR #1212 merged. The second
+review input was frozen at `37f4c248a`, based on `96dde695d`. This is a plan, not a claim that
+the remaining changes have shipped. The [September proposal](../../done/2026-09-29-prepared-runs/overview.md)
+is retained as historical material; its D1–D3/N1–N11 sequence no longer governs delivery.
 
-One architecture for three things a run needs before its first model call:
-the conversation it opens on, the skill it follows, and the tools it holds.
-Today each run rediscovers all three — the conversation is cut at 20–39
-messages however large the window is, no skill exists, and every capability
-costs two model rounds and two cache misses — and an in-run compaction throws
-the cached prefix away. From here on **one preparation step** computes all
-three beside the reads a run already makes, asks Jev **once**, keeps **one
-record**, and the prompt is laid out so a provider's cache is hit on nearly
-every call.
+The goal remains: an agent should find the right operations with little repeated
+discovery, and delegate substantial work to an isolated helper when that avoids
+burdening the main context. Keep the main prompt compact. Loading a schema,
+retaining a selection or reading instructions never grants access.
 
-## Principles
+The older hosted Maxis conversation demonstrates repeated catalogue calls.
+It does not establish a fixed discovery-round minimum or prove a cache miss for
+each call. The [verified state](current-state.md) separates that historical sample,
+merged code, the deployed revision and parallel branches.
 
-- Super useful for the person and efficient for them — financially, in time,
-  in usability.
-- Close to invisible: from the person's side it just works. Nothing here
-  announces itself in chat; one quiet line in the thought process is the
-  whole surface of a prepared run.
-- One architecture, to the point and consistent: no patches upon patches.
-  Each concept is specified in exactly one place and referenced everywhere
-  else.
-- What every product would need the same way lives in deep.agent, so every
-  product gains it; what is Nessie's — persistence, transport, lanes,
-  attribution, disclosure, the admin — stays in Nessie.
-- Nothing that touches a person's words is decided on doubt, and nothing
-  decided by a classifier holds, refuses or approves.
+## What changed since September
 
-## The architecture
-
-```
- a person's message ──► run preparation (one step, beside the setup reads, one 4 s timeout)
-                          │  ├─ conversation context: the checkpoint's decisions, or the bounded raw window
-                          │  ├─ one Jev request: skill pick + one question per capability
-                          │  │    (folded into the one-on-one judge where that room already asks)
-                          │  └─ tool preloads: sticky set restored, then structural picks, the skill's tools, Jev's picks
-                          ▼
-                        one preparation record ─────────────► one quiet thought-process line
-                          ▼
-                        the prompt: tools · anchor · skill · state block · retained conversation · run block · turn
-                          │         └── cache breakpoints placed by deep.agent, rendered per request shape by the connector
-                          ▼
-                        the run's transcript ──(75 % of the transcript budget)──► in-run pruning: Jev prunes, the note folds
-                          ▼
-                        the reply ──► terminal write: activeToolIds, carried tool work
-                          ▼
-                        completion follow-up ──(conversation ≥ 75 %)──► background job: prune, note, write the checkpoint (CAS)
-```
-
-Three numbers govern the whole thing: **0.7** for a preload or a skill pick
-(a wrong yes costs tokens, a wrong no costs a round), **0.9** for anything
-that can lose a person's context, and **75 % → 50 %** for both compaction
-boundaries. Three budgets — total, input, output — are computed once, in
-deep.agent.
+- The catalogue now supports compact `search`, scoped purpose metadata and
+  dynamically inspected local programs. Exact operations remain lazy.
+- Generic `delegate` and durable `spawn_subtask` workers use the parent's admitted
+  model lane and independent contexts. PR #1212 merged the capability-worker
+  adapter during the rebase; this plan extends its `capability_use` mechanism.
+- The October working-context controller owns protected requests, source admission,
+  compaction, evidence and continuation. Tool retention must use those boundaries.
+- Product awareness already supplies a small concept primer and live access facts.
+  It does not supply the generated capability directory or restore prior selections.
+- The parallel platform skills library owns published metadata and on-demand
+  `skills_list`/`skill_read`. The old tenant skill tables, picker and `skill_load`
+  design are superseded. Procedure feedback is also being delivered separately.
 
 ## Ownership
 
-| deep.agent (`@deep/agent`) | Nessie |
-| --- | --- |
-| The window arithmetic: three budgets, the trigger and target fractions, the cap, a discovered window (`context-window.ts`, one copy) | Which window a model has, the cap's value, the calibration ratio's storage |
-| Cache-stable prompt layout: segments with a stability class, the cache key, the breakpoint positions, the skill section (`prompt-layout.ts`) | Building the segments from Nessie's blocks; the connectors rendering markers per request shape; the lanes, including Claude via Ledger's Messages route |
-| The compaction engine behind a pluggable decision interface: candidates, verdict application, the ladder, the pinned slice and trim (`context-pruning.ts`, `context-compaction.ts`) | The items (rows, carried tool work), the decider (Jev), the pin, the note writer, the checkpoint row, its job, disclosure, the event |
-| The generic decision helper: `ChoiceDecider`, `pickOne`, `checkEach`, `rank`, the packer, one limiter and deadline (`decisions.ts`) | The Jev transport: `createJevDecider` over Ledger, the lane, attribution, the exported caps and serializer, the audit shape, every caller |
-| The sticky tool-set rules: seed within budgets, shrink by recency (`tool-set.ts`) | `ToolCatalog`, `Run.activeToolIds`, opening sets on the builtins, the preload sources and their disclosure check |
-| The closed skill artifact: promotion, sealing, materialization, the `<skill_instructions>` section (exists already) | The skills directory, references, switches, the picker, `skill_load`, `skill_picker_set`, the admin, the audit |
-| — | Run preparation, the preparation record, the quiet line, `rule_check` and its surfaces, flags and rollout |
-
-deep.agent's rule is reusable-first: nothing product-specific goes there. Every
-function it gains takes ids, items and predicates, never a Message row, a
-Prisma client, a tenant or a Ledger attribution. Every default keeps its
-other consumers unchanged; the plan for that repo is
-`deep.agent/docs/context-caching.md` (branch `claude/context-caching-plan`).
-
-## Shared components, each specified once
-
-| Component | Specified in | Used by |
+| Contract | Owner | This plan's responsibility |
 | --- | --- | --- |
-| Run preparation and its record | [run-preparation.md](run-preparation.md) | every run kind; the quiet line; the shrink's generation check |
-| The decision helper and the Jev lane | [decisions.md](decisions.md) | preparation, compaction, the rule check, the seven existing callers |
-| The prompt layout, the three budgets, the cache markers, the image contract | [prompt-layout.md](prompt-layout.md) | every lane; the checkpoint's rendering; the skill block |
-| The sticky tool-set rules | [prompt-layout.md → The tool set](prompt-layout.md#the-tool-set) | preloading, the conversation boundary |
-| The conversation checkpoint and carried tool work | [conversation-checkpoint.md](conversation-checkpoint.md) | preparation's context read; the background job |
-| The compaction engine, thresholds, the ladder, the shadow gate | [compaction.md](compaction.md) | both boundaries |
-| Opening sets, the structural sources, the Jev pick, the seed API | [tool-preloading.md](tool-preloading.md) | preparation |
-| Skills, the artifact, the switches, the picker | [skills.md](skills.md) | preparation, `tool_catalog`, the admin |
-| `rule_check` and its surfaces | [rule-check.md](rule-check.md) | the first curated skill |
+| Operation selection and schema budgets | `packages/runtime/src/tool-catalog.ts` | Compact directory, bounded retained selections and receipts |
+| Live grants, selected team and reply disclosure | Existing tool authorization and source/disclosure gates | Revalidate every restored source; no retained authority |
+| Exact admitted requirements, working view, evidence and resume | [Working context](../../standards/working-context.md), [October delivery ledger](../2026-10-07-goals-context-delivery.md) | Integrate hints without copying or replacing protected context |
+| Disposable and durable helpers | [Generic workers](../../standards/generic-workers.md); PR #1212 for `capability_use` | Add validated dynamic program groups and exact child projections |
+| Skills library | Parallel `codex/platform-skills` work, [skills chapter](skills.md) | Reuse its published-reader contract; no second registry or picker |
+| Provider accounting and actual request receipts | Existing inference/ledger services and working-context receipts | Measure complete root work, including helpers and retries |
+| Ordinary cross-turn conversation memory | [Conversation checkpoint chapter](conversation-checkpoint.md), existing memory owners | Preserve the unresolved goal; do not declare it delivered by tool retention |
 
-## Pull requests, in order
+## Delivery order
 
-Each lands green through its own pull request and merges on its checks. D is
-deep.agent, N is Nessie; the detail behind each is in
-[delivery.md](delivery.md).
+1. **R1 — baseline and directory.** Record per-action and per-inference discovery;
+   admit a compact, current capability directory to typed agents with correct
+   source and context-capacity accounting.
+2. **R2 — retained selections.** Persist narrowly scoped, bounded hints and local
+   program identities; reconstruct them under current authority on a fresh turn.
+   Explicitly distinguish fresh preparation from crash resume.
+3. **R3 — capability-worker integration.** Extend the merged PR #1212 adapter;
+   include reviewed dynamic local-program groups and prevent child discovery
+   outside its admitted projection. Use durable workers for interactive waits.
+4. **R4 — paired verification.** Compare direct, retained-direct and capability
+   worker execution on the exact Maxis configuration, then representative other
+   lanes. Measure outcomes and total work before adding prediction.
 
-1. **D1 — deep.agent: decisions, tool set, window.** The `ChoiceDecider`
-   interface with `pickOne` / `checkEach` / `rank` and the packer; `seedToolSet`
-   / `shrinkToolSet`; the three-budget `buildContextPlan` with the cap and a
-   discovered window. No dependency.
-2. **D2 — deep.agent: prompt layout and cache markers.** Segments, the key,
-   the breakpoints, `skillInstructionsSection`. No dependency; parallel with D1.
-3. **D3 — deep.agent: the pruning engine.** `PruneDecider`, candidates,
-   verdict application, the ladder, `pin` on the slice and the trim. After D1.
-4. **N1 — Nessie: the Jev transport.** Pin bump to D3; `createJevDecider`,
-   `JevLane`, the exported caps; `RunInference.jevLane` threaded to builtins;
-   `docs/standards/jev-decisions.md`. After D1.
-5. **N2 — Nessie: every existing Jev caller on the helper**, no behaviour
-   change. After N1.
-6. **N3 — Nessie: layout, budgets, markers, lanes.** Nessie's
-   `context-window.ts` deleted; the output reserve; breakpoints on the
-   request; the `anthropic-messages` lane through Ledger; the codex key; the
-   image contract; `Message.updated_at`; the baseline measured first. After D2.
-7. **N4 — Nessie: run preparation, structural.** The step, the record, the
-   quiet line, `Run.activeToolIds`, opening sets, the sticky and history
-   sources, the shrink at the seed point, the disclosure check on app groups.
-   After N3 and D1.
-8. **N5 — Nessie: Jev in preparation.** The capability questions in the one
-   request, the one-on-one fold and its pin, the connected-app `rank` stage.
-   After N2 and N4.
-9. **N6 — Nessie: the transcript boundary.** In-run pruning behind
-   `NESSIE_FAST_COMPACTION`, the `compacting` status, the event, the pin
-   everywhere. After D3, N2, N3.
-10. **N7 — Nessie: the conversation boundary.** The checkpoint row, carried
-    tool work, the background job, the bounded raw window, the stepped window
-    retired, the shrink's generation check; `NESSIE_CONVERSATION_CONTEXT`.
-    After N6 and N4.
-11. **N8 — Nessie: the skills directory.** Tables, artifacts through
-    deep.agent's seam, services, routes, Admin › Skills, the switches
-    (Personal Assistant included), import and export, audit. After N1
-    (the pin); parallel with N3–N7.
-12. **N9 — Nessie: skills in runs and the picker.** The `skills` capability,
-    `skill_load`, block 3, the skill question in the one request and the fold,
-    `skill_picker_set`. After N8 and N5.
-13. **N10 — Nessie: the rule check.** `rule_check`, the curated skill, the
-    three surfaces, `docs/standards/rule-checks.md`. After N2 and N8.
-14. **N11 — Nessie: flags out, standards final.** After every rollout gate
-    in [delivery.md → Rollout](delivery.md#rollout) has passed.
+R2 does not wait for a new Jev helper, provider transport, skills picker or
+conversation compactor. R3 consumes the existing capability-worker change rather
+than creating a competing adapter. Predictive preloading is a later experiment,
+not a prerequisite. Detailed acceptance is in [delivery.md](delivery.md).
 
-## Measurable wins
+## Goals kept separate
 
-Measured before and after on real provider lanes, per lane and per inter-run
-gap, from rows that exist plus the preparation record and one event; the
-full table with sources and targets is in
-[delivery.md → Measurable wins](delivery.md#measurable-wins).
-
-1. **Cache reads on follow-up runs** ≥ 80 % inside the provider's cache
-   lifetime on the Claude-via-Ledger, OpenAI and Kimi lanes, from zero at
-   every window advance, every load and on Claude via Ledger today.
-2. **Model rounds per tool-using turn** from about 2 to at most 0.5; a Task
-   Set item from 1–2 to 0.
-3. **Input tokens per turn** down at least 20 % on tool-using turns, growing
-   linearly to the trigger and falling once.
-4. **Time to first useful tool call** down by one round on every preloaded
-   turn.
-5. **Compaction** in the background, never in front of an answer: p50 ≤
-   1.5 s at 300 items, under a cent, a counterfactual fallback share under
-   20 %, and zero person turns dropped — measured over 200 compactions per
-   boundary before Jev's decisions are applied.
-6. **Preload waste** at or below half: the seeded operations a run then calls,
-   per capability.
-7. **Skills**: a picked run's first tool call needs no `open` or `load`.
+Ordinary conversation continuity, provider-specific cache improvements and an
+advisory rule-check capability remain separate goals with their own acceptance.
+The new working-context architecture replaces the September implementation
+proposal; it does not prove every original memory or economics outcome.
 
 ## Table of Contents
 
-| Chapter | What it answers |
+| Chapter | Purpose |
 | --- | --- |
-| [Current state, verified](current-state.md) | What a run sees, what breaks the prefix, the lanes and Ledger, compaction and Jev today, the catalog, skills, the disclosure facts the design rests on |
-| [Run preparation](run-preparation.md) | The one step, where it runs, the one Jev request and the one-on-one fold, the one record, the quiet line |
-| [The decision helper](decisions.md) | deep.agent's `ChoiceDecider` and three shapes, Nessie's Jev transport and lane, the migration of every caller, the threshold ladder |
-| [Prompt layout, budgets and cache markers](prompt-layout.md) | The three budgets, the prefix order, markers per request shape and lane, the image contract, the sticky tool set |
-| [The conversation context checkpoint](conversation-checkpoint.md) | The key, the columns, source revision and generation, when it is written, validity with live disclosure, the bounded raw window, carried tool work |
-| [Compaction](compaction.md) | Two boundaries, the decision interface, the evidence rule, thresholds, the ladder and its postcondition, latency, the event, the shadow gate and its exit |
-| [Tool preloading](tool-preloading.md) | Opening sets, the structural sources, the Jev pick at 0.7, side-effect-free loads, pinned preloads, the seed API |
-| [Skills](skills.md) | The artifact, the model, authority, `SKILL.md` import, how a skill enters a run, the picker and the agent's own switch, the admin |
-| [The rule check](rule-check.md) | `rule_check`, the first curated skill, the three surfaces, advisory only |
-| [Delivery](delivery.md) | Each PR's files, the measurable wins with sources, rollout and flags, standards that change, tests, risks |
+| [Current state](current-state.md) | Frozen evidence and parallel work |
+| [Tool preloading](tool-preloading.md) | Scope, invalidation, program reconstruction, budgets and helper projection |
+| [Run preparation](run-preparation.md) | Fresh/resume lifecycle and durable receipt ownership |
+| [Prompt layout](prompt-layout.md) | Directory admission, capacity and cache evidence |
+| [Delivery](delivery.md) | Tranches, tests, real-model comparisons and rollout |
+| [Conversation checkpoints](conversation-checkpoint.md) | Remaining continuity goal and October ownership |
+| [Compaction](compaction.md) | Current controller and preserved evidence |
+| [Skills](skills.md) | Parallel library contract replacing the September design |
+| [Decisions](decisions.md) | Deferred prediction and lane constraints |
+| [Rule check](rule-check.md) | Separate, unimplemented advisory proposal |
+
+## Review and implementation status
+
+The first independent Astra/xhigh and Claude Code Fable/xhigh reviews informed
+this rebase. Their findings were checked against source, including later parallel
+changes; the stale capability-worker test they identified was corrected in
+`e12d128c6`. This document update implements the plan rebase only. R1–R4 product
+changes and their verification remain to be delivered. No numerical savings are
+claimed before the paired evaluation.
+
+The second independent reviews used `37f4c248a`: Astra/xhigh found the missing
+unchanged evaluation control; Claude Code Fable/xhigh (`claude-fable-5-1`) found
+missing normal-completion receipt/pin work, directory paging/placement details,
+the feedback/member-builder integration seam and stale worker wording. These
+were incorporated, with current source checks and a repeated scoped Maxis
+aggregate. The record keeps reviewer limitations distinct from the parent's
+source/production validation. The reviews ran no product tests or economics
+experiment; the change remains a documentation rebase.

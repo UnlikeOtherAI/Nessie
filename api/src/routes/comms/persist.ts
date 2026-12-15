@@ -1,3 +1,8 @@
+import type { CommsOAuthStatePayload } from '../../services/comms/oauth-start.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  captureCommsSourceAuthority, grantOwnerAssistantMailboxAccess, hasGmailMailboxScopes, recordCommsConnectionHealth,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   computeScopeHash,
@@ -9,6 +14,7 @@ import {
 } from '@nessie/comms-connect'
 
 import { toInputJson } from '../../db/prisma-json.js'
+import { GmailTransferError, type prepareGmailCutover } from '../../services/comms/gmail-transfer.js'
 
 /**
  * Persist the outcome of a successful provider `connect()` into durable state:
@@ -21,9 +27,14 @@ import { toInputJson } from '../../db/prisma-json.js'
  * key) and re-activates a previously disconnected connection.
  */
 export type PersistConnectedAccountInput = {
+  discovery?: { token: string; payload: CommsOAuthStatePayload }
+  cutover?: Awaited<ReturnType<typeof prepareGmailCutover>>
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   organizationId: string
+  /** The team the flow was started in; the same account in another team is another row. */
+  teamId: string
   userId: string
+  sourceActor?: AuthorizedActionContext
   provider: CommsProviderId
   connect: ConnectResult
   /**
@@ -62,18 +73,41 @@ export const persistConnectedAccount = async (
   ])
 
   return prisma.$transaction(async (tx) => {
-    const connection = await tx.commsConnection.upsert({
-      where: {
-        organizationId_ownerUserId_provider_externalTenantId_externalUserId: {
-          organizationId: input.organizationId,
-          ownerUserId: input.userId,
-          provider: input.provider,
-          externalTenantId: connect.externalTenantId,
-          externalUserId: connect.externalUserId,
-        },
-      },
-      create: {
+    if (input.provider === 'google' && connect.providerAccountId) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${connect.providerAccountId}, 0))`
+      if (input.cutover) await input.cutover.retire(tx)
+      else {
+        const retired = await tx.commsConnection.count({ where: {
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId, provider: 'google',
+          providerAccountId: connect.providerAccountId, transferredAt: { not: null },
+        } })
+        if (retired && !await tx.commsConnection.count({ where: {
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId, provider: 'google',
+          providerAccountId: connect.providerAccountId, transferredAt: null, status: 'active',
+        } })) throw new GmailTransferError('transfer_unavailable')
+      }
+    }
+    const authorizationOrigin = await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
+      teamId: input.teamId, userId: input.userId }, input.sourceActor)
+    const identity = {
+      organizationId_teamId_ownerUserId_provider_externalTenantId_externalUserId: {
         organizationId: input.organizationId,
+        teamId: input.teamId,
+        ownerUserId: input.userId,
+        provider: input.provider,
+        externalTenantId: connect.externalTenantId,
+        externalUserId: connect.externalUserId,
+      },
+    }
+    const previous = input.provider === 'google'
+      ? await tx.commsConnection.findUnique({ where: identity, select: { grantedScopes: true, status: true } })
+      : null
+    const connection = await tx.commsConnection.upsert({
+      where: identity,
+      create: {
+        authorizationOrigin,
+        organizationId: input.organizationId,
+        teamId: input.teamId,
         ownerUserId: input.userId,
         provider: input.provider,
         externalTenantId: connect.externalTenantId,
@@ -86,6 +120,8 @@ export const persistConnectedAccount = async (
           : {}),
       },
       update: {
+        authorizationRevision: { increment: 1 },
+        authorizationOrigin,
         status: 'active',
         grantedScopes,
         requestedCapabilities,
@@ -118,15 +154,15 @@ export const persistConnectedAccount = async (
       },
     })
 
-    // Seed a connection-level history job only when there is no live one; the
-    // worker's `getOrCreateSyncJob` resumes a pending/failed row instead of
-    // restarting, so re-connecting does not duplicate the back-fill.
+    // Native mail starts from an arrival baseline; connecting an account does
+    // not request a full historical import. Reconnect resumes its live job.
+    const phase = input.provider === 'slack' ? 'history' : 'incremental'
     const existing = await tx.commsSyncJob.findFirst({
       where: {
         connectionId: connection.id,
         resourceId: null,
-        phase: 'history',
-        status: { in: ['pending', 'running'] },
+        phase,
+        status: input.provider === 'slack' ? { in: ['pending', 'running'] } : undefined,
       },
       select: { id: true },
     })
@@ -134,12 +170,34 @@ export const persistConnectedAccount = async (
       await tx.commsSyncJob.create({
         data: {
           connectionId: connection.id,
-          phase: 'history',
+          phase,
           status: 'pending',
         },
       })
     }
 
+    // Gmail that this sign-in makes usable is a private mailbox like any other: its owner's
+    // assistant starts allowed. A reconnect of mail that already worked keeps the owner's choice,
+    // and so does this account after a Disconnect or a spell without its mail permission.
+    const hadMail = previous !== null && previous.status !== 'disconnected'
+      && hasGmailMailboxScopes(previous.grantedScopes)
+    if (input.provider === 'google' && !hadMail && hasGmailMailboxScopes(connect.grantedScopes)) {
+      await grantOwnerAssistantMailboxAccess(tx, { connectionId: connection.id,
+        organizationId: input.organizationId, ownerUserId: input.userId, respectEarlierChoice: true,
+        source: 'gmail' })
+    }
+
+    // Connecting again is the explicit recovery: the account works again.
+    await recordCommsConnectionHealth(tx, { connectionId: connection.id, reason: null })
+    await input.cutover?.finish(tx, connection.id)
+    // A program can discover its own newly created connection during the OAuth
+    // receipt window. Reauthorizing an existing account cannot reveal it.
+    if (input.discovery && connection.authorizationRevision === 0) {
+      await tx.commsOAuthState.update({
+        where: { token: input.discovery.token },
+        data: { payload: toInputJson({ ...input.discovery.payload, createdConnectionId: connection.id }) },
+      })
+    }
     return connection.id
   })
 }

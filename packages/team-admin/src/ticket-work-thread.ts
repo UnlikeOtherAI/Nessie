@@ -6,6 +6,8 @@ import {
   type TicketWorkThreadMessageJobPayload,
 } from '@nessie/schemas'
 
+import type { LiveEntitlements } from '@nessie/runtime'
+
 import { canMemberEditProjectBoards } from './resource-authority.js'
 
 /**
@@ -81,27 +83,35 @@ export type TicketWorkThread = {
 export const findTicketWorkThread = async (
   prisma: Pick<PrismaClient, 'agentTicketWork'>,
   threadId: string,
-): Promise<TicketWorkThread | null> => prisma.agentTicketWork.findFirst({
+): Promise<(TicketWorkThread & { agentId: string }) | null> => prisma.agentTicketWork.findFirst({
   where: { threadId },
   orderBy: { startedAt: 'desc' },
-  select: { organizationId: true, projectId: true, taskId: true },
+  select: { organizationId: true, projectId: true, taskId: true, agentId: true },
 })
 
 /**
  * **Only people who can edit the ticket's board write in its work thread**,
  * asked live on every post: what they write steers the agent's work, so the
  * people who may steer it are exactly those who may start it. A REST caller
- * passes the request's verified organisation role (`isOrganizationAdmin`);
- * the worker's tools have none and read the membership row.
+ * passes the request's verified organisation role (`isOrganizationAdmin`) and,
+ * in an organisation bound to UnlikeOtherAI, the request's live entitlements:
+ * without them the board check refuses everyone there, owners included. The
+ * worker's tools have none and read the membership row.
  */
 export const canPostInTicketWorkThread = (
   prisma: PrismaClient,
-  input: { thread: TicketWorkThread; userId: string; isOrganizationAdmin?: boolean },
+  input: {
+    thread: TicketWorkThread
+    userId: string
+    isOrganizationAdmin?: boolean
+    liveEntitlements?: LiveEntitlements
+  },
 ): Promise<boolean> => canMemberEditProjectBoards(prisma, {
   organizationId: input.thread.organizationId,
   userId: input.userId,
   projectId: input.thread.projectId,
   ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
+  ...(input.liveEntitlements ? { liveEntitlements: input.liveEntitlements } : {}),
 })
 
 /**

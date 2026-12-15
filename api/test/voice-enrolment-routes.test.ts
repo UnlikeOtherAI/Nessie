@@ -22,7 +22,7 @@ import { registerVoiceRoutes } from '../src/routes/voice.js'
 /**
  * Collected through `onRoute` rather than by parsing `printRoutes`, whose
  * output is a display tree that folds a parameter segment onto its own line —
- * the first version of this test read `/api/voice/installations` twice and
+ * the first version of this test read `/api/v1/messaging/voice/installations` twice and
  * lost the `:installationId` route it was written to protect.
  */
 const routeTable = async (
@@ -62,20 +62,22 @@ test('the voice subsystem still registers every route in its authorization matri
   })
 
   assert.deepEqual(paths, [
-    '/api/voice/capability',
-    '/api/voice/device-token',
-    '/api/voice/device-token/refresh',
-    '/api/voice/installations',
-    '/api/voice/installations/:installationId',
-    '/api/voice/sessions',
-    '/api/voice/sessions/:sessionId/end',
-    '/api/voice/sessions/:sessionId/pa-send',
-    '/api/voice/sessions/:sessionId/replies',
-    '/api/voice/sessions/:sessionId/rotate',
-    '/api/voice/sessions/:sessionId/tool-call',
-    '/api/voice/sessions/:sessionId/transcript',
-    '/api/voice/sessions/:sessionId/usage',
-    '/api/voice/transcriptions',
+    '/api/v1/messaging/voice/capability',
+    '/api/v1/messaging/voice/device-token',
+    '/api/v1/messaging/voice/device-token/refresh',
+    '/api/v1/messaging/voice/installations',
+    '/api/v1/messaging/voice/installations/:installationId',
+    '/api/v1/messaging/voice/sessions',
+    '/api/v1/messaging/voice/sessions/:sessionId/end',
+    '/api/v1/messaging/voice/sessions/:sessionId/pa-send',
+    '/api/v1/messaging/voice/sessions/:sessionId/replies',
+    '/api/v1/messaging/voice/sessions/:sessionId/rotate',
+    '/api/v1/messaging/voice/sessions/:sessionId/stream',
+    '/api/v1/messaging/voice/sessions/:sessionId/tool-call',
+    '/api/v1/messaging/voice/sessions/:sessionId/transcript',
+    '/api/v1/messaging/voice/sessions/:sessionId/usage',
+    '/api/v1/messaging/voice/sessions/:sessionId/webrtc',
+    '/api/v1/messaging/voice/transcriptions',
   ])
 
   // The `session, device` column of the matrix, as code. Enrolment is
@@ -83,27 +85,30 @@ test('the voice subsystem still registers every route in its authorization matri
   // sign-in, and a credential that could mint its successor would outlive the
   // sign-out that should have ended it.
   assert.deepEqual(duringACall, [
-    'GET /api/voice/sessions/:sessionId/replies',
+    'GET /api/v1/messaging/voice/sessions/:sessionId/replies',
+    'GET /api/v1/messaging/voice/sessions/:sessionId/stream',
     // Fastify registers HEAD alongside every GET; the scope must cover it too.
-    'HEAD /api/voice/sessions/:sessionId/replies',
-    'POST /api/voice/device-token/refresh',
-    'POST /api/voice/sessions',
-    'POST /api/voice/sessions/:sessionId/end',
-    'POST /api/voice/sessions/:sessionId/pa-send',
-    'POST /api/voice/sessions/:sessionId/rotate',
-    'POST /api/voice/sessions/:sessionId/tool-call',
-    'POST /api/voice/sessions/:sessionId/transcript',
-    'POST /api/voice/sessions/:sessionId/usage',
+    'HEAD /api/v1/messaging/voice/sessions/:sessionId/replies',
+    'HEAD /api/v1/messaging/voice/sessions/:sessionId/stream',
+    'POST /api/v1/messaging/voice/device-token/refresh',
+    'POST /api/v1/messaging/voice/sessions',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/end',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/pa-send',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/rotate',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/tool-call',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/transcript',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/usage',
+    'POST /api/v1/messaging/voice/sessions/:sessionId/webrtc',
   ])
 })
 
 test('enrolment registers on its own, so the split is a real seam rather than a re-export', async () => {
   const { paths } = await routeTable((app) => registerVoiceEnrolmentRoutes(app, enrolmentDeps))
   assert.deepEqual(paths, [
-    '/api/voice/capability',
-    '/api/voice/device-token',
-    '/api/voice/device-token/refresh',
-    '/api/voice/installations',
-    '/api/voice/installations/:installationId',
+    '/api/v1/messaging/voice/capability',
+    '/api/v1/messaging/voice/device-token',
+    '/api/v1/messaging/voice/device-token/refresh',
+    '/api/v1/messaging/voice/installations',
+    '/api/v1/messaging/voice/installations/:installationId',
   ])
 })

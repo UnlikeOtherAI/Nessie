@@ -1,0 +1,272 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { assertRunAdmission, executorCodingSessionOwnerKey, recordManualStartDelivery } from '@nessie/db'
+import { getExecutorAccessView } from '../src/executor-records.js'
+import { changeAgentSessionPause } from '../src/dev-agent-session.js'
+import { reserveDevThread } from '../src/dev-thread-admission.js'
+import { devRunningCount } from '../src/dev-machine-state.js'
+import { devSessionInputPaused } from '../src/dev-session-slots.js'
+import { readDevAgentCapacity } from '../src/dev-agent-capacity.js'
+import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
+import { setT3SessionList, readT3SessionLists } from '../src/t3-local-sessions.js'
+import { devMachineSettings, readDevMachines } from '../src/dev-machines.js'
+import { setExecutorAgentAccess } from '../src/executor-direct-access.js'
+import { changeDevPause } from '../src/dev-pause.js'
+import { exchangeSessionActions, prepareSessionActions } from '../src/executor-session-actions.js'
+import { createExecutorCommand, pollExecutorCommandInTransaction } from '../src/executor-commands.js'
+import { readExecutorCommandResult } from '../src/executor-command-results.js'
+import { CODING_SESSIONS_FACTS, launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const secret = 'dev-machine-fixture-key'
+dbTest('machine administrators can edit and pause only inside the pairing team', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  try {
+    const { adminContext, memberContext, executorId } = world
+    await db.teamMember.create({ data: { teamId: adminContext.tenant.teamId!, userId: world.adminId, role: 'owner' } })
+    const otherTeam = await db.team.create({ data: { projectId: world.projectId, name: 'Second team' } })
+    try {
+      const outside = { ...adminContext, tenant: { ...adminContext.tenant, teamId: otherTeam.id } }
+      assert.equal((await devMachineSettings(db, secret, adminContext, executorId, { maxSessions: 3 }))?.maxSessions, 3)
+      for (const reader of [memberContext, outside]) {
+        assert.equal(await devMachineSettings(db, secret, reader, executorId, { maxSessions: 5 }), null)
+        assert.equal(await changeDevPause(db, secret, reader, executorId, { until: null }), null)
+        assert.deepEqual(await readDevMachines(db, secret, reader), [])
+      }
+      const sessionId = randomUUID()
+      await db.executorHostSession.create({ data: { executorId, sessionId, ownerKey: 'sha256:' + 'a'.repeat(64),
+        title: 'Run unit tests', agent: 'codex', root: 'repo', status: 'working', reportedAt: new Date(),
+        requestedUntil: new Date(0) } })
+      assert.equal(await devMachineSettings(db, secret, world.holderContext, executorId, { maxSessions: 9 }), null)
+      assert.equal(await changeDevPause(db, secret, world.holderContext, executorId, { until: null }), null)
+      const [personal] = await readDevMachines(db, secret, world.holderContext)
+      assert.equal(personal?.sessions.running, 1)
+      assert.deepEqual(personal?.work, [])
+      assert.equal((await readDevMachines(db, secret, adminContext))[0]?.work[0]?.sessionId, sessionId)
+      await devMachineSettings(db, secret, adminContext, executorId, { kind: 'team' })
+      assert.equal((await readDevMachines(db, secret, world.holderContext))[0]?.work[0]?.sessionId, sessionId)
+      await db.teamMember.create({ data: { teamId: adminContext.tenant.teamId!,
+        userId: world.memberId, role: 'admin' } })
+      const edited = await devMachineSettings(db, secret, memberContext, executorId, { maxSessions: 2 })
+      assert.equal(edited?.maxSessions, 2)
+      assert.ok((await changeDevPause(db, secret, adminContext, executorId, { until: null }))?.pause)
+      assert.equal((await readDevMachines(db, secret, adminContext))[0]?.now.sessions.reason, 'work_paused')
+      const now = new Date()
+      const actions = await prepareSessionActions(db, executorId, undefined, now)
+      const offers = await db.$transaction(tx => exchangeSessionActions(tx, executorId, secret, actions, [], now))
+      assert.equal(offers.length, 1)
+      assert.equal(offers[0]?.kind, 'interrupt')
+      assert.equal(offers[0]?.sessionId, sessionId)
+      assert.ok((await changeDevPause(db, secret, adminContext, executorId, null))?.resumed)
+    } finally { await db.team.delete({ where: { id: otherTeam.id } }) }
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('local T3 sessions are off by default and only the pairing owner in the selected team can switch them on', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  try {
+    const { adminContext: owner, executorId, holderContext: shared } = world
+    await db.teamMember.create({ data: { teamId: owner.tenant.teamId!, userId: world.adminId, role: 'owner' } })
+    const outside = { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } }
+    assert.equal((await readT3SessionLists(db, secret, owner, executorId))[0]?.enabled, false)
+    assert.equal(await setT3SessionList(db, owner, executorId, true), true)
+    const first = await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })
+    for (const reader of [shared, outside]) {
+      assert.deepEqual(await readT3SessionLists(db, secret, reader, executorId), [])
+      assert.equal(await setT3SessionList(db, reader, executorId, false), false)
+    }
+    assert.equal((await readT3SessionLists(db, secret, owner))[0]?.enabled, true)
+    assert.equal(await setT3SessionList(db, owner, executorId, false), true)
+    assert.equal(await db.executorT3SessionFeed.findUnique({ where: { executorId } }), null)
+    assert.equal(await setT3SessionList(db, owner, executorId, true), true)
+    assert.notEqual((await db.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId } })).key, first.key)
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('whole-machine agent control needs a separate same-team grant and stops on removal', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  try {
+    const { executorId, agentId, adminContext } = world
+    await db.teamMember.create({ data: { teamId: adminContext.tenant.teamId!, userId: world.adminId, role: 'owner' } })
+    const pause = () => changeDevPause(db, secret, adminContext, executorId, { until: null }, agentId)
+    const assign = (state: 'allowed' | 'denied', manageDevWork?: boolean) =>
+      setExecutorAgentAccess(db, adminContext, { executorId, agentId, state, manageDevWork }, async () => {})
+    assert.equal(await pause(), null)
+    await assert.rejects(assign('allowed', true), /unavailable in this team/)
+    await db.agent.update({ where: { id: agentId }, data: { teamId: adminContext.tenant.teamId } })
+    const readsManagement = async () => (await getExecutorAccessView(db, adminContext, executorId))
+      ?.privateAssignments?.some(a => a.principalKind === 'agent' && a.agentId === agentId && a.manageDevWork) ?? false
+    await assign('allowed', true)
+    assert.equal(await readsManagement(), true)
+    await assign('allowed', false)
+    assert.equal(await readsManagement(), false)
+    await assign('allowed', true)
+    assert.ok((await pause())?.pause)
+    await assign('denied')
+    assert.equal(await readsManagement(), false)
+    assert.equal(await pause(), null)
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+async function nativeStart(world: Awaited<ReturnType<typeof seedLeaseWorld>>,
+  launch: Awaited<ReturnType<typeof launchLocalApps>>, key: string) {
+  const db = world.prisma
+  const binding = launch.bindings.find(entry => entry.operationKey === 'mcp.call')!
+  const payload = { owner: { actorUserId: world.holderId, agentId: world.agentId }, runId: launch.run.id,
+    args: { server: CODING_SESSIONS_FACTS.serverName, tool: 'session_start', arguments: {} } }
+  const job = await db.queueJob.create({ data: { topic: 'executor.command', status: 'processing', payload: {},
+    idempotencyKey: `lease-test:${world.executorId}:${key}` } })
+  const call = await db.toolCall.create({ data: { runId: launch.run.id, agentId: world.agentId,
+    startedAt: new Date(),
+    toolName: 'coding_session_start', inputSummary: '', executorBindingId: binding.bindingId } })
+  const commandId = randomUUID()
+  await db.$transaction(async tx => {
+    const origin = await recordManualStartDelivery(tx, world.holderContext, { agentId: world.agentId },
+      { kind: 'computer_launch', subjectId: world.threadId, actionKey: launch.message.id })
+    await tx.run.update({ where: { id: launch.run.id }, data: { triggerDeliveryId: origin.triggerDeliveryId } })
+    await assertRunAdmission(tx, { runId: launch.run.id, agentId: world.agentId, threadId: world.threadId,
+      messageId: launch.message.id, actorContext: world.holderContext })
+    await createExecutorCommand(tx, { commandId, bindingId: binding.bindingId,
+      actorContext: world.holderContext, encryptionSecret: secret, expiresAt: new Date(Date.now() + 60_000),
+      queueJobId: job.id, toolCallId: call.id, payload })
+  })
+  return commandId
+}
+
+dbTest('two independent native command deliveries compete for one available slot', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  try {
+    const launch = await launchLocalApps(world)
+    const ids = [await nativeStart(world, launch, 'first'), await nativeStart(world, launch, 'second')]
+    const offers = await Promise.all(ids.map(commandId => db.$transaction(tx =>
+      pollExecutorCommandInTransaction(tx, secret, world.executorId, new Date(),
+        { commandId, actorContext: world.holderContext }))))
+    assert.equal(offers.filter(Boolean).length, 1)
+    const refused = ids[offers.indexOf(null)]!
+    assert.equal((await readExecutorCommandResult(db, secret, refused, world.holderContext))?.code, 'slots_full')
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('a T3 receipt races native delivery for the last slot and a replay is charged once', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  try {
+    const launch = await launchLocalApps(world)
+    const commandId = await nativeStart(world, launch, 'mixed')
+    const organizationId = world.organizationId
+    const teamId = world.holderContext.tenant.teamId!
+    const catalog = await db.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'Test', description: '',
+      protocol: 'http', authMethod: 'oauth2', createdBy: world.holderId, defaultTransportConfig: {} } })
+    try {
+      const instance = await db.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalog.id,
+        scopeType: 'user', scopeId: world.holderId, installedBy: world.holderId } })
+      const env = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
+        machineId: world.executorId } })
+      const task = await db.task.create({ data: { organizationId, projectId: world.projectId, title: 'Mixed race' } })
+      const data = { organizationId, teamId, taskId: task.id, projectId: world.projectId, environmentId: env.id,
+        requestKey: randomUUID(), remoteProjectId: 'demo', role: 'implementer', title: 'Test', requestDigest: 'test',
+        credentialDigest: 'first', agentId: world.agentId, runId: launch.run.id }
+      const reserve = () => reserveDevThread(db, secret, { ...env, instanceId: instance.id }, world.holderId, data)
+      let release!: () => void
+      const held = new Promise<void>(resolve => { release = resolve })
+      let offered!: () => void
+      const ready = new Promise<void>(resolve => { offered = resolve })
+      const native = db.$transaction(async tx => {
+        try {
+          const result = await pollExecutorCommandInTransaction(tx, secret, world.executorId, new Date(),
+            { commandId, actorContext: world.holderContext })
+          assert.ok(result)
+          offered()
+          await held
+        } finally { offered() }
+      })
+      await ready
+      let error: unknown
+      let finished = false
+      const racing = reserve().catch(e => { error = e }).finally(() => { finished = true })
+      try {
+        // Release only when PostgreSQL confirms the second transaction is waiting on our executor lock.
+        const deadline = Date.now() + 2000
+        while (!finished && Date.now() < deadline) {
+          const [row] = await db.$queryRaw<{ blocked: boolean }[]>`SELECT EXISTS (
+            SELECT FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'
+              AND query LIKE 'SELECT id FROM executors WHERE id = %FOR NO KEY UPDATE'
+          ) AS blocked`
+          if (row?.blocked) break
+          await new Promise(resolve => setTimeout(resolve, 10))
+        }
+      } finally { release() }
+      await Promise.all([native, racing])
+      assert.match(String(error), /slots_full/)
+      assert.equal(await devRunningCount(db, world.executorId), 1)
+      await devMachineSettings(db, secret, world.adminContext, world.executorId, { maxSessions: 2 })
+      const receipt = await reserve()
+      assert.equal((await reserve()).id, receipt.id)
+      assert.equal(await devRunningCount(db, world.executorId), 2)
+    } finally {
+      await db.mcpServerInstance.deleteMany({ where: { catalogEntryId: catalog.id } })
+      await db.mcpCatalogEntry.delete({ where: { id: catalog.id } })
+    }
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('an agent can pause and resume only the session of its own bound coding identity', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  try {
+    const { executorId, agentId } = world
+    const { run } = await launchLocalApps(world)
+    const targets = [randomUUID(), randomUUID()]
+    for (const [i, sessionId] of targets.entries()) {
+      const ownerKey = executorCodingSessionOwnerKey(executorId, { actorUserId: world.holderId,
+        agentId: i === 0 ? agentId : randomUUID() })
+      await db.executorHostSession.create({ data: { executorId, sessionId, ownerKey,
+        title: 'Own turn', agent: 'codex', root: 'repo', status: 'working', reportedAt: new Date(),
+        requestedUntil: new Date(0) } })
+    }
+    const control = (sessionId: string, value: { until: null } | null) =>
+      changeAgentSessionPause(db, world.holderContext, { executorId, sessionId, agentId, runId: run.id }, value)
+    const paused = (sessionId: string) => db.$transaction(tx =>
+      devSessionInputPaused(tx, executorId, sessionId, new Date()))
+    assert.equal(await control(targets[1]!, { until: null }), false)
+    assert.equal(await control(targets[0]!, { until: null }), true)
+    assert.equal(await paused(targets[0]!), true)
+    assert.equal(await paused(targets[1]!), false)
+    assert.equal(await control(targets[0]!, null), true)
+    assert.equal(await paused(targets[0]!), false)
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('agent capacity projects fresh totals and opaque allowances without account or process identity', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private' })
+  try {
+    const now = new Date()
+    const capturedAt = now.toISOString()
+    const account = 'private@example.test'
+    const snapshot = { capturedAt, os: 'windows', processor: 'fixture', cores: 16, cpu: 23, gpu: null,
+      history: [], memoryUsedBytes: 2 ** 30, memoryTotalBytes: 32 * 2 ** 30, diskUsedBytes: null,
+      diskTotalBytes: null, uptimeSeconds: 10, processes: [{ pid: 1, name: 'private-process', cpu: 2, memoryBytes: 10 }],
+      subscriptions: [{ provider: 'codex', account, plan: null, status: 'ready', checkedAt: capturedAt,
+        windows: [{ id: 'a', kind: 'weekly', remainingPercent: 81, resetsAt: null }] }] }
+    await db.executor.update({ where: { id: world.executorId }, data: {
+      monitorCiphertext: encryptExecutorCommandJson(secret, snapshot), monitorObservedAt: now, lastSeenAt: now,
+    } })
+    const rows = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now)
+    assert.equal(rows[0]?.load?.cpu, 23)
+    assert.equal(rows[0]?.sessions.limit, 4)
+    assert.equal(rows[0]?.allowances[0]?.remainingPercent, 81)
+    assert.equal(JSON.stringify(rows).includes(account), false)
+    assert.equal(JSON.stringify(rows).includes('private-process'), false)
+    const [stale] = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, new Date(+now + 30_001))
+    assert.equal(stale?.load, null)
+    assert.deepEqual(stale?.allowances, [])
+    await db.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {} } })
+    assert.deepEqual(await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now), [])
+  } finally { await world.cleanup(); await db.$disconnect() }
+})

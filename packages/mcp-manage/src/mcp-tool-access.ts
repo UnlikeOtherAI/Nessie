@@ -1,11 +1,13 @@
 import {
-  resolveLiveEntitlements,
+  resolveLiveEntitlements, consumeActorHumanAuthority,
   type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
-import { resolveMcpUserAccess } from './mcp-instances.js'
+import { isDevThreadGrant } from './dev-t3-grant.js'
+import { mcpRoleFromRoles, resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
   agentKind: 'personal_assistant' | 'shared'
@@ -14,7 +16,8 @@ export type McpRunScopeContext = {
   channelId: string
   teamId: string | null
   projectId: string | null
-  /** When present, requester entitlements replace ambient session scope. */
+  /** Live requester entitlements inside the selected run team. */
+  customScopeIds?: readonly string[]
   accessibleTeamIds?: readonly string[]
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
@@ -27,6 +30,8 @@ export const buildMcpRunScopeContext = (
   runtimeContext: {
     agentKind: 'personal_assistant' | 'shared'
     channelId: string
+    /** Run channel's owning team, including system homes; never an ambient system team. */
+    selectedTeamId?: string | null
     isPersonalAssistantPresence?: boolean
   },
 ): McpRunScopeContext => ({
@@ -36,12 +41,13 @@ export const buildMcpRunScopeContext = (
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null),
   channelId: runtimeContext.channelId,
   isPersonalAssistantPresence: runtimeContext.isPersonalAssistantPresence === true,
-  teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
+  teamId: runtimeContext.selectedTeamId !== undefined ? runtimeContext.selectedTeamId
+    : actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
   projectId: actorContext.tenant.projectId ?? null,
 })
 
 /**
- * The live requester's reachable scopes, independent of the PA system DM.
+ * The live requester's reachable scopes inside the run channel's owning team.
  *
  * Team reach is UOA's, read live from `/org/me` exactly as the run's
  * disclosure viewer reads it (`resolveDisclosureViewer`), because the reply a
@@ -59,24 +65,41 @@ export const loadMcpRunScopeContext = async (
   entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<McpRunScopeContext> => {
   const base = buildMcpRunScopeContext(actorContext, runtimeContext)
-  if (!base.effectiveUserId) return { ...base, authorizedOrganization: true,
-    accessibleTeamIds: base.teamId ? [base.teamId] : [],
-    accessibleProjectIds: base.projectId ? [base.projectId] : [],
-    accessibleChannelIds: [base.channelId] }
   const organizationId = actorContext.tenant.organizationId
-  const entitlements = await resolveLiveEntitlements(prisma, {
+  if (!base.effectiveUserId) {
+    const [channels, projects] = await Promise.all([
+      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId, deletedAt: null,
+        ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+      base.teamId && base.projectId ? prisma.project.findMany({ where: {
+        id: base.projectId, organizationId, deletedAt: null,
+        ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
+    ])
+    return { ...base, authorizedOrganization: channels.length > 0,
+      accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
+      accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
+      accessibleChannelIds: channels.map(channel => channel.id) }
+  }
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const prepared = organization?.externalOrgId ? await consumeActorHumanAuthority(prisma, actorContext) : null
+  const entitlements = prepared ? prepared.status === 'allowed' ? prepared.entitlements : { kind: 'denied' as const }
+    : await resolveLiveEntitlements(prisma, {
     organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: base.effectiveUserId,
   }, entitlementDeps)
   if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
     accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
-  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId)
+  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
+    entitlements.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : undefined, actorContext)
+  const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
+  const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,
     authorizedOrganization: access.role !== null,
-    accessibleTeamIds: entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds,
-    accessibleProjectIds: access.projectIds,
-    accessibleChannelIds: access.channelIds,
+    customScopeIds: inSelectedTeam ? access.customScopeIds : [],
+    accessibleTeamIds: teams.filter(teamId => teamId === base.teamId),
+    accessibleProjectIds: inSelectedTeam ? access.projectIds : [],
+    accessibleChannelIds: inSelectedTeam ? access.channelIds : [],
   }
 }
 
@@ -87,13 +110,14 @@ const scopeMatchesRun = (
 ): boolean => {
   if (ctx.authorizedOrganization === false) return false
   switch (scopeType) {
+    case 'custom': return Boolean(ctx.effectiveUserId && ctx.customScopeIds?.includes(scopeId))
     case 'system':
     case 'organization':
       return true
     case 'project':
       return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
-      return ctx.accessibleTeamIds?.includes(scopeId) ?? false
+      return ctx.teamId === scopeId && (ctx.accessibleTeamIds?.includes(scopeId) ?? false)
     case 'channel':
       return ctx.accessibleChannelIds?.includes(scopeId) ?? false
     case 'user':
@@ -124,6 +148,7 @@ export const isMcpRegistryRowExposed = (
   agentId: string,
   descriptorFingerprint: string,
 ): boolean => {
+  if (isDevThreadGrant(metadata)) return false
   if (!scopeMatchesRun(instance.scopeType, instance.scopeId, ctx)) return false
 
   return isMcpOperationAllowed(toolPolicy, registryEntryId, instance.scopeType,
@@ -142,9 +167,9 @@ export const isMcpOperationAllowed = (
 ): boolean => {
   const verdict = toolPolicy?.[registryEntryId]
   if (verdict === false) return false
-  if (scopeType === 'user') return true
+  if (scopeType === 'user' && !isDevThreadGrant(metadata)) return true
 
-  if (mcpToolPolicyDefault(metadata).allowMode) {
+  if (isDevThreadGrant(metadata) || mcpToolPolicyDefault(metadata).allowMode) {
     return grants.some((grant) =>
       grant.agentId === agentId
       && isCurrentAllowedMcpToolGrant(grant, descriptorFingerprint))

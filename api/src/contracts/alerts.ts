@@ -1,4 +1,5 @@
 import {
+  BillingAttentionKindSchema,
   TeamInvitationAlertMetadataSchema,
   UserAlertKindSchema,
   UserAlertRecordSchema,
@@ -12,6 +13,7 @@ import { z } from 'zod'
 // (`alert-records.ts`) because the admin has no import path into `api/src`.
 // Re-exported here so route modules keep one contract import.
 export {
+  BillingAttentionKindSchema,
   TeamInvitationAlertMetadataSchema,
   UserAlertKindSchema,
   UserAlertRecordSchema,
@@ -21,9 +23,20 @@ export {
 }
 
 // The page itself. `meta` carries the cursors and the total; the unread count
-// is `GET /api/alerts/summary`'s answer, not a field smuggled into a page.
+// is `GET /api/v1/messaging/alerts/summary`'s answer, not a field smuggled into a page.
 export const ListAlertsResponseSchema = z.array(UserAlertRecordSchema)
 export type ListAlertsResponse = z.infer<typeof ListAlertsResponseSchema>
+
+const AlertQueryBooleanSchema = z.enum(['true', 'false', '1', '0']).optional()
+  .transform(value => value === 'true' || value === '1')
+
+export const ListAlertsQuerySchema = z.object({
+  cursor: z.string().optional(),
+  direction: z.enum(['forward', 'backward']).default('forward'),
+  includeTotal: AlertQueryBooleanSchema,
+  limit: z.coerce.number().int().positive().optional(),
+  unread: AlertQueryBooleanSchema,
+})
 
 export const AttentionSummarySchema = z.object({
   assignedWork: z.object({

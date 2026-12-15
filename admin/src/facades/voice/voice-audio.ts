@@ -24,6 +24,16 @@ export type VoiceCapture = {
   stop: () => Promise<void>
 }
 
+export const acquireVoiceMicrophone = async (): Promise<MediaStream> =>
+  navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    },
+  })
+
 /**
  * Opens the microphone and streams 16 kHz PCM frames to `onFrame`.
  *
@@ -33,15 +43,9 @@ export type VoiceCapture = {
  */
 export const startVoiceCapture = async (
   handlers: VoiceCaptureHandlers,
+  existingStream?: MediaStream,
 ): Promise<VoiceCapture> => {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true,
-    },
-  })
+  const stream = existingStream ?? await acquireVoiceMicrophone()
 
   // Ask for the target rate directly. Browsers may ignore it and keep the
   // hardware rate, which is why the worklet resamples from `sampleRate`

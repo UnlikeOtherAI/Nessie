@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Find and manage your own email addresses",
+  "changes": [
+    "If you have no connected mailboxes, Clients shows Connect your first mailbox under Mailboxes.",
+    "Open Admin → Email addresses to connect personal email and manage your own settings. Organisation owners and admins manage the selected team's shared email addresses."
+  ]
+}

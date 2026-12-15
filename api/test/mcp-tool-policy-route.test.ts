@@ -90,13 +90,13 @@ const makeApp = (input: {
       ...actorContext,
       actor: { ...actorContext.actor, roles: [role] },
     }),
-    requireOwner: (
+    requireOrgAdmin: (
       _context: AuthorizedActionContext,
       reply: FastifyReply,
     ) => {
-      if (role === 'owner') return true
+      if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({
-        error: { code: 'FORBIDDEN', message: 'Owner access required' },
+        error: { code: 'FORBIDDEN', message: 'Owner or admin access required' },
       })
       return false
     },
@@ -119,12 +119,12 @@ test('policy target list and mutations require an organization owner', async () 
     const requests = [
       {
         method: 'GET' as const,
-        url: '/api/mcp/tools/policy-targets',
+        url: '/api/v1/integrations/mcp/tools/policy-targets',
       },
       {
         method: 'PATCH' as const,
         payload: { enabled: true },
-        url: `/api/mcp/tools/${toolId}/policy-targets/${agentId}`,
+        url: `/api/v1/integrations/mcp/tools/${toolId}/policy-targets/${agentId}`,
       },
     ]
 
@@ -148,7 +148,7 @@ test('targeted policy route rejects an explicit tool owned by another org', asyn
     const response = await state.app.inject({
       method: 'PATCH',
       payload: { enabled: true },
-      url: `/api/mcp/tools/${toolId}/policy-targets/${agentId}`,
+      url: `/api/v1/integrations/mcp/tools/${toolId}/policy-targets/${agentId}`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -167,7 +167,7 @@ test('targeted policy route rejects an agent owned by another org', async () => 
     const response = await state.app.inject({
       method: 'PATCH',
       payload: { enabled: true },
-      url: `/api/mcp/tools/${toolId}/policy-targets/${agentId}`,
+      url: `/api/v1/integrations/mcp/tools/${toolId}/policy-targets/${agentId}`,
     })
 
     assert.equal(response.statusCode, 404)

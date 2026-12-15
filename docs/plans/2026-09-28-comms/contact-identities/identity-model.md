@@ -1,5 +1,9 @@
 # Identity model
 
+The original whole-contact CRM link in §4 below is retained as history and for
+legacy data. New person and business pairing is per observed identity; see
+[Clients identity assignment](../../2026-10-15-clients-identity-assignment.md).
+
 ## 1. A channel identity
 
 A channel identity is the provider-stable key under which one person reached
@@ -9,14 +13,15 @@ transport supplies; Nessie never derives it from message content.
 | Provider | `providerScope` | `senderKey` | `senderLabel` | Stability |
 | --- | --- | --- | --- | --- |
 | `email` | `''` | The address, normalised by `normalizeAddress` (`packages/agent-mail/src/address.ts:108-115`): the angle-bracket part when present, trimmed, lower-cased, refused when it has no `@` or contains whitespace. No plus-tag or dot stripping: those equate distinct mailboxes. | The display-name part of `From`, when present | Global |
+| `sms` | `''` | A valid E.164 sender number with leading `+` | None unless the provider supplies a sender name later | Global |
 | `whatsapp` | `''` | `wa_id` as E.164 with a leading `+` (Meta supplies digits without it) | The profile name Meta supplies with the message | Global: the same number reaching two business numbers is one identity |
 | `instagram` | `CommsEndpoint.externalAccountId` (`schema.prisma:10931`), the Instagram professional account | The Instagram-scoped user id (IGSID) | The username the adapter fetched, lower-cased, stored separately as `handle` | Scoped: a person messaging two Instagram accounts has two IGSIDs |
-| `facebook` (reserved) | The page id | The page-scoped user id (PSID) | The profile name | Scoped per page |
+| `facebook` | The page id | The page-scoped user id (PSID) | The profile name | Scoped per page |
 
-`CommsEndpointProvider` has `email | whatsapp | instagram` today
-(`schema.prisma:10859-10863`); `facebook` is not added in these waves — its
-shape above is reserved for the Meta integration adapter being built
-separately. The identity row's `provider` reuses that enum.
+`CommsEndpointProvider` now includes all five rows above. Private Facebook
+messages and SMS streams resolve identities at intake. Public Meta comments
+remain trigger data outside Clients contact and conversation views; their
+author IDs are not yet contact identities.
 
 `senderLabel` is the sender name the provider reported, latest seen. It is
 persisted because the user authorised name evidence
@@ -54,8 +59,10 @@ advisory lock it already holds (`:178-179`):
 // packages/team-admin/src/comms-contact-identity.ts
 export type SenderFacts =
   | { provider: 'email'; from: string | null }
+  | { provider: 'sms'; number: string }
   | { provider: 'whatsapp'; waId: string; profileName: string | null }
   | { provider: 'instagram'; igsid: string; username: string | null; profileName: string | null }
+  | { provider: 'facebook'; psid: string; profileName: string | null }
 
 /** Returns the identity, creating it and its contact on first sight; null when the facts carry no key. */
 export const resolveContactIdentity = (
@@ -112,6 +119,12 @@ contact's name is computed at read time, in this order:
 The generated avatar's seed is the contact id
 ([dashboard](../dashboard.md) §6). A conversation whose stream has no identity
 seeds with the raw `customerAddress`, as today.
+A contact's picture is the network profile picture of its newest identity
+whose stream has one: Facebook and Instagram streams keep the picture their
+profile lookup stored (`CommsStream.customerPictureAttachmentId`, beside
+`customerDisplayName`), because the lookup is per stream and Meta intake
+creates no identity yet. It is a provider fact like `senderLabel`, never a
+profile Nessie edits; email and SMS identities have none.
 
 A conversation's contact is derived, never stored on the conversation:
 `conversation.streams[0].stream.identity.contactId`. All streams of one
@@ -396,7 +409,7 @@ A later reconcile folds nothing and so evaluates nothing again.
 | Fact | Source | Cached |
 | --- | --- | --- |
 | Identities, sender names, handles, seen times | Local tables | — |
-| Name, company, lifecycle, email, phone of a linked contact | Live facade read under the viewer | 60 s per authority, bounded map, never an authorization input ([team model](../../../standards/team-model.md) §"Live entitlement readers") |
+| Name, company, lifecycle, email, phone of a linked contact | Live facade read under the viewer | 60 s per authority, bounded map, never an authorization input ([live entitlement readers](../../../standards/team-model/uoa-reads.md#live-entitlement-readers)) |
 | Open conversations count | `GET /api/comms/conversations/counts` where-builder ([dashboard](../dashboard.md) §5) with `contactId` | — |
 
 A CRM outage leaves the local columns intact and renders the CRM columns as

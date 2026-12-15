@@ -1,11 +1,8 @@
 import type { ToolCallAttachment } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import {
-  attachmentPath,
-  attachmentThumbnailPath,
-  useAuthedObjectUrlFromPath,
-} from '../../lib/uploads'
+import { attachmentPath, attachmentThumbnailPath } from '../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import type { ViewableAttachment } from './AttachmentViewer'
 
 /**

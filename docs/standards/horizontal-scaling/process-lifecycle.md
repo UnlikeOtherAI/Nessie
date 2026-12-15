@@ -22,7 +22,11 @@ already implements the counter). A cache is allowed only when it is
 read-through, bounded, carries a TTL, and is **never** the authority for a
 decision — `knowledge-query-embedding.ts` (4.4) and the 30 s UOA roster-subject
 cache (3.1) are the passing shape, and the second one documents its staleness
-window in the module because the staleness is user-visible.
+window in the module because the staleness is user-visible. The human-admission
+decision map that GET/HEAD admission reuses (`uoa-human-admission.ts`) holds
+UOA's own answer no longer than UOA's `recheck_by`; any replica can ask UOA for
+the same answer, and local revocation is still checked in Postgres on every
+request ([session assurance](../uoa-session-assurance.md#http-request-admission)).
 
 **A rate limit is that state, and there is one counter store for all of them.**
 `packages/db/src/rate-limit-window.ts` owns the `rate_limit_buckets` statement
@@ -84,7 +88,7 @@ with the replica count, which is the property being bought. State the guarantee
 the code actually delivers, not an estimate that holds for one waiter.
 
 **And a number an operator reads is labelled with what it covers.** Postgres
-counters fixed enforcement, not reporting: `/api/ops/health` answered with
+counters fixed enforcement, not reporting: `/api/v1/billing-platform/ops/health` answered with
 `RateLimiter`'s in-process tallies (1.13), so on a fleet of N the "limited"
 figure was whatever share of a flood reached the replica the operator was talking
 to. `summarizeRateLimitWindows` reads each bucket's current window off the shared
@@ -158,17 +162,20 @@ seconds, not by asking the platform for a longer grace.
 
 **That signal is raised when the drain BEGINS, never at its deadline**, and the
 distinction is the whole point: a warning that arrives when the time is already
-gone buys a long run nothing. `PgQueueProvider`'s `stop()` therefore aborts the
-in-flight job's `context.signal` in the same call that stops the claim loop
+gone buys a long run nothing. `PgQueueProvider`'s `stop()` therefore aborts
+every in-flight job's `context.signal` — a subscription may hold several
+(`concurrency`) — in the same call that stops the claim loop
 (`DRAIN_STARTED_REASON`), and the abort is a warning rather than a verdict — a
 handler that ignores it runs to completion and is acked exactly as before, and
 only the deadline's `abandon()` takes a job away. **And nothing a handler writes
 through may be closed while it is still writing.** `drainQueueSubscriptions`
 awaits every subscription's `done` under `NESSIE_WORKER_DRAIN_TIMEOUT_MS`,
-abandons what is left (which nacks, so a successor re-claims at once rather than
-waiting out the five-minute lock), then waits a second, shorter window
+abandons what is left (which nacks every held job, and the nack announces its
+topic, so a successor re-claims at once rather than waiting out the five-minute
+lock), then waits a second, shorter window
 (`DEFAULT_WORKER_ABANDON_SETTLE_MS`) for those handlers to fall out before
-`stop()` closes the transport, the pool and the Prisma client. Returning at the
+`stop()` closes the local-inference channel, the `LISTEN` connection, the
+transport, the pool and the Prisma client. Returning at the
 nack instead is what left a run's release write executing against a closing pool,
 so a successor saw a run "held by a live executor" that had already exited. The
 settle window is bounded and its expiry is reported, because a handler parked in

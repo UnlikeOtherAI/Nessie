@@ -89,7 +89,7 @@ test('mint sends the app key plus signed identity, and only the identity headers
   assert.equal(credential.accessToken, 'auth_tokens/abc')
   // Ledger named no socket, so the constrained endpoint is the fallback — the
   // only one an ephemeral credential may open.
-  assert.match(credential.websocketUrl, /BidiGenerateContentConstrained$/u)
+  assert.match(credential.websocketUrl, /v1beta\.GenerativeService\.BidiGenerateContentConstrained$/u)
 })
 
 test('an unexpected identity header is a defect, not something to forward', async () => {
@@ -163,6 +163,20 @@ test('a malformed credential is refused rather than handed to a client', async (
     (error: unknown) =>
       error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID',
   )
+})
+
+test('Gemini calls require a Google ephemeral token for the requested model and constrained socket', async () => {
+  const model = 'gemini-4-live'
+  for (const override of [
+    { accessToken: 'ordinary-provider-key' },
+    { model: 'another-model' },
+    { websocketUrl: 'wss://other.example/live' },
+  ]) {
+    await assert.rejects(mintVoiceCredential({
+      actorContext, deviceId: 'device-hash', env, ledgerIdentity: identity, model,
+      fetchImpl: async () => jsonResponse({ ...credentialBody, model, ...override }),
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
 })
 
 test('missing Ledger configuration is a 503, not a crash', async () => {
@@ -254,6 +268,20 @@ test('a superseded usage report surfaces as a conflict the client can drop', asy
   )
 })
 
+test('completion omits usage when no final provider snapshot exists', async () => {
+  let submitted: Record<string, unknown> | undefined
+  await relayVoiceUsage({
+    actorContext, env, ledgerIdentity: identity,
+    ledgerSessionId: 'ledger-session-1', sequence: 8, model: 'm',
+    usage: null, complete: true,
+    fetchImpl: (async (_url, init) => {
+      submitted = JSON.parse(String(init?.body)) as Record<string, unknown>
+      return jsonResponse({ acceptedSequence: 8, duplicate: false, complete: true })
+    }) as never,
+  })
+  assert.deepEqual(submitted, { sequence: 8, model: 'm', complete: true })
+})
+
 test('dictation uses the same signed private Ledger seam and preserves its idempotency key', async () => {
   let captured: { url: string; headers: Headers; body: Record<string, unknown> } | null = null
   const transcript = await transcribeVoiceDictation({
@@ -321,4 +349,30 @@ test('dictation supplies its 45-second Ledger deadline for a settled transcript'
   assert.equal(suppliedTimeout, VOICE_DICTATION_LEDGER_TIMEOUT_MS)
   assert.ok(VOICE_DICTATION_LEDGER_TIMEOUT_MS > 15_000)
   assert.equal(transcript, 'Settled text')
+})
+
+test('invalid Ledger success JSON and acknowledgements never fabricate acceptance', async () => {
+  for (const payload of [null, [], {}, { acceptedSequence: 6, duplicate: false, complete: true },
+    { acceptedSequence: 7.5, duplicate: false, complete: true },
+    { acceptedSequence: 7, duplicate: false, complete: false },
+    { acceptedSequence: 7, duplicate: 'false', complete: true }]) {
+    await assert.rejects(relayVoiceUsage({ actorContext, env, ledgerIdentity: identity,
+      ledgerSessionId: 'ledger-session-1', sequence: 7, model: 'm', usage: null, complete: true,
+      fetchImpl: (async () => jsonResponse(payload)) as never,
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
+  for (const body of ['not JSON', 'null', '[]']) {
+    await assert.rejects(transcribeVoiceDictation({ actorContext, env, ledgerIdentity: identity,
+      audioBase64: 'AAE=', idempotencyKey: 'synthetic-call',
+      fetchImpl: (async () => new Response(body, { status: 200 })) as never,
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
+})
+
+test('an exact duplicate final usage acknowledgement preserves its completion receipt', async () => {
+  const result = await relayVoiceUsage({ actorContext, env, ledgerIdentity: identity,
+    ledgerSessionId: 'ledger-session-final', sequence: 8, model: 'voice', usage: null, complete: true,
+    fetchImpl: (async () => jsonResponse({ acceptedSequence: 8, duplicate: true, complete: true })) as never,
+  })
+  assert.deepEqual(result, { acceptedSequence: 8, duplicate: true, complete: true })
 })

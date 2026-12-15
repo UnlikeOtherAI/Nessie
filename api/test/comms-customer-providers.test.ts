@@ -3,12 +3,12 @@ import { test } from 'node:test'
 
 import type { McpToolResult } from '@nessie/mcp-client'
 
-import { normaliseCrmPhone } from '../src/services/comms/contacts/normalise.js'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
+import { normaliseCrmPhone } from '@nessie/team-admin'
+import { CustomerProviderError } from '@nessie/team-admin'
 import {
   createDeepCrmCustomerProvider, DeepCrmMappingError, prepareDeepCrmCustomerScope,
-} from '../src/services/comms/deepcrm-customer.js'
-import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '../src/services/comms/hubspot-customer.js'
+} from '@nessie/team-admin'
+import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '@nessie/team-admin'
 
 const scope = { orgId: 'uoa-org-1', teamId: 'uoa-team-1' }
 
@@ -193,6 +193,8 @@ test('HubSpot scopes and projects only selected contact fields', async () => {
     displayName: 'Ada Lovelace', companyLabel: 'Analytical Engines',
     sourceVersion: '2026-09-27T00:00:00Z', fetchedAt: '2026-09-28T12:00:00.000Z',
     emails: ['ada@example.test'], phones: [],
+    // No nessie_marketing_consent property yet: the person has not confirmed marketing.
+    marketingConsent: { at: null, source: null, state: 'not_confirmed' },
   })
 })
 
@@ -260,6 +262,19 @@ test('HubSpot finds a person by email or phone with exact filters and normalises
   assert.equal((calls[1]!.body as { limit: number }).limit, 10)
 })
 
+test('an email search hit with hidden email cannot certify that the address is new', async () => {
+  const hubspot = createHubSpotCustomerProvider({ ...scope, accessToken: 'test',
+    fetchImpl: async () => new Response(JSON.stringify({ results: [
+      hubSpotContact('hidden', { firstname: 'Hidden', email: null }),
+    ] }), { status: 200 }) })
+  await assert.rejects(hubspot.findByIdentity({ email: 'hidden@example.test' }),
+    { code: 'UNAVAILABLE' })
+  const deepcrm = deepCrmAnswering(() => ok({ records: [{ id: 'hidden',
+    display_name: 'Hidden', data: {}, redacted_attributes: ['emails'] }] }))
+  await assert.rejects(deepcrm.provider.findByIdentity({ email: 'hidden@example.test' }),
+    { code: 'UNAVAILABLE' })
+})
+
 test('HubSpot merges into the kept contact, cannot unmerge, and pages a lifecycle stage', async () => {
   const { calls, provider } = hubSpot((url) => url.endsWith('/merge')
     ? hubSpotContact('kept', { firstname: 'Jana' })
@@ -287,6 +302,10 @@ const deepCrmAnswering = (answer: (tool: string, args: Record<string, unknown>) 
     ...(phone ? { phoneAttribute: 'phones' } : {}),
     call: async (tool, args) => {
       calls.push({ tool, args })
+      if (tool === 'crm_schema_get') return ok({ attributes: [
+        { slug: 'emails', type: 'email', is_multi: true },
+        { slug: 'phones', type: 'phone', is_multi: false },
+      ] })
       return answer(tool, args)
     },
   })
@@ -307,8 +326,13 @@ test('DeepCRM finds by its mapped attributes and skips phone evidence without a 
   const found = await provider.findByIdentity({ phone: '+420777123456' })
   assert.deepEqual(found.map((row) => [row.key.recordId, row.emails, row.phones]),
     [['rec-1', ['jana@example.cz'], ['+420777123456']]])
-  assert.deepEqual(calls[0], { tool: 'crm_records_query', args: {
+  assert.deepEqual(calls[0], { tool: 'crm_schema_get', args: { object_type: 'person' } })
+  assert.deepEqual(calls[1], { tool: 'crm_records_query', args: {
     object_type: 'person', filter: { attribute: 'phones', op: 'eq', value: '+420777123456' }, limit: 10,
+  } })
+  assert.equal((await provider.findByIdentity({ email: 'jana@example.cz' }))[0]?.key.recordId, 'rec-1')
+  assert.deepEqual(calls[3], { tool: 'crm_records_query', args: {
+    object_type: 'person', filter: { attribute: 'emails', op: 'contains', value: 'jana@example.cz' }, limit: 10,
   } })
   const unmapped = deepCrmAnswering(() => ok({ records: [record] }), false)
   assert.deepEqual(await unmapped.provider.findByIdentity({ phone: '+420777123456' }), [])

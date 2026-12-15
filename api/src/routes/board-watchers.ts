@@ -1,3 +1,7 @@
+import { routeParams } from '../lib/request-input.js'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -49,10 +53,10 @@ export const registerBoardWatcherRoutes = (
     })
   }
 
-  app.get('/api/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const { projectId, boardId } = routeParams(request.params, 'projectId', 'boardId')
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
@@ -62,16 +66,19 @@ export const registerBoardWatcherRoutes = (
       BoardWatcherRecordSchema.array().parse(await listBoardWatchers(prisma, {
         boardId: board.id,
         organizationId: board.organizationId,
+        personNames:organizationPersonNames(prisma,{organizationId:actorContext.tenant.organizationId,
+          teamId:selectedTeamIdOf(actorContext.tenant),uoaIdentity:actorContext.actionContext.uoaIdentity},
+            deps.personDisplays),
         userId: actorContext.actor.actorId,
       })),
     )
   })
 
-  app.put('/api/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
+  app.put('/api/v1/tasks/projects/:projectId/boards/:boardId/watchers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const { projectId, boardId } = routeParams(request.params, 'projectId', 'boardId')
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
@@ -85,6 +92,12 @@ export const registerBoardWatcherRoutes = (
       boardId: board.id,
       organizationId: board.organizationId,
       addedByUserId: actorContext.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actorContext.tenant.organizationId,
+        teamId:selectedTeamIdOf(actorContext.tenant),uoaIdentity:actorContext.actionContext.uoaIdentity},
+          deps.personDisplays),
+      canonicalRecipientIds:async ()=>(await listSelectedTeamPeople(prisma,
+        {organizationId:actorContext.tenant.organizationId,teamId:selectedTeamIdOf(actorContext.tenant),
+          identity:actorContext.actionContext.uoaIdentity},deps.uoaIdentityDirectory)).map(person=>person.id),
       watchers: body.watchers,
     })
     if (isBoardWatcherError(result)) {
@@ -111,11 +124,11 @@ export const registerBoardWatcherRoutes = (
    * Stop telling me. Needs project access, not project administration: being
    * added spent this person's attention, and taking it back is theirs to do.
    */
-  app.delete('/api/projects/:projectId/boards/:boardId/watchers/me', async (request, reply) => {
+  app.delete('/api/v1/tasks/projects/:projectId/boards/:boardId/watchers/me', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
-    const { projectId, boardId } = request.params as { projectId: string; boardId: string }
+    const { projectId, boardId } = routeParams(request.params, 'projectId', 'boardId')
     const board = await loadBoard(actorContext, projectId, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')

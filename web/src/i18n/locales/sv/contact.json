@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktformulär",
+  "writeTo": "Skriv till <mail>{{email}}</mail> så svarar vi inom en arbetsdag.",
+  "next": {
+    "title": "Vad händer sedan",
+    "text": "En person i Nessie-teamet läser varje meddelande och svarar via e-post. Om du vill ha nyheter får du först ett mejl för att bekräfta adressen, och inget mer förrän du gjort det.",
+    "direct": "Du kan också skriva direkt till <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Kontakta oss",
+    "description": "Berätta hur vi kan hjälpa dig. Vi svarar via e-post.",
+    "required": "markerar obligatoriskt fält",
+    "email": "E-postadress",
+    "firstName": "Förnamn",
+    "lastName": "Efternamn",
+    "message": "Meddelande",
+    "marketing": "Skicka nyheter och erbjudanden till mig via e-post. Jag kan avsluta prenumerationen när som helst.",
+    "send": "Skicka meddelande",
+    "success": "Tack! Ditt meddelande har skickats.",
+    "invalidEmail": "Ange en giltig e-postadress.",
+    "failed": "Ditt meddelande kunde inte skickas. Försök igen om en stund.",
+    "requiredField": "Det här fältet är obligatoriskt.",
+    "tooLong": "Det här är för långt."
+  }
+}

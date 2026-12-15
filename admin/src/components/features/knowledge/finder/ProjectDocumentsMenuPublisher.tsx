@@ -1,17 +1,22 @@
 import { useTranslation } from 'react-i18next'
 
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { isDesktopApp } from '../../../../lib/desktop'
 import { useKnowledge } from '../KnowledgeProvider'
 import { buildProjectDocumentsChildren } from './buildDocumentsTreeModel'
-import { usePublishProjectDocumentsMenu } from './project-documents-menu'
-import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
+import type { FinderRowMenus } from './finder-menu-types'
+import { usePublishProjectDocumentsMenu } from '../../../shared/project-documents-menu'
+import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
+import type { SidebarMenuChildren } from '../../../shared/sidebar-menu'
+import { TablesIcon } from '../../tables/TablesIcon'
+import { projectTablesPath } from '../../tables/paths'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 type ProjectDocumentsMenuPublisherProps = {
   activePageId?: string
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onSubmitFolder: (name: string) => void
@@ -40,33 +45,45 @@ export const ProjectDocumentsMenuPublisher = ({
   ...shown
 }: ProjectDocumentsMenuPublisherProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tContent } = useTranslation('knowledgeContent')
   const knowledge = useKnowledge()
-  const expansion = useDocumentsTreeExpansion({ pagePath, selectedSpaceId })
+  const expansion = useDocumentsTreeExpansion({
+    createFolderColumnKey: shown.createFolderColumnKey,
+    pagePath,
+    selectedSpaceId,
+  })
   const selectedPageId = activePageId ?? pagePath.at(-1)
   const spaces = knowledge.spaces
+  const tables = useTablesEnabled()
+  const documents = buildProjectDocumentsChildren({
+    ...shown,
+    expandedPageIds: expansion.expandedPageIds,
+    onCloseSpace: expansion.closeSpace,
+    onRetryPages: () => void pagesQuery.refetch(),
+    onRetrySpaces: () => void knowledge.refetchSpaces(),
+    onSelectSpace: (spaceId) => {
+      expansion.reopenSpace()
+      knowledge.selectSpace(spaceId)
+    },
+    onTogglePage: expansion.togglePage,
+    openSpaceId: expansion.openSpaceId,
+    pagesState: stateOf(pagesQuery),
+    retryLabel: t('retry'),
+    selectedPageId,
+    selectedSpaceId,
+    sharedByLinkLabel: tContent('publicLinks.shared'),
+    spaces,
+    spacesState: knowledge.spacesLoadFailed ? 'failed' : knowledge.spacesLoaded ? 'ready' : 'loading',
+    t,
+  })
+  // The project's Tables lead its Docs, as they lead the first column in Columns view.
+  const children: SidebarMenuChildren = tables && documents.status === 'ready'
+    ? { ...documents, items: [{ id: 'tables', kind: 'row', label: t('tables'),
+      leading: <TablesIcon className="h-4 w-4" />, to: projectTablesPath(projectId) }, ...documents.items] }
+    : documents
 
   usePublishProjectDocumentsMenu(projectId, {
-    children: buildProjectDocumentsChildren({
-      ...shown,
-      desktop: isDesktopApp(),
-      expandedPageIds: expansion.expandedPageIds,
-      onCloseSpace: expansion.closeSpace,
-      onRetryPages: () => void pagesQuery.refetch(),
-      onRetrySpaces: () => void knowledge.refetchSpaces(),
-      onSelectSpace: (spaceId) => {
-        expansion.reopenSpace()
-        knowledge.selectSpace(spaceId)
-      },
-      onTogglePage: expansion.togglePage,
-      openSpaceId: expansion.openSpaceId,
-      pagesState: stateOf(pagesQuery),
-      retryLabel: t('retry'),
-      selectedPageId,
-      selectedSpaceId,
-      spaces,
-      spacesState: knowledge.spacesLoadFailed ? 'failed' : knowledge.spacesLoaded ? 'ready' : 'loading',
-      t,
-    }),
+    children,
     // With several spaces one of them is always the row on screen.
     holdsSelection: Boolean(selectedPageId) || spaces.length > 1,
     isPageExpanded: (pageId) => expansion.expandedPageIds.has(pageId),

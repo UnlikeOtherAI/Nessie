@@ -129,7 +129,8 @@ const makePrisma = (seen: Seen): PrismaClient => {
 const newSeen = (): Seen => ({ audits: [], created: [], domainReads: [], ruleLookups: [], updates: [] })
 
 // UOA's verdict per team: the caller may add members to the teams listed.
-const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 'team_sales']) => {
+const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 'team_sales'],
+  rows: unknown[] = teamRoster.data) => {
   const app = Fastify({ logger: false })
   registerTeamAutomaticMembershipRoutes(
     app,
@@ -140,7 +141,8 @@ const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 't
     } as unknown as Parameters<typeof registerTeamAutomaticMembershipRoutes>[1],
     rosterDeps(calls, (call) => {
       const team = /\/teams\/([^/]+)\/members/u.exec(new URL(call.url).pathname)?.[1] ?? ''
-      return json({ ...teamRoster, permissions: { ...teamRoster.permissions, addMember: administers.includes(team) } })
+      return json({ ...teamRoster, data: rows,
+        permissions: { ...teamRoster.permissions, addMember: administers.includes(team) } })
     }),
   )
   return app
@@ -149,12 +151,27 @@ const makeApp = (calls: StubCall[], seen: Seen, administers = ['team_design', 't
 const pathOf = (call: StubCall | undefined) => new URL(call?.url ?? 'x:').pathname
 const codeOf = (body: unknown) => (body as { error: { code: string } }).error.code
 
+test('a malformed roster grants no rule access even when its permissions say addMember', async () => {
+  await withUoaEnv(async () => {
+    const seen = newSeen()
+    const app = makeApp([], seen, ['team_sales'], [...teamRoster.data, { teamRole: 'owner' }])
+    try {
+      const response = await app.inject({ method: 'GET', url: `/api/v1/identity/team/automatic-membership?team=${SALES_ID}` })
+      assert.equal(response.statusCode, 503)
+      assert.equal(codeOf(response.json()), 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE')
+      assert.deepEqual(seen, newSeen(), 'no rule read or mutation follows an invalid authority response')
+    } finally {
+      await app.close()
+    }
+  })
+})
+
 test('a team’s rules are read for the team the address names, as UOA authorises it', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const seen = newSeen()
     const app = makeApp(calls, seen)
-    const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${SALES_ID}` })
+    const res = await app.inject({ method: 'GET', url: `/api/v1/identity/team/automatic-membership?team=${SALES_ID}` })
     assert.equal(res.statusCode, 200)
     // The gate asked about Sales, with the caller's own assertion.
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_sales/members`)
@@ -169,7 +186,7 @@ test('with no team named, the working team’s rules are read, as before', async
     const calls: StubCall[] = []
     const seen = newSeen()
     const app = makeApp(calls, seen)
-    const res = await app.inject({ method: 'GET', url: '/api/team/automatic-membership' })
+    const res = await app.inject({ method: 'GET', url: '/api/v1/identity/team/automatic-membership' })
     assert.equal(res.statusCode, 200)
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_design/members`)
     assert.deepEqual(seen.domainReads, [{ rulesTeamId: workingTeamId }])
@@ -183,7 +200,7 @@ test('a team that is not the organisation’s own is a 404 before anything leave
       const calls: StubCall[] = []
       const seen = newSeen()
       const app = makeApp(calls, seen)
-      const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${team}` })
+      const res = await app.inject({ method: 'GET', url: `/api/v1/identity/team/automatic-membership?team=${team}` })
       assert.equal(res.statusCode, 404, team)
       assert.equal(codeOf(res.json()), 'TEAM_NOT_FOUND')
       assert.deepEqual(calls, [])
@@ -199,7 +216,7 @@ test('naming a team the caller does not administer grants nothing', async () => 
     const seen = newSeen()
     // An administrator of the team they are working in, and not of Sales.
     const app = makeApp(calls, seen, ['team_design'])
-    const res = await app.inject({ method: 'GET', url: `/api/team/automatic-membership?team=${SALES_ID}` })
+    const res = await app.inject({ method: 'GET', url: `/api/v1/identity/team/automatic-membership?team=${SALES_ID}` })
     assert.equal(res.statusCode, 403)
     assert.equal(codeOf(res.json()), 'TEAM_ADMIN_REQUIRED')
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_sales/members`)
@@ -215,7 +232,7 @@ test('a repair reaches the named team’s rule and is recorded against that team
     const app = makeApp(calls, seen)
     const res = await app.inject({
       method: 'POST',
-      url: `/api/team/automatic-membership/rules/${SALES_RULE_ID}/reauthorize?team=${SALES_ID}`,
+      url: `/api/v1/identity/team/automatic-membership/rules/${SALES_RULE_ID}/reauthorize?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 200)
     assert.deepEqual(seen.ruleLookups[0], {
@@ -239,7 +256,7 @@ test('naming one team never reaches another team’s rule', async () => {
     const app = makeApp(calls, seen)
     const res = await app.inject({
       method: 'POST',
-      url: `/api/team/automatic-membership/rules/${DESIGN_RULE_ID}/reauthorize?team=${SALES_ID}`,
+      url: `/api/v1/identity/team/automatic-membership/rules/${DESIGN_RULE_ID}/reauthorize?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 404)
     assert.equal(codeOf(res.json()), 'AUTOMATIC_MEMBERSHIP_NOT_FOUND')
@@ -257,7 +274,7 @@ test('a team’s toggle attaches the named team to the domain', async () => {
     const res = await app.inject({
       method: 'PUT',
       payload: { enabled: true },
-      url: `/api/team/automatic-membership/domains/${DOMAIN_ID}?team=${SALES_ID}`,
+      url: `/api/v1/identity/team/automatic-membership/domains/${DOMAIN_ID}?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 200)
     assert.equal(seen.created.length, 1)

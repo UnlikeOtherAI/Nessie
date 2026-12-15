@@ -20,6 +20,13 @@ shared chat/tab renderer and local headless browser fixture.
 | Family budget | `worker/test/db/specialist-budget.test.ts` checks shared metering under concurrent calls |
 | Full execution | `worker/test/db/specialist-run.test.ts` runs the real worker pipeline against scripted inference over HTTP |
 | Temporary utilities | Worker delegate/history/inline cancellation tests check tool restrictions, parent cancellation and shared tool metering |
+| Ready-made and custom sub-agents | `packages/team-admin/test/sub-agent-templates.test.ts` and `sub-agent-templates-db.test.ts`: the registry, the kept tools, the cheapest choosable level, what adding one makes, once per coordinator, names, private coordinators and who may add |
+| The hire tools | `worker/test/db/sub-agent-hire.test.ts`: an agent's own tool only on a live person's turn, never a temporary worker's; the Designer's for any agent the person may edit |
+| The chat path | `worker/test/db/sub-agent-hire-run.test.ts` runs hire, hand-over, the researcher's answer and the coordinator's reply through the real executor against scripted inference |
+| Agents through MCP | `api/test/mcp-agent-tools-db.test.ts` drives the eight `nessie_agent_*` tools through an MCP client, with their scopes and refusals |
+
+The focused gate for the last four rows is `test:sub-agent-templates`
+([focused gates](focused-gates.md)).
 
 Use dedicated disposable Postgres databases outside the checkout. Follow the
 [testing standard](../standards/testing.md): export `DATABASE_URL`, build

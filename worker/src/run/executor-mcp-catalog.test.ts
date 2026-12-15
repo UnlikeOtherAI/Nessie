@@ -11,6 +11,7 @@ import type { AgenticToolResult } from './tools.js'
 
 const DIGEST = `sha256:${'a'.repeat(64)}`
 
+
 const tool = (name: string, properties: Record<string, unknown> = {}): ExecutorMcpTool => ({
   description: `${name}.`,
   inputSchema: { properties, type: 'object' },
@@ -211,4 +212,26 @@ test('a two-page walk whose second page queues past one command’s backstop sti
   assert.equal(result.results[0]?.success, true)
   assert.match(result.results[0]?.output ?? '', /offers 2 tools/)
   assert.deepEqual(endedWith, ['record-1'], 'the answer ends the first page’s record')
+})
+
+test('every catalog page receives the abort signal and an aborted page cannot populate the catalog', async () => {
+  const control = new AbortController()
+  let calls = 0
+  const catalogs = createExecutorMcpCatalogs({
+    endPage: async () => undefined,
+    mcpServers: () => ['kelpie'],
+    listPage: async (_args, _callId, signal) => {
+      assert.equal(signal, control.signal)
+      calls += 1
+      if (calls === 1) return page([tool('first')], { nextCursor: '1', recordId: 'first' })
+      control.abort(new Error('Stopped'))
+      signal!.throwIfAborted()
+      throw new Error('unreachable')
+    },
+  })
+  await assert.rejects(catalogs.load('kelpie', 'catalog', control.signal), /Stopped/)
+  assert.equal(calls, 2)
+  assert.equal(catalogs.inputSchemaOf('kelpie', 'first'), undefined)
+  await assert.rejects(catalogs.load('kelpie', 'later', control.signal), /Stopped/)
+  assert.equal(calls, 2)
 })

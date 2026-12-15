@@ -20,16 +20,29 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
     approvalKeys.mailSendDraft('gmail_draft_send', 'approval-1'),
     ['approvals', 'approval-1', 'mail-send-draft', 'gmail_draft_send'],
   )
-  assert.match(hooks, /\/api\/gmail\/drafts\/approvals\/\$\{approvalId\}\/draft/)
-  assert.match(hooks, /\/api\/mailbox-connections\/approvals\/\$\{approvalId\}\/draft/)
-  assert.match(gate, /gate\?\.toolName === 'mailbox_send' \|\| gate\?\.toolName === 'gmail_draft_send'/)
+  assert.deepEqual(
+    approvalKeys.mailSendDraft('email_send', 'approval-1'),
+    ['approvals', 'approval-1', 'mail-send-draft', 'email_send'],
+  )
+  assert.match(hooks, /\/api\/v1\/comms\/gmail\/drafts\/approvals\/\$\{approvalId\}\/draft/)
+  assert.match(hooks, /\/api\/v1\/comms\/mailbox-connections\/approvals\/\$\{approvalId\}\/draft/)
+  // An email to an agent's subscribers is shown whole on its review card too.
+  assert.match(hooks, /\/api\/v1\/comms\/agent-email\/approvals\/\$\{approvalId\}\/subscriber-email/)
+  assert.match(gate, /gate\?\.toolName === 'mailbox_send'\s*\|\| gate\?\.toolName === 'gmail_draft_send'/)
+  assert.match(gate, /\|\| gate\?\.toolName === 'email_subscribers_send'/)
   assert.match(gate, /active && isMailSend && mailDraft\.data/)
   assert.match(gate, /active && isGmailSend && mailDraft\.data/)
   assert.match(gate, /<MailboxSendApprovalPreview draft=\{mailDraft\.data\}/)
   // There is no second surface to keep in step any more: an approval is
   // answered on its card, so the frozen draft has exactly one renderer.
-  assert.match(gate, /disabled=\{resolve\.isPending \|\| \(resolution === 'approved' && !canApprove\)\}/)
+  assert.match(gate, /disabled=\{resolve\.isPending \|\| !canApprove\}/)
+  // An email is sent by the button that says so; anything else is approved.
+  assert.match(gate, /t\(isMailSend \? 'child\.approvalGate\.send' : 'child\.approvalGate\.approve'\)/)
   assert.match(hooks, /active: boolean/)
-  assert.match(hooks, /removeQueries\(\{ queryKey: approvalKeys\.mailSendDraft\('gmail_draft_send', input\.id\) \}\)/)
+  const mailTools = hooks.match(/const MAIL_SEND_TOOLS[^=]*= \[([^\]]+)\]/)?.[1] ?? ''
+  assert.match(mailTools, /'gmail_draft_send'/)
+  assert.match(mailTools, /'mailbox_send'/)
+  assert.match(hooks, /for \(const tool of MAIL_SEND_TOOLS\) \{\s+queryClient\.removeQueries\(/)
+  assert.match(hooks, /queryKey: approvalKeys\.mailSendDraft\(tool, input\.id\)/)
   assert.doesNotMatch(gate, /inputSummary.*gmail_draft_send/)
 })

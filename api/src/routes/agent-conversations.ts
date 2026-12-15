@@ -1,7 +1,10 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   AgentConversationRecordSchema,
+  AgentConversationSummarySchema,
   AgentIdSchema,
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
@@ -15,6 +18,7 @@ import {
 } from '@nessie/schemas'
 import {
   listAgentConversationsForUser,
+  listAgentConversationSummariesForUser,
   loadConversationForUser,
   publishConversationUpdated,
   renameThreadForUser,
@@ -25,6 +29,7 @@ import {
 import { ListAgentConversationsQuerySchema } from '../contracts/agent-conversations.js'
 import { ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
@@ -32,6 +37,7 @@ import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { mapMessageRecord } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 
 /**
  * Conversations with an agent.
@@ -60,12 +66,14 @@ export const registerAgentConversationRoutes = (
     messageMemoryCaptureConfig,
   } = deps
 
-  app.get('/api/agents/:agentId/conversations', async (request, reply) => {
+  for (const summary of [false, true]) {
+  app.get(summary ? '/api/v1/agents/:agentId/conversation-summaries' : '/api/v1/agents/:agentId/conversations',
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
@@ -74,13 +82,18 @@ export const registerAgentConversationRoutes = (
     const query = parseInput(ListAgentConversationsQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
 
-    const page = await listAgentConversationsForUser(prisma, {
+    const read = summary ? listAgentConversationSummariesForUser : listAgentConversationsForUser
+    const page = await read(prisma, {
+      uoaReadScope: requestUoaReadOf(actorContext),
+      uoaReadDeps: deps.uoaReadDeps,
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentId,
       channelId: query.channelId,
       cursor: query.cursor,
       limit: query.limit,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       search: query.q,
       userId: actorContext.actor.actorId,
     })
@@ -92,31 +105,33 @@ export const registerAgentConversationRoutes = (
     }
 
     return createApiResponse(
-      AgentConversationRecordSchema.array().parse(page.data),
+      summary ? AgentConversationSummarySchema.array().parse(page.data)
+        : AgentConversationRecordSchema.array().parse(page.data),
       page.meta,
     )
   })
+  }
 
-  app.post('/api/agents/:agentId/conversations', async (request, reply) => {
+  app.post('/api/v1/agents/:agentId/conversations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { agentId } = request.params as { agentId: string }
+    const { agentId } = routeParams(request.params, 'agentId')
     if (!AgentIdSchema.safeParse(agentId).success) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
 
     // The oversized-body refusal comes before validation for the same reason it
-    // does on `POST /api/threads/:threadId/messages`: the client has to be able
+    // does on `POST /api/v1/messaging/threads/:threadId/messages`: the client has to be able
     // to tell "too large, offer a file upload" from generic validation.
     const rawMessage =
       typeof request.body === 'object'
       && request.body !== null
       && 'message' in request.body
-      && typeof (request.body as { message: unknown }).message === 'string'
-        ? (request.body as { message: string }).message
+      && typeof request.body.message === 'string'
+        ? request.body.message
         : null
     if (rawMessage !== null && rawMessage.length > CHAT_MESSAGE_MAX_CHARS) {
       reply.status(413).send({
@@ -149,11 +164,15 @@ export const registerAgentConversationRoutes = (
       return reply
     }
 
+    if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, [agentId])) return reply
+
     const started = await startAgentConversation(prisma, {
       agentId,
       channelId: body.channelId,
       message: body.message,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      sourceActor: actorContext,
       startedByUserId: actorContext.actor.actorId,
       title: body.title,
     })
@@ -189,6 +208,7 @@ export const registerAgentConversationRoutes = (
         deps: {
           buildChannelRealtimeScopes,
           messageMemoryCaptureConfig,
+          uoaIdentityDirectory:deps.uoaIdentityDirectory,
           prisma,
           realtimeHub,
         },
@@ -205,8 +225,10 @@ export const registerAgentConversationRoutes = (
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId: started.thread.id,
       userId: actorContext.actor.actorId,
     })
@@ -230,12 +252,12 @@ export const registerAgentConversationRoutes = (
     )
   })
 
-  app.patch('/api/threads/:threadId', async (request, reply) => {
+  app.patch('/api/v1/agents/threads/:threadId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     if (!ThreadIdSchema.safeParse(threadId).success) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -247,6 +269,7 @@ export const registerAgentConversationRoutes = (
     const outcome = await renameThreadForUser(prisma, {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       title: body.title,
       userId: actorContext.actor.actorId,
@@ -276,8 +299,10 @@ export const registerAgentConversationRoutes = (
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId: outcome.threadId,
       userId: actorContext.actor.actorId,
     })
@@ -301,12 +326,12 @@ export const registerAgentConversationRoutes = (
   // The reader's own choice for one agent DM: pressing its entry opens the
   // latest conversation instead of the home. The switch on the home writes it;
   // the rule is `setConversationStartForUser`.
-  app.patch('/api/channels/:channelId/conversation-start', async (request, reply) => {
+  app.patch('/api/v1/agents/channels/:channelId/conversation-start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     if (!ChannelIdSchema.safeParse(channelId).success) {
       sendApiError(reply, 404, 'CHANNEL_MEMBER_NOT_FOUND', 'Channel membership not found')
       return reply
@@ -347,20 +372,22 @@ export const registerAgentConversationRoutes = (
     return createApiResponse({ startWithLatestConversation: outcome.startWithLatestConversation })
   })
 
-  app.get('/api/threads/:threadId/conversation', async (request, reply) => {
+  app.get('/api/v1/agents/threads/:threadId/conversation', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     if (!ThreadIdSchema.safeParse(threadId).success) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       userId: actorContext.actor.actorId,
     })
@@ -376,7 +403,7 @@ export const registerAgentConversationRoutes = (
 
 /**
  * The opening message, posted as the person and dispatched exactly as
- * `POST /api/threads/:threadId/messages` dispatches: `createThreadMessage`
+ * `POST /api/v1/messaging/threads/:threadId/messages` dispatches: `createThreadMessage`
  * writes the row with its idempotency key, mention validation, alerts and
  * participate-to-follow, and `deliverCreatedMessage` — the shared service that
  * route already calls — announces it, pushes it, remembers it and wakes the
@@ -385,7 +412,7 @@ export const registerAgentConversationRoutes = (
 const postOpeningMessage = async (input: {
   actorContext: Parameters<typeof deliverCreatedMessage>[1]['actorContext']
   body: { clientMessageId?: string | undefined; message: string }
-  deps: Parameters<typeof deliverCreatedMessage>[0]
+  deps: Parameters<typeof deliverCreatedMessage>[0] & Pick<RouteDeps,'uoaIdentityDirectory'>
   log: Parameters<typeof deliverCreatedMessage>[1]['log']
   threadId: string
 }): Promise<ReturnType<typeof mapMessageRecord> | null> => {
@@ -395,10 +422,15 @@ const postOpeningMessage = async (input: {
     threadId,
     actorContext.actor.actorId,
     actorContext.tenant.organizationId,
+    selectedTeamIdOf(actorContext.tenant),
+    actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
   )
   if (!thread) return null
 
   const result = await createThreadMessage(deps.prisma, {
+    identityDirectory:deps.uoaIdentityDirectory,
     // The opening line is typed into the "New conversation" composer.
     authorship: PERSON_MESSAGE_AUTHORSHIP,
     actorContext,
@@ -412,7 +444,6 @@ const postOpeningMessage = async (input: {
 
   await deliverCreatedMessage(deps, {
     actorContext,
-    content: body.message,
     log: input.log,
     result,
     thread,

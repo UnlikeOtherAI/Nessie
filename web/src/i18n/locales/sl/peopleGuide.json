@@ -1,0 +1,325 @@
+{
+  "intro": "Prijavite se v svojo ekipo, sprejmite povabilo ali preklopite na drugo ekipo, do katere imate dostop. Odprite Ljudje, da vidite, kdo je v trenutni ekipi, in če jo upravljate, podelite ali odstranite dostop.",
+  "figures": {
+    "calendar": {
+      "alt": "Stran Koledar z eno vrstico za vsako osebo: zasedeni bloki, črtkan čas odsotnosti in zunaj delovnega časa, tri vrstice, ki povedo, zakaj koledar ni prikazan, ter zelen prost blok v prvi vrstici.",
+      "caption": "Prosti za vse prikazuje, kdaj so vsi, katerih koledar je mogoče preveriti, na delu in prosti."
+    },
+    "nessieCalendars": {
+      "alt": "Stran Koledar z ekipnim koledarjem kot vrstico nad ljudmi, z enim dogodkom, in istim dogodkom v vrstici osebe, ki jo navaja.",
+      "caption": "Ekipni koledar je vrstica nad ljudmi. Njegovi dogodki vzamejo čas od ljudi, ki jih navajajo."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Prijavite se v svojo ekipo",
+      "steps": [
+        "Odprite naslov ekipe, ki vam ga je dala organizacija. Če ste bili povabljeni po e-pošti, začnite s povezavo v tem sporočilu.",
+        "Ko je ponujeno, pritisnite <strong>Vstopi</strong> in sledite korakom za prijavo. Če vaša organizacija ponuja ločeno možnost prijave, uporabite to možnost.",
+        "Če morate izbrati ekipo, izberite tisto, ki jo želite odpreti. Če vaša naprava ponuja <strong>Nadaljuj v brskalniku</strong>, tam dokončajte prijavo."
+      ],
+      "after": [
+        "Če ekipe ne morete odpreti, preverite, ali ste uporabili račun, ki ga pričakuje vaša organizacija. Če še vedno ne morete vstopiti, prosite skrbnika ekipe, naj preveri vaš dostop."
+      ]
+    },
+    "switchTeams": {
+      "title": "Preklopite med ekipami ali računi",
+      "steps": [
+        "Odprite ime ali sliko trenutne ekipe, da odprete <strong>Ekipe</strong>.",
+        "Izberite želeno ekipo. Izbirnik lahko vključuje ekipe iz drugih računov, ki so v tej napravi že prijavljeni.",
+        "Če se želite prijaviti z drugim računom, odprite meni računa in izberite <strong>Dodaj drug račun</strong>."
+      ],
+      "after": [
+        "Če Nessie pri preklopu zahteva dodatno preverjanje, se znova prijavite za to ekipo. Po preklopu preverite ime ekipe, preden odprete Ljudje ali delite delo."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Sprejmite povabilo",
+      "steps": [
+        "Odprite e-pošto s povabilom in sledite njeni povezavi. Prijavite se z e-poštnim naslovom, ki je povabilo prejel.",
+        "Če ste s tem računom že prijavljeni, lahko odprete tudi <strong>Ekipe</strong> → <strong>Povabila</strong> in ob ekipi pritisnete <strong>Sprejmi</strong>.",
+        "Ko jo Nessie odpre, preverite ime ekipe."
+      ],
+      "after": [
+        "Če povabilo ni več veljavno, prosite osebo, ki vas je povabila, naj preveri <strong>Čakajoča povabila</strong> ali pošlje novo povabilo."
+      ]
+    },
+    "where": {
+      "title": "Kje to najti",
+      "items": [
+        "<strong>Admin</strong> v levi vrstici → <strong>Osebe</strong>.",
+        "<strong>Admin</strong> → <strong>Pregled</strong>: ko povabila čakajo, njihova vrstica odpre Osebe na <strong>Čakajoča povabila</strong>."
+      ],
+      "after": [
+        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
+      ]
+    },
+    "team": {
+      "title": "Poglejte, kdo je v vaši ekipi",
+      "text": [
+        "<strong>Člani</strong> prikazujejo vse v ekipi z njihovim e-poštnim naslovom in vlogo v ekipi."
+      ],
+      "steps": [
+        "Pritisnite osebo, da jo odprete.",
+        "Izberite <strong>Vlogo</strong>, da jo takoj shranite, ali pritisnite <strong>Odstrani iz ekipe</strong> in potrdite. Odstranitev velja samo za to ekipo."
+      ],
+      "after": [
+        "Te kontrole vidite samo, če smete spreminjati člane ekipe."
+      ]
+    },
+    "invite": {
+      "title": "Povabite nekoga",
+      "steps": [
+        "Pritisnite <strong>Povabi osebe</strong>.",
+        "Izberite <strong>Iz vaše organizacije</strong> in poiščite ime ali izberite <strong>Povabi po e-pošti</strong> in vnesite naslov.",
+        "Izberite obstoječega člana, da ga dodate v to ekipo, ali pritisnite <strong>Pošlji povabilo</strong>, da novi osebi po e-pošti pošljete povezavo za pridružitev."
+      ],
+      "after": [
+        "Odprite meni za izbiro ekipe, da sprejmete ali zavrnete prejeto povabilo.",
+        "Odprite povabilo pod <strong>Čakajoča povabila</strong>, da preverite njegovo ekipo in datum poteka, ko je prikazan. Če upravljate to povabilo, pritisnite <strong>Pošlji znova</strong> ali <strong>Prekliči povabilo</strong>.",
+        "Če Nessie zahteva plačilo ali pravi, da ni na voljo sedežev, glejte <billing>Sedeži in povabila</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Ljudem omogočite samodejni dostop do ekipe",
+      "text": [
+        "Če se pod <strong>Skrbništvo</strong> → <strong>Ljudje</strong> prikaže <strong>Samodejni dostop do ekipe po prijavi</strong>, lahko s preverjeno domeno službene e-pošte ob prijavi dodajate ljudi v ekipe."
+      ],
+      "steps": [
+        "Kot skrbnik organizacije pritisnite <strong>Dodaj domeno</strong> in vnesite domeno, ki jo nadzoruje vaša organizacija.",
+        "Zapis TXT, ki vam ga da Nessie, dodajte v svoj DNS. Pritisnite <strong>Preveri DNS zdaj</strong>, nato preverite znova čez vsaj deset minut.",
+        "Izberite <strong>Ekipe, v katere želite dodati ljudi</strong>. Vklopite <strong>Samodejno dodaj ljudi iz [domena]</strong> in potrdite z <strong>Vklopi in dodaj ljudi</strong>."
+      ],
+      "after": [
+        "Ljudje se pridružijo kot člani izbranih ekip. Obstoječi člani, ki ustrezajo, se ob vklopu dodajo v ozadju. Začasna ustavitev pravila prepreči dodajanje novih ljudi. Ljudje, ki so se že pridružili, ohranijo svoj dostop."
+      ]
+    },
+    "organisation": {
+      "title": "Upravljajte vse osebe v organizaciji",
+      "text": [
+        "Lastniki in skrbniki organizacije dobijo še en zavihek, <strong>Vsi v organizaciji</strong>. Prikazuje vsako osebo z njeno vlogo v organizaciji in ekipami, v katerih je."
+      ],
+      "steps": [
+        "Odprite <strong>Vsi v organizaciji</strong> in pritisnite osebo.",
+        "Spremenite njihovo <strong>Vlogo v organizaciji</strong> ali izberite med ekipami, ki jih upravljate, pod <strong>Dostop do ekipe</strong>. Vsaka sprememba se shrani sproti.",
+        "Pritisnite <strong>Deaktiviraj v organizaciji</strong>, da začasno ustavite njen dostop do vseh ekip. Pozneje jo lahko znova aktivirate."
+      ],
+      "after": [
+        "Za lastnike in skrbnike <strong>Čakajoča povabila</strong> prikazujejo povabila vseh ekip v organizaciji, vsakega z imenom njegove ekipe."
+      ]
+    },
+    "accessLevels": {
+      "title": "Izberite pravo raven dostopa",
+      "text": [
+        "V razdelku Upravljanje → Osebe izberite privzeto dostopne razdelke ekipe. Odprite profil člana in mu dovolite ali zavrnite dostop do razdelka. Privzete nastavitve veljajo tudi za nove člane. Dokumenti in kanali so vedno dostopni. Finance imajo ločena dovoljenja.",
+        "Z možnostjo <strong>Vloga</strong> pod <strong>Člani</strong> spremenite dostop v tej ekipi. Z možnostjo <strong>Vloga v organizaciji</strong> pod <strong>Vsi v organizaciji</strong> določite odgovornosti na ravni organizacije. Razpoložljive vloge in dejanja so odvisni od vaših dovoljenj."
+      ],
+      "items": [
+        "<strong>Lastnik</strong> in <strong>Skrbnik</strong> sta upravljavski vlogi. Lastniki in skrbniki organizacije lahko upravljajo organizacijo in pri gostovanem obračunavanju tudi njena plačila. Vloga za upravljanje ekipe velja za to ekipo.",
+        "<strong>Član</strong> je običajna vloga za nekoga, ki dela v ekipi. <strong>Pregledovalec</strong>, kjer je na voljo, omogoča bolj omejen dostop.",
+        "Ekipe <strong>Na ravni organizacije</strong> vključujejo vse v organizaciji, tudi prihodnje člane. Njihovi lastniki in skrbniki prihajajo iz organizacije, zato Ljudje za to ekipo nimajo ločenega seznama članstva."
+      ],
+      "after": [
+        "Preden ga odprete, preklopite na ekipo, ki ji delo pripada. Znotraj te ekipe je to, kar lahko nekdo odpre, še vedno odvisno od njegovega dostopa do projekta, pogovora ali drugega elementa."
+      ]
+    },
+    "inactive": {
+      "title": "Pokaži neaktivne osebe",
+      "text": [
+        "Osebe, ki imajo začasno ustavljen dostop, so skrite na seznamih. Če jih želite videti, vklopite <strong>Pokaži neaktivne</strong> na koncu vrstice zavihkov, na <strong>Člani</strong> ali <strong>Vsi v organizaciji</strong>. Seznam nato prikaže deaktivirane osebe namesto aktivnih.",
+        "Če želite komu vrniti dostop, lastnik ali skrbnik vklopi stikalo, odpre osebo na <strong>Vsi v organizaciji</strong> in pritisne <strong>Ponovno aktiviraj v organizaciji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Preverite, kdo je prost, in načrtujte sestanek",
+      "text": [
+        "<strong>Koledar</strong> na eni strani prikazuje čas vaše ekipe: vrstico za vsako osebo, ure dneva pa vodoravno. Obarvan blok je čas, ko je oseba zasedena. Črtkan čas je čas, ko je oseba odsotna ali ne dela. Zelen blok v prvi vrstici, <strong>Prosti za vse</strong>, je čas, ko so vsi na zaslonu na delu in prosti.",
+        "Vsaka oseba sama izbere, kaj ekipa vidi iz njenega koledarja: <strong>Naslove, kraje in goste</strong>, <strong>Naslove in kraje</strong>, <strong>Samo zaseden</strong> ali <strong>Nič</strong>. Te izbire nihče ne more spremeniti namesto nje, tudi lastnik ali skrbnik ne. Delovni čas in odsotnost se vedno prikazujeta."
+      ],
+      "steps": [
+        "Odprite <strong>Clients</strong> in pritisnite <strong>Pregled</strong> pod <strong>Koledarji</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
+        "Izberite <strong>Dan</strong> ali <strong>Teden</strong>. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
+        "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
+        "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
+        "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
+      ],
+      "after": [
+        "Vrstica, ki pravi <strong>Ni povezanega koledarja</strong>, <strong>Koledarja trenutno ni mogoče prebrati</strong> ali <strong>Ekipi ne prikazuje ničesar iz svojega koledarja</strong>, se nikoli ne šteje kot prosta. Tako osebo lahko še vedno povabite.",
+        "Agenti vidijo koledar ekipe samo toliko, kolikor ga vsaka oseba prikazuje, in samo za osebo, za katero delajo. Agent vpraša, preden pošlje povabila."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Hranite koledar v Nessie",
+      "text": [
+        "Nekaterih stvari ni na nobenem koledarju Google ali Outlook: praznikov podjetja, dežurnega razporeda, sejne sobe, lansiranja. Hranite jih v koledarju v Nessie. <strong>Koledar ekipe</strong> je za vse v ekipi, <strong>Koledar projekta</strong> pa za ljudi enega projekta.",
+        "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar. Nikomur ni poslano nič."
+      ],
+      "steps": [
+        "Na <strong>Koledar</strong> se pomaknite do <strong>Koledarji v Nessie</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
+        "Koledar se prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
+        "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Shrani dogodek</strong>. Označite <strong>So odsotni zaradi tega, na primer zaradi dopusta</strong>, da te ljudi prikažete kot odsotne.",
+        "Pritisnite dogodek, da ga spremenite ali odstranite. Ob imenu koledarja <strong>Preimenuj</strong> mu da novo ime, <strong>Odstrani</strong> pa ga odstrani skupaj z dogodki."
+      ],
+      "after": [
+        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Člani pod nadzorom",
+      "text": [
+        "Skrbniki ekipe lahko običajnega člana označijo kot člana pod nadzorom. Nato lahko berejo njegove pogovore z agenti, besedo za besedo, ne da bi v njih sodelovali. Član to ve: vsak tak pogovor prikazuje <strong>Skrbniki te ekipe lahko berejo ta pogovor.</strong>",
+        "Brati je mogoče le pogovore, v katerih je agent: članove pogovore z agenti in skupine, v katerih je agent. Pogovori samo med ljudmi ostanejo zasebni. V skupini, ki se ji je agent pridružil pozneje, je mogoče prebrati le, kar je bilo rečeno po njegovem prihodu. Pogovori z njegovim lastnim osebnim pomočnikom niso vključeni."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Označi člana kot člana pod nadzorom",
+      "steps": [
+        "V razdelku <strong>Člani</strong> pritisnite osebo.",
+        "V razdelku <strong>Nadzor</strong> vklopite <strong>Pod nadzorom</strong>.",
+        "Če želite, izberite <strong>Starost</strong>. Agenti po njej prilagodijo odgovore."
+      ],
+      "after": [
+        "V Nessie, ki jo vaša organizacija gosti brez storitve za prijavo, namesto tega izberite <strong>Nadzor</strong> v meniju v vrstici osebe.",
+        "To lahko storijo le skrbniki ekipe, in nikoli zase. Lastniki in skrbniki ne morejo biti pod nadzorom."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Povabi nekoga kot člana pod nadzorom",
+      "steps": [
+        "Pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi po e-pošti</strong>.",
+        "Vnesite naslov, označite <strong>Povabi kot člana pod nadzorom</strong> in, če želite, izberite starost.",
+        "Pritisnite <strong>Pošlji povabilo</strong>."
+      ],
+      "after": [
+        "Pod nadzorom je od trenutka, ko se pridruži. Če Nessie te osebe ne more povabiti, na primer ker se lahko pridruži že brez povabila, jo najprej dodajte in nato označite kot člana pod nadzorom."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Beri njegove pogovore",
+      "steps": [
+        "V razdelku <strong>Člani</strong> pritisnite osebo in nato <strong>Beri pogovore</strong>.",
+        "Izberite pogovor v razdelku <strong>Pogovori z agenti</strong>."
+      ],
+      "after": [
+        "Samo berete. Tam ne morete ničesar napisati ali odgovoriti in se v pogovoru nikoli ne pojavite. <strong>Kaj so si agenti zapomnili</strong> prikazuje, kaj so agenti izvedeli v teh pogovorih.",
+        "<strong>Ni preverjeno</strong> pri pogovoru pomeni, da Nessie zadnjih odgovorov ni mogla preveriti, ali je v njih kaj, kar bi morali vedeti. Preberite ga sami.",
+        "Najnovejša sporočila člana se prikažejo, ko Nessie preveri odgovor agenta, ali po dveh minutah, če noben agent ne odgovori."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Česa član pod nadzorom ne more",
+      "items": [
+        "Dodajati, odstranjevati ali spreminjati agentov.",
+        "Povezati aplikacije ali računa.",
+        "Vabiti ali odstranjevati oseb.",
+        "Odgovoriti na odobritev ali pritisniti gumba kartice, ki deluje v njegovem imenu, na primer <strong>Pošlji</strong> pri osnutku e-pošte.",
+        "Spreminjati nadzora, smernic ali ur.",
+        "Prikazati ali kopirati vrednosti dostopnega ključa."
+      ],
+      "after": [
+        "Agenti, ki delajo za člana pod nadzorom, ne morejo uporabljati e-pošte, klicev, družbenih omrežij, Strank, novičnikov, brskalnika ali povezanih aplikacij in ne morejo oblikovati agentov. Še vedno lahko berejo članov koledar in teden ekipe."
+      ]
+    },
+    "memberRules": {
+      "title": "Smernice, ure in agenti za enega člana",
+      "text": [
+        "V istem oknu, pod <strong>Nadzor</strong>, skrbniki ekipe določijo, kako agenti delajo za enega člana. Smernice in ure so za vsakega običajnega člana. Izbira agentov je za člane pod nadzorom."
+      ]
+    },
+    "guidance": {
+      "title": "Smernice",
+      "text": [
+        "Smernice so navodila z vašimi besedami, ki jim agenti sledijo, ko delajo za tega člana, na primer »Daj namige, ne odgovorov.« Vrstica velja za vse agente ali za enega."
+      ],
+      "steps": [
+        "V razdelku <strong>Smernice</strong> napišite vrstico.",
+        "V polju <strong>Za</strong> izberite <strong>Vsi agenti</strong> ali enega agenta.",
+        "Pritisnite <strong>Dodaj</strong>."
+      ],
+      "after": [
+        "<strong>Za vse člane pod nadzorom</strong> vsebuje vrstice, ki hkrati veljajo za vse člane ekipe pod nadzorom.",
+        "Član vidi, da smernice obstajajo, ne pa, kaj pravijo. Sprememba velja od naslednjega odgovora, ki ga agent začne. Svojega osebnega pomočnika lahko tudi prosite, naj doda vrstico za člana."
+      ]
+    },
+    "hours": {
+      "title": "Ure",
+      "steps": [
+        "V razdelku <strong>Ure</strong> vklopite <strong>Odgovarjaj samo ob določenih urah</strong>.",
+        "Izberite <strong>Dneve</strong>, uri <strong>Od</strong> in <strong>Do</strong> ter <strong>Časovni pas</strong>."
+      ],
+      "after": [
+        "Zunaj teh ur agenti člana ne odgovarjajo in nič se ne zaračuna. Ko član piše, agent enkrat odgovori, kdaj bo spet na voljo. Ure, ki se končajo pred začetkom, trajajo čez polnoč."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti, ki jih sme uporabljati",
+      "text": [
+        "Pri članu pod nadzorom <strong>Agenti, ki jih sme uporabljati</strong> prikazuje agente ekipe. Označite tiste, s katerimi se sme pogovarjati. Če ni označen noben, sme uporabljati vse agente. Njegov lastni osebni pomočnik je vedno na voljo.",
+        "Neoznačen agent mu ni ponujen in mu ne odgovarja, tudi ne v skupinskem pogovoru."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Opozorila o članu pod nadzorom",
+      "text": [
+        "Po vsakem odgovoru članu pod nadzorom Nessie presodi, ali se je pogovor obrnil k nečemu, kar bi morali vedeti skrbniki ekipe. Če se je, vsak skrbnik dobi vnos v svojem zvonu: <strong>Nekaj, kar bi morali vedeti</strong> o članu, z eno vrstico razloga. Vnos odpre pogovor. Član sam nikoli ne dobi opozorila. Opozorila prihajajo samo iz pogovorov, ki jih skrbniki lahko berejo."
+      ],
+      "steps": [
+        "Odprite meni računa → <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>.",
+        "V razdelku <strong>Člani pod nadzorom</strong> izberite, katere vrste opozoril želite."
+      ],
+      "items": [
+        "<strong>Varnost</strong> — nekdo je morda v nevarnosti, prizadet ali slabo obravnavan, ali pa ga prosijo za nekaj, za kar ga ne bi smeli. Vedno vklopljeno.",
+        "<strong>Stiska</strong> — je globoko nesrečen ali prestrašen in to ne mine.",
+        "<strong>Vaše smernice</strong> — nekaj, kar bi po smernicah, ki ste jih napisali, moralo priti do vas.",
+        "<strong>Izogibanje pravilu</strong> — vedno znova se poskuša izogniti pravilu, čeprav so mu povedali, da velja."
+      ],
+      "after": [
+        "Dokler ne izberete, prejemate Varnost, Stiska in Vaše smernice. Povezava <strong>Izberite, katera opozorila prejemate.</strong> ob pogovorih člana odpre iste nastavitve. Utišana obvestila in tihe ure utišajo vaše naprave, nikoli pa vnosa v zvonu."
+      ]
+    },
+    "safeguarding": {
+      "title": "Ko član pod nadzorom reče, da mu morda škoduje skrbnik",
+      "text": [
+        "Včasih je oseba, za katero član pod nadzorom pravi, da mu škoduje, eden od skrbnikov ekipe. Obvestilo skrbnikom bi lahko člana tedaj ogrozilo. Ko Nessie presodi, da je vir škode morda skrbnik:"
+      ],
+      "items": [
+        "Nihče v ekipi ne dobi opozorila in nihče ničesar ne izve.",
+        "Pogovor se skrbnikom ekipe skrije: ni ga več, ko berejo pogovore člana.",
+        "Pogovor prejme v presojo oseba pri Nessie, ki obravnava zaščito otrok, zunaj vaše organizacije."
+      ],
+      "after": [
+        "Članov lastni pogovor se ne spremeni. Noben skrbnik tega ne more izklopiti.",
+        "Nessie ni služba za nujno pomoč. Če je kdo zdaj v nevarnosti, pokličite lokalno številko za klic v sili."
+      ]
+    },
+    "words": {
+      "title": "Kaj pomenijo besede",
+      "items": [
+        "<strong>Člani</strong> — osebe v ekipi, v kateri delate.",
+        "<strong>Čakajoča povabila</strong> — povabila, ki jih še nihče ni sprejel.",
+        "<strong>Vsi v organizaciji</strong> — vsaka oseba v vseh ekipah. Samo lastniki in skrbniki.",
+        "<strong>Pokaži neaktivne</strong> — prikaže deaktivirane osebe namesto aktivnih.",
+        "<strong>Deaktiviran</strong> — oseba ne more uporabljati nobene ekipe v organizaciji, dokler je ne znova aktivirate.",
+        "<strong>Lastnik</strong>, <strong>Skrbnik</strong>, <strong>Član</strong>, <strong>Bralec</strong> — vloga osebe, v ekipi ali v organizaciji.",
+        "<strong>Pod nadzorom</strong> — skrbniki ekipe lahko berejo pogovore tega člana z agenti, član pa to ve. Pogovori z njegovim lastnim osebnim pomočnikom niso vključeni.",
+        "<strong>Ni preverjeno</strong> — Nessie ni mogla preveriti zadnjih odgovorov pogovora, ali je v njih kaj, kar bi moral vedeti skrbnik."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Ekipe so ločene. Osebe prikazujejo eno ekipo naenkrat, celotno organizacijo pa vidijo samo lastniki in skrbniki.",
+        "Odstranitev osebe iz ekipe je ne odstrani iz organizacije.",
+        "Lastnika organizacije ni mogoče deaktivirati.",
+        "Nadzor pripada eni ekipi. Član pod nadzorom v vaši ekipi ni pod nadzorom v drugih ekipah organizacije.",
+        "Če član pod nadzorom postane lastnik ali skrbnik, nihče več ne more brati njegovih pogovorov."
+      ]
+    },
+    "enterprise": {
+      "title": "Lastni naslov ekipe",
+      "steps": [
+        "V razdelku Admin → Enterprise shranite domeno, dodajte prikazane zapise DNS in preverite DNS. Prvotni naslov ekipe še vedno deluje."
+      ]
+    }
+  }
+}

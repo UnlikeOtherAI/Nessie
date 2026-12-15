@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import {
   internalEventFixtureHooks,
   SOCIAL_PAGE_COMMENT_EVENT,
@@ -8,6 +9,7 @@ import {
   type InternalEventScopeKind,
 } from '@nessie/schemas'
 
+import { boardIssueArrivedFireHooks } from './board-issue-arrived-hooks.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
 import { ensureSubjectThread } from './internal-event-subject-thread.js'
 import { socialPageCommentFireHooks } from './social-page-comment-event.js'
@@ -63,7 +65,10 @@ export type InternalEventTriggerRow = {
   installedByUserId: string | null
 }
 
-export type InternalEventFireContext = {
+/** Instance-owned authority, never part of the event payload or stored kickoff. */
+export type InternalEventAuthorization = { humanAuthorityAdmission?: HumanAuthorityAdmission }
+
+export type InternalEventFireContext = InternalEventAuthorization & {
   entry: InternalEventDefinition
   trigger: InternalEventTriggerRow
   fire: InternalEventFireInput
@@ -186,6 +191,7 @@ export const DEFAULT_FIRE_HOOKS: Required<Omit<InternalEventFireHooks, 'onResult
  */
 export const INTERNAL_EVENT_FIRE_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventFireHooks>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentFireHooks,
+  'board.issue_arrived': boardIssueArrivedFireHooks,
 }
 
 /**

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Create a ticket from a client conversation",
+  "changes": [
+    "In Clients, a conversation's More menu and each message's menu now offer Create ticket. The ticket dialog opens with a draft an AI wrote from the conversation: title, summary, description, type and priority, in the style and language of the board's recent tickets.",
+    "You review and edit everything, choose the project and board, and tick which of the conversation's files to copy into the ticket. Nothing is created until you press Create.",
+    "The ticket shows that it came from a Clients conversation, and the conversation lists the tickets created from it. Each side opens the other only for people allowed to read it.",
+    "If the AI draft is unavailable or the team has no credits left, the same dialog works as an ordinary ticket form."
+  ]
+}

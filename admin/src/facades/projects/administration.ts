@@ -3,7 +3,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { projectKeys } from './keys'
-import { useProjectMembers } from './hooks'
+import { useProjects, useProjectMembers } from './hooks'
 
 /**
  * May this person change the project — rename it, manage its members, archive
@@ -12,16 +12,18 @@ import { useProjectMembers } from './hooks'
  *
  * Mirrors the server's `canModifyProject` exactly: an organisation owner or
  * admin, or any member of the project, whatever their project role. Like
- * `useIsOwner`, this is a *render* gate, not an authorization boundary — the
+ * `useIsOrganizationAdmin`, this is a *render* gate, not an authorization boundary — the
  * route re-checks either way. It exists so a control is not offered to somebody
  * whose click would be refused.
  */
 export const useCanModifyProject = (projectId: string | null): boolean => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
+  const { data: projects } = useProjects()
   const { me } = useAuthSession()
   // Owners and admins change every project, so the membership read is skipped
   // for them rather than fetched and ignored.
   const membersQuery = useProjectMembers(isOrganizationAdmin ? null : projectId)
+  if (!projects || projects.find((project) => project.id === projectId)?.archivedAt) return false
   if (isOrganizationAdmin) return true
   const userId = me?.user.id
   // A cached membership must not outlive a failed or in-flight entitlement

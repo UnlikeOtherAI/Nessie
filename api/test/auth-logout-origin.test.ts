@@ -29,7 +29,7 @@ const USER_ID = randomUUID()
 const SESSION_ID = randomUUID()
 const ALLOWED_ORIGIN = 'https://app.nessie.works'
 
-const bearer = issueSessionToken({
+const bearer = (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -38,7 +38,7 @@ const bearer = issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, SESSION_ID).token
+}, AUTH_SECRET, 3600, SESSION_ID)).token
 
 const buildApp = async (
   revoked: string[],

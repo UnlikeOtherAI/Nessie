@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
-import { isMcpRegistryRowExposed } from '@nessie/mcp-manage'
-import { loadSpendableSubscription } from '@nessie/model-subscriptions'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
+import { DEV_T3_CATALOG_ID, devThreadGrantees, isMcpRegistryRowExposed } from '@nessie/mcp-manage'
+import { assertAgentModelFunding, loadSpendableSubscription } from '@nessie/model-subscriptions'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import type { AccessCheckStep, AccountRecord } from '@nessie/schemas'
 
 import type { AccountViewer } from '../account-sources.js'
@@ -32,6 +32,7 @@ export const checkApp = async (
 ): Promise<AccessCheckStep[]> => {
   const instance = await prisma.mcpServerInstance.findFirstOrThrow({
     select: {
+      catalogEntryId: true, installedBy: true,
       scopeId: true,
       scopeType: true,
       toolRegistryEntries: { select: { id: true, metadata: true }, where: { enabled: true, status: 'active' } },
@@ -40,6 +41,21 @@ export const checkApp = async (
   })
   const rows = instance.toolRegistryEntries
   const steps: AccessCheckStep[] = [accountStep(account, true)]
+  if (instance.catalogEntryId === DEV_T3_CATALOG_ID) {
+    const registered = instance.scopeType === 'user' && instance.scopeId === viewer.userId
+      && instance.installedBy === viewer.userId && await prisma.devEnvironment.count({
+        where: { organizationId: viewer.organizationId, teamId: viewer.teamId, instanceId: id },
+      }) === 1
+    const allowed = registered && (await devThreadGrantees(prisma, id, viewer.organizationId)).includes(agent.id)
+    steps.push(allowed ? pass('agent', 'Agent allowed', 'granted', 'The owner granted this environment to the agent.')
+      : fail('agent', 'Agent allowed', 'not_granted', 'The agent needs a grant on a registered environment.', null))
+    const liveAssistant = context.interactive && context.effectiveUserId === viewer.userId && context.agentPlaced
+      && agent.agentKind === 'personal_assistant' && agent.systemManaged
+      && (agent.ownerUserId === null || agent.ownerUserId === viewer.userId)
+    steps.push(liveAssistant ? pass('context', 'Asked from here', 'reachable', 'You are asking your assistant.')
+      : fail('context', 'Asked from here', 'ticket_work_required', 'This agent needs a live run on the ticket.', null))
+    return steps
+  }
   steps.push(rows.length > 0
     ? pass('provider', 'Provider permits it', 'capabilities', `It offers ${rows.length === 1
       ? '1 capability' : `${rows.length} capabilities`}.`)
@@ -80,39 +96,56 @@ export const checkApp = async (
 }
 
 /**
- * A personal AI plan: every run of an agent its owner owns and pinned to the
- * plan spends the plan, whoever asks — the rule `resolveRunSubscriptionBinding`
+ * A personal AI plan: an explicit grant funds one agent, whoever asks — the rule `resolveRunSubscriptionBinding`
  * admits a run by, through the same `loadSpendableSubscription` it calls.
  */
 export const checkAiPlan = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
-  { account, agent, id }: Input,
+  { account, agent, context, id }: Input,
 ): Promise<AccessCheckStep[]> => {
   const steps: AccessCheckStep[] = [accountStep(account, true)]
   steps.push(skip('provider', 'Provider permits it', 'no_provider_permission', 'A plan needs no permission per use.'))
-  const owned = agent.ownerUserId !== null && agent.ownerUserId === viewer.userId
-  steps.push(owned
-    ? pass('agent', 'Agent allowed', 'owned_agent', `You own ${agent.name}, so it may run on your plan.`)
-    : fail('agent', 'Agent allowed', 'not_owned', 'Only agents you own run on your plan.', null))
-  const pinned = agent.modelSubscriptionId === id && (agent.provider ?? '').startsWith('subscription/')
+  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
+    where: { organizationId_agentId_scopeUserId: {
+      organizationId: viewer.organizationId, agentId: agent.id,
+      scopeUserId: agent.systemManaged ? viewer.userId : '',
+    } },
+  })
+  steps.push(pass('agent', 'Agent allowed', 'assignable_agent',
+    `You may assign your own plan to ${agent.name}.`))
+  const pinned = grant?.subscriptionId === id && grant.supplierUserId === viewer.userId
   steps.push(pinned
     ? pass('tools', 'Runs on it', 'pinned', `${agent.name} runs on this plan.`)
     : fail('tools', 'Runs on it', 'not_pinned', `${agent.name} runs on another model.`,
-      owned
-        ? { code: 'finish_setup', href: `/admin/agents/${agent.id}`, label: `Choose this plan for ${agent.name}` }
-        : null))
-  if (owned && pinned) {
+      { code: 'finish_setup', href: `/admin/agents/${agent.id}`, label: `Choose this plan for ${agent.name}` }))
+  // A plan grant always names its model (the grant table's CHECK); a tier grant is never pinned to a plan.
+  if (pinned && grant?.provider && grant.model) {
+    const { model, provider } = grant
     try {
+      if (agent.systemManaged && !context.delegatedDm) throw new Error('Private home required')
+      await assertAgentModelFunding(prisma, {
+        organizationId: viewer.organizationId, subscriptionId: id, ownerUserId: viewer.userId,
+        pin: { agentId: agent.id, version: grant.version, model, provider,
+          privateUserId: agent.systemManaged ? viewer.userId : null },
+        // The viewer is the plan owner here, so their own admitted request proves their standing.
+        ownerAuthority: async () => {
+          const entitlements = viewer.actorContext
+            ? await resolveOriginalActorEntitlements(prisma, viewer.actorContext) : { kind: 'denied' as const }
+          return entitlements.kind === 'denied' ? { status: 'denied' } : { status: 'allowed', entitlements }
+        },
+      })
       await loadSpendableSubscription({ prisma, secretStore: null }, {
-        expectedOwnerUserId: agent.ownerUserId ?? undefined,
+        expectedOwnerUserId: viewer.userId,
         organizationId: viewer.organizationId,
         subscriptionId: id,
       })
-      steps.push(pass('context', 'Asked from here', 'any_run', `Every run of ${agent.name} uses your plan, whoever asks.`))
+      steps.push(pass('context', 'Asked from here', 'funded_run', agent.systemManaged
+        ? `Your private conversations with ${agent.name} use your plan.`
+        : `Every run of ${agent.name} uses your plan, whoever asks.`))
     } catch {
       steps.push(fail('context', 'Asked from here', 'not_spendable',
-        'Runs cannot use the plan as it stands; the first step says why.', null))
+        'This assignment cannot fund a run here. Choose its model or reconnect the plan.', null))
     }
   } else {
     steps.push(skip('context', 'Asked from here', 'after_earlier_steps', 'Checked once the steps above pass.'))
@@ -138,7 +171,7 @@ export const checkBrowser = async (
   steps.push(agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID)
     ? pass('agent', 'Agent allowed', 'browser_granted', `${agent.name} may use the cloud browser.`)
     : fail('agent', 'Agent allowed', 'browser_not_granted', `${agent.name} has not been given the cloud browser.`,
-      viewer.isOwner
+      viewer.isOrganizationAdmin
         ? { code: 'turn_on_tools', href: agentToolsHref(agent.id), label: 'Give it the cloud browser' }
         : { code: 'ask_owner', href: null, label: 'Ask an organisation owner' }))
   steps.push(skip('tools', 'Agent’s own tools', 'covered_by_grant', 'The grant above is the tool switch.'))

@@ -2,6 +2,7 @@ import { Readable } from 'node:stream'
 
 import {
   canWriteSpace,
+  SPREADSHEET_IMPORT_LIMITS,
   createSpreadsheetForTool,
   exportSpreadsheet,
   resolveSheetIndexByName,
@@ -11,6 +12,8 @@ import {
 import { attributionFromActorContext } from '@nessie/runtime'
 import { z } from 'zod'
 
+import { importSpreadsheetUpload } from '../../services/spreadsheet-import.js'
+import { documentViewer } from './document-access.js'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -29,18 +32,18 @@ import {
 } from './spreadsheet-access.js'
 
 /**
- * The twelve `nessie_sheet_*` definitions.
+ * Spreadsheet tools for paired clients.
  *
  * Ten of them are one line of wiring each: `pageTool` in
  * `spreadsheet-access.ts` settles the scope, the policy and the space, and
  * hands the call to the same `@nessie/knowledge` operation the worker's builtin
- * calls. The two that are not addressed by an existing page — one takes a
- * space, the other produces a file — spell out their own access.
+ * calls. Create, import and export spell out their own access.
  */
 
 export const spreadsheetTools = (): McpToolDefinition[] => [
   pageTool(
     'nessie_sheet_describe',
+    'Describe a spreadsheet',
     'sheet_describe',
     'Describe a spreadsheet without reading any cells: its sheets, their used ranges '
     + 'and sizes, frozen panes, filters and version history. Call this first.',
@@ -48,6 +51,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_read_range',
+    'Read spreadsheet cells',
     'sheet_read_range',
     'Read cells from one sheet. Defaults to the used range as displayed values. Over '
     + '10,000 cells is refused with the count and a split that fits. Rows a filter '
@@ -63,6 +67,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_find',
+    'Find in a spreadsheet',
     'sheet_find',
     'Find cells whose displayed value — or formula text, with inFormulas — matches a '
     + 'query, across the workbook, one sheet or one range.',
@@ -80,6 +85,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_replace',
+    'Replace in a spreadsheet',
     'sheet_replace',
     'Replace matches of a query. By default it changes only the FIRST match and lists '
     + 'what else matched, so you can confirm before setting `all`.',
@@ -99,6 +105,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_write_range',
+    'Write spreadsheet cells',
     'sheet_write_range',
     'Write a block of cells in one call. `range` is the top-left anchor and `rows` is '
     + 'row-major; null clears a cell. Strings starting with "=" are formulas, evaluated '
@@ -114,6 +121,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_format_range',
+    'Format spreadsheet cells',
     'sheet_format_range',
     'Apply formatting to a range, or clear it. Number formats are Excel patterns; '
     + 'colours are "#RRGGBB".',
@@ -142,6 +150,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_structure',
+    'Change spreadsheet rows or columns',
     'sheet_structure',
     'Change a sheet\'s shape: insert, delete, move, hide, resize, freeze, sort or '
     + 'clear. Sorting keeps formatting with the row and keeps formulas meaning what '
@@ -165,6 +174,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_filter',
+    'Filter or sort a spreadsheet',
     'sheet_filter',
     'Read, set, re-apply or clear the sheet\'s filter — the same one a person sees. '
     + 'Editing a cell never re-filters on its own; `reapply` is explicit.',
@@ -179,6 +189,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_tabs',
+    'Manage spreadsheet tabs',
     'sheet_tabs',
     'Add, rename, delete, duplicate, move, hide or unhide a sheet. Deleting saves a '
     + 'version first and is refused for the last visible sheet.',
@@ -192,6 +203,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_versions',
+    'Spreadsheet versions',
     'sheet_versions',
     'Version history, newest first. `save` names a snapshot; `restore` puts one back '
     + 'after saving the current state first, so the restore is itself reversible. This '
@@ -205,10 +217,12 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
     },
   ),
   {
+    effect: 'write',
+    title: 'Create a spreadsheet',
     name: 'nessie_sheet_create',
     description:
       'Create a spreadsheet in a knowledge space, optionally seeded with rows. '
-      + 'Importing a file is not available here — upload it in Nessie instead.',
+      + 'Use nessie_sheet_import to import an Excel or CSV file.',
     inputSchema: {
       spaceId: z.string().uuid(),
       title: z.string().min(1).max(512),
@@ -289,6 +303,66 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
     },
   },
   {
+    effect: 'write',
+    title: 'Import a spreadsheet',
+    name: 'nessie_sheet_import',
+    description: 'Upload an Excel or CSV file as a native spreadsheet. Returns its page while the workbook imports.',
+    inputSchema: {
+      spaceId: z.string().uuid(),
+      title: z.string().min(1).max(512).optional(),
+      parentPageId: z.string().uuid().optional(),
+      taskId: z.string().uuid().optional(),
+      filename: z.string().trim().min(1).max(255),
+      contentBase64: z.string().min(1).max(Math.ceil(SPREADSHEET_IMPORT_LIMITS.maxImportBytes / 3) * 4),
+    },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'documents_write')
+      const { knowledge, spreadsheet: service, prisma } = context
+      if (!knowledge || !service) return NOT_AVAILABLE
+      const admitted = await documentViewer(context, knowledge)
+      if (!admitted.viewer) return { error: admitted.error }
+      const { actor, viewer } = admitted
+      const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
+      if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
+      const organizationId = actor.tenant.organizationId
+      const spaceId = input.spaceId as string
+      const space = await knowledge.provider.getSpace(organizationId, spaceId)
+      if (!space || (!canWriteSpace(space, viewer) && !await parentShareAllowsCreate(
+        context, spaceId, input.parentPageId, viewer,
+      ))) return SPACE_UNREACHABLE
+
+      const filename = input.filename as string
+      const content = input.contentBase64 as string
+      const bytes = Buffer.from(content, 'base64')
+      if (!bytes.length || bytes.toString('base64') !== content) {
+        return { error: 'Provide the file as standard base64.' }
+      }
+      const who = await actorFor({ ...context, actorContext: actor }, {})
+      try {
+        const staged = await importSpreadsheetUpload(prisma, actor, service, {
+          organizationId, spaceId, projectId: space.projectId, filename, bytes,
+          title: (input.title as string | undefined) ?? filename.replace(/\.[^.]+$/, ''),
+          parentPageId: (input.parentPageId as string | undefined) ?? null,
+          taskId: (input.taskId as string | undefined) ?? null,
+          actor: who.actor, attribution: who.attribution, createdBy: actor.actor.actorId,
+        })
+        await emitAuditEvent(prisma, {
+          action: 'kb.spreadsheet.imported', actorContext: actor, outcome: 'success',
+          resourceType: 'knowledge_page', resourceId: staged.page.id,
+          metadata: { spaceId, filename, attachmentId: staged.attachmentId,
+            warnings: staged.warnings.map((warning) => warning.code), via: 'mcp_agent_credential' },
+        })
+        return { pageId: staged.page.id, spaceId, status: 'importing', warnings: staged.warnings }
+      } catch (error) {
+        const refusal = toSheetToolRefusal(error)
+        if (!refusal) throw error
+        return refusal
+      }
+    },
+  },
+  {
+    effect: 'read',
+    title: 'Export a spreadsheet',
     name: 'nessie_sheet_export',
     description:
       'Render a spreadsheet — live, or one stored version — as .xlsx or .csv and '

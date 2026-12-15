@@ -1,13 +1,15 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AgentIdentity } from '../../shared/agent-identity'
+import type { AgentIdentity } from '../../../lib/agent-identity'
 import {
   toThinkingLines,
   type PendingStreamMessage,
 } from '../../../facades/threads/thinking'
 import { AgentAvatar } from '../../shared/AgentAvatar'
-import { RunStopButton } from '../../shared/RunStopButton'
+import { RunPauseButton, RunStopButton } from '../../shared/RunStopButton'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { InFlightCard } from './InFlightCard'
+import { thinkingLineLabel } from './thinking-line-label'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
 // viewport clips whatever no longer fits. The full record lives in the dialog.
@@ -47,12 +49,17 @@ const openClass = (variant: ThinkingBubbleProps['variant'], oneLine: boolean): s
 // "A reply is coming": a dashed, full-width bubble — never a message row — that
 // shows the tail of an agent's live thought process while its run is in flight.
 //
-// It is one line — name, dots, the latest thought, Stop — wherever there is
-// room: always for the compact marker, and for the full bubble on `split`.
-// Only a phone (`single`) gives the full bubble a second row, two lines of the
-// ticker under the name.
+// It is one line — name, dots, the latest thought, its controls — wherever
+// there is room: on `split`, and always for the compact marker. On a phone
+// (`single`) the full bubble takes a second row, two lines of the ticker under
+// the name.
 //
-// It carries the run's Stop. The bubble exists exactly while the run streams
+// It carries the run's Pause and Stop and nothing else: the composer already
+// on screen writes to the run, and a compact marker's thread opens from the
+// root row it hangs under. The bubble itself opens the thought process, where
+// a thought steer is written.
+//
+// The bubble exists exactly while the run streams
 // (`stream.start` to `stream.done`, which a suspension and a cancel both
 // publish), so its presence is the live state Stop needs and its removal is
 // what ends "Stopping…". Stop is a sibling of the open affordance rather than
@@ -68,7 +75,7 @@ export const ThinkingBubble = ({
   const { t } = useTranslation('channels')
   const layout = useNavigationLayout()
   const compact = variant === 'compact'
-  const oneLine = compact || layout === 'split'
+  const oneLine = layout === 'split' || compact
   const lines = toThinkingLines(entry.thinking, TICKER_MAX_LINES)
   const open = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     // The feed's rows toggle their hover actions on click; the bubble is its
@@ -94,14 +101,14 @@ export const ThinkingBubble = ({
                 ⚙
               </span>
             ) : null}
-            {line.kind === 'status' ? t(`thinking.status.${line.text}`, { defaultValue: t('thinking.loading') }) : line.text}
+            {thinkingLineLabel(line, t)}
           </div>
         ))
       )}
     </div>
   )
 
-  return (
+  const bubble = (
     <div
       className={containerClass(variant, oneLine)}
       data-one-line={oneLine ? 'true' : undefined}
@@ -132,9 +139,16 @@ export const ThinkingBubble = ({
         </div>
         {ticker}
       </div>
-      <div className={compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}>
+      <div className={`flex items-center ${oneLine ? (compact ? 'pr-1' : 'pr-1.5') : 'pr-1.5 pt-1.5'}`}>
+        <RunPauseButton agentName={agentName} runId={entry.runId} />
         <RunStopButton agentName={agentName} runId={entry.runId} />
       </div>
     </div>
+  )
+  return (
+    <>
+      {entry.cardPreviews?.map((event) => <InFlightCard key={event.cardId} event={event} compact={compact} />)}
+      {bubble}
+    </>
   )
 }

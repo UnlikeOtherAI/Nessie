@@ -3,11 +3,12 @@ import type { ToolDescriptor } from '../../lib/api-client'
 import { toolKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useTools = () => {
+export const useTools = (enabled = true) => {
   const apiClient = useApiClient()
 
   return useQuery<ToolDescriptor[]>({
+    enabled,
     queryKey: toolKeys.all,
-    queryFn: () => apiClient.get('/api/tools'),
+    queryFn: () => apiClient.get('/api/v1/integrations/tools'),
   })
 }

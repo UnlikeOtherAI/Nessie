@@ -55,7 +55,7 @@ export const documentForm = async (browser, { name, options }) => {
   await dialog.getByText('Document change', { exact: true }).click()
   assert.deepEqual(
     (await optionTexts(dialog.locator('#trigger-channel'))).map(([text]) => text),
-    ['engineering'],
+    ['Nessie / #engineering'],
     `${name}: only the public project channel is offered`,
   )
   await dialog.getByText(/the agent reviews each change in a thread here/).waitFor()
@@ -114,7 +114,7 @@ export const documentForm = async (browser, { name, options }) => {
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
   const { body, path } = creates[1]
-  assert.equal(path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(body.type, 'document_changed')
   assert.equal(body.targetChannelId, CHANNEL_ID, 'the public channel, never the protected one')
   assert.equal(body.nextRunAt, undefined, 'a document trigger has no schedule')
@@ -181,7 +181,10 @@ export const documentsFinder = async (browser, { name, options }) => {
     REVIEW_THREAD, `${name}: a review the viewer may open leads to its thread`)
   assert.equal(await row(page, RELEASE_NOTES).getByTestId('document-review-badge').getAttribute('data-review-thread'),
     null, `${name}: a review the viewer may not open is text`)
-  const reads = [...(await fixtureState(page)).reads].sort()
+  const recorded = (await fixtureState(page)).reads
+  assert.equal(recorded.filter(path => path.startsWith('/api/v1/knowledge/spaces?')).length, 1,
+    `${name}: one paged space index read`)
+  const reads = recorded.filter(path => path.startsWith(`${DOCS_SPACE}?`)).sort()
   assert.deepEqual(reads, [
     `${DOCS_SPACE}?`,
     `${DOCS_SPACE}?${[ARCHITECTURE, RELEASE_NOTES, ROADMAP].sort().join(',')}`,
@@ -243,7 +246,7 @@ export const documentsFinder = async (browser, { name, options }) => {
   await list.page.getByTestId('document-review-badge').nth(1).waitFor()
   assert.deepEqual(await list.page.getByTestId('document-review-badge').allInnerTexts(),
     ['Reviewed by CTO · v5', 'Sent to CTO for review · v2'])
-  assert.equal((await fixtureState(list.page)).reads.filter((read) => !read.endsWith('?')).length, 1,
+  assert.equal((await fixtureState(list.page)).reads.filter((read) => read.startsWith(`${DOCS_SPACE}?`) && !read.endsWith('?')).length, 1,
     'one read for the listed folder')
   await settled(list.page)
   await list.page.screenshot({ path: shot('docs-list', width) })

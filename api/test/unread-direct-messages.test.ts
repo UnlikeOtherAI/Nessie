@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
+import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -16,6 +16,7 @@ const standardThreadId = '00000000-0000-4000-8000-000000000008'
 const unreadMessageId = '00000000-0000-4000-8000-000000000009'
 const foreignUserId = '00000000-0000-4000-8000-000000000010'
 const visibleAgentId = '00000000-0000-4000-8000-000000000011'
+const viewer = { organizationId, teamId, userId }
 
 const channel = (input: {
   id: string
@@ -135,10 +136,15 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
       },
     },
     channel: {
-      findMany: async () => [
-        channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
-        channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),
-      ],
+      // The inbox asks for direct messages only, inside the channel list's own
+      // visibility `where`; it never loads the rest of the sidebar.
+      findMany: async (args: { where: { AND?: unknown[]; type?: string } }) => {
+        if (args.where.type) assert.equal(args.where.AND?.length, 1)
+        return [
+          channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
+          channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),
+        ].filter((row) => !args.where.type || row.type === args.where.type)
+      },
     },
     message: {
       findMany: async () => [{
@@ -151,6 +157,8 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
     organizationMember: {
       findFirst: async () => ({ id: 'membership' }),
     },
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      [userId, foreignUserId].includes(where.id) ? { id: where.id, uoaSub: null } : null },
     organization: {
       // These fixtures model an active no-IdP tenant, whose membership is the
       // local authority. UOA tenants exercise the live resolver separately.
@@ -175,16 +183,17 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
           { thread_id: standardThreadId, unread_count: 7n },
         ]
       }
-      if (query.sql.includes('last_message_at')) return []
+      assert.doesNotMatch(query.sql, /last_message_at/, 'the inbox never computes sidebar recency')
       assert.match(query.sql, /message_conversation_read_states/)
-      assert.match(query.sql, /DISTINCT ON \(m\.thread_id\)/)
+      assert.match(query.sql, /CROSS JOIN LATERAL/)
+      assert.match(query.sql, /LIMIT 1/)
       return unreadCount > 0 ? [{ message_id: unreadMessageId, thread_id: dmThreadId }] : []
     },
   } as unknown as PrismaClient
 }
 
 test('the unread direct-message inbox projects the latest unread DM, not channel activity', async () => {
-  const items = await listUnreadDirectMessages(makePrisma(), { organizationId, userId })
+  const items = await listUnreadDirectMessages(makePrisma(), viewer)
 
   assert.deepEqual(items, [{
     channelId: dmChannelId,
@@ -200,7 +209,7 @@ test('the unread direct-message inbox projects the latest unread DM, not channel
 test('a disclosure-restricted unread DM leaves the navigation row but never exposes its preview', async () => {
   const items = await listUnreadDirectMessages(
     makePrisma({ restricted: true }),
-    { organizationId, userId },
+    viewer,
   )
 
   assert.deepEqual(items[0]?.latestMessage, {
@@ -213,8 +222,16 @@ test('a disclosure-restricted unread DM leaves the navigation row but never expo
 test('the unread direct-message inbox is empty when no direct message is unread', async () => {
   const items = await listUnreadDirectMessages(
     makePrisma({ unreadCount: 0 }),
-    { organizationId, userId },
+    viewer,
   )
 
   assert.deepEqual(items, [])
+})
+
+test('a restricted unread entry links to its channel without identifying the message or thread', async () => {
+  const items = await listUnreadChannelMessages(makePrisma({ restricted: true }), viewer)
+
+  assert.equal(items[0]?.href, `/channels/${dmChannelId}`)
+  assert.equal(items[0]?.latestMessage.content, '')
+  assert.equal(items[0]?.latestMessage.restricted, true)
 })

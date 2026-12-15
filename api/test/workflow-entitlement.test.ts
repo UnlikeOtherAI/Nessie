@@ -5,15 +5,15 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { auditWorkflowMutation, WORKFLOW_SECRET_REDACTION } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 
 import {
   canActorReadWorkflowInstallation,
   canActorStartWorkflowRun,
   workflowInstallationEntitlementFilter,
 } from '../src/services/workflow-entitlement.js'
-import { getWorkflowRun } from '../src/services/workflow-runs.js'
-import { installWorkflowTemplate } from '../src/services/workflow-templates.js'
+import { getWorkflowRun, listWorkflowRuns } from '../src/services/workflow-runs.js'
+import { installWorkflowTemplate, listWorkflowTemplates } from '../src/services/workflow-templates.js'
 
 // W19 + W22 + W25 — the reachability matrix, its audit trail, and run origin:
 //  - a channel-entitled member reads an installation and can start a run;
@@ -92,6 +92,7 @@ const seedTeam = async (prisma: PrismaClient) => {
     },
   })
   return {
+    teamId: team.id,
     channelId: channel.id,
     memberId: member.id,
     organizationId: org.id,
@@ -110,7 +111,7 @@ const userContext = (
 ): AuthorizedActionContext => ({
   actor: { actorId: userId, actorType: 'user', roles },
   actionContext: { purpose: 'test', requestId: randomUUID() },
-  tenant: { organizationId: parseOrganizationId(seed.organizationId) },
+  tenant: { organizationId: parseOrganizationId(seed.organizationId), teamId: parseTeamId(seed.teamId) },
 })
 
 const cleanup = async (prisma: PrismaClient, seed: Seed) => {
@@ -159,7 +160,20 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   // Pause/template authoring: member is not a workflow admin.
   const filter = await workflowInstallationEntitlementFilter(prisma, member)
   assert.ok(filter, 'member gets an entitlement filter')
-  assert.equal(await workflowInstallationEntitlementFilter(prisma, owner), null)
+  // An owner's filter is every channel of the selected team, not every channel,
+  // and only that team's channel-less installations.
+  assert.deepEqual(await workflowInstallationEntitlementFilter(prisma, owner), {
+    OR: [{ channelId: null, teamId: seed.teamId }, { channelId: { in: [seed.channelId] } }],
+  })
+
+  const projectB = await prisma.project.create({ data: { name: 'B', organizationId: seed.organizationId } })
+  const teamB = await prisma.team.create({ data: { name: 'B', projectId: projectB.id } })
+  const otherTeam = userContext({ ...seed, teamId: teamB.id }, seed.ownerId, ['owner'])
+  for (const [viewer, expected] of [[owner, 1], [otherTeam, 0]] as const) {
+    const page = await listWorkflowTemplates(prisma, viewer)
+    assert.deepEqual(page.data.find((row) => row.id === seed.templateId)?.installationSummary,
+      { active: expected, total: expected })
+  }
 
   // W0 interaction: the widened reader still gets redacted bindings.
   const run = await prisma.workflowRun.create({
@@ -172,6 +186,14 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
       startedByActorType: 'user',
     },
   })
+  for (const [viewer, total] of [[member, 1], [otherTeam, 0]] as const) {
+    const installationWhere = await workflowInstallationEntitlementFilter(prisma, viewer)
+    const counted = await listWorkflowRuns(prisma, seed.organizationId, {
+      countOnly: true, ...(installationWhere ? { installationWhere } : {}),
+    })
+    assert.deepEqual(counted.data, [])
+    assert.equal(counted.meta.total, total)
+  }
   const detail = await getWorkflowRun(prisma, seed.organizationId, run.id)
   assert.ok(detail)
   assert.equal(
@@ -215,6 +237,7 @@ runDatabaseTest('W22/W25: audit rows carry the acting caller; retry keeps the or
       startedByActorId: seed.memberId,
       startedByActorType: 'user',
       status: 'failed',
+      executionActorContext: member,
     },
   })
 

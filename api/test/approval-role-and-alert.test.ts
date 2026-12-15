@@ -5,6 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
+import { visibleUserAlertWhere } from '@nessie/db'
 import { createApprovalUserAlerts } from '@nessie/runtime'
 
 import {
@@ -321,6 +322,61 @@ runDatabaseTest('an approval with neither pin nor role rings nobody', async () =
     })
     assert.deepEqual(rung, [])
   } finally {
+    await cleanup(prisma, s)
+  }
+})
+
+runDatabaseTest('an owner’s approval bell shows a team’s approval in that team only', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    await asOwner(prisma, s)
+    const team = async (name: string) => {
+      const project = await prisma.project.create({ data: { name, organizationId: s.organizationId } })
+      const row = await prisma.team.create({ data: { name, projectId: project.id } })
+      await prisma.project.update({ where: { id: project.id }, data: { teamId: row.id } })
+      return { projectId: project.id, teamId: row.id }
+    }
+    const teamA = await team('A')
+    const teamB = await team('B')
+    const room = await prisma.channel.create({
+      data: {
+        label: 'ops', organizationId: s.organizationId, projectId: teamA.projectId,
+        slug: `ops-${randomUUID()}`, teamId: teamA.teamId, visibility: 'public',
+      },
+    })
+    const approval = await prisma.approvalRequest.create({
+      data: {
+        action: 'agent.todo_template.publish',
+        agentAccessCredentialId: s.credentialId,
+        channelId: room.id,
+        continuationToken: randomUUID(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+        organizationId: s.organizationId,
+        reason: 'Team A asks',
+        requesterId: s.credentialId,
+        requiredApproverRole: 'owner',
+        status: 'pending',
+        teamId: teamA.teamId,
+      },
+    })
+    await createApprovalUserAlerts(prisma, {
+      approvalId: approval.id,
+      channelId: room.id,
+      organizationId: s.organizationId,
+      requiredApproverRole: 'owner',
+    })
+    const bell = (teamId: string) => prisma.userAlert.count({
+      where: { kind: 'approval_requested', ...visibleUserAlertWhere({
+        organizationId: s.organizationId, teamId, userId: s.userId,
+      }) },
+    })
+    assert.equal(await bell(teamA.teamId), 1, 'in Team A’s bell')
+    assert.equal(await bell(teamB.teamId), 0, 'never in Team B’s')
+  } finally {
+    await prisma.userAlert.deleteMany({ where: { organizationId: s.organizationId } })
+    await prisma.approvalRequest.deleteMany({ where: { organizationId: s.organizationId } })
+    await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
     await cleanup(prisma, s)
   }
 })

@@ -6,24 +6,25 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./story.css": "./src/story.css"
   },
   "scripts": {
     "lint": "eslint src --max-warnings 0",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.3.0"
+    "@fortawesome/react-fontawesome": "^3.5.0"
   },
   "peerDependencies": {
     "react": "^19.2.0"
   },
   "devDependencies": {
-    "@types/react": "^19.2.2",
-    "react": "^19.2.0"
+    "@types/react": "~19.2.18",
+    "react": "19.2.4"
   }
 }

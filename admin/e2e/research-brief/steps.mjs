@@ -53,20 +53,22 @@ export const assertThreadCards = async (page) => {
   // The result reply's own actions: the same artifacts, read live from the run.
   const notice = page.locator(`[data-notice="${RUN.done}"]`)
   await notice.getByTestId('research-notice-actions').getByRole('button', { name: 'Copy markdown' }).waitFor()
-  await page.getByTestId('older-card').getByRole('button', { name: 'Run again' }).waitFor()
+  assert.equal(await page.getByTestId('older-card').getByRole('button').count(), 0)
 }
 
 export const assertBrief = async (page) => {
   const dialog = page.getByTestId('research-brief-dialog')
   await dialog.getByTestId('research-brief-workspace').waitFor()
   const conversation = dialog.getByTestId('research-brief-conversation')
-  await conversation.getByText('which country should I focus on?', { exact: false }).waitFor()
+  await conversation.locator('p').getByText('which country should I focus on?', { exact: false }).waitFor()
   await dialog.getByTestId('research-brief-questions').getByRole('button', { name: 'The UK' }).waitFor()
   assert.equal(await dialog.getByTestId('research-brief-pillars').getByRole('textbox').count(), 3)
 
   // The seven settings, with the person's own choice locked.
   const settings = dialog.getByTestId('research-brief-settings')
-  for (const label of ['How thorough', 'Chapter detail', 'Source search', 'Source languages', 'Report language',
+  await settings.locator('summary').filter({ hasText: 'Advanced settings' }).click()
+  await dialog.getByTestId('research-brief-analysis').locator('summary').click()
+  for (const label of ['How thorough', 'Report detail', 'Source search', 'Source languages', 'Report language',
     'Sources from', 'Writing style']) {
     await settings.getByText(label, { exact: true }).first().waitFor()
   }
@@ -76,6 +78,38 @@ export const assertBrief = async (page) => {
   const publish = dialog.getByRole('switch', { name: 'Publish on research.deepwater.live' })
   assert.equal(await publish.getAttribute('aria-checked'), 'false', 'a research is private until the person says')
   return dialog
+}
+
+export const walkBriefWithNativeTabBar = async (page) => {
+  const dialog = page.getByRole('dialog')
+  const start = dialog.getByRole('button', { name: 'Start full report' })
+  const discard = dialog.getByRole('button', { name: 'Discard brief' })
+  const browserHeight = page.viewportSize().height
+  const browserBottom = await dialog.evaluate((node) => node.getBoundingClientRect().bottom)
+  const tabBarClearance = 83
+  const setClearance = (pixels) => page.evaluate((value) => {
+    document.documentElement.style.setProperty('--nessie-native-phone-tabbar-clearance', `${value}px`)
+  }, pixels)
+
+  await setClearance(tabBarClearance)
+  const tabBarTop = browserHeight - tabBarClearance
+  for (const control of [dialog, start, discard]) {
+    const bounds = await control.boundingBox()
+    assert.ok(bounds && bounds.y + bounds.height < tabBarTop, 'the brief and its actions clear the native tab bar')
+  }
+  await discard.click()
+  await dialog.getByRole('button', { name: 'Keep it' }).click()
+
+  // A docked keyboard can shorten the shell's WebView and zero its tab clearance.
+  await page.setViewportSize({ ...page.viewportSize(), height: 360 })
+  await setClearance(0)
+  const reply = dialog.getByRole('textbox', { name: /^Reply to / })
+  await reply.focus()
+  const compactBottom = await dialog.evaluate((node) => node.getBoundingClientRect().bottom)
+  assert.ok(Math.abs((360 - compactBottom) - (browserHeight - browserBottom)) <= 1,
+    'the compact dialog keeps the usual bottom gutter with no tab clearance')
+  await discard.click()
+  await dialog.getByRole('button', { name: 'Keep it' }).click()
 }
 
 export const walkBriefToStart = async (page, dialog, snap) => {
@@ -103,7 +137,7 @@ export const walkBriefToStart = async (page, dialog, snap) => {
 
   // DeepWater's planner answers; the realtime refetch shows it.
   await page.evaluate((id) => window.__research.plannerAnswers(id), RUN.draft)
-  await dialog.getByText('I’ll focus on the UK', { exact: false }).waitFor()
+  await dialog.locator('p').getByText('I’ll focus on the UK', { exact: false }).waitFor()
   await dialog.getByText('DeepWater thinks this brief is ready.').waitFor()
   assert.equal(await dialog.getByTestId('research-brief-pillars').getByRole('textbox').count(), 4)
   assert.equal(await dialog.getByRole('textbox', { name: 'Pillar 3' }).inputValue(), 'Installation, disruption and noise')
@@ -113,18 +147,20 @@ export const walkBriefToStart = async (page, dialog, snap) => {
   // A revision conflict at Start: the person's edit stays on top, and they are told what changed (F8).
   await dialog.getByTestId('research-brief-settings').getByRole('radio', { name: 'Light' }).click()
   await page.evaluate(() => window.__research.conflictNext())
-  await dialog.getByRole('button', { name: 'Start research' }).click()
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).click()
   await dialog.getByText('While you were editing, DeepWater changed how thorough.', { exact: false }).waitFor()
   await snap(page, '05-brief-rebased.png')
 
   // Start, published: the launch carries the current revision, the kept edit and the person's choice.
   await dialog.getByRole('switch', { name: 'Publish on research.deepwater.live' }).click()
-  await dialog.getByRole('button', { name: 'Start research' }).click()
+  await dialog.getByRole('combobox', { name: 'Report format', exact: true }).selectOption('summary')
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).click()
   const start = await lastPost(page, `${RUN.draft}/start`)
   // 2, then the reply's edit (3) and the planner's turn (4), then the conflict (5).
   assert.equal(start.body.revision, 5)
   assert.deepEqual(start.body.settings, { depth: 'light' })
   assert.equal(start.body.public, true)
+  assert.equal(start.body.outputTier, 'summary')
   await page.evaluate((id) => window.__research.launched(id), RUN.draft)
   await dialog.getByText('DeepWater is researching. The result will come back to this conversation.').waitFor()
   await snap(page, '06-brief-started.png')
@@ -135,12 +171,23 @@ export const walkNewBrief = async (page, snap) => {
   const form = page.getByTestId('research-brief-new')
   const topic = form.getByRole('textbox').first()
   assert.equal(await topic.inputValue(), 'Could we look into heat pumps for the Leeds office before winter?')
+  await topic.fill('x')
+  await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
+  await form.getByText('Enter a research question between 3 and 20,000 characters.', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('research-brief-replying').count(), 0,
+    'an invalid question is shown beside its field without starting a brief')
+  await snap(page, '07a-new-brief-invalid-topic.png')
+  const originalViewport = page.viewportSize()
+  await page.setViewportSize({ height: 844, width: 390 })
+  await snap(page, '07a-new-brief-invalid-topic-phone.png')
+  if (originalViewport) await page.setViewportSize(originalViewport)
+  await topic.fill('Could we look into heat pumps for the Leeds office before winter?')
   await form.getByRole('textbox').nth(1).fill('We rent the building; the landlord pays for changes.')
   await snap(page, '07-new-brief.png')
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -159,7 +206,7 @@ export const walkReplyThreadBrief = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -176,7 +223,7 @@ export const walkStartAgain = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000001',
     kind: 'thread',
@@ -193,7 +240,7 @@ export const walkBriefElsewhere = async (page) => {
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
   await page.getByTestId('research-brief-replying').waitFor()
   const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
+    call.method === 'POST' && call.path === '/api/v1/integrations/products/deep-water/research-runs'))
   assert.deepEqual(created.body.origin, {
     channelId: '40000000-0000-4000-8000-000000000003',
     kind: 'thread',
@@ -219,7 +266,7 @@ export const walkFailedReply = async (page, snap) => {
   assert.equal(await box.inputValue(), '', 'a sent reply leaves the box')
 
   await page.evaluate((id) => window.__research.plannerFails(id), RUN.draft)
-  await dialog.getByText('stopped responding before it answered', { exact: false }).waitFor()
+  await dialog.getByText('DeepWater’s research planner couldn’t answer.', { exact: true }).waitFor()
   await page.waitForFunction((expected) =>
     document.querySelector('[aria-label^="Reply to "]')?.value === expected, words)
   await snap(page, '10-brief-reply-failed.png')
@@ -229,27 +276,6 @@ export const walkFailedReply = async (page, snap) => {
   assert.equal(resend.body.message, words)
   await dialog.getByTestId('research-brief-replying').waitFor()
   assert.equal(await box.inputValue(), '', 'the resent words leave the box again')
-}
-
-/**
- * An older DeepWater card, from before briefs, in a reply thread of another
- * conversation than the screen's: its action opens a new brief with the card's
- * question, coming back under that card's own reply thread.
- */
-export const walkOlderCard = async (page) => {
-  await page.getByTestId('older-card').getByRole('button', { name: 'Run again' }).click()
-  const form = page.getByTestId('research-brief-new')
-  assert.equal(await form.getByRole('textbox').first().inputValue(), 'Heat pump grants for landlords')
-  await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
-  await page.getByTestId('research-brief-replying').waitFor()
-  const created = await page.evaluate(() => window.__research.calls.find((call) =>
-    call.method === 'POST' && call.path === '/api/integrations/products/deep-water/research-runs'))
-  assert.deepEqual(created.body.origin, {
-    channelId: '40000000-0000-4000-8000-000000000003',
-    kind: 'thread',
-    rootMessageId: '60000000-0000-4000-8000-000000000097',
-    threadId: '40000000-0000-4000-8000-000000000004',
-  })
 }
 
 /**
@@ -265,7 +291,7 @@ export const walkDiscardBrief = async (page, dialog, runId, snap) => {
     call.method === 'POST' && call.path.endsWith(`${id}/cancel`)).length, runId)
   assert.equal(cancels, 1)
   assert.equal(await dialog.getByRole('button', { name: 'Discard brief' }).count(), 0, 'no second discard')
-  assert.equal(await dialog.getByRole('button', { name: 'Start research' }).count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: /^Start (full report|summary)$/ }).count(), 0)
   await snap(page, '09b-brief-discarding.png')
   await page.evaluate((id) => window.__research.cancelSettles(id), runId)
   await dialog.getByText('This research was cancelled.').waitFor()

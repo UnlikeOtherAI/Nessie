@@ -423,3 +423,43 @@ test('planToolDispatch passes registry lookup when caller org matches', async ()
     TOOL_DISPATCH_ERROR_CODES.GRANT_DENIED,
   )
 })
+
+test('planToolDispatch never hands out a first-party connector\'s credential for a dispatch plan', async () => {
+  // A first-party connector's tools run in-process in the worker's toolset;
+  // a plan carrying its transport and plaintext secret would be a second path.
+  const prisma = buildMcpPrisma({
+    registry: [{
+      id: 'tool-xero',
+      organizationId: ORG_A,
+      enabled: true,
+      status: 'active',
+      transport: 'mcp',
+      transportConfig: { ...MCP_TRANSPORT_CONFIG, toolName: 'organisation_get' },
+      mcpInstanceId: INSTANCE_ID,
+    }],
+    instances: [{
+      id: INSTANCE_ID,
+      credentialRef: 'secret_xero_ref',
+      lifecycleState: 'active',
+      transportConfig: { tenant: { id: ORG_B, name: 'Demo Company (UK)' } },
+      catalogEntry: {
+        authMethod: 'oauth2',
+        authConfig: { method: 'oauth2' },
+        defaultTransportConfig: { transport: 'first_party', provider: 'xero' },
+      },
+    }],
+    grantAllowed: true,
+  })
+  let resolved = 0
+  await assert.rejects(
+    () => planToolDispatch(prisma, 'tool-xero', {
+      organizationId: ORG_A,
+      principals: { roleIds: ['role-1'] },
+      credentialContext: {},
+    }, { secretResolver: { resolve: async () => { resolved += 1; return 'xero-access-token' } } }),
+    (error: unknown) =>
+      error instanceof ToolDispatchError
+      && error.code === TOOL_DISPATCH_ERROR_CODES.TRANSPORT_UNSUPPORTED,
+  )
+  assert.equal(resolved, 0, 'the credential is never resolved')
+})

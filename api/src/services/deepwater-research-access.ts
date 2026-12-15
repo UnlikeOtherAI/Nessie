@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   DEEP_WATER_ORIGIN_CHANNEL_SELECT,
   disclosureDestinationOf,
@@ -33,14 +34,15 @@ const PLANNER = { displayName: 'DeepWater research planner', iconUrl: null }
 export type DeepWaterResearchViewer = {
   organizationId: string
   userId: string
-  /** The session's team: an owner's authority over research reaches this team's runs only. */
+  /** Every visibility branch is bounded by the session's selected team. */
   teamId: string | null
   /**
    * An organisation owner or admin: may cancel any open research in their
    * team, whoever asked for it (N8.5).
    */
   canChangeTeam: boolean
-  disclosure: DisclosureViewer
+  /** Resolve once per selected-team candidate batch, retaining the admitted request actor. */
+  resolveDisclosure: (runs: readonly DeepWaterBriefRun[]) => Promise<DisclosureViewer>
 }
 
 export const resolveDeepWaterResearchViewer = async (
@@ -54,8 +56,11 @@ export const resolveDeepWaterResearchViewer = async (
     userId,
     teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
     canChangeTeam: isAdminActor(actorContext),
-    disclosure: await resolveDisclosureViewer(prisma, organizationId, userId, {
+    resolveDisclosure: (runs) => resolveDisclosureViewer(prisma, organizationId, userId, {
+      requiredScopes: runs.flatMap(run => run.sourceScopes),
+      teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      sourceActor: actorContext,
     }),
   }
 }
@@ -77,7 +82,10 @@ const loadOriginReach = async (
   if (threadIds.length === 0) return { reachable: new Set(), destinations: new Map() }
   const [reachable, threads] = await Promise.all([
     prisma.thread.findMany({
-      where: { id: { in: threadIds }, ...buildViewerThreadWhere(viewer.userId, viewer.organizationId) },
+      where: {
+        id: { in: threadIds },
+        ...buildViewerThreadWhere(viewer.userId, viewer.organizationId, selectedTeamIdOf({ teamId: viewer.teamId })),
+      },
       select: { id: true },
     }),
     prisma.thread.findMany({
@@ -101,11 +109,12 @@ const loadOriginReach = async (
   return { reachable: new Set(reachable.map((thread) => thread.id)), destinations }
 }
 
-const isVisible = (viewer: DeepWaterResearchViewer, reach: OriginReach, run: DeepWaterBriefRun): boolean =>
+const isVisible = (viewer: DeepWaterResearchViewer, disclosure: DisclosureViewer,
+  reach: OriginReach, run: DeepWaterBriefRun): boolean =>
   isDeepWaterRunVisible({
     run,
     viewerUserId: viewer.userId,
-    viewer: viewer.disclosure,
+    viewer: disclosure,
     originThreadReachable: run.threadId !== null && reach.reachable.has(run.threadId),
     originDestination: run.threadId === null ? null : reach.destinations.get(run.threadId) ?? null,
   })
@@ -116,9 +125,13 @@ export const filterVisibleDeepWaterRuns = async (
   viewer: DeepWaterResearchViewer,
   runs: readonly DeepWaterBriefRun[],
 ): Promise<DeepWaterBriefRun[]> => {
-  if (viewer.disclosure.kind === 'denied' || runs.length === 0) return []
-  const reach = await loadOriginReach(prisma, viewer, runs)
-  return runs.filter((run) => isVisible(viewer, reach, run))
+  if (!viewer.teamId || runs.length === 0) return []
+  const selected = runs.filter((run) => run.organizationId === viewer.organizationId && run.teamId === viewer.teamId)
+  if (selected.length === 0) return []
+  const disclosure = await viewer.resolveDisclosure(selected)
+  if (disclosure.kind === 'denied') return []
+  const reach = await loadOriginReach(prisma, viewer, selected)
+  return selected.filter((run) => isVisible(viewer, disclosure, reach, run))
 }
 
 /**

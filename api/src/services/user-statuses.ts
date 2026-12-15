@@ -35,6 +35,8 @@ export type StatusWithRelations = UserStatus & {
 
 type StatusOwner = {
   organizationId: string
+  /** The selected team: a rule names only an agent of that team. */
+  teamId?: string | null
   userId: string
 }
 type RuleScope = 'fallback' | 'channel' | 'project'
@@ -217,7 +219,7 @@ const validateRuleTargets = async (
       ? prisma.agent.findFirst({
           where: {
             id: input.agentId,
-            AND: [buildVisibleAgentWhere(owner)],
+            AND: [buildVisibleAgentWhere({ ...owner, teamId: owner.teamId ?? null })],
           },
           select: { id: true },
         })

@@ -90,17 +90,19 @@ export const listRealtimeEventsAfterCursor = async (
     channelIds: string[]
     organizationId: string
     userId: string
+    teamId?: string
   },
 ): Promise<RealtimeReplayPage> => {
   const result = await pool.query<RealtimeEventRow>(
     `
-      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      SELECT id, organization_id, channel_id, recipient_user_id, team_id, event_type, payload, created_at
       FROM realtime_events
       WHERE organization_id = $1
         AND id > $2
         AND (
           channel_id = ANY($3::uuid[])
           OR recipient_user_id = $4
+          OR team_id = $6::uuid
         )
       ORDER BY id ASC
       LIMIT $5
@@ -111,6 +113,7 @@ export const listRealtimeEventsAfterCursor = async (
       input.channelIds,
       input.userId,
       MAX_REPLAY_EVENTS + 1,
+      input.teamId ?? null,
     ],
   )
 
@@ -195,6 +198,15 @@ export class PgRealtimeTransport {
     private readonly connectionConfig: string | ClientConfig,
     private readonly channel = DEFAULT_NOTIFICATION_CHANNEL,
   ) {}
+
+  /**
+   * The Postgres channel this transport notifies on. Read by a process that
+   * listens through its own shared `PgListener` rather than this transport's
+   * fan-out — the worker's bounded presence listen.
+   */
+  get notificationChannel(): string {
+    return this.channel
+  }
 
   async close(): Promise<void> {
     this.listenerClosed = true
@@ -617,11 +629,17 @@ export class PgRealtimeTransport {
     await notifyRealtime(this.pool, this.channel, { kind: 'auth', scopes: [], sessionId })
   }
 
+  /** Every process drops its held UOA decisions for one UOA organisation, or all of them for `null`. */
+  async publishUoaChange(organizationId: string | null): Promise<void> {
+    await notifyRealtime(this.pool, this.channel, { kind: 'uoa', scopes: [], uoa: { organizationId } })
+  }
+
   listRealtimeEventsAfter(input: {
     afterEventId: bigint
     channelIds: string[]
     organizationId: string
     userId: string
+    teamId?: string
   }): Promise<RealtimeReplayPage> {
     return listRealtimeEventsAfterCursor(this.pool, input)
   }

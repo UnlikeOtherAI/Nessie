@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Aģenta atbildes raksta modelis. Parasti tas ir modelis, ko jūsu organizācija piedāvā caur Nessie un maksā ar komandas kredītiem. Nessie Computer ļauj aģentam izmantot MI no jūsu datora: MI plānu, par kuru jau maksājat, vai modeli, kas darbojas uz jūsu pašu aparatūras.",
+      "Aģents tik un tā paliek Nessie: tā norādījumi, rīki, tiesības un sarunas nepārvietojas. Pārvietojas tikai katras atbildes rakstīšana citur."
+    ]
+  },
+  "kinds": {
+    "title": "Kur darbojas modelis",
+    "text": [
+      "Izvēlieties savienojumu atkarībā no tā, kur vēlaties apstrādāt pieprasījumus."
+    ],
+    "terms": [
+      {
+        "term": "Jūsu pašu MI plāns: Codex vai Claude Code",
+        "meaning": "Instalējiet un piesakieties Codex vai Claude Code savā datorā. Nessie Computer nodod pieprasījumus šai programmai, kas tos apstrādāšanai nosūta OpenAI vai Anthropic saskaņā ar jūsu plānu."
+      },
+      {
+        "term": "Modelis, ko mitināt jūs: Ollama vai cits modeļu serveris",
+        "meaning": "Palaidiet Ollama vai ar OpenAI saderīgu modeļa serveri, piemēram, llama.cpp, LM Studio, vLLM vai Strata, savā aparatūrā. Nessie Computer nosūta pieprasījumus tieši uz šo serveri tajā pašā datorā vai jūsu lokālajā tīklā."
+      }
+    ],
+    "after": [
+      "Abos gadījumos Nessie joprojām veido pieprasījumu, tāpēc aģenta konteksts — saruna un tas, ko tas izlasīja darbam — ceļo uz šo datoru, un ar plānu tālāk uz OpenAI vai Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Admin</strong> › <strong>MI modeļi</strong> › <strong>MI cilvēku paša datoros</strong>: vai personas vispār drīkst izmantot MI savos datoros. Tikai organizācijas īpašnieki un administratori.",
+      "Mac un Windows datorā atveriet Nessie Computer, augšdaļā izvēlieties komandu un pēc tam atveriet cilni <strong>AI</strong>. Sadaļā <strong>On this computer</strong> atrodiet Claude Code un Codex, bet sadaļā <strong>Model servers</strong> — serverus.",
+      "Aģenta cilne <strong>Iestatījumi</strong> › <strong>Modelis</strong>, sadaļā <strong>Jūsu datori</strong>: kur to izvēlaties.",
+      "<strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI inference nodrošinātājs</strong>: katra datora lokālie modeļi, ar <strong>Pauzēt lokālos modeļus</strong> un <strong>Atvienot lokālos modeļus</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Nessie Computer ir instalēts datorā un pievienots komandai, ar kuru strādājat. Skatiet <setup>Nessie Computer iestatīšana</setup>.",
+      "Plānam: Codex vai Claude Code ir instalēts un pieteikts tajā datorā.",
+      "Aparatūrā darbojošam modelim pirms adreses pievienošanas palaidiet Ollama vai savu modeļa serveri un ielādējiet vajadzīgo modeli.",
+      "Aģents, kas jums pieder. Tikai datora īpašnieks var izvēlēties tā MI saviem aģentiem."
+    ]
+  },
+  "allow": {
+    "title": "Atļaujiet MI cilvēku paša datoros",
+    "text": [
+      "To vienreiz dara organizācijas īpašnieks vai administrators. Tas atļauj tikai iestatīšanu un nekas vairāk: ar to nekādu personas datoru vai modeli nav izvēlēts."
+    ],
+    "steps": [
+      "Atveriet <strong>Admin</strong> › <strong>MI modeļi</strong>.",
+      "Sadaļā <strong>MI cilvēku paša datoros</strong> ieslēdziet <strong>Ļaut cilvēkiem izmantot MI savos datoros</strong>. Tagad tur rakstīts <strong>Ieslēgts visiem</strong>.",
+      "Lai katra komanda to nemainītu savā labā, ieslēdziet arī <strong>Bloķēt MI cilvēku paša datoros visām komandām</strong>."
+    ],
+    "after": [
+      "Rinda zem tās, nosaukta pēc komandas, kurā strādājat, iestata to tikai šai komandai. Lai to iestatītu citai komandai, vispirms pārslēdzieties uz šo komandu. Komanda nevar ieslēgt to, ko organizācija izslēdza, un, kad organizācija bloķē iestatījumu, komandas rinda netiek rādīta.",
+      "Ja Nessie nevar pārbaudīt iestatījumu, slēdzis tiek paslēpts. Mēģiniet vēlreiz tajā pašā rindā."
+    ]
+  },
+  "plan": {
+    "title": "Izmantojiet Codex vai Claude Code",
+    "steps": [
+      "Datorā vienreiz pieteicieties Codex vai Claude Code: termināļī palaidiet <code>codex</code> vai <code>claude</code>.",
+      "Atveriet Nessie Computer, izvēlieties komandu un atveriet <strong>AI</strong>. Sadaļā <strong>Šajā datorā</strong> programma parāda kontu, ar kuru tā pieteikta, un tās slēdzis ir ieslēgts.",
+      "Nessie atveriet aģenta <strong>Iestatījumi</strong> › <strong>Modelis</strong>. Sadaļā <strong>Jūsu datori</strong> izvēlieties <strong>Codex šajā</strong> vai <strong>Claude Code šajā</strong> un datora nosaukumu.",
+      "Izlasiet piezīmi zem lauka — jūsu uzvednes un atbildes nonāk pie OpenAI vai Anthropic saskaņā ar jūsu plānu — un saglabājiet."
+    ],
+    "after": [
+      "Sīkāka informācija, arī par to, ko darīt, ja tas ir izrakstīts: <agents>Palaist to ar Codex vai Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computer cilne AI vienai komandai: Claude Code pieteikts ar ieslēgtu slēdzi, Codex nav instalēts, nav ChatGPT plānu un viens modeļa serveris, Studio GPU, tiešsaistē ar modeli, ko tas ziņo.",
+      "caption": "Cilne AI rāda, ko šis dators piedāvā izvēlētajai komandai: Claude Code un Codex ar saviem pieteikšanās datiem un modeļu serveri, ko pievienojāt."
+    }
+  },
+  "server": {
+    "title": "Pievienojiet modeļa serveri",
+    "text": [
+      "Ollama savā parastajā portā pašā datorā tiek atrasta pati. Jebkuru citu serveri — vai Ollama citur — pievienojat vienreiz, pēc tā adreses."
+    ],
+    "steps": [
+      "Datorā atveriet Nessie Computer, izvēlieties komandu un atveriet <strong>AI</strong>.",
+      "Sadaļā <strong>Modeļu serveri</strong> nospiediet <strong>Pievienot modeļu serveri</strong>.",
+      "<strong>Nosaukums</strong>: jebkurš nosaukums, ko atpazīsiet, piemēram, “Studio GPU”. Tas ir nosaukums aģenta modeļu sarakstā.",
+      "<strong>Servera adrese</strong>: tā API adrese, parasti beidzas ar <code>/v1</code>. Serveris šajā datorā portā 8080 ir <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Kur tas darbojas</strong>: <strong>Šajā datorā</strong> vai <strong>Manā lokālajā tīklā</strong>, ja tas ir citā mašīnā.",
+      "<strong>API atslēga (neobligāta)</strong>: tikai tad, ja jūsu serveris to prasa.",
+      "Nospiediet <strong>Saglabāt serveri</strong>. Kad serveris atbild, tas rāda <strong>Tiešsaistē</strong> ar modeļiem, ko tas ziņo."
+    ],
+    "after": [
+      "<strong>Pārbaudīt savienojumus</strong> pārbauda katru serveri vēlreiz. <strong>Pārvaldīt</strong> serverī maina tā nosaukumu, adresi vai atslēgu vai to noņem.",
+      "Nessie izmanto modeļus, ko serveris apgalvo, ka tam ir, ar konteksta izmēru un attēlu atbalstu, ko tas ziņo. Adresei jābūt īstam modeļa serverim jūsu aparatūrā, nevis pārsūtītājam uz mākoņa pakalpojumu; Nessie nevar to atšķirt.",
+      "Ja <strong>Check connections</strong> joprojām rāda <strong>Offline</strong>, atveriet modeļa serveri un pārbaudiet, vai tā adrese un ports sakrīt. Serverim citā datorā pārbaudiet adresi no mašīnas, kurā darbojas Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Nessie Computer cilne AI ar atvērtu modeļa servera veidlapu: Nosaukums, Servera adrese, Kur tas darbojas iestatīts uz Šajā datorā un neobligāta API atslēga.",
+      "caption": "Pievienojiet modeļa serveri vienreiz katrai komandai šajā datorā. Aģenta modeļu saraksts tad rāda katru modeli, ko tas ziņo."
+    }
+  },
+  "network": {
+    "title": "Serveris citā mašīnā",
+    "text": [
+      "Izvēlieties <strong>Manā lokālajā tīklā</strong>, kad modelis darbojas citā mašīnā, piemēram, GPU kastē birojā. Tas nepieciešams tikai datoram ar Nessie Computer; serveru mašīnai nekas no Nessie nav vajadzīgs, bet tai jāklausās adresē, ko tas dators var sasniegt, nevis tikai savā loopback."
+    ],
+    "items": [
+      "Pieņemts: loopback, privātas adreses (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) un privātas IPv6 adreses (<code>fc00::/7</code>) vai vārds, kas atrisinās tikai uz tām.",
+      "Noraidīts: publiskas adreses, lokālās saites adreses un VPN diapazoni ārpus šiem, piemēram, Tailscale <code>100.x.x.x</code>. Vārds, kas atrisinās uz privātu un publisku adrešu jaukumu, arī tiek noraidīts.",
+      "Datoram ar Nessie Computer jābūt ieslēgtam un savienotam, lai aģents varētu izmantot serveri."
+    ]
+  },
+  "choose": {
+    "title": "Izvēlieties to aģentam",
+    "steps": [
+      "Atveriet aģenta cilni <strong>Iestatījumi</strong> un dodieties uz <strong>Modelis</strong>.",
+      "Atveriet modeļa lauku. Sadaļā <strong>Jūsu datori</strong> izvēlieties modeli; modelis no pievienota servera nosaukts pēc servera, piemēram, “Studio GPU · qwen3:8b”. Rakstot laukā, meklē pēc jebkura no abiem nosaukumiem.",
+      "Saglabājiet. Aģenta lapā tad ir teikts, kur tas darbojas."
+    ],
+    "after": [
+      "Datorā nav apstiprinājuma: izvēle un saglabāšana ir apstiprinājums, un to var izdarīt tikai datora īpašnieks."
+    ]
+  },
+  "check": {
+    "title": "Pārbaudiet, vai tas darbojas",
+    "steps": [
+      "Sarunā pajautājiet aģentam kaut ko īsu.",
+      "Pārbaudiet, vai tas atbild un vai sarunas galvene vai tā lapa nosauc datoru, kurā tas darbojas.",
+      "Ja tas neatbild, izlasiet ziņu zem tā modeļa lauka, datora <strong>AI, kas darbojas šajā datorā</strong> sadaļā <strong>Admin</strong> › <strong>Datori</strong> un <strong>AI inference nodrošinātājs</strong> savos iestatījumos. Vārdi ir izskaidroti zemāk."
+    ],
+    "after": [
+      "Dators, kas rāda <strong>Tiešsaistē</strong>, nenozīmē, ka tā modeļi ir pieejami: savienojums un modeļu serveri ziņo atsevišķi. Kamēr Nessie Computer darbojas, tas pats mēģina atkal pieslēgties, tāpēc atveriet to, nevis atvienojiet datoru vai pievienojiet to no jauna."
+    ]
+  },
+  "share": {
+    "title": "Ļaujiet komandai to izmantot",
+    "text": [
+      "Komandas aģents, kas darbojas jūsu datorā, atbild jūsu komandas biedriem tikai tik ilgi, kamēr koplietojat šo datoru ar visiem komandā: <strong>Visi jūsu komandā</strong> datoru sarakstā izvēlnē <strong>Piekļuve</strong> vai cilnē <strong>Cilvēki</strong>. Jūsu komandas biedri tad redz “Darbojas uz” datora, kas kopīgots ar jūsu komandu. Izslēdzot koplietošanu, viņu nākamā ziņa gaida jūs.",
+      "Visi dala datora jaudu. Modeļa serveris vienlaikus atbild uz vienu pieprasījumu, ja vien tā īpašnieks to nepalielina. Codex vai Claude Code datorā atbild uz četriem vienlaikus, bet ChatGPT plāns — uz diviem. Pieprasījumi virs šā skaita gaida savu kārtu; neviens nevar tikt pirmais."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "Tiešsaistē",
+        "meaning": "Modeļa serveris atbildēja un ziņoja par saviem modeļiem."
+      },
+      {
+        "term": "Bezsaistē",
+        "meaning": "Nessie Computer vai modeļa serveris neatbild. Īss savienojuma pārtraukums atjaunojas automātiski, kad dators un modeļa serveris atkal ir sasniedzami; jums nav jāpievienojas vai jāizvēlas modelis no jauna. Ja tas paliek bezsaistē, atveriet Nessie Computer tajā datorā un pārbaudiet, vai serveris darbojas."
+      },
+      {
+        "term": "Nav ziņoti modeļi",
+        "meaning": "Serveris atbildēja, bet neuzskaitīja modeļus. Ielādējiet tajā modeli un pēc tam nospiediet <strong>Pārbaudīt savienojumus</strong>."
+      },
+      {
+        "term": "Lokālais modelis aizņemts — jaunās ziņas gaida savu kārtu",
+        "meaning": "Kāda cita pieprasījums darbojas tajā datorā. Jūsu nākamais."
+      },
+      {
+        "term": "Lokālais modelis nav kopīgots ar jūsu komandu",
+        "meaning": "Aģents darbojas kāda komandas biedra datorā, ko viņš nav kopīgojis ar komandu. Tikai viņš var to kopīgot."
+      },
+      {
+        "term": "Izvēlieties vēlreiz",
+        "meaning": "Modelis mainījās vai pameta serveri. Izvēlieties to vēlreiz aģenta modeļa laukā un saglabājiet."
+      },
+      {
+        "term": "Izrakstīts, Izslēgts datorā, Nav datorā",
+        "meaning": "Codex un Claude Code gadījumā: pieteicieties vēlreiz, ieslēdziet programmu atpakaļ Nessie Computer cilnē <strong>AI</strong> vai instalējiet programmu. Skatiet <agents>Palaist to ar Codex vai Claude Code</agents>."
+      },
+      {
+        "term": "Pauzēts",
+        "meaning": "Kāds nospieda <strong>Pauzēt lokālos modeļus</strong>, vai datora īpašnieks to pauzēja. Atsāciet to tur."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Aģents jūsu datorā nekad neatkrīt uz mākoņa modeli. Ja dators ir izslēgts, aģents jums pasaka, kāpēc, un gaida.",
+      "Codex un Claude Code nav lokālie modeļi. Tie darbojas OpenAI un Anthropic mākonī saskaņā ar jūsu plānu.",
+      "Dators, kas pievienots divām organizācijām, saglabā atsevišķus modeļu serverus un tiesības katrai.",
+      "Katrai komandai datorā var saglabāt līdz 32 modeļu serveriem.",
+      "Mainot servera adresi vai to noņemot, jāizvēlas aģenta modelis vēlreiz; tas nekad pats nepāriet uz citu serveri."
+    ]
+  },
+  "chatgpt": {
+    "title": "Pievienojiet ChatGPT plānu",
+    "text": [
+      "Ja jūsu instalētais Nessie Computer piedāvā <strong>Add a ChatGPT plan</strong>, varat pievienot sev piederošu ChatGPT kontu saviem aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Mitinātais Nessie ieplāno darbu un saņem atbildes."
+    ],
+    "steps": [
+      "Atveriet Nessie Computer, izvēlieties komandu un atveriet cilni <strong>AI</strong>.",
+      "Izvēlieties <strong>Pievienot ChatGPT plānu</strong>. Dodiet savienojumam nosaukumu, ko atpazīsit, piemēram, „ChatGPT OR Main” vai „Darba konts”.",
+      "Izvēlieties <strong>Sign in with ChatGPT</strong> un izpildiet apstiprinājumu, ko parāda jūsu instalētā versija.",
+      "Jūsu pārlūkprogramma atver OpenAI pieteikšanos. Izvēlieties kontu ar plānu, ko vēlaties izmantot, un pabeidziet pieteikšanos.",
+      "Atgriezieties Nessie Computer. Kad plāns rāda <strong>Pieteicies</strong>, atveriet Nessie <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong> › <strong>AI plāni</strong>.",
+      "Atrodiet savu nosaukto ChatGPT savienojumu un izvēlieties tā <strong>Modelis</strong>. Saraksts nāk no datorā pieteiktā konta; piemēram, Sol, Terra vai Luna parādās tikai tad, ja konts tos piedāvā."
+    ],
+    "after": [
+      "Ja pārlūkprogramma neatveras, izlasiet dialoga sarkano ziņojumu. <strong>Pārbaudīt vēlreiz</strong> saglabā ievadīto nosaukumu un atkārto pārbaudi. Datora atjauninājumam, servera savienojumam un konta problēmai ir atšķirīgi ziņojumi.",
+      "Savienojums darbojas arī ar mitināto Nessie: mitinātais Nessie nepieslēdzas OpenAI un nesaņem jūsu ChatGPT akreditācijas datus. Jūsu datoram jāpaliek ieslēgtam un savienotam.",
+      "Katram savienojumam ir sava pieteikšanās. Izrakstīšanās noņem šā savienojuma akreditācijas datus no šā datora. Fona darbs paliek izslēgts, līdz to skaidri atļaujat.",
+      "Modeļa izvēle attiecas uz jūsu privātajiem aģentiem, kas jau izmanto šo savienojumu, tostarp uz jūsu Personal Assistant un Designer izvēlēm. Ja uzdevums izmanto savienojumu, pagaidiet, kamēr tas beigsies, un izvēlieties vēlreiz. Savienojums bez modeļa izvēles saglabā esošās izvēles katram aģentam.",
+      "To pašu modeļa vadību atradīsiet sadaļā <strong>Admin</strong> › <strong>Datori</strong>: atveriet datoru un tā ChatGPT plānus. Jūsu konta akreditācijas dati un OpenAI pieprasījumi paliek Nessie Computer, kad Nessie maināt modeli."
+    ]
+  },
+  "dictation": {
+    "title": "Lokāla diktēšana angļu valodā",
+    "text": [
+      "Dabiskajā Nessie lietotnē atveriet <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Ja jūsu ierīcē pieejama <strong>Local English dictation</strong>, lejupielādējiet tās modeli un pirmajā ierakstā atļaujiet piekļuvi mikrofonam. Sarunā izmantojiet mikrofonu diktēšanai un pirms nosūtīšanas pārskatiet tekstu.",
+      "Mac un Windows būvējumos ar <strong>Nessie Dictation</strong> avatāra izvēlnē izvēlieties to, lai atvērtu diktēšanas logu. Mac datorā varat meklēt arī sadaļā <strong>Nessie</strong> › <strong>Tools</strong> vienumu <strong>Dictation</strong>. Vietējās diktēšanas iestatīšanai no pārlūkprogrammas izmantojiet vietējo lietotni.",
+      "Atpazīšana notiek jūsu ierīcē. Lejupielāde turpinās, kamēr lietotne ir atvērta, un atsākas, kad to atverat no jauna. Pirms modeļa pieejamības lietotne pārbauda failus."
+    ]
+  },
+  "article": {
+    "caption": "Angļu valodas ieraksts kļūst par rediģējamu melnrakstu.",
+    "limits": "Lietotnē pārbaudiet lejupielādes lielumu un ierīces prasības. Nosūtītais saturs ievēro sarunas parastos piekļuves noteikumus.",
+    "guide": "Iestatīt lokālo diktēšanu",
+    "cta": "Lejupielādēt Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Diktējiet tālruņa teksta laukā",
+    "text": [
+      "Ja instalētā Nessie lietotne sadaļā Dictation piedāvā <strong>Keyboard setup</strong>, vispirms lejupielādējiet modeli un atļaujiet Nessie piekļuvi mikrofonam. Atveriet <strong>Keyboard setup</strong>, lai iespējotu tastatūru.",
+      "Android ierīcē tālruņa tastatūras iestatījumos iespējojiet <strong>Nessie Dictation</strong> un atlasiet to teksta laukā. Pieskarieties <strong>Dictate</strong>, runājiet un pēc tam pieskarieties <strong>Stop and insert</strong>. Ja redzat <strong>Allow microphone</strong> vai <strong>Set up dictation</strong>, atveriet to, lai pabeigtu iestatīšanu Nessie.",
+      "iPhone tālrunī pievienojiet <strong>Nessie Dictation</strong> sadaļā <strong>Settings</strong> › <strong>General</strong> › <strong>Keyboard</strong> › <strong>Keyboards</strong> un diktēšanai ieslēdziet <strong>Allow Full Access</strong>. Parastā teksta laukā atlasiet to ar globusa taustiņu. Izvēlieties <strong>Dictate in Nessie</strong>, ierakstiet Nessie un divu minūšu laikā atgriezieties, lai ievietošanai pieskartos stenogrammai."
+    ]
+  },
+  "dictationAppearance": "Windows un Mac datoros izvēlieties motīvu sadaļā Jūsu iestatījumi → Izskats → Krāsas. Diktēšanas logs un ierakstīšanas josla atjauninās arī tad, ja tie ir atvērti. Arī iOS vai Android lietotnē Nessie atvērtā diktēšana izmanto to pašu motīvu.",
+  "dictationLibrary": {
+    "title": "Piezīmes, vārdnīca un modeļi",
+    "items": [
+      "Mac vai Windows datorā atveriet <strong>Notes</strong> › <strong>New note</strong>, lai pārrakstītu mikrofona dzirdēto. Izvēlieties <strong>Stop and save</strong>, pēc tam pārdēvējiet vai kopējiet piezīmi. Piezīmes paliek šajā datorā.",
+      "Atveriet <strong>Dictionary</strong> un izvēlieties <strong>Add word</strong>. Ievadiet vēlamo rakstību un, ja nepieciešams, rakstības variantus, ko diktēšana parasti rada. Šajā ierīcē diktēšana un Notes izmanto šos aizstājumus.",
+      "Sadaļā <strong>Settings</strong> › <strong>Models</strong> izvēlieties <strong>Your languages</strong> un salīdziniet modeļu vērtējumus. Domuzīme nozīmē, ka mērījuma nav. Saderīgam modelim izvēlieties <strong>Download</strong> un pēc tam <strong>Use</strong>. Tālruņi izmanto angļu modeli."
+    ],
+    "text": [
+      "Atveriet diktēšanas logu Mac vai Windows datorā. Izmantojiet šos rīkus, kad tie parādās sānjoslā vai sadaļā <strong>Settings</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Izmantojiet diktēšanu citās datora lietotnēs",
+    "steps": [
+      "Pirmajā lietošanas reizē izvēlieties <strong>Enable in any app</strong> globālajai saīsnei vai <strong>Only in Nessie</strong>. Vēlāk to mainiet diktēšanas logā sadaļā <strong>Settings</strong> › <strong>General</strong> › <strong>Use dictation in any app</strong>.",
+      "Mac datorā izvēlieties <strong>Open Accessibility settings</strong> un atļaujiet Nessie rakstīt citās lietotnēs. Ja ieraksts neizdodas, sistēmas iestatījumos pārbaudiet piekļuvi mikrofonam.",
+      "Novietojiet kursoru lietotnē, kurā vēlaties rakstīt, un izmantojiet diktēšanas iestatījumos parādīto saīsni. Lai iestatītu tikai modifikatora saīsni, izvēlieties <strong>Change</strong>, operētājsistēmā Windows nospiediet Alt+Shift vai Mac datorā Option+Shift un pēc tam atlaidiet abus taustiņus."
+    ],
+    "after": [
+      "Izmantojiet <strong>History</strong>, lai atrastu un kopētu stenogrammu. Lai mainītu glabāšanas ilgumu, atveriet <strong>Settings</strong>. Atbalstītās Apple versijās vēstures ekrāns rāda, vai teksts tiek sinhronizēts, izmantojot iCloud. Arī dzēšana tiek sinhronizēta. Audio paliek ierīcē.",
+      "Mac un Windows datorā saderīgas vietējās lietotnes var izmantot diktēšanas pakalpojumu. Sadaļā <strong>Voice and audio</strong> › <strong>Other apps</strong> izslēdziet piekļuvi vai izveidojiet jaunu atslēgu."
+    ],
+    "text": [
+      "Kad Mac vai Windows datorā redzat <strong>Enable in any app</strong>, varat iestatīt diktēšanu lietotnē pie kursora."
+    ]
+  }
+}

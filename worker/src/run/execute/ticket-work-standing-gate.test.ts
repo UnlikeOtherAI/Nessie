@@ -142,6 +142,7 @@ test('a standing run is offered no web, browser or delegate tool, and no connect
 
 test('a record that ever held a coding session is stamped with host output at setup, and is standing', async () => {
   const prisma = {
+    executorBinding: { count: async () => 0, findMany: async () => [] },
     agentTicketWork: {
       findFirst: async () => ({ projectId: 'project', sessionIds: ['session-1'], status: 'parked', taskId: TASK }),
       // Parked work holds no machine: the binder has nothing to bind.
@@ -153,6 +154,6 @@ test('a record that ever held a coding session is stamped with host output at se
   const payload = { actorContext: actor(), messageId: 'kickoff' } as unknown as RunExecuteJobPayload
   const facts = await prepareTicketWorkRun(prisma as never, { context: run, payload })
   assert.equal(facts?.heldSessions, true)
-  assert.deepEqual(run.ticketWorkScope, { standing: true, taskId: TASK })
+  assert.deepEqual(run.ticketWorkScope, { standing: true, taskId: TASK, privateAuthority: false })
   assert.deepEqual(run.consumedSources.hostOutputScopes(), [{ scopeId: CHANNEL, scopeType: 'channel' }])
 })

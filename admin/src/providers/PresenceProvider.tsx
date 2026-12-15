@@ -14,11 +14,13 @@ import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 
 // What an avatar needs to badge a user: their live dot state plus the emoji /
-// label of their active custom status (if any).
+// label of their active custom status (if any), and since when the state
+// holds ("Online since 9:12") when the server has recorded it.
 export type PresenceView = {
   state: PresenceState
   statusEmoji: string | null
   statusLabel: string | null
+  since: string | null
 }
 
 export type SelfPresence = {
@@ -35,7 +37,7 @@ type PresenceContextValue = {
 
 const PresenceContext = createContext<PresenceContextValue | null>(null)
 
-const OFFLINE_VIEW: PresenceView = { state: 'offline', statusEmoji: null, statusLabel: null }
+const OFFLINE_VIEW: PresenceView = { state: 'offline', statusEmoji: null, statusLabel: null, since: null }
 const IDLE_AFTER_MS = 5 * 60_000
 const HEARTBEAT_MS = 25_000
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
@@ -96,7 +98,7 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
     if (!enabled) return undefined
     const id = window.setInterval(() => {
       void apiClient
-        .post('/api/presence/heartbeat', { active: localStateRef.current === 'online' })
+        .post('/api/v1/identity/presence/heartbeat', { active: localStateRef.current === 'online' })
         .catch(() => undefined)
     }, HEARTBEAT_MS)
     return () => window.clearInterval(id)
@@ -106,7 +108,7 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!enabled) return
     void apiClient
-      .post('/api/presence/heartbeat', { active: localState === 'online' })
+      .post('/api/v1/identity/presence/heartbeat', { active: localState === 'online' })
       .catch(() => undefined)
   }, [localState, enabled, apiClient])
 
@@ -151,11 +153,14 @@ export const PresenceProvider = ({ children }: { children: ReactNode }) => {
           state: selfState,
           statusEmoji: selfServerEntry?.statusEmoji ?? null,
           statusLabel: selfServerEntry?.statusLabel ?? null,
+          // The local state runs ahead of the poll; a since the server
+          // recorded for another state would date the wrong one.
+          since: selfServerEntry?.state === selfState ? selfServerEntry.since : null,
         }
       }
       const entry = presenceMap.get(userId)
       return entry
-        ? { state: entry.state, statusEmoji: entry.statusEmoji, statusLabel: entry.statusLabel }
+        ? { state: entry.state, statusEmoji: entry.statusEmoji, statusLabel: entry.statusLabel, since: entry.since }
         : OFFLINE_VIEW
     },
     [presenceMap, selfState, selfServerEntry, selfUserId],

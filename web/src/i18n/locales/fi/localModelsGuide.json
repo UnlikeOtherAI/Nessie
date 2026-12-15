@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": [
+      "Agentin vastaukset kirjoittaa malli. Yleensä se on malli, jonka organisaatiosi tarjoaa Nessien kautta ja joka maksetaan tiimin krediiteillä. Nessie Computer antaa agentin käyttää tekoälyä myös omalta tietokoneeltasi: tekoälytilauksella, jonka maksat jo, tai omalla laitteistollasi ajettavalla mallilla.",
+      "Agentti pysyy joka tapauksessa Nessiessä: sen ohjeet, työkalut, käyttöoikeudet ja keskustelut eivät siirry. Vain kunkin vastauksen kirjoittaminen tapahtuu muualla."
+    ]
+  },
+  "kinds": {
+    "title": "Missä malli kulkee",
+    "text": [
+      "Valitse yhteys sen mukaan, missä haluat mallin käsittelevän pyyntösi."
+    ],
+    "terms": [
+      {
+        "term": "Oma tekoälytilauksesi: Codex tai Claude Code",
+        "meaning": "Asenna Codex tai Claude Code tietokoneellesi ja kirjaudu sisään. Nessie Computer luovuttaa pyynnöt kyseiselle ohjelmalle, joka lähettää ne OpenAI:lle tai Anthropicille käsiteltäväksi suunnitelmasi mukaisesti."
+      },
+      {
+        "term": "Itse ylläpitämäsi malli: Ollama tai muu mallipalvelin",
+        "meaning": "Suorita Ollama tai OpenAI-yhteensopiva mallipalvelin, kuten llama.cpp, LM Studio, vLLM tai Strata laitteistollasi. Nessie Computer lähettää pyynnöt suoraan kyseiselle palvelimelle, samalle koneelle tai paikalliseen verkkoosi."
+      }
+    ],
+    "after": [
+      "Molemmissa tapauksissa Nessie rakentaa silti pyynnön, joten agentin konteksti — keskustelu ja se, mitä se luki työtä varten — kulkee sille tietokoneelle, ja tilauksen kautta edelleen OpenAI:lle tai Anthropicille."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Ylläpito</strong> › <strong>Tekoälymallit</strong> › <strong>Tekoäly ihmisten omilla tietokoneilla</strong>: saako ihmiset käyttää tekoälyä omilla tietokoneillaan ylipäätään. Vain organisaation omistajat ja ylläpitäjät.",
+      "Avaa Macissa ja Windowsissa Nessie Computer, valitse tiimi yläreunasta ja avaa sitten <strong>AI</strong>-välilehti. Etsi Claude Code ja Codex kohdasta <strong>Tässä tietokoneessa</strong> ja palvelimet kohdasta <strong>Mallipalvelimet</strong>.",
+      "Agentin <strong>Asetukset</strong>-välilehti › <strong>Malli</strong>, kohdassa <strong>Sinun tietokoneesi</strong>: missä valitset sen.",
+      "<strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälypalveluntarjoaja</strong>: kunkin tietokoneen paikalliset mallit, sekä <strong>Keskeytä paikalliset mallit</strong> ja <strong>Katkaise paikallisten mallien yhteys</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Nessie Computer asennettu tietokoneelle ja lisätty tiimiin, jossa työskentelet. Katso <setup>Nessie Computerin asentaminen</setup>.",
+      "Tilausta varten: Codex tai Claude Code asennettuna ja kirjauduttuna sisään sillä tietokoneella.",
+      "Käynnistä Ollama tai mallipalvelin ja lataa haluamasi malli ennen kuin lisäät sen osoitteen.",
+      "Agentti, joka on sinun. Vain tietokoneen omistaja voi valita sen tekoälyn omille agenteilleen."
+    ]
+  },
+  "allow": {
+    "title": "Salli tekoäly ihmisten omilla tietokoneilla",
+    "text": [
+      "Organisaation omistaja tai ylläpitäjä tekee tämän kerran. Se sallii asetuksen ja ei mitään muuta: sillä ei valita kenenkään tietokonetta tai mallia."
+    ],
+    "steps": [
+      "Avaa <strong>Ylläpito</strong> › <strong>Tekoälymallit</strong>.",
+      "Kohdassa <strong>Tekoäly ihmisten omilla tietokoneilla</strong> kytke <strong>Anna ihmisten käyttää tekoälyä omilla tietokoneillaan</strong> päälle. Se lukee nyt <strong>Päällä kaikille</strong>.",
+      "Estääksesi jokaista tiimiä muuttamasta sitä itselleen, kytke myös <strong>Lukitse tekoäly ihmisten omilla tietokoneilla kaikille tiimeille</strong> päälle."
+    ],
+    "after": [
+      "Sen alla oleva rivi, joka on nimetty tiimin mukaan, jossa työskentelet, asettaa sen vain sille tiimille. Jos haluat asettaa sen toiselle tiimille, vaihda ensin siihen tiimiin. Tiimi ei voi kytkeä päälle sitä, minkä organisaatio kytki pois, eikä tiimin riviä näytetä, kun organisaatio lukitsee asetuksen.",
+      "Jos Nessie ei pysty tarkistamaan asetusta, kytkin piilotetaan. Yritä uudelleen samalla rivillä."
+    ]
+  },
+  "plan": {
+    "title": "Käytä Codexia tai Claude Codea",
+    "steps": [
+      "Kirjaudu tietokoneella kerran sisään Codexiin tai Claude Codeen: aja <code>codex</code> tai <code>claude</code> päätteessä.",
+      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>. Kohdassa <strong>Tällä tietokoneella</strong> ohjelma näyttää tilin, johon se on kirjautunut, ja sen kytkin on päällä.",
+      "Avaa Nessiessä agentin <strong>Asetukset</strong> › <strong>Malli</strong>. Kohdassa <strong>Sinun tietokoneesi</strong> valitse <strong>Codex koneella</strong> tai <strong>Claude Code koneella</strong> ja tietokoneen nimi.",
+      "Lue kentän alla oleva huomautus — kehotteesi ja vastauksesi menevät OpenAI:lle tai Anthropicille tilauksesi mukaisesti — ja tallenna."
+    ],
+    "after": [
+      "Lisätietoja, myös siitä, mitä tehdä, kun kirjautuminen on päättynyt: <agents>Aja se Codexilla tai Claude Codella</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computerin Tekoäly-välilehti yhdelle tiimille: Claude Code kirjautuneena sisään ja kytkin päällä, Codex ei ole asennettu, ei ChatGPT-tilauksia, ja yksi mallipalvelin, Studio GPU, verkossa raportoimallaan mallilla.",
+      "caption": "Tekoäly-välilehti näyttää, mitä tämä tietokone tarjoaa valitulle tiimille: Claude Coden ja Codexin omilla kirjautumisillaan sekä lisäämäsi mallipalvelimet."
+    }
+  },
+  "server": {
+    "title": "Lisää mallipalvelin",
+    "text": [
+      "Tietokoneella oleva Ollama tavallisella portillaan löytyy itsestään. Muun palvelimen — tai Ollaman muualla — lisäät kerran sen osoitteella."
+    ],
+    "steps": [
+      "Avaa tietokoneella Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>.",
+      "Kohdassa <strong>Mallipalvelimet</strong> paina <strong>Lisää mallipalvelin</strong>.",
+      "<strong>Nimi</strong>: mikä tahansa nimi, jonka tunnistat, kuten ”Studio GPU”. Se on nimi agentin malliluettelossa.",
+      "<strong>Palvelimen osoite</strong>: sen API:n osoite, yleensä päättyen <code>/v1</code>. Tämän koneen palvelin portissa 8080 on <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Missä se toimii</strong>: <strong>Tällä tietokoneella</strong>, tai <strong>Lähiverkossani</strong> toiselle koneelle.",
+      "<strong>API-avain (valinnainen)</strong>: vain, jos palvelimesi sitä vaatii.",
+      "Paina <strong>Tallenna palvelin</strong>. Kun palvelin vastaa, se näyttää <strong>Verkossa</strong> ja raportoimansa mallit."
+    ],
+    "after": [
+      "<strong>Tarkista yhteydet</strong> kysyy jokaiselta palvelimelta uudelleen. <strong>Hallitse</strong> palvelimen kohdalla muuttaa sen nimeä, osoitetta tai avainta tai poistaa sen.",
+      "Nessie käyttää palvelimen ilmoittamia malleja sen ilmoittamalla konteksti- ja kuvatuella. Osoitteen pitää olla todellinen mallipalvelin omalla laitteistollasi, ei välitys pilvipalveluun; Nessie ei pysty erottamaan näitä toisistaan.",
+      "Jos <strong>Tarkista yhteydet</strong> näkyy edelleen <strong>Offline</strong>, avaa mallipalvelin ja varmista, että sen osoite ja portti täsmäävät. Jos kyseessä on toisessa tietokoneessa oleva palvelin, tarkista osoite Nessie Computeria käyttävästä koneesta."
+    ],
+    "figure": {
+      "alt": "Nessie Computerin Tekoäly-välilehti, jolla Mallipalvelin-lomake on auki: Nimi, Palvelimen osoite, Missä se toimii asetettuna Tällä tietokoneella ja valinnainen API-avain.",
+      "caption": "Lisää mallipalvelin kerran tiimiä kohden sillä tietokoneella. Agentin malliluettelo näyttää sitten jokaisen raportoimansa mallin."
+    }
+  },
+  "network": {
+    "title": "Palvelin toisella koneella",
+    "text": [
+      "Valitse <strong>Lähiverkossani</strong>, kun malli toimii toisella koneella, esimerkiksi toimiston GPU-koneella. Vain Nessie Computerin tietokoneen tarvitsee tätä; palvelinkone ei tarvitse mitään Nessieltä, mutta sen on kuunneltava osoitetta, jonka tuo tietokone tavoittaa, ei vain omaa loopback-osoitettaan."
+    ],
+    "items": [
+      "Hyväksytään: loopback, yksityiset osoitteet (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) ja yksityiset IPv6-osoitteet (<code>fc00::/7</code>), tai nimi, joka ratkeaa vain niihin.",
+      "Hylätään: julkiset osoitteet, linkkipaikalliset osoitteet ja VPN-alueet niiden ulkopuolella, kuten Tailscalen <code>100.x.x.x</code>. Nimi, joka ratkeaa sekoitukseen yksityisiä ja julkisia osoitteita, hylätään myös.",
+      "Nessie Computerin tietokoneen on oltava päällä ja yhdistettynä, jotta agentti voi käyttää palvelinta."
+    ]
+  },
+  "choose": {
+    "title": "Valitse se agentille",
+    "steps": [
+      "Avaa agentin <strong>Asetukset</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
+      "Avaa mallikenttä. Kohdassa <strong>Sinun tietokoneesi</strong> valitse malli; lisäämäsi palvelimen malli on nimetty palvelimen mukaan, kuten ”Studio GPU · qwen3:8b”. Kentän kirjoittaminen hakee kummankin nimen perusteella.",
+      "Tallenna. Agentin sivu kertoo sitten, missä se toimii."
+    ],
+    "after": [
+      "Tietokoneella ei ole hyväksyntää: valitseminen ja tallentaminen on hyväksyntä, ja vain tietokoneen omistaja voi tehdä sen."
+    ]
+  },
+  "check": {
+    "title": "Tarkista, että se toimii",
+    "steps": [
+      "Kysy agentilta jotakin lyhyttä sen keskustelussa.",
+      "Tarkista, että se vastaa ja että keskustelun otsikko tai sen sivu nimeää tietokoneen, jolla se toimii.",
+      "Jos se ei vastaa, lue mallikentän alla oleva viesti, tietokoneen <strong>Tekoäly, joka toimii tällä tietokoneella</strong> kohdassa <strong>Ylläpito</strong> › <strong>Koneet</strong>, ja <strong>Tekoälypalveluntarjoaja</strong> asetuksissasi. Sanat selitetään alla."
+    ],
+    "after": [
+      "Tietokone, joka näyttää <strong>Verkossa</strong>, ei tarkoita, että sen mallit ovat käytettävissä: yhteys ja mallipalvelimet raportoivat erikseen. Kun Nessie Computer on käynnissä, se yrittää yhdistää uudelleen itsestään, joten avaa se sen sijaan, että katkaisisit tietokoneen yhteyden tai lisäisit sen uudelleen."
+    ]
+  },
+  "share": {
+    "title": "Anna tiimisi käyttää sitä",
+    "text": [
+      "Tiimiagentti, joka toimii tietokoneellasi, vastaa tiimiläisillesi vain, kun jaat sen koko tiimin kanssa: <strong>Kaikki tiimissäsi</strong>, tietokoneen <strong>Käyttöoikeudet</strong>-valikosta Koneet-listassa tai sen <strong>Ihmiset</strong>-välilehdeltä. Tiimiläisesi näkevät silloin tietokoneen kohdassa ”Toimii koneella”, joka on jaettu tiimisi kanssa. Kun peruutat jakamisen, heidän seuraava viestinsä odottaa sinua.",
+      "Kaikki jakavat tietokoneen kapasiteetin. Mallipalvelin vastaa yhteen pyyntöön kerrallaan, ellei sen omistaja nosta rajaa. Claude Code tai Codex tietokoneella vastaa neljään kerrallaan ja ChatGPT-tilaus kahteen. Tätä enemmät pyynnöt odottavat vuoroaan; kukaan ei mene ensin."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Verkossa",
+        "meaning": "Mallipalvelin vastasi ja raportoi mallinsa."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer tai mallipalvelin ei vastaa. Lyhyt yhteyskatkos palautuu automaattisesti, kun tietokone ja mallipalvelin ovat taas tavoitettavissa; sinun ei tarvitse yhdistää uudelleen tai valita mallia uudelleen. Jos palvelin pysyy poissa, avaa Nessie Computer sillä tietokoneella ja tarkista, että palvelin on käynnissä."
+      },
+      {
+        "term": "Malleja ei raportoitu",
+        "meaning": "Palvelin vastasi, mutta ei listannut malleja. Lataa siihen malli ja paina sitten <strong>Tarkista yhteydet</strong>."
+      },
+      {
+        "term": "Paikallinen malli varattu — uudet viestit odottavat vuoroaan",
+        "meaning": "Jonkun muun pyyntö on käynnissä sillä tietokoneella. Sinun pyyntösi on seuraava."
+      },
+      {
+        "term": "Paikallista mallia ei jaeta tiimisi kanssa",
+        "meaning": "Agentti toimii tiimiläisen tietokoneella, jota hän ei ole jakanut tiimin kanssa. Vain hän voi jakaa sen."
+      },
+      {
+        "term": "Valitse uudelleen",
+        "meaning": "Malli muuttui tai poistui palvelimelta. Valitse se uudelleen agentin mallikentässä ja tallenna."
+      },
+      {
+        "term": "Kirjautunut ulos, Kytketty pois, Ei käytössä",
+        "meaning": "Codexille ja Claude Codelle: kirjaudu uudelleen sisään, kytke ohjelma takaisin päälle Nessie Computerin <strong>Tekoäly</strong>-välilehdeltä tai asenna ohjelma. Katso <agents>Aja se Codexilla tai Claude Codella</agents>."
+      },
+      {
+        "term": "Keskeytetty",
+        "meaning": "Joku painoi <strong>Keskeytä paikalliset mallit</strong>, tai tietokoneen omistaja keskeytti sen. Jatka sitä siellä."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Agentti tietokoneellasi ei koskaan siirry pilvimalliin varajärjestelmäksi. Jos tietokone on sammutettu, agentti kertoo sinulle syyn ja odottaa.",
+      "Codex ja Claude Code eivät ole paikallisia malleja. Ne toimivat OpenAI:n ja Anthropicin pilvessä tilauksellasi.",
+      "Tietokone, joka on lisätty kahteen organisaatioon, säilyttää erilliset mallipalvelimet ja käyttöoikeudet kummallekin.",
+      "Tietokoneella jokaiselle tiimille voi tallentaa enintään 32 mallipalvelinta.",
+      "Palvelimen osoitteen muuttaminen tai sen poistaminen tarkoittaa, että agentin malli on valittava uudelleen; se ei siirry itsestään toiselle palvelimelle."
+    ]
+  },
+  "chatgpt": {
+    "title": "Yhdistä ChatGPT-tilaus",
+    "text": [
+      "Jos asennettu Nessie-tietokoneesi tarjoaa <strong>Lisää ChatGPT-suunnitelman</strong>, voit yhdistää omistamasi ChatGPT-tilin omille agenteillesi. Kirjautumis- ja OpenAI-pyynnöt pysyvät tietokoneellasi. Isännöity Nessie ajoittaa työn ja vastaanottaa vastaukset."
+    ],
+    "steps": [
+      "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>-välilehti.",
+      "Valitse <strong>Lisää ChatGPT-tilaus</strong>. Anna yhteydelle tunnistettava nimi, esimerkiksi ”ChatGPT OR Main” tai ”Työtili”.",
+      "Valitse <strong>Kirjaudu sisään ChatGPT:llä</strong> ja seuraa asennetun version näyttämiä vahvistuksia.",
+      "Selaimesi avaa OpenAI:n kirjautumisen. Valitse tili, jolla on haluamasi tilaus, ja viimeistele kirjautuminen.",
+      "Palaa Nessie Computeriin. Kun tilaus näyttää <strong>Kirjautunut sisään</strong>, avaa Nessien <strong>Asetuksesi</strong> › <strong>Yhdistetyt tilit</strong> › <strong>Tekoälytilaukset</strong>.",
+      "Etsi nimeämäsi ChatGPT-yhteys ja valitse sen <strong>Malli</strong>. Lista tulee tietokoneellesi kirjautuneelta tililtä; esimerkiksi Sol, Terra tai Luna näkyvät vain, jos tili tarjoaa ne."
+    ],
+    "after": [
+      "Jos selain ei avaudu, lue valintaikkunan punainen viesti. <strong>Tarkista uudelleen</strong> säilyttää kirjoittamasi nimen ja yrittää tarkistusta uudelleen. Tietokoneen päivityksellä, palvelinyhteydellä ja tiliongelmalla on kullakin omat viestinsä.",
+      "Yhteys toimii myös hostatun Nessien kanssa: hostattu Nessie ei kirjaudu OpenAI:hin eikä vastaanota ChatGPT-tunnuksiasi. Tietokoneesi on pysyttävä päällä ja yhdistettynä.",
+      "Jokaisella yhteydellä on oma kirjautumisensa. Uloskirjautuminen poistaa kyseisen yhteyden tunnukset tältä tietokoneelta. Taustatyöt pysyvät pois päältä, kunnes sallit ne erikseen.",
+      "Mallivalinta koskee yksityisiä agenttejasi, jotka jo käyttävät tätä yhteyttä, mukaan lukien omat Personal Assistant- ja Designer-valintasi. Jos tehtävä käyttää yhteyttä, odota, että se valmistuu, ja valitse uudelleen. Yhteys ilman mallivalintaa säilyttää agenttikohtaiset valinnat.",
+      "Pääset samaan mallin asetukseen kohdasta <strong>Ylläpito</strong> › <strong>Tietokoneet</strong>: avaa tietokone ja sen ChatGPT-tilaukset. Tilisi tunnukset ja OpenAI-pyynnöt pysyvät Nessie Computerissa, kun vaihdat mallin Nessiessä."
+    ]
+  },
+  "dictation": {
+    "title": "Paikallinen englanninkielinen sanelu",
+    "text": [
+      "Avaa alkuperäisessä Nessie-sovelluksessa <strong>Järjestelmänvalvoja</strong> › <strong>AI-mallit</strong> › <strong>Ääni ja ääni</strong>. Jos <strong>paikallinen englannin sanelu</strong> on saatavilla laitteessasi, lataa sen malli ja salli mikrofonin käyttö, kun tallennat ensimmäisen kerran. Käytä mikrofonia keskustelussa tekstin sanelemiseen ja tarkistamiseen ennen lähettämistä.",
+      "Mac- ja Windows-versioissa avatar-valikossa on <strong>Nessie Dictation</strong>. Valitse se avataksesi saneluikkunan. Macissa voit myös etsiä <strong>Nessie</strong> › <strong>Työkalut</strong> -kohdasta <strong>Sanelu</strong>. Käytä natiivisovellusta paikallisen sanelun määrittämiseen selaimesta.",
+      "Tunnistus toimii laitteellasi. Lataus jatkuu, kun sovellus on auki, ja jatkuu, kun avaat sen uudelleen. Sovellus tarkistaa tiedostot ennen mallin julkaisemista."
+    ]
+  },
+  "article": {
+    "caption": "Englanninkielisestä tallenteesta tulee muokattava luonnos.",
+    "limits": "Tarkista latauskoko ja laitevaatimukset sovelluksesta. Lähettämäsi tiedot noudattavat keskustelun tavallisia pääsysääntöjä.",
+    "guide": "Ota paikallinen sanelu käyttöön",
+    "cta": "Lataa Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Sanele puhelimesi tekstikenttään",
+    "text": [
+      "Jos asennettu Nessie-sovellus tarjoaa <strong>Näppäimistön asetukset</strong> sanelussa, lataa malli ja salli ensin Nessien mikrofonin käyttö. Ota näppäimistö käyttöön avaamalla <strong>Näppäimistön asetukset</strong>.",
+      "Androidissa ota <strong>Nessie Dictation</strong> käyttöön puhelimen näppäimistöasetuksista ja valitse se tekstikentästä. Napauta <strong>Sanele</strong>, puhu ja napauta sitten <strong>Pysäytä ja lisää</strong>. Jos näet <strong>Salli mikrofoni</strong> tai <strong>Määritä sanelu</strong>, avaa se viimeistelläksesi asetukset Nessiessä.",
+      "Lisää iPhonessa <strong>Nessie Dictation</strong> kohtaan <strong>Asetukset</strong> › <strong>Yleiset</strong> › <strong>Näppäimistö</strong> › <strong>Näppäimistöt</strong> ja ota käyttöön <strong>Allow Full Access</strong> sanelulle. Valitse se maapallonäppäimellä tavallisesta tekstikentästä. Valitse <strong>Sanella Nessiessä</strong>, nauhoita Nessiessä, palaa sitten ja lisää se napauttamalla transkriptiota kahden minuutin kuluessa."
+    ]
+  },
+  "dictationAppearance": "Valitse Windowsissa ja Macissa teema kohdasta Omat asetukset → Ulkoasu → Värit. Saneluikkuna ja tallennuspalkki päivittyvät myös silloin, kun ne ovat auki. Sanelu käyttää samaa teemaa myös silloin, kun avaat sen Nessiessä iOS:llä tai Androidilla.",
+  "dictationLibrary": {
+    "title": "Muistiinpanot, sanakirja ja mallit",
+    "items": [
+      "Macissa tai Windowsissa avaa <strong>Muistiinpanot</strong> › <strong>Uusi muistiinpano</strong> litteroidaksesi mikrofonin kuulema ääni. Valitse <strong>Lopeta ja tallenna</strong> ja nimeä sitten muistiinpano uudelleen tai kopioi se. Muistiinpanot pysyvät tällä tietokoneella.",
+      "Avaa <strong>Sanakirja</strong> ja valitse <strong>Lisää sana</strong>. Kirjoita haluamasi oikeinkirjoitus ja tarvittaessa oikeinkirjoitussanelu yleensä tuottaa. Sanelu ja Muistiinpanot käyttävät näitä korvauksia tässä laitteessa.",
+      "Valitse kohdasta <strong>Asetukset</strong> › <strong>Mallit</strong> <strong>Omat kielet</strong> ja vertaa mallien arvosanoja. Viiva tarkoittaa, että mittausta ei ole. Valitse <strong>Lataa</strong> yhteensopivalle mallille ja valitse <strong>Käytä</strong>. Puhelimet käyttävät englanninkielistä mallia."
+    ],
+    "text": [
+      "Avaa saneluikkuna Macissa tai Windowsissa. Käytä näitä työkaluja, kun ne näkyvät sivupalkissa tai kohdassa <strong>Asetukset</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Käytä sanelua muissa työpöytäsovelluksissa",
+    "steps": [
+      "Valitse ensimmäisellä käyttökerralla yleiseksi pikakuvakkeeksi <strong>Ota käyttöön missä tahansa sovelluksessa</strong> tai <strong>Vain Nessiessä</strong>. Muuta sitä myöhemmin kohdassa <strong>Asetukset</strong> › <strong>Yleiset</strong> › <strong>Käytä sanelua missä tahansa sovelluksessa</strong> saneluikkunassa.",
+      "Valitse Macissa <strong>Avaa esteettömyysasetukset</strong> ja anna Nessien kirjoittaa muihin sovelluksiin. Jos tallennus epäonnistuu, tarkista mikrofonin käyttöoikeus järjestelmäasetuksista.",
+      "Aseta kohdistin sovellukseen, johon haluat kirjoittaa, ja käytä Saneluasetuksissa näkyvää pikakuvaketta. Jos haluat määrittää vain muokkaajaa sisältävän pikanäppäimen, valitse <strong>Muuta</strong>, paina Alt+Vaihto (Windows) tai Optio+Shift (Mac) ja vapauta sitten molemmat näppäimet."
+    ],
+    "after": [
+      "Käytä <strong>Historiaa</strong> löytääksesi ja kopioidaksesi transkription. Voit muuttaa sen säilytysaikaa avaamalla <strong>Asetukset</strong>. Tuetuissa Apple-versioissa historianäyttö näyttää, synkronoidaanko teksti iCloudin kautta. Myös poistot synkronoidaan. Ääni pysyy laitteella.",
+      "Macissa ja Windowsissa yhteensopivat paikalliset sovellukset voivat käyttää sanelupalvelua. Poista käyttö käytöstä kohdassa <strong>Ääni ja ääni</strong> › <strong>Muut sovellukset</strong> tai luo uusi avain."
+    ],
+    "text": [
+      "Kun näet <strong>Ota käyttöön missä tahansa sovelluksessa</strong> Macissa tai Windowsissa, voit määrittää sanelun sovelluksessa kohdistimen kohdalta."
+    ]
+  }
+}

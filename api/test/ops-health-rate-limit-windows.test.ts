@@ -4,12 +4,12 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { clearRateLimitWindows } from '@nessie/db'
 
-import { RATE_LIMIT_BUCKETS } from '../src/routes/auth-rate-limit.js'
+import { RATE_LIMIT_BUCKETS } from '../src/services/rate-limit-rules.js'
 import { getOpsHealth } from '../src/services/ops-health.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
- * Plan row 5.9 / audit 1.13. `/api/ops/health` reported the limiter's
+ * Plan row 5.9 / audit 1.13. `/api/v1/billing-platform/ops/health` reported the limiter's
  * in-process counters, which on a fleet of N API replicas is one replica's
  * share of the traffic and means nothing on its own: an operator watching a
  * brute-force flood saw whatever fraction of it the load balancer happened to
@@ -141,7 +141,7 @@ dbTest('an idle window is not counted, so the summary is only live rows', async 
   }
 })
 
-dbTest('/api/ops/health is wired to the shared counters, not to the process', async () => {
+dbTest('/api/v1/billing-platform/ops/health is wired to the shared counters, not to the process', async () => {
   const prisma = new PrismaClient()
   const replicaA = new RateLimiter(prisma, noopLogger, 0)
   const replicaB = new RateLimiter(prisma, noopLogger, 0)

@@ -1,0 +1,18 @@
+diff --git a/lib/stream/xlsx/worksheet-reader.js b/lib/stream/xlsx/worksheet-reader.js
+--- a/lib/stream/xlsx/worksheet-reader.js
++++ b/lib/stream/xlsx/worksheet-reader.js
+@@ -294,7 +294,7 @@
+                     if (c.v) {
+                       if (c.t === 'str') {
+-                        cellValue.result = utils.xmlDecode(c.v.text);
++                        cellValue.result = c.v.text;
+                       } else {
+                         cellValue.result = parseFloat(c.v.text);
+                       }
+                     }
+@@ -316,4 +316,4 @@
+                       case 'inlineStr':
+                       case 'str':
+-                        cell.value = utils.xmlDecode(c.v.text);
++                        cell.value = c.v.text;
+                         break;

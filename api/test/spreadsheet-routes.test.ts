@@ -23,6 +23,18 @@ const diffs = (): string => {
   return Buffer.from(client.native.flushSendQueue()).toString('base64')
 }
 
+/** A collaboration presence frame on a spreadsheet's cells. */
+const cellsFrame = (pageId: string, clientId: string, mode: 'viewing' | 'editing', draft: string | null) => ({
+  clientId,
+  reason: 'move',
+  location: {
+    surface: 'spreadsheet', resourceId: pageId, mode,
+    anchor: { kind: 'cells', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 } },
+  },
+  detail: { surface: 'spreadsheet', draft: draft === null ? null : { r: 1, c: 1, text: draft } },
+  ts: new Date().toISOString(),
+})
+
 const batchPayload = () => ({
   clientOpId: randomUUID(),
   baseSeq: 0,
@@ -42,33 +54,34 @@ dbTest('the permission matrix matches the kind`s siblings, read for read and wri
       expect: number
     }[] = [
       // Read: the space's read grant, which also enforces every-version-readable.
-      { name: 'owner bootstraps', actor: 'owner', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet` } },
-      { name: 'reader bootstraps', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet` } },
-      { name: 'outsider cannot bootstrap', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet` } },
-      { name: 'reader catches up', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops?afterSeq=0` } },
-      { name: 'reader reads a range', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/range?a1=A1` } },
-      { name: 'reader finds', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/find?q=anything` } },
-      { name: 'reader exports', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv` } },
-      { name: 'outsider cannot export', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv` } },
+      { name: 'owner bootstraps', actor: 'owner', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet` } },
+      { name: 'reader bootstraps', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet` } },
+      { name: 'outsider cannot bootstrap', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet` } },
+      { name: 'reader catches up', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops?afterSeq=0` } },
+      { name: 'reader reads a range', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/range?a1=A1` } },
+      { name: 'reader finds', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/find?q=anything` } },
+      { name: 'reader exports', actor: 'reader', expect: 200, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv` } },
+      { name: 'outsider cannot export', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv` } },
 
       // Write: the space's write grant.
-      { name: 'member writes a batch', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
-      { name: 'reader cannot write a batch', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
-      { name: 'reader cannot restructure', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/structure`, payload: { action: { op: 'axis', action: { kind: 'insertRows', sheet: 0, row: 1, count: 1 } } } } },
-      { name: 'reader cannot replace', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/replace`, payload: { query: 'x', replacement: 'y' } } },
-      { name: 'reader cannot set a filter', actor: 'reader', expect: 403, request: { method: 'PUT', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/filters/0`, payload: { range: { r0: 1, c0: 1, r1: 2, c1: 2 }, columns: {}, hiddenRows: [], appliedAtSeq: '0' } } },
-      { name: 'reader cannot save a version', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/spreadsheet/versions`, payload: { changeComment: 'nope' } } },
+      { name: 'member writes a batch', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
+      { name: 'reader cannot write a batch', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/ops`, payload: batchPayload() } },
+      { name: 'reader cannot restructure', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/structure`, payload: { action: { op: 'axis', action: { kind: 'insertRows', sheet: 0, row: 1, count: 1 } } } } },
+      { name: 'reader cannot replace', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/replace`, payload: { query: 'x', replacement: 'y' } } },
+      { name: 'reader cannot set a filter', actor: 'reader', expect: 403, request: { method: 'PUT', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/filters/0`, payload: { range: { r0: 1, c0: 1, r1: 2, c1: 2 }, columns: {}, hiddenRows: [], appliedAtSeq: '0' } } },
+      { name: 'reader cannot save a version', actor: 'reader', expect: 403, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/spreadsheet/versions`, payload: { changeComment: 'nope' } } },
 
       // Presence: read access says where you are; a draft needs write.
-      { name: 'reader announces a selection', actor: 'reader', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c1', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: null, ts: new Date().toISOString() } } } },
-      { name: 'reader cannot show a draft', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c1', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: { r: 1, c: 1, text: 'typing' }, ts: new Date().toISOString() } } } },
-      { name: 'member may show a draft', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/knowledge-base/pages/${pageId}/presence`, payload: { frame: { clientId: 'c2', sheet: 0, selection: { r0: 1, c0: 1, r1: 1, c1: 1 }, cursor: { r: 1, c: 1 }, draft: { r: 1, c: 1, text: 'typing' }, ts: new Date().toISOString() } } } },
+      { name: 'reader announces a selection', actor: 'reader', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'viewing', null) } } },
+      { name: 'reader cannot show a draft', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'viewing', 'typing') } } },
+      { name: 'member may show a draft', actor: 'member', expect: 200, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c2', 'editing', 'typing') } } },
+      { name: 'reader cannot say editing', actor: 'reader', expect: 400, request: { method: 'POST', url: `/api/v1/knowledge/pages/${pageId}/presence`, payload: { frame: cellsFrame(pageId, 'c1', 'editing', null) } } },
 
       // The live lane takes the same read grant as a bootstrap. Only the
       // refusals are injectable: a granted stream is hijacked and never ends,
       // so the happy path is driven over a real socket below.
-      { name: 'outsider cannot open the live lane', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/live?clientId=c1` } },
-      { name: 'the live lane needs a clientId', actor: 'reader', expect: 400, request: { method: 'GET', url: `/api/knowledge-base/pages/${pageId}/live` } },
+      { name: 'outsider cannot open the live lane', actor: 'outsider', expect: 403, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/live?clientId=c1` } },
+      { name: 'the live lane needs a clientId', actor: 'reader', expect: 400, request: { method: 'GET', url: `/api/v1/knowledge/pages/${pageId}/live` } },
     ]
 
     for (const scenario of cases) {
@@ -104,7 +117,7 @@ dbTest('a page that is not a spreadsheet is a 404, not a 400', async () => {
     // the same from outside.
     const response = await fixture.request('owner', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
     })
     assert.equal(response.statusCode, 404)
     assert.equal(
@@ -122,11 +135,11 @@ dbTest('a bootstrap tells a reader they cannot write, rather than making them fi
     const pageId = await createSpreadsheetVia(fixture, 'owner', fixture.readOnlySpaceId)
     const reader = await fixture.request('reader', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
     })
     const member = await fixture.request('member', {
       method: 'GET',
-      url: `/api/knowledge-base/pages/${pageId}/spreadsheet`,
+      url: `/api/v1/knowledge/pages/${pageId}/spreadsheet`,
     })
     assert.equal((reader.json() as { data: { viewer: { canWrite: boolean } } }).data.viewer.canWrite, false)
     assert.equal((member.json() as { data: { viewer: { canWrite: boolean } } }).data.viewer.canWrite, true)
@@ -182,7 +195,7 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
   try {
     const pageId = await createSpreadsheetVia(fixture, 'owner')
     const response = await fetch(
-      `${address}/api/knowledge-base/pages/${pageId}/live?clientId=${randomUUID()}`,
+      `${address}/api/v1/knowledge/pages/${pageId}/live?clientId=${randomUUID()}`,
       {
         headers: {
           origin: 'https://acme.nessie.works',
@@ -192,6 +205,9 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
       },
     )
     assert.equal(response.status, 200)
+    assert.equal(fixture.documentConnections[0]?.teamId, fixture.teamId)
+    assert.equal(fixture.documentConnections[0]?.uoaIdentity, undefined,
+      'a local connection carries no UOA assertion')
     assert.equal(response.headers.get('content-type'), 'text/event-stream')
     assert.equal(
       response.headers.get('access-control-allow-origin'),
@@ -212,7 +228,7 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
 
     // Joining asks the peers already on the page to re-announce, so a late
     // pane sees everybody without waiting out their 10 s heartbeat.
-    assert.ok(fixture.published.some((event) => event.event === 'sheet.presence.request'))
+    assert.ok(fixture.published.some((event) => event.event === 'collab.presence.request'))
   } finally {
     abort.abort()
     await fixture.teardown()
@@ -225,21 +241,23 @@ dbTest('presence leave is published, and needs the clientId that is leaving', as
     const pageId = await createSpreadsheetVia(fixture, 'owner')
     const missing = await fixture.request('owner', {
       method: 'DELETE',
-      url: `/api/knowledge-base/pages/${pageId}/presence`,
+      url: `/api/v1/knowledge/pages/${pageId}/presence`,
     })
     assert.equal(missing.statusCode, 400)
 
     fixture.published.length = 0
     const left = await fixture.request('owner', {
       method: 'DELETE',
-      url: `/api/knowledge-base/pages/${pageId}/presence?clientId=pane-7`,
+      url: `/api/v1/knowledge/pages/${pageId}/presence?clientId=pane-7`,
     })
     assert.equal(left.statusCode, 200)
     assert.deepEqual(
       fixture.published.map((event) => event.event),
-      ['sheet.presence.leave'],
+      ['collab.presence.leave'],
     )
-    assert.deepEqual(fixture.published[0]?.data, { pageId, clientId: 'pane-7' })
+    assert.deepEqual(fixture.published[0]?.data, {
+      resourceId: pageId, clientId: 'pane-7', participantKey: `user:${fixture.ids.owner}`,
+    })
   } finally {
     await fixture.teardown()
   }

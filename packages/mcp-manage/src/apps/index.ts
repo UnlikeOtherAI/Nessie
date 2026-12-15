@@ -11,12 +11,17 @@
  */
 
 export * from './app-agent-access.js'
+export * from './app-curation.js'
+export { appConfigurationIdentity, appContentSnapshot } from './app-curation-snapshot.js'
 export * from './app-card-state.js'
+export * from './app-builtin-integration.js'
+export { loadAppClassifications } from './app-classification.js'
 export * from './app-connections.js'
 export * from './app-health.js'
 export * from './app-home-suggestions.js'
 export * from './app-presenter.js'
 export * from './app-search.js'
+export * from './app-search-generator.js'
 export * from './app-slug.js'
 export * from './app-store-detail.js'
 export * from './app-store-list.js'

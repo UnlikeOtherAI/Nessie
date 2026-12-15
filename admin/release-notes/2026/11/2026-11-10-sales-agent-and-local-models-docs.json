@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Guides for a sales research agent and for AI models on your own computers",
+  "changes": [
+    "New guide at nessie.works/docs/sales-agent: set up a shared agent that researches a list of companies from Docs, keeps what it finds in the CRM and prepares one message per company in the Outbox for a person to send. Each permission it needs is its own step.",
+    "New guide at nessie.works/docs/local-models: run an agent on Codex or Claude Code under your own plan, whose models still run in the provider's cloud, or on a model you host with Ollama or another OpenAI-compatible server, on the computer or on your local network.",
+    "New article at nessie.works/local-ai, and a new section on nessie.works/sales, explain both jobs and link to the guides. The Sales article no longer says an agent never repeats a corrected mistake; it says a person can ask the agent to save a lesson, which later work in the same room can draw on.",
+    "The Agents, Outreach and Nessie Computer guides now link to the new guides. Nothing changes in the app."
+  ]
+}

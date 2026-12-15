@@ -4,7 +4,9 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
+import { z } from 'zod'
 
+import { RunThinkingEntrySchema } from '../src/contracts/messaging.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -21,13 +23,15 @@ const actorContext: AuthorizedActionContext = {
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
 
-type ChunkRow = { id: bigint; kind: 'reasoning' | 'tool' | 'status'; content: string; createdAt: Date }
+type ChunkKind = 'reasoning' | 'tool' | 'status' | 'message'
+type ChunkRow = { id: bigint; kind: ChunkKind; content: string; createdAt: Date; messageId?: string | null }
 
-const chunk = (id: number, kind: 'reasoning' | 'tool' | 'status', content: string): ChunkRow => ({
+const chunk = (id: number, kind: ChunkKind, content: string, messageId?: string): ChunkRow => ({
   content,
   createdAt: new Date('2026-08-05T10:00:00.000Z'),
   id: BigInt(id),
   kind,
+  ...(messageId ? { messageId } : {}),
 })
 
 // Newest-first slice, mirroring the service's `orderBy: { id: 'desc' }` read.
@@ -35,6 +39,8 @@ const newestFirst = (rows: ChunkRow[], take: number): ChunkRow[] =>
   [...rows].sort((left, right) => Number(right.id - left.id)).slice(0, take)
 
 const makeApp = (input: {
+  previewRows?: Array<{ id: bigint; eventName: string; data: unknown }>
+  postedCardIds?: string[]
   chunks?: ChunkRow[]
   runInThread?: boolean
   runningRuns?: Array<{
@@ -42,6 +48,7 @@ const makeApp = (input: {
     agentId: string
     replyRootMessageId: string | null
     startedAt: Date | null
+    steeringRequesterUserId?: string | null
   }>
   threadVisible?: boolean
   // The run's disclosure basis. Empty (the default) means unrestricted, which
@@ -49,6 +56,8 @@ const makeApp = (input: {
   // gate that withholds a restricted run's reasoning.
   runBasis?: Array<{ scopeType: string; scopeId: string }>
   viewerScopes?: Array<{ scopeType: string; scopeId: string }>
+  // The viewer's thought steers, answered whatever the read asks.
+  steeringInputs?: Array<Record<string, unknown>>
 }) => {
   const prisma = {
     // These route fixtures model a private conversation. The public audience
@@ -80,13 +89,21 @@ const makeApp = (input: {
               replyRootMessageId: rootMessageId,
               status: 'running',
             },
-      findMany: async () => input.runningRuns ?? [],
+      // The column is selected for every live run; most runs here take nothing.
+      findMany: async () => (input.runningRuns ?? []).map((run) => ({ steeringRequesterUserId: null, ...run })),
       // The disclosure gate resolves the run's channel to evaluate scope grants.
       findUnique: async () => ({ agentId, thread: { channelId } }),
     },
+    threadStreamEvent: { findMany: async () => input.previewRows ?? [] },
+    agentCard: { findMany: async () => (input.postedCardIds ?? []).map((id) => ({ id })) },
     runThinkingChunk: {
       findMany: async (args: { take: number }) => newestFirst(input.chunks ?? [], args.take),
     },
+    // Who wrote each `message` entry and the viewer's thought steers; the
+    // Postgres suite `run-steering-routes.test.ts` pins both, these fixtures
+    // only need the reads to answer.
+    runSteeringInput: { findMany: async () => input.steeringInputs ?? [] },
+    message: { findMany: async () => [] },
     runBasisScope: {
       findMany: async () => input.runBasis ?? [],
     },
@@ -95,6 +112,7 @@ const makeApp = (input: {
     // withheld.
     organizationMember: { findFirst: async () => ({ id: 'member-row' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agent: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
@@ -120,14 +138,14 @@ test('a non-member gets 404 for both thinking routes (no run existence leak)', a
   try {
     const bootstrap = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
     assert.equal(bootstrap.statusCode, 404)
     assert.equal(bootstrap.json().error.code, 'THREAD_NOT_FOUND')
 
     const log = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
     assert.equal(log.statusCode, 404)
     assert.equal(log.json().error.code, 'THREAD_NOT_FOUND')
@@ -141,7 +159,7 @@ test('a run from another thread is indistinguishable from a missing one', async 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'RUN_NOT_FOUND')
@@ -161,7 +179,7 @@ test('the run log returns ordered entries with string ids and the resolved ancho
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -194,7 +212,7 @@ test('a log longer than the cap returns the tail and flags truncation', async ()
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -225,7 +243,7 @@ test('the thread bootstrap reports live runs with their anchor and last chunk id
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -242,12 +260,33 @@ test('the thread bootstrap reports live runs with their anchor and last chunk id
   }
 })
 
+test('reconnect recovers current copy, discards prior attempts, closes and already posted cards', async () => {
+  const card = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`
+  const frame = (id: number, n: number, phase: 'display' | 'closed' | 'preparing') => ({
+    id: BigInt(id), eventName: 'stream.thinking.tool', data: { runId, cardId: card(n), content: '',
+      preview: phase === 'display' ? { phase, title: 'Estimate' } : { phase } },
+  })
+  const app = makeApp({
+    runningRuns: [{ id: runId, agentId, replyRootMessageId: null, startedAt: new Date() }],
+    postedCardIds: [card(1)],
+    previewRows: [frame(9, 3, 'display'), frame(8, 2, 'closed'), frame(7, 1, 'display'),
+      frame(6, 2, 'preparing'), { eventName: 'stream.start', id: 5n, data: { runId } }, frame(4, 4, 'display')],
+  })
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
+    assert.equal(response.statusCode, 200)
+    const run = response.json().data.runs[0]
+    assert.deepEqual(run.cardPreviews, [frame(9, 3, 'display').data])
+    assert.equal(run.cardPreviewWatermark, '9')
+  } finally { await app.close() }
+})
+
 test('a thread with no live runs bootstraps to an empty list', async () => {
   const app = makeApp({ runningRuns: [] })
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -264,7 +303,7 @@ test('a top-level run reports a null anchor rather than omitting it', async () =
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -290,7 +329,7 @@ test('a restricted run answers 404 on its own thought log, not 403', async () =>
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/runs/${runId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -312,7 +351,7 @@ test('the bootstrap still lists a restricted run, but carries none of its thinki
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/threads/${threadId}/thinking`,
+      url: `/api/v1/messaging/threads/${threadId}/thinking`,
     })
 
     assert.equal(response.statusCode, 200)
@@ -332,12 +371,114 @@ test('a late joiner receives durable completion status as status, not model reas
     chunks: [chunk(1, 'reasoning', 'Choosing a joke.'), chunk(2, 'status', 'checking_completion')],
   })
   try {
-    const result = await app.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    const result = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
     assert.equal(result.statusCode, 200)
     const entries = result.json().data.runs[0].entries
     assert.deepEqual(entries.map((entry: { kind: string }) => entry.kind), ['reasoning', 'status'])
     assert.equal(entries.at(-1).content, 'checking_completion')
   } finally {
     await app.close()
+  }
+})
+
+// A `message` chunk is a message the run read mid-run. These readers ship one
+// release before anything writes one, because both routes parse their output
+// through `RunThinkingEntrySchema`: a replica whose enum lacks the kind answers
+// 500 for every log that holds one, for as long as a blue-green swap overlaps.
+const steerMessageId = '00000000-0000-4000-8000-000000000008'
+const steerChunks = (): ChunkRow[] => [
+  chunk(1, 'reasoning', 'Going through the receipts.'),
+  chunk(2, 'message', 'Skip step four, the Makita receipt is personal.', steerMessageId),
+  chunk(3, 'message', 'Leave the drill out too.'),
+]
+
+test('the run log reads a message chunk with the chat message it is a copy of', async () => {
+  const app = makeApp({ chunks: steerChunks() })
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/runs/${runId}/thinking` })
+    assert.equal(response.statusCode, 200)
+    const entries = response.json().data.entries as Array<{ kind: string; messageId?: string }>
+    assert.deepEqual(entries.map((entry) => entry.kind), ['reasoning', 'message', 'message'])
+    assert.equal(entries[1]?.messageId, steerMessageId)
+    assert.equal('messageId' in entries[2]!, false, 'a thought steer has no chat message to point at')
+    assert.equal('messageId' in entries[0]!, false)
+  } finally {
+    await app.close()
+  }
+})
+
+test('the bootstrap reads a message chunk and the run\'s stored steering requester', async () => {
+  const app = makeApp({
+    chunks: steerChunks(),
+    runningRuns: [
+      { agentId, id: runId, replyRootMessageId: null, startedAt: null, steeringRequesterUserId: userId },
+    ],
+  })
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
+    assert.equal(response.statusCode, 200)
+    const [run] = response.json().data.runs
+    assert.equal(run.steeringRequesterUserId, userId)
+    assert.deepEqual(run.entries.map((entry: { kind: string }) => entry.kind), ['reasoning', 'message', 'message'])
+    assert.equal(run.entries[1].messageId, steerMessageId)
+  } finally {
+    await app.close()
+  }
+})
+
+test('a run that takes nothing mid-run says so with null, never by omission', async () => {
+  const app = makeApp({ runningRuns: [{ agentId, id: runId, replyRootMessageId: null, startedAt: null }] })
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
+    assert.equal(response.statusCode, 200)
+    assert.equal(response.json().data.runs[0].steeringRequesterUserId, null)
+  } finally {
+    await app.close()
+  }
+})
+
+test('the entry schema before this release rejects a message row — why the readers ship first', () => {
+  const entry = {
+    content: 'Skip step four.',
+    createdAt: '2026-08-05T10:00:00.000Z',
+    id: '2',
+    kind: 'message',
+    messageId: steerMessageId,
+  }
+  // The reader as it stood on main before `message` existed: the same object
+  // with the three-kind enum. Its parse is what an older replica runs.
+  const olderReader = RunThinkingEntrySchema.extend({ kind: z.enum(['reasoning', 'tool', 'status']) })
+  assert.equal(olderReader.safeParse(entry).success, false)
+  assert.equal(RunThinkingEntrySchema.safeParse(entry).success, true)
+})
+
+test('a withheld run carries none of the viewer\'s thought steers either', async () => {
+  const steeringInput = {
+    chunkId: null, content: 'Nech vrtačku mimo.', createdAt: new Date('2026-08-05T10:00:00.000Z'),
+    dropReason: null, droppedAt: null, id: '00000000-0000-4000-8000-000000000009', runId, takenAt: null, userId,
+  }
+  const withheld = makeApp({
+    runBasis: [{ scopeId: '00000000-0000-4000-8000-0000000000ff', scopeType: 'user' }],
+    runningRuns: [{ agentId, id: runId, replyRootMessageId: null, startedAt: null, steeringRequesterUserId: userId }],
+    steeringInputs: [steeringInput],
+  })
+  const readable = makeApp({
+    runningRuns: [{ agentId, id: runId, replyRootMessageId: null, startedAt: null, steeringRequesterUserId: userId }],
+    steeringInputs: [steeringInput],
+  })
+  try {
+    const hidden = await withheld.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
+    assert.equal(hidden.statusCode, 200)
+    assert.deepEqual(hidden.json().data.runs[0].steeringInputs, [])
+    assert.ok(!hidden.body.includes('vrtačku'))
+    const shown = await readable.inject({ method: 'GET', url: `/api/v1/messaging/threads/${threadId}/thinking` })
+    assert.equal(shown.statusCode, 200)
+    assert.deepEqual(
+      shown.json().data.runs[0].steeringInputs.map((input: { id: string; state: string }) => [input.id, input.state]),
+      [[steeringInput.id, 'waiting']],
+    )
+  } finally {
+    await withheld.close()
+    await readable.close()
   }
 })

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { StorageUsageMeter } from '../StorageUsageMeter'
 import { finderText } from './finder-text'
+import { FolderSyncChip } from './FolderSyncChip'
 import {
   UploadQueueRows,
   UploadQueueTray,
@@ -19,6 +20,10 @@ import {
  *
  * Hidden on `single`: an item count is not worth 28px on a screen showing one
  * column, and storage moves to Get Info on My Documents there.
+ *
+ * Beside the storage meter, the doorway to the reader's own computers that
+ * keep these documents in a folder (`FolderSyncChip`): where they are synced
+ * to, or the request or problem that waits for them on a computer's Sync tab.
  */
 
 type FinderStatusBarProps = {
@@ -32,13 +37,18 @@ type FinderStatusBarProps = {
    * is being told to use.
    */
   message?: string | null
+  /** A pending or refused read has no trustworthy item count. */
+  readState?: 'loading' | 'error' | 'ready'
   /** Rows in the active column. */
   itemCount: number
   /** Selected rows in the active column; 0 says nothing. */
   selectedCount?: number
   /** A virtual column has read a page of an unknown total. */
   more?: boolean
-  /** Organisation scope only: a project tab has no organisation quota to show. */
+  /**
+   * Organisation scope only: a project tab has no organisation quota to show,
+   * and sync mirrors the team's documents, not one project's tab.
+   */
   showStorage: boolean
   /** More readable folders than the root read; the person should know. */
   truncated?: boolean
@@ -65,20 +75,28 @@ export const FinderStatusBar = ({
   children,
   itemCount,
   message = null,
+  readState = 'ready',
   more = false,
   selectedCount = 0,
   showStorage,
   truncated = false,
 }: FinderStatusBarProps) => (
-  <div className="finder-status-bar text-xs" data-finder-status-bar>
+  <div aria-busy={readState === 'loading'} className="finder-status-bar text-xs" data-finder-status-bar>
     <span
-      className={message ? 'min-w-0 truncate text-[color:var(--danger-text)]' : 'min-w-0 truncate'}
+      className={message || readState === 'error' ? 'min-w-0 truncate text-[color:var(--danger-text)]' : 'min-w-0 truncate'}
       data-finder-status-message={message ? 'true' : undefined}
     >
-      {message ?? itemLine(itemCount, selectedCount, more, truncated)}
+      {message ?? (readState === 'loading' ? finderText('loadingDocuments', 'Loading documents…')
+        : readState === 'error' ? finderText('couldNotLoadYourDocuments', 'Could not load your documents.')
+          : itemLine(itemCount, selectedCount, more, truncated))}
     </span>
     {children ? <span className="min-w-0 flex-1">{children}</span> : null}
-    {showStorage ? <StorageUsageMeter /> : null}
+    {showStorage ? (
+      <span className="flex min-w-0 items-center gap-3">
+        <FolderSyncChip />
+        <StorageUsageMeter />
+      </span>
+    ) : null}
   </div>
 )
 
@@ -89,7 +107,8 @@ export const FinderStatusBar = ({
  * On `split` it is the status bar, with the upload tray docked into it. Below
  * `split` there is no status bar — an item count is not worth 28px on a screen
  * showing one column — but a running upload is, so the tray gets that row to
- * itself for exactly as long as there is something in it.
+ * itself for exactly as long as there is something in it, and `DocumentsFinder`
+ * mounts it under the header there rather than at the foot.
  */
 export const FinderStatusStrip = ({
   single,
@@ -114,15 +133,25 @@ export const FinderStatusStrip = ({
       {/* The expanded rows are a band of their own: `.finder-status-bar` is a
           fixed 28px row, and a list that grew inside it was drawn off the
           bottom of the window. */}
-      <UploadQueueRows
-        expanded={uploads.expanded}
-        extraRows={transferRows}
-        queue={uploads.queue}
-      />
+      {single ? (
+        uploads.queue.entries.length > 0
+          ? <div className="finder-status-bar finder-status-bar-top text-xs" data-finder-status-bar>{tray}</div>
+          : null
+      ) : (
+        <UploadQueueRows
+          expanded={uploads.expanded}
+          extraRows={transferRows}
+          queue={uploads.queue}
+        />
+      )}
       {single
-        ? (uploads.queue.entries.length > 0
-          ? <div className="finder-status-bar text-xs" data-finder-status-bar>{tray}</div>
-          : null)
+        ? (
+          <UploadQueueRows
+            expanded={uploads.expanded}
+            extraRows={transferRows}
+            queue={uploads.queue}
+          />
+        )
         : <FinderStatusBar {...bar}>{tray}</FinderStatusBar>}
     </>
   )

@@ -1,7 +1,7 @@
+import { hasGmailMailboxScopes } from '@nessie/team-admin'
 import {
-  GOOGLE_CAPABILITIES,
+  GoogleCapabilityIdSchema,
   formatAccountId,
-  usableCapabilities,
   type AccountAction,
   type AccountOwner,
   type AccountRecord,
@@ -9,6 +9,8 @@ import {
   type IntegrationSlug,
   type McpServerLifecycleState,
 } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, usableCapabilities } from '@nessie/schemas/google-capabilities'
+import { MICROSOFT_CAPABILITIES, usableMicrosoftCapabilities } from '@nessie/schemas/microsoft-capabilities'
 
 import {
   aiPlanAccountStatus,
@@ -50,8 +52,10 @@ export const COMMS_SERVICE: Record<CommsProviderKey, {
 }
 
 export type CommsAccountInput = {
+  mailboxAgentCount?: number
   createdAt: Date
-  disabledCapabilities: GoogleCapabilityId[]
+  /** Locally blocked capability ids, in the connection's own provider catalog. */
+  disabledCapabilities: string[]
   externalTenantId: string
   externalUserId: string
   grantedScopes: string[]
@@ -62,13 +66,28 @@ export type CommsAccountInput = {
   status: 'active' | 'needs_reauthorization' | 'disconnected' | 'error'
 }
 
+const googleBlocks = (ids: readonly string[]): GoogleCapabilityId[] =>
+  ids.filter((id): id is GoogleCapabilityId => GoogleCapabilityIdSchema.safeParse(id).success)
+
 /** What a Google account lets agents do: the catalog's own labels, granted and not blocked. */
 export const googleCapabilityLabels = (input: {
-  disabledCapabilities: readonly GoogleCapabilityId[]
+  disabledCapabilities: readonly string[]
   grantedScopes: readonly string[]
 }): string[] => {
-  const usable = new Set(usableCapabilities(input))
+  const usable = new Set(usableCapabilities({
+    grantedScopes: input.grantedScopes, disabledCapabilities: googleBlocks(input.disabledCapabilities),
+  }))
   return GOOGLE_CAPABILITIES.filter((capability) => usable.has(capability.id))
+    .map((capability) => capability.label)
+}
+
+/** The same for a Microsoft account, from the Microsoft catalog. */
+export const microsoftCapabilityLabels = (input: {
+  disabledCapabilities: readonly string[]
+  grantedScopes: readonly string[]
+}): string[] => {
+  const usable = new Set(usableMicrosoftCapabilities(input.grantedScopes, input.disabledCapabilities))
+  return MICROSOFT_CAPABILITIES.filter((capability) => usable.has(capability.id))
     .map((capability) => capability.label)
 }
 
@@ -76,11 +95,12 @@ export const projectCommsAccount = (input: CommsAccountInput): AccountRecord => 
   const service = COMMS_SERVICE[input.provider]
   const capabilities = input.provider === 'google'
     ? googleCapabilityLabels(input)
-    : input.provider === 'microsoft' ? ['Read your email'] : ['Read your messages']
+    : input.provider === 'microsoft' ? microsoftCapabilityLabels(input) : ['Read your messages']
   const off = input.status === 'disconnected'
   const actions: AccountAction[] = []
   if (input.provider === 'google' && input.status === 'active'
-    && usableCapabilities(input).includes('gmail.read')) {
+    && usableCapabilities({ grantedScopes: input.grantedScopes,
+      disabledCapabilities: googleBlocks(input.disabledCapabilities) }).includes('gmail.read')) {
     actions.push('open_mail')
   }
   if (!off) actions.push('resync')
@@ -88,14 +108,12 @@ export const projectCommsAccount = (input: CommsAccountInput): AccountRecord => 
   if (!off) actions.push('disconnect')
   return {
     actions,
-    // Google's tools act as the person asking, in their own conversations. No
-    // agent tool reads a Microsoft or Slack account: their mail and messages
-    // are imported, and what they wake is an automation, not an agent's reach.
-    agents: {
-      canManage: false,
-      count: null,
-      rule: input.provider === 'google' ? 'requester' : 'not_used',
-    },
+    // Google's and Microsoft's tools act as the person asking, in their own
+    // conversations. No agent tool reads a Slack account: its messages are
+    // imported, and what they wake is an automation, not an agent's reach.
+    agents: input.provider === 'google' && hasGmailMailboxScopes(input.grantedScopes)
+      ? { canManage: !off, count: input.mailboxAgentCount ?? 0, rule: 'listed' }
+      : { canManage: false, count: null, rule: input.provider === 'slack' ? 'not_used' : 'requester' },
     capabilities,
     connectedAt: input.createdAt.toISOString(),
     detail: input.provider === 'slack' ? `Workspace ${input.externalTenantId}` : null,
@@ -234,14 +252,17 @@ export type AiPlanAccountInput = {
 }
 
 export const projectAiPlanAccount = (input: AiPlanAccountInput): AccountRecord => {
-  const status = aiPlanAccountStatus(input, input.serviceName)
+  const retired = input.provider === 'openai_codex' || input.provider === 'openai-codex'
+  const status = retired ? { remedy: 'ask' as const, word: 'needs_attention' as const,
+    sentence: 'Connect ChatGPT on your computer and choose its model in this agent’s settings.' }
+    : aiPlanAccountStatus(input, input.serviceName)
   const actions: AccountAction[] = []
   if (status.remedy === 'reconnect') actions.push('reconnect')
   if (input.status !== 'disconnected') actions.push('disconnect')
   return {
     actions,
-    agents: { canManage: false, count: input.pinnedAgentCount, rule: 'owned_agents' },
-    capabilities: ['Runs the agents you own'],
+    agents: { canManage: false, count: input.pinnedAgentCount, rule: 'assigned_agents' },
+    capabilities: [],
     connectedAt: input.createdAt.toISOString(),
     detail: null,
     id: formatAccountId('ai-plan', input.id),
@@ -278,10 +299,10 @@ export type BrowserAccountInput = {
  */
 export const projectBrowserAccount = (
   input: BrowserAccountInput,
-  viewer: { isOwner: boolean; userId: string },
+  viewer: { isOrganizationAdmin: boolean; userId: string },
 ): AccountRecord => {
   const mine = input.scope === 'user' && input.userId === viewer.userId
-  const mayChange = mine || (input.scope !== 'user' && viewer.isOwner)
+  const mayChange = mine || (input.scope !== 'user' && viewer.isOrganizationAdmin)
   const status = browserAccountStatus(input)
   const actions: AccountAction[] = mayChange
     ? [...(status.remedy === 'replace_key' ? ['reconnect' as const] : []), 'disconnect']
@@ -324,9 +345,11 @@ export const projectBrowserAccount = (
 // ─── A person's own app connection ──────────────────────────────────────────
 
 export type AppAccountInput = {
+  accountLabel?: string | null
   appName: string
   capabilityCount: number
   createdAt: Date
+  duplicateOrdinal?: number
   healthLastCheckedAt: Date | null
   id: string
   lifecycleState: McpServerLifecycleState
@@ -341,6 +364,8 @@ export const projectAppAccount = (input: AppAccountInput): AccountRecord => {
   const actions: AccountAction[] = input.managed
     ? []
     : [...(status.remedy === 'reconnect' ? ['reconnect' as const] : []), 'disconnect']
+  const suffix = input.duplicateOrdinal ? ` (${input.duplicateOrdinal})` : ''
+  const detail = input.accountLabel ? `${input.accountLabel} · Just you${suffix}` : `Just you${suffix}`
   return {
     actions,
     agents: { canManage: false, count: null, rule: 'requester' },
@@ -348,7 +373,7 @@ export const projectAppAccount = (input: AppAccountInput): AccountRecord => {
       ? [input.capabilityCount === 1 ? '1 capability' : `${input.capabilityCount} capabilities`]
       : [],
     connectedAt: input.createdAt.toISOString(),
-    detail: 'Just you',
+    detail,
     id: formatAccountId('app', input.id),
     // A community app of the same name is never the first-party integration.
     integration: null,

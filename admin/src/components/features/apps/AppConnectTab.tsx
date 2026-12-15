@@ -1,7 +1,8 @@
-import type { AppDetailRecord } from '@nessie/schemas'
+import { SHOPIFY_ADMIN_CATALOG_ID, type AppDetailRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
+import { AppConnectionGuide } from './AppConnectionGuide'
 import { Section } from '../../shared/PageBody'
 import { AppBoardSourceAction } from './AppBoardSourceAction'
 import { appUnavailableExplanation } from './app-card-presentation'
@@ -29,6 +30,14 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
   const blocked = appUnavailableExplanation(app)
   const deepWater = app.slug === DEEP_WATER_PRODUCT_SLUG
 
+  if (!app.availableForNewConnections) {
+    return (
+      <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-blocked">
+        {appText('catalog.unavailableForNewConnections')}
+      </p>
+    )
+  }
+
   // A product switches DeepWater on for a team; its controls are the page's
   // own, above the tabs, so this tab only says where they are.
   if (deepWater) {
@@ -44,6 +53,7 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
   const canConnect = cta.kind === 'connect'
   return (
     <div className="grid gap-6" data-testid="app-connect">
+      <AppConnectionGuide appSlug={app.slug} />
       {!canConnect && blocked ? (
         <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-blocked">{blocked.text}</p>
       ) : null}
@@ -63,24 +73,26 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
           </button>
         </div>
       </Section>
-      <Section
-        description={
-          appText('connect.projectChannelDescription')
-        }
-        title={appText('connect.projectOrChannel')}
-      >
-        <div>
-          <button
-            className="admin-button admin-button-secondary"
-            data-testid="app-connect-for-a-place"
-            disabled={!canConnect}
-            onClick={() => onConnect('project')}
-            type="button"
-          >
-            {appText('connect.connectProjectOrChannel')}
-          </button>
-        </div>
-      </Section>
+      {app.id !== SHOPIFY_ADMIN_CATALOG_ID && (
+        <Section
+          description={
+            appText('connect.projectChannelDescription')
+          }
+          title={appText('connect.projectOrChannel')}
+        >
+          <div>
+            <button
+              className="admin-button admin-button-secondary"
+              data-testid="app-connect-for-a-place"
+              disabled={!canConnect}
+              onClick={() => onConnect('project')}
+              type="button"
+            >
+              {appText('connect.connectProjectOrChannel')}
+            </button>
+          </div>
+        </Section>
+      )}
       {app.setupSurface ? (
         <Section
           description={appText('connect.projectBoardDescription')}
@@ -89,7 +101,7 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
           <div><AppBoardSourceAction setupSurface={app.setupSurface} /></div>
         </Section>
       ) : null}
-      <Section title={appText('connect.company')}>
+      {app.id !== SHOPIFY_ADMIN_CATALOG_ID && <Section title={appText('connect.company')}>
         <p className="text-sm text-[color:var(--tx2)]">
           {appText('connect.companyDescription')}{' '}
           {administers ? (
@@ -101,7 +113,7 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
             appText('connect.askCompanyAdmin')
           )}
         </p>
-      </Section>
+      </Section>}
     </div>
   )
 }

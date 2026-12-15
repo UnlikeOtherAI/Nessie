@@ -1,3 +1,13 @@
+import {
+  TICKET_PUBLICATION_FILE_MAX,
+  createTicketFieldsFor,
+  updateTicketFieldsFor,
+  updateTicketTargetIdField,
+  type CreateTicketWireField,
+  type UpdateTicketWireField,
+} from '@nessie/schemas'
+
+import { parametersOf } from './builtin-tool-parameters.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const UUID = { type: 'string', description: 'The UUID returned by a resolving tool.' } as const
@@ -19,6 +29,38 @@ const PRESENT = { type: 'boolean', description: 'Also post the tickets this call
 const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To show an image inline, upload it with attachment_upload, attach it with ticket_attachment_add, and write ![alt](/api/attachments/<attachmentId>).'
 
 /**
+ * What each `ticket_create` argument means to a model. The words are this
+ * tool's own; the fields are the one input schema's (`createTicketFields` in
+ * `@nessie/schemas`), so a description for a name that is not an argument does
+ * not compile, and `parametersOf` derives the schema from the same shape.
+ */
+const TICKET_CREATE_DESCRIPTIONS = {
+  projectId: PROJECT_ID.description,
+  boardId: UUID.description,
+  dueDate: 'ISO date or timestamp.',
+  assigneeUserId: UUID.description,
+  assigneeAgentId: UUID.description,
+  labelIds: LABEL_IDS.description,
+  typeId: TYPE_ID.description,
+  parentTicketId: PARENT_TICKET_ID.description,
+  parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
+  ownerUserId: 'The person who answers for the ticket, as a person’s UUID from ticket_people_read. Absent leaves it with no owner.',
+  iterationId: 'A sprint of the project, by its iteration UUID. ticket_read shows the iterationId of a ticket that is already in one.',
+  storyPoints: 'The ticket’s size in story points: a whole number, 0 or more.',
+  attachmentIds: 'Files this conversation uploaded with attachment_upload and has not yet sent or attached. They become the ticket’s files as the ticket is created.',
+} satisfies Partial<Record<CreateTicketWireField, string>>
+
+const TICKET_UPDATE_DESCRIPTIONS = {
+  dueDate: 'ISO date or timestamp, or null to clear.',
+  labelIds: LABEL_IDS.description,
+  typeId: `${TYPE_ID.description} Null clears it.`,
+  parentTicketId: `${PARENT_TICKET_ID.description} Null takes the ticket out of its epic.`,
+  parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
+  storyPoints: 'The ticket’s size in story points: a whole number (0 or more), or null to clear.',
+  fieldValues: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.',
+} satisfies Partial<Record<UpdateTicketWireField, string>>
+
+/**
  * Project ticket operations for a person's delegated Personal Assistant.
  * There is deliberately no hard delete: the board's reversible equivalent is
  * `ticket_transition` to `cancelled`, followed by `inbox` to restore it.
@@ -33,7 +75,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true,
     summary: 'Search tickets across projects.', safe: true,
-    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text matches the title, purpose, detail and the provider key of a mirrored ticket (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Omit every filter but text to search everything you can reach.',
+    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text finds every ticket whose title, purpose, detail, comments or custom field values hold all its words, each as the start of a word and in any language, or the ticket a pasted ticketId or provider key names (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Omit every filter but text to search everything you can reach.',
     parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words to look for. Omit to list by filter alone.' }, projectId: UUID, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, typeId: { type: 'string', description: 'A typeId from ticket_board_read, or none for tickets with no type.' }, isEpic: { type: 'boolean', description: 'true: epics only; false: every ticket that is not an epic.' }, parentTicketId: { type: 'string', description: 'An epic’s ticketId to list its tickets, or none for tickets in no epic.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
   },
   {
@@ -51,26 +93,56 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, and how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list). ${MARKDOWN}`,
+    description: `Read a ticket returned by ticket_list: its full detail, type, current assignment, labels, where it originates, how many files and comments it has (read those with ticket_attachment_list and ticket_comment_list) and how many of its evals are ticked (read them with ticket_evals_read). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
-    id: 'ticket_checklist_read', category: 'projects', label: 'Read Ticket Checklist', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Read the reusable-checklist snapshot on one ticket.', safe: true,
-    description: 'Read the checklist applied to a ticket, including each step’s instructions, completion and recorded result.',
+    id: 'ticket_checklist_read', category: 'projects', label: 'Checklist', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Checklist: read a ticket’s ordered steps, completion and results.', safe: true,
+    description: 'Checklist belongs to the ticket and follows ticket access. Read stable step keys before editing. Ticket read grants include this operation; private agent to-dos and templates are separate.',
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
-    id: 'ticket_checklist_apply', category: 'projects', label: 'Apply Ticket Checklist', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Apply one of this agent’s active reusable templates to a ticket.', safe: false,
-    description: 'Copy one of this agent’s active templates onto an accessible ticket. The ticket keeps a task-owned snapshot, so later template edits do not change recorded work. Applying again preserves the existing checklist and its results.',
-    parameters: { type: 'object', properties: { ticketId: UUID, templateId: UUID }, required: ['ticketId', 'templateId'] },
+    id: 'ticket_research_ready', category: 'projects', label: 'Hand over research',
+    personalAssistantOnly: true, projectDelegatedOnly: true, safe: false,
+    summary: 'Complete sponsored board research after saved CRM and dossier readback.',
+    description: 'Only for explicitly sponsored serial board work. Finish the research Checklist with evidence; '
+      + 'read back CRM records and the full saved dossier, and use ticket_move to place this ticket in the '
+      + 'configured Review column first. This records the evidence handoff to the exact coordinator and '
+      + 'releases the next company only after the handoff is accepted. A reply, To-do or inference ending '
+      + 'does not finish research. Uncertain CRM effects must be reconciled first. This never sends mail.',
+    parameters: { type: 'object', properties: { ticketId: UUID, dossierPageId: UUID, dossierVersionId: UUID,
+      crmReadbackEffectIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
+      crmReferences: { type: 'array', minItems: 1, items: { type: 'object', properties: { readbackEffectId: UUID,
+        recordId: { type: 'string' }, dossierLinkId: { type: 'string' }, recordUrl: { type: 'string' } },
+      required: ['readbackEffectId', 'recordId', 'dossierLinkId', 'recordUrl'] } },
+      sourceLinks: { type: 'array', items: { type: 'string' }, minItems: 1 },
+      disposition: { type: 'string', enum: ['contact', 'defer', 'reject'] }, reason: { type: 'string' } },
+    required: ['ticketId', 'dossierPageId', 'dossierVersionId', 'crmReadbackEffectIds', 'crmReferences', 'sourceLinks', 'disposition', 'reason'] },
   },
   {
-    id: 'ticket_checklist_step_update', category: 'projects', label: 'Update Ticket Checklist Step', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Complete or reopen one checklist step and record its result.', safe: false,
-    description: 'Update a step returned by ticket_checklist_read. Set result to null to clear a previous result; omit result to keep it.',
-    parameters: { type: 'object', properties: { ticketId: UUID, stepKey: { type: 'string' }, completed: { type: 'boolean' }, result: { type: ['string', 'null'] } }, required: ['ticketId', 'stepKey', 'completed'] },
+    id: 'ticket_checklist_apply', category: 'projects', label: 'Checklist — Create', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Checklist: create a task-owned checklist from a title and ordered steps.', safe: false,
+    description: 'Create the ticket’s checklist directly. Steps take title and optional instructions. Refuses if a checklist already exists: read and edit it instead. Ticket write grants include Checklist; no agent template is read.',
+    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string', maxLength: 500 }, steps: { type: 'array', maxItems: 200, items: { type: 'object', properties: { title: { type: 'string', maxLength: 500 }, instructions: { type: 'string', maxLength: 10000 } }, required: ['title'] } } }, required: ['ticketId', 'title'] },
+  },
+  {
+    id: 'ticket_checklist_step_update', category: 'projects', label: 'Checklist — Edit', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Checklist: rename, add, edit, reorder, check or remove task checklist steps.', safe: false,
+    description: 'Edit Checklist with change.action: rename (title), add (title, optional instructions), update (stepKey, optional title/instructions/completed/result), reorder (every stepKey once in stepKeys), remove (stepKey), or delete (whole checklist). result:null clears a result. Omitted fields preserve saved work. Ticket write grants include this operation.',
+    parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['rename', 'add', 'update', 'reorder', 'remove', 'delete'] }, title: { type: 'string', maxLength: 500 }, instructions: { type: 'string', maxLength: 10000 }, stepKey: { type: 'string' }, stepKeys: { type: 'array', items: { type: 'string' } }, completed: { type: 'boolean' }, result: { type: ['string', 'null'], maxLength: 10000 } }, required: ['action'] } }, required: ['ticketId', 'change'] },
+  },
+  {
+    id: 'ticket_evals_read', category: 'projects', label: 'Evals', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Evals: read how a ticket is judged done, with each eval and its links.', safe: true,
+    description: 'Evals belong to the ticket and follow ticket access: ordered tick boxes that say how to tell the work is done, each with a title, an optional Markdown description and links. Returns each evalId, whether it is ticked and the progress. Read them before checking your work and before editing. Ticket read grants include this operation.',
+    parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
+  },
+  {
+    id: 'ticket_evals_update', category: 'projects', label: 'Evals — Edit', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Evals: add, edit, tick, untick, reorder or remove a ticket’s evals.', safe: false,
+    description: 'Change one eval per call with change.action: add (title, optional description, links, checked), update (evalId and any of title, description, links, checked — checked true ticks it, false unticks it), reorder (every evalId once in evalIds), or remove (evalId). links replaces that eval’s whole link list; each link is { label, url } where url is a path inside Nessie such as /knowledge-base/spaces/<spaceId>?pageId=<pageId> for a document or /projects/<projectId>/board?task=<ticketId> for a ticket, or an http(s) address. Tick an eval only once you have checked the work against it. Ticking evals never moves the ticket. Ticket write grants include this operation.',
+    parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['add', 'update', 'reorder', 'remove'] }, evalId: UUID, evalIds: { type: 'array', items: { type: 'string' } }, title: { type: 'string', maxLength: 500 }, description: { type: 'string', maxLength: 10000 }, links: { type: 'array', maxItems: 10, items: { type: 'object', properties: { label: { type: 'string', maxLength: 200 }, url: { type: 'string', maxLength: 2000 } }, required: ['url'] } }, checked: { type: 'boolean' } }, required: ['action'] } }, required: ['ticketId', 'change'] },
   },
   {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,
@@ -81,14 +153,19 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
-    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId puts it in an open epic of that board; an epic itself is in no epic and no sprint. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID, parentTicketId: PARENT_TICKET_ID }, required: ['title'] },
+    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId (also accepted as parentTaskId) puts it in an open epic of that board; an epic itself is in no epic and no sprint. ownerUserId, iterationId and storyPoints are set as the ticket is made. To give it files from the start, upload them with attachment_upload and pass their ids as attachmentIds; a file added later goes on with ticket_attachment_add. ${MARKDOWN}`,
+    // The one input schema of the verb, generated: packages/schemas/src/task-create.ts.
+    parameters: parametersOf(createTicketFieldsFor('builtin', TICKET_CREATE_DESCRIPTIONS)),
   },
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Edit a ticket’s fields.', safe: false,
-    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. parentTicketId puts the ticket in an epic of its board; null takes it out. An epic keeps an epic type while it holds tickets, and a ticket that becomes an epic leaves its epic and its sprint. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, parentTicketId: { ...PARENT_TICKET_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
+    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. parentTicketId (also accepted as parentTaskId) puts the ticket in an epic of its board; null takes it out. An epic keeps an epic type while it holds tickets, and a ticket that becomes an epic leaves its epic and its sprint. ${MARKDOWN}`,
+    // The one input schema of the verb, generated: packages/schemas/src/task-update.ts.
+    parameters: parametersOf({
+      ticketId: updateTicketTargetIdField.describe(UUID.description),
+      ...updateTicketFieldsFor('builtin', TICKET_UPDATE_DESCRIPTIONS),
+    }),
   },
   {
     id: 'ticket_labels_read', category: 'projects', label: 'Read Ticket Labels', personalAssistantOnly: true, projectDelegatedOnly: true,
@@ -117,6 +194,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         ticketId: UUID,
         body: { type: 'string' },
+        attachmentIds: { type: 'array', items: UUID, maxItems: TICKET_PUBLICATION_FILE_MAX,
+          description: 'Optional image attachment ids. A private agent working on its assigned ticket stages only its owner’s uploads or screenshots from that exact work; the owner must approve the exact comment and images before publication.' },
         awaitsAnswer: {
           type: 'boolean',
           description: 'Set true when your comment asks the people on the ticket something. While your ticket work waits for an answer it is not woken just because nothing happened; a comment from a person who can edit the board wakes you. Also call check_back_in, in case nobody answers.',
@@ -191,6 +270,12 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Archive completed tickets in one explicit project, optionally only tickets untouched for the given days.',
     parameters: { type: 'object', properties: { projectId: UUID, olderThanDays: { type: 'integer', minimum: 1 } }, required: ['projectId'] },
   },
+  {
+    id: 'ticket_activity', category: 'projects', label: 'Read Ticket Activity', personalAssistantOnly: true,
+    summary: 'Read what changed on a ticket and who changed it.', safe: true,
+    description: `List a ticket’s own changes, newest first, each with who made it and when: moves, status, priority, type, epic, assignee, labels, description, comments, files, checklist and due date. It has no comment text (read that with ticket_comment_list) and no agent work (that is shown on the ticket itself). The last line matters: when older changes are not shown because one of them names something you can no longer read, say that the history stops there, and never that nothing happened before it. Pass its before back for older changes. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, before: { type: 'string', description: 'The before value the last page ended with' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, required: ['ticketId'] },
+  },
 ]
 
 export const TICKET_BOARD_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
@@ -198,5 +283,5 @@ export const TICKET_BOARD_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
   personalAssistantOnly: true, projectDelegatedOnly: true, projectOperator: true, requiresExplicitGrant: true,
   summary: 'Create a board in a project.', safe: false,
   description: 'Create a board, acting as the person asking you with exactly their rights: in the project this conversation belongs to, or — when you set up projects for the person — in the projectId you name. Requires a live member of that project (or an organisation owner or admin) or their bounded peer delegation. The result gives the boardId ticket_board_column_create takes.',
-  parameters: { type: 'object', properties: { name: { type: 'string' }, projectId: { type: 'string', description: 'The project’s UUID. An agent working in its own project channel omits it and gets that channel’s project; only an agent with the project-operator grant may name another the person can change, from project_list or a /projects/… link. The Personal Assistant always names it, from project_list.' }, iconEmoji: { type: ['string', 'null'] }, style: { type: 'string', enum: ['kanban', 'scrum'] } }, required: ['name'] },
+  parameters: { type: 'object', properties: { name: { type: 'string' }, projectId: { type: 'string', description: 'The project’s UUID. An agent working in its own project channel omits it and gets that channel’s project; only an agent with the project-operator grant may name another the person can change, from project_list or a /projects/… link. The Personal Assistant always names it, from project_list.' }, iconEmoji: { type: ['string', 'null'] } }, required: ['name'] },
 }

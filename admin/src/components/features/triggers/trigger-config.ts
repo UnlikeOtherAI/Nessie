@@ -4,6 +4,8 @@ import type {
   ChannelRecord,
   WorkflowInstallationRecord,
 } from '../../../lib/api-client'
+import { getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming } from './trigger-timing'
+export { getLocalTimezone, toDatetimeLocalValue } from './trigger-timing'
 import {
   buildDocumentConfig,
   documentStateFromConfig,
@@ -26,16 +28,23 @@ import {
   internalEventStateFromConfig,
   type InternalEventFormState,
 } from './internal-event-form'
+import { emailStateFromTrigger, getDefaultEmailTriggerState, type EmailTriggerFormState } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
+import { buildWebhookSubmitPayload, getDefaultWebhookState, webhookStateFromConfig, type WebhookFormState }
+  from './webhook-trigger-form'
+import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
+import { formTriggerVisibility, triggerVisibilityIsChosen, type TriggerVisibility } from './trigger-visibility'
 
 export type TriggerTargetKind = 'agent' | 'workflow'
 export type ScheduleMode = 'cron' | 'once'
 
 export type TriggerFormState = {
+  webhook?: WebhookFormState
   description: string
   enabled: boolean
   eventFilter: string
   eventNames: string
+  prompt?: string
   intervalMinutes: string
   name: string
   nextRunAt: string
@@ -61,9 +70,15 @@ export type TriggerFormState = {
   document?: DocumentTriggerFormState
   /** An `event` trigger's catalogue event and its settings (`internal-event-form.ts`); `open` for today's names. */
   internalEvent?: InternalEventFormState
+  email?: EmailTriggerFormState
+  /** Private or team-wide, once the person has picked; until then the default for its type. */
+  visibility?: TriggerVisibility
 }
 
 export type SubmitPayload = {
+  webhookSigningSecret?: string
+  /** Posted only where the person chooses it, and on an edit only when it changed. */
+  visibility?: TriggerVisibility
   config?: Record<string, unknown>
   description?: string
   enabled: boolean
@@ -75,6 +90,7 @@ export type DefaultTarget =
   | {
       agentId: string
       targetChannelId?: string
+      targetThreadId?: string
       targetKind: 'agent'
       /**
        * A doorway that opens the editor on one type already: the board's column
@@ -82,6 +98,7 @@ export type DefaultTarget =
        * Finder on a document trigger for that folder or page.
        */
       prefill?:
+        | { triggerType: 'event'; name?: string; emailOnly?: boolean }
         | {
             name?: string
             ticket: { boardId: string; pickupColumnIds: string[] }
@@ -144,59 +161,17 @@ export const pinTriggerTarget = (form: TriggerFormState, pin?: TriggerTargetPin)
  */
 export const triggerTargetChannels = (
   channels: readonly ChannelRecord[],
-  agent: Pick<AgentRecord, 'channelIds'> | undefined,
+  agent: Pick<AgentRecord, 'channelIds'> & Partial<Pick<AgentRecord, 'visibility'>> | undefined,
   type: AgentTriggerRecord['type'],
   options: { projectWork?: boolean } = {},
 ): ChannelRecord[] => {
   const bound = new Set(agent?.channelIds ?? [])
+  if (type === 'ticket_changed' && agent?.visibility === 'private') {
+    return channels.filter(channel => bound.has(channel.id) && channel.type === 'dm'
+      && channel.visibility === 'private' && channel.isGroupDm !== true)
+  }
   const projectWork = type === 'ticket_changed' || type === 'document_changed' || options.projectWork === true
   return channels.filter((channel) => bound.has(channel.id) && (!projectWork || isTicketTargetChannel(channel)))
-}
-
-export const getLocalTimezone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-
-const padNumber = (value: number): string => value.toString().padStart(2, '0')
-
-export const toDatetimeLocalValue = (value?: string): string => {
-  if (!value) return ''
-
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return ''
-  }
-
-  return [
-    parsed.getFullYear(),
-    padNumber(parsed.getMonth() + 1),
-    padNumber(parsed.getDate()),
-  ].join('-') +
-    `T${padNumber(parsed.getHours())}:${padNumber(parsed.getMinutes())}`
-}
-
-const toIsoString = (value: string): string | undefined => {
-  if (!value) return undefined
-
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
-}
-
-const toEventNamesValue = (config: Record<string, unknown>): string => {
-  if (!Array.isArray(config.events)) {
-    return ''
-  }
-
-  return config.events
-    .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
-    .join('\n')
-}
-
-const toEventFilterValue = (config: Record<string, unknown>): string => {
-  if (!config.filter || typeof config.filter !== 'object' || Array.isArray(config.filter)) {
-    return ''
-  }
-
-  return JSON.stringify(config.filter, null, 2)
 }
 
 export const getDefaultCreateState = (
@@ -230,6 +205,7 @@ export const getDefaultCreateState = (
   return {
     name: prefill?.name ?? '',
     description: '',
+    prompt: '',
     enabled: true,
     targetKind: defaultTargetKind,
     agentId,
@@ -242,6 +218,8 @@ export const getDefaultCreateState = (
     ticket: getDefaultTicketState(prefill?.triggerType === 'ticket_changed' ? prefill.ticket : undefined),
     document: getDefaultDocumentState(prefill?.triggerType === 'document_changed' ? prefill.document : undefined),
     internalEvent: getDefaultInternalEventState(),
+    email: getDefaultEmailTriggerState(),
+    webhook: getDefaultWebhookState(),
     scheduleMode: 'once',
     nextRunAt: '',
     rollingStatus: false,
@@ -268,6 +246,7 @@ export const getEditState = (
   return {
     name: trigger.name ?? '',
     description: trigger.description ?? '',
+    prompt: typeof config.prompt === 'string' ? config.prompt : '',
     enabled: trigger.enabled,
     targetKind: trigger.agentId ? 'agent' : 'workflow',
     agentId: trigger.agentId ?? '',
@@ -288,9 +267,12 @@ export const getEditState = (
       typeof config.until === 'string' ? toDatetimeLocalValue(config.until) : '',
     eventNames: toEventNamesValue(config),
     eventFilter: toEventFilterValue(config),
-    ticket: trigger.type === 'ticket_changed' ? ticketStateFromConfig(config) : getDefaultTicketState(),
+    ticket: trigger.type === 'ticket_changed'
+      ? { ...ticketStateFromConfig(config), projectId: trigger.scopeProjectId ?? undefined } : getDefaultTicketState(),
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
+    email: emailStateFromTrigger(trigger) ?? undefined,
+    webhook: webhookStateFromConfig(config),
   }
 }
 
@@ -316,20 +298,22 @@ export const getFormTriggerTypeLabel = (input: {
 
 export type BuildSubmitResult =
   | { payload: SubmitPayload }
-  | { error: string; field?: TicketFormField | DocumentFormField }
+  | { error: string; field?: 'name' | TicketFormField | DocumentFormField }
 
 /**
  * Validate the form and produce the API submit payload. Returns either a
  * `payload` or an `error` message; callers surface the error via form state.
  */
-export const buildSubmitPayload = (
+const buildBaseSubmitPayload = (
   form: TriggerFormState,
   mode: 'create' | 'edit',
   trigger?: AgentTriggerRecord,
+  webhookSigningSecret?: string,
+  visibilityChanging = false,
 ): BuildSubmitResult => {
   const name = form.name.trim()
   if (!name) {
-    return { error: triggerText('errors.nameRequired') }
+    return { error: triggerText('errors.nameRequired'), field: 'name' }
   }
 
   const description = form.description.trim()
@@ -366,7 +350,7 @@ export const buildSubmitPayload = (
       }
 
       const editNextRunAt = toIsoString(form.nextRunAt)
-      if (!editNextRunAt) {
+      if (!editNextRunAt && !(trigger.done && visibilityChanging && !form.nextRunAt)) {
         return { error: triggerText('errors.oneOffTimeRequired') }
       }
 
@@ -437,15 +421,7 @@ export const buildSubmitPayload = (
     }
   }
 
-  if (form.triggerType === 'webhook') {
-    return {
-      payload: {
-        name,
-        description: description || undefined,
-        enabled: form.enabled,
-      },
-    }
-  }
+  if (form.triggerType === 'webhook') return buildWebhookSubmitPayload(form, mode, trigger, webhookSigningSecret)
 
   if (form.triggerType === 'ticket_changed') {
     const built = buildTicketConfig(form.ticket ?? getDefaultTicketState())
@@ -488,39 +464,33 @@ export const buildSubmitPayload = (
     }
   }
 
-  const events = form.eventNames
-    .split('\n')
-    .map((value) => value.trim())
-    .filter(Boolean)
-  if (events.length === 0) {
-    return { error: 'Add at least one event name under Advanced.' }
-  }
-
-  let filter: Record<string, unknown> | undefined
-  const trimmedFilter = form.eventFilter.trim()
-  if (trimmedFilter) {
-    try {
-      const parsed = JSON.parse(trimmedFilter) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return { error: 'The event filter under Advanced must be a JSON object.' }
-      }
-      filter = parsed as Record<string, unknown>
-    } catch {
-      return { error: 'The event filter under Advanced must be valid JSON.' }
-    }
-  }
+  const built = buildOpenEventConfig(form)
+  if ('error' in built) return built
 
   return {
     payload: {
       name,
       description: description || undefined,
       enabled: form.enabled,
-      config: {
-        events,
-        ...(filter ? { filter } : {}),
-      },
+      config: built.config,
     },
   }
+}
+
+export const buildSubmitPayload = (
+  form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord, webhookSigningSecret?: string,
+  /** The agent it wakes: whose it is is posted only where the person chooses it. */
+  agent?: Pick<AgentRecord, 'agentKind' | 'visibility'>,
+): BuildSubmitResult => {
+  // A create sends its default. An edit sends a choice once the person makes
+  // one, even if they return to the visibility the trigger had when opened.
+  const visibility = !triggerVisibilityIsChosen(form, agent, trigger) ? undefined
+    : mode === 'create' ? formTriggerVisibility(form) : form.visibility
+  const visibilityChanging = visibility !== undefined && visibility !== trigger?.visibility
+  const result = buildBaseSubmitPayload(form, mode, trigger, webhookSigningSecret, visibilityChanging)
+  if (!('payload' in result)) return result
+  const payload: SubmitPayload = { ...result.payload, ...(visibility ? { visibility } : {}) }
+  return { payload: mode === 'edit' && trigger ? preserveUneditedTriggerTiming(payload, form, trigger) : payload }
 }
 
 export const fieldLabelClass =

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Connect Freshdesk, Zendesk and Telegram, and enter an app's address where you connect it",
+  "changes": [
+    "Freshdesk is a new app made by Nessie. Enter your Freshdesk subdomain and API key, and agents can read tickets, their conversations and contacts. They can reply to a ticket or add a private note, each only after you approve it in the conversation.",
+    "Zendesk is a new app made by Nessie. Enter your Zendesk subdomain and sign in, and agents can read and search tickets, their comments and users. They can add a public reply or an internal note to a ticket, each only after you approve it.",
+    "Telegram is a new app made by Nessie. Connect a bot token, and agents can read the messages waiting for the bot, look up a chat and send messages as the bot, each only after you approve it.",
+    "An app that lives at your own address asks for it where you connect: in the Apps key dialog and in the connection card an agent offers in a conversation. Nessie checks the address before saving it, and each key is used only with the address it was entered with.",
+    "Odoo's connection card now asks for the Odoo address, the optional database and the API key in the conversation, instead of sending you to Apps. Existing Odoo connections keep working unchanged.",
+    "The nessie.works docs explain how to connect the three new apps."
+  ]
+}

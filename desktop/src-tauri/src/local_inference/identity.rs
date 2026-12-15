@@ -13,7 +13,7 @@ use base64::{
     Engine as _,
 };
 use ed25519_dalek::{SigningKey, VerifyingKey};
-use rand_core::OsRng;
+use getrandom::{rand_core::UnwrapErr, SysRng};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::AppHandle;
@@ -40,7 +40,7 @@ pub(super) struct MachineIdentity {
 
 impl MachineIdentity {
     pub(super) fn new(authorization_revision: u64, connection_epoch: u64) -> Self {
-        let signing = SigningKey::generate(&mut OsRng);
+        let signing = SigningKey::generate(&mut UnwrapErr(SysRng));
         Self {
             authorization_revision,
             connection_epoch,

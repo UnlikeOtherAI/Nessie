@@ -1,10 +1,56 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { homedir, tmpdir } from 'node:os'
+import { join, posix } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
-import { TEST_LEGS, legPackages, packageScript, runLeg, runTests, shardedScript, testPlan, validateDatabases } from './ci-tests.mjs'
+import { installedWorkspace } from '../.github/actions/install-dependencies/workspace-cache.mjs'
+import { ADMIN_COMPONENT_IDS } from './admin-components.mjs'
+import { API_COMPONENT_IDS } from './api-components.mjs'
+import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS, WORKER_UNIT_COMPONENT_IDS } from './worker-components.mjs'
+import {
+  API_SHARDS_PER_COMPONENT,
+  EXECUTOR_PACKAGES,
+  MAX_API_CI_SHARDS,
+  SHARED_ADMIN_CI_HARNESS_INPUTS,
+  SHARED_API_CI_HARNESS_INPUTS,
+  SHARED_WORKER_CI_HARNESS_INPUTS,
+  TEST_LEGS,
+  adminComponentPassKey,
+  affectedAdminComponentsForSingleFile,
+  affectedWorkerComponentsForSingleFile,
+  apiComponentPassKey,
+  buildApiComponentCommand,
+  buildApiShardMatrix,
+  buildPackedApiShardMatrix,
+  collectRepositoryFileHashes,
+  componentOutputSlug,
+  computeAdminComponentPassKeys,
+  computeApiComponentPassKeys,
+  computeComponentLegPassKey,
+  computeWorkerComponentPassKeys,
+  focusedApiShardBudget,
+  legPackages,
+  legPassKey,
+  packageScript,
+  resolveSelectedAdminComponents,
+  resolveSelectedWorkerComponents,
+  resolveTurboEnv,
+  runApiComponentShard,
+  runComponentLeg,
+  runLeg,
+  runTests,
+  shardedScript,
+  shouldBypassApiPassCache,
+  testPlan,
+  validateDatabases,
+  verifyApiTestGate,
+  workerComponentPassKey,
+  writeApiShardReceipt,
+} from './ci-tests.mjs'
 
 const env = {
   DATABASE_URL: 'postgresql://user:password@localhost:5432/api_tests',
@@ -19,7 +65,7 @@ const graph = { tasks: [
 ] }
 
 test('a real package script preserves its directory, quoted arguments and exit status on the host', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'nessie test runner '))
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'nessie test runner ')))
   t.after(() => rm(directory, { recursive: true, force: true }))
   await writeFile(join(directory, 'verify runner.mjs'), `
     import assert from 'node:assert/strict'
@@ -88,14 +134,36 @@ test('build failure starts no tests; group failure still waits for the other sui
   assert.equal(completed, 2)
 })
 
+test('the isolated runner honors a smaller host build limit and refuses unsafe limits before spawning', async () => {
+  const calls = []
+  await runTests({ graph, env: { ...env, TURBO_CONCURRENCY: '2' }, run: async (args) => { calls.push(args) } })
+  assert.ok(calls[0].includes('--concurrency=2'))
+  assert.equal(calls.filter((args) => args[0] === 'test').length, 3)
+  for (const value of ['0', '3', '8', '1.5', 'Infinity', 'invalid']) {
+    let spawned = false
+    await assert.rejects(runTests({ graph, env: { ...env, TURBO_CONCURRENCY: value }, run: async () => {
+      spawned = true
+    } }), /integer from 1 to 2/)
+    assert.equal(spawned, false)
+  }
+})
+
 test('each leg draws its packages from its planned group; an out-of-scope leg has none', () => {
   const plan = testPlan(graph)
   assert.deepEqual(legPackages(plan, 'api'), ['@nessie/api'])
   assert.deepEqual(legPackages(plan, 'worker-unit'), ['@nessie/worker'])
-  assert.deepEqual(legPackages(plan, 'worker-db'), ['@nessie/worker'])
+  assert.throws(() => legPackages(plan, 'worker-db'), /Unknown CI test leg/)
+  assert.deepEqual(legPackages(plan, 'admin-unit'), [])
   assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
+  assert.deepEqual(legPackages(plan, 'executors'), [])
   assert.deepEqual(legPackages(testPlan({ tasks: [] }), 'api'), [])
   assert.throws(() => legPackages(plan, 'desktop'), /Unknown CI test leg/)
+
+  const withAdmin = testPlan({
+    tasks: [...graph.tasks, { package: '@nessie/admin', task: 'test', command: 'node --test' }],
+  })
+  assert.deepEqual(legPackages(withAdmin, 'admin-unit'), ['@nessie/admin'])
+  assert.deepEqual(legPackages(withAdmin, 'other'), ['@nessie/runtime'])
 })
 
 test('a shard goes only into a plain node --test script, and only a valid one', () => {
@@ -128,9 +196,19 @@ test('a script leg builds its closure, then runs its sharded script in the packa
   })
   assert.equal(ran, true)
   assert.deepEqual(calls, [
-    ['turbo', 'build', '--concurrency=4', '--filter=@nessie/runtime'],
+    ['turbo', 'build', '--concurrency=2', '--filter=@nessie/runtime'],
     ['script', 'api', 'node --test --test-shard=1/3 --import tsx "test/**/*.test.ts"'],
   ])
+})
+
+test('a single CI leg also honors the host build limit', async () => {
+  const calls = []
+  await runLeg({
+    env: { ...env, TURBO_CONCURRENCY: '1' }, graph, leg: 'other', packages: ['@nessie/runtime'],
+    run: async (args) => { calls.push(args) },
+  })
+  assert.ok(calls[0].includes('--concurrency=1'))
+  assert.ok(calls[1].includes('--concurrency=2'))
 })
 
 test('the other leg tests its packages through Turbo and cannot be sharded', async () => {
@@ -147,35 +225,962 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
   }), /cannot be sharded/)
 })
 
+test('the source suite prepares pinned inputs even when its build was restored from cache', async () => {
+  const calls = []
+  const name = '@nessie/t3-session-source'
+  await runLeg({
+    env, graph: { tasks: [{ package: name, task: 'build', command: 'build' }] },
+    leg: 'other', packages: [name],
+    run: async (args) => { calls.push(args) },
+  })
+  assert.deepEqual(calls, [
+    ['build', '--concurrency=2', `--filter=${name}`],
+    ['prepare:engine', `--filter=${name}`],
+    ['test', '--only', '--continue', '--concurrency=2', `--filter=${name}`],
+  ])
+})
+
 test('a leg with nothing in scope builds and runs nothing', async () => {
   const unexpected = async () => { throw new Error('unexpected') }
   const ran = await runLeg({
-    env, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
+    env, graph: { tasks: [] }, leg: 'api', packages: [], shard: '1/2',
     run: unexpected, runScript: unexpected, scripts: () => ({}),
   })
   assert.equal(ran, false)
 })
 
-// The matrix in ci.yml and TEST_LEGS must agree: every leg known, every
-// sharded suite covered by each of its shards exactly once, and the required
-// `Test` check standing for all of them — including a cancelled or failed leg.
-test('the workflow runs every leg once, every shard once, behind the Test check', async () => {
-  const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
-  const byGroup = new Map()
-  for (const entry of ci.jobs['test-legs'].strategy.matrix.include) {
-    assert.ok(TEST_LEGS[entry.group], `unknown test leg ${entry.group}`)
-    byGroup.set(entry.group, [...(byGroup.get(entry.group) ?? []), entry.shard ?? ''])
+test('the executor leg prepares the co-build archive before testing one package at a time', async () => {
+  const calls = []
+  await runLeg({
+    env, graph: { tasks: [] }, leg: 'executors', packages: EXECUTOR_PACKAGES,
+    run: async (args) => { calls.push(args) },
+  })
+  assert.deepEqual(calls, [
+    ['prepare:engine', '--filter=@nessie/t3-session-source'],
+    ['test', '--only', '--continue', '--concurrency=1', ...EXECUTOR_PACKAGES.map((name) => `--filter=${name}`)],
+  ])
+})
+
+test('the executor packages run in their own leg and nowhere else', () => {
+  const task = (name) => ({ command: 'node --test', package: name, task: 'test' })
+  const plan = testPlan({ tasks: [...EXECUTOR_PACKAGES, '@nessie/runtime', '@nessie/api'].map(task) })
+  assert.deepEqual(legPackages(plan, 'executors'), EXECUTOR_PACKAGES)
+  assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
+  assert.deepEqual(plan.groups.find((group) => group.name === 'other').packages, [...EXECUTOR_PACKAGES, '@nessie/runtime'])
+})
+
+test('a script leg is keyed by what its suite reads, its script and its shard; a Turbo leg has no key', () => {
+  const keyed = (overrides = {}) => legPassKey({
+    graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'aaaa' }] },
+    leg: 'api',
+    packages: ['@nessie/api'],
+    scripts: () => ({ test: 'node --test test' }),
+    shard: '1/3',
+    ...overrides,
+  })
+  assert.match(keyed(), /^[0-9a-f]{64}$/)
+  assert.equal(keyed(), keyed())
+  assert.notEqual(keyed(), keyed({ shard: '2/3' }))
+  assert.notEqual(keyed(), keyed({ scripts: () => ({ test: 'node --test test other' }) }))
+  assert.notEqual(keyed(), keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'bbbb' }] } }))
+  const worker = { tasks: [{ package: '@nessie/worker', task: 'test', directory: 'worker', hash: 'cccc' }] }
+  const api = { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'cccc' }] }
+  const scripts = () => ({ 'test:unit': 'node --test a', test: 'node --test a' })
+  assert.notEqual(
+    legPassKey({ graph: worker, leg: 'worker-unit', packages: ['@nessie/worker'], scripts }),
+    legPassKey({ graph: api, leg: 'api', packages: ['@nessie/api'], scripts }),
+  )
+  assert.equal(keyed({ packages: [] }), '')
+  assert.equal(keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api' }] } }), '')
+  assert.equal(legPassKey({ graph: { tasks: [] }, leg: 'other', packages: ['@nessie/runtime'], scripts: () => ({}) }), '')
+})
+
+// A replayed pass is sound only where the database is new every run, and only
+// while something still runs every suite for real.
+test('test passes are replayed in CI alone, and the nightly run replays none', async () => {
+  const rawCi = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
+  const ci = parse(rawCi)
+  assert.ok(ci.on.schedule?.[0]?.cron)
+  assert.ok(ci.on.workflow_dispatch?.inputs)
+  assert.equal(
+    ci.env.TURBO_FORCE,
+    "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force_full != false) }}",
+  )
+  assert.doesNotMatch(rawCi, /api-suite-v1-/)
+  // Per-lane concurrency lets two PR queue lanes run side by side without cancelling each other.
+  assert.equal(ci.concurrency.group, "ci-${{ startsWith(github.ref, 'refs/heads/queue/') && github.ref || github.sha }}")
+  for (const job of Object.values(ci.jobs)) {
+    for (const step of job.steps ?? []) {
+      assert.notEqual(step.with?.path, '.turbo/cache', 'no job saves its own archive of the Turbo cache')
+      if (String(step.uses).includes('caching-for-turbo')) {
+        assert.match(step.uses, /@[0-9a-f]{40}$/, 'pinned to a commit')
+        assert.equal(step.with?.['server-port'], '0', 'concurrent jobs need independent cache listeners')
+      }
+    }
   }
-  assert.deepEqual([...byGroup.keys()].sort(), Object.keys(TEST_LEGS).sort())
-  for (const [group, shards] of byGroup) {
-    if (!TEST_LEGS[group].shardable || shards.every((shard) => shard === '')) {
-      assert.deepEqual(shards, [''], `${group} runs once, unsharded`)
+  const turboJson = await readFile(new URL('../turbo.json', import.meta.url), 'utf8')
+  const testTask = turboJson.match(/^    "test": \{[\s\S]*?^    \}/m)?.[0]
+  assert.ok(testTask, 'the ordinary test task is configured')
+  assert.doesNotMatch(testTask, /"cache": false/)
+  assert.match(testTask, /"\$TURBO_ROOT\$\/api\/prisma\/\*\*"/)
+  for (const file of ['turbo-scoped.mjs', 'ci-tests.mjs']) {
+    assert.match(await readFile(new URL(file, import.meta.url), 'utf8'), /!(process\.)?env\.CI \? \{ \.\.\.(process\.)?env, TURBO_FORCE: 'true' \}/, file)
+  }
+})
+
+// The workflow runs a single-pass Build, then fans out into DB-free unit tests,
+// packed API DB shards (max 3), split team-admin unit/db, other packages and
+// executors behind a fail-closed Test check. Heavy non-PR jobs (Docker images
+// and multi-instance smoke) stay out of queue/** PR CI runs.
+test('the workflow runs dynamic packed API shards and scoped test jobs behind fail-closed Test check', async () => {
+  const ci = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'))
+  assert.ok(ci.jobs.scope)
+  assert.equal(ci.jobs.scope.permissions, undefined)
+  assert.ok(ci.jobs.scope.outputs.is_pr_ci)
+  assert.ok(ci.jobs.scope.outputs.pr_build_scope)
+  assert.ok(ci.jobs.scope.outputs.pr_typecheck_scope)
+  assert.ok(ci.jobs.scope.outputs.affected_api_components)
+  assert.ok(ci.jobs.scope.outputs.affected_worker_components)
+  assert.ok(ci.jobs.scope.outputs.affected_admin_components)
+  assert.ok(ci.jobs.scope.outputs.test_worker_unit)
+  assert.equal(ci.jobs.scope.outputs.test_worker_db, undefined)
+  assert.ok(ci.jobs.scope.outputs.test_admin_unit)
+  assert.ok(ci.jobs.scope.outputs.test_team_admin_unit)
+  assert.ok(ci.jobs.scope.outputs.test_team_admin_db)
+  assert.ok(ci.jobs.scope.outputs.admin_e2e)
+
+  // Typecheck waits for Build so ^build dependencies hit the warm Turbo cache.
+  assert.deepEqual(ci.jobs.typecheck.needs, ['scope', 'build'])
+  const lintE2e = ci.jobs.lint.steps.find((step) => step.run?.includes('lint:e2e'))
+  assert.equal(lintE2e.if, "needs.scope.outputs.admin_e2e == '1'")
+  const typecheckE2e = ci.jobs.typecheck.steps.find((step) => step.run?.includes('typecheck:e2e'))
+  assert.equal(typecheckE2e.if, "needs.scope.outputs.admin_e2e == '1'")
+
+  // Multi-instance smoke and production images stay out of PR CI runs.
+  assert.match(ci.jobs['multi-instance-smoke'].if, /github\.event_name == 'schedule'/)
+  assert.match(ci.jobs.images.if, /github\.ref == 'refs\/heads\/main'/)
+
+  // Lightweight prepare-api-tests uploads only the migrated SQL schema (no node_modules tarball).
+  const prep = ci.jobs['prepare-api-tests']
+  assert.equal(prep.needs, 'scope')
+  assert.equal(prep.if, "needs.scope.outputs.test_api == '1'")
+  assert.ok(prep.services?.postgres, 'prepare-api-tests starts postgres to snapshot migrated schema')
+  assert.equal(prep.steps.find((step) => step.uses?.includes('checkout')).with['persist-credentials'], false)
+  assert.ok(prep.steps.some((step) => step.run?.includes('--api-pass-keys')))
+  const matrix = prep.steps.find((step) => step.run?.includes('--api-shard-matrix'))
+  assert.equal(matrix.env.CI_PR_DIFF, '${{ needs.scope.outputs.pr_diff }}')
+  assert.equal(matrix.env.CI_MAX_API_SHARDS, String(MAX_API_CI_SHARDS))
+  assert.equal(prep.outputs.split_serial, '${{ steps.matrix.outputs.split_serial }}')
+  assert.equal(ci.jobs.test.steps.find(step => step.id === 'verify').env.CI_SPLIT_SERIAL_API_SHARDS,
+    '${{ needs.prepare-api-tests.outputs.split_serial }}')
+  assert.ok(prep.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
+  assert.ok(!prep.steps.some((step) => step.run?.includes('api-tests.tar.zst')), 'no multi-GB node_modules archive')
+
+  for (const id of API_COMPONENT_IDS) {
+    const slug = componentOutputSlug(id)
+    const lookupStep = prep.steps.find((step) => step.id === `pass_${slug}`)
+    assert.ok(lookupStep, `missing per-component cache lookup for ${id}`)
+    assert.equal(lookupStep.uses, 'actions/cache/restore@v4')
+    assert.equal(lookupStep.with['lookup-only'], true)
+    assert.equal(lookupStep.with.path, `.turbo/api-pass/${id}`)
+    assert.equal(lookupStep.with.key, `\${{ steps.keys.outputs.key_${slug} }}`)
+    assert.match(lookupStep.if, /github\.event_name != 'schedule'/)
+    assert.match(lookupStep.if, /bypass_cache != 'true'/)
+  }
+
+  // DB-free unit tests job has NO Postgres service container.
+  const unit = ci.jobs['unit-tests']
+  assert.equal(unit.services, undefined, 'unit-tests must not boot an unused Postgres container')
+  assert.ok(unit.steps.some((step) => step.run?.includes('--api-unit-tests')))
+
+  // Team-admin unit has NO Postgres; team-admin DB is sharded 2 ways.
+  assert.equal(ci.jobs['team-admin-unit'].services, undefined)
+  assert.deepEqual(ci.jobs['team-admin-db'].strategy.matrix.shard, ['1/2', '2/2'])
+
+  // API shards wait for build + prepare-api-tests and use packed shard receipts.
+  const api = ci.jobs['api-shards']
+  assert.deepEqual(api.needs, ['scope', 'build', 'prepare-api-tests'])
+  assert.match(api.if, /needs\.prepare-api-tests\.outputs\.has_shards == 'true'/)
+  assert.ok(api.steps.some((step) => step.run?.includes('--prepared-api-shard')))
+  assert.ok(api.steps.some((step) => step.run?.includes('--write-shard-receipt')))
+  assert.ok(api.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
+
+  assert.equal(ci.jobs['worker-shards'], undefined, 'worker-shards job removed from CI')
+
+  const adminUiStep = ci.jobs['other-tests'].steps.find((step) => step.run?.includes('test:ui'))
+  assert.equal(adminUiStep.if, "needs.scope.outputs.admin_e2e == '1'")
+  assert.match(adminUiStep.run, /turbo run build[^\n]+--filter=@nessie\/admin\^\.\.\.\n[^\n]+run test:ui/)
+
+  const rootTestsStep = ci.jobs['other-tests'].steps.find((step) => step.name === 'Test deployment gate policy and root Turbo scope')
+  for (const scriptTest of [
+    'scripts/worker-components.test.mjs',
+    'scripts/admin-components.test.mjs',
+    'admin/scripts/run-tests.test.mjs',
+    'scripts/migrate-deploy.test.mjs',
+  ]) {
+    assert.ok(rootTestsStep.run.includes(scriptTest), `missing ${scriptTest} in root CI test step`)
+  }
+
+  assert.equal(ci.jobs.test.name, 'Test')
+  assert.deepEqual(ci.jobs.test.needs, [
+    'scope', 'prepare-api-tests', 'api-shards', 'unit-tests', 'api-unit-tests',
+    'team-admin-unit', 'team-admin-db', 'other-tests', 'executor-tests',
+  ])
+  assert.equal(ci.jobs.test.if, 'always()')
+  assert.ok(ci.jobs.test.steps.some((step) => step.run?.includes('--verify-test-gate')))
+  for (const id of API_COMPONENT_IDS) {
+    const slug = componentOutputSlug(id)
+    const saveStep = ci.jobs.test.steps.find((step) => step.uses === 'actions/cache/save@v4' && step.with?.path === `.turbo/api-pass/${id}`)
+    assert.ok(saveStep, `missing per-component cache save for ${id}`)
+    assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_${slug} }}`)
+    assert.match(saveStep.if, /github\.event_name != 'schedule'/)
+  }
+})
+
+test('packed API shard matrix caps shards at MAX_API_CI_SHARDS and covers every uncached component', () => {
+  const passKeys = Object.fromEntries(API_COMPONENT_IDS.map((id, i) => [id, `api-comp-v1-${id}-${String(i).padStart(64, 'a')}`]))
+  const full = buildPackedApiShardMatrix({
+    affectedComponents: API_COMPONENT_IDS,
+    passKeys,
+    maxShards: MAX_API_CI_SHARDS,
+    mode: 'db',
+  })
+  assert.equal(full.hasShards, true)
+  assert.equal(full.matrix.include.length, MAX_API_CI_SHARDS)
+  const covered = [...new Set(full.matrix.include.flatMap((entry) => entry.component.split(',')))]
+  assert.deepEqual(covered.sort(), [...API_COMPONENT_IDS].sort())
+  const t3Shards = full.matrix.include.filter((entry) => entry.component === 't3-sessions').map((entry) => entry.shard)
+  assert.deepEqual(t3Shards, ['1/2', '2/2'])
+  const commsShards = full.matrix.include.filter((entry) => entry.component === 'comms').map((entry) => entry.shard)
+  assert.deepEqual(commsShards, ['1/2', '2/2'])
+  for (const entry of full.matrix.include) {
+    assert.equal(entry.shard, (entry.component === 't3-sessions' || entry.component === 'comms') ? entry.shard : '1/1')
+    assert.equal(entry.mode, 'db')
+    const parsedKeys = JSON.parse(entry.component_keys)
+    for (const id of entry.component.split(',')) {
+      assert.equal(parsedKeys[id], passKeys[id])
+    }
+  }
+  const small = buildPackedApiShardMatrix({
+    affectedComponents: ['finance', 'knowledge'],
+    passKeys,
+    maxShards: MAX_API_CI_SHARDS,
+  })
+  assert.equal(small.matrix.include.length, 2)
+})
+
+test('large PRs split DB work and require every serial receipt without caching focused passes', async t => {
+  assert.equal(focusedApiShardBudget(40), 1)
+  assert.equal(focusedApiShardBudget(41), 5)
+  assert.equal(focusedApiShardBudget(240), 8)
+  assert.equal(focusedApiShardBudget(700), MAX_API_CI_SHARDS)
+  const keys = computeApiComponentPassKeys({ entries: [['api/src/routes/finance.ts', '1'.repeat(40)]] })
+  const result = buildPackedApiShardMatrix({
+    affectedComponents: API_COMPONENT_IDS, passKeys: keys, maxShards: focusedApiShardBudget(240),
+  })
+  assert.equal(result.matrix.include.length, 8)
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-pr-shards-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const sha = 'a'.repeat(40)
+  const verify = () => verifyApiTestGate({
+    scopeResult: 'success', preparedResult: 'success', apiShardsResult: 'success', focused: true,
+    hasShards: 'true', affectedComponents: API_COMPONENT_IDS, componentPassKeys: keys,
+    shardReceiptsDir: dir, sha, shardsPerComponent: 1, splitSerialComponents: true,
+  })
+  for (const row of result.matrix.include) {
+    for (const [id, passKey] of Object.entries(JSON.parse(row.component_keys))) {
+      if (id === 'comms' && row.shard === '2/2') continue
+      writeApiShardReceipt({ outDir: dir, componentId: id, shard: row.shard, passKey, sha })
+    }
+  }
+  assert.throws(verify, /Missing API shard verification receipt for comms/)
+  writeApiShardReceipt({ outDir: dir, componentId: 'comms', shard: '2/2', passKey: keys.comms, sha })
+  assert.deepEqual(verify().saveKeys, {})
+})
+
+test('a prepared shard requires a database before it can report a pass', () => {
+  const script = fileURLToPath(new URL('./ci-tests.mjs', import.meta.url))
+  const child = spawnSync(process.execPath, [script, '--prepared-api-shard'], {
+    env: { ...process.env, CI_API_COMPONENT: 'finance', CI_TEST_SHARD: '1/2', DATABASE_URL: '' }, encoding: 'utf8',
+  })
+  assert.equal(child.status, 1)
+  assert.match(child.stderr, /DATABASE_URL is required/)
+})
+
+test('component pass keys are deterministic across real repo files and isolate single-domain edits', () => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const fileHashes = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseline = computeApiComponentPassKeys({ entries: fileHashes })
+  const repeat = computeApiComponentPassKeys({ entries: fileHashes })
+
+  assert.deepEqual(baseline, repeat)
+  for (const id of API_COMPONENT_IDS) {
+    assert.match(baseline[id], new RegExp(`^api-comp-v1-${id}-[0-9a-f]{64}$`))
+  }
+
+  // Changing an isolated finance route changes ONLY finance's pass key.
+  const financeOnly = new Map(fileHashes)
+  financeOnly.set('api/src/routes/finance.ts', 'deadbeef'.repeat(5))
+  const updatedFinance = computeApiComponentPassKeys({ entries: financeOnly })
+  assert.notEqual(updatedFinance.finance, baseline.finance)
+  for (const id of API_COMPONENT_IDS) {
+    if (id !== 'finance') assert.equal(updatedFinance[id], baseline[id], `${id} pass key must stay identical`)
+  }
+
+  // Changing a shared CI harness input invalidates every component's pass key.
+  for (const sharedFile of SHARED_API_CI_HARNESS_INPUTS) {
+    const mutated = new Map(fileHashes)
+    mutated.set(sharedFile, 'cafebabe'.repeat(5))
+    const updatedAll = computeApiComponentPassKeys({ entries: mutated })
+    for (const id of API_COMPONENT_IDS) {
+      assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
+    }
+  }
+})
+
+test('worker component pass keys are deterministic and isolate unit, db, and harness inputs', () => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const fileHashes = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseline = computeWorkerComponentPassKeys({ entries: fileHashes })
+  const repeat = computeWorkerComponentPassKeys({ entries: fileHashes })
+
+  assert.deepEqual(baseline, repeat)
+  for (const id of WORKER_COMPONENT_IDS) {
+    assert.match(baseline[id], new RegExp(`^worker-comp-v1-${id}-[0-9a-f]{64}$`))
+  }
+  assert.equal(workerComponentPassKey('unit-runtime', { entries: fileHashes }), baseline['unit-runtime'])
+
+  // Changing an isolated unit-tools file invalidates ONLY unit-tools.
+  const toolsOnly = new Map(fileHashes)
+  toolsOnly.set('worker/src/evaluation/tool-groups/scoring.ts', '1'.repeat(40))
+  const updatedTools = computeWorkerComponentPassKeys({ entries: toolsOnly })
+  assert.notEqual(updatedTools['unit-tools'], baseline['unit-tools'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'unit-tools') assert.equal(updatedTools[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing a db-boards test file invalidates ONLY db-boards.
+  const boardsOnly = new Map(fileHashes)
+  boardsOnly.set('worker/test/db/board-issue-triage.test.ts', '2'.repeat(40))
+  const updatedBoards = computeWorkerComponentPassKeys({ entries: boardsOnly })
+  assert.notEqual(updatedBoards['db-boards'], baseline['db-boards'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'db-boards') assert.equal(updatedBoards[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing a unit-runtime test matching loop-* glob invalidates ONLY unit-runtime.
+  const loopUnitTest = new Map(fileHashes)
+  loopUnitTest.set('worker/src/run/loop-budget.test.ts', '3'.repeat(40))
+  const updatedLoopTest = computeWorkerComponentPassKeys({ entries: loopUnitTest })
+  assert.notEqual(updatedLoopTest['unit-runtime'], baseline['unit-runtime'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'unit-runtime') assert.equal(updatedLoopTest[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing api/prisma/schema.prisma invalidates all 6 db-* components without invalidating unit-*.
+  const schemaOnly = new Map(fileHashes)
+  schemaOnly.set('api/prisma/schema.prisma', '4'.repeat(40))
+  const updatedSchema = computeWorkerComponentPassKeys({ entries: schemaOnly })
+  for (const id of WORKER_DB_COMPONENT_IDS) {
+    assert.notEqual(updatedSchema[id], baseline[id], `schema change must invalidate ${id}`)
+  }
+  for (const id of WORKER_UNIT_COMPONENT_IDS) {
+    assert.equal(updatedSchema[id], baseline[id], `schema change must not invalidate ${id}`)
+  }
+
+  for (const sharedFile of SHARED_WORKER_CI_HARNESS_INPUTS) {
+    const mutated = new Map(fileHashes)
+    mutated.set(sharedFile, '5'.repeat(40))
+    const updatedAll = computeWorkerComponentPassKeys({ entries: mutated })
+    for (const id of WORKER_COMPONENT_IDS) {
+      assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
+    }
+  }
+
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('worker/src/evaluation/tool-groups/scoring.ts'), ['unit-tools'])
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('worker/test/db/board-issue-triage.test.ts'), ['db-boards'])
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('api/prisma/schema.prisma'), WORKER_DB_COMPONENT_IDS)
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('docs/standards/testing.md'), [])
+})
+
+test('admin component pass keys track reverse-import dependencies and isolate single-domain edits', async (t) => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const fileHashes = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseline = computeAdminComponentPassKeys({ cwd: repoRoot, entries: fileHashes })
+  const repeat = computeAdminComponentPassKeys({ cwd: repoRoot, entries: fileHashes })
+
+  assert.deepEqual(baseline, repeat)
+  for (const id of ADMIN_COMPONENT_IDS) {
+    assert.match(baseline[id], new RegExp(`^admin-comp-v1-${id}-[0-9a-f]{64}$`))
+  }
+  assert.equal(adminComponentPassKey('finance-clients', { cwd: repoRoot, entries: fileHashes }), baseline['finance-clients'])
+
+  // Isolated single-domain edit invalidates ONLY finance-clients.
+  const financeOnly = new Map(fileHashes)
+  financeOnly.set('admin/src/facades/finance-cash/api.ts', '1'.repeat(40))
+  const updatedFinance = computeAdminComponentPassKeys({ cwd: repoRoot, entries: financeOnly })
+  assert.notEqual(updatedFinance['finance-clients'], baseline['finance-clients'])
+  for (const id of ADMIN_COMPONENT_IDS) {
+    if (id !== 'finance-clients') assert.equal(updatedFinance[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Shared transitive dependency imported across all 6 domains invalidates every admin component.
+  const sharedUtil = new Map(fileHashes)
+  sharedUtil.set('admin/src/lib/blob-cache.ts', '2'.repeat(40))
+  const updatedSharedUtil = computeAdminComponentPassKeys({ cwd: repoRoot, entries: sharedUtil })
+  for (const id of ADMIN_COMPONENT_IDS) {
+    assert.notEqual(updatedSharedUtil[id], baseline[id], `blob-cache.ts must invalidate ${id}`)
+  }
+
+  // UI-only tests and pure docs leave every admin unit component pass key identical.
+  const nonUnit = new Map(fileHashes)
+  nonUnit.set('admin/test/finance-drafts-ui.test.tsx', '3'.repeat(40))
+  nonUnit.set('docs/standards/testing.md', '4'.repeat(40))
+  assert.deepEqual(computeAdminComponentPassKeys({ cwd: repoRoot, entries: nonUnit }), baseline)
+
+  for (const sharedFile of SHARED_ADMIN_CI_HARNESS_INPUTS) {
+    const mutated = new Map(fileHashes)
+    mutated.set(sharedFile, '5'.repeat(40))
+    const updatedAll = computeAdminComponentPassKeys({ cwd: repoRoot, entries: mutated })
+    for (const id of ADMIN_COMPONENT_IDS) {
+      assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
+    }
+  }
+
+  assert.deepEqual(
+    affectedAdminComponentsForSingleFile('admin/src/facades/finance-cash/api.ts', { cwd: repoRoot }),
+    ['finance-clients'],
+  )
+  assert.deepEqual(
+    affectedAdminComponentsForSingleFile('admin/src/lib/blob-cache.ts', { cwd: repoRoot }),
+    ADMIN_COMPONENT_IDS,
+  )
+
+  // Transitive reverse-import graph in an isolated workspace hashes indirect modules into importing components.
+  const workspace = await mkdtemp(join(tmpdir(), 'nessie-admin-pass-keys-'))
+  t.after(() => rm(workspace, { recursive: true, force: true }))
+  await mkdir(join(workspace, 'admin/src/facades/finance-cash'), { recursive: true })
+  await mkdir(join(workspace, 'admin/test'), { recursive: true })
+  await writeFile(join(workspace, 'admin/src/facades/finance-cash/leaf.ts'), 'export const leaf = 1\n')
+  await writeFile(
+    join(workspace, 'admin/src/facades/finance-cash/wrapper.ts'),
+    "import { leaf } from './leaf'\nexport const wrapped = leaf\n",
+  )
+  await writeFile(
+    join(workspace, 'admin/test/agent-uses-cash.test.ts'),
+    "import { wrapped } from '../src/facades/finance-cash/wrapper'\nvoid wrapped\n",
+  )
+  const firstWorkspace = computeAdminComponentPassKeys({ cwd: workspace, memoize: false })
+  await writeFile(join(workspace, 'admin/src/facades/finance-cash/leaf.ts'), 'export const leaf = 2\n')
+  const secondWorkspace = computeAdminComponentPassKeys({ cwd: workspace, memoize: false })
+  assert.notEqual(secondWorkspace['finance-clients'], firstWorkspace['finance-clients'])
+  assert.notEqual(secondWorkspace['conversations-agents'], firstWorkspace['conversations-agents'])
+  for (const id of ['shell-nav', 'knowledge-projects', 'settings-ops', 'platform-i18n']) {
+    assert.equal(secondWorkspace[id], firstWorkspace[id], `${id} must stay identical`)
+  }
+})
+
+test('component leg pass keys and execution dispatch worker-unit and admin-unit cleanly', async () => {
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', undefined), WORKER_UNIT_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', ''), WORKER_UNIT_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards","unit-runtime"]'), ['unit-runtime'])
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards"]'), [])
+  assert.throws(() => resolveSelectedWorkerComponents('worker-db', '["db-comms"]'), /not a CI worker unit component leg/)
+  assert.throws(() => resolveSelectedWorkerComponents('worker-unit', '["unknown"]'), /Unknown worker component/)
+
+  assert.deepEqual(resolveSelectedAdminComponents(undefined), ADMIN_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedAdminComponents('["finance-clients","shell-nav"]'), ['shell-nav', 'finance-clients'])
+  assert.deepEqual(resolveSelectedAdminComponents('[]'), [])
+  assert.throws(() => resolveSelectedAdminComponents('["unknown"]'), /Unknown admin component/)
+
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const baselineEntries = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseUnitKey = computeComponentLegPassKey({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+    cwd: repoRoot,
+    entries: baselineEntries,
+  })
+  assert.match(baseUnitKey, /^[0-9a-f]{64}$/)
+
+  // Changing db-boards or unit-tools never invalidates unit-runtime's worker-unit pass key.
+  const mutatedUnselected = new Map(baselineEntries)
+  mutatedUnselected.set('worker/test/db/board-issue-triage.test.ts', 'a'.repeat(40))
+  mutatedUnselected.set('worker/src/evaluation/tool-groups/scoring.ts', 'b'.repeat(40))
+  assert.equal(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '1/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+      cwd: repoRoot,
+      entries: mutatedUnselected,
+    }),
+    baseUnitKey,
+  )
+  assert.notEqual(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '2/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+      cwd: repoRoot,
+      entries: baselineEntries,
+    }),
+    baseUnitKey,
+  )
+  assert.equal(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '1/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["db-boards"]' },
+      cwd: repoRoot,
+      entries: baselineEntries,
+    }),
+    '',
+  )
+  assert.throws(
+    () => computeComponentLegPassKey({ leg: 'admin-unit', shard: '1/2', cwd: repoRoot, entries: baselineEntries }),
+    /cannot be sharded/,
+  )
+
+  const recordCalls = () => {
+    const turboCalls = []
+    const spawnCalls = []
+    const run = async (args, childEnv) => { turboCalls.push({ args, childEnv }) }
+    const spawnImpl = (execPath, args, options) => {
+      spawnCalls.push({ execPath, args, options })
+      return {
+        on(event, handler) {
+          if (event === 'close') setImmediate(() => handler(0))
+          return this
+        },
+      }
+    }
+    return { turboCalls, spawnCalls, run, spawnImpl }
+  }
+
+  // Empty leg runs nothing.
+  const emptyRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { ...env, AFFECTED_WORKER_COMPONENTS: '["db-boards"]' },
+    repoRoot: '/repo',
+    run: emptyRec.run,
+    spawnImpl: emptyRec.spawnImpl,
+  }), false)
+  assert.equal(emptyRec.turboCalls.length, 0)
+  assert.equal(emptyRec.spawnCalls.length, 0)
+
+  // worker-unit builds worker + local-inference-host and deletes DATABASE_URL from child env.
+  const unitRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { ...env, TURBO_CONCURRENCY: '2', AFFECTED_WORKER_COMPONENTS: '["unit-runtime","db-boards"]' },
+    repoRoot: '/repo',
+    run: unitRec.run,
+    spawnImpl: unitRec.spawnImpl,
+  }), true)
+  assert.deepEqual(unitRec.turboCalls[0].args, [
+    'build', '--concurrency=2', '--filter=@nessie/worker...', '--filter=@nessie/local-inference-host...',
+  ])
+  assert.equal(unitRec.spawnCalls.length, 1)
+  assert.equal(unitRec.spawnCalls[0].args[1], 'unit-runtime')
+  assert.equal(unitRec.spawnCalls[0].args[2], '--shard=1/4')
+  assert.equal('DATABASE_URL' in unitRec.spawnCalls[0].options.env, false)
+
+  // worker-db is rejected in CI component leg execution (worker DB suites run locally).
+  await assert.rejects(
+    runComponentLeg({ leg: 'worker-db', env, repoRoot: '/repo' }),
+    /not a component leg/,
+  )
+
+  // admin-unit builds @nessie/admin^... and runs scripts/run-tests.mjs inside admin/ without DATABASE_URL.
+  const adminRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'admin-unit',
+    env: { ...env, AFFECTED_ADMIN_COMPONENTS: '["finance-clients","shell-nav"]' },
+    repoRoot: '/repo',
+    run: adminRec.run,
+    spawnImpl: adminRec.spawnImpl,
+  }), true)
+  assert.deepEqual(adminRec.turboCalls[0].args, ['build', '--concurrency=2', '--filter=@nessie/admin^...'])
+  assert.equal(adminRec.spawnCalls.length, 1)
+  assert.deepEqual(adminRec.spawnCalls[0].args, [
+    'scripts/run-tests.mjs', 'unit', '--component=shell-nav,finance-clients',
+  ])
+  assert.ok(adminRec.spawnCalls[0].options.cwd.endsWith('admin'))
+  assert.equal('DATABASE_URL' in adminRec.spawnCalls[0].options.env, false)
+})
+
+test('non-git working-tree fallback computes deterministic pass keys without Postgres', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-pass-keys-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  await mkdir(join(root, 'api/src/routes'), { recursive: true })
+  await writeFile(join(root, 'api/src/routes/finance.ts'), 'export const a = 1\n')
+  await writeFile(join(root, 'api/src/routes/boards.ts'), 'export const b = 1\n')
+  await writeFile(join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n')
+
+  const first = computeApiComponentPassKeys({ cwd: root })
+  assert.equal(apiComponentPassKey('finance', { cwd: root }), first.finance)
+  await writeFile(join(root, 'api/src/routes/finance.ts'), 'export const a = 2\n')
+  const second = computeApiComponentPassKeys({ cwd: root })
+  assert.notEqual(second.finance, first.finance)
+  assert.equal(second['work-boards'], first['work-boards'])
+})
+
+test('dynamic shard matrix emits 2 shards per uncached component and bypasses cache on schedule/dispatch', () => {
+  const keys = computeApiComponentPassKeys({
+    entries: [['api/src/routes/finance.ts', '1'.repeat(40)], ['api/src/routes/boards.ts', '2'.repeat(40)]],
+  })
+
+  const single = buildApiShardMatrix({
+    affectedComponents: ['finance'],
+    passKeys: keys,
+    cacheHits: { finance: false },
+  })
+  assert.equal(single.hasShards, true)
+  assert.deepEqual(single.cachedComponents, [])
+  assert.deepEqual(single.uncachedComponents, ['finance'])
+  assert.deepEqual(single.matrix.include, [
+    { component: 'finance', shard: '1/2', shard_slug: '1-of-2', pass_key: keys.finance },
+    { component: 'finance', shard: '2/2', shard_slug: '2-of-2', pass_key: keys.finance },
+  ])
+
+  const allCached = buildApiShardMatrix({
+    affectedComponents: ['finance', 'work-boards'],
+    passKeys: keys,
+    cacheHits: { finance: true, 'work-boards': true },
+    bypassCache: false,
+  })
+  assert.equal(allCached.hasShards, false)
+  assert.deepEqual(allCached.cachedComponents, ['work-boards', 'finance'])
+  assert.deepEqual(allCached.matrix.include, [])
+
+  const bypassed = buildApiShardMatrix({
+    affectedComponents: API_COMPONENT_IDS,
+    passKeys: keys,
+    cacheHits: Object.fromEntries(API_COMPONENT_IDS.map((id) => [id, true])),
+    bypassCache: true,
+  })
+  assert.equal(bypassed.hasShards, true)
+  assert.equal(bypassed.cachedComponents.length, 0)
+  assert.equal(bypassed.matrix.include.length, API_COMPONENT_IDS.length * API_SHARDS_PER_COMPONENT)
+
+  assert.equal(shouldBypassApiPassCache({ GITHUB_EVENT_NAME: 'schedule' }), true)
+  assert.equal(shouldBypassApiPassCache({ GITHUB_EVENT_NAME: 'workflow_dispatch' }), true)
+  assert.equal(shouldBypassApiPassCache({ GITHUB_EVENT_NAME: 'workflow_dispatch', CI_FORCE_FULL: 'false' }), false)
+  assert.equal(shouldBypassApiPassCache({ GITHUB_EVENT_NAME: 'push' }), false)
+  assert.equal(shouldBypassApiPassCache({ GITHUB_EVENT_NAME: 'push', CI_BYPASS_API_CACHE: 'true' }), true)
+})
+
+test('Test gate fails closed unless every affected component passed both shards or hit allowed cache', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-gate-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const receiptsDir = join(dir, 'receipts')
+  const markersDir = join(dir, 'markers')
+  const keys = computeApiComponentPassKeys({ entries: [['api/src/routes/finance.ts', '1'.repeat(40)]] })
+  const sha = 'a'.repeat(40)
+
+  writeApiShardReceipt({ outDir: receiptsDir, componentId: 'finance', shard: '1/2', passKey: keys.finance, sha })
+  assert.throws(() => verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'success',
+    testLegsResult: 'success',
+    hasShards: 'true',
+    affectedComponents: ['finance'],
+    componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir,
+    sha,
+  }), /Missing API shard verification receipt for finance \(2\/2\)/)
+
+  writeApiShardReceipt({ outDir: receiptsDir, componentId: 'finance', shard: '2/2', passKey: keys.finance, sha })
+  const focused = {
+    scopeResult: 'success', preparedResult: 'success', apiShardsResult: 'success',
+    hasShards: 'true', affectedComponents: ['finance'], componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir, sha, passMarkersDir: markersDir, focused: true,
+  }
+  assert.deepEqual(verifyApiTestGate(focused).saveKeys, {})
+  assert.equal(existsSync(markersDir), false)
+  assert.throws(() => verifyApiTestGate({ ...focused, cachedComponents: ['finance'] }), /forbidden/)
+  const ok = verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'success',
+    testLegsResult: 'success',
+    hasShards: 'true',
+    affectedComponents: ['finance', 'agents'],
+    cachedComponents: ['agents'],
+    componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir,
+    sha,
+    passMarkersDir: markersDir,
+  })
+  assert.deepEqual(ok.freshlyVerified, ['finance'])
+  assert.deepEqual(ok.saveKeys, { finance: keys.finance })
+  assert.equal(existsSync(join(markersDir, 'finance', 'passed')), true)
+
+  assert.throws(() => verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'success',
+    testLegsResult: 'success',
+    hasShards: 'true',
+    affectedComponents: ['finance'],
+    cachedComponents: ['finance'],
+    bypassCache: true,
+    componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir,
+    sha,
+  }), /forbidden when cache bypass is active/)
+
+  assert.throws(() => verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'skipped',
+    testLegsResult: 'success',
+    hasShards: 'true',
+    affectedComponents: ['finance'],
+    componentPassKeys: keys,
+    shardReceiptsDir: receiptsDir,
+    sha,
+  }), /API shards job did not succeed/)
+})
+
+test('component shard runner uses shell: false and resolveTurboEnv preserves local cache & test force invariant', async () => {
+  const command = buildApiComponentCommand({ componentId: 'finance', shard: '1/2', repoRoot: '/repo' })
+  assert.equal(command.executable, process.execPath)
+  assert.equal(command.args[1], 'finance')
+  assert.equal(command.args[2], '--shard=1/2')
+
+  const calls = []
+  await runApiComponentShard({
+    componentId: 'finance',
+    shard: '2/2',
+    env: { ...env },
+    repoRoot: '/repo',
+    spawnImpl: (execPath, args, options) => {
+      calls.push({ execPath, args, options })
+      return {
+        on(event, handler) {
+          if (event === 'close') setImmediate(() => handler(0))
+          return this
+        },
+      }
+    },
+  })
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].options.shell, false)
+  assert.deepEqual(calls[0].args.slice(1), ['finance', '--shard=2/2'])
+
+  const localBuild = resolveTurboEnv(['build'], {})
+  assert.equal(localBuild.TURBO_CACHE_DIR, join(homedir(), '.nessie', 'turbo-cache'))
+  assert.equal(localBuild.TURBO_FORCE, undefined)
+
+  const localTest = resolveTurboEnv(['test'], {})
+  assert.equal(localTest.TURBO_CACHE_DIR, join(homedir(), '.nessie', 'turbo-cache'))
+  assert.equal(localTest.TURBO_FORCE, 'true')
+
+  const ciTest = resolveTurboEnv(['test'], { CI: 'true' })
+  assert.equal(ciTest.TURBO_CACHE_DIR, undefined)
+  assert.equal(ciTest.TURBO_FORCE, undefined)
+})
+
+function parseBuilderellaTomlRecipes(text) {
+  const recipes = new Map()
+  let currentRecipe = null
+  let currentStep = null
+  let arrayKey = null
+  let arrayTarget = null
+
+  const unquote = (raw) => {
+    const trimmed = raw.trim()
+    if (trimmed.startsWith('"') && trimmed.endsWith('"')) return JSON.parse(trimmed)
+    return trimmed
+  }
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('#')) continue
+
+    if (arrayTarget) {
+      if (line === ']') {
+        arrayKey = null
+        arrayTarget = null
+      } else {
+        const cleaned = line.replace(/,\s*(?:#.*)?$/, '')
+        if (cleaned) arrayTarget.push(unquote(cleaned))
+      }
       continue
     }
-    const total = Number(shards[0].split('/')[1])
-    assert.deepEqual(shards.slice().sort(), Array.from({ length: total }, (_, i) => `${i + 1}/${total}`), `${group} shards`)
+
+    const recipeMatch = /^\[recipes\.([a-z0-9_-]+)\]$/.exec(line)
+    if (recipeMatch) {
+      currentStep = null
+      currentRecipe = { name: recipeMatch[1], steps: [] }
+      recipes.set(currentRecipe.name, currentRecipe)
+      continue
+    }
+    const stepMatch = /^\[\[recipes\.([a-z0-9_-]+)\.steps\]\]$/.exec(line)
+    if (stepMatch) {
+      currentRecipe = recipes.get(stepMatch[1])
+      currentStep = {}
+      currentRecipe.steps.push(currentStep)
+      continue
+    }
+    if (/^\[/.test(line)) {
+      currentRecipe = /^\[recipes\.([a-z0-9_-]+)\./.test(line) ? recipes.get(RegExp.$1) : null
+      currentStep = null
+      continue
+    }
+
+    const eq = line.indexOf('=')
+    if (eq === -1) continue
+    const key = line.slice(0, eq).trim()
+    const value = line.slice(eq + 1).trim()
+    const target = currentStep ?? currentRecipe
+    if (!target) continue
+
+    if (value === '[') {
+      arrayKey = key
+      arrayTarget = []
+      target[arrayKey] = arrayTarget
+    } else if (value.startsWith('[') && value.endsWith(']')) {
+      const inner = value.slice(1, -1).trim()
+      target[key] = inner ? inner.split(',').map((item) => unquote(item)) : []
+    } else {
+      target[key] = unquote(value)
+    }
   }
-  assert.equal(ci.jobs.test.name, 'Test')
-  assert.equal(ci.jobs.test.needs, 'test-legs')
-  assert.equal(ci.jobs.test.if, 'always()')
+  return recipes
+}
+
+test('builderella.toml defines portable component recipes with valid literal existing inputs', async () => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const raw = await readFile(new URL('../builderella.toml', import.meta.url), 'utf8')
+  const exclusions = /^exclude\s*=\s*\[([^\]]*)\]/m.exec(raw)?.[1] ?? ''
+  assert.doesNotMatch(exclusions, /["']builderella\.toml["']/, 'component submissions must capture their recipe file')
+  const recipes = parseBuilderellaTomlRecipes(raw)
+
+  const expected = [
+    'lint',
+    'admin-build',
+    'admin-typecheck',
+    'admin-unit-test',
+    ...ADMIN_COMPONENT_IDS.map((id) => `admin-test-${id}`),
+    'worker-build',
+    'worker-test',
+    ...WORKER_COMPONENT_IDS.map((id) => `worker-test-${id}`),
+    'api-build',
+    'api-typecheck',
+    ...API_COMPONENT_IDS.map((id) => `api-test-${id}`),
+  ]
+  for (const name of expected) {
+    assert.ok(recipes.has(name), `missing builderella recipe ${name}`)
+    const recipe = recipes.get(name)
+    assert.deepEqual(recipe.hosts, ['any'], `${name} must declare hosts = ["any"]`)
+    assert.ok(Array.isArray(recipe.inputs) && recipe.inputs.length >= 1 && recipe.inputs.length <= 128,
+      `${name} must declare 1..128 literal inputs (found ${recipe.inputs?.length})`)
+
+    const seen = new Set()
+    for (const input of recipe.inputs) {
+      assert.equal(seen.has(input), false, `${name} duplicate input ${input}`)
+      seen.add(input)
+      assert.doesNotMatch(input, /[*?[\]\\]/, `${name} input ${input} must be literal without globs/backslashes`)
+      assert.equal(input.endsWith('/'), false, `${name} input ${input} must not have trailing slash`)
+      assert.equal(input.startsWith('/'), false, `${name} input ${input} must be relative`)
+      assert.equal(existsSync(join(repoRoot, input)), true, `${name} declared input ${input} does not exist`)
+    }
+    // Protocol and support compile through the executor's shared driver and base config.
+    if (seen.has('executor/packages')) {
+      for (const input of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+        assert.ok(seen.has(input), name + ' needs ' + input + ' to compile executor packages')
+      }
+    }
+    const sorted = [...recipe.inputs].sort()
+    for (let index = 0; index < sorted.length; index += 1) {
+      for (let other = index + 1; other < sorted.length; other += 1) {
+        const prefix = `${posix.normalize(sorted[index])}/`
+        assert.equal(sorted[other].startsWith(prefix), false,
+          `${name} overlapping inputs ${sorted[index]} and ${sorted[other]}`)
+      }
+    }
+
+    const runs = recipe.steps.map((step) => step.run).filter(Boolean)
+    if (recipe.inputs.includes('executor/packages')) {
+      for (const required of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+        assert.ok(recipe.inputs.includes(required), `${name} needs ${required} to build the executor packages`)
+      }
+    }
+    assert.ok(runs.length > 0, `${name} must define runnable steps`)
+    for (const cmd of runs) {
+      assert.doesNotMatch(cmd, /&&|\|\|/, `${name} step "${cmd}" must be cross-platform without bash-only &&/||`)
+    }
+  }
+
+  for (const id of API_COMPONENT_IDS) {
+    const recipe = recipes.get(`api-test-${id}`)
+    assert.ok(recipe.steps.some((step) => step.run === `pnpm --filter @nessie/api exec node scripts/run-api-component.mjs ${id}`),
+      `api-test-${id} must invoke run-api-component.mjs ${id}`)
+  }
+
+  // The API catalog conformance test imports the same presenter as the admin.
+  assert.ok(recipes.get('api-test-conversations').inputs.includes(
+    'admin/src/components/features/channels/agent-card-surface.ts',
+  ), 'api-test-conversations must capture the admin agent card presenter')
+
+  for (const id of WORKER_COMPONENT_IDS) {
+    const recipe = recipes.get(`worker-test-${id}`)
+    assert.equal(recipe.cpu, '4', `worker-test-${id} must declare cpu = 4`)
+    assert.equal(recipe.memory, '8GiB', `worker-test-${id} must declare memory = "8GiB"`)
+    assert.ok(recipe.steps.some((step) => step.run === `node worker/scripts/run-worker-component.mjs ${id}`),
+      `worker-test-${id} must invoke run-worker-component.mjs ${id}`)
+  }
+
+  for (const id of ADMIN_COMPONENT_IDS) {
+    const recipe = recipes.get(`admin-test-${id}`)
+    assert.equal(recipe.cpu, '4', `admin-test-${id} must declare cpu = 4`)
+    assert.equal(recipe.memory, '8GiB', `admin-test-${id} must declare memory = "8GiB"`)
+    assert.ok(recipe.steps.some((step) => step.run === `node admin/scripts/run-tests.mjs unit --component=${id}`),
+      `admin-test-${id} must invoke run-tests.mjs unit --component=${id}`)
+  }
+})
+
+test('workspace installs survive a test script change and recheck dependency inputs and lifecycle hooks', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'workspace-install-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const manifest = { packageManager: 'pnpm@10.22.0', scripts: { test: 'node --test' } }
+  async function inspect(value) {
+    await writeFile(join(root, 'package.json'), JSON.stringify(value))
+    return installedWorkspace(root, [{ path: root }])
+  }
+  const first = await inspect(manifest)
+  assert.equal(first.cacheable, true)
+  assert.deepEqual(first.paths, ['node_modules'])
+  assert.deepEqual(await inspect({ ...manifest, scripts: { test: 'node --test other' } }), first)
+  assert.notEqual((await inspect({ ...manifest, dependencies: { yaml: '2' } })).hash, first.hash)
+  assert.equal((await inspect({ ...manifest, scripts: { prepare: 'node setup.mjs' } })).cacheable, false)
+})
+
+test('CI restores the same locked workspace that a successful cold install saves', async () => {
+  const { runs } = parse(await readFile(new URL('../.github/actions/install-dependencies/action.yml', import.meta.url), 'utf8'))
+  const platform = runs.steps.find(step => step.id === 'platform')
+  const restore = runs.steps.find(step => step.id === 'installed')
+  const install = runs.steps.find(step => step.name === 'Install locked packages')
+  const save = runs.steps.find(step => step.uses === 'actions/cache/save@v4')
+  assert.equal(restore.with.path, save.with.path)
+  // LOCK_HASH must be computed in `platform` BEFORE node_modules exists so act_runner
+  // never walks 172k+ restored files with hashFiles('**/...').
+  assert.match(platform.env.LOCK_HASH, /pnpm-lock\.yaml/)
+  assert.doesNotMatch(restore.with.key, /hashFiles\(/)
+  assert.equal(restore.with.key, '${{ steps.platform.outputs.ws_key }}')
+  assert.match(restore.if, /github\.event_name != 'schedule'/)
+  assert.equal(restore.with['restore-keys'], undefined)
+  assert.match(install.if, /steps\.installed\.outputs\.cache-hit != 'true'/)
+  assert.equal(save.with.key, '${{ steps.installed.outputs.cache-primary-key }}')
+  assert.ok(runs.steps.indexOf(platform) < runs.steps.indexOf(restore))
+  assert.ok(runs.steps.indexOf(restore) < runs.steps.indexOf(install))
+  assert.ok(runs.steps.indexOf(install) < runs.steps.indexOf(save))
 })

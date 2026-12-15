@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Assign several payroll roles to a team member",
+  "changes": [
+    "Authorised team administrators can combine payroll duties in Finance settings. Approvals retain their department limits and each run’s independent-approval rule."
+  ]
+}

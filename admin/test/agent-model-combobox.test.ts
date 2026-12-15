@@ -131,7 +131,7 @@ const mount = async (options: ModelOption[] = OPTIONS) => {
 
   const press = async (element: Element): Promise<void> => {
     await act(async () => {
-      element.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true }))
+      element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }))
     })
   }
 
@@ -165,7 +165,7 @@ test('a person’s own subscriptions lead the list, under a heading of their own
     await picker.open()
     const lines = picker.lines()
     assert.deepEqual(lines.slice(0, 6), [
-      'Your subscriptions',
+      'Your AI plans',
       'ChatGPT Codex',
       'GPT-5 Codex',
       'gpt-5-codex',
@@ -174,8 +174,21 @@ test('a person’s own subscriptions lead the list, under a heading of their own
     ])
     // The catalogue underneath says whose money it spends, which it only has to
     // do once there is a section above it.
-    assert.ok(lines.indexOf('Ledger models') > lines.indexOf('Your subscriptions'))
-    assert.ok(lines.indexOf('GPT-5.2') > lines.indexOf('Ledger models'))
+    const organisationModels = lines.indexOf('Your organisation’s models')
+    assert.ok(organisationModels > lines.indexOf('Your AI plans'))
+    assert.ok(lines.indexOf('GPT-5.2') > organisationModels)
+  } finally {
+    await picker.close()
+  }
+})
+
+test('model choices omit raw context capacity readouts', async () => {
+  const options = OPTIONS.map((option) => option.source === 'subscription'
+    ? { ...option, contextWindowTokens: 1_048_576 } : option)
+  const picker = await mount(options)
+  try {
+    await picker.open()
+    assert.doesNotMatch(picker.lines().join(' '), /1,048,576|tokens of context/u)
   } finally {
     await picker.close()
   }
@@ -186,7 +199,7 @@ test('a deployment with no linked subscriptions gets no section headings at all'
   try {
     await picker.open()
     const lines = picker.lines()
-    assert.equal(lines.includes('Your subscriptions'), false)
+    assert.equal(lines.includes('Your AI plans'), false)
     assert.equal(lines.includes('Ledger models'), false)
     assert.deepEqual(lines.slice(0, 3), ['OpenAI', 'GPT-5.2', 'gpt-5.2 — OpenAI flagship.'])
   } finally {
@@ -251,4 +264,22 @@ test('a picked model is reported once and then shown in the field', async () => 
   } finally {
     await picker.close()
   }
+})
+
+ test('a greyed current assignment cannot be selected with mouse or Enter', async () => {
+  const foreign = { ...OPTIONS[0]!, selectionDisabled: true }
+  const picker = await mount([foreign, ...OPTIONS.slice(1)])
+  try {
+    await picker.open()
+    const row = picker.row('GPT-5.2')
+    assert.equal(row.getAttribute('aria-disabled'), 'true')
+    await picker.press(row)
+    await act(async () => {
+      picker.input().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    assert.deepEqual(picker.picked, [])
+    assert.equal(picker.input().getAttribute('aria-expanded'), 'true')
+    await picker.press(picker.row('GPT-5 mini'))
+    assert.equal(picker.picked[0]?.model, 'gpt-5-mini')
+  } finally { await picker.close() }
 })

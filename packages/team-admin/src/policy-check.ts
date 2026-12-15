@@ -1,3 +1,4 @@
+import { isAdminRole } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import type {
@@ -140,7 +141,10 @@ const bindingMatchesActor = (
 ): boolean => {
   if (rule.actorId === '*') return true
   if (rule.actorType === 'user' && rule.actorId === chain.actorId) return true
-  if (rule.actorType === 'role' && chain.actorRoles.includes(rule.actorId)) return true
+  if (rule.actorType === 'role' && (
+    chain.actorRoles.includes(rule.actorId)
+    || (isAdminRole(rule.actorId) && chain.actorRoles.some(isAdminRole))
+  )) return true
   if (rule.actorType === 'agent' && rule.actorId === chain.agentId) return true
   return false
 }
@@ -256,7 +260,7 @@ export type ToolApprovalProofInput = {
  * continuation spawned from its own suspended run.
  */
 export const verifyToolApprovalProof = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ToolApprovalProofInput,
 ): Promise<{ id: string } | null> => {
   if (!input.approvalId || !input.proof) return null
@@ -283,7 +287,7 @@ export const verifyToolApprovalProof = async (
 
 /** Claim an already verified proof at the exact dispatch point; false means a race consumed it. */
 export const consumeToolApprovalProof = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ToolApprovalProofInput & { approvalId: string; proof: string },
 ): Promise<boolean> => {
   const consumed = await prisma.approvalRequest.updateMany({
@@ -355,7 +359,7 @@ export const consumeDeepCrmApprovalProof = async (
 }
 
 export const checkPolicy = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   actorContext: AuthorizedActionContext,
   resourceType: PolicyResourceType,
   action: PolicyAction,
@@ -385,7 +389,7 @@ export const checkPolicy = async (
 // Load every rule for the org that matches the scope chain and the requested
 // resourceType/action set in a single query, grouped by (resourceType, action).
 export const loadRulesForChecks = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   orgId: string,
   scopeIds: string[],
   resourceTypes: PolicyResourceType[],

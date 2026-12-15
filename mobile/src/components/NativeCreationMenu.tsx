@@ -8,7 +8,7 @@ import { withOpacity } from '../lib/ipad-native-chrome'
 import {
   NATIVE_CREATION_ACTION_SIZE,
   NATIVE_CREATION_GLYPH_SIZE,
-  NATIVE_CREATION_OPTION_COLORS,
+  nativeCreationOptionColors,
   nativeCreationMenuMetrics,
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
@@ -148,11 +148,12 @@ export const NativeCreationMenu = ({
   }
 
   return (
-    <View accessibilityViewIsModal={open} pointerEvents="box-none" style={styles.menuLayer}>
+    <View accessibilityViewIsModal={open} pointerEvents="box-none" style={styles.menu}>
       <AnimatedPressable
         accessibilityLabel={open ? copy.creation.startDirectMessage : copy.creation.openMenu}
         accessibilityRole="button"
         hitSlop={8}
+        onAccessibilityEscape={open ? closeMenu : undefined}
         onPress={() => {
           if (open) select('message')
           else openMenu()
@@ -208,6 +209,7 @@ export const NativeCreationMenu = ({
           <Pressable
             accessibilityLabel={copy.creation.closeMenu}
             accessibilityRole="button"
+            onAccessibilityEscape={closeMenu}
             onPress={closeMenu}
             style={styles.createBackdrop}
           />
@@ -235,19 +237,22 @@ export const NativeCreationMenu = ({
                 style={[
                   StyleSheet.absoluteFill,
                   { backgroundColor: withOpacity(sheetSurface, Platform.OS === 'android'
-                    && Number(Platform.Version) < 31 ? 0.92 : 0.52) },
+                    ? (Number(Platform.Version) < 31 ? 1 : 0.92) : 0.52) },
                 ]}
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
               {visibleNativeCreationOptions(offersTicket).map((option) => {
-                const colors = NATIVE_CREATION_OPTION_COLORS[option.action]
+                const colors = nativeCreationOptionColors(option.action, {
+                  monochrome: Platform.OS === 'android', surface: sheetSurface, text: sheetText,
+                })
                 const { accessibilityLabel, description, title } = optionCopy[option.action]
                 return (
                   <Pressable
                     accessibilityLabel={accessibilityLabel}
                     accessibilityRole="button"
                     key={option.action}
+                    onAccessibilityEscape={closeMenu}
                     onPress={() => select(option.action)}
                     style={({ pressed }) => [
                       styles.createRow,
@@ -286,7 +291,7 @@ export const NativeCreationMenu = ({
 }
 
 const styles = StyleSheet.create({
-  menuLayer: { ...StyleSheet.absoluteFillObject, zIndex: 42 },
+  menu: { ...StyleSheet.absoluteFillObject, zIndex: 42 },
   morphingMessageAction: {
     position: 'absolute',
     alignItems: 'center',

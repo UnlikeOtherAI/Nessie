@@ -1,6 +1,10 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
 import {
   canReadSpace,
+  canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
+  isSpaceInViewerTeam,
   listPageShares,
   mapPage,
   pageInclude,
@@ -15,7 +19,9 @@ import {
   type SpaceViewer,
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
+  resolveTeamMemberDisclosureViewer } from '@nessie/team-admin'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   CreateKnowledgePageShareBodySchema,
@@ -88,6 +94,7 @@ export const listSharedRootSubtree = async (
     viewer: SpaceViewer
     spaceId: string
     rootPageId: string
+    summaries?: boolean
   },
 ): Promise<{ pages: KnowledgePageRecord[]; truncated: boolean } | null> => {
   const { organizationId } = input.actorContext.tenant
@@ -108,6 +115,14 @@ export const listSharedRootSubtree = async (
     organizationId,
     rootPageId: input.rootPageId,
   })
+  if (input.summaries) {
+    return { pages: await provider.listPageSummaries({
+      organizationId,
+      pageIds,
+      disclosureViewer: input.viewer.disclosureViewer ?? undefined,
+      publishedProjection: false,
+    }), truncated }
+  }
   const rows = await prisma.knowledgePage.findMany({
     where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
     orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
@@ -218,14 +233,12 @@ export const registerKnowledgeShareRoutes = (
       return null
     }
     const space = await provider.getSpace(organizationId, page.spaceId)
-    // Personal documents are the only pages a person may hand to another
-    // person. Whose personal documents they are decides who may act, below;
-    // that a project's or a shared folder's page is not shareable at all is
-    // decided here, and is the same answer for everybody.
-    const personal = space !== null
-      && space.metadata !== null
-      && space.metadata.personal === true
-    if (!space || !personal) {
+    const viewer = await buildViewer(actorContext)
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
+      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+      return null
+    }
+    if (!isPersonalKnowledgeSpace(space)) {
       sendApiError(
         reply,
         403,
@@ -234,24 +247,23 @@ export const registerKnowledgeShareRoutes = (
       )
       return null
     }
-    const viewer = await buildViewer(actorContext)
     return {
       page,
       spaceId: space.id,
       viewer,
-      isOwner: space.userId === actorContext.actor.actorId,
+      isOwner: canShareKnowledgePageWithPerson(space, actorContext.actor),
       // For a personal space this reads exactly "the sharer, or the
       // organisation's owner": the space's creator is the person it belongs to.
       mayManage: canManageKnowledgeSpaceAccess(space, actorContext, viewer),
     }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/shares', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
@@ -270,14 +282,22 @@ export const registerKnowledgeShareRoutes = (
     return createApiResponse(shares.map(shareRecord))
   })
 
-  app.post('/api/knowledge-base/pages/:pageId/shares', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/shares', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateKnowledgePageShareBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { organizationId } = actorContext.tenant
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    // Resolve the sharer's authority before interpreting an inaccessible
+    // document as missing. The roster distinguishes revocation from an outage.
+    const audience = organization?.externalOrgId && actorContext.actor.actorType === 'user'
+      ? await prepareTeamMembershipSnapshot(prisma, actorContext, deps.humanAuthority.assuranceResolver) : null
+    const { pageId } = routeParams(request.params, 'pageId')
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     // Creating a share is the owner's act alone. Reading the list and changing a
@@ -300,40 +320,45 @@ export const registerKnowledgeShareRoutes = (
       sendApiError(reply, 409, 'KNOWLEDGE_MUTATION_CONFLICT', 'This document has been deleted')
       return reply
     }
-    const { organizationId } = actorContext.tenant
-    const membership = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId: body.granteeUserId, deactivatedAt: null },
-      select: { user: { select: { displayName: true } } },
-    })
-    if (!membership) {
-      sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this organisation')
+    const recipientInTeam = async (db: Prisma.TransactionClient) => {
+      if (!teamId || !organization) return false
+      if (audience) return (await consumeTeamMembershipSnapshot(db, audience, { organizationId, teamId }))
+        .some(member => member.userId === body.granteeUserId)
+      return Boolean(await db.teamMember.findFirst({
+        where: { teamId, userId: body.granteeUserId, team: { project: { organizationId } },
+          user: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } } } },
+        select: { userId: true },
+      }))
+    }
+    if (!(await recipientInTeam(prisma))) {
+      sendApiError(reply, 404, 'USER_NOT_FOUND', 'Person not found in this team')
       return reply
     }
     // The grantee must be able to read every retained version's basis, not only
     // the current one: history is part of what a share opens, and a version the
     // recipient could not be shown would otherwise sit behind a grant that looks
     // complete (docs/standards/disclosure-boundaries.md).
-    const granteeDisclosure = await resolveViewer(prisma, organizationId, body.granteeUserId, {
-      allowStoredUoaIdentity: true,
-    })
+    // Judged in the sharer's selected team: the page is that team's.
+    const granteeDisclosure = audience && teamId
+      ? await resolveTeamMemberDisclosureViewer(prisma, audience,
+        { organizationId, teamId, userId: body.granteeUserId })
+      : await resolveViewer(prisma, organizationId, body.granteeUserId, { teamId: teamId ?? null })
     if (!(await canReadPageVersionsWithViewer(target.page, granteeDisclosure))) {
       sendApiError(
         reply,
         403,
         'SHARE_SOURCE_RESTRICTED',
-        `This document contains material ${membership.user.displayName} cannot be shown`,
+        'This document contains material the recipient cannot be shown',
       )
       return reply
     }
     const access = body.access ?? 'view'
-    const result = await upsertPageShare(prisma, {
-      organizationId,
-      pageId,
-      spaceId: target.spaceId,
-      granteeUserId: body.granteeUserId,
-      grantedByUserId: actorContext.actor.actorId,
-      access,
+    const result = await prisma.$transaction(async tx => {
+      if (!(await recipientInTeam(tx))) return null
+      return upsertPageShare(tx, { organizationId, pageId, spaceId: target.spaceId,
+        granteeUserId: body.granteeUserId, grantedByUserId: actorContext.actor.actorId, access })
     })
+    if (!result) return sendApiError(reply, 404, 'USER_NOT_FOUND', 'Person not found in this team')
     if (result.created) {
       await emitAuditEvent(prisma, {
         actorContext,
@@ -372,14 +397,14 @@ export const registerKnowledgeShareRoutes = (
     return result.created ? reply.code(201).send(payload) : payload
   })
 
-  app.patch('/api/knowledge-base/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
+  app.patch('/api/v1/knowledge/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UpdateKnowledgePageShareBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
+    const { pageId, granteeUserId } = routeParams(request.params, 'pageId', 'granteeUserId')
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
     if (!target.mayManage) {
@@ -425,35 +450,23 @@ export const registerKnowledgeShareRoutes = (
     return createApiResponse(shareRecord(result.share))
   })
 
-  app.delete('/api/knowledge-base/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
+  app.delete('/api/v1/knowledge/pages/:pageId/shares/:granteeUserId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
-    const { pageId, granteeUserId } = request.params as { pageId: string; granteeUserId: string }
+    const { pageId, granteeUserId } = routeParams(request.params, 'pageId', 'granteeUserId')
     if (actorContext.actor.actorType !== 'user') {
       sendApiError(reply, 403, 'ACTOR_TYPE_NOT_ALLOWED', 'Only a person can change a share')
       return reply
     }
     const { organizationId } = actorContext.tenant
-    // A grantee declining a share ("Remove from Shared with me") is not an act
-    // in the owner's space, so it resolves before the personal-space check that
-    // would refuse them.
     const leaving = granteeUserId === actorContext.actor.actorId
-    let spaceId: string | null = null
-    if (!leaving) {
-      const target = await loadShareTarget(actorContext, pageId, reply)
-      if (!target) return reply
-      if (!target.mayManage) {
-        sendApiError(
-          reply,
-          403,
-          'POLICY_DENIED',
-          'Only the owner of this document can change who has access',
-        )
-        return reply
-      }
-      spaceId = target.spaceId
+    const target = await loadShareTarget(actorContext, pageId, reply)
+    if (!target) return reply
+    if (!leaving && !target.mayManage) {
+      sendApiError(reply, 403, 'POLICY_DENIED', 'Only the owner of this document can change who has access')
+      return reply
     }
     const removed = await removePageShare(prisma, { organizationId, pageId, granteeUserId })
     if (!removed) {
@@ -473,7 +486,7 @@ export const registerKnowledgeShareRoutes = (
       outcome: 'success',
       metadata: {
         granteeUserId,
-        spaceId: spaceId ?? removed.spaceId,
+        spaceId: removed.spaceId,
         by: leaving ? 'grantee' : 'sharer',
       },
       ...requestIds(request),

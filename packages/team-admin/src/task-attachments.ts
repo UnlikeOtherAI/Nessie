@@ -18,7 +18,7 @@ import { findAccessibleTask, isUuid, taskEventBy, type TaskActor } from './task-
 
 /**
  * A ticket's files. Bytes arrive only through the one upload door
- * (`POST /api/uploads`) and are *linked* here. Removing a file from a ticket
+ * (`POST /api/v1/knowledge/uploads`) and are *linked* here. Removing a file from a ticket
  * marks the row (`removedAt` and who, and why) and never touches the bytes:
  * no path deletes a ticket file's bytes short of deleting the task.
  * `Attachment.taskId` is app-enforced, like `messageId`.
@@ -133,6 +133,7 @@ export const linkUploadsToTask = async (
     messageId: null,
     knowledgePageId: null,
     emailMessageId: null,
+    commsMessageId: null,
     taskId: null,
     taskCommentId: null,
     // An executor command's image is the run's, never a pending upload.

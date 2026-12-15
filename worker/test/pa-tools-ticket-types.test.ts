@@ -104,7 +104,7 @@ dbTest('an agent reads a board\'s types, sets one on a ticket, and is told when 
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: requesterId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId,
       agentKind: 'shared',

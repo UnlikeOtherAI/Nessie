@@ -9,14 +9,17 @@ import { MemoryRouter } from 'react-router-dom'
 
 import {
   GmailDraftCardView,
-  readGmailDraftCard,
 } from '../src/components/features/channels/GmailDraftCard.js'
 import {
-  GoogleScopeRequestCard,
+  ScopeRequestCard,
   readGoogleScopeRequest,
-} from '../src/components/features/channels/GoogleScopeRequestCard.js'
+  readMicrosoftScopeRequest,
+} from '../src/components/features/channels/ScopeRequestCard.js'
 import type { GmailDraftView } from '../src/facades/gmail/hooks.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { initializeLocalization } from '../src/i18n/i18n.js'
+import type { Language } from '../src/i18n/languages.js'
+import { createTestLocalization } from './support/localization-assertions.js'
+import { renderMarkupWhenReady } from './support/render-markup-when-ready.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 await initializeLocalization()
@@ -91,19 +94,6 @@ test('a missing subject still reads as an email', () => {
   assert.match(html, /\(no subject\)/)
 })
 
-// ── metadata parsing: the card is server-authored, so anything else is ignored
-
-test('only a well-formed gmail_draft card is rendered', () => {
-  assert.deepEqual(
-    readGmailDraftCard({ card: { kind: 'gmail_draft', draftActionId: 'a' } }),
-    { draftActionId: 'a' },
-  )
-  assert.equal(readGmailDraftCard({ card: { kind: 'comms_connect' } }), null)
-  assert.equal(readGmailDraftCard({ card: { kind: 'gmail_draft' } }), null)
-  assert.equal(readGmailDraftCard({ card: 'nope' }), null)
-  assert.equal(readGmailDraftCard(undefined), null)
-})
-
 test('a scope request only renders for a capability in the catalog', () => {
   // A card written before the remedy existed is a permission request.
   assert.deepEqual(
@@ -135,16 +125,15 @@ test('a scope request only renders for a capability in the catalog', () => {
   assert.equal(readGoogleScopeRequest({ card: { kind: 'gmail_draft' } }), null)
 })
 
-const renderScopeCard = async (locale: string, card: Record<string, unknown>): Promise<string> => {
-  const localeI18n = i18n.cloneInstance({ lng: locale })
-  await localeI18n.changeLanguage(locale)
-  return renderToStaticMarkup(createElement(
+const renderScopeCard = async (locale: Language, card: Record<string, unknown>): Promise<string> => {
+  const localeI18n = await createTestLocalization(locale)
+  return renderMarkupWhenReady(createElement(
     MemoryRouter,
     null,
     createElement(
       I18nextProvider,
       { i18n: localeI18n },
-      createElement(GoogleScopeRequestCard, { metadata: { card } }),
+      createElement(ScopeRequestCard, { metadata: { card } }),
     ),
   ))
 }
@@ -167,4 +156,27 @@ test('a missing permission keeps the permission copy', async () => {
   assert.match(html, /Permission needed/)
   assert.match(html, /href="\/settings\/google"[^>]*>Manage Google services</)
   assert.doesNotMatch(html, /Google account needed|Connect Google/)
+})
+
+test('a Microsoft request reads only its own catalog', () => {
+  assert.deepEqual(
+    readMicrosoftScopeRequest({ card: { kind: 'microsoft_scope_request', capabilityId: 'teams.chats.send' } }),
+    { capabilityId: 'teams.chats.send', remedy: 'grant' },
+  )
+  // A Google card naming a Microsoft capability, or the reverse, draws nothing.
+  assert.equal(
+    readGoogleScopeRequest({ card: { kind: 'google_scope_request', capabilityId: 'teams.chats.send' } }), null)
+  assert.equal(
+    readMicrosoftScopeRequest({ card: { kind: 'microsoft_scope_request', capabilityId: 'gmail.read' } }), null)
+})
+
+test('a Microsoft card names its permission and opens the Microsoft 365 page', async () => {
+  const grant = await renderScopeCard('en-GB',
+    { kind: 'microsoft_scope_request', capabilityId: 'teams.chats.send', remedy: 'grant' })
+  assert.match(grant, /Send chat messages/)
+  assert.match(grant, /href="\/admin\/apps\/integrations\/microsoft-365"[^>]*>Manage Microsoft 365</)
+  const connect = await renderScopeCard('en-GB',
+    { kind: 'microsoft_scope_request', capabilityId: 'onedrive.read', remedy: 'connect' })
+  assert.match(connect, /Microsoft account needed/)
+  assert.match(connect, />Connect Microsoft</)
 })

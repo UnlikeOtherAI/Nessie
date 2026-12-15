@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Cleaner sign-in recovery on mobile and web",
+  "changes": [
+    "Routine expired or unverified sessions, cancelled sign-ins, and stale mobile deep links now land directly on the clean sign-in screen instead of showing error banners, keeping notices only for genuine account blocks.",
+    "Shortened startup session recovery timeouts from 30 seconds to 12 seconds and enabled the Sign in recovery button in mobile and desktop apps alongside Try again.",
+    "Real sign-in failures no longer render duplicate error banners on the mobile sign-in screen, and mobile Work/Family team switches now trigger re-authorization instead of falling straight to an error screen."
+  ]
+}

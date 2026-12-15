@@ -4,31 +4,38 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "dev": "vite",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --import tsx \"test/**/*.test.tsx\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "test:ui": "node --test --import tsx \"test/**/*.test.tsx\"",
+    "test:e2e:docs-sections": "node e2e/docs-sections.mjs",
+    "test:e2e:family": "node e2e/family.mjs",
+    "test:e2e:language": "node e2e/language.mjs",
+    "test:e2e:region-badge": "node e2e/region-badge.mjs",
+    "test:e2e:team-finance": "node e2e/team-finance.mjs",
+    "test:e2e:team-links": "node e2e/team-links.mjs",
+    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/react-fontawesome": "^3.3.0",
+    "@fortawesome/react-fontawesome": "^3.5.0",
     "@nessie/config": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-router-dom": "^7.14.0",
-    "three": "^0.186.0"
+    "@nessie/website-chat": "workspace:*",
+    "country-flag-emoji-polyfill": "0.1.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
-    "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2",
-    "@types/three": "^0.186.0",
-    "@vitejs/plugin-react": "^5.1.0",
-    "vite": "^7.1.10"
+    "@types/react": "~19.2.18",
+    "@types/react-dom": "~19.2.7",
+    "@vitejs/plugin-react": "^5.2.0",
+    "vite": "^7.3.8"
   }
 }

@@ -1,8 +1,33 @@
 import { MessageReactionEventSchema } from '@nessie/schemas'
-import type { QueryClient } from '@tanstack/react-query'
+import type { Query, QueryClient } from '@tanstack/react-query'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import type { ThreadMessagePages } from './queries'
+
+/**
+ * Reads to restart once the events being applied have all been applied.
+ *
+ * A thread stream replays its retained reactions on every connect, so opening a
+ * conversation applies dozens of them back to back. Restarting a read per event
+ * sent one request per event — fifty-four for one conversation — and the server
+ * answered them in turn while the feed waited on the last.
+ */
+const pendingRestarts = new WeakMap<QueryClient, Set<string>>()
+
+const restartAfterBurst = (client: QueryClient, queries: Query[]): void => {
+  if (queries.length === 0) return
+  let hashes = pendingRestarts.get(client)
+  if (!hashes) {
+    const scheduled = new Set<string>()
+    hashes = scheduled
+    pendingRestarts.set(client, scheduled)
+    setTimeout(() => {
+      pendingRestarts.delete(client)
+      void client.invalidateQueries({ predicate: (query) => scheduled.has(query.queryHash) })
+    }, 0)
+  }
+  for (const query of queries) hashes.add(query.queryHash)
+}
 
 /** Apply the committed mutation to every place the same message is displayed. */
 export const applyThreadReaction = async (
@@ -17,15 +42,23 @@ export const applyThreadReaction = async (
   const pageKeys = [threadKeys.messages(threadId), threadKeys.replies(threadId)]
   const detailKey = threadKeys.message(threadId, messageId)
   const keys = [...pageKeys, detailKey]
+  const matching = (): Query[] => keys.flatMap((queryKey) => client.getQueryCache().findAll({ queryKey }))
   if (!mutation) {
     // Durable events from before mutation payloads were deployed still replay.
-    for (const queryKey of keys) void client.invalidateQueries({ queryKey })
+    restartAfterBurst(client, matching())
     return
   }
   if (mutation.reaction.messageId !== messageId) return
+  // A first read has nothing an older response could paint over, and cancelling
+  // it would leave the feed with neither content nor a read in flight. Let it
+  // land; the mutation is then applied to what it returned.
+  await Promise.all(matching()
+    .filter((query) => query.state.fetchStatus === 'fetching' && query.state.data === undefined)
+    .map((query) => query.promise?.then(() => undefined, () => undefined)))
+  if (!isCurrent()) return
   // A post-send refresh may be the only read that can replace an optimistic
   // row. Remember it before cancellation, even when older pages are cached.
-  const fetching = new Set(keys.flatMap((queryKey) => client.getQueryCache().findAll({ queryKey }))
+  const fetching = new Set(matching()
     .filter((query) => query.state.fetchStatus === 'fetching').map((query) => query.queryHash))
   // A GET captured before the event must never paint over the newer mutation.
   await Promise.all(keys.map((queryKey) => client.cancelQueries({ queryKey })))
@@ -46,13 +79,11 @@ export const applyThreadReaction = async (
     current && ({ ...current, message: patch(current.message) }))
   // Restart cancelled reads and fetch missing targets through the authorized
   // endpoint. The reaction itself never supplies or unhides message content.
-  for (const queryKey of keys) {
-    void client.invalidateQueries({ queryKey, predicate: (query) => {
-      if (fetching.has(query.queryHash) || query.state.data === undefined) return true
-      const data = query.state.data as ThreadMessagePages | { message: ThreadMessageRecord }
-      return 'pages' in data
-        ? !data.pages.some((page) => page.data.some((message) => message.id === messageId))
-        : data.message.id !== messageId
-    } })
-  }
+  restartAfterBurst(client, matching().filter((query) => {
+    if (fetching.has(query.queryHash) || query.state.data === undefined) return true
+    const data = query.state.data as ThreadMessagePages | { message: ThreadMessageRecord }
+    return 'pages' in data
+      ? !data.pages.some((page) => page.data.some((message) => message.id === messageId))
+      : data.message.id !== messageId
+  }))
 }

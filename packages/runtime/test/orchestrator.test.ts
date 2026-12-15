@@ -44,11 +44,10 @@ const beck = agent('22222222-2222-2222-2222-222222222222', 'Beck')
 const systemPromptOf = (messages: ModelMessage[]): string =>
   messages.find((m) => m.role === 'system')?.content ?? ''
 
-// The following marker appears verbatim inside rule 3's text, so "is any agent
-// annotated?" must key off the agent-description form, which ends in a colon
-// (`[already participating in this thread]: <summary>`) rather than the rule's
-// prose. Positive per-agent checks use `"<Name>".*<marker>` on the same line.
-const ANNOTATION = /\[already participating in this thread\]:/
+const followingNames = (content: string): string[] => {
+  const { roster } = JSON.parse(content.split('\n')[0]!) as { roster: Array<{ name: string; following: boolean }> }
+  return roster.filter(agent => agent.following).map(agent => agent.name)
+}
 
 // ── selectFollowingAgentIds predicate ─────────────────────────────────────
 
@@ -75,10 +74,11 @@ test('selectFollowingAgentIds dedupes candidate ids', () => {
 
 // ── mention path unchanged ─────────────────────────────────────────────────
 
-test('an @mention replies to the named agent without consulting the model', async () => {
+test('a selected mention replies to the agent without consulting the model', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'hey @Aria can you take this',
+    agentMentions: [{ type: 'agent', agentId: aria.id }],
+    content: 'hey @Beck can you take this',
     recentMessages: [],
     triggerIsHuman: true,
   })
@@ -91,7 +91,8 @@ test('an @mention replies to the named agent without consulting the model', asyn
 test('multiple @mentions reply for each named agent (mention behavior intact)', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: '@Aria @Beck please both weigh in',
+    agentMentions: [aria, beck].map(({ id }) => ({ type: 'agent', agentId: id })),
+    content: 'please both weigh in',
     recentMessages: [],
     triggerIsHuman: true,
     // Follow state must not alter the mention fast path.
@@ -106,7 +107,8 @@ test('multiple @mentions reply for each named agent (mention behavior intact)', 
 test('an @mention in another language is still a structurally threaded reply', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'ahoj @Aria, můžeš se na to prosím kouknout?',
+    agentMentions: [{ type: 'agent', agentId: aria.id }],
+    content: 'ahoj, můžeš se na to prosím kouknout?',
     recentMessages: [],
     triggerIsHuman: true,
   })
@@ -153,22 +155,26 @@ test('a structured mention addresses only the selected duplicate-named agent', a
   }])
 })
 
-test('plain @PA never addresses a presence', async () => {
+test('the engagement model can stay silent when plain text names a PA', async () => {
   const principalUserId = '33333333-3333-3333-3333-333333333333'
-  const decisions = await decideAgentEngagement(forbiddenModel(), {
+  let calls = 0
+  const model = makeModel(JSON.stringify({ action: 'none' }), () => { calls++ })
+  const decisions = await decideAgentEngagement(model, {
     agents: [{ ...aria, name: 'PA', principalUserId }],
     content: '@PA can you take this?',
     recentMessages: [],
     triggerIsHuman: true,
   })
 
+  assert.equal(calls, 1)
   assert.deepEqual(decisions, [])
 })
 
-test('an @mention of no known agent stays silent (user-to-user)', async () => {
+test('a selected human stays a user-to-user address', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'hey @Charlie are you around?',
+    selectedMentionUserIds: ['33333333-3333-3333-3333-333333333333'],
+    content: 'hey @Aria are you around?',
     recentMessages: [],
     triggerIsHuman: true,
   })
@@ -256,7 +262,8 @@ test('a following agent is annotated so the model keeps it engaged', async () =>
   const model = makeModel(
     JSON.stringify({ action: 'reply', agentId: aria.id }),
     (messages) => {
-      captured = systemPromptOf(messages)
+      assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+      captured = messages.find(message => message.role === 'user')?.content ?? ''
     },
   )
   const decisions = await decideAgentEngagement(model, {
@@ -267,8 +274,7 @@ test('a following agent is annotated so the model keeps it engaged', async () =>
     followingAgentIds: [aria.id],
   })
   // Aria (following) is flagged; Beck (not following) is not.
-  assert.match(captured, /"Aria".*already participating in this thread/)
-  assert.doesNotMatch(captured, /"Beck".*already participating in this thread/)
+  assert.deepEqual(followingNames(captured), ['Aria'])
   assert.deepEqual(decisions, [{ action: 'reply', agentId: aria.id }])
 })
 
@@ -291,7 +297,8 @@ test('two following agents still yield at most one non-mention reply', async () 
   const model = makeModel(
     JSON.stringify({ action: 'reply', agentId: beck.id }),
     (messages) => {
-      captured = systemPromptOf(messages)
+      assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+      captured = messages.find(message => message.role === 'user')?.content ?? ''
     },
   )
   const decisions = await decideAgentEngagement(model, {
@@ -302,8 +309,7 @@ test('two following agents still yield at most one non-mention reply', async () 
     followingAgentIds: [aria.id, beck.id],
   })
   // Both are marked as participating, but the decision selects exactly one.
-  assert.match(captured, /"Aria".*already participating in this thread/)
-  assert.match(captured, /"Beck".*already participating in this thread/)
+  assert.deepEqual(followingNames(captured), ['Aria', 'Beck'])
   assert.equal(decisions.length, 1)
   assert.deepEqual(decisions, [{ action: 'reply', agentId: beck.id }])
 })
@@ -313,7 +319,8 @@ test('two following agents still yield at most one non-mention reply', async () 
 test('with no follow set the prompt carries no following annotation', async () => {
   let captured = ''
   const model = makeModel(JSON.stringify({ action: 'none' }), (messages) => {
-    captured = systemPromptOf(messages)
+    assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+    captured = messages.find(message => message.role === 'user')?.content ?? ''
   })
   await decideAgentEngagement(model, {
     agents: [aria],
@@ -323,13 +330,14 @@ test('with no follow set the prompt carries no following annotation', async () =
     // PA DMs pass no followingAgentIds; behavior must match the pre-feature path.
     followingAgentIds: [],
   })
-  assert.doesNotMatch(captured, ANNOTATION)
+  assert.deepEqual(followingNames(captured), [])
 })
 
 test('a follow id absent from the agent list is not annotated', async () => {
   let captured = ''
   const model = makeModel(JSON.stringify({ action: 'none' }), (messages) => {
-    captured = systemPromptOf(messages)
+    assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+    captured = messages.find(message => message.role === 'user')?.content ?? ''
   })
   await decideAgentEngagement(model, {
     agents: [aria],
@@ -339,7 +347,7 @@ test('a follow id absent from the agent list is not annotated', async () => {
     // Beck follows the thread but is not a candidate here — must be ignored.
     followingAgentIds: [beck.id],
   })
-  assert.doesNotMatch(captured, ANNOTATION)
+  assert.deepEqual(followingNames(captured), [])
 })
 
 // ── Reply placement is judged by the model, never by inspecting the text ───

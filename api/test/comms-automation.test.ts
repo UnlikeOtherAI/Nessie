@@ -3,7 +3,8 @@ import test from 'node:test'
 
 import { CommsAutomationSchema } from '@nessie/schemas'
 
-import { deriveCommsAutomation, type CommsAutomationFacts } from '../src/services/comms/automation.js'
+import { commsConversationAutomation, deriveCommsAutomation,
+  type CommsAutomationFacts } from '../src/services/comms/automation.js'
 
 /*
  * `automation` on a Clients conversation
@@ -38,6 +39,16 @@ const paused = (reason: string | null, detail: string | null = null) =>
   ({ automationPausedAt: new Date(), automationPausedReason: reason, automationPausedDetail: detail })
 
 const stateOf = (input: CommsAutomationFacts) => CommsAutomationSchema.parse(deriveCommsAutomation(input)).state
+
+test('SMS one-way senders never advertise a configured endpoint responder as automatic', () => {
+  for (const customerAddress of ['Apple', '12345', '+447700900456']) {
+    const result = commsConversationAutomation({ ...facts().conversation, streams: [{ stream: {
+      endpointId: 'endpoint', customerAddress, endpoint: { provider: 'sms', roomChannelId: ROOM },
+    } }] }, { responderOf: () => facts().responder, runOf: () => null }, true)
+    assert.equal(result.state, customerAddress.startsWith('+') ? 'on' : 'off')
+    assert.equal(result.canResume, false)
+  }
+})
 
 test('each of the eight states', () => {
   assert.equal(stateOf(facts({ responder: null })), 'off')

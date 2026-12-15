@@ -6,7 +6,7 @@ import { BrowserRouter } from 'react-router-dom'
 
 import { AgentActivityTab } from '../../src/components/features/agents/page/AgentActivityTab'
 import { ThoughtProcessDialog } from '../../src/components/features/channels/ThoughtProcessDialog'
-import type { AgentIdentity } from '../../src/components/shared/agent-identity'
+import type { AgentIdentity } from '../../src/lib/agent-identity'
 import type { ThinkingEntry } from '../../src/facades/threads/thinking'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'

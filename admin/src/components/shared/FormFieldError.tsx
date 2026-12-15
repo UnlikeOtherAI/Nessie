@@ -14,11 +14,9 @@ import type { ReactElement } from 'react'
  * error in a submit/step-advance handler and clears it on the next edit; a
  * per-keystroke error would chatter and must not use these helpers.
  *
- * The *visual* is deliberately not part of the contract. `renderFieldError`
- * ships the wizard's boxed treatment for the sites that already had it;
- * `fieldErrorProps` gives the same id/role to a site that keeps its own
- * markup, because the channel dialogs render a bare line of red text and
- * boxing them would be a redesign smuggled in under an a11y fix.
+ * The same small red line is used beneath every field. `fieldErrorProps`
+ * keeps the id and announcement contract available to controls whose markup
+ * cannot use `renderFieldError` directly.
  */
 
 export const fieldErrorId = (key: string): string => `${key}-error`
@@ -49,17 +47,14 @@ export const fieldErrorProps = (
   role: 'alert',
 })
 
-const inlineErrorClass = [
-  'mt-1 rounded-md border border-[var(--danger-border)] bg-[var(--danger-soft)]',
-  'px-2 py-1 text-xs text-[var(--danger-text)]',
-].join(' ')
+export const formFieldErrorClassName = 'mt-1 text-xs text-[color:var(--danger-text)]'
 
 export const renderFieldError = (
   key: string,
   message: string | undefined,
   testId?: string,
 ): ReactElement | null => (message ? (
-  <div className={inlineErrorClass} {...fieldErrorProps(key, testId)}>
+  <div className={formFieldErrorClassName} {...fieldErrorProps(key, testId)}>
     {message}
   </div>
 ) : null)

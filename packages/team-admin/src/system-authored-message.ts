@@ -40,6 +40,11 @@ export type SystemAuthoredMessageInput = {
   /** Backdated only when mirroring history that already happened elsewhere. */
   createdAt?: Date
   followedByUserIds: string[]
+  /**
+   * The row's id, when the caller's request names it: a retried request
+   * collides on the primary key instead of writing the message twice.
+   */
+  id?: string
   metadata?: Prisma.InputJsonValue
   /** The principal an agent is speaking for — a PA shared-channel presence. */
   onBehalfOfUserId?: string | null
@@ -71,6 +76,7 @@ const writeSystemAuthoredRow = async (
 ): Promise<MessageWithReactions> => {
   const created = await tx.message.create({
     data: {
+      ...(input.id ? { id: input.id } : {}),
       content: input.content,
       role: input.role,
       threadId: input.threadId,

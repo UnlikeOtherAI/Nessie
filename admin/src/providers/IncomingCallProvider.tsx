@@ -1,4 +1,5 @@
 import {
+  Suspense,
   useCallback,
   useEffect,
   useReducer,
@@ -10,7 +11,8 @@ import { useLocation } from 'react-router-dom'
 import { useConsumedIntents } from '../navigation/intent'
 import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
-import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
+import type { IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
+import { lazyDoorway } from '../hooks/lazy-doorway'
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
   initialIncomingCallState,
@@ -20,10 +22,9 @@ import {
 } from '../facades/calls/incoming-call-reducer'
 import {
   parseIncomingCallEvent,
-  resolveRingIntent,
 } from '../facades/calls/incoming-call-stream'
+import { readIncomingCallDetails } from '../facades/calls/incoming-call-details'
 import { useEventStream } from '../facades/realtime/event-stream'
-import type { EventStreamConnection } from '../facades/realtime/event-stream-fanout'
 import type { CallRecord } from '../lib/api-client'
 import { parseChannelIdFromPath } from '../lib/channel-route'
 import { isDesktopApp } from '../lib/desktop'
@@ -34,6 +35,8 @@ import type { SseFrame } from '../lib/sse'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { useFocusMode } from './FocusModeProvider'
+import { useTeamContentContext } from './useTeamContentContext'
+import { isCurrentTeamContent } from '../lib/team-content-context'
 
 type ReducerAction =
   | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
@@ -125,16 +128,20 @@ const useRingtone = (enabled: boolean): void => {
   }, [enabled, ready])
 }
 
+const IncomingCallDialog = lazyDoorway(() =>
+  import('../components/shared/IncomingCallDialog').then((module) => module.IncomingCallDialog))
+
 const CALL_INTENTS = ['incomingCall', 'acceptCall'] as const
 
 /**
- * Rings the phone off the one shared `/api/events/stream` connection
+ * Rings the phone off the one shared `/api/v1/messaging/events/stream` connection
  * (`facades/realtime/event-stream.ts`). A replayed ring is reconciled against
  * the live call route before it can make sound; an event stream proves
  * delivery, never that a stale ring still deserves attention.
  */
 export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const apiClient = useApiClient()
+  const content = useTeamContentContext()
   const { me, token } = useAuthSession()
   const { focusModeEnabled } = useFocusMode()
   const location = useLocation()
@@ -147,10 +154,14 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const [pending, setPending] = useState(false)
   const [verifiedSoundCallId, setVerifiedSoundCallId] = useState<string | null>(null)
 
+  const hasTrackedCalls = state.calls.size > 0 || deepLinkedCall !== null || presentedCall !== null
+
   useEffect(() => {
+    if (!hasTrackedCalls) return undefined
+    setNow(Date.now())
     const interval = window.setInterval(() => setNow(Date.now()), 1_000)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [hasTrackedCalls])
 
   useEffect(() => {
     dispatch({ type: 'reset' })
@@ -160,35 +171,34 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     setVerifiedSoundCallId(null)
   }, [currentUserId])
 
-  const verifyLiveRing = useCallback(async (incoming: CallIncomingEvent): Promise<void> => {
-    if (!currentUserId) return
-    try {
-      const call = await apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`)
-      if (call && call.id === incoming.callId && isLiveInviteFor(call, currentUserId, Date.now())) {
-        setVerifiedSoundCallId(incoming.callId)
-      }
-    } catch {
-      // A future event or reconnect will repair an unavailable call lookup.
-    }
-  }, [apiClient, currentUserId])
+  useEffect(() => {
+    dispatch({ type: 'reset' })
+    setVerifiedSoundCallId(null)
+    setDeepLinkedCall(null)
+    setPresentedCall(null)
+  }, [content, currentUserId])
 
-  const onFrame = useCallback((frame: SseFrame, connection: EventStreamConnection): void => {
+  const onFrame = useCallback((frame: SseFrame): void => {
     if (!currentUserId || !frame.id) return
     const event = parseIncomingCallEvent(frame)
     if (!event) return
-    const receivedAt = Date.now()
-    dispatch({
-      type: 'event',
-      value: { currentUserId, event, eventId: frame.id, now: receivedAt },
-    })
-    if (event.event !== 'call.incoming') return
-    const intent = resolveRingIntent({ call: event.data, connection, now: receivedAt })
-    if (intent === 'verify') {
-      void verifyLiveRing(event.data)
-    } else if (intent === 'ring') {
-      setVerifiedSoundCallId(event.data.callId)
+    const eventId = frame.id
+    if (event.event !== 'call.incoming') {
+      dispatch({ type: 'event', value: { currentUserId, event, eventId, now: Date.now() } })
+      return
     }
-  }, [currentUserId, verifyLiveRing])
+    // Delivery is only a refresh hint. Every ring, including a cold live event,
+    // reads through this recipient's original authenticated selected-team session.
+    void readIncomingCallDetails(event.data, currentUserId,
+      () => apiClient.get<unknown>(`/api/v1/messaging/channels/${event.data.channelId}/call`)).then(incoming => {
+      if (!isCurrentTeamContent(content) || !incoming) return
+      dispatch({ type: 'event', value: { currentUserId, eventId, now: Date.now(),
+        event: { event: 'call.incoming', data: incoming } } })
+      setVerifiedSoundCallId(incoming.callId)
+    }).catch(() => {
+      // A later event/reconnect retries through the same authorized read.
+    })
+  }, [apiClient, content, currentUserId])
 
   useEventStream({ enabled: Boolean(token && currentUserId), onFrame })
 
@@ -223,7 +233,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       void openExternalUrl(target.meetingUri)
     }
     setPending(true)
-    void apiClient.post<CallAcceptResponse>(`/api/calls/${target.callId}/accept`, {}).then(
+    void apiClient.post<CallAcceptResponse>(`/api/v1/messaging/calls/${target.callId}/accept`, {}).then(
       (result) => setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }),
       (error: unknown) => setPresentedCall({
         call: target,
@@ -236,7 +246,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     if (!displayedCall || pending) return
     const target = displayedCall
     setPending(true)
-    void apiClient.post<CallRecord>(`/api/calls/${target.callId}/decline`, {}).then(
+    void apiClient.post<CallRecord>(`/api/v1/messaging/calls/${target.callId}/decline`, {}).then(
       () => closeDialog(),
       (error: unknown) => setPresentedCall({
         call: target,
@@ -265,13 +275,13 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
 
     let cancelled = false
     const consumeUrlIntent = async () => {
-      const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
+      const call = await apiClient.get<CallRecord | null>(`/api/v1/messaging/channels/${channelId}/call`)
       if (cancelled || !call || call.id !== requestedCallId) return
       const incoming = asIncomingCall(call)
       if (!incoming) return
       if (acceptCallId) {
         try {
-          const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
+          const result = await apiClient.post<CallAcceptResponse>(`/api/v1/messaging/calls/${call.id}/accept`, {})
           if (!cancelled) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
         } catch (error) {
           if (!cancelled) setPresentedCall({
@@ -295,15 +305,19 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   return (
     <>
       {children}
-      <IncomingCallDialog
-        call={displayedCall}
-        onAccept={acceptCall}
-        onClose={closeDialog}
-        onDecline={declineCall}
-        onJoin={joinExternally}
-        pending={pending}
-        presentation={presentation}
-      />
+      {displayedCall ? (
+        <Suspense fallback={null}>
+          <IncomingCallDialog
+            call={displayedCall}
+            onAccept={acceptCall}
+            onClose={closeDialog}
+            onDecline={declineCall}
+            onJoin={joinExternally}
+            pending={pending}
+            presentation={presentation}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }

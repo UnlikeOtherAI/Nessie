@@ -1,17 +1,26 @@
+import { consumeDeepWaterSource, deepWaterSourceIdentity, prepareDeepWaterSource, type DeepWaterSourceDeps } from './deepwater-source-authority.js'
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelInTeamWhere, enqueueQueueJob } from '@nessie/db'
 import {
   createNativeKnowledgeProvider,
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
   knowledgeEmbeddingJobKey,
+  markdownToHtml,
+  readCanonicalMarkdownAttachment,
+  recordKnowledgeChange,
+  restoreArchivedPage,
+  SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
 } from '@nessie/knowledge'
 import {
   completeLedgerAttribution,
+  isDeepWaterRunVisible,
+  loadDeepWaterOriginDestination,
   recordDeepWaterArtifactFile,
+  resolveDisclosureViewer,
   type DeepWaterBriefRun,
   type FileService,
   type LedgerAttribution,
@@ -24,7 +33,7 @@ import {
   type LedgerResearchReference,
   type LedgerResearchReport,
 } from '@nessie/schemas'
-import { documentTriggerOnVersionCreated } from '@nessie/team-admin'
+import { buildViewerThreadWhere, documentTriggerOnVersionCreated } from '@nessie/team-admin'
 
 /**
  * The steps of a delivery that are safe to repeat (Water plan amendments N3
@@ -34,7 +43,7 @@ import { documentTriggerOnVersionCreated } from '@nessie/team-admin'
  * attempt made instead of making a second one.
  */
 
-export type DeepWaterImportDeps = {
+export type DeepWaterImportDeps = DeepWaterSourceDeps & {
   prisma: PrismaClient
   fileService: Pick<FileService, 'store' | 'delete' | 'openStream'>
   /** Keys the page's embedding job, as every other knowledge writer does. */
@@ -43,14 +52,14 @@ export type DeepWaterImportDeps = {
 
 const DELIVERY_COMPONENT = 'deep-water.delivery'
 
-const formatUuid = (seed: string): string => {
+export const deepWaterArtifactPageId = (seed: string): string => {
   const hex = createHash('sha256').update(seed).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`
 }
 
 /** The one Documents page a run's report is imported to. */
 export const deepWaterReportPageId = (organizationId: string, runId: string): string =>
-  formatUuid(`nessie:deep-water:report:${organizationId}:${runId}`)
+  deepWaterArtifactPageId(`nessie:deep-water:report:${organizationId}:${runId}`)
 
 /** Delivery's own attribution: storage accounting and embeddings, for the requester. */
 export const deepWaterDeliveryAttribution = (run: DeepWaterBriefRun): LedgerAttribution => {
@@ -63,12 +72,18 @@ export const deepWaterDeliveryAttribution = (run: DeepWaterBriefRun): LedgerAttr
     systemComponent: DELIVERY_COMPONENT,
     actorId: run.requestedByUserId,
     actorType: 'system',
-    ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
+    ...(deepWaterSourceIdentity(run) ? { uoaIdentity: deepWaterSourceIdentity(run) } : {}),
   })
 }
 
-const csvField = (value: string): string =>
-  /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+const csvField = (value: string): string => {
+  // CSV quoting does not stop spreadsheet formula evaluation. Prefix before
+  // escaping, including formulas hidden behind whitespace/control characters.
+  const first = value.replace(/^[\s\p{Cc}\p{Cf}]+/u, '')[0]
+  const unsafe = (first && '=+-@'.includes(first)) || /^[\p{Cc}\p{Cf}]/u.test(value)
+  const safe = unsafe ? `'${value}` : value
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+}
 
 /** `sources.csv`: one row per reference, RFC 4180. */
 export const deepWaterSourcesCsv = (references: readonly LedgerResearchReference[]): string =>
@@ -84,7 +99,8 @@ const RUN_COLUMN: Record<DeepWaterArtifactKind, 'reportFileId' | 'sourcesFileId'
 /**
  * Store `report.md` (the exact markdown Ledger returned) and `sources.csv`,
  * each once. A store that loses the receipt race deletes its own copy and uses
- * the winner's. A crash between the store and the receipt leaves one orphan
+ * the winner's. A rejected receipt cleans up only its own unrecorded file.
+ * A crash between the store and the receipt leaves one orphan
  * attachment — the residual task-set artifacts accept for the same reason: a
  * receipt cannot be written in the object store's transaction.
  *
@@ -124,6 +140,8 @@ export const storeDeepWaterArtifacts = async (
       stored[kind] = existing
       continue
     }
+    if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+    await deps.prisma.$transaction(tx => consumeDeepWaterSource(tx, deps.sourceAuthority!))
     const file = files[kind]
     const { attachment } = await deps.fileService.store({
       attribution,
@@ -134,12 +152,27 @@ export const storeDeepWaterArtifacts = async (
       body: Readable.from(Buffer.from(file.body, 'utf8')),
       scope: { projectId: input.projectId, teamId: run.teamId },
     })
-    const receipt = await deps.prisma.$transaction((tx) => recordDeepWaterArtifactFile(tx, {
-      organizationId: run.organizationId,
-      runId: run.id,
-      kind,
-      attachmentId: attachment.id,
-    }))
+    const receipt = await deps.prisma.$transaction(async (tx) => {
+      if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+      await consumeDeepWaterSource(tx, deps.sourceAuthority)
+      return recordDeepWaterArtifactFile(tx, {
+        organizationId: run.organizationId,
+        runId: run.id,
+        kind,
+        attachmentId: attachment.id,
+      })
+    }).catch(async error => {
+      // A lost commit acknowledgement must not delete an already recorded result.
+      const recorded = await deps.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM product_integration_runs WHERE id = ${run.id}::uuid FOR UPDATE`
+        return tx.productIntegrationRun.findFirst({ where: {
+          id: run.id, organizationId: run.organizationId }, select: { reportFileId: true, sourcesFileId: true } })
+      })
+      if (recorded?.reportFileId !== attachment.id && recorded?.sourcesFileId !== attachment.id) {
+        await deps.fileService.delete(attachment.id, run.organizationId, attribution)
+      }
+      throw error
+    })
     if (!receipt.stored) {
       await deps.fileService.delete(attachment.id, run.organizationId, attribution)
     }
@@ -153,33 +186,64 @@ export type DeepWaterReportDestination = { spaceId: string; projectId: string }
 
 /**
  * Where the report goes: the requester's My Docs for a direct message or a
- * Personal Assistant conversation, otherwise the origin project's Project
+ * Personal Assistant or standalone conversation, otherwise the origin project's Project
  * Documents. Null when the origin thread is gone.
  */
 export const resolveDeepWaterReportDestination = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,
+  deps: DeepWaterSourceDeps = { prisma },
 ): Promise<DeepWaterReportDestination | null> => {
   if (!run.threadId || !run.requestedByUserId) return null
-  const thread = await prisma.thread.findFirst({
-    where: { id: run.threadId, channel: { organizationId: run.organizationId, deletedAt: null } },
-    select: { channel: { select: { projectId: true, type: true, systemChannelType: true } } },
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped?.sourceAuthority || scoped.sourceAuthority.prepared.decision.status !== 'allowed') return null
+  const viewer = await resolveDisclosureViewer(prisma, run.organizationId, run.requestedByUserId, {
+    teamId: run.teamId, liveEntitlements: scoped.sourceAuthority.prepared.decision.entitlements,
+    sourceActor: scoped.sourceAuthority.prepared.actorContext,
+    requiredScopes: run.sourceScopes,
   })
-  if (!thread) return null
+  const [reachable, originDestination] = await Promise.all([
+    prisma.thread.findFirst({
+      where: { id: run.threadId, ...buildViewerThreadWhere(run.requestedByUserId, run.organizationId, run.teamId) },
+      select: { id: true },
+    }),
+    loadDeepWaterOriginDestination(prisma, { organizationId: run.organizationId, threadId: run.threadId }),
+  ])
+  if (!isDeepWaterRunVisible({ run, viewer, viewerUserId: run.requestedByUserId,
+    originThreadReachable: reachable !== null, originDestination })) return null
+  const thread = await prisma.thread.findFirst({
+    where: { id: run.threadId, channel: {
+      organizationId: run.organizationId, deletedAt: null, ...channelInTeamWhere(run.teamId),
+    } },
+    select: { channel: { select: { projectId: true, type: true, systemChannelType: true,
+      project: { select: { channelRoot: true } } } } },
+  })
+  if (!thread || !thread.channel.project || !thread.channel.projectId) return null
   const { projectId } = thread.channel
   const personal = thread.channel.type === 'dm' || thread.channel.systemChannelType === 'personal_assistant'
-  const space = personal
-    ? await ensureMyDocsSpace(prisma, { organizationId: run.organizationId, projectId, userId: run.requestedByUserId })
-    : await ensureProjectDocumentsSpace(prisma, {
-        organizationId: run.organizationId,
-        projectId,
-        actorId: run.requestedByUserId,
-      })
+    || thread.channel.project.channelRoot
+  if (personal) {
+    // The requester's My Docs in the team the research was run in.
+    const myDocs = await ensureMyDocsSpace(prisma, {
+      organizationId: run.organizationId, projectId, teamId: run.teamId, userId: run.requestedByUserId,
+      consumeAuthority: tx => consumeDeepWaterSource(tx, scoped.sourceAuthority!),
+    })
+    const filed = await prisma.knowledgeSpace.findUniqueOrThrow({
+      where: { id: myDocs.spaceId }, select: { projectId: true },
+    })
+    return { spaceId: myDocs.spaceId, projectId: filed.projectId }
+  }
+  const space = await ensureProjectDocumentsSpace(prisma, {
+    organizationId: run.organizationId,
+    projectId,
+    actorId: run.requestedByUserId,
+    consumeAuthority: tx => consumeDeepWaterSource(tx, scoped.sourceAuthority!),
+  })
   return { spaceId: space.spaceId, projectId }
 }
 
 const reportNotes = (report: LedgerResearchReport): string[] => [
-  ...(report.reportKind === 'summary'
+  ...(report.reportKind === 'summary' && report.fullReportErrorCode !== null
     ? ['DeepWater could not write the full report for this research. This page holds the research summary.']
     : []),
   ...(report.truncated
@@ -197,9 +261,11 @@ type ReportPageRow = { deletedAt: Date | null; status: string; metadata: unknown
  * deleted, as it does for every Knowledge read; and its marker must still name
  * this run and its stored report.
  */
-const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: string): 'deleted' | 'changed' | null => {
+const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: string, artifact = 'report'): 'deleted' | 'changed' | null => {
   if (page.deletedAt !== null || page.status === 'archived') return 'deleted'
-  const marker = (page.metadata as PageMetadata)?.deepWaterReport
+  const marker = artifact === 'summary'
+    ? (page.metadata as { deepWaterSummary?: { runId?: unknown; reportFileId?: unknown } })?.deepWaterSummary
+    : (page.metadata as PageMetadata)?.deepWaterReport
   return marker?.runId === runId && marker.reportFileId === reportFileId ? null : 'changed'
 }
 
@@ -207,40 +273,75 @@ const reportPageProblem = (page: ReportPageRow, runId: string, reportFileId: str
  * A person's Retry import puts the run's own report page back. Its id is fixed
  * by the run, so a page deleted (or re-labelled) in Documents before the
  * result was shared can never be created again, and without this every retry
- * would block on it for good. Only that page is touched — undeleted, and its
- * marker rewritten to the run's stored report, which is what the page was made
- * from — and only for an undelivered run whose report is stored. True when it
- * restored something.
+ * would block on it for good. The page is undeleted, and its marker rewritten
+ * to the run's stored report, which is what the page was made from — and only
+ * for an undelivered run whose report is stored. An archived page comes back
+ * through `restoreArchivedPage`, which undoes the archive that took it (the
+ * pages archived with it too) and journals the restore for folder sync; a
+ * deleted page, or an archive with no operation, is journaled `page_restored`
+ * here, in the transaction that brings it back. True when it restored
+ * something.
  */
 export const restoreDeepWaterReportPage = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,
+  deps: DeepWaterSourceDeps = { prisma },
 ): Promise<boolean> => {
   if (run.deliveredAt !== null || run.reportFileId === null) return false
+  const reportFileId = run.reportFileId
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped?.sourceAuthority) return false
   const pageId = deepWaterReportPageId(run.organizationId, run.id)
-  const page = await prisma.knowledgePage.findFirst({
-    where: { id: pageId, organizationId: run.organizationId },
-    select: { deletedAt: true, status: true, metadata: true },
+  const restored = await prisma.$transaction(async tx => {
+    await consumeDeepWaterSource(tx, scoped.sourceAuthority!)
+    const page = await tx.knowledgePage.findFirst({
+      where: { id: pageId, organizationId: run.organizationId },
+      select: {
+        deletedAt: true, status: true, metadata: true, archiveOperationId: true,
+        spaceId: true, parentPageId: true, title: true,
+      },
+    })
+    if (!page) return null
+    const problem = reportPageProblem(page, run.id, reportFileId)
+    if (!problem) return null
+    const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
+      ? page.metadata as Record<string, unknown>
+      : {}
+    // Comes back into view here, rather than through `restoreArchivedPage`
+    // below: a deleted page, or an archive from before archive operations were
+    // recorded, which has no operation to undo — it was created as a draft,
+    // which is what it returns to.
+    const revived = page.status === 'archived' ? !page.archiveOperationId : page.deletedAt !== null
+    const updated = await tx.knowledgePage.update({
+      where: { id: pageId },
+      data: {
+        deletedAt: null,
+        ...(page.status === 'archived' && !page.archiveOperationId ? { status: 'draft' as const } : {}),
+        // A lifecycle change moves the revision, as every restore does.
+        ...(revived ? { revision: { increment: 1 } } : {}),
+        metadata: {
+          ...metadata,
+          deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
+        } as Prisma.InputJsonValue,
+      },
+      select: { revision: true },
+    })
+    // Journaled like every other restore, so a folder-sync mirror sees the
+    // page come back; the journal lock is this transaction's last.
+    if (revived) {
+      await recordKnowledgeChange(tx, {
+        organizationId: run.organizationId, spaceId: page.spaceId, kind: 'page_restored', pageId,
+        revision: updated.revision, parentPageId: page.parentPageId, title: page.title,
+        actor: SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+      })
+    }
+    console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
+    return { operationId: page.status === 'archived' ? page.archiveOperationId : null }
   })
-  if (!page) return false
-  const problem = reportPageProblem(page, run.id, run.reportFileId)
-  if (!problem) return false
-  const metadata = page.metadata && typeof page.metadata === 'object' && !Array.isArray(page.metadata)
-    ? page.metadata as Record<string, unknown>
-    : {}
-  await prisma.knowledgePage.update({
-    where: { id: pageId },
-    data: {
-      deletedAt: null,
-      // Created as a draft, which is what an archive took it from.
-      ...(page.status === 'archived' ? { status: 'draft' as const } : {}),
-      metadata: {
-        ...metadata,
-        deepWaterReport: { runId: run.id, reportFileId: run.reportFileId },
-      } as Prisma.InputJsonValue,
-    },
-  })
-  console.info(`[deep-water] run ${run.id}: Retry import restored its report page (${problem})`)
+  if (!restored) return false
+  if (restored.operationId) {
+    await restoreArchivedPage(prisma, run.organizationId, pageId, { operationId: restored.operationId })
+  }
   return true
 }
 
@@ -259,16 +360,20 @@ export const ensureDeepWaterReportPage = async (
     reportFileId: string
     report: LedgerResearchReport
     title: string
+    artifact?: 'summary' | 'report'
   },
 ): Promise<{ kind: 'ok'; pageId: string; spaceId: string } | { kind: 'blocked' }> => {
-  const pageId = deepWaterReportPageId(run.organizationId, run.id)
+  const artifact = input.artifact ?? 'report'
+  const pageId = artifact === 'summary'
+    ? deepWaterArtifactPageId(`nessie:deep-water:summary:${run.organizationId}:${run.id}`)
+    : deepWaterReportPageId(run.organizationId, run.id)
   const verify = async () => {
     const existing = await deps.prisma.knowledgePage.findFirst({
       where: { id: pageId, organizationId: run.organizationId },
       select: { deletedAt: true, status: true, metadata: true, spaceId: true },
     })
     if (!existing) return null
-    const problem = reportPageProblem(existing, run.id, input.reportFileId)
+    const problem = reportPageProblem(existing, run.id, input.reportFileId, artifact)
     if (problem === null) return { kind: 'ok' as const, pageId, spaceId: existing.spaceId }
     console.warn(`[deep-water] run ${run.id}: its report page was ${problem} before delivery; Retry import restores it`)
     return { kind: 'blocked' as const }
@@ -287,7 +392,7 @@ export const ensureDeepWaterReportPage = async (
     actorType: 'system',
     requestId: `${DELIVERY_COMPONENT}:${run.id}`,
     systemComponent: DELIVERY_COMPONENT,
-    ...(run.uoaIdentity ? { uoaIdentity: run.uoaIdentity } : {}),
+    ...(deepWaterSourceIdentity(run) ? { uoaIdentity: deepWaterSourceIdentity(run) } : {}),
   }
   const provider = createNativeKnowledgeProvider(deps.prisma, {
     readMarkdownAttachment: async (attachmentId, organizationId) =>
@@ -301,8 +406,17 @@ export const ensureDeepWaterReportPage = async (
       })
     },
     // A report landing in a watched space is a new document there, like any other.
-    onVersionCreated: documentTriggerOnVersionCreated,
+    onVersionCreated: async (tx, event) => {
+      if (!deps.sourceAuthority) throw new Error('The original research source is unavailable')
+      await consumeDeepWaterSource(tx, deps.sourceAuthority)
+      await documentTriggerOnVersionCreated(tx, event)
+    },
   })
+  const source = await readCanonicalMarkdownAttachment(
+    async (attachmentId, organizationId) =>
+      (await deps.fileService.openStream(attachmentId, organizationId))?.stream ?? null,
+    input.reportFileId, run.organizationId,
+  )
   const notes = reportNotes(input.report).map((note) => `> ${note}`)
   try {
     const page = await provider.createPage({
@@ -312,11 +426,12 @@ export const ensureDeepWaterReportPage = async (
       teamId: run.teamId,
       spaceId: input.destination.spaceId,
       title: input.title,
-      body: [...notes, ...(notes.length > 0 ? [''] : []), input.report.reportMarkdown].join('\n'),
+      body: markdownToHtml([...notes, ...(notes.length > 0 ? [''] : []), source.content].join('\n')),
       origin: 'agent_authored',
       trust: 'unverified_import',
       labels: ['deep-water'],
-      metadata: { deepWaterReport: { runId: run.id, reportFileId: input.reportFileId } },
+      metadata: { [artifact === 'summary' ? 'deepWaterSummary' : 'deepWaterReport']:
+        { runId: run.id, reportFileId: input.reportFileId } },
       authorId: run.requestedByUserId,
       authorType: 'user',
       createdBy: run.requestedByUserId,

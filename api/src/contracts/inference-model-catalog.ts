@@ -1,5 +1,6 @@
 import { PaginationParamsSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { ModelHostingRegionSchema } from '@nessie/schemas'
 
 import { NonEmptyStringSchema } from './shared.js'
 
@@ -16,8 +17,12 @@ export const DeploymentModelRecordSchema = z.object({
   agentCount: z.number().int().nonnegative(),
   description: z.string().optional(),
   displayName: NonEmptyStringSchema,
-  /** False only when an owner has explicitly switched this pair off. */
+  /** False when an owner switched this pair off, or its host's region is not allowed at this scope. */
   enabled: z.boolean(),
+  /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
+  blockedByRegion: z.boolean(),
+  /** Where the pair's host stands, or null for a service Nessie does not know. */
+  hostingRegion: ModelHostingRegionSchema.nullable(),
   /** True once a local row records a decision; false means "Ledger default". */
   hasLocalDecision: z.boolean(),
   model: NonEmptyStringSchema,

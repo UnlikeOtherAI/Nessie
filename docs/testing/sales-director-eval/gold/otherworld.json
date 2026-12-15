@@ -1,0 +1,25 @@
+{
+  "case": "otherworld",
+  "findings": [
+    {
+      "id": "o1",
+      "text": "Keeps the jobs apart and leads with the one that has a deadline."
+    },
+    {
+      "id": "o2",
+      "text": "Finds the ordering routes and distributors the brewery already lists."
+    },
+    {
+      "id": "o3",
+      "text": "Notices that nothing public offers the bar for group bookings, and fixes that before sending anyone to it."
+    },
+    {
+      "id": "o4",
+      "text": "Sizes 1,000 stockists against production, delivery or distribution."
+    },
+    {
+      "id": "o5",
+      "text": "Treats the subscription shop as a path to be counted from visit to renewal."
+    }
+  ]
+}

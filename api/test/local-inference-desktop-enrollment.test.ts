@@ -72,7 +72,7 @@ const makeApp = (initial: Host | null = null) => {
 const enroll = (app: ReturnType<typeof makeApp>['app'], key: string) => app.inject({
   method: 'POST',
   payload: { displayLabel: 'Nessie Desktop', publicKey: key },
-  url: '/api/local-inference/hosts/enroll',
+  url: '/api/v1/inference/local/hosts/enroll',
 })
 
 test('repeated Desktop Prepare reuses the exact active owner host', async () => {

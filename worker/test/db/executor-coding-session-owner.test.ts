@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
 import { CODING_SESSIONS_CONFIG_DIGEST_ENV } from '../../../executor/src/coding-session/config.js'
 import { codingSessionOwnerKey, createCodingSessionsDaemon } from '../../../executor/src/coding-sessions-daemon.js'
+import { newLocalCommandPolicy } from '../../../executor/src/command-policy.js'
 import type { ExecutorLocalMcpServer } from '../../../executor/src/mcp-servers.js'
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { createExecutorToolExecution } from '../../src/run/execute/executor-tool-execution.js'
@@ -61,6 +63,10 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
   const [userId, otherUserId] = [randomUUID(), randomUUID()]
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const pairingSource = { kind: 'unbound_local' as const, executorId,
+    acceptedPairing: { kind: 'code' as const, id: randomUUID() }, machinePublicKeyDigest: 'a'.repeat(64) }
+  let pairingReady = false
+  const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   const servers: ExecutorLocalMcpServer[] = [
     {
@@ -73,10 +79,13 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
   const sessions = createExecutorMcpSessionManager(servers, { maxResultBytes: 65_536 }, {
     log: () => undefined, startTimeoutMs: 15_000,
   })
-  const codingBridge = createCodingSessionsDaemon({ executorId, facts, servers, sessions, log: () => undefined })
+  const codingBridge = createCodingSessionsDaemon({
+    executorId, commandRules: newLocalCommandPolicy, facts, servers, sessions, log: () => undefined,
+    pairingSource: () => pairingReady ? pairingSource : undefined,
+  })
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   try {
@@ -88,13 +97,13 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
+    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
+    ids.projectId = project.id
+    const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
+    ids.teamId = team.id
     await seedLocalAppsExecutor(prisma, actor, {
       agentId, codingSessions: facts, executorId, mcpServers: ['coding-sessions', 'kelpie'], organizationId, userId,
     })
-    const project = await prisma.project.create({ data: { name: 'p', organizationId } })
-    ids.projectId = project.id
-    const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-    ids.teamId = team.id
     const channel = await prisma.channel.create({ data: {
       label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     } })
@@ -110,8 +119,16 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     daemon = startStandInDaemon(prisma, { codingBridge, executorId, sessions })
     const { delivered } = daemon
 
+    const withoutActor = await buildExecutorToolset(prisma, {
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
+    })
+    assert.equal(withoutActor.codingSessions, null, 'a binding alone cannot authorize coding tools')
+    assert.equal(withoutActor.handledNames.has('coding_session_list'), false)
     const toolset = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     const execute = createExecutorToolExecution(
       { prisma } as unknown as ExecutionDependencies,
@@ -133,6 +150,10 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     }
     const commands = () => prisma.executorCommand.count({ where: { binding: { runId: run.id } } })
     assert.ok(toolset.handledNames.has('coding_session_list'))
+    const withoutPairing = await execute('coding_session_list', {}, 'provider-call-without-pairing', actor)
+    assert.equal(withoutPairing.success, false)
+    assert.match(withoutPairing.output, /EXECUTOR_CODING_SESSION_AUTHORITY_UNAVAILABLE/)
+    pairingReady = true
     const toBridge = await execute('coding_session_list', forged, 'provider-call-1', actor)
     assert.equal(toBridge.success, true, toBridge.output)
     assert.deepEqual(delivered.at(-1), {
@@ -143,6 +164,30 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     const bridgeEcho = echoIn(toBridge.output)
     assert.deepEqual(bridgeEcho.echoed, {})
     assert.equal(bridgeEcho.meta?.['nessie/owner'], ownerKey, 'the reserved key names the binding’s owner')
+
+    const startArgs = { root: 'nessie', task: 'Synthetic coding session' }
+    const beforeStart = await commands()
+    const deniedStart = await execute('coding_session_start', startArgs, 'unadmitted-start', actor)
+    assert.equal(deniedStart.success, false)
+    assert.match(deniedStart.output, /EXECUTOR_COMMAND_PAYLOAD_INVALID/u)
+    assert.equal(await commands(), beforeStart)
+
+    await prisma.$transaction(async tx => {
+      const receipt = await recordManualStartDelivery(tx, actor, { agentId },
+        { kind: 'computer_launch', subjectId: thread.id, actionKey: trigger.id })
+      await tx.run.update({ where: { id: run.id }, data: { triggerDeliveryId: receipt.triggerDeliveryId } })
+      await assertRunAdmission(tx, { runId: run.id, agentId, threadId: thread.id,
+        messageId: trigger.id, actorContext: actor })
+    })
+    const admittedStart = await execute('coding_session_start', startArgs, 'admitted-start', actor)
+    assert.equal(admittedStart.success, true, admittedStart.output)
+    assert.deepEqual(delivered.at(-1), {
+      args: { arguments: { root: 'nessie', prompt: 'Synthetic coding session', agent: 'claude' },
+        server: 'coding-sessions', tool: 'session_start' },
+      operationKey: 'mcp.call',
+      owner,
+    })
+    assert.equal(await commands(), beforeStart + 1)
 
     // While its own tools are offered, the generic pair does not reach the bridge at all.
     const beforeGeneric = await commands()
@@ -182,13 +227,18 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     // Kelpie is still reached.
     await prisma.executor.update({ where: { id: executorId }, data: { pairingOwnerUserId: otherUserId } })
     const commandsBefore = await commands()
-    const ownerOnly = /^The call did not complete \(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\)\. Coding sessions on this machine act as the person who paired it/
+    const ownerOnly = new RegExp(
+      String.raw`^The call did not complete \(EXECUTOR_CODING_SESSIONS_OWNER_ONLY\)\. `
+      + 'Coding sessions on this machine act as the person who paired it',
+    )
     const refused = await execute('coding_session_list', {}, 'provider-call-5', actor)
     assert.equal(refused.success, false)
     assert.equal(refused.correctable, undefined, 'not something the model fixes by changing its call')
     assert.match(refused.output, ownerOnly)
     const rebuilt = await buildExecutorToolset(prisma, {
-      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null, organizationId, runId: run.id,
+      actorContext: actor,
+      agentId, agentToolPolicy: toolPolicy, encryptionSecret: LANE_SECRET, hostOutput: null,
+      organizationId, runId: run.id,
     })
     assert.equal(rebuilt.codingSessions, null, 'someone else’s machine offers no coding tools')
     const executeRebuilt = createExecutorToolExecution(

@@ -1,0 +1,39 @@
+{
+  "open": "Invia il PDF per email",
+  "title": "Invia il PDF per email",
+  "close": "Chiudi",
+  "back": "Indietro",
+  "retry": "Riprova a inviare",
+  "send": "Invia email",
+  "record": "Registra l’invio",
+  "check": "Controlla lo stato dell’invio",
+  "review": "Rivedi l’email",
+  "failed": "Non è stato possibile completare il passaggio. Controlla lo stato dell’invio prima di riprovare.",
+  "working": "Controllo dello stato dell’invio…",
+  "noMailboxes": "In Posta, collega una casella condivisa con questo team per inviare il PDF.",
+  "from": "Da",
+  "to": "A",
+  "subject": "Oggetto",
+  "attachment": "Allegato",
+  "message": "Messaggio",
+  "acceptedAt": "Ora di accettazione del server",
+  "chooseMailbox": "Scegli una casella del team",
+  "retryUnavailable": "Chi ha iniziato l’invio deve avere ancora accesso alla casella per riprovare.",
+  "defaultBody": "In allegato trovi il PDF del documento {{number}}.",
+  "state": {
+    "ready": "Il server non ha accettato l’email. Puoi riprovare a inviare lo stesso messaggio.",
+    "sending": "In attesa del server di posta.",
+    "unknown": "Il server di posta potrebbe aver accettato l’email. Controlla i registri prima di inviare una nuova copia.",
+    "accepted": "Il server di posta ha accettato l’email. Puoi salvare la registrazione dell’invio.",
+    "recorded": "Il server di posta ha accettato l’email e Finanza ha registrato l’invio."
+  },
+  "blocked": {
+    "recipient_missing": "Questo documento non ha un indirizzo email di consegna salvato. Se lo invii in altro modo, puoi registrare una prova indipendente.",
+    "issue_date": "Puoi inviare l’email nella data di emissione indicata sul PDF, in UTC.",
+    "existing_delivery": "Finanza ha già registrato una consegna o un tentativo con esito da chiarire.",
+    "other_pdf": "Esiste già un tentativo di invio per un altro PDF archiviato di questo documento.",
+    "recipient_changed": "L’indirizzo email di questo documento è cambiato in Clienti. Verifica l’indirizzo attuale prima dell’invio."
+  },
+  "openMail": "Apri Posta",
+  "sendingEmail": "Invio dell’email…"
+}

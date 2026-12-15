@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
@@ -16,9 +17,13 @@ import {
   ensureGlobalAgentBootstrap,
   getGlobalAgentBlueprint,
   listGlobalAgentBlueprints,
+  recordManualStartDelivery,
 } from '@nessie/team-admin'
 
-import type { DesignerContinueInput } from '../contracts/designer.js'/**
+import type { DesignerContinueInput } from '../contracts/designer.js'
+import { isCurrentTeamParticipant } from './channel-participation.js'
+
+/**
  * "Continue in chat" — moving a sidebar draft into the person's own Agent
  * Designer conversation (D9).
  *
@@ -122,14 +127,10 @@ export const continueDesignInChat = async (
   }
   const userId = actor.actorId
 
-  // The live membership row, exactly as every route-mirroring path re-reads it.
-  const membership = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: { organizationId: tenant.organizationId, userId },
-    },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
+  const teamId = selectedTeamIdOf(tenant)
+  if (!await isCurrentTeamParticipant(prisma, {
+    actorContext: input.actorContext, organizationId: tenant.organizationId, teamId, userId,
+  })) {
     throw new GlobalAgentChatError(
       403,
       'MEMBERSHIP_INACTIVE',
@@ -138,11 +139,11 @@ export const continueDesignInChat = async (
   }
 
   // Idempotent, and the same bootstrap login runs — the person may never have
-  // opened this DM. A home DM hangs from the organisation's own system team,
-  // so a person in no team of this organisation yet still has one to open.
+  // opened this DM. A home is per team: this one is in the selected team.
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint,
     organizationId: tenant.organizationId,
+    teamId,
     userId,
   })
 
@@ -154,16 +155,24 @@ export const continueDesignInChat = async (
     threadId: parseThreadId(home.threadId),
   })
 
-  const delivered = await prisma.$transaction((tx) =>
-    deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
+  const actionKey = `gagent-draft:${userId}:${blueprint.slug}:${createHash('sha256').update(content).digest('hex')}`
+  const delivered = await prisma.$transaction(async (tx) => {
+    const messageId = randomUUID()
+    const receipt = await recordManualStartDelivery(tx, input.actorContext, { agentId: home.agentId }, {
+      kind: 'designer_draft', subjectId: home.threadId, actionKey,
+      binding: { messageId, channelId: home.channelId },
+    })
+    if (receipt.replay) {
+      const run = await tx.run.findUnique({
+        where: { triggerDeliveryId: receipt.triggerDeliveryId }, select: { id: true },
+      })
+      return { started: Boolean(run) }
+    }
+    return deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
       agentId: home.agentId,
       content,
       destinationChannelId: home.channelId,
-      // A double-clicked button converges while the job row lives; a genuinely
-      // different draft is a different key and always goes through.
-      idempotencyKey: `gagent-draft:${userId}:${blueprint.slug}:${
-        createHash('sha256').update(content).digest('hex').slice(0, 32)
-      }`,
+      idempotencyKey: actionKey,
       metadata: {
         globalAgentDraft: GlobalAgentDraftMetadataSchema.parse({
           ...(input.body.editingAgentId
@@ -177,7 +186,8 @@ export const continueDesignInChat = async (
       organizationId: tenant.organizationId,
       requesterActorContext: destinationActorContext,
       threadId: home.threadId,
-    }))
+    }, receipt.triggerDeliveryId, messageId)
+  })
 
   return {
     agentId: home.agentId,

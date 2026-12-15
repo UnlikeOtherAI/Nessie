@@ -7,6 +7,7 @@ import {
   isTaskTypeError,
   listBoardTaskTypes,
   listTaskTypesForBoards,
+  projectOwningTeamId,
   publishProjectBoardUpdated,
   updateBoardTaskType,
   type BoardRef,
@@ -16,33 +17,21 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { describeWriteFailure, PROJECT_NOT_REACHABLE, projectAccess } from './boards.js'
 
-/**
- * A board's ticket types (docs/standards/ticket-types-and-epics.md). A
- * ticket's type is one of the types of the board it is on; `boardId` is
- * optional everywhere, and absent means the project's default board (a
- * create) or every board (a list, a lookup by type id).
- *
- * Type administration is board administration, which the Personal Assistant
- * leaves to the settings page — but a paired agent has no settings page to
- * send a person to, so here it gets create, change and delete, as it does for
- * labels. Each tool calls the function the type routes call, under the same
- * authority: reading needs the project, and changing it needs
- * `canModifyProject`, which under the project model is the same predicate
- * (`projectAccess`) — the answer `requireProjectModifier` gives.
- */
-
 const TypeNameSchema = z.string().trim().min(1).max(TASK_TYPE_NAME_MAX_CHARS)
-// Accepted in either case; the shared function stores it lower-case.
 const TypeColorInputSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected #rrggbb')
 const BOARD_NOT_FOUND = 'Board not found in this project.'
 
-/** Cards draw the type's mark and name, so every change repaints the boards. */
 const repaint = async (context: McpToolContext, project: { id: string; organizationId: string }): Promise<void> => {
   if (!context.realtime) return
-  await publishProjectBoardUpdated(context.realtime, { organizationId: project.organizationId, projectId: project.id })
+  const teamId = await projectOwningTeamId(context.prisma, project.id)
+  if (!teamId) return
+  await publishProjectBoardUpdated(context.realtime, {
+    organizationId: project.organizationId,
+    projectId: project.id,
+    teamId,
+  })
 }
 
-/** The named board of the project, or its default when none is named. */
 const projectBoard = (
   context: McpToolContext,
   projectId: string,
@@ -54,6 +43,7 @@ const projectBoard = (
   })
 
 const nameTaken = (existing: TaskTypeRecord) => ({ ...describeWriteFailure({ error: 'TYPE_NAME_TAKEN' }), type: existing })
+const TaskTypeActionSchema = z.enum(['create', 'update', 'delete'])
 
 export const taskTypeTools = (): McpToolDefinition[] => [
   {
@@ -63,6 +53,8 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       + 'other tickets), colour, mark and how many tasks carry it. A task\'s type is one of the types '
       + 'of the board it is on: use that board\'s ids as typeId on nessie_task_create and nessie_task_update.',
     inputSchema: { boardId: z.string().uuid().optional(), projectId: z.string().uuid() },
+    effect: 'read',
+    title: 'List ticket types',
     name: 'nessie_task_type_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -84,103 +76,83 @@ export const taskTypeTools = (): McpToolDefinition[] => [
   },
   {
     description:
-      "Add a ticket type to a board — boardId's, or the project's default board when it is omitted — "
-      + 'after its other types. Names are unique on a board ignoring case and surrounding spaces; if the '
-      + "name is taken the board's existing type is returned as `type` beside the error, so use that one. "
-      + '`role` is what it is, chosen once: `standard` (the default) or `epic`, whose tickets may hold '
-      + 'other tickets of the board. `icon` is one of the listed marks; `color` is #rrggbb, '
-      + 'a neutral grey when omitted.',
+      'Create, update or delete a board ticket type (`action`: create, update or delete). '
+      + 'create needs name and icon (optional role standard|epic, color #rrggbb); '
+      + 'update needs typeId plus name, color, icon or position; '
+      + 'delete needs typeId and replacementTypeId (another type id on the board or null) and uses the delete runner.',
     inputSchema: {
-      boardId: z.string().uuid().optional(),
-      color: TypeColorInputSchema.optional(),
-      icon: TaskTypeIconSchema,
-      name: TypeNameSchema,
-      projectId: z.string().uuid(),
-      role: TaskTypeRoleSchema.optional(),
-    },
-    name: 'nessie_task_type_create',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'boards_write')
-      const project = await projectAccess(context, input.projectId as string)
-      if (!project) return { error: PROJECT_NOT_REACHABLE }
-      const board = await projectBoard(context, project.id, input.boardId as string | undefined)
-      if (!board) return { error: BOARD_NOT_FOUND }
-      const result = await createBoardTaskType(context.prisma, board, {
-        name: input.name as string,
-        icon: input.icon as z.infer<typeof TaskTypeIconSchema>,
-        ...(input.role ? { role: input.role as z.infer<typeof TaskTypeRoleSchema> } : {}),
-        ...(input.color ? { color: input.color as string } : {}),
-        createdByUserId: context.actorContext.actor.actorId,
-      })
-      if (isTaskTypeError(result)) {
-        return result.error === 'TYPE_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
-      }
-      await repaint(context, project)
-      return { type: result }
-    },
-  },
-  {
-    description:
-      "Rename, recolour, re-mark or reorder a ticket type. `position` is its place among the board's "
-      + "types, from 0. A type's role never changes. The type is found by id in the project; boardId, "
-      + 'when given, must be its board.',
-    inputSchema: {
+      action: TaskTypeActionSchema,
       boardId: z.string().uuid().optional(),
       color: TypeColorInputSchema.optional(),
       icon: TaskTypeIconSchema.optional(),
       name: TypeNameSchema.optional(),
       position: z.number().int().min(0).optional(),
       projectId: z.string().uuid(),
-      typeId: z.string().uuid(),
+      replacementTypeId: z.string().uuid().nullable().optional(),
+      role: TaskTypeRoleSchema.optional(),
+      typeId: z.string().uuid().optional(),
     },
-    name: 'nessie_task_type_update',
+    effect: 'write',
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    title: 'Create, update or delete a ticket type',
+    name: 'nessie_task_type_write',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
+      const action = TaskTypeActionSchema.parse(input.action)
       const project = await projectAccess(context, input.projectId as string)
       if (!project) return { error: PROJECT_NOT_REACHABLE }
-      const patch = {
-        ...(input.name !== undefined ? { name: input.name as string } : {}),
-        ...(input.color !== undefined ? { color: input.color as string } : {}),
-        ...(input.icon !== undefined ? { icon: input.icon as z.infer<typeof TaskTypeIconSchema> } : {}),
-        ...(input.position !== undefined ? { position: input.position as number } : {}),
+
+      if (action === 'create') {
+        if (input.name === undefined || input.icon === undefined) {
+          return { error: 'Provide name and icon to create a ticket type.' }
+        }
+        const board = await projectBoard(context, project.id, input.boardId as string | undefined)
+        if (!board) return { error: BOARD_NOT_FOUND }
+        const result = await createBoardTaskType(context.prisma, board, {
+          name: TypeNameSchema.parse(input.name),
+          icon: TaskTypeIconSchema.parse(input.icon),
+          ...(input.role ? { role: TaskTypeRoleSchema.parse(input.role) } : {}),
+          ...(input.color ? { color: TypeColorInputSchema.parse(input.color) } : {}),
+          createdByUserId: context.actorContext.actor.actorId,
+        })
+        if (isTaskTypeError(result)) {
+          return result.error === 'TYPE_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
+        }
+        await repaint(context, project)
+        return { type: result }
       }
-      if (Object.keys(patch).length === 0) return { error: 'Provide a name, color, icon or position to change.' }
-      const board = await findProjectTaskTypeBoard(
-        context.prisma, project.id, input.typeId as string, input.boardId as string | undefined,
-      )
-      if (!board) return describeWriteFailure({ error: 'TYPE_NOT_FOUND' })
-      const result = await updateBoardTaskType(context.prisma, board, input.typeId as string, patch)
-      if (isTaskTypeError(result)) {
-        return result.error === 'TYPE_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
+
+      const typeId = z.string().uuid().safeParse(input.typeId)
+      if (!typeId.success) return { error: 'Provide typeId.' }
+
+      if (action === 'update') {
+        const patch = {
+          ...(input.name !== undefined ? { name: TypeNameSchema.parse(input.name) } : {}),
+          ...(input.color !== undefined ? { color: TypeColorInputSchema.parse(input.color) } : {}),
+          ...(input.icon !== undefined ? { icon: TaskTypeIconSchema.parse(input.icon) } : {}),
+          ...(input.position !== undefined ? { position: input.position as number } : {}),
+        }
+        if (Object.keys(patch).length === 0) return { error: 'Provide a name, color, icon or position to change.' }
+        const board = await findProjectTaskTypeBoard(
+          context.prisma, project.id, typeId.data, input.boardId as string | undefined,
+        )
+        if (!board) return describeWriteFailure({ error: 'TYPE_NOT_FOUND' })
+        const result = await updateBoardTaskType(context.prisma, board, typeId.data, patch)
+        if (isTaskTypeError(result)) {
+          return result.error === 'TYPE_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
+        }
+        await repaint(context, project)
+        return { type: result }
       }
-      await repaint(context, project)
-      return { type: result }
-    },
-  },
-  {
-    description:
-      'Delete a ticket type. Its tasks are re-pointed first to replacementTypeId — another type of the '
-      + 'same board — or, when it is null, left with no type. replacementTypeId is required: say which, '
-      + 'never assume. The result says how many tasks were re-pointed.',
-    inputSchema: {
-      boardId: z.string().uuid().optional(),
-      projectId: z.string().uuid(),
-      replacementTypeId: z.string().uuid().nullable(),
-      typeId: z.string().uuid(),
-    },
-    name: 'nessie_task_type_delete',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'boards_write')
-      const project = await projectAccess(context, input.projectId as string)
-      if (!project) return { error: PROJECT_NOT_REACHABLE }
+
       if (input.replacementTypeId === undefined) {
         return { error: 'Name replacementTypeId: another type of the same board, or null for no type.' }
       }
       const board = await findProjectTaskTypeBoard(
-        context.prisma, project.id, input.typeId as string, input.boardId as string | undefined,
+        context.prisma, project.id, typeId.data, input.boardId as string | undefined,
       )
       if (!board) return describeWriteFailure({ error: 'TYPE_NOT_FOUND' })
-      const result = await deleteBoardTaskType(context.prisma, board, input.typeId as string, {
+      const result = await deleteBoardTaskType(context.prisma, board, typeId.data, {
         replacementTypeId: (input.replacementTypeId as string | null) ?? null,
       }, { userId: context.actorContext.actor.actorId })
       if (isTaskTypeError(result)) return describeWriteFailure(result)

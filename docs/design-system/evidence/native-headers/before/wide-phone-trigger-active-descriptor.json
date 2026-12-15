@@ -1,0 +1,83 @@
+{
+  "selection": {
+    "family": "trigger",
+    "state": "active"
+  },
+  "path": "/admin/automations/triggers/44444444-4444-4444-8444-444444444444",
+  "setup": "Wait for No deliveries yet. before capturing the actual detail header; mutations are outside this fixture.",
+  "generation": 7,
+  "descriptor": {
+    "layer": "admin:2:admin:trigger",
+    "bar": {
+      "title": "Delivery review",
+      "subtitle": null,
+      "leading": {
+        "kind": "back",
+        "label": "Back to Automations"
+      },
+      "items": [
+        {
+          "id": "delete-trigger",
+          "label": "Delete trigger",
+          "accessibilityLabel": null,
+          "icon": "trash",
+          "priority": 10,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "edit-trigger",
+          "label": "Edit",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 40,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "pause-trigger",
+          "label": "Pause",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 60,
+          "collapse": "auto",
+          "primary": false,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        },
+        {
+          "id": "fire-trigger",
+          "label": "Run now",
+          "accessibilityLabel": null,
+          "icon": null,
+          "priority": 100,
+          "collapse": "auto",
+          "primary": true,
+          "disabled": false,
+          "selected": false,
+          "tone": null,
+          "badge": null,
+          "kind": "button",
+          "submit": false
+        }
+      ]
+    },
+    "path": "/admin/automations/triggers/44444444-4444-4444-8444-444444444444"
+  }
+}

@@ -1,3 +1,4 @@
+import { requestRecord } from '../lib/request-input.js'
 import { createHash } from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
@@ -33,7 +34,7 @@ export const registerCommsMetaWebhookRoutes = (
 
   app.get('/api/comms/webhooks/meta', { config: { public: true } }, async (request, reply) => {
     if (!meta) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
-    const query = request.query as Record<string, unknown>
+    const query = requestRecord.parse(request.query)
     const text = (name: string) => typeof query[name] === 'string' ? query[name] as string : undefined
     const challenge = answerMetaWebhookChallenge({
       verifyToken: meta.config.webhookVerifyToken,

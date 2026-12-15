@@ -11,4 +11,11 @@
  * tile in the sidebar and a palette-coloured portrait in the channel; the DM
  * gradients had no reader at all.
  */
-export { identityInitials as getInitials } from './identity-shape'
+import { identityInitials } from './identity-shape'
+
+export { identityInitials as getInitials }
+
+export const userAvatarInitials = (name: string): string => {
+  const words = name.trim().split(/\s+/u)
+  return identityInitials(words.length > 2 ? `${words[0]} ${words.at(-1)}` : name)
+}

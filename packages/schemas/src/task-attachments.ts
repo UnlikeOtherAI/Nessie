@@ -1,8 +1,9 @@
 import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
-import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Files on a ticket (data-model.md §1.4). One row shape for everything the
@@ -32,6 +33,7 @@ export const TaskAttachmentRemovalSchema = z.object({
   at: TimestampSchema,
   byUserId: UserIdSchema.nullable(),
   byAgentId: AgentIdSchema.nullable(),
+  delegatedOwner: DelegatedTicketOwnerSchema.optional(),
   reason: z.string().max(TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS).nullable(),
 })
 export type TaskAttachmentRemoval = z.infer<typeof TaskAttachmentRemovalSchema>

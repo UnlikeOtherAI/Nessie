@@ -256,7 +256,11 @@ export const SHEET_STRUCTURE_TOOL_DEFINITION: BuiltinToolDefinition = {
       range,
       count: { type: 'integer', description: 'How many rows/columns, or how many to freeze' },
       delta: { type: 'integer', description: 'For moveRows/moveColumns: how far, and which way' },
-      size: { type: 'integer', description: 'For resize: the new height or width' },
+      size: {
+        type: 'integer',
+        description: 'For resize: height or width in pixels, not Excel character units. '
+          + 'For example, use 180 for a readable text column. Apply one size to a whole span when suitable.',
+      },
       sort: {
         type: 'object',
         properties: {
@@ -350,7 +354,8 @@ export const SHEET_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
     'Create a spreadsheet in a knowledge space — the same place `kb_document_compose` '
     + 'writes a document. Seed it with `sheets`, or import an .xlsx/.csv message '
     + 'attachment with `fromAttachmentId` (the workbook is parsed in the background '
-    + 'and the page is openable straight away).',
+    + 'and the page is openable straight away). In your private home conversation, '
+    + 'omit spaceId to use the requesting person’s My Docs in the current team.',
   parameters: {
     type: 'object',
     properties: {
@@ -374,7 +379,7 @@ export const SHEET_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {
         description: 'An .xlsx or .csv attachment to import instead of seeding rows',
       },
     },
-    required: ['spaceId', 'title'],
+    required: ['title'],
   },
   safe: false,
 }

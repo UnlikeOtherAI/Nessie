@@ -8,7 +8,30 @@ cannot edit them. Remote desktop access to the computer is still local control.
 
 ## One console on macOS and Windows
 
-Both standalone apps package `packages/executor-console`. Windows hosts it in
+Each Teams row opens the shared ChatGPT dialog. It owns local sign-in,
+cancellation, disconnect and source-bound background permission, with explicit
+host restriction acknowledgement before sign-in. The dialog follows all seven
+Nessie locales. Background work remains off until enabled here and authorized
+for each private automation on its existing Schedule detail in Nessie.
+
+`executor_personal_chatgpt` carries only the selected executor ID and a strict
+public operation. Native hosts resolve their known connection directory; the
+CLI resolves its local pairing scope and verifies fresh owner authority before
+activation. Neither WebView can supply a path, server URL, owner/team claim or
+OAuth material. `executor_chatgpt_usage` opens only the fixed ChatGPT usage URL.
+The foreground controller's actual child is retained through its exit after
+the first public status frame; closing the dialog or an ACK timeout proves no
+credential clearance. Windows service-owned connections refuse until their
+separate authenticated custody adapter is available. Native controls alone do
+not activate Windows or macOS without managed launch inventory and barriers.
+
+Removing a team refuses while its ChatGPT sign-in or protected cleanup remains
+active. Disconnect it through that same team's ChatGPT dialog first. The CLI
+holds the shared personal-start fence through pairing sign-off and deletion and
+rechecks pairing after a waiting sign-in acquires the fence, so removal cannot
+strand a credential actor by deleting its machine authority mid-cleanup.
+
+Both standalone apps package `executor/packages/executor-console`. Windows hosts it in
 the tray's local Tauri webview; macOS hosts the identical document in WKWebView.
 Only the bundled local page gets the native configuration bridge. The Mac
 bridge checks its main-frame file URL, and the Windows capability has no
@@ -29,7 +52,41 @@ or CLI runs is left alone and named.
 
 **Add team** opens a dialog that asks only for the Nessie server address and
 requests an eight-digit code from the unauthenticated pairing start endpoint.
-The code appears in large black text with **Copy** and **Open Nessie**. Select
+
+On Windows the same dialog also offers **Use my personal ChatGPT plan**, off by
+default, in all seven locales. The ordinary connection keeps running under the
+interactive owner and can use coding tools installed under that account. The
+optional plan connection uses the standalone service's machine authority and
+the actual owner's `Nessie` folder; Windows asks for access approval. Keep a
+separate standard connection when those installed coding tools are needed.
+Both connections remain independent; no machine key is borrowed or migrated.
+The selected backend is retained only for a pending code and is used consistently
+for renewal, status, restoration and cancellation. A service refusal never
+creates an interactive pairing. Completion/cancellation restores the ordinary
+default for the next Add team operation.
+
+The reachable Windows path is tray **Add team**, select **Use my personal
+ChatGPT plan**, claim its code in Nessie, then **Teams → ChatGPT → Sign in with
+ChatGPT** for that new connection. The native controller opens with
+`--service-executor <public UUID>`; it does not read a user machine-key store.
+Enrollment verifies the signed elevated tray's active login session owner
+independently, even when a different administrator approves UAC. The later
+unelevated pairing request records its actual pipe SID as `paired-by-sid`.
+Compatible signed installed custody remains a separate eligibility requirement;
+this doorway neither restarts the installed service nor claims an older release
+can protect personal credentials.
+
+The local headless `pnpm --filter @nessie/executor-tray test:personal-pairing`
+journey serves this worktree's actual console on `127.0.0.1:5877`, checks `/health`
+and its document, then verifies all seven locales at 390 and 1280 px with keyboard
+selection, service refusal without fallback, restoration/cancellation and the
+ordinary unchecked connection. Set `NESSIE_EXECUTOR_CONSOLE_TEST_PORT` for an
+isolated free port; never take another worktree's port. Native IPC alone is the
+fixture; rendered assets are the actual shared console. The journey saves its
+screenshots under `.artifacts/executor-personal-pairing` and stays out of CI.
+
+The code then appears in large black text with **Copy** and **Open Nessie**.
+Select
 the team in Nessie, paste the code into **Admin › Computers › Pair a
 computer**, compare the computer fingerprint, then confirm the claimed
 organisation, team and server with **Connect**. Expiry, single use and
@@ -84,7 +141,7 @@ uses the hosted Nessie (the app only shows that service); otherwise it opens
 the computers page in the browser. macOS finds the app by bundle identifier;
 Windows by the `nessie://` handler the app registers.
 
-**Settings → Open Nessie Executor when I log in** controls macOS's login item
+**Settings → Open Nessie Computer when I log in** controls macOS's login item
 or Windows's per-user Run registration.
 It starts the app and its paired connections; quitting stops app-owned daemons.
 
@@ -120,6 +177,30 @@ its `nessie://` handler, per-user first and then machine-wide, and only a
 quoted, absolute `nessie-desktop.exe` counts; if it is found but cannot start,
 the browser opens instead and the tray logs why. Both Windows supervisors share runtime-integrity and daemon
 lease verification in `executor/windows-common`.
+
+## Sync entry point
+
+The Windows tray menu and the macOS status menu carry a Sync line under
+**Tools it can run…**. It shows the live status of the team that most needs
+the person — "Sync: 3 conflicts", "Sync: allow it in Nessie", "Sync: up to
+date", "Sync: off" — and opens the console on that team's **Sync** tab. With
+no status read yet it reads **Sync…** and still opens the tab. Both apps
+derive the line from the same fields with the same rule as the tab's status
+line: never "up to date" while anything is pending, waiting or in conflict,
+and open conflicts named by count. Windows reads them from each owned team's
+`sync status --json` every 30 seconds and when the pointer reaches the icon
+(`sync_status.rs`); macOS reads `describe --json`'s `folderSync`, which it
+already runs every 5 seconds (`FolderSyncLine.swift`). Sync that needs the
+person — a conflict, held deletions, a missing folder or full disk, an Allow
+in Nessie — also turns the icon amber and adds the line to its tooltip.
+
+Every menu line opens the console with the existing `tray://section/<name>`
+event. Its payload may name a team, `{ "executorId": "…" }` (a Tauri event
+payload on Windows, a `CustomEvent` detail on macOS, normalised by
+`native.js`); the console selects that team before showing the tab and
+ignores a team it does not list. The tray's `ConsoleSection`/`ConsoleTarget`
+(`menu.rs`) and the menu bar's `ConsoleTarget` (`ConsoleSection.swift`)
+are the only senders.
 
 ## Folder and command rules
 
@@ -174,6 +255,28 @@ Nessie's Sessions surface exposes live terminal views under its existing
 access checks. The full contract is
 [terminal sessions](executor-protocol/terminal-sessions.md#what-a-terminal-may-start).
 
+## Document folder sync on this computer
+
+The console's **Sync** tab, for the team picked in the header, keeps a copy of
+that team's documents in a folder on this computer: **Sync documents**, the
+folder with **Choose folder…** (suggested `~/Documents/Nessie`), **Pause**,
+**Open folder**, **Deleted files…** (30 days, each with **Restore**), the
+honest status line, **Files to check** (Use my version, Use Nessie's version,
+Keep both, Show in folder) and held deletions. It is offered only on a
+computer that is the owner's alone; the owner then allows it on the
+computer's Sync tab in Nessie, which **Open Nessie** opens (the request also
+shows on the computer's Overview and under Documents), and nothing is copied
+before that. Conflicts and held deletions can be decided here or in Nessie;
+either way the daemon carries the choice out. Every change autosaves
+through `sync --input-stdin`, so no path travels on a command line, and the
+switch is not a permission: it never restarts the connection or changes the
+signed descriptor. The sync folder is never a file-tool folder, and it may not
+overlap one. Windows uses `executor_sync_*` Tauri commands and macOS the same
+names in `ExecutorConsoleBridge.swift`; both run the CLI's `sync` command.
+`executor/tray-windows/test/renderer-harness.mjs --sync-only` checks the tab.
+The CLI is in [executor packages](running-the-apps/executor-cli.md#folder-sync)
+and the rules in [the folder sync standard](standards/folder-sync.md).
+
 ## CLI
 
 ```sh
@@ -218,13 +321,24 @@ and login settings with their notifications, a refused save putting its switch
 back with Try again, Only listed commands waiting for its first command, the
 last folder's disabled Remove,
 independent permissions per team, the global switch and Remove, and captures
-both platforms' screens. The existing admin `test:e2e:executor-pairing`
+both platforms' screens. Its Sync suite also sends the Sync line's event on
+both hosts — while the team list is still loading, with an unlisted team and
+with none — and checks the named team's tab opens. The existing admin `test:e2e:executor-pairing`
 checks the popup on desktop and mobile widths. Runtime tests cover local deny
 precedence, the allow-all default for unset legacy policies, default folders
 per platform, refusal before guest launch, and exclusion of new rules from
 pairing network payloads; `executor-manage` covers the signed sign-off.
 
 ## Existing coding sessions
+
+Personal ChatGPT control reuses the selected computer/team's public connect intent
+and the `personal-chatgpt --operation-stdin --state-dir <paired state>` CLI on that
+computer. Linux start is foreground; use a second terminal for status or disconnect.
+The start operation requires explicit acknowledgement that terminal, coding and
+custom stdio MCP tools will be blocked until all personal credentials and protected
+outcomes are cleared. OAuth URLs and tokens remain inside the credential actor.
+The protocol and supported-context limits are in
+[personal inference authentication](executor-protocol/personal-inference-auth.md).
 
 The default-on **Existing coding sessions** switch in the shared console's
 Commands page applies to the selected local connection. The same setting is
@@ -246,3 +360,22 @@ reports whether the connection has private-owner session access; shared
 connections do not collect existing conversation metadata. Explicit owner
 queries refresh the provider inventory. A missing or expired heartbeat receipt
 stops channel delivery. Disabling the local switch takes effect immediately.
+
+### Owner confirmation
+
+A paired computer holds its own UOA grant, issued from the owner's sign-in when
+it was paired and renewed while the computer's own heartbeat is recent, so the
+owner is never signed out of it by that sign-in's deadline. Any live sign-in of
+the owner controls it. The Computers detail exposes Confirm owner when the
+computer's owner proof is missing, expired or revoked, or when the admitted
+viewer is the same subject, organisation and team with a newer token version
+(after a sign-out everywhere, password reset or 2FA change). The owner confirms
+from any live sign-in of their own; no new pairing is needed, even when the
+original sign-in's proof has been erased. Only that explicit confirmation
+captures a new proof; reading computer details never refreshes it. The tray's
+team-name refusal points to this recovery and retries the authoritative name
+lookup afterward. See
+[UOA session assurance](standards/uoa-session-assurance.md#computers-hold-their-own-grant).
+
+The shared console’s AI tab and multiple local ChatGPT/model-server connections
+are described in `executor/docs/local-ai-connections.md`.

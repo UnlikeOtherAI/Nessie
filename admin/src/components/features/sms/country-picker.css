@@ -1,0 +1,7 @@
+.admin-input.sms-country-input {
+  padding-inline-end: 2rem;
+}
+
+.admin-input.sms-country-input.with-flag {
+  padding-inline-start: 2.75rem;
+}

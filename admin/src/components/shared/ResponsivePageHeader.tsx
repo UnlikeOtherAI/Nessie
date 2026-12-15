@@ -5,12 +5,13 @@ import type { HeaderPresentation, HeaderRenderItem } from './page-header-render-
 import { FocusModeButton } from './FocusModeButton'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Popover } from '../overlays/Popover'
-import { PageHeaderMenu } from './PageHeaderMenu'
+import { PageHeaderActionMenu } from './PageHeaderActionMenu'
+import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { Switch } from '../primitives/Switch'
 import { useShellState } from '../../providers/ShellStateContext'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
+import { RenameableTitle, type TitleRename } from './RenameableTitle'
 import {
   MORE_ACTION_ID,
   useResponsivePageHeaderOverflow,
@@ -34,6 +35,7 @@ export type {
 } from './page-header-action-types'
 
 export type ResponsivePageHeaderProps = {
+  className?: string
   items: ScreenBarItem[]
   handlers: ScreenBarHandlers
   customActions?: PageHeaderCustomAction[]
@@ -54,25 +56,15 @@ export type ResponsivePageHeaderProps = {
   title: string
   titleAside?: ReactNode
   titleId?: string
-  titleInput?: {
-    ariaLabel: string
-    onChange: (value: string) => void
-    placeholder: string
-    value: string
-  }
+  wrapTitle?: boolean
+  titleInput?: PageHeaderTitleInput
+  /** The title is the thing's own name and is renamed where it stands. */
+  titleRename?: TitleRename
   titleTone?: 'page' | 'section'
 }
 
 const moreAction = { compact: true, id: MORE_ACTION_ID, label: 'More', primary: false,
   selected: false, disabled: false, tone: null }
-
-const menuPanelClassName = [
-  'min-w-52 rounded-lg border border-[color:var(--sep)]',
-  'bg-[color:var(--main)] p-1 shadow-lg',
-].join(' ')
-const menuClassName = (action: HeaderRenderItem): string => action.kind === 'menu' && action.menuStyle === 'sidebar'
-  ? 'w-[220px] rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-1.5 shadow-lg'
-  : menuPanelClassName
 
 const actionIcon = (action: HeaderRenderItem) => action.icon ? <Icon filled={action.selected && action.icon === 'star'} name={action.icon} size="sm" /> : null
 
@@ -121,6 +113,7 @@ const actionStyle = (action: HeaderRenderItem): CSSProperties | undefined =>
 // runtime, so the same action declarations remain usable in a wide team,
 // a narrow project tab, and a tablet WebView without brittle viewport rules.
 export const ResponsivePageHeader = ({
+  className,
   items = [],
   handlers = {},
   customActions = [],
@@ -137,18 +130,20 @@ export const ResponsivePageHeader = ({
   titleAside,
   titleId,
   titleInput,
+  titleRename,
+  wrapTitle = false,
   titleTone = 'page',
 }: ResponsivePageHeaderProps) => {
   const { t } = useTranslation('common')
   const shell = useShellState()
   const actions: HeaderRenderItem[] = [...items, ...customActions]
     .map((item) => ({ ...item, ...presentation[item.id] }))
-    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
+    .sort((a, b) => Number(Boolean(a.trailing)) - Number(Boolean(b.trailing))
+      || (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
   const {
     actionMeasureRefs,
     anchorRefFor,
     closeMenu,
-    handleMenuKeys,
     headerRef,
     leadingMeasureRef,
     measurementRef,
@@ -166,6 +161,17 @@ export const ResponsivePageHeader = ({
     onBack,
     handlers,
   })
+  const overflowAlerts = overflowActions.find(action => action.id === 'alerts' && 'badge' in action)
+  const alertCount = overflowAlerts && 'badge' in overflowAlerts ? (overflowAlerts.badge ?? 0) : 0
+  const moreLabel = alertCount <= 0 ? t('header.moreActions') : `${t('header.moreActions')}, ${alertCount}`
+  const moreGlyph = <span className="relative inline-flex">
+    <Icon name="ellipsis" size="sm" />
+    {alertCount > 0 ? (
+      <span className="absolute -right-2 -top-2 rounded-full bg-[color:var(--danger-soft)] px-1 text-[10px] font-bold text-[color:var(--danger-text)]">
+        {alertCount}
+      </span>
+    ) : null}
+  </span>
   const renderAction = (action: HeaderRenderItem, measuring = false): ReactNode => {
     if (action.kind === 'link') {
       return (
@@ -229,11 +235,11 @@ export const ResponsivePageHeader = ({
     const menuId = `${menuIdPrefix}-${action.id}`
     return (
       <button
-        aria-controls={isMenu ? menuId : undefined}
-        aria-expanded={isMenu ? isOpen : undefined}
-        aria-haspopup={isMenu ? 'menu' : undefined}
+        aria-controls={isMenu ? menuId : action.dialogPopup?.open ? action.dialogPopup.id : undefined}
+        aria-expanded={isMenu ? isOpen : action.dialogPopup?.open}
+        aria-haspopup={isMenu ? 'menu' : action.dialogPopup ? 'dialog' : undefined}
         aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
-        aria-pressed={isMenu ? undefined : action.selected}
+        aria-pressed={isMenu || action.dialogPopup ? undefined : action.selected}
         className={actionClassName(action, isOpen)}
         // The screen's own actions, marked so a test can tell them from the
         // header chrome beside them — the overflow trigger and the account
@@ -249,7 +255,10 @@ export const ResponsivePageHeader = ({
               : () => selectMenuItem(action.id)
         }
         ref={(element) => {
-          if (!measuring) triggerRefs.current[action.id] = element
+          if (!measuring) {
+            triggerRefs.current[action.id] = element
+            if (action.buttonRef) action.buttonRef.current = element
+          }
         }}
         style={actionStyle(action)}
         title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}
@@ -275,22 +284,19 @@ export const ResponsivePageHeader = ({
       >
         <div aria-label={actionBarLabel} className="frosted-menu-panel knowledge-floating-action-bar-inner" data-testid="knowledge-detail-action-bar" role="toolbar">
         {visibleActions.map((action) => (
-          <div className="relative" key={action.id}>
+          <div className="relative" key={action.id} style={action.trailing ? { order: 1 } : undefined}>
             {renderAction(action)}
             {action.kind === 'menu' ? (
-              <Popover
+              <PageHeaderActionMenu
                 anchorRef={anchorRefFor(action.id)}
-                className={menuClassName(action)}
                 id={`${menuIdPrefix}-${action.id}`}
                 label={action.label}
                 onClose={() => closeMenu()}
-                onKeyDown={handleMenuKeys}
                 open={openMenu === action.id}
                 placement="top-end"
-                role="menu"
-              >
-                <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-              </Popover>
+                actions={[action]}
+                onSelect={selectMenuItem}
+              />
             ) : null}
           </div>
         ))}
@@ -300,31 +306,23 @@ export const ResponsivePageHeader = ({
               aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               aria-expanded={openMenu === MORE_ACTION_ID}
               aria-haspopup="menu"
-              aria-label={t('header.moreActions')}
+              aria-label={moreLabel}
               className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
               onClick={() => toggleMenu(MORE_ACTION_ID)}
               ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
               title={t('header.moreActions')}
               type="button"
-            ><Icon name="ellipsis" size="sm" /></button>
-            <Popover
+            >{moreGlyph}</button>
+            <PageHeaderActionMenu
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
-              className={menuPanelClassName}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               label={t('header.moreActions')}
               onClose={() => closeMenu()}
-              onKeyDown={handleMenuKeys}
               open={openMenu === MORE_ACTION_ID}
               placement="top-end"
-              role="menu"
-            >
-              {overflowActions.map((action, index) => (
-                <div key={action.id}>
-                  <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                  {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
-                </div>
-              ))}
-            </Popover>
+              actions={overflowActions}
+              onSelect={selectMenuItem}
+            />
           </div>
         ) : null}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
@@ -334,7 +332,7 @@ export const ResponsivePageHeader = ({
                 {renderAction(action, true)}
               </div>
             ))}
-            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button"><Icon name="ellipsis" size="sm" /></button></div>
+            <div ref={moreMeasureRef}><button className={actionClassName(moreAction, false)} type="button">{moreGlyph}</button></div>
           </div>
         </div>
         </div>
@@ -347,13 +345,16 @@ export const ResponsivePageHeader = ({
     // beneath it (subtitle, tab row). The border closes the whole block, so a
     // subtitle is inside the header rather than a second bar under it.
     <header
-      className="relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]"
+      className={['relative flex flex-shrink-0 flex-col border-b border-[color:var(--sep)]', className ?? ''].filter(Boolean).join(' ')}
       ref={headerRef}
     >
-      <div className="flex h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]">
+      <div className={[
+        'page-header-row flex min-h-[var(--page-header-height)] flex-shrink-0 items-center gap-[var(--page-header-gap)] px-[var(--page-gutter)]',
+        wrapTitle ? 'h-auto py-2' : 'h-[var(--page-header-height)]',
+      ].join(' ')}>
         <div className="flex min-w-0 flex-1 items-center gap-[var(--page-header-gap)]">
           {leading || onBack ? (
-            <div className="flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
+            <div className="page-header-leading flex flex-shrink-0 items-center gap-[var(--page-header-gap)]">
               {leading}
               {onBack ? (
                 <PhoneBackButton label={t('header.backFrom', { title })} onBack={onBack} />
@@ -363,17 +364,31 @@ export const ResponsivePageHeader = ({
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <div className={teamLeading ? 'sr-only' : titleAside ? 'min-w-0 flex-1 md:flex-none' : 'min-w-0 flex-1'}>
               {eyebrow ? (
-                <div className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
+                <div className="page-header-eyebrow truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-[color:var(--tx3)]">
                   {eyebrow}
                 </div>
               ) : null}
               {titleInput ? (
                 <input
                   aria-label={titleInput.ariaLabel}
-                  className="w-full border-none bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                  className={[
+                    'w-full bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold',
+                    'text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]',
+                    titleInputFrame(titleInput),
+                  ].join(' ')}
+                  {...titleInputHandlers(titleInput)}
                   onChange={(event) => titleInput.onChange(event.target.value)}
                   placeholder={titleInput.placeholder}
                   value={titleInput.value}
+                />
+              ) : titleRename && !teamLeading ? (
+                <RenameableTitle
+                  as={heading}
+                  className="truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]"
+                  id={titleId}
+                  inputClassName="text-[length:var(--page-header-title-font-size)] font-bold"
+                  name={title}
+                  rename={titleRename}
                 />
               ) : titleTone === 'section' ? (
                 <SectionLabel as="h2" className="truncate">
@@ -381,7 +396,7 @@ export const ResponsivePageHeader = ({
                 </SectionLabel>
               ) : (
                 <Heading className={teamLeading ? 'sr-only'
-                  : 'truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]'} id={titleId}>
+                  : `${wrapTitle ? 'min-w-0 whitespace-normal break-words' : 'truncate'} text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]`} id={titleId}>
                   {title}
                 </Heading>
               )}
@@ -393,22 +408,19 @@ export const ResponsivePageHeader = ({
         {actions.length > 0 ? (
           <div className="flex flex-shrink-0 items-center gap-2">
             {visibleActions.map((action) => (
-              <div className="relative" key={action.id}>
+              <div className="relative" key={action.id} style={action.trailing ? { order: 1 } : undefined}>
                 {renderAction(action)}
                 {action.kind === 'menu' ? (
-                  <Popover
+                  <PageHeaderActionMenu
                     anchorRef={anchorRefFor(action.id)}
-                    className={menuClassName(action)}
                     id={`${menuIdPrefix}-${action.id}`}
                     label={action.label}
                     onClose={() => closeMenu()}
-                    onKeyDown={handleMenuKeys}
                     open={openMenu === action.id}
                     placement="bottom-end"
-                    role="menu"
-                  >
-                    <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                  </Popover>
+                    actions={[action]}
+                    onSelect={selectMenuItem}
+                  />
                 ) : null}
               </div>
             ))}
@@ -418,33 +430,25 @@ export const ResponsivePageHeader = ({
                   aria-controls={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   aria-expanded={openMenu === MORE_ACTION_ID}
                   aria-haspopup="menu"
-                  aria-label={t('header.moreActions')}
+                  aria-label={moreLabel}
                   className={actionClassName(moreAction, openMenu === MORE_ACTION_ID)}
                   onClick={() => toggleMenu(MORE_ACTION_ID)}
                   ref={(element) => { triggerRefs.current[MORE_ACTION_ID] = element }}
                   title={t('header.moreActions')}
                   type="button"
                 >
-                  <Icon name="ellipsis" size="sm" />
+                  {moreGlyph}
                 </button>
-                <Popover
+                <PageHeaderActionMenu
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
-                  className={menuPanelClassName}
                   id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   label={t('header.moreActions')}
                   onClose={() => closeMenu()}
-                  onKeyDown={handleMenuKeys}
                   open={openMenu === MORE_ACTION_ID}
                   placement="bottom-end"
-                  role="menu"
-                >
-                  {overflowActions.map((action, index) => (
-                    <div key={action.id}>
-                      <PageHeaderMenu action={action} onSelect={selectMenuItem} />
-                      {index < overflowActions.length - 1 ? <div className="my-1 border-t border-[color:var(--sep)]" /> : null}
-                    </div>
-                  ))}
-                </Popover>
+                  actions={overflowActions}
+                  onSelect={selectMenuItem}
+                />
               </div>
             ) : null}
           </div>
@@ -454,7 +458,7 @@ export const ResponsivePageHeader = ({
       {titleAside ? (
         <div className="min-w-0 px-[var(--page-gutter)] pb-2 md:hidden">{titleAside}</div>
       ) : null}
-      {below ? <div className="min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
+      {below ? <div className="page-header-below min-w-0 px-[var(--page-gutter)] pb-2">{below}</div> : null}
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-hidden">
         <div

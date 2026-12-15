@@ -15,12 +15,12 @@ export const refuse = (route, { code, status, details }) => route.fulfill({
   status,
 })
 
-const endpointRoute = /^\/api\/comms\/endpoints\/([^/]+)(?:\/(.+))?$/
-const conversationRoute = /^\/api\/comms\/conversations\/([^/]+)(?:\/(.+))?$/
+const endpointRoute = /^\/api\/v1\/comms\/endpoints\/([^/]+)(?:\/(.+))?$/
+const conversationRoute = /^\/api\/v1\/comms\/conversations\/([^/]+)(?:\/(.+))?$/
 
 export const respondMeta = ({ body, method, pathname, route, state }) => {
-  if (pathname === '/api/comms/meta/status' && method === 'GET') return json(route, state.status())
-  if (pathname === '/api/comms/meta/connect' && method === 'POST') {
+  if (pathname === '/api/v1/comms/meta/status' && method === 'GET') return json(route, state.status())
+  if (pathname === '/api/v1/comms/meta/connect' && method === 'POST') {
     const refusal = state.takeStartRefusal()
     if (refusal || !state.status().configured) {
       return refuse(route, refusal ?? { code: 'META_NOT_CONFIGURED', status: 503 })
@@ -30,7 +30,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       sessionId: metaIds.session,
     })
   }
-  const connect = pathname.match(/^\/api\/comms\/meta\/connect\/([^/]+)(\/complete)?$/)
+  const connect = pathname.match(/^\/api\/v1\/comms\/meta\/connect\/([^/]+)(\/complete)?$/)
   if (connect) {
     const session = state.session()
     if (connect[1] !== session.id) return refuse(route, { code: 'NOT_FOUND', status: 404 })
@@ -109,6 +109,9 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       state.setAutomation(id, 'paused_by_person')
       return json(route, { revision: state.bumpRevision(id) })
     }
+    if (rest === 'seen' && method === 'POST') {
+      return json(route, { marked: state.markSeen(id, JSON.parse(body).messageId) })
+    }
     if (rest === 'automation/resume' && method === 'POST') {
       state.setConversation(id, { assignedUserId: null, assignedUserLabel: null })
       state.setAutomation(id, 'on')
@@ -121,6 +124,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       })
       return json(route, { id: crypto.randomUUID() })
     }
+    if (rest === 'typing' && method === 'POST') return json(route, { sent: true })
     if (rest === 'replies' && method === 'POST') {
       const refusal = state.takeReplyRefusal()
       if (refusal) return refuse(route, refusal)

@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "revision": "386a0b8b39f58996da372ebb0ae329829f0c01fb",
+  "startedAt": "2026-10-07T02:17:43.700Z",
+  "purpose": "Bounded real-runner mechanism probe; not a heldout accuracy benchmark or promotion decision",
+  "accounting": "Personal subscription quota tokens; no monetary price or savings is inferred",
+  "rootLimits": {
+    "maxTokens": 300000,
+    "maxCalls": 24,
+    "maxToolCalls": 64,
+    "maxActiveMs": 600000,
+    "maxWallMs": 1200000
+  },
+  "results": [
+    {
+      "model": "k3",
+      "strategy": "standard",
+      "repeat": 0,
+      "fixtureId": "context-heldout-v1",
+      "runId": "5d3862e2-61a9-4a06-95e3-f74fb7bcd4f4",
+      "failure": "Error",
+      "status": "failed",
+      "correct": false,
+      "sourceReferencesVerified": false,
+      "originalAssignmentVerified": true,
+      "currentAuthorityVerified": true,
+      "retainedEvidenceVerified": false,
+      "toolCalls": [],
+      "managedEditObserved": false,
+      "modelRetrievedEvidence": false,
+      "evidenceRecords": 4,
+      "protocolVerified": false,
+      "configurationHash": "ce78a4ac10181d5e39752cc6a8cb3a7f5aba3e416dccd5a713390a6880871a3e",
+      "outcomeHash": "628bbc532fbf05f11351802d0dd66093b82f6c3d922c2c358ce8b3643d4dbbc7",
+      "usage": [],
+      "answerHash": "cd66b84e9b18ae77b18669d0740b437d8529d4fb256bfe338f049bc92986c5ac",
+      "assignmentHash": "869930e6f19574cfeb1d6f88f86673eee28fa6e08f787b5b3329ec1cf99eb1ac"
+    },
+    {
+      "model": "kimi-for-coding",
+      "strategy": "standard",
+      "repeat": 0,
+      "fixtureId": "context-heldout-v1",
+      "runId": "d6e965e0-eab2-4b34-b868-b8500b9cc50f",
+      "failure": "Error",
+      "status": "failed",
+      "correct": false,
+      "sourceReferencesVerified": false,
+      "originalAssignmentVerified": true,
+      "currentAuthorityVerified": true,
+      "retainedEvidenceVerified": false,
+      "toolCalls": [],
+      "managedEditObserved": false,
+      "modelRetrievedEvidence": false,
+      "evidenceRecords": 4,
+      "protocolVerified": false,
+      "configurationHash": "2de1520e7d090e8158987506d2fc8b8c561a1ee6ed32406066f92360f7d1d976",
+      "outcomeHash": "628bbc532fbf05f11351802d0dd66093b82f6c3d922c2c358ce8b3643d4dbbc7",
+      "usage": [],
+      "answerHash": "cd66b84e9b18ae77b18669d0740b437d8529d4fb256bfe338f049bc92986c5ac",
+      "assignmentHash": "c4a09df061a1c95cdd9d819381e8d6bd1a5dceb3cab1d28e3b3bbfe6ba28fb7c"
+    }
+  ],
+  "failures": [
+    {
+      "model": "k3",
+      "error": "Error:PilotOutcomeNotVerified"
+    },
+    {
+      "model": "kimi-for-coding",
+      "error": "Error:PilotOutcomeNotVerified"
+    }
+  ],
+  "cleanup": [
+    {
+      "model": "k3",
+      "completed": true
+    },
+    {
+      "model": "kimi-for-coding",
+      "completed": true
+    }
+  ]
+}

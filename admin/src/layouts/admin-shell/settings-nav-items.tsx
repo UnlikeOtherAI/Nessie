@@ -1,5 +1,4 @@
-import { faGoogle } from '@fortawesome/free-brands-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { GoogleGMark } from '../../components/shared/GoogleProductIcon';
 import type { SidebarMenuRow } from '../../components/shared/sidebar-menu';
 
 /** What the Your settings list needs to know about the person reading it. */
@@ -9,6 +8,7 @@ export type SettingsNavViewer = {
    * billing subject to show them their usage of.
    */
   billingAvailable: boolean;
+  isSuperAdmin?: boolean;
 };
 
 export type SettingsNavItem = {
@@ -29,6 +29,7 @@ export type SettingsNavItem = {
    * own mark says whose something is, so it is a picture and not a name.
    */
   leading: SidebarMenuRow['leading'];
+  superuserOnly?: boolean;
   visibleTo?: (viewer: SettingsNavViewer) => boolean;
 };
 
@@ -42,18 +43,9 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/notifications', labelKey: 'notifications', leading: { icon: 'notifications' } },
   { path: '/settings/appearance', labelKey: 'appearance', leading: { icon: 'appearance' } },
   { path: '/settings/status', labelKey: 'status', leading: { icon: 'smile' } },
-  { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
+  { path: '/settings/google', labelKey: 'google', leading: <GoogleGMark /> },
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
-  { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },
-  {
-    // A person's own usage of the billing service's credits. Present only
-    // where the billing service is configured and answers for this person.
-    path: '/settings/usage',
-    labelKey: 'usage',
-    visibleTo: ({ billingAvailable }) => billingAvailable,
-    leading: { icon: 'credits' },
-  },
   { path: '/settings/security', labelKey: 'security', leading: { icon: 'security' } },
 ];
 

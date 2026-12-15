@@ -1,0 +1,164 @@
+{
+  "purpose": {
+    "title": "A cosa serve",
+    "text": [
+      "Due modi per scrivere a molti clienti senza che qualcuno digiti lo stesso messaggio quaranta volte. Un <strong>lotto di outreach</strong> è un unico messaggio breve a tutti in un elenco di contatti, su un solo canale di testo o email, verificato e inviato una volta. L’<strong>Outbox</strong> contiene i messaggi che un agente ha scritto per una persona alla volta, come una presentazione per ogni caffè trovato, e li verifichi uno alla volta.",
+      "Una persona esamina e invia o programma ogni batch o messaggio Outbox in Clienti. Per un'email progettata per un elenco completo, usa una <newsletters>newsletter</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Dove trovarli",
+    "items": [
+      "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Lotti</strong> elenca ogni lotto, con <strong>Nuovo lotto</strong> in cima.",
+      "<strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Modelli</strong> contiene le formulazioni che il tuo team riutilizza.",
+      "Apri un elenco di contatti sotto <strong>Contatti</strong> e premi <strong>Scrivi a questo elenco…</strong> per avviare un lotto per esso. Su uno schermo stretto si trova sotto <strong>Altro</strong>.",
+      "<strong>Clienti</strong> › <strong>Outbox</strong> sta sopra la Inbox: <strong>Da verificare</strong>, <strong>Pianificati</strong>, <strong>Presso l’agente</strong>, <strong>Inviati</strong> e <strong>Saltati</strong>.",
+      "Quando un agente ha preparato dei messaggi, la sua scheda nella tua conversazione ha <strong>Rivedi nell’Outbox</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prima di iniziare",
+    "items": [
+      "Un canale attivo di testo o email nel tuo team selezionato. Per inviare, hai bisogno di autorizzazione a rispondere o gestire quel canale. Vedi <channels>Canali dei clienti</channels>.",
+      "I gestori dei canali e i proprietari o amministratori dell'organizzazione possono impostare batch e modificare modelli. I membri del team possono leggerli. L'invio richiede comunque accesso al canale.",
+      "Un elenco di contatti con le persone che vuoi raggiungere. Vedi <lists>Contatti e CRM</lists>.",
+      "Per i messaggi di marketing, il consenso confermato su ogni record di persona. Le persone senza consenso sono escluse. Per tradurre un batch, il tuo team deve avere la traduzione impostata."
+    ]
+  },
+  "batch": {
+    "title": "Inviare un messaggio a un elenco",
+    "steps": [
+      "Vai su <strong>Clienti</strong> › <strong>Outreach</strong> e premi <strong>Nuovo lotto</strong>.",
+      "Dagli un <strong>Nome</strong>. Lo vede solo il tuo team.",
+      "In <strong>Invia da</strong>, scegli il canale, e in <strong>A</strong>, l’elenco di contatti.",
+      "Scegli lo <strong>Scopo</strong>. <strong>Marketing</strong> raggiunge solo le persone il cui consenso al marketing è confermato. <strong>Servizio</strong> serve per qualcosa che le persone devono sapere, per esempio una chiusura, e non raggiunge mai chi ha risposto STOP.",
+      "Scegli un modello, o scegli <strong>Scrivi il mio messaggio</strong>. Un'email richiede anche un <strong>Oggetto</strong>. Aggiungi un campo come nome di battesimo per personalizzare il messaggio. Una persona che manca di un campo obbligatorio è esclusa.",
+      "Premi <strong>Crea bozza</strong>. Si apre la pagina del lotto, che salva ogni modifica man mano che la fai.",
+      "Per raggiungere ciascuna persona nella sua lingua, attiva <strong>Traduci per ciascuna persona</strong>. In <strong>Quando</strong>, scegli <strong>Appena premo Invia</strong> oppure <strong>A un orario che scelgo</strong>.",
+      "Premi <strong>Verifica…</strong>. Nessie legge l’elenco e mostra chi lo riceve, chi no e perché, un esempio in ogni lingua e il costo stimato.",
+      "Premi <strong>Invia a … persone</strong>, oppure <strong>Pianifica per … persone</strong> se hai scelto un orario."
+    ],
+    "after": [
+      "I messaggi partono a qualche unità al minuto, e puoi lasciare la pagina. Ciascuno è una normale conversazione, quindi una risposta arriva nella casella di Clienti, contrassegnata con il lotto da cui proviene."
+    ],
+    "figure": {
+      "alt": "La finestra Verifica e invia per un lotto, con il suo canale, i destinatari, le persone escluse e un messaggio di esempio in ogni lingua.",
+      "caption": "Verifica mostra esattamente cosa dirà ogni lingua, e chi viene escluso, prima che parta qualsiasi cosa."
+    }
+  },
+  "approval": {
+    "title": "Approva un batch proposto da un agente",
+    "steps": [
+      "Se l'agente propone un batch, il gestore del canale scelto per approvarlo riceve una card nella conversazione o nella conversazione con il suo <strong>Personal Assistant</strong> se non può aprire quella stanza.",
+      "Apri la card come quel gestore. Attendi che il pubblico si carichi, quindi verifica la formulazione, i campioni e chi lo riceverà. Premi <strong>Invia</strong> per approvare il batch esaminato, o <strong>Annulla</strong> per rifiutarlo.",
+      "Se l'elenco o il bozza è cambiato, esamina la versione corrente prima di inviare. Apri il batch dalla card risolta per verificare la consegna. Se la card indica che il batch esaminato non è stato inviato, apri il batch e esamina di nuovo."
+    ]
+  },
+  "delivery": {
+    "title": "Seguire un lotto mentre viene inviato",
+    "text": [
+      "Apri il lotto da <strong>Lotti</strong>. La pagina conta cosa è stato inviato, risposto, fallito, non inviato e non confermato, e <strong>Destinatari</strong> elenca ogni persona con ciò che è successo. <strong>Mostra destinatari</strong> restringe l’elenco, e una riga apre la conversazione di quella persona.",
+      "Se il credito SMS esaurisce, usa <strong>Top up</strong> e premi <strong>Riprendi</strong>. Se il mittente originale ha perso l'accesso, qualcuno che può inviare dal canale può premere <strong>Riprendi</strong>. La pagina mostra il tempo di riprovino quando il provider chiede a Nessie di rallentare o il canale è temporaneamente non disponibile.",
+      "Per interrompere un batch già in uscita, scegli <strong>Altro</strong> › <strong>Interrompi l'invio</strong>. I messaggi già consegnati al provider possono comunque finire. Per interrompere un batch programmato prima che inizi, scegli <strong>Altro</strong> › <strong>Annulla batch</strong>. Crea un nuovo batch se vuoi inviare una formulazione diversa."
+    ]
+  },
+  "templates": {
+    "title": "Conservare le formulazioni nei modelli",
+    "steps": [
+      "Vai su <strong>Clienti</strong> › <strong>Outreach</strong> › <strong>Modelli</strong> e premi <strong>Nuovo modello</strong>.",
+      "Compila <strong>Nome</strong>, <strong>A cosa serve</strong> e <strong>Scritto per prima in</strong>, poi premi <strong>Crea modello</strong>.",
+      "Scrivi la formulazione per ciascun canale. Un testo può arrivare a 1.600 caratteri; un’email ha un oggetto e un messaggio.",
+      "Premi <strong>Aggiungi una lingua</strong>, oppure usa <strong>Traduci…</strong> sulla prima lingua, per aggiungere le altre.",
+      "Per WhatsApp, apri il menu della formulazione e scegli <strong>Invia per approvazione</strong>. Meta verifica ogni formulazione di WhatsApp prima che possa avviare una conversazione."
+    ],
+    "after": [
+      "Un modello può anche essere inserito in una risposta nella Inbox con <strong>Inserisci modello</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Verificare ciò che un agente ha preparato",
+    "steps": [
+      "Fa in modo che un gestore del canale aggiunga il tuo agente condiviso al canale email con <strong>Su richiesta</strong> o al canale SMS con <strong>Aiuta quando richiesto</strong>. In una conversazione con quel agente, chiedi di preparare messaggi per la revisione.",
+      "L’agente pubblica una scheda che dice quanti ne ha preparati. Premi <strong>Rivedi nell’Outbox</strong>, oppure apri <strong>Clienti</strong> › <strong>Outbox</strong> › <strong>Da verificare</strong>.",
+      "Apri un messaggio. Prima viene il messaggio, con il destinatario e il mittente. Sotto, <strong>Perché questo messaggio</strong> mostra perché l’agente li ha scelti, cosa ha trovato e le prove.",
+      "Hai finito con una parte del ragionamento? Premi il suo titolo per ripiegarla. Resta ripiegata per ogni messaggio che apri su questo dispositivo; premila di nuovo per aprirla.",
+      "Per un’email, in <strong>Da</strong> scegli una casella collegata da cui hai il permesso di inviare. Modifica o aggiungi indirizzi in <strong>A</strong> e premi <strong>Cc</strong> per mandare una copia ad altre persone. Separa gli indirizzi con virgole. Qui puoi scegliere la tua casella di posta privata. Solo tu puoi inviare messaggi da questa casella. Quando chiedi delle bozze, puoi indicare il tuo indirizzo email privato come mittente. Se rimandi una bozza all’agente perché la riveda, l’indirizzo scelto viene mantenuto.",
+      "Modifica l’oggetto o il testo se vuoi. <strong>Annulla le mie modifiche</strong> ripristina la versione dell’agente.",
+      "Premi <strong>Invia email</strong> o <strong>Invia testo</strong>, oppure <strong>Pianifica…</strong> per inviarlo più tardi. Si apre il messaggio successivo."
+    ],
+    "after": [
+      "In Posta in uscita → Inviati, filtra le email per stato. Le conversazioni del contatto mostrano le email respinte e il motivo.",
+      "Il monitoraggio delle aperture è attivo. Disattivalo accanto al titolo del messaggio per una singola email o nelle impostazioni dei clienti per tutto il team. Nella posta inviata compare l’ora di caricamento dell’immagine. Le app di posta possono caricarla automaticamente.",
+      "Non ti convince? <strong>Rimanda all’agente…</strong> chiede una riscrittura con la tua nota. Seleziona l’opzione per includere tutti i messaggi in attesa della stessa richiesta oppure chiedi nella nota di controllare tutti gli altri del lotto; quando il tuo feedback fissa una regola generale per il contenuto, l’agente conserva quella regola per i prossimi contatti e controlla anche le altre bozze in attesa. <strong>Salta</strong> ne mette uno da parte; <strong>Rivedi di nuovo</strong> lo riporta.",
+      "Per configurare un agente che studia un elenco di aziende e prepara un messaggio per ciascuna, vedi <salesAgent>Configurare un agente di ricerca commerciale</salesAgent>.",
+      "Tutto il team può leggere l’Outbox. Per inviare un messaggio serve una persona che risponde sul suo canale. Per modificare, saltare e rimandare serve lo stesso, oppure essere la persona che ha chiesto i messaggi all’agente. Chiunque altro vede ogni messaggio con la riga <strong>Puoi leggere questi messaggi. Chi risponde su questo canale può modificarli e inviarli.</strong>",
+      "Quando chiedi all’agente i messaggi dell’Outbox, può usare tutto ciò che puoi leggere tu stesso, inclusa la tua conversazione diretta con lui e i documenti che solo tu puoi aprire. Tutto il team può leggere l’Outbox, quindi controlla cosa dicono i messaggi. In una pianificazione o in un’altra esecuzione automatica, l’agente usa solo ciò che l’intero team può leggere.",
+      "Anche un agente del canale legge l’Outbox, in ogni elenco: ciò che attende una verifica, ciò che è pianificato, ciò che è stato inviato e ciò che è stato saltato. Per un messaggio inviato vede se è stato consegnato e letto, e se il cliente ha scritto da allora."
+    ],
+    "figure": {
+      "alt": "L’Outbox, con un elenco di email preparate da verificare e una aperta accanto: prima l’email, poi perché l’agente ha scelto quella persona.",
+      "caption": "Ogni messaggio preparato porta con sé le ragioni e le prove dell’agente, così puoi decidere rapidamente."
+    }
+  },
+  "followUp": {
+    "title": "Prepara una risposta nell'Outbox",
+    "steps": [
+      "Apri la conversazione del cliente in <strong>Clienti</strong>. Seleziona il canale di risposta email o SMS e scrivi la tua risposta.",
+      "Per una conversazione idonea, premi <strong>Prepara nell'Outbox</strong>. Questo apre il bozza in <strong>Da esaminare</strong>, dove puoi verificarlo prima di inviare.",
+      "Se Nessie indica che il bozza potrebbe già esistere, premi <strong>Verifica bozza preparato</strong>. Se la conversazione è cambiata, leggi il messaggio più recente e verifica la tua risposta prima di riprovare."
+    ],
+    "after": [
+      "Se il pulsante non è disponibile, verifica che hai scritto una risposta, compilato ogni campo del modello e rimosso eventuali allegati."
+    ]
+  },
+  "words": {
+    "title": "Il significato dei termini",
+    "terms": [
+      {
+        "term": "Bozza",
+        "meaning": "Un lotto in fase di preparazione. Non viene inviato nulla."
+      },
+      {
+        "term": "Proposto",
+        "meaning": "Un agente ha scritto il lotto e attende che una persona lo approvi."
+      },
+      {
+        "term": "Pianificato",
+        "meaning": "Il batch viene inviato all'ora indicata. La cancellazione termina quel batch."
+      },
+      {
+        "term": "In invio",
+        "meaning": "I messaggi partono a qualche unità al minuto."
+      },
+      {
+        "term": "In pausa",
+        "meaning": "L’invio si è fermato. La pagina dice se attende te oppure riprende da sola."
+      },
+      {
+        "term": "Non inviato",
+        "meaning": "Una persona nell’elenco è stata esclusa, con il motivo: ha risposto STOP, nessun consenso, nessun numero, oppure un lotto nelle ultime 24 ore."
+      },
+      {
+        "term": "Non confermato",
+        "meaning": "Il fornitore ha preso in carico il messaggio ma non ha mai detto se è arrivato. Non viene reinviato, quindi nessuno lo riceve due volte."
+      },
+      {
+        "term": "Da verificare",
+        "meaning": "Un messaggio preparato che attende una persona nell’Outbox."
+      },
+      {
+        "term": "Presso l’agente",
+        "meaning": "Un messaggio che hai rimandato con una nota, in attesa della riscrittura dell’agente."
+      }
+    ]
+  },
+  "good": {
+    "title": "Da sapere",
+    "items": [
+      "Un lotto raggiunge al massimo 500 persone, e nessuno riceve più di un lotto in 24 ore.",
+      "I messaggi di testo di marketing ricevono una riga per la disiscrizione, e le email di marketing un link per disiscriversi, aggiunti per te.",
+      "Puoi impostare lotti WhatsApp e far approvare i loro modelli, ma i lotti WhatsApp non sono ancora consegnati. Per ora usa testo o email.",
+      "L’Outbox funziona per i canali di testo e email. L’Assistente personale non prepara messaggi per l’Outbox; lo fa un agente del canale."
+    ]
+  }
+}

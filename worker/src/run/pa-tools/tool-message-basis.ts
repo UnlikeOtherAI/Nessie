@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  requiresDirectKnowledgeAccess,
   disclosureDestinationOf,
   insertMessageBasis,
   insertMessageDisclosureSources,
@@ -110,7 +111,7 @@ export const computeDelegatedPostBasis = (input: {
   destination: {
     channelId: string
     organizationId: string
-    projectId: string
+    projectId: string | null
     teamId: string
   }
   requesterScopes: readonly BasisScope[]
@@ -118,7 +119,7 @@ export const computeDelegatedPostBasis = (input: {
 }): BasisScope[] =>
   subtractImpliedScopes(
     computeReplyBasis(input.consumed, input.destination, input.targetAgentIds),
-    input.requesterScopes,
+    input.requesterScopes.filter(scope => !requiresDirectKnowledgeAccess(scope)),
   )
 
 export { insertMessageBasis }

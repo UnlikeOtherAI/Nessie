@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync } from 'node:crypto'
+import { createHmac, createHash, generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import {
@@ -38,6 +38,11 @@ const jwtForClaims = (claims: Record<string, unknown>): string =>
 const clientHash = createHash('sha256')
   .update(`${uoaEnv.UOA_DOMAIN}${uoaEnv.UOA_CLIENT_SECRET}`)
   .digest('hex')
+
+const publicClient = {
+  client_id: 'cd_test',
+  client_binding: createHmac('sha256', clientHash).update('uoa:access-client:v1:cd_test').digest('hex'),
+}
 
 const completeSessionClaims = {
   active: { orgId: 'org-active', teamId: 'team-active' },
@@ -106,7 +111,7 @@ test('UOA locale write requires the namespace response to confirm the stored cho
   })
 })
 
-test('refreshUoaSession sends the exact refresh contract and accepts a monotonic epoch', async () => {
+test('refreshUoaSession sends the exact refresh contract and retains its exact epoch', async () => {
   await withUoaEnv(async () => {
     const urls: string[] = []
     const refreshed = await refreshUoaSession({
@@ -155,7 +160,7 @@ test('refreshUoaSession sends the exact refresh contract and accepts a monotonic
           refresh_token: 'uoa-refresh-1',
         })
         return new Response(JSON.stringify({
-          access_token: jwtForClaims({ ...completeSessionClaims, tv: 8 }),
+          access_token: jwtForClaims({ ...completeSessionClaims, ...publicClient, tv: 7 }),
           expires_in: 1_800,
           refresh_token: 'uoa-refresh-2',
           refresh_token_expires_in: 2_592_000,
@@ -165,7 +170,7 @@ test('refreshUoaSession sends the exact refresh contract and accepts a monotonic
     })
 
     assert.equal(refreshed.refreshToken, 'uoa-refresh-2')
-    assert.equal(refreshed.identity.uoaTokenVersion, 8)
+    assert.equal(refreshed.identity.uoaTokenVersion, 7)
     assert.deepEqual(refreshed.teamDirectory, {
       entries: [{
         avatarImageUrl: 'https://1.1.1.1/teams/team-active/avatar',
@@ -199,7 +204,7 @@ test('refreshUoaSession retains the caller directory when its optional read fail
         calls += 1
         if (calls === 2) return new Response(null, { status: 503 })
         return new Response(JSON.stringify({
-          access_token: jwtForClaims({ ...completeSessionClaims, tv: 8 }),
+          access_token: jwtForClaims({ ...completeSessionClaims, tv: 7 }),
           expires_in: 1_800,
           refresh_token: 'uoa-refresh-2',
           refresh_token_expires_in: 2_592_000,
@@ -245,7 +250,7 @@ test('refreshUoaSession sends the explicit team-switch grant and requires the ex
               team_roles: { 'team-target': 'member' },
               teams: ['team-target'],
             },
-            tv: 8,
+            tv: 7,
           }),
           expires_in: 1_800,
           refresh_token: 'uoa-refresh-2',
@@ -353,52 +358,33 @@ test('credential-bearing UOA session calls never follow redirects', async () => 
   })
 })
 
-// Estate rule: an ordinary refresh adopts a successor whose team drifted,
-// because with a silent switch in the product that is how a committed switch
-// surfaces on the next refresh — refusing made a success look like a logout.
-// Team is not an identity claim; subject and epoch still are, and those
-// two checks below remain strict.
-test('refreshUoaSession adopts a successor that drifted to another team', async () => {
+test('refreshUoaSession refuses ordinary refresh scope drift', async () => {
   await withUoaEnv(async () => {
-    for (const active of [
-      { orgId: 'different-org', teamId: 'different-team' },
-      { orgId: 'org-active', teamId: 'different-team' },
-    ]) {
-      const refreshed = await refreshUoaSession({
-        configUrl: uoaEnv.UOA_CONFIG_URL,
-        expectedIdentity: {
-          organizationId: 'org-active',
-          subject: 'uoa-user-123',
-          teamId: 'team-active',
-          tokenVersion: 7,
-        },
-        refreshToken: 'uoa-refresh-1',
-        fetchImpl: async () => new Response(JSON.stringify({
-          access_token: jwtForClaims({
-            ...completeSessionClaims,
-            active,
-            org: { ...completeSessionClaims.org, org_id: active.orgId },
-          }),
-          expires_in: 1_800,
-          refresh_token: 'uoa-refresh-2',
-          refresh_token_expires_in: 2_592_000,
-          token_type: 'Bearer',
-        }), { status: 200 }),
-      })
-
-      assert.deepEqual(
-        resolveExternalTeamSelection(refreshed.identity.team),
-        { organizationId: active.orgId, teamId: active.teamId },
-      )
+    for (const active of [{ orgId: 'different-org', teamId: 'different-team' },
+      { orgId: 'org-active', teamId: 'different-team' }]) {
+      await assert.rejects(refreshUoaSession({ configUrl: uoaEnv.UOA_CONFIG_URL,
+        expectedIdentity: { organizationId: 'org-active', subject: 'uoa-user-123', teamId: 'team-active', tokenVersion: 7 },
+        refreshToken: 'uoa-refresh-1', fetchImpl: async () => Response.json({
+          access_token: jwtForClaims({ ...completeSessionClaims, active,
+            org: { ...completeSessionClaims.org, org_id: active.orgId } }),
+          expires_in: 1_800, refresh_token: 'uoa-refresh-2', refresh_token_expires_in: 2_592_000, token_type: 'Bearer',
+        }),
+      }), error => error instanceof UoaSessionRefreshError && error.definitive)
     }
   })
 })
 
-test('refreshUoaSession rejects changed subjects and regressed epochs definitively', async () => {
+test('refreshUoaSession rejects changed clients, subjects and epochs', async () => {
   await withUoaEnv(async () => {
     for (const claims of [
+      { client_id: 'cd_test' },
+      { ...publicClient, client_id: 'cd_other' },
+      { ...publicClient, client_binding: 'wrong' },
+      { client_binding: 'wrong' },
+      { ...publicClient, domain: 'other.example.com' },
       { sub: 'different-user' },
       { tv: 6 },
+      { tv: 8 },
       // A drift carrying either violation is refused for that reason.
       { active: { orgId: 'different-org', teamId: 'different-team' }, sub: 'different-user' },
       { active: { orgId: 'different-org', teamId: 'different-team' }, tv: 6 },
@@ -422,7 +408,8 @@ test('refreshUoaSession rejects changed subjects and regressed epochs definitive
           }), { status: 200 }),
         }),
         (error: unknown) =>
-          error instanceof UoaSessionRefreshError && error.definitive,
+          error instanceof UoaSessionRefreshError && ('sub' in claims || 'tv' in claims
+            ? error.definitive : /incomplete session proof/.test(error.message)),
       )
     }
   })

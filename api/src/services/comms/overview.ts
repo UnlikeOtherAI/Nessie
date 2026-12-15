@@ -8,7 +8,9 @@ import {
   type CommsOverviewTeamMember,
 } from '@nessie/schemas'
 
-import { listActiveUoaTeamMembers } from './access.js'
+import { eligibleCommsAssignees } from './access.js'
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   COMMS_INBOX_ORDER,
   commsConversationWhere,
@@ -25,6 +27,14 @@ import { loadCommsLatestMessages } from './message-preview.js'
  */
 export const commsCustomerSeed = (address: string): string => address.trim().toLowerCase()
 
+/**
+ * Where the admin loads a stored customer picture: its thumbnail, behind the
+ * one attachment predicate (`canAccessAttachment`, the Clients picture arm).
+ * Null draws the generated face (dashboard.md §6).
+ */
+export const commsCustomerPictureUrl = (attachmentId: string | null): string | null =>
+  attachmentId ? `/api/attachments/${attachmentId}/thumbnail` : null
+
 const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' } as const
 
 /** A page of one Dashboard Inbox tab, in the Inbox's own order. */
@@ -34,6 +44,7 @@ export const loadCommsOverviewQueue = async (
   input: { tab: CommsOverviewQueueTab; page: number; teamId?: string | undefined },
   /** Contacts' display names, read as the Inbox reads them. */
   contactLabels: (contactIds: string[]) => Promise<Map<string, string>>,
+  viewer?: { actor: AuthorizedActionContext; personDisplays: LivePersonDisplayResolver },
 ): Promise<CommsOverviewQueue> => {
   const counts = await countOpenCommsConversations(prisma, scope, input.teamId)
   const tabCounts = { open: counts.all, assigned: counts.assigned, unassigned: counts.unassigned }
@@ -55,7 +66,8 @@ export const loadCommsOverviewQueue = async (
         orderBy: { streamId: 'asc' },
         take: 1,
         select: { stream: { select: {
-          customerAddress: true, endpoint: { select: { provider: true } },
+          customerAddress: true, customerDisplayName: true, customerPictureAttachmentId: true,
+          endpoint: { select: { provider: true } },
           identity: { select: { contactId: true } },
         } } },
       },
@@ -64,11 +76,11 @@ export const loadCommsOverviewQueue = async (
   const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
   const assigneeIds = [...new Set(conversations.flatMap((row) =>
     row.assignedUserId ? [row.assignedUserId] : []))]
-  const users = assigneeIds.length ? await prisma.user.findMany({
-    where: { id: { in: assigneeIds } },
-    select: { id: true, displayName: true },
+  const people = viewer?.actor.tenant.teamId ? await viewer.personDisplays.resolve(prisma, {
+    organizationId: viewer.actor.tenant.organizationId, teamId: viewer.actor.tenant.teamId,
+    userIds: assigneeIds, identity: viewer.actor.actionContext.uoaIdentity,
   }) : []
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const labels = new Map(people.map(person => [person.userId, person.displayName]))
   const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
     row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
   return {
@@ -78,17 +90,21 @@ export const loadCommsOverviewQueue = async (
     rows: conversations.map((row) => {
       const stream = row.streams[0]!.stream
       const contactId = stream.identity?.contactId
+      // A Meta customer without a contact is named by their provider name, as
+      // in the Inbox: their address is a Page-scoped id nobody can read.
+      const channelName = stream.customerDisplayName ?? stream.customerAddress
       return {
         id: row.id,
-        customerLabel: contactId ? contactNames.get(contactId) ?? stream.customerAddress : stream.customerAddress,
+        customerLabel: contactId ? contactNames.get(contactId) ?? channelName : channelName,
         customerSeed: contactId ?? commsCustomerSeed(stream.customerAddress),
+        pictureUrl: commsCustomerPictureUrl(stream.customerPictureAttachmentId),
         provider: stream.endpoint.provider,
         latestMessage: latestMessages.get(row.id) ?? null,
         oldestNeedsReplyAt: row.oldestNeedsReplyAt?.toISOString() ?? null,
         latestMessageAt: row.latestMessageAt?.toISOString() ?? null,
         assignee: row.assignedUserId ? {
           userId: row.assignedUserId,
-          label: labels.get(row.assignedUserId) ?? '',
+          label: labels.get(row.assignedUserId) ?? null,
         } : null,
       }
     }),
@@ -100,55 +116,17 @@ type RosterPerson = Omit<CommsOverviewTeamMember, 'openAssigned'>
 /**
  * The people of the caller's Clients teams. A bound organisation reads names
  * and subjects from UOA as the caller and keeps no copy; an install with no
- * IdP reads its own TeamMember rows. Either way only active organisation
- * members are listed.
+ * IdP reads its own TeamMember rows. Stable local references are materialized
+ * without duplicating UOA membership or profile fields.
  */
 const loadCommsRoster = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
+  directory?: UoaIdentityDirectory,
 ): Promise<RosterPerson[]> => {
-  const organizationId = actor.tenant.organizationId
-  const activeMember = { organizationMembers: { some: { organizationId, deactivatedAt: null } } }
-  const organization = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: { externalOrgId: true },
-  })
-  if (!organization?.externalOrgId) {
-    const rows = await prisma.teamMember.findMany({
-      where: { teamId: { in: teamIds }, user: activeMember },
-      select: { userId: true, user: { select: { displayName: true } } },
-      orderBy: { userId: 'asc' },
-    })
-    const people = new Map(rows.map((row) => [row.userId, {
-      userId: row.userId, uoaSub: null, label: row.user.displayName,
-    }]))
-    return [...people.values()]
-  }
-  const teams = await prisma.team.findMany({
-    where: { id: { in: teamIds }, project: { organizationId } },
-    select: { externalOrgId: true, externalTeamId: true },
-  })
-  const bySubject = new Map<string, { label: string }>()
-  for (const team of teams) {
-    if (!team.externalTeamId || team.externalOrgId !== organization.externalOrgId) continue
-    const members = await listActiveUoaTeamMembers({
-      externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    for (const member of members) {
-      bySubject.set(member.uoaSub, {
-        label: member.displayName ?? member.email ?? member.uoaSub,
-      })
-    }
-  }
-  const users = bySubject.size ? await prisma.user.findMany({
-    where: { uoaSub: { in: [...bySubject.keys()] }, ...activeMember },
-    select: { id: true, uoaSub: true },
-  }) : []
-  const localIds = new Map(users.map((user) => [user.uoaSub, user.id]))
-  return [...bySubject.entries()].map(([uoaSub, person]) => ({
-    userId: localIds.get(uoaSub) ?? null, uoaSub, label: person.label,
-  }))
+  const people = await eligibleCommsAssignees(prisma, actor, teamIds, directory)
+  return people.map(person => ({ userId: person.id, uoaSub: null, label: person.displayName }))
 }
 
 /** Team members with the open conversations assigned to each. */
@@ -157,10 +135,11 @@ export const loadCommsOverviewTeam = async (
   actor: AuthorizedActionContext,
   scope: CommsConversationScope,
   teamId?: string,
+  directory?: UoaIdentityDirectory,
 ): Promise<CommsOverviewTeam> => {
   const teamIds = teamId ? [teamId] : commsScopeTeamIds(scope)
   if (teamIds.length === 0) return { members: [] }
-  const roster = await loadCommsRoster(prisma, actor, teamIds)
+  const roster = await loadCommsRoster(prisma, actor, teamIds, directory)
   const grouped = await prisma.commsConversation.groupBy({
     by: ['assignedUserId'],
     where: commsConversationWhere(scope, { view: 'assigned', state: 'open', teamId }),
@@ -173,6 +152,6 @@ export const loadCommsOverviewTeam = async (
         ...person,
         openAssigned: person.userId ? open.get(person.userId) ?? 0 : 0,
       }))
-      .sort((a, b) => b.openAssigned - a.openAssigned || a.label.localeCompare(b.label)),
+      .sort((a, b) => b.openAssigned - a.openAssigned || (a.label ?? '').localeCompare(b.label ?? '')),
   }
 }

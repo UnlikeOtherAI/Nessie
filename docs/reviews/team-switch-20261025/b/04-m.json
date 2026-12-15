@@ -1,0 +1,38 @@
+{
+  "scenario": "tenant-switch-no-membership",
+  "width": 390,
+  "before": true,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 0,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 0,
+    "authorizations": 0,
+    "exchanges": 0,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 1
+  },
+  "screenshots": [
+    "tenant-switch-no-membership-before-source-app-390.png",
+    "tenant-switch-no-membership-before-source-picker-390.png",
+    "tenant-switch-no-membership-before-source-opening-390.png",
+    "tenant-switch-no-membership-before-source-handoff-opening-390.png",
+    "tenant-switch-no-membership-before-canonical-restoring-source-390.png",
+    "tenant-switch-no-membership-before-canonical-opening-team-390.png",
+    "tenant-switch-no-membership-before-canonical-no-membership-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team",
+    "403 https://api.nessie.test/api/auth/tenant-handoff"
+  ]
+}

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useCreateProject } from '../../facades/projects/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { Dialog } from './Dialog'
+import { FormField } from './FormField'
+import { Input, Select } from './FormControls'
 
 type CreateProjectDialogProps = {
   onClose: () => void
@@ -25,17 +27,20 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
   // lands in the same place as one made here.
   const [visibility, setVisibility] = useState<'protected' | 'public'>('public')
   const [formError, setFormError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | undefined>()
 
   const handleClose = () => {
     setName('')
     setVisibility('public')
     setFormError(null)
+    setNameError(undefined)
     onClose()
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
+    setNameError(trimmedName ? undefined : tCommon('required'))
     if (!trimmedName || !teamId) return
 
     setFormError(null)
@@ -57,52 +62,30 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
       open={open}
       title={t('createDialog.title')}
     >
-      <form className="grid gap-4" onSubmit={handleSubmit}>
-        <div className="grid gap-1.5">
-          <label
-            className={[
-              'text-xs font-semibold uppercase',
-              'tracking-[0.16em] text-[color:var(--tx3)]',
-            ].join(' ')}
-            htmlFor="project-name"
-          >
-            {t('createDialog.name')}
-          </label>
-          <input
+      <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
+        <FormField error={nameError} id="project-name" label={t('createDialog.name')} required>
+          <Input
             ref={nameInputRef}
             autoComplete="off"
-            className="admin-input"
-            id="project-name"
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => { setName(event.target.value); setNameError(undefined) }}
             placeholder={t('createDialog.namePlaceholder')}
             value={name}
           />
-        </div>
-        <div className="grid gap-1.5">
-          <label
-            className={[
-              'text-xs font-semibold uppercase',
-              'tracking-[0.16em] text-[color:var(--tx3)]',
-            ].join(' ')}
-            htmlFor="project-visibility"
-          >
-            {t('createDialog.visibility')}
-          </label>
-          <select
-            className="admin-input"
-            id="project-visibility"
+        </FormField>
+        <FormField id="project-visibility" label={t('createDialog.visibility')}>
+          <Select
             onChange={(event) => setVisibility(event.target.value as typeof visibility)}
             value={visibility}
           >
             <option value="public">{t('createDialog.public')}</option>
             <option value="protected">{t('createDialog.protected')}</option>
-          </select>
+          </Select>
           <p className="text-xs text-[color:var(--tx3)]">
             {visibility === 'public'
               ? t('createDialog.publicDescription')
               : t('createDialog.protectedDescription')}
           </p>
-        </div>
+        </FormField>
 
         {formError ? (
           <div className="text-xs text-[color:var(--danger-text)]" role="alert">
@@ -116,7 +99,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!name.trim() || !teamId || createProject.isPending}
+            disabled={!teamId || createProject.isPending}
             type="submit"
           >
             {t('createDialog.create')}

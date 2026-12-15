@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolvePageLimit } from '@nessie/schemas'
+import { ModelCustomerPricesRequestSchema, ModelCustomerPricesSchema, resolvePageLimit } from '@nessie/schemas'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import {
   ledgerAgentModelCatalogRequestHeaders,
@@ -19,6 +20,7 @@ import {
   TestInferenceModelBodySchema,
 } from '../contracts/inference-model-catalog.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
 import {
   DeploymentModelError,
   listDeploymentModelCatalog,
@@ -27,6 +29,11 @@ import {
 } from '../services/inference-model-catalog.js'
 import { runInferenceModelTest } from '../services/inference-model-test.js'
 import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
+import { createUoaBillingClient, UoaBillingError } from '../services/uoa-billing-client.js'
+import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
+import { registerToolGroupEvaluationRoutes } from './tool-group-evaluation.js'
+import type { ToolGroupEvaluationDeps } from '../services/tool-group-evaluation.js'
+import { getCompiledToolGroupEvaluationSuites } from '../services/tool-group-evaluation-compiled-suites.js'
 
 /**
  * The owner-facing model catalogue: what this deployment can run, what is
@@ -35,19 +42,20 @@ import type { PrismaClient as WidenedPrismaClient } from '../services/inference-
  * Separate from `inference-control-plane.ts` because it answers a different
  * question with a different source. That module administers the organisation's
  * own authored rows; this one reads **Ledger's live catalogue** and folds those
- * rows in. Every route here carries `requireActorContext` + `requireOwner`, the
+ * rows in. Every route here carries `requireActorContext` + `requireOrgAdmin`, the
  * same gate the control plane uses.
  */
 
 export type InferenceModelCatalogRouteHelpers = {
   config: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
+  authorize: ToolGroupEvaluationDeps['authorize']
   prisma: PrismaClient
   requireActorContext: (
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
 }
 
 /**
@@ -70,8 +78,10 @@ export const registerInferenceModelCatalogRoutes = (
   app: FastifyInstance,
   helpers: InferenceModelCatalogRouteHelpers,
 ): void => {
-  const { config, ledgerIdentity, prisma, requireActorContext, requireOwner } = helpers
+  const { config, ledgerIdentity, prisma, requireActorContext, requireOrgAdmin } = helpers
   const widenedPrisma = prisma as WidenedPrismaClient
+  registerToolGroupEvaluationRoutes(app, { ...helpers, sourceRevision: resolveRuntimeSourceRevision(),
+    suites: getCompiledToolGroupEvaluationSuites })
 
   const catalogueInput = async (actorContext: AuthorizedActionContext) => ({
     config,
@@ -79,16 +89,37 @@ export const registerInferenceModelCatalogRoutes = (
       ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
       : {}),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
       actorContext,
       ledgerIdentity,
     }),
   })
 
-  app.get('/api/inference/model-catalog', async (request, reply) => {
+  app.post('/api/v1/inference/model-prices', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireOrgAdmin(actorContext, reply)) return reply
+    const body = parseInput(ModelCustomerPricesRequestSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const prices = await readModelCustomerPrices(await catalogueInput(actorContext),
+        await createUoaBillingClient(prisma, actorContext), body.models)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(ModelCustomerPricesSchema.parse(prices))
+    } catch (error) {
+      if (error instanceof UoaBillingError) {
+        sendApiError(reply, error.statusCode, error.code, error.message)
+        return reply
+      }
+      if (sendCatalogueError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/v1/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const query = parseInput(DeploymentModelCatalogQuerySchema, request.query, reply)
     if (!query) return reply
@@ -112,10 +143,10 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.patch('/api/inference/model-catalog', async (request, reply) => {
+  app.patch('/api/v1/inference/model-catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetDeploymentModelEnabledBodySchema, request.body, reply)
     if (!body) return reply
@@ -134,10 +165,10 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.patch('/api/inference/model-catalog/bulk', async (request, reply) => {
+  app.patch('/api/v1/inference/model-catalog/bulk', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetDeploymentModelsEnabledBodySchema, request.body, reply)
     if (!body) return reply
@@ -156,10 +187,10 @@ export const registerInferenceModelCatalogRoutes = (
     }
   })
 
-  app.post('/api/inference/models/test', async (request, reply) => {
+  app.post('/api/v1/inference/models/test', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(TestInferenceModelBodySchema, request.body, reply)
     if (!body) return reply

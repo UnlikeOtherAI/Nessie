@@ -49,12 +49,23 @@ const agent = { agentKind: 'shared', id: AGENT_ID, name: 'CTO', organizationId: 
 // Just enough of Prisma for the refusal: the agent exists, and the channel
 // the trigger names does not. Nothing is ever written.
 const tx = {
-  agent: { findUnique: async () => agent },
+  $executeRaw: async (sql: TemplateStringsArray, key: string) => {
+    assert.match(sql.join('?'), /pg_advisory_xact_lock/)
+    assert.equal(key, `board-research-agent:${AGENT_ID}`)
+    return 0
+  },
+  agentTrigger: { findFirst: async () => triggerRow },
+  team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } }) },
+  teamMember: { count: async () => 1 },
+  agent: { findUnique: async () => agent, findFirst: async () => null },
   channel: { findFirst: async () => null },
 }
 const prisma = {
+  team: tx.team, teamMember: tx.teamMember,
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   $transaction: async (run: (client: typeof tx) => Promise<unknown>) => run(tx),
-  agent: { findUnique: async () => agent },
+  agent: { findUnique: async () => agent, findFirst: async () => null },
   agentTrigger: {
     create: async () => assert.fail('a refused trigger is never written'),
     findFirst: async () => triggerRow,
@@ -70,7 +81,7 @@ const buildApp = () => {
     isTriggerAccessibleToActor: async () => true,
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     requireUserActor: () => true,
   } as unknown as Parameters<typeof registerTriggerRoutes>[1])
   return app
@@ -83,15 +94,15 @@ test('creating and editing a ticket trigger answer its refusal field by field', 
   try {
     const config = { instructions: { general: 'Read the ticket first.' } }
     for (const [method, url] of [
-      ['POST', `/api/agents/${AGENT_ID}/triggers`],
-      ['PUT', `/api/triggers/${TRIGGER_ID}`],
+      ['POST', `/api/v1/workflows/agents/${AGENT_ID}/triggers`],
+      ['PUT', `/api/v1/workflows/triggers/${TRIGGER_ID}`],
     ] as const) {
       const response = await app.inject({
         method,
         payload: method === 'POST' ? { config, targetChannelId: CHANNEL_ID, type: 'ticket_changed' } : { config },
         url,
       })
-      assert.equal(response.statusCode, 400, `${method} ${url}`)
+      assert.equal(response.statusCode, 400, `${method} ${url}: ${response.body}`)
       const body = response.json() as {
         error: { code: string; details: { refusals: unknown[] }; field: string; message: string }
       }

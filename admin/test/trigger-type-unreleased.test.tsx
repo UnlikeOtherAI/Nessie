@@ -118,8 +118,8 @@ test('editing a ticket trigger posts its typed config back, never an event list'
     pickup: { assignOnPickup: true, columnIds: ['10000000-0000-4000-8000-000000000005'] },
     follow: { includeSourceEvents: false, kinds: ['comment', 'moved'] },
     endOn: [{ category: 'done' }],
-    limits: { startsPerDay: 5, wakesPerTicket: 12 },
-    instructions: { general: 'Triage it.', onPickup: 'Comment a plan.' },
+    onAssignment: true, typeIds: [],
+    instructions: { general: 'Triage it. Comment a plan.' },
   }
   const trigger = record('ticket_changed', stored)
   const form = { ...getEditState(trigger, []), name: 'Pick up' }
@@ -130,12 +130,8 @@ test('editing a ticket trigger posts its typed config back, never an event list'
     pickup: { assignOnPickup: true, columns: [{ id: stored.pickup.columnIds[0] }] },
     follow: stored.follow,
     endOn: [{ category: 'done' }],
-    limits: { startsPerDay: 5, wakesPerTicket: 12 },
-    // A trigger stored before the quiet wake reads back with its default.
-    quietWakeMinutes: 30,
-    // And one stored before waiting for an offline machine was an option, with its own (T5).
-    waitingMachineHours: 24,
-    instructions: { general: 'Triage it.', onPickup: 'Comment a plan.' },
+    onAssignment: true, typeIds: [],
+    instructions: { general: 'Triage it. Comment a plan.' },
   })
   assert.equal(result.payload.nextRunAt, undefined, 'a ticket trigger has no schedule')
 })

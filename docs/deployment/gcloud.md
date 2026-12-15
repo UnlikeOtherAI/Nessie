@@ -95,7 +95,7 @@ must not be committed.
 
 ### Measuring the trusted proxy hop count
 
-`NESSIE_API_TRUSTED_PROXY_HOPS` is the single trust decision behind every
+Set `trusted_proxy_peers` to the verified source addresses or CIDRs of the load balancer as seen by the API. It defaults to loopback. Only those peers count toward `NESSIE_API_TRUSTED_PROXY_HOPS`, which limits every
 rate-limit client-IP key and every `request.ip`. Too low and every client shares
 the load balancer's bucket (degraded); too high and a client can forge its own
 address (exploitable). The default of 1 is the fail-safe direction, not a
@@ -174,6 +174,7 @@ in [configuration.md](configuration.md).
 | `NESSIE_API_HOST` | plain | `0.0.0.0` |
 | `NESSIE_CORS_ORIGINS` | plain | From `cors_origins` |
 | `NESSIE_API_TRUSTED_PROXY_HOPS` | plain | Measure it |
+| `NESSIE_API_TRUSTED_PROXY_PEERS` | plain | Verified proxy addresses or CIDRs |
 | `PORT` | injected by Cloud Run | `NESSIE_API_PORT` is deliberately **not** set: `packages/config` accepts `PORT` as a lower-precedence fallback, which is exactly this case |
 
 ### Worker

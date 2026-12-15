@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import { finderRootGroups } from '../src/components/features/knowledge/finder/FinderRootColumn'
-import { agentDocumentsSpaceDisplayName } from '../src/components/features/knowledge/finder/agent-space-name'
+import { agentDocumentsSpaceDisplayName } from '../src/lib/document-name'
 import { buildFinderToolbarActions } from '../src/components/features/knowledge/finder/finder-toolbar-actions'
 import { finderRouteColumns } from '../src/components/features/knowledge/finder/finder-route-columns'
 import { finderViewOptions, migrateStoredFinderView } from '../src/components/features/knowledge/finder/finder-view'
@@ -231,6 +231,38 @@ test('every header action the old sidebar and header carried has a home', () => 
     create?.kind === 'menu' ? create.items.map((item) => item.label) : [],
     ['Folder', 'Document', 'Upload…'],
   )
+})
+
+test('a scoped Finder without a destination never offers a no-op space creation', () => {
+  const actions = buildFinderToolbarActions({
+    agentDraftCount: 0, canManageSpace: false, canWrite: false,
+    isRootColumn: true, isVirtualColumn: false, needsReviewOnly: false,
+    onCreateDocument: () => undefined, onOpenSettings: () => undefined,
+    onSelectSort: () => undefined, onSelectView: () => undefined,
+    onToggleNeedsReview: () => undefined, onUploadFile: () => undefined,
+    showViewAction: true, sort: 'name', view: 'columns',
+  })
+  assert.equal(actions.some((action) => action.id === 'new'), false)
+})
+
+test('a restored destination keeps New disabled until its live read authorizes writes', () => {
+  const input = {
+    agentDraftCount: 0, canManageSpace: false, canWrite: false,
+    isRootColumn: false, isVirtualColumn: false, needsReviewOnly: false,
+    onCreateDocument: () => undefined, onOpenSettings: () => undefined,
+    onSelectSort: () => undefined, onSelectView: () => undefined,
+    onToggleNeedsReview: () => undefined, onUploadFile: () => undefined,
+    showViewAction: true, sort: 'name' as const, view: 'columns' as const,
+  }
+  const pending = buildFinderToolbarActions({ ...input, spaceReadPending: true })
+    .find(action => action.id === 'new')
+  assert.equal(pending?.disabled, true)
+  assert.equal(pending?.kind === 'menu' ? pending.items.length : -1, 0)
+  const live = buildFinderToolbarActions({ ...input, canWrite: true, spaceReadPending: false })
+    .find(action => action.id === 'new')
+  assert.equal(live?.disabled, false)
+  assert(live?.kind === 'menu' && live.items.length > 0)
+  assert(!buildFinderToolbarActions({ ...input, spaceReadPending: false }).some(action => action.id === 'new'))
 })
 
 test('exactly one action is primary, and it is the creation', () => {

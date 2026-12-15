@@ -1,0 +1,261 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "Un canal es una dirección a la que escriben tus clientes: un globo de chat en tu web, tu página de Facebook o tu cuenta de Instagram, una dirección de correo, un número de móvil o un número de WhatsApp Business. Conéctalo una vez, para ti o para tu equipo, y sus mensajes llegarán a la bandeja de Clientes, donde tú, tu equipo y los agentes que pongas en el canal les responden."
+    ]
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canales</strong> enumera todos los canales, con <strong>Añadir canal</strong> en la parte superior.",
+      "En el menú de Clientes, cada canal tiene su propia fila bajo <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>, y tus canales personales aparecen marcados con <strong>Solo tú</strong>. El + junto a <strong>Bandeja de entrada</strong> también abre <strong>Añadir canal</strong>.",
+      "Los números de móvil están en <strong>Admin</strong> › <strong>Números de teléfono</strong>, y las direcciones de correo compartidas en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Abre tu dirección en la lista de direcciones de correo para gestionar sus ajustes. Solo los propietarios y administradores de la organización pueden gestionar las direcciones de correo del equipo y los números de teléfono."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Cualquiera del equipo puede añadir un chat web, una dirección de correo, un número de móvil o un número de WhatsApp. Facebook e Instagram requieren un propietario o administrador de la organización.",
+      "Para Facebook e Instagram: una página de Facebook que gestionas con la tarea de Mensajería y, para Instagram, una cuenta profesional vinculada a esa página.",
+      "Para el correo: una dirección a la que puedas acceder con tu inicio de sesión. Los propietarios y administradores de la organización también pueden añadir un buzón del equipo conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>.",
+      "Para un número de móvil: un número que un propietario o administrador de la organización haya añadido en <strong>Admin</strong> › <strong>Números de teléfono</strong>, para ti o para tu equipo.",
+      "Para WhatsApp: un número de WhatsApp Business que puedas verificar al iniciar sesión con Meta."
+    ]
+  },
+  "audience": {
+    "title": "Personal o de equipo",
+    "text": [
+      "Cuando añades una dirección de correo, un número de móvil o un número de WhatsApp, Nessie pregunta <strong>¿Para quién es?</strong> Elige antes de conectarlo."
+    ],
+    "items": [
+      "<strong>Personal</strong>, seleccionado al principio: solo tú puedes leer y responder. El canal aparece marcado con <strong>Solo tú</strong>.",
+      "<strong>Equipo</strong>: todos en tu equipo pueden leer y responder, sea cual sea la persona asignada a la conversación. Al asignar una conversación se indica quién la gestiona."
+    ],
+    "after": [
+      "Pulsa <strong>Conectar para mí</strong> o <strong>Conectar para</strong> y el nombre de tu equipo. En WhatsApp, el botón es <strong>Conectar</strong>.",
+      "Nadie más puede abrir tu canal personal: ni la persona a la que se asigna una conversación, ni un propietario o administrador de la organización. Solo tú lo gestionas.",
+      "Un canal de equipo lo gestiona la persona que lo conectó, y también los propietarios y administradores de la organización en el equipo. Pueden volver a conectarlo o desconectarlo, y elegir sus agentes. Al desconectarlo dejan de llegar mensajes nuevos, y lo que el equipo ya tiene se queda en el equipo.",
+      "Los chats web, Facebook e Instagram son siempre del equipo. En ellos, y en un buzón del equipo añadido desde <strong>Admin</strong> › <strong>Direcciones de correo</strong>, responden las personas que aparecen bajo <strong>Quién puede responder</strong>.",
+      "Puedes compartir un canal personal con el equipo más adelante. Un canal de equipo no puede volverse personal. Consulta <share>Compartir un canal con tu equipo</share>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Pon un chat en tu web",
+    "steps": [
+      "Ve a <strong>Canales</strong>, pulsa <strong>Añadir canal</strong> y elige <strong>Añadir chat de la web</strong>.",
+      "Ponle un <strong>Nombre</strong>, añade tu web si quieres, y pulsa <strong>Crear</strong>. Se abre la página de diseño con una vista previa en directo.",
+      "En <strong>Hazlo tuyo</strong>, elige el color, el icono, la esquina, el texto del botón y el mensaje de bienvenida.",
+      "Abre <strong>Idiomas y traducciones</strong>. Elige <strong>En Nessie</strong> para introducir traducciones por idioma, incluidas etiquetas y mensajes del formulario, o <strong>En mi sitio web</strong> para asignar tus claves existentes. El ejemplo de conexión explica al desarrollador cómo conectar el traductor del sitio. El idioma automático sigue primero la página y luego el navegador; las traducciones que faltan usan el idioma de respaldo o el texto integrado.",
+      "En <strong>Antes de que escriban</strong>, decide si pides un nombre y un correo, y si los visitantes deben aceptar tus condiciones.",
+      "En <strong>Quién responde</strong>, añade a las personas que contestan, elige el agente que responde a los visitantes y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder. Allí también se fijan las instrucciones del agente para este chat. Sin ninguna carpeta, cada chat va a tu equipo.",
+      "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define a partir de cuántas respuestas automáticas al día se avisa a los gestores del chat. El agente sigue respondiendo.",
+      "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio, justo antes de la etiqueta de cierre del body."
+    ],
+    "after": [
+      "La página muestra <strong>En directo en …</strong> cuando el globo se carga en tu sitio. Los mensajes llegan a la bandeja de Clientes.",
+      "En <strong>Mostrar en</strong>, selecciona Móvil, Tableta u Ordenador. Las tres opciones están seleccionadas inicialmente; desmárcalas todas para ocultar el chat en todas partes. Se usa el ancho del navegador: móvil por debajo de 768 px, tableta de 768 a 1023 px y ordenador desde 1024 px. La vista previa del diseño sigue visible.",
+      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente. Para cambiar el chat más adelante, ábralo desde <strong>Canales</strong> o pulse <strong>Configuración del canal</strong> en la bandeja de entrada cuando solo muestre ese chat.",
+      "Para quitar el globo de tu web, desactiva <strong>Mostrar en tu sitio web</strong> en <strong>Ponlo en tu web</strong>. Desaparece en pocos minutos y sus conversaciones se quedan en la bandeja de entrada.",
+      "Mientras ningún agente responde a los visitantes, el estado de la página dice <strong>Ningún agente responde todavía a los visitantes</strong>, y tu equipo responde todos los chats en la bandeja de entrada."
+    ],
+    "figure": {
+      "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",
+      "caption": "Diseña el globo y míralo como lo verán los visitantes; después copia una línea de código."
+    }
+  },
+  "meta": {
+    "title": "Conecta Facebook e Instagram",
+    "steps": [
+      "En <strong>Añadir canal</strong>, pulsa <strong>Conectar</strong> en <strong>Facebook e Instagram</strong> e inicia sesión con Facebook.",
+      "De vuelta en Nessie, marca <strong>Mensajes de Facebook</strong> y <strong>Mensajes de Instagram</strong> para cada página que quieras.",
+      "Deja activado <strong>Enviar respuestas desde Nessie</strong> para responder desde la Bandeja de entrada. Desactívalo para solo leer por ahora; y si otra herramienta ya responde a estas cuentas, desactívala primero, para que los clientes no reciban dos respuestas.",
+      "Pulsa el botón que cuenta los canales que marcaste, como <strong>Conectar 2 canales</strong>. Se abre la página del primer canal."
+    ],
+    "after": [
+      "En Instagram, activa <strong>Permitir el acceso a los mensajes</strong> en la aplicación de Instagram, en Controles de mensajes, o no llegará ningún mensaje. Nessie gestiona solo los mensajes privados, no las publicaciones ni los comentarios."
+    ]
+  },
+  "email": {
+    "title": "Conectar una dirección de correo",
+    "steps": [
+      "En <strong>Añadir canal</strong>, pulsa <strong>Añadir dirección de correo</strong> en <strong>Correo</strong>.",
+      "Bajo <strong>¿Para quién es?</strong>, elige <strong>Personal</strong> o <strong>Equipo</strong> y luego pulsa <strong>Conectar para mí</strong> o <strong>Conectar para</strong> y el nombre de tu equipo.",
+      "En <strong>Conectar correo</strong>, escribe la dirección y pulsa <strong>Continuar</strong>. Una dirección de Gmail o Google Workspace abre el inicio de sesión de Google, y elegir Google lo abre sin dirección. Para cualquier otra dirección, Nessie busca sus ajustes seguros y pide tu contraseña.",
+      "En un canal de equipo, los ajustes de la dirección se abren después en <strong>Compartir con</strong> y el nombre de tu equipo. Termina allí, como se describe en <share>Compartir un canal con tu equipo</share>."
+    ],
+    "after": [
+      "En la configuración del buzón, abre las acciones de correo entrante y elige qué agentes recibirán los mensajes nuevos. Para responder tú, abre la conversación en Clientes y elige hacerte cargo.",
+      "En el correo, un agente prepara las respuestas y una persona siempre pulsa Enviar.",
+      "Si hay buzones del equipo que puedes añadir, al elegir <strong>Equipo</strong> aparecen bajo <strong>Buzón</strong>. Elige uno y pulsa <strong>Añadir buzón</strong>, o pulsa <strong>Añadir dirección de correo</strong> para conectar uno nuevo.",
+      "Un buzón del equipo añadido así empieza en <strong>Solo lectura</strong>. Cuando ya nada más responda desde esa dirección, completa <strong>Empezar a enviar desde Nessie</strong> y pulsa <strong>Activar envío</strong>. En <strong>Lee el correo entrante como</strong>, elige a alguien que siga en el equipo; Nessie lee el buzón con su acceso.",
+      "Una dirección que compartes con el equipo puede enviar respuestas de inmediato."
+    ]
+  },
+  "sms": {
+    "title": "Añadir un número de teléfono",
+    "text": [
+      "Un propietario o administrador de la organización añade un número en <strong>Admin</strong> › <strong>Números de teléfono</strong> › <strong>Añadir número</strong>. Elige el país donde quieres el número y la empresa que lo solicita.",
+      "Busca el país por su nombre. Cada resultado muestra su bandera, los tipos de número que se ofrecen y los iconos con sus etiquetas para llamadas o SMS. Por defecto aparecen los países que aceptan la dirección actual de tu empresa para al menos un tipo de número. Activa <strong>Mostrar todos los países</strong> encima de la lista para incluir los que exigen una dirección local o cuyas reglas están pendientes de confirmación.",
+      "Si hay números para llamadas y SMS, esa opción aparece seleccionada. Según la oferta, también puedes elegir solo llamadas o solo SMS. Después elige uno de los tipos disponibles entre móvil, local, nacional y gratuito.",
+      "Comprueba qué dirección de la empresa y qué documentos exige el país para ese tipo de número. Indica la dirección física de la empresa. Si se exige un justificante de domicilio, adjúntalo en un archivo aparte. Puedes reutilizar un documento de registro de la misma empresa si lo acepta el país de destino.",
+      "Antes de la aprobación, <strong>Vista previa de números</strong> muestra hasta tres ejemplos. La vista previa no reserva ningún número. Una vez obtenida la aprobación, si es necesaria, elige entre todos los números disponibles que coincidan con tus criterios en el momento de la compra y comprueba el precio mensual antes de confirmar.",
+      "Las llamadas empiezan desactivadas. Para usarlas, elige por separado quién atiende y autoriza los cargos por llamadas. Si el número recibe SMS, selecciona el equipo y, en <strong>¿Adónde deben ir los SMS entrantes?</strong>, elige <strong>Bandeja de Clientes</strong> o un agente."
+    ],
+    "steps": [
+      "En <strong>Añadir canal</strong>, pulsa <strong>Conectar</strong> en <strong>SMS</strong>.",
+      "Bajo <strong>¿Para quién es?</strong>, elige <strong>Personal</strong> para un número que se te ha asignado, o <strong>Equipo</strong> para uno de los números del equipo.",
+      "Selecciónalo en <strong>Número</strong> y pulsa <strong>Conectar para mí</strong> o <strong>Conectar para</strong> y el nombre de tu equipo."
+    ],
+    "after": [
+      "Solo aparecen los números que puedes usar. Cuando no hay ninguno, el cuadro indica que un propietario o administrador de la organización añade números de teléfono en <strong>Admin</strong> › <strong>Números de teléfono</strong>.",
+      "Un número personal abre una lista de sus conversaciones, marcadas con <strong>Solo tú</strong>.",
+      "Los SMS de un número del equipo se pagan con los créditos prepago del equipo. Tu servidor debe tener configurada la mensajería de texto; si no es así, el cuadro lo indica.",
+      "Las llamadas a un número del equipo se pagan con los créditos prepagados del equipo y duran mientras esos créditos las cubran, hasta cuatro horas. Si los créditos se agotan, quien llama oye tres pitidos cortos aproximadamente un minuto antes del final y después el agente se despide. La lista <strong>Llamadas</strong> del número muestra <strong>Finalizada: se agotaron los créditos</strong>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Conectar WhatsApp",
+    "text": [
+      "Responde a los clientes que escriben a tu número de WhatsApp Business. Inicias sesión con Meta, y Nessie comprueba el número antes de que llegue ningún mensaje."
+    ],
+    "steps": [
+      "En <strong>Añadir canal</strong>, pulsa <strong>Conectar</strong> en <strong>WhatsApp</strong>.",
+      "Bajo <strong>¿Para quién es?</strong>, elige <strong>Personal</strong> o <strong>Equipo</strong> y pulsa <strong>Conectar para mí</strong> o <strong>Conectar para</strong> y el nombre de tu equipo.",
+      "Pulsa <strong>Continuar con Meta</strong> y sigue los pasos de Meta para elegir tu empresa y tu número.",
+      "De vuelta en Nessie, comprueba el número. Aparece como <strong>Número que termina en</strong> con sus últimos cuatro dígitos, y junto a él tu elección de <strong>Personal</strong> o <strong>Equipo</strong>.",
+      "Si Meta necesita que el número esté registrado, Nessie pide su <strong>PIN de WhatsApp</strong> de seis dígitos. Si el número aún no tiene PIN, elige uno ahora. Pulsa el botón de nuevo para terminar."
+    ],
+    "after": [
+      "El canal se abre y los mensajes nuevos al número llegan a la bandeja de entrada.",
+      "Si el PIN no coincide, Nessie lo indica y ofrece <strong>Abrir el Administrador de WhatsApp</strong>, donde puedes restablecerlo.",
+      "Si Nessie muestra <strong>Terminando la configuración</strong>, pulsa <strong>Reintentar</strong>. Las respuestas siguen desactivadas hasta que Meta confirme el número.",
+      "El inicio de sesión con Meta dura 15 minutos. Después, vuelve a iniciar sesión con Meta.",
+      "Puedes responder dentro de las 24 horas posteriores al último mensaje del cliente, con texto de hasta 4.096 caracteres. Después, tu borrador se queda en el cuadro de respuesta, pero <strong>Enviar</strong> está desactivado hasta que el cliente vuelva a escribir.",
+      "Las fotos, los mensajes de voz, los vídeos y los archivos que envían los clientes se guardan con su mensaje. Las respuestas son solo de texto.",
+      "Nessie nunca envía una respuesta dos veces. Si WhatsApp no confirma que la respuesta llegó, el mensaje muestra <strong>Entrega sin confirmar</strong>.",
+      "Los agentes solo trabajan en un número de WhatsApp conectado como <strong>Equipo</strong>."
+    ]
+  },
+  "share": {
+    "title": "Compartir un canal con tu equipo",
+    "text": [
+      "Una dirección de correo personal, un número de móvil o un número de WhatsApp puede pasar a ser del equipo. Compartir funciona en un solo sentido: el canal no puede volver a ser personal."
+    ],
+    "steps": [
+      "Abre el canal. Para una dirección de correo, abre su menú en <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong> y elige <strong>Abrir ajustes del buzón</strong>, o ábrelo desde <strong>Tus ajustes</strong> › <strong>Cuentas conectadas</strong>. Para un número de móvil o de WhatsApp, ábrelo en <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>.",
+      "Pulsa <strong>Compartir con</strong> y el nombre de tu equipo.",
+      "Revisa lo que recibirá el equipo: los mensajes anteriores y futuros, sus archivos y contactos, y el derecho a responder. Tus notas privadas, borradores y aprobaciones anteriores siguen siendo tuyos.",
+      "Pulsa de nuevo <strong>Compartir con</strong> y el nombre de tu equipo para confirmar. <strong>Cancelar</strong> mantiene el canal personal."
+    ],
+    "after": [
+      "En Gmail, Nessie puede pedirte primero que pulses <strong>Continuar con Google</strong> para permitir leer y enviar correo. El canal del equipo funciona entonces a través de tu conexión de Google. Tus etiquetas, tus conversaciones con agentes, Drive y Calendar siguen siendo privados.",
+      "Para cualquier otra dirección de correo, escribe la <strong>Contraseña para la conexión del equipo</strong> y pulsa <strong>Enviar mensajes de verificación</strong>. Nessie envía un mensaje a la dirección y uno desde ella. Cuando hayan llegado los dos, pulsa <strong>Comprobar entrega</strong> y después <strong>Compartir con</strong> y el nombre de tu equipo.",
+      "Compartir un buzón desactiva tus acciones privadas de entrada sobre él.",
+      "Compartir un número de móvil comparte sus SMS con remitentes externos y las respuestas de tu asistente a ellos, incluidas las horas libres que haya ofrecido. Tus conversaciones propias con tu asistente siguen siendo privadas. A partir de entonces, el equipo paga las respuestas, así que necesita créditos prepago y un agente del equipo que responda al número. Si falta cualquiera de los dos, el cuadro te pide configurarlos en <strong>Admin</strong> › <strong>Números de teléfono</strong>.",
+      "Si tu equipo ya tiene un canal para esa dirección de correo, el cuadro ofrece <strong>Abrir canal del equipo</strong> en su lugar, y tu copia propia sigue siendo privada.",
+      "Si todavía se está enviando una respuesta, espera a que se actualice su estado y luego comparte."
+    ]
+  },
+  "agents": {
+    "title": "Elige quién responde",
+    "text": [
+      "En la página de un canal, <strong>Quién puede responder</strong> enumera a las personas: un <strong>Responsable</strong> lee y responde, y un <strong>Gestor</strong> además decide quién tiene acceso y cómo se configura el canal. Pulsa <strong>Añadir una persona</strong>, elige un <strong>Rol</strong> y pulsa <strong>Añadir acceso</strong>.",
+      "En <strong>Agentes</strong>, pulsa <strong>Elegir un agente</strong>, selecciona su rol y pulsa <strong>Añadir agente</strong>. Un agente por canal redacta o responde; los demás agentes del canal ayudan cuando se les pide o solo leen. Las personas que pueden responder en el canal pueden usar <strong>Tomar el control</strong> en una conversación.",
+      "Todo agente de un canal puede leerlo: las conversaciones del canal, sus mensajes en cada lista de la Bandeja de salida, también los enviados, y sus lotes de envío masivo. Los lee cuando alguien se lo pide y en su trabajo programado. Un agente con <strong>Solo lectura</strong> se queda ahí. Los demás roles además ayudan, redactan o responden.",
+      "Cuando nadie en el canal redacta ni responde, el selector de agente ofrece <strong>O contrata al director de ventas de Nessie</strong>. Consulta <hire>Contratar un agente que ofrece Nessie</hire>."
+    ],
+    "figure": {
+      "alt": "La sección Agentes de la página de un canal, con un agente configurado para responder automáticamente y los tres roles entre los que elegir.",
+      "caption": "Cada agente de un canal tiene un solo rol, desde ayudar cuando se le pide hasta responder automáticamente."
+    }
+  },
+  "instructions": {
+    "title": "Dile al agente cómo responder en este canal",
+    "text": [
+      "Un agente que redacta o responde en un canal tiene un cuadro bajo su rol: <strong>Instrucciones para las respuestas a clientes en este canal</strong>. Escribe ahí lo que solo vale para este canal, como el tono, qué ofrecer y cuándo pasar la conversación a una persona. Las instrucciones propias del agente se siguen aplicando."
+    ],
+    "steps": [
+      "Abre la página del canal y busca al agente en <strong>Agentes</strong>. En un chat web está en el paso <strong>Quién responde</strong>.",
+      "Dale <strong>Borradores para aprobar</strong> o <strong>Responde automáticamente</strong>, o <strong>Borrador</strong> en el correo. El cuadro aparece bajo el rol.",
+      "En el iPhone, pulse <strong>Guardar</strong> después de editar el texto. En la aplicación web, los cambios se guardan automáticamente."
+    ],
+    "after": [
+      "El agente las recibe cada vez que llega un mensaje de un cliente a este canal, separadas de lo que escribió el cliente. No le llegan en ningún otro sitio.",
+      "Pueden tener hasta 4000 caracteres. Vacía el cuadro para quitarlas.",
+      "La pestaña <strong>Acceso</strong> del agente, en <strong>Canales de Clientes</strong>, lista todos los canales en los que está y si tiene instrucciones en ellos."
+    ]
+  },
+  "services": {
+    "title": "Deja que los clientes pidan cosas",
+    "text": [
+      "Un servicio es algo que un cliente puede pedir al agente del canal, como reservar una mesa o consultar un pedido. Bajo <strong>Servicios</strong>, pulsa <strong>Añadir servicio</strong>, ponle un nombre, escribe sus <strong>Pasos</strong>, enumera los <strong>Datos que da el cliente</strong> y elige lo que puede usar y si solo consulta algo o cambia algo. Marca <strong>Una persona aprueba cada solicitud</strong> para ver cada solicitud antes de que se ejecute. El canal necesita antes un agente."
+    ]
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "terms": [
+      {
+        "term": "Ayuda cuando se le pide",
+        "meaning": "El agente lee y redacta cuando alguien se lo pide. Una persona aprueba todo lo que envía."
+      },
+      {
+        "term": "Borradores para aprobar",
+        "meaning": "El agente redacta una respuesta a cada mensaje nuevo. Una persona aprueba cada una."
+      },
+      {
+        "term": "Responde automáticamente",
+        "meaning": "El agente responde a los mensajes nuevos por su cuenta."
+      },
+      {
+        "term": "Bajo pedido · Borrador",
+        "meaning": "Los dos roles del correo. El agente prepara las respuestas; una persona las revisa y pulsa Enviar."
+      },
+      {
+        "term": "Solo lectura",
+        "meaning": "Los mensajes llegan, pero todavía nadie puede responder desde Nessie."
+      },
+      {
+        "term": "Necesita volver a conectarse",
+        "meaning": "El servicio dejó de aceptar el acceso de Nessie. Pulsa <strong>Volver a conectar</strong>."
+      },
+      {
+        "term": "Solo lectura",
+        "meaning": "El agente lee las conversaciones del canal, sus mensajes de la Bandeja de salida y sus envíos masivos. Nunca responde, redacta ni prepara mensajes."
+      },
+      {
+        "term": "Solo tú",
+        "meaning": "Un canal personal. Solo la persona que lo conectó puede leer y responder."
+      },
+      {
+        "term": "Terminando la configuración",
+        "meaning": "Meta todavía no ha confirmado un número nuevo de WhatsApp. Las respuestas siguen desactivadas hasta que lo haga. Pulsa <strong>Reintentar</strong> para volver a comprobarlo."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un número de WhatsApp que conectas aquí es para conversaciones. No se ofrece para las plantillas de Outreach bajo <strong>Enviar para aprobación</strong>.",
+      "Las respuestas de WhatsApp están disponibles durante 24 horas después del último mensaje del cliente. En Facebook e Instagram, comprueba <strong>Respuestas</strong> en la página del canal. Muestra cuándo pueden responder las personas de tu equipo durante un máximo de siete días.",
+      "Un agente del chat de la web solo lee las carpetas que elegiste, sea cual sea el resto a lo que pueda acceder en otro lugar.",
+      "Un agente envía como máximo 8 respuestas automáticas por hora y 30 al día a una misma conversación.",
+      "Una dirección de correo que conectas como <strong>Personal</strong> sigue siendo tu correo propio, marcado con <strong>Solo tú</strong>. Solo pasa a ser un canal del equipo si lo compartes.",
+      "Para cambiar el nombre de una dirección de correo o ponerle una contraseña nueva, elige <strong>Abrir ajustes del buzón</strong> o abre su canal y pulsa <strong>Editar</strong>. No se desconecta nada, y todo lo que estaba configurado para la dirección sigue igual.",
+      "Una dirección que conectaste solo para Clientes también puede ser tu buzón privado. Introdúcela en <strong>Conectar correo</strong> y elige <strong>Usar como mi buzón privado</strong>. Nessie usa la contraseña que ya tiene, y el canal de Clientes se queda como está."
+    ]
+  },
+  "recovery": {
+    "title": "Recupera un canal cuando dejen de llegar mensajes",
+    "text": [
+      "Abre <strong>Administración</strong> › <strong>Clientes</strong> › <strong>Canales</strong> y elige el canal afectado. Si falta un control de recuperación, pide a alguien que gestione el canal que lo compruebe."
+    ],
+    "items": [
+      "<strong>Correo.</strong> En un buzón compartido, comprueba <strong>Correo entrante</strong>. Si indica <strong>Poniéndose al día</strong>, hay más correo en cola. Usa <strong>Sincronizar ahora</strong> si aparece. Para <strong>El monitor de bandeja de entrada necesita atención</strong>, elige en <strong>Lee el correo entrante como</strong> a alguien con acceso actual al buzón o pide al monitor actual que vuelva a iniciar sesión. Si una conexión compartida de Google necesita reconectarse, pide a la persona que la compartió que vuelva a conectar su cuenta de Google. Para otros buzones compartidos, usa <strong>Abrir configuración del buzón</strong> cuando aparezca.",
+      "<strong>Facebook e Instagram.</strong> Comprueba <strong>Mensajes entrantes</strong>. Usa <strong>Volver a intentarlo</strong> si no se pudo contactar con el proveedor o el canal necesita atención. Si indica <strong>Necesita reconexión</strong>, usa <strong>Volver a conectar</strong>. Cuando indique <strong>Recibiendo mensajes</strong>, usa <strong>Importar conversaciones recientes</strong> si necesitas incorporar mensajes recientes.",
+      "<strong>WhatsApp.</strong> Si se interrumpió la configuración, abre el número y selecciona <strong>Terminar configuración</strong>. Si un canal existente indica <strong>Necesita reconexión</strong>, selecciona <strong>Volver a conectar</strong> y elige el mismo número en Meta para conservar el historial del canal.",
+      "<strong>SMS.</strong> En <strong>Administración</strong> › <strong>Números de teléfono</strong>, abre el número y comprueba sus <strong>Detalles</strong>. Si se interrumpió la configuración de mensajería, usa <strong>Continuar configuración</strong> cuando aparezca. Si el proveedor no ha confirmado el resultado, usa <strong>Comprobar estado</strong> antes de volver a intentarlo. Si un mensaje de equipo falla por falta de crédito prepago, añade crédito al equipo asignado antes de volver a intentarlo.",
+      "<strong>Chat del sitio web.</strong> Abre la página de diseño del chat y comprueba <strong>Mostrar en tu sitio web</strong> en <strong>Colócalo en tu sitio web</strong>. Si está activado y las visitas siguen sin ver el chat, usa <strong>Copiar código</strong> para comprobar que el sitio incluye el código de inserción de este chat. Abre la página publicada y envía un mensaje de prueba. Comprueba que aparece en <strong>Clientes</strong> › <strong>Bandeja de entrada</strong>, en la cuenta de ese chat."
+    ]
+  }
+}

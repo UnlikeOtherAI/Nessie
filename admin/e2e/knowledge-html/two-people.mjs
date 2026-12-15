@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
+import { addColleagues, call, signIn, uploadFileNode } from '../spreadsheets/lib/seed.mjs'
+import { htmlCode } from './workbench.mjs'
+
+// Two colleagues in one HTML file: each sees the other in the presence strip,
+// sees who is editing, and sees the other's saved changes arrive in place.
+// Two changes made at once to different parts of the file are both kept.
+
+const PEOPLE = [
+  { displayName: 'Dana Rivera', email: 'html-pair-dana@example.com', password: 'html-pair-dana-pw' },
+  { displayName: 'Alex Chen', email: 'html-pair-alex@example.com', password: 'html-pair-alex-pw' },
+]
+const FILE = '<!DOCTYPE html>\n<html><head><title>Launch</title></head>\n<body>\n<h1>Launch plan</h1>\n'
+  + '<p>Owner: nobody yet</p>\n<p>Date: to be agreed</p>\n</body></html>\n'
+
+const open = async (browser, person, spaceId, pageId) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  await context.addInitScript((token) => {
+    if (window === window.top) localStorage.setItem('nessie.admin.token', token)
+  }, person.token)
+  const page = await context.newPage()
+  page.setDefaultTimeout(30_000)
+  await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${pageId}&htmlView=split`,
+    { waitUntil: 'commit' })
+  await page.frameLocator('[data-testid="html-file-detail"]').locator('h1').waitFor({ timeout: 180_000 })
+  await htmlCode(page).waitFor()
+  return { context, page }
+}
+
+/** Puts the caret straight after `text` in the code. */
+const caretAfter = async (page, text) => {
+  await page.locator('.cm-content').getByText(text).click()
+  await page.keyboard.press('End')
+  for (let step = 0; step < '</p>'.length; step += 1) await page.keyboard.press('ArrowLeft')
+}
+
+export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, spaceId }) => {
+  const me = await call('/api/auth/me', { token: ownerToken })
+  const added = await addColleagues({ organizationId: me.context.organizationId, people: PEOPLE, projectId })
+  const [dana, alex] = await Promise.all(added.map(async (person) => ({ ...person, token: await signIn(person) })))
+  const file = await uploadFileNode({ bytes: FILE, filename: 'launch.html', mime: 'text/html', spaceId,
+    token: ownerToken })
+  const latest = async () => {
+    const page = await call(`/api/v1/knowledge/pages/${file.id}`, { token: ownerToken })
+    const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${file.id}/versions/${page.latestVersion.id}/download`,
+      { headers: { authorization: `Bearer ${ownerToken}` } })
+    return { ...page.latestVersion, text: await response.text() }
+  }
+  const savedWhen = async (test, what) => {
+    let last
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      const current = last = await latest()
+      if (test(current.text)) return current
+      await new Promise((done) => setTimeout(done, 250))
+    }
+    throw new Error(`never saved: ${what}; the newest version reads ${JSON.stringify(last?.text)}`)
+  }
+
+  const danas = await open(browser, dana, spaceId, file.id)
+  const alexs = await open(browser, alex, spaceId, file.id)
+  try {
+    // Each sees the other in the strip.
+    const tile = (view, name) => view.page.locator(`[data-testid="collab-presence-tile"][aria-label^="${name}"]`)
+    await tile(danas, 'Alex Chen').waitFor()
+    await tile(alexs, 'Dana Rivera').waitFor()
+    const workbench = alexs.page.getByTestId('html-workbench')
+    await workbench.evaluate((node) => { node.dataset.opened = 'once' })
+
+    // Dana types in the code: Alex sees who is editing, then her words in his code and on his page.
+    await caretAfter(danas.page, 'nobody yet')
+    await danas.page.keyboard.type(' - Dana', { delay: 30 })
+    await alexs.page.getByTestId('html-editing-marker').getByText('Dana Rivera is editing').waitFor()
+    const first = await savedWhen((text) => text.includes('Owner: nobody yet - Dana'), 'Dana’s typing')
+    await alexs.page.frameLocator('[data-testid="html-file-detail"]').getByText('Owner: nobody yet - Dana').waitFor()
+    await alexs.page.locator('.cm-content').getByText('Owner: nobody yet - Dana').waitFor()
+    await alexs.page.screenshot({ path: join(shots, 'pane-two-people.png') })
+    assert.equal(await workbench.getAttribute('data-opened'), 'once', 'her change arrived without a reload')
+
+    // More typing in the same sitting stays one version.
+    await danas.page.keyboard.type(' and Sam', { delay: 30 })
+    const second = await savedWhen((text) => text.includes('Dana and Sam'), 'Dana’s second burst')
+    assert.notEqual(second.id, first.id)
+    assert.equal(second.versionNumber, first.versionNumber, 'one sitting is one version')
+
+    // Both type at once, in different places: both changes are kept, on the server and on both screens.
+    await caretAfter(alexs.page, 'to be agreed')
+    await Promise.all([
+      alexs.page.keyboard.type(' (Friday)', { delay: 20 }),
+      danas.page.keyboard.type(', with Lee', { delay: 20 }),
+    ])
+    await savedWhen((text) => text.includes('to be agreed (Friday)') && text.includes('Dana and Sam, with Lee'),
+      'both people’s changes at once')
+    for (const view of [danas, alexs]) {
+      const page = view.page.frameLocator('[data-testid="html-file-detail"]')
+      await page.getByText('Date: to be agreed (Friday)').waitFor()
+      await page.getByText('Owner: nobody yet - Dana and Sam, with Lee').waitFor()
+    }
+
+    // Dana leaves the code: she is no longer named as editing.
+    await danas.page.getByTestId('html-view-preview').click()
+    await alexs.page.getByText('Dana Rivera is editing').waitFor({ state: 'detached' })
+    console.log('knowledge-html e2e: two people edited one file at once and kept both changes')
+  } finally {
+    await danas.context.close()
+    await alexs.context.close()
+  }
+}

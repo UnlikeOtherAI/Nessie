@@ -1,6 +1,8 @@
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import type { PrismaClient } from '@prisma/client'
 
 import type { LedgerAttribution } from './ledger.js'
+import { createNativeScopeRegistrarFromEnv, type NativeScopeRegistrar } from './uoa-native-budget-scopes.js'
 import {
   createUoaDelegatedIdentityService,
   loadUoaDelegatedIdentitySettings,
@@ -17,7 +19,7 @@ import {
 const DEEP_WATER_PRODUCT_SLUG = 'deep-water'
 const DEFAULT_LEDGER_AUDIENCE = 'https://ledger.unlikeotherai.com'
 
-type LedgerIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type LedgerIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team' | '$queryRaw'>
 
 export type LedgerIdentitySettings = UoaDelegatedIdentitySettings & {
   ledgerAudience: string
@@ -145,6 +147,7 @@ export const createLedgerIdentityService = (input: {
   settings: LedgerIdentitySettings
   fetchImpl?: typeof fetch
   now?: () => number
+  registerNativeRunScopes?: NativeScopeRegistrar
 }): LedgerIdentityService => {
   const delegated = createUoaDelegatedIdentityService(input)
   return {
@@ -167,9 +170,13 @@ export const createLedgerIdentityService = (input: {
 export const createLedgerIdentityServiceFromEnv = (
   prisma: LedgerIdentityPrisma,
   env: NodeJS.ProcessEnv = process.env,
+  options: { assuranceResolver?: UoaAssuranceResolver } = {},
 ): LedgerIdentityService | null => {
   const settings = loadLedgerIdentitySettings(env)
-  return settings ? createLedgerIdentityService({ prisma, settings }) : null
+  return settings ? createLedgerIdentityService({
+    prisma, settings: { ...settings, assuranceResolver: options.assuranceResolver },
+    registerNativeRunScopes: createNativeScopeRegistrarFromEnv(env) ?? undefined,
+  }) : null
 }
 
 export const isLedgerEndpoint = (

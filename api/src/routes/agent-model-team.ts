@@ -13,12 +13,16 @@ import type { RouteDeps } from './types.js'
  */
 export const AgentModelTeamQuerySchema = z.object({
   agentId: z.string().uuid().optional(),
-}).strict()
+  /** Owner-private draft catalogue; no agent or paid catalogue is needed. */
+  scope: z.literal('private_create').optional(),
+}).strict().refine(input => !(input.agentId && input.scope), {
+  message: 'Choose an existing agent or a private creation scope.',
+})
 
 /**
  * The team a model picker answers for: the agent's own when `agentId` names
- * one the caller may see, else the session's. `GET /api/agents/models` and
- * `GET /api/inference/model-tiers` both read it, so the options and the levels
+ * one the caller may see, else the session's. `GET /api/v1/agents/models` and
+ * `GET /api/v1/inference/model-tiers` both read it, so the options and the levels
  * laid over them always describe the same team.
  *
  * An agent the caller may not see is answered `404 AGENT_NOT_FOUND` — the same
@@ -42,7 +46,7 @@ export const resolveAgentModelTeam = async (
     where: {
       deletedAt: null,
       id: agentId,
-      organizationId: actorContext.tenant.organizationId,
+      OR: [{ organizationId: actorContext.tenant.organizationId }, { organizationId: null, systemManaged: true }],
     },
   })
   if (
@@ -52,5 +56,6 @@ export const resolveAgentModelTeam = async (
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return null
   }
-  return { teamId: agent.teamId }
+  // A global built-in's private chooser uses the person's selected team.
+  return { teamId: agent.teamId ?? (agent.systemManaged ? actorContext.tenant.teamId ?? null : null) }
 }

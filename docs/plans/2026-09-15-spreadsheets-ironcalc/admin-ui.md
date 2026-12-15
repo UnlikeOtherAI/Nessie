@@ -5,7 +5,7 @@
 | | Where |
 |---|---|
 | **Home** | The knowledge workspace pane: `KnowledgeDocumentPane` renders `SpreadsheetPane` when `page.kind === 'spreadsheet'`. Reached through every existing knowledge doorway: `/knowledge-base` (My Docs, spaces), `/knowledge-base/spaces/:spaceId?pageId=` (deep link via `KNOWLEDGE_INTENT`), project Docs tab, agent Documents tab, ticket documents. **No new route, no new surface row.** |
-| **Create** | Two entries in the Finder's `new-file-types.ts` registry — `spreadsheet` ("Spreadsheet") and `spreadsheet-import` ("Spreadsheet from a file…") — which the toolbar's **New** menu and a folder column's background menu both read, so each appears in both. `TaskDocuments.tsx` keeps its own "New spreadsheet" beside "New note". An `.xlsx`/`.csv`/`.tsv` file row offers **Open as spreadsheet** in its right-click menu and in `FileNodeViewer`'s header; an `.xls` is offered **disabled with its reason** rather than omitted. |
+| **Create** | The Finder's shared `new-file-types.ts` registry supplies both menus. The toolbar's **New** menu offers Folder, Document, Spreadsheet and one general **Upload…** action; it hides the separate spreadsheet-import row. The selected-folder welcome has one upload picker and drop area; XLSX/CSV/TSV uploads import as editable spreadsheets automatically. A folder column's background menu retains **From an .xlsx, .csv or .tsv** for spreadsheet import. `TaskDocuments.tsx` keeps its own "New spreadsheet" beside "New note". An `.xlsx`/`.csv`/`.tsv` file row offers **Open as spreadsheet** in its right-click menu and in `FileNodeViewer`'s header; an `.xls` is offered **disabled with its reason** rather than omitted. |
 | **Find** | Finder rows take their glyph from the `spreadsheet` **file family** (`file-icons.ts`), which is its own family beside `excel`: an uploaded `.xlsx` is a file you download, this is a workbook you edit. `kb_search` results carry `kind` and open the page. |
 | **In chat** | `DocumentRefChip` already links any page; agent tool cards for `sheet_*` link to the page with the range in the label ("wrote B2:D40 in *Q3 Forecast*"). |
 | **Presence** | The avatar strip in the pane header (`IdentityTile`s with the actor colour ring) is the home; the overlay is the in-context doorway. |
@@ -142,7 +142,7 @@ gone; the sites below are the ones that exist. Each is exhaustive over
 `KnowledgePageKind` on purpose, so the next kind is a compile error rather
 than a row that reads as a document.
 
-- `packages/schemas/src/knowledge.ts` — `KnowledgePageKindSchema`, the one
+- `executor/packages/protocol/src/knowledge.ts` — `KnowledgePageKindSchema`, the one
   spelling of the union. `packages/knowledge/src/types.ts` mirrors it for the
   server; `admin/src/facades/knowledge/hooks.ts` re-exports it.
 - `KnowledgeDocumentPane.tsx` — which pane opens; the spreadsheet chunk is

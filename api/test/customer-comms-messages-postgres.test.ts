@@ -46,12 +46,12 @@ databaseTest('Comms timeline pages every message with tied times and rechecks ac
   })) })
   const actor: AuthorizedActionContext = {
     actor: { actorType: 'user', actorId: user.id, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: suffix },
+    tenant: { organizationId: org.id, teamId: team.id as never }, actionContext: { requestId: suffix },
   }
   registerCustomerCommsMessageRoutes(app, {
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
-  const url = `/api/comms/conversations/${conversation.id}/messages`
+  const url = `/api/v1/comms/conversations/${conversation.id}/messages`
   const read = async (before?: string) => {
     const response = await app.inject({ method: 'GET', url: before ? `${url}?before=${before}` : url })
     assert.equal(response.statusCode, 200, response.body)

@@ -11,6 +11,7 @@ import { applyAuthSecretToTransport, mcpAuthRequiresCredential } from './auth-ap
 import { resolveCredentialRef, type CredentialResolutionContext } from './mcp-credentials.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
+import { credentialForRemoteAddress } from './remote-address.js'
 import { transportToConnectionSpec, type ManagerFactory } from './mcp-instance-probe.js'
 import type { SecretResolver } from './secret-resolver.js'
 
@@ -36,7 +37,8 @@ const stringRecord = (value: unknown): Record<string, unknown> =>
 /**
  * Merge a catalog entry's default transport config with the instance override,
  * parse it into a typed transport, and apply the resolved secret as the auth
- * header the catalog's `authConfig` dictates. Pure — no I/O.
+ * header the catalog's `authConfig` dictates. A templated remote's secret is
+ * opened only for the address it was sealed with. Pure — no I/O.
  */
 export const buildAuthorizedTransport = (input: {
   catalogDefaultTransportConfig: unknown
@@ -56,7 +58,8 @@ export const buildAuthorizedTransport = (input: {
       }`,
     )
   }
-  return applyAuthSecretToTransport(parsed.data, input.authConfig, input.secret)
+  return applyAuthSecretToTransport(parsed.data, input.authConfig,
+    credentialForRemoteAddress(input.catalogDefaultTransportConfig, parsed.data, input.secret))
 }
 
 export type ResolvedMcpInstance = {

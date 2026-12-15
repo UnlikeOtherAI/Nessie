@@ -12,6 +12,7 @@ type CommentActionsProps = {
   currentUserId?: string
   canModify: boolean
   canResolve: boolean
+  readOnly?: boolean
   topLevel: boolean
   resolved: boolean
   onToggleReaction: (emoji: string) => void
@@ -28,6 +29,7 @@ export const CommentActions = ({
   currentUserId,
   canModify,
   canResolve,
+  readOnly = false,
   topLevel,
   resolved,
   onToggleReaction,
@@ -59,6 +61,7 @@ export const CommentActions = ({
           {reactionSummary.map(({ count, emoji, reactedByMe }) => (
             <button
               key={emoji}
+              disabled={readOnly}
               aria-pressed={reactedByMe}
               className={reactedByMe ? 'reaction-pill reaction-pill-active' : 'reaction-pill'}
               onClick={() => react(emoji)}
@@ -71,7 +74,7 @@ export const CommentActions = ({
         </div>
       ) : null}
 
-      <SharedActionToolbar onClick={stop} onPointerDown={stop}>
+      {!readOnly ? <SharedActionToolbar onClick={stop} onPointerDown={stop}>
         <SharedActionButton
           aria-label={t('addThumbsUpReaction')}
           onClick={() => react(THUMBS_UP)}
@@ -129,7 +132,7 @@ export const CommentActions = ({
             <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} />
           </SharedActionButton>
         ) : null}
-      </SharedActionToolbar>
+      </SharedActionToolbar> : null}
     </>
   )
 }

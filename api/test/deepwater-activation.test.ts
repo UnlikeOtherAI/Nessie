@@ -101,7 +101,9 @@ test('enabling DeepWater twice is idempotent (no duplicate instance)', async () 
 test('re-enable preserves a current probe schema but enforces the Ledger app key', async () => {
   const seed = { organizationId: randomUUID(), teamId: randomUUID() }
   const instanceId = randomUUID()
-  const probedSchema = { type: 'object', properties: { q: { type: 'string' } } }
+  const schemas = Object.fromEntries((getIntegrationPluginManifest('deep-water')?.mcp.tools ?? [])
+    .map((tool) => [tool.name, tool.inputSchema]))
+  const probedSchema = { ...schemas.research_scope_start, description: 'Richer adapter description' }
   const ledgerTools = MANIFEST_TOOLS
   const fake = makeFake({
     ...seed,
@@ -117,7 +119,7 @@ test('re-enable preserves a current probe schema but enforces the Ledger app key
         transportConfig: { transport: 'http', url: 'https://legacy.example.org/mcp' },
         discoveredTools: ledgerTools.map((name) => ({
           name,
-          inputSchema: name === 'research_scope_start' ? probedSchema : { type: 'object' },
+          inputSchema: name === 'research_scope_start' ? probedSchema : schemas[name],
         })),
       },
     ],
@@ -128,7 +130,7 @@ test('re-enable preserves a current probe schema but enforces the Ledger app key
         toolId: `mcp:${instanceId}:${name}`,
         label: name,
         description: 'probed',
-        inputSchema: name === 'research_scope_start' ? probedSchema : { type: 'object' },
+        inputSchema: name === 'research_scope_start' ? probedSchema : schemas[name],
         outputSchema: null,
         status: 'active',
         metadata: {},

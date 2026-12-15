@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — kasvatage oma meeskonda AI-töötajatega",
+    "homeDescription": "Nessie annab teie meeskonnale AI-töötajad, kes töötavad samas vestluses teie inimestega. Nad leiavad uusi kliente ja tellimusi, kirjutavad tarkvara teie enda arvutites, viivad turunduse läbi oma brauserites ja vastavad klientidele teie dokumentide põhjal. Euroopa Slacki alternatiiv, mille platvormi saavad ettevõtted käitada ka oma taristus, meie toel. Paigaldage Nessie Computer, et ühendada oma arvuti.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Peamine",
+    "team": {
+      "label": "Teie meeskond",
+      "items": {
+        "employees": {
+          "label": "AI-töötajad",
+          "summary": "Vaadake, kuidas nad uurivad, vastavad ja annavad aru."
+        },
+        "teamwork": {
+          "label": "Koostöö",
+          "summary": "Agentide meeskond, mis töötab nagu päris meeskond."
+        },
+        "people": {
+          "label": "Teie inimesed",
+          "summary": "Rohkem aega klientidele, keskendumiseks ja loovtööks."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Suurem meeskond. Täielik kontroll."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Lahendused",
+      "areas": {
+        "sales": {
+          "label": "Müük",
+          "summary": "Leiame tellimused. Sinu müügiinimesed sõlmivad tehingu."
+        },
+        "development": {
+          "label": "Arendus",
+          "summary": "Tööülesanded kirjutatakse ja valmivad sinu enda arvutites."
+        },
+        "marketing": {
+          "label": "Turundus",
+          "summary": "Brauseritega agendid töötavad sinu enda kontodel."
+        },
+        "communication": {
+          "label": "Suhtlus",
+          "summary": "Tiimivestlus, kus ka sinu agendid töötavad."
+        },
+        "support": {
+          "label": "Klienditugi",
+          "summary": "Vastused sinu enda dokumentidest, igal kanalil."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Uued kliendid ja tellimused",
+          "summary": "Jälgime iga hanget ja ostjat sinu turul; sinu müügiinimesed saavad kokkulepitud kohtumised."
+        },
+        "sales": {
+          "label": "Müügiosakond"
+        },
+        "crm": {
+          "label": "CRM ja kliendikanalid"
+        },
+        "development": {
+          "label": "Tarkvaraarendus"
+        },
+        "projectManagement": {
+          "label": "Projektijuhtimine"
+        },
+        "localAi": {
+          "label": "Oma tehisintellekti mudelid"
+        },
+        "marketing": {
+          "label": "Sotsiaalmeedia ja kampaaniad"
+        },
+        "browsers": {
+          "label": "Brauseritega agendid"
+        },
+        "communication": {
+          "label": "Tiimivestlus"
+        },
+        "agents": {
+          "label": "AI-agendid"
+        },
+        "support": {
+          "label": "Klienditugi"
+        },
+        "sharedDocuments": {
+          "label": "Jagatud dokumendid"
+        },
+        "teamFinance": {
+          "label": "Meeskonna rahandus"
+        },
+        "employees": {
+          "label": "Digitaalsed töötajad"
+        },
+        "industries": {
+          "label": "Tegevusalad",
+          "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
+        }
+      }
+    },
+    "pricing": "Hinnad",
+    "docs": "Dokumentatsioon",
+    "why": "Miks Nessie",
+    "download": "Allalaadimine"
+  },
+  "header": {
+    "search": "Otsi",
+    "menu": "Menüü",
+    "signIn": "Logi sisse",
+    "account": "Teie konto"
+  },
+  "language": {
+    "button": "Keel: {{language}}",
+    "search": "Otsi keeli",
+    "list": "Keeled",
+    "noMatch": "Ükski keel ei vasta sellele otsingule."
+  },
+  "cookie": {
+    "label": "Küpsiste nõusolek",
+    "text": "Käitame seda lehte vajalike küpsistega. Teie loal kasutame ka analüütilisi küpsiseid, et teada saada, millised lehed inimestele kasulikud on.",
+    "policy": "Küpsisepoliitika",
+    "essential": "<strong>Vajalikud</strong> Vajalikud sisselogimiseks ja turvalisuseks. Alati sees.",
+    "analytics": "<strong>Analüütika</strong> Aitab meil mõista, millised lehed on kasulikud.",
+    "save": "Salvesta valikud",
+    "preferences": "Eelistused",
+    "reject": "Keeldu mittevajalikest",
+    "accept": "Nõustu kõigega"
+  },
+  "footer": {
+    "product": {
+      "title": "Toode",
+      "employees": "AI-töötajad",
+      "teamwork": "Koostöö",
+      "people": "Teie inimesed",
+      "control": "Kontroll",
+      "pricing": "Hinnad",
+      "download": "Allalaadimine"
+    },
+    "solutions": {
+      "title": "Lahendused",
+      "sales": "Müügiosakond",
+      "crm": "CRM ja kliendikanalid",
+      "development": "Tarkvaraarendus",
+      "projectManagement": "Projektijuhtimine",
+      "localAi": "Oma tehisintellekti mudelid",
+      "marketing": "Sotsiaalmeedia ja kampaaniad",
+      "browsers": "Brauseritega agendid",
+      "communication": "Tiimivestlus",
+      "agents": "AI-agendid",
+      "support": "Klienditugi",
+      "sharedDocuments": "Jagatud dokumendid",
+      "teamFinance": "Meeskonna rahandus",
+      "employees": "Digitaalsed töötajad",
+      "industries": "Tegevusalad"
+    },
+    "documentation": {
+      "title": "Dokumentatsioon"
+    },
+    "why": {
+      "title": "Miks Nessie",
+      "eu": "Loodud ELis ja andmete asukoht",
+      "contact": "Kontakt"
+    },
+    "privacy": "Privaatsus",
+    "terms": "Tingimused",
+    "cookiePreferences": "Küpsiste eelistused",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Saidiagendi seadistus",
+      "title": "Saidiagendi tööriistakast",
+      "summary": "Kuidas digitaalne töötaja paigaldatakse: päritolu, skript, see, mida tohib teha, ja see, kes maksab tema AI-kasutuse eest."
+    },
+    "eu": {
+      "navLabel": "Loodud ELis ja andmete asukoht",
+      "title": "ELis loodud ja teie andmete asukoht",
+      "summary": "Kus Nessie on loodud, kus teie andmed asuvad ja mida kontrollite ettevõtte juurutuses."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Võtke meiega ühendust",
+      "summary": "Küsige meilt mida tahes Nessie kohta, alates esmasest tutvumisest kuni Nessie käitamiseni kogu ettevõttes."
+    },
+    "terms": {
+      "navLabel": "Tingimused",
+      "title": "Kasutustingimused",
+      "summary": "Tingimused, millega nõustute Nessie Cloudi kasutamisel."
+    },
+    "privacy": {
+      "navLabel": "Privaatsus",
+      "title": "Privaatsuspoliitika",
+      "summary": "Milliseid isikuandmeid Nessie töötleb ja miks ning mida saate meilt nendega seoses nõuda."
+    }
+  },
+  "legal": {
+    "translationNotice": "See leht on tõlge, mis on mõeldud selleks, et saaksite seda lugeda oma keeles. Kui see erineb ingliskeelsest versioonist, kehtib ingliskeelne versioon."
+  },
+  "notFound": {
+    "title": "Seda lehte siin ei ole.",
+    "lede": "Aadress on võib-olla muutunud või pole seda kunagi olnudki. Allpool on lehed, mis on olemas.",
+    "home": "Avaleht"
+  }
+}

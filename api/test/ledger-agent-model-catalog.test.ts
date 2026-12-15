@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   assertLedgerAgentModelSelection,
+  findLedgerModelInputTokenLimit,
   findLedgerModelOutputTokenCap,
   ledgerAgentModelCatalogRequestHeaders,
   LedgerAgentModelCatalogError,
@@ -105,7 +106,7 @@ test('lists on the Ledger API key alone when no signer is configured', async () 
   assert.deepEqual(models.map((option) => option.model), ['deepseek-v4-flash'])
 })
 
-test('lists only token-authorized chat-completions models from Ledger', async () => {
+test('lists only models whose agent endpoint the token grants', async () => {
   let requestedUrl: string | undefined
   let authorization: string | null | undefined
   let nessieContext: string | null | undefined
@@ -126,13 +127,26 @@ test('lists only token-authorized chat-completions models from Ledger', async ()
             display_name: 'GPT-5 mini',
             description: 'Fast chat model.',
             service: { id: 'openai', name: 'OpenAI' },
-            endpoints: ['chat/completions', 'embeddings'],
+            endpoints: ['chat/completions', 'responses', 'embeddings'],
+          },
+          {
+            // OpenAI agent turns are Responses calls; chat alone cannot carry them.
+            id: 'gpt-chat-only',
+            kind: 'service',
+            service: { id: 'openai', name: 'OpenAI' },
+            endpoints: ['chat/completions'],
           },
           {
             id: 'mistral-embed',
             kind: 'service',
             service: { id: 'mistral', name: 'Mistral' },
             endpoints: ['embeddings'],
+          },
+          {
+            id: 'claude-chat-only',
+            kind: 'service',
+            service: { id: 'anthropic', name: 'Anthropic' },
+            endpoints: ['chat/completions'],
           },
           {
             id: 'claude-sonnet',
@@ -168,6 +182,12 @@ test('lists only token-authorized chat-completions models from Ledger', async ()
   assert.equal(nessieContext, 'signed-nessie-context')
   assert.equal(uoaDelegation, 'signed-uoa-delegation')
   assert.deepEqual(models, [
+    {
+      displayName: 'claude-sonnet',
+      model: 'claude-sonnet',
+      provider: 'anthropic',
+      providerDisplayName: 'Anthropic',
+    },
     {
       displayName: 'mistral-large',
       model: 'mistral-large',
@@ -248,6 +268,20 @@ test('returns an advertised output ceiling only for the selected direct model', 
       config: catalogConfig, ledgerPublicUrl, model, provider: 'gemini',
       fetchImpl: async () => response({ data: [{ id: model, kind: 'service', service: { id: 'gemini', name: 'Gemini' }, max_output_tokens: model === 'malformed' ? '8192' : 2_147_483_648 }] }),
     }), undefined)
+  }
+})
+
+test('returns an advertised input limit only when it is a usable number', async () => {
+  const limitFor = (value: unknown, provider = 'gemini') => findLedgerModelInputTokenLimit({
+    config: catalogConfig, ledgerPublicUrl, model: 'gemini-3.5-flash', provider,
+    fetchImpl: async () => response({ data: [
+      { id: 'gemini-3.5-flash', kind: 'service', service: { id: 'gemini', name: 'Gemini' }, max_input_tokens: value },
+    ] }),
+  })
+  assert.equal(await limitFor(1_048_576), 1_048_576)
+  assert.equal(await limitFor(1_048_576, 'other'), undefined)
+  for (const value of [undefined, null, '1048576', 0, -1, 2.5, 2_147_483_648]) {
+    assert.equal(await limitFor(value), undefined, String(value))
   }
 })
 

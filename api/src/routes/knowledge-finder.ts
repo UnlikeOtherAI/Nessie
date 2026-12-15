@@ -1,3 +1,4 @@
+import { canViewerReachProject } from '../services/knowledge-document-policy.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
@@ -11,8 +12,7 @@ import {
   knowledgeExtractRetryJobKey,
   latestKnowledgeExtractJob,
   listNativeLatestPages,
-  mapPage,
-  pageInclude,
+  ProjectDocumentsUnavailableError,
   replaceKnowledgePageVersionChunks,
   type KnowledgePageRecord,
   ROOT_SHARED_SPACE_CAP,
@@ -20,7 +20,7 @@ import {
 import { enqueueQueueJob } from '@nessie/db'
 import {
   KNOWLEDGE_EMBED_TOPIC,
-  KNOWLEDGE_EXTRACT_TOPIC,
+  DOCUMENT_INDEX_TOPIC,
 } from '@nessie/schemas'
 
 import {
@@ -35,7 +35,6 @@ import { provisionVisibleAgentCoreDocuments } from '../services/agent-core-docum
 import {
   attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,
-  canViewerReachProject,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requireProjectId,
@@ -53,12 +52,12 @@ import {
  *
  * Contract: docs/plans/2026-09-16-documents-finder-ui/data-and-api.md §3, §5–7.
  *
- *   GET  /api/knowledge-base/root
- *   GET  /api/knowledge-base/latest
- *   GET  /api/knowledge-base/pages/:pageId/info
- *   GET  /api/knowledge-base/spaces/:spaceId/info
- *   POST /api/knowledge-base/pages/:pageId/reindex
- *   POST /api/knowledge-base/projects/:projectId/documents
+ *   GET  /api/v1/knowledge/root
+ *   GET  /api/v1/knowledge/latest
+ *   GET  /api/v1/knowledge/pages/:pageId/info
+ *   GET  /api/v1/knowledge/spaces/:spaceId/info
+ *   POST /api/v1/knowledge/pages/:pageId/reindex
+ *   POST /api/v1/knowledge/projects/:projectId/documents
  */
 
 // Path ids are guarded before they reach a uuid-typed query: a malformed id is
@@ -83,10 +82,9 @@ export const registerKnowledgeFinderRoutes = (
     buildDisclosureViewer,
     accessSpace,
     accessPageSpace,
-    filterReadablePages,
   } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/root', async (request, reply) => {
+  app.get('/api/v1/knowledge/root', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // The root is a person's view of their own documents: My Documents, their
@@ -105,16 +103,18 @@ export const registerKnowledgeFinderRoutes = (
     if (!decision) return reply
     const projectId = requireProjectId(actorContext, undefined, reply)
     if (!projectId) return reply
-    const viewer = await buildViewer(actorContext)
-    // Existing tenants may predate required files. Provision only incomplete
-    // visible agents, in bounded batches; one corrupt legacy agent is logged
-    // and omitted rather than making every person's Documents root fail.
-    const repairFailures = await provisionVisibleAgentCoreDocuments(
-      prisma,
-      provider,
-      fileService,
-      { actorContext, limit: ROOT_SHARED_SPACE_CAP },
-    )
+    // Existing tenants may predate required files. Run viewer setup, bounded
+    // core-doc provisioning, and accessible project resolution concurrently.
+    const [viewer, repairFailures, accessibleProjectIds] = await Promise.all([
+      buildViewer(actorContext),
+      provisionVisibleAgentCoreDocuments(
+        prisma,
+        provider,
+        fileService,
+        { actorContext, limit: ROOT_SHARED_SPACE_CAP },
+      ),
+      listAccessibleProjectIds(actorContext),
+    ])
     for (const failure of repairFailures) {
       request.log.warn({
         agentId: failure.agentId,
@@ -122,10 +122,10 @@ export const registerKnowledgeFinderRoutes = (
       }, 'Could not provision required agent documents while building the Finder root')
     }
     const { root, myDocumentsCreated } = await buildKnowledgeRoot(prisma, {
-      // The same reader GET /api/projects is scoped by, so a project an
+      // The same reader GET /api/v1/tasks/projects is scoped by, so a project an
       // organisation owner/admin reaches without a membership has a folder
       // here too — the two surfaces must agree.
-      accessibleProjectIds: await listAccessibleProjectIds(actorContext),
+      accessibleProjectIds,
       organizationId: actorContext.tenant.organizationId,
       projectId,
       userId: actorContext.actor.actorId,
@@ -147,7 +147,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeRootSchema.parse(root))
   })
 
-  app.get('/api/knowledge-base/latest', async (request, reply) => {
+  app.get('/api/v1/knowledge/latest', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeLatestQuerySchema, request.query, reply, 'query')
@@ -178,18 +178,19 @@ export const registerKnowledgeFinderRoutes = (
     // the shared one: space membership alone is not sufficient for a
     // private-derived version, and a virtual row names a page the viewer is
     // about to open.
-    const rows = await prisma.knowledgePage.findMany({
-      where: {
-        id: { in: result.data.map((row) => row.id) },
-        organizationId: actorContext.tenant.organizationId,
-      },
-      include: pageInclude,
+    const rows = await provider.listPageSummaries({
+      organizationId: actorContext.tenant.organizationId,
+      pageIds: result.data.map((row) => row.id),
+      disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
+      publishedProjection: false,
+      includeRowFacts: false,
     })
-    const readable = new Set(
-      (await filterReadablePages(viewer, rows.map(mapPage))).map((page) => page.id),
-    )
+    const readable = new Map(rows.map((page) => [page.id, page]))
     return createApiResponse(
-      result.data.filter((row) => readable.has(row.id)),
+      result.data.flatMap((row) => {
+        const page = readable.get(row.id)
+        return page ? [{ ...row, sharedByLink: page.sharedByLink === true }] : []
+      }),
       toKnowledgePaginationMeta(result.meta),
     )
   })
@@ -209,22 +210,20 @@ export const registerKnowledgeFinderRoutes = (
       'view',
     )
     if (!decision) return null
-    const page = await provider.getPage(actorContext.tenant.organizationId, params.pageId)
+    const [page, viewer] = await Promise.all([
+      provider.getPage(actorContext.tenant.organizationId, params.pageId),
+      buildViewer(actorContext),
+    ])
     if (!page) {
       sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return null
     }
-    const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return null
-    const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
-    if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-      return null
-    }
+    const space = await accessPageSpace(actorContext, page, viewer, 'read', reply)
+    if (!space) return null
     return { actorContext, page, space, viewer }
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/info', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/info', async (request, reply) => {
     const loaded = await loadPageForInfo(request, reply)
     if (!loaded) return reply
     const info = await getKnowledgePageInfo(prisma, {
@@ -241,7 +240,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeItemInfoSchema.parse(info))
   })
 
-  app.get('/api/knowledge-base/spaces/:spaceId/info', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId/info', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(SpaceParamsSchema, request.params, reply, 'params')
@@ -299,7 +298,7 @@ export const registerKnowledgeFinderRoutes = (
         attachmentId,
         origin,
       },
-      topic: KNOWLEDGE_EXTRACT_TOPIC,
+      topic: DOCUMENT_INDEX_TOPIC,
     })
   }
 
@@ -350,7 +349,7 @@ export const registerKnowledgeFinderRoutes = (
     })
   }
 
-  app.post('/api/knowledge-base/pages/:pageId/reindex', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/reindex', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(PageParamsSchema, request.params, reply, 'params')
@@ -434,7 +433,7 @@ export const registerKnowledgeFinderRoutes = (
     return reply.code(202).send(createApiResponse({ indexing: after }))
   })
 
-  app.post('/api/knowledge-base/projects/:projectId/documents', async (request, reply) => {
+  app.post('/api/v1/knowledge/projects/:projectId/documents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ProjectParamsSchema, request.params, reply, 'params')
@@ -462,11 +461,16 @@ export const registerKnowledgeFinderRoutes = (
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const { spaceId, created } = await ensureProjectDocumentsSpace(prisma, {
+    const ensured = await ensureProjectDocumentsSpace(prisma, {
       organizationId: actorContext.tenant.organizationId,
       projectId: params.projectId,
       actorId: actorContext.actor.actorId,
+    }).catch((error: unknown) => {
+      if (error instanceof ProjectDocumentsUnavailableError) return null
+      throw error
     })
+    if (!ensured) return sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+    const { spaceId, created } = ensured
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
     if (!space) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')

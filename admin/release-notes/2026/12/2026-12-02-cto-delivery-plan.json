@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "CTO development workflow plan",
+  "changes": ["Engineering documentation now describes how teams should hire a CTO and take assigned tickets through implementation, testing and approval. This planning change has no visible effect in the app."]
+}

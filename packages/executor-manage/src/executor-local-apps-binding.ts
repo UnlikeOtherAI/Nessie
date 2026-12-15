@@ -60,7 +60,7 @@ export const bindPinnedExecutorLocalApps = async (
   if (!candidate) return { kind: 'unavailable' }
   const bindings = await prisma.$transaction(async (tx) => {
     const bound = await bindExecutorCandidateBundleInTransaction(tx, {
-      actorUserId: input.actorUserId,
+      actorContext: input.actorContext, actorUserId: input.actorUserId,
       candidateHandle: candidate.handle,
       operationKeys: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS],
       runId: input.runId,

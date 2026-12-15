@@ -1,5 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { getConversationRoute } from '../../../../lib/conversation-navigation'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import {
   DETAILS_PARAM_SECTIONS,
@@ -22,8 +24,9 @@ export const useDetailsSection = (
   offered: readonly DetailsSectionId[],
 ): [DetailsSectionId, (next: DetailsSectionId) => void] => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [paramSection, selectParamSection] = useTabParam('section', DETAILS_PARAM_SECTIONS, 'general')
+  const threadId = getConversationRoute(location.pathname)?.threadId
   const onPeople = /\/info\/members\/?$/.test(location.pathname)
   const named: DetailsSectionId = onPeople ? 'people' : paramSection
   const section: DetailsSectionId = offered.includes(named) ? named : 'general'
@@ -32,7 +35,7 @@ export const useDetailsSection = (
     (next: DetailsSectionId) => {
       if (next === section) return
       if (next === 'people' || onPeople) {
-        void navigate(detailsPath(channelId, next, location.search), {
+        void navigate(detailsPath(channelId, next, location.search, threadId), {
           replace: true,
           state: location.state,
         })
@@ -40,7 +43,7 @@ export const useDetailsSection = (
       }
       selectParamSection(next)
     },
-    [channelId, location.search, location.state, navigate, onPeople, section, selectParamSection],
+    [channelId, location.search, location.state, navigate, onPeople, section, selectParamSection, threadId],
   )
 
   return [section, select]

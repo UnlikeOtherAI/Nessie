@@ -82,18 +82,56 @@ describe('coerceToolArgumentsToSchema', () => {
 })
 
 describe('nested declared objects', () => {
-  it('coerces "20" inside executor_standing_policy_prepare limits, and a limits object sent as a string', () => {
-    const out = coerceJsonEncodedToolArguments('executor_standing_policy_prepare', {
-      triggerId: 't',
-      executorIds: ['e'],
-      limits: { ticketUsd: '20', ticketHours: '4', dailyUsd: '60' },
-    })
-    assert.deepEqual(out.limits, { ticketUsd: 20, ticketHours: 4, dailyUsd: 60 })
-    const encoded = coerceJsonEncodedToolArguments('executor_standing_policy_prepare', {
-      triggerId: 't',
-      executorIds: ['e'],
-      limits: '{"ticketUsd":"20"}',
-    })
-    assert.deepEqual(encoded.limits, { ticketUsd: 20 })
+  it('coerces scalars inside declared nested objects, including JSON-encoded objects', () => {
+    const schema = { type: 'object', properties: {
+      options: { type: 'object', properties: { count: { type: 'number' } } },
+    } }
+    for (const options of [{ count: '20' }, '{"count":"20"}']) {
+      assert.deepEqual(coerceToolArgumentsToSchema(schema, { options }), { options: { count: 20 } })
+    }
+  })
+})
+
+describe('nullable and union schema parameters', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      cursor: { type: ['string', 'null'] },
+      label: { type: 'string' },
+      limit: { type: ['integer', 'null'] },
+      note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+      ambiguous: { anyOf: [{ enum: ['001', '002'] }, { type: 'integer' }] },
+      nested: { anyOf: [{ type: 'object', properties: { count: { type: 'integer' } } }, { type: 'null' }] },
+      rows: { oneOf: [{ type: 'array', items: { type: 'object' } }, { type: 'null' }] },
+    },
+  }
+
+  it('preserves valid string values "None" and "null" on nullable strings while coercing non-string nullables', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: 'None', label: 'None', limit: '2', note: 'null' }),
+      { cursor: 'None', label: 'None', limit: 2, note: 'null' },
+    )
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: null, limit: 'None', nested: 'null', rows: 'None' }),
+      { cursor: null, limit: null, nested: null, rows: null },
+    )
+  })
+
+  it('preserves ambiguous unions and recursively coerces unambiguous nullable nested objects and arrays', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, {
+        ambiguous: '001',
+        nested: '{"count":"4"}',
+        rows: ['{"id":1}'],
+      }),
+      { ambiguous: '001', nested: { count: 4 }, rows: [{ id: 1 }] },
+    )
+  })
+
+  it('does not convert stringified null in scalarsOnly mode', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { limit: 'None', nested: '{"count":"4"}' }, { scalarsOnly: true }),
+      { limit: 'None', nested: '{"count":"4"}' },
+    )
   })
 })

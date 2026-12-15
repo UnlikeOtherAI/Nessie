@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import type { KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { DocumentChangedStoredConfigSchema, DocumentChangedTriggerConfigSchema } from '@nessie/schemas'
 
@@ -206,6 +207,8 @@ export const resolveDocumentChangedTrigger = async (
     organizationId,
     agentId: input.agent.id,
     author: input.author,
+    // Both read inside the team the trigger's channel is in.
+    teamId: await resolveChannelOwningTeamId(prisma, { channelId: channel.id, organizationId }),
   })
 
   // Every named folder and page is read by both first; one either may not

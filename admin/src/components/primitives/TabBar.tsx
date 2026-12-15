@@ -1,5 +1,5 @@
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { ChannelPanelHost, useChannelPresentation, useCollapsedPickerPresentation } from './ChannelPanelHost'
+import { Icon } from './icons'
 import { haptic } from '../../lib/haptics'
 import {
   useCallback,
@@ -31,11 +31,14 @@ export type TabBarItem<T extends string> = {
   testId?: string
   /** Native tooltip, for a strip whose labels need a sentence of explanation. */
   title?: string
+  /** Keeps a destructive destination red in both the strip and its dropdown. */
+  tone?: 'danger' | 'primary'
   value: T
 }
 
 type TabBarProps<T extends string> = {
   ariaLabel: string
+  ariaDescribedBy?: string
   /**
    * What the strip does when its items no longer fit the width it is given.
    * `auto` (the default) swaps the whole strip for a dropdown showing the
@@ -46,6 +49,11 @@ type TabBarProps<T extends string> = {
   collapse?: 'auto' | 'never'
   /** Stretch items to fill the row. Off by default: the strip hugs its labels. */
   fullWidth?: boolean
+  /**
+   * Draw each item as its icon alone, for a choice whose pictures are familiar (a
+   * desktop and a phone). The label stays the item's accessible name and tooltip.
+   */
+  iconOnly?: boolean
   /**
    * Wires each item to its panel as `${idPrefix}-tab-${value}` /
    * `${idPrefix}-tabpanel-${value}`. Only meaningful for `role="tablist"`.
@@ -61,7 +69,8 @@ type TabBarProps<T extends string> = {
    * screen reader announces differs.
    */
   role?: 'tablist' | 'radiogroup'
-  size?: 'sm' | 'md'
+  /** `xs` keeps an explicitly compact visual height on touch screens as well. */
+  size?: 'xs' | 'sm' | 'md'
   /** Use a 44px target where a compact strip controls a scrollable work surface. */
   touchTarget?: boolean
   value: T
@@ -82,13 +91,27 @@ type Pill = { animate: boolean; left: number; width: number }
  * only measuring can tell those apart. See `docs/standards/design-system.md`
  * → "One selection strip, everywhere".
  */
-export const TabBar = <T extends string>({
+export const TabBar = <T extends string>(props: TabBarProps<T>) => {
+  const channel = useChannelPresentation()
+  const strip = <TabBarContents {...props} />
+  if (!channel) return strip
+  const actions = props.items.map(item => ({
+    id: item.value, role: 'choice' as const, label: item.count === undefined ? item.label : item.label + ' (' + item.count + ')',
+    selected: item.value === props.value, disabled: item.disabled, activate: () => props.onChange(item.value),
+  }))
+  return <ChannelPanelHost layout="picker" id={props.idPrefix ?? 'section-picker'} label={props.ariaLabel} actions={actions}
+    className="min-w-0 max-w-full">{strip}</ChannelPanelHost>
+}
+
+const TabBarContents = <T extends string>({
+  ariaDescribedBy,
   ariaLabel,
   collapse = 'auto',
   fullWidth = false,
+  iconOnly = false,
   idPrefix,
   items,
-  menuLayer = 'popover',
+  menuLayer,
   onChange,
   role = 'tablist',
   size = 'md',
@@ -104,6 +127,8 @@ export const TabBar = <T extends string>({
   const [collapsed, setCollapsed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
+  const inChannel = Boolean(useChannelPresentation())
+  const CollapsedPicker = useCollapsedPickerPresentation()
 
   // The width the strip needs with every label laid out, carried across a
   // collapse: once the dropdown has replaced the strip there is nothing left
@@ -242,71 +267,102 @@ export const TabBar = <T extends string>({
 
   return (
     <div
-      className={`tabbar-shell${fullWidth ? ' tabbar-shell-full' : ''}`}
+      className={`tabbar-shell tabbar-shell-segmented${fullWidth ? ' tabbar-shell-full' : ''}`}
       ref={shellRef}
     >
       {collapsed ? (
-        <>
-          <button
-            aria-controls={menuOpen ? menuId : undefined}
-            aria-expanded={menuOpen}
-            aria-haspopup="listbox"
-            aria-label={ariaLabel}
-            className={`tabbar-trigger tabbar-trigger-${size}${touchTarget ? ' tabbar-trigger-touch' : ''}`}
-            onClick={() => setMenuOpen((open) => !open)}
-            ref={triggerRef}
-            type="button"
-          >
-            <span className="tabbar-trigger-label">
-              {selected?.icon}
-              {selected?.label ?? ''}
-              {selected?.count === undefined ? null : (
-                <span className="tabbar-count">({selected.count})</span>
-              )}
-            </span>
-            <FontAwesomeIcon className="tabbar-trigger-chevron" icon={faChevronDown} />
-          </button>
-          <Popover
-            anchorRef={triggerRef}
-            className="tabbar-menu"
-            id={menuId}
-            label={ariaLabel}
-            layer={menuLayer}
-            onClose={() => setMenuOpen(false)}
-            onKeyDown={onMenuKeyDown}
-            open={menuOpen}
-            placement="bottom-start"
-            role="listbox"
-          >
-            {items.map((item) => (
-              <button
-                aria-selected={item.value === value}
-                className="tabbar-option"
-                data-testid={item.testId}
-                disabled={item.disabled}
-                key={item.value}
-                onClick={() => pick(item)}
-                ref={(node) => {
-                  if (node) optionRefs.current.set(item.value, node)
-                  else optionRefs.current.delete(item.value)
-                }}
-                role="option"
-                title={item.title}
-                type="button"
-              >
-                {item.icon}
-                <span className="tabbar-option-label">{item.label}</span>
-                {item.count === undefined ? null : (
-                  <span className="tabbar-count">({item.count})</span>
+        (() => {
+          const triggerButton = (
+            <button
+              aria-controls={menuOpen ? menuId : undefined}
+              aria-describedby={ariaDescribedBy}
+              aria-expanded={menuOpen}
+              aria-haspopup="listbox"
+              aria-label={ariaLabel}
+              className={`tabbar-trigger tabbar-trigger-${size} tabbar-trigger-segmented${touchTarget ? ' tabbar-trigger-touch' : ''}`}
+              data-tone={selected?.tone}
+              onClick={() => setMenuOpen((open) => !open)}
+              ref={triggerRef}
+              type="button"
+            >
+              <span className="tabbar-trigger-label">
+                {selected?.icon}
+                {selected?.label ?? ''}
+                {selected?.count === undefined ? null : (
+                  <span className="tabbar-count">({selected.count})</span>
                 )}
-              </button>
-            ))}
-          </Popover>
-        </>
+              </span>
+              <Icon className="tabbar-trigger-chevron" name="chevronDown" size="sm" />
+            </button>
+          )
+          if (!inChannel && CollapsedPicker) {
+            return (
+              <CollapsedPicker
+                actions={items.map((item) => ({
+                  id: item.value,
+                  role: 'choice',
+                  label: item.count === undefined ? item.label : `${item.label} (${item.count})`,
+                  selected: item.value === value,
+                  disabled: item.disabled,
+                  activate: () => onChange(item.value),
+                }))}
+                className="min-w-0 max-w-full"
+                id={idPrefix ?? 'section-picker'}
+                label={ariaLabel}
+                layout="picker"
+              >
+                {triggerButton}
+              </CollapsedPicker>
+            )
+          }
+          return (
+            <>
+              {triggerButton}
+              <Popover
+                anchorRef={triggerRef}
+                className="tabbar-menu"
+                id={menuId}
+                label={ariaLabel}
+                layer={menuLayer}
+                onClose={() => setMenuOpen(false)}
+                onKeyDown={onMenuKeyDown}
+                open={menuOpen}
+                placement="bottom-start"
+                role="listbox"
+              >
+                {items.map((item) => (
+                  <button
+                    aria-selected={item.value === value}
+                    className="tabbar-option"
+                    data-testid={item.testId}
+                    data-tone={item.tone}
+                    disabled={item.disabled}
+                    key={item.value}
+                    onClick={() => pick(item)}
+                    ref={(node) => {
+                      if (node) optionRefs.current.set(item.value, node)
+                      else optionRefs.current.delete(item.value)
+                    }}
+                    role="option"
+                    title={item.title}
+                    type="button"
+                  >
+                    {item.icon}
+                    <span className="tabbar-option-label">{item.label}</span>
+                    {item.count === undefined ? null : (
+                      <span className="tabbar-count">({item.count})</span>
+                    )}
+                  </button>
+                ))}
+              </Popover>
+            </>
+          )
+        })()
       ) : (
         <div
+          aria-describedby={ariaDescribedBy}
           aria-label={ariaLabel}
-          className={`tabbar tabbar-${size}${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
+          className={`tabbar tabbar-${size} tabbar-segmented${fullWidth ? ' tabbar-full' : ''}${touchTarget ? ' tabbar-touch' : ''}`}
           onKeyDown={onKeyDown}
           ref={trackRef}
           role={role}
@@ -315,6 +371,7 @@ export const TabBar = <T extends string>({
             <span
               aria-hidden="true"
               className="tabbar-indicator"
+              data-tone={selected?.tone}
               data-animate={pill.animate ? 'true' : 'false'}
               style={{ transform: `translateX(${pill.left}px)`, width: `${pill.width}px` }}
             />
@@ -323,7 +380,7 @@ export const TabBar = <T extends string>({
             const isSelected = item.value === value
             return (
               <button
-                aria-label={item.compactLabel ? item.label : undefined}
+                aria-label={item.compactLabel || iconOnly ? item.label : undefined}
                 aria-checked={isTabs ? undefined : isSelected}
                 aria-controls={
                   isTabs && idPrefix ? `${idPrefix}-tabpanel-${item.value}` : undefined
@@ -331,6 +388,7 @@ export const TabBar = <T extends string>({
                 aria-selected={isTabs ? isSelected : undefined}
                 className="tabbar-item"
                 data-testid={item.testId}
+                data-tone={item.tone}
                 disabled={item.disabled}
                 id={isTabs && idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
                 key={item.value}
@@ -346,11 +404,11 @@ export const TabBar = <T extends string>({
                 }}
                 role={isTabs ? 'tab' : 'radio'}
                 tabIndex={isSelected ? 0 : -1}
-                title={item.title}
+                title={item.title ?? (iconOnly ? item.label : undefined)}
                 type="button"
               >
                 {item.icon}
-                {item.compactLabel ? (
+                {iconOnly && item.icon ? null : item.compactLabel ? (
                   <>
                     <span aria-hidden="true" className="tabbar-label-full">{item.label}</span>
                     <span aria-hidden="true" className="tabbar-label-compact">{item.compactLabel}</span>

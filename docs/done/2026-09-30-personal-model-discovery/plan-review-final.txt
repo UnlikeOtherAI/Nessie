@@ -1,0 +1,12 @@
+APPROVE
+
+All six blocking gaps from the initial review are resolved in the appended dispositions:
+
+- **SafeFetch**: `@nessie/runtime` owns the normalizer; all metadata requests including the existing Kimi raw `fetch` go through `safeFetch` with credentials, zero redirects, timeout, bounded body.
+- **Failure classification**: Kimi protocol codes thread through `ProviderHttpError`; the worker forwards structured details; message-prose status extraction is deleted.
+- **Model-scoped restrictions**: surfaced in the failed run and per-model metadata as "blocked with reason"; link stays active; only auth failures require relinking.
+- **Unconfirmed Kimi IDs**: selectable as unverified with a conservative 262144-token snapshot; empty listing stays empty; transport/format failure refuses new selections and returns an explicit discovery error — the validator-under-uncertainty question is now answered.
+- **Pinning**: `Run.modelContextWindowTokens` pinned with the subscription epoch at admission; delegation/history lanes inherit on the same subscription lane; unpinned legacy runs use conservative defaults.
+- **Housekeeping**: Codex stays documented-unverified; additive migration only; same-turn doc/standard/fixture updates; verification extended to uncertainty, restriction scope, and picker selection.
+
+No remaining blocking gaps.

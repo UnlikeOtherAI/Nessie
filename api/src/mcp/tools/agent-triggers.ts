@@ -1,0 +1,94 @@
+import {
+  AgentTriggerListQuerySchema, AgentTriggerRecordSchema,
+  CreateAgentTriggerBodySchema as BaseCreateBodySchema,
+  TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
+} from '@nessie/schemas'
+import { listAgentTriggers } from '@nessie/team-admin'
+import { z } from 'zod'
+
+import { UpdateAgentTriggerBodySchema } from '../../contracts/triggers.js'
+import {
+  admitAgentTriggerChange, admitAgentTriggerCreate, admitAgentTriggerRead, createAgentTriggerAsPerson,
+  deleteAgentTriggerAsPerson, updateAgentTriggerAsPerson,
+} from '../../services/agent-trigger-writes.js'
+import type { McpToolDefinition } from '../tool-context.js'
+import { agentId, withAgents } from './agents.js'
+
+const triggerId = z.string().uuid().describe('A trigger id from nessie_agent_triggers_list.')
+
+const CreateBodySchema = BaseCreateBodySchema.strict()
+const UpdateBodySchema = UpdateAgentTriggerBodySchema.omit({ webhookSigningSecret: true }).strict()
+
+const TriggerResultSchema = AgentTriggerRecordSchema.extend({ page: z.string() })
+const triggerResult = <T extends z.infer<typeof AgentTriggerRecordSchema>>(trigger: T) => ({
+  ...trigger, page: `/admin/automations/triggers/${trigger.id}`,
+})
+
+const TriggerActionSchema = z.enum(['create', 'update', 'delete'])
+
+const CONFIG_HELP = '`config` is the trigger type\'s own settings, the object the Triggers tab saves; read an existing '
+  + 'trigger with nessie_agent_triggers_list for its shape. A refused field is named in details.refusals.'
+
+export const agentTriggerTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_agent_triggers_list', title: 'List an agent\'s triggers', effect: 'read',
+    description: 'List the agent’s team-wide triggers and your own private triggers, with scope, settings and timing. '
+      + 'Set live to leave out finished one-off schedules. Use the page path to open the trigger in Nessie.',
+    inputSchema: { agentId, live: z.boolean().optional() },
+    outputSchema: { agentId, triggers: z.array(TriggerResultSchema) },
+    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
+      const id = agentId.parse(input.agentId)
+      const holder = await admitAgentTriggerRead(runtime.triggers, actor, id)
+      const query = AgentTriggerListQuerySchema.parse(input.live === true ? { state: 'live' } : {})
+      const records = await listAgentTriggers(context.prisma, id, holder, query)
+      return { agentId: id, triggers: records.map(triggerResult) }
+    }),
+  },
+  {
+    name: 'nessie_agent_trigger_write', title: 'Create, update or delete an agent trigger', effect: 'write',
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    description: 'Create (`action`: create with `agentId` and trigger fields), update (`action`: update with '
+      + '`triggerId` and changed fields), or delete (`action`: delete with `triggerId`, uses the delete runner; '
+      + 'a trigger that has fired is refused — turn it off with update instead). ' + CONFIG_HELP,
+    inputSchema: {
+      action: TriggerActionSchema,
+      agentId: agentId.optional(),
+      triggerId: triggerId.optional(),
+      ...Object.fromEntries(Object.entries(UpdateBodySchema.shape).map(([k, v]) => [k, v.optional()])),
+      type: BaseCreateBodySchema.shape.type.optional(),
+      visibility: BaseCreateBodySchema.shape.visibility.optional().describe(TRIGGER_CREATE_VISIBILITY_DESCRIPTION),
+    },
+    run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
+      const { action: rawAction, agentId: rawAgentId, triggerId: rawTriggerId, ...body } = input
+      const action = TriggerActionSchema.parse(rawAction)
+      if (action === 'create') {
+        const id = agentId.parse(rawAgentId)
+        const holder = await admitAgentTriggerCreate(runtime.triggers, actor, id)
+        const parsed = CreateBodySchema.safeParse(body)
+        if (!parsed.success) {
+          return {
+            code: 'VALIDATION_ERROR', error: 'The trigger is not valid.',
+            details: parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+          }
+        }
+        const trigger = await createAgentTriggerAsPerson(runtime.triggers, actor, id, holder, parsed.data)
+        return { created: true, trigger: triggerResult(trigger) }
+      }
+      if (action === 'update') {
+        const admitted = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(rawTriggerId))
+        const parsed = UpdateBodySchema.safeParse(body)
+        if (!parsed.success) {
+          return {
+            code: 'VALIDATION_ERROR', error: 'The change is not valid.',
+            details: parsed.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+          }
+        }
+        const updated = await updateAgentTriggerAsPerson(runtime.triggers, actor, admitted, parsed.data, 'paired_mcp')
+        return { updated: true, trigger: triggerResult(updated) }
+      }
+      const { scope } = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(rawTriggerId))
+      await deleteAgentTriggerAsPerson(runtime.triggers, actor, scope)
+      return { deleted: true, triggerId: scope.triggerId }
+    }),
+  },
+]

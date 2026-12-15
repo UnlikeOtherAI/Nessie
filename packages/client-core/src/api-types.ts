@@ -1,5 +1,7 @@
+import type { z } from 'zod'
 import type {
   AgentRecord,
+  AgentMessageNotice,
   ChannelRecord,
   MailboxConnectionDiagnosis,
   MailboxConnectionRecord,
@@ -8,6 +10,7 @@ import type {
   MailboxLegFailure,
   MailboxTransportSecurity,
   MeResponse,
+  UserRecordSchema,
 } from '@nessie/schemas'
 
 export type {
@@ -28,6 +31,12 @@ export type AuthProviderDescriptor = {
   providerId: string
   type: string
   url?: string
+  /**
+   * The registered redirect a browser asks for so that a team's sign-in
+   * finishes on the team's own address, and the domain the pending sign-in is
+   * kept on for that round trip. Absent when the deployment has no team addresses.
+   */
+  teamSignIn?: { redirectUri: string; cookieDomain: string }
 }
 
 export type BootstrapModeResponse = {
@@ -36,32 +45,16 @@ export type BootstrapModeResponse = {
 }
 
 export type ProjectMemberRecord = {
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   role: string
   userId: string
 }
 
-export type TeamRecord = {
-  callProvider: 'google_meet' | 'jitsi' | 'microsoft_teams'
-  callProviderAvailability: Record<'google_meet' | 'jitsi' | 'microsoft_teams', boolean>
-  createdAt: string
-  /** UOA holds this team's name, so it cannot be renamed in Nessie. */
-  externallyManaged?: boolean
-  id: string
-  memberCount: number
-  name: string
-  projectId: string
-  projectIds?: string[]
-  /**
-   * Whether the signed-in person is a member of this team — the placement
-   * `POST /api/projects` requires of anybody but an organisation owner or admin.
-   */
-  viewerIsMember?: boolean
-}
+export type { TeamDirectoryRecord as TeamRecord } from '@nessie/schemas'
 
 export type CallParticipantRecord = {
-  displayName: string
+  displayName: string | null
   joinedAt: string
   leftAt: string | null
   userId: string
@@ -73,7 +66,7 @@ export type CallRecord = {
   endedAt: string | null
   id: string
   invites: Array<{
-    displayName: string
+    displayName: string | null
     respondedAt: string | null
     state: 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled'
     userId: string
@@ -85,26 +78,15 @@ export type CallRecord = {
   ringExpiresAt: string | null
   roomId: string | null
   startedAt: string
-  startedByDisplayName: string
+  startedByDisplayName: string | null
   startedById: string
   status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
 }
 
-export type UserRecord = {
-  channelIds: string[]
-  createdAt: string
-  displayName: string
-  email: string
-  id: string
-  role: string
-  // ISO timestamp when this org membership was deactivated, or null/absent when
-  // the member is active.
-  deactivatedAt?: string | null
-  activeStatus?: UserActiveStatus | null
-  avatarUrl?: string | null
-  avatarAttachmentId?: string | null
-  updatedAt: string
-}
+// Preserve the client's plain-string reference API while deriving every
+// profile field and optional reference from the validated directory contract.
+export type UserRecord = Omit<z.infer<typeof UserRecordSchema>, 'id' | 'channelIds'>
+  & { id: string; channelIds: string[] }
 
 export type UserActiveStatus = {
   activeNow: boolean
@@ -132,6 +114,8 @@ export type PresenceEntry = {
   statusId: string | null
   statusEmoji: string | null
   statusLabel: string | null
+  /** When `state` began (ISO): "Online since 9:12". Null when the server has not recorded it. */
+  since: string | null
 }
 
 export type PresenceListResponse = {
@@ -196,12 +180,13 @@ export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 // the real sender's name + avatar. Absent for assistant/system messages.
 export type MessageAuthor = {
   id: string
-  displayName: string
+  displayName: string | null
   avatarUrl?: string | null
   avatarAttachmentId?: string | null
 }
 
 export type ThreadMessageRecord = {
+  chatSurface?: import('@nessie/schemas').ChatSurface
   isAnnouncement?: boolean
   requiresConfirmation?: boolean
   agentId?: string | null
@@ -228,6 +213,7 @@ export type ThreadMessageRecord = {
   // are materialized on roots for collapsed-bar rendering.
   rootMessageId?: string | null
   replyCount?: number
+  unreadReplyCount?: number
   lastReplyAt?: string | null
   replyParticipantIds?: string[]
   metadata?: Record<string, unknown>
@@ -244,6 +230,7 @@ export type MessageSearchResult = {
   channelId: string
   channelLabel: string
   snippet: string
+  notice?: AgentMessageNotice
   createdAt: string
   authorName: string
   agentId?: string | null
@@ -355,27 +342,29 @@ export type SessionState =
     }
 
 /** Cloud browsers (Browserbase). The API key never appears in a response. */
-export type CloudBrowserScope = 'organization' | 'team' | 'user'
+export type CloudBrowserScope = 'platform' | 'organization' | 'team' | 'user'
 
 export type CloudBrowserConnectionRecord = {
   id: string
   scope: CloudBrowserScope
   teamId: string | null
-  /** Null unless the connection predates the project id being dropped. */
+  /** Explicit provider project binding; legacy connections may lack one. */
   projectId: string | null
   status: 'active' | 'needs_attention' | 'disabled'
   healthReason: string | null
   healthDetail: string | null
   createdAt: string
   liveSessions: number
-  usedMinutes: number
+  pendingBillingSessions: number
+  reconciliationSessions: number
   isMine: boolean
 }
 
 export type CloudBrowserSessionSummary = {
   id: string
-  agentId: string
-  agentName: string
+  /** Null for a person's direct session, opened from their conversation with themselves. */
+  agentId: string | null
+  agentName: string | null
   /** Null for a session a person resumed from the conversation. */
   runId: string | null
   status: 'allocating' | 'active' | 'releasing' | 'released' | 'failed' | 'unknown'
@@ -385,6 +374,8 @@ export type CloudBrowserSessionSummary = {
 }
 
 export type CloudBrowserSessionDetail = CloudBrowserSessionSummary & {
+  /** Which kind of session the live browser is on; a team one asks before a sign-in. */
+  sessionKind: 'team' | 'personal' | 'private'
   viewerMode: 'controller' | 'observer'
   controlLeaseActive: boolean
   /** Only the agent owner's exact private home can relay human input. */
@@ -399,7 +390,6 @@ export type CloudBrowserSessionDetail = CloudBrowserSessionSummary & {
   /** Always null: live frames are mediated by Nessie's screenshot endpoint. */
   liveViewUrl: null
   /** Owner-only one-time private access, while the task grant remains active. */
-  privateAccess: { grantId: string; expiresAt: string } | null
   tabs: Array<{ id: string; title: string; url: string }>
 }
 
@@ -413,11 +403,13 @@ export type AgentBrowserLoginRecord = {
 
 export type AgentBrowserRecord = {
   id: string
+  /** `team` is the team's team session, shared by every agent of the team. */
+  kind: 'team' | 'personal'
   connectionScope: CloudBrowserScope
   createdAt: string
   lastUsedAt: string | null
   inUse: boolean
-  loginStatus: 'unsigned' | 'personal' | 'legacy_team_human'
+  loginStatus: 'unsigned' | 'personal' | 'team' | 'legacy_team_human'
   logins: AgentBrowserLoginRecord[]
 }
 
@@ -434,13 +426,25 @@ export type AgentBrowserTabRecord = {
 export type AgentBrowserTabsResponse = {
   hasBrowser: boolean
   quarantined: boolean
+  /** The agent's own tabs in the session — never another agent's. */
   tabs: AgentBrowserTabRecord[]
+  /** Where a browser with no tabs to restore opens; see the contract. */
+  startPage: string
+}
+
+/** Which session a person's direct browser opens on. */
+export type DirectBrowserSession = 'personal' | 'team' | 'private'
+
+/** The resting face of a person's direct browser; `tabs` are their own. */
+export type DirectBrowserResponse = AgentBrowserTabsResponse & {
+  /** Their personal session, or the team session as an owner, admin or signer. */
+  canReset: boolean
 }
 
 export type MyBrowserLoginRecord = {
   id: string
-  agentId: string
-  agentName: string
+  /** Which of the person's browsers holds it: their personal session or the team's. */
+  session: 'personal' | 'team'
   serviceHint: string
   createdAt: string
 }

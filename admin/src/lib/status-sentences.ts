@@ -127,6 +127,29 @@ const TRIGGER: Record<AgentTriggerStatus, StatusSentence> = {
 export const triggerStatusSentence = (status: AgentTriggerStatus | string): StatusSentence =>
   known(TRIGGER, status, 'trigger')
 
+const TRIGGER_DONE: StatusSentence = {
+  label: 'Done',
+  sentence: 'Done: it was set to run once and that time has passed. Give it a new time to run it again.',
+  tone: 'muted',
+}
+
+/**
+ * A trigger's state as a surface shows it. A done one-off schedule outranks
+ * its stored status, which stays On or Turned off after its one run — the
+ * server says which triggers are done (`AgentTriggerRecord.done`), so no
+ * surface works it out from a status and a missing next run.
+ */
+export const triggerStateSentence = (
+  trigger: { done?: boolean; status: AgentTriggerStatus | string },
+): StatusSentence =>
+  trigger.done
+    ? {
+        ...TRIGGER_DONE,
+        label: translated('trigger.done.label', TRIGGER_DONE.label),
+        sentence: translated('trigger.done.sentence', TRIGGER_DONE.sentence),
+      }
+    : triggerStatusSentence(trigger.status)
+
 // The API also answers `skipped_overlap` (a fire recorded while the previous
 // run was still going), which the shared client type does not list yet.
 const DELIVERY: Record<AgentTriggerDeliveryRecord['status'] | 'skipped_overlap', StatusSentence> = {
@@ -177,7 +200,7 @@ const DELIVERY_SOURCE: Record<string, string> = {
 }
 
 export const deliverySourceWords = (source: string | undefined): string => {
-  if (!source) return translated('deliverySource.manual', DELIVERY_SOURCE.manual ?? 'Run now')
+  if (!source || source === 'explicit_human_start') return translated('deliverySource.manual', DELIVERY_SOURCE.manual ?? 'Run now')
   return Object.prototype.hasOwnProperty.call(DELIVERY_SOURCE, source)
     ? translated(`deliverySource.${source}`, DELIVERY_SOURCE[source] ?? source)
     : source.replaceAll('_', ' ')
@@ -231,7 +254,7 @@ const COMPUTER: Record<ExecutorStatus, StatusSentence> = {
   },
   pending_pairing: {
     label: 'Not finished',
-    sentence: 'Not finished: confirm the pairing on the computer.',
+    sentence: 'Not finished: keep Nessie Computer open on it until it connects.',
     tone: 'warning',
   },
   revoked: {
@@ -288,6 +311,7 @@ const SESSION_REASON: Record<string, string> = {
   policy_ended: 'its standing access ended',
   policy_suspended: 'its standing access was suspended',
   ticket_left_flow: 'its ticket reached an end column',
+  goal_completed: 'its explicit goal was completed',
   trigger_changed: 'its trigger was changed or turned off',
   work_limit: 'it reached one of its work limits',
 }
@@ -311,6 +335,7 @@ const AVAILABILITY_REASON: Record<string, string> = {
   descriptor_unreviewed: 'its owner has not approved this on the computer yet',
   executor_not_discoverable: 'no computer is shared with this agent here',
   executor_offline: 'the computers it could use are offline',
+  owner_paused: 'its owner paused the computer it would use',
   local_policy_denied: 'the computer’s own settings do not allow it',
   logical_tool_ungranted: 'the agent has not been given this tool',
   operation_ungranted: 'the agent may not do this on any computer',

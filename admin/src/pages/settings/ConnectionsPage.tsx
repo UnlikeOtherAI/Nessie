@@ -1,14 +1,14 @@
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { useClientPagination } from '../../facades/pagination/useClientPagination'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
-import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
-import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
@@ -18,18 +18,52 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
 import { useAccounts } from '../../facades/accounts/hooks'
-import { useStartCommsConnection } from '../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../facades/connections/authorization'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   CONNECTION_TABS,
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
-} from './connections/connection-tabs'
-import { LocalOllamaSection } from './connections/LocalOllamaSection'
-import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
-import { ProjectToolConnections } from './connections/ProjectToolConnections'
+} from '../../facades/connections/connection-tabs'
 import { useConnectionLanding } from './connections/useConnectionLanding'
+
+const GmailTransferRequests = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/GmailTransferRequests')
+    .then((module) => module.GmailTransferRequests),
+)
+const CalendarSharingPanel = lazyDoorway(
+  () => import('../../components/features/calendar-sharing/CalendarSharingPanel')
+    .then((module) => module.CalendarSharingPanel),
+)
+const CloudBrowserPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/CloudBrowserPanel')
+    .then((module) => module.CloudBrowserPanel),
+)
+const KelpiePanel = lazyDoorway(
+  () => import('../../components/features/kelpie/KelpiePanel')
+    .then((module) => module.KelpiePanel),
+)
+const MyBrowserLoginsPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/MyBrowserLoginsPanel')
+    .then((module) => module.MyBrowserLoginsPanel),
+)
+const LocalOllamaSection = lazyDoorway(
+  () => import('../../components/features/local-inference/LocalOllamaSection')
+    .then((module) => module.LocalOllamaSection),
+)
+const ModelSubscriptionSection = lazyDoorway(
+  () => import('./connections/ModelSubscriptionSection')
+    .then((module) => module.ModelSubscriptionSection),
+)
+const PersonalChatgptSection = lazyDoorway(
+  () => import('../../components/features/local-inference/PersonalChatgptSection')
+    .then((module) => module.PersonalChatgptSection),
+)
+const ProjectToolConnections = lazyDoorway(
+  () => import('./connections/ProjectToolConnections')
+    .then((module) => module.ProjectToolConnections),
+)
 
 const accountsListStore = createListPageStore()
 
@@ -54,7 +88,7 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
 
 /**
  * Connected accounts — every login a person holds at another service, in one
- * list with one status vocabulary (`GET /api/accounts?scope=me`), grouped into
+ * list with one status vocabulary (`GET /api/v1/identity/accounts?scope=me`), grouped into
  * tabs by what an account is for (`connections/connection-tabs.ts`). Each row
  * opens the account's own page, where its controls, Agents with access, Check
  * access and Used in live; each tab keeps its own ways to connect one.
@@ -67,13 +101,12 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  * yourself from the catalogue.
  */
 const ConnectedAccounts = () => {
-  const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('settingsConnections')
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [tab, setTab] = useTabParam('tab', CONNECTION_TABS, DEFAULT_CONNECTION_TAB)
   const { notice, showNotice } = useConnectionLanding(tab, setTab)
 
@@ -85,25 +118,13 @@ const ConnectedAccounts = () => {
 
   const connectSlack = async () => {
     try {
-      const result = await start.mutateAsync('slack')
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ provider: 'slack' })
     } catch {
       showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }
   }
 
-  const [initialState] = useState(accountsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
-  const [requestedPage, setRequestedPage] = useState(initialState.page)
-  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
-  const page = Math.min(requestedPage, totalPages - 1)
-  const pageRows = rows.slice(page * pageSize, page * pageSize + pageSize)
-  const rangeStart = rows.length === 0 ? 0 : page * pageSize + 1
-  const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
-
-  useEffect(() => {
-    accountsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+  const pagination = useClientPagination(rows, 'connections', accountsListStore)
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.
@@ -134,18 +155,12 @@ const ConnectedAccounts = () => {
               />
             ),
           },
-          {
-            id: 'connect-google-workspace',
-            label: t('googlePage.manage'),
-            onSelect: () => void navigate(settingsPath('/settings/google')),
-            priority: 90,
-          },
         ]
       : []
 
   const list = (label: string, empty: string) => (
     <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
-      {() => <AccountsList accounts={pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
+      {() => <AccountsList accounts={pagination.pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
     </QueryState>
   )
 
@@ -155,17 +170,14 @@ const ConnectedAccounts = () => {
       eyebrow={settingsT('security.yourSettings')}
       footer={rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
         <PaginationFooter
-          canNext={page < totalPages - 1}
-          canPrevious={page > 0}
-          label={t('page.rangeLabel', { start: rangeStart, end: rangeEnd, total: rows.length })}
-          onPageChange={setRequestedPage}
-          onPageSizeChange={(next) => {
-            setPageSize(next)
-            setRequestedPage(0)
-          }}
-          page={page}
-          pageCount={totalPages}
-          pageSize={pageSize}
+          canNext={pagination.canNext}
+          canPrevious={pagination.canPrevious}
+          label={t('page.rangeLabel', { start: pagination.rangeStart, end: pagination.rangeEnd, total: pagination.total })}
+          onPageChange={pagination.setPage}
+          onPageSizeChange={pagination.setPageSize}
+          page={pagination.page}
+          pageCount={pagination.pageCount}
+          pageSize={pagination.pageSize}
         />
       ) : null}
       subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`page.${TAB_COPY[tab].description}`)}</p>}
@@ -175,7 +187,7 @@ const ConnectedAccounts = () => {
           items={CONNECTION_TABS.map((value) => ({ label: t(`page.${TAB_COPY[value].label}`), value }))}
           onChange={(next) => {
             setTab(next)
-            setRequestedPage(0)
+            pagination.resetPage()
           }}
           value={tab}
         />
@@ -189,10 +201,12 @@ const ConnectedAccounts = () => {
 
         {tab === 'mail' ? (
           <>
+            <GmailTransferRequests />
             {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               <Link className="text-[color:var(--lnk)] hover:underline" to={settingsPath('/settings/google')}>{t('googlePage.manage')}</Link>
             </p>
+            <CalendarSharingPanel />
           </>
         ) : null}
 
@@ -208,9 +222,10 @@ const ConnectedAccounts = () => {
             the key, the home page and Disconnect live. */}
         {tab === 'browsers' ? (
           <>
+            <KelpiePanel />
             {accounts.isLoading || accounts.isError || rows.length > 0
               ? list(t('page.browserAccountLabel'), '')
-              : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
+              : <CloudBrowserPanel levels={[{ scope: 'user', teamId: me?.context.teamId ?? null }]} />}
             <MyBrowserLoginsPanel />
           </>
         ) : null}
@@ -218,6 +233,7 @@ const ConnectedAccounts = () => {
         {tab === 'ai' ? (
           <>
             <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <PersonalChatgptSection />
             <LocalOllamaSection />
           </>
         ) : null}

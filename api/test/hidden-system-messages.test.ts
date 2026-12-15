@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerThreadReplyRoutes } from '../src/routes/thread-replies.js'
 import { loadAgentMessages } from '../src/services/agent-message-history.js'
@@ -47,9 +48,15 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   }
   await prisma.run.create({ data: { agentId: s.agentId, threadId: s.threadId, status: 'completed' } })
 
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: s.outsiderId, roles: ['member'] },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
+    actionContext: { requestId: randomUUID() },
+  })
+
   await t.test('search returns only visible messages with matching text', async () => {
     const results = await searchMessages(prisma, {
-      organizationId: s.organizationId, userId: s.outsiderId, query: 'reportneedle',
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.outsiderId, sourceActor: actorContext, query: 'reportneedle',
     })
     assert.deepEqual(new Set(results.map((row) => row.id)), new Set([visibleHuman.id, visibleAgent.id]))
     assert.ok(!JSON.stringify(results).includes('internal instructions'))
@@ -58,7 +65,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   await t.test('forward and backward agent-history pages skip hidden rows before pagination', async () => {
     const input = {
       cursorSecret: 'hidden-system-history-test', limit: 1,
-      visibility: { organizationId: s.organizationId, userId: s.outsiderId, uoaIdentity: undefined },
+      visibility: { organizationId: s.organizationId, teamId: s.teamId, userId: s.outsiderId, uoaIdentity: undefined },
     }
     const first = await loadAgentMessages(prisma, s.agentId, input)
     assert.deepEqual(first.data.items.map((row) => row.messageId), [visibleAgent.id])
@@ -73,23 +80,18 @@ databaseTest('internal system messages stay out of search, paginated agent histo
     assert.deepEqual(previous.data.items.map((row) => row.messageId), [visibleAgent.id])
   })
 
-  const actorContext = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: s.outsiderId, roles: ['member'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    actionContext: { requestId: randomUUID() },
-  })
   registerThreadReplyRoutes(app, {
-    prisma, requireActorContext: () => actorContext,
+    prisma, requireActorContext: () => actorContext, personDisplays: createLivePersonDisplayResolver(),
   } as unknown as Parameters<typeof registerThreadReplyRoutes>[1])
 
   await t.test('direct reads and follows refuse system rows even to a channel member', async () => {
-    const visibleUrl = `/api/threads/${s.threadId}/messages/${visibleHuman.id}`
+    const visibleUrl = `/api/v1/messaging/threads/${s.threadId}/messages/${visibleHuman.id}`
     assert.equal((await app.inject({ method: 'GET', url: visibleUrl })).statusCode, 200)
     assert.equal((await app.inject({
       method: 'PUT', url: `${visibleUrl}/follow`, payload: { following: true },
     })).statusCode, 200)
     for (const id of hiddenIds) {
-      const url = `/api/threads/${s.threadId}/messages/${id}`
+      const url = `/api/v1/messaging/threads/${s.threadId}/messages/${id}`
       const read = await app.inject({ method: 'GET', url })
       assert.equal(read.statusCode, 404)
       assert.ok(!read.body.includes('internal instructions'))
@@ -105,7 +107,7 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   await t.test('a guessed message id cannot cross threads', async () => {
     const otherThread = await prisma.thread.create({ data: { channelId: s.channelId } })
     assert.equal((await app.inject({
-      method: 'GET', url: `/api/threads/${otherThread.id}/messages/${visibleHuman.id}`,
+      method: 'GET', url: `/api/v1/messaging/threads/${otherThread.id}/messages/${visibleHuman.id}`,
     })).statusCode, 404)
   })
 
@@ -127,19 +129,24 @@ databaseTest('internal system messages stay out of search, paginated agent histo
       const message = await prisma.message.create({ data: {
         threadId: thread.id, role: 'user', userId: s.insiderId, content: 'Audience-restricted content',
       } })
-      const url = `/api/threads/${thread.id}/messages/${message.id}`
+      const url = `/api/v1/messaging/threads/${thread.id}/messages/${message.id}`
       const response = await app.inject({ method: 'GET', url })
       assert.equal(response.statusCode, shape.browsable ? 200 : 404)
       if (!shape.browsable) assert.ok(!response.body.includes(message.content))
-      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id)), shape.browsable)
-      assert.equal(await findThreadForUser(prisma, thread.id, s.outsiderId, randomUUID()), null)
+      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId)),
+        shape.browsable)
+      assert.equal(await findThreadForUser(prisma, thread.id, s.outsiderId, randomUUID(), s.teamId), null)
 
       await prisma.channelMember.create({ data: { channelId: channel.id, userId: s.outsiderId } })
-      assert.equal((await app.inject({ method: 'GET', url })).statusCode, 200, 'participants retain access')
-      assert.ok(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id))
+      // This synthetic mail room has no mailbox. Participation cannot replace
+      // an exact mailbox audience; ordinary room participants retain access.
+      const participantAccess = shape.systemChannelType !== 'agent_email'
+      assert.equal((await app.inject({ method: 'GET', url })).statusCode, participantAccess ? 200 : 404)
+      assert.equal(Boolean(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId)),
+        participantAccess)
       await prisma.channel.update({ where: { id: channel.id }, data: { deletedAt: new Date() } })
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, 'deleted rooms are unreadable')
-      assert.equal(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id), null)
+      assert.equal(await getVisibleChannel(s.outsiderId, s.organizationId, channel.id, s.teamId), null)
     }
   })
 })

@@ -18,12 +18,17 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
   assert.match(documents, /<FinderTreePane/)
-  assert.match(documents, /const treeView = !scopeReadFailed && view === 'tree' && !single\n/)
+  assert.ok(documents.includes(
+    'const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)'
+    + '\n    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)',
+  ))
+  assert.match(documents, /scopeReadUnavailable \? \(\s*<FinderScopeReadState query=\{pagesQuery\}/)
+  assert.match(documents, /const treeView = !scopeReadUnavailable && view === 'tree' && !single\n/)
   assert.doesNotMatch(documents, /view === 'tree'[^?]+!agentsDirectoryOpen/)
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)
   const detail = readSource('../src/components/features/knowledge/finder/FinderTreeDetail.tsx')
   assert.match(detail, /if \(documentPane\) return documentPane/)
-  assert.match(detail, /t\('selectDocumentHint'\)/)
+  assert.match(detail, /t\(empty \? 'empty' : 'selectDocumentHint'\)/)
   assert.doesNotMatch(detail, /FinderAgentsColumn|FinderTreeSurface/)
   assert.match(documents, /rowsIn=\{rowsIn\}/)
   assert.match(tree, /rowsIn/)
@@ -55,7 +60,12 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // Tree hands both to its pane; Columns and List keep them spanning the window.
   assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane[^/]*footer=\{statusBar\} header=\{toolbar\}/)
   assert.match(documents, /\{treeView \? null : toolbar\}/)
-  assert.match(documents, /\{treeView \? null : statusBar\}/)
+  // On a single-column screen the strip (then only an upload tray) rides in
+  // each folder column, under its header: the column is the screen there and
+  // the Finder's root is the underlay beneath it.
+  assert.match(documents, /\{treeView \|\| single \? null : statusBar\}/)
+  assert.match(readSource('../src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx'),
+    /banner=\{single \? statusBar : undefined\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,
@@ -102,7 +112,7 @@ test('agents and their documents stay in the Tree hierarchy', () => {
   const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
   const pane = readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx')
 
-  assert.match(tree, /const agentsOpen = activeRootRowId === 'virtual:agents'/)
+  assert.match(tree, /header: \{ label: t\('agents'\) \}/)
   assert.match(tree, /root\.agentHomes/)
   assert.match(tree, /input\.onOpenAgent\(home\)/)
   assert.match(pane, /onOpenAgent=\{onOpenAgent\}/)
@@ -111,12 +121,13 @@ test('agents and their documents stay in the Tree hierarchy', () => {
 
 test('Tree rows name their marks in the library and are never accent-coloured', () => {
   const tree = readSource('../src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx')
+  const rows = readSource('../src/components/features/knowledge/finder/documents-tree-rows.ts')
   const styles = readSource('../src/styles.css')
 
-  assert.match(tree, /export const documentsTreeIcon/)
+  assert.match(rows, /export const documentsTreeIcon/)
   assert.match(tree, /leading: \{ icon: documentsTreeIcon\(page\) \}/)
-  assert.doesNotMatch(tree, /--accent/)
-  assert.doesNotMatch(tree, /<svg/)
+  assert.doesNotMatch(tree + rows, /--accent/)
+  assert.doesNotMatch(tree + rows, /<svg/)
   // The selected row is the menu's soft slab, as in Channels.
   assert.match(
     styles,
@@ -151,9 +162,9 @@ test('opening a space makes it the New menu target and Tree creates folders in p
   assert.match(tree, /createFolderColumnKey/)
   // Selecting a space opens it and pressing it again does not close it: only
   // the chevron closes a space, and selecting anything opens it again.
-  const expansion = readSource('../src/components/features/knowledge/finder/useDocumentsTreeExpansion.ts')
+  const expansion = readSource('../src/components/shared/useDocumentsTreeExpansion.ts')
   assert.match(expansion, /useEffect\(\(\) => \{ setClosedSpaceId\(null\) \}, \[selectedSpaceId\]\)/)
-  assert.match(tree, /onSelect: pressed\('space', open\)/)
+  assert.match(tree, /onSelect: openOnTreePress\(open\)/)
   assert.match(tree, /onToggle: \(\) => \(expanded \? input\.onCloseSpace\(spaceId\) : open\(\)\)/)
 })
 
@@ -169,10 +180,14 @@ test('root navigation keeps the selected Finder view and sort', () => {
 
 test('returning to the Knowledge root route clears the previously selected root', () => {
   const page = readSource('../src/pages/KnowledgeBasePage.tsx')
+  const directory = readSource('../src/components/features/knowledge/useKnowledgeRootDirectory.ts')
 
-  assert.match(page, /pathname !== '\/knowledge-base'/)
-  assert.match(page, /selectedRoot !== null \|\| activeProductView !== undefined/)
-  assert.match(page, /selectVirtual\(null\)/)
+  const selection = readSource('../src/components/features/knowledge/useKnowledgeRouteSelection.ts')
+  assert.match(selection, /useKnowledgeRootDirectory\(\{/)
+  assert.doesNotMatch(page, /selectVirtual|useKnowledgeRootDirectory/)
+  assert.match(directory, /pathname !== '\/knowledge-base'/)
+  assert.match(directory, /selectedRoot !== null \|\| activeProductView !== undefined/)
+  assert.match(directory, /selectVirtual\(null\)/)
 })
 
 test('every folder view renders the shared inline folder row in place', () => {

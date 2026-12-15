@@ -1,0 +1,74 @@
+{
+  "intro": "Softwareteams taber hele dage i mellemrummet mellem en plan og fungerende kode: at omsætte planen til tickets, sætte hver opgave op og vente på en kodeassistent, der stoppede for to timer siden for at stille et spørgsmål, ingen så. I Nessie skriver en agent, du kalder CTO, tickets og udvikler dem på dine egne maskiner, og Dev viser hvert ticket under udvikling med dem, der har brug for dig, øverst.",
+  "plan": {
+    "title": "CTO’en omsætter en plan til tickets",
+    "text": "Fortæl CTO’en, hvad du vil have bygget, i dens samtale eller i projektkanalen. Den spørger om det, den har brug for at vide, og skriver derefter tickets på din projekttavle — beskrivelser, tjeklister, etiketter og den rigtige kolonne — som du kan læse, før noget starter. Med tilladelsen projektoperatør sætter den også nye tavler, kolonner og ticket-workflows op sammen med dig, med præcis dine rettigheder og ikke flere."
+  },
+  "machines": {
+    "title": "Tickets går til dine egne maskiner",
+    "text": "Arbejdet starter, når du siger det. Tildel et ticket til CTO’en, eller flyt det over i den kolonne, dens workflow henter fra, og den starter en kodesession for det ticket på en af dine maskiner: byggemaskinen på kontoret, en Linux-boks, din egen laptop. Sessionen kører i T3 Code, den open source-app, hver udvikler selv installerer og logger ind på, eller i Nessie Computer, og arbejder i dit repository med den maskines værktøjer og logins. Et ticket kan have flere sessioner, hvor én skriver koden og en anden gennemgår den, og CTO’en følger det workflow, Projektlederen skrev sammen med dig.",
+    "steps": [
+      "<strong>Plan.</strong> Du beskriver arbejdet; CTO’en skriver tickets.",
+      "<strong>Tildel.</strong> Du tildeler et ticket, eller trækker det ind i hentekolonnen.",
+      "<strong>Byg.</strong> CTO’en starter en kodesession for ticketet på en maskine, der kan tage det.",
+      "<strong>Svar.</strong> Når en session kræver godkendelse eller har et spørgsmål, svarer du i T3 Code eller, for en Nessie Computer-session, i Dev.",
+      "<strong>Gennemgå.</strong> Ticketet flyttes til Review, og du kontrollerer resultatet."
+    ]
+  },
+  "dev": {
+    "title": "Hvert ticket under udvikling og dem, der har brug for dig",
+    "text": "Dev tager udgangspunkt i ticketet, ikke sessionen. Arbejde viser hvert ticket under udvikling med dets stadie, sessionerne, der arbejder på det, maskinen, de kører på, og dets pull request, med de tickets, der venter på dit svar, øverst. Hvert ticket siger, hvorfor det er, hvor det er: ingen ledig plads på maskinen, en fejlet session, fejlende tjek. Åbn et ticket for at læse, hvad hver session gjorde, trin for trin. En T3 Code-session åbnes i T3 Code med én knap, og dér svarer og styrer du den, på desktop, web eller telefon. Sessioner, som Nessie Computer selv kører, besvares i Dev, med en besked på din desktop eller telefon, når en har brug for dig, er færdig eller fejler."
+  },
+  "computers": {
+    "title": "Dine maskiner, dine regler",
+    "text": "Siden Maskiner i Dev viser, hvor der er plads til arbejde nu: teammaskiner afsat til teamets arbejde, dine egne computere og computere delt med dig, hver med sessioner i brug, belastning og årsagen til, at den ikke tager arbejde. Nessie Computer, den lille app, der forbinder en Mac, pc eller Linux-maskine til Nessie, forbinder udad, så intet trænger ind i dit netværk.",
+    "items": [
+      "<strong>En hård grænse på hver maskine.</strong> Du bestemmer, hvor mange kodesessioner en maskine kører ad gangen. En start derudover afvises, uanset hvad en agent beslutter, så en maskine ikke kan blive overbelastet.",
+      "<strong>Tidsrum og udlån for personlige computere.</strong> Angiv, hvornår en maskine tager arbejde, fx kun om natten og i weekenden. En personlig computer tager kun teamets tickets, mens ejeren låner den ud, og ejerens eget arbejde kommer altid først.",
+      "<strong>Du vælger, hvor et ticket kører.</strong> Kræv en platform, eller vælg én maskine på ticketets side. Agenter starter kun arbejde på en maskine, der kan tage det; er den valgte optaget, venter ticketet på den.",
+      "<strong>Sæt alt arbejde på pause.</strong> Én knap stopper de kørende trin på en maskine i en time, til næste morgen, eller indtil nogen genoptager arbejdet. Sessioner og deres mapper bevares, og maskinen siger, hvem der satte den på pause og indtil hvornår.",
+      "<strong>Du vælger, hvad den må røre, og hvem.</strong> Mapper, programmer og hjemmesider sættes på selve computeren. Du vælger, hvilke personer og agenter der må bruge den, og hvilke agenter der må sætte alt arbejde på den på pause."
+    ]
+  },
+  "today": {
+    "title": "Hvad der virker i dag, og hvad der ikke gør endnu",
+    "now": "<strong>I dag:</strong> CTO’en, der skriver og arbejder på tickets, ticket-workflows opsat med Projektlederen, Devs sider Arbejde, ticket og Maskiner, kodesessioner gennem T3 Code og Nessie Computer på Mac, Windows og Linux, sessionsgrænser, tidsrum, udlån, valg af, hvor et ticket kører, og Sæt alt arbejde på pause.",
+    "coming": "<strong>Ikke endnu:</strong> en maskine, der får en ledig plads, tager ikke selv det næste ventende ticket; CTO’en starter arbejdet, næste gang den ser på ticketet. Nessie viser ikke forbrug eller omkostninger fra T3 Code. CTO’en er en agent, du selv opretter og beskriver; der findes endnu ingen færdiglavet."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "Installér Nessie Computer på den maskine, arbejdet skal køre på, forbind T3 Code, hvis dine udviklere bruger den, opret din CTO, og opsæt din tavles workflow. <guide>Udviklingsguiden</guide> gennemgår hvert trin, <dev>Dev</dev> forklarer Arbejde, Maskiner og T3 Code, og <setup>Opsæt Nessie Computer</setup> dækker installationen.",
+    "cta": "Anmod om en invitation"
+  },
+  "figure": {
+    "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, maskinen og pull requesten. To tickets øverst har brug for dig.",
+    "caption": "Arbejde viser de tickets, der er under udvikling, med dem, der har brug for dig, øverst."
+  },
+  "flow": {
+    "label": "Fra en plan til gennemgået kode",
+    "you": "Dig",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver opgaven."
+      },
+      {
+        "title": "Tickets",
+        "text": "CTO’en skriver dem på tavlen."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code eller Codex arbejder på din computer."
+      },
+      {
+        "title": "Godkendelse",
+        "text": "Du besvarer dens spørgsmål i T3 Code eller Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Du tjekker resultatet."
+      }
+    ]
+  }
+}

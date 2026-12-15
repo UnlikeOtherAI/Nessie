@@ -1,8 +1,11 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import {
+  attachOwnedPage,
   claimSessionControl,
   CONTROL_CLAIM_TTL_MS,
   connectCdp,
+  liveTabs,
   touchResumedSession,
   loadSessionCapability,
   type CdpClient,
@@ -19,6 +22,8 @@ type BrowserCloudCanvasRouteDeps = RouteDeps & {
   /** Route-local seams keep the control-lock authorization race testable without provider I/O. */
   browserCanvasOperations?: {
     agentHasBrowserOpenGrant?: typeof agentHasBrowserOpenGrant
+    attachOwnedPage?: typeof attachOwnedPage
+    liveTabs?: typeof liveTabs
     claimSessionControl?: typeof claimSessionControl
     connectCdp?: typeof connectCdp
     dispatchHumanBrowserInput?: typeof dispatchHumanBrowserInput
@@ -37,6 +42,24 @@ const MAX_CANVAS_MESSAGE_BYTES = 12_000
 const MAX_SOCKET_BUFFERED_BYTES = 1_000_000
 const MAX_QUEUED_INPUT_BYTES = 32_000
 const MAX_QUEUED_INPUTS = 32
+/** A viewer watching closely — the Browser column, full screen or a pop-out. */
+const LIVE_FRAME_MS = 450
+/**
+ * The conversation's miniature preview. It stands in a corner whenever an
+ * agent is browsing, so it is drawn at a third of the rate: a thumbnail does
+ * not need the cadence a person driving the page does, and every frame is a
+ * provider screenshot plus an access check.
+ */
+const WATCH_FRAME_MS = 1_500
+
+/**
+ * `?watch=1` asks for a watch-only canvas. It is never a control path: it
+ * renews nobody's claim and refuses every gesture, so a preview left open in a
+ * corner cannot keep a person's control of the browser alive on their behalf
+ * after they closed the window they were driving it from.
+ */
+const isWatchOnly = (query: unknown): boolean =>
+  typeof query === 'object' && query !== null && (query as { watch?: unknown }).watch === '1'
 
 /**
  * A per-viewer, server-mediated canvas transport.
@@ -54,6 +77,8 @@ export const registerBrowserCloudCanvasRoutes = (
   const hasBrowserOpenGrant = deps.browserCanvasOperations?.agentHasBrowserOpenGrant
     ?? agentHasBrowserOpenGrant
   const claimControl = deps.browserCanvasOperations?.claimSessionControl ?? claimSessionControl
+  const attachOwned = deps.browserCanvasOperations?.attachOwnedPage ?? attachOwnedPage
+  const ownedTabs = deps.browserCanvasOperations?.liveTabs ?? liveTabs
   const connect = deps.browserCanvasOperations?.connectCdp ?? connectCdp
   const dispatchInput = deps.browserCanvasOperations?.dispatchHumanBrowserInput
     ?? dispatchHumanBrowserInput
@@ -63,9 +88,10 @@ export const registerBrowserCloudCanvasRoutes = (
   const touchSession = deps.browserCanvasOperations?.touchResumedSession ?? touchResumedSession
   const withControlLock = deps.browserCanvasOperations?.withCloudBrowserSessionControlLock
     ?? withCloudBrowserSessionControlLock
-  app.get('/api/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
+  app.get('/api/v1/executors/browser-sessions/:sessionId/canvas', { websocket: true }, async (socket, request) => {
     let actorContext = request.actorContext
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
+    const watchOnly = isWatchOnly(request.query)
     let closed = false
     let cdp: CdpClient | null = null
     let frameTimer: NodeJS.Timeout | null = null
@@ -130,7 +156,9 @@ export const registerBrowserCloudCanvasRoutes = (
         return
       }
       cdp = connected
-      await connected.attachToPage()
+      // The viewer's own tabs: this owner's selected one. Another owner's
+      // page of a shared browser is never framed, listed or driven here.
+      await attachOwned(prisma, { cdp: connected, sessionId: initial.id })
       if (closed) {
         connected.close()
         cdp = null
@@ -160,12 +188,12 @@ export const registerBrowserCloudCanvasRoutes = (
         const session = await current()
         if (!session || closed) return close(4003, 'Browser access changed')
         await applyViewport(session)
-        const [screenshot, location, targets] = await Promise.all([
+        const [screenshot, location, tabs] = await Promise.all([
           cdp.call('Page.captureScreenshot', { format: 'jpeg', optimizeForSpeed: true, quality: 55 }),
           cdp.call('Runtime.evaluate', {
             expression: 'location.href', returnByValue: true, silent: true,
           }),
-          cdp.targets(),
+          ownedTabs(prisma, { cdp, sessionId: session.id }),
         ])
         if (closed || typeof screenshot.data !== 'string') return
         // Recheck after capture. A frame taken before a control/privacy change
@@ -176,11 +204,7 @@ export const registerBrowserCloudCanvasRoutes = (
           type: 'frame',
           imageDataUrl: `data:image/jpeg;base64,${screenshot.data}`,
           pageUrl: typeof value === 'string' ? value : null,
-          tabs: targets.filter((target) => target.type === 'page').map((target) => ({
-            id: target.targetId,
-            title: target.title,
-            url: target.url,
-          })),
+          tabs: tabs.map((tab) => ({ id: tab.targetId, title: tab.title, url: tab.url })),
           viewport: session.viewport,
         })
       } catch {
@@ -191,16 +215,19 @@ export const registerBrowserCloudCanvasRoutes = (
     }
     const renewController = async (): Promise<void> => {
       const session = await current()
-      if (!session || closed) return close(4003, 'Browser access changed')
+      const sourceActor = actorContext
+      if (!session || !sourceActor || closed) return close(4003, 'Browser access changed')
       if (!session.canControl || session.viewerMode !== 'controller') return
       if (!(await claimControl(prisma, {
         sessionId: session.id,
-        userId: actorContext?.actor.actorId ?? '',
+        userId: sourceActor.actor.actorId,
+        teamId: sourceActor.tenant.teamId,
+        sourceActor,
       }))) close(4003, 'Browser control expired')
     }
 
-    frameTimer = setInterval(() => { void sendFrame() }, 450)
-    heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
+    frameTimer = setInterval(() => { void sendFrame() }, watchOnly ? WATCH_FRAME_MS : LIVE_FRAME_MS)
+    if (!watchOnly) heartbeatTimer = setInterval(() => { void renewController() }, 25_000)
     socket.on('message', (raw: Buffer) => {
       if (closed || raw.byteLength > MAX_CANVAS_MESSAGE_BYTES
         || queuedInputs >= MAX_QUEUED_INPUTS
@@ -226,12 +253,19 @@ export const registerBrowserCloudCanvasRoutes = (
           send({ type: 'pong' })
           return
         }
+        if (watchOnly) {
+          send({ type: 'error', code: 'WATCH_ONLY' })
+          return
+        }
         const input = parsed.data.input
         const session = await current()
-        if (closed || !session || !session.canControl || session.viewerMode !== 'controller'
+        const sourceActor = actorContext
+        if (closed || !session || !sourceActor || !session.canControl || session.viewerMode !== 'controller'
           || !(await claimControl(prisma, {
             sessionId: session.id,
-            userId: actorContext?.actor.actorId ?? '',
+            userId: sourceActor.actor.actorId,
+            teamId: sourceActor.tenant.teamId,
+            sourceActor,
           }))) {
           close(4003, 'Browser control expired')
           return
@@ -259,11 +293,11 @@ export const registerBrowserCloudCanvasRoutes = (
               },
             })
             if (stillDriving !== 1) throw new Error('browser control changed')
-            await dispatchInput(cdp!, input)
+            await dispatchInput(cdp!, input, { prisma: tx, sessionId: fresh.id })
           })
           // A person actively driving a resumed browser extends its bounded
           // idle window. Frame polling and automatic lease heartbeats do not.
-          if (session.runId === null && !session.personalAccess) {
+          if (session.runId === null) {
             await touchSession(prisma, { sessionId: session.id })
           }
           if (!closed) void sendFrame()

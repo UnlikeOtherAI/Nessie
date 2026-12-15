@@ -4,6 +4,7 @@ import type { AuthorizedActionContext, CommsContactDetail, CommsContactMerge } f
 import type { CommsConversationScope } from '../conversation-query.js'
 import { contactStandings, loadVisibleContact } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
+import { loadContactLanguagePolicy } from './language-policy.js'
 import { mergeCrmView } from './merge.js'
 import { loadContactIdentities, loadContactLabels, loadContactSummaries } from './read.js'
 import { loadVisibleSuggestions, suggestionViews } from './suggestion-rows.js'
@@ -78,12 +79,13 @@ export const loadContactDetail = async (
     return { status: 'merged', survivorId: survivor.id }
   }
   await evaluateSuggestionsForContact(deps, actor, contact)
-  const [summaries, standings, identities, suggestions, merges] = await Promise.all([
+  const [summaries, standings, identities, suggestions, merges, languagePolicy] = await Promise.all([
     loadContactSummaries(deps, actor, [contact], scope),
     contactStandings(deps.prisma, actor, [contact.id]),
-    loadContactIdentities(deps.prisma, contact.id),
+    loadContactIdentities(deps, actor, contact.id),
     loadVisibleSuggestions(deps, actor, { teamIds: [contact.teamId], status: 'open', contactId: contact.id }),
     loadContactMerges(deps, actor, contact.id),
+    loadContactLanguagePolicy(deps.prisma, contact.id),
   ])
   const summary = summaries.get(contact.id)
   if (!summary) return null
@@ -96,6 +98,7 @@ export const loadContactDetail = async (
       identities,
       suggestions: await suggestionViews(deps, actor, scope, suggestions),
       merges,
+      languagePolicy,
     },
   }
 }

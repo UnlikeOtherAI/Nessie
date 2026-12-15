@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { computeLineDiff, htmlToLines, type DiffLineOp } from '@nessie/schemas'
+import { PublishedBodySharing } from './PublishedBodySharing'
 import { AgentDraftBadge } from './AgentDraftBadge'
 import { isAgentDraft } from './page-status'
 
@@ -10,6 +11,7 @@ type ReviewPanelProps = {
   onPublish: () => void
   onRequestChanges: () => void
   page: KnowledgePageRecord
+  projectBodySharingAvailable?: boolean
   publishPending?: boolean
 }
 
@@ -28,13 +30,14 @@ const diffLinePrefix: Record<DiffLineOp['type'], string> = {
 // Human-facing review surface for a draft an agent authored: a "Review
 // changes" toggle revealing a plain-text line diff against the published
 // version (or the full draft when there is nothing published yet), plus the
-// Publish / Request changes actions. Renders nothing once the page is no
-// longer an unreviewed agent draft (published, archived, or human-authored).
+// Publish / Request changes actions. A supported published project document
+// also keeps its exact-body sharing review, independently of pending drafts.
 export const ReviewPanel = ({
   canWrite,
   onPublish,
   onRequestChanges,
   page,
+  projectBodySharingAvailable = false,
   publishPending,
 }: ReviewPanelProps) => {
   const { t } = useTranslation('knowledgeContent')
@@ -50,7 +53,9 @@ export const ReviewPanel = ({
     return computeLineDiff(htmlToLines(published.body), draftLines)
   }, [draft, published])
 
-  if (!isAgentDraft(page)) return null
+  const sharing = canWrite && projectBodySharingAvailable
+    ? <div className="mt-4"><PublishedBodySharing page={page} /></div> : null
+  if (!isAgentDraft(page)) return sharing
 
   return (
     <div className="mt-6 rounded-lg border border-[color:var(--accent)]/30 bg-[color:var(--overlay-weak)] p-4">
@@ -91,6 +96,7 @@ export const ReviewPanel = ({
         </div>
       </div>
 
+      {sharing}
       {showDiff ? (
         <div className="mt-4 rounded-md border border-[color:var(--sep)] bg-[color:var(--main)] p-3">
           {!published ? (

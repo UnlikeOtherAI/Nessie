@@ -31,12 +31,28 @@ export const ticketWorkSessionOriginsOf = (value: unknown): Record<string, Ticke
   return origins
 }
 
+/** A local daemon receipt has no trusted role. Keep it outside the ordinary origin shape until
+ * the worker observes its start. Older readers and role-based tools therefore skip these entries. */
+export type TicketWorkStartReceipt = { origin: TicketWorkSessionOrigin; released: boolean }
+export const ticketWorkStartReceiptsOf = (value: unknown): Record<string, TicketWorkStartReceipt> => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const receipts: Record<string, TicketWorkStartReceipt> = {}
+  for (const [sessionId, entry] of Object.entries(value)) {
+    if (!entry || typeof entry !== 'object' || !('startReceipt' in entry)) continue
+    const origin = TicketWorkSessionOriginSchema.safeParse(entry.startReceipt)
+    if (origin.success) receipts[sessionId] = { origin: origin.data, released: 'released' in entry && entry.released === true }
+  }
+  return receipts
+}
+
 /** One entry to merge into `session_origins` (`session_origins || <this>`). */
 export const ticketWorkSessionOriginEntry = (
   sessionId: string,
-  origin: { executorId: string; policyId: string; startedAt: Date },
+  origin: {
+    executorId: string; policyId?: string; actorUserId?: string; contextId?: string; role?: 'reviewer'; startedAt: Date
+  },
 ): Prisma.InputJsonObject => ({
-  [sessionId]: { executorId: origin.executorId, policyId: origin.policyId, startedAt: origin.startedAt.toISOString() },
+  [sessionId]: { ...origin, startedAt: origin.startedAt.toISOString() },
 })
 
 export type LiveTicketWorkSession = {
@@ -117,3 +133,5 @@ export const homeMachineOf = (
     .sort((left, right) => right.startedAt.localeCompare(left.startedAt))[0]
   return newest?.executorId ?? null
 }
+
+export { ticketWorkSessionOwner } from '@nessie/db'

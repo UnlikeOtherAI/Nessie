@@ -1,24 +1,9 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
-  buildNativeSourceRef,
-  buildSpaceSourceRef,
-  canReadKnowledgePageVersion,
-  canReadSpace,
-  canWriteSpace,
-  createNativeKnowledgeProvider,
-  isAgentCoreDocumentPage,
-  loadSpaceViewer,
-  viewerHoldsPageShare,
-  type KnowledgePageRecord,
-  type KnowledgePageVersionRecord,
-  type KnowledgeProvider,
-  type KnowledgeSpaceRecord,
-  type SpaceViewer,
-  type SpaceViewerPrincipal,
+  buildNativeSourceRef, buildSpaceSourceRef, canReadSpace, canWriteSpace, isAgentCoreDocumentPage, isSpaceInViewerTeam,
+  type KnowledgePageRecord, type KnowledgeSpaceRecord, type SpaceViewer,
 } from '@nessie/knowledge'
-import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
-import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { isAdminRole, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
   KnowledgeSpaceResponse,
@@ -28,21 +13,18 @@ import type {
   PolicyResourceType,
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
-import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
+import { agentCoreDocumentEditRefusal } from '../services/knowledge-document-policy.js'
+import { createKnowledgeReader, type KnowledgeReaderDeps } from '../services/knowledge-reader.js'
 import { checkPolicy } from '../services/policy.js'
-import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import type { RouteDeps } from './types.js'
+import { projectResearchReader, type ResearchReaderProjection } from './knowledge-research-projection.js'
 
 // Shared knowledge-base access/envelope helpers used by both the page routes
 // (knowledge-base.ts) and the annotation routes (knowledge-comments.ts), so the
 // two-layer access model (coarse policy gate + per-space canRead/canWrite) and
 // the response envelope stay identical across them.
-export type KnowledgeRouteDeps = RouteDeps & {
-  knowledgeProvider?: KnowledgeProvider
-  // Tests may supply these exact runtime seams to verify request-local proof
-  // reuse without performing a live UOA request.
-  resolveDisclosureViewer?: typeof resolveDisclosureViewer
-  resolveLiveEntitlements?: typeof resolveLiveEntitlements
+export type KnowledgeRouteDeps = RouteDeps & KnowledgeReaderDeps & {
+  waitForPresenceReplies?: (windowMs: number) => Promise<void>
 }
 
 export const policyTrace = (decision: PolicyDecision): string[] => [
@@ -69,17 +51,10 @@ export const canManageKnowledgeSpaceAccess = (
   || (
     actorContext.actor.actorType === 'user'
     && (
-      viewer.organizationRole === 'owner'
+      isAdminRole(viewer.organizationRole)
       || actorContext.actor.actorId === space.createdBy
     )
   )
-
-// Project membership/binding is the entitlement for creating or provisioning
-// project-scoped document resources. A caller's session project is incidental;
-// this check uses the viewer assembled for the active organization instead.
-export const canViewerReachProject = (viewer: SpaceViewer, projectId: string): boolean =>
-  viewer.bypass
-  || (viewer.agent ? viewer.agent.projectIds.has(projectId) : viewer.projectIds.has(projectId))
 
 export const attachSpaceEnvelope = (
   space: KnowledgeSpaceRecord,
@@ -88,14 +63,7 @@ export const attachSpaceEnvelope = (
   actorContext: AuthorizedActionContext,
 ): KnowledgeSpaceResponse => KnowledgeSpaceResponseSchema.parse({
   ...space,
-  // ownerAgentId is landing in the domain record + native mapper on the
-  // sibling implementation branch. Keep the API contract exact in this
-  // independently buildable branch; the value becomes live automatically
-  // when that mapper supplies it.
-  ownerAgentId:
-    'ownerAgentId' in space && typeof space.ownerAgentId === 'string'
-      ? space.ownerAgentId
-      : null,
+  ownerAgentId: space.ownerAgentId ?? null,
   canWrite: canWriteSpace(space, viewer),
   canManageAccess: canManageKnowledgeSpaceAccess(space, actorContext, viewer),
   policyChainTrace: policyTrace(decision),
@@ -104,6 +72,7 @@ export const attachSpaceEnvelope = (
 })
 
 export type PageEnvelope = KnowledgePageRecord & {
+  researchReader: ResearchReaderProjection | null
   policyChainTrace: string[]
   sourceRef: string
   visibilityReason: string
@@ -114,6 +83,7 @@ export const attachPageEnvelope = (
   decision: PolicyDecision,
 ): PageEnvelope => ({
   ...page,
+  researchReader: projectResearchReader(page),
   policyChainTrace: policyTrace(decision),
   sourceRef: buildNativeSourceRef(page.id, pageVersionRef(page)),
   visibilityReason: visibilityReason(page, decision),
@@ -175,83 +145,11 @@ export const toKnowledgePaginationMeta = (
 // Bundles the provider plus the per-space access helpers, closing over the
 // route deps once. Both route modules destructure exactly what they need.
 export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
-  const { prisma } = deps
-  const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
-  const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
-  const provider = deps.knowledgeProvider ?? createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps))
-
-  // Build the live organization proof once, then reuse it for the document
-  // basis and ordinary space entitlement. UOA remains the authority for both.
-  const buildViewer = async (actorContext: AuthorizedActionContext): Promise<SpaceViewer> => {
-    enterKnowledgeInferenceActorContext(actorContext)
-    const { actorType, actorId } = actorContext.actor
-    const principal: SpaceViewerPrincipal =
-      actorType === 'user' || actorType === 'agent'
-        ? { actorType, actorId }
-        : { actorType: 'service', actorId }
-    if (actorType === 'service') {
-      return loadSpaceViewer(prisma, actorContext.tenant.organizationId, principal)
-    }
-    const userId = actorContext.actionContext.effectiveUserId
-      ?? (actorType === 'user' ? actorId : null)
-    const liveEntitlements = userId
-      ? await resolveLive(prisma, {
-          organizationId: actorContext.tenant.organizationId,
-          userId,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        })
-      : undefined
-    const disclosureViewer = await resolveViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      userId,
-      {
-        ...(actorType === 'agent' ? { agentId: actorId } : {}),
-        ...(liveEntitlements ? { liveEntitlements } : {
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }),
-      },
-    )
-    const viewer = await loadSpaceViewer(
-      prisma,
-      actorContext.tenant.organizationId,
-      principal,
-      liveEntitlements ? { liveEntitlements, effectiveUserId: userId } : {},
-    )
-    return { ...viewer, disclosureViewer }
-  }
+  const reader = createKnowledgeReader(deps)
+  const { provider, pageShareAllows, canReadPageVersion } = reader
 
   const denyAccess = (reply: FastifyReply, reason: string) =>
     sendApiError(reply, 403, 'POLICY_DENIED', `Knowledge base access denied: ${reason}`)
-
-  const disclosureViewerFor = (viewer: SpaceViewer): DisclosureViewer | null =>
-    viewer.disclosureViewer ?? null
-
-  const canReadVersionWithViewer = (
-    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
-    disclosureViewer: DisclosureViewer | null,
-  ): boolean => disclosureViewer === null || canReadKnowledgePageVersion(version, disclosureViewer)
-
-  const canReadVersion = (
-    viewer: SpaceViewer,
-    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
-  ): boolean => canReadVersionWithViewer(version, disclosureViewerFor(viewer))
-
-  const canReadPageVersionsWithViewer = async (
-    page: KnowledgePageRecord,
-    disclosureViewer: DisclosureViewer | null,
-  ): Promise<boolean> => {
-    const versions = await provider.listVersions(
-      page.organizationId,
-      page.id,
-    )
-    return versions.every((version) => canReadVersionWithViewer(version, disclosureViewer))
-  }
-
-  const canReadPageVersion = async (
-    viewer: SpaceViewer,
-    page: KnowledgePageRecord,
-  ): Promise<boolean> => canReadPageVersionsWithViewer(page, disclosureViewerFor(viewer))
 
   // Loads a space and enforces read/write access; sends 404/403 and returns null
   // when the caller may not proceed.
@@ -263,7 +161,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     reply: FastifyReply,
   ): Promise<KnowledgeSpaceRecord | null> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
-    if (!space) {
+    // Another team's space answers exactly as a missing one does.
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return null
     }
@@ -274,51 +173,21 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     return space
   }
 
-  // The person-to-person share arm of the two access modes, and the only place
-  // a `KnowledgePageShare` ever widens anything. `viewerHoldsPageShare` carries
-  // the preconditions; a caller that needs the owner's own authority asks
-  // `requirePageOwnerWrite` instead.
-  const pageShareAllows = (
-    actorContext: AuthorizedActionContext,
-    page: KnowledgePageRecord,
-    viewer: SpaceViewer,
-    mode: 'read' | 'write',
-  ): Promise<boolean> => viewerHoldsPageShare(prisma, {
-    organizationId: actorContext.tenant.organizationId,
-    actorType: actorContext.actor.actorType,
-    page,
-    viewer,
-    minimum: mode === 'read' ? 'view' : 'edit',
-  })
-
-  // Enforces access on the space a page belongs to, plus the page-level share
-  // arm for a person the owner shared this page (or an ancestor folder) with.
   const accessPageSpace = async (
     actorContext: AuthorizedActionContext,
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     mode: 'read' | 'write',
-    reply: FastifyReply,
-  ): Promise<boolean> => {
-    const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
-    if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-      return false
+    reply: FastifyReply | null,
+    publishedProjection = false,
+  ): Promise<KnowledgeSpaceRecord | false> => {
+    const result = await reader.resolvePageSpace(actorContext, page, viewer, mode, publishedProjection)
+    if ('space' in result) return result.space
+    if (reply) {
+      if (result.denied === 'KNOWLEDGE_SPACE_NOT_FOUND') sendApiError(reply, 404, result.denied, 'Space not found')
+      else if (result.denied === 'KNOWLEDGE_PAGE_NOT_FOUND') sendApiError(reply, 404, result.denied, 'Page not found')
+      else denyAccess(reply, result.denied)
     }
-    const spaceAllows = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
-    if (!spaceAllows && !(await pageShareAllows(actorContext, page, viewer, mode))) {
-      denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
-      return false
-    }
-
-    // Unversioned page metadata and annotations inherit every retained
-    // version's source boundary. Letting an editor alter such a page without
-    // reading its history would create a disclosure bypass. A share never
-    // reaches past it: the basis check runs for a grantee exactly as it does
-    // for a member, which is why an `edit` grant cannot open a version the
-    // recipient could not already have been shown.
-    if (await canReadPageVersion(viewer, page)) return true
-    denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
 
@@ -338,9 +207,10 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     reply: FastifyReply,
-  ): Promise<boolean> => {
-    if ((await accessSpace(actorContext, page.spaceId, viewer, 'write', reply)) === null) return false
-    if (await canReadPageVersion(viewer, page)) return true
+  ): Promise<KnowledgeSpaceRecord | false> => {
+    const space = await accessSpace(actorContext, page.spaceId, viewer, 'write', reply)
+    if (!space) return false
+    if (await canReadPageVersion(viewer, page)) return space
     denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
@@ -362,7 +232,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     reply: FastifyReply,
   ): Promise<KnowledgeSpaceRecord | null> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
-    if (!space) {
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return null
     }
@@ -384,34 +254,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     return null
   }
 
-  const filterReadablePages = async (
-    viewer: SpaceViewer,
-    pages: readonly KnowledgePageRecord[],
-  ): Promise<KnowledgePageRecord[]> => {
-    const disclosureViewer = disclosureViewerFor(viewer)
-    const readable = await Promise.all(pages.map(async (page) =>
-      (await canReadPageVersionsWithViewer(page, disclosureViewer)) ? page : null))
-    return readable.filter((page): page is KnowledgePageRecord => page !== null)
-  }
-
   return {
-    provider,
-    buildViewer,
-    denyAccess,
-    accessSpace,
-    accessSpaceForPageCreate,
-    accessPageSpace,
-    // Exposed because a surface that has already settled *whether* a caller may
-    // proceed sometimes still has to answer *how far*: the spreadsheet
-    // bootstrap tells the pane whether to open writable, and a share is the
-    // second way that can be true. Never a substitute for `accessPageSpace` —
-    // it answers only the share half and enforces nothing.
-    pageShareAllows,
-    canReadVersion,
-    canReadPageVersionsWithViewer,
-    requirePageOwnerWrite,
-    buildDisclosureViewer: disclosureViewerFor,
-    filterReadablePages,
+    ...reader, denyAccess, accessSpace, accessSpaceForPageCreate, accessPageSpace, requirePageOwnerWrite,
   }
 }
 
@@ -428,40 +272,8 @@ export const requireAgentCoreDocumentEditAuthority = async (
 ): Promise<boolean> => {
   const core = await isAgentCoreDocumentPage(deps.prisma, pageId)
   if (!core) return true
-  if (actorContext.actor.actorType !== 'user') {
-    sendApiError(reply, 403, 'AGENT_CORE_HUMAN_EDIT_REQUIRED', 'Only an authorized person may edit active agent instructions')
-    return false
-  }
-  const agent = await deps.prisma.agent.findFirst({
-    where: { id: core.agentId, organizationId: actorContext.tenant.organizationId },
-    select: {
-      id: true,
-      organizationId: true,
-      ownerUserId: true,
-      systemManaged: true,
-      todosEnabled: true,
-      visibility: true,
-    },
-  })
-  if (!agent) {
-    sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return false
-  }
-  try {
-    // `assertAgentFieldAuthority` resolves the live entitlement before the
-    // provider begins its write transaction. The mutable page writer then uses
-    // a revision CAS, preventing a stale editor from racing a newer human edit.
-    await assertAgentFieldAuthority(deps.prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-      userId: actorContext.actor.actorId,
-    }, agent, {})
-    return true
-  } catch (error) {
-    if (error instanceof AgentEditAuthorityError) {
-      sendApiError(reply, 403, error.code, error.message)
-      return false
-    }
-    throw error
-  }
+  const refusal = await agentCoreDocumentEditRefusal(deps.prisma, actorContext, core)
+  if (!refusal) return true
+  sendApiError(reply, refusal.status, refusal.code, refusal.error)
+  return false
 }

@@ -11,7 +11,7 @@ import type {
   ExecutionRunnerRecord,
   ExecutionUsageLedgerRecord,
 } from '../contracts/execution.js'
-import { enqueueQueueJob } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 import { parseOptional } from './contract-helpers.js'
 
@@ -246,14 +246,22 @@ const validateChannelOwnership = async (
 
 type AgentVisibility = {
   organizationId: string
+  /** The selected team: a run in another team's room is not a reference here. */
+  teamId: string
   userId: string
 }
 
+/** An agent of the selected team (or a system agent) this person may see. */
+const visibleAgentWhere = (visibility: AgentVisibility): Prisma.AgentWhereInput => ({
+  AND: [agentWorkingInTeamWhere(visibility.teamId), buildAgentVisibilityWhere(visibility)],
+})
+
 const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => ({
-  agent: buildAgentVisibilityWhere(visibility),
+  agent: visibleAgentWhere(visibility),
   thread: {
     channel: {
       organizationId: visibility.organizationId,
+      ...channelInTeamWhere(visibility.teamId),
       OR: [
         { visibility: 'public' },
         { members: { some: { userId: visibility.userId } } },
@@ -277,7 +285,7 @@ const validateExecutionEnvironmentReferences = async (
       where: {
         id: input.agentId,
         organizationId: visibility.organizationId,
-        AND: [buildAgentVisibilityWhere(visibility)],
+        AND: [visibleAgentWhere(visibility)],
       },
       select: { id: true },
     })
@@ -403,6 +411,30 @@ export const createExecutionEnvironmentTemplate = async (
   return mapExecutionEnvironmentTemplate(template)
 }
 
+/**
+ * The instances the viewer reads: the selected team's — by the team it was
+ * started in, else its agent's and run's — never a sibling team's
+ * (docs/standards/team-model.md). Usage and leases read through it.
+ */
+const instanceVisibleWhere = (visibility: AgentVisibility): Prisma.ExecutionEnvironmentInstanceWhereInput => ({
+  organizationId: visibility.organizationId,
+  AND: [
+    { OR: [{ teamId: visibility.teamId }, { teamId: null, NOT: { agentId: null, runId: null } }] },
+    {
+      OR: [
+        { agentId: null },
+        { agent: { is: visibleAgentWhere(visibility) } },
+      ],
+    },
+    {
+      OR: [
+        { runId: null },
+        { run: { is: visibleRunWhere(visibility) } },
+      ],
+    },
+  ],
+})
+
 export const listExecutionEnvironmentInstances = async (
   prisma: PrismaClient,
   visibility: AgentVisibility,
@@ -412,22 +444,8 @@ export const listExecutionEnvironmentInstances = async (
 ): Promise<ExecutionEnvironmentInstanceRecord[]> => {
   const instances = await prisma.executionEnvironmentInstance.findMany({
     where: {
-      organizationId: visibility.organizationId,
+      ...instanceVisibleWhere(visibility),
       ...(input.workflowRunId ? { workflowRunId: input.workflowRunId } : {}),
-      AND: [
-        {
-          OR: [
-            { agentId: null },
-            { agent: { is: buildAgentVisibilityWhere(visibility) } },
-          ],
-        },
-        {
-          OR: [
-            { runId: null },
-            { run: { is: visibleRunWhere(visibility) } },
-          ],
-        },
-      ],
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -471,6 +489,7 @@ export const requestExecutionEnvironmentLaunch = async (
     )
     await validateExecutionEnvironmentReferences(tx, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }, input)
 
@@ -509,7 +528,7 @@ export const requestExecutionEnvironmentLaunch = async (
 
 export const listExecutionUsageLedger = async (
   prisma: PrismaClient,
-  organizationId: string,
+  visibility: AgentVisibility,
   input: {
     instanceId?: string
     workflowRunId?: string
@@ -517,7 +536,8 @@ export const listExecutionUsageLedger = async (
 ): Promise<ExecutionUsageLedgerRecord[]> => {
   const entries = await prisma.executionUsageLedger.findMany({
     where: {
-      organizationId,
+      organizationId: visibility.organizationId,
+      instance: { is: instanceVisibleWhere(visibility) },
       ...(input.instanceId ? { instanceId: input.instanceId } : {}),
       ...(input.workflowRunId ? { workflowRunId: input.workflowRunId } : {}),
     },
@@ -531,7 +551,7 @@ export const listExecutionUsageLedger = async (
  * Runners with `organizationId: null` are the instance's own shared host fleet:
  * hostnames, capacity and heartbeats that belong to no tenant. Reading them is
  * therefore an instance-level decision (`User.superAdmin`), the same boundary
- * `GET /api/ops/health` and the `organizationId: null` catalog arm draw. An
+ * `GET /api/v1/billing-platform/ops/health` and the `organizationId: null` catalog arm draw. An
  * organisation owner administers exactly one tenant, so by default this returns
  * that tenant's own runners and nothing else.
  */
@@ -552,16 +572,14 @@ export const listExecutionRunners = async (
 
 export const listExecutionLeases = async (
   prisma: PrismaClient,
-  organizationId: string,
+  visibility: AgentVisibility,
   input: {
     instanceId?: string
   },
 ): Promise<ExecutionLeaseRecord[]> => {
   const leases = await prisma.executionLease.findMany({
     where: {
-      instance: {
-        organizationId,
-      },
+      instance: { is: instanceVisibleWhere(visibility) },
       ...(input.instanceId ? { instanceId: input.instanceId } : {}),
     },
     orderBy: [{ createdAt: 'desc' }],

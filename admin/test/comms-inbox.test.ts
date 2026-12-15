@@ -8,7 +8,7 @@ import {
   commsInboxListFilters,
   commsInboxPath,
   readInboxState,
-} from '../src/components/features/comms/inbox-criteria.js'
+} from '../src/facades/comms/inbox-criteria.js'
 import { formatWaitShort } from '../src/components/features/comms/inbox-format.js'
 import {
   COMMS_INBOX_SORT_KEY,
@@ -86,6 +86,23 @@ test('a wait reads in its largest whole unit', () => {
   assert.equal(formatWaitShort('2026-09-28T06:30:00Z', now, 'en-GB'), '5h')
   assert.equal(formatWaitShort('2026-09-28T11:48:00Z', now, 'en-GB'), '12m')
   assert.equal(formatWaitShort('2026-09-28T12:05:00Z', now, 'en-GB'), '0m', 'a clock ahead never goes negative')
+})
+
+test('only unreplied adds a positive filter without replacing the chosen state or view', () => {
+  for (const state of ['all', 'open', 'waiting_on_customer']) {
+    const criteria = commsInboxCriteria(`view=mine&state=${state}&endpoint=e1&unreplied=true`)
+    const filters = commsInboxListFilters(criteria, 'waiting')
+    assert.equal(filters.onlyUnreplied, 'true')
+    assert.equal(filters.state, state === 'all' ? undefined : state)
+    assert.equal(filters.view, 'mine')
+    assert.equal(filters.endpointId, 'e1')
+    assert.equal(commsInboxCriteria(commsInboxPath(criteria).split('?')[1]!).unreplied, 'true')
+    for (const unreplied of [undefined, 'false']) {
+      assert.deepEqual(commsInboxListFilters({ ...criteria, unreplied }, 'waiting'),
+        Object.fromEntries(Object.entries(filters).filter(([key]) => key !== 'onlyUnreplied')),
+        'off removes the restriction instead of selecting replied conversations')
+    }
+  }
 })
 
 const message = (id: string, occurredAt: string, patch: Partial<CommsMessage> = {}): CommsMessage => ({

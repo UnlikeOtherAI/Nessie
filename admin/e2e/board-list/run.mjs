@@ -12,7 +12,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *
  * A pure fixture over a stubbed ApiClient: the real `ProjectBoardTab` →
  * `BoardListView`, no database. At 1280 and 390 px it pins the tree — each
- * epic's tickets under it, in the board's column order, a ticket whose epic
+ * epic's tickets under it, in their stored sibling order, a ticket whose epic
  * the read left out under a muted context row — a fold remembered across a
  * reload, *Collapse all* and *Expand all*, a type filter opening every group
  * with the epics that hold matches as context rows, archived rows last in
@@ -78,8 +78,8 @@ const box = async (locator) => {
 
 const TREE = [
   'Search revamp',
-  '  Typo tolerance',
   '  Index titles',
+  '  Typo tolerance',
   'Onboarding',
   'Update the README',
   'Refunds *',
@@ -93,7 +93,7 @@ const TREE = [
 
 const proveTree = async (context, width) => {
   const page = await open(context, 'scenario=kanban&fresh=1')
-  assert.deepEqual(await shape(page), TREE, 'each epic heads its tickets, in the board\'s column order')
+  assert.deepEqual(await shape(page), TREE, 'each epic heads its tickets, in stored sibling order across columns')
   // The context row is muted and says why it is there.
   const refunds = rowOf(page, REFUNDS)
   const describedBy = await refunds.locator('[data-board-list-open]').getAttribute('aria-describedby')

@@ -1,5 +1,9 @@
+import { isAdminActor } from '@nessie/schemas'
+import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
+  CapabilityPurposeDescriptorSchema,
+  type CapabilityPurposeDescriptor,
   McpServerAuthConfigSchema,
   ORGANIZATION_ADMIN_ROLES,
   type AuthorizedActionContext,
@@ -27,7 +31,7 @@ export { isUniqueViolation }
  * Apps catalogue service.
  *
  * Spec: `docs/external-tool-integration.md` §2,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`.
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`.
  *
  * `McpCatalogEntry` rows are installable MCP-server definitions. Every entry is
  * created `private` + `draft`, owned by its author (`ownerUserId`):
@@ -44,11 +48,22 @@ export { isUniqueViolation }
  */
 
 export type McpCatalogEntryRow = {
+  ownedCatalogId?: string | null
+  ownedCatalogLifecycle?: string | null
+  ownedCatalogSequence?: bigint | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  trustLevel?: string
+  moderationState?: string
   id: string
   organizationId: string | null
   name: string
   label: string
   description: string
+  purposeDescriptor?: unknown
+  contentCapabilitySnapshot?: unknown
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown
@@ -76,6 +91,7 @@ export type CreateCatalogEntryInput = {
   name: string
   label: string
   description?: string
+  purposeDescriptor?: CapabilityPurposeDescriptor | null
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   /**
@@ -94,6 +110,7 @@ export type CreateCatalogEntryInput = {
 export type UpdateCatalogEntryInput = Partial<{
   label: string
   description: string
+  purposeDescriptor: CapabilityPurposeDescriptor | null
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown
@@ -107,8 +124,6 @@ export type UpdateCatalogEntryInput = Partial<{
 /** Which slice of the catalog a list request wants. */
 export type CatalogView = 'store' | 'mine' | 'queue' | 'all'
 
-export const isOwnerRole = (actorContext: AuthorizedActionContext): boolean =>
-  actorContext.actor.roles?.includes('owner') ?? false
 
 /**
  * DB-authoritative admin check for contexts whose JWT roles may be absent or
@@ -124,7 +139,7 @@ export const isAdminUser = async (
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   })
-  if (!membership || membership.deactivatedAt) return false
+  if (!membership?.role || membership.deactivatedAt) return false
   return ORGANIZATION_ADMIN_ROLES.has(membership.role)
 }
 
@@ -203,7 +218,7 @@ export const getAccessibleCatalogEntry = async (
   })
   if (!entry) return null
   const visible =
-    isOwnerRole(actorContext)
+    isAdminActor(actorContext)
     || entry.ownerUserId === actorContext.actor.actorId
     || (entry.visibility === 'public' && entry.status === 'published')
   return visible ? entry : null
@@ -228,18 +243,18 @@ export const getAccessibleCatalogEntry = async (
 export const canManageEntry = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  entry: McpCatalogEntryRow,
+  entry: Pick<McpCatalogEntryRow, 'ownerUserId' | 'organizationId'>,
 ): Promise<boolean> => {
   if (entry.ownerUserId !== null && entry.ownerUserId === actorContext.actor.actorId) {
     return true
   }
-  if (!isOwnerRole(actorContext)) return false
+  if (!isAdminActor(actorContext)) return false
   if (entry.organizationId === actorContext.tenant.organizationId) return true
   if (entry.organizationId !== null) return false
   return isSuperAdminUser(prisma, actorContext)
 }
 
-const requireManageable = async (
+export const requireManageable = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   id: string,
@@ -289,6 +304,8 @@ export const updateCatalogEntry = async (
     data: {
       ...(input.label !== undefined ? { label: input.label } : {}),
       ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.purposeDescriptor !== undefined ? { purposeDescriptor: input.purposeDescriptor === null
+        ? Prisma.DbNull : CapabilityPurposeDescriptorSchema.parse(input.purposeDescriptor) } : {}),
       ...(input.protocol !== undefined ? { protocol: input.protocol } : {}),
       ...(input.authMethod !== undefined ? { authMethod: input.authMethod } : {}),
       ...(input.authConfig !== undefined
@@ -301,6 +318,13 @@ export const updateCatalogEntry = async (
       ...(input.vendor !== undefined ? { vendor: input.vendor } : {}),
       ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
       ...(input.signature !== undefined ? { signature: input.signature } : {}),
+      // Management edits use the same optimistic fence as curation, including secret/config changes
+      // whose values are deliberately excluded from the public review snapshot.
+      ...(['label', 'description', 'purposeDescriptor', 'protocol', 'authMethod', 'authConfig',
+        'defaultTransportConfig', 'vendor', 'sourceUrl'].some((key) => key in input) ? {
+          contentCapabilitySnapshot: Prisma.DbNull, activeContentReviewId: null, endorsedDigest: null,
+          curationRevision: { increment: 1 },
+        } : {}),
     },
   })
 }

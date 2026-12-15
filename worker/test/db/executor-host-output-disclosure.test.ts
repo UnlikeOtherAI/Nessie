@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, parseOrganizationId, parseUserId } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -36,8 +36,9 @@ import { runDatabaseTest } from './support.js'
  *
  * - launched in a public channel of the project: yes, every project reader
  *   can already read that room;
- * - launched in a protected channel of the same project: no;
- * - onto another project's board: no.
+ * - launched in a protected channel of the same project: no, with nobody asking;
+ * - onto another project's board in the same team: yes, the public room is
+ *   every member's to read (`resolveWriteRelease`).
  *
  * The last case is the sales walkthrough's refusal
  * (docs/testing/sales-agent-collaboration.md): research read in a non-public
@@ -49,9 +50,9 @@ import { runDatabaseTest } from './support.js'
 
 type Channel = { id: string; projectId: string; teamId: string }
 
-const REFUSED = /I cannot copy restricted research into this shared project/
+const REFUSED = /what is written in this project, so nothing was written\. A person who may read that source/
 
-runDatabaseTest('host program output reaches its launch project’s board only from a public channel', async () => {
+runDatabaseTest('host program output reaches a board only from a public channel', async () => {
   const prisma = new PrismaClient()
   const suffix = randomUUID().slice(0, 8)
   const organizationId = randomUUID()
@@ -86,9 +87,6 @@ runDatabaseTest('host program output reaches its launch project’s board only f
     await prisma.agent.create({
       data: { id: agentId, name: 'CTO', organizationId, toolPolicy: { ...toolPolicy, ticket_board_create: true } },
     })
-    await seedLocalAppsExecutor(prisma, actor, {
-      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
-    })
 
     const projectFor = async (name: string) => {
       const project = await prisma.project.create({ data: { name: `${name}-${suffix}`, organizationId } })
@@ -110,7 +108,14 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       return { id: channel.id, projectId: home.projectId, teamId: home.teamId }
     }
     const product = await projectFor('product')
+    actor.tenant.teamId = parseTeamId(product.teamId)
+    await seedLocalAppsExecutor(prisma, actor, {
+      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
+    })
     const elsewhere = await projectFor('elsewhere')
+    // One team holds both projects: across teams the project guard, not the
+    // disclosure gate, would answer first.
+    await prisma.project.update({ where: { id: elsewhere.projectId }, data: { teamId: product.teamId } })
     const publicRoom = await channelIn(product, 'engineering', 'public')
     const protectedRoom = await channelIn(product, 'leadership', 'protected')
     const planningRoom = await channelIn(product, 'sales-planning', 'protected')
@@ -124,13 +129,13 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       actorContext: {
         actionContext: { effectiveUserId: parseUserId(ownerId), requestId: randomUUID() },
         actor: { actorId: parseUserId(ownerId), actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId: parseOrganizationId(organizationId) },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(product.teamId) },
       },
       agentId,
       agentKind,
       channel: {
         id: channel.id, organizationId: parseOrganizationId(organizationId), projectId: channel.projectId,
-        systemChannelType: null, teamId: channel.teamId,
+        systemChannelType: null, teamId: channel.teamId, owningTeamId: channel.teamId,
       },
       consumedSources: sink,
       ledgerIdentity: null,
@@ -194,14 +199,13 @@ runDatabaseTest('host program output reaches its launch project’s board only f
 
     // Another project's board. An organisation owner's own assistant may reach
     // that project, so it is the disclosure gate, not the project guard, that
-    // answers: the launch room belongs to a different project.
+    // answers: every reader of that project is in the team, and the team's
+    // public room is every member's to read, so nobody needs to vouch for it.
     const forElsewhere = await readHostOutput(publicRoom)
-    await assert.rejects(
-      runTicketCreateTool(toolContext(publicRoom, forElsewhere, 'personal_assistant'), {
-        projectId: elsewhere.projectId, title: 'Somewhere else',
-      }),
-      REFUSED,
-    )
+    await runTicketCreateTool(toolContext(publicRoom, forElsewhere, 'personal_assistant'), {
+      projectId: elsewhere.projectId, title: 'Somewhere else',
+    })
+    assert.equal(await prisma.task.count({ where: { projectId: elsewhere.projectId, title: 'Somewhere else' } }), 1)
 
     // The sales walkthrough: prospect research in a protected planning channel.
     const planningThread = await prisma.thread.create({ data: { channelId: planningRoom.id } })

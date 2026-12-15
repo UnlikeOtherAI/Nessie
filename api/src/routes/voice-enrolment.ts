@@ -1,3 +1,5 @@
+import { routeParams } from '../lib/request-input.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -31,7 +33,11 @@ import type { RouteDeps } from './types.js'
  * daily budget per device slot, which is why the id is server-minted here and
  * never chosen by a client.
  */
-export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerVoiceEnrolmentRoutes = (
+  app: FastifyInstance, deps: RouteDeps,
+  authorize: typeof authorizeUoaRequest = (org, identity) => authorizeUoaRequest(org, identity,
+    { assuranceResolver: deps.uoaAssuranceResolver }),
+): void => {
   const { prisma, requireActorContext } = deps
 
   /** The token, plus when the native side should start refreshing it. */
@@ -47,13 +53,13 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
 
   // Asked before the call button is offered, so a deployment with no Ledger
   // shows no control instead of one that always fails.
-  app.get('/api/voice/capability', async (request, reply) => {
+  app.get('/api/v1/messaging/voice/capability', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse(VoiceCapabilitySchema.parse({ available: isVoiceConfigured() }))
   })
 
-  app.post('/api/voice/installations', async (request, reply) => {
+  app.post('/api/v1/messaging/voice/installations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -83,10 +89,10 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
     }
   })
 
-  app.delete('/api/voice/installations/:installationId', async (request, reply) => {
+  app.delete('/api/v1/messaging/voice/installations/:installationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { installationId } = request.params as { installationId: string }
+    const { installationId } = routeParams(request.params, 'installationId')
 
     // Revoked rather than deleted: sessions reference it, and the row is how
     // an owner sees which device held a Ledger reservation today.
@@ -115,7 +121,7 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
    * path, which is what binds the credential to a real sign-in. The token is
    * returned once and never again — the server keeps only its digest.
    */
-  app.post('/api/voice/device-token', async (request, reply) => {
+  app.post('/api/v1/messaging/voice/device-token', async (request, reply) => {
     // No `duringACall` marker, which is the point: a credential minted *by* a
     // credential would renew itself past the sign-out that should have ended
     // it. The auth hook refuses a device credential here before the handler
@@ -163,7 +169,8 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         teamId,
         tokenVersion: user.tokenVersion,
         userId: actorContext.actor.actorId,
-      })
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }, authorize)
       return reply.code(201).send(createApiResponse(tokenResponse(minted)))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
@@ -180,7 +187,7 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
    * the next verification would fail on that session anyway.
    */
   app.post(
-    '/api/voice/device-token/refresh',
+    '/api/v1/messaging/voice/device-token/refresh',
     { config: { voiceCredential: true } },
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
@@ -195,7 +202,8 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         )
       }
       try {
-        const minted = await rotateVoiceDeviceCredential(prisma, presented)
+        const minted = await rotateVoiceDeviceCredential(prisma, presented,
+          authorize)
         return reply.code(201).send(createApiResponse(tokenResponse(minted)))
       } catch (error) {
         return sendVoiceError(reply, error) ?? Promise.reject(error)

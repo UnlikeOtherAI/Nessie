@@ -1,0 +1,258 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "En agents svar skrives af en model. Typisk er det en model, din organisation tilbyder gennem Nessie, betalt med teamcredits. Nessie Computer lader i stedet en agent bruge AI fra en af dine computere: en AI-plan, du allerede betaler for, eller en model, der kører på din egen hardware.",
+      "Agenten bliver i Nessie under alle omstændigheder: dens instruktioner, værktøjer, tilladelser og samtaler flytter sig ikke. Kun skrivningen af hvert svar sker et andet sted."
+    ]
+  },
+  "kinds": {
+    "title": "Hvor modellen kører",
+    "text": [
+      "Vælg en forbindelse ud fra, hvor du vil have modellen til at behandle dine anmodninger."
+    ],
+    "terms": [
+      {
+        "term": "Din egen AI-plan: Codex eller Claude Code",
+        "meaning": "Installér og log ind på Codex eller Claude Code på din computer. Nessie Computer sender anmodninger til programmet, som sender dem til OpenAI eller Anthropic til behandling under dit abonnement."
+      },
+      {
+        "term": "En model, du hoster: Ollama eller en anden modelserver",
+        "meaning": "Kør Ollama eller en OpenAI-kompatibel modelserver som llama.cpp, LM Studio, vLLM eller Strata på din hardware. Nessie Computer sender anmodninger direkte til den server, på samme maskine eller på dit lokale netværk."
+      }
+    ],
+    "after": [
+      "I begge tilfælde bygger Nessie stadig forespørgslen, så agentens kontekst — samtalen og det, den læste til opgaven — rejser til den computer, og med en plan videre til OpenAI eller Anthropic."
+    ]
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "<strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>AI på folks egne computere</strong>: om folk overhovedet må bruge AI på deres egne computere. Kun organisationsejere og administratorer.",
+      "På Mac og Windows skal du åbne Nessie Computer, vælge teamet øverst og derefter åbne fanen <strong>AI</strong>. Find Claude Code og Codex under <strong>På denne computer</strong> og serverne under <strong>Modelservere</strong>.",
+      "Agentens fane <strong>Indstillinger</strong> › <strong>Model</strong>, under <strong>Dine computere</strong>: hvor du vælger den.",
+      "<strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>AI-inferensudbyder</strong>: hver computers lokale modeller, med <strong>Sæt lokale modeller på pause</strong> og <strong>Afbryd lokale modeller</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Nessie Computer installeret på computeren og tilføjet det team, du arbejder i. Se <setup>Opsæt Nessie Computer</setup>.",
+      "Til en plan: Codex eller Claude Code installeret og logget ind på den computer.",
+      "For en model på din hardware skal du starte Ollama eller din modelserver og indlæse den model, du vil bruge, før du tilføjer dens adresse.",
+      "En agent, du ejer. Kun computerens ejer kan vælge dens AI til deres egne agenter."
+    ]
+  },
+  "allow": {
+    "title": "Tillad AI på folks egne computere",
+    "text": [
+      "En organisationsejer eller administrator gør dette én gang. Det tillader opsætningen og intet mere: ingen computer eller model vælges af det."
+    ],
+    "steps": [
+      "Åbn <strong>Admin</strong> › <strong>AI-modeller</strong>.",
+      "Under <strong>AI på folks egne computere</strong> slår du <strong>Lad folk bruge AI på deres egne computere</strong> til. Den står nu til <strong>Til for alle</strong>.",
+      "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås AI på folks egne computere for alle teams</strong> til."
+    ],
+    "after": [
+      "Rækken under den, opkaldt efter det team, du arbejder i, sætter det kun for det team. Hvis du vil sætte det for et andet team, skal du først skifte til det team. Et team kan ikke slå til, hvad organisationen har slået fra, og når organisationen låser indstillingen, vises teamets række ikke.",
+      "Hvis Nessie ikke kan kontrollere indstillingen, skjules kontakten. Prøv igen fra samme række."
+    ]
+  },
+  "plan": {
+    "title": "Brug Codex eller Claude Code",
+    "steps": [
+      "På computeren logger du ind på Codex eller Claude Code én gang: kør <code>codex</code> eller <code>claude</code> i en terminal.",
+      "Åbn Nessie Computer, vælg teamet, og åbn <strong>AI</strong>. Under <strong>På denne computer</strong> viser programmet den konto, det er logget ind på, og dets kontakt er slået til.",
+      "I Nessie åbner du agentens <strong>Indstillinger</strong> › <strong>Model</strong>. Under <strong>Dine computere</strong> vælger du <strong>Codex på</strong> eller <strong>Claude Code på</strong> og computerens navn.",
+      "Læs noten under feltet — dine prompts og svar går til OpenAI eller Anthropic under din plan — og gem."
+    ],
+    "after": [
+      "Mere detalje, herunder hvad du skal gøre, når den er logget ud: <agents>Kør den på Codex eller Claude Code</agents>."
+    ],
+    "figure": {
+      "alt": "Nessie Computers fane AI for ét team: Claude Code logget ind med kontakten slået til, Codex ikke installeret, ingen ChatGPT-planer og én modelserver, Studio GPU, online med den model, den rapporterer.",
+      "caption": "Fanen AI viser, hvad denne computer tilbyder det valgte team: Claude Code og Codex med deres egne logins, og de modelservere, du har tilføjet."
+    }
+  },
+  "server": {
+    "title": "Tilføj en modelserver",
+    "text": [
+      "Ollama på sin sædvanlige port på selve computeren findes af sig selv. Enhver anden server — eller Ollama et andet sted — tilføjer du én gang med dens adresse."
+    ],
+    "steps": [
+      "På computeren åbner du Nessie Computer, vælger teamet og åbner <strong>AI</strong>.",
+      "Under <strong>Modelservere</strong> trykker du på <strong>Tilføj en modelserver</strong>.",
+      "<strong>Navn</strong>: et hvilket som helst navn, du genkender, fx „Studio GPU“. Det er navnet på listen over modeller hos agenten.",
+      "<strong>Serveradresse</strong>: adressen på dens API, normalt sluttende med <code>/v1</code>. En server på denne computer på port 8080 er <code>http://127.0.0.1:8080/v1</code>.",
+      "<strong>Hvor den kører</strong>: <strong>På denne computer</strong>, eller <strong>På mit lokale netværk</strong> for en anden maskine.",
+      "<strong>API-nøgle (valgfri)</strong>: kun hvis din server beder om en.",
+      "Tryk på <strong>Gem server</strong>. Når serveren svarer, viser den <strong>Online</strong> med de modeller, den rapporterer."
+    ],
+    "after": [
+      "<strong>Tjek forbindelser</strong> spørger hver server igen. <strong>Administrér</strong> på en server ændrer dens navn, adresse eller nøgle, eller fjerner den.",
+      "Nessie bruger de modeller, serveren siger, den har, med den kontekststørrelse og billedunderstøttelse, den rapporterer. Adressen bør være en rigtig modelserver på din hardware, ikke et relæ til en cloud-tjeneste; Nessie kan ikke se forskel.",
+      "Hvis <strong>Kontrollér forbindelser</strong> stadig viser <strong>Offline</strong>, skal du åbne modelserveren og kontrollere, at dens adresse og port stemmer. For en server på en anden computer skal du kontrollere adressen fra den maskine, der kører Nessie Computer."
+    ],
+    "figure": {
+      "alt": "Nessie Computers fane AI, med formularen Modelserver åben: Navn, Serveradresse, Hvor den kører sat til På denne computer, og en valgfri API-nøgle.",
+      "caption": "Tilføj en modelserver én gang pr. team på den computer. Agentens modelliste viser så hver model, den rapporterer."
+    }
+  },
+  "network": {
+    "title": "En server på en anden maskine",
+    "text": [
+      "Vælg <strong>På mit lokale netværk</strong>, når modellen kører på en anden maskine, fx en GPU-boks på kontoret. Kun computeren med Nessie Computer har brug for det; servermaskinen behøver intet fra Nessie, men den skal lytte på en adresse, den computer kan nå, ikke kun på sin egen loopback."
+    ],
+    "items": [
+      "Accepteret: loopback, private adresser (<code>10.x.x.x</code>, <code>172.16.x.x</code>–<code>172.31.x.x</code>, <code>192.168.x.x</code>) og private IPv6-adresser (<code>fc00::/7</code>), eller et navn, der kun løses til disse.",
+      "Afvist: offentlige adresser, link-local-adresser og VPN-intervaller uden for disse, fx Tailscales <code>100.x.x.x</code>. Et navn, der løses til en blanding af private og offentlige adresser, afvises også.",
+      "Computeren med Nessie Computer skal være tændt og forbundet, for at agenten kan bruge serveren."
+    ]
+  },
+  "choose": {
+    "title": "Vælg den til en agent",
+    "steps": [
+      "Åbn agentens fane <strong>Indstillinger</strong>, og gå til <strong>Model</strong>.",
+      "Åbn modelfeltet. Under <strong>Dine computere</strong> vælger du modellen; en model fra en server, du har tilføjet, får serverens navn, fx „Studio GPU · qwen3:8b“. Skriver du i feltet, søges der på begge navne.",
+      "Gem. Agentens side siger derefter, hvor den kører."
+    ],
+    "after": [
+      "Der er ingen godkendelse på computeren: at vælge og gemme er godkendelsen, og kun computerens ejer kan gøre det."
+    ]
+  },
+  "check": {
+    "title": "Tjek at det virker",
+    "steps": [
+      "Spørg agenten om noget kort i dens samtale.",
+      "Tjek at den svarer, og at samtalens sidehoved eller dens side navngiver computeren, den kører på.",
+      "Hvis den ikke svarer, læs beskeden under dens modelfelt, computerens <strong>AI, der kører på denne computer</strong> under <strong>Admin</strong> › <strong>Computere</strong>, og <strong>AI-inferensudbyder</strong> i dine indstillinger. Ordene forklares nedenfor."
+    ],
+    "after": [
+      "En computer, der viser <strong>Online</strong>, er ikke det samme som, at dens modeller er tilgængelige: forbindelsen og modelserverne rapporterer hver for sig. Så længe Nessie Computer kører, prøver den af sig selv at genforbinde, så åbn den i stedet for at afbryde computeren eller tilføje den igen."
+    ]
+  },
+  "share": {
+    "title": "Lad dit team bruge den",
+    "text": [
+      "En teamagent, der kører på din computer, svarer dine kolleger kun, mens du deler den computer med alle i teamet: <strong>Alle i</strong> dit team, i computerens menu <strong>Adgang</strong> i listen Computere eller på fanen <strong>Personer</strong>. Dine kolleger ser så „Kører på“ computeren, delt med dit team. Slår du delingen fra, venter deres næste besked på dig.",
+      "Alle deler computerens kapacitet. En modelserver besvarer én forespørgsel ad gangen, medmindre dens ejer hæver det. Claude Code eller Codex på en computer besvarer fire ad gangen, og en ChatGPT-plan to. Forespørgsler ud over det venter på tur; ingen kommer først."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Online",
+        "meaning": "Modelserveren svarede og rapporterede sine modeller."
+      },
+      {
+        "term": "Offline",
+        "meaning": "Nessie Computer eller modelserveren svarer ikke. Et kort forbindelsesbrud retter sig automatisk, når computeren og modelserveren igen kan nås; du behøver ikke oprette forbindelse igen eller vælge modellen igen. Forbliver den offline, skal du åbne Nessie Computer på den computer og tjekke, at serveren kører."
+      },
+      {
+        "term": "Ingen modeller rapporteret",
+        "meaning": "Serveren svarede, men listede ingen modeller. Indlæs en model på den, og tryk derefter på <strong>Tjek forbindelser</strong>."
+      },
+      {
+        "term": "Lokal model optaget — nye beskeder venter på tur",
+        "meaning": "Nogen andens forespørgsel kører på den computer. Din kører næst."
+      },
+      {
+        "term": "Lokal model ikke delt med dit team",
+        "meaning": "Agenten kører på en kollegas computer, som de ikke har delt med teamet. Kun de kan dele den."
+      },
+      {
+        "term": "Vælg igen",
+        "meaning": "Modellen ændrede sig eller forsvandt fra serveren. Vælg den igen i agentens modelfelt, og gem."
+      },
+      {
+        "term": "Logget ud, Slået fra på, Ikke til stede",
+        "meaning": "For Codex og Claude Code: log ind igen, slå programmet til igen i Nessie Computers <strong>AI</strong>-fane, eller installér programmet. Se <agents>Kør den på Codex eller Claude Code</agents>."
+      },
+      {
+        "term": "Pauset",
+        "meaning": "Nogen trykkede på <strong>Sæt lokale modeller på pause</strong>, eller computerens ejer satte den på pause. Genoptag den dér."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "En agent på din computer falder aldrig tilbage til en cloudmodel. Er computeren slukket, siger agenten dig hvorfor og venter.",
+      "Codex og Claude Code er ikke lokale modeller. De kører i OpenAIs og Anthropics cloud på din plan.",
+      "En computer tilføjet til to organisationer beholder separate modelservere og tilladelser for hver.",
+      "Op til 32 modelservere kan gemmes pr. team på en computer.",
+      "Ændrer du en servers adresse eller fjerner den, betyder det, at agentens model skal vælges igen; den flytter aldrig selv til en anden server."
+    ]
+  },
+  "chatgpt": {
+    "title": "Forbind en ChatGPT-plan",
+    "text": [
+      "Hvis din installerede Nessie Computer tilbyder <strong>Tilføj et ChatGPT-abonnement</strong>, kan du forbinde en ChatGPT-konto, du ejer, til dine egne agenter. Login og OpenAI-anmodninger bliver på din computer. Hosted Nessie planlægger arbejdet og modtager svarene."
+    ],
+    "steps": [
+      "Åbn Nessie Computer, vælg dit team, og åbn fanen <strong>AI</strong>.",
+      "Vælg <strong>Tilføj en ChatGPT-plan</strong>. Giv forbindelsen et navn, du genkender, fx „ChatGPT OR Main“ eller „Arbejdskonto“.",
+      "Vælg <strong>Log ind med ChatGPT</strong>, og følg eventuelle bekræftelser, der vises af din installerede version.",
+      "Din browser åbner OpenAIs login. Vælg den konto med den plan, du vil bruge, og fuldfør login.",
+      "Vend tilbage til Nessie Computer. Når planen viser <strong>Logget ind</strong>, åbn Nessies <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong> › <strong>AI-planer</strong>.",
+      "Find din navngivne ChatGPT-forbindelse, og vælg dens <strong>Model</strong>. Listen kommer fra kontoen, der er logget ind på din computer; Sol, Terra eller Luna vises fx kun, hvis kontoen tilbyder dem."
+    ],
+    "after": [
+      "Hvis browseren ikke åbner, så læs den røde besked i dialogen. <strong>Tjek igen</strong> beholder det navn, du skrev, og prøver kontrollen igen. En computeropdatering, serverforbindelse og kontoproblem har hver sin besked.",
+      "Forbindelsen virker også med hostet Nessie: hostet Nessie logger ikke ind hos OpenAI og modtager ikke dine ChatGPT-legitimationsoplysninger. Din computer skal blive tændt og forbundet.",
+      "Hver forbindelse har sit eget login. Når du logger ud, fjernes den forbindelses legitimationsoplysninger fra denne computer. Baggrundsarbejde forbliver slået fra, indtil du udtrykkeligt tillader det.",
+      "Modelvalget gælder for dine private agenter, der allerede bruger denne forbindelse, herunder dine egne valg for Personal Assistant og Designer. Hvis en opgave bruger forbindelsen, skal du vente, til den er færdig, og vælge igen. En forbindelse uden modelvalg beholder de eksisterende valg pr. agent.",
+      "Du kan nå den samme modelindstilling fra <strong>Admin</strong> › <strong>Computere</strong>: åbn computeren og dens ChatGPT-planer. Dine kontolegitimationsoplysninger og OpenAI-forespørgsler bliver på Nessie Computer, når du ændrer modellen i Nessie."
+    ]
+  },
+  "dictation": {
+    "title": "Lokal diktering på engelsk",
+    "text": [
+      "I den indbyggede Nessie-app skal du åbne <strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>Stemme og lyd</strong>. Hvis <strong>Lokal engelsk diktering</strong> er tilgængelig på din enhed, skal du downloade modellen og give adgang til mikrofonen, første gang du optager. Brug mikrofonen i en samtale til at diktere, og gennemgå teksten, før du sender.",
+      "På Mac- og Windows-versioner med <strong>Nessie Dictation</strong> i avatarmenuen skal du vælge den for at åbne dikteringsvinduet. På Mac kan du også se under <strong>Nessie</strong> › <strong>Værktøjer</strong> efter <strong>Diktering</strong>. Brug en indbygget app til at opsætte lokal diktering fra browseren.",
+      "Genkendelse kører på din enhed. En download fortsætter, mens appen er åben, og genoptages, når du åbner den igen. Appen kontrollerer filerne, før modellen gøres tilgængelig."
+    ]
+  },
+  "article": {
+    "caption": "En engelsk optagelse bliver til en redigerbar kladde.",
+    "limits": "Kontrollér downloadstørrelsen og enhedskravene i appen. Det, du sender, følger samtalens normale adgangsregler.",
+    "guide": "Opsæt lokal diktering",
+    "cta": "Hent Nessie"
+  },
+  "phoneKeyboard": {
+    "title": "Diktér i et tekstfelt på din telefon",
+    "text": [
+      "Hvis din installerede Nessie-app tilbyder <strong>Tastaturopsætning</strong> i Diktering, skal du først downloade modellen og give Nessie adgang til mikrofonen. Åbn <strong>Tastaturopsætning</strong> for at aktivere tastaturet.",
+      "På Android skal du aktivere <strong>Nessie Dictation</strong> i telefonens tastaturindstillinger og vælge det i et tekstfelt. Tryk på <strong>Diktér</strong>, tal, og tryk derefter på <strong>Stop og indsæt</strong>. Hvis du ser <strong>Tillad mikrofon</strong> eller <strong>Konfigurér diktering</strong>, skal du åbne det for at afslutte opsætningen i Nessie.",
+      "På iPhone skal du tilføje <strong>Nessie Dictation</strong> under <strong>Indstillinger</strong> › <strong>Generelt</strong> › <strong>Tastatur</strong> › <strong>Tastaturer</strong> og slå <strong>Tillad fuld adgang</strong> til for diktering. Vælg det med globustasten i et almindeligt tekstfelt. Vælg <strong>Diktér i Nessie</strong>, optag i Nessie, vend derefter tilbage, og tryk på transskriptionen inden for to minutter for at indsætte den."
+    ]
+  },
+  "dictationAppearance": "På Windows og Mac kan du vælge et tema under Dine indstillinger → Udseende → Farver. Dikteringsvinduet og optagelseslinjen opdateres, mens de er åbne. Diktering bruger også samme tema, når du åbner den fra Nessie på iOS eller Android.",
+  "dictationLibrary": {
+    "title": "Noter, Ordbog og modeller",
+    "items": [
+      "På Mac eller Windows skal du åbne <strong>Noter</strong> › <strong>Ny note</strong> for at transskribere det, mikrofonen hører. Vælg <strong>Stop og gem</strong>, og omdøb eller kopiér derefter noten. Noter bliver på denne computer.",
+      "Åbn <strong>Ordbog</strong>, og vælg <strong>Tilføj ord</strong>. Indtast din foretrukne stavemåde og, hvis det er nødvendigt, de stavemåder, diktering normalt producerer. Diktering og Noter bruger disse erstatninger på denne enhed.",
+      "Under <strong>Indstillinger</strong> › <strong>Modeller</strong> skal du vælge <strong>Dine sprog</strong> og sammenligne modellernes vurderinger. En bindestreg betyder, at der ikke er nogen måling. Vælg <strong>Download</strong> for en kompatibel model, og derefter <strong>Brug</strong>. Telefoner bruger den engelske model."
+    ],
+    "text": [
+      "Åbn dikteringsvinduet på Mac eller Windows. Brug disse værktøjer, når de vises i sidepanelet eller under <strong>Indstillinger</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Brug diktering i andre desktopapps",
+    "steps": [
+      "Første gang skal du vælge <strong>Aktivér i enhver app</strong> for den globale genvej eller <strong>Kun i Nessie</strong>. Du kan ændre det senere under <strong>Indstillinger</strong> › <strong>Generelt</strong> › <strong>Brug diktering i enhver app</strong> i dikteringsvinduet.",
+      "På Mac skal du vælge <strong>Åbn indstillinger for tilgængelighed</strong> og tillade, at Nessie skriver i andre apps. Hvis optagelsen mislykkes, skal du kontrollere mikrofonadgangen i systemindstillingerne.",
+      "Placér markøren i den app, du vil skrive i, og brug den genvej, der vises i dikteringsindstillingerne. Hvis du vil angive en genvej, der kun bruger modifikatorer, skal du vælge <strong>Skift</strong>, trykke på Alt+Shift på Windows eller Option+Shift på Mac og derefter slippe begge taster."
+    ],
+    "after": [
+      "Brug <strong>Historik</strong> for at finde og kopiere en transskription. Hvis du vil ændre, hvor længe den gemmes, skal du åbne <strong>Indstillinger</strong>. På understøttede Apple-versioner viser historikskærmen, om tekst synkroniseres gennem iCloud. Sletninger synkroniseres også. Lyd bliver på enheden.",
+      "På Mac og Windows kan kompatible lokale apps bruge dikteringstjenesten. Under <strong>Stemme og lyd</strong> › <strong>Andre apps</strong> skal du slå adgangen fra eller oprette en ny nøgle."
+    ],
+    "text": [
+      "Når du ser <strong>Aktivér i enhver app</strong> på Mac eller Windows, kan du opsætte diktering i appen ved din markør."
+    ]
+  }
+}

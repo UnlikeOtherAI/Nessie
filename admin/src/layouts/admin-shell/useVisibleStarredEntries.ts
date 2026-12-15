@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
+import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client'
+import type { ChannelRecord } from '../../lib/api-client'
+import type { AgentNavigationRecord } from '../../lib/navigation-read-projections'
 import {
   type SidebarPerson,
   type SidebarProject,
@@ -9,7 +11,7 @@ import {
 } from './types'
 
 type UseVisibleStarredEntriesInput = {
-  agentById: Map<string, AgentRecord>
+  agentById: ReadonlyMap<string, AgentNavigationRecord>
   channelById: Map<string, ChannelRecord>
   projectById: Map<string, SidebarProject>
   sidebarPeople: SidebarPerson[]
@@ -71,7 +73,7 @@ export const resolveVisibleStarredEntries = ({
 
     if (item.type === 'channel') {
       const channel = channelById.get(item.id)
-      if (!channel) continue
+      if (!channel || !isProjectOwnedChannelRecord(channel)) continue
 
       // A DM is stored in a project — a private agent's home DM in its team's
       // — but is nobody's project channel, so it is starred on its own and

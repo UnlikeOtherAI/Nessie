@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
+import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { useTranslation } from 'react-i18next'
 import { CardViewport, type CardItem } from '../components/overlays/CardViewport'
 // The toast styles are imported by main.tsx beside styles.css: a CSS import
@@ -40,6 +41,9 @@ export type ToastInput = {
   // Optional activation for a clickable toast (e.g. "open the channel this
   // message arrived in"). Toasts without it are read-only status.
   onOpen?: () => void
+  // What pressing the toast does, said on it ("Open session"), when the
+  // title alone does not make that plain. Only with `onOpen`.
+  actionLabel?: string
 }
 
 // `leaving` is set when the toast is dismissed and cleared only by removal: the
@@ -65,6 +69,7 @@ const ToastContext = createContext<ToastApi | null>(null)
  */
 export const ToastProvider = ({ children }: PropsWithChildren) => {
   const { t } = useTranslation('common')
+  const context = useRef(readTeamContentContext()).current
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastTimersRef = useRef<number[]>([])
 
@@ -79,6 +84,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   const pushToast = useCallback((toast: ToastInput) => {
+    if (!isCurrentTeamContent(context)) return
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
     setToasts((current) => [{ ...toast, id }, ...current].slice(0, MAX_TOASTS))
 
@@ -87,12 +93,13 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
       toastTimersRef.current = toastTimersRef.current.filter((candidate) => candidate !== timer)
     }, TOAST_TTL_MS)
     toastTimersRef.current.push(timer)
-  }, [dismissToast])
+  }, [context, dismissToast])
 
   const openToast = useCallback((toast: Toast) => {
+    if (!isCurrentTeamContent(context)) return
     dismissToast(toast.id)
     toast.onOpen?.()
-  }, [dismissToast])
+  }, [context, dismissToast])
 
   useEffect(() => () => {
     for (const timer of toastTimersRef.current) {
@@ -119,6 +126,7 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
           >
             <span className="notification-toast-title">{toast.title}</span>
             <span className="notification-toast-body">{toast.body}</span>
+            {toast.actionLabel ? <span className="notification-toast-action">{toast.actionLabel}</span> : null}
           </button>
         ) : (
           <span className="notification-toast-content">

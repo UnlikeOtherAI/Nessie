@@ -1,25 +1,40 @@
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
 import { MailboxAddressStart } from './MailboxAddressStart'
 import { MailboxDiscoveryResolution } from './MailboxDiscoveryResolution'
 import { MailboxLegStep } from './MailboxLegStep'
 import { MailboxManualSettings } from './MailboxManualSettings'
 import { MailboxServerStep } from './MailboxServerStep'
+import { isKnownGmailAddress } from './mailbox-onboarding'
 import { useMailboxConnection, type MailboxConnectionFormProps } from './useMailboxConnection'
 
 export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
-  const { scope } = props
+  const { me } = useAuthSession()
+  // Company connections deliberately names its administrative scope. A chat
+  // doorway shares with the authenticated team, never the first available one.
+  const teamId = props.scope === 'team' ? props.teamId ?? me?.context.teamId ?? '' : ''
+  const draftScope = `${me?.user.id}:${me?.context.organizationId}:${props.scope}:${teamId}`
+  return <ScopedMailboxConnectionForm {...props} key={draftScope} teamId={teamId} />
+}
+
+const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
+  const { scope, clientsOnly } = props
   const {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
-    isDiscovering, isSubmittingDiscovery, legToFix, notice, open, providerAvailability,
-    returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
-    showManual, t, teamChoices, technicalDetails
+    adoptExisting, isAdopting,
+    isDiscovering, isSubmittingDiscovery, legToFix, notice, open, openExisting, providerAvailability,
+    returnToAddress, screen, set, setHelpOpen, setNotice, setOpen,
+    showManual, t, technicalDetails
   } = useMailboxConnection(props)
 
   if (!open) {
+    // Chosen from another dialog, the flow has no button of its own to return to.
+    if (props.startOpen) return null
     return (
       <button
         className="admin-button admin-button-secondary admin-button-compact"
+        disabled={scope === 'team' && !form.teamId}
         onClick={() => setOpen(true)}
         type="button"
       >
@@ -67,7 +82,7 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
             emailInput.current?.focus({ preventScroll: true })
           }}
           onProvider={(entry) => {
-            if (scope === 'user') {
+            if (!clientsOnly && (entry === 'google' || scope === 'user')) {
               void beginOAuth(entry, form.address.trim())
               return
             }
@@ -86,6 +101,7 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
       {screen !== 'start' && screen !== 'manual' && screen !== 'server' && screen !== 'leg' ? (
         <MailboxDiscoveryResolution
           address={form.address.trim()}
+          googleAppPassword={clientsOnly && discovery?.provider === 'google' && isKnownGmailAddress(form.address.trim())}
           error={error}
           label={form.label}
           onBack={returnToAddress}
@@ -94,18 +110,18 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
             if (discovery) void continueWithDiscovery(discovery, true)
           }}
           onConnect={connectMailbox}
-          onExisting={revealExisting}
+          adopting={isAdopting}
+          onAdopt={adoptExisting}
+          onExisting={openExisting}
           onLabelChange={(value) => set('label', value)}
           onManual={showManual}
           onPasswordChange={(value) => set('password', value)}
-          onTeamChange={(value) => set('teamId', value)}
           password={form.password}
           pending={connect.isPending}
           result={discovery}
           scope={scope}
           screen={screen}
           teamId={form.teamId}
-          teams={teamChoices}
           technicalDetails={technicalDetails}
         />
       ) : null}
@@ -114,23 +130,15 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
         <MailboxServerStep
           address={form.address.trim()}
           error={error}
-          label={form.label}
           onAdvanced={showManual}
           onBack={returnToAddress}
+          onChange={(key, value) => set(key, value)}
           onConnect={connectMailbox}
-          onLabelChange={(value) => set('label', value)}
-          onPasswordChange={(value) => set('password', value)}
-          onServerChange={(value) => set('server', value)}
-          onTeamChange={(value) => set('teamId', value)}
-          onUsernameChange={(value) => set('username', value)}
-          password={form.password}
           pending={connect.isPending}
           scope={scope}
-          server={form.server}
           teamId={form.teamId}
-          teams={teamChoices}
           technicalDetails={technicalDetails}
-          username={form.username}
+          values={form}
         />
       ) : null}
 
@@ -155,32 +163,14 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
         <MailboxManualSettings
           address={form.address}
           error={error}
-          imapHost={form.imapHost}
-          imapPort={form.imapPort}
-          imapSecurity={form.imapSecurity}
-          label={form.label}
           onAddressChange={(value) => set('address', value)}
           onBack={returnToAddress}
+          onChange={(key, value) => set(key, value)}
           onConnect={connectMailbox}
-          onImapHostChange={(value) => set('imapHost', value)}
-          onImapPortChange={(value) => set('imapPort', value)}
-          onImapSecurityChange={(value) => set('imapSecurity', value)}
-          onLabelChange={(value) => set('label', value)}
-          onPasswordChange={(value) => set('password', value)}
-          onSmtpHostChange={(value) => set('smtpHost', value)}
-          onSmtpPortChange={(value) => set('smtpPort', value)}
-          onSmtpSecurityChange={(value) => set('smtpSecurity', value)}
-          onTeamChange={(value) => set('teamId', value)}
-          onUsernameChange={(value) => set('username', value)}
-          password={form.password}
           pending={connect.isPending}
           scope={scope}
-          smtpHost={form.smtpHost}
-          smtpPort={form.smtpPort}
-          smtpSecurity={form.smtpSecurity}
           teamId={form.teamId}
-          teams={teamChoices}
-          username={form.username}
+          values={form}
         />
       ) : null}
     </Dialog>

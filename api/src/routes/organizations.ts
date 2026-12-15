@@ -1,15 +1,20 @@
+import { announceAppearance } from '../services/appearance-notification.js'
+import { organizationLiveSummary } from '../services/organization-live-summary.js'
+import { registerOrganizationSsoRoutes } from './organization-sso.js'
 import { Prisma } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { recordStorageTransferUsage } from '@nessie/runtime'
 
 import {
   type AuthorizedActionContext,
   evaluateOrganizationTheme,
+  parseOrganizationId,
   OrganizationSummarySchema,
   UpdateOrganizationRequestSchema,
 } from '@nessie/schemas'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
 import {
   renameUoaOrganization,
   resolveUoaRosterTeam,
@@ -41,6 +46,8 @@ export const registerOrganizationRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
+  registerOrganizationSsoRoutes(app, deps, rosterDeps)
   const { prisma, requireActorContext, requireUserActor } = deps
 
   /**
@@ -84,7 +91,7 @@ export const registerOrganizationRoutes = (
       return await renameUoaOrganization(
         team,
         input.name,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           input.actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -150,7 +157,7 @@ export const registerOrganizationRoutes = (
     return false
   }
 
-  app.get('/api/organizations/current', async (request, reply) => {
+  app.get('/api/v1/identity/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -158,25 +165,32 @@ export const registerOrganizationRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
 
-    const organization = await prisma.organization.findUnique({ where: { id: organizationId } })
+    // This read gates the first paint after sign-in, so nothing here waits on
+    // something it does not depend on: the two rows together, then UOA's two
+    // answers (the caller's administration access, the organisation's live
+    // name and mark) together.
+    const [organization, membership] = await Promise.all([
+      prisma.organization.findUnique({ where: { id: organizationId } }),
+      prisma.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId } } }),
+    ])
     if (!organization) {
       sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
       return reply
     }
 
-    const membership = await prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-    })
-    const administration = await resolveOrganizationAdministrationAccess(
-      { actorContext, localRole: membership?.role ?? null, organization },
-      rosterDeps,
-    )
+    const [administration, live] = await Promise.all([
+      resolveOrganizationAdministrationAccess(
+        { actorContext, localRole: membership?.role ?? null, organization },
+        rosterDeps,
+      ),
+      organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+        membership?.role ?? null, rosterDeps),
+    ])
 
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
-        role: membership?.role ?? 'member',
+        ...live,
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
         nameManagedExternally: organization.externalOrgId !== null,
@@ -186,7 +200,7 @@ export const registerOrganizationRoutes = (
     )
   })
 
-  app.patch('/api/organizations/current', async (request, reply) => {
+  app.patch('/api/v1/identity/organizations/current', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -234,8 +248,11 @@ export const registerOrganizationRoutes = (
       })
       if (
         !attachment ||
-        !isRelinkableAttachment(attachment) ||
-        !(await canAccessAttachment(prisma, attachment, { organizationId, userId }))
+        !(await isRelinkableAttachment(prisma, attachment)) ||
+        !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
+          organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
+        }))
       ) {
         sendApiError(
           reply,
@@ -278,7 +295,7 @@ export const registerOrganizationRoutes = (
     const organization = await prisma.organization.update({
       where: { id: organizationId },
       data: {
-        ...(mirroredName !== undefined ? { name: mirroredName } : {}),
+        ...(!organizationBinding.externalOrgId && mirroredName !== undefined ? { name: mirroredName } : {}),
         ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
         ...(body.stripImageMetadata !== undefined
           ? { stripImageMetadata: body.stripImageMetadata }
@@ -289,11 +306,15 @@ export const registerOrganizationRoutes = (
       },
     })
 
+    if (body.theme !== undefined) {
+      await announceAppearance(deps.realtimeHub, { kind: 'organization', organizationId: parseOrganizationId(organizationId) }, 'organization')
+    }
+
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
-        role: membership?.role ?? 'member',
+        ...await organizationLiveSummary(organization, actorContext.actionContext.uoaIdentity,
+          membership?.role ?? null, rosterDeps),
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
         nameManagedExternally: organization.externalOrgId !== null,
@@ -311,7 +332,7 @@ export const registerOrganizationRoutes = (
   // tenant control of everybody's login screen). No designation and unset logos
   // return 404 so the client falls back to the static Nessie brand icon (an
   // `<img onError>`), mirroring GET /icon.png.
-  app.get('/api/brand/logo', { config: { public: true } }, async (_request, reply) => {
+  app.get('/api/v1/identity/brand/logo', { config: { public: true } }, async (_request, reply) => {
     const startedAt = Date.now()
     const organization = await prisma.organization.findFirst({
       where: { instanceBrand: true, logoAttachmentId: { not: null } },

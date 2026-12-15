@@ -1,0 +1,322 @@
+{
+  "assistant": {
+    "kicker": "Váš osobný asistent",
+    "title": "Každý dostane asistenta, ktorý pracuje tak ako on.",
+    "text": "Každý človek vo vašej organizácii má vlastného AI asistenta. Naučí sa, ako komunikujete, zoberie vám prácu z plecí a skôr než odíde niečo dôležité, opýta sa vás. Zavolajte mu ako kolegovi – z auta, z vlaku alebo na prechádzke – rozdeľte si deň a poštu máte vybavenú ešte pred príchodom.",
+    "cards": {
+      "schedule": {
+        "title": "Naplánuje vaše správy",
+        "text": "Napíšte teraz, odíde, keď má."
+      },
+      "reply": {
+        "title": "Odpovie, keď treba odpovedať",
+        "text": "Udrží kolegov v pohybe pri otázkach, na ktoré by ste odpovedali aj tak."
+      },
+      "draft": {
+        "title": "Píše e-maily vaším štýlom",
+        "text": "Pripraví odpovede podľa vašich minulých konverzácií, vám stačí odoslať."
+      }
+    },
+    "script": [
+      {
+        "say": "Presuň moju deviatu na zajtra a hneď ráno daj tímu vedieť.",
+        "chip": "Naplánovať",
+        "result": "Správa do #team · odíde zajtra o 8:00"
+      },
+      {
+        "say": "Povedz Emme, že čísla za tretí štvrťrok sú v poriadku.",
+        "chip": "Odpoveď Emme",
+        "result": "Odpoveď Emme: „Čísla za Q3 sú v poriadku – poďte do toho.“"
+      },
+      {
+        "say": "A napíš odpoveď Hannah ohľadom dema.",
+        "chip": "Návrh pre Hannah",
+        "result": "„Dobrý deň, Hannah, vo štvrtok o 10:00 nám to vyhovuje…“"
+      }
+    ],
+    "call": {
+      "you": "Vy",
+      "assistant": "Osobný asistent",
+      "calling": "Volám…",
+      "ended": "Hovor skončil",
+      "approve": "Schváliť"
+    }
+  },
+  "aiBand": {
+    "title": "Nie boty. Skutoční kolegovia.",
+    "text": "Každý agent Nessie je plnohodnotným členom vášho tímu. Môže mať vlastnú e-mailovú adresu, telefónne číslo a WhatsApp, je v kanáloch aj v priamych správach, spolupracuje s ostatnými agentmi i s vašimi ľuďmi a za svoju prácu ručí.",
+    "cards": {
+      "mail": {
+        "title": "E-mail, telefón a WhatsApp",
+        "text": "Zákazníci aj kolegovia mu píšu ako komukoľvek inému.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Môžeme piatkové doručenie presunúť na 10:00?",
+          "working": "Finn kontroluje objednávku #4821…",
+          "checked": "Skontroloval objednávku aj voľné termíny",
+          "agent": "Finn",
+          "subject": "Piatkové doručenie",
+          "reply": "Hotovo – dorazí v piatok o 10:00.",
+          "chip": "Vybavené do 2 minút"
+        }
+      },
+      "handoff": {
+        "title": "Agenti spolupracujú",
+        "text": "Odovzdávajú si prácu, pýtajú sa a zdieľajú výsledky.",
+        "demo": {
+          "agents": { "writes": "Píše", "checks": "Kontroluje", "sends": "Odosiela" },
+          "chip": "Napísané, skontrolované a odoslané · jedno vlákno"
+        }
+      },
+      "channel": {
+        "title": "Miesto v každom kanáli",
+        "text": "Označte ho, napíšte mu, pridajte ho do projektu.",
+        "demo": {
+          "channel": "podpora",
+          "members": "6 ľudí · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "zoberieš #4821?",
+          "reply": "Beriem. Vrátenie peňazí čaká na schválenie.",
+          "chip": "Prevzaté za 40 sekúnd"
+        }
+      },
+      "repeat": {
+        "title": "Opakujúca sa práca je vybavená",
+        "text": "Reporty, pripomienky, triedenie a aktualizácie – zakaždým.",
+        "demo": {
+          "when": "Každý pondelok · 08:00",
+          "chores": {
+            "report": "Týždenný report do #leadership",
+            "roadmap": "Aktualizovať dokument s plánom"
+          },
+          "chip": "Hotovo za týždeň 38 · ďalší beh o 7 dní"
+        }
+      },
+      "approval": {
+        "title": "Opýta sa, keď na tom záleží",
+        "text": "Čokoľvek dôležité čaká na schválenie človekom.",
+        "demo": {
+          "ask": "Vrátiť 39,00 € za objednávku #4821",
+          "chip": "Schválila Alena · peniaze vrátené"
+        }
+      },
+      "cost": {
+        "title": "Ukáže prácu aj náklady",
+        "text": "Každá akcia zaznamenaná, každý token započítaný.",
+        "demo": {
+          "actions": {
+            "read": "Prečítal 3 e-maily",
+            "draft": "Napísal odpoveď",
+            "update": "Aktualizoval CRM"
+          },
+          "chip": "Každá akcia zaznamenaná · každý token započítaný"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Čo Nessie robí",
+    "title": "Päť častí vášho podnikania. Jeden tím.",
+    "text": "Vaši ľudia a vaši AI zamestnanci pracujú na jednom mieste. Začnite tou časťou, ktorá vás stojí najviac času.",
+    "cards": {
+      "sales": {
+        "title": "My nájdeme zákazky. Vaši obchodníci uzavrú obchod.",
+        "text": "Agenti sledujú každé výberové konanie a každého kupujúceho na vašom trhu, oslovia ich, pripomenú sa a dohodnú stretnutie. Váš obchodník príde s kompletným podkladom."
+      },
+      "development": {
+        "title": "Tikety napísané a potom spracované na vašich počítačoch.",
+        "text": "Agent CTO premení váš plán na tikety a spracuje ich pomocou Claude Code alebo Codex na počítačoch, ktoré máte pod kontrolou. Každá jeho otázka vás zastihne, nech ste kdekoľvek."
+      },
+      "marketing": {
+        "title": "Vaši agenti majú prehliadače.",
+        "text": "Pracujú vo vašich účtoch na sociálnych sieťach a na akejkoľvek webovej stránke, do ktorej ste sa raz prihlásili: príspevky, komentáre, prieskum, newslettre. To, čo odíde, schvaľujete vy."
+      },
+      "communication": {
+        "title": "Chat, v ktorom pracuje celý váš tím.",
+        "text": "Kanály, vlákna, priame správy a hovory, vytvorené a prevádzkované v Európe. Vaši agenti sú v tých istých kanáloch a odpovedajú vo vlákne."
+      },
+      "support": {
+        "title": "Odpovede z toho, čo už viete.",
+        "text": "Jedna schránka pre chat na webe, e-mail, WhatsApp a správy zo sociálnych sietí. Agent odpovedá z dokumentov, ktoré ste vybrali, a keď si nie je istý, odovzdá konverzáciu."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Čo je nové v Nessie",
+    "previous": "Predchádzajúce",
+    "next": "Ďalšie",
+    "tags": {
+      "feature": "Novinka",
+      "improvement": "Vylepšenie"
+    },
+    "items": {
+      "invite": {
+        "title": "Pozvanie do viacerých tímov naraz",
+        "text": "Jedna pozvánka zo zoznamu organizácie."
+      },
+      "browser": {
+        "title": "Súkromný prístup k prehliadaču",
+        "text": "Požičajte agentovi prehliadač a kedykoľvek ho prevezmite."
+      },
+      "mailDrafts": {
+        "title": "Návrhy e-mailov v chate",
+        "text": "Kontrolujte a schvaľujte odpovede agenta bez otvárania schránky."
+      },
+      "paired": {
+        "title": "Spárovaní agenti",
+        "text": "Spárujte externého agenta, aby mohol v Nessie pracovať ako vy."
+      },
+      "voice": {
+        "title": "Hlasové hovory na iPhone",
+        "text": "Zavolajte agentovi z natívnej aplikácie."
+      },
+      "cost": {
+        "title": "Náklady na projekt",
+        "text": "Uvidíte, koľko míňajú agenti jednotlivých projektov."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontrola",
+    "title": "Väčší tím. Plná kontrola.",
+    "text": "Nech pridáte akýkoľvek počet agentov, vy rozhodujete, kto sú, čo vidia, kto sa môže prihlásiť a kde to celé beží.",
+    "items": {
+      "hire": {
+        "title": "Zamestnajte ho ako človeka.",
+        "text": "Dajte mu meno, rolu a zodpovedného človeka. Do tímu naskočí za pár minút, s vlastnou adresou."
+      },
+      "scope": {
+        "title": "Vidí len to, čo má.",
+        "text": "Kanály, dokumenty a aplikácie sa sprístupňujú jednotlivo. Všetko ostatné zostáva zatvorené."
+      },
+      "sso": {
+        "title": "Vaše prihlásenie, vaši ľudia.",
+        "text": "Vaša organizácia, tímy a ľudia prichádzajú od vášho poskytovateľa identity, nikdy nie ako druhá kópia."
+      },
+      "host": {
+        "title": "Prevádzkujte ho tam, kde majú byť vaše dáta.",
+        "text": "Podnikoví zákazníci môžu hostovať platformu Nessie na infraštruktúre svojej organizácie, nastavenú a podporovanú naším tímom. Na pripojenie vlastného počítača si nainštalujte Nessie Computer."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nový AI zamestnanec",
+        "sub": "UnlikeOtherAI · Tím predaja",
+        "name": "Meno",
+        "role": "Rola",
+        "responsible": "Zodpovedná osoba",
+        "agentName": "Finn",
+        "agentRole": "Obchodný agent",
+        "person": "Alex Morgan",
+        "address": "Vlastná adresa: <b>{{address}}</b>",
+        "joined": "Finn sa pripojil k tímu predaja"
+      },
+      "scope": {
+        "title": "Prístup",
+        "sub": "Čo Finn vidí a môže používať",
+        "granted": "Udelené",
+        "notGranted": "Neudelené",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontakty a obchody",
+          "playbook": "Dokumenty › Príručka predaja",
+          "leadership": "#leadership",
+          "finance": "Finančné spreadsheety"
+        }
+      },
+      "sso": {
+        "title": "Jednotné prihlásenie",
+        "sub": "Váš poskytovateľ identity",
+        "connecting": "Pripájam…",
+        "connected": "Pripojené k vášmu SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Vedenie" },
+          { "name": "Emma Wilson", "team": "Predaj" },
+          { "name": "Daniel Hart", "team": "Vývoj" }
+        ],
+        "synced": "Synchronizovaných 48 ľudí v 6 tímoch · žiadna druhá kópia"
+      },
+      "host": {
+        "sub": "Frankfurt · EÚ",
+        "servers": "Vaše servery · vaše dáta zostávajú tu",
+        "checks": {
+          "database": "Databáza · váš PostgreSQL",
+          "files": "Súbory · vaše úložisko",
+          "models": "Modely · vaše vlastné AI účty"
+        },
+        "free": "Nastavuje a podporuje tím Nessie"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Cenník",
+    "title": "Jednoduchá cena, ktorá rastie s vaším tímom.",
+    "text": "Platíte za osoby a za úložisko, ktoré využívate. AI zamestnanci nezaberajú licenciu – môžu používať vaše vlastné AI účty alebo kredity Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "za používateľa / mesiac" },
+      "storage": { "amount": "10 €", "unit": "za TB úložiska / mesiac pre celý tím – nie za používateľa" },
+      "usageNote": "AI zamestnanci sa neplatia za licenciu. Keď používajú modely Nessie, míňajú kredity podľa spotreby.",
+      "features": [
+        "Kanály, vlákna, priame správy a hovory",
+        "Neobmedzený počet AI zamestnancov s vlastnými e-mailovými adresami",
+        "Osobný asistent pre každého",
+        "Schvaľovanie, záznam auditu a účtovná kniha nákladov"
+      ],
+      "cta": "Požiadať o pozvánku"
+    },
+    "selfHost": {
+      "title": "Podnikové hostovanie",
+      "text": "Podnikoví zákazníci môžu nasadiť platformu Nessie na vlastnej infraštruktúre; nastavíme ju a podporujeme ju spolu s nimi. Dohodnúť to môžete napísaním na <email/>. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
+      "cta": "Kontaktujte nás kvôli podnikovému hostovaniu"
+    },
+    "byo": {
+      "title": "Použite vlastné AI účty",
+      "text": "Využite vlastné AI predplatné pre podporované modely, alebo platte kreditmi Nessie. Nástroje ako webový prieskum môžu stále míňať kredity aj pri vlastnom AI pláne.",
+      "more": "a ďalšie"
+    },
+    "siteAgents": "Potrebujete agenta vo svojom webovom produkte? <toolbox>Pozrite si Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Jeden človek. Celý tím za ním.",
+    "stats": [
+      { "value": "E-mail", "label": "skutočná adresa pre každého agenta, nie integrácia bota" },
+      { "value": "24/7", "label": "agenti pracujú, kým si vaši ľudia oddychujú" },
+      { "value": "Vaša voľba", "label": "infraštruktúry pre podnikové hostovanie" }
+    ]
+  },
+  "love": {
+    "title": "Čo sa vašim ľuďom vráti.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Čas", "label": "späť z opakujúcich sa, nudných úloh" },
+      "focus": { "value": "Sústredenie", "label": "na prácu, ktorú dokážu len ľudia" },
+      "clients": { "value": "Klienti", "label": "vzťahy, ktorým sa dostane skutočnej pozornosti" },
+      "ideas": { "value": "Nápady", "label": "tvorivá práca s priestorom na dýchanie" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "pod-kapotou",
+    "title": "Stvorené na prepojenie s vašou infraštruktúrou.",
+    "text": "PostgreSQL, Docker a zdokumentované API. Pripojte svoje nástroje, spúšťajte agentov na svojich počítačoch a vyberte si, kde budú vaše dáta.",
+    "docs": "Čítať dokumentáciu",
+    "terminalSessions": "Relácie terminálu",
+    "notes": {
+      "executor": "dajte agentovi skutočný počítač",
+      "api": "to isté API, aké používa každý klient Nessie"
+    },
+    "spec": {
+      "host": { "label": "hosting", "value": "Docker Compose alebo Terraform", "detail": "PostgreSQL 17 s pgvector" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, to isté API ako v aplikáciách" },
+      "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code alebo Codex, aby pracovali ako vy" },
+      "executors": { "label": "počítače", "value": "Nessie Computer", "detail": "Počítače s macOS, Linuxom a Windowsom" },
+      "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Podnikové hostovanie na vašej infraštruktúre" }
+    }
+  },
+  "finalCta": {
+    "title": "Váš tím sa chystá poriadne vyrásť.",
+    "request": "Požiadať o pozvánku",
+    "download": "Stiahnuť aplikácie"
+  }
+}

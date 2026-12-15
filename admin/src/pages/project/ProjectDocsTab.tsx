@@ -14,8 +14,8 @@ import { useKnowledge } from '../../components/features/knowledge/KnowledgeProvi
  * of column 0 — one click away, which is what the rail cost two.
  */
 const ProjectDocsLayout = ({ projectId }: { projectId: string }) => {
-  const { spacesLoaded } = useKnowledge()
-  useClearProjectAttention(projectId, 'knowledge_published', spacesLoaded)
+  const { spacesVerified } = useKnowledge()
+  useClearProjectAttention(projectId, 'knowledge_published', spacesVerified)
 
   // `?spaceId=&pageId=` — how the dashboard's Documents rows land on a document.
   useKnowledgePageDeepLink()

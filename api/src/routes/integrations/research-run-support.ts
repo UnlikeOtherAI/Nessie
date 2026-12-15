@@ -6,6 +6,7 @@ import {
   detectSecrets,
   parseChannelId,
   parseOrganizationId,
+  parseTeamId,
   parseUserId,
   type AuthorizedActionContext,
   type DeepWaterRequesterIdentity,
@@ -23,7 +24,7 @@ import type { RealtimeHub } from '../types.js'
  * committed change owes (Water plan nessie.md §7.1, §7.7).
  */
 
-export const RESEARCH_RUNS_PATH = '/api/integrations/products/deep-water/research-runs'
+export const RESEARCH_RUNS_PATH = '/api/v1/integrations/products/deep-water/research-runs'
 
 export const ResearchRunParamsSchema = z.object({ runId: z.string().uuid() }).strict()
 
@@ -107,7 +108,7 @@ export const assertNoSecrets = (texts: ReadonlyArray<string | null | undefined>)
  */
 export const publishDeepWaterRunUpdated = async (
   realtimeHub: RealtimeHub,
-  run: Pick<DeepWaterBriefRun, 'id' | 'organizationId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'>,
+  run: Pick<DeepWaterBriefRun, 'id' | 'organizationId' | 'teamId' | 'requestedByUserId' | 'channelId' | 'cardMessageId' | 'originKind'>,
 ): Promise<void> => {
   const data = { productSlug: 'deep-water', runId: run.id }
   try {
@@ -116,6 +117,7 @@ export const publishDeepWaterRunUpdated = async (
         kind: 'user',
         organizationId: parseOrganizationId(run.organizationId),
         userId: parseUserId(run.requestedByUserId),
+        teamId: parseTeamId(run.teamId),
       }], { data, event: 'integration.run.updated' })
     }
     if (run.channelId && (run.cardMessageId !== null || run.originKind === 'agent')) {

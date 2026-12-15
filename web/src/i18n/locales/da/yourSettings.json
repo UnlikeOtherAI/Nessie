@@ -1,0 +1,184 @@
+{
+  "intro": "Åbn Dine indstillinger for at ændre din profil, arrangere appen og vælge, hvordan Nessie underretter dig.",
+  "sections": {
+    "news": {
+      "title": "Nyheder og udgivelsesnoter for Nessie",
+      "text": [
+        "Åbn din kontomenu, og vælg <strong>Nyheder</strong>. Ulæste nyheder vises først. Ellers åbner <strong>Udgivelsesnoter</strong>. Åbn en version for at se ændringerne, og vælg <strong>Indlæs flere</strong> for at se ældre versioner."
+      ]
+    },
+    "where": {
+      "title": "Hvor du finder det",
+      "text": [
+        "Åbn din kontomenu → <strong>Dine indstillinger</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — hvordan du vises.",
+        "<strong>Forbundne konti</strong> → <strong>E-mail</strong> — dine mail- og kalenderkonti, og hvad dit team ser af din kalender.",
+        "<strong>Udseende</strong> — farver, navigation, tekststørrelse og andre visningsindstillinger.",
+        "<strong>Underretninger</strong> — hvilke underretninger der leveres, og hvornår.",
+        "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> — nøgler og logins gemt til integrationer."
+      ]
+    },
+    "appearance": {
+      "title": "Skift, hvordan Nessie ser ud",
+      "items": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Farver</strong> for at vælge et <strong>Tema</strong> til din konto.",
+        "Under <strong>Typografier</strong> skal du vælge din <strong>Tekststørrelse</strong> eller <strong>Navigationsstil</strong>. <strong>Klassisk</strong> viser en agents samtaler ved siden af chatten. <strong>Træ</strong> viser dem under agenten i venstremenuen og åbner dokumenter som et træ.",
+        "Hvis appen understøtter det, kan du ændre <strong>Appikon</strong> under <strong>Typografier</strong>."
+      ],
+      "after": [
+        "<strong>Agentportrætter</strong> viser teamets portrætindstillinger. Organisationsejere og administratorer kan ændre dem for teamet."
+      ]
+    },
+    "navigation": {
+      "title": "Omarrangér navigationen, og tilføj projektgenveje",
+      "steps": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Sektioner</strong>.",
+        "Træk en sektion for at flytte den, eller brug dens kontroller til at flytte den op og ned.",
+        "Tryk på <strong>Tilføj projekt</strong>, vælg et projekt, og tryk på <strong>Tilføj genvej</strong> for at placere det i din navigation. Brug fjernkontrollen ved siden af genvejen, når du ikke længere har brug for den."
+      ],
+      "after": [
+        "Alle i et arbejdsteam kan åbne <strong>Finance</strong> og <strong>Dev</strong> fra hovedmenuen.",
+        "Din rækkefølge og dine genveje gemmes for dette team og følger dig på tværs af enheder."
+      ]
+    },
+    "notifications": {
+      "title": "Vælg, hvilke underretninger der når dig",
+      "text": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem."
+      ],
+      "items": [
+        "Under <strong>Push</strong> skal du bruge <strong>Push aktiveret</strong> til at styre leveringen. Under <strong>Giv mig besked om</strong> skal du vælge de typer, du ønsker, f.eks. <strong>Kanalbeskeder</strong> eller <strong>Omtaler</strong>. Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-underretninger. I notifikationer om direkte beskeder vises samtalens navn kun, hvis det er forskelligt fra afsenderens navn.",
+        "Når beskedtekst vises, kan notifikationer om svar på over 20 ord vise agentens resume på én linje. Ved kortere svar vises beskedteksten.",
+        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
+        "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
+        "I en understøttet browser skal du slå <strong>Browserunderretninger</strong> til og tillade underretninger, når browseren spørger. Hvis du tidligere blokerede dem, skal du ændre tilladelsen i browserens indstillinger."
+      ]
+    },
+    "muteConversation": {
+      "title": "Slå en samtale på lydløs eller til igen",
+      "steps": [
+        "Åbn samtalen, og gå til <strong>Detaljer</strong> → <strong>Notifikationer</strong>.",
+        "Slå <strong>Slå denne samtale på lydløs</strong> til.",
+        "Hvis du vil fortryde det, skal du gå tilbage til samtalens indstillinger eller åbne <strong>Dine indstillinger</strong> → <strong>Underretninger</strong> → <strong>Samtaler på lydløs</strong> og trykke på <strong>Slå lyd til</strong> ved siden af den."
+      ]
+    },
+    "appear": {
+      "title": "Hvordan du vises",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> vælger du to ting for denne organisation:"
+      ],
+      "items": [
+        "<strong>Din farve</strong> — står for dig overalt, hvor dit team vises side om side, for eksempel i teamets kalender. Den gemmes, når du trykker.",
+        "<strong>Hvad agenter kalder dig</strong> — et navn eller en tiltaleform, for eksempel Tom eller fru Carter, på én linje med op til 60 tegn. Tryk på <strong>Gem</strong>. Alle agenter, der arbejder for dig, bruger det."
+      ],
+      "after": [
+        "Nessie viser dine initialer, hvis dit profilbillede ikke kan indlæses."
+      ]
+    },
+    "timeZone": {
+      "title": "Din tidszone",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> er <strong>Din tidszone</strong> den zone, dine agenter læser tidspunkter i. Dine arbejdstider i <strong>Kalender</strong> er også i den. Den gemmes, så snart du vælger den."
+      ],
+      "items": [
+        "<strong>Automatisk</strong> — tidszonen på den enhed, du bruger. Nessie indstiller den for dig og ændrer den, når enheden skifter tidszone, for eksempel når du rejser.",
+        "En anden tidszone, som du vælger, bliver stående, til du ændrer den, uanset hvor enheden er.",
+        "Agenterne ser den aktuelle dato og det aktuelle klokkeslæt i din tidszone, og hvornår hver besked blev sendt, så »kl. 15« og »i morgen« betyder din kl. 15 og din morgendag."
+      ],
+      "after": [
+        "Ejere og administratorer kan angive en standardtidszone for organisationen og for hvert team under <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Tidszone</strong>. Den bruges for personer, der ikke har valgt deres egen, og for planlagt agentarbejde."
+      ]
+    },
+    "calendar": {
+      "title": "Hvad dit team ser af din kalender",
+      "text": [
+        "Under <strong>Forbundne konti</strong> → <strong>E-mail</strong> bestemmer <strong>Hvad dit team ser af din kalender</strong>, hvor meget af din forbundne kalender dine kolleger kan se. Valget gemmes, når du trykker, og gælder alle teams i organisationen."
+      ],
+      "items": [
+        "<strong>Titler, steder og gæster</strong> — begivenhedsoplysninger, herunder gæster.",
+        "<strong>Titler og steder</strong> — begivenhedsoplysninger uden gæstelisten. Begivenheder, du har markeret som private, vises kun som optaget.",
+        "<strong>Kun optaget</strong> — hvornår du er optaget, og intet om hvad det er. Her starter alle.",
+        "<strong>Intet</strong> — intet af din kalender."
+      ],
+      "after": [
+        "Du ser altid hele din egen kalender. Ingen andre kan udvide dette for dig, heller ikke en ejer eller administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Forbind en Microsoft-kalender",
+      "text": [
+        "Din kalender kan være fra Google eller Microsoft. En Google-kalender forbindes under <strong>Kalender og Meet</strong>. For Microsoft:"
+      ],
+      "steps": [
+        "Tryk på <strong>Forbind postkasse</strong> under <strong>E-mail</strong>, vælg <strong>Microsoft</strong>, og log ind. Kontoen forbindes til e-mail.",
+        "Tryk på <strong>Tillad kalender</strong> ved kontoen under <strong>Hvad dit team ser af din kalender</strong>, og godkend hos Microsoft.",
+        "Skal agenter også kunne ændre poster, så tryk på <strong>Tillad ændringer</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Hvad en agent med kalenderadgang læser",
+      "text": [
+        "En agent, der må læse kalendere, læser din egen kalender og teamets uge. Den ser aldrig mere, end den person, den arbejder for, ville se."
+      ],
+      "items": [
+        "Den ser kollegers kalendere kun, som hver af dem har valgt under <strong>Hvad dit team ser af din kalender</strong>.",
+        "Når den svarer i en delt samtale, når det, den har læst i en kalender, kun de personer, der selv kunne se det.",
+        "Den ændrer kun poster i kalenderen hos den, der beder om det, og kun hvis den må ændre kalenderposter.",
+        "Din personlige assistent kan læse kalendere. For alle andre agenter slår en ejer eller administrator i organisationen det til."
+      ]
+    },
+    "health": {
+      "title": "Når en forbundet konto holder op med at virke",
+      "text": [
+        "Når din Google- eller Microsoft-konto, eller en postkasse, du har forbundet med adgangskode, holder op med at virke, får du ét punkt i din klokke. Ingen andre får det at vide. Punktet siger, hvad du skal gøre:"
+      ],
+      "items": [
+        "<strong>Log ind igen</strong> — udbyderen afviste det gemte login, eller postkassen afviste adgangskoden. Forbind kontoen igen; for en postkasse med dens nuværende adgangskode.",
+        "<strong>Tillad kalenderen igen</strong> — kontoen logger stadig ind, men udbyderen lader ikke længere Nessie læse dens kalender. Tryk på <strong>Tillad kalender</strong> ved siden af."
+      ],
+      "after": [
+        "Punktet åbner <strong>Forbundne konti</strong> → <strong>E-mail</strong>, hvor du retter det. Det forsvinder, når kontoen virker igen. En langsom eller kortvarigt utilgængelig udbyder er ikke en fejl og sender intet."
+      ]
+    },
+    "keys": {
+      "title": "Adgangsnøgler",
+      "text": [
+        "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> viser nøgler og logins gemt til integrationer: dine egne og dem, der tilhører organisationen, det team, du arbejder i, og dets projekter. Værdierne bliver i boksen."
+      ]
+    },
+    "showKey": {
+      "title": "Vis eller kopiér en nøgle",
+      "text": [
+        "Du kan vise eller kopiere værdien af en nøgle, du må ændre: dine egne nøgler, alle nøgler på siden, hvis du er ejer eller administrator i organisationen, og et projekts nøgler, hvis projektet er beskyttet (kun dets medlemmer kan åbne det), og du er et af dets medlemmer."
+      ],
+      "steps": [
+        "Tryk på <strong>Vis</strong> eller <strong>Kopiér</strong> på nøglens række.",
+        "Når <strong>Log ind igen</strong> åbner, beviser du, at det er dig. Med en Nessie-konto skriver du koden, som Nessie mailer dig, og, hvis du bruger en, koden fra din godkendelsesapp. I en Nessie, som din organisation driver uden en login-tjeneste, skriver du din adgangskode.",
+        "Værdien vises. Den skjules igen efter 30 sekunder, eller så snart du forlader vinduet."
+      ],
+      "after": [
+        "Når du har logget ind igen, kan du vise værdier i den browser i fem minutter uden at blive spurgt. Kopiér rydder ikke din udklipsholder bagefter. Du kan vise 30 værdier på ti minutter. Hver Vis og Kopiér registreres i revisionsloggen. Et medlem under tilsyn kan ikke se værdier."
+      ]
+    },
+    "editKey": {
+      "title": "Redigér en nøgle",
+      "steps": [
+        "Tryk på <strong>Redigér</strong> på en nøgle, du må ændre.",
+        "Ændr dens navn, <strong>Beskrivelse</strong>, <strong>Brugernavn</strong>, <strong>Webadresse</strong> eller <strong>Note</strong>. For at erstatte værdien skriver du den i <strong>Ny værdi</strong>; tom forbliver værdien, som den er.",
+        "Tryk på <strong>Gem ændringer</strong>."
+      ],
+      "after": [
+        "Integrationer slår en nøgle op på dens navn. Omdøber du en nøgle, ændres det navn, så opdatér alt, der bruger det gamle."
+      ]
+    },
+    "good": {
+      "title": "Godt at vide",
+      "items": [
+        "Din farve, hvad agenter kalder dig, og hvad dit team ser af din kalender, gælder i én organisation. I en anden organisation vælger du igen.",
+        "En Google- eller Microsoft-konto hører til det team, du forbandt den i."
+      ]
+    }
+  }
+}

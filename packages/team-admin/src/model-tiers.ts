@@ -14,7 +14,6 @@ import {
   MODEL_TIERS_ERROR_CODES,
   MODEL_TIERS_SETTING_KEY,
   ModelTierChoiceSchema,
-  ModelTiersValueSchema,
   sortModelTiers,
   type EffectiveModelTiers,
   type ModelTierChoice,
@@ -33,10 +32,20 @@ import {
   LedgerAgentModelCatalogError,
   listLedgerAgentModels,
 } from './ledger-agent-model-catalog.js'
+import { effectiveModelTiersFrom, type ModelTierPriceSource } from './model-tier-estimates.js'
+import {
+  composeModelTierCascade,
+  INSTALLATION_LOCK_EXPLANATION,
+  NO_SCOPED_MODEL_TIERS,
+  parseStoredModelTiers,
+  resolveModelTierCascade,
+  type ModelTierCascadeReader,
+} from './model-tiers-cascade.js'
 
 /**
  * Simple model choices, read and written through the one settings cascade
- * (`inference.modelTiers`, organisation → team, no personal level).
+ * (`inference.modelTiers`, organisation → team, no personal level), with the
+ * installation's defaults as its root (`model-tiers-cascade.ts`).
  *
  * Presentation, not authorization: the levels decide what the agent model
  * picker offers and how a model is named. Availability on `/admin/models`
@@ -44,7 +53,8 @@ import {
  * filtered by it — the picker intersects the levels with its own already
  * filtered options, and every other surface only needs the name.
  *
- * Plan: docs/plans/2026-09-28-simple-model-choices.md. Rule:
+ * Plans: docs/plans/2026-09-28-simple-model-choices.md,
+ * docs/plans/2026-10-05-agent-setup-modes.md. Rule:
  * docs/standards/inference-model-availability.md → "Simple model choices".
  */
 
@@ -74,37 +84,40 @@ export type ModelTiersLevel = {
   teamId: string | null
 }
 
-type ChoicesRead = Pick<ModelTiersSettings, 'catalogueError' | 'choices'>
-
-const parseStoredModelTiers = (value: unknown): ModelTiersValue | null =>
-  value === null || value === undefined ? null : ModelTiersValueSchema.parse(value)
-
-/** No personal level is ever resolved here, so the cascade can only name these two. */
-const tierScope = (scope: SettingScope | null): ModelTierScope | null => {
-  if (scope === 'user') {
-    throw new Error('Simple model choices have no personal level.')
-  }
-  return scope
-}
+/** The live models a level may map to, or why they could not be read. */
+export type ModelTierChoicesRead = Pick<ModelTiersSettings, 'catalogueError' | 'choices'>
 
 const levelTeamId = (level: ModelTiersLevel): string | null =>
   level.scope === 'team' ? level.teamId : null
 
 /**
- * The levels a person picking a model sees, for one team (or none). Switched
- * off, or never set, is `{ enabled: false, tiers: [] }`.
+ * The levels a person picking a model sees, for one team (or none): the
+ * picker's `enabled` / `tiers`, and the `ladder` Simple agent setup offers,
+ * each with what credits buy on it at today's prices. Nothing set anywhere is
+ * `{ enabled: false, tiers: [], ladder: [], referenceCredits: null }`.
  */
 export const resolveEffectiveModelTiers = async (
-  prisma: Pick<PrismaClient, 'scopedSetting'>,
+  prisma: ModelTierCascadeReader,
   target: { organizationId: string; teamId: string | null },
+  prices: ModelTierPriceSource,
 ): Promise<EffectiveModelTiers> => {
-  const resolved = await resolveScopedSetting(prisma, {
-    organizationId: target.organizationId,
-    teamId: target.teamId,
-  }, MODEL_TIERS_SETTING_KEY)
-  const value = parseStoredModelTiers(resolved.value)
-  if (!value?.enabled) return { enabled: false, tiers: [] }
-  return { enabled: true, tiers: sortModelTiers(value.tiers) }
+  const { installation, resolved } = await resolveModelTierCascade(prisma, target)
+  return effectiveModelTiersFrom(resolved.value, installation?.value ?? null, prices)
+}
+
+/**
+ * Every live Ledger pair, unfiltered. Throws `LedgerAgentModelCatalogError`
+ * when the catalogue cannot be read.
+ */
+export const readModelTierCatalogue = async (
+  catalogue: ModelTierCatalogueSource,
+): Promise<ModelTierChoice[]> => {
+  const options = await listLedgerAgentModels({
+    config: catalogue.config,
+    ...(catalogue.ledgerPublicUrl ? { ledgerPublicUrl: catalogue.ledgerPublicUrl } : {}),
+    requestHeaders: await catalogue.requestHeaders(),
+  })
+  return options.map((option) => ModelTierChoiceSchema.parse(option))
 }
 
 /**
@@ -117,20 +130,25 @@ export const listModelTierChoices = async (
   prisma: PrismaClient,
   input: { catalogue: ModelTierCatalogueSource; organizationId: string; teamId: string | null },
 ): Promise<ModelTierChoice[]> => {
-  const readCatalogue = async () => listLedgerAgentModels({
-    config: input.catalogue.config,
-    ...(input.catalogue.ledgerPublicUrl
-      ? { ledgerPublicUrl: input.catalogue.ledgerPublicUrl }
-      : {}),
-    requestHeaders: await input.catalogue.requestHeaders(),
-  })
   const [catalogue, disabled] = await Promise.all([
-    readCatalogue(),
+    readModelTierCatalogue(input.catalogue),
     loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),
   ])
-  return catalogue
-    .filter((option) => isModelPairSelectableAtScope(disabled, option.provider, option.model))
-    .map((option) => ModelTierChoiceSchema.parse(option))
+  return catalogue.filter((option) => isModelPairSelectableAtScope(disabled, option.provider, option.model))
+}
+
+/** A catalogue that cannot be read is said, never guessed: the page shows why instead of a list. */
+export const readModelTierChoices = async (
+  read: () => Promise<ModelTierChoice[]>,
+): Promise<ModelTierChoicesRead> => {
+  try {
+    return { catalogueError: null, choices: await read() }
+  } catch (error) {
+    if (error instanceof LedgerAgentModelCatalogError) {
+      return { catalogueError: { code: error.code, message: error.message }, choices: null }
+    }
+    throw error
+  }
 }
 
 /**
@@ -184,71 +202,78 @@ const readOwnLevel = async (
   return { locked: row?.locked ?? false, value: parseStoredModelTiers(row?.value) }
 }
 
-const readResolvedLevel = async (
-  prisma: PrismaClient,
-  level: ModelTiersLevel,
-): Promise<ModelTiersSettings['resolved']> => {
-  const resolved = await resolveScopedSetting(prisma, {
-    organizationId: level.organizationId,
-    teamId: levelTeamId(level),
-  }, MODEL_TIERS_SETTING_KEY)
-  return {
-    lockedAtScope: tierScope(resolved.lockedAtScope),
-    setAtScope: tierScope(resolved.setAtScope),
-    value: parseStoredModelTiers(resolved.value),
-  }
-}
-
-/** A catalogue that cannot be read is said, never guessed: the page shows why instead of a list. */
-const readChoices = async (
-  prisma: PrismaClient,
-  level: ModelTiersLevel,
-  catalogue: ModelTierCatalogueSource,
-): Promise<ChoicesRead> => {
-  try {
-    const choices = await listModelTierChoices(prisma, {
-      catalogue,
-      organizationId: level.organizationId,
-      teamId: levelTeamId(level),
-    })
-    return { catalogueError: null, choices }
-  } catch (error) {
-    if (error instanceof LedgerAgentModelCatalogError) {
-      return { catalogueError: { code: error.code, message: error.message }, choices: null }
-    }
-    throw error
-  }
+/**
+ * What is in force at this level, and what would be with no row of its own:
+ * at a team, its organisation's answer; at an organisation, the
+ * installation's defaults.
+ */
+const readCascadeLevel = async (prisma: PrismaClient, level: ModelTiersLevel) => {
+  const [cascade, scopedAbove] = await Promise.all([
+    resolveModelTierCascade(prisma, { organizationId: level.organizationId, teamId: levelTeamId(level) }),
+    level.scope === 'team'
+      ? resolveScopedSetting(prisma, { organizationId: level.organizationId, teamId: null }, MODEL_TIERS_SETTING_KEY)
+      : NO_SCOPED_MODEL_TIERS,
+  ])
+  const above = composeModelTierCascade(cascade.installation, scopedAbove)
+  return { ...cascade, above: { setAtScope: above.setAtScope, value: above.value } }
 }
 
 const assembleSettings = async (
   prisma: PrismaClient,
   level: ModelTiersLevel,
-  choices: ChoicesRead,
+  choices: ModelTierChoicesRead,
 ): Promise<ModelTiersSettings> => {
-  const [own, resolved] = await Promise.all([
+  const [own, cascade] = await Promise.all([
     readOwnLevel(prisma, level),
-    readResolvedLevel(prisma, level),
+    readCascadeLevel(prisma, level),
   ])
-  return { ...choices, own, resolved, scope: level.scope, teamId: levelTeamId(level) }
+  return {
+    ...choices,
+    above: cascade.above,
+    own,
+    resolved: cascade.resolved,
+    scope: level.scope,
+    teamId: levelTeamId(level),
+  }
 }
+
+const readLevelChoices = (
+  prisma: PrismaClient,
+  level: ModelTiersLevel,
+  catalogue: ModelTierCatalogueSource,
+): Promise<ModelTierChoicesRead> => readModelTierChoices(() => listModelTierChoices(prisma, {
+  catalogue,
+  organizationId: level.organizationId,
+  teamId: levelTeamId(level),
+}))
 
 /** One level's own row, what is in force there and where from, and the models it may map. */
 export const readModelTierSettings = async (
   prisma: PrismaClient,
   input: ModelTiersLevel & { catalogue: ModelTierCatalogueSource },
 ): Promise<ModelTiersSettings> =>
-  assembleSettings(prisma, input, await readChoices(prisma, input, input.catalogue))
+  assembleSettings(prisma, input, await readLevelChoices(prisma, input, input.catalogue))
 
 /**
- * Write one level's ladder, or clear it with `value: null` (a team then uses
- * the organisation's). Refusals carry `MODEL_TIERS_*` codes; a level under an
- * organisation lock is refused with `SETTING_LOCKED_ABOVE` before anything is
- * validated, and `writeScopedSetting` refuses it again under its own lock.
+ * Write one level's ladder, or clear it with `value: null` — a team then uses
+ * the organisation's, an organisation the installation's. Refusals carry
+ * `MODEL_TIERS_*` codes. Locks are judged before anything is validated:
+ *
+ * - under an installation lock a ladder is refused with `SETTING_LOCKED_ABOVE`
+ *   at either level, and clearing passes — the row it clears is ignored under
+ *   the lock anyway;
+ * - under an organisation lock a team's write is refused, clearing included,
+ *   and `writeScopedSetting` refuses it again under its own lock.
+ *
+ * An installation lock set between this check and the write is harmless: a
+ * row below an installation lock is ignored at read, not trusted.
+ *
  * Validating a ladder needs the live catalogue, so a Ledger that cannot be
  * read throws `LedgerAgentModelCatalogError` and nothing is written.
  *
- * `locked` is the organisation's alone: there is no personal level for a team
- * to lock against, so it is written false at a team.
+ * `locked` is the organisation's alone — a lock may carry no value, pinning
+ * the installation's defaults for every team — and is written false at a
+ * team, which has no personal level below it to lock.
  */
 export const writeModelTierSettings = async (
   prisma: PrismaClient,
@@ -259,18 +284,21 @@ export const writeModelTierSettings = async (
     value: ModelTiersValue | null
   },
 ): Promise<ModelTiersSettings> => {
-  const [own, resolved] = await Promise.all([
+  const [own, cascade] = await Promise.all([
     readOwnLevel(prisma, input),
-    readResolvedLevel(prisma, input),
+    resolveModelTierCascade(prisma, { organizationId: input.organizationId, teamId: levelTeamId(input) }),
   ])
-  if (isLockedAbove(resolved, input.scope)) {
+  if (cascade.installation?.locked && input.value !== null) {
+    throw new ScopedSettingError(SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE, INSTALLATION_LOCK_EXPLANATION)
+  }
+  if (isLockedAbove(cascade.scoped, input.scope)) {
     throw new ScopedSettingError(
       SCOPED_SETTING_ERROR_CODES.LOCKED_ABOVE,
-      lockExplanation(resolved.lockedAtScope as SettingScope),
+      lockExplanation(cascade.scoped.lockedAtScope as SettingScope),
     )
   }
 
-  let choices: ChoicesRead | null = null
+  let choices: ModelTierChoicesRead | null = null
   let stored: ModelTiersValue | null = null
   if (input.value !== null) {
     const structure = findModelTiersStructureProblem(input.value)
@@ -295,5 +323,5 @@ export const writeModelTierSettings = async (
     updatedByUserId: input.updatedByUserId,
     value: stored,
   })
-  return assembleSettings(prisma, input, choices ?? await readChoices(prisma, input, input.catalogue))
+  return assembleSettings(prisma, input, choices ?? await readLevelChoices(prisma, input, input.catalogue))
 }

@@ -1,5 +1,7 @@
+import { useState, type FormEvent } from 'react'
 import { BROWSER_VIEWPORT_PRESETS, type BrowserViewport } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { renderFieldError } from '../../shared/FormFieldError'
 
 type BrowserTab = { id: string; title: string; url: string }
 
@@ -44,6 +46,15 @@ export const BrowserNavigationControls = ({
   viewportDisabled,
 }: BrowserNavigationControlsProps) => {
   const { t } = useTranslation('browserCloud')
+  const [addressError, setAddressError] = useState<string | undefined>()
+  const submitAddress = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+    const candidate = address.trim()
+    let valid = false
+    try { valid = new URL(candidate).protocol === 'https:' } catch { /* Invalid address */ }
+    setAddressError(candidate && valid ? undefined : t('navigation.invalidAddress'))
+    if (candidate && valid) onNavigate()
+  }
   return (
   <>
     <button className="admin-button admin-button-secondary admin-button-compact" disabled={!canDrive} onClick={onBack} type="button">{t('navigation.back')}</button>
@@ -61,9 +72,10 @@ export const BrowserNavigationControls = ({
         {tabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.title || tab.url || t('navigation.newTab')}</option>)}
       </select>
     ) : null}
-    <form className="min-w-[12rem] flex-1" onSubmit={(event) => { event.preventDefault(); onNavigate() }}>
+    <form className="min-w-[12rem] flex-1" noValidate onSubmit={submitAddress}>
       <label className="sr-only" htmlFor="browser-address">{t('navigation.address')}</label>
-      <input className="admin-input admin-input-sm w-full" disabled={!canDrive} id="browser-address" inputMode="url" onBlur={onAddressBlur} onChange={(event) => onAddressChange(event.target.value)} onFocus={onAddressFocus} placeholder="https://" type="url" value={address} />
+      <input aria-describedby={addressError ? 'browser-address-error' : undefined} aria-invalid={addressError ? true : undefined} className="admin-input admin-input-sm w-full" disabled={!canDrive} id="browser-address" inputMode="url" onBlur={onAddressBlur} onChange={(event) => { onAddressChange(event.target.value); setAddressError(undefined) }} onFocus={onAddressFocus} placeholder="https://" type="text" value={address} />
+      {renderFieldError('browser-address', addressError)}
     </form>
     <label className="sr-only" htmlFor="browser-viewport">{t('navigation.windowSize')}</label>
     <select className="admin-input admin-input-sm w-auto" disabled={viewportDisabled} id="browser-viewport" onChange={(event) => {

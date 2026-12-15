@@ -62,16 +62,18 @@ async function headers(input: LedgerVoiceCallInput, proxyToken: string, systemCo
   return result
 }
 
-const errorMessage = async (response: Response) => {
+const refusal = async (response: Response) => {
   const body = (await response.json().catch(() => null)) as Record<string, unknown> | null
   const nested = (body?.['error'] as Record<string, unknown> | undefined)?.['message']
-  if (typeof nested === 'string') return nested
   const flat = body?.['error'] ?? body?.['message']
-  return typeof flat === 'string' ? flat : 'Ledger rejected the request'
+  return {
+    message: typeof nested === 'string' ? nested : typeof flat === 'string' ? flat : 'Ledger rejected the request',
+    code: typeof body?.['code'] === 'string' ? body['code'] : undefined,
+  }
 }
 
 /** Calls a private Ledger JSON route without ever exposing its app key. */
-export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
+export const postLedgerJson = async (input: LedgerVoiceCallInput & {
   path: string
   body: unknown
   systemComponent: string
@@ -80,7 +82,7 @@ export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
   /** A transcription can legitimately spend 10s on OAuth and 20s at Google;
    * it must outlive the generic broker timeout or its settled text is lost. */
   timeoutMs?: number
-}): Promise<T> => {
+}): Promise<unknown> => {
   const { origin, proxyToken } = readConfig(input.env ?? process.env)
   const requestHeaders = await headers(input, proxyToken, input.systemComponent)
   if (input.idempotencyKey) requestHeaders.set('Idempotency-Key', input.idempotencyKey)
@@ -101,7 +103,17 @@ export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
   }
   if (!response.ok) {
     const status = input.acceptedStatuses?.includes(response.status) ? response.status : 502
-    throw new LedgerVoiceError('VOICE_LEDGER_REJECTED', await errorMessage(response), status)
+    const { message, code } = await refusal(response)
+    // Ledger's own budget caps refuse with a bare 402; only UOA's empty prepaid
+    // balance carries this code, and a call client warns and says goodbye on it.
+    if (status === 402 && code === 'PREPAID_CREDIT_EXHAUSTED') {
+      throw new LedgerVoiceError('VOICE_CREDITS_EXHAUSTED', message, 402)
+    }
+    throw new LedgerVoiceError('VOICE_LEDGER_REJECTED', message, status)
   }
-  return await response.json().catch(() => null) as T
+  try {
+    return await response.json()
+  } catch {
+    throw new LedgerVoiceError('VOICE_LEDGER_RESPONSE_INVALID', 'Ledger returned invalid JSON.')
+  }
 }

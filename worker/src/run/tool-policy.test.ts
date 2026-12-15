@@ -118,6 +118,7 @@ test('the personal assistant can request an app connection whatever its policy s
       null,
       null,
       'personal_assistant',
+      { liveRequester: true },
     ),
     { allowed: true },
   )
@@ -129,6 +130,7 @@ test('the personal assistant can request an app connection whatever its policy s
       { [APP_CONNECT_REQUEST_TOOL_DEFINITION.id]: false },
       null,
       'personal_assistant',
+      { liveRequester: true },
     ),
     { allowed: true },
   )

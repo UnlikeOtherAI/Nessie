@@ -33,10 +33,9 @@ import { registerUploadRoutes } from '../src/routes/uploads.js'
 
 const organizationId = '00000000-0000-4000-8000-0000000005a0'
 const projectId = '00000000-0000-4000-8000-0000000005a1'
+const channelId = '00000000-0000-4000-8000-0000000005b1'
 const memberId = '00000000-0000-4000-8000-0000000005aa'
 const outsiderId = '00000000-0000-4000-8000-0000000005ab'
-const channelId = '00000000-0000-4000-8000-0000000005b0'
-const threadId = '00000000-0000-4000-8000-0000000005b1'
 const messageId = '00000000-0000-4000-8000-0000000005b2'
 const attachmentId = '00000000-0000-4000-8000-0000000005c0'
 const storageKey = `${organizationId}/big-object`
@@ -81,6 +80,7 @@ const makeApp = (options: {
   userId: string
   mode: 'signs' | 'throws' | 'cannot-sign'
   sizeBytes: bigint
+  filename?: string
 }) => {
   const usageEvents: unknown[] = []
   const attachment = {
@@ -92,7 +92,7 @@ const makeApp = (options: {
     emailMessageId: null,
     kind: 'file',
     mime: 'application/zip',
-    filename: 'archive.zip',
+    filename: options.filename ?? 'archive.zip',
     sizeBytes: options.sizeBytes,
     storageKey,
     width: null,
@@ -110,6 +110,30 @@ const makeApp = (options: {
   // fails `canAccessMessageAttachment` exactly the way a stranger does in
   // production.
   const prisma = {
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
+    // None of these files is a built-in tool's image, so the run-scoped
+    // tool-image arm never answers.
+    toolImageAttachment: {
+      findUnique: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return null
+      },
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return 0
+      },
+    },
+    toolImageAttachmentRun: { findMany: async () => [] },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.deepEqual(query, { where: { attachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         (where.id === attachmentId ? attachment : null),
@@ -127,7 +151,13 @@ const makeApp = (options: {
         const asks = where.thread.channel.OR.some(
           (clause) => clause.members?.some.userId === memberId,
         )
-        return asks ? { id: messageId, threadId, channelId } : null
+        return asks ? {
+          id: messageId,
+          agentId: null,
+          basisScopes: [],
+          disclosureSources: [],
+          thread: { channel: { id: channelId, dashboardId: null } },
+        } : null
       },
     },
     connectorUsageEvent: {
@@ -285,6 +315,24 @@ test('a signer that fails serves the download over the proxy', async () => {
     assert.equal(response.body, BODY)
     assert.equal(storage.signed.length, 1)
     assert.deepEqual(storage.streamed, [storageKey])
+  } finally {
+    await app.close()
+  }
+})
+
+test('a Unicode research filename downloads through the real HTTP header path', async () => {
+  const filename = 'UK Hotel Linen Laundry Services — Short Comparison.md'
+  const { app } = makeApp({ mode: 'cannot-sign', sizeBytes: BigInt(BODY.length), userId: memberId, filename })
+  try {
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const response = await fetch(`${origin}/api/attachments/${attachmentId}`)
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), BODY)
+    const header = response.headers.get('content-disposition') ?? ''
+    const encoded = header.split("filename*=UTF-8''")[1]
+    assert.ok(encoded)
+    assert.equal(decodeURIComponent(encoded), filename)
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
   } finally {
     await app.close()
   }

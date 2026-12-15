@@ -81,13 +81,14 @@ export const listNativeRecentPages = async (
   const rows = await prisma.$queryRaw<RecentPageRow[]>(Prisma.sql`
     SELECT p.id,
            p.space_id AS "spaceId",
-           s.name AS "spaceName",
+           COALESCE(a.name || ' — Documents', s.name) AS "spaceName",
            p.title,
            p.kind,
            p.status,
            p.updated_at AS "updatedAt"
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
+    LEFT JOIN agents a ON a.id = s.owner_agent_id
     WHERE p.organization_id = ${input.organizationId}::uuid
       AND p.project_id = ${input.projectId}::uuid
       AND p.deleted_at IS NULL

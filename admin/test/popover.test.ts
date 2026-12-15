@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 import { Popover } from '../src/components/overlays/Popover.js'
 import { Dialog } from '../src/components/shared/Dialog.js'
+import { Sheet } from '../src/components/overlays/Sheet.js'
 import { OVERLAY_BACK_PRIORITY, OVERLAY_LAYER } from '../src/navigation/overlay.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
@@ -53,6 +54,18 @@ test('a popover always announces its role and its accessible name', () => {
 
 test('a closed popover renders nothing at all', () => {
   assert.equal(render({ open: false }), '')
+})
+
+test('a sheet owns its menu above the drawer but below a dialog', () => {
+  const html = renderToStaticMarkup(createElement(Sheet,
+    { onClose: () => undefined, open: true, side: 'right', title: 'Designer' },
+    createElement(Popover, { anchorRef: createRef<HTMLElement>(), label: 'Sections',
+      onClose: () => undefined, open: true, children: 'Messages' })))
+  assert.match(html, /z-index:var\(--layer-sheet-popover, 65\)/)
+  assert.ok(OVERLAY_LAYER.sheet < OVERLAY_LAYER.sheetPopover)
+  assert.ok(OVERLAY_LAYER.sheetPopover < OVERLAY_LAYER.modal)
+  assert.ok(OVERLAY_BACK_PRIORITY.sheet < OVERLAY_BACK_PRIORITY.sheetPopover)
+  assert.ok(OVERLAY_BACK_PRIORITY.sheetPopover < OVERLAY_BACK_PRIORITY.modal)
 })
 
 test('the panel sits in the popover layer of the one scale, and declares no other z-index', () => {
@@ -142,7 +155,9 @@ test('the primitive composes useOverlay, and nothing else composes the internals
 // navigating. The precedence itself is asserted in navigation-overlay.test.ts.
 test('an ordinary popover owns Back only on a single-column layout, while its modal-owned child outranks the owner', () => {
   const hook = read('components/overlays/useOverlay.ts')
-  assert.match(hook, /active: live && \(kind !== 'popover' \|\| ownerKind === 'modal' \|\| layout === 'single'\)/)
+  assert.ok(hook.includes(
+    "active: live && (kind !== 'popover' || Boolean(ownerKind) || nativeChrome || layout === 'single')",
+  ))
   assert.ok(OVERLAY_BACK_PRIORITY.popover < OVERLAY_BACK_PRIORITY.sheet)
   assert.ok(OVERLAY_BACK_PRIORITY.modal < OVERLAY_BACK_PRIORITY.modalPopover)
   assert.ok(OVERLAY_BACK_PRIORITY.modalPopover < OVERLAY_BACK_PRIORITY.blocking)
@@ -158,7 +173,7 @@ const CONVERTED = [
   'layouts/admin-shell/TeamMenu.tsx',
   'layouts/admin-shell/CreateMenuTrigger.tsx',
   'layouts/admin-shell/AlertsBell.tsx',
-  'components/shared/ResponsivePageHeader.tsx',
+  'components/shared/PageHeaderActionMenu.tsx',
   'components/shared/AssigneePicker.tsx',
   'components/features/channels/ReactionPills.tsx',
   'components/features/channels/ComposerEmojiButton.tsx',
@@ -301,7 +316,7 @@ const mount = async ({
   const panel = dom.window.document.querySelector('[role="menu"]') as HTMLElement
   const press = async (target: HTMLElement) => {
     await act(async () => {
-      target.dispatchEvent(new dom.window.MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+      target.dispatchEvent(new dom.window.MouseEvent('pointerdown', { bubbles: true, cancelable: true }))
     })
   }
 
@@ -314,16 +329,22 @@ const mount = async ({
       // Another overlay's own slot on the shared host, not inside this one's.
       const otherOverlay = dom.window.document.createElement('div')
       otherOverlay.className = 'admin-overlay-slot'
+      const surface = dom.window.document.createElement('div')
+      surface.style.zIndex = '80'
+      otherOverlay.appendChild(surface)
       panel.parentElement?.parentElement?.appendChild(otherOverlay)
-      return press(otherOverlay)
+      return press(surface)
     },
     touchOtherOverlay: async () => {
       // Another overlay's own slot on the shared host, not inside this one's.
       const otherOverlay = dom.window.document.createElement('div')
       otherOverlay.className = 'admin-overlay-slot'
+      const surface = dom.window.document.createElement('div')
+      surface.style.zIndex = '80'
+      otherOverlay.appendChild(surface)
       panel.parentElement?.parentElement?.appendChild(otherOverlay)
       await act(async () => {
-        otherOverlay.dispatchEvent(new dom.window.Event('touchstart', { bubbles: true, cancelable: true }))
+        surface.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true, cancelable: true }))
       })
     },
     pressOutside: () => press(outside),

@@ -2,36 +2,32 @@
 
 Chapter of [Running the Native Apps](overview.md).
 
-The mobile app is a **WebView shell around the admin web UI** wrapped in native
-chrome, mirroring the desktop app. `mobile/App.tsx` renders **one persistent**
-`react-native-webview` that loads the admin, passing beneath a **native bottom tab
-bar** (`react-native-bottom-tabs`; iOS 26 Liquid Glass on iPhone, Material on
-Android) with six tabs — Channels · Clients · Projects · Docs · Admin · Search.
-On iPhone the bar presents Channels, Clients, Projects, Docs and a native
-**More** control. Its system action sheet opens Admin or Search through the
-same hosted navigation and Back framework; Cancel leaves the current section
-in place. Clients stays directly visible as the second destination.
-The Android dock shows icons with full accessibility names on narrow phones;
-full-size localized labels appear when the available width can hold all six.
-Agents now live **under Admin** (the Admin section's nav lists Agents/Activity/
-Designer/Workflows/Triggers/Tools), and **Search** is the trailing tab (iOS 26
-separated search role) backed by a global `/search` page. The bar is hidden on
-the login / bootstrap screens. On iPhone and Android the bar sits at the bottom;
-on iPad (iPadOS 26) `IpadNativeTabBar` renders the same destinations in a
-lightweight native **top** row. Full-screen iPad places it flush below the top
-safe area, while a Stage Manager window centres it in that window's title bar;
-`App.tsx` keeps a 12-point clearance between that chrome and the WebView's first
-row (`IS_IPAD`). The iPad deliberately does not mount `react-native-bottom-tabs`:
-its empty tab scenes can cover the sibling WKWebView with a black controller
-surface after login. The section tabs remain native. The row around them is a `shell` descriptor
-from `@nessie/screen-bar`: team leading, history Back/Forward, Recents,
-Search, Help, Alerts, Focus and account. `IpadNativeChrome` renders the same
-items as the phone bar, with its measured full/compact/icons capacity. More
-remains reachable even in icons mode. The team name gives way before the
-account avatar, and Stage Manager's window controls keep their reserved inset.
-Both account and team open the canonical web menus, preserving the same
-entitlements and session-switch behavior as desktop. The Alerts item carries
-its unread badge; Alerts remains available in the account menu too.
+The Nessie mobile app shows the ribbon artwork on cold launch. The system launch
+screen uses the same paper background until the artwork paints. The artwork
+clears when the hosted interface reports ready or the connection recovery screen
+takes over.
+
+Current iOS and Android tablet builds use the shared in-app sidebar and retain
+the native toolbar, with no native tab strip or floating dock. Phones retain their existing tabs.
+Android uses the physical display short edge (600 dp) to identify a tablet,
+including unfolded inner displays; narrowing a window or opening the keyboard
+does not change that identity. New builds advertise `navigation: sidebar`; older
+installed builds retain their native chrome until updated.
+
+The mobile app keeps one persistent WebView around the admin. Phones draw
+native navigation tabs: Channels, Clients, Projects, Docs, Admin and Search.
+iPhone presents the first four and More, whose shared web popover opens Admin
+or Search. Android keeps its floating dock, with full accessibility names on
+narrow phones and localized labels when all six fit. Tabs remain hidden at
+login/bootstrap and on full-screen composition.
+
+Tablets use the existing SidebarRail for destinations and creation. Their native
+toolbar retains search, history, alerts, team, Focus and the top-right user menu.
+The rail hides its duplicate identity controls, including the bottom-left user
+avatar. A `tabletToolbar` capability keeps older sidebar builds usable until
+updated. The native frame reserves the toolbar and top safe area. Older installed iPad
+builds retain their native top toolbar until updated.
+
 Selecting an existing workspace stays inside the persistent WebView: the shared
 menu calls Nessie's server-authorized UOA workspace-switch route and atomically
 replaces the session. It does not open `ASWebAuthenticationSession`. Only
@@ -41,7 +37,7 @@ WebView: every terminal browser result is retained in a bounded native queue
 until the web callback handler is ready, then the exact target is recovered and
 the original in-app route is restored. Cancellation or failure keeps the
 current session and workspace; it never sends the person through logout.
-The duplicate web header trigger is omitted on native iPad and iPhone shells.
+The duplicate web header trigger is omitted on phone shells and older iPad shells.
 Tapping **Search** opens the full `/search` page
 on iPhone and Android; on iPad it opens the native search overlay. The URL split
 lives in `mobile/src/config.ts`:
@@ -52,6 +48,15 @@ lives in `mobile/src/config.ts`:
 
 Update the dev branch of `ADMIN_URL` to your Mac's LAN IP before building. The
 old native app (login/channels screens) is archived at `archive/mobile-native`.
+
+**Attachment downloads.** The hosted viewer's download action uses the native
+file-export capability described in the [shell contract](../navigation/native-shell.md#file-export).
+Android saves through the system folder picker; iOS offers the system share
+sheet and Save to Files. This requires rebuilding the app with SDK 55
+`expo-file-system` and `expo-sharing`. Older installed versions show an update
+or browser instruction when Download is pressed; the shared file viewer remains
+available through the hosted admin without an app update. Native transfers are
+capped at 64 MiB; larger files can be downloaded in a regular browser.
 
 **External call links.** The mobile shell keeps its WebView on the configured
 admin origin. Top-level links to Google Meet and Microsoft Teams open in the
@@ -75,6 +80,12 @@ origin while the operating system browser shows the provider. On app foreground,
 the shell explicitly notifies the pending Connect flow to re-fetch the app
 status, so the dialog renders **Connected** once Nessie's callback has finished.
 Browser web keeps its normal centred `window.open` connector popup.
+
+Personal → Google uses that same authorization bridge for first connection,
+all or selected permissions, individual grants, and reauthorization. The hosted
+admin refreshes the account and permission reads on native foreground, browser
+focus, or visibility return after consent was opened. Returning is only a reason
+to re-read the server, never evidence that Google granted a requested scope.
 
 **Navigation bridge.** Neither tab surface hosts separate WebViews — each drives
 the single WebView via the postMessage bridge. Tapping a tab calls
@@ -123,10 +134,14 @@ On native iPhone and Android `single` layouts, `NativeScreenBar` draws those
 descriptors above the WebView and the web header is hidden. The band stays
 64 points high past the auth gate, including compose, so navigating never
 changes the content frame. A layer without a descriptor is a bare band. The
-team leading replaces the visible title lane at roots; account and Focus
-are pinned when declared. The width budget keeps More for overflow, and menu
-entries keep their disabled, checked and detail state. iOS uses a localized
-system action sheet and Android a native bottom sheet. Native taps name the
+team leading replaces the visible title lane at roots. Its full name and
+account button appear only on the Channels menu page; other roots show the
+team icon and chevron on every platform. Account and Focus are pinned when
+declared. The width budget keeps More for overflow, and menu
+entries keep their disabled, checked and detail state. Both platforms open the existing React menu beneath the native bar, aligned
+right on tablets and phones. The iPhone More tab also opens a web popover.
+Android hardware Back closes an open web menu before navigating, even on a
+root or tablet. Native taps name the
 layer and item and invoke the web's live handler, so transitions cannot run
 another screen's action.
 
@@ -174,11 +189,12 @@ The login route is its own full-height touch-scroll container because the page
 root remains fixed for the authenticated shell. On phone widths it presents the
 sign-in panel before the welcome panel, keeping hosted SSO visible without an
 initial scroll; desktop keeps the two-column welcome/sign-in order.
-On the hosted web app, UOA still returns to the byte-exact `/login?code=…`
-redirect URI, but that route immediately replaces itself with
-`/login/completing?code=…`. The dedicated **Finishing sign-in…** surface owns
-the exchange and then replaces itself with the destination, so neither the
-interactive login form nor the callback remains in browser history.
+On the hosted web app, UOA returns to the byte-exact `/login?code=…` redirect
+URI and the callback completes there: the one waiting card (the entry stage)
+stands in for the form while the exchange runs, and the destination then
+replaces the callback, so neither the interactive login form nor the callback
+remains in browser history. Native shells never use that route; their callback
+arrives as `nessie://auth/callback`.
 Native SSO reports every terminal `ASWebAuthenticationSession` result back to
 that login surface. A successful deep link continues through the existing PKCE
 exchange; closing or dismissing the iOS sheet clears the pending PKCE attempt
@@ -188,20 +204,10 @@ callback remains queued until the SPA acknowledges it; returning the app to the
 foreground immediately replays any unacknowledged result. No elapsed-time
 fallback decides whether authentication succeeded.
 
-The installed mobile login also has the authenticated app's bug icon in its
-lower-right safe area. It opens the same Session debug panel with an empty JSON
-textarea. Paste the JSON copied from **Session debug** on another signed-in
-Nessie device and choose **Sign in with session** to use that session's current
-access bearer. The target app checks that the dump names the same configured
-API, validates the bearer with `/api/auth/me`, and trusts only the server's live
-identity response; it never restores or uploads the dump's claims, cookies,
-local storage, or user/context fields. This is temporary debug access: the
-httpOnly refresh credential cannot be copied, the imported bearer is never
-renewed, and the app clears it at JWT expiry. It does not register the device
-for that user's push notifications. Imported access stays in the workspace
-encoded by the copied bearer; copy a new dump from another active workspace
-rather than switching inside the target app. Signing out clears only the
-imported bearer and does not act on an unrelated WebView refresh cookie.
+The installed mobile login has the debug button in its lower-right safe area.
+Paste the one-off code or `{url,token}` JSON created on a signed-in UOA device.
+It creates a fresh renewable session. Codes expire after 30 minutes, work once,
+and are invalidated by Renew. See [debug login](../standards/debug-login.md).
 
 **Lifecycle and session persistence.** Moving the native app to the background
 and foreground again preserves the existing WebView instead of navigating or
@@ -245,6 +251,17 @@ cd mobile
 npx expo run:ios --device     # prebuild + pods + build + install + launch + Metro
 ```
 
+To try the iPhone chat preview, run the API and admin from the same revision as
+the development client. Set `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` and
+`EXPO_PUBLIC_ADMIN_URL` to that admin's URL before starting Expo. Open Channels,
+choose a conversation and tap its reply count. Use the ellipsis beside a
+message to reply, edit or react. The account button opens the iOS account
+sheet. Conversation links, Back and tab changes use the same navigation
+history as the web app. SwiftUI renders the selected screen and URLSession
+sends requests to the configured API for the selected team. Menu and chat labels use the app’s supported languages. On the Channels menu, tap a section heading or a project to fold its
+rows. Tap the moon to switch Focus mode on or off. The menu and the area
+behind the clock change color together. Use a test team for this preview.
+
 On Xcode 26 the Expo installer can hang at "Connecting to device". If so, build
 and install manually after `expo prebuild`:
 
@@ -252,9 +269,8 @@ and install manually after `expo prebuild`:
 cd mobile/ios
 xcodebuild -workspace Nessie.xcworkspace -scheme Nessie -configuration Debug \
   -destination "id=<DEVICE-UDID>" -allowProvisioningUpdates build
-# then locate Nessie.app from the build log and:
-xcrun devicectl device install app --device <DEVICE-UDID> <path/to/Nessie.app>
-xcrun devicectl device process launch --device <DEVICE-UDID> com.km.nessie
+# then locate Nessie.app from the build log and install through the identity check:
+node ../../scripts/install-ios-device.mjs --device <DEVICE-UDID> --app <path/to/Nessie.app>
 ```
 
 ### Direct device deployment requests
@@ -265,8 +281,15 @@ device**. Uploading an artifact or sending an installation link is not a
 completed deployment.
 
 For a connected iPhone or iPad, build the `device` profile, retrieve
-the resulting archive, install its `.app` through `xcrun devicectl`, and launch
-`com.km.nessie`. For Android, use the locally signed APK and launch
+the resulting archive, and install and launch its `.app` through
+`node scripts/install-ios-device.mjs --device <DEVICE-UDID> --app <path/to/Nessie.app>`
+from the repository root. The installer verifies the artifact identity, Apple
+team and installed app inventory before calling `devicectl`. If legacy Nessie
+(`com.km.nessie`) is installed, it refuses an ambiguous update, including when
+both apps are present. They have separate login storage. Follow
+[iOS device updates](../testing/ios-device-updates.md) to select an existing
+current app or perform an explicitly requested identity migration.
+For Android, use the locally signed APK and launch
 `com.unlikeotherai.nessie`. Confirm that the exact device is connected and
 provisioned before the build; if it is unavailable or cannot accept the
 signature, report that concrete blocker instead of treating an artifact URL as
@@ -363,9 +386,10 @@ and leaves page data, URLs, and conversation state in the admin React app.
   logical points may rotate. Folding back to the cover display restores the
   portrait lock. iPad keeps its system orientation policy. An eligible iPhone
   inner display in landscape reports the large-phone landscape form factor:
-  it retains the phone's bottom tab bar and Search destination, while the web
-  workspace uses the adjacent iPad-style secondary menu and page columns.
-  That secondary menu is a fixed 260px column with no resize affordance.
+  it retains the phone's section navigation and Search destination. In Clients,
+  the native menu stays beside the detail, including Mail and Calendar. Rotate
+  back to portrait to continue on the same Clients screen. Other landscape
+  sections keep their web workspace and fixed 260px secondary column.
 - A phone edge-swipe is owned by that same admin stack. The prior React screen
   remains mounted underneath the current one, so it is visible continuously
   under the finger with its scroll and component state intact. Native WebView
@@ -429,7 +453,7 @@ shape and native notification-response bridge as production:
 ```sh
 pnpm --filter @nessie/mobile test:deeplink-simulator
 EXPO_PUBLIC_ADMIN_URL=http://YOUR_MAC_LAN_IP:5462 pnpm --filter @nessie/mobile start -- --dev-client
-xcrun simctl push <simulator-udid> com.km.nessie mobile/test/fixtures/cold-deeplink.apns
+xcrun simctl push <simulator-udid> com.unlikeotherai.nessie mobile/test/fixtures/cold-deeplink.apns
 ```
 
 For the cold case, terminate Nessie before sending and tap the system banner.
@@ -439,13 +463,13 @@ Personal Assistant route or an in-app banner destination is a failure.
 
 Before a real-device build can receive pushes, an Apple Developer Account
 Holder or Admin must do the one-time Apple portal setup for
-`com.km.nessie`:
+`com.unlikeotherai.nessie`:
 
 - Enable the **Push Notifications** capability on the App ID.
 - Create an APNs **Authentication Key** (`.p8`) with its Key ID. Download it
   once and put it in the platform secret-management process; Apple does not
   allow it to be downloaded again.
-- Record the Apple Team ID and use `com.km.nessie` as the APNs
+- Record the Apple Team ID and use `com.unlikeotherai.nessie` as the APNs
   topic. The `.p8` key replaces APNs certificate files; it is valid for both
   sandbox and production hosts.
 
@@ -480,8 +504,8 @@ a Blaze free trial ending 21 December 2026. Firebase lists FCM and Crashlytics
 as no-cost products on both Spark and Blaze, including production use. The
 project needs no paid Firebase features for this flow. Other Google Cloud
 services on Blaze can incur charges; avoid enabling them for push or crash
-reporting. The Android and iOS apps were registered on 27 September 2026;
-their local client files remain outside Git.
+reporting. The current iOS bundle was registered on 23 October 2026;
+its local client file remains outside Git.
 
 1. In Firebase Console, add Firebase to `nessie-509313`, add its Android
    app, and download `google-services.json` to `mobile/google-services.json`.
@@ -517,14 +541,14 @@ binary is required for existing installations to acquire Firebase registration.
 The iOS and Android shells include React Native Firebase Crashlytics. Its native
 SDK records app crashes and unhandled React Native exceptions in release builds.
 The hosted admin page runs inside a WebView, so its JavaScript exceptions are
-outside this native reporter. The shared admin page reports sanitized JavaScript,
-promise and uncaught React faults to the separate UnlikeOtherAI Sentry
-`nessie-admin` project on iOS, Android, desktop and the browser. It sends the
-standard error class and same-origin build asset coordinates only; error text,
-stack contents, page URLs and Nessie user or organisation identifiers are not
-included. Crashlytics remains responsible for native mobile crashes.
+outside this native reporter. The shared admin page uses the standard Sentry Browser SDK on iOS, Android,
+desktop and the browser. It retains diagnostic messages, stacks and navigation
+breadcrumbs and includes handled failures, failed requests and missing pages.
+The native shell also uses Sentry React Native alongside Crashlytics, including
+handled WebView loading and process failures. Configuration, credentials and
+verification limits are in [error reporting](../standards/error-reporting.md).
 
-- Register the iOS app as `com.km.nessie` in the same Firebase project as the
+- Register the iOS app as `com.unlikeotherai.nessie` in the same Firebase project as the
   Android app. Keep its `GoogleService-Info.plist` at
   `mobile/GoogleService-Info.plist` for local builds; it is ignored by Git.
 - Create an EAS **file** environment variable named
@@ -537,7 +561,7 @@ included. Crashlytics remains responsible for native mobile crashes.
 - React Native Firebase 26 defaults to Swift Package Manager, which cannot
   share Firebase libraries across Expo's static iOS pod frameworks. The
   `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
-  installation and raises older dependency pod targets to the app's iOS 16
+  installation and raises older dependency pod targets to the app's iOS 17.0
   minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
@@ -580,7 +604,7 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    reason. A simulator cannot prove APNs delivery.
 2. Sign in as a platform super-admin, open **Admin › Advanced › Mobile push setup**, and
    upload the `.p8` key with its Key ID, Team ID, topic
-   `com.km.nessie`, and either environment. The secret is encrypted
+   `com.unlikeotherai.nessie`, and either environment. The secret is encrypted
    in Nessie's server-side secret store and is never returned to a client.
 3. Select **Send test to this iPhone**. Nessie looks up only the operator's
    newest iOS token in the current organization, selects that token's APNs host
@@ -601,8 +625,11 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    watching) before its terminal reply: the requester receives one completion
    notification per run. A reply based on restricted sources is rechecked
    against live membership and disclosure grants immediately before delivery.
-   The addressed person sees a preview of the current message by default,
-   up to 300 Unicode characters; a revoked recipient receives no push.
+   The addressed person sees a preview of the current message by default.
+   For agent replies over 20 words, the model can supply a one-line summary
+   in the same response, limited to 140 Unicode characters. Shorter replies
+   and replies without a summary use up to 300 characters of the message.
+   A revoked recipient receives no push.
    **Settings › Notifications › Show message text** turns previews off across
    devices while retaining the sender and destination, so an agent reply then
    says “An agent reply is ready.” A DeepWater notice keeps its own generic
@@ -708,8 +735,9 @@ draws every iPhone and Android phone layer in a constant band after sign-in.
 The native renderer dispatches the originating layer key with every Back,
 button and menu-entry tap. On split layouts the native row reads the reserved
 `shell` descriptor while the web owns each column header; iPad retains its
-native section strip beside that row. More uses localized iOS action sheets
-and an Android native sheet, including menu notes, disabled choices and state.
+native section strip beside that row. More and header dropdowns use the shared React popover beneath the native
+bar, aligned right, including menu notes, disabled choices and state. The
+iPhone bottom More tab uses a web popover above its native tab bar.
 The native width rule and layer-retirement behavior have focused mobile unit
 tests. Metro resolves the shared source through its normal workspace support.
 The floating creation control stays on the Channels menu whose descriptor
@@ -720,3 +748,69 @@ clearances. `App.tsx` keeps the WebView transport, push/auth queues and bridge
 authority. The display lifecycle lives in `useNativeShellDisplay`; the locale
 cache/page precedence and direct Android update prompt each have their own
 focused hooks. Orientation changes continue to preserve the mounted WebView.
+
+## Connection recovery
+
+If the hosted page fails to load because the device is offline, DNS fails, a
+request times out or the main document returns an HTTP error, iOS and Android
+show a native, centered **Unable to connect** screen with **Retry**. It works
+before sign-in and does not require downloading the admin. Native navigation
+controls are hidden while recovery is visible. Copy follows the cached native
+language; the screen uses the last received theme, with a readable cold-start
+palette. Subresource HTTP errors and cancelled WebKit navigation do not replace
+the app.
+
+Retry remounts the WebView with a fresh document request at the last acknowledged
+route, preserving its query and fragment and replaying pending notification
+links through the existing bridge. **Connecting…** stays visible until the admin
+acknowledges its route. A hung load releases Retry after 30 seconds. Returning
+to the app from network settings also retries a failed document. No messages or
+other writes are queued or replayed by recovery; offline reading/editing is
+outside this feature.
+
+The existing stale/blank-document watchdog remains bounded to four automatic
+retries. Transport failures stop that loop and immediately expose Retry; after
+blank-load retries are exhausted, the same screen appears. A manual retry
+resets that allowance and remains available after repeated failures.
+
+The local-only headless `test:e2e:connection-recovery` journey renders the actual
+native screen and recovery hook through React Native Web at phone and tablet
+sizes. It checks failed load-end ordering, repeated retries, exact route
+retention, hung loads, successful boot, dark/light palettes and German copy.
+Create an ignored preview runtime inside this task's worktree (do not change
+production dependencies):
+
+```sh
+mkdir -p tmp/recovery-web
+printf '{"private":true}\n' > tmp/recovery-web/package.json
+pnpm --dir tmp/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
+NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/tmp/recovery-web/node_modules" \
+  pnpm --filter @nessie/mobile test:e2e:connection-recovery
+```
+
+Screenshots are saved outside the worktree under `/tmp/nessie-connection-recovery`
+(`NESSIE_RECOVERY_ARTIFACTS` overrides it). Browser proof covers the screen and
+JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
+physical-device offline/reconnect check remains distinct from this preview.
+Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.
+
+The iOS EAS post-install hook and local Android build use Turbo to build
+`@nessie/schemas` and its workspace dependencies before Metro bundles the app.
+A manual Xcode candidate also needs that generated workspace output from its
+exact source revision; compiling schemas alone omits executor-protocol exports.
+
+### Shared menu and chat preview on iPhone
+
+The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. On an iPhone every screen, web pages included, is pushed on one system navigation stack with one bar; Back and the edge swipe are the system's ([the native stack](../navigation/native-stack.md)). On an iPad the sections and a section's list have a column of their own beside that stack. Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
+New messages appear while you have a conversation open. Opening a reply thread marks its visible replies as read as they arrive.
+Use **More actions → Open in web** on an iPhone chat screen for the full
+admin view. The iPhone account menu also offers **Open in web** for language
+and status settings. Tap **+** beside the message field to attach files, mention someone, set a goal or start research. The research brief opens in the conversation’s web view.
+
+When you reopen a conversation or reply thread on the same iPhone, the composer restores your text and uploaded files. Drafts stay on that device and are scoped to the server, account, organisation and team. Drafts containing a detected credential are excluded from disk storage.
+
+Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
+
+Choose a tab above the transcript to see its files, automations or agents. Agent conversations can also show to-dos and triggers. Use **More actions** for People and Channel information when the room offers them. Choosing **Messages** returns to the transcript and its draft.
+
+For a direct iPhone preview that runs without Metro, build the admin distribution from the matching revision. Set `NESSIE_DEVICE_ADMIN_DIST` to its absolute distribution directory, `EXPO_PUBLIC_RELEASE_CHANNEL=direct`, and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` before Expo prebuild. Use the deployment's HTTPS admin and API origins when bundling the Release app. Prebuild verifies every referenced object and embeds the admin in the signed app. The preview uses the normal sign-in flow. Use the [identity-checked device installer](../testing/ios-device-updates.md). If the phone has the legacy app, it asks which bundle identity the owner wants to install.

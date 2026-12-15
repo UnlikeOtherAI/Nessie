@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Kas yra MCP",
+    "body": "Modelio konteksto protokolas — tai mažas, atviras susitarimas, kaip aprašyti kalbos modeliui įrankius ir juos kviesti. Serveris paskelbia, ką gali daryti — pavadintų įrankių sąrašą, kiekvienas su JSON schema savo argumentams —, o klientas tą sąrašą atranda ir kviečia jį modelio vardu. Tai tyčia nuobodu: vertė ta, kad viena integracija, parašyta kartą, veikia su kiekvienu modeliu ir kiekvienu produktu, kuris ją kalba."
+  },
+  "bothSides": {
+    "heading": "„Nessie“ yra abiejose pusėse",
+    "intro": "Tai verta tiksliai nurodyti, nes abi pusės lengvai painiojamos ir jos tyčia gyvena skirtingais keliais.",
+    "items": [
+      "<strong>Išeinanti.</strong> „Nessie“ yra MCP <em>klientas</em>. Jūs prijungiate serverius, kuriuos kažkas kitas valdo, ir jų atskleisti įrankiai tampa įrankiais, kuriuos gali naudoti jūsų agentai. Valdymo paviršius yra <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Įeinanti.</strong> „Nessie“ yra ir MCP <em>serveris</em>. Agentas, veikiantis kitur — Claude Code ar Codex kūrėjo kompiuteryje —, gali kreiptis į jūsų lentas ir dokumentus. Tas galinis taškas yra <code>POST /mcp</code>, tyčia už <code>/api</code> ribų, todėl dvi priešingos reikšmės nėra vienas kelio segmentas nuo kito."
+    ]
+  },
+  "connectService": {
+    "title": "Prijunkite paslaugą skiltyje Programos",
+    "steps": [
+      "Ieškokite programėlių puslapio viršuje. Atidarykite <strong>Programos › Vieša parduotuvė</strong> ir ieškokite paslaugos. Jei patikimas teikėjas pateikė nuotolinį MCP adresą, pasirinkite <strong>Pridėti pasirinktinę programą</strong>, įklijuokite HTTPS URL į <strong>Programos adresas</strong> ir pasirinkite <strong>Pridėti programą</strong>.",
+      "Programos įraše pasirinkite <strong>Prijungti jums</strong>, kad naudotumėte ją savo pokalbiuose. Jei programa siūlo <strong>Prijungti projektui arba kanalui</strong>, pasirinkite tai, kad nustatytumėte ryšį tam projektui arba kanalui.",
+      "Peržiūrėkite ryšį ir užbaikite teikėjo prisijungimą. Jei programa prašo rakto, pasirinkite <strong>Pridėti raktą</strong> ir įveskite jį skiltyje <strong>API raktas arba žetonas</strong>. Nessie jį saugo užšifruotą ir daugiau nerodo.",
+      "Projekto arba kanalo ryšiui naudokite <strong>Agentai, turintys prieigą</strong>, kad pasirinktumėte, kurie agentai gali jį naudoti."
+    ]
+  },
+  "reconnectService": {
+    "title": "Pataisykite arba atjunkite paslaugą",
+    "items": [
+      "Jei teikėjo langas buvo užblokuotas, ryšio dialoge pasirinkite <strong>Atidaryti prisijungimą ↗</strong>. Prisijunkite paskyra, kurią ketinote prijungti.",
+      "Jei ryšys sako <strong>Reikia prijungti iš naujo</strong>, atidarykite jį programos puslapyje ir pasirinkite <strong>Prisijungti iš naujo</strong>. Užbaikite teikėjo prisijungimą arba, jei prašoma, pateikite naują raktą.",
+      "Norėdami sustabdyti būsimą paskyros naudojimą per programą, atidarykite ryšį ir pasirinkite <strong>Atjungti</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP serverio prijungimas prie „Nessie“",
+    "objects": {
+      "heading": "Katalogo įrašai ir egzemplioriai",
+      "intro": "Yra du objektai, ir skirtumas svarbus:",
+      "items": [
+        "<strong>Katalogo įrašas</strong> yra serverio aprašas — jo pavadinimas, transportas, kaip jis autentifikuojasi. Jis parašomas kartą ir gali būti bendrinamas.",
+        "<strong>Egzempliorius</strong> yra tas įrašas, įdiegtas viename lygmenyje su kredencialais, kurie prie jo pasiekia. Bet kuriai programai galite prijungti tiek egzempliorių, kiek reikia — skirtingose komandose ar toje pačioje auditorijoje."
+      ],
+      "appStore": "Atidarykite <strong>Programos</strong>, kad rastumėte įrašą ir tvarkytumėte jo ryšius. Operatoriai gali skaityti pagrindinius įrašus ir egzempliorius adresais <code>/api/v1/integrations/mcp/catalog</code> ir <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Jei serverio dar nėra kataloge, <code>POST /api/v1/integrations/mcp/discover</code> priima URL ir nuskaito, ką serveris apie save sako, o <code>POST /api/v1/integrations/mcp/library/import</code> ištraukia įrašą iš viešosios serverių bibliotekos. Pirmojo paleidimo prijungimą galima sukurti tiesiai iš URL su <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transportai",
+      "http": "„Nessie“ jungiasi prie nuotolinių serverių per HTTP. Veikia du transportai: srautinis HTTP (dabartinis MCP transportas) ir senesnis HTTP+SSE transportas. Rinkitės <code>http</code>, nebent serveris siūlo tik <code>sse</code>.",
+      "stdio": "<strong><code>stdio</code> transportas atmetamas jūsų sukurtiems jungtims.</strong> stdio reiškia, kad MCP serveris yra vietinis procesas, kurį paleidžia šeimininkas, o savavališkų programų paleidimas „Nessie“ serveryje nėra tai, ką operatorius gali prasmingai peržiūrėti. Serveriai, skelbiami tik kaip paketas, kurį reikia paleisti vietoje, dėl tos pačios priežasties išimami iš bibliotekos importų. Protokolo lauke yra reikšmė <code>ws</code>, bet ji neįgyvendinta — jungtis, kuri ją naudoja, nepavyksta, kai „Nessie“ bando ją atverti."
+    },
+    "authentication": {
+      "heading": "Kaip „Nessie“ autentifikuojasi serveryje",
+      "methods": "Katalogo įrašas nurodo vieną iš penkių metodų: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ar <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> yra antraštės įterpimas, o įrašas nurodo, kuri antraštė ir koks priešdėlis — taigi <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> ir <code>X-Auth-Token: Token …</code> yra tas pats metodas, tik kitaip sukonfigūruotas. Pats raktas įklijuojamas vieną kartą su <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> ir niekada nebeskaitomas; joks egzemplioriaus maršrutų atsakymas neturi kredencialo nuorodos.",
+      "oauth": "<code>oauth2</code> būna dviejų formų. Serveris su fiksuotais galiniais taškais juos turi savo katalogo įraše. Serveriui, kuris skelbia standartinius metaduomenis, nieko konfigūruoti nereikia: „Nessie“ perskaito apsaugoto resurso ir autorizacijos serverio dokumentus ir pati sukuria klientą per dinaminę kliento registraciją arba per kliento ID metaduomenų dokumentą, kurį skelbia savo well-known kelyje. Abiem atvejais rankos paspaudimas yra <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, po to tiekėjo nukreipimas atgal į <code>GET /api/mcp/oauth/callback</code>. Būsenos žetonas naudojamas vieną kartą, saugomas duomenų bazėje ir galioja dešimt minučių, o PKCE visada naudojamas.",
+      "personal": "Viena taisyklė nustebina žmones: net organizacijos savininkas negali priskirti asmeninio ar OAuth žetono kitam asmeniui. Bendras kredencialas galimas tik API raktų įrašui, kuris patvirtintas kaip toks; viskas kita atmetama. Kredencialas, priklausantis asmeniui, lieka to asmens kredencialu."
+    },
+    "credentials": {
+      "heading": "Kur gyvena kredencialai",
+      "body": "Jungties paslaptys ir OAuth žetonų rinkiniai saugomi jūsų pačių Postgres duomenų bazėje, pagal paskirtį apribotuose AES-256-GCM vokuose, pagal nepriklausomai versijuojamą diegimo šifravimo raktų žiedą, ir pasiekiami tik per neskaidrias <code>secret_*</code> nuorodas. Jie tyčia <em>nėra</em> išorinėje paslapčių saugykloje, kurioje laikomos kitos „Nessie“ paslaptys. Gamybinis diegimas, kuris nesukonfigūravo šifruotos saugyklos, atsisako paleisti, o ne užbaigia OAuth rankos paspaudimą, kurį vėliau prarastų."
+    },
+    "reach": {
+      "heading": "Kur siekia jungtis",
+      "scopes": "Egzempliorius įdiegiamas viename iš šešių lygmenų: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ar <code>user</code>. Tas lygmuo yra griežta riba, kuriems paleidimams jį galima naudoti, o leidimai gali ją tik susiaurinti, niekada nepraplatinti — todėl jungtis, kurią įdiegėte su savo paskyra, negali tyliai tapti visos organizacijos jungtimi.",
+      "who": "Kas gali įdiegti kur, seka tą pačią formą: organizacijos savininkai ir administratoriai tvarko įdiegimus bet kuriame lygmenyje; visi kiti įdiegia jungtis savo pačių <code>user</code> lygmeniu ir mato bendrus įdiegimus, kuriuos turi teisę pasiekti."
+    },
+    "tools": {
+      "heading": "Suteikti agentui įrankį",
+      "projection": "Serverio prijungimas niekam neatiduoda savo įrankių. Įdiegus egzempliorių, „Nessie“ jį patikrina ir kiekvieną jo skelbiamą įrankį perkelia į įrankių registrą — tai, ką administratorius rodo <code>/admin/advanced/tools</code> — įmontuoti įrankiai, MCP įrankiai, paketų įrankiai ir kompiuterio įrankiai viename sąraše, kiekvienas su savo šaltiniu ir būsena.",
+      "status": "Perkeltas įrankis turi vieną iš trijų būsenų: <code>active</code>, <code>pending_review</code> ar <code>disabled</code>. Įrankiai iš bendros srities įdiegimo atkeliauja kaip <code>pending_review</code> ir turi būti patvirtinti tame puslapyje, kol agentas juos pamato; įrankiai iš jūsų pačių <code>user</code> lygmens įdiegimo iš karto aktyvūs, nes vienintelis asmuo, kuriam jie atviri, esate jūs. Peržiūra kartojasi, o ne yra vienkartinė ceremonija: jei vėlesnis patikrinimas nustato, kad įrankio aprašas ar schema pakito, jis grįžta į <code>pending_review</code> ir nebesiūlomas, kol kas nors nepažiūri į pakeitimą.",
+      "whoMayCall": "Kurie agentai tuomet gali kviesti aktyvų įrankį, nusprendžiama dviem būdais:",
+      "callItems": [
+        "Jungtis, sukurta per programėlių parduotuvę, <strong>reikalauja aiškaus leidimo</strong>. Agentas gauna įrankį tik tada, kai leidimas jį nurodo, o leidimas tikrinamas pagal dabartinį įrankio pirštų atspaudą, todėl pakeistas įrankis reikalauja naujo sprendimo.",
+        "Kitu atveju įrankis pagal numatytuosius nustatymus įjungtas agentams, kurie pasiekia jo lygmenį, o atskiri agentai išjungiami įrankio detalių skydelyje."
+      ],
+      "grants": "Leidimas nurodo tiksliai vieną veikėją — vaidmenį ar agentą, niekada abu — o atmetimas nugali leidimą. Jungčiai su <code>user</code> lygmeniu klausimas nekyla: bet kuris agentas, su kuriuo tas asmuo kalbasi, gali ją naudoti, ir tik aiškus išjungimas tai sulaiko.",
+      "wrongPlace": "Viena, ko lengva ieškoti netinkamoje vietoje: administravimo <code>/settings/accounts</code> yra <em>prijungtos paskyros</em> — Slack, pašto dėžutės, modelių prenumeratos ir OAuth ryšiai su Linear, Jira, GitHub ir Trello, kurie palaiko išorines lentas. MCP jungtys yra <code>/admin/apps</code>, o jų sukurti įrankiai — <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Patvirtinimo vartai įrankių kvietimams",
+      "body": "Kai kurie įrankių kvietimai sustoja ir laukia žmogaus. Kai taip nutinka, vykdymas nenutrūksta: kvietimas įšaldomas — įrankio pavadinimas, jo argumentų maiša ir pakankamai būsenos tęsti — ir patvirtinimo užklausa atsiranda <code>/api/v1/workflows/approvals</code>, kad kas nors atsakytų. Tęsimas yra idempotentiškas, todėl dvigubas patvirtinimas negali įvykdyti kvietimo du kartus. Sprendžiantis asmuo mato ribotą prašymo santrauką; tikslūs argumentai ir kilmės vykdymas lieka serverio pusėje.",
+      "intro": "Yra du skirtingi vartai, ir jie konfigūruojami skirtingai.",
+      "items": [
+        "<strong>Struktūriniai vartai</strong> yra tam tikrų įmontuotų įrankių savybė ir nekonfigūruojami. Siuntimas laiško iš agento pašto dėžutės ar iš prijungtos, Gmail juodraščio siuntimas, pašto paskyros atjungimas, kalendoriaus įvykio kūrimas, keitimas ar atšaukimas ir naršyklės veiksmas, kuris rašytų į svetainę, prie kurios naršyklė neprisijungusi, — visi šitaip saugomi. Jiems skiriamas 24 valandų langas atsakymui, o ne įprastos 30 minučių.",
+        "<strong>Politikos vartai</strong> ateina iš politikos taisyklių poroje <code>tool</code>/<code>invoke</code>. Taisyklė, leidžianti kvietimą, gali turėti <code>requiresApproval</code>, o be patikrinto patvirtinimo vertinimas grąžina <code>APPROVAL_REQUIRED</code>, o ne vykdo. Taisyklės vertinamos pirmiausia atmetant ir surikiuotos pagal lygmenį."
+      ],
+      "gap": "Kuris administravimo ekranas kuria <code>requiresApproval</code> politikos taisyklę įrankiui — duomenų modelis ir įgyvendinimas abu yra, bet nepavyko patvirtinti ekrano, kuris tokią taisyklę įrašo."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Oficialūs jungikliai",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ir Google Ads.",
+    "supported": {
+      "heading": "Visos programos, kurias palaiko Nessie",
+      "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra.",
+      "audience": "Prijungdami programėlę pasirinkite, kas galės naudoti paskyrą. Pasirinkę tinkintą prieigą galite pridėti žmonių, projektų arba visus projektus. Vėliau prieigą galite keisti programėlės paskyrų kortelėje.",
+      "accounts": "Bet kuri programa gali turėti tiek prijungtų paskyrų, kiek reikia, net ir toje pačioje auditorijoje. Prijungdami įveskite pasirenkamą paskyros pavadinimą — pavyzdžiui, Bandomoji arba Veikianti — arba pakeiskite jį vėliau per Redaguoti auditoriją. „Odoo“, „Google Analytics“, „Stripe“ ir „Fermentea“ kiekviena paskyra skiltyje <strong>Accounts</strong> taip pat turi <strong>Basic tools</strong> ir <strong>Full toolset</strong> jungiklį: Basic suteikia agentams kasdienius įrankius, o Full prideda kiekvieną paslaugos dokumentuotą operaciją.",
+      "required": "Kiekvienas narys prie kiekvienos privalomos programėlės prijungia savo paskyrą. Komandos administratoriai gali nustatyti, kad programėlė būtų privaloma komandai, o organizacijos administratoriai – ir organizacijai ar projektui. Prisijungę arba atnaujinę puslapį prie kiekvienos privalomos programėlės pasirinkite „Prijungti“. Mažesni prioriteto numeriai rodomi pirmiau."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Agentai gali skaityti, kurti, keisti ir šalinti „Odoo“ įrašus pagal jūsų paskyros teises. Kiekvieną pakeitimą patvirtinate jūs.",
+      "where": "Atidarykite <strong>Apps</strong>, raskite lentyną <strong>Verified by Nessie</strong> ir pasirinkite <strong>Odoo</strong>. Peržiūrėkite informaciją, pasirinkite, kas gali naudoti ryšį, ir patvirtinkite <strong>Connect Odoo</strong>.",
+      "before": "Naudokite Odoo 19 arba naujesnę versiją su išorinės API prieiga. Odoo Online reikia Custom plano. Sukurkite API raktą skiltyje <strong>Preferences → Account Security → New API Key</strong>. Žr. <odooApi>Odoo išorinės JSON-2 API vadovą</odooApi>. Pasiruoškite Odoo svetainės HTTPS adresą. Duomenų bazės pavadinimą įveskite tik jei jo reikia serveriui.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad prieigą gavę agentai galėtų jį naudoti. <strong>Personal key</strong> veikia tik vykdant jūsų vardu. Įveskite Odoo svetainės HTTPS adresą, pasirinktinį duomenų bazės pavadinimą ir API raktą, tada pasirinkite <strong>Save key</strong>.",
+        "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
+      ],
+      "goodToKnow": "API raktą įveskite tik į užmaskuotą lauką, niekada į pokalbį. Skiltyje <strong>Accounts</strong> galite prijungti paskyrą iš naujo, atnaujinti arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ir Slides",
+      "purpose": "Prijunkite savo Google paskyrą, kad agentai, su kuriais kalbatės, galėtų dirbti su jūsų Gmail, Google Calendar, Meet, kontaktais, Drive, Docs, Sheets ir Slides. Kiekvieną leidimą pasirenkate patys, o agentai jūsų paskyrą naudoja tik jūsų pačių pokalbiuose.",
+      "where": "Nustatymuose pasirinkite <strong>Google</strong>. Skiltyje <strong>Apps</strong> ten taip pat veda Gmail, Google Drive, Google Docs, Google Sheets ir Google Slides: pasirinkite <strong>Connect</strong>, tada <strong>Manage Google services</strong>.",
+      "before": "Naudokite savo Google paskyrą. Google Workspace organizacijoje administratorius nusprendžia, kokius leidimus galima suteikti.",
+      "steps": [
+        "Skiltyje <strong>Permissions</strong> įjunkite, ką agentai gali daryti, pavyzdžiui, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> arba <strong>Add and change rows in your Google Sheets</strong>.",
+        "Pasirinkite <strong>Grant selected permissions</strong> arba <strong>Grant all permissions</strong> visam sąrašui.",
+        "Patvirtinkite leidimus Google sutikimo ekrane. Grįžtate į Nessie, kur jūsų paskyra rodoma sąraše.",
+        "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia pasirinkite <strong>Grant</strong>. Norėdami sustabdyti vieną neatsijungdami, pasirinkite <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agentai veikia jūsų vardu ir mato tik tai, ką gali atidaryti jūsų Google paskyra. Prieš agentui sukuriant Google dokumentą, pridedant į jį teksto ar keičiant Google skaičiuoklę, Nessie parodo tikslų tekstą arba kiekvieną langelį ir laukia jūsų patvirtinimo. Agentai nekeičia, neperkelia, nebendrina ir netrina failų Drive. Jei agentui reikia leidimo, kurio nesuteikėte, jis įdeda mygtuką į jūsų Google nustatymus pokalbyje su asmeniniu asistentu. Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie diegime dar neįjungtas; jį valdantis asmuo gali jį įjungti."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Skaitykite GA4 ataskaitas ir tvarkykite nuosavybes, duomenų srautus, pagrindinius įvykius ir tinkintas apibrėžtis.",
+      "where": "Atidarykite <strong>Apps</strong>, raskite lentyną <strong>Verified by Nessie</strong> ir pasirinkite <strong>Google Analytics</strong>. Peržiūrėkite informaciją, pasirinkite, kas gali naudoti ryšį, ir patvirtinkite <strong>Connect Google Analytics</strong>.",
+      "before": "Prisijunkite Google paskyra, galinčia skaityti reikiamas GA4 nuosavybes. Jei prisijungimas negalimas, paprašykite Nessie administratoriaus sukonfigūruoti Google Analytics ryšį.",
+      "steps": [
+        "Prisijunkite prie „Google“ ir peržiūrėkite leidimus. Norėdami leisti keisti duomenis, iš naujo prijunkite tik skaitymui skirtą paskyrą.",
+        "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
+      ],
+      "goodToKnow": "Skiltyje <strong>Accounts</strong> galite atnaujinti prieigą arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>. Projekto ar kanalo ryšys nebendrina jūsų prisijungimo prie Google; kiekvienas asmuo, kurio vykdymuose jis naudojamas, turi prijungti savo Google paskyrą."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Prijunkite Brave Search API raktą, kad agentas galėtų ieškoti žiniatinklyje, naujienose ir paveikslėliuose. Ryšys tik skaito paieškos rezultatus.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Brave Search. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą Brave Search API skydelyje. Kiekviena paieška, įskaitant ryšio patikrą, įskaičiuojama į jūsų Brave planą.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Brave Search. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Prijunkite Discord botą, kad agentas galėtų matyti serverių ir kanalų, kuriuos mato botas, sąrašą, skaityti naujausias žinutes ir skelbti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Discord. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal sukurkite programą su botu ir nukopijuokite boto žetoną. Pakvieskite botą į savo serverį su leidimais matyti kanalus, skaityti žinučių istoriją ir siųsti žinutes. Kad botas galėtų skaityti žinučių tekstą, įjunkite jo Message Content intent.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Discord. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš paskelbdamas žinutę, agentas paklausia jūsų pokalbyje, o žinutė paskelbiama tik jums patvirtinus. Tai galioja nepriklausomai nuo paties agento patvirtinimo nustatymų. Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Prijunkite „Freshdesk“ paskyrą, kad agentas galėtų skaityti užklausas, jų pokalbius ir kontaktus, atsakyti klientams ir pridėti privačias pastabas.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Freshdesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Freshdesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.freshdesk.com. Nukopijuokite API raktą iš „Freshdesk“ profilio nustatymų. Agentas dirba su to „Freshdesk“ naudotojo, kurio raktą naudojate, teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Freshdesk subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Freshdesk. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš atsakydamas klientui ar pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Freshdesk“ raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Prijunkite „Zendesk“ paskyrą, kad agentas galėtų skaityti ir ieškoti užklausų, jų komentarų ir naudotojų bei pridėti prie užklausos viešą atsakymą ar vidinę pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Zendesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Zendesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.zendesk.com. „Zendesk“ prijungia jus per OAuth. Jei Nessie paprašo jūsų nuosavo OAuth kliento, „Zendesk“ administratorius jį sukuria Admin Center skiltyje Apps and integrations → APIs → OAuth clients su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>Zendesk subdomain</strong> ir pasirinkite <strong>Connect Zendesk</strong>.",
+        "Atsidariusiame lange prisijunkite prie „Zendesk“ ir leiskite prieigą. Kai „Zendesk“ jus grąžina, ryšys paruoštas.",
+        "Jei Nessie reikia jūsų nuosavo OAuth kliento, junkitės iš pokalbio: kai agentas pasiūlo „Zendesk“, pasirinkite <strong>Connect Zendesk</strong>, įveskite subdomeną, pasirinkite <strong>Continue to Zendesk sign-in</strong> ir tada įveskite kliento identifikatorių bei slaptą raktą."
+      ],
+      "goodToKnow": "Prieš pridėdamas komentarą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. Agentas dirba su prisijungusio „Zendesk“ naudotojo teisėmis. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo arba atjungti."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Prijunkite „Telegram“ botą, kad agentas galėtų skaityti žinutes, kurias žmonės siunčia botui, peržiūrėti pokalbį ir siųsti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Telegram. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Telegram“ programoje atidarykite @BotFather, sukurkite botą komanda /newbot ir nukopijuokite gautą prieigos raktą. Pridėkite botą prie grupių ar kanalų, kuriuose jis turi dirbti. Nessie skaito botui laukiančius atnaujinimus, todėl botas negali turėti nustatyto webhook.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Telegram. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Telegram“ boto atnaujinimus saugo 24 valandas, o jų perskaitymas nepažymi jų kaip apdorotų. Boto prieigos raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Prieigos raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Prijunkite „WordPress.com“, kad agentas galėtų skaityti jūsų svetainių įrašus ir puslapius, rašyti naujus juodraščius ir paskelbti juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WordPress.com. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „WordPress.com“ paskyra, kuri tvarko svetainę. Veikia ir per „Jetpack“ prie „WordPress.com“ prijungtos svetainės; savo talpinama svetainė be „Jetpack“ neveikia.",
+      "steps": [
+        "Pasirinkite <strong>Connect WordPress.com</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentas gali išsaugoti juodraštį neklausęs, nes juodraščio niekas nemato, kol jis nepaskelbtas. Prieš skelbdamas jis paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Prijunkite „WooCommerce“ parduotuvę, kad agentas galėtų skaityti užsakymus, jų pastabas, produktus ir klientus bei pridėti pastabą prie užsakymo.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WooCommerce. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„WordPress“ atidarykite savo naudotojo profilį ir sukurkite programos slaptažodį. Pasiruoškite parduotuvės domeną, pavyzdžiui, shop.example.com, ir savo „WordPress“ naudotojo vardą. Agentas dirba su šio naudotojo teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Store domain</strong> ir <strong>WooCommerce user name</strong>. Įklijuokite programos slaptažodį į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į WooCommerce. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Klientui skirtą pastabą „WooCommerce“ jam išsiunčia el. paštu. Slaptažodis yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "shopifyAdmin": "Programų skiltyje atverkite Shopify Admin ir pasirinkite asmeninį ryšį. Per Shopify Dev Dashboard paskelbkite savo organizacijos programą su reikiamais leidimais ir įdiekite ją parduotuvėje. Į Nessie įveskite parduotuvės padomenį, kliento ID ir slaptąjį kliento raktą. Paprašykite agento patikrinti leidimus arba perskaityti parduotuvės duomenis. Kiekvieną pakeitimą patvirtinkite pokalbyje.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Prijunkite „Shopify“ parduotuvę, kad agentas galėtų skaityti užsakymus, produktus ir klientus bei pakeisti užsakymo pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Shopify. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite parduotuvės subdomeną: dalį prieš .myshopify.com. Kol Nessie neturi savo „Shopify“ programos, parduotuvės savininkas „Shopify Dev Dashboard“ sukuria programą su Nessie rodomu peradresavimo adresu ir įveda jos kliento ID bei slaptąjį raktą, kai agentas pokalbyje pasiūlo „Shopify“.",
+      "steps": [
+        "Įveskite <strong>Shopify subdomain</strong> ir pasirinkite <strong>Connect Shopify</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš keisdamas užsakymo pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepasikeičia, kol nepatvirtinate. Nauja pastaba pakeičia senąją."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Prijunkite „Square“, kad agentas galėtų skaityti jūsų vietas, mokėjimus, užsakymus, klientus ir sąskaitas, sukurti užsakymą ir parengti jam sąskaitos juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Square. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Square Developer Console“ atidarykite savo programą, pasirinkite Production ir nukopijuokite jos prieigos raktą. Raktas suteikia prieigą prie visos jūsų „Square“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Square. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš kurdamas užsakymą, agentas paklausia jūsų pokalbyje. Sąskaitos juodraštį jis gali parengti neklausęs, nes „Square“ klientui nieko nesiunčia, kol nepaskelbiate sąskaitos „Square“. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Prijunkite „QuickBooks Online“, kad agentas galėtų ieškoti klientų, sąskaitų, tiekėjų sąskaitų ir kitų įrašų, sudaryti pelno ir nuostolių ataskaitą, balansą ir pinigų srautų ataskaitą bei sukurti sąskaitą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite QuickBooks Online. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „QuickBooks“ įmonės ID; „QuickBooks“ jį rodo įmonės paskyros nustatymuose. Kol Nessie neturi savo „Intuit“ programos, naudokite programą iš „Intuit Developer“ portalo su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>QuickBooks Online company ID</strong> ir pasirinkite <strong>Connect QuickBooks Online</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "„QuickBooks“ neturi sąskaitų juodraščių, todėl patvirtinta sąskaita iš karto patenka į apskaitą. Prieš kurdamas sąskaitą, agentas paklausia jūsų pokalbyje, o Nessie niekada jos nesiunčia el. paštu."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Prijunkite „Mailchimp“, kad agentas galėtų skaityti jūsų auditorijas, kontaktus ir kampanijų rezultatus bei pridėti kontaktą į auditoriją.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Mailchimp. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą savo „Mailchimp“ paskyros skiltyje API Keys. Raktas suteikia prieigą prie visos jūsų „Mailchimp“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Mailchimp. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas kontaktą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Kontaktas, pridėtas kaip pending, gauna „Mailchimp“ laišką patvirtinti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Prijunkite „Vercel“, kad agentas galėtų skaityti jūsų komandas, projektus, diegimus ir kūrimo žurnalus bei iš naujo įdiegti esamą diegimą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Vercel. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite prieigos raktą savo „Vercel“ paskyros nustatymuose, su prieiga prie komandų, kurias agentas turi matyti.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Vercel. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš diegdamas iš naujo, agentas paklausia jūsų pokalbyje, ir niekas nesukuriama, kol nepatvirtinate. Naujas diegimas į gamybą pakeičia tai, ką mato lankytojai. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Prijunkite „BambooHR“, kad agentas galėtų skaityti įmonės darbuotojų katalogą, darbuotojo duomenis, atostogų prašymus ir kas nedirba.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite BambooHR. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite įmonės domeną: dalį prieš .bamboohr.com jūsų „BambooHR“ adrese. Norėdami sukurti API raktą, „BambooHR“ pasirinkite savo vardą, tada API Keys. Agentas mato tik tai, ką gali matyti šis naudotojas.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>BambooHR subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į BambooHR. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Ryšys tik skaito: agentai „BambooHR“ nieko negali pakeisti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Prijunkite „LinkedIn“, kad agentas galėtų skaityti jūsų tvarkomus įmonių puslapius ir jų įrašus bei paskelbti įrašą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite LinkedIn. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „LinkedIn“ paskyra, kuri tvarko puslapius. „LinkedIn“ turi patvirtinti programą, per kurią jungiasi Nessie, kad leistų prieigą prie puslapių; iki tol „LinkedIn“ prisijungimą atmeta.",
+      "steps": [
+        "Pasirinkite <strong>Connect LinkedIn</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš skelbdamas įrašą, agentas paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate. „LinkedIn“ neturi juodraščių, todėl patvirtintas įrašas iš karto yra viešas."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Prijunkite savo „Slack“ paskyrą, kad agentai, su kuriais kalbatės, galėtų ieškoti „Slack“ žinutėse, kurias Nessie jums importuoja, skaityti visas gijas ir jums patvirtinus skelbti jūsų vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite „Slack“. Jo Connect atidaro „Slack“ puslapį, kuriame prisijungiate.",
+      "before": "Kiekvienas prijungia savo „Slack“ paskyrą. Gali būti, kad „Slack“ darbo srities administratorius pirmiausia turės leisti Nessie „Slack“ programėlę.",
+      "steps": [
+        "Pasirinkite <strong>Connect Slack</strong>, atsidariusiame lange prisijunkite prie „Slack“ ir suteikite prieigą.",
+        "Skiltyje <strong>Accounts</strong> atidarykite „Slack“ paskyrą ir įjunkite kiekvieną kanalą ar tiesioginę žinutę, kurią Nessie turi importuoti. Iš pradžių kanalai įjungti, tiesioginės žinutės išjungtos."
+      ],
+      "goodToKnow": "Agentai skaito tik tai, ką Nessie importavo, ir tik kai paklausiate arba pagal jūsų nustatytą tvarkaraštį. Jūsų asmeninis asistentas gali tuo naudotis iškart; kitam agentui reikia įjungti „Slack“ įrankius. Prieš skelbdamas jūsų vardu, agentas parodo tikslų tekstą, ir niekas neskelbiama, kol nepatvirtinate. Paskyrą, prijungtą prieš atsirandant skelbimui, pirmiausia reikia prijungti iš naujo. Agentai negali „Slack“ niekam reaguoti, nieko redaguoti ar trinti. Skelbimą pirmiausia turi įjungti Nessie operatorius; iki tol „Slack“ puslapyje rašoma, kad jis dar nepasiekiamas."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Prijunkite savo „Twilio“ paskyrą, kad agentas galėtų skaityti jos žinutes, skambučius ir telefono numerius, siųsti SMS ir skambinti.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Twilio. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Twilio Console“ paskyros suvestinėje nukopijuokite Account SID ir Auth Token. Prieigos raktas suteikia prieigą prie visos jūsų „Twilio“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite Account SID, prasidedantį AC, į <strong>Twilio account ID</strong>. Įklijuokite Auth Token į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Twilio. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas SMS ar skambindamas agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. „Twilio“ už kiekvieną apmokestina jūsų paskyrą. Skambutis vykdo TwiML nurodymus adresu, kurį nurodo agentas. Paties Nessie agentų telefono numeriai šios paskyros nenaudoja. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Prijunkite „WhatsApp Business“ numerį per „Meta“ Cloud API, kad agentas galėtų skaityti numerio duomenis ir jūsų žinučių šablonus bei siųsti „WhatsApp“ žinutes.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WhatsApp Business. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Meta Business Settings“ sukurkite sistemos naudotoją savo „WhatsApp Business“ paskyrai ir sugeneruokite jo raktą su leidimais whatsapp_business_messaging ir whatsapp_business_management. Nukopijuokite telefono numerio ID ir „WhatsApp Business“ paskyros ID iš savo programėlės puslapio WhatsApp API Setup.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite abu ID į <strong>WhatsApp Business phone number ID</strong> ir <strong>WhatsApp Business account ID</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Meta. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. Patvirtintą šabloną galima siųsti bet kada; laisvas tekstas pasiekia žmogų tik per 24 valandas nuo jo paskutinės žinutės jums. „Meta“ už žinutes apmokestina jūsų paskyrą. Tai neprideda „WhatsApp“ prie <strong>Clients</strong>, kur jo dar nėra. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Prijunkite „Google Ads“, kad agentas galėtų išvardyti jums pasiekiamas reklamos paskyras ir pateikti ataskaitas apie kampanijas, raktažodžius, biudžetus ir jų rezultatus. Ryšys tik skaito.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Google Ads. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „Google“ paskyra, kuri valdo jūsų reklamas. Jei paskyrą pasiekiate per valdytojo paskyrą, pirmiausia įveskite jos 10 skaitmenų ID į <strong>Google Ads manager account ID</strong>. „Google“ atsako dėl tikrų reklamos paskyrų tik tada, kai „Google“ projektas už Nessie prisijungimo turi bent Explorer lygio prieigą prie „Google Ads API“.",
+      "steps": [
+        "Pasirinkite <strong>Connect Google Ads</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentai negali pakeisti kampanijos, statymo ar biudžeto, o „Google“ taiko prisijungusios paskyros leidimus. Nurodykite, kokias datas ir kampanijas turite omenyje, pvz., paspaudimus ir išlaidas pagal kampaniją per paskutines 30 dienų."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Programose atverkite „Stripe“ ir pridėkite ribotos prieigos raktą. Norėdami jį sukurti „Stripe“, atverkite <strong>Developers → API keys → Create secret key</strong>, pasirinkite <strong>Sharing with a third-party service</strong> ir nustatykite jo teises. „Nessie“ prašo patvirtinti kiekvieną pakeitimą, įskaitant pinigų grąžinimą. Su veikiančios aplinkos raktu „Nessie“ tik skaito, todėl pakeitimams naudokite bandomosios aplinkos raktą."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Komandos avataro pakeitimas",
+      "consent": "Atverkite komandą ir prijunkite arba iš naujo prijunkite programą. „Nessie“ patvirtinimo ekrane pasirinkite dabartinę komandą ir leiskite pakeisti avatarą. Norėdami atšaukti leidimą, panaikinkite programos ryšį saugos nustatymuose.",
+      "upload": "Paprašykite programos pakeisti avatarą. Įrankis <code>nessie_team_avatar_upload</code> lauke <code>contentBase64</code> priima Base64 koduotą PNG, JPEG arba WebP iki 1 MiB."
+    },
+    "heading": "Išorinio agento prijungimas prie „Nessie“",
+    "intro": "Kita kryptimi. „Nessie“ pati veikia MCP serveris <code>POST /mcp</code>, srautiniu HTTP, ir jis be būsenos: kiekvienas kvietimas neša savo kredencialą ir pats nustato savo veikėją, todėl nėra sesijos, prie kurios klientą reikėtų prisegti prie vieno replikos. ChatGPT, Claude, Claude Code, Codex ar agentas kieno nors nešiojamame kompiuteryje gali dirbti jūsų lentose, dokumentuose ir klientuose iš bet kurios programos, kurią tas asmuo jau naudoja. Žingsnis po žingsnio kiekvienai programai yra <connect>Prijunkite ChatGPT, Claude ir kitas DI programas</connect>.",
+    "credential": {
+      "heading": "Kas iš tikrųjų yra susietas kredencialas",
+      "intro": "Tai reikia suprasti teisingai, nes akivaizdus mąstymo modelis — API raktas su pridėtais leidimais — yra neteisingas.",
+      "notIdentity": "Suporuoti prisijungimo duomenys nurodo asmenį, kuris juos įgaliojo. Kiekvienas iškvietimas tikrina suteiktas apimtis ir asmens dabartines teises. Kai kuriems veiksmams taip pat reikia asmens patvirtinimo.",
+      "liveness": "Gyvybingumas perskaitomas kiekvieną kartą, niekada nepatikimas iš žetono: atšaukimas, galiojimo pabaiga, naudotojo žetono versija, jo organizacijos narystė ir dabartinis vaidmuo. Pažeminimas, deaktyvavimas ar „atjunkite mane visur“ pasiekia kitą agento kvietimą, o ne kredencialo galiojimo pabaigą.",
+      "token": "Žetonas neskaidrus, prefiksuotas <code>nag1_</code>, saugomas tik kaip SHA-256 maiša. Jungtis, kuri atnaujinama, galioja, kol ji panaikinama arba 90 dienų nenaudojama; jungtis, kuri neatnaujinama, galioja, kol baigiasi patvirtintojo prisijungimas. Bet kuriame maršrute, išskyrus MCP galinį tašką, jis atmetamas su konkrečiu <code>403</code> — pateikti jį kitur nėra dalinė sėkmė, kurią reikėtų bandyti dar kartą, ir būtent tai neleidžia „paskolinau agentui savo lentas“ reikšti „paskolinau jam savo paskyrą“."
+    },
+    "connect": {
+      "heading": "Du būdai prisijungti",
+      "browser": "Programa, galinti atverti naršyklę — ChatGPT, Claude, Claude Code, Codex —, naudoja MCP autorizacijos profilį: OAuth 2.1 su PKCE (S256), dinamine kliento registracija adresu <code>POST /mcp/oauth/register</code>, atnaujinimo žetonais ir resursų nuorodomis. Programa nukreipia asmenį į <code>/settings/security</code>; jis pasirenka, ką ji gali daryti ir kurias jo komandas pasiekia, o naršyklė grįžta į programą su kodu. Jos prieigos žetonas galioja valandą, o kiekvienas atnaujinimo žetonas veikia tik vieną kartą; jungtis galioja, kol ji panaikinama arba 90 dienų nenaudojama.",
+      "device": "Komandinės eilutės agentas nevaldo naršyklės ir negali priglobti grįžtamojo URL, todėl jis susieja naudodamas įrenginio autorizacijos suteikimą (RFC 8628).",
+      "steps": [
+        "Agentas kviečia <code>POST /mcp/auth/device</code> su <code>clientName</code> ir <code>scopes</code>, kurių nori. Gauna <code>device_code</code>, trumpą <code>user_code</code>, <code>verification_uri</code> ir <code>verification_uri_complete</code> su kodu jau užklausoje, taip pat apklausos <code>interval</code> ir <code>expires_in</code>. Jis išspausdina URI.",
+        "Asmuo, prisijungęs, atveria tą URI <code>/settings/security</code>. Jis mato, kuris agentas klausia, kieno paskyra jis veiks, iki kada, ir tiksliai, ką jis galės daryti — ir pasirenka <strong>Leisti</strong> arba <strong>Neleisti</strong>.",
+        "Agentas apklausia <code>POST /mcp/auth/token</code> su <code>deviceCode</code>, laikydamasis <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ir <code>access_denied</code>. Sėkmės atveju gauna <code>{ access_token, token_type, scope, expires_at }</code>. Agentas, pradėjęs su <code>\"refresh\": true</code>, taip pat gauna <code>refresh_token</code> ir <code>expires_in</code>, atnaujina per tą patį maršrutą ir išlaiko jungtį, kol ji naudojama."
+      ],
+      "humanStep": "Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Pasirinkus leidimus po vieną, iš pradžių nepažymėtas nė vienas leidimas. Vienu ar kitu būdu yra žmogaus žingsnis, nes kredencialas perima asmens teises, todėl asmuo turi pasirinkti jas paskolinti. Čia niekas nekuria prieigos iš nieko. Prisijungimą visai organizacijai galima išjungti <code>/admin/security?tab=programs</code>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
+    },
+    "discovery": {
+      "heading": "Atradimas",
+      "chain": "Neautentifikuotas <code>POST /mcp</code> atsako <code>401</code> su <code>WWW-Authenticate</code> antraște, nukreipiančia į <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kuris nurodo šį šaltinį kaip autorizacijos serverį; jo metaduomenys adresu <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nurodo registracijos, autorizacijos, žetonų ir atšaukimo galinius taškus. Ta grandinė yra viskas, ko klientui reikia, kai jis turi adresą. Norėdamas rasti adresą iš domeno, agentas skaito <code>/.well-known/ai-catalog.json</code>, kuris nurodo serverio kortelę adresu <code>/mcp/server-card</code> (MCP serverių kortelės, SEP-2127). Įrenginio suteikimo galiniai taškai išvardyti apsaugoto resurso dokumente po <code>x-nessie-device-authorization</code>.",
+      "alias": "Diegimas taip pat gali atsakyti antru, trumpesniu adresu: „Nessie Cloud“ <code>https://nessie.works/mcp</code> perduodamas API, o klientas, atėjęs tuo keliu, gauna tą adresą atgal kaip resursą, o prisijungimas lieka API. Peradresavimas nebūtų tinkamas, nes klientas atmeta metaduomenis, nurodančius kitą adresą nei tą, kurį jis gavo. Operatorius šiuos šaltinius išvardija <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "Skiltyje Clients › Siunčiamieji › Peržiūrėti susieta programa, turinti rašymo teisę Clients, laukelyje „Nuo“ gali pasirinkti jūsų prijungtą privatų el. pašto adresą. Juodraštį išsiųskite patys iš siunčiamųjų.",
+      "heading": "Apimtys ir įrankiai",
+      "intro": "Naudokite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, kad peržiūrėtumėte programos prieigą ir pridėtumėte dabartinę komandą. <strong>Visos mano komandos</strong> apima ir vėliau prisijungtas komandas. Naudokite <code>nessie_team_list</code>, kad pamatytumėte prijungtas komandas, ir <code>nessie_team_target</code>, kad rastumėte komandą.",
+      "scopeHeader": "Apimtis",
+      "reachesHeader": "Pasiekia",
+      "htmlEdit": "Jei norite redaguoti HTML failą skiltyje „Dokumentai“, pateikite asistentui tik vieną kartą faile pasitaikančią frazę ir tekstą, kuriuo ją pakeisti.",
+      "archiveUpload": "Paprašykite prijungto asistento įkelti ZIP failą į Dokumentus. Jis gali išsaugoti archyvą, išskleisti jį į aplanką arba importuoti <code>.wf.zip</code> kaip redaguojamą sąsajos eskizą.",
+      "rows": {
+        "boardsRead": "Projektai, lentos ir užduotys su jų komentarais, failais, žymomis, tipais ir kontroliniais sąrašais",
+        "boardsWrite": "Kurti, redaguoti ir perkelti bilietus. Visam laikui ištrinti Nessie bilietus ir pašalinti žymimojo sąrašo elementus ar visus žymimuosius sąrašus.",
+        "documentsRead": "Skaityti pasiekiamas žinių erdves, dokumentus, skaičiuokles ir lenteles.",
+        "documentsWrite": "Kurti komandos dokumentų erdves ir redaguoti dokumentus bei skaičiuokles. Keisti lenteles ir trinti eilutes, stulpelius ar lenteles. Tvarkytis bendrinimo politiką ir atšaukti viešas nuorodas, kur tai leidžiama.",
+        "clientsRead": "Skaityti pokalbius, kontaktus, naujienlaiškius, pristatymo ataskaitas ir kanalų nustatymus, kuriuos galite pasiekti.",
+        "clientsWrite": "Tvarkyti pokalbius, kontaktus, išsaugotus atsakymus, kanalus, kanalų agentus ir el. pašto parašus. Ruošti importą ir naujienlaiškius, trinti juodraščius ir atšaukti suplanuotą siuntimą. Rengti naujienlaiškių pakartotinio siuntimo juodraščius.",
+        "clientsSend": "Siųsti žinutes ir peržiūrėtą išorinę komunikaciją. Siųsti, planuoti, tikrinti arba tęsti naujienlaiškius. Prieš siunčiant ar planuojant nurodyti gavėjų auditoriją.",
+        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje.",
+        "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
+        "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Redaguoti agentų, kuriuos šiuo metu leidžiama redaguoti, <code>AGENTS.md</code> ir <code>personality.md</code> failus. Publikavimui reikia patvirtinimo.",
+        "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
+        "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie.",
+        "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, jei turite prieigą prie atitinkamo pokalbio.",
+        "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, paprašyti išlaikomo importo ir atšaukti importo leidimus, kur tai leidžiama. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiros leidimo.",
+        "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus. Peržiūrėti banko CSV failus, rasti atitinkančius kvitus ir atsisiųsti išsaugotas ataskaitas.",
+        "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
+        "mailRead": "Ieškokite ir skaitykite gyvus laiškus pašto dėžutėse, kurias patvirtinate arba kurias prieinamas daryti paskyros prieigos nustatymas.",
+        "mailWrite": "Pašto tvarkymas tose dėžutėse, juodraščiai ir veiksmai su laišku",
+        "mailSend": "Siuntimas iš tų dėžučių neklausiant kaskart. Kiekvieną laišką galima anuliuoti 15 sekundžių",
+        "channelsRead": "Neskaitytų suvestinė, gijos, kanalai ir tiesioginės žinutės",
+        "channelsWrite": "Pokalbių žymėjimas skaitytais ir žinučių skelbimas jūsų vardu"
+      },
+      "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
+      "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
+    },
+    "inheritance": {
+      "heading": "Susietų programėlių prieiga (Let paired apps use my access)",
+      "body": "Įjunkite tai savo nustatymuose ‹ Saugumas › Nessie MCP. Dabartinės ir būsimos programos, suporuotos su įrenginiu, neturinčios žetonų ar išteklių apribojimų, gali naudoti jūsų dabartinius leidimus komandose, prie kurių jos yra įgaliota prisijungti. OAuth programos išlaiko savo dabartiniame žetone esančius apimtis ir galūnę (endpoint), kuriai jis buvo išduotas. Programos, suporuotos su konkrečios komandos galūne, išlaiko savo pradinius suteikimus.",
+      "limits": "Vis tiek taikoma komandos narystė ir prieiga prie kiekvieno išteklio. Su <code>mail_read</code> atitinkamos programos gali skaityti jūsų prisijungtą pašto dėžutę bei bet kurią bendrą pašto dėžutę, kurią galite skaityti įgaliotoje komandoje. Išjunkite šį nustatymą čia, kad atkurtumėte kiekvienos programos pradines apimtis ir pašto dėžučių parinktis, arba atšaukite pavienės programos leidimus."
+    },
+    "publishing": {
+      "heading": "Dokumento paskelbimas yra patvirtinimas, niekada ne apimtis",
+      "rule": "Asmuo patvirtina dokumentą ir versiją, kol jis bus publikuotas.",
+      "approval": "<code>nessie_doc_publish</code> atidaro patvirtinimo užklausą ir grąžina <code>{ status: \"awaiting_approval\", approvalId }</code>. Pakartotinė tos pačios projekto užklausa grąžina esamą patvirtinimo užklausą.",
+      "noScope": "<code>nessie_doc_publish</code> reikia <code>documents_write</code>, kad būtų galima pateikti patvirtinimo užklausą.",
+      "identities": "Užklausoje įrašomos dvi tapatybės, ir skirtumas yra esminis. <strong>Prašytojas yra kredencialas</strong>, niekada žmogus, kurio vardu jis veikia. <strong>Reikalaujamas patvirtintojas yra tas žmogus</strong>, ir tik jis gali atsakyti. Jei prašytoju būtų įvardytas asmuo, taisyklė, kuri neleidžia kam nors patvirtinti savo paties užklausos, diskvalifikuotų vienintelį asmenį, turintį teisę spręsti."
+    },
+    "revoking": {
+      "heading": "Matyti ir atšaukti tai, kas susieta",
+      "list": "Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, kad peržiūrėtumėte ir atšauktumėte savo ryšius. Organizacijos savininkai ir administratoriai gali peržiūrėti ir atšaukti organizacijos ryšius skiltyje <strong>Administravimas › Sauga › Nessie MCP</strong>.",
+      "audit": "Rašymai, atlikti per kredencialą, priskiriami skolinantis žmogui ir turi kredencialo id audito metaduomenyse, todėl žurnalas gali atskirti asmens paties redagavimą nuo to, ką jam padarė jo agentas."
+    },
+    "gaps": {
+      "heading": "Leidimai ir patvirtinimai",
+      "intro": "Kai kuriems veiksmams taikomi atskiri reikalavimai.",
+      "items": [
+        "Privatūs trigeriai matomi tik jų savininkui ir įprastai veikia kaip tas asmuo. Komandos lygio trigeriai įprastai veikia kaip agentas. Sentry webhooks ir darbo eigų trigeriai turi savo įgaliojimus. MCP trigerių keitimui taip pat reikia organizacijos savininko arba administratoriaus prieigos.",
+        "Naujienlaiškių ataskaitos yra tik skaitymo. Prieš pristatymą išspręskite naują auditoriją.",
+        "Patvirtinti dokumentų publikavimą Nessie. Tokius Finansų veiksmus, kaip pinigų fiksavimas, ataskaitų patvirtinimas, sąskaitų faktūrų išrašymas ar siuntimas, vis tiek reikia atlikti žmogui."
+      ]
+    }
+  }
+}

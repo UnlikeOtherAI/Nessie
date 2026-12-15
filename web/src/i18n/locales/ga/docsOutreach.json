@@ -1,0 +1,164 @@
+{
+  "purpose": {
+    "title": "Cad chuige a bhfuil sé",
+    "text": [
+      "Dhá bhealach chun scríobh chuig go leor custaiméirí gan duine ar bith an teachtaireacht chéanna a chlóscríobh daichead uair. Is <strong>baisc chur chun cinn</strong> teachtaireacht ghearr amháin do gach duine ar liosta teagmhálaithe, ar chainéal téacs nó ríomhphoist amháin, seiceáilte agus seolta uair amháin. Coinníonn an <strong>Bosca Amach</strong> teachtaireachtaí a scríobh gníomhaire do dhuine amháin an duine, mar réamhrá do gach caifitéaire a fuair sé, agus seiceálann tú iad ceann i ndiaidh a chéile.",
+      "Déanann duine athbhreithniú agus seolann nó sceidealaíonn sé gach baisc nó teachtaireacht sa Bhosca Amach in Clients. Le haghaidh ríomhphoist deartha chuig liosta iomlán, úsáid <newsletters>nuachtlitir</newsletters>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighear é",
+    "items": [
+      "<strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Baisc</strong> liostálann gach baiste, agus <strong>Baiste nua</strong> ag barr an leathanaigh.",
+      "<strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Teimpléid</strong> coinníonn focail a athúsáideann d’fhoireann.",
+      "Oscail liosta teagmhálaithe faoi <strong>Teagmhálaithe</strong> agus brúigh <strong>Teachtaireacht chuig an liosta seo…</strong> chun baisc a thosú dó. Ar scáileán caol, faoi <strong>Tuilleadh</strong> atá sé.",
+      "Tá <strong>Clients</strong> › <strong>Bosca Amach</strong> os cionn an Bhosca isteach: <strong>Le athbhreithniú</strong>, <strong>Sceidealta</strong>, <strong>Leis an ngníomhaire</strong>, <strong>Seolta</strong> agus <strong>Scipeáilte</strong>.",
+      "Nuair a d’ullmhaigh gníomhaire teachtaireachtaí, tá <strong>Athbhreithnigh sa Bhosca Amach</strong> ar a chárta i do chomhrá."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Cainéal gníomhach téacs nó ríomhphoist i d’fhoireann roghnaithe. Chun seoladh, teastaíonn cead uait freagra a thabhairt ar an gcainéal sin nó é a bhainistiú. Féach <channels>Cainéil chustaiméirí</channels>.",
+      "Is féidir le bainisteoirí cainéil agus úinéirí nó riarthóirí na heagraíochta baisceanna a shocrú agus teimpléid a chur in eagar. Is féidir le baill foirne iad a léamh. Teastaíonn rochtain ar an gcainéal fós chun seoladh.",
+      "Liosta teagmhálaithe leis na daoine ar mian leat teacht orthu. Féach <lists>Teagmhálaithe agus an CRM</lists>.",
+      "Maidir le teachtaireachtaí margaíochta, toiliú deimhnithe ar thaifead gach duine. Fágtar daoine gan é amach. Chun baisc a aistriú, caithfidh aistriúchán a bheith socraithe ag d’fhoireann."
+    ]
+  },
+  "batch": {
+    "title": "Seol teachtaireacht chuig liosta",
+    "steps": [
+      "Téigh go <strong>Clients</strong> › <strong>Cur chun cinn</strong> agus brúigh <strong>Baiste nua</strong>.",
+      "Tabhair <strong>Ainm</strong> dó. Ní fheiceann ach d’fhoireann é.",
+      "Faoi <strong>Seol ó</strong>, roghnaigh an cainéal, agus faoi <strong>Chuig</strong>, an liosta teagmhálaithe.",
+      "Roghnaigh an <strong>Cuspóir</strong>. Ní shroicheann <strong>Margaíocht</strong> ach daoine a bhfuil a dtoiliú margaíochta dearbhaithe. Is le haghaidh rud a bhfuil eolas de dhíth ar dhaoine air a bhíonn <strong>Seirbhís</strong>, mar shampla dúnadh, agus ní shroicheann sé riamh duine a d’fhreagair STOP.",
+      "Roghnaigh teimpléad, nó roghnaigh <strong>Write my own message</strong>. Teastaíonn <strong>Subject</strong> ó ríomhphost freisin. Cuir réimse amhail céadainm leis chun an teachtaireacht a phearsantú. Fágtar duine nach bhfuil réimse riachtanach aige amach.",
+      "Brúigh <strong>Cruthaigh dréacht</strong>. Osclaítear leathanach an bhaiste agus sábháiltear gach athrú de réir mar a dhéanann tú é.",
+      "Chun teacht ar gach duine ina dteanga féin, cas ar <strong>Aistrigh do gach duine</strong>. Faoi <strong>Nuair</strong>, roghnaigh <strong>Cibé uair a bhrúim Seol</strong> nó <strong>Am a roghnaím</strong>.",
+      "Brúigh <strong>Athbhreithnigh…</strong>. Léann Nessie an liosta agus taispeánann sé cé a fhaigheann é, cé nach bhfaigheann agus cén fáth, sampla amháin i ngach teanga, agus an costas measta.",
+      "Brúigh <strong>Seol chuig … daoine</strong>, nó <strong>Sceidealaigh do … daoine</strong> más am a roghnaigh tú."
+    ],
+    "after": [
+      "Téann teachtaireachtaí amach cúpla ceann sa nóiméad, agus is féidir leat an leathanach a fhágáil. Is comhrá gnáthach é gach ceann acu, mar sin tagann freagra isteach sa bhosca isteach Clients, marcáilte leis an mbaisc as ar tháinig sé."
+    ],
+    "figure": {
+      "alt": "Dialóg Athbhreithnigh agus seol do bhaiste, lena chainéal, faighteoirí, na daoine a fágadh amach agus teachtaireacht shamplach i ngach teanga.",
+      "caption": "Taispeánann Athbhreithnigh cad a deir gach teanga go beacht, agus cé a fágadh amach, sula dtéann rud ar bith amach."
+    }
+  },
+  "approval": {
+    "title": "Ceadaigh baisc a mhol gníomhaire",
+    "steps": [
+      "Má mholann an gníomhaire baisc, faigheann an bainisteoir cainéil a roghnaíodh chun é a cheadú cárta sa chomhrá nó i gcomhrá a <strong>Personal Assistant</strong> mura féidir leis an seomra sin a oscailt.",
+      "Oscail an cárta mar an bainisteoir sin. Fan go lódálfar an lucht féachana, ansin seiceáil an fhoclaíocht, samplaí agus cé a gheobhaidh é. Brúigh <strong>Send</strong> chun an bhaisc athbhreithnithe a cheadú, nó <strong>Cancel</strong> chun í a dhiúltú.",
+      "Má d’athraigh an liosta nó an dréacht, déan athbhreithniú ar an leagan reatha sula seolann tú. Oscail an baisc ón gcárta réitithe chun seachadadh a sheiceáil. Má deir an cárta nach bhféadfaí an bhaisc athbhreithnithe a sheoladh, oscail an baisc agus déan athbhreithniú air arís."
+    ]
+  },
+  "delivery": {
+    "title": "Lean baiste agus é ag seoladh",
+    "text": [
+      "Oscail an baiste ó <strong>Baisc</strong>. Comhaireann an leathanach cad a seoladh, cad a fhreagraigh, cad a theip, cad nár seoladh agus cad nach ndearbhaíodh. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a tharla dóibh. Cúngaíonn <strong>Taispeáin faighteoirí</strong> an liosta, agus osclaíonn sraith comhrá an duine sin.",
+      "Má ritheann creidmheas SMS amach, úsáid <strong>Top up</strong> agus brúigh <strong>Resume</strong>. Má chaill an seoltóir bunaidh rochtain, is féidir le duine atá in ann seoladh ón gcainéal <strong>Resume</strong> a bhrú. Taispeánann an leathanach am na hathiarrachta nuair a iarrann an soláthraí ar Nessie moilliú nó nuair nach bhfuil an cainéal ar fáil go sealadach.",
+      "Chun baisc atá ag dul amach cheana a stopadh, roghnaigh <strong>More</strong> › <strong>Stop sending</strong>. Is féidir le teachtaireachtaí a tugadh don soláthraí cheana críochnú fós. Chun baisc sceidealta a stopadh sula dtosaíonn sí, roghnaigh <strong>More</strong> › <strong>Cancel batch</strong>. Cruthaigh baisc nua más mian leat foclaíocht dhifriúil a sheoladh."
+    ]
+  },
+  "templates": {
+    "title": "Coinnigh focail i dteimpléid",
+    "steps": [
+      "Téigh go <strong>Clients</strong> › <strong>Cur chun cinn</strong> › <strong>Teimpléid</strong> agus brúigh <strong>Teimpléad nua</strong>.",
+      "Líon isteach <strong>Ainm</strong>, <strong>Cad é a bhfuil sé le haghaidh</strong> agus <strong>Scríobhtha ar dtús in</strong>, ansin brúigh <strong>Cruthaigh teimpléad</strong>.",
+      "Scríobh na focail do gach cainéal. Is féidir téacs a bheith suas le 1,600 carachtar; tá ábhar agus teachtaireacht ag ríomhphost.",
+      "Brúigh <strong>Cuir teanga leis</strong>, nó úsáid <strong>Aistrigh…</strong> ar an gcéad teanga, chun na cinn eile a chur leis.",
+      "Le haghaidh WhatsApp, oscail roghchlár na bhfocal agus roghnaigh <strong>Cuir isteach le ceadú</strong>. Seiceálann Meta gach focal WhatsApp sula bhféadfar comhrá a oscailt leis."
+    ],
+    "after": [
+      "Is féidir teimpléad a chur i bhfreagra sa Bhosca isteach freisin le <strong>Cuir isteach teimpléad</strong>."
+    ]
+  },
+  "outbox": {
+    "title": "Seiceáil an méid a d’ullmhaigh gníomhaire",
+    "steps": [
+      "Iarr ar bhainisteoir cainéil do ghníomhaire comhroinnte a chur leis an gcainéal ríomhphoist le <strong>On request</strong> nó leis an gcainéal SMS le <strong>Helps when asked</strong>. I gcomhrá leis an ngníomhaire sin, iarr air teachtaireachtaí a ullmhú le haghaidh athbhreithnithe.",
+      "Postálann an gníomhaire cárta ag rá cé mhéad a d’ullmhaigh sé. Brúigh <strong>Athbhreithnigh sa Bhosca Amach</strong>, nó oscail <strong>Clients</strong> › <strong>Bosca Amach</strong> › <strong>Le athbhreithniú</strong>.",
+      "Oscail teachtaireacht. Tagann an teachtaireacht ar dtús, leis an duine a bhfuil sí dó agus an duine ó a bhfuil sí. Faoi, taispeánann <strong>Cén fáth an teachtaireacht seo</strong> cén fáth ar roghnaigh an gníomhaire iad, cad a fuair sé agus an fhianaise.",
+      "An bhfuil tú déanta le cuid den réasúnaíocht? Brúigh a ceannteideal chun é a phlé. Fanann sé plé do gach teachtaireacht a osclaíonn tú ar an ngléas seo; brúigh arís é chun é a oscailt.",
+      "I ríomhphost, roghnaigh bosca poist nasctha ar féidir leat seoladh uaidh sa réimse <strong>Ó</strong>. Cuir seoltaí in eagar nó cuir leo sa réimse <strong>Chuig</strong> agus brúigh <strong>Cc</strong> chun cóip a sheoladh chuig daoine eile. Scar na seoltaí le camóga. Is féidir leat do bhosca poist príobháideach a roghnú anseo. Is tusa amháin atá in ann teachtaireachtaí a sheoladh uaidh. Agus dréachtaí á n-iarraidh agat, is féidir leat do sheoladh ríomhphoist príobháideach a lua mar sheoladh an tseoltóra. Coinníonn an gníomhaire an seoladh a roghnaigh tú nuair a sheolann tú dréacht ar ais lena leasú.",
+      "Cuir an t-ábhar nó an téacs in eagar más maith leat. Cuireann <strong>Cealaigh na hathruithe agam</strong> leagan an ghníomhaire ar ais.",
+      "Brúigh <strong>Seol ríomhphost</strong> nó <strong>Seol téacs</strong>, nó <strong>Sceidealaigh…</strong> chun é a sheoladh ar ball. Osclaítear an chéad teachtaireacht eile."
+    ],
+    "after": [
+      "Sa Bhosca Amach → Seolta, scag ríomhphoist de réir toraidh. Taispeánann comhráite an teagmhálaí ríomhphoist a cuireadh ar ais agus an chúis.",
+      "Tá rianú oscailtí ar siúl de réir réamhshocraithe. Múch é in aice le teideal na teachtaireachta do ríomhphost amháin nó i socruithe na gcliant don fhoireann. Sna teachtaireachtaí seolta feicfidh tú cathain a lódáladh an íomhá. Is féidir leis an aip í a lódáil go huathoibríoch.",
+      "Níl sé ceart? Iarrann <strong>Seol ar ais chuig an ngníomhaire…</strong> athscríobh le do nóta. Cuir tic leis an rogha chun gach teachtaireacht atá ag fanacht ón iarratas céanna a chur san áireamh, nó iarr i do nóta gach ceann eile sa bhaisc a sheiceáil; nuair a shocraíonn d’aiseolas riail ghinearálta don ábhar, coinníonn an gníomhaire an riail sin do theagmháil amach anseo agus seiceálann sé na dréachtaí eile atá ag fanacht freisin. Socraíonn <strong>Scipeáil</strong> ceann ar leataobh; tugann <strong>Athbhreithnigh arís</strong> ar ais é.",
+      "Chun gníomhaire a shocrú a dhéanann taighde ar liosta cuideachtaí agus a ullmhaíonn teachtaireacht do gach ceann, féach <salesAgent>Socraigh gníomhaire taighde díolacháin</salesAgent>.",
+      "Is féidir le gach duine san fhoireann an Bosca Amach a léamh. Teastaíonn duine a fhreagraíonn ar a chainéal chun teachtaireacht a sheoladh. Teastaíonn an rud céanna chun cuir in eagar, scipeáil agus seoladh ar ais, nó gur tusa an duine a d’iarr na teachtaireachtaí ar an ngníomhaire. Feiceann gach duine eile gach teachtaireacht leis an líne <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
+      "Nuair a iarrann tú teachtaireachtaí ón ngníomhaire don Bhosca Amach, is féidir leis gach rud is féidir leat féin a léamh a úsáid, lena n-áirítear do chomhrá díreach leis agus doiciméid nach féidir ach leatsa iad a oscailt. Is féidir le gach duine san fhoireann an Bosca Amach a léamh, mar sin seiceáil cad a deir na teachtaireachtaí. Ar sceideal nó rith uathoibríoch eile, ní úsáideann an gníomhaire ach an rud is féidir leis an bhfoireann iomlán a léamh.",
+      "Léann gníomhaire ar an gcainéal an Bosca Amach freisin, i ngach liosta: cad atá ag fanacht le hathbhreithniú, cad atá sceidealta, cad a seoladh agus cad a scipeáladh. I gcás teachtaireacht a seoladh, feiceann sé ar seachadadh agus ar léadh í, agus ar scríobh an custaiméir ó shin."
+    ],
+    "figure": {
+      "alt": "An Bosca Amach, le liosta de ríomhphoist ullmhaithe le athbhreithniú agus ceann amháin oscailte in aice leis: an ríomhphost ar dtús, ansin cén fáth ar roghnaigh an gníomhaire an duine sin.",
+      "caption": "Tugann gach teachtaireacht ullmhaithe cúiseanna agus fianaise an ghníomhaire leis, ionas gur féidir leat cinneadh a dhéanamh go tapa."
+    }
+  },
+  "followUp": {
+    "title": "Ullmhaigh freagra sa Bhosca Amach",
+    "steps": [
+      "Oscail comhrá an chustaiméara in <strong>Clients</strong>. Roghnaigh an cainéal freagartha ríomhphoist nó SMS agus scríobh do fhreagra.",
+      "Maidir le comhrá incháilithe, brúigh <strong>Prepare in Outbox</strong>. Osclaíonn sé seo an dréacht in <strong>To review</strong>, áit ar féidir leat é a sheiceáil sula seolann tú.",
+      "Má deir Nessie go bhféadfadh an dréacht a bheith ann cheana, brúigh <strong>Check prepared draft</strong>. Má d’athraigh an comhrá, léigh an teachtaireacht is déanaí agus seiceáil do fhreagra sula mbaineann tú triail eile as."
+    ],
+    "after": [
+      "Mura bhfuil an cnaipe ar fáil, seiceáil gur scríobh tú freagra, gur líon tú gach réimse teimpléid agus gur bhain tú gach ceangaltán."
+    ]
+  },
+  "words": {
+    "title": "Cad atá i gciall na bhfocal",
+    "terms": [
+      {
+        "term": "Dréacht",
+        "meaning": "Baiste á shocrú. Ní sheoltar rud ar bith."
+      },
+      {
+        "term": "Molta",
+        "meaning": "Scríobh gníomhaire an baiste agus tá sé ag fanacht le duine é a cheadú."
+      },
+      {
+        "term": "Sceidealta",
+        "meaning": "Téann an baisc amach ag an am a thaispeántar. Cuireann cealú deireadh leis an mbaisc sin."
+      },
+      {
+        "term": "Ag seoladh",
+        "meaning": "Teachtaireachtaí ag dul amach cúpla ceann sa nóiméad."
+      },
+      {
+        "term": "Curtha ar sos",
+        "meaning": "Stop an seoladh. Insíonn an leathanach an bhfanann sé leatsa nó an leanann sé ar aghaidh leis féin."
+      },
+      {
+        "term": "Níor seoladh",
+        "meaning": "Fágadh duine ar an liosta amach, leis an gcúis: d’fhreagair sé STOP, gan toiliú, gan uimhir, nó baiste sa 24 uair an chloig dheireanacha."
+      },
+      {
+        "term": "Neamhdheimhnithe",
+        "meaning": "Ghlac an soláthraí leis an teachtaireacht ach níor dúirt sé riamh an ndeachaigh sé i gcion. Ní sheoltar arís é, mar sin ní fhaigheann éinne dhá uair é."
+      },
+      {
+        "term": "Le athbhreithniú",
+        "meaning": "Teachtaireacht ullmhaithe ag fanacht le duine sa Bhosca Amach."
+      },
+      {
+        "term": "Leis an ngníomhaire",
+        "meaning": "Teachtaireacht a sheol tú ar ais le nóta, ag fanacht le athscríobh an ghníomhaire."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní sheolann baiste níos mó ná 500 duine, agus ní fhaigheann duine níos mó ná baiste amháin in aghaidh 24 uair an chloig.",
+      "Cuirtear líne díchlárúcháin le téacsanna margaíochta agus nasc díshuibscríobhta le ríomhphoist mhargaíochta duit go huathoibríoch.",
+      "Is féidir leat baisc WhatsApp a shocrú agus a dteimpléid a fháil ceadaithe, ach níl baisc WhatsApp á seachadadh go fóill. Úsáid téacs nó ríomhphost go dtí sin.",
+      "Oibríonn an Bosca Amach do chainéil téacs agus ríomhphoist. Ní ullmhaíonn an Cúntóir Pearsanta teachtaireachtaí don Bhosca Amach; ullmhaíonn gníomhaire ar an gcainéal iad."
+    ]
+  }
+}

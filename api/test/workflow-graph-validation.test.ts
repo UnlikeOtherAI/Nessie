@@ -1,49 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord } from '@nessie/team-admin'
+import { graphWithSteps, issues } from './support/workflow-graph-fixture.js'
 
-import {
-  validateWorkflowGraphSteps,
-  WorkflowTemplateValidationError,
-} from '../src/services/workflow-validation.js'
-
-// W9: `{{` must not disable validation. Binding syntax is parsed on every
-// step, and every steps.<id> reference must name a step that exists AND
-// precedes the referencing step — a typo is a save error, not a failed run.
+// Binding and transform validation, including selected-team agent reach.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
-
-const graphWithSteps = (steps: Array<{
-  id: string
-  input?: Record<string, unknown>
-  type: string
-  when?: string
-}>) => ({
-  steps: steps.map((step) => ({ title: step.id, ...step })),
-})
-
-const issues = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  graph: ReturnType<typeof graphWithSteps>,
-  actorUserId = randomUUID(),
-  role: 'member' | 'owner' = 'member',
-): Promise<string[]> => {
-  try {
-    await validateWorkflowGraphSteps(prisma, {
-      actionContext: { requestId: `workflow-validation-${role}` },
-      actor: { actorId: actorUserId, actorType: 'user', roles: [role] },
-      tenant: { organizationId },
-    } as AuthorizedActionContext, graph)
-    return []
-  } catch (error) {
-    assert.ok(error instanceof WorkflowTemplateValidationError)
-    return error.issues
-  }
-}
 
 runDatabaseTest('binding validation', async (t) => {
   const prisma = new PrismaClient()
@@ -176,6 +139,8 @@ runDatabaseTest('a workflow cannot reference another member’s private agent', 
     organizationId,
     graphWithSteps([{ id: 'private', input: { agentId: agent.id, prompt: 'do not run' }, type: 'agent' }]),
     authorId,
+    'member',
+    team.id,
   )
   assert.ok(result.some((issue) => issue.includes('does not exist')))
 })
@@ -198,11 +163,14 @@ runDatabaseTest('a workflow owner can reference an unbound team agent', async (t
       { organizationId, role: 'owner', userId: workflowOwnerId },
     ],
   })
+  const project = await prisma.project.create({ data: { name: 'Workflow team', organizationId } })
+  const team = await prisma.team.create({ data: { name: 'Workflow team', projectId: project.id } })
   const agent = await createAgentRecord(prisma, {
     name: 'Unbound workflow agent',
     organizationId,
     ownerUserId: agentOwnerId,
     role: 'assistant',
+    teamId: team.id,
   })
   t.after(async () => {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -216,6 +184,7 @@ runDatabaseTest('a workflow owner can reference an unbound team agent', async (t
     graphWithSteps([{ id: 'unbound', input: { agentId: agent.id }, type: 'agent' }]),
     workflowOwnerId,
     'owner',
+    team.id,
   )
   assert.deepEqual(result, [])
 })
@@ -319,5 +288,7 @@ runDatabaseTest('W17: transform validation', async (t) => {
       { id: 'ghost', input: {}, type: 'delegate' },
     ]))
     assert.ok(result.some((issue) => issue.includes('unsupported type "delegate"')))
+    // The list an author is pointed at names every executor, the classifier included.
+    assert.ok(result.some((issue) => issue.includes('transform, classify.')))
   })
 })

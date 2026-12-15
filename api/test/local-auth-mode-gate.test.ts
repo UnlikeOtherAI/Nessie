@@ -9,7 +9,7 @@ import test from 'node:test'
  * deployment actually depends on:
  *
  *   - the password branch of `POST /api/auth/session` → 403 PASSWORD_AUTH_DISABLED
- *   - `POST /api/users` (creates a human WITH a password) → 403
+ *   - `POST /api/v1/identity/users` (creates a human WITH a password) → 403
  *     LOCAL_USER_CREATION_DISABLED, gated on whether an identity provider binds
  *     the acting organisation rather than on the deployment mode (FO2-2)
  *   - `POST /api/auth/password` → 403 PASSWORD_AUTH_DISABLED
@@ -20,44 +20,24 @@ import test from 'node:test'
  * branch, not to the route.
  */
 
-// --- @nessie/db stub: the route module graph imports it transitively --------
-// `api/src/services/rate-limit.ts` takes the `rate_limit_buckets` statement from
-// @nessie/db (`rate-limit-window.ts`), shared with the worker's outbound UOA
-// pacer, so the stub must carry those exports. They are re-exported from the
-// real module by file URL rather than faked: a data: URL module cannot resolve
-// a bare specifier, and resolving '@nessie/db' from inside the stub would
-// re-enter this loader.
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in local-auth-mode-gate.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used by local-auth-mode-gate.test.ts")',
   '}',
+  'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used by local-auth-mode-gate.test.ts")',
   '}',
@@ -161,7 +141,7 @@ const buildLoginApp = async (mode: Mode, prismaSpy: PrismaSpy) => {
 }
 
 /**
- * `POST /api/users` mints a local password credential, so its gate is the one
+ * `POST /api/v1/identity/users` mints a local password credential, so its gate is the one
  * question that decides who owns identity here: does an identity provider bind
  * this organisation? The deployment mode never did answer it (2026-09-05
  * review, FO2-2), so the fake carries the binding instead.
@@ -175,7 +155,7 @@ const buildUsersApp = async (mode: Mode, externalOrgId: string | null) => {
       organization: { findUnique: async () => ({ externalOrgId }) },
     } as never,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     // Only an unknown role is submitted below, so this never has to resolve.
     resolveMembershipRole: () => null,
   } as never)
@@ -297,13 +277,13 @@ test('local mode still answers a credential-less attempt with PASSWORD_REQUIRED'
   await app.close()
 })
 
-// --- POST /api/users ---------------------------------------------------------
+// --- POST /api/v1/identity/users ---------------------------------------------------------
 
 for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
   test(`local account creation is refused in a UOA-bound organisation (${mode} mode)`, async () => {
     const app = await buildUsersApp(mode, 'uoa-org')
 
-    const response = await postJson(app, '/api/users', {
+    const response = await postJson(app, '/api/v1/identity/users', {
       email: 'new.hire@example.com',
       displayName: 'New Hire',
       password: 'correct-horse-battery',
@@ -321,7 +301,7 @@ for (const mode of [...NON_LOCAL_MODES, 'local' as const]) {
 test('local account creation still runs in an unbound organisation', async () => {
   const app = await buildUsersApp('selfHosted', null)
 
-  const response = await postJson(app, '/api/users', {
+  const response = await postJson(app, '/api/v1/identity/users', {
     email: 'new.hire@example.com',
     displayName: 'New Hire',
     password: 'correct-horse-battery',

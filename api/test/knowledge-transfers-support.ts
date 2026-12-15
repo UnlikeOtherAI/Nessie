@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
+import { projectTaskVisibilityFor } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
@@ -100,6 +101,9 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
   const team = await prisma.team.create({
     data: { projectId: project.id, name: 'Core' },
   })
+  // Both projects are the team's: a transfer between them stays inside it.
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: team.id } })
+
   const channel = await prisma.channel.create({
     data: {
       organizationId,
@@ -110,6 +114,7 @@ export const seedTransferWorld = async (): Promise<TransferSeed> => {
       visibility: 'private',
     },
   })
+  await prisma.channelMember.create({ data: { channelId: channel.id, userId: ownerId } })
   await seedDefaultPolicies(prisma, organizationId, ownerId)
 
   const space = (input: {
@@ -192,6 +197,11 @@ export const buildTransferApp = (seeded: TransferSeed): FastifyInstance => {
     prisma: seeded.prisma,
     fileService: seeded.fileService,
     sharedModelClient: null,
+    requireUserActor: () => true,
+    taskVisibilityFor: async (context: AuthorizedActionContext) => projectTaskVisibilityFor(seeded.prisma, {
+      organizationId: context.tenant.organizationId, userId: context.actor.actorId,
+      teamId: seeded.teamId, isOrganizationAdmin: context.actor.roles.includes('owner'),
+    }),
     knowledgeProvider: createNativeKnowledgeProvider(seeded.prisma),
     requireActorContext: (request: { headers: Record<string, unknown> }) => {
       const actor = request.headers['x-transfer-actor']
@@ -207,7 +217,7 @@ export const transferAs = (
   payload: unknown,
 ) => app.inject({
   method: 'POST',
-  url: '/api/knowledge-base/transfers',
+  url: '/api/v1/knowledge/transfers',
   headers: { 'x-transfer-actor': actor },
   payload: payload as Record<string, unknown>,
 })

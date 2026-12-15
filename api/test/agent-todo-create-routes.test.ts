@@ -40,7 +40,7 @@ const makeCreatedAgent = (data: Record<string, unknown>) => ({
   ...data,
 })
 
-const makeApp = (role: 'member' | 'owner') => {
+const makeApp = (role: 'member' | 'owner' | 'admin') => {
   let createCalls = 0
   let created: ReturnType<typeof makeCreatedAgent> | null = null
   const db = {
@@ -61,9 +61,48 @@ const makeApp = (role: 'member' | 'owner') => {
     // marker yet, and the knowledge viewer resolves the creator's live local
     // membership and reach.
     agentBinding: { findMany: async () => [] },
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
+    // None of these files is a built-in tool's image, so the run-scoped
+    // tool-image arm never answers.
+    toolImageAttachment: {
+      findUnique: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return null
+      },
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return 0
+      },
+    },
+    personalAssistantPortrait: {
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(query.where.attachmentId, avatarAttachmentId)
+        return 0
+      },
+    },
+    financeNativeArtifactOutput: {
+      count: async ({ where }: { where: { attachmentId: string } }) => {
+        assert.deepEqual(where, { attachmentId: avatarAttachmentId })
+        return 0
+      },
+    },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
+    toolImageAttachmentRun: { findMany: async () => [] },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.deepEqual(query, { where: { attachmentId: avatarAttachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
+      findMany: async () => [],
       findFirst: async () => ({
         id: '00000000-0000-4000-8000-000000000040',
         projectId,
@@ -71,9 +110,12 @@ const makeApp = (role: 'member' | 'owner') => {
     },
     knowledgeSpaceMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    project: { findFirst: async () => ({ id: projectId }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      systemManaged: false }), findMany: async () => [{ id: teamId }] },
+    project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
-    teamMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [{ teamId }], findUnique: async () => ({ id: 'local-team-seat' }) },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === avatarAttachmentId
@@ -91,6 +133,8 @@ const makeApp = (role: 'member' | 'owner') => {
       findFirst: async () => null,
     },
     organizationMember: {
+      count: async () => 1,
+      findUnique: async () => ({ role, deactivatedAt: null }),
       findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
         where.organizationId === organizationId && where.userId === userId
           ? { id: '00000000-0000-4000-8000-000000000099' }
@@ -131,8 +175,8 @@ const makeApp = (role: 'member' | 'owner') => {
     },
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: (_context: AuthorizedActionContext, reply) => {
-      if (role === 'owner') return true
+    requireOrgAdmin: (_context: AuthorizedActionContext, reply) => {
+      if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
       return false
     },
@@ -146,40 +190,42 @@ const makeApp = (role: 'member' | 'owner') => {
   }
 }
 
-test('only an owner can enable to-dos while creating an agent', async () => {
+test('owners and admins can enable to-dos while creating an agent; members cannot', async () => {
   const member = makeApp('member')
   try {
     const refused = await member.app.inject({
       method: 'POST',
       payload: { name: 'Member-enabled to-do agent', todosEnabled: true },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
     assert.equal(refused.statusCode, 403)
     assert.equal(refused.json().error.code, 'AGENT_TODOS_OWNER_REQUIRED')
-    assert.match(refused.json().error.message, /Only organization owners can enable to-dos/)
+    assert.match(refused.json().error.message, /Only organization owners or admins can enable to-dos/)
     assert.equal(member.createCalls, 0)
   } finally {
     await member.app.close()
   }
 
-  const owner = makeApp('owner')
-  try {
-    const created = await owner.app.inject({
+  for (const role of ['owner', 'admin'] as const) {
+    const manager = makeApp(role)
+    try {
+      const created = await manager.app.inject({
       method: 'POST',
       payload: {
         avatarAttachmentId,
         name: 'Owner-enabled to-do agent',
         todosEnabled: true,
       },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
-    assert.equal(created.statusCode, 201)
+    assert.equal(created.statusCode, 201, created.body)
     assert.equal(created.json().data.todosEnabled, true)
-    assert.equal(owner.createCalls, 1)
-  } finally {
-    await owner.app.close()
+      assert.equal(manager.createCalls, 1)
+    } finally {
+      await manager.app.close()
+    }
   }
 
   const ordinaryMember = makeApp('member')
@@ -187,10 +233,10 @@ test('only an owner can enable to-dos while creating an agent', async () => {
     const created = await ordinaryMember.app.inject({
       method: 'POST',
       payload: { avatarAttachmentId, name: 'Member-default to-do agent' },
-      url: '/api/agents',
+      url: '/api/v1/agents',
     })
 
-    assert.equal(created.statusCode, 201)
+    assert.equal(created.statusCode, 201, created.body)
     assert.equal(created.json().data.todosEnabled, false)
     assert.equal(ordinaryMember.createCalls, 1)
   } finally {

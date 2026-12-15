@@ -1,6 +1,7 @@
+import { boardColumnDisplayName } from '@nessie/schemas'
 import { ensureProjectDocumentsSpace, loadSpaceViewer } from '@nessie/knowledge'
-import { resolveLiveEntitlements } from '@nessie/runtime'
-import { ColumnCategorySchema } from '@nessie/schemas'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import { BoardIconEmojiSchema, ColumnCategorySchema } from '@nessie/schemas'
 import {
   checkPolicy,
   createBoardColumn,
@@ -12,7 +13,7 @@ import { z } from 'zod'
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import type { ActingMember } from './access.js'
+import { resolveRunTeamId, type ActingMember } from './access.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { requireModifiableProject, resolveOperatorAwareMember } from './project-operator.js'
 import { assertProjectWriteDestination, recordProjectRead, result } from './ticket-context.js'
@@ -36,6 +37,7 @@ const ColumnCreateInput = z.object({
   boardId: Id,
   category: ColumnCategorySchema,
   name: z.string().trim().min(1).max(80),
+  iconEmoji: BoardIconEmojiSchema.nullable().optional(),
   position: z.number().int().nonnegative().optional(),
 })
 
@@ -44,6 +46,7 @@ const ColumnUpdateInput = z.object({
   category: ColumnCategorySchema.optional(),
   columnId: Id,
   name: z.string().trim().min(1).max(80).optional(),
+  iconEmoji: BoardIconEmojiSchema.nullable().optional(),
   position: z.number().int().nonnegative().optional(),
 })
 
@@ -70,8 +73,8 @@ const modifiableBoard = async (
   return board
 }
 
-const describeColumn = (column: { category: string; id: string; name: string }): string =>
-  `${column.name} (${column.category}, columnId=${column.id})`
+const describeColumn = (column: { category: string; id: string; name: string; iconEmoji?: string | null }): string =>
+  `${boardColumnDisplayName(column)} (${column.category}, columnId=${column.id})`
 
 export const runTicketBoardColumnCreateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -83,12 +86,15 @@ export const runTicketBoardColumnCreateTool = async (
   const column = await createBoardColumn(context.prisma, board, {
     category: args.category,
     name: args.name,
+    ...(args.iconEmoji === undefined ? {} : { iconEmoji: args.iconEmoji }),
     ...(args.position === undefined ? {} : { position: args.position }),
   })
+  if (isBoardMutationError(column)) throw new Error(column.error)
   recordProjectRead(context, member, board.projectId)
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,
     projectId: board.projectId,
+    teamId: member.teamId,
   })
   return result(
     'ticket_board_column_create',
@@ -113,6 +119,7 @@ export const runTicketBoardColumnUpdateTool = async (
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,
     projectId: board.projectId,
+    teamId: member.teamId,
   })
   return result(
     'ticket_board_column_update',
@@ -138,7 +145,7 @@ const auditSpaceCreated = (
 })
 
 /**
- * `POST /api/knowledge-base/spaces`, as the person asking: the project must be
+ * `POST /api/v1/knowledge/spaces`, as the person asking: the project must be
  * one they belong to (the knowledge viewer's projects — an organisation role
  * alone does not reach it there either) and `knowledge_space:create` must
  * allow them. The Project Documents space goes through its own idempotent
@@ -162,13 +169,16 @@ export const runKbSpaceCreateTool = async (
     actorId: member.userId,
     actorType: 'user',
   }, {
-    liveEntitlements: await resolveLiveEntitlements(context.prisma, {
+    liveEntitlements: await resolveRunLiveEntitlements(context.prisma, {
       organizationId: member.organizationId,
+      actorContext: context.actorContext,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     }),
+    teamId: resolveRunTeamId(context),
   })
-  if (!project || !viewer.projectIds.has(project.id)) {
+  // A project of another team reads as one this person is not in.
+  if (!project || !viewer.projectIds.has(project.id) || !viewer.team?.projectIds.has(project.id)) {
     throw new Error('Only a member of that project can give it a document space, and the person you are acting for is not one.')
   }
   const decision = await checkPolicy(context.prisma, {

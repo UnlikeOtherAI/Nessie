@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choice fields can change after records exist",
+  "changes": [
+    "Adding, renaming or removing choices on a DeepCRM choice field now saves when records already use that field.",
+    "When the CRM refuses a field change because it conflicts with the field's definition, Nessie says so instead of asking you to reload."
+  ]
+}

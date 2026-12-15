@@ -1,3 +1,6 @@
+import { selectedTeamIdOf } from '@nessie/db'
+import { organizationPersonNames } from '../services/organization-person-names.js'
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
   endStandingPolicyByPerson,
@@ -7,7 +10,6 @@ import {
 import {
   EndStandingPolicyResponseSchema,
   ExecutorStandingPolicyListResponseSchema,
-  isAdminActor,
   StandingPolicyMachineOptionsResponseSchema,
   TriggerMachineAccessViewSchema,
 } from '@nessie/schemas'
@@ -17,6 +19,7 @@ import {
   loadTriggerMachineAccess,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { readExecutorPersonNames } from './executor-person-displays.js'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -33,40 +36,44 @@ const idOf = (params: unknown, key: string): string | null => {
  * presses (docs/standards/ticket-work-machine-access.md → "What the screens
  * show"):
  *
- * - `GET /api/triggers/:triggerId/machine-access` — a ticket trigger's Machine
+ * - `GET /api/v1/workflows/triggers/:triggerId/machine-access` — a ticket trigger's Machine
  *   access section, for the Triggers routes' readers (owners) and the
  *   trigger's author; anyone else is "not found". Machines are named only to
  *   the author and the machines' administrators.
- * - `GET /api/triggers/:triggerId/machine-access/machines` — the author's own
+ * - `GET /api/v1/workflows/triggers/:triggerId/machine-access/machines` — the author's own
  *   private machines for the setup form; nobody else's, and nobody else.
- * - `GET /api/executors/:executorId/standing-policies` — the executor page's
+ * - `GET /api/v1/workflows/executors/:executorId/standing-policies` — the executor page's
  *   Standing access panel, for the people who administer the machine.
- * - `POST /api/standing-policies/:policyId/end` — its author, or an
+ * - `POST /api/v1/workflows/standing-policies/:policyId/end` — its author, or an
  *   administrator of one of its machines; "not found" for anyone else.
  */
 export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
-  app.get('/api/triggers/:triggerId/machine-access', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/machine-access', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId, triggerId, viewerUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
+        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
     }) : null
-    if (!view || (!view.viewerIsAuthor && !actor.actor.roles?.includes('owner'))) {
+    if (!view || (!view.viewerIsAuthor && !isAdminActor(actor))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
     return createApiResponse(TriggerMachineAccessViewSchema.parse(view))
   })
 
-  app.get('/api/triggers/:triggerId/machine-access/machines', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/machine-access/machines', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId, triggerId, viewerUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
+        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
     }) : null
     if (!view) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -79,12 +86,12 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       return reply
     }
     const machines = await listStandingPolicyMachineOptions(prisma, {
-      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId, actorContext: actor,
     })
     return createApiResponse(StandingPolicyMachineOptionsResponseSchema.parse({ machines }))
   })
 
-  app.get('/api/executors/:executorId/standing-policies', async (request, reply) => {
+  app.get('/api/v1/workflows/executors/:executorId/standing-policies', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const executorId = idOf(request.params, 'executorId')
@@ -95,6 +102,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }
     const policies = await listExecutorStandingPolicies(prisma, {
       executorId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      readPersonNames: userIds => readExecutorPersonNames(deps, actor, userIds),
     })
     // Which ticket holds the machine, on the row of the policy it holds it under.
     const holder = await loadExecutorHoldingTicket(prisma, {
@@ -108,13 +116,14 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }))
   })
 
-  app.post('/api/standing-policies/:policyId/end', async (request, reply) => {
+  app.post('/api/v1/workflows/standing-policies/:policyId/end', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const policyId = idOf(request.params, 'policyId')
     const outcome = policyId ? await endStandingPolicyByPerson(prisma, {
       organizationId: actor.tenant.organizationId,
       policyId,
+      actorContext: actor,
       requestId: actor.actionContext.requestId,
       userId: actor.actor.actorId,
     }) : 'not_found'

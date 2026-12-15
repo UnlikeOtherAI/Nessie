@@ -76,7 +76,7 @@ test('the rules notice an entry that breaks them', () => {
   assert.deepEqual(internalEventCatalogueViolations([FINANCE, other]), ['finance.research: two entries share this purpose'])
 })
 
-test('an untrusted event bounds how often one subject wakes its agent; a trusted one may', () => {
+test('an untrusted event bounds how often one subject wakes its agent; a trusted one never does', () => {
   const untrusted = { ...FINANCE, trust: 'untrusted' as const, toolCategories: { knowledge: 'safe_only' as const } }
   assert.deepEqual(internalEventRuleViolations(defineInternalEvent(untrusted)), [
     'finance.research_requested: an untrusted event declares subjectWakeLimits',
@@ -84,7 +84,9 @@ test('an untrusted event bounds how often one subject wakes its agent; a trusted
   const limited = defineInternalEvent({ ...untrusted, subjectWakeLimits: { perHour: 12, perDay: 40 } })
   assert.deepEqual(internalEventRuleViolations(limited), [])
   const trustedLimited = defineInternalEvent({ ...FINANCE, subjectWakeLimits: { perHour: 2, perDay: 3 } })
-  assert.deepEqual(internalEventRuleViolations(trustedLimited), [])
+  assert.deepEqual(internalEventRuleViolations(trustedLimited), [
+    'finance.research_requested: a trusted event declares no subjectWakeLimits',
+  ])
   assert.equal(FINANCE.subjectWakeLimits, undefined, 'the trusted finance example needs none')
   const broken = defineInternalEvent({
     ...limited,

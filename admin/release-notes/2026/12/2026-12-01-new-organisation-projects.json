@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Projects and documents in a new organisation",
+  "changes": [
+    "Members of a newly created organisation can create projects again; it was refused as \"You are not allowed to create a project in that team\".",
+    "Members of a team can create document spaces in its General project."
+  ]
+}

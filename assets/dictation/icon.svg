@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#07152C"/>
+  <svg x="242" y="242" width="540" height="540" viewBox="0 0 640 640">
+  <defs>
+    <clipPath id="microphone">
+      <rect x="224" y="40" width="192" height="340" rx="96"/>
+      <path d="M144 280a32 32 0 0 1 32 32v36a144 144 0 0 0 288 0v-36a32 32 0 0 1 64 0v36a208 208 0 0 1-176 205v39h64a24 24 0 0 1 0 48H224a24 24 0 0 1 0-48h64v-39a208 208 0 0 1-176-205v-36a32 32 0 0 1 32-32Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#microphone)">
+    <path fill="#3AEFB1" d="M0 0h320v640H0Z"/>
+    <path fill="#04BC8F" d="m0 160 320 200v280H0Z"/>
+    <path fill="#FDC501" d="M320 0h320v640H320Z"/>
+    <path fill="#01A8FC" d="m320 200 320 240v200H320Z"/>
+    <path fill="#0066FC" d="m320 360 160 120-160 160Z"/>
+    <path fill="#FC2D8A" d="m640 320-320 320h320Z"/>
+  </g>
+</svg>
+</svg>

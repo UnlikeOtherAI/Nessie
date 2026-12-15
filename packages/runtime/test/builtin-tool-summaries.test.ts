@@ -36,7 +36,7 @@ test('web and document read summaries distinguish their source and operation', (
 
 test('knowledge document summaries distinguish drafting, composing, and editing', () => {
   const expectedSummaries = new Map([
-    ['kb_draft_write', 'Create a rich-text page draft or a new draft version for review.'],
+    ['kb_draft_write', 'Amend an existing rich-text page with a draft version, or create a new page.'],
     ['kb_document_compose', 'Live-write a complete markdown document as a new knowledge-base file.'],
     ['kb_document_edit', 'Apply targeted exact-match edits to an existing markdown document.'],
   ])

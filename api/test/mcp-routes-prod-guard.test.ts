@@ -26,7 +26,7 @@ const makeRouteHelpers = () => {
   return {
     prisma: {} as unknown as PrismaClient,
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
   }
 }
 

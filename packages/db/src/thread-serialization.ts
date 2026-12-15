@@ -3,27 +3,43 @@ import {
   AGENT_REMINDER_PURPOSE,
   AuthorizedActionContextSchema,
   CLIENTS_REPLY_PURPOSE,
+  CLIENTS_SERVICE_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
+  EMAIL_TRIGGER_REPLY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
   isInternalEventPurpose,
   MAILBOX_DELIVERY_PURPOSE,
+  matchesActorAuthorityReference,
   parseAgentId,
   parseChannelId,
   parseRunId,
   parseTaskId,
   parseThreadId,
   RunExecuteJobPayloadSchema,
+  RunCreditBudgetIntentSchema,
   TASK_SET_DELIVERY_PURPOSE,
   TICKET_WORK_PURPOSE,
   withActionContext,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   loadMailboxDeliveryStep,
   mailboxDeliveryRunSource,
   recordMailboxDeliveryRun,
 } from './mailbox-delivery-run.js'
+import {
+  pendingRunAdmissionJoins,
+  pendingRunSweepAdmission,
+  readPendingRunAdmissions,
+  settleStalePendingTriggerDeliveries,
+} from './independent-run-admission.js'
+import { bindRetainedConversationMessages } from './conversation-message-admission.js'
+import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
+import { filterPendingTicketQuestions } from './ticket-kickoff-withdrawal.js'
+import { acquireThreadRunLock, findActiveThreadRun, runPrincipalWhere } from './thread-run-claim.js'
+
+export { claimThreadRunOrPend, isThreadRunSlotBusy, lockThreadRunSlot } from './thread-run-claim.js'
+export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 
 // Per-(agent, principal, thread) run serialization. `principal` is null for
 // ordinary bindings and PA DMs, and is the PA-presence owner in a shared room.
@@ -32,12 +48,13 @@ import { enqueueRunExecution } from './queue.js'
 // arrives while a run is in flight is recorded as a durable
 // `RunThreadPendingMessage` row instead of spawning a concurrent run; when the
 // in-flight run reaches a terminal state (completed, cancelled, failed —
-// including the budget-gate block), the terminal path batches ordinary pending
-// rows in arrival order. Rows whose purpose is in `DRAINS_ALONE_PURPOSES` —
+// including a run that had no model to start on), the terminal path batches ordinary pending
+// rows in arrival order. Trigger deliveries and rows in `DRAINS_ALONE_PURPOSES` —
 // mailbox deliveries (peer-delegated briefs, task-set deliveries, plan and
-// workflow step mail), global-agent briefs, ticket-work and reminder wakes and DeepWater
-// delivery wakes — drain one at a time, each as its own follow-up run under its
-// own actor context, principal and reply root. No message is lost across a
+// workflow step mail), global-agent briefs, ticket-work and reminder wakes, DeepWater
+// delivery wakes, customer reply wakes and customer service runs — drain one
+// at a time, each as its own follow-up run under its own actor context,
+// principal and reply root. No message is lost across a
 // worker crash: the row is the pending marker, and the periodic
 // `sweepPendingThreadMessages` re-poll enqueues the follow-up for any pair
 // whose run disappeared without draining (crash between terminal update and
@@ -60,12 +77,10 @@ import { enqueueRunExecution } from './queue.js'
 // way, and the only thing the tie can reorder is which of two same-millisecond
 // messages is treated as "latest" for the prompt and `triggerMessageId`.
 //
-// Batch visibility caveat: an ordinary batched follow-up loads pended `user`/
-// `assistant` messages as thread history, but `loadConversation` excludes
-// `system`-role messages. Ordinary scheduled kickoffs therefore coalesce to
-// the latest self-contained "check for work" directive. A hidden kickoff that
-// carries its own payload and requester is different, because folding it into
-// a batch would drop the payload and run it under the latest row's identity:
+// An ordinary batched follow-up loads pended `user`/`assistant` messages as
+// thread history. Hidden kickoffs are excluded from that history. Each trigger
+// delivery keeps its prompt, actor context and delivery link in its own run.
+// Other hidden kickoffs also need that separation:
 // - a peer-delegation brief keeps its original human authority and disclosure
 //   lineage, so it never inherits another brief's;
 // - a task-set delivery keeps its owner's identity and its `task-set:<id>`
@@ -74,7 +89,7 @@ import { enqueueRunExecution } from './queue.js'
 //   chat") keeps the brief the person was handed over with, rather than losing
 //   it behind their next message in the same DM;
 // - any other mailbox delivery — a plan or workflow step's mail, or mail sent
-//   through `POST /api/mailbox` — keeps its body, which is its whole prompt;
+//   through `POST /api/v1/comms/mailbox` — keeps its body, which is its whole prompt;
 // - a ticket-work wake (`ticket.work`) keeps the facts rebuilt from its work
 //   record, and runs as the agent with no effective user, so a person's
 //   message is never consumed by a run that acts as the agent and may hold a
@@ -89,6 +104,8 @@ import { enqueueRunExecution } from './queue.js'
 // - a Clients reply wake wakes a channel's agent for a customer's message; it
 //   acts as the agent, so no person's message in the conversation's thread is
 //   ever consumed under its authority (meta-channel-agents.md §6).
+// - a signed Sentry investigation keeps its exact issue, routed Bug and original
+//   authorizer; combining several would lose all but the latest hidden payload.
 // Each drains alone, with its durable hidden message as the prompt. A mailbox
 // delivery's row also keeps `mailboxMessageId`, and its follow-up run is
 // linked to the plan or workflow step the mail was sent for exactly as a
@@ -100,6 +117,8 @@ import { enqueueRunExecution } from './queue.js'
 // instructions, not a kickoff with its own requester.
 const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   'agent.peer_delegation',
+  'sentry:issue',
+  'document_changed', // Each review re-admits its own trigger and page receipt.
   TASK_SET_DELIVERY_PURPOSE,
   MAILBOX_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,
@@ -107,6 +126,10 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   CLIENTS_REPLY_PURPOSE,
+  CLIENTS_SERVICE_PURPOSE,
+  EMAIL_TRIGGER_REPLY_PURPOSE,
+  'crm_record_watch',
+  'agent-email.inbound',
 ])
 
 /**
@@ -119,185 +142,18 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
 export const purposeDrainsAlone = (purpose: string | undefined): boolean =>
   purpose !== undefined && (DRAINS_ALONE_PURPOSES.has(purpose) || isInternalEventPurpose(purpose))
 
-// Statuses that count as "a run is in flight for this (agent, thread)".
-// `waiting_approval` is in-flight: the run resumes after the approval, so new
-// messages must pend rather than interleave.
-const ACTIVE_THREAD_RUN_STATUSES = [
-  'pending',
-  'running',
-  'waiting_approval',
-  'waiting_input',
-] as const
-
-// Transaction-scoped advisory lock serializing claim vs. drain for one
-// (agent, principal, thread) tuple. Released automatically at commit/rollback.
-const acquireThreadRunLock = async (
-  tx: Prisma.TransactionClient,
-  agentId: string,
-  principalUserId: string | undefined,
-  threadId: string,
-): Promise<void> => {
-  await tx.$executeRaw(
-    Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${agentId}:${principalUserId ?? 'ordinary'}:${threadId}`}, 0))`,
-  )
-}
-
-/**
- * The same lock, for a caller that must read one (agent, thread)'s pending
- * rows consistently with its claims and drains: a `ticket.work` wake that
- * folds its event into a kickoff still pending for the same work record. A
- * drain holding it has either already taken that kickoff (the wake then
- * pends its own) or has not started (the run it starts will read the folded
- * kickoff). Transaction-scoped, and re-entrant within the transaction.
- */
-export const lockThreadRunSlot = (
-  tx: Prisma.TransactionClient,
-  input: { agentId: string; principalUserId?: string; threadId: string },
-): Promise<void> => acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
-
-const runPrincipalWhere = (principalUserId: string | undefined) =>
-  principalUserId === undefined ? { principalUserId: null } : { principalUserId }
-
-const findActiveThreadRun = async (
-  tx: Prisma.TransactionClient,
-  agentId: string,
-  principalUserId: string | undefined,
-  threadId: string,
-): Promise<{ id: string } | null> => {
-  return tx.run.findFirst({
-    where: {
-      agentId,
-      ...runPrincipalWhere(principalUserId),
-      threadId,
-      status: { in: [...ACTIVE_THREAD_RUN_STATUSES] },
-    },
-    select: { id: true },
-  })
-}
-
-export type ThreadRunClaimOutcome = 'claimed' | 'pended' | 'duplicate'
-
-// Claim the (agent, thread) run slot inside the caller's transaction. On
-// 'claimed' the caller creates its run + task + queue job in the same
-// transaction, so the slot is visibly occupied at commit. On 'pended' the
-// message was recorded for the batched follow-up instead; the caller creates
-// no run. On 'duplicate' the delivery is an at-least-once redelivery of a job
-// that already committed (a run with this triggerMessageId — ANY status,
-// since even a terminal run proves the message was delivered — or an existing
-// pending marker): the caller must no-op, creating neither run nor pending
-// row. Without the duplicate guard a redelivered decide job would see its own
-// committed run still active, pend the same message again, and the drain
-// would deliver a second reply.
-export const claimThreadRunOrPend = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    agentId: string
-    principalUserId?: string
-    threadId: string
-    pending: {
-      actorContext: AuthorizedActionContext
-      channelId: string
-      interactive: boolean
-      // The mailbox delivery this pend stands for, so the drain can link the
-      // follow-up run to the step the mail was sent for.
-      mailboxMessageId?: string
-      messageId: string
-      promptOverride?: string
-      replyPlacement?: 'thread' | 'channel'
-      // Trigger provenance, set only by trigger-fire paths. Copied onto the
-      // batched follow-up run when the LATEST pending row carries it.
-      triggerId?: string
-      triggerDeliveryId?: string
-      todoTemplateId?: string
-    }
-  },
-): Promise<ThreadRunClaimOutcome> => {
-  await acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
-
-  const alreadyDelivered = await tx.run.findFirst({
-    where: {
-      agentId: input.agentId,
-      ...runPrincipalWhere(input.principalUserId),
-      threadId: input.threadId,
-      triggerMessageId: input.pending.messageId,
-    },
-    select: { id: true },
-  })
-  if (alreadyDelivered) {
-    return 'duplicate'
-  }
-  const alreadyPended = await tx.runThreadPendingMessage.findFirst({
-    where: {
-      agentId: input.agentId,
-      messageId: input.pending.messageId,
-      ...runPrincipalWhere(input.principalUserId),
-    },
-    select: { seq: true },
-  })
-  if (alreadyPended) {
-    return 'duplicate'
-  }
-
-  const active = await findActiveThreadRun(
-    tx,
-    input.agentId,
-    input.principalUserId,
-    input.threadId,
-  )
-  if (!active) {
-    return 'claimed'
-  }
-
-  await tx.runThreadPendingMessage.create({
-    data: {
-      agentId: input.agentId,
-      principalUserId: input.principalUserId ?? null,
-      threadId: input.threadId,
-      messageId: input.pending.messageId,
-      channelId: input.pending.channelId,
-      interactive: input.pending.interactive,
-      mailboxMessageId: input.pending.mailboxMessageId ?? null,
-      promptOverride: input.pending.promptOverride ?? null,
-      replyPlacement: input.pending.replyPlacement ?? null,
-      actorContext: JSON.parse(
-        JSON.stringify(input.pending.actorContext),
-      ) as Prisma.InputJsonValue,
-      triggerId: input.pending.triggerId ?? null,
-      triggerDeliveryId: input.pending.triggerDeliveryId ?? null,
-      todoTemplateId: input.pending.todoTemplateId ?? null,
-    },
-  })
-  return 'pended'
-}
-
-// Claim-side probe for paths that must REJECT instead of pending when the
-// slot is held (a human explicitly restarting into a busy thread gets a clear
-// 409, not a silent queue). Takes the same advisory lock, so the answer is
-// race-free against concurrent claims and drains inside this transaction.
-export const isThreadRunSlotBusy = async (
-  tx: Prisma.TransactionClient,
-  input: { agentId: string; principalUserId?: string; threadId: string },
-): Promise<boolean> => {
-  await acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
-  return (
-    await findActiveThreadRun(tx, input.agentId, input.principalUserId, input.threadId)
-  ) !== null
-}
-
-// Drain ordinary pending messages for (agent, thread) into ONE batched
-// follow-up. A row whose purpose is in `DRAINS_ALONE_PURPOSES` drains
-// individually so its hidden message, disclosure basis, and requesting human
-// remain inseparable. The latest message of an ordinary batch drives the run's
-// prompt, triggerMessageId (restart replay), interactivity (budget exemption),
-// actor context, and — when it came from a trigger fire — the
-// triggerId/triggerDeliveryId linkage. Returns the follow-up run id, or null
-// when there is nothing to drain (no pendings, or a run is already in flight
-// again). A drain-alone row is deliberately the one-row exception above.
+// Drain the oldest consecutive ordinary pending messages into one follow-up,
+// or drain the oldest row alone when it has its own delivery or authority.
+// The latest row of an ordinary batch drives the prompt, interactivity and
+// actor context. Returns the follow-up run id, or null if the slot is busy
+// or there are no pending messages.
 export const drainPendingThreadMessages = async (
-  prisma: PrismaClient,
-  input: { agentId: string; principalUserId?: string; threadId: string },
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { agentId: string; principalUserId?: string; threadId: string; onlyMessageId?: string },
 ): Promise<string | null> => {
-  return prisma.$transaction(async (tx) => {
+  // A card recovery drains just its committed answer in the transaction that releases the old run.
+  return '$transaction' in prisma ? prisma.$transaction(drain) : drain(prisma)
+  async function drain(tx: Prisma.TransactionClient) {
     await acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
     const active = await findActiveThreadRun(
       tx,
@@ -309,24 +165,81 @@ export const drainPendingThreadMessages = async (
       return null
     }
 
+    // A mailbox disable takes an update lock on this standing trigger before
+    // discarding its pending wakes. Share the lock until the follow-up commits.
+    await tx.$queryRaw`
+      SELECT t.id FROM agent_triggers t
+      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM run_thread_pending_messages p
+        WHERE p.trigger_id = t.id AND p.agent_id = ${input.agentId}::uuid
+          AND p.thread_id = ${input.threadId}::uuid
+      ) ORDER BY t.id FOR SHARE OF t
+    `
+
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
     // seq is the deterministic tiebreaker.
-    const pendings = await tx.runThreadPendingMessage.findMany({
+    const readCandidates = () => tx.runThreadPendingMessage.findMany({
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
+        ...(input.onlyMessageId ? { messageId: input.onlyMessageId } : {}),
         ...runPrincipalWhere(input.principalUserId),
       },
+      take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
-      include: { message: { select: { content: true, role: true } } },
+      include: {
+        message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        triggerDelivery: { select: { source: true, payload: true } },
+        mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
+      },
     })
-    if (pendings.length === 0) {
-      return null
-    }
+    let pendings: Awaited<ReturnType<typeof readCandidates>>
+    do {
+      const candidates = await readCandidates()
+      if (candidates.length === 0) return null
+
+      await bindRetainedConversationMessages(tx, candidates)
+      const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
+      const rejected = candidates.filter(row => !admissions.has(row.seq))
+      if (rejected.length > 0) {
+        // Keep the conversation history. Remove only its denied launch markers
+        // so they cannot hold up a later eligible contributor.
+        const standing = rejected.filter(row => row.triggerId && row.triggerDeliveryId).map(row => row.seq)
+        if (standing.length > 0) await settleStalePendingTriggerDeliveries(tx, standing)
+        await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: rejected.map(row => row.seq) } } })
+      }
+      pendings = []
+      let withdrewAny = false
+      for (const pending of candidates.filter(row => admissions.has(row.seq))) {
+        const update = await filterPendingTicketQuestions(tx, pending)
+        if (update === null) {
+          withdrewAny = true
+          continue
+        }
+        if (update) {
+          pending.message.content = update.content
+          // The database write contains only serializable ticket kickoff fields.
+          pending.message.metadata = update.metadata as Prisma.JsonObject
+          if (update.triggerDeliveryId !== undefined) pending.triggerDeliveryId = update.triggerDeliveryId
+        }
+        pendings.push(pending)
+      }
+      if (pendings.length === 0 && rejected.length === 0 && !withdrewAny) return null
+    } while (pendings.length === 0)
+    const first = pendings[0]!
+    const isChat = (row: typeof first) => row.triggerDelivery?.source === 'explicit_human_start'
+      && (row.triggerDelivery.payload as Prisma.JsonObject | null)?.['kind'] === 'conversation_message'
+    const firstActor = AuthorizedActionContextSchema.parse(first.actorContext)
     const firstAloneIndex = pendings.findIndex((pending) => {
-      const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
-      return Boolean(pending.promptOverride) || purposeDrainsAlone(purpose)
+      const actor = AuthorizedActionContextSchema.parse(pending.actorContext)
+      // A delivery keeps its own kickoff and authority. A parent run or credit
+      // cap also belongs to one launch and cannot be inherited by a batch.
+      if (isChat(pending) !== isChat(first) || (isChat(pending)
+        && !matchesActorAuthorityReference(firstActor, actor))) return true
+      return Boolean((pending.triggerDeliveryId && !isChat(pending)) || pending.launchParentRunId
+        || pending.promptOverride || pending.creditBudgetIntent)
+        || purposeDrainsAlone(actor.actionContext.purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
     // drains alone as its usual batch; drain such a first row alone. Later
@@ -352,9 +265,8 @@ export const drainPendingThreadMessages = async (
       select: { channel: { select: { organizationId: true } } },
     })
 
-    // A batch may contain fires from more than one schedule. Preserve the
-    // latest fire's trigger provenance for each template while coalescing
-    // repeated fires of the same checklist into one adopting-run instance.
+    // Keep the saved trigger reference when materializing a scheduled to-do.
+    // Legacy pending rows without a delivery can still share a batch.
     const scheduledTemplates = [...pendingBatch.reduce((templates, pending) => {
       if (pending.todoTemplateId && pending.triggerId) {
         templates.set(pending.todoTemplateId, {
@@ -380,10 +292,24 @@ export const drainPendingThreadMessages = async (
         })
       : null
 
+    const actorContext = AuthorizedActionContextSchema.parse(latest.actorContext)
+    const ticketWorkId = actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
+      ? actorContext.actionContext.ticketWorkId : null
+    if (actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
+      && (!ticketWorkId || actorContext.actor.actorType !== 'agent' || actorContext.actor.actorId !== input.agentId
+        || actorContext.actionContext.effectiveUserId || !await findTicketWorkRunLineage(tx, {
+          workId: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
+          organizationId: thread.channel.organizationId, triggerId: latest.triggerId,
+          triggerDeliveryId: latest.triggerDeliveryId,
+        }))) {
+      await tx.runThreadPendingMessage.deleteMany({ where: { seq: { in: pendingBatch.map(row => row.seq) } } })
+      return null
+    }
     const run = await tx.run.create({
       data: {
         promptOverride: latest.promptOverride ?? null,
         agentId: input.agentId,
+        ...(ticketWorkId ? { ticketWorkId } : {}),
         principalUserId: latest.principalUserId,
         threadId: input.threadId,
         // A batched follow-up whose kickoff is hidden still posts to the room
@@ -397,14 +323,35 @@ export const drainPendingThreadMessages = async (
         // is the second, and the rule was always "a hidden root cannot own a
         // reply". Structural either way — derived from the row, never content.
         replyPlacement:
-          latest.replyPlacement ?? (latest.triggerId || latest.message.role === 'system' ? 'channel' : null),
+          latest.replyPlacement ?? ((latest.triggerId && !isChat(latest)) || latest.message.role === 'system' ? 'channel' : null),
         status: 'pending',
         triggerMessageId: scheduledKickoff?.id ?? latest.messageId,
         triggerId: latest.triggerId ?? null,
         triggerDeliveryId: latest.triggerDeliveryId ?? null,
+        launchParentRunId: latest.launchParentRunId ?? null,
+        taskSetControllerDeliveryId: latest.mailboxMessage?.taskSetControllerDeliveryId ?? null,
+        drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
+        drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
+          triggerDeliveryId ? [triggerDeliveryId] : []))],
       },
       select: { id: true },
     })
+    // The exact receiving run survives removal of pending markers, including
+    // legacy mailbox rows that were coalesced in one ordinary batch.
+    for (const pending of pendingBatch) {
+      if (!pending.mailboxMessageId) continue
+      const previous = pending.message.metadata
+      await tx.message.update({
+        where: { id: pending.messageId },
+        data: {
+          clientMessageId: pending.message.clientMessageId ?? `mailbox:${pending.mailboxMessageId}`,
+          metadata: {
+            ...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}),
+            mailboxReplyRunId: run.id,
+          },
+        },
+      })
+    }
     const task = await tx.task.create({
       data: {
         agentId: input.agentId,
@@ -418,7 +365,13 @@ export const drainPendingThreadMessages = async (
       select: { id: true },
     })
 
-    const actorContext = AuthorizedActionContextSchema.parse(latest.actorContext)
+    // A capped pending row drains alone, so its captured authorizer and exact
+    // credit limit stay bound to the same physical/root run.
+    const selectedCap = latest.creditBudgetIntent
+      ? { intent: RunCreditBudgetIntentSchema.parse(latest.creditBudgetIntent),
+        authorizer: AuthorizedActionContextSchema.parse(
+          latest.creditBudgetAuthorizerContext) }
+      : null
     const payload = RunExecuteJobPayloadSchema.parse({
       actorContext: withActionContext(actorContext, {
         agentId: parseAgentId(input.agentId),
@@ -426,6 +379,8 @@ export const drainPendingThreadMessages = async (
         taskId: parseTaskId(task.id),
         threadId: parseThreadId(input.threadId),
       }),
+      ...(selectedCap ? { creditBudgetIntent: selectedCap.intent,
+        creditBudgetAuthorizerContext: selectedCap.authorizer } : {}),
       agentId: parseAgentId(input.agentId),
       ...(latest.principalUserId ? { principalUserId: latest.principalUserId } : {}),
       // Every message folded in, not only the latest: an executor
@@ -442,7 +397,14 @@ export const drainPendingThreadMessages = async (
     })
     // Keyed by the fresh run id so the follow-up enqueue never collides with
     // the per-message `run:<messageId>:<agentId>` keys of prior turns.
-    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`)
+    await enqueueRunExecution(tx, payload, `run:batch:${run.id}`, latest.seq)
+    if (latest.triggerDeliveryId
+      && actorContext.actionContext.purpose === 'agent-email.inbound') {
+      await tx.agentTriggerDelivery.updateMany({
+        where: { id: latest.triggerDeliveryId, status: 'pending', source: 'agent-mail' },
+        data: { status: 'delivered', deliveredAt: new Date() },
+      })
+    }
     if (deliveryStep && latest.mailboxMessageId) {
       await recordMailboxDeliveryRun(tx, {
         agentId: input.agentId,
@@ -467,7 +429,7 @@ export const drainPendingThreadMessages = async (
       }),
     )
     return run.id
-  })
+  }
 }
 
 // Terminal-path drain: a failure here must never turn an already-terminal run
@@ -502,17 +464,20 @@ export const sweepPendingThreadMessages = async (
     threadId: string
   }[]>(
     Prisma.sql`
-      SELECT DISTINCT p.agent_id AS "agentId",
+      SELECT p.agent_id AS "agentId",
              p.principal_user_id AS "principalUserId",
              p.thread_id AS "threadId"
       FROM run_thread_pending_messages p
-      WHERE NOT EXISTS (
+      ${pendingRunAdmissionJoins}
+      WHERE ${pendingRunSweepAdmission()} AND NOT EXISTS (
         SELECT 1 FROM runs r
         WHERE r.agent_id = p.agent_id
           AND r.thread_id = p.thread_id
           AND r.principal_user_id IS NOT DISTINCT FROM p.principal_user_id
           AND r.status IN ('pending', 'running', 'waiting_approval', 'waiting_input')
       )
+      GROUP BY p.agent_id, p.principal_user_id, p.thread_id
+      ORDER BY min(p.seq)
       LIMIT ${input.limit ?? 20}
     `,
   )

@@ -1,5 +1,8 @@
+import { readContextView } from './context-state-store.js'
+import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
+import { RUN_PAUSED_EVENT } from '@nessie/db'
 import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { AgentRunNotice, RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
 import {
   buildBudgetStopNotice,
@@ -9,6 +12,7 @@ import {
 } from './budget-stop.js'
 import {
   buildCheckpointNotePrompt,
+  CHECKPOINT_NOTE_OUTPUT_TOKENS,
   mechanicalCheckpointNote,
   parseCheckpointNote,
 } from './checkpoint-note.js'
@@ -18,35 +22,34 @@ import { enqueueAutoContinuation, isInteractiveRun, shouldAutoContinue } from '.
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-// The graceful stop (spec §3, §5, §6): the loop has already reserved headroom,
-// so the run can still afford one bounded model call to write down what it
-// learned before the notice goes out.
+// Explicit stops and historical stop records retain their checkpoint delivery.
+// Advisory effort reminders do not enter this path or create a handover.
 //
 // Everything here is best-effort around the *delivery* of the stop: a failed
 // note, checkpoint, or continuation must never turn a stopped run into a
 // crashed one — the user still gets their partial answer and an explanation.
 
-// Wind-down (spec §3a): injected by the loop as a one-time system message when
-// an interactive, non-handoff run crosses WIND_DOWN_FRACTION of any budget
-// dimension. The model — not a notice — decides what it can hand over; the
-// hard stop below remains only as insurance when it overruns the reserve.
+// One prompt suggestion after a configured effort target; execution remains available.
 export const WIND_DOWN_INSTRUCTION =
-  'Budget notice: this run is approaching its limit and the system will stop '
-  + 'it soon. Do not open new lines of work (no new sub-agents, searches, or '
-  + 'research jobs). Using only what you already have, deliver your best '
-  + 'complete answer to the user now. If parts are unfinished, say plainly '
-  + 'what is done and what remains — the user can reply to have you continue.'
+  'Efficiency suggestion: this run has reached its suggested effort target. '
+  + 'Keep the remaining work focused and avoid unnecessary repetition or fan-out. '
+  + 'This is advice, not a limit: continue the authorized tools, reads and reasoning '
+  + 'needed to finish the request. Do not substitute snippets or guesses for evidence '
+  + 'you can still retrieve.'
+
 
 export type RunStopPlan = {
   checkpointId: string | null
+  goalToolCallsUsed?: number
   continuation: StopContinuation
-  notice: string
+  notice: AgentRunNotice
   /** Written onto the notice message so admin can render Continue (§6). */
   runStopMetadata: {
     checkpointId?: string
     continuable: boolean
     runId: string
     stopReason: string
+    notice?: AgentRunNotice
   }
 }
 
@@ -62,6 +65,8 @@ export const generateCheckpointNote = async (
         role: 'user',
       }],
       [],
+      // The note is injected whole into the next run, so its size is bounded here.
+      { maxOutputTokens: CHECKPOINT_NOTE_OUTPUT_TOKENS },
     )
     invocationSink.push(...result.invocations)
     const raw = result.outputText?.trim()
@@ -108,6 +113,7 @@ export const prepareRunStop = async (
       },
     )
     checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       // The note is built from the run's raw transcript including verbatim tool
       // output, so it inherits what the run consumed.
@@ -137,7 +143,8 @@ export const prepareRunStop = async (
   )
 
   const willAutoContinue = checkpointId !== null
-    && shouldAutoContinue({ generation, payload })
+    && shouldAutoContinue({ madeProgress: input.loopResult.toolCallsUsed > 0, payload,
+      goalBound: Boolean(context.run.goalOwnerId && context.run.goalOwnerKind) })
   const continuation: StopContinuation = willAutoContinue
     ? { kind: 'auto', part: generation + 1 }
     : checkpointId !== null && isInteractiveRun(payload)
@@ -146,6 +153,7 @@ export const prepareRunStop = async (
 
   return {
     checkpointId,
+    goalToolCallsUsed: input.loopResult.toolCallsUsed,
     continuation,
     notice: buildBudgetStopNotice(
       input.loopResult.exhaustedBudget,
@@ -158,6 +166,8 @@ export const prepareRunStop = async (
       continuable: checkpointId !== null && continuation.kind === 'reply',
       runId: context.run.id,
       stopReason,
+      notice: buildBudgetStopNotice(input.loopResult.exhaustedBudget, input.loopResult,
+        input.hadPartialText, continuation),
     },
   }
 }
@@ -169,6 +179,10 @@ export const prepareRunStop = async (
  * quietly (reason `wound_down`) so a reply or the Continue button resumes with
  * full state. Returns null when the checkpoint could not be produced; the run
  * still completes normally, it just loses the resume affordance.
+ *
+ * A pause takes the same handover with reason `paused` (`prepareRunPause`):
+ * a person asked the run to stop and keep its place, so it is continuable
+ * whoever started it.
  */
 export const prepareWindDownHandover = async (
   deps: ExecutionDependencies,
@@ -180,26 +194,28 @@ export const prepareWindDownHandover = async (
     invocationSink: InvocationRecord[]
     loopResult: LoopResult
     priorGeneration: number
+    reason: 'paused' | 'wound_down'
   },
 ): Promise<RunStopPlan['runStopMetadata'] | null> => {
   try {
-    const { note, sources } = await generateCheckpointNote(
-      input.inference,
-      input.invocationSink,
-      {
-        goal: input.goal,
-        lastAssistantText: input.loopResult.finalText,
-        messages: input.loopResult.messages,
-      },
-    )
+    const view = await readContextView(deps.prisma, context.run.id)
+    // A paused root cannot spend. The durable manifest, exact assignment and
+    // evidence already survive; its resume note is only a contextual doorway.
+    const { note, sources } = view
+      ? { note: `Work paused at durable context revision ${view.manifest.revision}. `
+        + 'Resume the protected assignment and recover retained evidence through context_view.', sources: [] }
+      : await generateCheckpointNote(input.inference, input.invocationSink, {
+        goal: input.goal, lastAssistantText: input.loopResult.finalText, messages: input.loopResult.messages,
+      })
     const checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       basis: runReplyBasis(context),
       disclosureSources: context.consumedSources.privateConversationSources(),
       generation: input.priorGeneration + 1,
       note,
       organizationId: context.channel.organizationId,
-      reason: 'wound_down',
+      reason: input.reason,
       rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id,
       sources,
@@ -208,13 +224,73 @@ export const prepareWindDownHandover = async (
     })
     return {
       checkpointId,
-      continuable: isInteractiveRun(payload),
+      continuable: input.reason === 'paused' || isInteractiveRun(payload),
       runId: context.run.id,
-      stopReason: 'wound_down',
+      stopReason: input.reason,
     }
   } catch (error) {
-    console.error('[worker] failed to checkpoint wound-down run', context.run.id, error)
+    console.error(`[worker] failed to checkpoint ${input.reason} run`, context.run.id, error)
     return null
+  }
+}
+
+// Member-visible copy for a paused run, appended to (or standing in for) its
+// partial answer. Units of work only, like every stop notice.
+export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean,
+  reason?: 'no_progress'): AgentRunNotice => ({
+  version: 1, key: 'paused', partial: hadPartialText, continuable, ...(reason ? { reason } : {}),
+})
+
+/**
+ * A run a person paused (`POST /api/v1/agents/runs/:id/pause`): the wind-down handover
+ * with reason `paused` — a checkpoint whose note a Continue press or a reply
+ * resumes — its `run.paused` event saying who asked and when, and the notice
+ * stamped `runStop` so the admin offers Continue on it. A run that paused
+ * itself after condensations with nothing new saved takes the same handover
+ * with `reason: 'no_progress'`; no automatic continuation restarts it.
+ */
+export const prepareRunPause = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+  input: {
+    goal: string
+    hadPartialText: boolean
+    inference: RunInference
+    invocationSink: InvocationRecord[]
+    loopResult: LoopResult
+    priorGeneration: number
+  },
+): Promise<{ notice: AgentRunNotice; runStopMetadata: RunStopPlan['runStopMetadata'] }> => {
+  const reason = input.loopResult.pauseReason
+  const handover = await prepareWindDownHandover(deps, payload, context, { ...input, reason: 'paused' })
+  const request = await deps.prisma.run.findUnique({
+    where: { id: context.run.id },
+    select: { pauseRequestedAt: true, pauseRequestedByUserId: true },
+  })
+  await deps.prisma.taskEvent.create({
+    data: {
+      eventType: RUN_PAUSED_EVENT,
+      payload: {
+        checkpointId: handover?.checkpointId ?? null,
+        costCents: input.loopResult.totalCostCents,
+        hadPartialText: input.hadPartialText,
+        iterations: input.loopResult.iterations,
+        pauseRequestedAt: reason ? null : request?.pauseRequestedAt?.toISOString() ?? null,
+        pausedByUserId: reason ? null : request?.pauseRequestedByUserId ?? null,
+        ...(reason ? { reason } : {}),
+        tokensUsed: input.loopResult.totalTokensUsed,
+        toolCallsUsed: input.loopResult.toolCallsUsed,
+        wallclockMs: input.loopResult.wallclockMs,
+      },
+      taskId: context.task.id,
+    },
+  })
+  const notice = buildPauseStopNotice(input.hadPartialText, handover !== null, reason)
+  return {
+    notice,
+    runStopMetadata: { ...(handover ?? { continuable: false, runId: context.run.id, stopReason: 'paused' }),
+      notice },
   }
 }
 
@@ -231,6 +307,10 @@ export const applyRunStopContinuation = async (
   context: RunContext,
   plan: RunStopPlan,
 ): Promise<void> => {
+  if (context.run.goalOwnerId && context.run.goalOwnerKind) {
+    await settleGoalTurn(deps.prisma, payload, { toolCalls: plan.goalToolCallsUsed ?? 0 })
+    return
+  }
   if (plan.continuation.kind !== 'auto' || !plan.checkpointId) return
   try {
     const runId = await enqueueAutoContinuation(deps, payload, context, {
@@ -238,7 +318,7 @@ export const applyRunStopContinuation = async (
     })
     console.log(runId
       ? `[worker] run ${context.run.id} auto-continued as ${runId}`
-      : `[worker] run ${context.run.id} auto-continuation is waiting for its thread`)
+      : `[worker] run ${context.run.id} did not start an auto-continuation`)
   } catch (error) {
     console.error('[worker] failed to enqueue auto-continuation for run', context.run.id, error)
   }

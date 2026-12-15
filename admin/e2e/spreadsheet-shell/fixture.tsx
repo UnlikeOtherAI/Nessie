@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router-dom'
+import { initializeLocalization } from '../../src/i18n/i18n'
 // The Phase 3a stub harness.
 //
 // Phase 2's routes do not exist yet, so the pane is driven against
@@ -132,10 +134,10 @@ window.fetch = async (input, init) => {
   // The wasm and the `.icalc` are real assets served by this same origin.
   if (!url.pathname.startsWith('/api/')) return realFetch(input as RequestInfo, init)
   if (url.pathname === '/api/auth/me') return Response.json({ data: me })
-  if (url.pathname === `/api/knowledge-base/pages/${PAGE_ID}/spreadsheet`) {
+  if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet`) {
     return Response.json({ data: bootstrap })
   }
-  if (url.pathname === `/api/knowledge-base/pages/${PAGE_ID}/spreadsheet/filters/0`) {
+  if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/spreadsheet/filters/0`) {
     // `{ sheet, filter }`, which is what the route actually answers: the sheet
     // is echoed so a late response cannot be mistaken for another sheet's.
     // This stub used to answer the bare model, and that disagreement is what
@@ -143,7 +145,7 @@ window.fetch = async (input, init) => {
     // invents a kinder contract than the server's proves nothing.
     return Response.json({ data: { filter: filterModel, sheet: 0 } })
   }
-  if (url.pathname === `/api/knowledge-base/pages/${PAGE_ID}/versions`) {
+  if (url.pathname === `/api/v1/knowledge/pages/${PAGE_ID}/versions`) {
     return Response.json({
       data: [
         version(3, 'agent', 'before: delete rows 2-4'),
@@ -237,12 +239,13 @@ const Fixture = () => {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Spreadsheet shell fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthSessionProvider>
         <ApiClientProvider>
-          <Fixture />
+          <MemoryRouter><Fixture /></MemoryRouter>
         </ApiClientProvider>
       </AuthSessionProvider>
     </QueryClientProvider>

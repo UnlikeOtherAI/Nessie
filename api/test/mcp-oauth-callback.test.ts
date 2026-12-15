@@ -69,7 +69,7 @@ const makeApp = (
     config,
     rateLimiter,
     requireActorContext: () => null,
-    requireOwner: () => false,
+    requireOrgAdmin: () => false,
     oauthSecretStore,
   })
   return app
@@ -98,10 +98,10 @@ test('global authentication hook leaves only the OAuth callback public', async (
 
   const start = await app.inject({
     method: 'POST',
-    url: '/api/mcp/instances/instance-1/oauth/start',
+    url: '/api/v1/integrations/mcp/instances/instance-1/oauth/start',
   })
   assert.equal(start.statusCode, 401)
-  assert.deepEqual(authenticatedRequests, ['/api/mcp/instances/:instanceId/oauth/start'])
+  assert.deepEqual(authenticatedRequests, ['/api/v1/integrations/mcp/instances/:instanceId/oauth/start'])
   await app.close()
 })
 
@@ -231,6 +231,15 @@ test('callback page posts a fixed message to the configured admin origin', async
   )
 })
 
+test('callback page reports completed sign-in without claiming the MCP probe passed', () => {
+  const page = buildOAuthCallbackPage({ ok: true }, 'https://admin.example.test')
+  assert.ok(page.html.includes('<title>Sign-in finished</title>'))
+  assert.ok(page.html.includes('Sign-in finished ✓'))
+  assert.ok(page.html.includes('Return to Nessie to check whether this app is ready.'))
+  assert.equal(page.html.includes('Your account is linked.'), false)
+  assert.equal(page.html.includes('Connected ✓'), false)
+})
+
 test('callback failure page carries ok:false plus the sanitized RFC 6749 code', async () => {
   const page = buildOAuthCallbackPage(
     { ok: false, error: 'access_denied' },
@@ -292,8 +301,9 @@ test('admin origin comes from operator config only, normalised and validated', a
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })
   await withAdminOrigin(null, async () => {
-    // Local dev has one fixed admin port (CLAUDE.md → Ports); a hosted
-    // deployment that declared nothing gets null, never a guess.
+    // Local dev falls back to this worktree's admin (5455 unless moved —
+    // local-admin-origin.test.ts); a hosted deployment that declared nothing
+    // gets null, never a guess.
     assert.equal(resolveAdminOrigin({ mode: 'local' }), 'http://localhost:5455')
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })
@@ -403,7 +413,7 @@ test('CIMD document is self-addressed and declares the real callback URI', async
   await withAdminOrigin(null, async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({ method: 'GET', url: '/.well-known/oauth-client' })
     assert.equal(response.statusCode, 200)
@@ -429,7 +439,7 @@ test('CIMD document ignores Host / X-Forwarded-Host and names the admin origin',
   await withAdminOrigin('https://app.example.test', async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({
       method: 'GET',

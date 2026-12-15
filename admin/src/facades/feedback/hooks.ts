@@ -1,26 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FeedbackRecordSchema } from '@nessie/schemas'
 import type { CreateFeedbackRequest, FeedbackRecord } from '../../lib/api-client'
+import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation } from '../shared/api-hooks'
 import { feedbackKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useFeedback = () => {
-  const apiClient = useApiClient()
-
-  return useQuery<FeedbackRecord[]>({
+export const useFeedback = () =>
+  usePagedList<FeedbackRecord>({
+    path: '/api/v1/billing-platform/feedback',
+    preferenceKey: 'feedback',
     queryKey: feedbackKeys.all,
-    queryFn: () => apiClient.get('/api/feedback'),
+    schema: FeedbackRecordSchema.array(),
   })
-}
 
-export const useCreateFeedback = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: CreateFeedbackRequest) =>
-      apiClient.post<FeedbackRecord>('/api/feedback', input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: feedbackKeys.all })
-    },
+export const useCreateFeedback = () =>
+  useApiMutation<FeedbackRecord, CreateFeedbackRequest>({
+    invalidate: [feedbackKeys.all],
+    mutationFn: (apiClient, input) => apiClient.post<FeedbackRecord>('/api/v1/billing-platform/feedback', input),
   })
-}

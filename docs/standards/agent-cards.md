@@ -11,7 +11,7 @@ file is the rule**.
   id, because a press must be claimed by a conditional UPDATE carrying the
   decision (`status = 'open'`) rather than a JSON mutation, and whether a given
   viewer may press is a per-viewer server decision. The body is a **closed block
-  vocabulary** (`text`, `fields`, `image`, `link`, `input`, `secret`, `chips`, `details`,
+  vocabulary** (`text`, `fields`, `image`, `link`, `input`, `choice`, `secret`, `chips`, `details`,
   `diagram`) plus up to
   four actions, so a ticket, an email overview and a form share one renderer — a
   `kind` per integration is the eighth look-alike Rule zero names, and the seven
@@ -34,19 +34,23 @@ file is the rule**.
   destination whose write is an external HTTP call and so cannot join the
   press transaction: the vault write happens at resolution and is rolled back
   if the press does not commit, through the one `secret-vault-write.ts` seam
-  `POST /api/secrets` also uses, so the two doors cannot authorise a scope
+  `POST /api/v1/workflows/secrets` also uses, so the two doors cannot authorise a scope
   differently. The agent supplies the NAME the form arrives pre-filled with,
   and may name one message in the card's own thread to scrub
   (`redactMessageId`) — the half that takes a credential back out of a context
   it already reached. The replacement text is server-computed from the value
   the person typed; the block is `.strict()`, so an agent can neither choose
-  the new wording nor edit a message by this route. Details:
-  `CLAUDE.md` → "Agent chat cards"; spec:
+  the new wording nor edit a message by this route. A fifth, `browser_field`,
+  is a password for one page in the agent's browser: only
+  `browser_secret_request` writes it (`card_post` refuses it), the press seals
+  it into its own row, and the worker enters it by id — see "A password for a
+  page" below. Details:
+  `AGENTS.md` → "Agent chat cards"; spec:
   `docs/plans/2026-09-01-agent-chat-cards.md`.
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Agent chat cards — one card system, not an eighth look-alike".
+Moved verbatim out of the former `AGENTS.md` → "Agent chat cards — one card system, not an eighth look-alike".
 
 
 Every agent that can talk can post an **interactive card** into a conversation
@@ -64,8 +68,9 @@ afterwards. Spec:
   `appSetupCard`/`todoRef` discipline, because a press must be claimed by a
   conditional UPDATE (`status = 'open'` in the WHERE), not a JSON mutation, and
   "may this viewer press" is a per-viewer server decision. Every transition —
-  press, expiry sweep, run-cancel — is that same claim, so two presses or a
-  press racing the sweep have exactly one winner.
+  press, typed reply, expiry sweep, run-cancel — is that same claim, so two
+  presses, a press racing a typed reply, or a press racing the sweep have
+  exactly one winner.
 - **A page of web results is deliberately not one of these.** The search card
   (`present: true` on `web_search`) is presentational: nothing is pressed,
   nothing resolves, and every viewer sees the same thing, so it rides in the
@@ -82,7 +87,7 @@ this standard, not an exception to it.
   text) — is presentational for the same reason the search card is: nothing is
   pressed and nothing resolves, so pressing it navigates. It differs from the
   search card in the other direction: it holds **no** state at all. It renders
-  whatever `GET /api/threads/:threadId/conversation` says right now, per viewer
+  whatever `GET /api/v1/agents/threads/:threadId/conversation` says right now, per viewer
   — running, queued, done, failed, or "a conversation you can't see" — because a
   status stored in the metadata would be a snapshot that lies within a minute,
   and because two readers of the same pointer are owed two different answers.
@@ -98,7 +103,7 @@ this standard, not an exception to it.
   **only** by the server, never from a client or model text, and points at one
   DeepWater product run. Like the conversation pointer it holds no state: the
   admin's `ResearchRunCard` renders `GET
-  /api/integrations/products/deep-water/research-runs/:runId` for the viewer
+  /api/v1/integrations/products/deep-water/research-runs/:runId` for the viewer
   right now — the requester's brief being agreed, the launched research for
   everyone else in the room, or "a research you can't see" on a 404 — and
   refetches on the content-free `integration.run.updated` event the shell
@@ -125,7 +130,7 @@ this standard, not an exception to it.
   assistant message whose `content` is the same list in words; the feed hides
   that text where it draws the card. It holds no ticket fields: the admin's
   `TaskListPresentation` reads each page of ten back through `GET
-  /api/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
+  /api/v1/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
   and run-derived disclosure checks), so every row is the ticket as it is now,
   and a ticket the reader may not see has no row — the card counts the missing
   ones rather than implying the list is whole. A row is the board's own
@@ -137,8 +142,29 @@ this standard, not an exception to it.
   assignee picker and column under the same `viewerCanEdit`, closed by Back or
   Escape back into the chat. No new grant: an agent that may list tickets may
   show them, and presenting widens nobody's access.
+- **A started-work acknowledgement is the fifth presentational pointer.**
+  `Message.metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}`
+  (`TicketWorkStartedSchema`, `packages/schemas/src/ticket-work-thread.ts`,
+  `.strict()`) is written **only** by the worker's `ticket-work.started-ack`
+  handler, on the agent's own `assistant` message in the conversation of the
+  person whose assignment or move started the work
+  ([ticket work](ticket-work.md) → "Started-work acknowledgement"). The chat
+  surface admits it on an assistant message only, so a person's message cannot
+  carry the card. Its `content` is the plain sentence the agent remembers; the
+  admin's `TicketWorkStartedCard` replaces it with a "Started work" card that
+  holds no ticket fields: the ticket is the board's `TaskLineButton` read
+  through `GET /api/v1/tasks?ids=`, opening `TicketDialogOverChat`, and the work's
+  status and work-thread link come from `GET /api/v1/tasks/:taskId/work` for the
+  record with that `workId`. A viewer who can no longer see the ticket gets no
+  row; a read that no longer lists the work shows no status. Mobile shows the
+  text.
 - **An action may be a same-app doorway.** An action with `href` is an internal
-  router path. It claims the card before navigation, so a draft cannot remain
+  router path. A plain link with `submits: false` and no `collectsValues` navigates
+  without responding, claiming the card, posting an answer or waking its agent.
+  The destination performs its ordinary authorization; API submission of that
+  link is refused before writes. Permission review uses this navigation-only
+  action, leaving the owner's actual Allow decision on the owning page.
+  A submitting or value-preserving doorway claims the card before navigation, so a draft cannot remain
   open for a stale second choice. A normal `submits: true` action validates the
   complete form. An `href` may instead set `collectsValues: true` with
   `submits: false`: it stores the present non-secret values without requiring a
@@ -151,7 +177,7 @@ this standard, not an exception to it.
   opens the canonical Mail composer with the same copy instead of an
   email-shaped second editor.
 - **A closed block vocabulary, never a kind per integration.** `AgentCardSpec`
-  = `blocks` (`text`, `fields`, `image`, `link`, `input`, `secret`, `chips`, `details`,
+  = `blocks` (`text`, `fields`, `image`, `link`, `input`, `choice`, `secret`, `chips`, `details`,
   `diagram`) + up to four
   `actions`. A ticket, an email overview and a form are arrangements of the
   same parts under `AgentCardMessage`/`AgentCardBlocks`. A `kind:
@@ -159,13 +185,45 @@ this standard, not an exception to it.
   names. An `image` is an attachment id the run can already reach, never a URL.
   Text inputs default to 500 characters; a text or textarea card block alone
   may declare a smaller or larger `maxLength`, bounded at 100,000, so mail copy
-  does not silently widen every card field.
+  does not silently widen every card field. The press body bounds a string at
+  that same 100,000 and nothing between it and the field caps it lower; the
+  field's own `maxLength` is what `validateAgentCardSubmission` enforces.
+- **A question with listed answers is a `choice`, and its answer has two
+  channels.** A `choice` block (`agent-card-choice.ts`) shows two to twelve
+  options, `single` or `multiple`, with "type your own answer" unless the agent
+  sets `allowOwnAnswer: false`; a `select` input stays a dropdown for one value.
+  Its key shares the field namespace, a card with one needs a submitting
+  action, it is never inside `details`, and a card with `prepared` buttons may
+  not carry one — a chosen answer could never reach the prepared arguments.
+  The press carries option values in `values[key]` (a string for `single`, a
+  list of distinct values for `multiple`) and the person's own words in
+  `ownAnswers[key]`, never in `values`, so what somebody typed is never taken
+  for an option. When the action submits, a `single` choice takes exactly one
+  of the two and a `multiple` choice either or both, at least one non-empty; a
+  choice is always answered, so an agent that wants it optional adds an action
+  that does not submit. An own answer where the block refuses one, on a key
+  that is not a choice, or a list for any other field is `422
+  CARD_INVALID_VALUES` naming the field's label, and an own answer passes the
+  same secret interception as an input. Own answers persist on
+  `AgentCard.resolutionOwnAnswers` beside `resolutionValues` in the press
+  transaction, and the presenter returns them as `resolution.ownAnswers`. The
+  response message names the chosen options by label, with an own answer in
+  quotation marks after them; the state note later runs read adds each
+  option's value in brackets, because that is what an agent acts on, and an
+  open card's note lists each question's lettered options so a person's typed
+  "B" can be read. A card whose only field is one `single` choice is answered
+  by pressing an option; that is a rendering rule of the admin, not a second
+  press path — the body is the ordinary one.
 - **An operating-plan thumbnail is an inert diagram block.** `diagram` accepts
   bounded nodes and directed edges with type, readiness and evidence, never
   Mermaid source, URLs or callbacks. It is top-level, reuses the team diagram
   renderer and expansion, and retains all evidence in accessible and plaintext
   representations. It changes no setup or card authority. See
   [Agent Designer operating proposals](agent-design-proposals.md).
+- **A portrait form uses the card claim before drawing.** The server creates
+  the `portrait` block with the styles the person can choose and binds the
+  target. The press records the answer and applies the default or queues one
+  draw. The card itself reports the outcome. See [Agent portraits](agent-portraits.md#portraits-in-conversations).
 - **A card is one message, prose included.** `AgentCardSpec.message` is the
   agent's own covering note — the sentence it would otherwise have typed beside
   the card. It renders above the card's header inside the same bubble, with the
@@ -217,6 +275,16 @@ this standard, not an exception to it.
   through the one `isAgentCardResponseMessage` predicate — a "Deny" edited into
   an "Allow" would lie beside the card that is the authority. Deleting stays
   allowed; a tombstone changes nothing on the card.
+- **Settled cards in model history.** When a person's run can use `message_history` in its conversation,
+  the worker can replace a settled card's generated assistant text with its service, subtitle and message reference.
+  The adjacent state note names the card, decision, submitted fields and recorded outcome. Chat replies keep the
+  person's words. The stored text still serves search and clients. Reopening the reference checks current access
+  to the thread, agent and source message. Native History can reopen a card only when its message has
+  no persisted disclosure basis scopes, even if the requester holds every scope. Long cards return a
+  `nextCardRef` after secret redaction.
+  The [ten-card regression](../../worker/test-harness/settled-card-history.mjs) measures cumulative history text
+  with the pinned `cl100k_base` encoder and checks the facts available for recall. It reports the extra input for
+  one follow-up that needs the original details, including the second pass over the transcript.
 - **A committed press is a success.** The claim, any secret placement, the
   response message and the resume commit in one transaction; everything after
   it only announces the press — the audit events, a scrubbed message's
@@ -276,10 +344,10 @@ this standard, not an exception to it.
     button. `closeExecutorReviewCards` returns the cards it closed; once that
     commits, the confirm and reject routes of both kinds of change, and the
     press, publish `card.updated` with each card's new status to its room
-    (`announceClosedExecutorReviewCards`, logged and never thrown). Nothing
+    (`announceClosedAgentCards`, logged and never thrown — the one
+    announcement every way a card closes uses). Nothing
     published it before, so the preparer's other devices kept a live Review
-    button, and the rest of the room an open card, until they reloaded. The
-    sweep's expiry still publishes nothing, for any card. A press finds a
+    button, and the rest of the room an open card, until they reloaded. A press finds a
     change over when the card and its change, which expire at the same
     instant, lapse between the press's two reads of the clock, or when a
     confirm elsewhere commits while the press waits on the change's row. A
@@ -383,10 +451,52 @@ this standard, not an exception to it.
     three"), doubt, or anything else leaves the card open and the message to
     an ordinary run. `resolveCardResponseDecisions` wakes the agent for such
     an answer too, answered in the main chat because the message is top-level.
+    This path is for cards no run waits on; a waiting card is answered in
+    words by the rule below, which needs no judgement.
+- **A typed reply answers a waiting card.** In a conversation whose only
+  person is the one talking and whose one agent is the card's
+  (`isOneOnOneAgentRoom`, `@nessie/runtime` — the orchestrator's own
+  definition), a respondent can type a top-level answer as soon as the
+  agent posts a `wait: true` card. The send pins that card and commits the
+  person's message and its claim together (`answerWaitingCardInChat`).
+  If the agent is still writing the checkpoint, the answer stays on the
+  card until the run parks. Both the send and the park then check whether
+  that answer can resume the run. If the run was already parked when the
+  send found the card, the send resumes it in its own transaction. It is
+  structural: nothing reads the message to decide whether it is an answer — in
+  that room the waiting agent is the only one it can be for. The card is
+  claimed by the press's own conditional UPDATE and the run brought back by
+  the press's own resume (`agent-card-claim.ts`: `claimOpenAgentCard`,
+  `resumeRunWaitingOnCard`), so a press racing the message has one winner and
+  the loser changes nothing; `AgentCard.responseMessageId` is the typed
+  message, and `resolvedActionKey` stays null, because no action was taken —
+  that pair is the structural mark of a chat answer
+  (`isAgentCardChatAnswer`). A card words can answer — choices and plain
+  inputs only — closes `resolved` with no values; a card with a `secret`
+  block, a sign-in or an executor review closes `cancelled`. Either way the
+  presenter returns `chatAnswer` (who, when) and no `resolution`, the run
+  resumes, and the state note says which happened in a server-written line —
+  "answered in chat", or closed with nothing given — so a model never reads a
+  cancelled password card as a password given; a credential typed into the
+  chat is still intercepted by the message route. The message is not
+  orchestrated as well (`deliverCreatedMessage` stops at `answeredCard`), or
+  `resolveCardResponseDecisions` would queue a second reply. It stays an
+  ordinary, editable message: it is the person's own words, stamped with no
+  `agentCardResponse`, exactly like the prepared typed answer above. A run
+  parked inside a reply thread reads its room and, besides, that thread's
+  whole exchange, which holds a main-chat message that answered one of its
+  cards even after the room window has moved past it (`loadConversation` in
+  `worker/src/run/execute/prompt-conversation.ts`), so the continuation sees
+  the answer wherever the card is. A ticket's work thread, a card message with a
+  disclosure basis (a typed message does not inherit it as a press does), a
+  reply inside a thread, and a room with another person or agent keep the old
+  behaviour: the message pends behind the parked run. A claim that wins but
+  cannot resume its run is undone on its own savepoint, and the message pends.
 - **Every card goes through one door.** `postAgentCard`
   (`worker/src/run/pa-tools/agent-card-post.ts`) is the only place the worker
-  writes an `AgentCard` row: `card_post`, the executor review card and
-  `browser_login_request`'s sign-in card all post through it, so none can
+  writes an `AgentCard` row: `card_post`, the executor review card,
+  `browser_login_request`'s sign-in card and `browser_secret_request`'s
+  password card all post through it, so none can
   exist without its message and its pointer, and each gets the same reply
   bookkeeping, realtime notice and respondents' bell. The sign-in tool used to
   carry its own copy of all five, which is where two copies drift. Those three
@@ -414,11 +524,11 @@ this standard, not an exception to it.
   migrated onto them — never a second copy of the claim-once discipline.
 - **A secret field's value reaches its credential store and nothing else.** A
   `connector_credential` goes through `storeInstanceSecret` and the exact
-  authorization of `POST /api/mcp/instances/:id/secret`; a
+  authorization of `POST /api/v1/integrations/mcp/instances/:id/secret`; a
   `dashboard_source_credential` goes through `setSourceCredential` and the
   exact authorization of its dashboard-source route; a `vault_secret` goes
   through `putSecretInVault` and `canManageSecretScope` — the same seam
-  `POST /api/secrets` uses, so `personal` is the presser's own and every wider
+  `POST /api/v1/workflows/secrets` uses, so `personal` is the presser's own and every wider
   scope stays owner-only and must resolve inside the organisation. A
   `browserbase_connection` uses the same Browserbase probe-and-persist seam as
   Settings: its masked API key is never copied to
@@ -428,11 +538,47 @@ this standard, not an exception to it.
   The connection only supplies Browserbase credentials. It is never an
   implicit per-agent browser grant; the existing explicit grant remains a
   separate owner-side decision for each named agent.
-- **A plain `input` block is not a credential field.** Its value is written to
-  `resolutionValues`, to the response message, to realtime and into the agent's
-  next context, so a credential typed into one is refused at the press with
-  `SECRET_INTERCEPTED` — the same interception the composer and message routes
-  use. An agent that needs a credential uses a `secret` block or gets nothing.
+- **A password for a page is the fifth destination, and no model ever holds
+  it.** `browser_field` (`{ agentBrowserId, origin }`) is written only by
+  `browser_secret_request`, through the card door, from what the worker read
+  off the page: the node is an `<input type="password">` according to the DOM
+  agent (never its accessibility role), in a same-origin frame of an `https:`
+  page, in a browser whose password is the asker's alone — their personal
+  session, or the team session only in their private conversation with the
+  agent. `card_post` refuses the destination outright
+  (`assertCardSecretDestinations`), so a model-authored card can never name an
+  origin. The server-written card is titled "Password for `<host>`", holds one
+  `secret` block and one `send` action that submits, goes to the requester
+  alone, expires in fifteen minutes, and parks the run like the sign-in card —
+  but leaves the browser open, so an answer inside its lifetime finds the page
+  where it was. The press (`agent-card-browser-field.ts`, called from the
+  placement switch before the connector fall-through) checks that the browser
+  is still this organisation's live store — a reset one refuses
+  `409 CARD_SECRET_REFUSED` with the card left open — and, inside the press
+  transaction, seals the value into a `browser_secret_fills` row (AES-256-GCM
+  under the deployment ring, purpose `browser.secret-fill`, fifteen minutes).
+  `secretOutcomes[key]` is `{ kind: 'browser_field', fillId, origin }`; the
+  presenter gives the block `delivery: 'page'` and the host as its
+  `destinationLabel`, and every other destination `delivery: 'store'`. The
+  continuation learns the value only as a server-written line of the card
+  note — "provided for `<origin>`, fill id `<uuid>` — enter it with
+  `browser_secret_fill`" — and `browser_secret_fill` types it once, into a
+  password field on that origin, by id. Exactly two code paths ever open the
+  row, both in `@nessie/browser-cloud` `secure-entry.ts`: the fill's one-time
+  claim and the session's scrub. It is deleted when the session it was entered
+  into is released, by the card sweep at its deadline when nobody used it, and
+  on sight once its session has gone; it is deliberately outside the at-rest
+  rotation inventory, which would open it a third way. The browser side is in
+  [the personal-browser plan](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md),
+  step 6 as built; the design in
+  [the finance hand-off chapter](../plans/2026-10-05-finance-agent/handoff-and-secure-entry.md).
+- **A plain `input` block is not a credential field, and neither is a
+  choice's own answer.** Both are written to the row (`resolutionValues`,
+  `resolutionOwnAnswers`), to the response message, to realtime and into the
+  agent's next context, so a credential typed into either is refused at the
+  press with `SECRET_INTERCEPTED` — the same interception the composer and
+  message routes use. An agent that needs a credential uses a `secret` block or
+  gets nothing.
 - **A scrubbed message says so, and memory forgets with it.** The rewrite sets
   `editedAt` and publishes `message.updated`, because viewers holding the thread
   open would otherwise keep rendering the plaintext, and a silent edit of
@@ -452,7 +598,7 @@ this standard, not an exception to it.
   ciphertext, length or prefix.
 - **The service mark is server-resolved.** The agent names a slug; the
   presenter matches it against the app catalogue under the viewer's own store
-  floor and returns the cached `/api/apps/:id/icon` path, else null and
+  floor and returns the cached `/api/v1/integrations/apps/:id/icon` path, else null and
   initials. The model never supplies an icon URL. Rendered by `AppIcon`
   `size="badge"` — not a second icon component.
 - **Who may press is the agent's call per card**: `requester` (the default when
@@ -460,10 +606,76 @@ this standard, not an exception to it.
   time if they cannot see the channel. Named respondents get the ordinary
   mention bell and push through the shared alert core, which now takes an
   explicit recipient list rather than parsing an `@` out of prose.
-- Expiry is agent-set, none by default, swept beside `sweepExpiredApprovals`;
-  no message is posted for one.
+- Expiry is agent-set, none by default, swept beside `sweepExpiredApprovals`
+  by the same conditional UPDATE a press makes. A card no run waits on just
+  freezes, and no message is posted for it: the card and its note are the
+  record.
+- **An expired waiting card ends its run**, the way an expired approval does.
+  In the expiry's own transaction the run parked on the card fails, a notice
+  in its thread says the question expired, its task fails and its agent goes
+  idle (`endRunWaitingOnExpiredCard`, `api/src/services/agent-card-expiry.ts`);
+  after commit the conversation's pending messages drain, so its slot is free
+  and a message that pended behind the run is answered. It does not wake the
+  agent, and the run's checkpoint stays unconsumed, so the person's next reply
+  carries on from it. The sweep also finishes an expired card whose run is
+  still parked. Expiry, and cancelling a waiting run (`cancelAgentCardsForRun`
+  through the run cancel route), publish `card.updated` through
+  `announceClosedAgentCards`, as every other close does.
 
 
 Structured email cards (inline expansion, fixed selections, desktop reader and
 mobile page) follow [connected mailboxes](connected-mailboxes.md). They are
 presentational pointers, not action cards or a new press lifecycle.
+
+## Unavailable personal models
+
+The run admission and explicit provider-refusal paths can post a server-authored
+model replacement form through `postAgentCard`, with a server-only
+`AgentCard.modelReplacement` binding. It uses the ordinary select block and
+renderer. Only the subscription owner may confirm; other viewers receive no
+personal model options. This is not a prepared tool button: form values go
+straight through the shared model-selection validator and live agent edit
+authority, because the unavailable model cannot execute its own recovery.
+The ordinary press transaction claims the card and changes the model together,
+under the same edit lock, with the expected old model, account and credential
+generation checked again. Metadata refresh preserves provider-refusal records.
+
+The response queues the normal card-answer run. Its trusted binding selects an
+isolated availability probe before ordinary context preparation: a temporary
+“Are you alive?” turn, no conversation or tools, and only the actual reply
+published by normal completion. The probe itself never becomes a chat message,
+checkpoint, memory or saved run goal. It neither replays the failed request nor
+moves the agent to another account or billing lane. Failed discovery and empty
+replacement lists keep the refresh/reconnect notice. Card select options are
+bounded at 200 so live account lists are not silently clipped to twenty.
+Verification: [model replacement recovery](../done/2026-09-30-model-replacement-card/verification.md).
+
+Required card inputs use the shared field-error treatment on an attempted
+submitting press: each absent field is labelled Required, linked to its control
+for assistive technology, and the first receives focus. Numeric zero and an
+explicit checkbox false remain answers. Editing clears that field's feedback;
+Cancel and non-submitting actions remain available. Server `CARD_INVALID_VALUES`
+field keys receive the same linked feedback, while the server retains all type,
+choice and authorization validation. Card reads never borrow another card's
+presenter while its own request is loading.
+
+## Direct mail-form audit
+
+Canonical mail compose cards use the direct human Send/Cancel contract in
+[connected mailboxes](connected-mailboxes.md). Send rejects agent actors and
+paired/delegated agent credentials at the service boundary, even when the actor
+claims to be a user, before reserving a card or contacting a provider. `agent_card.dismissed` records a
+successful Cancel claim in the same transaction, without an answer message or
+agent continuation. `agent_card.email_send_requested` records the transaction
+that freezes the exact human submission before provider I/O.
+`agent_card.email_sent` records the successful card settlement transaction;
+Gmail can still be inside its existing undo interval, and its durable provider
+send record owns final delivery. These actions identify the card and, for Send,
+the provider source. Recipients, subject, body, credentials and typed form values
+never enter their audit metadata.
+
+The viewer-specific presenter and browser sign-in contracts live in
+`packages/schemas/src/agent-card-presenter.ts`. The authored card module composes
+them after its block/status/resolution schemas initialize and preserves the
+existing public exports; no runtime import cycle or generic authored-card grant
+is introduced. Server-only mail/question projections remain viewer facts.

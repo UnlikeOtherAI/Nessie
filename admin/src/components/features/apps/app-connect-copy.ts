@@ -1,4 +1,4 @@
-import type { AppSummaryRecord } from '@nessie/schemas'
+import { SHOPIFY_ADMIN_CATALOG_ID, type AppSummaryRecord } from '@nessie/schemas'
 import { appText } from '../../../i18n/apps'
 
 /**
@@ -20,7 +20,7 @@ import { appText } from '../../../i18n/apps'
 
 /** Only a human-authored entry states its own auth; ingestion defaults it. */
 export const catalogueStatesAuth = (app: AppSummaryRecord): boolean =>
-  app.appSource !== 'mcp_registry'
+  app.appSource !== 'mcp_registry' && app.appSource !== 'nessie_catalog'
 
 /**
  * Who you are actually connecting to, or null when the entry names nobody.
@@ -35,6 +35,8 @@ export const catalogueStatesAuth = (app: AppSummaryRecord): boolean =>
  */
 export const connectPublisherLine = (app: AppSummaryRecord): string | null => {
   if (!app.vendor) return null
+  // A vendor's own connector that Nessie's manifest lists: Nessie reviewed the listing and its sign-in.
+  if (app.nessieApp === 'connector') return appText('connect.providerReviewed', { vendor: app.vendor })
   return app.trustLevel === 'community'
     ? appText('connect.providerCommunity', { vendor: app.vendor })
     : appText('connect.providerPublished', { vendor: app.vendor })
@@ -45,6 +47,7 @@ export const connectAuthExpectation = (app: AppSummaryRecord): string => {
   if (!catalogueStatesAuth(app)) {
     return appText('connect.askSignIn', { publisher: app.vendor ?? app.displayName })
   }
+  if (app.id === SHOPIFY_ADMIN_CATALOG_ID) return appText('shopifyAdmin.credentials')
   if (app.authMethod === 'oauth2') return appText('connect.oauthSignIn', { name: app.displayName })
   if (app.authMethod === 'none') return appText('connect.noSignInNeeded')
   return appText('connect.needsApiKey', { name: app.displayName })
@@ -57,3 +60,7 @@ export const connectAuthType = (app: AppSummaryRecord): string => {
   if (app.authMethod === 'none') return appText('connect.noAuth')
   return appText('connect.keyNeeded')
 }
+
+export const ownClientInstructions = (appId: string | undefined | null, serviceAccount: boolean | undefined,
+  app: string): string => appId === SHOPIFY_ADMIN_CATALOG_ID ? appText('shopifyAdmin.credentials')
+    : appText(serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail', { app })

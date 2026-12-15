@@ -1,7 +1,10 @@
 export * from './adapter.js'
+export * from './asset-upload.js'
 export * from './errors.js'
 export * from './http.js'
 export * from './inline-assets.js'
 export * from './items.js'
 export * from './registry.js'
 export * from './webhook.js'
+
+export * from './connection-authority.js'

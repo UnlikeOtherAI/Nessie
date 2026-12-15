@@ -1,0 +1,408 @@
+{
+  "intro": "Un agent est un collègue IA doté d’un nom, d’instructions, d’un modèle et des outils que vous lui autorisez. Vous décidez de ce qu’il fait, de ce qu’il peut utiliser et de qui peut travailler avec lui. Il travaille ensuite dans vos conversations, vos canaux et vos projets, et demande à une personne avant toute action qui en nécessite une.",
+  "where": {
+    "title": "Où le trouver",
+    "items": [
+      "Sélectionnez votre équipe, puis ouvrez <strong>Admin</strong> → <strong>Agents</strong>. Utilisez <strong>Mes</strong> pour vos agents privés, <strong>Partagés</strong> pour les agents d’équipe que vous pouvez voir, et <strong>Intégrés</strong> pour les agents inclus avec Nessie.",
+      "<strong>Nouvel agent</strong>, en haut de cette liste, ou le menu <strong>Créer</strong> → <strong>Agent</strong>, en crée un nouveau.",
+      "Sélectionnez un agent dans la liste pour ouvrir sa page. S’il offre <strong>Ouvrir la conversation</strong>, utilisez cela pour lui parler. Passez à <strong>Agent Store</strong> depuis le même écran pour trouver des agents que vous pouvez ajouter à votre équipe.",
+      "Dans une conversation avec un seul agent, <strong>Ouvrir la page de l’agent</strong>, dans la barre de titre, ouvre sa page. Sur un petit écran, il se trouve dans <strong>Autres actions de la page</strong>."
+    ]
+  },
+  "kinds": {
+    "title": "Les trois types d’agents",
+    "items": [
+      "<strong>Votre Assistant personnel.</strong> Chacun en a un. Sa conversation vous est privée, et il y travaille avec vos droits : vos documents, vos comptes, vos projets.",
+      "<strong>Les agents intégrés.</strong> Signalés par <strong>Fourni par Nessie</strong>, ils sont les mêmes dans chaque équipe. Chacun a avec vous une conversation privée, y travaille avec vos droits et ne change que lorsque Nessie est mis à jour.",
+      "<strong>Vos propres agents.</strong> Ceux que votre équipe crée. Un agent privé apparaît sous <strong>Mes agents</strong> ; un agent partagé sous <strong>Partagés</strong>."
+    ],
+    "builtInIntro": "Les agents intégrés sont :",
+    "builtIn": [
+      "<strong>Agent Designer</strong> — conçoit et configure avec vous des agents et des équipes d’agents.",
+      "<strong>Delivery Manager</strong> — mène un résultat demandé de la planification au travail des spécialistes, à la vérification puis à la livraison.",
+      "<strong>Project Manager</strong> — organise les tableaux de projet et décide quels agents traitent les tickets, et comment.",
+      "<strong>Dashboard Designer</strong> — construit des tableaux de bord à partir de vos données.",
+      "<strong>CFO</strong> — reconstruit et tient les comptes d’une entreprise à partir de ses justificatifs réels, sous forme de brouillons ou dans leur intégralité.",
+      "<strong>Wireframe Designer</strong> — modifie des maquettes filaires cliquables.",
+      "<strong>Agent de publication d’applications</strong> — Reprend un processus de publication d’applications ou aide à en créer un. Ouvrez sa conversation dans la liste des agents intégrés. Au premier usage, choisissez les corrections autonomes ou votre validation finale. Connectez les comptes et ordinateurs nécessaires. L’agent vérifie les notes de version, captures, descriptions et la compatibilité de l’API, puis respecte le calendrier et les autorisations convenus. Une nouvelle connexion peut être nécessaire si l’accès expire."
+    ],
+    "hire": "La <strong>Boutique d’agents</strong> propose aussi une étagère <strong>Proposés par Nessie</strong> d’agents que votre équipe peut embaucher, comme le <strong>Directeur commercial</strong>. Un agent embauché n’est pas intégré : il rejoint votre équipe comme un agent partagé ordinaire, que vous pouvez modifier. Voir <hire>Embaucher un agent fourni par Nessie</hire>."
+  },
+  "designer": {
+    "title": "Créer un agent avec l’Agent Designer",
+    "intro": "Le moyen le plus rapide consiste à décrire l’agent et à laisser l’Agent Designer le configurer.",
+    "steps": [
+      "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> → <strong>Nouvel agent</strong>. L’onglet <strong>Créer</strong> est ouvert.",
+      "Dans la conversation, décrivez l’agent avec vos mots : à quoi il sert, avec qui il travaille et ce qu’il ne doit jamais faire.",
+      "L’Agent Designer demande ce qu’il lui reste à savoir et remplit le <strong>Brouillon</strong> à côté de la conversation : nom, rôle, instructions, modèle, accès au web et personnes autorisées à l’utiliser.",
+      "Modifiez n’importe quel élément du brouillon avec <strong>Modifier les détails</strong>, ou poursuivez la conversation. <strong>Recommencer</strong> le vide.",
+      "Appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre, et il est prêt à travailler. Si la conversation ne s’ouvre pas, choisissez <strong>Ouvrir la conversation</strong> pour réessayer avec l’agent déjà créé."
+    ],
+    "continue": "<strong>Poursuivre dans la conversation</strong> transfère l’échange dans votre propre conversation avec l’Agent Designer, avec le brouillon. Là, il peut aussi configurer plusieurs agents qui travaillent ensemble et vous montrer le plan avant tout enregistrement.",
+    "figureAlt": "Nouvel agent dans l’onglet Créer : la conversation avec l’Agent Designer d’un côté et l’agent en brouillon de l’autre",
+    "figureCaption": "Nouvel agent → Créer. Le brouillon se remplit au fur et à mesure que vous décrivez l’agent.",
+    "phoneAlt": "Nouvel agent sur un téléphone, avec la conversation de l’Agent Designer"
+  },
+  "advanced": {
+    "title": "Régler chaque option vous-même",
+    "steps": [
+      "Ouvrez <strong>Nouvel agent</strong> et choisissez l’onglet <strong>Avancé</strong>.",
+      "Sous <strong>Identité</strong>, donnez-lui un <strong>Nom</strong> et une <strong>Courte description</strong>, affichée à côté de son nom.",
+      "Sous <strong>Ce qu’il fait</strong>, rédigez ses <strong>Instructions</strong> : à quoi il sert et comment il doit procéder.",
+      "Sous <strong>Modèle</strong>, choisissez son niveau de capacité.",
+      "Sous <strong>Accès</strong>, activez <strong>Partagé avec l’équipe</strong> pour un agent que votre équipe peut utiliser dans les canaux, ou laissez-le désactivé pour que vous seul puissiez l’utiliser.",
+      "Sous <strong>Outils et applications</strong>, désactivez ce qu’il ne doit pas utiliser, puis appuyez sur <strong>Créer l’agent</strong>. Votre conversation avec le nouvel agent s’ouvre."
+    ],
+    "note": "Les outils intégrés sont activés, sauf si vous les désactivez ; les applications connectées et les outils protégés sont désactivés par défaut."
+  },
+  "hire": {
+    "advertising": "Dans la boutique d’agents, recrutez l’agent publicitaire et ouvrez sa conversation. Demandez à quels clients votre équipe a accès avec votre connexion UnlikeOtherAI. Choisissez un client avant de poser une question sur une campagne. Vérifiez le compte, le montant et les dates avant d’approuver une modification. Si le résultat est incertain, faites vérifier la campagne avant de réessayer. Avant le déploiement, vérifiez le contenu et le ciblage effectif. Sur Amazon, vérifiez aussi le produit et l’enchère. Sur Amazon et Microsoft, le montant réservé pour la période est une réserve locale. Les dépenses quotidiennes peuvent dépasser la moyenne et le fournisseur ne garantit aucun plafond global. Pour déposer une image ou une vidéo, ouvrez les ressources du client depuis la demande approuvée. Demandez les alertes de votre équipe et les décisions consignées dans son journal d’audit. La demande d’approbation contient un lien vers les règles budgétaires officielles de la plateforme. Si la campagne change pendant votre vérification, demandez à l’agent de vous montrer la version actuelle et de faire une nouvelle proposition. Demandez à l’agent de rechercher un pays ou une langue pour le brouillon, de modifier les détails ou l’image de couverture de la campagne, ou de mettre à jour les textes pour une langue et une plateforme.",
+    "title": "Embaucher un agent fourni par Nessie",
+    "intro": "Nessie propose des agents conçus pour un seul travail. Le premier est le <strong>Directeur commercial</strong> : il trouve du travail pour l’entreprise et aide à le remporter, selon la méthode de vente de Nessie. L’embaucher l’ajoute à votre équipe comme un agent partagé dont vous êtes responsable. Vous modifiez ses instructions, son modèle et ses outils comme ceux de n’importe quel agent que vous avez créé.",
+    "steps": [
+      "Utilisez le sélecteur d’équipe pour choisir l’équipe pour laquelle l’agent travaillera.",
+      "Ouvrez <strong>Admin</strong> → <strong>Boutique d’agents</strong>. Une recherche de « sales » dans la boutique affiche aussi la fiche.",
+      "Sur la fiche du <strong>Directeur commercial</strong>, appuyez sur <strong>Embaucher</strong>. La page de l’agent s’ouvre, avec une liste <strong>Pour commencer</strong> dans son onglet <strong>À propos</strong>.",
+      "Parcourez la liste. Chaque ligne ouvre l’endroit où cette étape se règle."
+    ],
+    "doorway": "Vous pouvez aussi commencer depuis un canal Clients. Quand personne sur un canal ne rédige ni ne répond, son sélecteur d’agent propose <strong>Ou embauchez le directeur commercial proposé par Nessie</strong>, tout comme l’étape <strong>Qui répond</strong> d’un chat de site web. Après l’embauche, vous revenez au canal avec le Directeur commercial sélectionné. Choisissez son rôle et appuyez sur <strong>Ajouter l’agent</strong>.",
+    "rowsIntro": "Ce que signifie chaque ligne de <strong>Pour commencer</strong> :",
+    "rows": [
+      "<strong>Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail</strong> — votre équipe confie son travail au Directeur commercial dans la conversation d’un projet. Un propriétaire ou un administrateur de l’organisation l’y ajoute.",
+      "<strong>Donnez-lui un rôle sur un canal Clients</strong> — avec un rôle sur un canal, il lit ce canal ; avec un rôle qui rédige ou répond, il répond aux clients à cet endroit. Un responsable du canal donne le rôle. Quand la ligne indique que le rôle doit être renouvelé, ouvrez le canal et renouvelez-le.",
+      "<strong>Autorisez-le à faire des recherches</strong> — lui permet de faire des recherches sur des entreprises et des marchés. Un propriétaire ou un administrateur de l’organisation l’autorise sur la page du service de recherche. Quand la recherche n’est pas activée pour l’équipe, la ligne indique de l’activer d’abord.",
+      "<strong>Connectez les fiches clients de votre équipe</strong> — l’équipe choisit où ses fiches clients sont conservées. Affichée tant que ce choix n’est pas fait.",
+      "<strong>Autorisez cet agent à lire les fiches clients</strong> — active l’outil qui lit les fiches clients. Un propriétaire ou un administrateur de l’organisation le fait ; la ligne ouvre l’interrupteur dans l’onglet Accès de l’agent."
+    ],
+    "rowsAfter": "Une ligne que vous ne pouvez pas traiter vous-même indique qui le peut, et n’a pas de lien. Quand toutes les lignes sont faites, la liste est remplacée par une seule ligne : <strong>Prêt.</strong> <strong>Ouvrez la conversation de son projet pour lui confier du travail.</strong>",
+    "notes": [
+      "Tant que Nessie n’a pas publié la méthode de vente dont le Directeur commercial s’inspire, sa fiche indique <strong>Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente.</strong> Il ne peut pas être embauché d’ici là.",
+      "Une équipe a un seul Directeur commercial. Une fois embauché, la fiche indique <strong>Dans cette équipe</strong> et l’ouvre. Si un autre agent de l’équipe porte déjà son nom, renommez cet agent et embauchez à nouveau.",
+      "Le recrutement n’accorde rien au-delà de ce que sa carte indique. La recherche, les fiches clients et le reste de <strong>Pour commencer</strong> sont accordés par les personnes qui les accordent toujours.",
+      "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau.",
+      "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent.",
+      "Un agent peut arriver avec des notes de démarrage. Dans ce cas, votre conversation avec lui s’ouvre dès que vous l’embauchez, et il les parcourt avec vous : quoi connecter et quelles planifications mettre en place. Il ne configure une planification qu’après votre accord. Les deux notes restent dans ses documents sous les noms <strong>INSTALL.md</strong> et <strong>IMPORT.md</strong>."
+    ],
+    "access": {
+      "title": "Ce que demande un agent recruté",
+      "intro": "Certains agents fournis par Nessie ont besoin d’accès au-delà de leurs propres outils : tenir des tickets sur les tableaux de leur projet, lire les agendas comme chacun les partage, modifier des entrées d’agenda pour la personne qui le demande, utiliser un navigateur ou lire les e-mails de la personne qui le demande. Leur carte l’indique sous <strong>En le recrutant, vous lui permettez aussi de :</strong> avant que vous cliquiez sur <strong>Embaucher</strong>.",
+      "items": [
+        "<strong>Embaucher</strong> accorde tout ce que vous pouvez accorder dans la liste. Toute personne qui peut modifier l’agent peut accorder les tickets sur les tableaux de son projet ; le reste demande un propriétaire ou un administrateur de l’organisation.",
+        "Ce que vous ne pouvez pas accorder est marqué <strong>(accordé par un propriétaire ou un administrateur de l’équipe)</strong>. L’agent arrive sans, et un propriétaire ou un administrateur peut l’activer plus tard dans <strong>Pour commencer</strong>, sur l’onglet <strong>À propos</strong> de l’agent.",
+        "Chacun a son propre interrupteur dans <strong>Pour commencer</strong>, pour toute personne autorisée à l’accorder ou à le retirer."
+      ],
+      "note": "Le Directeur commercial ne demande rien de tout cela."
+    }
+  },
+  "store": {
+    "title": "Trouver et partager des copies dans l’Agent Store",
+    "intro": "L’Agent Store vous permet d’ajouter une copie d’un agent qu’une personne a publié ou de préparer l’un de vos propres agents pour que d’autres l’ajoutent. La copie a ses propres paramètres et accès dans l’équipe qui l’ajoute.",
+    "install": {
+      "title": "Ajouter un agent qu’une personne a publié",
+      "figureAlt": "Une annonce de l’Agent Store avec l’onglet Checks ouvert et le bouton Ajouter à mon équipe visible.",
+      "figureCaption": "Ouvrez Vérifications pour voir quand la liste a été vérifiée et si le personnel de Nessie l’a examinée.",
+      "steps": [
+        "Passez à l’équipe qui a besoin de l’agent. Ouvrez <strong>Administration</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Parcourir</strong>. Recherchez par nom ou resserrez les résultats avec <strong>Pour qui</strong> et <strong>Catégorie</strong>.",
+        "Ouvrez la liste et lisez <strong>Ce qu’il contient</strong> pour les instructions exactes. Examinez <strong>Vérifications</strong> pour voir ce qui a été vérifié et si le personnel de Nessie l’a examinée.",
+        "Choisissez <strong>Ajouter à mon équipe</strong>. Définissez le nom, le modèle et <strong>Qui peut l’utiliser</strong>. Choisissez quel matériel optionnel inclure et quels outils ou applications connectées il peut utiliser. Les instructions sont toujours incluses. Vous choisissez si la copie est privée ou partagée à cette étape.",
+        "Appuyez sur <strong>Ajouter l’agent</strong>. Ouvrez son onglet <strong>À propos</strong> et examinez <strong>Depuis l’Agent Store</strong> pour les connexions ou les autorisations qu’il nécessite encore. Si certaines des mémoires que vous avez sélectionnées n’ont pas chargé, utilisez <strong>Charger le reste</strong>."
+      ],
+      "after": "Les identifiants, l’historique et les autorisations de l’éditeur restent avec l’original. Les éventuels calendriers inclus arrivent désactivés. Si <strong>Voir ce qui a changé</strong> apparaît, une version plus récente est listée. Votre copie conserve sa version actuelle."
+    },
+    "publish": {
+      "title": "Publier une copie de votre agent",
+      "steps": [
+        "Ouvrez un agent que vous gérez et choisissez <strong>Publier dans l’Agent Store</strong>, ou ouvrez <strong>Agent Store</strong> et choisissez <strong>Publier votre agent</strong>.",
+        "Remplissez la liste. Sous <strong>Qui peut l’ajouter</strong>, choisissez <strong>Votre équipe</strong> ou <strong>Votre organisation</strong>. Un propriétaire ou administrateur d’organisation peut aussi choisir <strong>Public</strong> pour les membres connectés dans cette Nessie. Les listes publiques nécessitent une revue par le personnel de Nessie.",
+        "Sous <strong>Ce qui voyage</strong>, choisissez le matériel que vous voulez partager, puis choisissez <strong>Préparer la publication</strong>. Les deux documents d’instructions sont inclus. Choisissez uniquement les documents et le matériel appris que votre public peut lire.",
+        "Lisez le texte préparé. Éditez ou excluez tout ce que les vérifications vous obligent à corriger. Là où vous êtes invité à décider, examinez le passage avant de l’approuver. Publiez lorsque les vérifications sont terminées, ou envoyez une version publique pour revue."
+      ],
+      "after": "Retournez à <strong>Agent Store</strong> → <strong>Vos</strong> pour poursuivre un brouillon ou vérifier une soumission. Sur un agent listé, ouvrez <strong>Gérer</strong> pour publier une nouvelle version ou choisissez <strong>Retirer de l’Agent Store</strong>. Le retrait arrête les nouvelles installations. Les copies déjà ajoutées continuent de fonctionner. Les agents intégrés, les assistants temporaires, les agents de produits externes et les agents qui utilisent un modèle sur votre propre ordinateur ne peuvent pas être publiés."
+    }
+  },
+  "page": {
+    "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou dessiner un nouveau portrait dans le style de portrait de votre équipe, ou dans un autre style pour ce seul portrait. Prévisualisez-le avant de l’enregistrer. Un nouveau dessin est facturé à l’équipe.",
+    "title": "La page de l’agent",
+    "intro": "Tout ce qui concerne un agent se trouve sur sa page, dans six onglets. La personne qui gère l’agent le modifie sur place, et chaque modification est enregistrée au moment où elle est faite ; toute autre personne voit les mêmes onglets en lecture seule.",
+    "items": [
+      "<strong>À propos</strong> — tout ce qui demande votre attention, son nom et sa courte description, ses instructions, son modèle et l’endroit où il travaille. Un agent embauché depuis <strong>Proposés par Nessie</strong> affiche aussi <strong>Pour commencer</strong> ici.",
+      "<strong>Compétences</strong> — les compétences qui guident son travail.",
+      "<strong>Tâches à faire</strong> — des listes de contrôle réutilisables qu’il parcourt, lorsque les tâches à faire sont activées.",
+      "<strong>Sous-agents</strong> — les agents à qui il peut confier du travail.",
+      "<strong>Déclencheurs</strong> — tout ce qui le réveille : planifications, événements, webhooks et démarrages manuels. Voir <automations>déclencheurs et automatisations</automations>.",
+      "<strong>Avancé</strong> — ce que vous ouvrez rarement : ses <strong>Documents</strong>, ses <strong>Souvenirs</strong>, son <strong>Accès</strong> (ce qu’il peut utiliser et qui peut l’utiliser) et son <strong>Activité</strong> (conversations et exécutions en échec), puis l’interrupteur des tâches à faire et la suppression."
+    ],
+    "header": "En haut de la page, <strong>Ouvrir la conversation</strong> est disponible pour les agents avec lesquels vous pouvez parler directement. Si vous pouvez voir un agent partagé mais ne pouvez pas le modifier, utilisez <strong>Créer une copie que vous possédez</strong> pour créer votre propre copie. Sous le nom, sur chaque onglet, vous pouvez voir ce que l’agent fait et qui le gère. <strong>Arrêter</strong> apparaît pendant qu’il travaille.",
+    "figureAlt": "La page d’un agent sur l’onglet À propos, avec la rangée d’onglets de À propos à Avancé",
+    "figureCaption": "La page d’un agent. Chaque onglet correspond à une partie de sa configuration.",
+    "assistantTitle": "Obtenir de l’aide pour modifier un agent",
+    "assistant": "Sur un agent que vous gérez, ouvrez <strong>Assistant</strong>, à l’extrême droite de la barre de titre, ou depuis <strong>Autres actions de la page</strong> sur un petit écran. Sélectionnez <strong>Assistant de conception</strong>. Demandez-lui de modifier les instructions, le nom, le rôle, le modèle ou les outils de l’agent. Vous pouvez passer à <strong>Aide</strong> pour des indications écrites, ou à <strong>Assistant</strong> pour une aide générale sur la page. Sur cet appareil, le panneau conserve son état ouvert ou fermé et votre choix Aide ou Assistant sur toutes les pages. En quittant le concepteur, vous retrouvez l’Assistant général. Votre conversation et votre message inachevé sont conservés. L’Assistant de conception est disponible une fois les instructions chargées, sauf sur Compétences et Souvenirs."
+  },
+  "portraits": {
+    "title": "Choisissez l’apparence de vos agents",
+    "intro": "Chaque agent reçoit un portrait mignon, dessiné dans le style choisi par votre équipe. Le personnage évoque le métier de l’agent ; les personnes ont des visages, des cheveux et des teints variés, et chaque agent garde sa propre couleur de fond.",
+    "steps": [
+      "Ouvrez <strong>Vos paramètres</strong>, choisissez <strong>Apparence</strong>, puis l’onglet <strong>Portraits des agents</strong>.",
+      "Choisissez un style. Il s’enregistre dès que vous l’appuyez et s’applique à chaque portrait dessiné à partir de là. Pour <strong>Entièrement personnalisé</strong>, décrivez le style avec vos propres mots.",
+      "Pour faire passer les agents existants dans le nouveau style, choisissez <strong>Redessiner</strong> sous <strong>Portraits existants</strong>."
+    ],
+    "styles": [
+      "<strong>Professionnels sympathiques</strong> — des collègues humains illustrés.",
+      "<strong>Professionnels photoréalistes</strong> — des collègues qui ressemblent à de vraies personnes.",
+      "<strong>Guides des bois</strong> — des animaux des bois en papier découpé.",
+      "<strong>Assistants rétro</strong> — des robots en sérigraphie.",
+      "<strong>Bureau enchanté</strong> — des objets de bureau qui prennent vie.",
+      "<strong>Petits Nessies</strong> — de petites créatures du lac.",
+      "<strong>Entièrement personnalisé</strong> — tout style que vous décrivez."
+    ],
+    "notes": [
+      "Les propriétaires et administrateurs choisissent le style de l’équipe et peuvent en fixer un pour toutes les équipes de l’organisation. Les autres voient le style utilisé et à qui s’adresser.",
+      "Les agents de la Boutique d’agents et le Directeur commercial ont déjà un portrait dessiné dans chaque style, sauf Entièrement personnalisé ; leur portrait ne coûte donc rien. Chaque autre dessin est facturé à votre équipe.",
+      "Un nouveau dessin conserve les images importées par les personnes et les portraits déjà dans ce style."
+    ]
+  },
+  "instructions": {
+    "title": "Dites-lui quoi faire",
+    "items": [
+      "Les <strong>Instructions</strong>, sur l’onglet <strong>À propos</strong>, sont le point de départ de chaque exécution. Indiquez à quoi sert l’agent, comment il doit travailler et quand il doit poser une question. Elles sont enregistrées comme le document <code>AGENTS.md</code> de l’agent. Les préférences apprises au fil des conversations restent en mémoire. Pour modifier les instructions permanentes de l’agent, éditez-les ici.",
+      "Les instructions peuvent être aussi longues que le travail l’exige : l’agent les lit toujours en entier. Quand elles sont longues, <strong>À propos</strong> le signale, car des instructions plus courtes laissent plus de place au travail lui-même.",
+      "<strong>Plus d’options</strong>, sous les instructions, contient <strong>Voix et manière</strong> : la façon dont l’agent s’adresse aux personnes (choisissez un style, par exemple <strong>Bref et direct</strong>, puis modifiez la formulation) et la voix qu’il utilise lors d’un appel. Son style de travail est conservé dans <code>personality.md</code>.",
+      "<strong>Avancé</strong> → <strong>Documents</strong> est l’espace de documents propre à l’agent. Placez-y des ressources de référence : il les lit lorsqu’il travaille. Un document peut être partagé de façon plus restreinte que l’agent.",
+      "Si <strong>À propos</strong> montre <strong>Restaurer les instructions requises</strong>, quelqu’un a archivé un fichier dont l’agent a besoin. La personne qui gère l’agent peut choisir <strong>Restaurer le fichier requis</strong> pour le restaurer avec son historique enregistré.",
+      "Gardez les secrets hors des instructions et des documents. Toute personne qui peut lire les documents de l’agent peut les lire."
+    ]
+  },
+  "skills": {
+    "title": "Donnez-lui des compétences",
+    "intro": "Une compétence est un ensemble d’instructions publié pour un type de travail, comme la méthode de vente de Nessie. L’onglet <strong>Compétences</strong> de l’agent liste les compétences qu’il peut utiliser, chacune avec deux interrupteurs.",
+    "items": [
+      "<strong>… peut l’utiliser</strong>, avec le nom de l’agent — l’agent sait que la compétence existe et l’ouvre quand une tâche en a besoin.",
+      "<strong>La lire au début de chaque tâche</strong> — l’agent reçoit la page principale de la compétence au début de chaque tâche. Une compétence peut avoir d’autres pages. L’agent en reçoit les noms et ne lit une page que si la tâche en a besoin."
+    ],
+    "note": "Une compétence lue au début de chaque tâche doit donc réunir sur sa page principale ce dont chaque tâche a besoin. Si une compétence réglée pour être lue au début de chaque tâche est retirée, l’agent ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau. Si les pages principales de ces compétences sont ensemble trop longues pour tenir à côté de la tâche, l’agent lit celles qui n’ont pas tenu avant de commencer le travail."
+  },
+  "access": {
+    "title": "Choisir ce qu’il peut utiliser",
+    "intro": "Ouvrez l’onglet <strong>Avancé</strong> de l’agent et choisissez <strong>Accès</strong>. Chaque interrupteur est enregistré au moment où vous l’actionnez, et l’interrupteur propre à une section active ou désactive toute la section.",
+    "items": [
+      "<strong>Qui peut l’utiliser</strong> — si l’agent est privé ou partagé avec l’équipe, et à qui il appartient.",
+      "<strong>Outils et applications</strong> — les outils propres à Nessie, comme la recherche web, les documents et les tickets, ainsi que les applications que votre équipe a connectées.",
+      "<strong>Sessions de programmation</strong> — des autorisations distinctes pour lire et contrôler les sessions. Activer une autorisation ne rend pas disponible une opération non prise en charge.",
+      "<strong>Navigateur dans le cloud</strong> — permet à l’agent d’utiliser des sites web dans le navigateur de l’équipe. Un propriétaire ou administrateur de l’organisation l’active. Voir <browsers>agents avec navigateurs</browsers>.",
+      "<strong>E-mail</strong> — donne à l’agent sa propre adresse e-mail.",
+      "<strong>Ordinateurs, applications et recherche</strong> renvoie vers l’endroit où vous accordez l’accès. Utilisez l’onglet <strong>Agents</strong> d’un ordinateur, l’onglet <strong>Agents avec accès</strong> d’une application, ou la page du service de recherche. Pour permettre à l’agent d’utiliser un compte que vous avez connecté, suivez le lien vers <strong>Comptes connectés</strong> et gérez l’accès sur le compte lui-même.",
+      "<strong>Canaux Clients</strong> — chaque canal Clients sur lequel l’agent se trouve dans cette équipe : son type, le rôle de l’agent, si l’agent a des instructions pour ce canal et, pour un chat de site web, les dossiers à partir desquels il répond et les réponses automatiques du jour. Chaque ligne ouvre la page du canal, où le rôle et les instructions se modifient. La section indique aussi : « Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients. »"
+    ],
+    "check": "Si vous avez un accès administrateur UnlikeOtherAI, <strong>Outils et applications</strong> offre <strong>Vérifier l’accès</strong> pour voir ce que l’agent peut atteindre et pourquoi.",
+    "protected": "Le navigateur dans le cloud, les projets et les autres outils protégés sont accordés par un propriétaire ou administrateur de l’organisation.",
+    "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé, avec des interrupteurs pour ses outils et ses applications connectées",
+    "figureCaption": "Accès : chaque interrupteur est enregistré au moment où vous l’actionnez."
+  },
+  "email": {
+    "title": "Son adresse e-mail",
+    "steps": [
+      "Chaque agent a sa propre adresse. Ouvrez l’onglet <strong>Avancé</strong> de l’agent, choisissez <strong>Accès</strong>, puis rendez-vous dans <strong>E-mail</strong> pour la voir, ainsi que le nom sous lequel il envoie ses messages : le nom de l’agent et celui de votre équipe.",
+      "Activez <strong>Recevoir des e-mails</strong>. Les membres de votre équipe peuvent alors lui écrire. Jev vérifie d’abord chaque message et place en <strong>Quarantaine</strong> tout ce qui tente de prendre le contrôle de l’agent.",
+      "Sous <strong>Quand un e-mail arrive</strong>, décrivez ce qu’il doit faire des messages reçus, par exemple ouvrir un ticket pour chaque alerte Sentry, puis appuyez sur <strong>Enregistrer les instructions</strong>. Sans instructions, il garde les messages dans sa boîte de réception sans rien en faire.",
+      "Pour laisser quelqu’un hors de l’équipe lui écrire, ajoutez-le dans <strong>Expéditeurs autorisés</strong> : une adresse, ou @ suivi d’un domaine pour tout le monde sur ce domaine. Les personnes à qui il écrit après que vous avez appuyé sur <strong>Envoyer</strong> y sont ajoutées pour vous. Les messages venant de <strong>Expéditeurs bloqués</strong> vont directement dans <strong>Spam</strong>.",
+      "Activez <strong>Peut rédiger des e-mails que vous envoyez</strong> s’il doit rédiger des messages. Vous appuyez sur <strong>Envoyer</strong> pour chacun d’eux.",
+      "Activez <strong>M’envoyer ses e-mails</strong> pour recevoir les e-mails qu’il envoie aux personnes qui les demandent, comme un rapport hebdomadaire. Chacun l’active et le désactive uniquement pour soi. Un propriétaire ou administrateur de l’équipe doit d’abord autoriser l’agent à les envoyer, et un e-mail qui mentionne quelque chose qu’un de ses lecteurs ne peut pas voir attend que le propriétaire de l’agent appuie sur <strong>Envoyer</strong>.",
+      "Utilisez <strong>Ouvrir la boîte de réception</strong> pour lire ses messages et les fils complets. Vous ne pouvez pas y écrire ; demandez plutôt à l’agent. Les messages placés dans <strong>Spam</strong> ou <strong>Quarantaine</strong> sont supprimés au bout de sept jours. <strong>Restaurer dans la boîte de réception</strong> ou <strong>Libérer vers la boîte de réception</strong> remet un message en place, et <strong>Bloquer l’expéditeur</strong> bloque quelqu’un définitivement."
+    ],
+    "note": "L’e-mail dépend de la configuration de votre Nessie. Lorsqu’elle n’est pas disponible, Accès indique <strong>L’e-mail n’est pas encore disponible ici.</strong>"
+  },
+  "phone": {
+    "title": "Sa voix au téléphone",
+    "text": "<strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix avec lesquels l’agent parle lors d’un appel téléphonique. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>. Lors d’un appel avec un invité, l’agent accueille son interlocuteur sans utiliser ses instructions privées."
+  },
+  "model": {
+    "title": "Choisir son modèle",
+    "steps": [
+      "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
+      "Sous <strong>Quel niveau de capacité doit-il avoir ?</strong>, choisissez un niveau, de <strong>Faible</strong> à <strong>Ultra</strong>. Chacun indique le modèle sur lequel il fonctionne et à peu près combien de réponses ou de tâches plus longues un certain nombre de crédits permet d’obtenir ; un niveau plus élevé coûte plus cher pour le même travail. Un niveau que vous ne pouvez pas choisir est grisé et indique pourquoi ; voir <levelAccess>Qui peut choisir un niveau</levelAccess>.",
+      "Sous <strong>Réflexion</strong>, gardez <strong>Standard</strong>, ou choisissez <strong>Rapide</strong> pour des réponses plus rapides ou <strong>Approfondie</strong> pour des réponses plus soignées ; voir <thinking>Réflexion</thinking>.",
+      "Ouvrez <strong>Plus d’options</strong> pour faire fonctionner l’agent sur l’un de vos propres modèles à la place, pour régler <strong>Effort</strong> (l’intensité de la réflexion du modèle) sur votre propre modèle, et pour le <strong>Contexte de travail</strong>, qui peut permettre à l’agent de décider de ce qu’il garde en mémoire lors de longues tâches."
+    ],
+    "notes": [
+      "Vous choisissez un niveau, jamais un modèle par son nom. Les personnes qui exploitent Nessie choisissent le modèle derrière chaque niveau et son intensité de réflexion. Lorsqu’elles le changent, votre agent utilise le nouveau modèle à partir de sa prochaine exécution.",
+      "Claude peut encore réfléchir au niveau d’effort de raisonnement le plus bas.",
+      "Le modèle derrière un niveau dépend aussi de l’endroit où fonctionnent les modèles de votre équipe ; voir <residency>Où fonctionnent les modèles</residency>. Lorsque votre équipe fonctionne dans une seule région, la ligne sous le niveau l’indique, par exemple « Traité dans l’Union européenne ».",
+      "Pour faire fonctionner un agent avec une offre d’IA que vous payez déjà, reliez-la dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle installé sur votre propre ordinateur ; voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
+      "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique et nomme cet endroit. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de choisir un autre endroit.",
+      "Pour le faire fonctionner avec un modèle que vous hébergez, avec Ollama ou un autre serveur de modèles sur votre propre ordinateur ou votre réseau local, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>. Les modèles locaux ne basculent jamais vers un fournisseur cloud."
+    ],
+    "thinking": {
+      "title": "Réflexion",
+      "intro": "La réflexion fixe la durée pendant laquelle le modèle de l’agent réfléchit avant chaque étape. Chaque niveau est configuré pour réfléchir une certaine quantité, et la réflexion rend l’agent plus rapide ou plus soigneux que cela. Elle apparaît sous le champ de modèle lorsque l’agent est sur un niveau.",
+      "words": [
+        "<strong>Rapide</strong> — réfléchit moins avant chaque étape. Les réponses arrivent plus tôt.",
+        "<strong>Standard</strong> — la quantité de réflexion prévue pour le niveau. Chaque agent commence ici.",
+        "<strong>Approfondie</strong> — réfléchit plus longtemps avant chaque étape. Les réponses sont plus lentes, et une exécution consomme en général 10–30 % de crédits en plus. Lorsque l’option Approfondie fonctionne au réglage le plus élevé du modèle, le champ précise qu’une longue tâche peut prendre 30 minutes ou plus."
+      ],
+      "notes": [
+        "Un choix que le niveau n’offre pas est grisé, et la ligne sous celui-ci l’indique.",
+        "Les personnes qui exploitent Nessie décident de ce que signifient Standard et Approfondie sur chaque niveau. Votre choix garde son sens lorsque vous changez l’agent de niveau.",
+        "Si un niveau cesse d’offrir le choix de l’agent, l’agent utilise Standard, et son champ de modèle l’indique.",
+        "Rapide ou Approfondie s’affiche à côté du niveau dans l’onglet <strong>À propos</strong> de l’agent et dans le panneau des agents d’un canal, par exemple <strong>Élevé · Réflexion approfondie</strong>. Standard n’ajoute rien.",
+        "Sur l’un de vos propres modèles, il n’y a pas de commande de Réflexion : <strong>Plus d’options</strong> conserve <strong>Effort</strong>, sur l’échelle du fournisseur."
+      ]
+    },
+    "residency": {
+      "title": "Où fonctionnent les modèles",
+      "intro": "Les propriétaires et administrateurs choisissent où les demandes adressées aux modèles de l’organisation sont traitées. Chaque agent d’un niveau n’utilise alors que des modèles qui traitent les demandes à cet endroit. Il s’agit du traitement : cela ne change pas l’endroit où Nessie stocke vos données.",
+      "steps": [
+        "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong>.",
+        "Sous <strong>Où fonctionnent les modèles</strong>, choisissez <strong>Partout</strong>, <strong>États-Unis uniquement</strong> ou <strong>Union européenne uniquement</strong>. Chaque carte affiche son prix et les modèles sur lesquels fonctionnent ses niveaux.",
+        "Lisez la boîte de dialogue. Elle indique ce qui change : où les demandes sont traitées, le prix et tout niveau qui fonctionnerait sur un autre modèle à cet endroit. Confirmez avec le bouton qui nomme l’endroit, comme <strong>Utiliser l’Union européenne uniquement</strong>.",
+        "Pour que toutes les équipes fonctionnent à cet endroit avec les réglages de niveau de l’organisation, activez <strong>Imposer ces réglages à toutes les équipes</strong>. Désactivé, l’endroit n’est qu’une valeur par défaut, et chaque équipe peut choisir le sien.",
+        "Pour choisir pour une seule équipe lorsque l’option est désactivée, passez à cette équipe. Sous <strong>Où fonctionnent les modèles pour</strong> et le nom de l’équipe, choisissez <strong>Suivre l’organisation</strong> ou l’un des trois endroits, puis confirmez. Les propriétaires et administrateurs de l’équipe peuvent aussi le faire."
+      ],
+      "words": [
+        "<strong>Partout</strong> — chaque fournisseur traite une demande dans la région de son choix. <strong>Tarif standard</strong>. Une organisation qui n’a rien choisi utilise cette option.",
+        "<strong>États-Unis uniquement</strong> — chaque demande est traitée aux États-Unis. <strong>10 % de plus</strong>.",
+        "<strong>Union européenne uniquement</strong> — chaque demande est traitée dans l’Union européenne. <strong>10 % de plus</strong>.",
+        "<strong>Suivre l’organisation</strong> — l’équipe utilise l’endroit de l’organisation et change lorsque celle-ci le modifie.",
+        "<strong>Non disponible</strong> — aucun modèle n’est configuré pour cet endroit sur ce Nessie, il ne peut donc pas être choisi. Demandez aux personnes qui exploitent votre Nessie."
+      ],
+      "notes": [
+        "Une équipe qui fonctionne dans une seule région coûte 10 % de plus que Partout. Les fournisseurs de modèles facturent cela pour un traitement dans une seule région. Ce montant leur revient, pas à Nessie.",
+        "Lorsque l’option est désactivée, une équipe peut choisir n’importe quel endroit, y compris Partout lorsque l’organisation a choisi une région. Une équipe qui n’a pas choisi suit l’organisation.",
+        "Activer l’option déplace toutes les équipes vers l’endroit de l’organisation ; la boîte de dialogue indique combien d’équipes sont déplacées. La désactiver à nouveau rend à chaque équipe l’endroit qu’elle avait choisi auparavant.",
+        "Chaque agent change à sa prochaine exécution. Les exécutions en cours se terminent là où elles ont commencé. Les agents qui utilisent le modèle propre d’une personne ne sont pas concernés.",
+        "Un niveau peut fonctionner sur un modèle différent selon l’endroit, car un modèle n’est proposé que là où son fournisseur peut le traiter. <strong>Niveaux proposés aux personnes</strong>, sur la même page, montre sur quoi fonctionne chaque niveau pour l’équipe.",
+        "Partout n’inclut pas la Chine : Nessie ne propose aucun modèle de fournisseurs chinois.",
+        "Les autres personnes voient, dans <strong>Admin</strong> → <strong>Modèles d’IA</strong>, où fonctionnent les modèles de leur équipe, qui l’a décidé, son prix et à qui s’adresser. La page de l’équipe l’affiche aussi, sous <strong>Exceptions</strong>.",
+        "Ce choix couvre les modèles que votre organisation paie. Un modèle installé sur l’ordinateur d’une personne reste disponible pour elle ; <strong>IA sur les ordinateurs des personnes</strong> sur la même page autorise ou interdit cette configuration."
+      ]
+    },
+    "levelAccess": {
+      "title": "Qui peut choisir un niveau",
+      "intro": "Les propriétaires et administrateurs décident, niveau par niveau, qui peut choisir ce niveau pour un agent.",
+      "words": [
+        "<strong>Tout le monde</strong> — tout membre pouvant modifier le modèle de l’agent. Chaque niveau commence ici.",
+        "<strong>Administrateurs seulement</strong> — seuls les administrateurs : les propriétaires et administrateurs de l’organisation, et les propriétaires et administrateurs de l’équipe de l’agent.",
+        "<strong>Personne</strong> — le niveau n’est pas proposé dans le champ de modèle."
+      ],
+      "steps": [
+        "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong> et rendez-vous dans <strong>Niveaux proposés aux personnes</strong>.",
+        "À la fin de la ligne d’un niveau, choisissez <strong>Tout le monde</strong>, <strong>Administrateurs seulement</strong> ou <strong>Personne</strong>. La colonne <strong>Organisation</strong> couvre toutes les équipes ; la colonne sous le nom de l’équipe ne couvre que cette équipe. Les propriétaires et administrateurs de l’équipe peuvent modifier la colonne de l’équipe.",
+        "Si des agents se trouvent sur un niveau que vous avez réglé sur <strong>Personne</strong>, une boîte de dialogue indique combien ils sont et sur quel niveau ils fonctionneront. Confirmez avec <strong>Arrêter de proposer</strong> et le nom du niveau."
+      ],
+      "notes": [
+        "Une équipe peut rendre un niveau plus strict que l’organisation, jamais plus souple. Sa liste commence par <strong>Identique à l’organisation</strong>.",
+        "Lorsque <strong>Imposer ces réglages à toutes les équipes</strong> est activé, toutes les équipes utilisent les réglages de l’organisation, et chaque niveau n’a qu’un seul choix.",
+        "Un agent déjà sur un niveau qui passe à <strong>Administrateurs seulement</strong> le conserve. Une personne qui n’est pas administratrice peut le garder ou déplacer l’agent vers un autre niveau, mais ne peut pas y déplacer un agent.",
+        "Un agent placé sur un niveau qui passe à <strong>Personne</strong> fonctionne, à partir de sa prochaine exécution, sur le niveau immédiatement inférieur encore proposé, ou sur le plus bas des niveaux supérieurs. Il garde ce niveau comme choix enregistré et y revient si le niveau est de nouveau proposé.",
+        "Au moins un niveau doit rester disponible.",
+        "Cela décide qui peut choisir un niveau pour un agent. Cela ne décide pas qui peut parler à un agent.",
+        "Les autres personnes voient sur la même page quels niveaux seuls les administrateurs peuvent choisir et lesquels ne sont pas proposés."
+      ]
+    },
+    "computer": {
+      "title": "Le faire fonctionner avec Codex ou Claude Code sur votre ordinateur",
+      "intro": "Si Codex ou Claude Code est installé et connecté sur un ordinateur que vous avez associé à Nessie, votre agent peut répondre avec lui. Votre agent conserve ses instructions, ses outils et ses conversations dans Nessie ; le programme installé sur votre ordinateur rédige chaque réponse, avec votre propre offre OpenAI ou Anthropic.",
+      "before": "Avant de commencer : installez Nessie Computer sur cet ordinateur et reliez-le à cette équipe (voir <computers>Nessie Computer</computers>), puis connectez-vous à Codex ou Claude Code sur cet ordinateur. Nessie Computer propose de lui-même chaque programme connecté à l’équipe ; son interrupteur dans l’onglet IA est activé, sauf si vous l’avez désactivé.",
+      "steps": [
+        "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
+        "Sous <strong>Vos ordinateurs</strong>, choisissez <strong>Codex sur</strong> ou <strong>Claude Code sur</strong>, suivi du nom de l’ordinateur.",
+        "Lisez la note sous le champ : elle indique que les questions et les réponses sont transmises à OpenAI ou à Anthropic selon votre offre. Enregistrez."
+      ],
+      "wordsIntro": "Lorsque le programme ne peut pas répondre, le champ de modèle de l’agent, l’ordinateur <strong>IA qui s’exécute sur cet ordinateur</strong> et la conversation indiquent pourquoi :",
+      "words": [
+        "<strong>Désactivé sur</strong> l’ordinateur : vous avez désactivé le programme dans l’onglet IA de Nessie Computer sur cet ordinateur. Réactivez-le.",
+        "<strong>Déconnecté</strong> : exécutez <code>codex</code> ou <code>claude</code> sur cet ordinateur et connectez-vous.",
+        "<strong>Absent</strong> de l’ordinateur : le programme ou le compte que vous avez ajouté a disparu. Installez-le et connectez-vous.",
+        "<strong>Hors ligne</strong> ou <strong>En pause</strong> : Nessie Computer ne fonctionne pas sur cet ordinateur, ou vous l’avez mis en pause."
+      ],
+      "notes": [
+        "Les questions et les réponses ne restent pas sur votre ordinateur : elles sont transmises à OpenAI (Codex) ou à Anthropic (Claude Code) selon votre propre offre. Nessie ne facture aucun frais d’inférence et n’utilise aucun crédit d’équipe pour cela.",
+        "Seul le propriétaire de l’ordinateur peut le choisir, pour ses propres agents. Sur un agent d’équipe, les coéquipiers ne peuvent parler à l’agent sur votre ordinateur que tant que vous partagez cet ordinateur avec toute l’équipe.",
+        "Le programme n’exécute jamais lui-même les outils. Il les propose, et Nessie les exécute avec les droits propres à l’agent, comme pour tout autre modèle.",
+        "Aucune fenêtre de contexte ne vous est demandée : le programme la gère lui-même."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Qui peut l’utiliser et qui peut le modifier",
+    "items": [
+      "<strong>Privé</strong> — vous seul pouvez voir l’agent et lui écrire, et il ne travaille que dans votre conversation privée avec lui.",
+      "<strong>Partagé</strong> — l’agent peut travailler dans les canaux partagés. Les personnes qui voient ces canaux peuvent le trouver ; celles qui peuvent y publier peuvent l’interpeller. Ajoutez-le à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal.",
+      "Le choix entre agent privé et agent partagé se fait à la création et ne peut plus être modifié ensuite."
+    ],
+    "ownershipIntro": "Ouvrez <strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut le modifier</strong> pour voir qui gère l’agent :",
+    "ownership": [
+      "<strong>Vous en êtes propriétaire</strong> signifie que vous pouvez modifier l’agent. Les propriétaires et administrateurs d’organisation peuvent aussi modifier un agent partagé que vous possédez.",
+      "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il apparaît comme <strong>Propriété de l’équipe</strong>.",
+      "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
+    ],
+    "store": "Pour donner une copie à d’autres, <store>publiez-le dans l’Agent Store</store>. Pour garder un agent comme fichier, ouvrez <strong>Avancé</strong> et choisissez <strong>Télécharger en package</strong>. Le package peut inclure ses sous-agents, instructions, paramètres, documents, listes de contrôle, compétences et images. Les conversations, mémoires, dossiers clients, connexions et clés restent hors du package.",
+    "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
+    "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
+  },
+  "supervision": {
+    "title": "Choisissez les agents qu’un membre supervisé peut utiliser",
+    "items": [
+      "Les administrateurs d’équipe peuvent ouvrir <strong>Administration</strong> → <strong>Personnes</strong> → <strong>Membres</strong> dans l’équipe du membre et sélectionner la personne. Sous <strong>Agents qu’ils peuvent utiliser</strong>, cochez les agents avec lesquels ils peuvent parler. Laissez chaque case vide pour autoriser tous les agents qu’ils peuvent autrement utiliser. Leur Assistant personnel reste disponible. Voir <memberRules>les consignes, les heures et les agents autorisés</memberRules>.",
+      "Lorsqu’une conversation relève de la supervision, le membre voit <strong>Les admins de cette équipe peuvent lire cette conversation.</strong> Les admins ont un accès en lecture seule via <strong>Lire les conversations</strong> sur la page du membre. Les conversations de l’Assistant personnel du membre restent privées. Voir <supervision>comment la supervision fonctionne</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Ce qu’il retient",
+    "intro": "Les agents apprennent en travaillant : la façon dont vous souhaitez être appelé, les étapes d’un travail réussi, des faits sur votre activité. <strong>Avancé</strong> → <strong>Souvenirs</strong> montre ce qu’un agent a appris.",
+    "items": [
+      "<strong>Les vôtres</strong> regroupe la façon dont vous souhaitez être traité et ce que l’agent a appris avec vous. <strong>Partagés avec l’équipe</strong> regroupe ce qu’il conserve pour tout le monde.",
+      "Ce que vous mentionnez en passant à votre sujet, par exemple un régime alimentaire, les heures où vous êtes absent ou un plafond de dépenses, est retenu à part de la tâche sur laquelle portait votre demande. L’agent en tient ensuite compte lorsque vous demandez autre chose, et seulement lorsque c’est vous qui demandez.",
+      "Sélectionnez une mémoire pour voir où elle a été apprise. Pour une mémoire apprise, <strong>Corriger</strong> enregistre généralement un brouillon pendant que la version actuelle reste en usage. Une correction à une procédure locale non vérifiée nécessite une nouvelle vérification. Pour une mémoire que vous avez explicitement demandé à l’agent de conserver, <strong>Mettre à jour la mémoire</strong> remplace la version enregistrée.",
+      "Désactivez <strong>Conserver les mémoires pour cet agent</strong> pour l’empêcher d’apprendre des procédures réutilisables et d’utiliser le service de mémoire. Vous pouvez toujours lire ou oublier les mémoires existantes. <strong>Mémoires enregistrées</strong> que vous avez demandé à conserver restent disponibles lorsque la mémoire apprise est désactivée ou déconnectée.",
+      "Lorsque vous dites à un agent qu’un élément appris a changé, par exemple une nouvelle procédure ou une nouvelle valeur, il conserve la nouvelle version et cesse d’utiliser l’ancienne. Pour voir comment une chose se présentait auparavant, demandez-le à l’agent ; il peut énumérer les versions précédentes avec les dates de modification."
+    ],
+    "note": "Vous ne voyez que les mémoires apprises dans les endroits que vous pouvez ouvrir. Utilisez Oublier pour supprimer chaque version pour toutes les personnes pour lesquelles elle a été conservée. Les messages déjà envoyés dans les conversations y restent.",
+    "figureAlt": "Les souvenirs d’un agent, ouverts depuis Avancé : l’interrupteur Conserver les souvenirs de cet agent et les listes Les vôtres et Partagés avec l’équipe",
+    "figureCaption": "Souvenirs : lisez, corrigez ou faites oublier ce que l’agent a appris."
+  },
+  "specialists": {
+    "title": "Donnez-lui des sous-agents",
+    "intro": "Un agent peut confier des parties d’une tâche à d’autres agents, appelés ses sous-agents : un chercheur, un relecteur, un rédacteur. Chaque sous-agent est un agent ordinaire, avec son propre niveau de modèle, ses instructions et son accès.",
+    "steps": [
+      "Ouvrez l’onglet <strong>Sous-agents</strong> de l’agent.",
+      "Pour un agent prêt à l’emploi, appuyez sur <strong>Ajouter Researcher</strong>. Nessie le crée et le connecte. Researcher recherche des informations sur le web et rend compte à l’agent, au niveau le moins coûteux que vous pouvez choisir.",
+      "Pour utiliser un agent que vous avez déjà, appuyez sur <strong>Ajouter un sous-agent</strong>, ou sur <strong>Utiliser un agent que vous avez déjà</strong> la première fois. Choisissez-le sous <strong>Agent</strong>, indiquez sous <strong>Ce qu’il fait pour cet agent</strong> quand lui confier du travail et ce qu’il doit renvoyer, puis appuyez sur <strong>Ajouter cet agent</strong>.",
+      "Plus tard, appuyez sur <strong>Modifier</strong> pour changer ce que fait un sous-agent ou désactiver <strong>Cet agent peut lui confier du travail</strong>, ou sur <strong>Retirer</strong> pour cesser de lui confier du travail. Retirer un sous-agent ne supprime pas l’agent lui-même."
+    ],
+    "notes": [
+      "Vous pouvez aussi simplement le demander. Dites à un agent d’utiliser un sous-agent ou un assistant moins coûteux pour une tâche, et il ajoute Researcher à sa propre équipe, ou crée un sous-agent pour une autre tâche que vous décrivez. Il ne le fait que pour une personne qui peut le modifier.",
+      "L’Agent Designer peut concevoir l’équipe entière avec vous dans sa conversation, et affiche le schéma avant de l’enregistrer.",
+      "Researcher commence par la recherche web et la lecture de pages. Pour qu’il puisse utiliser un navigateur ou la recherche approfondie, accordez-les-lui sur sa page <strong>Avancé</strong> → <strong>Accès</strong>.",
+      "Un agent ne prête jamais son propre accès. Chaque sous-agent travaille avec sa propre configuration et avec l’accès de la personne qui a fait la demande.",
+      "Le graphique montre qui confie du travail à qui. En dessous, les sous-agents propres à l’agent viennent en premier, chacun avec ce qu’il fait et son niveau.",
+      "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les assistants apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Assistants qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
+      "Quand une tâche est en cours, choisissez-la sous <strong>Afficher</strong> pour voir ses branches ; <strong>Arrêter la tâche</strong> l’arrête."
+    ],
+    "figureAlt": "Onglet Sous-agents d’un agent : un graphique avec l’agent en haut et, dessous, les sous-agents à qui il confie du travail",
+    "figureCaption": "Sous-agents : le graphique montre qui confie du travail à qui."
+  },
+  "delete": {
+    "title": "Supprimer un agent",
+    "text": "Ouvrez <strong>Admin</strong> → <strong>Agents</strong> dans l’équipe de l’agent. Vous pouvez supprimer vos propres agents ; les propriétaires et administrateurs de l’organisation peuvent aussi supprimer les agents partagés. Utilisez le bouton de suppression de la ligne, ou ouvrez l’agent → <strong>Avancé</strong> → <strong>Supprimer cet agent</strong>. La confirmation propose <strong>Télécharger le ZIP</strong> afin que vous puissiez d’abord conserver ses documents. Le ZIP comprend les fichiers importés, le texte des documents, les spreadsheets et les dossiers, jusqu’à 500 éléments et 60 Mio de contenu de fichiers. Un téléchargement en échec laisse l’agent et ses documents en place. Choisissez <strong>Supprimer l’agent</strong> pour retirer l’agent et ses dossiers de documents, supprimer ses déclencheurs et annuler les exécutions en cours. Les anciens messages et références restent sous <strong>Agent retiré</strong>."
+  },
+  "words": {
+    "title": "Le sens des termes",
+    "items": [
+      "<strong>Fourni par Nessie</strong> — sur un agent : un agent intégré. Vous pouvez consulter sa page, mais sa configuration ne change que lorsque Nessie est mis à jour. Dans la Boutique d’agents : l’étagère d’agents que votre équipe peut embaucher et qui deviennent ensuite ceux de votre équipe.",
+      "<strong>Privé</strong> / <strong>Partagé</strong> — qui peut voir et utiliser l’agent.",
+      "<strong>Possédé par vous</strong> / <strong>Propriété de l’équipe</strong> — qui peut le modifier.",
+      "<strong>Auxiliaire</strong> — un agent temporaire qu’un autre agent a lancé pour une partie de son travail.",
+      "<strong>Attention requise</strong> — dans l’onglet À propos : quelque chose empêche l’agent de fonctionner correctement, comme un modèle qui n’est plus proposé ou un déclencheur qui s’est arrêté. Un lien mène à la correction."
+    ]
+  },
+  "good": {
+    "title": "Bon à savoir",
+    "items": [
+      "Un agent appartient à une seule équipe. Les autres équipes de votre organisation ne voient jamais l’agent, ses conversations ni ses documents.",
+      "Personne d’autre ne voit vos agents privés, y compris les propriétaires et administrateurs de l’organisation.",
+      "Chaque e-mail rédigé par un agent attend qu’une personne appuie sur <strong>Envoyer</strong>.",
+      "Pour parler aux agents, orienter leur travail et répondre à leurs demandes, voir <conversations>travailler avec un agent</conversations>.",
+      "Une application connectée comme ChatGPT ou Claude peut modifier un agent pour vous une fois que vous autorisez <strong>Créer et modifier des agents</strong> ; voir <connectAgents>Modifier un agent depuis une application connectée</connectAgents>."
+    ]
+  }
+}

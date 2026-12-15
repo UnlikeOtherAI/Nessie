@@ -35,11 +35,16 @@ export const DesignerChatBodySchema = z.object({
   // `loadAgentToolCatalog` projection, the same one `agent_tool_catalog`
   // answers from.
   //
-  // The same catalogue the model combobox renders (`GET /api/agents/models`),
+  // The same catalogue the model combobox renders (`GET /api/v1/agents/models`),
   // in the same order. The designer cannot pick a model out of a catalogue it
   // cannot see, and the pair it names has to be one the form can resolve.
   availableModels: z.array(AgentModelOptionSchema).optional(),
   pageContext: DesignerPageContextSchema.optional(),
+  // Simple setup's "Suggest a setup": the screen the person is on, set by the
+  // client — never inferred from what the message says. With it, this turn's
+  // instructions ask for the whole draft at once, and `availableModels` are the
+  // levels, cheapest first. docs/plans/2026-10-05-agent-setup-modes.md
+  quickSetup: z.boolean().optional(),
 })
 
 /**

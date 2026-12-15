@@ -1,16 +1,16 @@
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/hooks'
 import { Input, Select } from '../../../shared/FormControls'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TokenInput } from '../../../shared/TokenInput'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 
 type TaskFieldControlProps = {
   definition: TaskFieldDefinitionRecord
   disabled?: boolean
   onChange: (value: unknown) => void
-  people: { id: string; displayName: string }[]
+  people: { id: string; displayName: string | null }[]
   value: unknown
 }
 
@@ -119,7 +119,7 @@ export const TaskFieldControl = ({
                   tabIndex={-1}
                   type="button"
                 >
-                  <FontAwesomeIcon icon={faXmark} />
+                  <Icon name="x" size="xs" />
                 </button>
               ) : null}
             </Pill>
@@ -139,7 +139,7 @@ export const TaskFieldControl = ({
           <option value="">{t('taskFields.unassigned')}</option>
           {people.map((person) => (
             <option key={person.id} value={person.id}>
-              {person.displayName}
+              {userDisplayLabel(person.displayName)}
             </option>
           ))}
         </Select>

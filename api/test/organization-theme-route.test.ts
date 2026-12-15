@@ -4,7 +4,7 @@ import test from 'node:test'
 import { evaluateOrganizationTheme, UpdateOrganizationRequestSchema } from '@nessie/schemas'
 
 /**
- * What `PATCH /api/organizations/current` accepts for a palette, and what it
+ * What `PATCH /api/v1/identity/organizations/current` accepts for a palette, and what it
  * refuses.
  *
  * The screen already disables Save on a blocking check, but a palette whose

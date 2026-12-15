@@ -97,6 +97,8 @@ const writeRecord = async (modelClient: ModelClient | null) => {
   const failures: unknown[] = []
   const result = await writeVoiceCallRecord(prisma, {
     actorContext,
+    authorizeWrite: async () => {},
+    agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 12_000,
     fileService: fakeFileService(),

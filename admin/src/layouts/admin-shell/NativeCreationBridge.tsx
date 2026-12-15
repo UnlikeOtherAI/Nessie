@@ -12,6 +12,7 @@ export type NativeCreationAction = 'project' | 'channel' | 'message' | 'agent' |
 type NativeCreationWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieCreateFromPhoneMenu?: (action: NativeCreationAction) => void
+  __nessieCreateChannelForProject?: (projectId: string) => void
 }
 
 /**
@@ -25,7 +26,7 @@ export const NATIVE_CREATION_OPTIONS_MESSAGE_TYPE = 'nessie:creation-options'
 
 type NativeCreationBridgeProps = {
   onCreateAgent: () => void
-  onCreateChannel: () => void
+  onCreateChannel: (target?: { projectId?: string }) => void
   onCreateMessage: () => void
   onCreateProject: () => void
   /** Absent when the person has no project to put a ticket in. */
@@ -69,8 +70,12 @@ export const NativeCreationBridge = ({
         onCreateTicket?.()
       }
     }
+    target.__nessieCreateChannelForProject = (projectId) => {
+      if (typeof projectId === 'string' && projectId) onCreateChannel({ projectId })
+    }
     return () => {
       delete target.__nessieCreateFromPhoneMenu
+      delete target.__nessieCreateChannelForProject
     }
   }, [onCreateAgent, onCreateChannel, onCreateMessage, onCreateProject, onCreateTicket])
 

@@ -1,0 +1,261 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, an email address, a mobile number or a WhatsApp Business number. Connect it once, for yourself or for your team, and its messages arrive in the Clients inbox, where you, your team and the agents you put on the channel answer them."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> lists every channel, with <strong>Add channel</strong> at the top.",
+      "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>, and your personal channels are marked <strong>Only you</strong>. The + beside <strong>Inbox</strong> also opens <strong>Add channel</strong>.",
+      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>. Open your own address under Email addresses to manage its settings. Only organization owners and admins can manage team email addresses and phone numbers."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Anyone in the team can add a website chat, an email address, a mobile number or a WhatsApp number. Facebook and Instagram need an organization owner or admin.",
+      "For Facebook and Instagram: a Facebook Page you manage with the Messaging task, and, for Instagram, a professional account linked to that Page.",
+      "For email: an address you can sign in to. Organization owners and admins can also add a team mailbox connected under <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "For a mobile number: a number an organization owner or admin has added under <strong>Admin</strong> › <strong>Phone numbers</strong>, for you or for your team.",
+      "For WhatsApp: a WhatsApp Business number you can verify when you sign in with Meta."
+    ]
+  },
+  "audience": {
+    "title": "Personal or team",
+    "text": [
+      "When you add an email address, a mobile number or a WhatsApp number, Nessie asks <strong>Who is this for?</strong> Choose before you connect it."
+    ],
+    "items": [
+      "<strong>Personal</strong>, selected to start with: only you can read and reply. The channel is marked <strong>Only you</strong>.",
+      "<strong>Team</strong>: everyone in your team can read and reply, whoever the conversation is assigned to. Assigning a conversation says who is handling it."
+    ],
+    "after": [
+      "Press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name. For WhatsApp, the button is <strong>Connect</strong>.",
+      "Nobody else can open your personal channel: not the person a conversation is assigned to, and not an organization owner or admin. Only you manage it.",
+      "A team channel is managed by the person who connected it and by organization owners and admins in the team. They can reconnect or disconnect it and choose its agents. Disconnecting stops new messages, and what the team already has stays with the team.",
+      "Website chats, Facebook and Instagram are always the team's. On them, and on a team mailbox added from <strong>Admin</strong> › <strong>Email addresses</strong>, the people under <strong>Who can answer</strong> reply.",
+      "You can share a personal channel with the team later. A team channel cannot become personal. See <share>Share a channel with your team</share>."
+    ]
+  },
+  "websiteChat": {
+    "title": "Put a chat on your website",
+    "steps": [
+      "Go to <strong>Channels</strong>, press <strong>Add channel</strong> and choose <strong>Add website chat</strong>.",
+      "Give it a <strong>Name</strong>, add your website if you like, and press <strong>Create</strong>. The design page opens with a live preview.",
+      "In <strong>Make it yours</strong>, choose the color, icon, corner, button text and welcome message.",
+      "Open <strong>Languages and translations</strong>. Choose <strong>In Nessie</strong> to enter translations for each language, including form labels and messages, or <strong>On my website</strong> to map your existing translation keys. The connection example explains how your developer links the website’s translator. Automatic language follows the page before the browser; missing translations use the fallback language or built-in text.",
+      "In <strong>Before they write</strong>, decide whether to ask for a name and email, and whether visitors must agree to your terms.",
+      "In <strong>Who answers</strong>, add the people who reply, choose the agent that answers visitors and, under <strong>Answers from these folders</strong>, the Documents folders it may answer from. The agent’s instructions for this chat are set there too. Without a folder, every chat goes to your team.",
+      "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set at how many automatic replies a day the chat’s managers are told. The agent keeps answering.",
+      "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
+    ],
+    "after": [
+      "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",
+      "Under <strong>Show on</strong>, select Mobile, Tablet and/or Desktop. All three start selected; clear all three to hide the chat everywhere. The choice follows browser width: mobile below 768 px, tablet 768–1023 px, desktop from 1024 px. The design preview stays visible.",
+      "On iPhone, tap <strong>Save</strong> after editing text. In the web app, changes save automatically. To change the chat later, open it from <strong>Channels</strong>, or press <strong>Channel settings</strong> in the inbox while it shows only that chat.",
+      "To take the bubble off your website, turn off <strong>Show on your website</strong> in <strong>Put it on your website</strong>. It disappears within a few minutes, and its conversations stay in the inbox.",
+      "While no agent answers visitors, the page’s status says <strong>No agent answers visitors yet</strong>, and your team answers every chat in the inbox."
+    ],
+    "figure": {
+      "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
+      "caption": "Design the bubble and see it as visitors will, then copy one line of code."
+    }
+  },
+  "meta": {
+    "title": "Connect Facebook and Instagram",
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>Facebook & Instagram</strong> and sign in with Facebook.",
+      "Back in Nessie, tick <strong>Facebook messages</strong> and <strong>Instagram messages</strong> for each Page you want.",
+      "Leave <strong>Send replies from Nessie</strong> on to answer from the Inbox. Turn it off to only read for now — and if another tool already answers these accounts, switch that one off first, so customers do not get two replies.",
+      "Press the button that counts the channels you ticked, such as <strong>Connect 2 channels</strong>. The first channel's page opens."
+    ],
+    "after": [
+      "For Instagram, turn on <strong>Allow access to messages</strong> in the Instagram app, under Message controls, or no messages arrive. Nessie handles private messages only, not posts or comments."
+    ]
+  },
+  "email": {
+    "title": "Connect an email address",
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Add email address</strong> on <strong>Email</strong>.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> or <strong>Team</strong>, then press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
+      "In <strong>Connect email</strong>, enter the address and press <strong>Continue</strong>. A Gmail or Google Workspace address opens Google sign-in, and choosing Google opens it without an address. For any other address, Nessie looks up its secure settings and asks for your password.",
+      "For a team channel, the address's settings then open on <strong>Share with</strong> and your team's name. Finish there, as described in <share>Share a channel with your team</share>."
+    ],
+    "after": [
+      "In the mailbox settings, open Incoming mail actions and choose the agents under Inbox readers. To answer a Clients email yourself, open the conversation and press Take over.",
+      "On email, an agent prepares replies and a person always presses Send.",
+      "If there are team mailboxes you can add, choosing <strong>Team</strong> lists them under <strong>Mailbox</strong>. Pick one and press <strong>Add mailbox</strong>, or press <strong>Add email address</strong> to connect a new one.",
+      "A team mailbox added that way starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>. Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access.",
+      "An address you share with the team can send replies straight away."
+    ]
+  },
+  "sms": {
+    "title": "Add a phone number",
+    "text": [
+      "An organization owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>. Choose the country where you want the number and the legal business applying for it.",
+      "Search for the country by name. Each result shows its flag, the number types on offer and labeled icons for calls or SMS. By default, a country appears if at least one type accepts your current business address. Turn on <strong>Show all countries</strong> above the list to include countries that require a local address or whose rules are unconfirmed.",
+      "If a number supports both calls and texts, the wizard selects that option first. You can also choose calls only or texts only if offered. Then choose a number type from those offered (mobile, local, national or toll-free).",
+      "Check which business address and documents the country requires for that number type. Give the physical business address. Supply a separate proof-of-address file if requested. You can reuse an existing registration document for the same legal business if the destination accepts it.",
+      "Before approval, <strong>Preview numbers</strong> shows up to three examples. The preview reserves no numbers. After any required approval, choose from all matching numbers available at purchase and check the monthly price before confirming.",
+      "Calls start switched off. To use a number for calls, choose who answers and authorize voice charges separately. For a number that receives texts, select the team and use <strong>Where should incoming texts go?</strong> to send texts to <strong>Clients inbox</strong> or an agent."
+    ],
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>SMS</strong>.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> for a number given to you, or <strong>Team</strong> for one of the team's numbers.",
+      "Pick it under <strong>Number</strong> and press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name."
+    ],
+    "after": [
+      "Only numbers you may use are listed. When there are none, the dialog says that an organization owner or admin adds phone numbers in <strong>Admin</strong> › <strong>Phone numbers</strong>.",
+      "A personal number opens a list of its conversations, marked <strong>Only you</strong>.",
+      "Texts on a team number are paid from the team's prepaid credits. Your server must have text messaging set up; if it does not, the dialog says so.",
+      "Calls on a team number are paid from the team’s prepaid credits and last as long as those credits cover them, up to four hours. If the credits run out, the caller hears three short beeps about a minute before the end, then the agent says goodbye. The number’s <strong>Calls</strong> list shows <strong>Ended: credits ran out</strong>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Connect WhatsApp",
+    "text": [
+      "Answer customers who message your WhatsApp Business number. You sign in with Meta, and Nessie checks the number before any message arrives."
+    ],
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>WhatsApp</strong>.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> or <strong>Team</strong> and press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
+      "Press <strong>Continue with Meta</strong> and follow Meta's steps to choose your business and number.",
+      "Back in Nessie, check the number. It shows as <strong>Number ending in</strong> and its last four digits, with your choice of <strong>Personal</strong> or <strong>Team</strong> beside it.",
+      "If Meta needs the number registered, Nessie asks for its six-digit <strong>WhatsApp PIN</strong>. If the number has no PIN yet, choose one now. Press the button again to finish."
+    ],
+    "after": [
+      "The channel opens, and new messages to the number arrive in the Inbox.",
+      "If the PIN does not match, Nessie says so and offers <strong>Open WhatsApp Manager</strong>, where you can reset it.",
+      "If Nessie says <strong>Finishing setup</strong>, press <strong>Retry</strong>. Replies stay off until Meta confirms the number.",
+      "The Meta sign-in lasts 15 minutes. After that, sign in with Meta again.",
+      "You can reply within 24 hours of the customer's last message, in text of up to 4,096 characters. After that, your draft stays in the reply box, but <strong>Send</strong> is off until the customer writes again.",
+      "Photos, voice messages, videos and files that customers send are kept with their message. Replies are text only.",
+      "Nessie never sends a reply twice. If WhatsApp does not confirm that a reply arrived, the message shows <strong>Delivery unconfirmed</strong>.",
+      "Agents work only on a WhatsApp number connected as <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Share a channel with your team",
+    "text": [
+      "A personal email address, mobile number or WhatsApp number can become the team's. Sharing works one way: the channel cannot be made personal again."
+    ],
+    "steps": [
+      "Open the channel. For an email address, open its menu under <strong>Inbox</strong> › <strong>Accounts</strong> and choose <strong>Open mailbox settings</strong>, or open it from <strong>Your settings</strong> › <strong>Connected accounts</strong>. For a mobile or WhatsApp number, open it under <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Press <strong>Share with</strong> and your team's name.",
+      "Read what the team will get: earlier and future messages, their files and contacts, and the right to reply. Your earlier private notes, drafts and approvals stay with you.",
+      "Press <strong>Share with</strong> and your team's name again to confirm. <strong>Cancel</strong> keeps the channel personal."
+    ],
+    "after": [
+      "For Gmail, Nessie may first ask you to press <strong>Continue with Google</strong> to allow reading and sending mail. The team channel then works through your Google connection. Your labels, conversations with agents, Drive and Calendar stay private.",
+      "For any other email address, enter the <strong>Password for the team connection</strong> and press <strong>Send verification emails</strong>. Nessie sends one message to the address and one from it. When both have arrived, press <strong>Check delivery</strong>, then <strong>Share with</strong> and your team's name.",
+      "Sharing a mailbox turns off your private incoming actions on it.",
+      "Sharing a mobile number shares its texts with outside senders and your assistant's replies to them, including any free times it offered. Your own conversations with your assistant stay private. From then on the team pays for replies, so it needs prepaid credits and a team agent that answers the number. If either is missing, the dialog asks you to set them up in <strong>Admin</strong> › <strong>Phone numbers</strong>.",
+      "If your team already has a channel for that email address, the dialog offers <strong>Open team channel</strong> instead, and your own copy stays private.",
+      "If a reply is still being sent, wait until its status updates, then share."
+    ]
+  },
+  "agents": {
+    "title": "Choose who answers",
+    "text": [
+      "On a channel's page, <strong>Who can answer</strong> lists the people: a <strong>Responder</strong> reads and answers, a <strong>Manager</strong> also decides who has access and how the channel is set up. Press <strong>Add a person</strong>, choose a <strong>Role</strong> and press <strong>Add access</strong>.",
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies; other agents on it help when asked or only read. People who can answer on the channel can use <strong>Take over</strong> in a conversation.",
+      "Every agent on a channel can read it: the channel’s conversations, its messages in every list of the Outbox, sent ones included, and its outreach batches. It reads them when someone asks and in its scheduled work. An agent with <strong>Reads only</strong> stops there. The other roles also help, draft or reply.",
+      "When nobody on the channel drafts or replies, the agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>. See <hire>Hire an agent Nessie provides</hire>."
+    ],
+    "figure": {
+      "alt": "The Agents section of a channel's page, with an agent set to reply automatically and the three roles to choose from.",
+      "caption": "Each agent on a channel has one role, from helping when asked to replying automatically."
+    }
+  },
+  "instructions": {
+    "title": "Tell the agent how to answer on this channel",
+    "text": [
+      "An agent that drafts or replies on a channel has a box under its role: <strong>Instructions for replies to customers on this channel</strong>. Write there what is true of this channel only, such as the tone, what to offer and when to hand over. The agent’s own instructions still apply."
+    ],
+    "steps": [
+      "Open the channel’s page and find the agent under <strong>Agents</strong>. On a website chat, it is in the <strong>Who answers</strong> step.",
+      "Give it <strong>Drafts for approval</strong> or <strong>Replies automatically</strong>, or <strong>Draft</strong> on email. The box appears under the role.",
+      "On iPhone, tap <strong>Save</strong> after editing text. In the web app, changes save automatically."
+    ],
+    "after": [
+      "The agent gets them each time a customer’s message arrives on this channel, kept apart from what the customer wrote. They do not reach it anywhere else.",
+      "They can be up to 4,000 characters. Clear the box to remove them.",
+      "The agent’s <strong>Access</strong>, under <strong>Clients channels</strong>, lists every channel it is on and whether it has instructions there."
+    ]
+  },
+  "services": {
+    "title": "Let customers ask for things",
+    "text": [
+      "A service is something a customer may ask the channel's agent to do, such as book a table or look up an order. Under <strong>Services</strong>, press <strong>Add service</strong>, name it, write its <strong>Steps</strong>, list the <strong>Details the customer gives</strong>, and choose what it may use and whether it only looks something up or changes something. Tick <strong>A person approves each request</strong> to see every request before it runs. The channel needs an agent first."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Helps when asked",
+        "meaning": "The agent reads and drafts when somebody asks it. A person approves anything it sends."
+      },
+      {
+        "term": "Drafts for approval",
+        "meaning": "The agent drafts a reply to every new message. A person approves each one."
+      },
+      {
+        "term": "Replies automatically",
+        "meaning": "The agent answers new messages on its own."
+      },
+      {
+        "term": "On request · Draft",
+        "meaning": "The two roles on email. The agent prepares replies; a person reviews and presses Send."
+      },
+      {
+        "term": "Read only",
+        "meaning": "Messages arrive, but nobody can reply from Nessie yet."
+      },
+      {
+        "term": "Needs reconnecting",
+        "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>."
+      },
+      {
+        "term": "Reads only",
+        "meaning": "The agent reads the channel’s conversations, its Outbox messages and its outreach. It never answers, drafts or prepares messages."
+      },
+      {
+        "term": "Only you",
+        "meaning": "A personal channel. Only the person who connected it can read and reply."
+      },
+      {
+        "term": "Finishing setup",
+        "meaning": "Meta has not yet confirmed a new WhatsApp number. Replies stay off until it does. Press <strong>Retry</strong> to check again."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "A WhatsApp number you connect here is for conversations. It is not offered for Outreach templates under <strong>Submit for approval</strong>.",
+      "WhatsApp replies are available for 24 hours after the customer’s last message. On Facebook and Instagram, check <strong>Replies</strong> on the channel page. It shows when people on your team can reply for up to seven days.",
+      "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
+      "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
+      "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it.",
+      "To rename an email address or give it a new password, choose <strong>Open mailbox settings</strong> or open its channel, then press <strong>Edit</strong>. Nothing is disconnected, and everything set up for the address stays as it is.",
+      "An address you connected only for Clients can become your private mailbox too. Enter it in <strong>Connect email</strong> and choose <strong>Use as my private mailbox</strong>. Nessie uses the password it already has, and the Clients channel stays as it is."
+    ]
+  },
+  "recovery": {
+    "title": "Recover a channel when messages stop",
+    "text": [
+      "Open <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> and choose the affected channel. If a recovery control is missing, ask someone who manages the channel to check it."
+    ],
+    "items": [
+      "<strong>Email.</strong> On a shared mailbox, check <strong>Incoming mail</strong>. If it says <strong>Catching up</strong>, more mail is queued. Use <strong>Sync now</strong> if offered. For <strong>Inbox monitor needs attention</strong>, choose someone with current mailbox access under <strong>Reads incoming mail as</strong> or ask the current monitor to sign in again. If a shared Google connection needs reconnecting, ask the person who shared it to reconnect their Google account. For other shared mailboxes, use <strong>Open mailbox settings</strong> when offered.",
+      "<strong>Facebook and Instagram.</strong> Check <strong>Incoming messages</strong>. Use <strong>Try again</strong> if the provider could not be reached or the channel needs attention. If it says <strong>Needs reconnecting</strong>, use <strong>Reconnect</strong>. Once it says <strong>Receiving messages</strong>, use <strong>Import recent conversations</strong> if you need to bring in recent messages.",
+      "<strong>WhatsApp.</strong> If setup was interrupted, open the number and select <strong>Finish setup</strong>. If an existing channel says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> and choose the same number in Meta to keep the channel’s history.",
+      "<strong>SMS.</strong> In <strong>Admin</strong> › <strong>Phone numbers</strong>, open the number and check its <strong>Details</strong>. If messaging setup was interrupted, use <strong>Continue setup</strong> when offered. If the provider hasn’t confirmed the result, use <strong>Check status</strong> before retrying. If a team text fails for lack of prepaid credit, add credit to the assigned team before trying again.",
+      "<strong>Website chat.</strong> Open the chat’s design page and check <strong>Show on your website</strong> under <strong>Put it on your website</strong>. If it is on and visitors still cannot see the chat, use <strong>Copy code</strong> to check that the site has the embed for this chat. Open the published page and send a test message. Check that it appears in <strong>Clients</strong> › <strong>Inbox</strong> under that chat’s account."
+    ]
+  }
+}

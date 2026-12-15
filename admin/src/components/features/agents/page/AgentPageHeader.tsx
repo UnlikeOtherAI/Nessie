@@ -1,17 +1,16 @@
-import type { ReactNode } from 'react'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
-import { useCloneAgent, useStartAgentConversation } from '../../../../facades/agents/hooks'
+
+import { useCloneAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useToasts } from '../../../../providers/ToastProvider'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { conversationPath } from '../conversations/AgentConversationList'
+import { useAgentStorePublication } from '../../../../facades/agent-store/publish-hooks'
+import { agentPublishHref } from '../../agent-store/agent-store-view'
+import { useAgentDmDoorway } from '../../../../providers/useDirectConversationNavigation'
 import { AgentAvatarQuickEdit, type AgentAvatarContext } from '../AgentAvatarQuickEdit'
-import { AgentIdentityBlock } from '../AgentIdentityBlock'
-import { agentOwnershipLabel } from '../AgentOwnershipState'
-import { useAgentEditViewer } from '../agent-edit-authority'
 import { privateAgentHomeChannelId } from '../PrivateAgentHomeLink'
 
 type AgentPageHeaderProps = {
@@ -21,43 +20,43 @@ type AgentPageHeaderProps = {
   builtIn: boolean
   canEdit: boolean
   onBack: () => void
-  tabs?: ReactNode
 }
 
 /**
- * The agent's identity, on every tab and every state of the page: its
- * picture, name, role and state in words, who manages it, Stop while a run is
- * live, and the way into a conversation with it. Somebody who does not manage
- * it is told whom to ask, and offered a copy of their own to change instead.
+ * The agent page's title row, the same on every tab and in every state: Back,
+ * the agent's picture, its name, and the page's actions — Open conversation,
+ * the one filled button on the page, with publishing or a copy beside it.
+ * Its state, description and the tab strip sit below the header's rule
+ * (`AgentPageIntro`).
  */
-export const AgentPageHeader = ({
-  agent,
-  avatarContext,
-  builtIn,
-  canEdit,
-  onBack,
-  tabs,
-}: AgentPageHeaderProps) => {
+export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack }: AgentPageHeaderProps) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
-  const viewer = useAgentEditViewer()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
-  const startConversation = useStartAgentConversation()
+  const conversationDoorway = useAgentDmDoorway()
   const cloneAgent = useCloneAgent()
   const home = privateAgentHomeChannelId(agent)
+  // Only somebody who manages the agent is offered the store; nobody else's page asks.
+  const store = useAgentStorePublication(agent.id, canEdit && !builtIn)
+  const { t: storeT } = useTranslation('agentStore')
+  const notPublishable = store.data && !store.data.publishable ? store.data.notPublishableReason : null
+  const notPublishableTitle = notPublishable ? {
+    built_in: storeT('doorway.notPublishableBuiltIn'),
+    external_product: storeT('doorway.notPublishableExternal'),
+    helper: storeT('doorway.notPublishableHelper'),
+    local_model: storeT('doorway.notPublishableLocal'),
+    not_yours_to_edit: storeT('doorway.notPublishableNotYours'),
+  }[notPublishable] : undefined
 
   const openConversation = () => {
     if (home) {
       void navigate(`/channels/${home}`)
       return
     }
-    startConversation.mutate({ agentId: agent.id }, {
-      onError: (error) => pushToast({
-        body: formErrorMessage(error, t('header.openConversationFailed')),
-        title: t('header.noConversationOpened'),
-      }),
-      onSuccess: (result) => void navigate(conversationPath(result.conversation)),
-    })
+    conversationDoorway.open(agent.id, (error) => pushToast({
+      body: formErrorMessage(error, t('header.openConversationFailed')),
+      title: t('header.noConversationOpened'),
+    }))
   }
   const copyAgent = () => {
     cloneAgent.mutate(agent.id, {
@@ -79,8 +78,18 @@ export const AgentPageHeader = ({
       onSelect: copyAgent,
       priority: 60,
     } satisfies PageHeaderAction] : []),
+    // Publishing starts where a person is standing when the thought arrives:
+    // on the agent. A reason it cannot be published is said on the control.
+    ...(canEdit && !builtIn ? [{
+      disabled: Boolean(notPublishable),
+      id: 'publish-to-store',
+      label: storeT('doorway.publish'),
+      onSelect: () => void navigate(agentPublishHref(agent.id)),
+      priority: 40,
+      ...(notPublishableTitle ? { title: notPublishableTitle } : {}),
+    } satisfies PageHeaderAction] : []),
     ...(!builtIn || agent.dmAddressable ? [{
-      disabled: startConversation.isPending,
+      disabled: conversationDoorway.isPending,
       id: 'open-conversation',
       label: t('header.openConversation'),
       onSelect: openConversation,
@@ -89,25 +98,12 @@ export const AgentPageHeader = ({
     } satisfies PageHeaderAction] : []),
   ]
 
-  const manager = builtIn ? t('builtIn.provided') : agentOwnershipLabel(agent, viewer)
-
   return (
     <ScreenHeader
       actions={actions}
       backLabel={t('header.backToAgents')}
       leading={<AgentAvatarQuickEdit agent={agent} avatarContext={avatarContext} canEdit={canEdit} />}
       onBack={onBack}
-      subtitleContent={
-        // The identity block the drawer renders too, with its heading withheld
-        // because this header owns the screen's single `h1`.
-        <AgentIdentityBlock agent={agent} avatar={false} canEditAvatar={canEdit} headingLevel="none">
-          <p className="mt-1 text-xs text-[color:var(--tx3)]" data-testid="agent-manager">
-            {manager}
-            {!canEdit && !builtIn ? ` · ${t('about.askManager')}` : ''}
-          </p>
-        </AgentIdentityBlock>
-      }
-      tabs={tabs}
       title={agent.name}
     />
   )

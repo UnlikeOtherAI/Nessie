@@ -2,10 +2,15 @@
 // pure merge, dedupe and tail-extraction helpers used by the thread stream hook
 // and the channel feed. Deliberately React-free so it is unit-testable.
 
-import type { ToolCallAttachment } from '@nessie/schemas'
+import type { StreamCardPreviewEvent, ToolCallAttachment } from '@nessie/schemas'
+import type { RunSteeringInputView } from '../runs/steering'
 import { readableThinking, readableToolProgress } from './thinking-presentation'
 
-export type ThinkingEntryKind = 'reasoning' | 'tool' | 'status'
+// `message` is a message the run read mid-run. Its content is a person's own
+// words, so outside the thought-process dialog it is only ever the fixed line
+// "Reading new messages…" — the ticker, the compact marker and the panel never
+// carry its text (`toThinkingBlocks`).
+export type ThinkingEntryKind = 'reasoning' | 'tool' | 'status' | 'message'
 
 // One coalesced flush of an agent's thought process. `id` is the durable
 // `run_thinking_chunks` id (a stringified BigInt); it is absent only for an
@@ -17,12 +22,16 @@ export type ThinkingEntry = {
   content: string
   id?: string
   kind: ThinkingEntryKind
+  // A `message` entry's chat message; absent for a thought steer and every
+  // other kind.
+  messageId?: string | null
 }
 
 // A run streaming into the open thread: its visible reply text so far plus its
 // thought process, anchored where the reply will land (`rootMessageId` null =
 // top level in the channel).
 export type PendingStreamMessage = {
+  cardPreviews?: StreamCardPreviewEvent[]
   agentId: string
   content: string
   rootMessageId: string | null
@@ -30,33 +39,48 @@ export type PendingStreamMessage = {
   // Seeded from the REST bootstrap because the viewer joined mid-run, so an
   // unknown prefix is missing locally and the dialog must fetch the full log.
   seededFromBootstrap?: boolean
+  // The run's stored `Run.steeringRequesterUserId`, from `stream.start` or the
+  // bootstrap: who it takes steers from, null when nobody. Absent when the
+  // server that announced the run predates the field.
+  steeringRequesterUserId?: string | null
   thinking: ThinkingEntry[]
 }
 
-type ThinkingLogEntry = {
+export type ThinkingLogEntry = {
   attachments?: ToolCallAttachment[]
+  // A `message` entry's author: the chat message's, or the run's requester for
+  // a thought steer. Absent from a server that predates the field.
+  authorUserId?: string | null
+  authorAgentId?: string | null
   content: string
   createdAt: string
   id: string
   kind: ThinkingEntryKind
+  messageId?: string | null
 }
 
-// GET /api/threads/:threadId/thinking — the live runs of a thread with a tail
+// GET /api/v1/messaging/threads/:threadId/thinking — the live runs of a thread with a tail
 // of their thought process, for a client that missed the (never replayed) SSE.
 export type ThreadThinkingRun = {
+  cardPreviewWatermark?: string
+  cardPreviews?: StreamCardPreviewEvent[]
   agentId: string
   entries: ThinkingLogEntry[]
   lastChunkId: string | null
   rootMessageId: string | null
   runId: string
   startedAt: string | null
+  // The viewer's own thought steers to this run; absent from an older server.
+  steeringInputs?: RunSteeringInputView[]
+  // Absent from a server that predates the field.
+  steeringRequesterUserId?: string | null
 }
 
 export type ThreadThinking = {
   runs: ThreadThinkingRun[]
 }
 
-// GET /api/threads/:threadId/runs/:runId/thinking — one run's full log.
+// GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking — one run's full log.
 export type RunThinkingLog = {
   entries: ThinkingLogEntry[]
   run: {
@@ -65,13 +89,19 @@ export type RunThinkingLog = {
     rootMessageId: string | null
     status: string
   }
+  // The viewer's own thought steers to this run, with their outcome; absent
+  // from a server that predates them.
+  steeringInputs?: RunSteeringInputView[]
   truncated: boolean
 }
 
 // A coalesced unit of thought: consecutive reasoning flushes read as one
-// passage, each tool call as its own line.
+// passage, each tool call as its own line. A `message` block's `text` is always
+// empty: its surface renders the fixed line in its place, and only the dialog
+// reads the words, from the log entry its `chunkId` names.
 export type ThinkingBlock = {
   attachments?: ToolCallAttachment[]
+  chunkId?: string
   key: string
   kind: ThinkingEntryKind
   text: string
@@ -98,6 +128,7 @@ export const toThinkingEntries = (entries: ThinkingLogEntry[] | undefined): Thin
     content: entry.content,
     id: entry.id,
     kind: entry.kind,
+    ...(entry.messageId ? { messageId: entry.messageId } : {}),
   }))
 
 // Append a live chunk, ignoring one already present (a bootstrap fetch and the
@@ -181,6 +212,11 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
     }
 
     flushReasoning()
+    if (entry.kind === 'message') {
+      // The content stays behind: a block is what every surface paints.
+      blocks.push({ ...(entry.id ? { chunkId: entry.id } : {}), key: `message-${key}`, kind: 'message', text: '' })
+      return
+    }
     const text = entry.kind === 'tool'
       ? readableToolProgress(entry.content.trim()) : readableThinking(entry.content.trim())
     if (text) {
@@ -210,6 +246,8 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
 export const countSettledToolLines = (blocks: ThinkingBlock[], streaming: boolean): number =>
   blocks.filter((block, index) => block.kind === 'tool' && (!streaming || index < blocks.length - 1)).length
 
+const isTickerBoundary = (kind: ThinkingEntryKind): boolean => kind === 'status' || kind === 'message'
+
 // The bubble's ticker is lossy on purpose: only the tail of the thought process
 // is kept in the DOM, and the viewport clips whatever no longer fits.
 export const toThinkingLines = (
@@ -218,10 +256,11 @@ export const toThinkingLines = (
 ): ThinkingBlock[] => {
   const lines: ThinkingBlock[] = []
 
-  // Platform activity is an explicit boundary, not a guess from the text.
-  // A new thought/tool after it replaces that status; the full log keeps both.
+  // Platform activity and a message the run read are explicit boundaries, not
+  // a guess from the text. A new thought/tool after one replaces it; the full
+  // log keeps both.
   let statusAt = entries.length - 1
-  while (statusAt >= 0 && entries[statusAt]?.kind !== 'status') statusAt -= 1
+  while (statusAt >= 0 && !isTickerBoundary(entries[statusAt]!.kind)) statusAt -= 1
   const current = statusAt < 0 ? entries : entries.slice(statusAt + (statusAt < entries.length - 1 ? 1 : 0))
   for (const block of toThinkingBlocks(current)) {
     if (block.kind !== 'reasoning') {
@@ -276,6 +315,11 @@ export const reconcileThreadThinking = (
     unmatched.delete(pending.runId)
     reconciled.push({
       ...pending,
+      cardPreviews: bootstrap.cardPreviews,
+      // The bootstrap reads the stored column, so its answer stands when it gives one.
+      ...(bootstrap.steeringRequesterUserId !== undefined
+        ? { steeringRequesterUserId: bootstrap.steeringRequesterUserId }
+        : {}),
       thinking: mergeThinkingEntries(pending.thinking, toThinkingEntries(bootstrap.entries)),
     })
   }
@@ -287,9 +331,11 @@ export const reconcileThreadThinking = (
     reconciled.push({
       agentId: run.agentId,
       content: '',
+      cardPreviews: run.cardPreviews,
       rootMessageId: run.rootMessageId,
       runId: run.runId,
       seededFromBootstrap: true,
+      ...(run.steeringRequesterUserId !== undefined ? { steeringRequesterUserId: run.steeringRequesterUserId } : {}),
       thinking: toThinkingEntries(run.entries),
     })
   }

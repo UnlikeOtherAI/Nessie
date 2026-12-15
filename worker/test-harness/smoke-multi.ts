@@ -1,13 +1,10 @@
 // Multi-instance CI smoke: `smoke.ts`'s scenario driven through TWO API processes
 // behind a round-robin proxy while TWO worker processes claim from one Postgres —
-// POST /api/threads/:id/messages on instance A → run.execute → the worker that
+// POST /api/v1/messaging/threads/:id/messages on instance A → run.execute → the worker that
 // wins the claim → tool call → completion, read back on instance B.
 // Run: pnpm --filter @nessie/worker test:smoke:multi [--chaos] [--verbose]
-// Needs api/dist + worker/dist and a DEDICATED, freshly migrated Postgres at
-// DATABASE_URL: it bootstraps the owner over HTTP, which only works while no
-// user exists, so it cannot share a database the way smoke.ts can. It also needs
-// an S3-compatible bucket both instances share, because `filesystem` storage
-// gives each replica a private directory and `selfHosted` mode refuses it:
+// Needs api/dist + worker/dist, a dedicated freshly migrated DATABASE_URL and
+// one S3-compatible bucket shared by both replicas:
 //   docker compose -f infrastructure/compose/docker-compose.multi.yml up -d minio minio-setup
 // `--chaos` adds the Phase 0.4 kill steps (SIGTERM one worker mid-run, one API
 // mid-stream) and asserts the durability properties the horizontal-scaling plan
@@ -25,8 +22,11 @@ import {
   openSse,
   type ManagedProcess,
 } from './smoke-multi-runtime.js'
+import { recordHandledChatIngress } from './handled-chat-ingress.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
+import { multiSmokeToolDiagnostics } from './smoke-multi-diagnostics.js'
+import { runOutreachMultiSmoke } from './outreach-multi.js'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CHAOS = process.argv.includes('--chaos')
@@ -45,15 +45,20 @@ const EXPECTED_ANSWER =
 // Long enough that a signal lands mid-inference and the draining process cannot
 // finish the run on its way out.
 const CHAOS_TURN_LATENCY_MS = 8_000
-// The five types `api/src/realtime/hub.ts` deliberately never replays from the
-// backlog: a live preview of state that is durable elsewhere (the finished
-// message, the REST thought log, the document-stream bootstrap), and re-sending
-// them to a client that reconnected after the run ended paints a pending bubble
-// over a finished answer. Check (c) excludes them from "must be re-delivered"
-// and proves each one recoverable instead.
+// The types the hub deliberately never replays from the backlog
+// (`LIVE_ONLY_THREAD_EVENTS`, `api/src/realtime/connection-hydration.ts`): a
+// live preview of state that is durable elsewhere (the finished message, the
+// REST thought log, the document-stream bootstrap), and re-sending them to a
+// client that reconnected after the run ended paints a pending bubble over a
+// finished answer. Check (c) excludes them from "must be re-delivered" and
+// proves each one recoverable instead.
 const LIVE_ONLY_SSE_EVENTS: ReadonlySet<string> = new Set([
-  'stream.start', 'stream.reasoning', 'stream.thinking.tool',
-  'stream.delta', 'stream.document.delta',
+  'stream.start', 'stream.reasoning', 'stream.thinking.tool', 'stream.thinking.status',
+  'stream.thinking.message', 'stream.delta', 'stream.document.delta',
+])
+// The live-only types that announce a durable thought-log chunk by its id.
+const THOUGHT_LOG_SSE_EVENTS: ReadonlySet<string> = new Set([
+  'stream.reasoning', 'stream.thinking.tool', 'stream.thinking.status', 'stream.thinking.message',
 ])
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://nessie:nessie@localhost:55432/nessie'
@@ -71,7 +76,8 @@ const STORAGE_SECRET_ACCESS_KEY =
 process.env.DATABASE_URL = DATABASE_URL
 process.env.NESSIE_DB_URL = DATABASE_URL
 const lifecycle = createMultiInstanceLifecycle({ portBase: PORT_BASE, repoRoot: REPO_ROOT, verbose: VERBOSE })
-const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT })
+const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT,
+  encryption: { activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) } })
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 type Probe = () => Promise<boolean> | boolean
@@ -86,17 +92,18 @@ const waitFor = async (label: string, probe: Probe, timeoutMs = 120_000): Promis
 }
 
 type Check = { detail: string; name: string; ok: boolean }
-type Seed = { messageId: string; threadId: string }
+type Seed = { content: string; messageId: string; threadId: string }
 const checks: Check[] = []
 const check = (name: string, ok: boolean, detail: string): void => { checks.push({ detail, name, ok }) }
 
 const main = async (): Promise<void> => {
   const { createMockLlmServer, loadScenario } = await import('@nessie/mock-llm')
   const base = await loadScenario(SCENARIO)
+  const answerTurn = base.turns.length - 1
   const scenario = {
     ...base,
     turns: base.turns.map((turn, index) =>
-      (index === 0 && CHAOS ? { ...turn, latencyMs: CHAOS_TURN_LATENCY_MS } : turn)),
+      (index === answerTurn && CHAOS ? { ...turn, latencyMs: CHAOS_TURN_LATENCY_MS } : turn)),
   }
   for (const port of [PORT_BASE, ...API_PORTS]) await lifecycle.assertPortFree(port)
   await assertSharedStorageReachable({
@@ -112,12 +119,17 @@ const main = async (): Promise<void> => {
   // would put four claimants on run.execute and make the chaos step meaningless.
   const shared = {
     ...uoaFixture.environment,
+    // Standalone workers hold one internal channel to every API replica for
+    // local-model reply frames; both APIs are named, as every replica must be.
+    NESSIE_API_INTERNAL_ORIGINS: API_PORTS.map((port) => `http://127.0.0.1:${port}`).join(','),
     NESSIE_AUTH_SECRET: AUTH_SECRET,
     NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ENCRYPTION_KEY_VERSION,
+    NESSIE_INTERNAL_SERVICE_SECRET: 'multi-instance-smoke-internal-channel-secret',
     NESSIE_ENCRYPTION_KEY_RING: ENCRYPTION_KEY_RING,
     NESSIE_MODE: 'selfHosted',
     NESSIE_MODEL_API_KEY: 'multi-instance-smoke',
     NESSIE_MODEL_PROVIDER: 'openai',
+    NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_STORAGE_ACCESS_KEY_ID: STORAGE_ACCESS_KEY_ID,
     NESSIE_STORAGE_BUCKET: STORAGE_BUCKET,
     NESSIE_STORAGE_ENDPOINT: STORAGE_ENDPOINT,
@@ -158,6 +170,13 @@ const main = async (): Promise<void> => {
   let token = bootstrapBody.data?.token
   if (!token) throw new Error(`bootstrap failed (${bootstrap.status}): ${JSON.stringify(bootstrapBody)}`)
 
+  // Keep the sender fixture's queued batch away from the full workers' real channel adapter.
+  // Its own two OS processes exercise claims and settlements over a stub external provider.
+  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
+  const prisma = getPrismaClient()
+  await runOutreachMultiSmoke(prisma)
+  check('two outreach sender processes offer every recipient exactly once', true, '3 messages, one batch')
+
   const workers = mocks.map((mock, index) =>
     lifecycle.startProcess(`worker-${index + 1}`, resolve(REPO_ROOT, 'worker', 'dist', 'index.js'), {
       ...shared,
@@ -175,10 +194,8 @@ const main = async (): Promise<void> => {
   await Promise.all(workers.map((w) => waitFor(`${w.label} ready`, () => ready(w), 180_000)))
 
   const proxy = await lifecycle.startProxy(API_PORTS)
-  const { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } = await import('@nessie/db')
   const { createPgPool } = await import('@nessie/runtime')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-  const prisma = getPrismaClient()
   const pool = createPgPool(DATABASE_URL, { max: 4, min: 0 })
   const runIds: string[] = []
 
@@ -219,25 +236,24 @@ const main = async (): Promise<void> => {
   const seedThread = async (): Promise<Seed> => {
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const content = 'Which channels does this team have?'
-    const posted = await call(PROXY_URL, 'POST', `/api/threads/${thread.id}/messages`, token, { content })
+    const posted = await call(PROXY_URL, 'POST', `/api/v1/messaging/threads/${thread.id}/messages`, token, { content })
     if (posted.status !== 201) throw new Error(`post failed (${posted.status}): ${JSON.stringify(posted.body)}`)
     const message = (posted.body['data'] as { message: { id: string } }).message
-    return { messageId: message.id, threadId: thread.id }
+    return { content, messageId: message.id, threadId: thread.id }
   }
 
   const enqueueRun = async (seed: Seed): Promise<string> => {
-    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: seed.threadId } })
-    const task = await prisma.task.create({
-      data: {
-        agentId: agent.id, organizationId, projectId: general.projectId, runId: run.id,
-        title: `multi-smoke run ${run.id.slice(0, 8)}`,
-      },
-    })
-    runIds.push(run.id)
-    // The queue has one enqueue door; `PgQueueProvider` claims, it does not
-    // write. The harness seeds through the same function production uses.
-    await enqueueQueueJob(prisma, {
-      payload: RunExecuteJobPayloadSchema.parse({
+    const runId = await prisma.$transaction(async tx => {
+      const run = await tx.run.create({
+        data: { agentId: agent.id, threadId: seed.threadId, triggerMessageId: seed.messageId },
+      })
+      const task = await tx.task.create({
+        data: {
+          agentId: agent.id, organizationId, projectId: general.projectId, runId: run.id,
+          title: `multi-smoke run ${run.id.slice(0, 8)}`,
+        },
+      })
+      const payload = RunExecuteJobPayloadSchema.parse({
         actorContext: {
           actionContext: {
             agentId: agent.id, channelId: channel.id, correlationId: randomUUID(),
@@ -255,10 +271,13 @@ const main = async (): Promise<void> => {
         runId: run.id,
         taskId: task.id,
         threadId: seed.threadId,
-      }),
-      topic: 'run.execute',
+      })
+      await recordHandledChatIngress(tx, payload, channel.id, seed.content)
+      await enqueueRunExecution(tx, payload, `run:${run.id}`)
+      return run.id
     })
-    return run.id
+    runIds.push(runId)
+    return runId
   }
 
   const waitForTerminal = async (runId: string, timeoutMs = 90_000): Promise<string> => {
@@ -272,49 +291,54 @@ const main = async (): Promise<void> => {
 
   // SIGTERM the worker executing a run, then the API serving an open stream.
   const runChaos = async (): Promise<void> => {
-    const seen = mocks.map((mock) => mock.stats().requests)
+    // Select the worker performing this run's answer inference, after all three
+    // tool results are durable. Background/utility requests do not identify it.
+    const answersStarted = () => mocks.map(mock => mock.stats().turnCounts[answerTurn] ?? 0)
+    const seen = answersStarted()
     const seed = await seedThread()
     const runId = await enqueueRun(seed)
     let executor = -1
-    await waitFor('a worker to start the chaos run', () => {
-      executor = mocks.findIndex((mock, index) => mock.stats().requests > seen[index]!)
+    await waitFor('a worker to reach the answer turn of the chaos run', () => {
+      executor = answersStarted().findIndex((count, index) => count > seen[index]!)
       return executor >= 0
     }, 30_000)
     console.log(`[smoke:multi] chaos: SIGTERM worker-${executor + 1} mid-run ${runId}`)
     await lifecycle.signalProcess(workers[executor]!, 'SIGTERM')
-    const atKill = await pool.query(
-      `SELECT status, locked_until FROM queue_jobs WHERE payload->>'runId' = $1`, [runId],
+    const atKill = await pool.query<{ status: string; locked_until: Date | null }>(
+      `SELECT status, locked_until FROM queue_jobs WHERE topic = 'run.execute' AND payload->>'runId' = $1`, [runId],
     )
     // What the killed worker left behind. This is the scenario phase 3.1 was
     // written for: without a crash checkpoint the successor has nothing but the
     // prompt, and re-executes every tool the dead worker already ran.
-    const checkpointAtKill = await pool.query<{ recorded: number }>(
-      `SELECT COALESCE(jsonb_array_length(
-                jsonb_path_query_array(crash_state, '$.toolResults.keyvalue()')), 0) AS recorded
-         FROM run_checkpoints WHERE run_id = $1::uuid AND crash_state IS NOT NULL`, [runId],
-    )
-    // The abandoned job keeps its five-minute lease, held by a dead process.
-    // Production waits that out; the smoke expires it to re-claim in-window.
-    await pool.query(
-      `UPDATE queue_jobs SET locked_until = now() - interval '1 second'
-         WHERE payload->>'runId' = $1 AND status = 'processing'`, [runId],
-    )
-    const status = await waitForTerminal(runId)
+    const { loadCrashCheckpoint } = await import('../src/run/execute/crash-checkpoint.js')
+    const checkpointAtKill = await loadCrashCheckpoint(prisma, runId, {
+      activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) as Record<string, string>,
+    })
+    // A provider receipt keeps its own lease even when a graceful drain hands
+    // back the queue job. Let the successor reconcile the abandoned invocation.
+    const { RUN_INVOCATION_LEASE_MS } = await import('@nessie/team-admin')
+    const queueLeaseMs = (atKill.rows[0]?.locked_until?.getTime() ?? 0) - Date.now()
+    const status = await waitForTerminal(runId, Math.max(queueLeaseMs, RUN_INVOCATION_LEASE_MS) + 90_000)
     const agentMessages = await prisma.message.findMany({
       select: { content: true }, where: { role: 'assistant', threadId: seed.threadId },
     })
     const contents = agentMessages.map((message) => message.content)
     const duplicates = contents.filter((content, index) => contents.indexOf(content) !== index)
-    // The claim count is the replay made visible: a re-claimed run starts over.
     const claims = await pool.query<{ attempt: number }>(
-      `SELECT attempt FROM queue_jobs WHERE payload->>'runId' = $1`, [runId])
-    check('(a) no duplicate agent message after a worker SIGTERM', duplicates.length === 0,
-      `${contents.length} agent message(s) after ${claims.rows[0]?.attempt ?? 0} claim(s),`
-      + ` run ${status}, killed worker-${executor + 1}`)
-    check('(d) the killed worker left a crash checkpoint to resume from',
-      (checkpointAtKill.rowCount ?? 0) === 1,
-      `${checkpointAtKill.rowCount ?? 0} crash checkpoint row(s) at kill,`
-      + ` ${checkpointAtKill.rows[0]?.recorded ?? 0} tool result(s) recorded`)
+      `SELECT attempt FROM queue_jobs WHERE topic = 'run.execute' AND payload->>'runId' = $1`, [runId])
+    const attempts = claims.rows[0]?.attempt ?? 0
+    const successor = 1 - executor
+    const answersOnSuccessor = answersStarted()[successor]! - seen[successor]!
+    check('(a) the successor completes the run and delivers the answer once',
+      status === 'completed' && attempts >= 2 && answersOnSuccessor === 1
+      && contents.includes(EXPECTED_ANSWER) && duplicates.length === 0,
+      `${contents.length} agent message(s) after ${attempts} claim(s), run ${status};`
+      + ` worker-${successor + 1} served ${answersOnSuccessor} answer turn(s) after worker-${executor + 1} stopped`)
+    const recorded = Object.values(checkpointAtKill?.toolResults ?? {}).filter(result => result.success).length
+    const calls = await prisma.toolCall.count({ where: { runId } })
+    check('(d) the successor preserves all three checkpointed tool results without replay',
+      recorded === 3 && calls === recorded,
+      `${recorded} successful tool result(s) in the checkpoint, ${calls} tool audit row(s) after takeover`)
 
     const stranded = await pool.query(
       `SELECT r.id FROM runs r
@@ -326,7 +350,7 @@ const main = async (): Promise<void> => {
       `${stranded.rowCount ?? 0} stranded run(s); lease at kill: ${JSON.stringify(atKill.rows[0] ?? null)}`)
 
     const streamSeed = await seedThread()
-    const path = `/api/threads/${streamSeed.threadId}/stream`
+    const path = `/api/v1/messaging/threads/${streamSeed.threadId}/stream`
     const mark = proxy.routes.length
     const stream = openSse(PROXY_URL, path, token)
     await waitFor('stream to reach an instance', () => proxy.routes.length > mark, 15_000)
@@ -346,7 +370,7 @@ const main = async (): Promise<void> => {
     const delivered = [...stream.ids, ...resumed.ids]
     // What "loses nothing" means, stated because the obvious reading is wrong
     // and cost a long hunt. It is NOT "every row above the client's
-    // Last-Event-ID comes back": the hub refuses by design to replay the five
+    // Last-Event-ID comes back": the hub refuses by design to replay the
     // types in `LIVE_ONLY_SSE_EVENTS`, so a run whose thinking and tokens
     // landed during the outage always shows those ids undelivered — the product
     // doing what it says. The promise is that nothing is lost: every durable row
@@ -363,13 +387,12 @@ const main = async (): Promise<void> => {
     // row, so the recovery is checkable by id rather than assumed: every one the
     // resume passed over has to come back from the run's REST thought log.
     const thinking = await call(
-      PROXY_URL, 'GET', `/api/threads/${streamSeed.threadId}/runs/${streamRunId}/thinking`, token)
+      PROXY_URL, 'GET', `/api/v1/messaging/threads/${streamSeed.threadId}/runs/${streamRunId}/thinking`, token)
     const logged = new Set(
       ((thinking.body['data'] as { entries?: { id: string }[] } | undefined)?.entries ?? [])
         .map((entry) => entry.id))
     const unrecovered = undelivered.filter((row) =>
-      (row.event_name === 'stream.reasoning' || row.event_name === 'stream.thinking.tool')
-      && !logged.has(String(row.data['chunkId'] ?? '')))
+      THOUGHT_LOG_SSE_EVENTS.has(row.event_name) && !logged.has(String(row.data['chunkId'] ?? '')))
     // A skipped `stream.delta` is a preview of the answer, so what has to survive
     // is the terminator. `stream.done` is durable and is replayed, and it NAMES
     // the finished message — it does not always carry the body: this scenario's
@@ -381,7 +404,7 @@ const main = async (): Promise<void> => {
       where: { role: 'assistant', threadId: streamSeed.threadId },
     })
     const listed = await call(PROXY_URL, 'GET',
-      `/api/threads/${streamSeed.threadId}/messages?rootMessageId=${streamSeed.messageId}`, token)
+      `/api/v1/messaging/threads/${streamSeed.threadId}/messages?rootMessageId=${streamSeed.messageId}`, token)
     const terminator = persisted.rows.find((row) =>
       row.event_name === 'stream.done' && delivered.includes(Number(row.id)))
     const answered = terminator !== undefined && answer !== null
@@ -396,13 +419,14 @@ const main = async (): Promise<void> => {
       + ` terminator ${answered ? 'replayed and its message readable' : 'lost or unreadable'}`)
   }
 
+  let scenarioComplete = false
   try {
     const seed = await seedThread()
     const runId = await enqueueRun(seed)
-    const stream = openSse(PROXY_URL, `/api/threads/${seed.threadId}/stream`, token)
+    const stream = openSse(PROXY_URL, `/api/v1/messaging/threads/${seed.threadId}/stream`, token)
     const status = await waitForTerminal(runId)
     stream.close()
-    const replies = `/api/threads/${seed.threadId}/messages?rootMessageId=${seed.messageId}`
+    const replies = `/api/v1/messaging/threads/${seed.threadId}/messages?rootMessageId=${seed.messageId}`
     const listed = await call(PROXY_URL, 'GET', replies, token)
 
     const answer = await prisma.message.findFirst({
@@ -435,7 +459,7 @@ const main = async (): Promise<void> => {
       toolCalls.length === 3 && toolCalls.filter((call) => call.toolName === 'channel_list').length === 1
       && toolCalls.filter((call) => call.toolName === 'tool_catalog').length === 2
       && toolCalls.every((call) => call.success === true),
-      `${toolCalls.length} tool call(s)`)
+      multiSmokeToolDiagnostics(toolCalls))
     // Five chat events: four scripted turns and one completion review. Posting the trigger message over
     // HTTP also books an embedding for memory capture, which smoke.ts never sees.
     const chatEvents = ledger.filter((event) => event.operationType === 'chat')
@@ -454,13 +478,25 @@ const main = async (): Promise<void> => {
       `HTTP ${listed.status}; one worker served both turns (${served.join(' / ')})`)
 
     if (CHAOS) await runChaos()
+    scenarioComplete = checks.every(entry => entry.ok)
   } finally {
-    if (runIds.length > 0) {
+    if (scenarioComplete && runIds.length > 0) {
       await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
       await prisma.tokenLedgerEvent.deleteMany({ where: { runId: { in: runIds } } })
     }
+    if (scenarioComplete) await prisma.queueJob.deleteMany({
+      where: { topic: 'orchestrate.decide', payload: { path: ['channelId'], equals: channel.id } },
+    })
     // The channel cascade takes threads, messages and runs; the agent row stays.
-    await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
+    if (scenarioComplete) await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
+    else {
+      console.error('[smoke:multi] retained failed scenario rows', { channelId: channel.id, runIds })
+      // Each worker's own words on what stopped the run; CI keeps no process logs otherwise.
+      for (const worker of workers) {
+        const lines = worker.log().split('\n').filter((line) => /error|fail|timeout|timed out/i.test(line))
+        console.error(`[smoke:multi] ${worker.label} error lines`, lines.slice(-40).join('\n'))
+      }
+    }
     await proxy.close()
     await pool.end()
     await disconnectPrismaClient()

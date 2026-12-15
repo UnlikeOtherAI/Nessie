@@ -21,7 +21,7 @@ import { z } from 'zod'
  * belongs to a person or a level of the organisation rather than to one
  * connector. It is the only one whose write is an external HTTP call and so
  * cannot join the press transaction — the vault write is performed first and
- * rolled back if the press does not commit, exactly as `POST /api/secrets`
+ * rolled back if the press does not commit, exactly as `POST /api/v1/workflows/secrets`
  * does. The agent names the secret so the form arrives pre-filled; it can never
  * read the value back.
  *
@@ -29,7 +29,7 @@ import { z } from 'zod'
  * description makes an agent state its choice rather than let the `personal`
  * default pass silently. Anything beyond `personal` is refused for anyone but
  * an owner, and a level above may have **locked** the name — the press then
- * fails `SECRET_LOCKED_ABOVE`, the same refusal `POST /api/secrets` makes,
+ * fails `SECRET_LOCKED_ABOVE`, the same refusal `POST /api/v1/workflows/secrets` makes,
  * because one door cannot write a row the resolver would never consult
  * (`@nessie/schemas` `secret-precedence.ts`).
  */
@@ -40,7 +40,7 @@ export const AgentCardSecretDestinationSchema = z
         kind: z.literal('vault_secret'),
         /**
          * The environment-variable-style name the form arrives pre-filled
-         * with. Same grammar as `POST /api/secrets`, so a card cannot create a
+         * with. Same grammar as `POST /api/v1/workflows/secrets`, so a card cannot create a
          * secret the Secrets screen would have refused.
          */
         name: z
@@ -131,5 +131,25 @@ export const AgentCardSecretDestinationSchema = z
           })
         }
       }),
+    /**
+     * A password for one page in the agent's own browser. The value is sealed
+     * at the press and entered by the worker into a password field on this
+     * origin; no model ever holds it. Written only by `browser_secret_request`
+     * through the card door — `card_post` refuses it, so a model-authored card
+     * can never name an origin
+     * (docs/plans/2026-10-05-finance-agent/handoff-and-secure-entry.md).
+     */
+    z
+      .object({
+        kind: z.literal('browser_field'),
+        agentBrowserId: z.string().uuid(),
+        /** Scheme, host and port of the page, as the worker read it. */
+        origin: z
+          .string()
+          .url()
+          .max(300)
+          .refine((value) => value.startsWith('https://'), 'A secure entry needs an https page.'),
+      })
+      .strict(),
   ])
 export type AgentCardSecretDestination = z.infer<typeof AgentCardSecretDestinationSchema>

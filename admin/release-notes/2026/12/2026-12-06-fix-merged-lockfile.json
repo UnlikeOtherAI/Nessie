@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Repair the dependency lockfile after the coding sessions merge",
+  "changes": [
+    "Internal work with no visible effect: the lockfile entry for the Claude agent SDK used by Nessie Computer is resolved again against the current zod and MCP SDK versions, so frozen installs and image builds succeed."
+  ]
+}

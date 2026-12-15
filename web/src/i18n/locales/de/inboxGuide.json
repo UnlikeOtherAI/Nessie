@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Wofür er da ist",
+    "text": [
+      "<strong>Posteingang</strong> vereint Ihre E-Mails und Ihre ungelesenen Nessie-Unterhaltungen an einem Ort. Sie lesen, sortieren und beantworten Post, holen Antworten nach und machen aus einer Nachricht Arbeit, ohne das Werkzeug zu wechseln."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie ihn finden",
+    "items": [
+      "Öffnen Sie <strong>Kanäle</strong>. <strong>Posteingang</strong> ist der erste Abschnitt im Menü, über <strong>Markiert</strong>, <strong>Projekte</strong>, <strong>Kanäle</strong> und <strong>Direktnachrichten</strong>.",
+      "<strong>Threads</strong> und ungelesene Nachrichten liegen jetzt im <strong>Posteingang</strong> statt in eigenen Zeilen oben im Menü. Alte Links zu E-Mail, Threads und Ungelesenem öffnen sich dort.",
+      "Wählen Sie unter <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong> oder <strong>Verwaltung</strong> → <strong>E-Mail-Adressen</strong> die Option <strong>E-Mail öffnen</strong>."
+    ]
+  },
+  "connect": {
+    "title": "E-Mail-Konto verbinden",
+    "steps": [
+      "Drücken Sie neben <strong>Posteingang</strong> auf <strong>+</strong> und wählen Sie <strong>Postfach verbinden</strong>.",
+      "Wählen Sie Gmail, Microsoft 365 oder eine andere Adresse. Bei Gmail und Microsoft 365 melden Sie sich beim Anbieter an. Andere Adressen nutzen ihre IMAP- und SMTP-Server und ein Passwort.",
+      "Das Postfach erscheint unter <strong>Posteingang</strong>. Im Menü <strong>⋯</strong> finden Sie <strong>Postfach-Einstellungen</strong> und <strong>Jetzt synchronisieren</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Persönliche und Team-Postfächer",
+    "items": [
+      "Ein persönliches Postfach zeigt ein Schloss und <strong>Nur Sie</strong>. Kollegen sehen weder Mails, Dateien, Entwürfe und Suchtreffer noch Ungelesen-Zähler.",
+      "Ein Team-Postfach steht den Personen im ausgewählten Team offen, die Zugriff darauf haben.",
+      "Kundenkanäle und Antworten auf Postausgangs-Nachrichten aus einem persönlichen Postfach werden unter <clients>Kunden › Posteingang</clients> beantwortet, damit Antworten zugewiesen und nachverfolgt werden; übrige private Mails bleiben privat.",
+      "Bevor etwas aus einem <strong>Nur Sie</strong>-Postfach dorthin kopiert wird, wo Ihr Team es sieht, bittet Nessie um Bestätigung."
+    ]
+  },
+  "organise": {
+    "title": "E-Mails lesen und ordnen",
+    "items": [
+      "Ab zwei Postfächern zeigt <strong>Alle Posteingänge</strong> die Mails gemeinsam, die neuesten zuerst. Beim Öffnen einer Konversation steht die neueste Nachricht oben.",
+      "Der Pfeil eines Postfachs öffnet die Ordner: <strong>Posteingang</strong>, <strong>Gekennzeichnet</strong>, <strong>Entwürfe</strong>, <strong>Gesendet</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Papierkorb</strong> sowie eigene Ordner oder Labels. Gesendete Nachrichten ohne Antwort bleiben in Gesendet, bis jemand antwortet.",
+      "Zeigen Sie <strong>Alle</strong>, <strong>Ungelesen</strong>, <strong>Gekennzeichnet</strong> oder <strong>Dateien</strong> an. In der Suche grenzen <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> oder <code>since:2026-01-31</code> die Treffer ein.",
+      "Wählen Sie mehrere Unterhaltungen aus, um sie gemeinsam als gelesen zu markieren, zu kennzeichnen, zu archivieren, zu verschieben oder zu löschen."
+    ]
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "text": [
+      "Sie funktionieren am Computer und mit einer Tastatur am iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Nächste oder vorherige Unterhaltung"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Antworten, allen antworten, weiterleiten"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archivieren, in den Papierkorb"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Kennzeichnen, gelesen oder ungelesen, in Ordner verschieben"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Neue E-Mail, Suche"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Senden"
+      },
+      {
+        "term": "Leertaste",
+        "meaning": "Vorschau der ausgewählten Datei"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Auswahl aufheben oder schließen"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie-Unterhaltungen nachholen",
+    "items": [
+      "<strong>Threads</strong> listet die Antwort-Threads, denen Sie folgen. Der Eintrag bleibt auch ohne Ungelesenes im Menü.",
+      "Für jedes Projekt mit Ungelesenem sowie für <strong>Direkt</strong>- und <strong>Gemeinsame</strong> Kanäle erscheint eine Zeile. Sie verschwindet, sobald alles darin gelesen ist.",
+      "Öffnen Sie eine Zeile, um die ungelesenen Unterhaltungen neben der aktuellen zu sehen, ab der ersten ungelesenen Nachricht. Antworten Sie direkt dort.",
+      "Mit Rechtsklick oder langem Drücken markieren Sie eine Zeile als gelesen."
+    ]
+  },
+  "compose": {
+    "title": "Schreiben und senden",
+    "steps": [
+      "Wählen Sie <strong>Neue E-Mail</strong> oder bei einer Nachricht <strong>Antworten</strong>, <strong>Allen antworten</strong> oder <strong>Weiterleiten</strong>.",
+      "Prüfen Sie <strong>Von</strong>, fügen Sie Empfänger hinzu und schreiben Sie. Sie können Text formatieren, Bilder und Signatur einfügen oder diktieren.",
+      "Eine Datei fügen Sie per Ziehen, aus Ihrem Gerät oder über <strong>Aus Nessie-Dokumenten anhängen</strong> hinzu, als Kopie oder als Link zum Dokument.",
+      "Drücken Sie <strong>Senden</strong>. 15 Sekunden lang holt <strong>Rückgängig</strong> den Entwurf zurück."
+    ]
+  },
+  "files": {
+    "title": "Dateien und externe Bilder",
+    "items": [
+      "Öffnen Sie einen Anhang zur Vorschau. Auf iPhone und iPad öffnet er in Quick Look, unter Android im Systembetrachter.",
+      "Laden Sie eine Datei herunter oder legen Sie mit <strong>In Dokumente speichern</strong> eine Kopie in einem Ordner unter <documents>Dokumente</documents> ab.",
+      "Externe Bilder in Nachrichten anderer Absender sind blockiert, damit der Absender nicht merkt, dass Sie die Nachricht geöffnet haben; wählen Sie <strong>Bilder laden</strong>, wenn Sie ihm vertrauen. Ihre eigenen gesendeten E-Mails zeigen Bilder immer an."
+    ]
+  },
+  "actions": {
+    "title": "Aus einer E-Mail Arbeit machen",
+    "terms": [
+      {
+        "term": "Ticket erstellen",
+        "meaning": "Erstellt ein Ticket mit Betreff, Zusammenfassung, Link zur E-Mail und den gewählten Dateien."
+      },
+      {
+        "term": "An Finanzen senden",
+        "meaning": "Gibt eine Rechnung oder einen Beleg zur Prüfung an Finanzen. Dafür brauchen Sie Finanzzugriff im Team."
+      },
+      {
+        "term": "Zusagen, Vielleicht, Absagen",
+        "meaning": "Beantwortet eine Kalendereinladung (.ics-Datei) und zeigt, ob sie sich mit Ihrem Kalender überschneidet."
+      },
+      {
+        "term": "Im Kanal teilen",
+        "meaning": "Postet einen Link zur E-Mail oder einen von Ihnen bestätigten Auszug in einen Kanal oder eine Direktnachricht."
+      },
+      {
+        "term": "Agent fragen",
+        "meaning": "Bittet einen Agenten mit Zugriff auf dieses Postfach um Zusammenfassung, Antwortentwurf oder Aufgabenliste."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Posteingang in Claude oder Codex nutzen",
+    "text": [
+      "Eine verbundene KI-App kann zwei Werkzeugbereiche nutzen, <strong>Mail</strong> und <strong>Channels · Inbox</strong>. Sie erreicht nur, was Sie selbst erreichen, mit den Berechtigungen und Postfächern, die Sie unter <strong>Ihre Einstellungen</strong> → <strong>Sicherheit</strong> → <strong>Nessie MCP</strong> ankreuzen. Lesen, Ändern und Senden sind getrennte Berechtigungen.",
+      "Eine App mit Sendeberechtigung fragt nicht jedes Mal nach. Jede E-Mail wartet 15 Sekunden und kann so lange zurückgeholt werden. Siehe <connect>KI-App verbinden</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Auf Handy und Desktop",
+    "items": [
+      "iPhone und iPad: native Mail-Ansichten mit Wischgesten und Quick Look. Das iPad zeigt Menü, Liste und Nachricht nebeneinander.",
+      "Android: native Ansichten mit Wischen und Rückgängig, auf breiten Displays Liste und Nachricht nebeneinander sowie die Datei-Anzeige und -Speicherung des Systems.",
+      "Desktop-App: ein Menü <strong>Mail</strong> mit Kürzeln für neue E-Mail, Antworten, Allen antworten, Archivieren und Synchronisieren aller Postfächer."
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ein Agent liest ein Postfach erst, nachdem er Zugriff darauf erhalten hat.",
+      "Was ein Agent aus einem <strong>Nur Sie</strong>-Postfach liest, sehen Ihre Kollegen nicht.",
+      "Das Löschen lässt sich aus dem <strong>Papierkorb</strong> rückgängig machen."
+    ]
+  }
+}

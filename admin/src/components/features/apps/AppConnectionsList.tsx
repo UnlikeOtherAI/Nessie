@@ -1,12 +1,17 @@
+import { connectorAccountSlug } from '@nessie/schemas'
 import { useState } from 'react'
 import type { AppConnectionSummaryRecord, AppDetailRecord } from '@nessie/schemas'
+import { AppAudienceDialog } from './AppAudienceDialog'
+import { MandatoryAppSettings } from './MandatoryAppSettings'
 import { Notice } from '../../primitives/Notice'
+import { TabBar } from '../../primitives/TabBar'
 import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { EmptyState } from '../../shared/EmptyState'
 import {
   type AppCapabilitiesRefreshResult,
   useDisconnectAppConnection,
+  useSetAppToolset,
   useRefreshAppConnectionCapabilities,
 } from '../../../facades/apps/connection-hooks'
 import {
@@ -64,7 +69,9 @@ export const AppConnectionsList = ({
 }: AppConnectionsListProps) => {
   const now = Date.now()
   const disconnect = useDisconnectAppConnection()
+  const toolset = useSetAppToolset()
   const refreshCapabilities = useRefreshAppConnectionCapabilities()
+  const [editingAudience, setEditingAudience] = useState<AppConnectionSummaryRecord | null>(null)
   const [disconnecting, setDisconnecting] = useState<AppConnectionSummaryRecord | null>(null)
   const [refreshFeedback, setRefreshFeedback] = useState<RefreshFeedback | null>(null)
 
@@ -112,7 +119,7 @@ export const AppConnectionsList = ({
                       onClick={() => onReconnect(connection)}
                       type="button"
                     >
-                      {appText('app.reconnect')}
+                      {connection.status === 'connecting' ? appText('app.finishSetup') : appText('app.reconnect')}
                     </button>
                   ) : null}
                   {recoveryActions.includes('refresh_capabilities') ? (
@@ -138,6 +145,11 @@ export const AppConnectionsList = ({
                       {refreshCapabilities.isPending ? appText('detail.refreshing') : appText('detail.refreshCapabilities')}
                     </button>
                   ) : null}
+                  {connection.canDisconnect && !app.managedByIntegration
+                    && connection.scopeType !== 'system' && connection.scopeType !== 'organization' && (
+                    <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+                      onClick={() => setEditingAudience(connection)}>{appText('audience.edit')}</button>
+                  )}
                   {connection.canDisconnect ? (
                     <button
                       className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
@@ -153,6 +165,21 @@ export const AppConnectionsList = ({
                   ) : null}
                 </div>
               </div>
+              {connection.fullToolset !== undefined && connection.canRefreshCapabilities
+                && Boolean(connectorAccountSlug(app.id)) && (
+                <div className="mt-2">
+                  <TabBar ariaLabel={appText('nativeTools.tools')} role="radiogroup" size="sm"
+                    items={[
+                      { value: 'basic', label: appText('nativeTools.basic'), disabled: toolset.isPending },
+                      { value: 'full', label: appText('nativeTools.full'), disabled: toolset.isPending },
+                    ]}
+                    onChange={mode => toolset.mutate({ id: connection.id, full: mode === 'full' })}
+                    value={connection.fullToolset ? 'full' : 'basic'} />
+                  {toolset.isError && toolset.variables?.id === connection.id && (
+                    <p role="alert">{appText('nativeTools.failed')}</p>
+                  )}
+                </div>
+              )}
               {connectedLabel ? (
                 <div className="mt-1 text-xs text-[color:var(--tx3)]">{connectedLabel}</div>
               ) : null}
@@ -189,15 +216,20 @@ export const AppConnectionsList = ({
           )
         })}
       </ul>
+      {app.availableForNewConnections && !app.managedByIntegration && app.nessieApp !== 'builtin' && (
+        <MandatoryAppSettings appId={app.id} />
+      )}
       <div className="flex flex-wrap gap-2">
-        <button
-          className="admin-button admin-button-secondary"
-          data-testid="app-connect-another"
-          onClick={onConnectAnother}
-          type="button"
-        >
-          {appText('detail.connectAnother')}
-        </button>
+        {app.availableForNewConnections ? (
+          <button
+            className="admin-button admin-button-secondary"
+            data-testid="app-connect-another"
+            onClick={onConnectAnother}
+            type="button"
+          >
+            {appText('detail.connectAnother')}
+          </button>
+        ) : null}
         {onRemoveAll && appCanBeRemoved(app) ? (
           <button
             className="admin-button admin-button-secondary admin-button-danger"
@@ -210,6 +242,13 @@ export const AppConnectionsList = ({
           </button>
         ) : null}
       </div>
+      {editingAudience && (
+        <AppAudienceDialog
+          connection={editingAudience}
+          key={editingAudience.id}
+          onClose={() => setEditingAudience(null)}
+        />
+      )}
       <ConfirmDialog
         body={(
           <>

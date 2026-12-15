@@ -1,18 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import i18n from '../../../../i18n/i18n'
-import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../../facades/agents/hooks'
-import { useIsOwner } from '../../../../facades/auth/hooks'
+import { useAgentAvailability, useAgentModelOptions, useCreateAgent } from '../../../../facades/agents/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
-import { buildRunLimits, readAgentRunLimits, runLimitsToForm } from '../../../../facades/designer/run-limits'
+import { useModelTierOffers } from '../../../../facades/inference-models/tiers'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
+import type { z } from 'zod'
+import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
-import { findModelOption, modelOptionSource } from '../designer/model-options'
+import {
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
+} from '../designer/model-options'
+import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
+import { storedThinking, thinkingOf, thinkingView } from '../../model-tiers/thinking-options'
+import {
+  agentModelIdentity, keptLevelNotice, offerForTier, onlyAdminLevels, presetTier, tierOfOption, tierOptions,
+} from '../../model-tiers/tier-options'
+import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
-import { saveBlockedReason } from '../designer/save-readiness'
-import { useAgentDesigner } from '../designer/useAgentDesigner'
+import { createBlockedReason } from '../designer/save-readiness'
+import { useAgentDesignerBindings, useAgentDesignerState } from '../designer/useAgentDesigner'
+import { useAgentAutosave } from './useAgentAutosave'
 
 /** The two canonical documents the form edits as its instructions and manner. */
 export type AgentCoreDocument = { markdown: string; role: 'identity' | 'working_rules' }
@@ -20,119 +31,129 @@ export type AgentCoreDocument = { markdown: string; role: 'identity' | 'working_
 type AgentConfigFormInput = {
   /** The stored agent being edited; absent for a new one. */
   agent?: AgentRecord
+  modelOnly?: boolean
+  funding?: z.infer<typeof AgentModelFundingSchema>
   /** `AGENTS.md` and `personality.md` as published, when this reader may read them. */
   coreDocuments?: readonly AgentCoreDocument[]
+  instructionsReadable?: boolean
   /** The audience a new agent starts with, when the doorway already chose one. */
   initialVisibility?: AgentVisibilityValue
 }
 
-// The fields an edit saves. Tools are not among them: an existing agent's
-// tools have their own writer on the Access tab (it alone may reach the
-// protected grants), so the form never sends a policy it did not change.
-const SAVED_FIELDS = [
-  'effort',
-  'localInferenceHostId',
-  'localManifestDigest',
-  'model',
-  'modelSubscriptionId',
-  'name',
-  'provider',
-  'role',
-  'runLimits',
-  'speakingStyle',
-  'systemPrompt',
-  'todosEnabled',
-  'voiceName',
-] as const satisfies ReadonlyArray<keyof AgentFormState>
-
-const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean =>
-  SAVED_FIELDS.some((field) => JSON.stringify(left[field]) !== JSON.stringify(right[field]))
-
 /**
  * One agent's configuration as a form: what the Instructions and Settings tabs
- * edit, what the create flow fills in, and the one Save behind both.
+ * edit, and what the create flow fills in before Create.
  *
- * It is the designer's reducer and draft (`useAgentDesigner`) with the page's
- * decisions around it — where the form starts from, which model a new agent
- * leads with, what may be saved and what saving sends. The Design Assistant
- * writes into the same reducer, so a change it makes is a change on this form.
+ * It is the designer's reducer (`useAgentDesigner`) with the page's decisions
+ * around it — where the form starts from, which model a new agent leads with,
+ * and what Create sends. An existing agent saves each field as it changes
+ * (`useAgentAutosave`); tools are not among them — their writer is the Access
+ * tab's, the only one that may reach the protected grants — nor are to-dos,
+ * whose switch saves on its own. The Design Assistant writes into the same
+ * reducer: on New agent that is the draft, on an existing agent a proposal.
  */
 export const useAgentConfigForm = ({
   agent,
+  modelOnly = false,
+  funding,
   coreDocuments,
   initialVisibility,
+  instructionsReadable = true,
 }: AgentConfigFormInput) => {
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const isEdit = Boolean(agent)
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
-  const toolCatalog = useDesignerToolCatalog(isOwner)
-  const modelOptionsQuery = useAgentModelOptions(agent?.id)
-  const allModelOptions = modelOptionsQuery.data
-  // Native consent names an existing person-owned agent, so a new agent starts
-  // on an ordinary model and its Model field becomes the local doorway later.
-  const modelOptions = useMemo<AgentModelOption[]>(
-    () => (isEdit
-      ? allModelOptions ?? []
-      : (allModelOptions ?? []).filter((option) => modelOptionSource(option) !== 'local')),
-    [allModelOptions, isEdit],
-  )
-  // The organisation's simple choices, when they are on. They only shape what
-  // is offered and how it is named — availability stays the one authorization
-  // — so a read that failed lists every model rather than blocking the picker.
-  const tiersQuery = useEffectiveModelTiers(agent?.id)
-  const modelTiers = tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
-  const choosableModels = useMemo(
-    () => choosableModelOptions(modelOptions, modelTiers),
-    [modelOptions, modelTiers],
-  )
-
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, agent?.agentKind !== 'personal_assistant')
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
+    // A tier is held as a pair of its own, so the form reads one shape whatever the agent runs on.
+    const identity = modelOnly ? fundingModelIdentity(agent, funding) : agentModelIdentity(agent)
     return {
       effort: agent.effort ?? 'medium',
-      localInferenceHostId: '',
-      localManifestDigest: '',
-      model: agent.model ?? '',
+      contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
+      // A built-in's private local choice names its computer and model build.
+      localInferenceHostId: (modelOnly ? funding?.current?.localInferenceHostId : undefined) ?? '',
+      localManifestDigest: (modelOnly ? funding?.current?.localManifestDigest : undefined) ?? '',
+      model: identity.model,
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
-      modelSubscriptionId: agent.modelSubscriptionId ?? '',
+      modelSubscriptionId: (modelOnly ? funding?.current?.modelSubscriptionId : agent.modelSubscriptionId) ?? '',
       name: agent.name,
-      provider: agent.provider ?? '',
+      provider: identity.provider,
       role: agent.role,
-      runLimits: runLimitsToForm(readAgentRunLimits(agent)),
       speakingStyle: coreDocuments?.find((document) => document.role === 'working_rules')?.markdown
         ?? agent.speakingStyle ?? '',
       systemPrompt: coreDocuments?.find((document) => document.role === 'identity')?.markdown
         ?? agent.systemPrompt ?? '',
+      thinking: thinkingOf(agent.thinking),
       todosEnabled: agent.todosEnabled,
       tools: agent.toolPolicy ?? {},
       visibility: agent.visibility ?? 'team',
       voiceName: agent.voiceName ?? '',
     }
-  }, [agent, coreDocuments, initialVisibility])
+  }, [agent, coreDocuments, initialVisibility, modelOnly, funding])
 
-  // The assistant is shown, and may set, only what the picker offers.
-  const { actions, clearDraft, markSaved, state } = useAgentDesigner(
-    initialState, choosableModels, agent?.id, toolCatalog.options,
+  const designerState = useAgentDesignerState(initialState, agent?.id)
+  const privateCreate = !agent && designerState.state.visibility === 'private'
+  const modelOptionsQuery = useAgentModelOptions(agent?.id)
+  // Owner-private sources arrive independently: Ledger failure or latency must
+  // not block free creation. The ordinary catalogue still offers other keys.
+  const privateModelsQuery = useAgentModelOptions(undefined, { enabled: privateCreate, privateCreate: true })
+  // The organisation's models are its tiers: what this team is offered under
+  // its residency, each a model and an effort the instance operator chose. The
+  // agent's own tier stays listed when the operator has since taken it off.
+  const { t: tiersT } = useTranslation('modelTiers')
+  const offersQuery = useModelTierOffers(agent?.id)
+  const offers = offersQuery.data?.tiers
+  const storedTier = agent && !agent.provider ? agent.modelTier ?? null : null
+  const tierChoices = useMemo(
+    () => tierOptions(offers ?? [], tiersT, storedTier),
+    [offers, storedTier, tiersT],
   )
+  const allModelOptions = useMemo(() => {
+    // Only a person's own models are named: every organisation-paid model is a tier.
+    const own = (options: readonly AgentModelOption[] | undefined) =>
+      (options ?? []).filter((option) => modelOptionSource(option) !== 'ledger')
+    const ordinary = own(modelOptionsQuery.data)
+    if (!privateCreate) return [...ordinary, ...tierChoices]
+    const owned = own(privateModelsQuery.data)
+    const keys = new Set(owned.map(modelOptionKey))
+    return [...owned, ...ordinary.filter(option => !keys.has(modelOptionKey(option))), ...tierChoices]
+  }, [modelOptionsQuery.data, privateCreate, privateModelsQuery.data, tierChoices])
+  const modelOptions = useMemo<AgentModelOption[]>(
+    () => (modelOnly
+      ? modelFundingOptions(allModelOptions ?? [], agent, funding)
+      : isEdit
+      ? allModelOptions ?? []
+      : privateCreate ? allModelOptions : allModelOptions.filter((option) => !modelOptionUsesExecutor(option))),
+    [allModelOptions, isEdit, modelOnly, agent, funding, privateCreate],
+  )
+  const choosableModels = useMemo(() => choosableModelOptions(modelOptions), [modelOptions])
+  // Simple setup's cards: the offered tiers, as the choices this person may actually make here.
+  const capabilityChoices = useMemo(
+    () => (modelOnly ? [] : capabilityOptions(offers ?? [], modelOptions)),
+    [modelOnly, modelOptions, offers],
+  )
+
+  // The assistant writes into the same state, using only the picker's offer.
+  const { actions, clearDraft, state } = useAgentDesignerBindings(
+    designerState, choosableModels, toolCatalog.options,
+  )
+
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
-  const [localBindingId, setLocalBindingId] = useState<string | null>(
-    agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
-  )
   const [saveError, setSaveError] = useState<string | null>(null)
 
   // A new agent cannot be saved without a model, and the Design Assistant is
-  // never asked to pick one. Lead with the catalogue's first model-service
-  // entry — never the picker's first row, which is the person's own plan: a
-  // default nobody chose must not spend somebody's personal subscription.
-  // With simple choices on that entry is the lowest choice, so the default is
-  // also the cheapest thing the organisation offers — and it waits for the
-  // choices to arrive, or a new agent would start on a model they hide.
+  // never asked to pick one. Lead with the organisation's default tier — never
+  // the picker's first row, which is the person's own plan: a default nobody
+  // chose must not spend somebody's personal subscription. Where the default
+  // tier is not offered, or not open to this person, it is the nearest one
+  // that is — and it waits for the tiers to arrive.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const leadingModel = choosableModels.find((option) => modelOptionSource(option) === 'ledger')
-    ?? choosableModels[0]
-  const tiersSettled = !tiersQuery.isLoading
+  const preset = presetTier(offers ?? [])
+  const leadingModel = choosableModels.find((option) => preset && tierOfOption(option) === preset)
+  const tiersSettled = !offersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
     setModelSelection(leadingModel)
@@ -151,8 +172,6 @@ export const useAgentConfigForm = ({
   }, [dispatch, storedTools])
 
   const createAgent = useCreateAgent()
-  const updateAgent = useUpdateAgent()
-  const isSaving = createAgent.isPending || updateAgent.isPending
 
   const selectedModel = findModelOption(
     modelOptions,
@@ -162,64 +181,67 @@ export const useAgentConfigForm = ({
     state.localInferenceHostId,
     state.localManifestDigest,
   )
-  const localSelection = selectedModel?.source === 'local'
-  const blocker = localSelection && !localBindingId
-    ? i18n.t('errors.approveLocalModel', { ns: 'agentPage' })
-    : saveBlockedReason({
-      action: isEdit ? 'save' : 'create',
+  const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
+  // A stored local choice whose saved proof no longer holds (the session it
+  // was saved in ended, or it was saved in another team) is chosen again here.
+  const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
+  const localNeedsReselect = isEdit && localSelection && availability.data?.reason === 'needs_reauthorization'
+  // What Create still needs, said on its button.
+  const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
+    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
-  const isDirty = isEdit ? differs(state, initialState ?? {}) : true
-  const canSave = blocker === null && !isSaving && isDirty
-  const modelOptionsError = modelOptionsQuery.isError ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
+  const autosave = useAgentAutosave({
+    actions, agent, funding, localNeedsReselect, modelOnly, selectedModel, state, instructionsReadable,
+  })
+  const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
+    : modelOptionsQuery.isError
+  const modelOptionsError = modelOnly && !funding
+    ? i18n.t('funding.failed', { ns: 'settingsConnections' })
+    : catalogueError && modelOptions.length === 0 ? modelCatalogErrorWords(
+      privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
+    ) : undefined
 
-  const onModelSelect = useCallback((option: AgentModelOption) => {
-    setModelSelection(option)
-    setLocalBindingId(null)
-  }, [setModelSelection])
+  // The level the selection runs on here, which decides what Thinking offers.
+  const selectedTier = tierOfOption(selectedModel)
+  // A kept level runs on another one, and thinks as that one does.
+  const thinkingLevel = selectedTier ? offerForTier(offers ?? [], selectedTier) : null
 
-  /** Saves the form; resolves to the stored agent, or null when nothing was saved. */
-  const save = async (): Promise<AgentRecord | null> => {
-    if (!state.name.trim() || !selectedModel) return null
+  const { edit } = autosave
+  const onModelSelect = (option: AgentModelOption) => {
+    if (option.selectionDisabled) return
+    // A Thinking the new level does not offer goes back to Standard in the same save.
+    const tier = tierOfOption(option)
+    const next = tier ? offerForTier(offers ?? [], tier) : null
+    const unfit = next && thinkingView(next, state.thinking).fellBack
+    edit.model(option, unfit ? 'standard' : undefined)
+  }
+
+  /** Creates the agent; resolves to it, or null when nothing was created. */
+  const create = async (): Promise<AgentRecord | null> => {
+    if (agent || blocker !== null || !selectedModel) return null
     setSaveError(null)
-    // Every field blank sends an explicit `null`, which clears stored limits.
-    const runLimits = buildRunLimits(state.runLimits)
     try {
-      if (agent) {
-        const saved = await updateAgent.mutateAsync({
-          agentId: agent.id,
-          effort: state.effort,
-          name: state.name.trim(),
-          role: state.role.trim() || 'assistant',
-          runLimits,
-          // Explicit `null`: an emptied field is a decision, and `undefined`
-          // would carry the stored value forward instead.
-          speakingStyle: state.speakingStyle.trim() || null,
-          voiceName: state.voiceName || null,
-          systemPrompt: state.systemPrompt,
-          todosEnabled: state.todosEnabled,
-          ...(localSelection
-            ? { localInferenceBindingId: localBindingId ?? undefined }
-            : { model: state.model || undefined, provider: state.provider || undefined }),
-          // (provider, model) cannot say WHICH linked account a model belongs
-          // to; `null` on a model-service model takes the agent off any plan.
-          modelSubscriptionId: localSelection ? undefined : selectedModel.modelSubscriptionId ?? null,
-        })
-        // The values just sent are the stored agent now.
-        markSaved(state)
-        return saved
-      }
       const toolPolicy = buildToolPolicy(toolCatalog.options, state.tools)
+      if (localSelection && (!privateCreate || !selectedModel.localInferenceHostId
+        || !selectedModel.localManifestDigest)) return null
+      const modelSelection = localSelection ? {
+        executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
+          modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest! },
+      } : selectedTier ? {
+        modelTier: selectedTier,
+        thinking: thinkingLevel ? storedThinking(thinkingView(thinkingLevel, state.thinking).value) : null,
+      }
+        : { model: state.model || undefined, modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
+          provider: state.provider || undefined }
       const created = await createAgent.mutateAsync({
         avatarAttachmentId,
         effort: state.effort,
-        model: state.model || undefined,
-        modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
+        contextStrategy: state.contextStrategy,
+        ...modelSelection,
         name: state.name.trim(),
-        provider: state.provider || undefined,
         role: state.role.trim() || 'assistant',
-        runLimits: runLimits ?? undefined,
         speakingStyle: state.speakingStyle.trim() || null,
         systemPrompt: state.systemPrompt.trim() || undefined,
         todosEnabled: state.todosEnabled,
@@ -231,33 +253,67 @@ export const useAgentConfigForm = ({
       clearDraft()
       return created
     } catch (error) {
-      setSaveError(formErrorMessage(error, i18n.t(isEdit ? 'errors.saveFailed' : 'errors.createFailed', { ns: 'agentPage' })))
+      setSaveError(formErrorMessage(error, i18n.t('errors.createFailed', { ns: 'agentPage' })))
       return null
     }
   }
 
+  /** Throws the unsaved draft away: the form is the stored entity again. */
+  const discardDraft = () => {
+    clearDraft()
+    setAvatarAttachmentId(undefined)
+    setSaveError(null)
+  }
+
   return {
     actions,
+    /** What the Design Assistant writes through: the draft on New agent, a proposal on an existing one. */
+    assistantActions: autosave.assistantActions,
     avatarAttachmentId,
+    discardDraft,
     blocker,
-    canSave,
-    isDirty,
+    /** Simple setup's cards: the tiers this team is offered, cut to what may be chosen here. */
+    capabilityChoices,
+    create,
+    /** A person's edits; on an existing agent each saves when it is finished. */
+    edit,
     isEdit,
-    isSaving,
-    localBindingId,
+    isCreating: createAgent.isPending,
     /** What the Design Assistant is shown: the picker's own offer. */
     choosableModels,
     modelOptions,
+    modelOnly,
     modelOptionsError,
-    /** The simple choices in force, or null when the picker lists every model. */
-    modelTiers,
-    modelsLoading: modelOptionsQuery.isLoading,
+    modelsLoading: modelOptions.length === 0 && (privateCreate
+      ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
+    /** This Nessie has no model for where the team's models run, so no tier can be chosen. */
+    noTierOffered: tiersSettled && offers !== undefined && offers.length === 0,
+    /** Where the team's models run, for the region line and the notices that name it; null until read. */
+    tierResidency: offersQuery.data?.residency ?? null,
+    /**
+     * Said under a level the agent already has and its editor could not
+     * choose now: kept because only admins can choose it, or running on
+     * another level because it is no longer offered.
+     */
+    keptLevelNotice: modelOnly ? null : keptLevelNotice(offers ?? [], selectedTier, storedTier, tiersT),
+    /** Every level here is for admins only, and this person is not one. */
+    onlyAdminLevels: !modelOnly && onlyAdminLevels(offers ?? []),
+    /** The selected level as Thinking reads it — its Standard and Deep — or null on a person's own model. */
+    thinkingLevel: modelOnly ? null : thinkingLevel,
+    /** The tiers have been read (or the read failed): what to draw is known. */
+    modelLadderSettled: tiersSettled,
+    /** The amount of credits the tiers' estimates are stated for; null when none is. */
+    referenceCredits: modelOnly ? null : offersQuery.data?.referenceCredits ?? null,
     onModelSelect,
-    save,
+    /** The stored local model must be chosen again before this agent can answer on it. */
+    localNeedsReselect,
+    /** The Design Assistant's changes to an existing agent, waiting for Apply. */
+    proposal: autosave.proposal,
     saveError,
+    /** The screen's one save line for an existing agent. */
+    saveStatus: autosave.status,
     selectedModel: selectedModel ?? null,
     setAvatarAttachmentId,
-    setLocalBindingId,
     state,
     toolCatalog,
   }

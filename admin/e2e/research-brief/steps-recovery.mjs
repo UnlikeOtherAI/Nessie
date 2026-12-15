@@ -7,11 +7,34 @@ import assert from 'node:assert/strict'
  * DeepWater needs updating.
  */
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const AGENT_DRAFT = '50000000-0000-4000-8000-000000000002'
 
 const posts = (page, path) => page.evaluate((target) =>
   window.__research.calls.filter((call) => call.method === 'POST' && call.path === target), path)
+
+/** The output choice and uncertain Start key survive a full reload, then replay the same body. */
+export const walkLostSummaryStart = async (page, snap, viewport = 'desktop') => {
+  const dialog = page.getByTestId('research-brief-dialog')
+  const choice = dialog.getByRole('combobox', { name: 'Report format', exact: true })
+  await choice.selectOption('summary')
+  await dialog.getByRole('combobox', { name: 'Report detail', exact: true }).selectOption('dissertation')
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/, exact: true }).click()
+  await dialog.getByRole('alert').getByText('Nessie didn’t answer.', { exact: false }).waitFor()
+  const path = `${RUNS}/50000000-0000-4000-8000-000000000001/start`
+  const [first] = await posts(page, path)
+  assert.equal(first.body.outputTier, 'summary')
+  assert.deepEqual(first.body.settings, { chapterDepth: 'exhaustive', reportLength: 'dissertation' })
+  await snap(page, `summary-start-answer-lost-${viewport}.png`)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="research-brief-start"] select')?.value === 'summary')
+  assert.equal(await dialog.getByRole('combobox', { name: 'Report detail', exact: true }).inputValue(), 'dissertation')
+  await dialog.getByRole('button', { name: /^Start (full report|summary)$/, exact: true }).click()
+  await dialog.getByText('Starting the research…', { exact: true }).waitFor()
+  const [second] = await posts(page, path)
+  assert.deepEqual(second.body, first.body, 'reload retries the same revision, tier and action key')
+  await snap(page, `summary-start-replayed-${viewport}.png`)
+}
 
 /**
  * Opening a brief whose answer was lost after the brief was opened: the form
@@ -63,21 +86,41 @@ export const walkNotReadyNewBrief = async (page, snap) => {
 }
 
 /**
- * The requester of an agent's brief whose sign-in changed: the brief they open
- * from its card asks them to sign in again, with the same Retry the card has.
+ * A withdrawn original source offers a separate new brief, without retrying
+ * the old run or restoring the ordinary form's unsent creation intent.
  */
-export const walkAgentBriefSignIn = async (page, snap) => {
-  const card = page.locator(`[data-card="${AGENT_DRAFT}"]`)
-  await card.getByText('Your sign-in has changed since this research was asked for.', { exact: false }).waitFor()
-  await card.getByRole('button', { name: 'View brief' }).click()
+export const walkEndedResearchAuthority = async (page, snap, name) => {
   const notice = page.getByTestId('research-brief-dialog').getByTestId('research-brief-sign-in')
-  await notice.getByText('the agent can’t carry on with this brief', { exact: false }).waitFor()
-  await notice.getByRole('button', { name: 'Sign in again' }).waitFor()
-  await snap(page, '11b-agent-brief-sign-in.png')
-  await notice.getByRole('button', { name: 'I’ve signed in again — retry' }).click()
-  await notice.waitFor({ state: 'detached' })
-  const [retry] = await posts(page, `${RUNS}/${AGENT_DRAFT}/deliver`)
-  assert.match(retry.body.actionId, /^[0-9a-f-]{36}$/)
+  await notice.getByText('Start a new research brief to continue.', { exact: false }).waitFor()
+  assert.equal(await notice.getByRole('button', { name: 'Sign in again', exact: true }).count(), 0)
+  assert.equal(await notice.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('dialog').getByRole('button', { name: /^Start (full report|summary)$/, exact: true }).count(), 0)
+  assert.equal(await page.getByRole('dialog').getByRole('textbox').count(), 0)
+  await snap(page, `${name}-ended.png`)
+  await notice.getByRole('button', { name: 'New research', exact: true }).click()
+  const form = page.getByTestId('research-brief-new')
+  await form.waitFor()
+  assert.equal(await form.getByRole('textbox', { name: 'What do you want to research?' }).inputValue(), '')
+  const deliveries = await page.evaluate(() => window.__research.calls.filter(call =>
+    call.method === 'POST' && call.path.endsWith('/deliver')))
+  assert.equal(deliveries.length, 0)
+  await snap(page, `${name}-new-blank.png`)
+  await form.getByRole('textbox', { name: 'What do you want to research?' }).fill('Keep my unsent research question.')
+  await form.getByRole('button', { name: 'Plan with DeepWater', exact: true }).click()
+  await page.getByTestId('research-brief-replying').waitFor()
+  const created = await posts(page, RUNS)
+  assert.equal(created.length, 1, 'repair creates one separate brief')
+  assert.match(created[0].body.actionId, /^[0-9a-f-]{36}$/)
+  assert.equal((await posts(page, `${RUNS}/${AGENT_DRAFT}/deliver`)).length, 0)
+  await snap(page, `${name}-new-created.png`)
+  return created[0].body
+}
+
+export const walkAgentBriefSignIn = async (page, snap, name = '11b-agent-authority') => {
+  const card = page.locator(`[data-card="${AGENT_DRAFT}"]`)
+  await card.getByText('Start a new research brief to continue.', { exact: false }).waitFor()
+  await card.getByRole('button', { name: 'View brief' }).click()
+  return walkEndedResearchAuthority(page, snap, name)
 }
 
 /**

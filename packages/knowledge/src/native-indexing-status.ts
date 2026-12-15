@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  DOCUMENT_INDEX_TOPIC,
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   KNOWLEDGE_EXTRACT_TOPIC,
@@ -92,7 +93,7 @@ export const latestKnowledgeExtractJob = async (
   const rows = await prisma.$queryRaw<Array<{ status: string; attempt: number }>>(Prisma.sql`
     SELECT j.status, j.attempt
     FROM queue_jobs j
-    WHERE j.topic = ${KNOWLEDGE_EXTRACT_TOPIC}
+    WHERE j.topic IN (${KNOWLEDGE_EXTRACT_TOPIC}, ${DOCUMENT_INDEX_TOPIC})
       AND j.idempotency_key LIKE ${`${knowledgeExtractJobKey(pageId, versionId)}%`}
     ORDER BY j.enqueued_at DESC, j.id DESC
     LIMIT 1
@@ -105,7 +106,7 @@ export const latestKnowledgeExtractJob = async (
 // from anything a caller supplies.
 const jobStatusByPrefix = async (
   prisma: PrismaClient,
-  topic: string,
+  topic: string | string[],
   prefixes: string[],
 ): Promise<Map<string, string>> => {
   if (prefixes.length === 0) return new Map()
@@ -113,7 +114,7 @@ const jobStatusByPrefix = async (
     SELECT DISTINCT ON (k.prefix) k.prefix AS "prefix", j.status AS "status"
     FROM unnest(${prefixes}::text[]) AS k(prefix)
     JOIN queue_jobs j
-      ON j.topic = ${topic}
+      ON j.topic = ANY(${Array.isArray(topic) ? topic : [topic]}::text[])
      AND j.idempotency_key LIKE k.prefix || '%'
     ORDER BY k.prefix, j.enqueued_at DESC, j.id DESC
   `)
@@ -135,28 +136,32 @@ const loadVersionFacts = async (
       })
     }
   }
-  if (latestForPageIds.length > 0) {
-    remember(await prisma.$queryRaw<VersionRow[]>(Prisma.sql`
-      SELECT DISTINCT ON (v.page_id)
-             v.page_id AS "pageId",
-             v.id AS "versionId",
-             v.attachment_id AS "attachmentId",
-             octet_length(coalesce(v.body, '')) AS "bodyBytes"
-      FROM knowledge_page_versions v
-      WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
-      ORDER BY v.page_id, v.version_number DESC
-    `))
-  }
-  if (byVersionIds.length > 0) {
-    remember(await prisma.$queryRaw<VersionRow[]>(Prisma.sql`
-      SELECT v.page_id AS "pageId",
-             v.id AS "versionId",
-             v.attachment_id AS "attachmentId",
-             octet_length(coalesce(v.body, '')) AS "bodyBytes"
-      FROM knowledge_page_versions v
-      WHERE v.id = ANY(${byVersionIds}::uuid[])
-    `))
-  }
+  const [latestRows, byVersionRows] = await Promise.all([
+    latestForPageIds.length > 0
+      ? prisma.$queryRaw<VersionRow[]>(Prisma.sql`
+          SELECT DISTINCT ON (v.page_id)
+                 v.page_id AS "pageId",
+                 v.id AS "versionId",
+                 v.attachment_id AS "attachmentId",
+                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
+          FROM knowledge_page_versions v
+          WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
+          ORDER BY v.page_id, v.version_number DESC
+        `)
+      : Promise.resolve([]),
+    byVersionIds.length > 0
+      ? prisma.$queryRaw<VersionRow[]>(Prisma.sql`
+          SELECT v.page_id AS "pageId",
+                 v.id AS "versionId",
+                 v.attachment_id AS "attachmentId",
+                 octet_length(coalesce(v.body, '')) AS "bodyBytes"
+          FROM knowledge_page_versions v
+          WHERE v.id = ANY(${byVersionIds}::uuid[])
+        `)
+      : Promise.resolve([]),
+  ])
+  remember(latestRows)
+  remember(byVersionRows)
   return facts
 }
 
@@ -219,9 +224,8 @@ const stateFromChunks = (
  *   every spreadsheet in the building as "Not indexed — unsupported" — and the
  *   text it would have been judging is not in the attachment anyway.
  * - `documentState` gates on `status === 'published'`, because a document is
- *   chunked on publish. Nothing publishes a spreadsheet: it stays `draft` and
- *   is searchable regardless, so that arm would report "Not indexed — draft"
- *   about a page whose chunks are embedded.
+ *   chunked on publish. A spreadsheet is always published and its latest
+ *   snapshot is indexed directly, so it does not wait for a publication act.
  *
  * What is left is the part both share: the chunks of the newest saved version.
  * Search is honestly stale between versions (docs/standards/spreadsheets.md →
@@ -284,7 +288,7 @@ const fileState = (
   if (extract === 'pending' || extract === 'processing') {
     return { state: 'pending', stage: 'extract' }
   }
-  if (extract === 'dead') return { state: 'failed', stage: 'extract' }
+  if (extract === 'dead' && !chunks.get(version.versionId)?.total) return { state: 'failed', stage: 'extract' }
   return stateFromChunks(
     version.versionId,
     chunks.get(version.versionId),
@@ -322,6 +326,7 @@ export const indexingStatesFor = async (
   const considered: IndexingStatusPage[] = []
   for (const page of pages) {
     switch (page.kind) {
+      case 'package':
       case 'folder':
         states.set(page.id, { state: 'not_applicable' })
         continue
@@ -333,12 +338,10 @@ export const indexingStatesFor = async (
           publishedVersionIds.push(page.publishedVersionId)
         }
         continue
-      // Both are judged on their newest version rather than a published one: a
-      // file has no draft state, and nothing publishes a spreadsheet. They part
-      // company at the state function — see `spreadsheetState`.
+      // Files and live spreadsheets index their newest saved version without
+      // a separate publication step. Their indexing pipelines differ; see
+      // `spreadsheetState` for the workbook projection path.
       case 'file':
-      // A spreadsheet is judged on its latest saved version, like a file node
-      // — there is no `publishedVersionId` on this kind at all.
       case 'spreadsheet':
         considered.push(page)
         latestForPageIds.push(page.id)
@@ -357,12 +360,18 @@ export const indexingStatesFor = async (
       .map((version) => version.attachmentId)
       .filter((id): id is string => id !== null),
   ))
-  const attachmentRows = attachmentIds.length > 0
-    ? await prisma.attachment.findMany({
-        where: { id: { in: attachmentIds } },
-        select: { id: true, filename: true, mime: true, sizeBytes: true },
-      })
-    : []
+  const versionIds = Array.from(new Set(
+    Array.from(versions.values()).map((version) => version.versionId),
+  ))
+  const [attachmentRows, chunks] = await Promise.all([
+    attachmentIds.length > 0
+      ? prisma.attachment.findMany({
+          where: { id: { in: attachmentIds } },
+          select: { id: true, filename: true, mime: true, sizeBytes: true },
+        })
+      : Promise.resolve([]),
+    loadChunkFacts(prisma, versionIds),
+  ])
   const attachments = new Map<string, AttachmentFacts>(
     attachmentRows.map((row) => [row.id, {
       filename: row.filename,
@@ -370,22 +379,23 @@ export const indexingStatesFor = async (
       sizeBytes: row.sizeBytes,
     }]),
   )
-  const versionIds = Array.from(new Set(
-    Array.from(versions.values()).map((version) => version.versionId),
-  ))
-  const chunks = await loadChunkFacts(prisma, versionIds)
   const extractPrefixes: string[] = []
   const embedPrefixes: string[] = []
   for (const page of considered) {
     const version = versions.get(page.id)
     if (!version) continue
-    embedPrefixes.push(knowledgeEmbedJobKeyPrefix(page.id, version.versionId))
+    const chunkFacts = chunks.get(version.versionId)
+    // Only query embed job status when unembedded chunks actually exist;
+    // `stateFromChunks` never consults `embedJobStatus` otherwise.
+    if (chunkFacts && chunkFacts.total > 0 && chunkFacts.unembedded > 0) {
+      embedPrefixes.push(knowledgeEmbedJobKeyPrefix(page.id, version.versionId))
+    }
     if (page.kind === 'file') {
       extractPrefixes.push(knowledgeExtractJobKey(page.id, version.versionId))
     }
   }
   const [extractJobs, embedJobs] = await Promise.all([
-    jobStatusByPrefix(prisma, KNOWLEDGE_EXTRACT_TOPIC, extractPrefixes),
+    jobStatusByPrefix(prisma, [KNOWLEDGE_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC], extractPrefixes),
     jobStatusByPrefix(prisma, KNOWLEDGE_EMBED_TOPIC, embedPrefixes),
   ])
 

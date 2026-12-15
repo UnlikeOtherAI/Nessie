@@ -1,0 +1,27 @@
+import type { SectionSkill } from './skill.js'
+
+export const clientsNewslettersSkill: SectionSkill = {
+  id: 'clients-newsletters',
+  section: 'clients-newsletters',
+  title: 'Clients · Newsletters',
+  when: 'Design, send and schedule newsletters. Manage audiences, assets, templates and settings.',
+  scopes: { read: ['clients_read'], change: ['clients_send', 'clients_write'] },
+  things: [
+    'newsletter `campaignId` ← nessie_newsletter_campaign_list, nessie_newsletter_campaign_create',
+    'design `designId` ← nessie_newsletter_assets_list (kind designs)',
+    'sender `senderConnectionId` ← nessie_newsletter_settings_get',
+    'contact list `listId` ← nessie_clients_contactlists_list',
+  ],
+  rules: [
+    'Sending, scheduling, test sending and resuming via nessie_newsletter_campaign_send require `clients_send`.',
+    'Finish nessie_newsletter_campaign_audience_resolve and review counts before sending or scheduling.',
+    'Content edits use the current content revision. For a held campaign, read nessie_newsletter_campaign_get with `includeAuthorization` before resuming.',
+    'Deleting a campaign or template uses the delete runner.',
+    'The person enters a form challenge secret on the settings page returned by nessie_newsletter_settings_update.',
+  ],
+  elsewhere: [
+    { section: 'clients-contacts', for: 'Subscriber contact lists' },
+    { section: 'clients-forms', for: 'Signup forms feeding newsletter lists' },
+  ],
+  toolSetHash: '29530bab7a56088e',
+}

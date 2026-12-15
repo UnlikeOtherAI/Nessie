@@ -27,6 +27,25 @@ export const sendMemberManagementError = (
     return true
   }
   if (error instanceof UoaRosterRejectedError) {
+    if (error.statusCode === 402 && error.upstreamCode === 'NESSIE_BILLING_SETUP_REQUIRED') {
+      sendApiError(reply, 402, 'BILLING_SETUP_REQUIRED', 'Open Billing to add or update a payment method, then return to this invitation and try again.')
+      return true
+    }
+    if ((error.statusCode === 409 && error.upstreamCode === 'SEAT_PAYMENT_REQUIRED')
+      || (error.statusCode === 402 && error.upstreamCode === 'BILLING_SEAT_PAYMENT_REQUIRED')) {
+      sendApiError(reply, error.statusCode, 'SEAT_PAYMENT_REQUIRED', 'Open Billing to complete the seat payment before inviting another member.')
+      return true
+    }
+    // UOA deliberately omits some billing codes from production org responses.
+    // HTTP 402 still identifies billing recovery, without proving a particular debt or setup problem.
+    if (error.statusCode === 402) {
+      sendApiError(reply, 402, 'MEMBER_BILLING_REQUIRED', 'Review Credits and billing before trying again.')
+      return true
+    }
+    if (error.statusCode === 409 && error.upstreamCode === 'SEAT_CAPACITY_EXCEEDED') {
+      sendApiError(reply, 409, 'SEAT_CAPACITY_EXCEEDED', 'All seats are in use. Review seat capacity before adding another member.')
+      return true
+    }
     const messages: Record<number, string> = {
       400: "That change didn't go through. Check the details and try again.",
       403: "You don't have permission to do this any more. Refresh the page to see what you can change.",

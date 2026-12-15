@@ -2,19 +2,23 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import type { NormalisedItem } from '@nessie/board-sources'
 import {
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
-  type AuthorizedActionContext,
   type TaskEventOrigin,
 } from '@nessie/schemas'
 import {
   applyInboundItem,
   assignProjectTask,
+  captureScheduledLaunchOrigin,
   createProjectTask,
   createTaskComment,
+  deleteAgentTrigger,
+  recordTaskEvent,
   moveProjectTaskToColumn,
+  transitionProjectTask,
 } from '@nessie/team-admin'
 
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
@@ -64,6 +68,7 @@ const seed = async (
   // assigned to them, but cannot edit the board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `dispatch-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: editor!.id } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
@@ -113,6 +118,13 @@ const seed = async (
   const pickupColumnIds = options.pickup === 'backlog+inProgress'
     ? [columns.backlog, columns.inProgress]
     : [columns.inProgress]
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
+    actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id },
+  })
+  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The dispatch fixture needs its original editor')
   const trigger = await prisma.agentTrigger.create({
     data: {
       agentId: agent.id,
@@ -124,17 +136,15 @@ const seed = async (
         boardId: board.id,
         pickup: { columnIds: pickupColumnIds },
         follow: { includeSourceEvents: options.includeSourceEvents ?? false },
+        authorUserId: editor!.id,
+        authorizerOrigin: capture.launchOrigin,
       },
     },
   })
-  const actorContext = {
-    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id },
-  } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     boardId: board.id,
     editorId: editor!.id,
     outsiderId: outsider!.id,
@@ -196,7 +206,9 @@ const drain = async (prisma: PrismaClient, taskId: string, seam: TicketWorkSeam,
   for (const job of jobs) {
     if (seen.has(job.id)) continue
     seen.add(job.id)
-    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload), { seam })
+    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload), {
+      seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+    })
   }
 }
 
@@ -213,7 +225,7 @@ const agentContext = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeContext 
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: s.editorId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.organizationId },
+    tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
   agentKind: 'shared',
@@ -274,7 +286,9 @@ runDatabaseTest('a board editor\'s own move starts work once, however often the 
   await drain(prisma, task.id, seam, seen)
   const entered = await latestEvent(prisma, task.id, 'column_entered')
   // At-least-once: the same job again finds its delivery and starts nothing.
-  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, { seam })
+  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, {
+    seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
 
   assert.equal(calls.length, 1)
   assert.equal(calls[0]?.op, 'start')
@@ -289,6 +303,94 @@ runDatabaseTest('a board editor\'s own move starts work once, however often the 
       outcome: 'pickup', wakeReason: 'pickup', workId: undefined,
     },
   )
+})
+
+runDatabaseTest('resume ignores queued moves, and a one-shot start targets one retained trigger', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { calls, seam } = recordingSeam()
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress, SESSION)
+  const queued = await latestEvent(prisma, task.id, 'column_entered')
+  const { config } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const assignmentConfig = { ...(config as Record<string, string>), onAssignment: true }
+  await prisma.agentTrigger.update({ where: { id: s.triggerId },
+    data: { ticketEventsAfter: queued.createdAt, config: assignmentConfig } })
+  const seen = new Set<string>()
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 0)
+
+  const other = await prisma.agentTrigger.create({ data: { agentId: s.agentId, type: 'ticket_changed',
+    scopeBoardId: s.boardId, scopeProjectId: s.projectId, targetChannelId: s.channelId, config: assignmentConfig } })
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
+  const event = await prisma.$transaction((tx) => recordTaskEvent(tx, { taskId: task.id,
+    eventType: 'work_start_requested', payload: { by: s.editorId, origin: SESSION,
+      triggerId: s.triggerId, assigneeAgentId: s.agentId, assignmentRevision: 0 } }))
+  await drain(prisma, task.id, seam, seen)
+  assert.equal(calls.length, 1)
+  assert.equal(await deliveryFor(prisma, other.id, event.id), null)
+
+  assert.equal(await deleteAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: s.triggerId },
+    { actor: { userId: s.editorId } }), true)
+  const retired = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  assert.ok(retired.retiredAt)
+  assert.equal(retired.enabled, false)
+  assert.equal((await deliveryFor(prisma, s.triggerId, event.id))?.status, 'delivered')
+})
+
+runDatabaseTest('dispatch re-evaluates an event when its prepared rule is edited before admission', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress, SESSION)
+  const entered = await latestEvent(prisma, task.id, 'column_entered')
+  const { calls, seam } = recordingSeam()
+  const job = { organizationId: s.organizationId, taskEventId: entered.id }
+  const options = { humanAuthorityAdmission: localFixtureAdmission(prisma), seam }
+  await assert.rejects(dispatchTicketEvent(prisma, job, {
+    ...options,
+    seam: { ...seam, prepare: async ({ trigger }) => {
+      await prisma.agentTrigger.update({ where: { id: s.triggerId },
+        data: { config: { ...trigger.config, instructions: { general: 'Use the updated instructions.' } } } })
+      return trigger
+    } },
+  }), { name: 'QueueRetryAfterError' })
+  assert.equal(calls.length, 0)
+  assert.equal(await deliveryFor(prisma, s.triggerId, entered.id), null)
+  await dispatchTicketEvent(prisma, job, options)
+  assert.equal(calls.length, 1)
+  assert.match(JSON.stringify(calls[0]?.input.trigger), /Use the updated instructions/)
+})
+
+runDatabaseTest('a concurrent assignee survives automatic pickup by drag or status change', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  await prisma.agentTrigger.update({ where: { id: s.triggerId },
+    data: { config: { boardId: s.boardId, pickup: { columnIds: [s.columns.inProgress], assignOnPickup: true } } } })
+  for (const path of ['drag', 'status']) {
+    const task = await newTask(prisma, s)
+    await prisma.task.update({ where: { id: task.id }, data: { status: 'assigned' } })
+    const racer = new Proxy(prisma, {
+      get(target, property, receiver) {
+        if (property !== '$transaction') return Reflect.get(target, property, receiver)
+        return async (...args: unknown[]) => {
+          await prisma.task.update({ where: { id: task.id }, data: { assigneeUserId: s.outsiderId } })
+          return Reflect.apply(prisma.$transaction, prisma, args)
+        }
+      },
+    })
+    const result = path === 'drag' ? await move(racer, s, task.id, s.columns.inProgress, SESSION)
+      : await transitionProjectTask(racer, { taskId: task.id, organizationId: s.organizationId,
+          status: 'in_progress', actorId: s.editorId, origin: SESSION })
+    assert.ok(result && !('error' in result), path)
+    const current = await prisma.task.findUniqueOrThrow({ where: { id: task.id } })
+    assert.equal(current.assigneeUserId, s.outsiderId, path)
+    assert.equal(current.assigneeAgentId, null, path)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'assigned' } }), 0, path)
+  }
 })
 
 runDatabaseTest('an agent\'s move, a token\'s move, and agent\'s, token\'s and a source\'s create each start nothing', async (t) => {
@@ -434,16 +536,19 @@ runDatabaseTest('a board editor\'s comment wakes live work; a non-editor\'s is r
   const { calls, seam } = recordingSeam()
   const seen = new Set<string>()
   const task = await newTask(prisma, s)
-  // The outsider reaches the ticket as its assignee, but is no project member.
-  await assignProjectTask(prisma, {
+  const assign = () => assignProjectTask(prisma, {
     taskId: task.id, organizationId: s.organizationId, assigneeUserId: s.outsiderId,
     actorContext: s.actorContext, origin: SESSION,
   })
+  assert.deepEqual(await assign(), { error: 'ASSIGNEE_NOT_MEMBER' })
+  // The recipient is a teammate who can reach the assigned ticket without editing its project.
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
+  assert.ok(!('error' in await assign()))
   const work = await liveWork(prisma, s, task.id, 'active')
   await drain(prisma, task.id, seam, seen)
 
   const comment = (userId: string) => createTaskComment(prisma, {
-    organizationId: s.organizationId, userId, isOrganizationAdmin: false, origin: SESSION,
+    organizationId: s.organizationId, teamId: s.teamId, userId, isOrganizationAdmin: false, origin: SESSION,
   }, { taskId: task.id, body: `From ${userId}` })
   assert.ok(!('error' in await comment(s.outsiderId)))
   await drain(prisma, task.id, seam, seen)
@@ -499,7 +604,9 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
     startTicketWork: async () => { throw new Error('the work record could not be written') },
     wakeTicketWork: async () => { throw new Error('unreachable') },
   }
-  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, { seam: failing })
+  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, {
+    seam: failing, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const failed = await deliveryFor(prisma, s.triggerId, entered.id)
   assert.equal(failed?.status, 'failed')
   assert.match(failed?.errorMessage ?? '', /could not be written/)
@@ -517,17 +624,17 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
     source: failed!.source ?? 'pickup',
     triggerId: trigger.id,
     type: trigger.type,
-  })
+  }, localFixtureAdmission(prisma))
   const settled = await deliveryFor(prisma, s.triggerId, entered.id)
   assert.equal(settled?.id, failed?.id)
   assert.equal(settled?.status, 'delivered')
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   // No machine access is set up, so the started work waits for it.
-  assert.equal(work.status, 'waiting_machine')
+  assert.equal(work.status, 'active')
   assert.equal((settled?.payload as { workId?: string }).workId, work.id)
 })
 
-runDatabaseTest('an epic entering a start-work column starts nothing, and its skip says why', async (t) => {
+runDatabaseTest('an epic starts work under the same origin and column rules as other tickets', async (t) => {
   const prisma = new PrismaClient()
   // Backlog is a start-work column too, so a create lands in one.
   const s = await seed(prisma, { pickup: 'backlog+inProgress' })
@@ -545,19 +652,18 @@ runDatabaseTest('an epic entering a start-work column starts nothing, and its sk
     projectId: s.projectId, title: 'Payments revamp', typeId: epicType.id, origin: SESSION,
   })
   assert.ok(!('error' in created), JSON.stringify(created))
-  const expectEpicSkip = async (eventType: string) => {
+  const expectDelivery = async (eventType: string, status: string, reason: string | null) => {
     await drain(prisma, created.id, seam, seen)
     const event = await latestEvent(prisma, created.id, eventType)
     const delivery = await deliveryFor(prisma, s.triggerId, event.id)
-    assert.deepEqual([delivery?.status, delivery?.source, delivery?.errorMessage], ['skipped', 'pickup', 'epic_ticket'])
-    assert.equal((delivery?.payload as { skipReason?: string }).skipReason, 'epic_ticket')
+    assert.deepEqual([delivery?.status, delivery?.source, delivery?.errorMessage], [status, 'pickup', reason])
   }
   // Created straight into Backlog, then moved on into In progress, by a board editor.
-  await expectEpicSkip('created')
+  await expectDelivery('created', 'delivered', null)
   const moved = await move(prisma, s, created.id, s.columns.inProgress, SESSION)
   assert.ok(!('error' in moved), JSON.stringify(moved))
-  await expectEpicSkip('column_entered')
-  assert.deepEqual(calls, [], 'no start reached the work seam')
+  await expectDelivery('column_entered', 'skipped', 'already_in_pickup_column')
+  assert.equal(calls.length, 1, 'the epic reached the work seam on creation')
   // The origin rule still comes first: out to Review and back in through an
   // API credential is skipped for the credential, not for the epic.
   const token = { kind: 'token' as const, keyId: randomUUID() }

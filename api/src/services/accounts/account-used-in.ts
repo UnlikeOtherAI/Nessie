@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
+import { agentInTeamWhere, buildVisibleAgentWhere } from '@nessie/db'
 import type { AccountKind, AccountUsedIn } from '@nessie/schemas'
+import { mailboxPersonalAssistantWhere, visibleTriggerWhere } from '@nessie/team-admin'
 
 import type { AccountViewer } from './account-sources.js'
 
@@ -39,7 +40,11 @@ const visibleAgents = async (
     where: {
       AND: [
         { id: { in: unique } },
-        buildVisibleAgentWhere({ organizationId: viewer.organizationId, userId: viewer.userId }),
+        buildVisibleAgentWhere({
+          organizationId: viewer.organizationId,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }),
       ],
     },
   })
@@ -52,14 +57,20 @@ const mailboxUsedIn = async (
   connectionId: string,
 ): Promise<AccountUsedIn> => {
   const rows = await prisma.mailboxConnectionAgentAccess.findMany({
-    select: { agentId: true },
+    select: { agentId: true, grantedByUserId: true, connection: { select: { ownerUserId: true } } },
     where: { connectionId, organizationId: viewer.organizationId },
   })
   const agents = await visibleAgents(prisma, viewer, rows.map((row) => row.agentId))
+  const assistants = await prisma.agent.findMany({
+    select: { id: true, name: true },
+    where: { organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId),
+      id: { in: rows.filter((row) => row.connection.ownerUserId === viewer.userId
+        && row.grantedByUserId === viewer.userId).map((row) => row.agentId) } },
+  })
   return {
     ...EMPTY,
-    agents: agents.visible.map((agent) => ({ ...agent, reason: 'may_use' as const })),
-    hiddenCount: agents.hidden,
+    agents: [...agents.visible, ...assistants].map((agent) => ({ ...agent, reason: 'may_use' as const })),
+    hiddenCount: agents.hidden - assistants.length,
   }
 }
 
@@ -87,6 +98,11 @@ const commsUsedIn = async (
       select: { id: true, name: true },
       where: {
         agent: { organizationId: viewer.organizationId },
+        AND: [visibleTriggerWhere(viewer.userId)],
+        OR: [
+          { agent: agentInTeamWhere(viewer.teamId) },
+          { agent: { agentKind: 'personal_assistant' }, targetChannel: { teamId: viewer.teamId } },
+        ],
         config: { equals: connectionId, path: ['filter', 'connectionId'] },
         type: 'event',
       },
@@ -95,14 +111,14 @@ const commsUsedIn = async (
   const agents = await visibleAgents(prisma, viewer, grants.map((grant) => grant.agentId))
   // Automations are the owner's page (the trigger list's own gate), so only
   // an owner reads their names here.
-  const automations = viewer.isOwner
+  const automations = viewer.isOrganizationAdmin
     ? triggers.map((trigger) => ({ id: trigger.id, name: trigger.name ?? 'Untitled automation' }))
     : []
   return {
     ...EMPTY,
     agents: agents.visible.map((agent) => ({ ...agent, reason: 'acts_without_asking' as const })),
     automations,
-    hiddenCount: agents.hidden + (viewer.isOwner ? 0 : triggers.length),
+    hiddenCount: agents.hidden + (viewer.isOrganizationAdmin ? 0 : triggers.length),
   }
 }
 
@@ -128,14 +144,15 @@ const aiPlanUsedIn = async (
   viewer: AccountViewer,
   subscriptionId: string,
 ): Promise<AccountUsedIn> => {
-  const pinned = await prisma.agent.findMany({
-    select: { id: true },
-    where: { modelSubscriptionId: subscriptionId, organizationId: viewer.organizationId },
+  const pinned = await prisma.modelSubscriptionAgentGrant.findMany({
+    select: { agentId: true, scopeUserId: true, agent: { select: { id: true, name: true, systemManaged: true } } },
+    where: { subscriptionId, supplierUserId: viewer.userId, organizationId: viewer.organizationId },
   })
-  const agents = await visibleAgents(prisma, viewer, pinned.map((agent) => agent.id))
-  return {
-    ...EMPTY,
-    agents: agents.visible.map((agent) => ({ ...agent, reason: 'runs_on' as const })),
+  const homes = pinned.filter((row) => row.scopeUserId === viewer.userId && row.agent.systemManaged)
+  const agents = await visibleAgents(prisma, viewer, pinned.filter((row) => !row.agent.systemManaged)
+    .map((row) => row.agentId))
+  return { ...EMPTY,
+    agents: [...agents.visible, ...homes.map((row) => row.agent)].map((agent) => ({ ...agent, reason: 'runs_on' as const })),
     hiddenCount: agents.hidden,
   }
 }
@@ -146,20 +163,29 @@ const browserUsedIn = async (
   connectionId: string,
 ): Promise<AccountUsedIn> => {
   const browsers = await prisma.agentBrowser.findMany({
-    select: { _count: { select: { logins: true } }, agentId: true },
+    select: {
+      _count: { select: { logins: true } },
+      tabs: { select: { ownerAgentId: true }, distinct: ['ownerAgentId'] },
+    },
     where: { connectionId, organizationId: viewer.organizationId },
   })
-  const agents = await visibleAgents(prisma, viewer, browsers.map((browser) => browser.agentId))
-  const nameById = new Map(agents.visible.map((agent) => [agent.id, agent.name]))
+  // A store names no agent: it is used by every agent that kept tabs in it.
+  const signedInByAgent = new Map<string, number>()
+  for (const browser of browsers) {
+    // A person's own tabs name no agent.
+    for (const agentId of browser.tabs.flatMap((tab) => tab.ownerAgentId ? [tab.ownerAgentId] : [])) {
+      signedInByAgent.set(agentId, Math.max(signedInByAgent.get(agentId) ?? 0, browser._count.logins))
+    }
+  }
+  const agents = await visibleAgents(prisma, viewer, [...signedInByAgent.keys()])
   return {
     ...EMPTY,
     agents: agents.visible.map((agent) => ({ ...agent, reason: 'browser' as const })),
-    browsers: browsers.flatMap((browser) => {
-      const agentName = nameById.get(browser.agentId)
-      return agentName
-        ? [{ agentId: browser.agentId, agentName, signedInSites: browser._count.logins }]
-        : []
-    }),
+    browsers: agents.visible.map((agent) => ({
+      agentId: agent.id,
+      agentName: agent.name,
+      signedInSites: signedInByAgent.get(agent.id) ?? 0,
+    })),
     hiddenCount: agents.hidden,
   }
 }

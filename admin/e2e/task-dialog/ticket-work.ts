@@ -1,6 +1,6 @@
 /**
  * An agent's work on the task-dialog fixture's ticket, as
- * `GET /api/tasks/:id/work` answers it, in each state T1 reaches: working,
+ * `GET /api/v1/tasks/:id/work` answers it, in each state T1 reaches: working,
  * parked in review, parked after a move back that did not resume it, stopped
  * at its wake limit, done, one whose thread the reader may not open, and a
  * move that started nothing — each with the ticket's work history — and the
@@ -71,10 +71,22 @@ const skip = (reentry: boolean) =>
 /** Its `check_back_in`, due in 20 minutes; gone once a board editor cancels it. */
 const reminder = { dueAt: new Date(Date.now() + 20 * 60_000).toISOString(), id: WORK_REMINDER, note: 'waiting for CI' }
 
+export const inactiveAssignmentRule = (state: string | null): import('@nessie/schemas').InactiveAssignmentRule | null => {
+  const rule = { id: WORK_TRIGGER, name: 'Review checkout on assignment' }
+  if (state === 'rule-paused' || state === 'rule-removed') return { ...rule, removed: state === 'rule-removed' }
+  if (state === 'rule-error') return { ...rule, status: 'error' }
+  if (state === 'rule-reauthorize') return { ...rule, status: 'needs_reauthorization' }
+  return null
+}
+
 export const ticketWorkFor = (state: string | null, agentId: string, options: { reminderCancelled?: boolean } = {}) => {
   const record = (extra: Record<string, unknown>) => workRecord(agentId, extra)
   const answer = <T extends { records: ReturnType<typeof record>[] }>(value: T) =>
     ({ viewerCanEditBoard: true, ...value })
+  const inactiveRule = inactiveAssignmentRule(state)
+  if (inactiveRule) return answer({
+    history: [], lastSkip: null, records: [], inactiveAssignmentTriggers: [inactiveRule],
+  })
   switch (state) {
     case 'active': return answer({
       history: [HISTORY.resumed, HISTORY.paused, HISTORY.started], lastSkip: null, records: [record({})],
@@ -96,6 +108,8 @@ export const ticketWorkFor = (state: string | null, agentId: string, options: { 
       endedAt: minutesAgo(2), lastWakeReason: 'ticket_moved', stateReason: 'left_flow', status: 'done',
     })] })
     case 'skipped': return answer({ history: [], lastSkip: skip(false), records: [] })
+    case 'skipped-assignable': return answer({ history: [], records: [],
+      lastSkip: { ...skip(false), reason: 'token_origin', assignmentAgentId: agentId } })
     // The agent set a reminder: a board editor sees Cancel, a reader does not.
     case 'reminder':
     case 'reminder-reader': return answer({

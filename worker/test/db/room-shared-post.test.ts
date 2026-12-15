@@ -88,9 +88,9 @@ runDatabaseTest('a shared post stays shared, a follow-up on it is the room’s, 
       consumedSources: followUp.consumedSources,
       organizationId: organization.id,
       threadId: thread.id,
-      viewer: await resolveDisclosureViewer(prisma, organization.id, teammate!.id),
+      viewer: await resolveDisclosureViewer(prisma, organization.id, teammate!.id, { teamId: team.id }),
     })
-    const contents = window.map((turn) => turn.content)
+    const contents = window.turns.map((turn) => turn.content)
     assert.ok(contents.includes('Q4 target: 40 new logos.'), 'the shared post reaches the teammate’s run')
     assert.ok(!contents.includes('Q4 budget: 1.2M.'), 'the post nobody shared stays withheld')
     assert.ok(contents.includes(WITHHELD_MESSAGE_PLACEHOLDER))

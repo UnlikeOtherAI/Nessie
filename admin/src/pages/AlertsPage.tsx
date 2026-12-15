@@ -1,15 +1,19 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { AlertRow } from '../components/shared/AlertRow'
-import { PageBody } from '../components/shared/PageBody'
+import { BillingAccessAlert } from '../components/shared/BillingAccessNotice'
+import { billingReminderCovers } from '../facades/billing/access-view'
+import { useShellState } from '../providers/ShellStateContext'
+import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
 import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import {
-  getAlertLink,
+  navigateToAlert,
   useAttentionSummary,
   useMarkAlertsRead,
   type UserAlertRecord,
@@ -21,7 +25,7 @@ import { usePagedList } from '../facades/pagination/usePagedList'
 
 export const AlertsPage = () => {
   const { t } = useTranslation('inbox')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [unreadOnly, setUnreadOnly] = useState(false)
   const summary = useAttentionSummary()
   // Not a raw key: `alertKeys.all` is the factory; 'page' only distinguishes
@@ -29,13 +33,19 @@ export const AlertsPage = () => {
   // under `alertKeys.all` deliberately, so `useMarkAlertsRead`'s invalidation
   // of that root reaches this page's list too.
   const cacheKey = [...alertKeys.all, 'page']
-  const rows = usePagedList<UserAlertRecord>({
-    params: { unread: unreadOnly ? 'true' : undefined },
-    path: '/api/alerts',
+  // The total is opt-in on this route: the bell polls without one, and this
+  // page's "26–50 of 134" asks for it.
+  const rows = usePagedList<UserAlertRecord>({ preferenceKey: 'alerts',
+    params: { includeTotal: 'true', unread: unreadOnly ? 'true' : undefined },
+    path: '/api/v1/messaging/alerts',
     queryKey: cacheKey,
   })
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
+  const billingReminder = useShellState()?.billingReminder
+  const storedAlerts = rows.query.isLoading || rows.query.isError ? [] : rows.items.filter(
+    (alert) => !billingReminderCovers(billingReminder, alert),
+  )
 
   const unreadCount = summary.data?.unreadCount ?? 0
   const headerActions: PageHeaderAction[] = [
@@ -63,10 +73,7 @@ export const AlertsPage = () => {
     if (!alert.readAt) {
       markRead.mutate({ ids: [alert.id] })
     }
-    const link = getAlertLink(alert)
-    if (link) {
-      navigate(link.to, { state: link.state })
-    }
+    navigateToAlert(navigate, alert)
   }
 
   return (
@@ -74,54 +81,47 @@ export const AlertsPage = () => {
       <ScreenHeader actions={headerActions} title={t('alerts.title')} />
 
       <PageBody>
+        {billingReminder || storedAlerts.length > 0 ? (
+          <RowList label={t('alerts.title')}>
+            {billingReminder ? (
+              <li className="px-3 py-3">
+                <BillingAccessAlert view={billingReminder.view} deadline={billingReminder.deadline}
+                  onDismiss={billingReminder.view.dismissible ? billingReminder.dismiss : undefined} />
+              </li>
+            ) : null}
+            {storedAlerts.map((alert) => {
+              const invite = alert.metadata
+              const accepting = acceptInvitation.isPending
+                && acceptInvitation.variables?.inviteId === invite?.inviteId
+              const acceptError = acceptInvitation.isError
+                && acceptInvitation.variables?.inviteId === invite?.inviteId
+                ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
+                : null
+              return (
+                <li className="px-3 py-2.5" key={alert.id}>
+                  <AlertRow
+                    acceptError={acceptError}
+                    accepting={accepting}
+                    alert={alert}
+                    onAcceptInvitation={invite ? () => acceptInvitation.mutate(invite) : undefined}
+                    onOpen={() => openAlert(alert)}
+                  />
+                </li>
+              )
+            })}
+          </RowList>
+        ) : null}
         <QueryState
-          emptyLabel={unreadOnly ? t('alerts.noUnread') : t('alerts.empty')}
+          emptyLabel={billingReminder ? undefined : unreadOnly ? t('alerts.noUnread') : t('alerts.empty')}
           errorLabel={t('alerts.loadError')}
-          isEmpty={rows.items.length === 0}
+          isEmpty={storedAlerts.length === 0}
           loadingLabel={t('alerts.loading')}
           query={rows.query}
         >
-          {() => (
-            <>
-              <RowList label={t('alerts.title')}>
-                {rows.items.map((alert) => {
-                  const invite = alert.metadata
-                  const accepting = acceptInvitation.isPending
-                    && acceptInvitation.variables?.inviteId === invite?.inviteId
-                  const acceptError = acceptInvitation.isError
-                    && acceptInvitation.variables?.inviteId === invite?.inviteId
-                    ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
-                    : null
-                  return (
-                    <li className="px-3 py-2.5" key={alert.id}>
-                      <AlertRow
-                        acceptError={acceptError}
-                        accepting={accepting}
-                        alert={alert}
-                        onAcceptInvitation={invite
-                          ? () => acceptInvitation.mutate(invite)
-                          : undefined}
-                        onOpen={() => openAlert(alert)}
-                      />
-                    </li>
-                  )
-                })}
-              </RowList>
-              <PaginationFooter
-                canNext={rows.canNext}
-                canPrevious={rows.canPrevious}
-                hideWhenSinglePage
-                label={rows.label}
-                onPageChange={rows.onPageChange}
-                onPageSizeChange={rows.onPageSizeChange}
-                page={rows.page}
-                pageCount={rows.pageCount}
-                pageSize={rows.pageSize}
-              />
-            </>
-          )}
+          {() => null}
         </QueryState>
       </PageBody>
+      <PageFooter><PaginationFooter {...rows} /></PageFooter>
     </section>
   )
 }

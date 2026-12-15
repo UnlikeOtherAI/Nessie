@@ -1,4 +1,6 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CreatePlanBodySchema,
@@ -18,25 +20,26 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/plans', async (request, reply) => {
+  app.get('/api/v1/agents/plans', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
-    const query = request.query as { agentId?: string; status?: string }
+    const query = scalarQuery.parse(request.query)
     const plans = await listPlans(
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       {
-        agentId: query.agentId,
+        agentId: query.agentId, sourceActor: actorContext,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         status:
           query.status &&
           ['draft', 'active', 'waiting', 'completed', 'failed', 'cancelled'].includes(query.status)
@@ -47,12 +50,12 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(PlanRecordSchema.array().parse(plans))
   })
 
-  app.post('/api/plans', async (request, reply) => {
+  app.post('/api/v1/agents/plans', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -62,25 +65,27 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     const plan = await createPlan(prisma, actorContext, body)
+    if (!plan) return sendApiError(reply, 404, 'PLAN_REFERENCE_NOT_FOUND', 'Plan reference not found')
     return reply.code(201).send(createApiResponse(PlanRecordSchema.parse(plan)))
   })
 
-  app.get('/api/plans/:planId', async (request, reply) => {
+  app.get('/api/v1/agents/plans/:planId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
-    const { planId } = request.params as { planId: string }
+    const { planId } = routeParams(request.params, 'planId')
     const plan = await getPlan(
       prisma,
       actorContext.tenant.organizationId,
       planId,
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      selectedTeamIdOf(actorContext.tenant), actorContext,
     )
     if (!plan) {
       sendApiError(reply, 404, 'PLAN_NOT_FOUND', 'Plan not found')
@@ -93,12 +98,12 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     })
   })
 
-  app.post('/api/plans/:planId/steps', async (request, reply) => {
+  app.post('/api/v1/agents/plans/:planId/steps', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -107,10 +112,10 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
-    const { planId } = request.params as { planId: string }
+    const { planId } = routeParams(request.params, 'planId')
     let step
     try {
-      step = await addPlanStep(prisma, actorContext.tenant.organizationId, planId, body)
+      step = await addPlanStep(prisma, actorContext, planId, body)
     }
     catch (error) {
       if (error instanceof PlanError && error.code === PLAN_ERROR_CODES.STEP_SEQUENCE_CONFLICT) {

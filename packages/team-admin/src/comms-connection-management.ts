@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import { buildCommsConnectorContext } from './comms-credential-coordinator.js'
+import { deleteProgramMailboxGrants } from './program-mailbox-grants.js'
 
 type CommsConnectionRow = Prisma.CommsConnectionGetPayload<object>
 
@@ -31,22 +32,29 @@ export class CommsConnectionManagementError extends Error {
   }
 }
 
+/**
+ * A person's own connection in the team they stand in: an account connected in
+ * another team is that team's, and missing here (docs/standards/team-model.md).
+ */
 const ownedWhere = (input: {
   organizationId: string
+  teamId: string
   userId: string
 }): Prisma.CommsConnectionWhereInput => ({
   organizationId: input.organizationId,
   ownerUserId: input.userId,
+  teamId: input.teamId,
+  transferredAt: null,
 })
 
-/** Every provider connection owned by this person in this organisation. */
+/** Every provider connection owned by this person in the selected team. */
 export const listOwnedCommsConnections = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string; selection?: Prisma.CommsConnectionWhereInput },
 ): Promise<OwnedCommsConnection[]> => {
   const connections = await prisma.commsConnection.findMany({
     orderBy: { createdAt: 'desc' },
-    where: ownedWhere(input),
+    where: { ...ownedWhere(input), ...(input.selection ? { AND: [input.selection] } : {}) },
   })
   const ids = connections.map((connection) => connection.id)
   if (ids.length === 0) return []
@@ -72,10 +80,21 @@ export const listOwnedCommsConnections = async (
   }))
 }
 
+/**
+ * The provider and status of each connection the list above returns, and
+ * nothing else: what a built-in app reads to say whether its caller is
+ * connected, through the same ownership predicate as Connected accounts.
+ */
+export const listOwnedCommsConnectionStates = async (
+  prisma: Pick<PrismaClient, 'commsConnection'>,
+  input: { organizationId: string; teamId: string; userId: string },
+): Promise<Array<{ provider: CommsProvider; status: CommsConnectionRow['status'] }>> =>
+  prisma.commsConnection.findMany({ where: ownedWhere(input), select: { provider: true, status: true } })
+
 /** One provider connection, with the same ownership predicate as the list. */
 export const loadOwnedCommsConnection = async (
   prisma: PrismaClient,
-  input: { connectionId: string; organizationId: string; userId: string },
+  input: { connectionId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<CommsConnectionRow> => {
   const connection = await prisma.commsConnection.findFirst({
     where: { id: input.connectionId, ...ownedWhere(input) },
@@ -89,13 +108,13 @@ export const loadOwnedCommsConnection = async (
 /** Queue the same initial/incremental sync used by the connection settings UI. */
 export const queueOwnedCommsConnectionSync = async (
   prisma: PrismaClient,
-  input: { connectionId: string; organizationId: string; userId: string },
+  input: { connectionId: string; organizationId: string; teamId: string; userId: string },
 ): Promise<{ connection: CommsConnectionRow; phase: 'initial' | 'incremental' }> => {
   const connection = await loadOwnedCommsConnection(prisma, input)
   if (connection.status === 'disconnected') {
     throw new CommsConnectionManagementError('CONNECTION_DISCONNECTED')
   }
-  const phase = connection.initialSyncCompletedAt ? 'incremental' : 'initial'
+  const phase = connection.provider !== 'slack' || connection.initialSyncCompletedAt ? 'incremental' : 'initial'
   const topic = phase === 'incremental'
     ? COMMS_SYNC_INCREMENTAL_TOPIC
     : COMMS_SYNC_INITIAL_TOPIC
@@ -117,6 +136,7 @@ export const disconnectOwnedCommsConnection = async (
     connectionId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
     organizationId: string
+    teamId: string
     userId: string
   },
   options: { onProviderRevokeError?: (error: unknown) => void } = {},
@@ -129,25 +149,35 @@ export const disconnectOwnedCommsConnection = async (
     throw new CommsConnectionManagementError('CONNECTION_NOT_FOUND')
   }
 
-  if (connection.credential) {
-    try {
-      const connector = resolveConnector(connection.provider)
-      await connector.disconnect(
-        buildCommsConnectorContext(connection, input.encryptionSecret),
-      )
-    } catch (error) {
-      options.onProviderRevokeError?.(error)
+  await prisma.$transaction(async (tx) => {
+    if (connection.provider === 'google' && connection.providerAccountId) {
+      // Google stops the mailbox watch and revokes a grant across this OAuth client.
+      // Serialize with the callback that installs a new owner for the same Google subject.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${connection.providerAccountId}, 0))`
     }
-  }
-
-  await prisma.$transaction([
-    prisma.commsConnectionCredential.deleteMany({
-      where: { connectionId: connection.id },
-    }),
-    prisma.commsConnection.update({
-      data: { status: 'disconnected' },
-      where: { id: connection.id },
-    }),
-  ])
+    await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${connection.id}::uuid FOR UPDATE`
+    const current = await tx.commsConnection.findFirst({
+      where: { id: input.connectionId, ...ownedWhere(input) }, include: { credential: true },
+    })
+    if (!current) throw new CommsConnectionManagementError('CONNECTION_NOT_FOUND')
+    const sharedGoogleGrant = current.provider === 'google' && Boolean(await tx.commsConnection.count({ where: {
+      id: { not: current.id }, provider: 'google', status: { not: 'disconnected' }, credential: { isNot: null },
+      OR: [{ externalUserId: { equals: current.externalUserId, mode: 'insensitive' } },
+        ...(current.providerAccountId ? [{ providerAccountId: current.providerAccountId }] : [])],
+    } }))
+    if (current.credential && !sharedGoogleGrant) {
+      try {
+        await resolveConnector(current.provider).disconnect(buildCommsConnectorContext(current, input.encryptionSecret))
+      } catch (error) {
+        options.onProviderRevokeError?.(error)
+      }
+    }
+    await tx.gmailMailboxTransfer.deleteMany({ where: { sourceId: current.id } })
+    await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: current.id } })
+    await deleteProgramMailboxGrants(tx, { commsConnectionId: current.id })
+    await tx.commsConnectionCredential.deleteMany({ where: { connectionId: current.id } })
+    await tx.commsConnection.update({ data: { status: 'disconnected', authorizationRevision: { increment: 1 } },
+      where: { id: current.id } })
+  }, { timeout: 30_000 })
   return { connectionId: connection.id, provider: connection.provider }
 }

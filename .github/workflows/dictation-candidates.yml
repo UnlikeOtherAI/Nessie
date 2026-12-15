@@ -1,0 +1,40 @@
+name: Dictation candidates
+on:
+  push:
+    paths:
+      - 'native/dictation/**'
+      - 'native/dictation-app/**'
+      - '.github/workflows/dictation-candidates.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  standalone:
+    name: Standalone dictation (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Bundled surface recovery
+        run: node --test native/dictation/ui/tests/surface.test.mjs
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            native/dictation
+            native/dictation-app
+      - name: Core storage contract
+        run: |
+          cmake -S native/dictation/core -B native/dictation/core/build -DBUILD_TESTING=ON
+          cmake --build native/dictation/core/build --config Release
+          ctest --test-dir native/dictation/core/build -C Release --output-on-failure
+      - name: Native controller and CPU engine
+        run: cargo test --manifest-path native/dictation/Cargo.toml --locked
+      - name: Standalone executable and controller recovery
+        run: cargo test --manifest-path native/dictation-app/Cargo.toml --locked

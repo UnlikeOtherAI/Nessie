@@ -1,23 +1,29 @@
-import { useNavigate } from 'react-router-dom'
+import { useDocumentLinkShare, type ShareableDocument } from './useDocumentLinkShare'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { PageFooter } from '../../shared/PageBody'
+
 import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import { HeaderDocumentSharing } from './HeaderDocumentSharing'
+import { SharedByLinkMark } from './SharedByLinkMark'
 
 type KnowledgePaneProps = {
+  shareDocument?: ShareableDocument
+  leading?: ReactNode
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
   bottomActionLabel?: string
-  /**
-   * A pane's own toolbar, rendered **inside** the header block rather than as a
-   * second bordered bar under it (`ResponsivePageHeader`'s `below` slot: "one
-   * bordered block, never a second header"). The spreadsheet pane is what
-   * needs it — it already stacks IronCalc's own toolbar and formula bar above
-   * the grid, and a third bordered row of ours read as chrome nobody chose.
-   */
+  /** Supporting header content; document actions use the shared floating bar. */
   below?: ReactNode
+  footer?: ReactNode
+  /** A standalone Documents route owns its screen-role header. */
+  screen?: boolean
+  /** Standalone document windows have no section menu or route Back doorway. */
+  hideNavigation?: boolean
   children: ReactNode
   onBack?: () => void
   title: string
@@ -32,11 +38,22 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel = 'Item actions', bottomActions, children, onBack, title, titleAside,
+  actions, below, bottomActionLabel, bottomActions, children, footer, hideNavigation = false,
+  leading, onBack,
+  screen = false, title, titleAside, shareDocument,
 }: KnowledgePaneProps) => {
-  const navigate = useNavigate()
+  const sharing = useDocumentLinkShare(shareDocument)
+  const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
-  // Only a pane that *is* an open stage publishes. The same component also
+  const [sharingPageId, setSharingPageId] = useState<string | null>(null)
+  const headerActions = [...(actions ?? [])]
+  if (sharing.action) headerActions.push(sharing.action)
+  if (shareDocument) headerActions.push({
+    id: 'document-sharing', icon: 'share', label: t('publicLinks.sharing'), priority: 85,
+    onSelect: () => setSharingPageId(shareDocument.id),
+  })
+  const sharedMark = shareDocument?.sharedByLink ? <SharedByLinkMark /> : null
+  // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
   // order over that page's own ScreenHeader and put this title in its bar.
@@ -47,12 +64,24 @@ export const KnowledgePane = ({
   const { back, isStage } = useScreenBarLayer()
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
-      <ScreenHeader role="panel" active={isStage} actions={actions} below={below}
-        flowOwnsBack onBack={back?.onBack ?? onBack} backLabel={back?.label}
+      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage}
+        actions={headerActions} below={sharedMark ? <>{sharedMark}{below}</> : below}
+        hideNavigation={hideNavigation} leading={leading} flowOwnsBack={!screen}
+        onBack={hideNavigation ? onBack : screen
+          ? onBack ?? (() => void navigate('/knowledge-base'))
+          : back?.onBack ?? onBack}
+        backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
-      <div className={bottomActions?.length ? 'min-h-0 flex-1 overflow-y-auto pb-24' : 'min-h-0 flex-1 overflow-y-auto'}>{children}</div>
+      {sharing.message ? <p role="status" className="px-[var(--page-gutter)] py-2 text-sm">{sharing.message}</p> : null}
+      <div className={bottomActions?.length && !footer ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
+      {footer ? <PageFooter className={bottomActions?.length ? '[--page-footer-extra-clearance:6rem]' : undefined}>
+        {footer}
+      </PageFooter> : null}
       {bottomActions?.length ? (
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
+      ) : null}
+      {shareDocument && sharingPageId === shareDocument.id ? (
+        <HeaderDocumentSharing onClose={() => setSharingPageId(null)} page={shareDocument} />
       ) : null}
     </div>
   )

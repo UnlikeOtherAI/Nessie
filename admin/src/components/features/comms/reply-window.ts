@@ -1,4 +1,8 @@
-import type { CommsReplyLimit, CommsReplyWindow } from '@nessie/schemas'
+import type { CommsMessage, CommsReplyLimit, CommsReplyWindow } from '@nessie/schemas'
+
+export const latestStreamInbound = (messages: CommsMessage[], streamId: string): CommsMessage | undefined =>
+  messages.filter(message => message.kind === 'inbound' && message.streamId === streamId)
+    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id))[0]
 
 /*
  * How long a customer may still be answered, and how much a reply may hold —

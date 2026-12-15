@@ -3,8 +3,10 @@ import { Prisma } from '@prisma/client'
 import {
   isKnowledgeConflictError,
   KnowledgeInferenceOriginError,
+  KnowledgePageRevisionConflictError,
 } from '@nessie/knowledge'
 import { sendApiError } from '../lib/api.js'
+import { sendRevisionConflict } from '../lib/if-match.js'
 
 type KnowledgeMutationErrorInput = {
   code: string
@@ -26,6 +28,10 @@ export const sendKnowledgeMutationError = (
   error: unknown,
   input: KnowledgeMutationErrorInput,
 ) => {
+  if (error instanceof KnowledgePageRevisionConflictError) {
+    return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+      'This page changed since you started editing', error.currentRevision)
+  }
   if (error instanceof KnowledgeInferenceOriginError) {
     request.log.warn({ err: error }, 'Knowledge inference origin is unavailable')
     return sendApiError(

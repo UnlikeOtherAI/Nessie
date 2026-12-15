@@ -16,7 +16,7 @@ import {
 } from '../src/components/features/apps/agent-access-view.js'
 
 const detail = (overrides: Partial<AppDetailRecord> = {}): AppDetailRecord => ({
-  agentsWithAccess: [], aliases: [], appSource: 'nessie', capabilities: { tools: [] },
+  agentsWithAccess: [], aliases: [], appSource: 'nessie', canEditTransport: false, capabilities: { tools: [] },
   categories: ['development'], connectionCount: 1, connections: [], displayName: 'GitHub',
   distribution: 'remote', documentationUrl: null, featured: false, featuredOrder: null,
   iconUrl: null, id: 'app-1', locked: false, longDescription: null, managedByIntegration: false,

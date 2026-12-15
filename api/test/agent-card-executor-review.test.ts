@@ -189,21 +189,48 @@ const cardUpdates = (published: Published[], cardId: string) =>
 runDatabaseTest('a change that is over closes its card on the next press', async (t) => {
   await withSeed(t, async (prisma, s) => {
     const cases = [
-      { data: { status: 'consumed' as const }, expected: 'resolved' },
-      { data: { status: 'rejected' as const }, expected: 'cancelled' },
-      { data: { expiresAt: new Date(Date.now() - 1_000) }, expected: 'expired' },
-    ]
-    for (const { data, expected } of cases) {
+      { status: 'consumed', expected: 'resolved' },
+      { status: 'rejected', expected: 'cancelled' },
+      { status: 'expired', expected: 'expired' },
+    ] as const
+    for (const { status, expected } of cases) {
       const { cardId, prepared } = await prepareWithCard(prisma, s, { action: 'pause', kind: 'lifecycle' })
-      // Settled through a door that is not the card, behind the card's back.
-      await prisma.executorContinuation.update({ where: { id: prepared.accessChangeId }, data })
+      if (status !== 'expired') {
+        // Settled through a door that is not the card, behind the card's back.
+        await prisma.executorContinuation.update({ where: { id: prepared.accessChangeId }, data: { status } })
+      }
+      const deadline = new Date(prepared.expiresAt).getTime()
+      let clockAdvanced = false
+      const expiring = prisma.$extends({ query: { agentCard: { count: async ({ args, query }) => {
+        const count = await query(args)
+        if (args.where?.id === cardId) {
+          assert.equal(count, 1, 'the card is still open at the first clock read')
+          t.mock.timers.setTime(deadline + 1)
+          clockAdvanced = true
+        }
+        return count
+      } } } })
 
       const published: Published[] = []
-      const response = await press(prisma, s, cardId, s.userId, published)
+      let response: Awaited<ReturnType<typeof press>>
+      try {
+        // Expire between the card and continuation reads, without rewriting either deadline.
+        if (status === 'expired') t.mock.timers.enable({ apis: ['Date'], now: deadline - 1 })
+        response = await press(status === 'expired' ? expiring as unknown as PrismaClient : prisma,
+          s, cardId, s.userId, published)
+        assert.equal(clockAdvanced, status === 'expired')
+      } finally {
+        t.mock.timers.reset()
+      }
       assert.equal(response.statusCode, 409, response.body)
       assert.match(response.body, /no longer waiting for your review/)
       const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
-      assert.equal(card.status, expected, JSON.stringify(data))
+      assert.equal(card.status, expected, status)
+      assert.equal(card.expiresAt?.getTime(), deadline)
+      const continuation = await prisma.executorContinuation.findUniqueOrThrow({
+        where: { id: prepared.accessChangeId },
+      })
+      assert.equal(continuation.expiresAt.getTime(), deadline)
       assert.equal(card.responseMessageId, null)
       assert.deepEqual(cardUpdates(published, cardId).map((entry) => [entry.data, entry.scopes]), [[
         { cardId, messageId: card.messageId, status: expected, threadId: s.threadId },
@@ -228,7 +255,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const confirming = await app.inject({
       method: 'POST',
       payload: { confirmationToken: confirmReview.confirmationToken },
-      url: `/api/executor-access-changes/${confirmed.prepared.accessChangeId}/confirm`,
+      url: `/api/v1/executors/executor-access-changes/${confirmed.prepared.accessChangeId}/confirm`,
     })
     assert.equal(confirming.statusCode, 200, confirming.body)
 
@@ -237,7 +264,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejecting = await app.inject({
       method: 'POST',
       payload: { confirmationToken: rejectReview.confirmationToken },
-      url: `/api/executor-access-changes/${rejected.prepared.accessChangeId}/reject`,
+      url: `/api/v1/executors/executor-access-changes/${rejected.prepared.accessChangeId}/reject`,
     })
     assert.equal(rejecting.statusCode, 200, rejecting.body)
 
@@ -246,7 +273,7 @@ runDatabaseTest('confirming or rejecting the change tells every open screen its 
     const rejectingPromotion = await app.inject({
       method: 'POST',
       payload: { confirmationToken: promotionReview.confirmationToken },
-      url: `/api/executor-workspace-promotions/${promotion.promotionId}/reject`,
+      url: `/api/v1/executors/executor-workspace-promotions/${promotion.promotionId}/reject`,
     })
     assert.equal(rejectingPromotion.statusCode, 200, rejectingPromotion.body)
 

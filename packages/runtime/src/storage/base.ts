@@ -16,13 +16,23 @@ import type { GcsStorageClient } from '../gcs-storage.js'
  *   - `s3` — S3-compatible object storage (production uses self-hosted MinIO).
  *   - `gcs` — legacy buffered path; retained but not used in production.
  */
+/**
+ * How an object is written. `cacheControl` is stored with the object and is
+ * what the store answers an anonymous reader with — only a public object
+ * (`FileService.publishPublicObject`) sets it; a backend that serves nothing
+ * directly (`filesystem`, `gcs`) ignores it.
+ */
+export type PutStreamOptions = { mime: string; abortSignal?: AbortSignal; cacheControl?: string }
+/** Inclusive byte bounds; implementations must request only this range from the store. */
+export type StorageByteRange = { start: number; end: number }
+
 export type Storage = {
   putStream(
     key: string,
     body: Readable,
-    opts: { mime: string; abortSignal?: AbortSignal },
+    opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }>
-  getStream(key: string): Promise<Readable | null>
+  getStream(key: string, range?: StorageByteRange): Promise<Readable | null>
   put(key: string, bytes: Buffer, mime: string): Promise<void>
   get(key: string): Promise<Buffer | null>
   delete(key: string): Promise<void>
@@ -110,10 +120,10 @@ export abstract class StreamingStorage implements Storage {
   abstract putStream(
     key: string,
     body: Readable,
-    opts: { mime: string; abortSignal?: AbortSignal },
+    opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }>
 
-  abstract getStream(key: string): Promise<Readable | null>
+  abstract getStream(key: string, range?: StorageByteRange): Promise<Readable | null>
 
   abstract delete(key: string): Promise<void>
 

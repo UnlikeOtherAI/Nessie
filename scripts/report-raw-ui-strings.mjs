@@ -9,7 +9,22 @@ const checkedAttributes = new Set([
   'errorLabel', 'loadingLabel', 'confirmLabel', 'cancelLabel', 'body', 'caption',
   'heading', 'summary', 'hint', 'message', 'alt', 'searchPlaceholder', 'tooltip',
 ]);
-const machineOnly = /^(?:components\/features\/executors\/|pages\/Executor)/;
+// These existing computer-management screens still need localization. An
+// explicit file list keeps that debt from exempting every future screen in
+// the directory. Remove a file when its visible copy joins the catalogs.
+const legacyExecutorUiFiles = new Set([
+  'components/features/executors/ExecutorCodingAgents.tsx',
+  'components/features/executors/ExecutorDesktopCompanionPanel.tsx',
+  'components/features/executors/ExecutorGrantedSuite.tsx',
+  'components/features/executors/ExecutorLocalMcpPanel.tsx',
+  'components/features/executors/ExecutorMcpServers.tsx',
+  'components/features/executors/ExecutorPermittedPrograms.tsx',
+  'components/features/executors/ExecutorReachableFolders.tsx',
+  'components/features/executors/ExecutorReviewedPolicy.tsx',
+  'components/features/executors/ExecutorRunLauncherDialog.tsx',
+]);
+
+export const isLegacyExecutorUiFile = (file) => legacyExecutorUiFiles.has(file.replaceAll('\\', '/'));
 
 async function sourceFiles(directory) {
   const files = [];
@@ -23,7 +38,7 @@ async function sourceFiles(directory) {
 }
 
 const isTechnicalExample = (value, node) => {
-  if (/^(?:https?:|[\w.-]+@[\w.-]+|[\w.-]+\.[a-z]{2,}|\{|#)/i.test(value)) return true;
+  if (/^(?:https?:|mailto:|[\w.-]+@[\w.-]+|[\w.-]+\.[a-z]{2,}|\{|#)/i.test(value)) return true;
   if (/^\/\S+$/.test(value)) return true;
   if (/^[A-Z0-9/ .:_-]+$/.test(value)) return true;
   if (/^(?:Google|Microsoft|iCloud|openai|TLS|STARTTLS)$/.test(value)) return true;
@@ -94,10 +109,10 @@ export function rawUiCandidates(file, source) {
   return candidates;
 }
 
-if (process.argv[1]?.endsWith('/report-raw-ui-strings.mjs')) {
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('/report-raw-ui-strings.mjs')) {
   const candidates = [];
   for (const file of await sourceFiles(sourceRoot)) {
-    if (machineOnly.test(relative(sourceRoot, file))) continue;
+    if (isLegacyExecutorUiFile(relative(sourceRoot, file))) continue;
     candidates.push(...rawUiCandidates(file, await readFile(file, 'utf8')));
   }
   candidates.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);

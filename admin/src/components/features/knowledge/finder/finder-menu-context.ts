@@ -1,14 +1,14 @@
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
-import type {
-  KnowledgePageRecord,
-  KnowledgeSpaceRecord,
-} from '../../../../facades/knowledge/hooks'
-import { finderText } from './finder-text'
+import type { KnowledgeSpaceRecord } from '../../../../facades/knowledge/hooks'
+import type { ContextMenuItem } from '../../../overlays/ContextMenu'
+import { ICONS, type IconName } from '../../../primitives/icons'
+import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
+import type { FinderMenuActiveTarget } from './finder-menu-target'
 
 /**
- * The small, testable facts the menus need about what they are acting on: the
- * link a row copies, the sentence a delete confirms with, and — the one that
- * matters — which kind of container an item is in.
+ * The small, testable facts the menus need about what they are acting on —
+ * the one that matters being which kind of container an item is in. What a
+ * delete asks is `delete-confirmation.ts`.
  *
  * They are pure and they are here rather than in the hook because each one is
  * a decision rather than a rendering: whether "Sharing…" can grant at all
@@ -61,48 +61,125 @@ export const spaceAccessSummary = (
   }
 }
 
-/**
- * The address a row copies. A folder's link opens the browser *at* the folder;
- * everything else opens the item. Both are addresses the Finder already reads
- * on a cold start, so a pasted link lands where the person was.
- */
-export const pageLink = (spaceId: string, pageId: string, folder: boolean): string => {
-  const origin = typeof window === 'undefined' ? '' : window.location.origin
-  const base = `${origin}/knowledge-base/spaces/${encodeURIComponent(spaceId)}`
-  return `${base}?${folder ? 'folder' : 'pageId'}=${encodeURIComponent(pageId)}`
-}
-
-export type DeleteConfirmCopy = { title: string; body: string; confirmLabel: string }
-
-/**
- * Delete, in the words of what actually happens (menus-and-dialogs.md §8).
- *
- * The verb is "Delete" because the bytes go: `DELETE /pages/:id` archives the
- * row and purges its stored files through `FileService` first, and there is no
- * Trash to restore from. "Move to Trash" would be a lie about recoverable
- * data, which is the one kind of lie a confirm dialog cannot afford.
- */
-export const deleteConfirmCopy = (pages: KnowledgePageRecord[]): DeleteConfirmCopy => {
-  if (pages.length > 1) {
+export const resolveFinderSpaceTarget = (
+  target: FinderMenuActiveTarget | null,
+  space: KnowledgeSpaceRecord | null | undefined,
+  ownPersonal: boolean,
+) => {
+  const rootSpace = target?.kind === 'root' && target.row.kind === 'space' ? target.row : null
+  if (rootSpace && rootSpace.space.spaceId !== space?.id) {
     return {
-      body: finderText('deleteUploadsNotice', 'Uploaded files inside them are removed from storage straight away.'),
-      confirmLabel: finderText('deleteItemsConfirm', 'Delete {{count}} items', { count: pages.length }),
-      title: finderText('deleteItemsTitle', 'Delete {{count}} items?', { count: pages.length }),
+      spaceId: rootSpace.space.spaceId,
+      name: rootSpace.space.name,
+      projectId: rootSpace.space.projectId,
+      canWrite: rootSpace.space.canWrite,
+      canManageAccess: rootSpace.space.canManageAccess,
+      personal: rootSpace.role === 'personal',
+      rootSpace,
     }
   }
-  const page = pages[0]
-  if (!page) return { body: '', confirmLabel: finderText('delete', 'Delete'), title: finderText('deleteQuestion', 'Delete?') }
-  const shared = (page.shareCount ?? 0) > 0
-    ? ` ${finderText(page.shareCount === 1 ? 'deleteShared_one' : 'deleteShared_other', page.shareCount === 1 ? 'It is shared with {{count}} person, who will lose access.' : 'It is shared with {{count}} people, who will lose access.', { count: page.shareCount ?? 0 })}`
-    : ''
-  const body = page.kind === 'folder'
-    ? finderText('deleteFolderBody', 'Everything inside it will be deleted too. Uploaded files are removed from storage straight away.')
-    : page.kind === 'file'
-      ? finderText('deleteFileBody', 'Its versions are removed from storage straight away.')
-      : finderText('deleteDocumentBody', 'Its versions and comments are removed.')
-  return {
-    body: `${body}${shared}`,
-    confirmLabel: finderText('delete', 'Delete'),
-    title: finderText('deleteItemTitle', 'Delete “{{title}}”?', { title: page.title }),
+  return space
+    ? {
+      spaceId: space.id,
+      name: space.name,
+      projectId: space.projectId,
+      canWrite: space.canWrite,
+      canManageAccess: space.canManageAccess,
+      personal: ownPersonal,
+      record: space,
+    }
+    : null
+}
+
+/** Resolves the effective access summary for the clicked Finder target or current space. */
+export const finderTargetAccessSummary = (
+  target: FinderMenuActiveTarget | null,
+  space: KnowledgeSpaceRecord | null | undefined,
+  ownPersonal: boolean,
+): KnowledgeAccessSummary | null => {
+  if (target?.kind === 'virtual' && target.row.access) {
+    return {
+      access: target.row.access,
+      mode: 'shared_to_me',
+      sharedByUserId: target.row.sharedByUserId ?? '',
+    }
   }
+  const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
+  if (!targetSpace) return null
+  if ('record' in targetSpace && targetSpace.record) {
+    return spaceAccessSummary(targetSpace.record, targetSpace.personal)
+  }
+  const { rootSpace } = targetSpace
+  if (!rootSpace) return null
+  if (rootSpace.role === 'personal') return { canShare: true, mode: 'personal', shareCount: 0 }
+  if (rootSpace.role === 'project') {
+    return {
+      memberCount: 0,
+      mode: 'project',
+      projectId: rootSpace.space.projectId,
+      projectName: rootSpace.space.projectName ?? rootSpace.space.name,
+    }
+  }
+  if (rootSpace.role === 'agent' && rootSpace.space.ownerAgentId) {
+    return {
+      agentId: rootSpace.space.ownerAgentId,
+      agentName: rootSpace.space.name.replace(/\s+—\s+Documents$/u, ''),
+      memberUserCount: 0,
+      mode: 'agent',
+    }
+  }
+  return {
+    canManageAccess: rootSpace.space.canManageAccess,
+    memberAgentCount: 0,
+    memberUserCount: 0,
+    mode: 'space',
+    spaceId: rootSpace.space.spaceId,
+    spaceName: rootSpace.space.name,
+    visibility: rootSpace.space.visibility,
+    writeRestricted: rootSpace.space.writeRestricted,
+  }
+}
+
+const lucideNames = new Map(Object.entries(ICONS).map(([name, component]) => [component, name]))
+
+const entryIconName = (
+  entry: Extract<ContextMenuItem, { kind: 'item' } | { kind: 'radio' } | { kind: 'submenu' }>,
+): IconName => {
+  if ('iconName' in entry && entry.iconName) return entry.iconName
+  if (entry.kind === 'item') {
+    if (entry.outlineIcon) {
+      const match = lucideNames.get(entry.outlineIcon as never)
+      if (match) return match as IconName
+    }
+  }
+  return 'ellipsis'
+}
+
+/** Converts Finder context menu items into native sidebar-menu actions, preserving submenus. */
+export const contextMenuToSidebarActions = (
+  menuItems: readonly ContextMenuItem[],
+): SidebarMenuAction[] => {
+  const convert = (entry: ContextMenuItem): SidebarMenuAction | null => {
+    if (entry.kind === 'separator' || entry.kind === 'heading') return null
+    if (entry.kind === 'submenu') {
+      const subItems = entry.items.map(convert).filter((value): value is SidebarMenuAction => value !== null)
+      if (!subItems.length) return null
+      return {
+        id: entry.id,
+        label: entry.label,
+        icon: entryIconName(entry),
+        items: subItems,
+        onPress: () => undefined,
+      }
+    }
+    return {
+      id: entry.id,
+      label: entry.label,
+      icon: entryIconName(entry),
+      disabled: entry.kind === 'item' ? entry.disabled : false,
+      tone: entry.kind === 'item' && entry.destructive ? 'danger' : 'default',
+      onPress: entry.onSelect,
+    }
+  }
+  return menuItems.map(convert).filter((value): value is SidebarMenuAction => value !== null)
 }

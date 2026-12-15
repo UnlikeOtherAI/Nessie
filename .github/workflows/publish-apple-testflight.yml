@@ -35,6 +35,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -49,6 +51,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Validate release source
         run: |
@@ -82,6 +85,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Require Expo access token
         run: test -n "$EXPO_TOKEN"
@@ -105,6 +110,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Trigger build and App Store Connect submission
         working-directory: mobile
@@ -117,6 +123,7 @@ jobs:
     runs-on: macos-15
     environment: app-store-production
     env:
+      NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
       APPLE_SIGNING_IDENTITY: ${{ vars.MACOS_APPLICATION_SIGNING_IDENTITY }}
       APP_STORE_CONNECT_API_KEY_ID: ${{ vars.APP_STORE_CONNECT_API_KEY_ID }}
       APP_STORE_CONNECT_API_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_API_ISSUER_ID }}
@@ -127,10 +134,12 @@ jobs:
       MACOS_INSTALLER_SIGNING_IDENTITY: ${{ vars.MACOS_INSTALLER_SIGNING_IDENTITY }}
       MACOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.MACOS_PROVISIONING_PROFILE_BASE64 }}
       APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
-      NESSIE_DESKTOP_SIGNING_TEAM_ID: 59S95D279D
+      NESSIE_DESKTOP_SIGNING_TEAM_ID: 23B7GTLBN7
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -145,6 +154,9 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
+
+      - uses: ./.github/actions/setup-kelpie-apple
 
       - name: Install App Store signing assets
         run: |
@@ -191,6 +203,17 @@ jobs:
           codesign -dvv --entitlements :- "$APP"
           test ! -e "$APP/Contents/Resources/executor-runtime"
 
+      - name: Upload desktop Apple symbols
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "Native symbol upload is not configured."
+            exit 0
+          fi
+          xcrun dsymutil desktop/src-tauri/target/release/nessie-desktop -o desktop/src-tauri/target/release/nessie-desktop.dSYM
+          pnpm exec sentry-cli debug-files upload --org unlikeotherai --project nessie-desktop desktop/src-tauri/target/release
+
       - name: Package the Store app
         run: |
           set -euo pipefail
@@ -223,6 +246,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: nessie-macos-app-store-package
           path: ${{ runner.temp }}/Nessie-*-store.pkg
           if-no-files-found: ignore

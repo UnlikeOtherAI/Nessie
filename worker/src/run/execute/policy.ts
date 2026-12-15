@@ -66,10 +66,12 @@ type ToolDeniedOutputReason =
   | 'auto_review_denied'
   | 'approval_required'
   | 'explicit_policy_deny'
+  | 'private_space_disclosure_required'
   | 'private_conversation_disclosure_required'
   // An email lifecycle tool was called with arguments its strict schema
   // refuses — an unknown field, or a malformed id.
   | 'tool_arguments_invalid'
+  | 'attachment_unavailable'
   // A `ticket.work` run that can reach its owner's machine, reaching past
   // Nessie, or a ticket write naming another ticket after host output.
   | 'ticket_work_standing'
@@ -79,6 +81,11 @@ type ToolDeniedOutputReason =
   // An untrusted internal event's wake reaching for a tool its event's
   // categories do not name (`internal-event-run-setup.ts`).
   | 'internal_event_confined'
+  // A customer service's run reaching past its one capability, its origins or
+  // its bound (`clients-service-setup.ts`).
+  | 'clients_service_confined'
+  // The agent's Browser grant was switched off after its run started.
+  | 'browser_grant_revoked'
 
 export const buildToolActorContext = (
   actorContext: AuthorizedActionContext,
@@ -212,12 +219,18 @@ export const emitWorkerAuditEvent = async (
       | 'executor.browser.action.dispatched'
       | 'executor.command.run.dispatched'
       | 'agent.deleted'
+      | 'project.deleted'
       | 'agent.unbound'
       | 'trigger.deleted'
       | 'trigger.updated'
       | 'policy.evaluated'
+      | 'disclosure.write_release'
       | 'agent.tool_access.updated'
       | 'kb.space.created'
+      | 'comms.newsletter.campaign_created'
+      | 'comms.newsletter.campaign_updated'
+      | 'comms.newsletter.template_saved'
+      | 'comms.newsletter.settings_updated'
     metadata?: Record<string, unknown>
     outcome: 'denied' | 'error' | 'success'
     reason?: string

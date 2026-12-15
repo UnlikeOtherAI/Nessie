@@ -7,7 +7,7 @@ file is the rule**.
 
 - DeepWater is usable as a tool by any permitted agent, but **default OFF with an
   explicit per-agent grant required** and **always routed through Ledger**:
-  enabling DeepWater for a team (owner-only team-enablement toggle) provisions
+  enabling DeepWater for a team (owner-or-admin team-enablement toggle) provisions
   a **team-scoped** tool-projecting `McpServerInstance` from the `deep-water`
   catalog entry, resolves Ledger's adapter from `LEDGER_DEEPWATER_MCP_URL`
   (canonical hosted value
@@ -17,7 +17,7 @@ file is the rule**.
   missing), installs a bearer HTTP transport using `LEDGER_PROXY_TOKEN` as
   Nessie's one deployment-wide, product-bound Ledger app API key (never a
   per-user credential), and projects the manifest's tools — the brief-first
-  contract (manifest 0.3.0): `research_scope_start`, `research_scope_reply`,
+  contract (manifest 0.4.0): `research_scope_start`, `research_scope_reply`,
   `research_scope_get`, `research_scope_launch`, `research_status`,
   `research_report`, `research_cancel` and `research_list`, all sensitive, and
   never `research_start` — as active `mcp_research_*` tools. The tools are
@@ -86,6 +86,7 @@ file is the rule**.
   and removed by migration, so they cannot shadow the product-bound app API key.
   Generic instance test, refresh, healthcheck, and delete operations reject the
   integration-managed instance with `MCP_INSTANCE_MANAGED_BY_INTEGRATION`;
+  healthcheck rejects it before admitting a probe caller or contacting the provider.
   generic secret writes are also rejected, and PA probe/uninstall tools tell
   callers the connector is managed by its product; team enablement is its sole
   lifecycle path. Ledger
@@ -132,12 +133,12 @@ file is the rule**.
   builtin ([personal-assistant-tools.md](personal-assistant-tools.md)); the
   projected MCP tools still need its grant, and the updater only records runs
   those tools claimed. Owners use
-  the targeted `/api/mcp/tools/.../policy-targets/...` mutation (one locked
+  the targeted `/api/v1/integrations/mcp/tools/.../policy-targets/...` mutation (one locked
   policy-key merge, never a full-policy replacement); canonical DeepWater rows
   take the team-transition lock, re-read their projection generation, then take
   the agent lock. Its minimal target list
   includes the Personal Assistant without exposing PA bindings/activity through
-  `/api/agents`. `/api/integrations/products/deep-water/agent-access`
+  `/api/v1/agents`. `/api/v1/integrations/products/deep-water/agent-access`
   manages/reads the manifest's MCP projections plus `deep_water_run_update` as
   one exact bundle whose size is derived from the manifest, never hard-coded;
   the updater counts only while its registry row is enabled and active, matching
@@ -145,7 +146,7 @@ file is the rule**.
   grant's final enablement/instance/policy reads are linearized under the team
   lock then agent-policy lock. Whether a person can start research is the
   `research` readiness on the `deep-water` entry of
-  `GET /api/integrations/products` (`ready`, `team_off`, `contract_outdated`,
+  `GET /api/v1/integrations/products` (`ready`, `team_off`, `contract_outdated`,
   `account_not_linked`, `unavailable`): the team switch, an active connector on
   the brief contract, Nessie's Ledger configuration, and the viewer's linked UOA
   identity for this team. The Personal Assistant's grants are **not** an input
@@ -202,7 +203,11 @@ file is the rule**.
   Each DeepWater connector call writes an operational connector usage event
   against the run's immutable `requestedByUserId`; it has no cost fields and
   is excluded from every local
-  cost aggregate. The exclusion is `metadata.metering = 'operational_only'`,
+  cost aggregate. Person/watch calls and bound agent calls carry
+  `productSlug: 'deep-water'`, `metering: 'operational_only'` and the signed
+  logical `toolCallId`. An attempt is recorded only after identity signing
+  succeeds and transport dispatch begins; subsequent result-processing errors
+  never record the same attempt twice. The exclusion is `metadata.metering = 'operational_only'`,
   stamped by `recordConnectorUsage`'s zod contract in
   `packages/runtime/src/connector-usage.ts`, and it is the only predicate the
   cost report (`api/src/services/token-ledger.ts`,
@@ -322,11 +327,30 @@ worker and card are built on them.
   consumed sources. Every content-bearing agent call unions its run's sink in
   with `unionDeepWaterRunSources` under the row lock, which never removes or
   reorders an entry.
-- **Stable UOA ids only.** `uoa_identity` is `{subject, organizationId, teamId,
-  tokenVersion}` — never an email or a name. `refreshDeepWaterRunIdentity`
-  renews it from a live action by the same subject, organisation and team, never
-  to an older epoch, and clears a `requester_identity_changed` block in the same
-  statement.
+- **Original authority is immutable.** `authority_actor_context` captures the
+  actual admitted creator with `captureHumanAuthorityReference` in the creation
+  transaction. It contains stable references, never profiles or receipts. The
+  database refuses later replacement, including filling historical missing
+  references. `uoa_identity` remains the four-field Ledger address; it cannot
+  supply custody or mint a UOA credential. Local protocol fixtures may use inert
+  addressing, but bound execution requires the original encrypted assurance.
+  Every watch, report import, wake and Ledger dispatch prepares that same
+  captured actor through the application's admission factory before locks, then
+  consumes its opaque authority under the exact run/source lock. Knowledge
+  destination and page writes consume it in their own write transactions.
+  An outage retries the same original; withdrawal holds the research and directs
+  the person to a new blank brief. A later login never adopts old work.
+  Queued person actions additionally capture their actual actor in the server's
+  `deep_water.brief.action` payload. An owner's cancel uses the owner's own
+  original proof and current canonical management entitlement, independently
+  from the requester. Holding an action compares its complete current queued
+  payload under the run lock; a stale payload cannot settle a newer action.
+  Legacy actions without that source are held. A failed artifact receipt removes
+  only its newly stored unrecorded file, preserving already recorded artifacts.
+  Bound agent replies, launches and cancellations independently prepare and
+  consume that captured original before source accumulation or dispatch. Current
+  action admission and source access remain required. Replayed starts use the
+  same gate; an admitted successor login cannot replace a revoked original.
 - **One research, one run.** A Ledger research id binds to at most one product
   run (partial unique index on `(product_slug, external_run_id)`). It attaches
   once, from whichever Ledger read names it first — a tool's ack or the watch —
@@ -401,11 +425,16 @@ worker and card are built on them.
   one predicate for lists, detail, the card and artifacts: the origin thread's
   live chain for anyone in it, the full source basis for the requester's
   portable reach, and a person's brief stays private until it is launched.
-- **One research list.** `GET /api/integrations/products/deep-water/research-runs?cursor&limit`
+  Readers and report destinations pass the run's source scopes to the shared
+  disclosure resolver. List pages combine scopes from the selected team's
+  candidate batch and resolve them with the admitted request actor. Readable
+  public projects and mailbox audiences do not require project membership or
+  per-row identity reads; source revocation still prevents reads and imports.
+- **One research list.** `GET /api/v1/integrations/products/deep-water/research-runs?cursor&limit`
   answers `{items: ResearchRunView[], meta}`, newest first, every row — brief
   or launcher — through `isDeepWaterRunVisible` and the one view mapper.
   `listVisibleDeepWaterRuns` reads at most 500 rows per request (five batches
-  of 100, each filtered in three queries), so a viewer who may see few of a
+  of 100, with batched source disclosure and origin reach checks), so a viewer who may see few of a
   large team's runs never makes one request read them all: when the bound
   comes before the page fills, the page is short — even empty — with
   `hasMore: true` and a cursor after the last row read, and only a page with
@@ -424,7 +453,7 @@ Both ways into a brief end in the same Ledger calls over the run's own team
 connector, and the same projection applies every answer.
 
 - **The brief API** (`api/src/routes/integrations/research-run*.ts`, under
-  `/api/integrations/products/deep-water/research-runs`): the list, one
+  `/api/v1/integrations/products/deep-water/research-runs`): the list, one
   research, its brief, and the person's actions — open (`POST`), reply
   (`/messages`), Start (`/start`), `/cancel` and `/deliver`. The API holds no
   DeepWater identity path (contract D10): each action is checked under the
@@ -444,7 +473,12 @@ connector, and the same projection applies every answer.
   to DeepWater are refused with `SECRET_INTERCEPTED` before anything is stored,
   as the composer refuses them. A person may open a brief only from a
   conversation they can post in (`origin {kind:'thread'}`) or their Personal
-  Assistant's (`{kind:'personal'}`, resolved on the server).
+  Assistant's (`{kind:'personal'}`, resolved on the server). Thread origins use
+  the canonical owning team (`channelRoomTeamId`), including the Personal
+  Assistant and global-agent homes whose `Channel.teamId` is a hidden system
+  team and whose `Project.teamId` is the selected real team. The normal thread
+  access predicate still refuses another team's or another person's private
+  home without disclosing it; an archived conversation cannot start research.
 - **The worker carries a person's action out**
   (`worker/src/control/deepwater-brief-action.ts`): one Ledger call per action
   — `research_scope_start`, `_reply`, `_launch` or `research_cancel` — signed as
@@ -525,15 +559,25 @@ connector, and the same projection applies every answer.
   Nessie cannot read is withheld (`DEEP_WATER_LIST_UNREADABLE`), never passed
   through unbound. A `scope_*` refusal of an agent's launch moves its run back
   to drafting and tells the agent the research did not start.
-- **A shared agent can use DeepWater only in a run with no private-conversation
-  lineage.** The private-conversation write gate applies to every DeepWater
-  tool, reads included, with no DeepWater exemption: exporting other people's
-  private words is theirs to decide. That rules out a DM with a shared agent, a
-  private channel and a group DM; the Personal Assistant is unaffected. The gate
-  runs before the toolset dispatches, so a refused `research_scope_start`
-  writes no run, and the routing prompt tells the agent not to retry but to
-  point the person at the Research button in that chat — the person's own
-  brief is the authorised path.
+- **A shared agent can use DeepWater in a private conversation only on the
+  words of the person asking.** The private-conversation write gate applies to
+  every DeepWater tool, reads included: exporting other people's private words
+  is theirs to decide. DeepWater is the live requester's own destination when
+  they wrote every private source and their turn is open on the run
+  (`requesterOwnsPrivateSources`, through the gate's `managedResearch` input and
+  again at dispatch in `buildMcpToolset`): the claim starts with the run's
+  consumed sources, every content-bearing call unions the sink in, and the
+  report keeps them, so the research is read only by who may read its sources.
+  A person's own DM with a shared agent therefore researches like the Research
+  button. A private channel or group DM with another author, recall of another
+  room, an unknown author and a run nobody is live in stay refused; the
+  Personal Assistant is unaffected. The gate runs before the toolset
+  dispatches, so a refused `research_scope_start` writes no run, and the
+  routing prompt tells the agent not to retry but to point the person at the
+  Research button in that chat — the person's own brief is the authorised path. Bound content reads and lists consume the
+  already-admitted source actor. A list withholds bound research from another
+  team, another requester or a source basis the requester no longer holds
+  before its topics reach the model.
 - **The routing prompt** (`worker/src/run/execute/research-routing.ts`) names
   only the DeepWater tools the run was given: agree a brief first, the planner
   answers by waking the agent (never poll or wait), read with
@@ -541,6 +585,10 @@ connector, and the same projection applies every answer.
   person with a waiting card only for what only they can answer, launch at the
   current revision, never start the same research twice. A team still on the
   launcher contract keeps the launcher routing until its owner updates.
+  Replayed planner replies describe the actual settled/failed turn instead of
+  saying it is still working. An uncertain reply, launch or cancellation asks
+  the agent to reconcile the existing research and explain the uncertainty,
+  never silently send another paid mutation with a new tool-call identity.
 
 ## Research briefs — the watch, delivery and wakes
 
@@ -557,7 +605,8 @@ Both end in the same reads, so results come back with the push switched off.
   advances `reconcile_seq`, backs `reconcile_after` off, and enqueues one
   `deep_water.run.watch` job keyed by that sequence (`maxAttempts: 1`: the next
   claim is the retry). An applied read sets the next read: 5 s while a planner
-  turn or a person's action is in flight, 30 s while the research runs, then
+  turn or a person's action is in flight, or its settled transcript has not
+  caught up to the known brief revision; 30 s while the research runs, then
   half the time since the last change, between 10 minutes and 6 hours. While
   the run has received a DeepWater event in the last 2 minutes
   (`last_event_at`), the watch is the backstop and reads it at most every 60 s
@@ -649,9 +698,13 @@ Both end in the same reads, so results come back with the push switched off.
   planner turn is still open is kept, anything else ends as `unavailable`.
 - **Turn wakes.** After every applied read, `claimDeepWaterTurnWake` takes the
   settled planner turn once, in turn order, by advancing
-  `last_handled_turn_seq` under the row lock. An agent-authored turn wakes that
-  agent (at most eight wakes per brief, then one notice to the person); a
-  person's turn only advances the claim. Acks never wake.
+  `last_handled_turn_seq` under the row lock. An agent-authored turn always
+  wakes that agent; `agent_wake_count` meters the wakes, and the one that
+  reaches eight (`DEEP_WATER_AGENT_WAKE_NOTICE_AT`) also tells the person,
+  once, that the agent is still going back and forth (a `wake_cap` notice,
+  stamped `wake_cap_notice_at`). No count stops a wake: Ledger's own per-brief
+  `message_limit` ends a conversation that never converges, and the person
+  can stop the brief. A person's turn only advances the claim. Acks never wake.
 - **A wake is one run** (`wakeDeepWaterAgent`): a hidden `system` kickoff with a
   deterministic id, `metadata.deepWaterDelivery`, the run's full source basis
   and private-conversation lineage, placed under the research card; then the
@@ -677,13 +730,14 @@ Both end in the same reads, so results come back with the push switched off.
   attempt (`delivery:<runId>:report`), stores the exact `report.md` and an RFC
   4180 `sources.csv` through `FileService` (`recordDeepWaterArtifactFile` keeps
   the first), imports the report to a page whose id is fixed by the run (the
-  requester's My Docs for a DM or Personal Assistant conversation, otherwise the
+  requester's My Docs for a DM, Personal Assistant or standalone group, otherwise the
   project's Project Documents; notes for a summary or a truncated report lead
   the page; a page deleted in Documents — which archives it — or whose marker
   no longer names this run's stored report blocks rather than being
   overwritten, and the person's Retry import, `retryDeepWaterDelivery`, puts
-  that same page back with `restoreDeepWaterReportPage` before delivering; the
-  watch never undoes what was done to a page), and then, in the claim's
+  that same page back with `restoreDeepWaterReportPage` before delivering, a
+  restore journaled `page_restored` like any other so a folder-sync mirror
+  puts it back too; the watch never undoes what was done to a page), and then, in the claim's
   transaction, posts the person's result reply under the card with an alert
   keyed `deep-water-result:<runId>`, or wakes the agent that asked. A failed
   research is delivered the same way with a notice or a `failed` wake. An
@@ -786,8 +840,10 @@ examples and HMAC test vector are Nessie's fixture
   so DeepWater completes the delivery. These bodies are DeepWater's contract,
   not the `{data}` envelope. DeepWater retries 401, 408, 429, 5xx and network
   failures for up to seven days and drops any other 4xx.
-- **The handler** (`deepwater-research-event.ts`; one attempt, the watch is
-  the retry). `research.progress` is stored as `scope_json.progress`
+- **The handler** (`deepwater-research-event.ts`). Progress jobs have five
+  attempts: Ledger status reads cannot reconstruct their progress payload, so
+  an accepted event must survive a transient worker failure. Settled-turn and
+  outcome jobs retain one attempt, with the watch as their read backstop. `research.progress` is stored as `scope_json.progress`
   (`{phase, note, percent, sourcesFound, at}`) only when DeepWater observed it
   later than the stored snapshot, on a run bound to that research and still
   open (`applyDeepWaterProgress`, under the row lock); it marks
@@ -810,188 +866,93 @@ examples and HMAC test vector are Nessie's fixture
 
 ## Research briefs — the admin
 
-A person reaches DeepWater research from wherever they stand, and every doorway
-opens the same surfaces (`admin/src/components/features/deep-water/`, facades in
-`admin/src/facades/deep-water/`). The launcher form, its mode selector and
-custom controls, and the chat card that opened it are gone; an older chat
-card's `open_deep_water_research_launcher` action opens a new brief with its
-question, coming back where that card sits — its conversation, read from the
-message feed it is in (`feed-conversation.ts`, so a drawer or a Threads inbox
-card names its own), its thread and its reply thread. With no brief host on
-the screen it goes to that conversation, which opens the brief itself.
+The [research UI chapter](deepwater/research-ui.md) owns the shared brief
+dialog, composer doorways, team controls, progress, cancellation and report
+actions. Its requirements are part of this standard.
 
-- **One brief dialog, one host per screen.** `ResearchBriefDialog` is the only
-  surface for agreeing, starting and following a research: the question and
-  background open a brief; then the conversation with DeepWater's planner (who
-  wrote each turn from Nessie's own `turnAuthors`, "replying" with the elapsed
-  time, a failed turn with Send again, one-tap suggested answers that name the
-  question they answer), editable pillars, the seven settings under their UK
-  English labels with a lock on the person's own choices ("Let DeepWater
-  choose" hands one back), the planner's assessment with its suggested depth,
-  the person-only "Publish on research.deepwater.live" switch (off by default)
-  and Start, pinned to the foot of the dialog. `ResearchBriefHost` mounts it on
-  a conversation (origin: that thread), on the Threads inbox (no origin of its
-  own: each card's composer names its reply thread) and on Knowledge › Research
-  (origin: the person's Personal Assistant conversation) and owns
-  `?research=<runId>`, which is declared linkable state on the conversation and
-  reply-thread routes, the Threads inbox and the Knowledge views
-  (`deep-water-research-navigation.test.ts` pins those declarations, the host
-  on each route and the Research button on each composer); a question a
-  doorway hands over travels in router state, never in the address, and the
-  host drops it with a replacing redirect once taken, so Back and Forward land
-  on the conversation, never on a half-filled form. A doorway
-  over another conversation than the screen's names that conversation
-  (`NewBriefPlace`, `research-brief-origin.ts`), and "Start again" restarts a
-  research where it was asked, reply thread included. A research started from
-  the launcher, before briefs, has no brief (`GET …/:runId/brief` answers 404
-  while `GET …/:runId` still answers the viewer), so the dialog shows where it
-  stands and what it produced — status, outcome, artifacts and its Documents
-  page — rather than calling the viewer's own research unavailable. A
-  research's "the result will come back to this conversation" is said only
-  over the conversation it was asked in (its card, or its brief over that
-  thread); Knowledge › Research, the Threads inbox and a brief over another
-  conversation say "the conversation it was asked in" (`researchShownIn`).
-- **Edits are local until they ride on an action** (contract D4,
-  amendments-fable F8). A setting is sent only when it differs from what
-  DeepWater holds, because every key sent is a lock; pillars ride as a whole
-  cleaned list. A sent action's edits stay on screen until the brief moves past
-  the revision they were sent against. When the brief moves on under unsent
-  edits — the planner answered, or a reply or Start was refused as a revision
-  conflict and the brief was fetched again — the edits are kept on top and the
-  dialog says what DeepWater changed. The browser that sent an action holds it
-  in that brief's stored draft until the brief says how it ended: a refusal
-  lays its edits back under anything changed since and returns its words only
-  to an empty reply box; a reply the planner could not answer returns its words
-  to the box, and they are what Send again sends. Another browser, or a
-  cleared draft, has nothing to put back. Every action carries an `actionId`
-  that is reused only to retry the same body after a lost answer
-  (`createIntentActionIds`). Where the body lives in a stored draft — a new
-  brief's question and background, a reply and its edits, Start's edits — the
-  key it was last sent with is stored in that draft before the request leaves
-  and kept until the server has decided it (`useStoredIntentActionId`), so
-  pressing the button again after closing the dialog or reloading replays the
-  request instead of opening, and paying for, a second brief or planner turn.
-  A lost answer never reads as a request that did not arrive: "Nessie didn't
-  answer". Research drafts are keyed by the viewer
-  (`draft:research-brief-new:<user>:<organisation>:<place>`,
-  `draft:research-brief:<user>:<runId>`), so a second person on the same
-  browser never sees another's unsent question.
-- **Who may do what is the server's.** The dialog reads `viewer` from the view:
-  an agent's brief is read-only for people, and its requester may only discard
-  it; a finished research offers Retry import only where `canRetryDelivery`
-  says so. A blocked delivery's remedy ("Retry import puts it back", "Sign in
-  again, then choose Retry") is said only to the requester; everyone else who
-  can see the research reads what happened and that the person who asked can
-  retry (`blockedReasonCopy`). A drafting brief whose sign-in no longer
-  resolves shows its requester "Sign in again to continue this brief" (F4) —
-  on an agent's brief too, where the agent can't carry on until they do — with
-  Retry where `canRetryDelivery` says so.
-- **A cancel is a state of its own.** `POST …/cancel` answers 202 once the
-  cancel is recorded for the worker; the research stays open, with
-  `pendingAction.kind === 'cancel'`, until DeepWater has stopped it. From the
-  moment Discard or Cancel is pressed until then, the dialog says "Discarding
-  this brief…" or "Stopping this research…" and offers neither the cancel again
-  nor Start, and the brief is not edited (its unsent edits stay in the draft).
-  The cancel mutation settles only once the run has been read again, so the
-  cancel never reappears in between. A cancel that did not go through —
-  DeepWater refused it, or could not be asked — comes back as the view's
-  `cancelFailure` while the research is open: its words are said to whoever may
-  cancel (`viewer.canCancel`), beside Cancel — at the brief's foot while it is
-  being agreed, in the research's outcome once it has started (card, Knowledge
-  row, dialog) — and Cancel is offered again; the brief conversation does not
-  repeat a cancel's error. A refusal reads by the action refused
-  (`briefActionFailure(error, action, viewerIsOwner)`): `DEEP_WATER_BRIEF_BUSY`
-  on a cancel means the brief is still being opened, never that the planner is
-  answering, and `DEEP_WATER_NOT_READY` names the readiness remedy for the
-  viewer's role and refetches the products list, so a dialog holding a stale
-  "ready" verdict gives way to `ResearchReadinessScreen`.
-- **Every composer's Research button is always there** — the conversation's; a
-  reply thread's and a Threads inbox card's, whose brief carries the thread's
-  `rootMessageId` so the research card and its result land under that root; and
-  the agent and person drawers', whose brief comes back to the conversation that
-  drawer posts to. When the viewer cannot
-  start research it says why in its label and opens `ResearchReadinessScreen`
-  instead of a brief: a team owner is sent to `/admin/apps/deep-water` to turn
-  DeepWater on or update it, anyone else — admins included — is told to ask a
-  team owner, and an unlinked sign-in is asked to sign in again. The verdict is
-  the products list's `research` readiness, read through
-  `DeepWaterResearchReadinessSchema` (`readDeepWaterReadiness`); the admin never
-  re-derives it. No deep-water entry, or one sent without a verdict (the API
-  gives none outside a team), is `unavailable`. A products read that failed
-  before any verdict was read (a later failed read keeps the last one), or a
-  verdict outside the contract (an admin and API deployed at different
-  versions), is logged once and said as "DeepWater's status couldn't be
-  loaded" with Try again (`ResearchReadinessUnread`) — on the hero, behind the
-  composer's button (whose label then claims no reason) — never as DeepWater
-  being off or unreachable; `readinessCopy` throws on a state it has no words
-  for rather than render an undefined title.
-- **The owner's controls live on the `/admin/apps/deep-water` hero**
-  (`DeepWaterTeamControls`): turn DeepWater on, off (confirmed) or update it to
-  the brief tools — a team that needs updating is on, so its owner is offered
-  both Update and Turn off (`deepWaterTeamControls`). They, and the readiness
-  screen's way to them, are offered on the session's owner role alone
-  (`viewerIsOwner`), because `PATCH
-  …/team-enablement` accepts only owners; the verdict's `viewerCanChangeTeam`
-  is owners and admins, the cancel standing (amendments N8.5), and gates
-  nothing but Cancel. A refusal because a research is still open
-  (`LEDGER_DEEPWATER_ACTIVE_RUNS`, whose `details` name the run by id, status,
-  origin and requester — `DeepWaterActiveRunConflictSchema`) shows that research
-  by who started it and where it stands, never its question, with "Cancel this
-  research" as the owner's own cancel. An accepted cancel leaves the block in
-  place saying the cancel is requested and to try again once the research has
-  stopped, with no second Cancel while it is on its way — also when trying the
-  change again meanwhile is refused by the same research
-  (`openResearchStanding`). An owner who may read the research watches its
-  view there (refreshed by the realtime update): they see it stop, and a
-  cancel that did not go through (`cancelFailure`) comes back with its reason
-  and "Cancel again", however often the change has been tried since. One who
-  may not read it (its read answers 404) learns only from trying the change
-  again: refused by the same research after their cancel was accepted, they are
-  told the cancel may not have gone through and offered "Cancel again" — a
-  newer cancel replaces the one before, never doubles it. A verdict the admin
-  could not read offers no change at all, only Try again.
-- **Artifacts are one component.** `ResearchArtifactActions` — Download report
-  (or summary) `.md`, Download sources `.csv`, Copy markdown, and "Open on
-  research.deepwater.live" only when the view carries `publicUrl` — is used by
-  the research card, the actions beside a result reply
-  (`metadata.deepWaterNotice`) and Knowledge › Research rows. Downloads and
-  copy read the stored artifacts through the run's viewer check, never the
-  Knowledge page; the file name comes from `deepWaterArtifactFileName`, the
-  same function behind the API's `Content-Disposition`. Where the browser will
-  not copy, the markdown is shown selected for a manual copy, and a copy is
-  never claimed that did not happen. A summary is called a summary everywhere.
-- **Knowledge › Research pages forwards only on the server.** The brief API
-  keeps only the rows the viewer may see, so it returns no `prevCursor`;
-  `useResearchRunList` pages with `usePagedList`'s `backward: 'trail'`, which
-  keeps the cursors already walked through in the address (`trail`,
-  `cursor-trail.ts`), so Previous, Back and a reload land on the same page.
-  The API reads a bounded number of rows per request, so a page can be short —
-  even empty — while `hasMore` is true: "No research yet" is only a first page
-  with nothing further (`researchListPage`); an empty page with more keeps its
-  pager and says older research may be further back, and a trail list's
-  footer counts the rows on its page ("7 on this page", `trailPageLabel`)
-  rather than a range its short pages would make wrong. Once the list honours
-  `direction=backward` and returns a `prevCursor`, the trail goes and the list
-  pages like every other.
-- **A running research streams.** `ResearchProgress`, drawn by
-  `ResearchRunOutcome` and so on the card, a Knowledge › Research row and the
-  brief dialog alike, shows DeepWater's progress while a research starts or
-  runs: the phase as a numbered step in plain words ("Step 2 of 5: Reading
-  sources" — Planning, Reading sources, Summarising, Checking, Writing the
-  report), DeepWater's own words for the step, a bar when the step is
-  countable, the sources found and the time so far. Its clock is a display
-  tick; everything else moves only when the run is announced.
-- **Nothing polls.** `useDeepWaterRunEvents`, mounted once in
-  `AdminShellLayout`, turns each content-free `integration.run.updated` into an
-  invalidation of that run's reads for every viewer scope and of every research
-  list; a `realtime.gap` refetches everything. Browser coverage:
-  `pnpm --filter @nessie/admin test:e2e:research-brief` walks every state over
-  a stubbed client — including a running card moving with each progress frame
-  and the dialog leaving "replying" as its turn lands, with no request between
-  two frames; `test:e2e:research-brief-real` walks the same doorways
-  against the real API, worker and database, with Ledger's answers applied
-  through the watch's own projection and announcer, because the pinned egress
-  cannot reach a loopback Ledger or UOA; DeepWater's push is played on the
-  wire, a signed progress event posted to the real receiver moving the room's
-  card live. It cannot open a new brief: readiness stops at `unavailable`
-  without a Ledger key and UOA signer.
+## Independent research stages and early summary (cross-product contract)
+
+The negotiated brief includes `report_length: standard | dissertation`
+(`reportLength` in Nessie). It is independent of the four acquisition depths
+and launch-only `output_tier`. Existing full snapshots normalize a missing
+report length to standard; partial seeds and edits preserve absence so they
+do not create a planner lock. A null edit releases the setting. The Report
+detail control chooses chapter depth and report length together: Dissertation
+uses exhaustive chapters with the existing extended composition and evidence
+review, while other presets use standard composition. Summary-only launches
+skip final composition regardless of this choice. This contract extension
+requires matching Water and Ledger support and the owning Ledger tools export;
+shipping only the Nessie selector is insufficient.
+
+Deploy Ledger first, then Water, then Nessie: old Ledger strictly rejects
+Water's eighth setting, while new Ledger accepts old Water's seven-setting
+snapshots as standard composition. During that interval old Water still
+refuses explicit `report_length` edits. Once Water has stored the new setting
+or its lock, recover it by rolling forward; the old Water cannot read those
+briefs. See the [release acceptance report](deepwater/release-readiness-2026-11.md#dissertation-rollout)
+for the contract export and checkpoint implications.
+
+Manifest 0.4.0 also checks the composition setting in all three mutation tool
+schemas. A seven-setting connector has the same eight tool names but reports
+`contract_outdated`. The existing owner Update action reprojects it in place,
+preserves registry IDs and renews descriptor-bound grants for existing bundle
+holders. Current probes retain unrelated richer schema fields. Completion and
+recovery of existing runs do not depend on an owner opening a replacement brief.
+
+Research status may carry five authoritative independent stage states: `setup`, `search`,
+`research`, `summary`, and `final_report`. Each is `pending`, `active`,
+`completed`, `failed`, `stopped`, or `skipped`. Search and reading overlap;
+final composition can overlap summary verification. A consumer must not turn
+one active stage into an assumed prefix of completed stages or infer state
+from elapsed time. An older producer with no stage facts yields `stages: null`.
+
+A person's start request may explicitly choose `outputTier: summary`; absent
+means `full`. This is a launch choice, not a negotiated planner setting, and
+travels as `output_tier` through Ledger's exact idempotent launch. Summary-only
+launches never enqueue final composition. A summary becomes available only
+after Water has completed its existing verification gates. Ledger retains it
+separately and offers an owner-authorized summary read while the final report
+continues. Nessie saves a distinct immutable file and Documents page, exposes
+`summary: {spaceId, pageId}`, and keeps that receipt after a later final failure
+or cancellation. It neither terminalizes the research nor wakes the agent on
+early summary availability. Existing selected-team, private-author, live
+entitlement and destination/source-disclosure rules still govern all reads and
+imports. Final delivery remains the existing once-only claim and billing
+settlement remains Ledger/UOA's authority.
+
+Report and early-summary pages use the canonical safe Markdown-to-HTML document projection; the exact Markdown attachment remains available. Headings, tables and links retain structure. Unsupported `report-visual` fences stay escaped code: interactive chart/map rendering remains an explicit acceptance gap.
+
+A verified summary import retry precedes terminal report delivery. Stored
+completed-summary stage proof is monotone: a stale `summary_ready: false` cannot
+suppress that import. Terminal scope and launch responses re-read
+`research_status` stages before delivery, including when a lost launch is recovered.
+Scope cancellation records `result_json.cancelledStatusPending` atomically, so
+the watch can recover execution stages after a lost acknowledgement, transient
+status failure or restart. Cancellation remains terminal. A conclusive terminal
+status clears the marker even when no summary exists; an older active status
+keeps it pending. A cancelled run with verified summary proof but no summary
+document remains eligible until saved or explicitly blocked. Recovery never
+restarts research, delivers a final report or wakes the caller. Identity and
+destination authority refusals use the existing blocked-delivery surface.
+This marker does not backfill already-stranded historical cancellations.
+
+A definitive early summary expiry/format refusal records its exact `summaryCaptureFailure` code in the run result and suppresses only further optional summary capture; normal status reconciliation and final delivery continue. An active upstream run keeps its lifecycle ownership; the capture refusal never marks that paid research completed.
+
+The native body is projected from the exact winning stored Markdown attachment, never a later competing response. Its immutable file receipt and page marker therefore name the same bytes.
+
+Acknowledged cancellation is checked both before final import and inside the atomic delivery claim. A stale completed read cannot overwrite cancelled status or post a final reply/wake; its separately saved summary remains intact.
+
+## Research read boundaries
+
+Opening-action replays preserve their idempotency key but recheck the stored
+run's current source visibility, including a concurrent creation winner. Every
+API research read and artifact lookup requires the owning selected team before
+considering requester portability or origin-thread access. Artifact reads use
+the original admitted actor and its request-local UOA custody; a copied or
+revoked credential cannot become a fresh authority. Requester realtime notices
+carry the owning team as well as the user, so another selected team does not
+receive the run's identifier or update timing.
+
+Downloaded source CSV cells neutralize spreadsheet formula prefixes and leading
+control characters before CSV quoting. The stored reference titles and report
+bytes remain unchanged; this is a download-format safety transformation.

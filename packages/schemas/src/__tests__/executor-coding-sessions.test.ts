@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ExecutorCapabilityDescriptorSchema, ExecutorDaemonHeartbeatResponseSchema } from '../executor.js'
+import { ExecutorCapabilityDescriptorSchema, ExecutorDaemonHeartbeatResponseSchema } from '@nessie/executor-protocol/executor'
 import {
+  executorCodingSessionChoices,
   executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
   ExecutorCodingSessionSummarySchema,
-} from '../executor-coding-sessions.js'
-import { ExecutorLocalMcpReportSchema, ExecutorMcpCallPayloadSchema } from '../executor-mcp.js'
+  ExecutorCodingSessionRecordSchema,
+} from '@nessie/executor-protocol/executor-coding-sessions'
+import { ExecutorLocalMcpReportSchema, ExecutorMcpCallPayloadSchema } from '@nessie/executor-protocol/executor-mcp'
 
 const digest = `sha256:${'a'.repeat(64)}`
 const ownerKey = `sha256:${'b'.repeat(64)}`
@@ -69,12 +71,44 @@ test('the turn budget per agent and the live-session quota are signed facts; an 
   const stated = { ...facts, maxBudgetUsd: { claude: 2.5, codex: null }, maxLiveSessionsPerOwner: 3 }
   const parsed = ExecutorCapabilityDescriptorSchema.parse({ ...descriptor, codingSessions: stated })
   assert.deepEqual(parsed.codingSessions, stated)
+  const uncapped = ExecutorCodingSessionsFactsSchema.parse({ ...stated, maxLiveSessionsPerOwner: null })
+  assert.equal(uncapped.maxLiveSessionsPerOwner, null)
   const older = ExecutorCodingSessionsFactsSchema.parse(facts)
   assert.equal(older.maxBudgetUsd, undefined, 'not stated, which is not the same as no budget')
   assert.equal(older.maxLiveSessionsPerOwner, undefined)
   assert.equal(older.mergeCommands, undefined, 'a machine that has not said which merge commands it allows')
   const merging = { ...stated, mergeCommands: ['git push', 'gh pr create'] }
   assert.deepEqual(ExecutorCodingSessionsFactsSchema.parse(merging).mergeCommands, ['git push', 'gh pr create'])
+})
+
+test('the models and efforts a start may choose round-trip per agent; an older daemon states none', () => {
+  const choosing = {
+    ...facts,
+    models: { claude: ['opus', 'claude-sonnet-4-5'], codex: [] },
+    efforts: { claude: ['low', 'medium', 'high', 'xhigh', 'max'], codex: ['minimal', 'xhigh'] },
+  }
+  const parsed = ExecutorCapabilityDescriptorSchema.parse({ ...descriptor, codingSessions: choosing })
+  assert.deepEqual(parsed.codingSessions, choosing)
+  assert.deepEqual(JSON.parse(JSON.stringify(ExecutorCodingSessionsFactsSchema.parse(choosing))), choosing)
+  assert.deepEqual(executorCodingSessionChoices(parsed.codingSessions!, 'codex'), { models: [], efforts: ['minimal', 'xhigh'] })
+  const older = ExecutorCodingSessionsFactsSchema.parse(facts)
+  assert.equal(older.models, undefined, 'a bridge that takes no model, not one that allows none')
+  assert.deepEqual(executorCodingSessionChoices(older, 'claude'), {})
+  const terminal = { ...choosing, agents: ['claude', 'codex', 'terminal'],
+    permissionMode: { ...choosing.permissionMode, terminal: 'hostUser' } }
+  assert.equal(ExecutorCodingSessionsFactsSchema.safeParse(terminal).success, true, 'the terminal states no lists')
+  for (const loose of [
+    { ...choosing, models: { claude: ['opus'] } },
+    { ...choosing, models: { ...choosing.models, cursor: [] } },
+    { ...terminal, models: { ...choosing.models, terminal: [] } },
+    { ...choosing, models: { claude: ['opus', 'opus'], codex: [] } },
+    { ...choosing, models: { claude: ['--dangerously-skip-permissions'], codex: [] } },
+    { ...choosing, efforts: { claude: ['minimal'], codex: [] } },
+    { ...choosing, efforts: { claude: [], codex: ['max'] } },
+    { ...choosing, efforts: { claude: ['turbo'], codex: [] } },
+  ]) {
+    assert.equal(ExecutorCodingSessionsFactsSchema.safeParse(loose).success, false, JSON.stringify(loose))
+  }
 })
 
 test('a terminal that starts the named command says so, and only when a terminal is offered', () => {
@@ -168,6 +202,11 @@ test('only the coding-sessions report carries sessions, and a session carries no
   assert.equal(ExecutorLocalMcpReportSchema.safeParse([status('kelpie')]).success, false)
   assert.equal(ExecutorCodingSessionSummarySchema.safeParse({ ...session, lastAssistant: 'I edited…' }).success, false)
   assert.equal(ExecutorCodingSessionSummarySchema.safeParse({ ...session, title: 'x'.repeat(121) }).success, false)
+  const record = { ...session, closing: false, ownerAgentName: null,
+    ticketWork: { authorName: null, ticket: null } }
+  assert.equal(ExecutorCodingSessionRecordSchema.parse(record).ticketWork?.authorName, null)
+  assert.equal(ExecutorCodingSessionRecordSchema.safeParse({ ...record,
+    ticketWork: { authorName: '', ticket: null } }).success, false)
 })
 
 test('a session states its turn and when its last turn ended, and an older report without them still parses', () => {

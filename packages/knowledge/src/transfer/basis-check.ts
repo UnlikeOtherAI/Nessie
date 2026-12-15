@@ -28,8 +28,8 @@ export type TransferDestinationScope =
   | { scopeType: 'project'; scopeId: string }
   | { scopeType: 'organization'; scopeId: string }
   // A `private` space with no personal owner is its own audience: an explicit
-  // member list that no basis scope type names. Nothing but an organisation
-  // basis can satisfy it, which is the correct, closed answer.
+  // member list. An exact-space basis permits only the same space; a broader
+  // source such as organisation material has no additional restriction here.
   | { scopeType: 'space'; scopeId: string }
 
 export const destinationScopeForSpace = (
@@ -118,9 +118,9 @@ export const findTransferBasisRefusal = async (
     input.pageIds.map((id) => Prisma.sql`${id}::uuid`),
   )}]`
 
-  // An unknown author is refused before any scope arithmetic: nobody may read
-  // material whose source author the disclosure trail could not name, so no
-  // destination can be the right one.
+  // An unknown author is refused before any destination arithmetic. Reading
+  // inside a currently held source room never supplies its missing release
+  // authority, so no transfer destination can be authorized by that read.
   const unknownAuthor = await tx.$queryRaw<UnknownAuthorRow[]>(Prisma.sql`
     SELECT p.id AS page_id, p.title, v.id AS version_id
     FROM knowledge_page_version_disclosure_sources d
@@ -148,6 +148,14 @@ export const findTransferBasisRefusal = async (
     JOIN knowledge_pages p ON p.id = v.page_id
     WHERE p.id = ANY(${pageIdArray})
       AND b.organization_id = ${input.organizationId}::uuid
+    UNION ALL
+    SELECT p.id AS page_id, p.title, v.id AS version_id,
+           'channel' AS scope_type, d.source_channel_id AS scope_id
+    FROM knowledge_page_version_disclosure_sources d
+    JOIN knowledge_page_versions v ON v.id = d.version_id
+    JOIN knowledge_pages p ON p.id = v.page_id
+    WHERE p.id = ANY(${pageIdArray})
+      AND d.organization_id = ${input.organizationId}::uuid
   `)
   const destination = destinationScopeForSpace(input.targetSpace)
   for (const row of rows) {

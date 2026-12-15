@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { ensureDeepCrmTeamLink, type CustomerAuthorityTransactionGuard } from '@nessie/team-admin'
 
 import { visibleCommsTeamIds } from './access.js'
 
@@ -10,6 +11,7 @@ export const listVisibleCustomerAuthorities = async (
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   if (teamIds.length === 0) return []
+  await Promise.all(teamIds.map((teamId) => ensureDeepCrmTeamLink(prisma, actor, teamId)))
   return prisma.commsCrmAuthority.findMany({
     where: {
       organizationId: actor.tenant.organizationId,
@@ -23,15 +25,9 @@ export const loadVisibleCustomerAuthority = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamId: string,
+  guard?: CustomerAuthorityTransactionGuard,
 ) => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   if (!teamIds.includes(teamId)) return null
-  return prisma.commsCrmAuthority.findUnique({
-    where: {
-      organizationId_teamId: {
-        organizationId: actor.tenant.organizationId,
-        teamId,
-      },
-    },
-  })
+  return ensureDeepCrmTeamLink(prisma, actor, teamId, guard)
 }

@@ -1,9 +1,29 @@
 import type {
   KnowledgeIndexingState,
+  KnowledgePageKind,
+  KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
 
 import type { SpaceViewer } from './access.js'
+import type {
+  AgentCoreMigrationInput,
+  AgentCoreMigrationResult,
+  AgentCoreDocumentUpdateInput,
+  AgentCoreDocumentUpdateResult,
+} from './agent-core-types.js'
+import type { VersionIntent } from './version-collapse.js'
+import type { KnowledgeChangeActor } from './change-journal.js'
+
+export type {
+  AgentCoreMigrationDraft,
+  AgentCoreMigrationInput,
+  AgentCoreMigrationResult,
+  AgentCoreDocumentUpdateDraft,
+  AgentCoreDocumentUpdateInput,
+  AgentCoreDocumentUpdateResult,
+} from './agent-core-types.js'
+
 
 export type KnowledgeProviderKind =
   | 'first_party'
@@ -30,7 +50,7 @@ export type KnowledgePageStatus = 'draft' | 'published' | 'archived'
 // never published, never indexed; its children are the pages whose
 // `parentPageId` is it. Every branch over this union is exhaustive on purpose —
 // a kind added later must say what it does rather than read as a document.
-export type KnowledgePageKind = 'document' | 'file' | 'spreadsheet' | 'folder'
+export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeAuthorType = 'user' | 'agent'
 export type KnowledgeDocumentRole =
   | 'identity'
@@ -91,6 +111,8 @@ export type KnowledgeScopeInput = {
 }
 
 export type KnowledgePageVersionRecord = {
+  /** Server-verified derived-body projection; never a writer argument or raw-history permission. */
+  projectBodyDisclosureId?: string
   id: string
   pageId: string
   versionNumber: number
@@ -101,6 +123,9 @@ export type KnowledgePageVersionRecord = {
   // SHA-256 of the canonical Markdown attachment bytes. Null for rich-text
   // pages and legacy file versions whose projection has not been backfilled.
   sourceContentHash: string | null
+  // A listing may omit the body while retaining its exact integrity receipt.
+  // Only populated for legacy rich-text versions without sourceContentHash.
+  bodyIntegrityHash?: string
   trust: KnowledgeDocumentTrust
   origin: KnowledgeDocumentOrigin
   authorType: KnowledgeAuthorType
@@ -128,6 +153,8 @@ export type KnowledgeSpaceRecord = KnowledgeScopeInput & {
 }
 
 export type KnowledgePageRecord = KnowledgeScopeInput & {
+  /** Readable published content only; newer metadata/history and mutations are not admitted. */
+  publishedReadOnly?: boolean
   id: string
   spaceId: string
   title: string
@@ -166,6 +193,8 @@ export type KnowledgePageRecord = KnowledgeScopeInput & {
   sizeBytes?: string | null
   // KnowledgePageShare rows on this page; 0 outside personal spaces.
   shareCount?: number
+  /** An active public link exists, even when a policy temporarily keeps it closed. */
+  sharedByLink?: boolean
   indexing?: KnowledgeIndexingState
   // Set while a cross-space move or copy of this page is in flight. The row
   // reads "Moving…"/"Copying…" and refuses edits, moves and deletes.
@@ -229,6 +258,7 @@ export type ListSpacesInput = {
   limit?: number
   organizationId: string
   projectId?: string
+  teamId?: string
   // When set (and not a bypass viewer), results are filtered to spaces the
   // viewer is allowed to read.
   viewer?: SpaceViewer
@@ -254,6 +284,7 @@ export type ListRecentPagesInput = {
 }
 
 export type SearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   cursor?: string
   labels?: string[]
@@ -270,6 +301,7 @@ export type SearchPagesInput = {
 }
 
 export type HybridSearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   organizationId: string
   query: string
@@ -278,6 +310,11 @@ export type HybridSearchPagesInput = {
   viewer?: SpaceViewer
   projectId?: string
   spaceId?: string
+  // When set, results come only from these spaces; an empty list matches
+  // nothing. A fence a run holds whatever the viewer may read (a website
+  // chat's answer folders), applied in the candidate queries so the limit is
+  // spent inside it.
+  spaceIds?: readonly string[]
   // When set, results are restricted to chunks whose page is bound to this
   // ticket.
   taskId?: string
@@ -309,6 +346,8 @@ export type UpdateSpaceInput = Partial<{
 }>
 
 export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
+  /** Internal explicit indexing choice. Null retains deterministic projection but enqueues no AI indexing. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
   id?: string
   authorId: string
@@ -332,10 +371,19 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
   title: string
   // Binds the created page to a ticket (Task.id). Loose envelope column, no FK.
   taskId?: string | null
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** A saved upload has an openable HTML preview on the document surface. */
+  invalidateHtmlPreview?: boolean
+  /** Sequence captured by the internal workbook snapshot writer. */
+  spreadsheetSnapshotSeq?: number
+  /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
+  /** Null means a spreadsheet's saved head had no admitted origin. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   organizationId: string
   pageId: string
   attachmentId: string
@@ -347,6 +395,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   // A downloaded Markdown editor pins the file version it edited. Ordinary
   // upload remains append-only without this optional compare-and-swap fence.
   expectedLatestVersionId?: string
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
   /**
    * The searchable projection of the attachment, and its content identity.
    *
@@ -362,7 +412,17 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
    */
   body?: string | null
   sourceContentHash?: string | null
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
+
+/**
+ * The page's file version after the save, and bytes no version names any
+ * more — the open version's when an autosave replaced it, or the upload's own
+ * when it matched what the page already held. The caller deletes those
+ * through `FileService` after the save has committed.
+ */
+export type AddedFileVersion = KnowledgePageVersionRecord & { releasedAttachmentId: string | null }
 
 /**
  * The caller's `If-Match` revision is not the page's current one: somebody
@@ -394,21 +454,33 @@ export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
   organizationId: string
   // The revision the caller edited, from `If-Match`. Undefined = no opinion.
   expectedRevision?: number
+  /** Explicit body-only amendment from this page's still-current published pointer; history remains retained. */
+  baseVersionId?: string
   // Authorized human edits to an already published document publish the new version atomically.
+  // An autosave never publishes; the save that seals it does (`version-collapse.ts`).
   publishOnSave?: boolean
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 export type MovePageInput = {
   organizationId: string
   pageId: string
   parentPageId?: string | null
-  position: number
+  position?: number
   // A move is a page edit too. When supplied from If-Match it prevents a
   // stale tree drag from overwriting a colleague's later change.
   expectedRevision?: number
+  /** Who moved it, for the change journal; unattributed callers journal as `system`. */
+  actor?: KnowledgeChangeActor
 }
 
 export type PublishPageInput = {
+  expectedRevision?: number
+  /** Publish only this approved draft; a newer version causes a conflict. */
+  expectedVersionId?: string
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.
@@ -417,55 +489,20 @@ export type PublishPageInput = {
   pageId: string
 }
 
-export type AgentCoreMigrationDraft = {
-  attachmentId: string
-  basisScopes?: KnowledgePageVersionBasisScope[]
-  disclosureSources?: KnowledgePageVersionDisclosureSource[]
-  role: 'identity' | 'working_rules'
+/* Direct deletion captures its storage attribution. Folder-sync archives retain bytes until their cutoff. */
+export type ArchivePageOptions = {
+  actor?: KnowledgeChangeActor
+  /** Names this archive operation (stamped on every page it archives); a fresh id when absent. */
+  operationId?: string
+  /** Archive only while the page is at this revision (`KnowledgePageRevisionConflictError`). */
+  expectedRevision?: number
+  cleanupAttribution?: import('@nessie/runtime').LedgerAttribution
+  purgeFiles?: boolean
+  purgePageFiles?: (pageId: string) => Promise<void>
 }
 
-export type AgentCoreMigrationInput = {
-  agentId: string
-  authorId: string
-  authorType: KnowledgeAuthorType
-  drafts: AgentCoreMigrationDraft[]
-  organizationId: string
-  projectId: string
-  spaceId: string
-}
-
-export type AgentCoreMigrationResult =
-  | { kind: 'migrated'; pageIds: string[] }
-  | { kind: 'already_migrated' }
-  | { kind: 'stale' }
-
-/** A staged canonical Markdown file and the published version it replaces. */
-export type AgentCoreDocumentUpdateDraft = {
-  attachmentId: string
-  basisScopes?: KnowledgePageVersionBasisScope[]
-  disclosureSources?: KnowledgePageVersionDisclosureSource[]
-  expectedPublishedVersionId?: string
-  role: 'identity' | 'working_rules'
-}
-
-/**
- * Replaces one or both active core documents.  A blank migrated agent has no
- * mappings yet, so its first non-empty edit supplies both roles and creates
- * them together.
- */
-export type AgentCoreDocumentUpdateInput = {
-  agentId: string
-  authorId: string
-  authorType: KnowledgeAuthorType
-  drafts: AgentCoreDocumentUpdateDraft[]
-  organizationId: string
-  projectId: string
-  spaceId: string
-}
-
-export type AgentCoreDocumentUpdateResult =
-  | { kind: 'updated'; pageIds: string[] }
-  | { kind: 'stale' }
+/** Who changed a space, for the change journal; unattributed callers journal as `system`. */
+export type KnowledgeSpaceChangeOptions = { actor?: KnowledgeChangeActor }
 
 export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   authorId: string
@@ -476,15 +513,22 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   organizationId: string
   pageId: string
   versionId: string
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 export type KnowledgeProvider = {
   capabilities: KnowledgeProviderCapabilities
+  releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
-  addFileVersion: (input: AddFileVersionInput) => Promise<KnowledgePageVersionRecord | null>
-  archivePage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
-  archiveSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
+  addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>
+  archivePage: (
+    organizationId: string, pageId: string, options?: ArchivePageOptions,
+  ) => Promise<KnowledgePageRecord | null>
+  archiveSpace: (
+    organizationId: string, spaceId: string, options?: KnowledgeSpaceChangeOptions,
+  ) => Promise<KnowledgeSpaceRecord | null>
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
   migrateAgentCoreDocuments?: (input: AgentCoreMigrationInput) => Promise<AgentCoreMigrationResult>
   updateAgentCoreDocuments?: (input: AgentCoreDocumentUpdateInput) => Promise<AgentCoreDocumentUpdateResult>
@@ -492,11 +536,21 @@ export type KnowledgeProvider = {
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
+  listPageSummaries: (
+    input: import('./native-page-summaries.js').ListPageSummariesInput,
+  ) => Promise<KnowledgePageTreeNode[]>
+  /** Optional proof-only lookup for pages already admitted by the caller's space/share gate. */
+  pageIdsWithUnreadableVersions?: (
+    organizationId: string,
+    pageIds: readonly string[],
+    viewer: import('@nessie/runtime').DisclosureViewer,
+  ) => Promise<ReadonlySet<string>>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (
     organizationId: string,
     pageId: string,
+    versionId?: string,
   ) => Promise<KnowledgePageVersionRecord[]>
   movePage: (input: MovePageInput) => Promise<KnowledgePageRecord | null>
   publishPage: (input: PublishPageInput) => Promise<KnowledgePageRecord | null>
@@ -510,5 +564,6 @@ export type KnowledgeProvider = {
     organizationId: string,
     spaceId: string,
     input: UpdateSpaceInput,
+    options?: KnowledgeSpaceChangeOptions,
   ) => Promise<KnowledgeSpaceRecord | null>
 }

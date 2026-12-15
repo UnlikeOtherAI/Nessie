@@ -35,10 +35,10 @@ const agent = (overrides: Partial<AgentRecord>): AgentRecord => ({
 // Editing takes owner-or-admin; ownership transfer and the to-do toggle are
 // still owner-only on the server, so the viewer carries both flags and these
 // cases exercise an admin who is NOT an owner as its own actor.
-const member = { isOrgAdmin: false, isOrgOwner: false, userId: otherMember }
-const owner = { isOrgAdmin: false, isOrgOwner: false, userId: steward }
-const orgAdmin = { isOrgAdmin: true, isOrgOwner: false, userId: otherMember }
-const orgOwner = { isOrgAdmin: true, isOrgOwner: true, userId: otherMember }
+const member = { isOrgAdmin: false, userId: otherMember }
+const owner = { isOrgAdmin: false, userId: steward }
+const orgAdmin = { isOrgAdmin: true, userId: otherMember }
+const orgOwner = { isOrgAdmin: true, userId: otherMember }
 
 test('a private agent is editable by its owner alone — org owners included', () => {
   const priv = agent({ ownerUserId: steward, visibility: 'private' })
@@ -60,16 +60,14 @@ test('a person-owned team agent admits its steward, org admins and org owners', 
   // The widening: an admin edits and deletes anything they can see.
   assert.equal(canEditAgentRecord(owned, orgAdmin), true)
   assert.equal(canEditAgentRecord(owned, member), false)
-  // Release stays the owner's or an ORG OWNER's act — not an admin's, and
-  // never a mere editor's. The server keeps `changesOwnership` on
-  // `isOrgOwner`, so this pair must not be collapsed into the one above.
+  // The steward and both organisation management roles can transfer ownership.
   assert.equal(canChangeAgentOwner(owned, owner), true)
   assert.equal(canChangeAgentOwner(owned, orgOwner), true)
-  assert.equal(canChangeAgentOwner(owned, orgAdmin), false)
+  assert.equal(canChangeAgentOwner(owned, orgAdmin), true)
   assert.equal(canChangeAgentOwner(owned, member), false)
 })
 
-test('a team-owned agent is editable by anyone it reached, but claimable only by an org owner', () => {
+test('a team-owned agent is editable by anyone it reached, but claimable by an org owner or admin', () => {
   const shared = agent({})
   assert.equal(agentOwnershipState(shared), 'team_owned')
   // Reaching this component through the entitlement-scoped agent list IS the
@@ -77,6 +75,7 @@ test('a team-owned agent is editable by anyone it reached, but claimable only by
   assert.equal(canEditAgentRecord(shared, member), true)
   assert.equal(canChangeAgentOwner(shared, member), false)
   assert.equal(canChangeAgentOwner(shared, orgOwner), true)
+  assert.equal(canChangeAgentOwner(shared, orgAdmin), true)
 })
 
 test('a blueprint-managed agent is nobody’s to edit', () => {
@@ -91,7 +90,7 @@ test('a blueprint-managed agent is nobody’s to edit', () => {
 })
 
 test('a signed-out viewer edits nothing owned by a person', () => {
-  const anonymous = { isOrgOwner: false, userId: null }
+  const anonymous = { userId: null }
   assert.equal(
     canEditAgentRecord(agent({ ownerUserId: steward, visibility: 'private' }), anonymous),
     false,

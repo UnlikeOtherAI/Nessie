@@ -70,7 +70,7 @@ const board: BoardRecord = {
     { boardId: BOARD, category: 'done', id: DONE, name: 'Done', position: 2, stateBindings: [], systemNameKey: null },
   ],
   filter: { sources: 'all' }, iconEmoji: null, id: BOARD, isDefault: true, name: 'Delivery', position: 0,
-  projectId: PROJECT, style: scenario === 'scrum' ? 'scrum' : 'kanban', systemNameKey: null,
+  projectId: PROJECT, systemNameKey: null,
 } as unknown as BoardRecord
 
 const COLUMN_OF = { done: DONE, inbox: TODO, in_progress: DOING } as const
@@ -88,6 +88,7 @@ const card = (
   columnId: COLUMN_OF[status], commentCount: 0, createdAt: T0, createdByUserId: null, detail: null, dueDate: null,
   externalLink: null, fieldValues: {}, id: id(n), iterationId: null, labels: [], organizationId: ORG,
   ownerName: null, ownerUserId: null, parentTaskId: null, position: n, priority: n % 3 ? 'medium' : 'high',
+  parentPosition: extra.parentTaskId ? n : null,
   projectId: PROJECT, purpose: null, runId: null, status, storyPoints: null, title,
   type: typeName ? summaryOf(typeName) : null, updatedAt: T0, viewerCanEdit: true, ...extra,
 } as unknown as BoardTaskRecord)
@@ -138,24 +139,24 @@ Object.assign(window, { boardList })
 const get = async (path: string) => {
   calls.push({ method: 'GET', path })
   const route = new URL(path, location.origin).pathname
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/tasks`) return { epics: readEpics, tasks, truncated: false }
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/types`) return { types }
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/ticket-work`) {
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/tasks`) return { epics: readEpics, tasks, truncated: false }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/types`) return { types }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/ticket-work`) {
     return { cards: [], pickups: [], viewerCanCreateTriggers: false }
   }
-  if (route === `/api/projects/${PROJECT}/boards`) return [board]
-  if (route === `/api/projects/${PROJECT}/iterations`) {
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${PROJECT}/iterations`) {
     return [{
       boardIds: [BOARD], capacity: null, completedAt: null, endDate: null, goal: 'Take card payments', id: SPRINT,
       name: 'Sprint 14', pointsDone: 3, pointsTotal: 8, position: 0, projectId: PROJECT, startDate: null, status: 'active',
     }]
   }
-  if (route === '/api/projects') return [{ id: PROJECT, memberCount: 2, name: 'Checkout', organizationId: ORG }]
-  if (route === '/api/tasks/assignees' || route === '/api/users') {
+  if (route === '/api/v1/tasks/projects') return [{ id: PROJECT, memberCount: 2, name: 'Checkout', organizationId: ORG }]
+  if (route === '/api/v1/tasks/assignees' || route === '/api/v1/identity/users') {
     return [{ displayName: 'Jana Nováková', email: 'jana@example.test', id: 'b4000000-0000-4000-8000-000000000001' }]
   }
   if (route.endsWith('/labels')) return { labels: [] }
-  const detail = /^\/api\/tasks\/([^/]+)$/.exec(route)
+  const detail = /^\/api\/v1\/tasks\/([^/]+)$/.exec(route)
   const found = detail ? kanban.find((row) => row.id === detail[1]) : undefined
   if (found) return { ...found, boardPlacement: null, parent: null, progress: null }
   return []
@@ -181,6 +182,7 @@ const BoardPage = () => {
   return (
     <div className="h-screen">
       <ProjectBoardTab
+        canModifyProject
         board={board}
         onAddToEpic={setAddingTo}
         onOpenTask={(task) => boardList.opened.push(task.id)}

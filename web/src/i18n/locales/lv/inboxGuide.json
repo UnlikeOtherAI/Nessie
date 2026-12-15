@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "<strong>Iesūtne</strong> vienuviet apkopo jūsu e-pastu un nelasītās Nessie sarunas. Lasiet, kārtojiet un atbildiet uz pastu, panāciet atbildes un pārvērtiet ziņu darbā, nemainot rīku."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "Atveriet <strong>Kanāli</strong>. <strong>Iesūtne</strong> ir pirmā izvēlnes sadaļa virs <strong>Ar zvaigznīti</strong>, <strong>Projekti</strong>, <strong>Kanāli</strong> un <strong>Tiešās ziņas</strong>.",
+      "<strong>Pavedieni</strong> un nelasītās ziņas tagad ir <strong>Iesūtnē</strong>, nevis atsevišķās rindās izvēlnes augšā. Vecās saites uz pastu, pavedieniem un nelasīto atveras tur.",
+      "Sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Savienotie konti</strong> vai <strong>Administrēšana</strong> → <strong>E-pasta adreses</strong> izvēlieties <strong>Atvērt pastu</strong>."
+    ]
+  },
+  "connect": {
+    "title": "E-pasta konta savienošana",
+    "steps": [
+      "Blakus <strong>Iesūtnei</strong> nospiediet <strong>+</strong> un izvēlieties <strong>Savienot pastkasti</strong>.",
+      "Izvēlieties Gmail, Microsoft 365 vai citu adresi. Gmail un Microsoft 365 prasa pierakstīties pie pakalpojuma sniedzēja. Citas adreses izmanto savus IMAP un SMTP serverus un paroli.",
+      "Pastkaste parādās zem <strong>Iesūtnes</strong>. Tās izvēlnē <strong>⋯</strong> ir <strong>Pastkastes iestatījumi</strong> un <strong>Sinhronizēt tagad</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Personīgās un komandas pastkastes",
+    "items": [
+      "Personīgajai pastkastei ir slēdzene un atzīme <strong>Tikai jūs</strong>. Kolēģi neredz tās pastu, failus, melnrakstus, meklēšanas rezultātus un nelasīto skaitu.",
+      "Komandas pastkaste ir atvērta izvēlētās komandas cilvēkiem, kam ir piekļuve.",
+      "Klientu kanāli un atbildes uz no personīgās pastkastes nosūtītajām Izejošo ziņām tiek apstrādātas sadaļā <clients>Klienti › Iesūtne</clients>, lai atbildes tiktu piešķirtas un izsekotas; pārējais personīgais pasts paliek privāts.",
+      "Pirms kaut kas no <strong>Tikai jūs</strong> pastkastes tiek kopēts komandai redzamā vietā, Nessie lūdz apstiprinājumu."
+    ]
+  },
+  "organise": {
+    "title": "Pasta lasīšana un kārtošana",
+    "items": [
+      "Ar divām vai vairāk pastkastēm <strong>Visas iesūtnes</strong> rāda pastu kopā, jaunāko vispirms. Atverot sarunu, jaunākā ziņa tiek rādīta augšpusē.",
+      "Pastkastes bultiņa parāda mapes: <strong>Iesūtne</strong>, <strong>Atzīmētie</strong>, <strong>Melnraksti</strong>, <strong>Nosūtītie</strong>, <strong>Arhīvs</strong>, <strong>Mēstules</strong>, <strong>Atkritne</strong> un jūsu mapes vai etiķetes. Jūsu nosūtītās ziņas bez atbildes paliek mapē Nosūtītie, līdz kāds atbild.",
+      "Rādiet <strong>Visus</strong>, <strong>Nelasītos</strong>, <strong>Atzīmētos</strong> vai <strong>Failus</strong>. Meklēšanu sašauriniet ar <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> vai <code>since:2026-01-31</code>.",
+      "Atlasiet vairākas sarunas, lai reizē atzīmētu kā lasītas, ar karodziņu, arhivētu, pārvietotu vai izmestu."
+    ]
+  },
+  "shortcuts": {
+    "title": "Īsinājumtaustiņi",
+    "text": [
+      "Tie darbojas datorā un ar iPad pievienotu tastatūru."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Nākamā vai iepriekšējā saruna"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Atbildēt, atbildēt visiem, pārsūtīt"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arhivēt, pārvietot uz atkritni"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Karodziņš, lasīts vai nelasīts, pārvietot uz mapi"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Jauna vēstule, meklēt"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Sūtīt"
+      },
+      {
+        "term": "Atstarpe",
+        "meaning": "Atlasītā faila priekšskatījums"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Noņemt atlasi vai aizvērt"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie sarunu panākšana",
+    "items": [
+      "<strong>Pavedieni</strong> rāda atbilžu pavedienus, kuriem sekojat. Tas paliek izvēlnē arī tad, ja nekā nelasīta nav.",
+      "Katram projektam ar nelasītām ziņām, kā arī <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong> kanāliem parādās rinda. Tā pazūd, kad viss izlasīts.",
+      "Atveriet rindu, lai redzētu nelasītās sarunas blakus lasāmajai, sākot ar pirmo nelasīto ziņu. Atbildiet turpat.",
+      "Ar labo klikšķi vai ilgu piespiedienu atzīmējiet rindu kā lasītu."
+    ]
+  },
+  "compose": {
+    "title": "Rakstīšana un sūtīšana",
+    "steps": [
+      "Izvēlieties <strong>Jauna vēstule</strong> vai pie ziņas <strong>Atbildēt</strong>, <strong>Atbildēt visiem</strong> vai <strong>Pārsūtīt</strong>.",
+      "Pārbaudiet <strong>No</strong>, pievienojiet saņēmējus un rakstiet. Varat formatēt, pievienot attēlus un parakstu vai diktēt.",
+      "Failu pievienojiet velkot, izvēloties no ierīces vai ar <strong>Pievienot no Nessie dokumentiem</strong>. Pievienojiet kopiju vai ievietojiet saiti uz dokumentu.",
+      "Nospiediet <strong>Sūtīt</strong>. Jums ir 15 sekundes, lai nospiestu <strong>Atsaukt</strong>, kas atgriež melnrakstu."
+    ]
+  },
+  "files": {
+    "title": "Faili un attālie attēli",
+    "items": [
+      "Atveriet pielikumu priekšskatījumam. iPhone un iPad tas atveras Quick Look, Android — sistēmas skatītājā.",
+      "Lejupielādējiet failu vai izvēlieties <strong>Saglabāt Dokumentos</strong>, lai kopiju ievietotu mapē sadaļā <documents>Dokumenti</documents>.",
+      "Attālinātie attēli citu sūtītajās ziņās tiek bloķēti, lai sūtītājs neuzzinātu, ka atvērāt ziņu; ja uzticaties, izvēlieties <strong>Ielādēt attēlus</strong>. Jūsu pašu nosūtītie e-pasti vienmēr rāda savus attēlus."
+    ]
+  },
+  "actions": {
+    "title": "Pārvērtiet vēstuli darbā",
+    "terms": [
+      {
+        "term": "Izveidot biļeti",
+        "meaning": "Izveido biļeti ar tēmu, kopsavilkumu, saiti uz vēstuli un izvēlētajiem failiem."
+      },
+      {
+        "term": "Nosūtīt uz Finansēm",
+        "meaning": "Nodod rēķinu vai čeku pārbaudei Finansēs. Komandā vajadzīga piekļuve Finansēm."
+      },
+      {
+        "term": "Pieņemt, Varbūt, Noraidīt",
+        "meaning": "Atbild uz kalendāra ielūgumu (.ics fails) un parāda, vai tas pārklājas ar jūsu kalendāru."
+      },
+      {
+        "term": "Kopīgot kanālā",
+        "meaning": "Publicē kanālā vai tiešajā ziņā saiti uz vēstuli vai jūsu apstiprinātu fragmentu."
+      },
+      {
+        "term": "Jautāt aģentam",
+        "meaning": "Lūdz aģentam ar piekļuvi pastkastei kopsavilkumu, atbildes melnrakstu vai darbību sarakstu."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Iesūtne no Claude vai Codex",
+    "text": [
+      "Savienota MI lietotne var izmantot divas rīku sadaļas — <strong>Mail</strong> un <strong>Channels · Inbox</strong>. Tā sasniedz tikai to, ko jūs, ar atļaujām un pastkastēm, kas atzīmētas sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Drošība</strong> → <strong>Nessie MCP</strong>. Lasīšana, mainīšana un sūtīšana ir atsevišķas atļaujas.",
+      "Lietotne, kurai atļauts sūtīt, neprasa katru reizi. Katra vēstule gaida 15 sekundes, kuru laikā to var atsaukt. Skatiet <connect>MI lietotnes savienošana</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Tālrunī un datorā",
+    "items": [
+      "iPhone un iPad: vietējie pasta ekrāni ar vilkšanas darbībām un Quick Look. iPad rāda izvēlni, sarakstu un ziņu blakus.",
+      "Android: vietējie ekrāni ar vilkšanu un atsaukšanu, platos ekrānos saraksts un ziņa blakus, kā arī sistēmas failu skatīšana un saglabāšana.",
+      "Datora lietotne: izvēlne <strong>Mail</strong> ar īsceļiem jaunai vēstulei, atbildei, atbildei visiem, arhivēšanai un visu pastkastu sinhronizēšanai."
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Aģents lasa pastkasti tikai pēc tam, kad tam dota piekļuve.",
+      "To, ko aģents izlasa <strong>Tikai jūs</strong> pastkastē, kolēģiem nerāda.",
+      "Izmešanu var atsaukt no <strong>Atkritnes</strong>."
+    ]
+  }
+}

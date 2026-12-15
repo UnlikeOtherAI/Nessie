@@ -11,8 +11,8 @@ import type { RouteDeps } from './types.js'
  * Assign an agent to a computer, or take it away, and tell every open screen.
  *
  * One sequence behind both doorways — the computer's own Agents tab
- * (`PUT /api/executors/:id/agents`) and the one grant write every account and
- * computer shares (`PUT /api/accounts/computer:<id>/agents/:agentId`) — so the
+ * (`PUT /api/v1/executors/:id/agents`) and the one grant write every account and
+ * computer shares (`PUT /api/v1/identity/accounts/computer:<id>/agents/:agentId`) — so the
  * assignment, its operation grants, the agent's logical tool policy, the
  * conversation leases it ends and the status events it publishes can never
  * differ between them. It applies at once, as the sharing standard says: an
@@ -22,7 +22,7 @@ export const applyExecutorAgentAccessChange = async (
   deps: RouteDeps,
   log: FastifyBaseLogger,
   actor: AuthorizedActionContext,
-  input: { agentId: string; executorId: string; state: 'allowed' | 'denied' },
+  input: { agentId: string; executorId: string; state: 'allowed' | 'denied'; manageDevWork?: boolean },
 ): Promise<void> => {
   const changed = await setExecutorAgentAccess(deps.prisma, actor, input, (tx) =>
     applyExecutorAccessChangeEffects(tx, {

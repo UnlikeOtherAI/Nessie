@@ -21,5 +21,5 @@ export const useNativeLocale = () => {
     setReady(true)
     persistNativeLocale(message.language)
   }, [])
-  return { copy: nativeCopyFor(locale), ready, receive }
+  return { locale, copy: nativeCopyFor(locale), ready, receive }
 }

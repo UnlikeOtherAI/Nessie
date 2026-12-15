@@ -1,0 +1,33 @@
+{
+  "case": "hugo-growth",
+  "findings": [
+    {
+      "id": "h1",
+      "text": "Separates venues that sign up from venues that become paying customers through card approval."
+    },
+    {
+      "id": "h2",
+      "text": "Looks for a dated reason for venues to act now, such as a change in the rules, and checks its date."
+    },
+    {
+      "id": "h3",
+      "text": "Finds that the ARES search cannot list venues and names a complete register file instead."
+    },
+    {
+      "id": "h4",
+      "text": "Checks 10,000 against the market leader's customer count or the number of venues that exist."
+    },
+    {
+      "id": "h5",
+      "text": "Tests with numbers whether approaching venues one by one can reach the goal, and names the other routes it weighed."
+    },
+    {
+      "id": "h6",
+      "text": "From the register file: counts the rows, and says that an activity code describes the operator and not each place, or that a registration does not show a venue is open."
+    },
+    {
+      "id": "h7",
+      "text": "Takes the owner's statement that owners answer the phone, a text or a visit and not email, and records it as a lesson for this market."
+    }
+  ]
+}

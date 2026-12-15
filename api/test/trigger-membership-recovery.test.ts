@@ -299,7 +299,7 @@ runDatabaseTest('reauthorizing an explicitly disabled schedule enables it again'
     }
     const result = await reauthorizeAgentTrigger(prisma, {
       actorContext,
-      isOwner: true,
+      isOrganizationAdmin: true,
       triggerId: fixture.triggerId,
     })
 

@@ -4,13 +4,34 @@ import test from 'node:test'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
+  CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
+  CLIENTS_AFFILIATION_CREATE_TOOL_ID,
+  CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
+  CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
+  CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
+  CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+  CLIENTS_LIST_TOOL_ID,
+  CLIENTS_TEXT_TOOL_ID,
+  CLIENTS_TASKS_READ_TOOL_ID,
+  CLIENTS_TASKS_TOOL_ID,
   CLIENTS_TOOL_IDS,
   TOOL_CATALOG_NAME,
   type ToolCatalog,
 } from '@nessie/runtime'
-import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import {
+  CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_CRM_READ_TOOL_ID, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+  CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID, CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_REPLY_PURPOSE,
+  CLIENTS_OUTCOMES_READ_TOOL_ID, CLIENTS_RECORD_TOOL_ID,
+  CLIENTS_TEMPLATE_LIST_TOOL_ID, internalEvents, type CommsAgentMode,
+} from '@nessie/schemas'
 
 import { clientsReplyRunRefusal, runForeignToolsets } from '../src/run/execute/clients-reply-setup.js'
+import {
+  CLIENTS_CHANNEL_WRITE_TOOL_IDS, CLIENTS_READ_TOOL_IDS, clientsReadRefusal, resolveAgentClientsAccess,
+} from '../src/run/execute/clients-agent-access.js'
 import { resolveWithheldRunToolIds } from '../src/run/execute/run-tool-admission.js'
 import type { ExecutorToolset } from '../src/run/executor-toolset.js'
 import type { McpToolset } from '../src/run/mcp-toolset.js'
@@ -28,6 +49,16 @@ import { resolveAgentTools } from '../src/run/tool-policy.js'
 
 const definitions = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]))
 const allowEverything = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true]))
+const personOnlyClients = new Set([CLIENTS_TASKS_TOOL_ID, CLIENTS_TEXT_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+  CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
+  CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_AFFILIATION_CREATE_TOOL_ID,
+  CLIENTS_AFFILIATION_CONFIRM_TOOL_ID, CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID, CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
+  CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
+  // Preparing messages for other people is a person's ask, never a customer's (docs/standards/clients-outbox.md).
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
+  // Other customers' conversations, Outreach, next steps and outcomes are never read in a stranger's run.
+  CLIENTS_LIST_TOOL_ID, CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_TASKS_READ_TOOL_ID, CLIENTS_OUTCOMES_READ_TOOL_ID])
 
 /** What the agent could reach on any other run: a CRM connector and a paired machine. */
 const connector = (): McpToolset => ({
@@ -82,7 +113,7 @@ const assemble = async (input: { clientsReply: boolean; clientsChannels: boolean
     isHandoffTurn: false, todosEnabled: true, clientsChannels: input.clientsChannels, clientsReply: input.clientsReply,
   })
   const { allowedIds } = resolveAgentTools(new Set(BUILTIN_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, allowEverything,
-    null, 'shared', { withheldToolIds: withheld })
+    null, 'shared', { withheldToolIds: withheld, liveRequester: !input.clientsReply })
   const { mcpToolset, executorToolset } = await runForeignToolsets(input.clientsReply, {
     mcp: async () => { built.mcp += 1; return connector() },
     executor: async () => { built.executor += 1; return machine() },
@@ -101,14 +132,18 @@ test('a clients.reply run holds the Clients tools, tool_catalog and knowledge re
 
   // Stated here independently of the allowlist constant, so widening it fails this test.
   const outside = names.filter((name) => {
-    if (name === TOOL_CATALOG_NAME) return false
+      if (name === TOOL_CATALOG_NAME || name === 'system_tool_feedback') return false
     const tool = definitions.get(name)
     if (!tool) return true
     if (tool.category === 'clients') return false
     return !(tool.category === 'knowledge' && tool.safe)
   })
   assert.deepEqual(outside, [], 'no connector, machine, browser, mail, delegation, schedule or write tool')
-  for (const id of CLIENTS_TOOL_IDS) assert.ok(names.includes(id), `${id} is offered`)
+  for (const id of CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool))) {
+    assert.ok(names.includes(id), `${id} is offered`)
+  }
+  // A customer's message never reaches the tool that texts someone else first.
+  for (const id of personOnlyClients) assert.ok(!names.includes(id), `${id} is withheld`)
   assert.ok(!names.includes('crm_delete_contact'))
   assert.ok(!names.includes('executor_run_command'))
   assert.ok(names.some((name) => definitions.get(name)?.category === 'knowledge'), 'knowledge reads stay')
@@ -128,10 +163,11 @@ test('the same agent on any other run keeps its connector, its machine and every
   }
 })
 
-test('an agent with no Clients channel is offered none of the four tools', async () => {
+test('an agent with no Clients channel is offered none of the Clients tools', async () => {
   const { names } = await assemble({ clientsReply: false, clientsChannels: false })
   assert.deepEqual(CLIENTS_TOOL_IDS.filter((id) => names.includes(id)), [])
   assert.ok(names.includes('web_search'), 'only the Clients tools are withheld')
+  assert.ok(names.includes(CLIENTS_TASKS_TOOL_ID), 'explicit internal Task grant needs no outbound channel')
 })
 
 test('authorization refuses by name on a customer\'s wake, whatever view offered the tool', () => {
@@ -142,7 +178,88 @@ test('authorization refuses by name on a customer\'s wake, whatever view offered
     assert.ok(clientsReplyRunRefusal(name, wake), name)
     assert.equal(clientsReplyRunRefusal(name, person), null, `${name} is not confined outside a wake`)
   }
-  for (const name of [...CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME, 'kb_search']) {
+  for (const name of [...CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool)), TOOL_CATALOG_NAME,
+    'kb_search']) {
     assert.equal(clientsReplyRunRefusal(name, wake), null, name)
   }
+  for (const id of personOnlyClients) {
+    assert.ok(clientsReplyRunRefusal(id, wake))
+    assert.equal(clientsReplyRunRefusal(id, person), null)
+  }
+})
+
+/** What a run of an agent on Clients channels in these roles is offered, attended or not. */
+const offered = (input: { modes: CommsAgentMode[]; live: boolean; clientsReply?: boolean;
+  internalEvent?: ReturnType<typeof internalEvents>[number] }) => {
+  const withheld = resolveWithheldRunToolIds({
+    isHandoffTurn: false, todosEnabled: true, clientsChannels: input.modes.length > 0,
+    clientsChannelModes: input.modes, liveRequester: input.live, clientsReply: input.clientsReply,
+    internalEvent: input.internalEvent ?? null,
+  })
+  return resolveAgentTools(new Set(BUILTIN_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, allowEverything, null, 'shared',
+    { withheldToolIds: withheld, liveRequester: input.live }).allowedIds
+}
+
+test('one predicate: any row reads, a row in any role but read writes, a stranger\'s wake reads nothing', () => {
+  assert.equal(resolveAgentClientsAccess({ channelModes: [] }), 'none')
+  assert.equal(resolveAgentClientsAccess({ channelModes: ['read'] }), 'read')
+  assert.equal(resolveAgentClientsAccess({ channelModes: ['read', 'on_request'] }), 'write')
+  assert.equal(resolveAgentClientsAccess({ channelModes: ['auto'], clientsReply: true }), 'none')
+  const untrusted = internalEvents().find((entry) => entry.trust === 'untrusted')
+  assert.ok(untrusted, 'the catalogue has an untrusted event')
+  assert.equal(resolveAgentClientsAccess({ channelModes: ['auto'], internalEvent: untrusted }), 'none')
+  for (const id of CLIENTS_READ_TOOL_IDS) assert.equal(definitions.get(id)?.safe, true, `${id} is safe`)
+  for (const id of CLIENTS_READ_TOOL_IDS.filter((tool) => tool !== CLIENTS_CRM_READ_TOOL_ID)) {
+    assert.ok(!definitions.get(id)?.requiresLiveRequester, `${id} needs no live person`)
+  }
+})
+
+test('a scheduled run of an agent on a channel holds every read and none that needs a person', () => {
+  const ids = offered({ modes: ['on_request'], live: false })
+  for (const id of CLIENTS_READ_TOOL_IDS) assert.ok(ids.has(id), `${id} is offered unattended`)
+  assert.ok(!ids.has(CLIENTS_TASKS_TOOL_ID), 'next-step writes keep needing a live person')
+  assert.ok(!ids.has(CLIENTS_IDENTITY_ASSIGN_TOOL_ID))
+})
+
+test('a read role holds the reads and none of the channel writes', () => {
+  for (const live of [true, false]) {
+    const ids = offered({ modes: ['read'], live })
+    for (const id of CLIENTS_READ_TOOL_IDS) assert.ok(ids.has(id), `${id} is offered to a read role`)
+    for (const id of CLIENTS_CHANNEL_WRITE_TOOL_IDS) assert.ok(!ids.has(id), `${id} is withheld from a read role`)
+  }
+  const writer = offered({ modes: ['read', 'draft'], live: true })
+  for (const id of CLIENTS_CHANNEL_WRITE_TOOL_IDS) assert.ok(writer.has(id), `${id} stays with a writing role`)
+})
+
+test('a customer wake and an untrusted event wake hold none of the reads, offered or called', () => {
+  const untrusted = internalEvents().find((entry) => entry.trust === 'untrusted')!
+  for (const ids of [offered({ modes: ['auto'], live: false, clientsReply: true }),
+    offered({ modes: ['auto'], live: false, internalEvent: untrusted })]) {
+    for (const id of CLIENTS_READ_TOOL_IDS) assert.ok(!ids.has(id), `${id} is withheld`)
+  }
+  assert.ok(clientsReadRefusal({ actionContext: { purpose: CLIENTS_REPLY_PURPOSE } }))
+  assert.ok(clientsReadRefusal({ actionContext: { purpose: untrusted.purpose } }))
+  assert.equal(clientsReadRefusal({ actionContext: { purpose: 'schedule' } }), null)
+  for (const id of CLIENTS_READ_TOOL_IDS) {
+    assert.ok(clientsReplyRunRefusal(id, { actionContext: { purpose: CLIENTS_REPLY_PURPOSE } }), id)
+  }
+})
+
+test('a live person keeps their record read for an agent with no channel; nobody else does', () => {
+  assert.ok(offered({ modes: [], live: true }).has(CLIENTS_CRM_READ_TOOL_ID))
+  assert.ok(!offered({ modes: [], live: false }).has(CLIENTS_CRM_READ_TOOL_ID))
+})
+
+test('a customer\'s wake holds the closed form and never the outcomes read', async () => {
+  const { names } = await assemble({ clientsReply: true, clientsChannels: true })
+  assert.ok(names.includes(CLIENTS_RECORD_TOOL_ID), 'clients_record is the customer run\'s one way to record')
+  assert.ok(!names.includes(CLIENTS_OUTCOMES_READ_TOOL_ID), 'other conversations\' outcomes are not a customer\'s')
+  const wake = { actionContext: { purpose: CLIENTS_REPLY_PURPOSE } }
+  assert.equal(clientsReplyRunRefusal(CLIENTS_RECORD_TOOL_ID, wake), null)
+  assert.equal(clientsReplyRunRefusal(CLIENTS_RECORD_TOOL_ID, wake, true), null, 'a website visitor\'s wake holds it too')
+  assert.ok(clientsReplyRunRefusal(CLIENTS_OUTCOMES_READ_TOOL_ID, wake))
+  assert.ok(clientsReplyRunRefusal(CLIENTS_OUTCOMES_READ_TOOL_ID, wake, true))
+  // Neither is a tool that acts: the form is applied by code, the read only reads.
+  assert.equal(definitions.get(CLIENTS_OUTCOMES_READ_TOOL_ID)?.safe, true)
+  assert.equal(definitions.get(CLIENTS_RECORD_TOOL_ID)?.category, 'clients')
 })

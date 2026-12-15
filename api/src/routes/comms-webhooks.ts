@@ -1,16 +1,19 @@
+import { requestRecord } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { COMMS_WEBHOOK_PROCESS_TOPIC, type CommsProvider } from '@nessie/schemas'
 
 import { enqueueQueueJob } from '@nessie/db'
 import type { RequestWithRawBody } from '../lib/server-context.js'
 import type { RouteDeps } from './types.js'
+import { createGmailPushVerifier } from '../services/gmail-push-auth.js'
+import { z } from 'zod'
 
 /**
  * Public (unauthenticated) inbound provider webhooks for the Individual
  * Communications Connector. These handlers are deliberately minimal: they
- * answer the provider fast (always 200 to avoid retry storms), snapshot the raw
- * bytes + headers, and hand off to the `comms.webhook.process` worker job which
- * resolves the connector, verifies the signature, normalizes, and persists.
+ * answer the provider fast, authenticate Google push before queueing, and hand
+ * off to `comms.webhook.process`. Slack signatures and Graph subscription
+ * nonces are verified by the worker. Google/Graph bearer headers are discarded.
  *
  * Slack's URL-verification challenge is the one thing answered synchronously
  * here (Slack expects the `challenge` echoed on the same request); full request
@@ -31,7 +34,7 @@ const flattenHeaders = (request: FastifyRequest): Record<string, string> => {
 
 const flattenQuery = (request: FastifyRequest): Record<string, string> => {
   const query: Record<string, string> = {}
-  const raw = request.query as Record<string, unknown>
+  const raw = requestRecord.parse(request.query)
   for (const [key, value] of Object.entries(raw ?? {})) {
     if (typeof value === 'string') {
       query[key] = value
@@ -52,6 +55,10 @@ export const registerCommsWebhookRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma } = deps
+  const verifyGoogle = createGmailPushVerifier({
+    audience: process.env.NESSIE_COMMS_GOOGLE_PUBSUB_AUDIENCE ?? '',
+    serviceAccount: process.env.NESSIE_COMMS_GOOGLE_PUBSUB_SERVICE_ACCOUNT ?? '',
+  })
 
   const handleDelivery = async (
     request: FastifyRequest,
@@ -63,16 +70,17 @@ export const registerCommsWebhookRoutes = (
         topic: COMMS_WEBHOOK_PROCESS_TOPIC,
         payload: {
           provider,
-          headers: flattenHeaders(request),
+          // Authenticated Google bearer tokens must never enter the queue.
+          headers: provider === 'google' || provider === 'microsoft' ? {} : flattenHeaders(request),
           query: flattenQuery(request),
           rawBody: readRawBody(request),
           receivedAt: new Date().toISOString(),
         },
       })
-    } catch (error) {
+    } catch {
       // Never fail the provider: the reconciliation sweep recovers a dropped
       // delivery. Log and still ack.
-      request.log.error({ err: error, provider }, 'comms webhook enqueue failed')
+      request.log.error({ provider }, 'comms webhook enqueue failed')
     }
     return reply.code(200).send({ ok: true })
   }
@@ -94,6 +102,20 @@ export const registerCommsWebhookRoutes = (
   app.post(
     '/api/comms/webhooks/google',
     { config: { public: true } },
-    async (request, reply) => handleDelivery(request, reply, 'google'),
+    async (request, reply) => {
+      if (!(await verifyGoogle(request.headers.authorization))) {
+        return reply.code(401).send({ ok: false })
+      }
+      return handleDelivery(request, reply, 'google')
+    },
   )
+
+  app.post('/api/comms/webhooks/microsoft', { config: { public: true } }, async (request, reply) => {
+    const parsed = z.object({ validationToken: z.string().min(1).max(4096).optional() })
+      .passthrough().safeParse(request.query)
+    if (!parsed.success) return reply.code(400).send({ ok: false })
+    // Graph verifies both notification and lifecycle URLs using this challenge.
+    if (parsed.data.validationToken) return reply.type('text/plain').code(200).send(parsed.data.validationToken)
+    return handleDelivery(request, reply, 'microsoft')
+  })
 }

@@ -1,7 +1,10 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import {
   BOARD_TASK_LIMIT,
+  isAdminActor,
   BoardListQuerySchema,
   BoardRouteParamsSchema,
   RemoveBoardBodySchema,
@@ -21,14 +24,17 @@ import {
   deleteBoardColumn,
   findBoard,
   isBoardMutationError,
-  listBoards,
+  readExistingBoards,
+  repaintProjectBoards,
   updateBoard,
   updateBoardColumn,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listBoardTasksForUser } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
+import { registerBoardSharingRoutes } from './board-sharing.js'
+import { registerSharedBoardRoutes } from './shared-boards.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/board-source-webhook-removal.js'
 
 /**
@@ -42,7 +48,9 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * gone for both: the entitlement and the lookup below each refuse it.
  */
 export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
+  registerBoardSharingRoutes(app, deps)
+  registerSharedBoardRoutes(app, deps)
+  const { prisma, realtimeHub, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   const loadProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
     if (!(await isProjectAccessibleToActor(actorContext, projectId))) return null
@@ -51,6 +59,26 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       select: { id: true, organizationId: true },
     })
   }
+
+  // Both the board directory and its cards are readable throughout a public project’s team.
+  const loadReadableProject = async (actorContext: AuthorizedActionContext, projectId: string) => {
+    const memberProject = await loadProject(actorContext, projectId)
+    if (memberProject) return { project: memberProject, memberAccess: true }
+    if (actorContext.actor.actorType !== 'user') return null
+    const project = await prisma.project.findFirst({
+      where: {
+        id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null, channelRoot: false,
+        visibility: 'public', AND: [projectInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+      },
+      select: { id: true, organizationId: true },
+    })
+    return project ? { project, memberAccess: false } : null
+  }
+
+  // A board made, renamed or removed repaints every open copy of the
+  // project's boards (`board.updated`, ids only), as a label change does.
+  const repaint = (project: { id: string; organizationId: string }) =>
+    repaintProjectBoards(prisma, realtimeHub, project)
 
   const boardMutationError = (
     reply: Parameters<typeof sendApiError>[0],
@@ -65,6 +93,9 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         return
       case 'BOARD_TARGET_INVALID':
         sendApiError(reply, 400, result.error, 'Choose another active board in this project.')
+        return
+      case 'COLUMN_MANAGED':
+        sendApiError(reply, 409, result.error, 'Linear manages these columns automatically. Refresh the source to update them.')
         return
       case 'COLUMN_NOT_FOUND':
         sendApiError(reply, 404, 'COLUMN_NOT_FOUND', 'Column not found')
@@ -90,27 +121,27 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   }
 
-  app.get('/api/projects/:projectId/boards', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
-    const project = await loadProject(actorContext, projectId)
-    if (!project) {
+    const { projectId } = routeParams(request.params, 'projectId')
+    const access = await loadReadableProject(actorContext, projectId)
+    if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
     const query = parseInput(BoardListQuerySchema, request.query, reply)
     if (!query) return reply
-    const boards = await listBoards(prisma, project, query.archived === 'true')
+    const boards = await readExistingBoards(prisma, access.project, query.archived === 'true')
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 
-  app.post('/api/projects/:projectId/boards', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -128,10 +159,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       boardMutationError(reply, result)
       return reply
     }
+    await repaint(project)
     return reply.code(201).send(createApiResponse(BoardRecordSchema.parse(result)))
   })
 
-  app.patch('/api/projects/:projectId/boards/:boardId', async (request, reply) => {
+  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -152,10 +184,11 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       boardMutationError(reply, result)
       return reply
     }
+    await repaint(project)
     return createApiResponse(BoardRecordSchema.parse(result))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -179,50 +212,51 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       return reply
     }
     for (const source of sources) await unregisterBoardSourceWebhook(deps, source)
-    return createApiResponse({ ok: true })
+    await repaint(project)
+    return acknowledge()
   })
 
   // The board's own task list, already placed into columns by the server —
-  // the client only groups. A scrum board narrows to the active iteration,
-  // because an iteration is a project-level time box any board may ignore.
-  app.get('/api/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
+  // the client only groups. All tickets are visible regardless of iteration.
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const params = parseInput(BoardRouteParamsSchema, request.params, reply)
     if (!params) return reply
     const { projectId, boardId } = params
-    const project = await loadProject(actorContext, projectId)
-    if (!project) {
+    const access = await loadReadableProject(actorContext, projectId)
+    if (!access) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const board = await findBoard(prisma, project.id, boardId)
+    const board = await findBoard(prisma, access.project.id, boardId)
     if (!board) {
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
       return reply
     }
 
-    let iterationId: string | null | undefined
-    if (board.style === 'scrum' && !board.archivedAt) {
-      const active = await prisma.iteration.findFirst({
-        where: { projectId: project.id, status: 'active' },
-        select: { id: true },
-      })
-      iterationId = active?.id ?? null
-    }
     const read = await listBoardTasksForUser(prisma, board, {
       limit: BOARD_TASK_LIMIT,
-      iterationId,
     }, {
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      sourceActor: actorContext.actor.actorType === 'user' ? actorContext : undefined,
       userId: actorContext.actor.actorId,
+      personDisplays: deps.personDisplays,
+      isOrganizationAdmin: isAdminActor(actorContext),
     })
+    if (!access.memberAccess) {
+      for (const task of read.tasks) {
+        if (task.projectId === projectId && task.ownerUserId !== actorContext.actor.actorId
+          && task.assigneeUserId !== actorContext.actor.actorId) task.viewerCanEdit = false
+      }
+    }
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 
-  app.post('/api/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -247,20 +281,17 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!body) return reply
 
     const column = await createBoardColumn(prisma, board, body)
+    if (isBoardMutationError(column)) { boardMutationError(reply, column); return reply }
     return reply.code(201).send(createApiResponse(BoardColumnRecordSchema.parse(column)))
   })
 
   app.patch(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const { projectId, boardId, columnId } = routeParams(request.params, 'projectId', 'boardId', 'columnId')
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -284,16 +315,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
   )
 
   app.delete(
-    '/api/projects/:projectId/boards/:boardId/columns/:columnId',
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
 
-      const { projectId, boardId, columnId } = request.params as {
-        projectId: string
-        boardId: string
-        columnId: string
-      }
+      const { projectId, boardId, columnId } = routeParams(request.params, 'projectId', 'boardId', 'columnId')
       const project = await loadProject(actorContext, projectId)
       if (!project) {
         sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -310,7 +337,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
         boardMutationError(reply, result)
         return reply
       }
-      return createApiResponse({ ok: true })
+      return acknowledge()
     },
   )
 }

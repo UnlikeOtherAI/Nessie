@@ -3,14 +3,13 @@ import { generateKeyPairSync, randomUUID, sign, type KeyObject } from 'node:cryp
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import {
-  AuthorizedActionContextSchema, ExecutorPairingClaimRequestSchema, ExecutorPairingStartRequestSchema,
+  ExecutorPairingClaimRequestSchema, ExecutorPairingStartRequestSchema,
   type ExecutorPairingDecisionRequest,
 } from '@nessie/schemas'
 import {
   claimExecutorCodePairing, decideExecutorCodePairing, pollExecutorCodePairing,
   previewExecutorCodePairing, startExecutorCodePairing,
-  expireExecutorCodePairings,
-  claimExecutorConnection, confirmExecutorEnrollment, recordExecutorDaemonChallenge,
+  claimExecutorConnection, recordExecutorDaemonChallenge,
   type PairingAudit, type PairingClaimAuthority, type PairingNames,
 } from '../src/index.js'
 import { canonicalExecutorPayload } from '../src/executor-canonical-json.js'
@@ -52,7 +51,7 @@ test('pairing codes are exactly eight decimal digits and keyed; leading zeroes s
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-dbTest('codes bind one machine, claim once, and require exact local consent before connecting', async () => {
+dbTest('a code binds one machine, and the one claim on it activates that machine with no consent there', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -66,6 +65,7 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     },
   }
   const names: PairingNames = async () => ({ organization: authority.options.organization, team: null })
+  const revokedNames: PairingNames = async () => { throw new Error('Live membership revoked') }
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Pairing security test' } })
     await prisma.user.create({ data: { id: userId, displayName: 'Pairing tester', email: `${userId}@example.test` } })
@@ -78,6 +78,9 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     const started = await startExecutorCodePairing(prisma, secret, first.input, audit)
     assert.deepEqual(await startExecutorCodePairing(prisma, secret, first.input, audit), started)
     assert.equal(await prisma.executor.count({ where: { organizationId } }), 0)
+    const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
+    const poll = { ...pollPayload, signature: signature(first.key, 'nessie.executor.pairing.poll.v1', pollPayload) }
+    assert.equal((await pollExecutorCodePairing(prisma, poll, names)).status, 'waiting')
     const preview = await previewExecutorCodePairing(prisma, secret, started.code)
     assert.equal(preview.fingerprint, started.fingerprint)
     const claimInput = ExecutorPairingClaimRequestSchema.parse({
@@ -94,56 +97,57 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     assert.equal(claims.filter((result) => result.status === 'fulfilled').length, 1,
       claims.flatMap((result) => result.status === 'rejected' ? [String(result.reason)] : []).join('\n'))
     assert.equal(await prisma.executor.count({ where: { organizationId } }), 1)
+
+    // The claim activated the executor: the machine's key is bound and the row
+    // waits, offline, for the daemon's first signed connection.
     const executor = await prisma.executor.findFirstOrThrow({ where: { organizationId } })
+    assert.equal(executor.status, 'offline')
+    assert.equal(executor.machinePublicKey, first.input.machinePublicKey)
+    assert.equal(executor.machineKeyFingerprint, started.fingerprint)
+    assert.ok((await prisma.executorPairingCode.findUniqueOrThrow({ where: { id: started.pairingId } })).confirmedAt)
+    assert.deepEqual(events, ['executor.pairing.claimed', 'executor.pairing.confirmed'])
     const retriedClaim = await claimExecutorCodePairing(prisma, secret, {
       ...claimInput, label: executor.label,
     }, authority, audit)
-    assert.equal(retriedClaim.executorId, executor.id)
-    assert.equal(events.filter((event) => event === 'executor.pairing.claimed').length, 1)
-    assert.equal(executor.status, 'pending_pairing')
-    assert.equal(executor.machinePublicKey, null)
-    assert.equal(await prisma.executorEnrollment.count({ where: { executorId: executor.id } }), 0)
-    await assert.rejects(confirmExecutorEnrollment(prisma, AuthorizedActionContextSchema.parse({
-      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
-      actionContext: { requestId: randomUUID() },
-    }), { executorId: executor.id, fingerprint: started.fingerprint }), /No active executor enrollment/)
-    const challenge = randomUUID()
-    await recordExecutorDaemonChallenge(prisma, {
-      executorId: executor.id, challenge, expiresAt: new Date(Date.now() + 60_000),
-    })
-    assert.equal(await prisma.executorDaemonChallenge.count({ where: { executorId: executor.id } }), 0)
+    assert.deepEqual(retriedClaim, { executorId: executor.id, pairingId: started.pairingId, status: 'confirmed' })
+    await assert.rejects(claimExecutorCodePairing(prisma, secret, { ...claimInput, label: executor.label }, {
+      ...authority, userId: randomUUID(),
+    }, audit), /no longer available/)
+    assert.equal(events.length, 2)
     await assert.rejects(previewExecutorCodePairing(prisma, secret, started.code), /no longer available/)
-    const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
+
+    // The machine's next poll says `confirmed`, with names resolved live.
     const attacker = machine()
     await assert.rejects(pollExecutorCodePairing(prisma, {
       ...pollPayload, signature: signature(attacker.key, 'nessie.executor.pairing.poll.v1', pollPayload),
     }, names), /proof is invalid/)
-    const pending = await pollExecutorCodePairing(prisma, {
-      ...pollPayload, signature: signature(first.key, 'nessie.executor.pairing.poll.v1', pollPayload),
-    }, names)
-    assert.equal(pending.status, 'awaiting_confirmation')
-    assert.equal(pending.claim?.organization.name, 'Test organisation')
-    assert.ok(pending.claim)
-    const decisionPayload = {
-      ...pollPayload, executorId: executor.id, claimDigest: pending.claim.claimDigest,
-    }
+    const confirmedPoll = await pollExecutorCodePairing(prisma, poll, names)
+    assert.equal(confirmedPoll.status, 'confirmed')
+    assert.equal(confirmedPoll.claim?.executorId, executor.id)
+    assert.equal(confirmedPoll.claim?.organization.name, 'Test organisation')
+    await assert.rejects(pollExecutorCodePairing(prisma, poll, revokedNames), /membership revoked/)
+
+    // A released client still confirms after a claim; it is answered, idempotently.
+    assert.ok(confirmedPoll.claim)
+    const decisionPayload = { ...pollPayload, executorId: executor.id, claimDigest: confirmedPoll.claim.claimDigest }
     const decision: ExecutorPairingDecisionRequest = {
       ...decisionPayload, signature: signature(first.key, 'nessie.executor.pairing.confirm.v1', decisionPayload),
     }
     await assert.rejects(decideExecutorCodePairing(prisma, {
       ...decision, claimDigest: `sha256:${'f'.repeat(64)}`,
     }, 'confirm', names, audit), /proof is invalid/)
-    await assert.rejects(decideExecutorCodePairing(prisma, decision, 'confirm', async () => {
-      throw new Error('Live membership revoked')
-    }, audit), /membership revoked/)
-    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: executor.id } })).status, 'pending_pairing')
+    const otherDigestPayload = { ...decisionPayload, claimDigest: `sha256:${'f'.repeat(64)}` }
+    await assert.rejects(decideExecutorCodePairing(prisma, {
+      ...otherDigestPayload, signature: signature(first.key, 'nessie.executor.pairing.confirm.v1', otherDigestPayload),
+    }, 'confirm', names, audit), /no longer available/)
+    await assert.rejects(decideExecutorCodePairing(prisma, decision, 'confirm', revokedNames, audit), /membership revoked/)
     const confirmed = await decideExecutorCodePairing(prisma, decision, 'confirm', names, audit)
-    assert.equal(confirmed.status, 'confirmed')
+    assert.deepEqual(confirmed, { response: confirmedPoll, changedExecutorId: null })
     assert.deepEqual(await decideExecutorCodePairing(prisma, decision, 'confirm', names, audit), confirmed)
-    const paired = await prisma.executor.findUniqueOrThrow({ where: { id: executor.id } })
-    assert.equal(paired.status, 'offline')
-    assert.equal(paired.machinePublicKey, first.input.machinePublicKey)
-    assert.equal(events.filter((event) => event === 'executor.pairing.confirmed').length, 1)
+    assert.equal(events.length, 2)
+    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: executor.id } })).status, 'offline')
+
+    const challenge = randomUUID()
     await recordExecutorDaemonChallenge(prisma, {
       executorId: executor.id, challenge, expiresAt: new Date(Date.now() + 60_000),
     })
@@ -152,6 +156,20 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
       ...daemonClaim, signature: signature(first.key, 'nessie.executor.daemon.claim.v1', daemonClaim),
     })
     assert.equal(connected.status, 'online')
+
+    // The same key can never be bound to a second executor row.
+    const collisionCode = '12345678'
+    const collisionId = randomUUID()
+    pairingIds.push(collisionId)
+    await prisma.executorPairingCode.create({ data: {
+      id: collisionId, codeVerifier: pairingCodeVerifier(secret, collisionCode), requestDigest: 'key collision',
+      machineName: 'Same key', machinePublicKey: first.input.machinePublicKey, fingerprint: started.fingerprint,
+      descriptor: first.input.descriptor, expiresAt: new Date(Date.now() + 60_000),
+    } })
+    await assert.rejects(claimExecutorCodePairing(prisma, secret, {
+      ...claimInput, code: collisionCode,
+    }, authority, audit), /no longer available/)
+    assert.equal(await prisma.executor.count({ where: { organizationId } }), 1)
 
     const replacement = machine(new Date(), executor.id, first.key)
     pairingIds.push(replacement.input.requestId)
@@ -171,13 +189,14 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     }, names)
     assert.equal(retiredPoll.status, 'rejected')
     assert.equal(retiredPoll.claim, undefined)
+    await assert.rejects(decideExecutorCodePairing(prisma, decision, 'confirm', names, audit), /no longer available/)
     await startExecutorCodePairing(prisma, secret, replacement.input, audit)
     assert.equal(events.filter((event) => event === 'executor.pairing.replaced').length, 1)
     const cancelPayload = { pairingId: next.pairingId, timestamp: new Date().toISOString() }
     const cancelled = await decideExecutorCodePairing(prisma, {
       ...cancelPayload, signature: signature(replacement.key, 'nessie.executor.pairing.cancel.v1', cancelPayload),
     }, 'cancel', names, audit)
-    assert.equal(cancelled.status, 'rejected')
+    assert.deepEqual([cancelled.response.status, cancelled.changedExecutorId], ['rejected', null])
     await assert.rejects(previewExecutorCodePairing(prisma, secret, next.code), /no longer available/)
 
     const past = new Date(Date.now() - 601_000)
@@ -197,8 +216,10 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     const expiredCancel = { ...expiredCancelPayload,
       signature: signature(expiredMachine.key, 'nessie.executor.pairing.cancel.v1', expiredCancelPayload),
     }
-    assert.equal((await decideExecutorCodePairing(prisma, expiredCancel, 'cancel', names, audit)).status, 'rejected')
-    assert.equal((await decideExecutorCodePairing(prisma, expiredCancel, 'cancel', names, audit)).status, 'rejected')
+    assert.equal((await decideExecutorCodePairing(prisma, expiredCancel, 'cancel', names, audit)).response.status,
+      'rejected')
+    assert.equal((await decideExecutorCodePairing(prisma, expiredCancel, 'cancel', names, audit)).response.status,
+      'rejected')
     assert.deepEqual(await startExecutorCodePairing(prisma, secret, expiredRetry, audit), expired)
 
     // Force the first derivation to collide; mint must choose another code and
@@ -215,16 +236,60 @@ dbTest('codes bind one machine, claim once, and require exact local consent befo
     const resolvedCollision = await startExecutorCodePairing(prisma, secret, collision.input, audit)
     assert.notEqual(resolvedCollision.code, occupiedCode)
     assert.deepEqual(await startExecutorCodePairing(prisma, secret, collision.input, audit), resolvedCollision)
-    const expiring = await claimExecutorCodePairing(prisma, secret, {
-      ...claimInput, code: resolvedCollision.code, fingerprint: resolvedCollision.fingerprint,
-    }, authority, audit)
-    await prisma.executorPairingCode.update({ where: { id: expiring.pairingId }, data: { expiresAt: past } })
-    await expireExecutorCodePairings(prisma, organizationId, audit)
-    await expireExecutorCodePairings(prisma, organizationId, audit)
-    assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: expiring.executorId } })).status, 'revoked')
-    assert.equal(events.filter((event) => event === 'executor.pairing.expired').length, 1)
   } finally {
     await prisma.executorPairingCode.deleteMany({ where: { id: { in: pairingIds } } })
+    await prisma.executor.deleteMany({ where: { organizationId } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId, userId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a machine that says no after the claim revokes the executor the claim created', async () => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  const secret = randomUUID()
+  const events: string[] = []
+  const audit: PairingAudit = async (_tx, event) => { events.push(event.action) }
+  const authority: PairingClaimAuthority = {
+    userId, projectIds: [], options: {
+      organization: { id: organizationId, name: 'Refusing organisation' }, teams: [], scopes: ['private'],
+    },
+  }
+  const names: PairingNames = async () => ({ organization: authority.options.organization, team: null })
+  const computers = [machine(), machine()]
+  try {
+    await prisma.organization.create({ data: { id: organizationId, name: 'Pairing refusal test' } })
+    await prisma.user.create({ data: { id: userId, displayName: 'Refusal tester', email: `${userId}@example.test` } })
+    await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+    for (const [index, computer] of computers.entries()) {
+      const started = await startExecutorCodePairing(prisma, secret, computer.input, audit)
+      const { executorId } = await claimExecutorCodePairing(prisma, secret, ExecutorPairingClaimRequestSchema.parse({
+        code: started.code, fingerprint: started.fingerprint, label: `Laptop ${index}`,
+        scope: { kind: 'private', organizationId }, teamId: null,
+      }), authority, audit)
+      const pollPayload = { pairingId: started.pairingId, timestamp: new Date().toISOString() }
+      const poll = { ...pollPayload, signature: signature(computer.key, 'nessie.executor.pairing.poll.v1', pollPayload) }
+      const { claim } = await pollExecutorCodePairing(prisma, poll, names)
+      assert.ok(claim)
+      // `reject` names the claim it refuses; `cancel` closes whatever the code became.
+      const decided = index === 0
+        ? { ...pollPayload, executorId, claimDigest: claim.claimDigest }
+        : pollPayload
+      const action = index === 0 ? 'reject' : 'cancel'
+      const refused = { ...decided, signature: signature(computer.key, `nessie.executor.pairing.${action}.v1`, decided) }
+      const result = await decideExecutorCodePairing(prisma, refused, action, names, audit)
+      assert.deepEqual([result.response.status, result.changedExecutorId], ['rejected', executorId])
+      assert.equal((await prisma.executor.findUniqueOrThrow({ where: { id: executorId } })).status, 'revoked')
+      assert.equal((await pollExecutorCodePairing(prisma, poll, names)).status, 'rejected')
+      const again = await decideExecutorCodePairing(prisma, refused, action, names, audit)
+      assert.deepEqual([again.response.status, again.changedExecutorId], ['rejected', null])
+    }
+    assert.equal(events.filter((event) => event === 'executor.pairing.rejected').length, 2)
+  } finally {
+    await prisma.executorPairingCode.deleteMany({ where: { id: { in: computers.map((c) => c.input.requestId) } } })
     await prisma.executor.deleteMany({ where: { organizationId } })
     await prisma.organizationMember.deleteMany({ where: { organizationId, userId } })
     await prisma.user.deleteMany({ where: { id: userId } })

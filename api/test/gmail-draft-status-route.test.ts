@@ -39,7 +39,7 @@ test('the owner-only Gmail action status exposes no message content', async () =
     requireActorContext: () => actorContext,
   } as never)
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/gmail/drafts/${draftId}/status` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/comms/gmail/drafts/${draftId}/status` })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     assert.deepEqual(response.json().data, {
@@ -82,7 +82,7 @@ test('a standing Gmail grant can come only from the pending frozen Gmail send it
   registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
   try {
     const response = await app.inject({
-      method: 'POST', url: '/api/gmail/send-grants/from-approval',
+      method: 'POST', url: '/api/v1/comms/gmail/send-grants/from-approval',
       payload: { approvalId: draftId, duration: '30d' },
     })
     assert.equal(response.statusCode, 200, response.body)
@@ -115,7 +115,7 @@ test('grant-from-approval rejects every approval that is not the live pinned Gma
     registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
     try {
       const response = await app.inject({
-        method: 'POST', url: '/api/gmail/send-grants/from-approval',
+        method: 'POST', url: '/api/v1/comms/gmail/send-grants/from-approval',
         payload: { approvalId: draftId, duration: '30d' },
       })
       assert.equal(response.statusCode, 404, response.body)

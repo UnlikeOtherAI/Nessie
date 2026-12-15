@@ -5,17 +5,16 @@ import {
   loadUoaDelegatedIdentitySettings,
   type UoaDelegatedIdentitySettings,
 } from './uoa-delegated-identity.js'
-import { readUoaOrgMe } from './uoa-org-me.js'
+import { readUoaOrgMe, type UoaOrgMeRequestScope } from './uoa-org-me.js'
 import {
+  isUoaAuthorizationUnavailableRejection,
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps,
 } from './uoa-org-request.js'
 
-const NESSIE_PRODUCT_SLUG = 'nessie'
-
 export type UoaLiveEntitlementsPrisma = Pick<PrismaClient,
-  'organization' | 'organizationMember' | 'productAccountLink' | 'team'>
+  'organization' | 'organizationMember' | 'user' | 'team'>
 
 /** Stable local references derived from one fresh UOA `/org/me` response. */
 export type LiveEntitlements =
@@ -40,20 +39,31 @@ export type LiveEntitlementDecision =
   | { status: 'unavailable' }
 
 /**
- * Request identity is required at an interactive boundary. The stored-link arm
- * is deliberately opt-in for delivery/grant rechecks that have no request
- * session; its subject and epoch still have to survive `/org/me`.
+ * Every UOA read requires its original captured identity. Stored product links
+ * cannot reconstruct authority for unattended work.
  */
+export type ResolveLiveEntitlementsPrefetched = {
+  organization?: { externalOrgId: string | null } | null
+  principal?: { uoaSub: string | null } | null
+  localActiveMember?: boolean
+}
+
 export type ResolveLiveEntitlementsInput = {
+  /** Transitional input only; never supplies identity. Removed with remaining callers. */
   allowStoredIdentity?: boolean
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  uoaReadScope?: UoaOrgMeRequestScope
   userId: string
+  /** Same-request rows already read by the caller (e.g. request admission); never persisted across requests. */
+  prefetched?: ResolveLiveEntitlementsPrefetched
 }
 
 export type ResolveLiveEntitlementsDeps = UoaOrgRequestDeps & {
   settings?: UoaDelegatedIdentitySettings | null
   uoaConfigured?: boolean
+  /** Internal operation receipt; invalid/expired reads never fall back to HTTP under locks. */
+  preparedUoaRead?: PreparedUoaEntitlementRead | null
 }
 
 /** Shared deployment-mode signal, independent of a complete signing key set. */
@@ -61,11 +71,22 @@ export const isUoaDeploymentConfigured = (
   env: NodeJS.ProcessEnv = process.env,
 ): boolean => Boolean(env.UOA_DOMAIN?.trim() || env.UOA_CONFIG_URL?.trim())
 
+declare const preparedReadBrand: unique symbol
+export type PreparedUoaEntitlementRead = { readonly [preparedReadBrand]: true }
+type PreparedRecord = {
+  organizationId: string; userId: string; identity: AssertionIdentity
+  settings: string; binding: string; payload: unknown; issuedAt: number
+  assuranceResolver: ResolveLiveEntitlementsDeps['assuranceResolver']
+}
+const preparedReads = new WeakMap<PreparedUoaEntitlementRead, PreparedRecord>()
+export class PreparedUoaReadExpired extends Error {}
+
 type AssertionIdentity = {
   organizationId: string
   subject: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 const record = (value: unknown): Record<string, unknown> | null =>
@@ -93,74 +114,33 @@ const identityFromRequest = async (
     || identity.tokenVersion === null
   ) return null
 
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: input.organizationId,
-      productSlug: NESSIE_PRODUCT_SLUG,
-      userId: input.userId,
-    } },
-    select: { status: true, uoaSub: true, uoaTokenVersion: true },
-  })
-  if (
-    link?.status !== 'linked'
-    || link.uoaSub !== identity.subject
-    || link.uoaTokenVersion !== identity.tokenVersion
-  ) return null
+  const principal = input.prefetched?.principal !== undefined
+    ? input.prefetched.principal
+    : await prisma.user.findUnique({
+        where: { id: input.userId }, select: { uoaSub: true },
+      })
+  if (principal?.uoaSub !== identity.subject) return null
   return {
     organizationId: identity.organizationId,
     subject: identity.subject,
     teamId: identity.teamId,
     tokenVersion: identity.tokenVersion,
+    assuranceCredentialId: identity.assuranceCredentialId,
   }
 }
 
-const identityFromStoredLink = async (
-  prisma: UoaLiveEntitlementsPrisma,
-  input: ResolveLiveEntitlementsInput,
-  externalOrgId: string,
-): Promise<AssertionIdentity | null> => {
-  if (!input.allowStoredIdentity || input.uoaIdentity) return null
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: input.organizationId,
-      productSlug: NESSIE_PRODUCT_SLUG,
-      userId: input.userId,
-    } },
-    select: {
-      activeOrgId: true,
-      activeTeamId: true,
-      status: true,
-      uoaSub: true,
-      uoaTokenVersion: true,
-    },
-  })
-  if (
-    link?.status !== 'linked'
-    || link.activeOrgId !== externalOrgId
-    || !link.activeTeamId
-    || !link.uoaSub
-    || link.uoaTokenVersion === null
-  ) return null
-  return {
-    organizationId: link.activeOrgId,
-    subject: link.uoaSub,
-    teamId: link.activeTeamId,
-    tokenVersion: link.uoaTokenVersion,
-  }
-}
-
+/** Stable exact-team references present in the canonical UOA answer. */
 const localTeamIds = async (
   prisma: UoaLiveEntitlementsPrisma,
   organizationId: string,
   externalOrgId: string,
   externalTeamIds: readonly string[],
 ): Promise<string[]> => {
-  if (externalTeamIds.length === 0) return []
   const teams = await prisma.team.findMany({
     where: {
       externalOrgId,
-      externalTeamId: { in: [...externalTeamIds] },
       project: { organizationId },
+      externalTeamId: { in: [...externalTeamIds] },
     },
     select: { id: true },
   })
@@ -176,36 +156,59 @@ const resolveLiveEntitlementsInternal = async (
   prisma: UoaLiveEntitlementsPrisma,
   input: ResolveLiveEntitlementsInput,
   deps: ResolveLiveEntitlementsDeps = {},
+  capture?: (read: PreparedRecord) => void,
 ): Promise<LiveEntitlements | { kind: 'unavailable' }> => {
-  const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { externalOrgId: true },
-  })
+  const organization = input.prefetched?.organization !== undefined
+    ? input.prefetched.organization
+    : await prisma.organization.findUnique({
+        where: { id: input.organizationId },
+        select: { externalOrgId: true },
+      })
   if (!organization) return { kind: 'denied' }
   if (!organization.externalOrgId) {
+    if (deps.preparedUoaRead) return { kind: 'denied' }
     const uoaConfigured = deps.uoaConfigured ?? isUoaDeploymentConfigured()
-    if (uoaConfigured) return { kind: 'denied' }
-    const membership = await prisma.organizationMember.findFirst({
-      where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
-      select: { id: true },
-    })
-    return membership
+    if (uoaConfigured || input.uoaIdentity) return { kind: 'denied' }
+    const [principal, hasMembership] = await Promise.all([
+      input.prefetched?.principal !== undefined
+        ? Promise.resolve(input.prefetched.principal)
+        : prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } }),
+      input.prefetched?.localActiveMember !== undefined
+        ? Promise.resolve(input.prefetched.localActiveMember)
+        : prisma.organizationMember.findFirst({
+            where: { deactivatedAt: null, organizationId: input.organizationId, userId: input.userId },
+            select: { id: true },
+          }).then(Boolean),
+    ])
+    if (!principal || principal.uoaSub !== null) return { kind: 'denied' }
+    return hasMembership
       ? { kind: 'local', organizationId: input.organizationId, userId: input.userId }
       : { kind: 'denied' }
   }
 
   const identity = await identityFromRequest(prisma, input, organization.externalOrgId)
-    ?? await identityFromStoredLink(prisma, input, organization.externalOrgId)
   const settings = deps.settings === undefined
     ? loadUoaDelegatedIdentitySettings()
     : deps.settings
   if (!identity || !settings) return { kind: 'denied' }
 
   try {
-    const payload = await readUoaOrgMe(settings, identity, {
-      fetchImpl: deps.fetchImpl,
-      resolveHost: deps.resolveHost,
-    })
+    // `identityFromRequest` just verified `principal.uoaSub === identity.subject`
+    // against `prisma.user`, so the binding value is already known without a duplicate read.
+    const binding = JSON.stringify({ uoaSub: identity.subject })
+    const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
+    if (('preparedUoaRead' in deps) && (!prepared
+      || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId
+      || JSON.stringify(prepared.identity) !== JSON.stringify(identity)
+      || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding
+      || prepared.assuranceResolver !== (deps.assuranceResolver ?? settings.assuranceResolver))) return { kind: 'denied' }
+    if (prepared && Date.now() - prepared.issuedAt > 1_000) throw new PreparedUoaReadExpired()
+    const payload = prepared ? prepared.payload : await readUoaOrgMe(settings, identity, {
+      fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost, assuranceResolver: deps.assuranceResolver,
+    }, input.uoaReadScope)
+    capture?.({ organizationId: input.organizationId, userId: input.userId, identity,
+      settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now(),
+      assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver })
     const org = record(record(payload)?.org)
     const resolvedOrgId = text(org?.org_id)
     const organizationRole = text(org?.org_role)
@@ -233,7 +236,14 @@ const resolveLiveEntitlementsInternal = async (
       userId: input.userId,
     }
   } catch (error) {
-    if (error instanceof UoaOrgRequestRejectedError) return { kind: 'denied' }
+    // A rate limit, a timeout or UOA failing to fetch our config proves nothing
+    // about this person's access — request admission (`authorizeUoaRequest`)
+    // already reads them as unavailable. Reading them as a denial here made a
+    // burst of per-agent reads answer "agent not found" for agents the list
+    // had just returned.
+    if (error instanceof UoaOrgRequestRejectedError) {
+      return isUoaAuthorizationUnavailableRejection(error) ? { kind: 'unavailable' } : { kind: 'denied' }
+    }
     if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'unavailable' }
     throw error
   }
@@ -262,9 +272,30 @@ export const resolveLiveEntitlementDecision = async (
   prisma: UoaLiveEntitlementsPrisma,
   input: ResolveLiveEntitlementsInput,
   deps: ResolveLiveEntitlementsDeps = {},
+  /** Handed the `/org/me` answer this decision was read from, when it had to ask UOA for one. */
+  observeOrgMe?: (payload: unknown) => void,
 ): Promise<LiveEntitlementDecision> => {
-  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps)
+  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps,
+    observeOrgMe ? read => observeOrgMe(read.payload) : undefined)
   if (resolved.kind === 'unavailable') return { status: 'unavailable' }
   if (resolved.kind === 'denied') return { status: 'denied' }
   return { status: 'allowed', entitlements: resolved }
+}
+
+/** Prepare one fresh canonical read for immediate consumption after local locks.
+ * The opaque receipt is not serializable, transferable, persisted, or a global result cache.
+ * Local subject/epoch/binding and team references are resolved again on consumption. */
+export const prepareUoaEntitlementRead = async (
+  prisma: UoaLiveEntitlementsPrisma, input: ResolveLiveEntitlementsInput,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<PreparedUoaEntitlementRead | null> => {
+  if ('preparedUoaRead' in deps) throw new Error('PREPARED_UOA_READ_CANNOT_BE_RENEWED')
+  let captured: PreparedRecord | undefined
+  const result = await resolveLiveEntitlementsInternal(prisma, input, deps, read => { captured = read })
+  if (result.kind === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+  if (result.kind === 'denied') throw new Error('UOA_AUTHORIZATION_DENIED')
+  if (!captured) return null // Native installs still re-read their own current local membership.
+  const receipt = Object.freeze(Object.create(null)) as PreparedUoaEntitlementRead
+  preparedReads.set(receipt, captured)
+  return receipt
 }

@@ -9,8 +9,9 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireOwnerMember } from './access.js'
+import { requireOrganizationAdminMember } from './access.js'
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } from './tool-output.js'
@@ -18,13 +19,13 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
 /**
  * Projects and the teams inside them — the containers a channel needs.
  *
- * `project_create` mirrors `POST /api/projects`, which any active member may
+ * `project_create` mirrors `POST /api/v1/tasks/projects`, which any active member may
  * call: `createProjectForUser` itself refuses a team the person is not in
  * (unless they are an organisation owner or admin). `team_create` mirrors
- * `POST /api/teams`, which is `requireOwner`, so it is an organisation-owner
+ * `POST /api/v1/identity/teams`, which is `requireOrgAdmin`, so it is an organisation-owner
  * action refused in words (naming who can do it) for anybody else rather than
  * hidden. Role comes from the live `OrganizationMember` row at call time, never
- * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/projects`,
+ * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/v1/tasks/projects`,
  * which any active member may call.
  *
  * Each calls the very same `@nessie/team-admin` function its route calls,
@@ -40,8 +41,8 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
  * cannot be a link; its teamId, which `channel_create` takes, stays beside the
  * name — the one raw id these outputs still print.
  */
-const formatTeamRef = (team: { id: string; name: string }): string =>
-  `"${team.name}" (teamId=${team.id})`
+const formatTeamRef = (team: { id: string; name: string | null }): string =>
+  `"${team.name ?? 'Unknown team'}" (teamId=${team.id})`
 
 const ProjectListInputSchema = z.object({
   query: z
@@ -64,7 +65,7 @@ const ProjectListInputSchema = z.object({
  * Anybody else reached these projects through their own membership, so the
  * scope is stamped and they satisfy it.
  *
- * Team names are deliberately not stamped: `GET /api/teams` narrows teams by
+ * Team names are deliberately not stamped: `GET /api/v1/identity/teams` narrows teams by
  * organisation only, so a team's existence and name are organisation-level
  * material for every member.
  */
@@ -85,19 +86,23 @@ export const runProjectListTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = ProjectListInputSchema.parse(input)
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_list')
 
   const projects = await listProjectsForUser(context.prisma, {
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
+    teamId: member.teamId,
     userId: member.userId,
   })
   // Teams are narrowed to the projects this person can already read, which is
-  // strictly narrower than `GET /api/teams`'s own organisation scope.
+  // strictly narrower than `GET /api/v1/identity/teams`'s own organisation scope.
   const teams = await listTeamsForOrganization(context.prisma, {
     organizationId: member.organizationId,
     projectIds: projects.map((project) => project.id),
-  })
+    selectedTeamId: member.teamId,
+    viewerUserId: member.userId,
+    uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+  }, { assuranceResolver: context.uoaAssuranceResolver })
 
   recordProjectDirectoryRead(context, member, projects.map((project) => project.id))
 
@@ -135,9 +140,12 @@ export const runProjectListTool = async (
   }
 }
 
+// A project is created only in the team the run works in
+// (`createProjectForUser` refuses any other), so the team is that one unless
+// named, and a named one is still checked there.
 const ProjectCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  teamId: z.string().uuid(),
+  teamId: z.string().uuid().optional(),
 })
 
 export const runProjectCreateTool = async (
@@ -145,14 +153,25 @@ export const runProjectCreateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = ProjectCreateInputSchema.parse(input)
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_create')
+  const teamId = args.teamId ?? member.teamId
 
+  // A bound organisation keeps no local membership rows: UnlikeOtherAI's
+  // live answer is who may create here (`createProjectForUser`).
+  const liveEntitlements = () => resolveRunLiveEntitlements(context.prisma, {
+    organizationId: member.organizationId,
+    userId: member.userId,
+    actorContext: context.actorContext,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+  })
   let project
   try {
     project = await createProjectForUser(context.prisma, {
+      resolveLiveEntitlements: liveEntitlements,
       name: args.name,
       organizationId: member.organizationId,
-      teamId: args.teamId,
+      selectedTeamId: member.teamId,
+      teamId,
       userId: member.userId,
     })
   } catch (error) {
@@ -172,15 +191,15 @@ export const runProjectCreateTool = async (
   // Its board, by column id, so the one it starts with is shaped rather than a
   // second made beside it.
   const [team, boards] = await Promise.all([
-    context.prisma.team.findUnique({ where: { id: args.teamId }, select: { id: true, name: true } }),
+    context.prisma.team.findUnique({ where: { id: teamId }, select: { id: true, name: true } }),
     listBoards(context.prisma, { id: project.id, organizationId: member.organizationId })
       .then((found) => withBoardTypes(context.prisma, found)),
   ])
   return {
-    inputSummary: `name="${args.name}" teamId=${args.teamId}`,
+    inputSummary: `name="${args.name}" teamId=${teamId}`,
     outputPreview: [
       `Created project ${formatProjectMarkdownLink(project)}`
-      + ` in team ${formatTeamRef(team ?? { id: args.teamId, name: 'team' })}`,
+      + ` in team ${formatTeamRef(team ?? { id: teamId, name: 'team' })}`,
       'You are its only member — nobody else was added. Anyone you add later has the same rights in it as you.',
       'It already has its own #general channel, and its board:',
       ...boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id })),
@@ -191,7 +210,11 @@ export const runProjectCreateTool = async (
 
 const TeamCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  projectId: z.string().uuid(),
+  organizationWide: z.boolean().optional(),
+  projectId: z.string().uuid().optional(),
+}).refine((args) => args.organizationWide === true || args.projectId !== undefined, {
+  message: 'projectId is required.',
+  path: ['projectId'],
 })
 
 export const runTeamCreateTool = async (
@@ -201,13 +224,14 @@ export const runTeamCreateTool = async (
   const args = TeamCreateInputSchema.parse(input)
   const { member } = await resolveOperatorAwareMember(context)
 
-  requireOwnerMember(member, 'create a team')
+  requireOrganizationAdminMember(member, 'create a team')
 
   let team
   try {
     team = await createTeamForUser(context.prisma, {
       name: args.name,
       organizationId: member.organizationId,
+      organizationWide: args.organizationWide === true,
       projectId: args.projectId,
       userId: member.userId,
     })
@@ -233,11 +257,15 @@ export const runTeamCreateTool = async (
   })
   recordProjectDirectoryRead(context, member, [team.projectId])
   return {
-    inputSummary: `name="${args.name}" projectId=${args.projectId}`,
+    inputSummary: args.organizationWide
+      ? `name="${args.name}" organizationWide=true`
+      : `name="${args.name}" projectId=${args.projectId}`,
     outputPreview: [
-      `Created team ${formatTeamRef(team)} in `
+      `Created ${args.organizationWide ? 'organisation-wide ' : ''}team ${formatTeamRef(team)} in `
       + formatProjectMarkdownLink(project ?? { id: team.projectId, name: 'project' }),
-      'You are its only member and its owner — nobody else was added.',
+      args.organizationWide
+        ? 'Everyone in the organisation is in it; its owners and admins are the organisation\'s.'
+        : 'You are its only member and its owner — nobody else was added.',
     ].join('\n'),
     toolName: 'team_create',
   }

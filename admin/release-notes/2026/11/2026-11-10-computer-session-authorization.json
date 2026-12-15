@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep computer sessions usable after a slow start",
+  "changes": [
+    "Agents refresh your existing computer authorization before each command, so a slow session launch does not prevent later reads or follow-ups.",
+    "Computer tool discovery and session listings accept blank optional fields. A command refused before dispatch no longer blocks the run as unknown execution usage."
+  ]
+}

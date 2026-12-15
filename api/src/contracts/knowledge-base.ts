@@ -1,4 +1,6 @@
 import { z } from 'zod'
+
+export const PublishKnowledgePageBodySchema = z.object({ expectedVersionId: z.string().uuid() }).strict()
 import {
   KnowledgeIndexingStateSchema,
   KnowledgePageKindSchema,
@@ -64,6 +66,7 @@ export type {
 
 const NonEmptyStringSchema = z.string().trim().min(1)
 const UuidSchema = z.string().uuid()
+export const KnowledgePageCreationKeySchema = UuidSchema
 const JsonRecordSchema = z.record(z.string(), z.unknown())
 
 export const KnowledgeVisibilitySchema = z.enum([
@@ -217,7 +220,7 @@ export const CreateKnowledgePageBodySchema = OptionalScopeSchema.extend({
   // here would be a page with no version and no attachment. A folder carries
   // no body, bodyRef, changeComment or labels-on-a-version — the provider
   // refuses content on one rather than dropping it.
-  kind: z.enum(['document', 'folder']).optional(),
+  kind: z.enum(['document', 'folder', 'package']).optional(),
   summary: z.string().max(2000).nullable().optional(),
   metadata: JsonRecordSchema.nullable().optional(),
   parentPageId: UuidSchema.nullable().optional(),
@@ -238,11 +241,19 @@ export const UpdateKnowledgePageBodySchema = z.object({
   visibility: KnowledgeVisibilitySchema.optional(),
   sensitivityTier: KnowledgeSensitivityTierSchema.optional(),
   changeComment: z.string().max(1000).nullable().optional(),
+  /**
+   * Sent by an autosaving editor. `false`: an autosave, which collapses into
+   * the same person's open version inside ten quiet minutes. `true`: Publish,
+   * "Name this version…" or leaving the editor, which also seals that
+   * version. Absent: every save is its own version, as for agents and renames
+   * (packages/knowledge/src/version-collapse.ts).
+   */
+  version: z.boolean().optional(),
 })
 
 export const MoveKnowledgePageBodySchema = z.object({
   parentPageId: UuidSchema.nullable().optional(),
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().optional(),
 })
 
 export const RestoreKnowledgePageVersionBodySchema = z.object({
@@ -267,9 +278,12 @@ export const MyDocsSpaceResponseSchema = z.object({
 export const CreateTaskDocumentBodySchema = z.object({
   title: NonEmptyStringSchema.max(240),
   body: z.string().nullable().optional(),
+  kind: z.enum(['document', 'spreadsheet']).optional(),
+}).refine((input) => input.kind !== 'spreadsheet' || input.body == null, {
+  message: 'Spreadsheet documents do not accept note bodies',
 })
 
-// GET /api/knowledge-base/recent-pages — "what was written down lately in this
+// GET /api/v1/knowledge/recent-pages — "what was written down lately in this
 // project". projectId is required: this list is always about one project, never
 // a silently-narrowed org-wide read.
 // `limit` is clamped by the provider (default 5, ceiling 20) rather than

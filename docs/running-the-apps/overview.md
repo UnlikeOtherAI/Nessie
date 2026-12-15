@@ -16,24 +16,24 @@ App Store delivery.
 - [executor-cli.md](executor-cli.md) — Homebrew, APT, RPM and WinGet installation, code pairing and per-team startup.
 - This file: physical-device delivery, prerequisites, the Mac desktop shell, desktop notifications, Mac TestFlight, status and caveats.
 - [mobile.md](mobile.md) — the mobile WebView shell, device builds, push, iOS TestFlight, Android.
-- [windows-desktop.md](windows-desktop.md) — the Windows desktop app, signed release, the Nessie Executor service and tray.
+- [windows-desktop.md](windows-desktop.md) — the Windows desktop app, signed release, the Nessie Computer service and tray.
 - [linux-desktop.md](linux-desktop.md) — the Linux desktop app and the standalone `nessie-executor` daemon.
 - [chrome-cookie-import-macos.md](chrome-cookie-import-macos.md) — the prepared macOS Chrome selected-site import package and its release prerequisites.
-- [executor-menu-bar-macos.md](executor-menu-bar-macos.md) — the Nessie Executor menu bar app for macOS: installing the signed, notarized DMG, first-run pairing, where state lives, and building the installer.
+- [executor-menu-bar-macos.md](executor-menu-bar-macos.md) — the Nessie Computer menu bar app for macOS: installing the signed, notarized DMG, first-run pairing, where state lives, and building the installer.
 - [Pair a machine](../executor-pairing.md) — eight-digit pairing, local confirmation, and replacing an existing connection.
 
 ## Default physical-device delivery
 
 **“Put the latest build on my phone/tablet” means a self-contained, direct
 device deployment.** Build the `mobile` `device` profile, install that exact
-IPA on each named physical device with `xcrun devicectl`, launch it, and verify
+IPA on each named physical device through the [identity-checked iOS installer](../testing/ios-device-updates.md), launch it, and verify
 that it remains running. Do not treat an EAS download link as delivery.
 
 This is the default unless the request explicitly names TestFlight, a store
 release, Metro hot reload, or an Expo development client. The resulting app
 embeds its JavaScript, loads the hosted Nessie service, and does not need the
 developer Mac or its local network after installation. It does still need normal
-internet access for `https://app.nessie.works`.
+internet access for the installed app's hosted service.
 
 The mobile release must use a React version supported by its React Native
 renderer. Nessie's pnpm workspace is hoisted, so changing React requires
@@ -42,9 +42,10 @@ the web workspace's React package drift into an incompatible device bundle.
 
 Apple labels the required direct iOS installation signature **Ad Hoc**. That is
 only the provisioning method: it is a normal standalone app, not the Expo
-development launcher and not TestFlight. The profile pins the hosted
-`https://app.nessie.works` URL into the binary so a phone never needs a local
-server selector. A true Expo debug client is for developer work and requires
+development launcher and not TestFlight. The app variant supplies the hosted
+address. Nessie opens `https://app.nessie.works`. For Nessie Family, set
+`NESSIE_APP_VARIANT=family` during both project generation and bundling so it
+opens `https://family.nessie.works/app`. A true Expo debug client is for developer work and requires
 Metro, so it is not a substitute for this request.
 
 ## Prerequisites
@@ -185,7 +186,9 @@ cannot complete session bootstrap.
 
 - `https://api.nessie.works` is the API and returns JSON for
   `/api/auth/providers`.
-- `https://app.nessie.works` is the hosted admin web app. Do **not**
+- `https://nessie.works/login` is the shared browser entry; teams open at
+  `https://<organisation>.nessie.works/<team>/`. Installed native shells retain
+  `https://app.nessie.works`. Do **not**
   use it as `VITE_API_BASE_URL`; `/api/auth/providers` will return the admin
   HTML shell and the desktop login page will sit at "Loading providers...".
 
@@ -245,14 +248,19 @@ the app was built against the admin web origin instead of the API origin.
 
 ## Status And Caveats
 
-The current `com.km.nessie` TestFlight upload is `0.1.1 (3)`. App Store Connect
-accepted the upload on 2026-08-14; the exported archive was independently
+The previous KiloMayo-team `com.km.nessie` TestFlight upload was iOS
+`0.1.1 (3)`, accepted on 2026-08-14. Its exported archive was independently
 verified as an Apple Distribution build for team `59S95D279D` with the
 production APNs entitlement, beta reporting enabled, and export compliance
-declared. The previously installed `0.1.1 (2)` development build registered
-active sandbox APNs tokens, and the in-house APNs test action was accepted by
-Apple for the configured production credential. Actual delivery to a
-TestFlight-installed production token remains the final device check.
+declared. The old development build registered sandbox APNs tokens, and APNs
+accepted an in-house test push using the old team's production credential.
+The UnlikeOtherAI TestFlight app uses `com.unlikeotherai.nessie` on team
+`23B7GTLBN7`; it is a separate install. Its Apple signing profiles and new
+APNs credential were configured on 23 October 2026. The macOS `0.1.3 (2)`
+and iOS `0.1.3 (24)` builds are testing in the internal TestFlight group.
+Production push delivery to a
+TestFlight-installed device still needs verification. See the
+[Apple publishing guide](../publishing-apple-testflight.md).
 
 The Android app loads its authenticated workspace successfully, but it has no
 active FCM registration until the matching Firebase `google-services.json` and

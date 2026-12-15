@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Ikbar it-tim tiegħek b’impjegati tal-AI",
+    "homeDescription": "Nessie tagħti lit-tim tiegħek impjegati tal-AI li jaħdmu fl-istess chat man-nies tiegħek. Isibu negozju ġdid, jibnu softwer fuq il-kompjuters tiegħek stess, imexxu l-marketing tiegħek permezz ta’ browsers tagħhom u jwieġbu lill-klijenti mid-dokumenti tiegħek. Alternattiva Ewropea għal Slack; il-klijenti enterprise jistgħu jmexxuha wkoll fuq l-infrastruttura tagħhom, bl-appoġġ tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Prinċipali",
+    "team": {
+      "label": "It-tim tiegħek",
+      "items": {
+        "employees": {
+          "label": "Impjegati tal-AI",
+          "summary": "Ara kif jagħmlu r-riċerka, iwieġbu u jirrapportaw lura."
+        },
+        "teamwork": {
+          "label": "Ħidma bi tim",
+          "summary": "Tim ta’ aġenti li jaħdem bħal tim."
+        },
+        "people": {
+          "label": "In-nies tiegħek",
+          "summary": "Aktar ħin għall-klijenti, għall-konċentrazzjoni u għax-xogħol kreattiv."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Tim akbar. Kontroll sħiħ."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Soluzzjonijiet",
+      "areas": {
+        "sales": {
+          "label": "Bejgħ",
+          "summary": "Aħna nsibu x-xogħol. In-nies tal-bejgħ tiegħek jagħlqu l-ftehim."
+        },
+        "development": {
+          "label": "Żvilupp",
+          "summary": "Tickets miktubin u mibnija fuq il-kompjuters tiegħek stess."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Aġenti bil-browsers jaħdmu fl-accounts tiegħek stess."
+        },
+        "communication": {
+          "label": "Komunikazzjoni",
+          "summary": "Iċ-chat tat-tim fejn jaħdmu wkoll l-aġenti tiegħek."
+        },
+        "support": {
+          "label": "Appoġġ",
+          "summary": "Tweġibiet mid-dokumenti tiegħek stess, fuq kull kanal."
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "Ordnijiet ġodda",
+          "summary": "Nosservaw kull tender u xerrej fis-suq tiegħek; in-nies tal-bejgħ tiegħek jirċievu laqgħat ippjanati."
+        },
+        "sales": {
+          "label": "Dipartiment tal-bejgħ"
+        },
+        "crm": {
+          "label": "CRM u kanali tal-klijenti"
+        },
+        "development": {
+          "label": "Żvilupp tas-softwer"
+        },
+        "projectManagement": {
+          "label": "Ġestjoni tal-proġetti"
+        },
+        "localAi": {
+          "label": "Il-mudelli tal-IA tiegħek"
+        },
+        "marketing": {
+          "label": "Midja soċjali u kampanji"
+        },
+        "browsers": {
+          "label": "Aġenti bil-browsers"
+        },
+        "communication": {
+          "label": "Chat tat-tim"
+        },
+        "agents": {
+          "label": "Aġenti tal-IA"
+        },
+        "support": {
+          "label": "Appoġġ tal-klijenti"
+        },
+        "sharedDocuments": {
+          "label": "Dokumenti kondiviżi"
+        },
+        "employees": {
+          "label": "Impjegati diġitali"
+        },
+        "industries": {
+          "label": "Setturi",
+          "summary": "Kmamar tal-ħarba, ristoranti, arkitetti, bennejja, birreriji u oħrajn."
+        },
+        "teamFinance": {
+          "label": "Finanzi tat-tim"
+        }
+      }
+    },
+    "pricing": "Prezzijiet",
+    "docs": "Dokumentazzjoni",
+    "why": "Għaliex Nessie",
+    "download": "Niżżel"
+  },
+  "header": {
+    "search": "Fittex",
+    "menu": "Menu",
+    "signIn": "Idħol",
+    "account": "Il-kont tiegħek"
+  },
+  "language": {
+    "button": "Lingwa: {{language}}",
+    "search": "Fittex lingwi",
+    "list": "Lingwi",
+    "noMatch": "Ebda lingwa ma taqbel ma’ dik it-tfittxija."
+  },
+  "cookie": {
+    "label": "Kunsens għall-cookies",
+    "text": "Nużaw cookies essenzjali biex inħaddmu dan is-sit. Bil-permess tiegħek nużaw ukoll cookies tal-analitika biex nitgħallmu liema paġni jgħinu lin-nies.",
+    "policy": "Politika tal-cookies",
+    "essential": "<strong>Essenzjali</strong> Meħtieġa għall-idħol u s-sigurtà. Dejjem attiva.",
+    "analytics": "<strong>Analitika</strong> Tgħinna nifhmu liema paġni huma ta’ użu.",
+    "save": "Issejvja l-għażliet",
+    "preferences": "Preferenzi",
+    "reject": "Iċħad dawk mhux essenzjali",
+    "accept": "Aċċetta kollox"
+  },
+  "footer": {
+    "product": {
+      "title": "Prodott",
+      "employees": "Impjegati tal-AI",
+      "teamwork": "Ħidma bi tim",
+      "people": "In-nies tiegħek",
+      "control": "Kontroll",
+      "pricing": "Prezzijiet",
+      "download": "Niżżel"
+    },
+    "solutions": {
+      "title": "Soluzzjonijiet",
+      "sales": "Dipartiment tal-bejgħ",
+      "crm": "CRM u kanali tal-klijenti",
+      "development": "Żvilupp tas-softwer",
+      "projectManagement": "Ġestjoni tal-proġetti",
+      "localAi": "Il-mudelli tal-IA tiegħek",
+      "marketing": "Midja soċjali u kampanji",
+      "browsers": "Aġenti bil-browsers",
+      "communication": "Chat tat-tim",
+      "agents": "Aġenti tal-IA",
+      "support": "Appoġġ tal-klijenti",
+      "sharedDocuments": "Dokumenti kondiviżi",
+      "employees": "Impjegati diġitali",
+      "industries": "Setturi",
+      "teamFinance": "Finanzi tat-tim"
+    },
+    "documentation": {
+      "title": "Dokumentazzjoni"
+    },
+    "why": {
+      "title": "Għaliex Nessie",
+      "eu": "Magħmul fl-UE u fejn tinsab id-dejta",
+      "contact": "Kuntatt"
+    },
+    "privacy": "Privatezza",
+    "terms": "Termini",
+    "cookiePreferences": "Preferenzi tal-cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "Setup tal-aġent tas-sit",
+      "title": "Kaxxa tal-għodod tal-aġent tas-sit",
+      "summary": "Kif jiġi installat impjegat diġitali: l-oriġini, l-iskript, x’jista’ jagħmel u min iħallas għall-użu tal-AI tiegħu."
+    },
+    "eu": {
+      "navLabel": "Magħmul fl-UE u fejn tinsab id-dejta",
+      "title": "Magħmul fl-UE, u fejn tinsab id-dejta tiegħek",
+      "summary": "Fejn tinbena Nessie, fejn tinsab id-dejta tiegħek, u x’jikkontrolla skjerament enterprise."
+    },
+    "contact": {
+      "navLabel": "Kuntatt",
+      "title": "Ikkuntattjana",
+      "summary": "Staqsina kull ma tixtieq dwar Nessie, mill-ewwel ħarsa sa t-tħaddim għall-kumpanija kollha tiegħek."
+    },
+    "terms": {
+      "navLabel": "Termini",
+      "title": "Termini u kundizzjonijiet",
+      "summary": "It-termini li taqbel magħhom meta tuża Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatezza",
+      "title": "Politika tal-privatezza",
+      "summary": "Liema dejta personali tipproċessa Nessie, għala, u x’tista’ titlobna nagħmlu magħha."
+    }
+  },
+  "legal": {
+    "translationNotice": "Din il-paġna hija traduzzjoni, ipprovduta biex tkun tista’ taqraha fil-lingwa tiegħek. Jekk tvarja mill-verżjoni bl-Ingliż, tapplika l-verżjoni bl-Ingliż."
+  },
+  "notFound": {
+    "title": "Dik il-paġna mhix hawn.",
+    "lede": "L-indirizz setgħa nbidel, jew forsi qatt ma kien eżistenti. Dawn huma l-paġni li jeżistu.",
+    "home": "Il-paġna ewlenija"
+  }
+}

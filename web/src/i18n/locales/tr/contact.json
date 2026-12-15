@@ -1,0 +1,25 @@
+{
+  "formLabel": "İletişim formu",
+  "writeTo": "<mail>{{email}}</mail> adresine yazın, bir iş günü içinde yanıtlayalım.",
+  "next": {
+    "title": "Sonra ne olur",
+    "text": "Nessie ekibinden bir kişi her mesajı okur ve e-postayla yanıtlar. Haberler isterseniz, önce adresi doğrulamanız için tek bir e-posta alırsınız; doğrulamadan sonra başka bir şey gelmez.",
+    "direct": "Ayrıca doğrudan <mail>{{email}}</mail> adresine de yazabilirsiniz."
+  },
+  "form": {
+    "title": "Bize ulaşın",
+    "description": "Nasıl yardımcı olabileceğimizi anlatın. E-postayla yanıt vereceğiz.",
+    "required": "zorunlu alanı belirtir",
+    "email": "E-posta adresi",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "message": "Mesaj",
+    "marketing": "Bana e-postayla haber ve teklif gönderin. İstediğim zaman abonelikten çıkabilirim.",
+    "send": "Mesajı gönder",
+    "success": "Teşekkürler! Mesajınız gönderildi.",
+    "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+    "failed": "Mesajınız gönderilemedi. Lütfen birazdan tekrar deneyin.",
+    "requiredField": "Bu alan zorunludur.",
+    "tooLong": "Bu çok uzun."
+  }
+}

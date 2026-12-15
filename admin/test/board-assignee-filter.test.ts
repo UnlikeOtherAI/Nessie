@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   ALL_ASSIGNEES,
   assigneeFilterOptions,
+  boardCardReadState,
   matchesAssigneeFilter,
   parseAssigneeFilter,
   remoteAssigneeValue,
@@ -11,6 +12,19 @@ import type { BoardTaskRecord } from '../src/facades/boards/hooks'
 
 const ME = '11111111-1111-4111-8111-111111111111'
 const COLLEAGUE = '22222222-2222-4222-8222-222222222222'
+
+test('saved cards keep known assignment filters but never claim unknown external/unassigned results', () => {
+  const state = { hasSaved: true, hasLive: false, isLoading: true, isError: false }
+  for (const filter of ['all', 'me', `user:${ME}`] as const) {
+    assert.equal(boardCardReadState({ ...state, filter }), 'ready')
+    assert.equal(boardCardReadState({ ...state, filter, isLoading: false, isError: true }), 'ready')
+  }
+  for (const filter of ['unassigned', 'remote:linear:person'] as const) {
+    assert.equal(boardCardReadState({ ...state, filter }), 'loading')
+    assert.equal(boardCardReadState({ ...state, filter, isLoading: false, isError: true }), 'unavailable')
+    assert.equal(boardCardReadState({ ...state, filter, hasLive: true, isLoading: false }), 'ready')
+  }
+})
 
 const task = (over: Partial<BoardTaskRecord> = {}): BoardTaskRecord =>
   ({
@@ -58,6 +72,13 @@ test('"me" keeps only the viewer\'s own cards', () => {
 
 test('"me" matches nothing while the session is still unknown', () => {
   assert.equal(matchesAssigneeFilter(task({ assigneeUserId: ME }), 'me', null), false)
+})
+
+test('a projected private worker stays under its owner and is never unassigned', () => {
+  const delegated = task({ assigneeUserId: COLLEAGUE, assigneeAgentId: null, assigneeDelegated: true })
+  assert.equal(matchesAssigneeFilter(delegated, `user:${COLLEAGUE}`, ME), true)
+  assert.equal(matchesAssigneeFilter(delegated, 'me', COLLEAGUE), true)
+  assert.equal(matchesAssigneeFilter(delegated, 'unassigned', ME), false)
 })
 
 test('a provider person nobody is mapped to is not "unassigned"', () => {

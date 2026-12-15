@@ -1,12 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { KnowledgeAuthorType, KnowledgeProvider } from './types.js'
+import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
+import { recordKnowledgeChange } from './change-journal.js'
+import { ProjectDocumentsUnavailableError } from './errors.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
 const PROJECT_DOCS_SPACE_NAME = 'Project Documents'
 
 export type EnsureSpaceResult = {
   spaceId: string
-  // True only when this call actually inserted the space row — false when an
+  // True only when this call actually inserted the space row â€” false when an
   // existing space was found. Callers use this to gate one-time side effects
   // (e.g. the kb.space.created audit event) so a repeat "ensure" call (the
   // idempotent case) never re-emits them.
@@ -67,20 +69,25 @@ export const resolveAgentDocumentProjectId = async (
 
 // Ensures the caller's personal "My Docs" knowledge space exists, returning
 // its id. Guarded by a Postgres advisory xact lock keyed on (userId,
-// 'my_docs') — mirrors the ensure*-pattern in personal-assistant.ts — so two
+// 'my_docs') â€” mirrors the ensure*-pattern in personal-assistant.ts â€” so two
 // concurrent calls (e.g. a double-click) can never race into two personal
 // spaces for the same user.
 //
 // The existence check and the insert both run against the same locked `tx`,
 // not the KnowledgeProvider's `createSpace` (which always writes through the
-// provider's own PrismaClient, not the caller's transaction client) — calling
+// provider's own PrismaClient, not the caller's transaction client) â€” calling
 // through the provider here would let a second racer's check run against a
 // connection that hasn't seen the first racer's still-uncommitted insert,
 // which defeats the lock. The insert below intentionally mirrors the shape
 // `provider.createSpace` would have produced for these inputs (no members).
+//
+// My Docs is per team, like every other document (docs/standards/team-model.md):
+// the lookup only finds the one in `teamId`, and `projectId` â€” the caller's
+// session project â€” must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; userId: string },
+  input: { organizationId: string; projectId: string; teamId: string; userId: string;
+    consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<EnsureSpaceResult> =>
   prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -97,16 +104,33 @@ export const ensureMyDocsSpace = async (
         visibility: 'private',
         deletedAt: null,
         metadata: { path: ['personal'], equals: true },
+        ...knowledgeSpaceInTeamWhere(input.teamId),
       },
       select: { id: true },
     })
     if (existing) return { spaceId: existing.id, created: false }
 
+    // The session project is the person's oldest membership, which can be in
+    // another team; file the new space under a project of this one instead.
+    const teamProjects = await tx.project.findMany({
+      where: {
+        deletedAt: null,
+        organizationId: input.organizationId,
+        ...teamContentProjectWhere(input.teamId),
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    })
+    const projectId = teamProjects.find((project) => project.id === input.projectId)?.id
+      ?? teamProjects[0]?.id
+    if (!projectId) throw new Error('My Documents require a project in the selected team')
+
+    await input.consumeAuthority?.(tx)
     const space = await tx.knowledgeSpace.create({
       data: {
         name: MY_DOCS_SPACE_NAME,
         organizationId: input.organizationId,
-        projectId: input.projectId,
+        projectId,
         userId: input.userId,
         visibility: 'private',
         metadata: { personal: true },
@@ -114,51 +138,79 @@ export const ensureMyDocsSpace = async (
       },
       select: { id: true },
     })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+      actor: { type: 'user', id: input.userId },
+    })
     return { spaceId: space.id, created: true }
   })
 
-// Ensures the project's shared "Project Documents" knowledge space exists —
+// Ensures the project's shared "Project Documents" knowledge space exists â€”
 // the space every ticket-bound document/folder is filed under. Same
 // same-transaction advisory-lock reasoning as ensureMyDocsSpace, keyed on
 // (projectId, 'project_docs') so two tickets provisioned concurrently in the
 // same project never create two "Project Documents" spaces.
-export const ensureProjectDocumentsSpace = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; projectId: string; actorId: string },
-): Promise<EnsureSpaceResult> =>
-  prisma.$transaction(async (tx) => {
-    await tx.$executeRaw(Prisma.sql`
-      SELECT pg_advisory_xact_lock(
-        hashtext(${input.projectId}),
-        hashtext('project_docs')
-      )
-    `)
+type ProjectDocumentsSpaceInput = {
+  organizationId: string; projectId: string; actorId: string
+  consumeAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
+  /** The name a new space is given; an existing space keeps its own. */
+  name?: string
+}
 
-    const existing = await tx.knowledgeSpace.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        projectId: input.projectId,
-        visibility: 'project',
-        deletedAt: null,
-        metadata: { path: ['projectDocuments'], equals: true },
-      },
-      select: { id: true },
-    })
-    if (existing) return { spaceId: existing.id, created: false }
+export const ensureProjectDocumentsSpaceInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: ProjectDocumentsSpaceInput,
+): Promise<EnsureSpaceResult> => {
+  // Match archive's project-before-folder lock order. A first-time reader
+  // must finish provisioning before an archive freezes the namespace.
+  const [project] = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM projects WHERE id = ${input.projectId}::uuid
+      AND organization_id = ${input.organizationId}::uuid AND deleted_at IS NULL FOR SHARE
+  `
+  if (!project) throw new ProjectDocumentsUnavailableError()
+  await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(
+      hashtext(${input.projectId}),
+      hashtext('project_docs')
+    )
+  `)
 
-    const space = await tx.knowledgeSpace.create({
-      data: {
-        name: PROJECT_DOCS_SPACE_NAME,
-        organizationId: input.organizationId,
-        projectId: input.projectId,
-        visibility: 'project',
-        metadata: { projectDocuments: true },
-        createdBy: input.actorId,
-      },
-      select: { id: true },
-    })
-    return { spaceId: space.id, created: true }
+  const existing = await tx.knowledgeSpace.findFirst({
+    where: {
+      organizationId: input.organizationId,
+      projectId: input.projectId,
+      visibility: 'project',
+      deletedAt: null,
+      metadata: { path: ['projectDocuments'], equals: true },
+    },
+    select: { id: true },
   })
+  if (existing) return { spaceId: existing.id, created: false }
+
+  await input.consumeAuthority?.(tx)
+  const space = await tx.knowledgeSpace.create({
+    data: {
+      name: input.name ?? PROJECT_DOCS_SPACE_NAME,
+      organizationId: input.organizationId,
+      projectId: input.projectId,
+      visibility: 'project',
+      metadata: { projectDocuments: true },
+      createdBy: input.actorId,
+    },
+    select: { id: true },
+  })
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+    actor: { type: 'user', id: input.actorId },
+  })
+  return { spaceId: space.id, created: true }
+}
+
+export const ensureProjectDocumentsSpace = (
+  prisma: PrismaClient,
+  input: ProjectDocumentsSpaceInput,
+): Promise<EnsureSpaceResult> =>
+  prisma.$transaction((tx) => ensureProjectDocumentsSpaceInTransaction(tx, input))
 
 /**
  * Ensures a non-system agent's private documents home exists. The personal
@@ -184,8 +236,8 @@ export const ensureAgentDocsSpace = async (
 
     const [agent, project] = await Promise.all([
       tx.agent.findFirst({
-        where: { id: input.agentId, organizationId: input.organizationId },
-        select: { systemManaged: true },
+        where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
+        select: { systemManaged: true, teamId: true },
       }),
       tx.project.findFirst({
         where: { id: input.projectId, organizationId: input.organizationId },
@@ -209,85 +261,23 @@ export const ensureAgentDocsSpace = async (
 
     const space = await tx.knowledgeSpace.create({
       data: {
-        name: `${input.agentName} — Documents`,
+        name: `${input.agentName} â€” Documents`,
         organizationId: input.organizationId,
         projectId: input.projectId,
         // ownerAgentId derives the human audience. privateToAgentId is a
         // separate machine-only restriction and would prevent an entitled
         // human, subtask child, or explicitly granted agent from using this home.
         ownerAgentId: input.agentId,
+        teamId: agent.teamId,
         visibility: 'private',
         metadata: { agentDocs: true },
         createdBy: input.agentId,
       },
       select: { id: true },
     })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+      actor: { type: 'agent', id: input.agentId },
+    })
     return { spaceId: space.id, created: true }
   })
-
-export type TaskFolderTask = {
-  id: string
-  title: string | null
-}
-
-// Ensures a ticket has a document folder inside `spaceId` (the project's
-// "Project Documents" space) and returns its page id — every ticket-bound
-// document/file is created as a child of this folder. Idempotent: a folder is
-// identified by (kind: 'folder', metadata.taskId).
-//
-// `kind: 'folder'` is the whole answer to "is this a folder". The old
-// convention — a `document` page carrying `metadata.folder: true`, or merely a
-// document that has children — is retired: a writer that still set it would
-// produce a folder every reader of the kind renders as a document, which is
-// the split-brain the kind exists to prevent. The backfill migration converted
-// every flagged row, so this lookup needs no legacy arm; there are no flagged
-// `document` rows left to find.
-//
-// `metadata.taskId` stays, and it is what makes the lookup exact: the `taskId`
-// *column* is set on every document filed inside the folder too, so a lookup
-// on the column alone would match the folder's own contents. The column stays
-// on the folder as well, because the ticket's document list is keyed by it.
-//
-// No advisory lock here (unlike the two space-ensure functions above) — a
-// duplicate folder is a cosmetic annoyance, not a data-integrity problem, and
-// the spec for this helper does not call for one.
-export const ensureTaskFolder = async (
-  prisma: PrismaClient,
-  provider: KnowledgeProvider,
-  input: {
-    organizationId: string
-    projectId: string
-    spaceId: string
-    task: TaskFolderTask
-    actorId: string
-    authorType: KnowledgeAuthorType
-  },
-): Promise<string> => {
-  const existing = await prisma.knowledgePage.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      spaceId: input.spaceId,
-      kind: 'folder',
-      deletedAt: null,
-      metadata: { path: ['taskId'], equals: input.task.id },
-    },
-    select: { id: true },
-  })
-  if (existing) return existing.id
-
-  const created = await provider.createPage({
-    organizationId: input.organizationId,
-    projectId: input.projectId,
-    spaceId: input.spaceId,
-    // No body, no attachment: `createPage` refuses content on a folder rather
-    // than swallowing it, and this helper has never had any to pass.
-    kind: 'folder',
-    title: input.task.title?.trim() || `Task ${input.task.id}`,
-    metadata: { taskId: input.task.id },
-    taskId: input.task.id,
-    authorId: input.actorId,
-    authorType: input.authorType,
-    createdBy: input.actorId,
-  })
-  return created.id
-}

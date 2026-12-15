@@ -43,9 +43,14 @@ const createOrganization = async (prisma: PrismaClient): Promise<string> => {
   return organization.id
 }
 
+// Each tenant's agent is in a team of its own; the grants beside a tool are its team's.
+const teamOf = new Map<string, string>()
+
 const createAgent = async (prisma: PrismaClient, organizationId: string): Promise<string> => {
+  const teamId = randomUUID()
+  teamOf.set(organizationId, teamId)
   const agent = await prisma.agent.create({
-    data: { name: `grant-tenancy-agent-${randomUUID().slice(0, 8)}`, organizationId },
+    data: { name: `grant-tenancy-agent-${randomUUID().slice(0, 8)}`, organizationId, teamId },
     select: { id: true },
   })
   return agent.id
@@ -117,6 +122,7 @@ dbTest('grants on a global tool are scoped to the calling tenant', async () => {
       context.prisma,
       context.ownOrganizationId,
       context.ownAgentId,
+      teamOf.get(context.ownOrganizationId)!,
       [registryRow(context.globalToolId)],
     )
 
@@ -138,6 +144,7 @@ dbTest('the other tenant sees its own grant on the same global tool', async () =
       context.prisma,
       context.foreignOrganizationId,
       context.foreignAgentId,
+      teamOf.get(context.foreignOrganizationId)!,
       [registryRow(context.globalToolId)],
     )
 
@@ -167,6 +174,7 @@ dbTest('a role grant is returned only for a tool the tenant owns', async () => {
       context.prisma,
       context.ownOrganizationId,
       context.ownAgentId,
+      teamOf.get(context.ownOrganizationId)!,
       [registryRow(context.ownToolId), registryRow(context.globalToolId)],
     )
     const byTool = new Map(attached.map((entry) => [entry.id, entry.grants]))

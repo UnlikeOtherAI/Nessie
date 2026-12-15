@@ -6,13 +6,13 @@ import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS } from '@nessie/schemas'
 import {
   executorLogicalToolDefinitions,
   executorLogicalToolId,
-} from '../src/index.js'
+} from '../src/executor-logical-tools.js'
 
-test('logical executor tools expose exactly the implemented operation set', () => {
+test('logical executor tools expose the operations supported by Nessie', () => {
   const tools = executorLogicalToolDefinitions()
   const offeredOperations = tools.map((tool) => tool.key)
 
-  assert.deepEqual(offeredOperations, IMPLEMENTED_EXECUTOR_OPERATION_KEYS)
+  assert.deepEqual(offeredOperations, IMPLEMENTED_EXECUTOR_OPERATION_KEYS.filter((key) => key !== 'imessage.send'))
   assert.equal(new Set(offeredOperations).size, offeredOperations.length)
   assert.equal(executorLogicalToolId('file.read'), 'executor.file.read')
   assert.equal(executorLogicalToolId('command.run'), 'executor.command.run')
@@ -26,6 +26,8 @@ test('logical executor tools expose exactly the implemented operation set', () =
     ['Open connected browser', 'Observe connected browser', 'Act in connected browser'],
   )
   const unavailableOperations = [
+    // Runtime support alone does not grant the server's owner-only iMessage authority.
+    'imessage.send',
     'coding.attach',
     'coding.prompt',
     'coding.interrupt',

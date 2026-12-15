@@ -1,7 +1,8 @@
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   claimExecutorConnection,
-  pollAuthorizedExecutorCommand,
+  checkExecutorSessionAuthority,
+  pollAuthorizedExecutorControl,
   recordAuthorizedExecutorCommandAttachment,
   recordAuthorizedExecutorCommandReceipt,
   recordExecutorDaemonChallenge,
@@ -9,8 +10,10 @@ import {
   reportExecutorHeartbeat,
   submitExecutorDescriptor,
   submitExecutorEnrollment,
+  verifyExecutorTeamEntries,
 } from '@nessie/executor-manage'
-import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH } from '@nessie/schemas'
+import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH, ExecutorSessionAuthorityCheckSchema,
+  ExecutorSessionAuthorityCheckedSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -27,15 +30,20 @@ import {
   ExecutorDaemonCommandReceiptBodySchema,
   ExecutorDaemonHeartbeatBodySchema,
   ExecutorDaemonHeartbeatSchema,
+  ExecutorDaemonTeamsBodySchema,
+  ExecutorDaemonTeamsSchema,
   PendingExecutorEnrollmentSchema,
   SubmitExecutorEnrollmentBodySchema,
 } from '../contracts/executors.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { resolveExecutorTeamNames } from '../services/executor-team-names.js'
 import { issueExecutorDaemonChallenge, verifyExecutorDaemonChallenge } from '../services/executor-daemon-auth.js'
-import { sendExecutorError } from './executor-route-errors.js'
+import { sendExecutorError, sendTeamNamesUnavailable } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
-import { enqueueAttachmentThumbnail } from './uploads.js'
+import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
+import { registerExecutorDaemonSocketRoute } from './executor-daemon-socket-route.js'
+import { registerT3SessionBrokerIntake } from './t3-session-broker.js'
 
 // The signed description, ids, epoch and signature beside the base64: well
 // under this, which leaves no room for a second image.
@@ -44,13 +52,27 @@ const ATTACHMENT_ENVELOPE_BYTES = 16 * 1024
 /** Public daemon handoff routes, isolated from browser-side executor management. */
 export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma } = deps
+  registerExecutorDaemonSocketRoute(app, deps)
+  app.post('/api/executor-daemon/session-authority', { config: { public: true } }, async (request, reply) => {
+    const input = parseInput(ExecutorSessionAuthorityCheckSchema, request.body, reply)
+    if (!input) return reply
+    try {
+      const checked = await checkExecutorSessionAuthority(prisma, deps.encryptionKeyRing, input, deps.humanAuthority)
+      return createApiResponse(ExecutorSessionAuthorityCheckedSchema.parse(checked))
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
+  })
+  registerT3SessionBrokerIntake(app, deps)
   app.post(
     '/api/executor-daemon/challenge',
     { config: { public: true } },
     async (request, reply) => {
       // Rate limiting is the global hook's: `/api/executor-daemon/challenge`
-      // is paired with `executorDaemonIp` in `POST_ROUTE_BUCKETS`, like the
-      // other six daemon routes, so all seven pair in one table.
+      // is paired with `executorDaemonIp` in `POST_ROUTE_BUCKETS`, and the
+      // signed routes after it with `executorDaemonSessionIp`, so every daemon
+      // route pairs in one table.
       const body = parseInput(ExecutorDaemonChallengeBodySchema, request.body, reply)
       if (!body) return reply
       const challenge = issueExecutorDaemonChallenge(body.executorId, deps.authSecret)
@@ -92,11 +114,38 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       if (!body) return reply
       try {
         // The connection, and the coding sessions the daemon must close.
-        const heartbeat = await reportExecutorHeartbeat(prisma, body)
+        const heartbeat = await reportExecutorHeartbeat(prisma, body, new Date(), deps.encryptionKeyRing)
         await notifyExecutorStatus(deps, request.log, body.executorId)
         return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply
+        throw error
+      }
+    },
+  )
+
+  // Team names for the computer's own app, no person and nothing stored
+  // (docs/executor-protocol/team-names.md). Each entry is proved by its own
+  // executor's key; the ones that do not verify are left out of the answer.
+  app.post(
+    '/api/executor-daemon/teams',
+    { config: { public: true } },
+    async (request, reply) => {
+      const body = parseInput(ExecutorDaemonTeamsBodySchema, request.body, reply)
+      if (!body) return reply
+      try {
+        const executors = await verifyExecutorTeamEntries(prisma, body)
+        const names = await resolveExecutorTeamNames(prisma, executors)
+        return createApiResponse(ExecutorDaemonTeamsSchema.parse({
+          teams: executors.flatMap((executor) => {
+            const named = names.get(executor.id)
+            return named ? [{
+              executorId: executor.id, organizationName: named.organization.name, teamName: named.team?.name ?? null,
+            }] : []
+          }),
+        }))
+      } catch (error) {
+        if (sendTeamNamesUnavailable(reply, error)) return reply
         throw error
       }
     },
@@ -127,8 +176,9 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandPollBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        const command = await pollAuthorizedExecutorCommand(prisma, deps.encryptionKeyRing, body)
-        return createApiResponse(ExecutorDaemonCommandPollSchema.parse({ command }))
+        const control = await pollAuthorizedExecutorControl(prisma, deps.encryptionKeyRing, body, new Date(),
+          { humanAuthority: deps.humanAuthority })
+        return createApiResponse(ExecutorDaemonCommandPollSchema.parse(control))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply
         throw error
@@ -143,7 +193,8 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandReceiptBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body)
+        await recordAuthorizedExecutorCommandReceipt(prisma, deps.encryptionKeyRing, body, new Date(),
+          { humanAuthority: deps.humanAuthority })
         // The images the accepted result does not name were never delivered
         // (docs/executor-protocol/command-attachments.md). A failure here
         // fails the receipt, and the daemon's retry of the same receipt is

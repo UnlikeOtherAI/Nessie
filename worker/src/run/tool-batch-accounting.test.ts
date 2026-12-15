@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { ProviderToolCall } from '@nessie/runtime'
+import { ToolCatalog, type ProviderToolCall } from '@nessie/runtime'
 
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { executeToolBatch, type ExecutedToolResult } from './tool-batch.js'
@@ -76,6 +76,16 @@ test('correctable failures reach the model and never trip the breaker', async ()
     assert.equal(outcome.result?.success, false, 'the model still sees the failure')
   }
   assert.deepEqual(breaker.snapshot(), {})
+})
+
+test('the lifecycle receives the same structural correction classification as the breaker', async () => {
+  const outcomes: unknown[] = []
+  await executeToolBatch({
+    callbacks: { ...noopCallbacks, onToolCallEnd: async (...args) => { outcomes.push(args[10]) } },
+    circuitBreaker: new ToolCircuitBreaker(), executeTool: async () => correctable,
+    signatureCounts: new Map(), toolCalls: [mcpCall('kelpie', 'navigate')],
+  })
+  assert.deepEqual(outcomes, [{ correctable: true }])
 })
 
 test('a correctable failure neither counts nor clears the real failures around it', async () => {
@@ -172,4 +182,34 @@ test('a prefixed listing gets the observation loop rule, not the cumulative one'
   // The cumulative rule would refuse the third; an observation is refused on
   // the fourth in a row.
   assert.deepEqual(refused, [false, false, false, true])
+})
+
+
+test('three malformed catalogue loads still allow guide discovery and a corrected load', async () => {
+  const catalog = new ToolCatalog([{
+    capabilityId: 'email-calendar', capabilityLabel: 'Email', capabilityBrief: 'Read authorized mail.',
+    descriptor: { toolName: 'email_read', description: 'Read authorized mail.', inputSchema: { type: 'object' } },
+    summary: 'Read mail',
+  }])
+  const breaker = new ToolCircuitBreaker()
+  for (const capabilityId of ['email-calendar', 'projects', 'knowledge']) {
+    const args = { action: 'load', capabilityId }
+    const result = catalog.execute(args)
+    const outcome = await runOne(breaker, {
+      arguments: args, toolCallId: capabilityId, toolName: 'tool_catalog',
+    }, { inputSummary: JSON.stringify(args), ...result })
+    assert.equal(outcome.dispatched, true)
+    assert.equal(outcome.result?.success, false)
+  }
+  for (const args of [
+    { action: 'open', capabilityId: 'email-calendar' },
+    { action: 'load', operationIds: ['email_read'] },
+  ]) {
+    const outcome = await runOne(breaker, {
+      arguments: args, toolCallId: args.action, toolName: 'tool_catalog',
+    }, { inputSummary: JSON.stringify(args), ...catalog.execute(args) })
+    assert.equal(outcome.dispatched, true)
+    assert.equal(outcome.result?.success, true)
+  }
+  assert.deepEqual(catalog.snapshot().activeIds, ['email_read'])
 })

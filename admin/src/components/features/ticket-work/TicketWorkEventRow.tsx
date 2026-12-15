@@ -1,10 +1,9 @@
-import { faBellSlash, faBolt, faCircleStop } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import {
-  TicketWorkThreadEventSchema,
+  TicketWorkThreadEventSchema, readChatComponents,
   type TicketWorkThreadEvent,
 } from '@nessie/schemas'
+import { Icon, type IconName } from '../../primitives/icons'
 
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import { ticketWorkClock } from './ticket-work-presentation'
@@ -20,18 +19,22 @@ import { ticketWorkClock } from './ticket-work-presentation'
 
 /** The event a feed row carries, or null for every other message. */
 export const ticketWorkEventOf = (message: ThreadMessageRecord): TicketWorkThreadEvent | null => {
-  if (message.role !== 'system') return null
+  if (message.role !== 'system' || message.restricted || message.deletedAt) return null
+  if (message.chatSurface !== undefined) {
+    const components = readChatComponents(message.chatSurface, message.id, message.threadId)
+    if (!components?.includes('TicketWorkEvent')) return null
+  }
   const parsed = TicketWorkThreadEventSchema.safeParse(message.metadata?.ticketWorkEvent)
   return parsed.success ? parsed.data : null
 }
 
 // A document review's wake (`document_woken`) reads as a wake.
-const EVENT_ICON = {
-  woken: faBolt,
-  stopped: faCircleStop,
-  document_woken: faBolt,
-  reminder_cancelled: faBellSlash,
-} as const
+const EVENT_ICON: Record<TicketWorkThreadEvent['kind'], IconName> = {
+  woken: 'zap',
+  stopped: 'circleStop',
+  document_woken: 'zap',
+  reminder_cancelled: 'bellOff',
+}
 const EVENT_ICON_TONE = {
   woken: 'text-[color:var(--info-text)]',
   stopped: 'text-[color:var(--danger-text)]',
@@ -57,14 +60,15 @@ export const TicketWorkEventRow = ({
   return (
     <div
       className="flex items-start gap-2 px-5 py-1 text-xs text-[color:var(--tx3)]"
+      data-message-id={message.id}
       data-testid="ticket-work-event-row"
       data-work-event={event.kind}
       role="status"
     >
-      <FontAwesomeIcon
-        aria-hidden
+      <Icon
         className={`mt-0.5 h-3 w-3 shrink-0 ${EVENT_ICON_TONE[event.kind]}`}
-        icon={EVENT_ICON[event.kind]}
+        name={EVENT_ICON[event.kind]}
+        size="xs"
       />
       <span className="min-w-0 flex-1 break-words">
         <span className="font-semibold text-[color:var(--tx2)]">{eventLabel}:</span>{' '}

@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
+import { channelInTeamWhere } from '@nessie/db'
+import {
+  isDelegatedSystemDmChannelType, parseChannelId, parseOrganizationId, parseTeamId, parseUserId, type WsScope,
+} from '@nessie/schemas'
 
 export type { RealtimeReplayEvent } from '@nessie/runtime'
 
@@ -17,6 +20,32 @@ type BuildChannelRealtimeScopes = (input: {
   visibility?: string
 }) => WsScope[]
 
+/** One scope descriptor for channel publishers and their subscribers. */
+export const buildChannelRealtimeScopes: BuildChannelRealtimeScopes = (input) =>
+  input.visibility !== 'public' || input.systemChannelType === 'client_channel'
+    || isDelegatedSystemDmChannelType(input.systemChannelType)
+    ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
+    : [
+      { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) },
+      { kind: 'channel', channelId: parseChannelId(input.channelId) },
+    ]
+
+/**
+ * The team half of authorising a subscription, before its organisation is
+ * checked. Team content with no channel to gate it (tickets, boards) is
+ * published on the `team` scope: a connection subscribing to an organisation
+ * gets its own session's team scope with it, and a `team` scope naming any
+ * other team is dropped.
+ */
+export const withSessionTeamScope = (scopes: WsScope[], teamId: string): WsScope[] =>
+  scopes.flatMap((scope): WsScope[] => {
+    if (scope.kind === 'organization') {
+      return [scope, { kind: 'team', organizationId: scope.organizationId, teamId: parseTeamId(teamId) }]
+    }
+    if (scope.kind === 'team') return scope.teamId === teamId ? [scope] : []
+    return [scope]
+  })
+
 export const buildUserChannelRealtimeScopes = (
   channels: ChannelRealtimeScopeInput[],
   buildChannelRealtimeScopes: BuildChannelRealtimeScopes,
@@ -25,6 +54,7 @@ export const buildUserChannelRealtimeScopes = (
   const scopes: WsScope[] = []
 
   for (const channel of channels) {
+    if (channel.systemChannelType === 'client_channel') continue
     for (const scope of buildChannelRealtimeScopes({
       channelId: channel.channelId,
       organizationId: channel.organizationId,
@@ -53,6 +83,8 @@ export const resolveUserChannelRealtimeScopes = async (
   input: {
     buildChannelRealtimeScopes: BuildChannelRealtimeScopes
     organizationId: string
+    /** The session's selected team: another team's rooms are not subscribed. */
+    teamId: string
     userId: string
   },
 ): Promise<WsScope[]> => {
@@ -61,6 +93,7 @@ export const resolveUserChannelRealtimeScopes = async (
       userId: input.userId,
       channel: {
         organizationId: input.organizationId,
+        ...channelInTeamWhere(input.teamId),
       },
     },
     orderBy: { channelId: 'asc' },
@@ -84,7 +117,9 @@ export const resolveUserChannelRealtimeScopes = async (
     where: {
       userId: input.userId,
       rootMessage: {
-        thread: { channel: { organizationId: input.organizationId, visibility: 'public' } },
+        thread: {
+          channel: { organizationId: input.organizationId, visibility: 'public', ...channelInTeamWhere(input.teamId) },
+        },
       },
     },
     select: {

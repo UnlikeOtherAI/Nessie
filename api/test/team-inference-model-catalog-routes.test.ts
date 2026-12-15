@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ModelConfigSchema } from '@nessie/config'
+
 import Fastify from 'fastify'
 
-import { registerTeamRoutes } from '../src/routes/teams.js'
+import { registerTeamModelCatalogRoutes } from '../src/routes/team-model-catalog.js'
 
 const catalogueResponse = () => new Response(JSON.stringify({
   data: [
@@ -38,6 +40,8 @@ const makePrisma = () => {
   let transactionOptions: unknown
   const client = {
     agent: { groupBy: async () => [] },
+    // No hosting-region rule here: every region allowed.
+    scopedSetting: { findMany: async () => [] },
     inferenceModel: {
       findMany: async () => [
         {
@@ -103,13 +107,15 @@ const withTeamCatalogueRoute = async (
 
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
-  registerTeamRoutes(app, {
-    config: { model: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' } },
+  registerTeamModelCatalogRoutes(app, {
+    config: { model: ModelConfigSchema.parse({
+      provider: 'openai', apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai',
+    }) },
     ledgerIdentity: null,
     prisma: prisma as never,
     requireActorContext: () => actorContext as never,
+
     requireOrgAdmin: () => true,
-    requireOwner: () => true,
   } as never)
 
   try {
@@ -126,7 +132,7 @@ test('team catalogue filters the live rows after removing organisation-disabled 
   await withTeamCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/teams/team-1/inference/model-catalog?provider=openai&model=mini',
+      url: '/api/v1/inference/teams/team-1/model-catalog?provider=openai&model=mini',
     })
 
     assert.equal(response.statusCode, 200)
@@ -149,7 +155,7 @@ test('team bulk writes every organisation-allowed live pair in one bounded trans
   await withTeamCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/teams/team-1/inference/model-catalog/bulk',
+      url: '/api/v1/inference/teams/team-1/model-catalog/bulk',
       payload: { enabled: false },
     })
 
@@ -164,7 +170,7 @@ test('a team cannot see or re-enable a pair its organisation disabled', async ()
   await withTeamCatalogueRoute(async (app) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/teams/team-1/inference/model-catalog',
+      url: '/api/v1/inference/teams/team-1/model-catalog',
       payload: { enabled: true, model: 'claude-haiku', provider: 'anthropic' },
     })
 
@@ -177,7 +183,7 @@ test('a team id outside the active organisation is not disclosed', async () => {
   await withTeamCatalogueRoute(async (app) => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/teams/team-other/inference/model-catalog',
+      url: '/api/v1/inference/teams/team-other/model-catalog',
     })
 
     assert.equal(response.statusCode, 404)

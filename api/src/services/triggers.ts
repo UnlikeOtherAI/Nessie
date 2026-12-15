@@ -20,7 +20,7 @@ export {
   TriggerResumeError,
   updateAgentTrigger,
 } from './trigger-crud.js'
-export { listAgentTriggerActivity } from './trigger-activity.js'
+export { listAgentTriggerActivity, listDoneAgentTriggerRows } from './trigger-activity.js'
 export { dispatchAgentTrigger, type DispatchTriggerResult } from './trigger-dispatch.js'
 export {
   reauthorizeAgentTrigger,

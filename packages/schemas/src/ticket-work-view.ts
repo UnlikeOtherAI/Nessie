@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
-import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from './ids.js'
-import { TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { TICKET_WORK_ACTIVITY_EVENT_TYPES } from './task-events.js'
 import { TicketTriggerSkipReasonSchema } from './ticket-triggers.js'
+import { DelegatedTicketCardSchema, DelegatedTicketOwnerSchema, DelegatedTicketWorkSchema } from './delegated-ticket.js'
 import {
   StandingPolicyBindRefusalReasonSchema,
   TICKET_WORK_LIVE_STATUSES,
@@ -27,6 +28,7 @@ const uuid = z.string().uuid()
 
 /** One work record as the ticket dialog's chip shows it. */
 export const TicketWorkChipRecordSchema = z.object({
+  goalEnabled: z.boolean().optional(),
   id: uuid,
   /** Null once the trigger was deleted: the record and its story outlive it. */
   triggerId: uuid.nullable(),
@@ -40,7 +42,7 @@ export const TicketWorkChipRecordSchema = z.object({
   lastWakeAt: TimestampSchema.nullable(),
   lastWakeReason: TicketWorkWakeReasonSchema.nullable(),
   wakeCount: z.number().int().nonnegative(),
-  /** The trigger's `limits.wakesPerTicket`; null once the trigger is gone. */
+  /** Always null: the retired `wakesPerTicket` no longer limits work, so no wake count has a ceiling. */
   wakeLimit: z.number().int().positive().nullable(),
   /**
    * The work thread, only for a viewer who may open it. Anyone else sees the
@@ -87,6 +89,8 @@ export type TicketWorkChipRecord = z.infer<typeof TicketWorkChipRecordSchema>
 export const TicketWorkSkipNoticeSchema = z.object({
   triggerId: uuid,
   agentName: z.string(),
+  /** The current board rule accepts an editor assigning this ticket to this agent. */
+  assignmentAgentId: AgentIdSchema.optional(),
   reason: TicketTriggerSkipReasonSchema,
   /** The move refused was a re-entry: the work exists, parked, and did not resume. */
   reentry: z.boolean(),
@@ -104,11 +108,13 @@ export const TicketWorkHistoryEntrySchema = z.object({
   eventType: z.enum(TICKET_WORK_ACTIVITY_EVENT_TYPES),
   agentName: z.string(),
   status: TicketWorkStatusSchema,
+  delegatedOwner: DelegatedTicketOwnerSchema.optional(),
   reason: TicketWorkStateReasonSchema.nullable(),
   /** Why it was where it left, when the row says (T5): `machine_offline`, its machine back or gone too long. */
   previousReason: TicketWorkStateReasonSchema.nullable().optional(),
   /** Who caused it, by name: a person, an agent; null when the platform acted on its own. */
   byName: z.string().nullable(),
+  byDelegatedOwner: DelegatedTicketOwnerSchema.optional(),
   at: TimestampSchema,
 })
 export type TicketWorkHistoryEntry = z.infer<typeof TicketWorkHistoryEntrySchema>
@@ -117,16 +123,31 @@ export type TicketWorkHistoryEntry = z.infer<typeof TicketWorkHistoryEntrySchema
 export const TICKET_WORK_REMINDER_READ_ONLY_SENTENCE =
   'Only people who can edit this board can cancel the agent\'s reminder. Comment on the ticket instead.'
 
-/** `GET /api/tasks/:taskId/work`. */
+const InactiveTicketRuleStatusSchema = z.enum(['error', 'needs_reauthorization'])
+
+const InactiveAssignmentRuleSchema = z.object({
+  id: uuid,
+  name: z.string(),
+  removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
+})
+export type InactiveAssignmentRule = z.infer<typeof InactiveAssignmentRuleSchema>
+
+/** `GET /api/v1/tasks/:taskId/work`. */
 export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
+  startableAssignmentTriggers: z.array(z.object({ id: uuid, name: z.string() })).optional(),
+  inactiveAssignmentTriggers: z.array(InactiveAssignmentRuleSchema).optional(),
+  noAssignmentTrigger: z.boolean().optional(),
+  /** Private workers have only public owner attribution and a finite work status. */
+  delegated: z.array(DelegatedTicketWorkSchema).optional(),
   lastSkip: TicketWorkSkipNoticeSchema.nullable(),
   /** The ticket's `work_*` activity, newest first and bounded. */
   history: z.array(TicketWorkHistoryEntrySchema),
   /**
    * Whether the viewer can edit the ticket's board: who may cancel a pending
-   * reminder (`DELETE /api/tasks/:taskId/work/reminders/:reminderId` asks the
+   * reminder (`DELETE /api/v1/tasks/:taskId/work/reminders/:reminderId` asks the
    * same rule).
    */
   viewerCanEditBoard: z.boolean(),
@@ -166,15 +187,24 @@ export const TicketWorkPickupColumnSchema = z.object({
   triggerId: uuid,
   agentId: AgentIdSchema,
   agentName: z.string(),
+  inactive: z.boolean().optional(),
+  removed: z.boolean().optional(),
+  status: InactiveTicketRuleStatusSchema.optional(),
+  triggerName: z.string().optional(),
 })
 export type TicketWorkPickupColumn = z.infer<typeof TicketWorkPickupColumnSchema>
 
-/** `GET /api/projects/:projectId/boards/:boardId/ticket-work`. */
+/** `GET /api/v1/tasks/projects/:projectId/boards/:boardId/ticket-work`. */
 export const BoardTicketWorkRecordSchema = z.object({
   /** Every column an enabled, active ticket trigger starts work from. */
   pickups: z.array(TicketWorkPickupColumnSchema),
   /** The board's cards whose newest work is live, or stopped at a limit. */
   cards: z.array(TicketWorkCardRecordSchema),
+  delegatedCards: z.array(DelegatedTicketCardSchema).optional(),
+  inactiveAssignments: z.array(z.object({
+    taskId: uuid,
+    rules: z.array(InactiveAssignmentRuleSchema),
+  })).optional(),
   /**
    * Whether the viewer may create a trigger — the Triggers routes' own gate,
    * decided on the server — so the column menu offers "Start work with an
@@ -215,7 +245,7 @@ export const ticketWorkThreadMessageOutcome = (input: {
 }
 
 /**
- * `GET /api/threads/:threadId/ticket-work`: whether a thread is a ticket's
+ * `GET /api/v1/tasks/threads/:threadId/ticket-work`: whether a thread is a ticket's
  * work thread, and whether the viewer may write in it. Null data means an
  * ordinary thread.
  */

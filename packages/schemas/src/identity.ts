@@ -7,9 +7,14 @@ import {
   TeamIdSchema,
   ThreadIdSchema,
   UserIdSchema,
-} from './ids.js'
+} from '@nessie/executor-protocol/ids'
 import { OrganizationThemeSchema } from './organization-theme.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { ThemeChoiceSchema } from './custom-theme.js'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
+import { ConfigurableTeamSectionSchema, TeamNavigationPreferencesSchema } from './navigation-preferences.js'
+import { TeamInterfaceFieldSchema } from './team-interface.js'
+import { SupervisorConcernKindSchema } from './supervision-outcomes.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
   'oidc',
@@ -77,7 +82,15 @@ export const UiLanguageSchema = z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it'
 export type UiLanguage = z.infer<typeof UiLanguageSchema>
 
 export const UserPreferencesSchema = z.object({
+  // Product-only choices, personal to each selected team and shared across devices.
+  navigationSections: TeamNavigationPreferencesSchema.optional(),
   language: UiLanguageSchema.optional(),
+  /** Languages this operator can personally use with clients. */
+  clientsSpokenLanguages: z.array(ClientLanguageTagSchema).max(16).optional(),
+  /** Language into which client messages should be translated for this operator. */
+  clientsTranslationLanguage: ClientLanguageTagSchema.optional(),
+  /** The operator's default; a conversation-level choice may override it. */
+  clientsTranslationMode: ClientsTranslationModeSchema.optional(),
   starred: z.array(z.object({
     type: z.enum(['channel', 'project', 'user']),
     id: z.string(),
@@ -107,29 +120,22 @@ export const UserPreferencesSchema = z.object({
   // parses the per-key preferences PATCH, where a default would re-enable the
   // switch on every unrelated save.
   pushClientsAttention: z.boolean().optional(),
+  // A coding session on the person's own computer is waiting for their
+  // answer, finished a turn, failed or ended (`executor_session`). Absent
+  // means on, for the same reason as the switch above.
+  pushCodingSessions: z.boolean().optional(),
+  // Which kinds of "a supervisor should know" an admin is alerted for
+  // (`supervisor_concern`). Absent means the default set; safety is always
+  // added on read (`supervisorAlertKindsOf`), so it cannot be switched off.
+  supervisorAlertKinds: z.array(SupervisorConcernKindSchema).max(8).optional(),
   // `null` clears quiet hours via the partial-merge PATCH; absent leaves them unchanged.
   pushQuietHours: PushQuietHoursSchema.nullish(),
   // `organization` means "my organisation's colours, wherever I am" — a fixed
   // id, not an organisation id, because the preference is account-level and
   // follows the person into every organisation they belong to. It resolves to
   // the built-in default (Nessie) in one that has no palette.
-  // docs/plans/2026-09-05-organisation-custom-theme.md §5.1
-  theme: z.enum([
-    'organization',
-    'nessie',
-    'nebula',
-    'midnight',
-    'daylight',
-    'blckwhte',
-    'forest',
-    'ocean',
-    'sunset',
-    'rose',
-    'graphite',
-    'sandstone',
-    'contrast',
-    'system',
-  ]).optional(),
+  // docs/done/2026-09-05-organisation-custom-theme.md §5.1
+  theme: ThemeChoiceSchema.optional(),
   fontScale: z.enum(['small', 'medium', 'large']).optional(),
   // Where an agent's conversations and a documents hierarchy are listed.
   // `classic` keeps them in the page: a conversations column beside an agent
@@ -137,30 +143,38 @@ export const UserPreferencesSchema = z.object({
   // menu on the left instead: conversations under the agent's row, and the
   // Finder's Tree. Absent reads as `classic`. Account-level like `theme`, so
   // it follows the person into every organisation they belong to.
-  // docs/plans/2026-09-29-navigation-style-preference.md
+  // docs/done/2026-09-29-navigation-style-preference.md
   navigationStyle: z.enum(['classic', 'tree']).optional(),
+  // Which agent setup a person last used: `simple` asks a few questions and
+  // picks the rest, `advanced` shows every option. Absent reads as `simple`.
+  // Account-level, like `navigationStyle`: it is how a person likes to work,
+  // not a fact about an agent. docs/plans/2026-10-05-agent-setup-modes.md
+  agentSetupMode: z.enum(['simple', 'advanced']).optional(),
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
 // Avatar precedence (resolved by the client): the UnlikeOtherAI-hosted picture
-// (relayed at GET /api/users/:id/avatar, 404 for an unlinked user) comes first
+// (relayed at GET /api/v1/identity/users/:id/avatar, 404 for an unlinked user) comes first
 // — UOA owns the profile — then `avatarAttachmentId` (a locally uploaded
 // avatar, only reachable in deployments with no UOA), then `avatarUrl` (the
 // provider/Google picture), then initials.
 export const MeUserSchema = z.object({
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   avatarUrl: z.string().url().optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   pronouns: z.string().optional(),
   roleIds: z.array(NonEmptyStringSchema),
   superAdmin: z.boolean().default(false),
+  // Platform safeguarding reviewer: with `superAdmin`, opens Super users › Safeguarding.
+  safeguardingReviewer: z.boolean().default(false),
   preferences: UserPreferencesSchema.optional(),
 })
 export type MeUser = z.infer<typeof MeUserSchema>
 
-export const UpdatePreferencesSchema = UserPreferencesSchema
+// Team navigation has its own selected-team admission and atomic nested write.
+export const UpdatePreferencesSchema = UserPreferencesSchema.omit({ navigationSections: true })
 
 // Set or clear the signed-in user's local avatar. `null` clears it, reverting
 // to the provider picture / initials. Refused for a UOA session, whose profile
@@ -201,9 +215,17 @@ export const SessionSummarySchema = z.object({
 export type SessionSummary = z.infer<typeof SessionSummarySchema>
 
 export const MeContextSchema = z.object({
+  allowedSections: z.array(ConfigurableTeamSectionSchema).optional(),
   organizationId: OrganizationIdSchema,
   projectId: ProjectIdSchema,
   teamId: TeamIdSchema,
+  // The session's team's interface, so the admin picks its shell before first
+  // paint in every sign-in mode (a UOA session lists no local memberships).
+  teamInterface: TeamInterfaceFieldSchema,
+  // Whether the signed-in person is a supervised member of the session's team
+  // (docs/standards/member-supervision.md). Absent from an older answer, which
+  // reads as not supervised.
+  supervised: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
 })
@@ -213,6 +235,8 @@ export const MeAuthSchema = z.object({
   providerId: NonEmptyStringSchema,
   providerType: AuthProviderResponseTypeSchema,
   autoRedirectToSso: z.boolean(),
+  /** A local profile selector, never proof of authorization. */
+  uoaSubject: z.string().min(1).max(256).optional(),
 })
 export type MeAuth = z.infer<typeof MeAuthSchema>
 
@@ -226,12 +250,19 @@ export const MeMembershipSchema = z.object({
     teams: z.array(z.object({
       teamId: TeamIdSchema,
       teamName: z.string().optional(),
+      // Everyone in the organisation is in this team. It is entered through
+      // `switch-context` even from a UOA session (docs/standards/team-model.md).
+      organizationWide: z.boolean().optional(),
+      // `work` or `family`; absent (an older server or snapshot) reads as work.
+      interface: TeamInterfaceFieldSchema,
     })),
   })),
 })
 export type MeMembership = z.infer<typeof MeMembershipSchema>
 
 export const UoaTeamDirectoryEntrySchema = z.object({
+  // Optional chooser subtitle from UOA. Access checks use live admission.
+  role: z.enum(['owner', 'admin']).optional(),
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
   // The local team id is only present when this person belongs to the Nessie
@@ -254,6 +285,9 @@ export const UoaTeamDirectoryEntrySchema = z.object({
   // missing slug must degrade to the app-wide link rather than hide the row.
   teamSlug: z.string().min(1).optional(),
   orgSlug: z.string().min(1).optional(),
+  // The interface of the local team that mirrors this UOA team; `work` when
+  // there is none yet or an older server omits it.
+  interface: TeamInterfaceFieldSchema,
   active: z.boolean(),
 })
 export type UoaTeamDirectoryEntry = z.infer<typeof UoaTeamDirectoryEntrySchema>
@@ -263,6 +297,7 @@ export const UoaPendingTeamInviteSchema = z.object({
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
   teamName: z.string().min(1),
+  interface: TeamInterfaceFieldSchema.optional(),
   // The inviting ORGANISATION's name, when UOA supplies it. An invitation can
   // come from an organisation the recipient does not belong to yet, and two
   // organisations on one domain routinely both own a team called "General" —
@@ -289,11 +324,18 @@ export const MeResponseSchema = z.object({
   // Instance-level feature gates the admin needs in order to decide whether a
   // surface exists at all. A flag-off feature must leave no doorway behind —
   // a tab whose every request 404s is worse than no tab.
-  features: z.object({ automaticMembership: z.boolean() }).optional(),
+  features: z.object({
+    automaticMembership: z.boolean(),
+    // Tables (`NESSIE_TEAM_DATA`). Optional so an admin reads an API built before it as "off".
+    tables: z.boolean().optional(),
+  }).optional(),
   uoaTeams: z.array(UoaTeamDirectoryEntrySchema).optional(),
   // Present (including as []) only when this process has a verified UOA
   // directory response. A cold-cache local fallback has no invite knowledge.
   uoaPendingInvites: z.array(UoaPendingTeamInviteSchema).optional(),
+  // The country this read came from, by its address (ISO 3166-1 alpha-2), or null when the address names none.
+  // Only `GET /api/auth/me` sets it, afresh on each read; it prefills choices and is never stored.
+  detectedCountry: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
 })
 export type MeResponse = z.infer<typeof MeResponseSchema>
 

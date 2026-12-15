@@ -60,6 +60,22 @@ test('a stringified array parameter is restored, and so are stringified members'
   )
 })
 
+test('a serialized rows arrangement reaches dashboard_widget_move as rows', () => {
+  const rows = [{ widgetIds: ['widget-1', 'widget-2'] }, { widgetIds: ['widget-3'], height: 10 }]
+
+  assert.deepEqual(
+    coerceJsonEncodedToolArguments('dashboard_widget_move', { dashboardId: 'dash-1', rows: JSON.stringify(rows) }),
+    { dashboardId: 'dash-1', rows },
+  )
+  assert.deepEqual(
+    coerceJsonEncodedToolArguments('dashboard_widget_move', {
+      dashboardId: 'dash-1',
+      rows: rows.map((row) => JSON.stringify(row)),
+    }),
+    { dashboardId: 'dash-1', rows },
+  )
+})
+
 test('a declared string is never parsed, even when it looks like JSON', () => {
   // dashboard_source_import carries real JSON *as a string* — that is its whole
   // purpose. Coercing it would destroy the payload it exists to carry.

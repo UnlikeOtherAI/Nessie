@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
@@ -8,6 +9,7 @@ import type { AppConfig } from '../../lib/server-context.js'
 import type { RealtimeHub } from '../types.js'
 import type { RateLimiter } from '../../services/rate-limit.js'
 import {
+  ConnectionFieldsError,
   McpCatalogError,
   MCP_CATALOG_ERROR_CODES,
   McpCredentialError,
@@ -39,6 +41,7 @@ import {
 
 export type McpRouteHelpers = {
   prisma: PrismaClient
+  humanAuthority?: HumanAuthorityAdmission
   /** Optional for isolated MCP route tests; production publishes policy edits. */
   realtimeHub?: RealtimeHub
   /** Test seam: DNS resolution override for OAuth URL safety checks. */
@@ -56,7 +59,7 @@ export type McpRouteHelpers = {
     request: FastifyRequest,
     reply: FastifyReply,
   ) => AuthorizedActionContext | null
-  requireOwner: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
+  requireOrgAdmin: (actorContext: AuthorizedActionContext, reply: FastifyReply) => boolean
   /**
    * Override the OAuth secret store for tests. Production should always wire
    * a KMS-backed implementation (`SecretStore.put` must persist plaintext
@@ -90,11 +93,12 @@ export type McpRouteHelpers = {
  */
 export type McpSubRegistrarContext = {
   prisma: PrismaClient
+  humanAuthority?: HumanAuthorityAdmission
   realtimeHub?: RealtimeHub
   config: AppConfig
   rateLimiter: RateLimiter
   requireActorContext: McpRouteHelpers['requireActorContext']
-  requireOwner: McpRouteHelpers['requireOwner']
+  requireOrgAdmin: McpRouteHelpers['requireOrgAdmin']
   oauthSecretStore: SecretStore
   secretResolver: SecretResolver
   mcpSecretStore: SecretStore
@@ -115,6 +119,11 @@ export const JsonRecordSchema = z.record(z.string(), z.unknown())
  * re-throw to surface as a 500 via the Fastify error handler).
  */
 export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
+  // Which connection details are wrong and why, never the values themselves.
+  if (error instanceof ConnectionFieldsError) {
+    sendApiError(reply, 400, 'CONNECTION_FIELDS_INVALID', error.message, undefined, { connectionFields: error.issues })
+    return true
+  }
   if (error instanceof AgentToolPolicyError) {
     const status =
       error.code === AGENT_TOOL_POLICY_ERROR_CODES.AGENT_NOT_FOUND
@@ -154,10 +163,15 @@ export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
           ? 403
           : error.code === MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE
               || error.code === MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION
+              || error.code === MCP_INSTANCE_ERROR_CODES.BUILTIN_APP
           ? 409
+          : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED
+          ? 424
+          : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_ACCESS_DENIED
+          ? 424
           : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_FAILED
-            ? 502
-            : 400
+          ? 502
+          : 400
     sendApiError(reply, status, error.code, error.message)
     return true
   }

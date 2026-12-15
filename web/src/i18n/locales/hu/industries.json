@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Iparág · {{label}}",
+    "cta": "Meghívó kérése",
+    "intro": "A helyzet",
+    "day": "Egy nap munkája",
+    "tabs": "Munkafolyamatok",
+    "next": {
+      "kicker": "Magától",
+      "title": "Ezt teszi tovább, kérés nélkül.",
+      "text": "Minden kártya egy olyan dolgot mutat be, amit az ügynökök a szakmában magától csinálnak. A szavak a szakmáé; a mechanizmus ugyanaz, amit minden Nessie-csapat megkap."
+    },
+    "together": {
+      "kicker": "Továbbra is kommunikációs platform",
+      "text": "A Nessie elsősorban csevegőplatform: csatornák, szálak, közvetlen üzenetek és hívások. Az embereid és az ügynökeid ugyanabban a csatornában terveznek, közösen döntenek a stratégiáról, és látják egymás munkáját. Senki sincs kimaradva."
+    },
+    "suite": {
+      "title": "Mire támaszkodik ez",
+      "text": "A Nessie azon részei, amelyekre ez az oldal támaszkodik, mindegyik a saját oldalán van bemutatva."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Egy sörfőzde értékesítési problémája nem a sör, hanem a sok, rutinszerű munka. Több ezer kocsma van, mindegyiknek kell egy első üzenet, egy követő levél, egy minta és egy hívás, a kóstolókon pedig azok, akiknek sört kellene tölteniük, olyan e-maileket írnak, amelyekre senki nem felel.",
+        "A Nessie ügynökei végigkutatják az ország minden kézműves sörös kocsmáját, megállapítják, melyik illik hozzátok, és úgy kezdenek beszélgetést, ahogy az eladóid választanák: először SMS, majd ajánlattal együtt e-mail, amikor a kocsma válaszol. Minden követés időben megtörténik. Mielőtt bármilyen ajánlat kimenne, az ügynök ellenőrzi a készletet, így soha nem ígér olyan hordót, ami már nincs."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Kocsmák keresése",
+          "title": "Az ország minden kocsmája listán, hétfőre.",
+          "summary": "Az ügynök könyvtárakat, térképeket és a kocsmák saját weboldalát és közösségi oldalait olvassa, és összeállítja a listát azzal, amit az egyes helyeken már most csapolnak.",
+          "stages": [
+            "Megadod a régiót",
+            "Kikutatja a kocsmákat",
+            "Pontozza az illeszkedést",
+            "Bekerül a CRM-be",
+            "A lista kész"
+          ]
+        },
+        "outreach": {
+          "label": "Megkeresés",
+          "title": "Először SMS, aztán az ajánlat, aztán a követés. Soha nincs kihagyva.",
+          "summary": "Az eladód egyszer jóváhagyja a stratégiát. Az ügynök elküldi az első SMS-t, és ha a kocsmáros válaszol, hogy „rendben, küldd”, az ajánlatot tartalmazó e-mail követi.",
+          "stages": [
+            "Stratégia jóváhagyva",
+            "Elküldi az SMS-t",
+            "A kocsmáros válaszol",
+            "Elküldi az ajánlatot",
+            "Követés beütemezve"
+          ]
+        },
+        "stock": {
+          "label": "Készlet",
+          "title": "Csak azt ajánlja, ami a hűtőben van.",
+          "summary": "Minden ajánlat előtt az ügynök megnézi a készletet. A múlt héten elfogyott IPA nincs a listán; a tegnap érkezett új pale ale viszont rajta van.",
+          "stages": [
+            "Ajánlatot kérnek",
+            "Megnézi a készletet",
+            "Összeállítja az ajánlatot",
+            "A szabályaidon belül",
+            "Elküldve, pontosan"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Listát épít, amíg te sört főzöl",
+          "text": "Minden héten figyelő fut a megadott régióban. Az új kocsmák és az új tulajdonosok a csapolt söreikkel együtt megjelennek a listán.",
+          "demo": {
+            "source": "Kocsmák · Yorkshire",
+            "query": "kézműves sörös kocsmák",
+            "found": [
+              "The Grey Horse, Leeds · 8 kézműves csap",
+              "Brewdog-alternatíva: Northern Monk Refectory",
+              "The Fox, Harrogate · új tulajdonos"
+            ],
+            "chip": "142 kocsma a listán · 19 új a héten"
+          }
+        },
+        {
+          "title": "A megbeszélt módon SMS-sel nyit",
+          "text": "Az első üzenet rövid, és SMS-ben megy ki. Az eladód a #sales csatornában jóváhagyja a köteget; ha válasz érkezik, a beszélgetés e-mailbe kerül, ahol az ajánlat van.",
+          "demo": {
+            "channel": "sales",
+            "members": "2 ember · 1 ügynök",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "A 3. köteg jó, küldd az SMS-eket.",
+            "reply": "40 SMS elküldve. 11 igennel felelt; az ajánlataik e-mailben mennek, a követések pedig beütemezve.",
+            "chip": "11 meleg érdeklődő átadva Priyának"
+          }
+        },
+        {
+          "title": "A készletet ellenőrzi, mielőtt ígér",
+          "text": "A kocsma ajánlata egyezik a hűtőraktárban lévő készlettel. Ha egy sör fogy, az ügynök olyannal helyettesíti, amiből van.",
+          "demo": {
+            "system": "Készlet · Hűtőraktár",
+            "ask": "Az IPA-ból 4 hordó maradt — inkább a pale ale-t ajánljam?",
+            "chip": "Pale ale-lel ajánlva · az IPA visszatartva",
+            "items": [
+              "Pale ale (hordós)",
+              "IPA (kegges)",
+              "Stout (hordós)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Az eladóid döntenek a stratégiáról; az ügynökök végzik a munkát",
+        "text": "A stratégiát — először SMS, kit hívjunk, mit ajánljunk — az eladóid és az ügynökök a #sales csatornában egyeztetik, és minden köteget csak egy ember hagy jóvá, mielőtt kimegy. Amikor egy kocsma igent mond, az ügynök a teljes előzménnyel együtt átadja az eladónak. A csapatod ideje a meleg érdeklődőkre és a kóstolókra megy, nem az első üzenetekre.",
+        "points": [
+          "Az eladó minden megkeresési köteget és minden ajánlatot jóváhagy.",
+          "A meleg választ egy ember kapja meg a teljes szállal.",
+          "A készletet élőben olvassa; az ügynök soha nem ígér olyat, ami nincs."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "A kis helyszín a foglalásokból él. Az érdeklődő űrlap éjjel telik meg, a foglalási naptárban olyan rések vannak, amelyeket senki sincs ideje betölteni, a hírlevél pedig akkor megy ki, amikor valakinek végre eszébe jut. A turisták japánul, spanyolul és németül írnak, a válasz pedig későn érkezik, vagy rossz nyelven.",
+        "A Nessie-val a helyszín ügynökei minden űrlapot és e-mailt elolvasnak, a szobákról szóló tudásod alapján válaszolnak, vezetik a naptárat, és a hírlevelet minden embernek abban a nyelvben küldik, amelyen írt. Ha egy szoba beázik, és a szombatot át kell tenni, az ügynök megkeresi az összes foglalót, és még azelőtt szól nekik, hogy elindulnának otthonról."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Foglalások",
+          "title": "Minden érdeklődésből foglalás vagy egyértelmű válasz lesz.",
+          "summary": "Egy japán család éjfélkor szombatra érdeklődik. Mire felkelsz, már le vannak foglalva, és megvannak az útbaigazítások.",
+          "stages": [
+            "Űrlap éjfélkor",
+            "Japánul olvassa",
+            "Ellenőrzi a naptárat",
+            "A szabályaidon belül",
+            "Foglalva és visszaigazolva"
+          ]
+        },
+        "incident": {
+          "label": "Váratlan eset",
+          "title": "Ha a szombatot át kell tenni, mindenki még otthon hall róla.",
+          "summary": "Egy üzeneted: „A Fáraó-szoba ezen a hétvégén zárva van.” Az ügynök megtalálja az összes foglalást, megírja az átfoglalási ajánlatot, és elküldi, amint jóváhagyod.",
+          "stages": [
+            "Te jelented",
+            "Megkeresi a foglalásokat",
+            "Megírja az ajánlatokat",
+            "Te jóváhagyod",
+            "Mindenki értesítve"
+          ]
+        },
+        "newsletter": {
+          "label": "Hírlevél",
+          "title": "Egy hírlevél, egyszer megírva, tizenkét nyelven olvasva.",
+          "summary": "Te megírod a hírt az új szobáról. Minden feliratkozó abban a nyelvben kapja meg, amelyen feliratkozott, az ügynök pedig utánajár azoknak, akik megnyitották.",
+          "stages": [
+            "Megírod a hírt",
+            "Olvasónként fordít",
+            "Te jóváhagyod",
+            "Elküldi a listának",
+            "Követi a megnyitókat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Válaszol az űrlapra, mielőtt felkelnél",
+          "text": "Minden kapcsolatfelvételi űrlapot elolvas, a szobákról szóló saját jegyzeteid alapján válaszol, és lefoglalja, ha a látogató időpontot kér.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Szo 13:00",
+              "Szo 14:30",
+              "Szo 16:00",
+              "Szo 17:30"
+            ],
+            "chip": "Lefoglalva szo 16:00-ra · japánul visszaigazolva"
+          }
+        },
+        {
+          "title": "Értesíti a foglaló látogatókat a változásról",
+          "text": "Egy váratlan eset, zárás vagy később nyitás: az ügynök megkeresi az érintetteket, és mindegyiküknek egy üzenetet küld a saját nyelvén.",
+          "demo": {
+            "channel": "E-mail · 14 foglalás erre a szombatra",
+            "message": "A Fáraó-szoba szombaton zárva van. Íme két új időpont, vagy teljes visszatérítés.",
+            "languages": [
+              "japán",
+              "spanyol",
+              "német"
+            ],
+            "chip": "14 elküldve · 9 átfoglalva · 2 visszatérítve"
+          }
+        },
+        {
+          "title": "Gondoskodik a hírlevélről",
+          "text": "A lista a weboldaladon lévő feliratkozási űrlapból nő. Az ügynök elkészíti a havi e-mailt; te jóváhagyod, kimegy, az ügynök pedig jelenti, ki nyitotta meg.",
+          "demo": {
+            "when": "Első hétfő · 09:00",
+            "chores": [
+              "A havi hírlevél megírása",
+              "Fordítás 12 nyelvre",
+              "Az előző havi megnyitók jelentése"
+            ],
+            "chip": "Vázlat kész, várja a jóváhagyásodat"
+          }
+        }
+      ],
+      "together": {
+        "title": "Még mindig a te helyszíned, a te hangod",
+        "text": "Az ügynökök ugyanazokban a csatornákban dolgoznak, mint a munkatársaid. Egy húsz fős csoport kérdését a #bookings csatornába viszik, és az ügyeletes munkatárs válaszol rá; a többit az ügynök intézi. A látogatókhoz semmi nem megy ki, amit nem hagytál jóvá, és ha egyszer kijavítasz egy választ, az nem tér vissza.",
+        "points": [
+          "Minden üzenetet jóváhagysz, amely egy foglalás módosításáról szól.",
+          "A munkatársak és az ügynökök egy csatornában tervezik a hétvégét.",
+          "Aki embert kér, embert kap: az ügynök átadja a beszélgetést."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "A vendégek minden órában ugyanazokat a kérdéseket teszik fel: be lehet-e jelentkezni korábban, van-e parkolás, milyen messze van az állomás, el lehet-e küldeni a számlát. A recepciós azokra válaszol, amelyekre tud, a többi reggelig vár.",
+        "A Nessie ügynökei mindent ismernek, amit a szállásról tudsz, és a vendég saját nyelvén, azon a csatornán válaszolnak, amelyet a vendég használt. Foglalási érdeklődést fogadnak, érkezési tájékoztatót küldenek, a szokatlan dolgokat pedig abban a csatornában jelzik a csapatodnak, ahol te is már dolgozol."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Érdeklődések",
+          "title": "Egy hajnali 2 órai érdeklődésből 2:05-re már foglalás lesz.",
+          "summary": "A vendég németül ír, az ügynök ellenőrzi a szabad szobákat és a díjaidat, és németül válaszol a foglalási linkkel.",
+          "stages": [
+            "A vendég ír",
+            "Ellenőrzi a szabad szobákat",
+            "Árat ajánl",
+            "A szabályaidon belül",
+            "Lefoglalva"
+          ]
+        },
+        "arrival": {
+          "label": "Érkezések",
+          "title": "Minden vendég mindent megkap, mielőtt megérkezik.",
+          "summary": "Három nappal az érkezés előtt minden vendég megkapja az útbaigazítást, a bejárati kódot és a helyi tippeket a saját nyelvén, az ügynök pedig megválaszolja a visszajelzéseket.",
+          "stages": [
+            "Három nappal előtte",
+            "Üdvözlő üzenetet fogalmaz",
+            "Vendégenként fordít",
+            "WhatsAppon küldi",
+            "Megválaszolja a válaszokat"
+          ]
+        },
+        "phone": {
+          "label": "Telefon",
+          "title": "A telefont akkor is felveszik, ha senki sincs a pultnál.",
+          "summary": "Az ügynök felveszi a hívást, a jegyzeteid alapján megválaszolja, amit tud, és ami nem zárható le, összefoglalóban átadja a reggeli műszaknak.",
+          "stages": [
+            "Csörög a telefon",
+            "Az ügynök felveszi",
+            "Ellenőrzi a jegyzeteidet",
+            "Összefoglaló a #reception csatornába",
+            "Reggel folytatják"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "A vendéget a saját nyelvén válaszolja meg",
+          "text": "A vendég németül ír; az ügynök németül válaszol, a szobákról és a házirendről szóló saját leírásod alapján.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Pénteki kijelentkezések ellenőrzése…",
+            "checked": "A 4-es szoba pénteken 10:00-tól szabad",
+            "agent": "Recepció",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Németül válaszolva 2 perc alatt"
+          }
+        },
+        {
+          "title": "Minden vendégnek elküldi az érkezési adatokat",
+          "text": "Egy üdvözlő üzenet, amelyet te írsz meg egyszer, minden érkező vendéghez eljut a saját nyelvén, három nappal az utazásuk előtt.",
+          "demo": {
+            "channel": "WhatsApp · a pénteki érkezések",
+            "message": "A szobád 15:00-tól készen áll. A bejárati kód és az útbaigazítás lent található.",
+            "languages": [
+              "német",
+              "francia",
+              "olasz"
+            ],
+            "chip": "11 elküldve · 3 kérdésre válaszolva"
+          }
+        },
+        {
+          "title": "Szól arról, amit nem tud elintézni",
+          "text": "Egy vendég késői kijelentkezést kér egy teltházas napon. Az ügynök a #reception csatornában kérdez, a műszakban lévő ember pedig egy kattintással dönt.",
+          "demo": {
+            "channel": "reception",
+            "members": "3 ember · 1 ügynök",
+            "person": "Recepciós",
+            "agent": "Sam",
+            "ask": "A 7-es szoba vasárnap 14:00-s kijelentkezést kér — a szoba 15:00-kor fordul. Engedjem?",
+            "reply": "Igen, engedd. Mondd meg nekik, hogy 14:00 rendben van.",
+            "chip": "A vendég 1 perc alatt értesítve"
+          }
+        }
+      ],
+      "together": {
+        "title": "A csapatod szabja a szabályokat; az ügynökök betartják őket",
+        "text": "A házirend, az árak és a kivételek a tieid. Az ügynökök ezeken belül dolgoznak, és kérdeznek, ha valami kívül esik. A recepció, a takarítás és az ügynökök ugyanazokat a csatornákat használják, így egy késői érkezés vagy egy elromlott bojler egy szál, amelyet mindenki láthat.",
+        "points": [
+          "Az árak és a visszatérítések csak egy ember jóváhagyásával változnak.",
+          "Egy vendégpanasz mindig embert ér el.",
+          "A takarítás látja az ügynök érkezési listáját ugyanabban a csatornában."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Egy étterem napi tucatnyi apró döntésből él, amelyekre a kiszolgálás közben senkinek nincs ideje: a beszállítói rendelés, a dupla foglalású asztal, a vélemény, amelyre válaszolni kell, a törzsvendégek, akiknek tudniuk kell a pénteki ajánlatról.",
+        "A Nessie ügynökei bejelentkeznek a készletkezelő rendszerbe, a foglalási könyvbe és a közösségi fiókokba. Figyelik a készletet, és észreveszik, hogy a hamburgerpogácsa, a tengeri herkentyűk és néhány zöldség szombat előtt elfogy. Szerdán megkérdezik: „Leadjam a rendelést, hogy hétvégén ne fogyjunk ki?” Te igent mondasz, és kész is van."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Készlet",
+          "title": "A rendelés szerdán megy ki, nem szombat reggel.",
+          "summary": "Az ügynök minden nap olvassa a készletrendszert. Ha látja, hogy a hétvégén hiány lesz, megírja a beszállítói rendelést, és egyszer megkérdez.",
+          "stages": [
+            "Olvassa a készletet",
+            "Látja a hiányt",
+            "Megírja a rendelést",
+            "Te jóváhagyod",
+            "Pénteken kiszállítva"
+          ]
+        },
+        "reviews": {
+          "label": "Vélemények",
+          "title": "Minden vélemény a te hangodon kap választ.",
+          "summary": "Vélemény érkezik a Google-re vagy az Instagramra. Az ügynök úgy válaszol, ahogy megtanítottad; a panaszra egy ember vár.",
+          "stages": [
+            "Vélemény érkezik",
+            "Megnézi a foglalást",
+            "Megírja a választ",
+            "A szabályaidon belül",
+            "Megválaszolva"
+          ]
+        },
+        "regulars": {
+          "label": "Törzsvendégek",
+          "title": "A törzsvendégek üzenetben hallják meg a pénteki ajánlatot.",
+          "summary": "A séf a #kitchen csatornában leírja az ajánlatot. Az ügynök ezt WhatsApp- vagy SMS-üzenetté alakítja azoknak a törzsvendégeknek, akik kérték, és lefoglalja a válaszokat.",
+          "stages": [
+            "A séf közzéteszi",
+            "Megírja az üzenetet",
+            "Te jóváhagyod",
+            "Elküldi a törzsvendégeknek",
+            "A válaszok lefoglalva"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Figyeli helyetted a készletet",
+          "text": "A készletkezelő rendszeredbe bejelentkezve látja, mi fogy el, és mire lesz szükség a hétvégi foglalásokhoz.",
+          "demo": {
+            "system": "Készlet · Konyha",
+            "ask": "Leadjam a rendelést szerdán, hogy hétvégén ne fogyjunk ki?",
+            "chip": "Rendelés jóváhagyva · szállítás péntek 07:00",
+            "items": [
+              "Hamburgerpogácsa",
+              "Tengeri herkentyűk",
+              "Zöldségek"
+            ]
+          }
+        },
+        {
+          "title": "Úgy válaszol egy véleményre, ahogy te tennéd",
+          "text": "Elolvassa a korábbi válaszaidat és azt a foglalást, amelyre a vélemény vonatkozik. A köszönet azonnal kimegy; a panaszra vázlatot ír neked.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "A pénteki ajánlat: vadgombás tagliatelle. Asztalt az alábbi linken foglalhatsz.",
+            "person": "Marta Ruiz",
+            "comment": "Vegetáriánus? Pénteken a húgommal jövök!",
+            "reply": "Az, és van asztalunk kettőre 19:30-kor, ha megfelel. Tartsam fenn?",
+            "chip": "3 perc alatt válaszolva · asztal fenntartva"
+          }
+        },
+        {
+          "title": "SMS-ből foglal asztalt",
+          "text": "Egy törzsvendég SMS-t ír az étterem számára. Az ügynök ellenőrzi a foglalási könyvet, felajánlja a szabad asztalokat, és megerősíti azt, amelyiket a vendég választ.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Asztal 6 főre szombat estére?",
+            "slots": [
+              "Szo 18:00",
+              "Szo 18:30",
+              "Szo 20:00",
+              "Szo 21:00"
+            ],
+            "chip": "Lefoglalva szo 20:00-ra · SMS-ben visszaigazolva"
+          }
+        }
+      ],
+      "together": {
+        "title": "A konyha, a terem és az ügynökök egy szobában",
+        "text": "A séf, a vezető és az ügynökök ugyanazokat a csatornákat használják. Az ajánlatot a #kitchen csatornában egy ember teszi közzé; az ügynök ebből küld szöveget a törzsvendégeknek. A beszállítói rendelés a tulajdonos igenjére vár. Ha az ügynök egyszer rosszul válaszol, szólsz neki, és nem fordul elő újra.",
+        "points": [
+          "A tulajdonos minden beszállítói rendelést és visszatérítést jóváhagy.",
+          "Panaszra soha nem válaszol egyedül az ügynök.",
+          "A személyzet ugyanabban a szálban látja, mit küldött az ügynök és kinek."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Egy könyvelőiroda ideje az utánakerülgetésben megy el: a banki kivonatok, amelyek nem érkeztek meg, az ügyfél által folyton elfelejtett bizonylatok, az áfabevallás, amelynek kilenc napon belül esedékes, és még mindig nincsenek benne a számok. A partner, akinek tanácsot kellene adnia, emlékeztető e-maileket ír.",
+        "A Nessie ügynökei minden ügyfél határidejét ismerik, és azt is tudják, mi hiányzik hozzájuk. Udvariasan utánajárnak, a te hangodon, azon a csatornán, amelyen az ügyfél válaszol, és megmondják, mely ügyfelek vannak még lemaradva. Új ügyfelet az ügynök vesz fel: a megbízási levelet, a kérdőívet, a hozzáférést a könyvelőrendszerhez. A munkatársaid tanácsot adnak."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Utánajárás",
+          "title": "A hiányzó iratok minden héten utánajárnak, a te hangodon.",
+          "summary": "Az ügynök tudja, mi hiányzik minden ügyfélnél, és kéri. Amikor megérkezik, elrakja és kipipálja a listán. Te látod, kik vannak még lemaradva.",
+          "stages": [
+            "Hétfői ellenőrzés",
+            "Megtalálja a hiányt",
+            "Minden ügyfelet megkeres",
+            "Elrakja a beérkezetteket",
+            "Látod, kik maradtak le"
+          ]
+        },
+        "deadlines": {
+          "label": "Határidők",
+          "title": "Minden beadás a táblán van, a dátumával.",
+          "summary": "Áfa, évzárás, megerősítő nyilatkozatok: az ügynök a táblán tartja őket, a munka haladtával áthelyezi, és két héttel előtte szól neked.",
+          "stages": [
+            "Határidő felvéve",
+            "Követi a munkát",
+            "Két héttel előtte szól",
+            "A partner átnézi",
+            "Beadva"
+          ]
+        },
+        "onboarding": {
+          "label": "Új ügyfelek",
+          "title": "Az új ügyfél az első találkozó előtt be van állítva.",
+          "summary": "A megbízási levél elküldve, a kérdőív megválaszolva, a könyvelőrendszer-hozzáférés kérve: az ügynök elvégzi a beállítást, és megmondja, mit tudott meg.",
+          "stages": [
+            "Az ügyfél jelentkezik",
+            "Elküldi a levelet",
+            "Összegyűjti a válaszokat",
+            "A partner megerősíti",
+            "Készen áll a tanácsadásra"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Utánajár, ami hiányzik",
+          "text": "Minden hétfőn az ügynök megírja azoknak az ügyfeleknek, akik még tartoznak iratokkal, a te hangodon, és jelenti, kik vannak lemaradva.",
+          "demo": {
+            "when": "Minden hétfő · 08:00",
+            "chores": [
+              "9 ügyfél kivonatainak utánakérdezése",
+              "A beérkezett 4 elrakása",
+              "Jelentés arról, kik maradtak le"
+            ],
+            "chip": "3 ügyfél még lemaradt · a partner értesítve"
+          }
+        },
+        {
+          "title": "Megválaszolja a negyedéves kérdéseket",
+          "text": "„Elszámolhatom ezt?” „Mikor esedékes az áfa?” Az ügynök a te saját útmutatásod alapján válaszol; ami tanács, az könyvelőre vár.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Mikor esedékes az áfabevallásunk, és mi kell még tőlem?",
+            "working": "Tom határidőinek és az iratlistának az ellenőrzése…",
+            "checked": "Esedékes február 7. · 2 banki kivonat hiányzik",
+            "agent": "Ashdown",
+            "subject": "Áfabevallás",
+            "reply": "Február 7-én esedékes. Még kellenek az októberi és a novemberi kivonatok.",
+            "chip": "1 perc alatt válaszolva · tanács nélkül"
+          }
+        },
+        {
+          "title": "A tábla mindig pontos",
+          "text": "Minden határidő egy feladat. Az ügynök a munka haladtával mozgatja, és a beadás előtt a partnert kéri, hogy nézze át.",
+          "demo": {
+            "ask": "Barker Ltd áfabevallásának beadása · esedékes: 4 120 £",
+            "chip": "Priya átnézte és beadta"
+          }
+        }
+      ],
+      "together": {
+        "title": "Az ügynökök utánajárnak; a könyvelők tanácsot adnak",
+        "text": "Az iroda és az ügynökei ügyfelenként egy csatornán dolgoznak. Az ügynök végzi az utánajárást, a beadást és a beállítást; a partner minden beadást átnéz, és minden tanácsot ő ad. Az ügynök soha nem ad tanácsot, és ha bizonytalan, a csatornában kérdez.",
+        "points": [
+          "A partner minden beadást átnéz, mielőtt elmegy.",
+          "A tanácsot ember adja; az ügynök csak a tényeket válaszolja meg a te útmutatásod alapján.",
+          "Az ügyfelek mindig elérhetik a könyvelőjüket, nem csak az ügynököt."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Egy kis jótékonysági szervezetnél egy ember végzi az adománygyűjtést, a kommunikációt és az önkéntesek beosztását, általában egyszerre. A pályázatok azért maradnak be, mert senki sem látta őket; az adományozókat későn köszönik meg; az önkéntesek pénteken este tudják meg, mi van szombaton.",
+        "A Nessie ügynökei éjszaka átkutatják a neked megfelelő pályázati kiírásokat, és a te éves beszámolódból, szabályzataidból és korábbi pályázataidból megírják a jelentkezéseket. Reggelre öt jelentkezés készen áll a jóváhagyásodra, az ügynök pedig kéthetente újra megnézi a lehetőségeket. Minden adományt a te hangodon köszön meg, az önkéntesek pedig hétfőn tudják meg, mi lesz szombaton."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Pályázatok",
+          "title": "Minden pályázat, amelyre jogosult vagy, megtalálva és megírva.",
+          "summary": "Alapítványok, önkormányzatok, lottóalapok: az ügynök a kiírás feltételeit ahhoz veti, amit csináltok, és a megfelelőkre a saját dokumentumaitokból készít vázlatot.",
+          "stages": [
+            "Éjszaka keres",
+            "Ellenőrzi a jogosultságot",
+            "A saját iratokból ír",
+            "Te jóváhagyod",
+            "Benyújtva"
+          ]
+        },
+        "donors": {
+          "label": "Adományozók",
+          "title": "Minden adományozónak még aznap megköszönjük.",
+          "summary": "Érkezik egy adomány; az ügynök úgy írja meg a köszönőlevelet, ahogy az igazgató tenné, felveszi az adományozót a megfelelő listára, és feljegyzi, mi érdekli.",
+          "stages": [
+            "Megérkezik az adomány",
+            "Megírja a köszönetet",
+            "A szabályaidon belül",
+            "Bekerül a CRM-be",
+            "Megköszönve"
+          ]
+        },
+        "volunteers": {
+          "label": "Önkéntesek",
+          "title": "A szombat hétfőn szerveződik.",
+          "summary": "Az ügynök megkérdezi, ki tud jönni, kitölti a beosztást, a részleteket WhatsAppon küldi el minden önkéntes nyelvén, és megmondja a koordinátornak, kiből van kevés.",
+          "stages": [
+            "Az esemény a táblán",
+            "Megkérdezi, ki jön",
+            "Kitölti a beosztást",
+            "A koordinátor ellenőriz",
+            "Mindenki eligazítva"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Éjszaka megtalálja a pályázatokat",
+          "text": "Egyszer kérd meg. Keres, összeveti a feltételeket a szervezeteddel, és visszajön azokkal, amelyeket meg tudtok nyerni.",
+          "demo": {
+            "source": "Pályázati források · Egyesült Királyság",
+            "query": "ifjúsági sport, 25 000 £ alatt",
+            "found": [
+              "Sport England · kisösszegű támogatás, 3 hét",
+              "Community Fund · Awards for All",
+              "Megyei alapítvány · ifjúsági program"
+            ],
+            "chip": "5 jelentkezés megírva jóváhagyásra"
+          }
+        },
+        {
+          "title": "A benyújtáshoz a te jóváhagyásodat várja",
+          "text": "Minden jelentkezés a saját dokumentumaidból készül, és addig vár, amíg a felelős ember el nem olvassa, és meg nem nyomja a Jóváhagyás gombot.",
+          "demo": {
+            "ask": "Sport England kisösszegű támogatás benyújtása · 9 800 £",
+            "chip": "Hana jóváhagyta · benyújtva"
+          }
+        },
+        {
+          "title": "Eligazítja az önkénteseket",
+          "text": "Egy üzenet a szombatról eljut minden beosztott önkéntesnek, a saját nyelvén, WhatsAppon.",
+          "demo": {
+            "channel": "WhatsApp · a szombati 18 önkéntes",
+            "message": "Szombat: 09:00-kor találkozó a pavilonnál. Láthatósági mellény és kesztyű a helyszínen; hozz vizet.",
+            "languages": [
+              "angol",
+              "urdu",
+              "lengyel"
+            ],
+            "chip": "18 elküldve · 16 visszaigazolva · 2-nek utánajártak"
+          }
+        }
+      ],
+      "together": {
+        "title": "Az ügynökök keresnek; ti döntitek el, mit kértek",
+        "text": "Az igazgató, az adománygyűjtő és az ügynökök ugyanazokban a csatornákban dolgoznak. Az ügynök hozza a pályázatokat és a vázlatokat; az emberek döntik el, melyiket adják be, és mit vállal a szervezet. Az adományozói kapcsolatok emberek kezében maradnak; az ügynök gondoskodik róla, hogy senki ne maradjon ki.",
+        "points": [
+          "Minden jelentkezést és minden adományozói üzenetet egy ember hagy jóvá.",
+          "Az ügynök megmagyarázza, miért illik a pályázat, és a visszautasításaidból tanul.",
+          "Az önkéntesek és az adományozók mindig elérhetnek egy embert."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Aki időpontokra dolgozik, tudja, mibe kerül egy néma telefon: az a foglalás, amely az utcai szalonba ment, mert senki nem vette fel, és az a szabad időpont, amely azért maradt üres, mert a lemondás reggel nyolckor jött.",
+        "A Nessie ügynökei felveszik a telefont, a weboldal csevegését, a WhatsAppot és az e-mailt. Beírják a foglalást a naptáradba, két nappal előtte emlékeztetőt küldenek, és ha valaki lemond, a szabad időpontot a várólistának ajánlják fel, mire a recepciós leveszi a kabátját. A napi húsz kérdést a saját jegyzeteid alapján válaszolják meg."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Foglalások",
+          "title": "Arra a csatornára foglalva, amelyet használtak.",
+          "summary": "Egy SMS, egy hívás, egy üzenet az Instagramon: az ügynök megnézi a naptárt, felajánlja az időpontokat, és megerősíti a választottat.",
+          "stages": [
+            "Az ügyfél ír vagy hív",
+            "Megnézi a naptárt",
+            "Szabad időpontot ajánl",
+            "A szabályaidon belül",
+            "Lefoglalva, emlékeztetővel"
+          ]
+        },
+        "cancellation": {
+          "label": "Lemondások",
+          "title": "A lemondott időpont újratöltődik, mielőtt pénzbe kerülne.",
+          "summary": "A 10:00-s időpontot 08:10-kor mondják le. 08:20-ra az ügynök felajánlotta a három várakozónak, és az, aki elsőként igent mond, megkapja.",
+          "stages": [
+            "Lemondás 08:10-kor",
+            "Olvassa a várólistát",
+            "Felajánlja az időpontot",
+            "Az első igen nyer",
+            "A naptár ismét tele"
+          ]
+        },
+        "questions": {
+          "label": "Kérdések",
+          "title": "A napi húsz kérdés, a jegyzeteid alapján megválaszolva.",
+          "summary": "Parkolás, árak, mit hozzon magával, mennyi ideig tart: az ügynök a te egyszer megírt jegyzeteid alapján válaszol. Minden orvosi vagy szokatlan kérdés embernek megy.",
+          "stages": [
+            "Érkezik a kérdés",
+            "Ellenőrzi a jegyzeteidet",
+            "Egyszerűen válaszol",
+            "Szokatlan → ember",
+            "Megválaszolva"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "SMS-ből foglal",
+          "text": "Az ügyfél a szalon számára ír SMS-t. Az ügynök megnézi a naptárt, felajánlja a szabad időpontokat, a foglalást és az emlékeztetőt pedig egy lépésben rögzíti.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Esetleg lenne hely csütörtök délutánra hajvágásra és színezésre?",
+            "slots": [
+              "Cs 13:00",
+              "Cs 14:30",
+              "Cs 16:00",
+              "P 10:00"
+            ],
+            "chip": "Lefoglalva Cs 16:00-ra Leah-hoz · emlékeztető kedden"
+          }
+        },
+        {
+          "title": "Pótolja a lemondott időpontot",
+          "text": "Az időpontot a várólista tagjainak ajánlja fel abban a percben, amikor felszabadul, mindenkinek a saját nyelvén.",
+          "demo": {
+            "channel": "SMS · várólista, 3 ember",
+            "message": "Ma most szabadult fel egy 10:00-s időpont. Aki először válaszol, megkapja.",
+            "languages": [
+              "angol",
+              "román",
+              "spanyol"
+            ],
+            "chip": "6 perc alatt betöltve"
+          }
+        },
+        {
+          "title": "Minden nap elküldi az emlékeztetőket",
+          "text": "Két nappal előtte minden időpont emlékeztetőt kap. A módosítást kérő válaszokat átfoglalja; a többit a naptárban megerősíti.",
+          "demo": {
+            "when": "Minden nap · 09:00",
+            "chores": [
+              "Csütörtöki 14 ügyfél emlékeztetése",
+              "Átfoglal 2 válaszolót",
+              "A többit megerősíti a naptárban"
+            ],
+            "chip": "Kész · 1 várható elmaradás jelezve"
+          }
+        }
+      ],
+      "together": {
+        "title": "A recepciód, a rutinmunka nélkül",
+        "text": "A recepciós és az ügynökök ugyanabban a csatornában dolgoznak. Az ügynök foglal és emlékeztet; a recepciós azzal az ügyféllel foglalkozik, aki beszélni akar, és egyszer szól az ügynöknek, ha valamit másként kellene csinálni. Minden orvosi, személyes vagy szokatlan dolog embernek jár.",
+        "points": [
+          "Az árakat és a lemondási díjakat csak akkor módosítod, amikor te mondod.",
+          "Minden orvosi vagy személyes ügyet minden alkalommal ember intéz.",
+          "A munkatársak látják az ügynök minden foglalását a naptárban és a csatornában."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Egy tanácsadó elszámolható órája az, amelyet olyan jelölttel tölt, aki illik a szerepre, vagy olyan ügyféllel, aki hamarosan felvesz valakit. A nap többi része a keresésből, az első beszélgetésekből, az időpontok oda-vissza egyeztetéséből és a követésből áll, amely elmaradt.",
+        "A Nessie ügynökei minden szerepre átkutatják az állásportálokat és a te adatbázisodat, elküldik az első üzenetet, lefuttatják a tanácsadód által írt szűrőkérdéseket, az interjút pedig mindkét naptárba beírják. Minden jelölt és ügyfél időben kapja a követést. A tanácsadó egy rövid listát lát, nem egy halom önéletrajzot."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Keresés",
+          "title": "Minden szerepre reggelre rövid lista.",
+          "summary": "Az ügynök éjszaka átkutatja a portálokat és az adatbázisodat, minden jelöltet a megbízáshoz mér, a tanácsadó pedig tíz névvel kezdi a napot.",
+          "stages": [
+            "Szerep nyitva",
+            "Éjszaka keres",
+            "Pontozza az illeszkedést",
+            "A tanácsadó választ",
+            "Tíz fős rövid lista"
+          ]
+        },
+        "screening": {
+          "label": "Szűrés",
+          "title": "Az első szűrés a te kérdéseiddel, magától lefut.",
+          "summary": "Az ügynök minden jelöltnek ír, feltesz neki a tanácsadó kérdéseit, és a válaszokat rögzíti a nyilvántartásban. Fizetés, felmondási idő, munkavállalási jogosultság: még a hívás előtt megvan.",
+          "stages": [
+            "Ír a jelöltnek",
+            "Felteszi a kérdéseidet",
+            "Rögzíti a válaszokat",
+            "A szabályaidon belül",
+            "Hívásra kész"
+          ]
+        },
+        "interviews": {
+          "label": "Interjúk",
+          "title": "Az interjúk időpontegyeztetés nélkül foglalva.",
+          "summary": "Az ügynök megtalálja azt az időpontot, amely az ügyfélnek és a jelöltnek is megfelel, elküldi a meghívókat és az előkészítő jegyzeteket, és utólag begyűjti a visszajelzést.",
+          "stages": [
+            "Az ügyfél igent mond",
+            "Időpontot keres",
+            "Meghívókat küld",
+            "Visszajelzést kér",
+            "Ajánlati szakasz"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Éjszaka keres",
+          "text": "Az állásportálokat és a te adatbázisodat minden éjjel átolvassa minden nyitott szerepre. Ami illik, pontozva, reggelre készen várja.",
+          "demo": {
+            "source": "Portálok + adatbázis · 6 nyitott szerep",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 év, felmondási idő 4 hét",
+              "M. Lindqvist · senior QS, szerződéses",
+              "A. Byrne · QS, Manchesterbe költözik"
+            ],
+            "chip": "10 fő a rövid listán Dannek"
+          }
+        },
+        {
+          "title": "Lefuttatja az első szűrést",
+          "text": "A te kérdéseidet az ügynök teszi fel, és a válaszokat a jelölt nyilvántartásában rögzíti, mielőtt a tanácsadó felveszi a telefont.",
+          "demo": {
+            "agents": [
+              "Keres",
+              "Szűr",
+              "Foglal"
+            ],
+            "chip": "Megszűrve és lefoglalva · egy szál jelöltenként"
+          }
+        },
+        {
+          "title": "Lefoglalja az interjút",
+          "text": "Az ügynök megtalálja azt az időpontot, amely mindkét félnek megfelel, és elküldi a meghívókat, a címet és az előkészítő jegyzeteket.",
+          "demo": {
+            "from": "Felvevő vezető, Fairbank",
+            "ask": "Láthatnánk J. Okafort a héten?",
+            "slots": [
+              "K 10:00",
+              "Sze 14:00",
+              "Cs 11:00",
+              "P 09:30"
+            ],
+            "chip": "Cs 11:00-ra lefoglalva · mindkét fél meghívva"
+          }
+        }
+      ],
+      "together": {
+        "title": "A tanácsadók helyeznek; az ügynökök mozgatják a folyamatot",
+        "text": "Az iroda és az ügynökök szerepenként egy csatornát használnak. Az ügynök hozza a rövid listát és az indoklását; a tanácsadó dönti el, kit hívjon, és megmondja az ügynöknek, mire figyeljen legközelebb. Ajánlatokat, díjakat és mindent, amit egy ügyfél kifogásolna, emberek készítenek.",
+        "points": [
+          "A tanácsadó minden rövid listát és minden ügyfélüzenetet jóváhagy.",
+          "Az ügynök az iroda szabályait egyszer megtanulja, és megtartja őket.",
+          "A jelöltek és az ügyfelek mindig a tanácsadót érhetik el, nem csak az ügynököt."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Az a munka, amelyre egy építészirodának szüksége van, minden nap valahol meg van jelentve: egy önkormányzati közbeszerzési portálon, egy lakásügyi szervezet pályázati listáján, egy nagy cég sajtóközleményében egy új telephelyről. Nyolc fős irodában senkinek nincs órája mindet elolvasni, így az iroda akkor tudja meg a munkát, amikor a versenytárs elnyeri.",
+        "Mondd meg a kutató ügynöknek, mit figyeljen – mondjuk az Egyesült Királyság minden önkormányzatát és az 500 legnagyobb céget –, és az maga építi fel a listát: megkeresi az összes önkormányzatot és a közbeszerzési portáljukat, régiók szerint feltérképezi őket, és az általad megadott ütemezés szerint ellenőrzi. Elolvassa a cégek bejelentéseit, hogy lássa, mi igényel építészt. Ha valami illik, az ügynök elolvassa a kiírást, összeveti a portfóliódéval, és megírja a részvételi szándéknyilatkozatot. Négy ajánlat vár rád: elolvasod őket, és jóváhagyod azokat, amelyekre érdemes pályázni."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Pályázatok",
+          "title": "Minden önkormányzati portál, amit kértél, minden éjjel átolvasva.",
+          "summary": "Kérd az ország minden önkormányzatát, és az ügynök mindet megtalálja, feltérképezi mindegyik portálját, éjjel átolvassa őket, és megtartja azokat, amelyek illenek az irodához.",
+          "stages": [
+            "Minden önkormányzatot figyel",
+            "Elolvassa a kiírást",
+            "Ellenőrzi az illeszkedést",
+            "Megírja a pályázatot",
+            "Reggel 8-ra az asztaladon"
+          ]
+        },
+        "companies": {
+          "label": "Nagy ügyfelek",
+          "title": "Amikor egy nagy cég épületet tervez, te hallasz róla elsőként.",
+          "summary": "Új főhadiszállás, gyárbővítés, üzletlánc új boltja: az ügynök olvassa a bejelentéseket és az építési engedélykérelmeket, és megírja az első megkeresést.",
+          "stages": [
+            "A cég bejelent",
+            "Elolvassa a terveket",
+            "Megírja a megkeresést",
+            "Te jóváhagyod",
+            "Találkozó lefoglalva"
+          ]
+        },
+        "bid": {
+          "label": "A pályázat",
+          "title": "Az ajánlat a te korábbi munkáidból készül.",
+          "summary": "Az ügynök a portfóliódból, a díjszabásodból és a dokumentumaidból ír. Az építészeid szerkesztik a tervezési gondolatmenetet; az ügynök intézi az űrlapokat, a határidőket és a benyújtást.",
+          "stages": [
+            "Te választod ki a pályázatot",
+            "A dokumentumaidból ír",
+            "Az építészek szerkesztik",
+            "A partner jóváhagyja",
+            "Határidőre benyújtva"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Éjjel átolvassa a portálokat",
+          "text": "A listán, amelyet neked épített, minden önkormányzatot az általad megadott ütemezés szerint. Amit talál, azt a portfóliódhoz méri, mielőtt te látnád.",
+          "demo": {
+            "source": "Önkormányzati portálok · 317 figyelve",
+            "query": "építészeti szolgáltatások",
+            "found": [
+              "Leeds CC · általános iskolai bővítés",
+              "Bristol CC · könyvtár felújítása",
+              "Kent CC · 40 lakásos keretszerződés"
+            ],
+            "chip": "4 ajánlat megírva 08:00-ra"
+          }
+        },
+        {
+          "title": "A pályázatok készen várnak a te igenedre",
+          "text": "Minden vázlat egy partnerre vár. Kávé mellett átolvasod, jóváhagyod, visszaküldöd jegyzetekkel, vagy eldobod.",
+          "demo": {
+            "ask": "Benyújtsam a pályázatot: Bristol könyvtár felújítása, 48 000 £ díj?",
+            "chip": "Marek jóváhagyta · benyújtva 09:12-kor"
+          }
+        },
+        {
+          "title": "Soha nem mulaszt határidőt",
+          "text": "Minden élő pályázat a táblán van a határidejével. Az ügynök utánajár azoknak a dokumentumoknak, amelyekre még szüksége van a csapatodtól, a csatornában.",
+          "demo": {
+            "when": "Minden reggel · 07:30",
+            "chores": [
+              "Bristol: 6 nap van hátra, 2 dokumentum hiányzik",
+              "Kent keretszerződés: kérdések megválaszolva",
+              "Leeds: benyújtva, eredményre vár"
+            ],
+            "chip": "A tábla frissítve · 2 embert értesítettek"
+          }
+        }
+      ],
+      "together": {
+        "title": "Az ügynökök megtalálják a munkát; az építészek döntik el, mire pályáznak",
+        "text": "Hogy melyik pályázatra menjetek, az a partnerek és az ügynökök beszélgetése, minden reggel egy csatornában. Az ügynök hozza a rövid listát és az indokait; a partnerek döntenek. A tervezési gondolkodás az építészeknél marad; az űrlapok, a határidők és a követés az ügynökökhöz kerül.",
+        "points": [
+          "Egy partner minden pályázatot jóváhagy, mielőtt benyújtják.",
+          "Az építészek ugyanabban a szálban szerkesztik az ajánlatot, amelyben az ügynök megírta.",
+          "Az ügynök megmagyarázza, miért vette fel a pályázatot a rövid listára, és a te elvetéseidből tanul."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Egy építőcég két helyen veszít munkát: azokon a pályázatokon, amelyeket soha nem látott, és azokon az árajánlatokon, amelyek egy héttel később mentek ki, mert a becslő a helyszínen volt. Aztán elveszíti a jóindulatot is, amikor az ügyfélnek fel kell hívnia, hogy megkérdezze, miért nem jött a vakoló.",
+        "Mondd meg a Nessie ügynökeinek, mely közbeszerzési portálokat és lakásügyi szervezeteket figyeljenek azokon a területeken, ahol dolgoztok; olvassák el minden megkeresést, amely a cég postaládájába érkezik, és az árajánlatot a saját árjegyzékedből írják meg. A munka alatt a munkavezető csatornában küldött üzenetét frissítéssé alakítják, amelyet az ügyfél SMS-ben kap, és megrendelik az anyagokat, mielőtt a kamionnak várnia kellene."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Pályázatok",
+          "title": "Minden közbeszerzés a környéketeken, aznap, amikor kiírják.",
+          "summary": "Önkormányzatok, lakásügyi szervezetek és iskolák teszik közzé a munkáikat. Az ügynök mindet átolvassa, és megtartja azokat, amelyeket a cég el tud végezni.",
+          "stages": [
+            "Figyeli a portálokat",
+            "Elolvassa a munkát",
+            "Ellenőrzi a kapacitást",
+            "Megírja a pályázatot",
+            "Te döntesz"
+          ]
+        },
+        "quotes": {
+          "label": "Árajánlatok",
+          "title": "Az árajánlat aznap elkészül az árjegyzékedből.",
+          "summary": "Egy háztulajdonos bővítésről ír e-mailt. Az ügynök feltesz azokat a kérdéseket, amelyeket te mindig megkérdezel, megírja az árajánlatot a te díjaid alapján, a becslőd pedig ellenőrzi.",
+          "stages": [
+            "Érkezik a megkeresés",
+            "Felteszi a kérdéseidet",
+            "Az árjegyzékből ír",
+            "A becslő jóváhagyja",
+            "Árajánlat elküldve"
+          ]
+        },
+        "site": {
+          "label": "A helyszínen",
+          "title": "Az ügyfél előbb hall róla, mint hogy kelljen kérdeznie.",
+          "summary": "A munkavezető a munkacsatornában ezt írja: „a vakoló csütörtökre került át”. Az ügynök SMS-ben tájékoztatja az ügyfelet, és átütemezi a szállítást.",
+          "stages": [
+            "A munkavezető ír",
+            "Tájékoztatja az ügyfelet",
+            "Átmozgatja a szállítást",
+            "A szabályaidon belül",
+            "Senkinek nem kell utánajárnia"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Megtalálja a nyerhető pályázatokat",
+          "text": "Az ügynök minden portált átolvas a környéketeken, és kiszűri azt, amit nem tudtok megcsinálni: túl messze van, túl nagy, rossz szakma.",
+          "demo": {
+            "source": "Pályázatok · 40 mérföldön (kb. 65 km) belül",
+            "query": "építési munkák",
+            "found": [
+              "Lakásügyi szervezet · 12 konyhafelújítás",
+              "Plébániai tanács · a terem tetőzete",
+              "Akadémiai tröszt · tanteremblokk"
+            ],
+            "chip": "3 illik · pályázatok megírva a főnöknek"
+          }
+        },
+        {
+          "title": "Az ügyfél a folyamat része marad",
+          "text": "A munkavezető egy sora egy SMS-sé válik az ügyfélnek, a cég hangján, az új dátummal.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 ember · 1 ügynök",
+            "person": "Gary Holt",
+            "agent": "Iroda",
+            "ask": "A vakoló most csütörtökre van, nem keddre — szóljak az ügyfélnek?",
+            "reply": "SMS-ben szóltam Patel asszonynak. Neki jó a csütörtök. A gipszkarton-szállítás szerdára került át.",
+            "chip": "Ügyfél értesítve · a szállítás átkerült"
+          }
+        },
+        {
+          "title": "A teherautó várakozása előtt rendel",
+          "text": "A cég kereskedői fiókjába bejelentkezve látja, mire lesz szüksége a következő szakasznak, és mielőtt megrendelné, megkérdez téged.",
+          "demo": {
+            "system": "Kereskedő · Oakfield-munka",
+            "ask": "A gipszkarton csütörtök előtt elfogy — rendeljek 40 lapot szerdára?",
+            "chip": "Gary jóváhagyta · szerda 07:00",
+            "items": [
+              "Gipszkarton",
+              "Szigetelés",
+              "Rögzítőelemek"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "A helyszín vezeti a munkát; az ügynökök intézik az adminisztrációt",
+        "text": "A munkavezető, a becslő és az ügynökök munkánként egy csatornát használnak. Árajánlat csak akkor megy ki, ha a becslő jóváhagyta; pályázat csak akkor, ha a főnök mondja. Az ügynök egyszer megtanulja az árait és a szabályaidat, és megtartja őket.",
+        "points": [
+          "A becslő minden árajánlatot, a főnök minden pályázatot jóváhagy.",
+          "Az ügyféltájékoztatók abból származnak, amit a munkavezető ténylegesen írt.",
+          "Az anyagok rendelése egy ember igenjével történik, a saját kereskedői fiókodból."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Egy ingatlaniroda napja megkeresésekből áll: a portál negyven érdeklődést küld, csörög a telefon, mindegyik megtekintést kér, és minden megtekintés követést kíván. Az értékesítők, akiknek zárniuk kellene az eladásokat, a délutánt a csütörtöki időpontok átrendezésével töltik.",
+        "A Nessie ügynökei minden megkeresésre a hirdetés és a te jegyzeteid alapján válaszolnak, lefoglalják a megtekintést a naptárba, emlékeztetőt küldenek, a megtekintés után pedig rákérdeznek arra, amit te is megkérdeznél. Az eladó a heti tájékoztatót senki megírása nélkül kapja meg. Az értékesítőid a vásárlókkal beszélnek, akik készek."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Érdeklődések",
+          "title": "Negyven portálos érdeklődés megválaszolva, mielőtt az iroda kinyit.",
+          "summary": "Mindegyik kap választ a hirdetésből, és választhat a megtekintési időpontok közül. Akik lefoglalnak, kilenc órára már a naptárban vannak.",
+          "stages": [
+            "Portálos érdeklődés",
+            "Elolvassa a hirdetést",
+            "Megtekintési időpontot ajánl",
+            "A szabályaidon belül",
+            "Megtekintés lefoglalva"
+          ]
+        },
+        "followup": {
+          "label": "Követés",
+          "title": "Minden megtekintést másnap reggel követnek.",
+          "summary": "Az ügynök megkérdezi, mi volt a véleményük, feljegyzi a választ a vevő nyilvántartásában, és megmondja az értékesítőnek, mely vevők érdeklődők.",
+          "stages": [
+            "Megtörténik a megtekintés",
+            "Másnap reggel kérdez",
+            "Rögzíti a választ",
+            "Az érdeklődők neked",
+            "Ajánlat született"
+          ]
+        },
+        "vendors": {
+          "label": "Eladók",
+          "title": "A tulajdonos pénteki tájékoztatója magától megíródik.",
+          "summary": "Megtekintések, visszajelzések, portálmegtekintések: az ügynök a történtekből heti e-mailt készít minden eladónak. Az értékesítő egy kattintással jóváhagyja.",
+          "stages": [
+            "Péntek 16:00",
+            "Összegyűjti a hetet",
+            "Eladónként ír",
+            "Te jóváhagyod",
+            "Az eladók tájékoztatva"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "A megtekintést az érdeklődésből foglalja le",
+          "text": "A vevő éjjel 23:40-kor ír a portálon. Az ügynök a hirdetésből válaszol, és az időpontokat ajánlja, amelyeket az értékesítőid nyitva tartanak.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Még elérhető a 14 Elm Road? Megnézhetnénk a héten?",
+            "slots": [
+              "Sze 17:30",
+              "Cs 12:00",
+              "Cs 18:00",
+              "Szo 10:30"
+            ],
+            "chip": "Cs 18:00-ra lefoglalva · emlékeztető beállítva"
+          }
+        },
+        {
+          "title": "Másnap reggel követi",
+          "text": "Másnap reggel szöveges üzenet az iroda hangján. A válasz a vevő nyilvántartásába kerül, és az értékesítő látja, kik érdeklődők.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Nagyon tetszett. Elfogadnák 5 000 £-tal a meghirdetett ár alatt?",
+            "working": "A visszajelzés rögzítése és az eladó jegyzeteinek ellenőrzése…",
+            "checked": "A vevő melegként jelölve · értékesítő értesítve",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Örülök, hogy tetszett. Jo ma felhívja az ajánlat miatt.",
+            "chip": "Jo-nak átadva a teljes előzménnyel"
+          }
+        },
+        {
+          "title": "Megírja az eladói tájékoztatót",
+          "text": "Minden pénteken minden eladó megtudja, mi történt: megtekintések, visszajelzések és portálérdeklődés. Az értékesítő jóváhagyásra kapja a vázlatot.",
+          "demo": {
+            "when": "Minden péntek · 16:00",
+            "chores": [
+              "14 Elm Road: 3 megtekintés, 1 érdeklődő",
+              "7 Mill Lane: árfelülvizsgálat javasolt",
+              "2. lakás, The Maltings: ajánlat folyamatban"
+            ],
+            "chip": "18 eladói tájékoztató kész jóváhagyásra"
+          }
+        }
+      ],
+      "together": {
+        "title": "Az értékesítők zárnak; az ügynökök vezetik a naptárat",
+        "text": "A csapat és az ügynökök ingatlanonként egy csatornát használnak. Az ügynök lefoglal, emlékeztet és követ; az értékesítő azt a hívást intézi, amikor a vevő kész. Ajánlat, árváltoztatás és minden, amit egy eladó kifogásolna, csak akkor megy ki, ha egy ember azt mondja.",
+        "points": [
+          "Az értékesítő minden eladói tájékoztatót és minden árról szóló beszélgetést jóváhagy.",
+          "Az érdeklődő vevőt egy ember kapja meg a teljes előzménnyel.",
+          "A bérbeadók és az eladók mindig kérhetnek embert, és kapnak is."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Egy üzlet legjobb vásárlói azok, akik már vásárolnak. Azt szeretnék tudni, mikor érkezik az új szezon, mikor lesz újra meg a méretük, mikor van meg az, amire rákérdeztek. Ezt hetente egy napot kitevő ember megmondaná nekik, ezért nem történik meg.",
+        "A Nessie ügynökei be vannak jelentkezve a készletrendszeredbe és az ügyfélkapcsolati rendszeredbe. Amikor megérkezik a szállítmány, azoknak az ügyfeleknek szólnak, akik kérdeztek, WhatsAppon, SMS-ben vagy e-mailben, az ügyfél nyelvén. A „Hol a rendelésem?” kérdésre a rendelési rendszerből válaszolnak, lefuttatják a csapatod által jóváhagyott havi kampányt, a közösségi posztjaid alatti kommentekre pedig a te hangodon felelnek."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Új készlet",
+          "title": "Megérkezik a szállítmány, és a megfelelő vásárlók értesülnek róla.",
+          "summary": "Negyven ember érdeklődött a téli kabát után. Amikor a polcon van, negyven üzenet megy ki, mindegyik az adott vásárló nyelvén, és mindegyiket előbb te hagyod jóvá.",
+          "stages": [
+            "Szállítmány beérkezett",
+            "Megkeresi, ki kérdezett",
+            "Megírja az üzenetet",
+            "Te jóváhagyod",
+            "Az ügyfelek értesítve"
+          ]
+        },
+        "support": {
+          "label": "Ügyfélszolgálat",
+          "title": "„Hol a rendelésem?” – válasz magából a rendelésből.",
+          "summary": "Az ügynök olvassa a rendelést, a futár nyomkövetését és a visszáru-szabályzatodat, és válaszol. A visszatérítésre egy ember vár.",
+          "stages": [
+            "Az ügyfél ír",
+            "Olvassa a rendelést",
+            "Ellenőrzi a szabályzatot",
+            "A szabályaidon belül",
+            "Megválaszolva"
+          ]
+        },
+        "campaign": {
+          "label": "Kampányok",
+          "title": "A havi kampány megírva, nem félelemmel várva.",
+          "summary": "Az ügynök az újdonságokból és az eladásokból megírja az e-mailt és a posztokat. A csapatod szerkeszti és jóváhagyja; az ügynök elküldi, és jelenti az eredményt.",
+          "stages": [
+            "Elkezdődik a hónap",
+            "Megírja az e-mailt és a posztokat",
+            "A csapat szerkeszt",
+            "Te jóváhagyod",
+            "Elküldve és mérve"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Elmondja a törzsvásárlóknak, mi érkezett",
+          "text": "Egy üzenet a szállítmányról, elmegy azoknak a vevőknek, akik kérték, mindegyiknek a saját nyelvén, a kedvelt csatornán.",
+          "demo": {
+            "channel": "WhatsApp · 40 ügyfél, aki kérte",
+            "message": "A gyapjúkabát minden méretben újra kapható. Tartsunk neked egyet?",
+            "languages": [
+              "angol",
+              "lengyel",
+              "portugál"
+            ],
+            "chip": "40 elküldve · 12 lefoglalva · 9 eladva"
+          }
+        },
+        {
+          "title": "A támogatást a rendelésből intézi",
+          "text": "Elolvassa a rendelést és a nyomkövetést, és elmondja a vevőnek, amit lát. A visszatérítés megírva vár a te igenedre.",
+          "demo": {
+            "ask": "64,00 € visszatérítés a #2210 rendelésre (visszaküldve, megérkezett)",
+            "chip": "Nina jóváhagyta · visszatérítés elküldve"
+          }
+        },
+        {
+          "title": "Életben tartja a közösségi fiókot",
+          "text": "Azt posztolja, amit jóváhagytál, és válaszol az alatta lévő kommentekre, ahogy megtanítottad.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "A gyapjúkabátok visszatértek. Minden méretben, az üzletben és online.",
+            "person": "Ola Nowak",
+            "comment": "Van zöld színben 12-es méret?",
+            "reply": "Van — két darab maradt zöldből, 12-es méret. Tartsak egyet szombatig?",
+            "chip": "4 perc alatt válaszolva · egy lefoglalva"
+          }
+        }
+      ],
+      "together": {
+        "title": "Az eladótér és az ügynökök közösen állnak a pultnál",
+        "text": "A munkatársak és az ügynökök ugyanazokban a csatornákban beszélnek. Az ügyfél kérdésére, amelyhez ember kell, ember válaszol; negyven ügyfélnek szóló üzenet csak akkor megy ki, ha valaki a csapatból jóváhagyta. Az árakról, a visszatérítésekről és a kampányokról emberek döntenek.",
+        "points": [
+          "Minden ügyfeleknek szóló körüzenetet előbb ember hagy jóvá.",
+          "A visszatérítések és az árváltozások a te igenedre várnak.",
+          "Az ügyfél, aki embert kér, átkerül hozzá, a beszélgetéssel együtt."
+        ]
+      }
+    }
+  }
+}

@@ -165,6 +165,7 @@ dbTest('execution environments preserve private-agent visibility for launch and 
 
     const visible = await listExecutionEnvironmentInstances(prisma, {
       organizationId,
+      teamId,
       userId: ownerId,
     }, {})
     assert.deepEqual(

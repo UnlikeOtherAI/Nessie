@@ -1,3 +1,4 @@
+import { GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 import type {
   ConnectionContext,
   NormalisedComment,
@@ -27,12 +28,14 @@ import {
  * Linear's state machine, over GitHub's REST pages.
  */
 
-export const GITHUB_ISSUE_PAGE_SIZE = 100
+/** GitHub includes large PR bodies in this endpoint; keep each response below the transport cap. */
+export const GITHUB_ISSUE_PAGE_SIZE = 10
+export { GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 /**
- * Half the issue page: a comment body may be 64 KiB, and the envelope's 1 MiB
- * response cap would otherwise stall the lane on the same page forever.
+ * A comment body may be 64 KiB; use small pages so large threads do not
+ * stall at the transport's 1 MiB response cap.
  */
-export const GITHUB_COMMENT_PAGE_SIZE = 50
+export const GITHUB_COMMENT_PAGE_SIZE = 10
 
 /** Where the initial comment walk starts: every comment the mirrored issues have. */
 const COMMENTS_EPOCH = '1970-01-01T00:00:00.000Z'
@@ -54,10 +57,15 @@ export const fetchIssuesLane = async (
   const since =
     checkpoint.since ??
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
-  const page = Number(checkpoint.cursor ?? '1')
+  // Import every repository issue once, including old closed history and
+  // existing sources. Later polls resume from the saved update clock.
+  const backfillHistory = checkpoint.githubRepositoryImportVersion !== GITHUB_REPOSITORY_IMPORT_VERSION
+  const page = backfillHistory
+    ? Number(checkpoint.cursor?.startsWith('history-v3:') ? checkpoint.cursor.slice(11) : '1')
+    : Number(checkpoint.cursor ?? '1')
   const url = new URL(`${repoApi(container)}/issues`)
   url.searchParams.set('state', 'all')
-  url.searchParams.set('since', since)
+  if (!backfillHistory) url.searchParams.set('since', since)
   url.searchParams.set('sort', 'updated')
   url.searchParams.set('direction', 'asc')
   url.searchParams.set('per_page', String(GITHUB_ISSUE_PAGE_SIZE))
@@ -66,11 +74,15 @@ export const fetchIssuesLane = async (
   const rows = await http.json<GitHubIssue[]>({
     url: url.toString(),
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: restHeaders(ctx),
   })
   // The issues endpoint returns pull requests too; they are not board work.
   const items = rows.filter((row) => !row.pull_request).map((row) => normaliseGitHubIssue(row))
-  const commentClock = checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}
+  const commentClock = {
+    ...(checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}),
+    ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
+  }
   if (rows.length === GITHUB_ISSUE_PAGE_SIZE) {
     return {
       items,
@@ -79,8 +91,19 @@ export const fetchIssuesLane = async (
         phase: checkpoint.phase,
         since,
         lane: 'items',
-        cursor: String(page + 1),
+        cursor: backfillHistory ? `history-v3:${page + 1}` : String(page + 1),
         ...commentClock,
+        ...(backfillHistory ? {} : { githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION }),
+      },
+    }
+  }
+  if (backfillHistory) {
+    return {
+      items,
+      hasMore: true,
+      checkpoint: {
+        phase: checkpoint.phase, since, lane: 'items', ...commentClock,
+        githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION,
       },
     }
   }
@@ -93,7 +116,9 @@ export const fetchIssuesLane = async (
       phase: 'incremental',
       since: overlapFrom(newest(items.map((item) => item.updatedAt)), since),
       lane: 'comments',
+      ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
+      githubRepositoryImportVersion: GITHUB_REPOSITORY_IMPORT_VERSION,
     },
   }
 }
@@ -157,6 +182,7 @@ export const fetchCommentsLane = async (
   const rows = await http.json<GitHubComment[]>({
     url: url.toString(),
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: restHeaders(ctx),
   })
   const nodeIds = await resolveIssueNodeIds(
@@ -170,7 +196,11 @@ export const fetchCommentsLane = async (
     const issueExternalId = number === null ? undefined : nodeIds.get(number)
     return issueExternalId ? [normaliseGitHubComment(row, issueExternalId)] : []
   })
-  const base = { phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}) }
+  const base = {
+    phase: checkpoint.phase, ...(checkpoint.since ? { since: checkpoint.since } : {}),
+    ...(checkpoint.githubRepositoryImportVersion !== undefined
+      ? { githubRepositoryImportVersion: checkpoint.githubRepositoryImportVersion } : {}),
+  }
 
   if (rows.length === GITHUB_COMMENT_PAGE_SIZE) {
     return {
@@ -212,6 +242,7 @@ export const fetchIssueComments = async (
     const rows = await http.json<GitHubComment[]>({
       url: `${repoApi(container)}/issues/${issueNumber}/comments?per_page=${GITHUB_COMMENT_PAGE_SIZE}&page=${page}`,
       allowedHosts: GITHUB_ALLOWED_HOSTS,
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       headers: restHeaders(ctx),
     })
     all.push(...rows)

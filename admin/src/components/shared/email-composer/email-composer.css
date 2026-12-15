@@ -1,0 +1,280 @@
+/* MarkdownEditor. One box — toolbar and text inside the same `.admin-input`
+   frame, divided by a rule, never a bordered box inside a bordered box. */
+.admin-markdown-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.admin-markdown-editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.admin-markdown-editor[data-disabled='true'] {
+  opacity: 0.55;
+}
+
+.admin-markdown-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--sep);
+  padding: 0.25rem 0.375rem;
+}
+
+.admin-markdown-editor-content {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.admin-markdown-editor-content .ProseMirror {
+  min-height: 8rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  outline: none;
+}
+
+.admin-markdown-editor[data-compact='true'] .admin-markdown-editor-content .ProseMirror {
+  min-height: 3.2rem;
+  max-height: 40vh;
+}
+
+/* EmailComposer (components/shared/email-composer). One letter: the address
+   rows, the subject, the body and the signature in one frame, the rows divided
+   by rules. The body is never shorter than a real email needs and grows with
+   it; the page scrolls, never a box inside it. */
+.email-composer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--sep);
+  border-radius: var(--control-radius, 8px);
+  background: var(--panel);
+}
+
+.email-composer:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.email-composer-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+}
+
+.email-composer-row[data-invalid='true'] {
+  background: var(--danger-soft);
+}
+
+.email-composer-row-with-action {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  row-gap: 0.25rem;
+}
+
+.email-composer-label {
+  flex: none;
+  width: 4.5rem;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+}
+
+.email-composer-value {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.email-composer-value-detail {
+  display: block;
+  color: var(--tx3);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+input.email-composer-input,
+select.email-composer-input {
+  min-width: 0;
+  flex: 1;
+  height: 1.5rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--tx);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+select.email-composer-sender:focus-visible,
+.email-composer-cc-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+select.email-composer-sender {
+  width: 100%;
+  appearance: auto;
+}
+
+.email-composer-cc-button {
+  justify-self: start;
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.25rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.email-composer-cc-button:hover {
+  background: var(--accent-soft);
+}
+
+.email-composer-cc {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease;
+}
+
+.email-composer-cc[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.email-composer-cc > div {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-composer-cc {
+    transition: none;
+  }
+}
+
+.email-composer-error {
+  display: block;
+  color: var(--danger-text);
+  font-size: 0.75rem;
+}
+
+.email-composer-subject .email-composer-input,
+.email-composer-subject .email-composer-value {
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.email-composer .admin-markdown-editor {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.email-composer .admin-markdown-editor-content {
+  padding: 0.75rem;
+}
+
+.email-composer .admin-markdown-editor-content .ProseMirror,
+.email-composer-plain,
+.email-composer-read {
+  min-height: var(--email-composer-body-min, 16rem);
+}
+
+.email-composer .admin-markdown-editor-content .ProseMirror {
+  max-height: none;
+  overflow-y: visible;
+}
+
+textarea.email-composer-plain {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  outline: none;
+  field-sizing: content;
+}
+
+.email-composer-read {
+  padding: 0.75rem;
+  color: var(--tx);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.email-composer[data-settled='true'] .email-composer-read {
+  min-height: 0;
+}
+
+.email-composer-signature {
+  border-top: 1px dashed var(--sep);
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.email-composer-attachments:not(:empty) {
+  border-top: 1px solid var(--sep);
+  padding: 0.5rem 0.75rem;
+}
+
+.admin-markdown-editor-image {
+  display: block;
+  margin: 0.375rem 0;
+}
+
+.admin-markdown-editor-image[data-selected='true'] .admin-attachment-image,
+.admin-markdown-editor-image[data-selected='true'] > img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-markdown-editor-image > img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.admin-markdown-editor-upload {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.375rem 0;
+  border-radius: 6px;
+  background: var(--overlay-weak);
+  padding: 0.75rem;
+  width: min(20rem, 100%);
+}
+
+.admin-markdown-editor-upload-name {
+  overflow: hidden;
+  color: var(--tx2);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-markdown-editor-upload-track {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--overlay);
+}
+
+.admin-markdown-editor-upload-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 120ms linear;
+}

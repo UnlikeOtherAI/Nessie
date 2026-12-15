@@ -1,134 +1,142 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  releaseCloudBrowserSession,
-  type CloudBrowserDeps,
-} from '@nessie/browser-cloud'
+import { deleteSpentSecureEntries } from '@nessie/browser-cloud'
+import type { PrismaClient } from '@prisma/client'
+import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
 
-import { readTemporaryBrowserLogin } from './agent-cards.js'
+import { announceClosedAgentCards, type ClosedAgentCard } from './agent-card-closed-announce.js'
+import { endRunWaitingOnExpiredCard, type EndedCardRun } from './agent-card-expiry.js'
+import { publishMessageNew, publishMessageReply } from './message-delivery.js'
+
+export type CardSweepDeps = Parameters<typeof announceClosedAgentCards>[0] & {
+  prisma: PrismaClient
+}
+
+const CLOSED_CARD_SELECT = {
+  channelId: true,
+  id: true,
+  messageId: true,
+  organizationId: true,
+  threadId: true,
+} as const
+
+/** The run's notice, told to the room after commit — logged, never thrown. */
+export const announceEndedRun = async (deps: CardSweepDeps, card: ClosedAgentCard, ended: EndedCardRun) => {
+  try {
+    const channel = await deps.prisma.channel.findUniqueOrThrow({
+      where: { id: card.channelId },
+      select: { id: true, organizationId: true, systemChannelType: true, visibility: true },
+    })
+    const message = { agentId: ended.agentId, ...ended.notice, role: 'assistant' }
+    if (ended.replyRootMessageId) {
+      await publishMessageReply(deps, {
+        channel, message, rootMessageId: ended.replyRootMessageId, threadId: ended.threadId,
+      })
+    } else await publishMessageNew(deps, { channel, message, threadId: ended.threadId })
+  } catch (error) {
+    console.error('[agent-card-sweep] the expiry notice was not announced', {
+      cardId: card.id,
+      error: error instanceof Error ? error.message : String(error),
+    })
+  }
+}
 
 /**
- * A card with an expiry stops accepting answers when it lapses.
+ * A card with an expiry stops accepting answers when it lapses, and a run
+ * waiting on it ends (`endRunWaitingOnExpiredCard`), so the conversation's
+ * slot is free and the messages that pended behind it are answered.
  *
- * The transition is the same conditional UPDATE a press uses, so a sweep and a
- * person pressing at the same moment still have exactly one winner. No message
- * is posted: the frozen card and its context note are the record, and a message
- * per expiry is the noise the rolling watch status exists to avoid.
+ * The transition is the same conditional UPDATE a press uses, so a sweep and
+ * a person pressing at the same moment still have exactly one winner, and the
+ * run ends in that same transaction. Self-healing: the select also picks up an
+ * expired card whose run is still parked, so a card expired before its run
+ * could end with it is finished on the next tick; the conditional
+ * `waiting_input → failed` update admits exactly one replica. Expiry posts no
+ * message of its own for a card nobody waits on: the frozen card and its
+ * context note are the record.
  */
-export const sweepExpiredAgentCards = async (
-  prisma: Pick<PrismaClient, 'agentCard'>,
-): Promise<string[]> => {
+export const sweepExpiredAgentCards = async (deps: CardSweepDeps): Promise<string[]> => {
   const now = new Date()
-  const lapsed = await prisma.agentCard.findMany({
+  await deleteSpentSecureEntries(deps.prisma, now)
+  const lapsed = await deps.prisma.agentCard.findMany({
     select: { id: true },
     take: 200,
     where: {
-      expiresAt: { lte: now, not: null },
-      status: 'open',
       OR: [
-        { browserLogin: { equals: Prisma.DbNull } },
-        { NOT: { browserLogin: { path: ['mode'], equals: 'temporary' } } },
+        { expiresAt: { lte: now, not: null }, status: 'open' },
+        { status: 'open', waitRun: { is: { status: 'cancelled' } } },
+        { waitRun: { is: { status: 'waiting_input', cancelRequestedAt: { not: null } } } },
+        { status: 'cancelled', responseMessageId: null, waitRun: { is: { status: 'waiting_input' } } },
+        { status: 'expired', waitRun: { is: { status: 'waiting_input' } } },
       ],
     },
   })
-  if (lapsed.length === 0) return []
 
   const expired: string[] = []
-  for (const card of lapsed) {
-    const claimed = await prisma.agentCard.updateMany({
-      data: { status: 'expired' },
-      where: { expiresAt: { lte: now }, id: card.id, status: 'open' },
-    })
-    if (claimed.count === 1) expired.push(card.id)
+  for (const candidate of lapsed) {
+    if (await settleLapsedAgentCard(deps, candidate.id, now)) expired.push(candidate.id)
   }
   return expired
 }
 
-/**
- * Expiring a temporary browser-login card must also free its parked thread.
- * The regular card sweep deliberately has no run semantics, so this narrow
- * companion claims only temporary-login cards and terminalizes only their
- * recorded `waitRunId` before releasing the no-context browser session.
- */
-export const sweepExpiredTemporaryBrowserLoginCards = async (
-  deps: CloudBrowserDeps,
-  cancelWaitingRun: (input: {
-    organizationId: string
-    runId: string
-    userId: string
-  }) => Promise<void>,
-): Promise<string[]> => {
-  const now = new Date()
-  const cards = await deps.prisma.agentCard.findMany({
-    select: {
-      browserLogin: true,
-      id: true,
-      organizationId: true,
-      respondentUserIds: true,
-      status: true,
-      waitRunId: true,
-    },
-    take: 200,
-    where: {
-      browserLogin: { path: ['mode'], equals: 'temporary' },
-      OR: [
-        { status: 'expired', waitRun: { status: 'waiting_input' } },
-        { expiresAt: { lte: now, not: null }, status: 'open' },
-      ],
-    },
-  })
-  const expired: string[] = []
-  for (const card of cards) {
-    const login = readTemporaryBrowserLogin(card.browserLogin)
-    const waitRunId = card.waitRunId
-    if (!login || !waitRunId) continue
-    const cleanup = await deps.prisma.$transaction(async (tx) => {
-      if (card.status === 'open') {
-        const claimed = await tx.agentCard.updateMany({
-          data: { status: 'expired' },
-          where: { expiresAt: { lte: now }, id: card.id, status: 'open' },
-        })
-        if (claimed.count !== 1) return null
-      }
-
-      const grant = await tx.browserPersonalAccessGrant.findFirst({
-        where: { id: login.grantId, runId: waitRunId },
-        select: { sessionId: true, userId: true },
-      })
-      await tx.browserPersonalAccessGrant.updateMany({
-        data: { revokedAt: now, status: 'expired' },
-        where: { id: login.grantId, runId: waitRunId, status: { in: ['pending', 'active'] } },
-      })
-      const userId = grant?.userId ?? card.respondentUserIds[0]
-      return userId ? { sessionId: grant?.sessionId ?? null, userId } : null
+export const settleLapsedAgentCard = async (
+  deps: CardSweepDeps, id: string, now: Date,
+): Promise<boolean> => {
+  const outcome = await deps.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM agent_cards WHERE id = ${id}::uuid FOR UPDATE`
+    const card = await tx.agentCard.findUnique({
+      where: { id },
+      select: { ...CLOSED_CARD_SELECT, spec: true, waitRunId: true, status: true, responseMessageId: true,
+        expiresAt: true, waitRun: { select: { status: true, cancelRequestedAt: true } } },
     })
-    if (!cleanup) continue
-    await cancelWaitingRun({
-      organizationId: card.organizationId,
-      runId: waitRunId,
-      userId: cleanup.userId,
-    })
-    if (cleanup.sessionId) {
-      await releaseCloudBrowserSession(deps, {
-        releasedBy: 'expired_browser_login_card',
-        sessionId: cleanup.sessionId,
-      })
+    if (!card) return null
+    const stopped = card.waitRun?.status === 'cancelled' || !!card.waitRun?.cancelRequestedAt
+    let status = card.status
+    if (status === 'open') {
+      if (stopped) status = 'cancelled'
+      else if (card.expiresAt && card.expiresAt <= now) status = 'expired'
+      else return null
+      await tx.agentCard.update({ where: { id }, data: { status } })
     }
-    expired.push(card.id)
+    // A typed message can close a card and still continue its run.
+    // Only an unanswered cancellation or an explicit Stop ends it.
+    if (!stopped && status === 'cancelled' && card.responseMessageId) return null
+    const reason = stopped ? 'cancelled' : status
+    if (reason === 'resolved') return null
+    const ended = card.waitRunId
+      ? await endRunWaitingOnExpiredCard(tx, { ...card, waitRunId: card.waitRunId }, reason)
+      : null
+    if (status === card.status && !ended) return null
+    return { card, ended, status }
+  })
+  if (!outcome) return false
+  // After commit: a rolled-back expiry must not leave a drain or a notice
+  // pointing at a run it never ended.
+  const closed: ClosedAgentCard = { ...outcome.card, status: outcome.status }
+  if (outcome.ended) {
+    await drainPendingThreadMessagesBestEffort(deps.prisma, {
+      agentId: outcome.ended.agentId,
+      ...(outcome.ended.principalUserId ? { principalUserId: outcome.ended.principalUserId } : {}),
+      threadId: outcome.ended.threadId,
+    })
+    await announceEndedRun(deps, closed, outcome.ended)
   }
-  return expired
+  await announceClosedAgentCards(deps, [closed])
+  return true
 }
 
 /**
  * Cancelling a run cancels the card it was waiting on: the person can no
  * longer answer a run that will never read the answer. Mirrors
- * `expirePendingToolApprovalsForRun`.
+ * `expirePendingToolApprovalsForRun`. Returns the cards it closed, for the
+ * caller to announce once its own writes have committed.
  */
 export const cancelAgentCardsForRun = async (
   prisma: Pick<PrismaClient, 'agentCard'>,
   runId: string,
-): Promise<void> => {
-  await prisma.agentCard.updateMany({
+): Promise<ClosedAgentCard[]> => {
+  const cancelled = await prisma.agentCard.updateManyAndReturn({
     data: { status: 'cancelled' },
+    select: CLOSED_CARD_SELECT,
     where: { status: 'open', waitRunId: runId },
   })
+  return cancelled.map((card) => ({ ...card, status: 'cancelled' as const }))
 }

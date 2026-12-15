@@ -59,7 +59,12 @@ operation with its description, while `tool_catalog load` puts only selected
 exact input schemas into the provider declaration snapshot. Neither guide
 results nor transcript tool results carry full schemas. The model-facing
 operation name binds the computer, program, original tool and descriptor
-revision with a collision-resistant digest. Its call maps back to the same
+revision with a collision-resistant digest. Names start with `nessie_`, the
+shared secret scanner's public identifier prefix, so catalog IDs survive
+tool-result redaction and can be loaded verbatim. Descriptions and other
+program-supplied content still pass through ordinary credential redaction.
+The name keeps its full 128-bit identity digest within the 64-character
+provider limit. Its call maps back to the same
 reviewed `executor_mcp_call` transport, authorization and effect ledger.
 The generic `executor_mcp_tools` and `executor_mcp_call` descriptors remain
 internal transport metadata; they are never separately offered to the model.
@@ -242,14 +247,14 @@ component (`admin/src/components/shared/ToolScreenshots.tsx`) in both:
   the worker's thought recorder names that `ToolCall` on the line once the
   call ends (`run_thinking_chunks.tool_call_id`, paired by the provider's call
   id; a call id two calls in flight share links neither). The full thought log
-  (`GET /api/threads/:threadId/runs/:runId/thinking`) carries each named
+  (`GET /api/v1/messaging/threads/:threadId/runs/:runId/thinking`) carries each named
   line's refs; a live line never does, so the dialog always reads the full
   log, and reads it again each time another line is known to have returned —
   something followed it, or the run stopped streaming.
 - **The agent page's tool execution log** (`ToolExecutionLog` in the Activity
   tab's "Tool log (technical)" fold, the home): the same thumbnails on the call's card, from
-  `ToolCallEntry.attachments` (`/api/agents/:agentId/activity` and
-  `/api/agents/:agentId/runs/:runId/tools`).
+  `ToolCallEntry.attachments` (`/api/v1/agents/:agentId/activity` and
+  `/api/v1/agents/:agentId/runs/:runId/tools`).
 
 Both carry refs, never bytes — `{attachmentId, mimeType, byteLength,
 filename, hasThumbnail}` (`ToolCallAttachmentSchema`), joined ToolCall →
@@ -286,6 +291,16 @@ The model reads that the program ran but its answer could not be delivered,
 so it checks before repeating the call.
 
 ## Timing: the command outlives everything that can happen to it
+
+Local-program discovery supports `tool_catalog` `search` with
+`capabilityId: "local-computers"`, the reviewed `server`, and optional literal
+tool keywords. The same authorized catalog read returns a compact operation
+index in that call, so a large program need not be paged as full descriptions
+before selecting tools. Opening a server returns the compact index too;
+opening its discovered group still reads the full guides. Loading several
+exact IDs together uses the main catalog's room for schemas (a quarter of the
+model's real window), which releases the least recently used when it is full.
+No catalog or selection is shared across runs; restored sources are rechecked.
 
 The daemon bounds a session start at `EXECUTOR_MCP_START_TIMEOUT_MS` (10 s) and
 one tool call at `EXECUTOR_MCP_CALL_TIMEOUT_MS` (60 s). Reading a server's
@@ -332,15 +347,28 @@ pages, one command each, so local-program inspection is timed as sixteen command
 rather than one: a second page queued behind another run's call on the same
 machine used to outlast one command's backstop and abort the run.
 
+The root active-time reservation resolves a discovered operation to
+`executor_mcp_call`, and a program catalog read to `executor_mcp_tools`, before
+choosing that timeout. Reserving the generic 60 seconds for an opaque program
+name used to abort a legitimate command before its receipt could settle.
+The outer loop receives the call arguments too, so a local program catalog read
+uses the same transport timeout, unknown-outcome classification and ordered
+dispatch as the command it starts. Ordinary in-memory catalog operations retain
+the generic timeout. The shared root's remaining allowance and all transport
+deadlines still apply.
+
 Executor calls in one model batch are dispatched one after another, since the
 machine runs one command at a time and each command's TTL starts when the
 worker creates it; the worker runs four `executor.command` subscriptions so one
 machine's slow call never holds up another's. A person's **Stop** (on the
 thinking bubble or the agent page) is read before each of those calls is sent,
 and every call still waiting answers "Not run: the person stopped this run"
-instead. A call already sent runs to its end on the machine, so the control
-reads "Stopping…" for at most that one call — its TTL plus margin, 130 s for
-`mcp.call` — rather than for every call queued behind it.
+instead. The run-scoped abort releases a call already sent within about a
+second, without waiting for the machine. New daemons collect a durable signed
+cancellation and terminate that local MCP server's process tree; older daemons
+keep running to the command's TTL. Program-catalog walks and coding-session
+reads carry the same signal. See
+[command cancellation](../executor-protocol/command-cancellation.md).
 The full rule is in
 [tech-and-run-budgets.md](tech-and-run-budgets.md).
 
@@ -440,6 +468,18 @@ Server names join `localPolicyDigest`, so naming a server costs a revision a
 person reviews. A name is resolved by **lookup in the configured list, never by
 path arithmetic**, which makes "call a server the policy did not name"
 unrepresentable rather than merely refused.
+
+**Every installed local app is usable by default.** A team connected by
+Nessie Computer from the redesign on writes
+`mcpPolicy: { mode: 'installed', disabled: [] }`: the daemon names every local
+MCP server it discovers on the computer — known UnlikeOtherAI servers such as
+Kelpie, and the stdio servers declared in the owner's Claude Code, Codex and
+T3 Code configurations — minus the ones the owner switched off, and a change
+in that discovered set is a live-applied revision. Nessie still sees only the
+named servers in the descriptor, so nothing on this side changes: the policy
+names what may be reached, and a policy that names nothing permits nothing.
+Teams connected before keep `mode: 'listed'` and their reviewed list
+([the Nessie Computer contract](../../executor/docs/plans/2026-11-08-nessie-computer.md#45-local-apps-mcp)).
 
 ## Absent is not empty, at every layer
 
@@ -593,16 +633,20 @@ that acts as the machine's own user, and these rules follow from that:
   `coding-sessions` is refused.
 - **Its power facts travel, unlike any other launch spec.** The descriptor's
   `codingSessions` states the agents, their permission modes, the number of
-  pre-allowed tools, each agent's turn budget (`null` when nothing bounds a
-  turn), the live-session quota per owner, the names of the environment
-  variables they are given, the root names and the configuration's digest,
-  inside `localPolicyDigest`; an older daemon's descriptor lacks the budget
-  and the quota, which means not stated, never unlimited. Flags that would
+  pre-allowed tools, the live-session quota per owner, the names of the
+  environment variables they are given, the root names, the models and
+  thinking efforts a session's start may choose per agent, and the
+  configuration's digest, inside `localPolicyDigest`; an older daemon's
+  descriptor lacks the quota, which means not stated, never unlimited, and
+  lacks the model and effort lists, which means its sessions run the
+  machine's defaults. No turn has a spending cap, so current daemons state
+  no turn budget; the retired `maxBudgetUsd` an older daemon stated is
+  parsed and never read as a limit. Flags that would
   carry power past those facts are refused in the configuration. Paths,
   programs and values still stay on the host. The descriptor-review
   projection carries the facts verbatim, and a review reads them as "Coding
-  agents on this machine: Claude Code (accept edits, 3 pre-allowed commands,
-  at most $5 a turn) in nessie" and "Each agent may keep up to 3 sessions
+  agents on this machine: Claude Code (accept edits, 3 pre-allowed commands)
+  in nessie" and "Each agent may keep up to 3 sessions
   open at once for the person it works for." (`ExecutorCodingAgents.tsx`).
 - **Only a private executor's pairing owner drives it.** A coding agent acts
   as the machine's own user, so `createExecutorCommand` refuses an `mcp.call`
@@ -638,7 +682,7 @@ that acts as the machine's own user, and these rules follow from that:
 - **The executor page lists them, and only the pairing owner closes one.**
   Under the bridge's status in Local apps (`ExecutorCodingSessions`), the
   people who manage the machine see each open session from that report,
-  through `GET /api/executors/:executorId/coding-sessions`, which adds what
+  through `GET /api/v1/executors/:executorId/coding-sessions`, which adds what
   the report cannot say: the agent driving it — the owner key derived again
   for the pairing owner's own bindings, and the agent named only when the
   reader could see it — and whether a close is already on its way. Close is
@@ -650,7 +694,9 @@ that acts as the machine's own user, and these rules follow from that:
   "The executor page").
 
 Both built-in servers, the session host and the agent guard are dispatched by
-`executor/src/builtin-mcp-cli.ts`.
+`executor/src/builtin-mcp-cli.ts`, before the entry loads the daemon's
+commands (`cli.ts`): each loads only its own modules, because a host and its
+guard start for every session and agent.
 
 ## Verifying
 
@@ -677,7 +723,7 @@ without Close, and the phone width; which answer a person gets is
 `api/test/executor-coding-session-routes.test.ts`.
 `test:e2e:tool-screenshots` (`NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE`, in the
 same executor step) is a pure fixture over the real thought-process
-dialog and the real agent page Activity tab, its "Tool log (technical)" fold
+dialog and the real agent page's Advanced → Activity, its "Tool log (technical)" fold
 opened, with the image Kelpie really
 returned: no thumbnail while the call runs and both once the next thought
 shows it returned, the thumbnail route or the original as each ref says, the

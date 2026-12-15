@@ -1,26 +1,40 @@
 import {
   AgentAvailabilityProjectionSchema,
-  LocalInferenceAttemptFrameSchema,
-  LocalInferenceAttemptControlSchema,
-  LocalInferenceAttemptPollSchema,
-  LocalInferenceAttemptResultReceiptSchema,
   LocalInferenceSignedEnvelopeSchema,
   LocalInferenceDaemonChallengeSchema,
   LocalInferenceDaemonConnectionSchema,
   LocalInferenceExecutorHostRequestSchema,
   LocalInferenceExecutorHostSchema,
   LocalInferenceHostListSchema,
-  LocalInferenceBindingStatusSchema,
+  LocalInferenceHostSchema,
   LocalInferenceGoodbyeSchema,
+  LocalCliEngineSchema,
+  LocalCliWithdrawReasonSchema,
   ObservedLocalModelSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 export {
   AgentAvailabilityProjectionSchema,
-  LocalInferenceBindingStatusSchema,
   LocalInferenceHostListSchema,
 }
+
+/**
+ * The owner's own host list. A Claude Code or Codex host (`role: 'local_cli'`)
+ * also names its engine, its added account and, while its computer does not
+ * offer it, why (executor docs/local-cli-engines.md §1).
+ */
+export const LocalInferenceHostListViewSchema = LocalInferenceHostListSchema.extend({
+  hosts: z.array(z.intersection(LocalInferenceHostSchema, z.object({
+    modelChoice: z.object({ revision: z.number().int().positive(), modelName: z.string(), displayName: z.string(),
+      manifestDigest: z.string() }).strict().nullable().optional(),
+    cli: z.object({
+      engine: LocalCliEngineSchema,
+      profileId: z.string().uuid().nullable(),
+      withdrawnReason: LocalCliWithdrawReasonSchema.nullable(),
+    }).strict().optional(),
+  }))),
+})
 export { LocalInferenceDaemonChallengeSchema, LocalInferenceDaemonConnectionSchema }
 export { LocalInferenceExecutorHostSchema }
 
@@ -46,58 +60,13 @@ export const PrepareLocalInferenceBindingBodySchema = z.object({
   modelName: z.string().trim().min(1).max(200),
 }).strict()
 
-/** The daemon only confirms an already-prepared exact binding. */
-export const ConfirmLocalInferenceBindingBodySchema = z.object({
-  challengeId: z.string().uuid(),
-  signature: z.string().min(16).max(16_384),
-}).strict()
-
-/** The browser checks this server-derived transition before Designer Save can
- * select a local lane. A local UI acknowledgement is never sufficient. */
-export const LocalInferenceBindingStatusResponseSchema = z.object({
-  bindingId: z.string().uuid(),
-  status: LocalInferenceBindingStatusSchema,
-}).strict()
-
 export const LocalInferenceHeartbeatSchema = z.object({
+  displayLabel: z.string().trim().min(1).max(80).optional(),
   inventory: z.array(ObservedLocalModelSchema).max(100),
   paused: z.boolean(),
-}).strict()
-
-/** Signed by the machine key; the body digest covers `heartbeat`, not headers. */
-export const LocalInferenceHeartbeatRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  heartbeat: LocalInferenceHeartbeatSchema,
-}).strict()
-
-export const LocalInferenceAttemptPollRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  poll: LocalInferenceAttemptPollSchema,
-}).strict()
-
-export const LocalInferenceAttemptControlRequestSchema = z.object({
-  control: LocalInferenceAttemptControlSchema,
-  envelope: LocalInferenceSignedEnvelopeSchema,
-}).strict()
-
-export const LocalInferenceAttemptFrameRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  frame: LocalInferenceAttemptFrameSchema,
-}).strict()
-
-export const LocalInferenceAttemptResultRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  receipt: LocalInferenceAttemptResultReceiptSchema,
 }).strict()
 
 export const LocalInferenceGoodbyeRequestSchema = z.object({
   envelope: LocalInferenceSignedEnvelopeSchema,
   goodbye: LocalInferenceGoodbyeSchema,
-}).strict()
-
-/** A machine-signed capability fetch for the native confirmation dialog.
- * Labels are server-derived; no browser-provided text reaches the dialog. */
-export const LocalInferenceConsentDisplayRequestSchema = z.object({
-  challengeId: z.string().uuid(),
-  envelope: LocalInferenceSignedEnvelopeSchema,
 }).strict()

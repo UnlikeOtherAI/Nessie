@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import { QueryState } from '../../shared/QueryState'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
-type Person = { id: string; displayName: string; seenAt: string | null;
+type Person = { id: string; displayName: string | null; seenAt: string | null;
   acknowledgedAt: string | null; reminderSent: boolean;
   reminderPending: boolean; reminderError: string | null }
 type ConfirmationStatus = { canRemind: boolean; acknowledged: Person[];
@@ -23,29 +26,29 @@ export const AnnouncementConfirmationControl = ({
   const statusKey = ['announcement-confirmation', messageId, 'status'] as const
   const own = useQuery({
     queryKey: ownKey,
-    queryFn: () => api.get<OwnReceipt>(`/api/messages/${messageId}/confirmation`),
+    queryFn: () => api.get<OwnReceipt>(`/api/v1/messaging/messages/${messageId}/confirmation`),
     enabled: !isAuthor,
   })
   const status = useQuery({
     queryKey: statusKey,
-    queryFn: () => api.get<ConfirmationStatus>(`/api/messages/${messageId}/confirmation-status`),
+    queryFn: () => api.get<ConfirmationStatus>(`/api/v1/messaging/messages/${messageId}/confirmation-status`),
     enabled: canViewStatus && open,
     refetchInterval: open ? 10_000 : false,
   })
   const seen = useMutation({
-    mutationFn: () => api.post(`/api/messages/${messageId}/seen`, {}),
+    mutationFn: () => api.post(`/api/v1/messaging/messages/${messageId}/seen`, {}),
     onSuccess: () => queryClient.setQueryData<OwnReceipt>(ownKey, (current) =>
       current ? { ...current, seen: true } : current),
     onError: () => { seenSent.current = false },
   })
   const markSeen = seen.mutate
   const acknowledge = useMutation({
-    mutationFn: () => api.post(`/api/messages/${messageId}/acknowledge`, {}),
+    mutationFn: () => api.post(`/api/v1/messaging/messages/${messageId}/acknowledge`, {}),
     onSuccess: () => queryClient.setQueryData<OwnReceipt>(ownKey, (current) =>
       current ? { ...current, seen: true, acknowledged: true } : current),
   })
   const remind = useMutation({
-    mutationFn: () => api.post<{ queued: number }>(`/api/messages/${messageId}/remind-unconfirmed`, {}),
+    mutationFn: () => api.post<{ queued: number }>(`/api/v1/messaging/messages/${messageId}/remind-unconfirmed`, {}),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: statusKey }),
   })
   const outstanding = status.data ? [...status.data.seen, ...status.data.unseen] : []
@@ -87,9 +90,9 @@ export const AnnouncementConfirmationControl = ({
       </button>
       {open ? (
         <div className="admin-card mt-2 grid gap-3 p-3" role="region" aria-label={t('overhaul.confirmationStatus')}>
-          {status.isLoading ? <p>{t('overhaul.loadingConfirmationStatus')}</p> : null}
-          {status.isError ? <p role="alert">{t('overhaul.confirmationUnavailable')}</p> : null}
-          {status.data ? (
+          <QueryState className="py-2" errorLabel={t('overhaul.confirmationUnavailable')}
+            loadingLabel={t('overhaul.loadingConfirmationStatus')} query={status}>
+          {() => status.data ? (
             <>
               {([
                 [t('overhaul.acknowledged'), status.data.acknowledged],
@@ -100,7 +103,7 @@ export const AnnouncementConfirmationControl = ({
                   <h4 className="font-semibold">{label} ({people.length})</h4>
                   {people.length ? <ul className="list-disc pl-5">
                     {people.map((person) => <li key={person.id}>
-                      {person.displayName}{person.reminderSent ? t('overhaul.reminded') : ''}
+                      {userDisplayLabel(person.displayName)}{person.reminderSent ? t('overhaul.reminded') : ''}
                       {person.reminderError ? ` · ${t('overhaul.reminderSendFailed')}` : ''}
                     </li>)}
                   </ul> : <p className="text-[color:var(--tx3)]">{t('overhaul.nobody')}</p>}
@@ -121,6 +124,7 @@ export const AnnouncementConfirmationControl = ({
               {remind.isError ? <p role="alert">{t('overhaul.remindersFailed')}</p> : null}
             </>
           ) : null}
+          </QueryState>
         </div>
       ) : null}
     </div> : null}

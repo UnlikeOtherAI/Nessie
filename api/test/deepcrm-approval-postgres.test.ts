@@ -31,20 +31,20 @@ withDeepCrmSeed('an approval: a different team admin presses, and the continuati
   const id = parked.approval.id
 
   const requester = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.member, { orgRole: 'member', teamRole: 'admin' }), 'approved')
+    (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'admin' })), 'approved', undefined, s.authority.humanAuthority)
   assert.equal(requester && 'error' in requester ? requester.error : null, 'DEEPCRM_APPROVER_MUST_DIFFER')
 
   const unsigned = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin', signedIn: false }), 'approved')
+    (await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin', signedIn: false })), 'approved', undefined, s.authority.humanAuthority)
   assert.equal(unsigned && 'error' in unsigned ? unsigned.error : null, 'DEEPCRM_SIGN_IN_REQUIRED')
 
   const member = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.owner, { orgRole: 'member', teamRole: 'member' }), 'approved')
+    (await actorFor(s, s.colleague, { orgRole: 'member', teamRole: 'member' })), 'approved', undefined, s.authority.humanAuthority)
   assert.equal(member && 'error' in member ? member.error : null, 'DEEPCRM_APPROVER_ROLE_REQUIRED')
   assert.equal((await s.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status, 'pending')
 
   const approved = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' }), 'approved', 'Both are the same person.')
+    (await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' })), 'approved', 'Both are the same person.', s.authority.humanAuthority)
   assert.ok(approved && !('error' in approved), JSON.stringify(approved))
   const payload = await continuationJob(s, parked.run.id)
   assert.deepEqual(payload.preparedToolCalls, [{
@@ -66,12 +66,12 @@ withDeepCrmSeed('a rejection resumes the run too; an owner-only change needs an 
   const id = parked.approval.id
 
   const admin = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' }), 'rejected')
+    (await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' })), 'rejected', undefined, s.authority.humanAuthority)
   assert.equal(admin && 'error' in admin ? admin.error : null, 'DEEPCRM_APPROVER_ROLE_REQUIRED',
     'an admin never satisfies an owner-only approval')
 
   const rejected = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.owner, { orgRole: 'member', teamRole: 'owner' }), 'rejected', 'Not this one.')
+    (await actorFor(s, s.owner, { orgRole: 'member', teamRole: 'owner' })), 'rejected', 'Not this one.', s.authority.humanAuthority)
   assert.ok(rejected && !('error' in rejected), JSON.stringify(rejected))
   const payload = await continuationJob(s, parked.run.id)
   assert.deepEqual(payload.deepCrmContinuation, { approvalId: id, decision: 'rejected', note: 'Not this one.' })
@@ -85,14 +85,14 @@ withDeepCrmSeed('a confirmation is the requester\'s alone', async (s) => {
 
   // A named approver's request is not even visible to anybody else.
   const other = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }), 'approved')
+    (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })), 'approved', undefined, s.authority.humanAuthority)
   assert.equal(other, null)
 
   const confirmed = await resolveApprovalRequest(s.prisma, id,
-    actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }), 'approved')
+    (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })), 'approved', undefined, s.authority.humanAuthority)
   assert.ok(confirmed && !('error' in confirmed), JSON.stringify(confirmed))
   const payload = await continuationJob(s, parked.run.id)
-  assert.equal(payload.deepCrmContinuation?.decision, 'approved')
+  assert.equal(payload.deepCrmContinuation?.decision, 'approved', undefined, s.authority.humanAuthority)
   assert.equal(payload.actorContext.approval?.approverIdentity?.subject, `uoa-${s.member.id}`)
 })
 
@@ -101,7 +101,7 @@ withDeepCrmSeed('nobody deciding in time ends the parked run with the sentence t
     kind: 'approval', requester: s.member, expiresAt: new Date(Date.now() - 1_000),
   })
   const expired = await resolveApprovalRequest(s.prisma, late.approval.id,
-    actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' }), 'approved')
+    (await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' })), 'approved', undefined, s.authority.humanAuthority)
   assert.equal(expired && 'error' in expired ? expired.error : null, 'EXPIRED')
   assert.equal((await s.prisma.run.findUniqueOrThrow({ where: { id: late.run.id } })).status, 'failed')
   const notice = await s.prisma.message.findFirst({ where: { threadId: late.thread.id, role: 'assistant' } })

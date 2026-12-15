@@ -5,14 +5,13 @@ import test from 'node:test'
 const source = (relativePath: string): string =>
   readFileSync(new URL(relativePath, import.meta.url), 'utf8')
 
-test('Tree detail omits its redundant Back while other Finder views retain it', () => {
+test('Tree detail keeps Back for an individually shared item and omits it beside a browsable tree', () => {
   const pane = source('../src/components/features/knowledge/KnowledgeDocumentPane.tsx')
   const workspace = source('../src/components/features/knowledge/KnowledgeWorkspace.tsx')
 
-  // The workspace decides, from the view it also hands the Finder, so the two
-  // cannot read the view differently…
-  assert.match(workspace, /onBack=\{stacked \|\| view === 'tree' \? undefined : closeDocument\}/)
-  // …and the pane hands what it was given to whichever detail it draws.
+  // Stacked layouts provide their own Back. An item grant opens only the
+  // document, so its desktop detail needs a way back to Shared with me.
+  assert.ok(workspace.includes("onBack={stacked || (view === 'tree' && !sharedItemAccess) ? undefined : closeDocument}"))
   assert.doesNotMatch(pane, /view === 'tree'/)
   assert.match(pane, /<FileNodeViewer[\s\S]*?onBack=\{onBack\}/)
   assert.match(pane, /<PagePreview[\s\S]*?onBack=\{onBack\}/)
@@ -31,7 +30,9 @@ test('file detail keeps attachments in the floating bar and makes Edit primary w
   assert.match(actions, /id: 'add-attachment'[\s\S]*?label: t\('addAttachment'\)/)
   assert.match(actions, /id: 'edit-markdown'[\s\S]*?primary: true/)
   assert.match(actions, /id: 'download'[\s\S]*?primary: !\(canWrite && markdownPreview/)
-  assert.match(file, /bottomActions=\{detailActions\}/)
+  assert.match(file, /bottomActions=\{studio \? undefined : detailActions\}/)
+  assert.match(file, /actions=\{studio \? studioActions : undefined\}/)
+  assert.match(file, /const studioActions: PageHeaderAction\[\] = \[\.\.\.detailActions,/)
 })
 
 test('document detail keeps attachments in the floating bar and makes Edit primary', () => {

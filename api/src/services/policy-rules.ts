@@ -6,7 +6,9 @@ import type {
   PolicyScope,
 } from '@nessie/schemas'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
+import { FINANCE_CASH_RECOVERY_RESOURCE } from '@nessie/schemas/finance-cash-recovery'
 
+import { payrollResources } from './finance-payroll/policy.js'
 import { defaultPolicyRuleKind } from './policy-defaults.js'
 
 // Policy rule CRUD: authoring and reading `PolicyRule`/`PolicyBinding` rows.
@@ -42,6 +44,7 @@ export const listPolicyRules = async (
     scope?: PolicyScope
     scopeId?: string
     resourceType?: PolicyResourceType
+    financeRecoveryTeamId?: string | null
     cursor?: string
     direction?: PaginationDirection
     limit?: number
@@ -52,6 +55,10 @@ export const listPolicyRules = async (
   if (filters?.scope) where['scope'] = filters.scope
   if (filters?.scopeId) where['scopeId'] = filters.scopeId
   if (filters?.resourceType) where['resourceType'] = filters.resourceType
+  if (filters?.financeRecoveryTeamId !== undefined) where['AND'] = [{ OR: [
+    { resourceType: { notIn: [FINANCE_CASH_RECOVERY_RESOURCE, ...payrollResources] } },
+    ...(filters.financeRecoveryTeamId ? [{ scope: 'team', scopeId: filters.financeRecoveryTeamId }] : []),
+  ] }]
 
   // The total is counted against the same filters but before the cursor is
   // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
@@ -104,9 +111,11 @@ export const createPolicyRule = async (
     createdBy: string
     bindings?: Array<{ actorType: string; actorId: string }>
   },
+  seedKey?: string,
 ) => {
   const rule = await prisma.policyRule.create({
     data: {
+      seedKey,
       organizationId: input.organizationId,
       scope: input.scope,
       scopeId: input.scopeId,
@@ -155,7 +164,7 @@ export const updatePolicyRule = async (
 }
 
 export const deletePolicyRule = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'policyRule'>,
   ruleId: string,
   organizationId: string,
 ) => {
@@ -243,7 +252,7 @@ const mapPolicyRule = (rule: {
   scope: rule.scope,
   scopeId: rule.scopeId,
   resourceType: rule.resourceType,
-  action: rule.action,
+  action: rule.action === 'export_action' ? 'export' : rule.action === 'import_action' ? 'import' : rule.action,
   effect: rule.effect,
   priority: rule.priority,
   conditions: rule.conditions as Record<string, unknown> | null,

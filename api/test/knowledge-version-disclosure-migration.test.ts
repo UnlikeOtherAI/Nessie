@@ -10,7 +10,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const migrationSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260911110001_knowledge_page_version_disclosure_basis/migration.sql',
+  '../prisma/historical-test-fixtures/20260911110001_knowledge_page_version_disclosure_basis/migration.sql',
 ), 'utf8')
 
 test('repairs only a provable agent version-to-run origin and keeps unknown private authors closed', () => {

@@ -1,11 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, ExecutorSsoVerification } from '@nessie/schemas'
-import { ExecutorVerificationChallengeSchema } from '@nessie/schemas'
 import { executorAccessVerificationBinding, ExecutorError, EXECUTOR_ERROR_CODES } from '@nessie/executor-manage'
 import {
-  createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
+  loadUoaDelegatedIdentitySettings, verifyUoaHumanAction, type UoaAssuranceResolver, type UoaOrgRequestDeps,
 } from '@nessie/runtime'
-import { z } from 'zod'
 
 export const executorSsoVerificationAvailable = (actor: AuthorizedActionContext): boolean =>
   actor.actor.actorType === 'user' && !actor.actionContext.agentCredentialId
@@ -14,6 +12,8 @@ export const executorSsoVerificationAvailable = (actor: AuthorizedActionContext)
 export const executorSsoVerification = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { accessChangeId: string; confirmationToken: string; verification?: ExecutorSsoVerification },
+  assuranceResolver?: UoaAssuranceResolver,
+  transport: UoaOrgRequestDeps = {},
 ) => {
   const identity = actor.actionContext.uoaIdentity
   const settings = loadUoaDelegatedIdentitySettings()
@@ -29,20 +29,7 @@ export const executorSsoVerification = async (
   }
   const binding = await executorAccessVerificationBinding(prisma, actor, input)
   const machine = await prisma.executor.findUnique({ where: { id: binding.executorId }, select: { label: true } })
-  const verification = input.verification
-  const result = await requestUoaOrganization(settings,
-    `/auth/action-verification/${verification ? 'verify' : 'start'}`, {
-      method: 'POST', body: {
-        actionDigest: binding.actionDigest,
-        ...(verification ?? { description: `Approve machine access changes for ${machine?.label ?? 'your machine'}` }),
-      },
-    }, {
-      subjectAssertion: createUoaSubjectAssertion(settings, {
-        organizationId: identity.organizationId, subject: identity.subject,
-        teamId: identity.teamId, tokenVersion: identity.tokenVersion,
-      }, `${settings.authBaseUrl}/org`),
-    })
-  if (!verification) return ExecutorVerificationChallengeSchema.parse(result)
-  const proof = z.object({ verified: z.literal(true), actionDigest: z.literal(binding.actionDigest) }).parse(result)
-  return proof
+  return verifyUoaHumanAction(prisma, actor, { actionDigest: binding.actionDigest,
+    description: `Approve machine access changes for ${machine?.label ?? 'your machine'}`,
+    verification: input.verification }, assuranceResolver, transport)
 }

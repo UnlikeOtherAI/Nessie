@@ -8,7 +8,7 @@ import { ProjectDirectoryEntrySchema } from '@nessie/schemas'
 import { matchSurface } from '../src/navigation/surfaces'
 
 /**
- * Rule zero for the project directory: `GET /api/projects/directory` is only a
+ * Rule zero for the project directory: `GET /api/v1/tasks/projects/directory` is only a
  * delivery if a person can reach it and it shows an outsider nothing more than
  * the server sends.
  */

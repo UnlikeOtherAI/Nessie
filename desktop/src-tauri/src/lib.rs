@@ -5,11 +5,21 @@ use tauri::WebviewWindowBuilder;
 
 #[cfg(feature = "direct-updater")]
 mod direct_updater;
+mod browser_window;
 mod document_window;
 mod executor_companion;
+#[cfg(any(target_os = "macos", windows))]
+mod kelpie;
 mod local_inference;
+mod dictation;
+mod app_menu;
+#[path = "../../../native/dictation/desktop/mod.rs"]
+mod dictation_native;
 mod native_i18n;
+mod owned_window;
 mod shell;
+#[cfg(windows)]
+mod window_icons;
 
 use shell::{desktop_init_script, desktop_platform, should_register_deep_link_schemes};
 
@@ -84,7 +94,13 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .manage(executor_companion::ExecutorCompanionState::default())
         .manage(local_inference::LocalInferenceState::default())
+        .manage(dictation_native::NativeDictation::default())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .register_uri_scheme_protocol("dictation", dictation_native::protocol)
         .invoke_handler(tauri::generate_handler![
+            app_menu::desktop_set_menu_language,
+            dictation::desktop_dictation,
+            dictation_native::dictation_local,
             executor_companion::executor_companion_forget,
             executor_companion::executor_companion_open_menu_bar_app,
             executor_companion::executor_companion_pair,
@@ -100,9 +116,11 @@ pub fn run() {
             local_inference::local_inference_rotate_machine_key,
             local_inference::local_inference_start_direct_host,
             local_inference::local_inference_stop_direct_host,
-            local_inference::local_inference_sign_binding_consent,
+            #[cfg(any(target_os = "macos", windows))]
+            kelpie::desktop_kelpie,
             shell::desktop_set_badge,
             shell::desktop_set_chrome,
+            browser_window::desktop_open_browser_window,
             document_window::desktop_open_document_window,
             #[cfg(feature = "direct-updater")]
             direct_updater::desktop_direct_update_check,
@@ -114,6 +132,17 @@ pub fn run() {
             direct_updater::desktop_direct_update_remind,
         ])
         .setup(move |app| {
+            #[cfg(windows)]
+            window_icons::set_taskbar_identity(&app.config().identifier)?;
+            #[cfg(target_os = "macos")]
+            {
+                app.manage(app_menu::MenuLanguage::default());
+                app_menu::install(app.handle())?;
+            }
+            dictation_native::initialize(app.handle());
+            #[cfg(windows)]
+            app.manage(window_icons::WindowIcons::load()?);
+
             if should_register_deep_link_schemes(
                 std::env::consts::OS,
                 std::env::var_os("APPIMAGE").as_deref(),
@@ -135,10 +164,25 @@ pub fn run() {
 
             let mut window_config = main_window.clone();
             window_config.url = desktop_webview_url(window_config.url, !cfg!(debug_assertions));
+            let admin_origin = match &window_config.url {
+                WebviewUrl::External(url) => url.origin().ascii_serialization(),
+                _ => PRODUCTION_ADMIN_URL.trim_end_matches('/').to_owned(),
+            };
 
-            WebviewWindowBuilder::from_config(app.handle(), &window_config)?
-                .initialization_script(desktop_init_script(platform))
-                .build()?;
+            #[cfg(any(target_os = "macos", windows))]
+            {
+                let origin = kelpie::configured_origin(&window_config, &app.config().build, tauri::is_dev());
+                app.manage(kelpie::KelpieState::new(origin));
+            }
+            let window_builder = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
+                .initialization_script(desktop_init_script(platform, &admin_origin));
+            #[cfg(any(target_os = "macos", windows))]
+            let window_builder = window_builder.on_page_load(kelpie::page_load);
+            let window = window_builder.build()?;
+            #[cfg(windows)]
+            window_icons::install(&window)?;
+            #[cfg(not(windows))]
+            let _ = window;
 
             Ok(())
         })
@@ -146,6 +190,8 @@ pub fn run() {
         .expect("error while building Nessie Desktop")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                #[cfg(any(target_os = "macos", windows))]
+                kelpie::shutdown(app);
                 executor_companion::shutdown(
                     app.state::<executor_companion::ExecutorCompanionState>()
                         .inner(),
@@ -190,25 +236,15 @@ mod tests {
         );
     }
 
-    /// The sandboxed App Store build deliberately carries only localized app
-    /// metadata in its resources, and — because it never passes the nesting
-    /// configuration — there is no merge that could hand it the executor or
-    /// menu bar app. That is a structural exclusion rather than an override to
-    /// get wrong: a `files` object merged over another `files` object would
-    /// have kept the nested entry.
+    /// The sandboxed App Store build replaces the base resource map with an
+    /// empty array. Tauri's config merge would otherwise keep the executor
+    /// runtime from the base map. It also never passes the nesting
+    /// configuration, so the menu bar app cannot enter the Store bundle.
     #[test]
     fn the_app_store_build_carries_no_executor_at_all() {
         let store: serde_json::Value = serde_json::from_str(APP_STORE_CONFIG).unwrap();
-        let resources = store["bundle"]["resources"].as_object().unwrap();
-        assert_eq!(resources.len(), 7);
-        for language in ["en-GB", "en-US", "cs", "de", "fr", "it", "es"] {
-            let source = format!("infoplist/{language}.lproj/InfoPlist.strings");
-            let target = format!("{language}.lproj/InfoPlist.strings");
-            assert_eq!(
-                resources.get(&source).and_then(serde_json::Value::as_str),
-                Some(target.as_str()),
-            );
-        }
+        let resources = store["bundle"]["resources"].as_array().unwrap();
+        assert!(resources.is_empty());
         let files = store["bundle"]["macOS"]["files"].as_object().unwrap();
         assert_eq!(files.len(), 1);
         assert!(files.contains_key("embedded.provisionprofile"));
@@ -226,6 +262,16 @@ mod tests {
         let scripts = &manifest["scripts"];
         let store_build = scripts["tauri:build:appstore"].as_str().unwrap();
         assert!(store_build.contains("tauri.appstore.conf.json"));
+        // The store build tells the admin it sells nothing; no other build does.
+        assert!(store_build.contains("--features app-store"));
+        for (name, script) in scripts.as_object().unwrap() {
+            if name != "tauri:build:appstore" {
+                assert!(
+                    !script.as_str().unwrap().contains("app-store"),
+                    "{name} must not claim to be the App Store build",
+                );
+            }
+        }
         assert!(
             !store_build.contains(EXECUTOR_MENU_BAR_CONFIG_FILE),
             "the store build must never be handed the nesting configuration",
@@ -309,6 +355,27 @@ mod tests {
                 label.starts_with(document_glob.trim_end_matches('*')),
                 "the shell builds `{label}`, which `{document_glob}` does not cover",
             );
+        }
+    }
+
+    /// A popped-out browser wears the same frame, so on Windows and Linux its
+    /// lights are only reachable inside the capability that grants them.
+    #[test]
+    fn browser_windows_are_inside_the_capability_that_grants_that_frame() {
+        let label = super::browser_window::browser_window_label("9f8c1d2e-4b5a-4c6d-8e9f-0a1b2c3d4e5f")
+            .expect("a session id must produce a label");
+        for capabilities in [
+            DEFAULT_DESKTOP_CAPABILITIES,
+            DEVELOPMENT_DESKTOP_CAPABILITIES,
+        ] {
+            let windows: serde_json::Value = serde_json::from_str(capabilities).unwrap();
+            let covered = windows["windows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .any(|glob| glob.ends_with('*') && label.starts_with(glob.trim_end_matches('*')));
+            assert!(covered, "the shell builds `{label}`, which no capability glob covers");
         }
     }
 

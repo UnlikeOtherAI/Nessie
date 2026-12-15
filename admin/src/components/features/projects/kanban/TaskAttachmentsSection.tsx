@@ -1,16 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  faArrowUpRightFromSquare,
-  faDownload,
-  faTriangleExclamation,
-  faUpload,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { COMMENT_REMOVAL_REASON, type TaskAttachmentRecord } from '@nessie/schemas'
+import { COMMENT_REMOVAL_REASON, sanitizeHttpUrl, type TaskAttachmentRecord } from '@nessie/schemas'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -18,10 +11,12 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { canViewAttachment, useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
+import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { iconForFilename } from '../../../shared/file-icons'
 import { actorKindWord, useActorNames } from '../../../shared/ActorName'
 import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
+import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import {
   useRemoveTaskAttachment,
   useStartTaskUpload,
@@ -29,7 +24,8 @@ import {
 } from '../../../../facades/task-attachments/hooks'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { formatBytes, isUploadAborted } from '../../../../lib/upload-xhr'
-import { attachmentThumbnailPath, downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../../lib/uploads'
+import { attachmentThumbnailPath, downloadAuthedPath } from '../../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { RemoveAttachmentDialog } from './RemoveAttachmentDialog'
 import { ProviderTile, asAttachmentRecord, exactTime, relativeTime } from './TaskCommentRow'
@@ -55,11 +51,11 @@ const Thumbnail = ({ attachment, token }: { attachment: TaskAttachmentRecord; to
       {url ? (
         <img alt="" className="h-full w-full object-cover" src={url} />
       ) : attachment.external?.status === 'link' ? (
-        <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+        <Icon name="arrowUpRight" />
       ) : attachment.external?.status === 'failed' ? (
-        <FontAwesomeIcon className="text-[color:var(--warning-text)]" icon={faTriangleExclamation} />
+        <Icon className="text-[color:var(--warning-text)]" name="circleAlert" />
       ) : (
-        <FontAwesomeIcon icon={iconForFilename(attachment.filename)} />
+        <Icon name={iconForFilename(attachment.filename)} />
       )}
     </span>
   )
@@ -84,10 +80,14 @@ const hostOf = (url: string): string => {
  * have one; the row stays, dimmed, still downloadable, and says who uploaded
  * it, who removed it, when and why.
  */
-export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; taskId: string }) => {
+export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
+  canEdit: boolean
+  externalLink?: TaskRecord['externalLink']
+  taskId: string
+}) => {
   const { t, i18n } = useTranslation('projects')
   const { t: tCommon } = useTranslation('common')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const attachmentsQuery = useTaskAttachments(taskId)
   const startUpload = useStartTaskUpload()
@@ -127,6 +127,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
 
   const drop = useFileDrop(upload, !canEdit)
   const attachments = attachmentsQuery.data ?? []
+  const sourceUrl = sanitizeHttpUrl(externalLink?.externalUrl)
   const removedCount = attachments.filter((attachment) => attachment.removed).length
   const liveCount = attachments.length - removedCount
 
@@ -150,12 +151,18 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
   }
 
   const open = (attachment: TaskAttachmentRecord) => {
-    const record = asAttachmentRecord(attachment)
+    if (!me) return
+    const record = asAttachmentRecord(attachment, me.context.organizationId)
     if (canViewAttachment(record)) openAttachment(record)
     else void downloadAuthedPath(attachment.downloadPath, attachment.filename, token).catch(() => undefined)
   }
 
   const remover = (removal: NonNullable<TaskAttachmentRecord['removed']>) => {
+    if (removal.delegatedOwner) return <span className="inline-flex items-center gap-1.5">
+      <UserAvatar displayName={removal.delegatedOwner.name ?? t('attachments.someone')} size={16}
+        token={token} userId={removal.delegatedOwner.userId} />
+      <DelegatedTicketIdentity owner={removal.delegatedOwner} interactive={false} />
+    </span>
     if (removal.byUserId) {
       const actor = resolveActor('user', removal.byUserId)
       return (
@@ -217,6 +224,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
   const row = (attachment: TaskAttachmentRecord) => {
     const external = attachment.external
     if (external && external.status !== 'stored') {
+      const externalUrl = sanitizeHttpUrl(external.externalUrl)
       const provider = PROVIDER_LABEL[external.provider]
       const failed = external.status === 'failed'
       return (
@@ -230,14 +238,14 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
               {failed ? external.title ?? attachment.filename : hostOf(external.externalUrl)}
             </span>
           </div>
-          <a
+          {externalUrl ? <a
             className="text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
-            href={external.externalUrl}
+            href={externalUrl}
             rel="noopener noreferrer"
             target="_blank"
           >
             {failed ? t('attachments.openInProvider', { provider }) : t('attachments.openExternal')}
-          </a>
+          </a> : null}
         </li>
       )
     }
@@ -289,7 +297,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
           title={t('attachments.download')}
           type="button"
         >
-          <FontAwesomeIcon icon={faDownload} />
+          <Icon name="download" size="sm" />
         </button>
         {canEdit && !external && !removal ? (
           <button
@@ -299,7 +307,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
             title={t('attachments.remove')}
             type="button"
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <Icon name="x" size="sm" />
           </button>
         ) : null}
       </li>
@@ -324,11 +332,12 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
             onClick={() => fileInputRef.current?.click()}
             type="button"
           >
-            <FontAwesomeIcon icon={faUpload} />
+            <Icon name="upload" size="sm" />
             {t('attachments.uploadFile')}
           </button>
         ) : null}
         <input
+          disabled={!canEdit}
           aria-hidden="true"
           className="hidden"
           data-testid="task-attachments-input"
@@ -343,6 +352,35 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
           type="file"
         />
       </div>
+
+      {externalLink ? (
+        <ul className="grid gap-0.5">
+          <li className={rowClass} data-testid="task-source-issue">
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-md bg-[color:var(--overlay-weak)]">
+              <ProviderTile provider={externalLink.provider} size={24} />
+            </span>
+            <div className="grid min-w-0 flex-1">
+              <span className="truncate text-sm text-[color:var(--tx)]" title={externalLink.externalKey}>
+                {PROVIDER_LABEL[externalLink.provider]} {externalLink.externalKey}
+              </span>
+              <span className="truncate text-xs text-[color:var(--tx3)]">{hostOf(externalLink.externalUrl)}</span>
+              {externalLink.writeMode === 'read_only' ? (
+                <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                  {t('taskDialog.readOnlySource', { provider: PROVIDER_LABEL[externalLink.provider] })}
+                </p>
+              ) : null}
+            </div>
+            {sourceUrl ? <a
+              className="flex-none text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
+              href={sourceUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {t('attachments.openExternal')}
+            </a> : null}
+          </li>
+        </ul>
+      ) : null}
 
       {attachmentsQuery.isLoading ? (
         <Skeleton count={2} variant="list" />
@@ -362,7 +400,7 @@ export const TaskAttachmentsSection = ({ canEdit, taskId }: { canEdit: boolean; 
           {uploading.map((entry) => (
             <li className={rowClass} data-uploading="true" key={entry.key}>
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-md bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]">
-                <FontAwesomeIcon icon={iconForFilename(entry.filename)} />
+                <Icon name={iconForFilename(entry.filename)} />
               </span>
               <span className="grid min-w-0 flex-1 gap-1">
                 <span className="truncate text-sm text-[color:var(--tx)]">{entry.filename}</span>

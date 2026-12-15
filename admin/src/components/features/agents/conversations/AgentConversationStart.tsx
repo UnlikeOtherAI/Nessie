@@ -1,14 +1,15 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
-import { faPenToSquare } from '@fortawesome/free-regular-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
-import { conversationPath } from './AgentConversationList'
-import { focusComposerState } from './conversation-intent'
+import { conversationPath } from '../../../../lib/conversation-path'
+import { focusComposerState } from '../../../../facades/agents/conversations/conversation-intent'
 
 /** How long the nudge stands before the list goes quiet again. */
 const NUDGE_VISIBLE_MS = 8_000
@@ -37,7 +38,7 @@ export const useAgentConversationStart = (input: {
   activeThreadId: string | null
 }) => {
   const { t } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const startConversation = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
   const [nudge, setNudge] = useState<ConversationNudge | null>(null)
@@ -113,18 +114,18 @@ export const AgentConversationStartButton = ({
   return (
     <>
       {appearance === 'row' ? (
-        <button
+        <ChannelActionButton
           className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-visible:bg-[color:var(--conversations-row-hover)] disabled:opacity-60"
           data-testid={testIds.button}
           disabled={control.disabled}
           onClick={control.start}
           type="button"
         >
-          <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faPenToSquare} />
+          <Icon className="text-[color:var(--tx2)]" name="squarePen" size="sm" />
           <span className="truncate">{label}</span>
-        </button>
+        </ChannelActionButton>
       ) : (
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-primary w-full"
           data-testid={testIds.button}
           disabled={control.disabled}
@@ -132,7 +133,7 @@ export const AgentConversationStartButton = ({
           type="button"
         >
           {label}
-        </button>
+        </ChannelActionButton>
       )}
       {control.error ? (
         <Notice className="mt-2" role="alert" size="sm" tone="danger">

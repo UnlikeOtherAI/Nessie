@@ -1,212 +1,12 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+beforeTransportTest(mockPinnedFetch)
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
-
-import Fastify from 'fastify'
-import multipart from '@fastify/multipart'
-import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-
-import { registerTeamAvatarRoutes } from '../src/routes/team-avatar.js'
 import { resolveUoaTeam } from '../src/services/uoa-avatar.js'
-
-const organizationId = '00000000-0000-4000-8000-000000000001'
-const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
-const projectId = '00000000-0000-4000-8000-000000000002'
-const teamId = '00000000-0000-4000-8000-000000000003'
-const localTeamId = '00000000-0000-4000-8000-000000000004'
-const userId = '00000000-0000-4000-8000-00000000000a'
-const externalTeamId = 'uoa-team-42'
-const externalOrgId = 'uoa-org-7'
-const otherTeamId = '00000000-0000-4000-8000-000000000005'
-const otherExternalTeamId = 'uoa-team-99'
-
-const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-
-// A public IP literal, not a hostname: the relay goes through safeFetch, which
-// resolves the host before dialling, and a literal is validated without DNS —
-// so these route tests (which stub globalThis.fetch) reach the stub instead of
-// failing a lookup for a name that does not exist.
-const UOA_TEST_BASE_URL = 'https://93.184.216.34'
-
-// A real key: the `/org/*` relay signs a subject assertion with it, so a
-// placeholder would fail before any request was made.
-const uoaPrivateKeyPem = String(
-  generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-    format: 'pem',
-    type: 'pkcs8',
-  }),
-)
-
-// The UOA session the signed-in person holds, for the team they are in.
-const uoaIdentity = {
-  organizationId: externalOrgId,
-  subject: 'usr_ondra',
-  teamId: externalTeamId,
-  tokenVersion: 3,
-}
-
-const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
-  const previous = { ...process.env }
-  Object.assign(process.env, {
-    UOA_BASE_URL: UOA_TEST_BASE_URL,
-    UOA_CLIENT_SECRET: 'test-client-secret',
-    UOA_CONFIG_JWT_KID: 'test-kid',
-    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(uoaPrivateKeyPem).toString('base64'),
-    UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
-    UOA_DOMAIN: 'nessie.test',
-    UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
-    UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
-  })
-  try {
-    await run()
-  } finally {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previous)) delete process.env[key]
-    }
-    Object.assign(process.env, previous)
-  }
-}
-
-type TeamRow = {
-  id: string
-  organizationId: string
-  externalOrgId: string | null
-  externalTeamId: string | null
-  name: string
-}
-
-const teams: TeamRow[] = [
-  {
-    id: teamId,
-    organizationId,
-    externalOrgId,
-    externalTeamId: externalTeamId,
-    name: 'Design',
-  },
-  // Another team in the same organisation, which the picker may read but
-  // the session is not standing in.
-  {
-    id: otherTeamId,
-    organizationId,
-    externalOrgId,
-    externalTeamId: otherExternalTeamId,
-    name: 'Support',
-  },
-  // Bound to no UOA team — a purely local team.
-  {
-    id: localTeamId,
-    organizationId,
-    externalOrgId: null,
-    externalTeamId: null,
-    name: 'Local only',
-  },
-]
-
-const makePrisma = (): PrismaClient =>
-  ({
-    team: {
-      // Two shapes reach this: the current-team routes scope by the
-      // actor's organisation, the picker route by the signed-in user's
-      // membership. Honour both `where`s — a fake that ignored one would widen
-      // the result set past what production returns.
-      findFirst: async ({
-        where,
-      }: {
-        where: {
-          id: string
-          project?: { organizationId: string }
-          members?: { some: { userId: string } }
-        }
-      }) => {
-        const team = teams.find(
-          (candidate) =>
-            candidate.id === where.id &&
-            (where.project
-              ? candidate.organizationId === where.project.organizationId
-              : true) &&
-            (where.members ? where.members.some.userId === userId : true),
-        )
-        return team
-          ? {
-            externalOrgId: team.externalOrgId,
-            externalTeamId: team.externalTeamId,
-            name: team.name,
-          }
-          : null
-      },
-    },
-  }) as unknown as PrismaClient
-
-const actorContextFor = (
-  roles: string[],
-  overrides: { teamId?: string; uoa?: boolean } = {},
-): AuthorizedActionContext => ({
-  actor: { actorType: 'user', actorId: userId, roles },
-  tenant: {
-    organizationId,
-    projectId,
-    teamId: overrides.teamId ?? teamId,
-  },
-  actionContext: {
-    requestId: 'req-team-avatar',
-    // Absent by default: a session with no assertable UOA identity is exactly
-    // the case that still has to take the `/domain/*` relay.
-    ...(overrides.uoa ? { uoaIdentity } : {}),
-  },
-} as unknown as AuthorizedActionContext)
-
-const makeApp = async (actorContext: AuthorizedActionContext) => {
-  const app = Fastify({ logger: false })
-  await app.register(multipart)
-  registerTeamAvatarRoutes(app, {
-    prisma: makePrisma(),
-    requireActorContext: () => actorContext,
-  } as unknown as Parameters<typeof registerTeamAvatarRoutes>[1])
-  return app
-}
-
-// Build a multipart body without pulling in a form-data dependency.
-const multipartBody = (
-  fieldname: string,
-  filename: string,
-  contentType: string,
-  bytes: Buffer,
-): { payload: Buffer; headers: Record<string, string> } => {
-  const boundary = '----nessietest'
-  const head = Buffer.from(
-    `--${boundary}\r\nContent-Disposition: form-data; name="${fieldname}"; ` +
-      `filename="${filename}"\r\nContent-Type: ${contentType}\r\n\r\n`,
-  )
-  const tail = Buffer.from(`\r\n--${boundary}--\r\n`)
-  return {
-    payload: Buffer.concat([head, bytes, tail]),
-    headers: { 'content-type': `multipart/form-data; boundary=${boundary}` },
-  }
-}
-
-type StubCall = {
-  url: string
-  method: string
-  authorization?: string
-  subjectAssertion?: string
-}
-
-const stubFetch = (
-  calls: StubCall[],
-  respond: (call: StubCall) => Response,
-): typeof fetch =>
-  (async (input: URL | RequestInfo, init?: RequestInit) => {
-    const headers = new Headers(init?.headers)
-    const call: StubCall = {
-      url: String(input),
-      method: init?.method ?? 'GET',
-      authorization: headers.get('authorization') ?? undefined,
-      subjectAssertion: headers.get('x-uoa-subject-assertion') ?? undefined,
-    }
-    calls.push(call)
-    return respond(call)
-  }) as unknown as typeof fetch
+import { actorContextFor, externalOrgId, externalTeamId, localTeamId, makeApp, makePrisma,
+  multipartBody, organizationId, otherOrganizationId, otherTeamId, PNG_BYTES, stubFetch, teamId,
+  UOA_TEST_BASE_URL, withUoaEnv, type StubCall } from './uoa-team-avatar-fixture.js'
 
 test('resolveUoaTeam maps the session team to its UOA team', async () => {
   const prisma = makePrisma()
@@ -231,7 +31,7 @@ test('resolveUoaTeam maps the session team to its UOA team', async () => {
   )
 })
 
-test('GET /api/team/avatar relays the company image for any member', async () => {
+test('GET /api/v1/identity/team/avatar relays the company image for any member', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['member']))
     const calls: StubCall[] = []
@@ -245,12 +45,13 @@ test('GET /api/team/avatar relays the company image for any member', async () =>
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/team/avatar' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/avatar' })
 
       assert.equal(response.statusCode, 200)
       assert.equal(
         calls[0]?.url,
-        `${UOA_TEST_BASE_URL}/domain/teams/${externalTeamId}/avatar?domain=nessie.test`,
+        `${UOA_TEST_BASE_URL}/org/organisations/${externalOrgId}/teams/${externalTeamId}/avatar`
+          + '?domain=nessie.test&config_url=https%3A%2F%2Fnessie.test%2Fuoa%2Fconfig.jwt',
       )
       assert.match(calls[0]?.authorization ?? '', /^Bearer [0-9a-f]{64}$/)
       assert.equal(response.headers['content-type'], 'image/png')
@@ -265,7 +66,7 @@ test('GET /api/team/avatar relays the company image for any member', async () =>
   })
 })
 
-test('GET /api/team/avatar 404s a team with no UOA team', async () => {
+test('GET /api/v1/identity/team/avatar 404s a team with no UOA team', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['owner'], { teamId: localTeamId }))
     const originalFetch = globalThis.fetch
@@ -274,7 +75,7 @@ test('GET /api/team/avatar 404s a team with no UOA team', async () => {
     }) as unknown as typeof fetch
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/team/avatar' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/avatar' })
 
       assert.equal(response.statusCode, 404)
       assert.equal(response.json().error.code, 'AVATAR_NOT_FOUND')
@@ -286,20 +87,24 @@ test('GET /api/team/avatar 404s a team with no UOA team', async () => {
   })
 })
 
-test('PUT /api/team/avatar relays an owner or admin upload as multipart', async () => {
+test('PUT /api/v1/identity/team/avatar relays an owner or admin upload as multipart', async () => {
   for (const role of ['owner', 'admin']) {
     await withUoaEnv(async () => {
       const app = await makeApp(actorContextFor([role]))
       const calls: StubCall[] = []
       const originalFetch = globalThis.fetch
-      let relayedBody: string | null = null
+      type UploadedFile = { name: string; type: string; arrayBuffer(): Promise<ArrayBuffer> }
+      const relay = { file: null as UploadedFile | null }
       globalThis.fetch = (async (input: URL | RequestInfo, init?: RequestInit) => {
         calls.push({
           url: String(input),
           method: init?.method ?? 'GET',
           authorization: new Headers(init?.headers).get('authorization') ?? undefined,
         })
-        relayedBody = await new Response(init?.body as BodyInit).text()
+        const form = init?.body as unknown as { keys(): IterableIterator<string>;
+          get(name: string): UploadedFile }
+        assert.deepEqual([...form.keys()], ['file'])
+        relay.file = form.get('file')
         return new Response(
           JSON.stringify({ ok: true, avatar: { source: 'uploaded' } }),
           { headers: { 'content-type': 'application/json' } },
@@ -310,7 +115,7 @@ test('PUT /api/team/avatar relays an owner or admin upload as multipart', async 
       try {
         const response = await app.inject({
           method: 'PUT',
-          url: '/api/team/avatar',
+          url: '/api/v1/identity/team/avatar',
           payload: body.payload,
           headers: body.headers,
         })
@@ -320,10 +125,14 @@ test('PUT /api/team/avatar relays an owner or admin upload as multipart', async 
         assert.equal(calls[0]?.method, 'PUT')
         assert.equal(
           calls[0]?.url,
-          `${UOA_TEST_BASE_URL}/domain/teams/${externalTeamId}/avatar?domain=nessie.test`,
+          `${UOA_TEST_BASE_URL}/org/organisations/${externalOrgId}/teams/${externalTeamId}/avatar`
+          + '?domain=nessie.test&config_url=https%3A%2F%2Fnessie.test%2Fuoa%2Fconfig.jwt',
         )
         // UOA wants exactly one part named "file".
-        assert.match(relayedBody ?? '', /name="file"/)
+        assert.ok(relay.file)
+        assert.equal(relay.file.name, 'logo.png')
+        assert.equal(relay.file.type, 'image/png')
+        assert.deepEqual(Buffer.from(await relay.file.arrayBuffer()), PNG_BYTES)
       } finally {
         globalThis.fetch = originalFetch
         await app.close()
@@ -332,7 +141,7 @@ test('PUT /api/team/avatar relays an owner or admin upload as multipart', async 
   }
 })
 
-test('PUT and DELETE /api/team/avatar reject non-admin members', async () => {
+test('PUT and DELETE /api/v1/identity/team/avatar reject non-admin members', async () => {
   for (const role of ['member', 'viewer']) {
     await withUoaEnv(async () => {
       const app = await makeApp(actorContextFor([role]))
@@ -345,7 +154,7 @@ test('PUT and DELETE /api/team/avatar reject non-admin members', async () => {
       try {
         const put = await app.inject({
           method: 'PUT',
-          url: '/api/team/avatar',
+          url: '/api/v1/identity/team/avatar',
           payload: body.payload,
           headers: body.headers,
         })
@@ -354,7 +163,7 @@ test('PUT and DELETE /api/team/avatar reject non-admin members', async () => {
 
         const removed = await app.inject({
           method: 'DELETE',
-          url: '/api/team/avatar',
+          url: '/api/v1/identity/team/avatar',
         })
         assert.equal(removed.statusCode, 403, `role ${role}`)
       } finally {
@@ -365,7 +174,7 @@ test('PUT and DELETE /api/team/avatar reject non-admin members', async () => {
   }
 })
 
-test('PUT /api/team/avatar rejects a non-raster upload before relaying', async () => {
+test('PUT /api/v1/identity/team/avatar rejects a non-raster upload before relaying', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['owner']))
     const originalFetch = globalThis.fetch
@@ -382,7 +191,7 @@ test('PUT /api/team/avatar rejects a non-raster upload before relaying', async (
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
         payload: body.payload,
         headers: body.headers,
       })
@@ -396,7 +205,7 @@ test('PUT /api/team/avatar rejects a non-raster upload before relaying', async (
   })
 })
 
-test('PUT /api/team/avatar rejects an image over the 1 MiB ceiling', async () => {
+test('PUT /api/v1/identity/team/avatar rejects an image over the 1 MiB ceiling', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['owner']))
     const originalFetch = globalThis.fetch
@@ -413,7 +222,7 @@ test('PUT /api/team/avatar rejects an image over the 1 MiB ceiling', async () =>
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
         payload: body.payload,
         headers: body.headers,
       })
@@ -427,7 +236,7 @@ test('PUT /api/team/avatar rejects an image over the 1 MiB ceiling', async () =>
   })
 })
 
-test('PUT /api/team/avatar surfaces a UOA rejection as a 400', async () => {
+test('PUT /api/v1/identity/team/avatar surfaces a UOA rejection as a 400', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['owner']))
     const originalFetch = globalThis.fetch
@@ -440,7 +249,7 @@ test('PUT /api/team/avatar surfaces a UOA rejection as a 400', async () => {
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
         payload: body.payload,
         headers: body.headers,
       })
@@ -454,7 +263,7 @@ test('PUT /api/team/avatar surfaces a UOA rejection as a 400', async () => {
   })
 })
 
-test('DELETE /api/team/avatar clears the image for an owner', async () => {
+test('DELETE /api/v1/identity/team/avatar clears the image for an owner', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['owner']))
     const calls: StubCall[] = []
@@ -467,7 +276,7 @@ test('DELETE /api/team/avatar clears the image for an owner', async () => {
     try {
       const response = await app.inject({
         method: 'DELETE',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
       })
 
       assert.equal(response.statusCode, 200)
@@ -475,7 +284,8 @@ test('DELETE /api/team/avatar clears the image for an owner', async () => {
       assert.equal(calls[0]?.method, 'DELETE')
       assert.equal(
         calls[0]?.url,
-        `${UOA_TEST_BASE_URL}/domain/teams/${externalTeamId}/avatar?domain=nessie.test`,
+        `${UOA_TEST_BASE_URL}/org/organisations/${externalOrgId}/teams/${externalTeamId}/avatar`
+          + '?domain=nessie.test&config_url=https%3A%2F%2Fnessie.test%2Fuoa%2Fconfig.jwt',
       )
     } finally {
       globalThis.fetch = originalFetch
@@ -484,7 +294,7 @@ test('DELETE /api/team/avatar clears the image for an owner', async () => {
   })
 })
 
-test('GET /api/team/avatar reports an upstream failure as 502', async () => {
+test('GET /api/v1/identity/team/avatar reports an upstream failure as 502', async () => {
   await withUoaEnv(async () => {
     const app = await makeApp(actorContextFor(['member']))
     const originalFetch = globalThis.fetch
@@ -492,7 +302,7 @@ test('GET /api/team/avatar reports an upstream failure as 502', async () => {
       new Response('boom', { status: 503 })) as unknown as typeof fetch
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/team/avatar' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/avatar' })
 
       assert.equal(response.statusCode, 502)
       assert.equal(response.json().error.code, 'UOA_AVATAR_UNAVAILABLE')
@@ -503,7 +313,7 @@ test('GET /api/team/avatar reports an upstream failure as 502', async () => {
   })
 })
 
-test('team avatar routes are inert when UOA is not configured', async () => {
+test('team avatar routes fail closed without upstream calls when UOA is not configured', async () => {
   const previous = process.env.UOA_DOMAIN
   delete process.env.UOA_DOMAIN
   const app = await makeApp(actorContextFor(['owner']))
@@ -513,11 +323,12 @@ test('team avatar routes are inert when UOA is not configured', async () => {
   }) as unknown as typeof fetch
 
   try {
-    const read = await app.inject({ method: 'GET', url: '/api/team/avatar' })
-    assert.equal(read.statusCode, 404)
+    const read = await app.inject({ method: 'GET', url: '/api/v1/identity/team/avatar' })
+    assert.equal(read.statusCode, 502)
+    assert.equal(read.json().error.code, 'UOA_AVATAR_UNAVAILABLE')
 
-    const removed = await app.inject({ method: 'DELETE', url: '/api/team/avatar' })
-    assert.equal(removed.statusCode, 404)
+    const removed = await app.inject({ method: 'DELETE', url: '/api/v1/identity/team/avatar' })
+    assert.equal(removed.statusCode, 502)
   } finally {
     globalThis.fetch = originalFetch
     if (previous === undefined) delete process.env.UOA_DOMAIN
@@ -550,7 +361,7 @@ test('a UOA session relays the team avatar as the signed-in person', async () =>
     )
 
     try {
-      const response = await app.inject({ method: 'GET', url: '/api/team/avatar' })
+      const response = await app.inject({ method: 'GET', url: '/api/v1/identity/team/avatar' })
 
       assert.equal(response.statusCode, 200)
       const url = new URL(calls[0]?.url ?? '')
@@ -577,13 +388,13 @@ test('a UOA session uploads and clears through the org-scoped route', async () =
     try {
       const put = await app.inject({
         method: 'PUT',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
         payload: body.payload,
         headers: body.headers,
       })
       assert.equal(put.statusCode, 200)
 
-      const removed = await app.inject({ method: 'DELETE', url: '/api/team/avatar' })
+      const removed = await app.inject({ method: 'DELETE', url: '/api/v1/identity/team/avatar' })
       assert.equal(removed.statusCode, 200)
 
       assert.deepEqual(
@@ -600,7 +411,7 @@ test('a UOA session uploads and clears through the org-scoped route', async () =
   })
 })
 
-test('a UOA session still takes the domain relay for another team', async () => {
+test('a UOA session refuses another team without a matching original', async () => {
   await withUoaEnv(async () => {
     // The picker reads teams the session is not standing in. UOA pins an
     // assertion to the asserted team, so a foreign team id can never ride
@@ -616,12 +427,11 @@ test('a UOA session still takes the domain relay for another team', async () => 
     try {
       const response = await app.inject({
         method: 'GET',
-        url: `/api/teams/${otherTeamId}/avatar`,
+        url: `/api/v1/identity/teams/${otherTeamId}/avatar`,
       })
 
-      assert.equal(response.statusCode, 200)
-      assert.equal(new URL(calls[0]?.url ?? '').pathname, `/domain/teams/${otherExternalTeamId}/avatar`)
-      assert.equal(calls[0]?.subjectAssertion, undefined)
+      assert.equal(response.statusCode, 403)
+      assert.deepEqual(calls, [])
     } finally {
       globalThis.fetch = originalFetch
       await app.close()
@@ -646,7 +456,7 @@ test('a UOA capability refusal is not reported as a bad image', async () => {
     try {
       const response = await app.inject({
         method: 'PUT',
-        url: '/api/team/avatar',
+        url: '/api/v1/identity/team/avatar',
         payload: body.payload,
         headers: body.headers,
       })

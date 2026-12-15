@@ -1,4 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
+export { agentBoundProjectWhere } from '@nessie/db'
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
@@ -40,7 +43,10 @@ export type PersonTaskActor = ProjectViewer & {
  * mover's. Every event it writes names `agent:<id>` with the run.
  */
 export type AgentTaskActor = {
+  ownerGrant?: import('@nessie/runtime').PrivateTicketOwnerGrant
   organizationId: string
+  /** The run's team: a binding in another team's channel reaches nothing from here. */
+  teamId: string
   userId: null
   isOrganizationAdmin: false
   agentId: string
@@ -77,23 +83,45 @@ export const taskEventAuthorship = (
   origin: actor.origin ?? SYSTEM_TASK_EVENT_ORIGIN,
 })
 
-export type ProjectTaskVisibility = { accessibleProjectIds: string[]; actorUserId: string }
+export type ProjectTaskVisibility = {
+  accessibleProjectIds: string[]
+  actorUserId: string
+  teamId: string
+  includePublicProjects?: boolean
+}
 
 /**
- * The task list's visibility: the viewer's projects, projectless work, and
- * whatever they own or are assigned. Absent ⇒ organisation owner/admin.
+ * The task list's visibility, inside the selected team: the viewer's projects
+ * (every project of the team for an organisation owner/admin), projectless
+ * work, and whatever they own or are assigned. The team is asked first, so the
+ * projectless, owner and assignee arms never reach another team's ticket.
  */
-export const projectTaskVisibilityWhere = (visibility?: ProjectTaskVisibility) =>
-  visibility
-    ? {
-        OR: [
-          { projectId: { in: visibility.accessibleProjectIds } },
-          { projectId: null },
-          { ownerUserId: visibility.actorUserId },
-          { assigneeUserId: visibility.actorUserId },
-        ],
-      }
-    : {}
+export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): Prisma.TaskWhereInput => ({
+  AND: [
+    taskInTeamWhere(visibility.teamId),
+    {
+      OR: [
+        { projectId: { in: visibility.accessibleProjectIds } },
+        ...(visibility.includePublicProjects ? [{ project: { is: {
+          visibility: 'public' as const, channelRoot: false, deletedAt: null,
+        } } }] : []),
+        { projectId: null },
+        { ownerUserId: visibility.actorUserId },
+        { assigneeUserId: visibility.actorUserId },
+      ],
+    },
+  ],
+})
+
+/** The visibility a viewer's ticket reads take: their projects in their team. */
+export const projectTaskVisibilityFor = async (
+  prisma: Pick<PrismaClient, 'project'>,
+  viewer: ProjectViewer,
+): Promise<ProjectTaskVisibility> => ({
+  accessibleProjectIds: await listAccessibleProjectIds(prisma, viewer),
+  actorUserId: viewer.userId,
+  teamId: viewer.teamId,
+})
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -101,37 +129,45 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const isUuid = (value: string): boolean => UUID.test(value)
 
 /**
- * The projects an agent with no person behind it reaches: those of the live
- * (neither deleted nor archived) channels it is bound to. A project of its
- * own is not reached this way — only a binding is.
+ * The tickets a person may read, as one predicate: `findAccessibleTask`'s rule
+ * for a person, without the id, so a list asks it inside its own query.
  */
-export const agentBoundProjectWhere = (agentId: string): Prisma.ProjectWhereInput => ({
-  deletedAt: null,
-  channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId } } } },
+export const personReadableTaskWhere = async (
+  prisma: Pick<Prisma.TransactionClient, 'project'>,
+  viewer: ProjectViewer,
+): Promise<Prisma.TaskWhereInput> => ({
+  organizationId: viewer.organizationId,
+  AND: [
+    // A task goes with its soft-deleted project, for admins too.
+    { OR: [{ projectId: null }, { project: { deletedAt: null } }] },
+    projectTaskVisibilityWhere(await projectTaskVisibilityFor(prisma, viewer)),
+  ],
 })
 
 const accessibleTaskWhere = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   viewer: ProjectViewer | AgentTaskActor,
   taskId: string,
 ): Promise<Prisma.TaskWhereInput> => {
   if (viewer.userId === null) {
-    return { id: taskId, organizationId: viewer.organizationId, project: agentBoundProjectWhere(viewer.agentId) }
+    const agent = await prisma.agent.findUnique({ where: { id: viewer.agentId }, select: { visibility: true } })
+    if (agent?.visibility === 'private') {
+      const run = await prisma.run.findUnique({ where: { id: viewer.origin.runId },
+        select: { threadId: true, ticketWorkId: true } })
+      const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
+        organizationId: viewer.organizationId, agentId: viewer.agentId, runId: viewer.origin.runId,
+        threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId, mode: 'mutate',
+      }, { ownerGrant: viewer.ownerGrant })
+      return authority ? { id: taskId, organizationId: viewer.organizationId,
+        projectId: authority.projectId, archivedAt: null } : { id: { in: [] } }
+    }
+    return {
+      id: taskId,
+      organizationId: viewer.organizationId,
+      project: agentBoundProjectWhere(viewer.agentId, viewer.teamId),
+    }
   }
-  const accessible = await listAccessibleProjectIds(prisma, viewer)
-  return {
-    id: taskId,
-    organizationId: viewer.organizationId,
-    AND: [
-      // A task goes with its soft-deleted project, for admins too.
-      { OR: [{ projectId: null }, { project: { deletedAt: null } }] },
-      projectTaskVisibilityWhere(
-        accessible === 'all'
-          ? undefined
-          : { accessibleProjectIds: accessible, actorUserId: viewer.userId },
-      ),
-    ],
-  }
+  return { id: taskId, ...(await personReadableTaskWhere(prisma, viewer)) }
 }
 
 /**
@@ -141,7 +177,7 @@ const accessibleTaskWhere = async (
  * caller needs next, or null for "no such task" and "not yours" alike.
  */
 export const findAccessibleTask = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   viewer: ProjectViewer | AgentTaskActor,
   taskId: string,
 ) => {
@@ -152,6 +188,7 @@ export const findAccessibleTask = async (
       id: true,
       organizationId: true,
       projectId: true,
+      runId: true,
       // The home board (null ⇒ the project's default): a ticket's labels are
       // that board's, so the label doors plan against it without a second read.
       boardId: true,

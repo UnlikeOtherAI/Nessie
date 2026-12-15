@@ -12,7 +12,7 @@ import {
 import {
   ExecutorCapabilityDescriptorSchema,
   ExecutorSignedDescriptorSchema,
-  parseOrganizationId,
+  parseOrganizationId, parseTeamId,
   type AuthorizedActionContext,
   type ExecutorCodingSessionsFacts,
 } from '@nessie/schemas'
@@ -71,16 +71,19 @@ const withExecutor = async (
     await prisma.organization.create({ data: { id: organizationId, name: `coding sessions ${organizationId}` } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Machine owner' } })
     await prisma.organizationMember.create({ data: { organizationId, role: 'member', userId } })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Machine team' } })
     await prisma.executor.create({ data: {
       activeConnectionEpoch: 1n, id: executorId, label: 'Workstation', machinePublicKey,
-      organizationId, pairingOwnerUserId: userId, profiles: ['workspace_sandbox'], scopeKind: 'private',
+      organizationId,
+      pairingTeamId: team.id, pairingOwnerUserId: userId, profiles: ['workspace_sandbox'], scopeKind: 'private',
       status: 'online', privateAssignments: { create: { principalKind: 'user', role: 'admin', userId } },
     } })
     await run({
       actorContext: {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: userId, actorType: 'user' },
-        tenant: { organizationId: parseOrganizationId(organizationId) },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(team.id) },
       } as AuthorizedActionContext,
       executorId,
       prisma,

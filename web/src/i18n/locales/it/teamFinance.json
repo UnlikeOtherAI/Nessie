@@ -1,0 +1,32 @@
+{
+  "intro": "Un cliente paga una parte di una fattura, poi emetti una nota di credito. Prima di inviare un sollecito, quanto resta da incassare? Apri la fattura in Finanze per vedere il pagamento, la nota di credito e il saldo residuo.",
+  "rollout": "Finanze è in rilascio limitato. Se hai accesso, seleziona il tuo team e apri Finanze. I tuoi permessi determinano quali registrazioni di quel team puoi vedere e modificare.",
+  "example": {
+    "title": "Prova una fattura di esempio",
+    "invoice": "Importo della fattura",
+    "entries": "Incluso nel saldo",
+    "payment": "Pagamento ricevuto",
+    "credit": "Nota di credito",
+    "balance": "Ancora dovuto"
+  },
+  "receipts": {
+    "title": "Trova il giustificativo di una spesa",
+    "text": "Un collega ha già registrato un biglietto del treno. Collega il giustificativo a quella spesa: il file originale resta associato alla registrazione. Se ricarichi un originale che avevi salvato tu, puoi riaprire il giustificativo finché hai accesso. Per una fattura di fornitore pagata a rate, apri la fattura per vedere ogni pagamento e l’importo ancora da pagare."
+  },
+  "bank": {
+    "title": "Chiudi i conti con l’estratto conto bancario",
+    "text": "Importa il CSV della banca e riconcilia le sue righe con le operazioni del conto di cassa. Quando i saldi coincidono e tutte le righe sono registrate, puoi chiudere l’estratto. Se in seguito arriva una correzione, riaprilo indicando un motivo. La chiusura precedente resta nello storico."
+  },
+  "accounting": {
+    "title": "Prospetti contabili",
+    "text": "Apri <strong>Finanza → Report → Prospetti contabili</strong> e scegli un periodo. Il bilancio di verifica, il conto economico e lo stato patrimoniale includono solo le scritture contabilizzate. Scegli <strong>Mantieni questa versione nel link</strong> oppure scaricala in formato CSV o JSON."
+  },
+  "schedules": {
+    "title": "Decidi quando registrare l’affitto del mese prossimo",
+    "text": "Una pianificazione porta l’affitto in revisione alla sua scadenza. Un membro del team controlla la registrazione e la conferma prima che cambi il saldo del conto. Quando il periodo è pronto, salva un report datato per il tuo commercialista. Le cifre restano invariate quando lo scarichi di nuovo."
+  },
+  "start": {
+    "text": "Puoi chiedere all’Assistente di Nessie come svolgere un’attività da una pagina di Finanze. La <guide>guida a Finanze del team</guide> illustra giustificativi, conti, riconciliazione e pianificazioni.",
+    "cta": "Chiedi dell’accesso a Finanze"
+  }
+}

@@ -21,8 +21,10 @@ const fatalLoopInput = (executeTool: () => Promise<never>) => ({
     maxIterations: 1,
     maxToolCalls: 1,
     maxWallclockMs: 10_000,
-    toolTimeoutMs: 5,
   },
+  // The tool's own deadline, as an executor command's TTL is: a stalled call
+  // times out on it rather than on the idle limit.
+  toolTimeoutMsFor: () => 5,
   callbacks: {
     onIterationStart: async () => {},
     onToolCallStart: async () => {},
@@ -86,7 +88,7 @@ test('fatal errors wait for every started same-batch sibling before retry', asyn
       maxIterations: 1,
       maxToolCalls: 2,
       maxWallclockMs: 10_000,
-      toolTimeoutMs: 1_000,
+      toolIdleLimitMs: 1_000,
     },
     callbacks: {
       onIterationStart: async () => {},
@@ -203,11 +205,12 @@ test('a scoped fatal timeout aborts the loop', async () => {
   assert.equal(timeoutClassifications, 1)
 })
 
-test('an ordinary tool timeout remains a model-visible failure', async () => {
-  const result = await runAgenticLoop(
-    fatalLoopInput(async () => new Promise<never>(() => undefined)),
-  )
-  assert.equal(result.exhaustedBudget, 'tool_calls')
+test('an ordinary tool timeout remains a model-visible failure without a run budget stop', async () => {
+  const input = fatalLoopInput(async () => new Promise<never>(() => undefined))
+  let calls = 0
+  const result = await runAgenticLoop({ ...input, runInference: async () => ++calls === 1
+    ? input.runInference() : { ...await input.runInference(), outputText: 'The transport timed out.', toolCalls: [] } })
+  assert.equal(result.exhaustedBudget, null)
   assert.equal(result.toolCallsUsed, 1)
 })
 

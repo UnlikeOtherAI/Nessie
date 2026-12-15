@@ -1,44 +1,35 @@
+import { claimRunJobExecution } from './execute/ticket-question-claim.js'
 import { Prisma } from '@prisma/client'
 import {
   EnvSecretResolver,
-  applyMcpRequestIdentity,
-  failedCard,
-  mapChatResultToUiCards,
   needsSetupCard,
-  mcpTransportAudience,
-  parseChatToolResult,
   type SecretResolver,
 } from '@nessie/mcp-manage'
-import {
-  attributionFromActorContext,
-  recordConnectorUsage,
-} from '@nessie/runtime'
 import {
   parseAgentId,
   parseRunId,
   parseThreadId,
-  type IntegrationUiCard,
   type McpTransportConfig,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
-import { dispatchTool, type ToolDispatchResult } from './tool-dispatch.js'
+import { dispatchExternalChatTurn, type ExternalTurnOutcome } from './external-chat-turn.js'
 import {
-  tagInboundUserMessage,
-  withThreadLock,
-  writeConversationId,
-} from './external-conversation-store.js'
+  prepareExternalEmailPrompt, stageExternalEmailReply, resumeExternalEmailReply, preserveExternalEmailWait,
+} from './external-email.js'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { dispatchTool, type ToolDispatchResult } from './tool-dispatch.js'
+import { withThreadLock } from './external-conversation-store.js'
 import {
   resolveExternalConversationTarget,
-  type ExternalTarget,
 } from './external-conversation-target.js'
 import {
-  claimRunForExecution,
   setAgentStatus,
   startExecutorHeartbeat,
   updateRunStatus,
   updateTaskStatus,
 } from './execute/lifecycle.js'
+import { cancelRunAtClaim } from './execute/cancel-stop.js'
 import { validateRunActorContext } from './execute/policy.js'
 import {
   publishAgentStatus,
@@ -62,12 +53,12 @@ import type { ExecutionDependencies, RunContext } from './execute/types.js'
  */
 
 const CHAT_TOOL_NAME = 'chat'
-const DEEPSIGNAL_SLUG = 'deepsignal'
 
 /** MCP tool caller seam — injected in tests, defaults to the shared dispatcher. */
 export type ExternalChatCaller = (input: {
   transport: McpTransportConfig
   args: Record<string, unknown>
+  meta: Record<string, unknown>
 }) => Promise<ToolDispatchResult>
 
 export type ExternalConversationOptions = {
@@ -79,178 +70,12 @@ const defaultSecretResolver = new EnvSecretResolver()
 
 const defaultCallChat: ExternalChatCaller = (input) =>
   dispatchTool({
-    spec: { transport: 'mcp', connection: input.transport, toolName: CHAT_TOOL_NAME },
+    spec: { transport: 'mcp', connection: input.transport, toolName: CHAT_TOOL_NAME, meta: input.meta },
     args: input.args,
     // Auth headers are already baked into `transport` by the catalog authConfig;
     // pass no bearer here (mirrors how the toolset dispatches).
     secret: null,
   })
-
-const AUTH_ERROR_PATTERN =
-  /\b(401|403)\b|unauthor|forbidden|invalid[_ ]?token|token.{0,12}expired|not.{0,4}authenticated/i
-
-const looksLikeAuthError = (text: string): boolean => AUTH_ERROR_PATTERN.test(text)
-
-type ExternalTurnOutcome = {
-  content: string
-  uiCards: IntegrationUiCard[]
-  external?: { product: string; conversationId: string | null; turnId: string | null }
-  runStatus: 'completed' | 'failed'
-  agentStatus: 'idle' | 'error'
-}
-
-const dispatchTurn = async (
-  deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload,
-  context: RunContext,
-  target: ExternalTarget,
-  prompt: string,
-  callChat: ExternalChatCaller,
-): Promise<ExternalTurnOutcome> => {
-  const args: Record<string, unknown> = { input: prompt }
-  if (target.conversationId) {
-    args.conversationId = target.conversationId
-  }
-
-  const attribution = attributionFromActorContext(payload.actorContext, {
-    agentId: context.agent.id,
-    runId: context.run.id,
-  })
-  const startedAt = Date.now()
-
-  const recordUsage = (success: boolean): Promise<void> =>
-    recordConnectorUsage(deps.prisma, {
-      attribution,
-      event: {
-        connectorType: 'mcp',
-        connectorId: target.instanceId,
-        target: CHAT_TOOL_NAME,
-        operation: CHAT_TOOL_NAME,
-        success,
-        latencyMs: Date.now() - startedAt,
-      },
-    }).catch(() => {
-      // Best-effort operational usage capture.
-    })
-
-  let result: ToolDispatchResult
-  try {
-    let transport = target.transport
-    if (target.slug === DEEPSIGNAL_SLUG) {
-      if (!deps.deepSignalMcpIdentity) {
-        throw new Error('DeepSignal application identity is not configured.')
-      }
-      const identityHeaders = await deps.deepSignalMcpIdentity.requestHeaders(
-        attribution,
-        {
-          audience: mcpTransportAudience(transport),
-          toolCallId: `${context.run.id}:${CHAT_TOOL_NAME}`,
-        },
-      )
-      transport = applyMcpRequestIdentity(transport, identityHeaders)
-    }
-    result = await callChat({ transport, args })
-  } catch (error) {
-    await recordUsage(false)
-    const message = error instanceof Error ? error.message : String(error)
-    if (looksLikeAuthError(message)) {
-      if (target.slug === DEEPSIGNAL_SLUG) {
-        return {
-          content: `${target.label} rejected Nessie's application credential.`,
-          uiCards: [
-            failedCard(
-              target.slug,
-              target.label,
-              'The product application key must be repaired by an administrator.',
-            ),
-          ],
-          runStatus: 'failed',
-          agentStatus: 'error',
-        }
-      }
-      return {
-        content: `Your ${target.label} sign-in has expired. Reconnect ${target.label} to continue.`,
-        uiCards: [needsSetupCard(target.slug, target.label, 'Reconnect to refresh your access.')],
-        runStatus: 'completed',
-        agentStatus: 'idle',
-      }
-    }
-    return {
-      content: `I couldn't reach ${target.label} just now.`,
-      uiCards: [failedCard(target.slug, target.label, message.slice(0, 300))],
-      runStatus: 'failed',
-      agentStatus: 'error',
-    }
-  }
-
-  await recordUsage(result.success)
-
-  if (!result.success) {
-    if (looksLikeAuthError(result.output)) {
-      if (target.slug === DEEPSIGNAL_SLUG) {
-        return {
-          content: `${target.label} rejected Nessie's application credential.`,
-          uiCards: [
-            failedCard(
-              target.slug,
-              target.label,
-              'The product application key must be repaired by an administrator.',
-            ),
-          ],
-          runStatus: 'failed',
-          agentStatus: 'error',
-        }
-      }
-      return {
-        content: `Your ${target.label} sign-in has expired. Reconnect ${target.label} to continue.`,
-        uiCards: [needsSetupCard(target.slug, target.label, 'Reconnect to refresh your access.')],
-        runStatus: 'completed',
-        agentStatus: 'idle',
-      }
-    }
-    return {
-      content: `${target.label} returned an error for this request.`,
-      uiCards: [failedCard(target.slug, target.label, result.output.slice(0, 300))],
-      runStatus: 'failed',
-      agentStatus: 'error',
-    }
-  }
-
-  const parsed = parseChatToolResult(result.output)
-  if (parsed.conversationId) {
-    await writeConversationId(
-      deps,
-      context.run.threadId,
-      target.threadMetadata,
-      target.slug,
-      parsed.conversationId,
-    ).catch(() => {
-      // Losing the conversationId only costs continuity, never the reply.
-    })
-  }
-
-  if (parsed.userTurnId) {
-    await tagInboundUserMessage(deps, payload.messageId, {
-      product: target.slug,
-      conversationId: parsed.conversationId,
-      turnId: parsed.userTurnId,
-    }).catch(() => {
-      // Best-effort: a missed tag only risks a one-time re-import on reopen.
-    })
-  }
-
-  return {
-    content: parsed.reply.trim().length > 0 ? parsed.reply : `(${target.label} returned no reply.)`,
-    uiCards: mapChatResultToUiCards(target.slug, parsed),
-    external: {
-      product: target.slug,
-      conversationId: parsed.conversationId,
-      turnId: parsed.turnId,
-    },
-    runStatus: 'completed',
-    agentStatus: 'idle',
-  }
-}
 
 const finalizeTurn = async (
   deps: ExecutionDependencies,
@@ -260,6 +85,7 @@ const finalizeTurn = async (
   onMessageCreated?: () => void,
 ): Promise<void> => {
   const metadata: Record<string, unknown> = { uiCards: outcome.uiCards }
+  if (outcome.agentFailureNotice) metadata.agentFailureNotice = outcome.agentFailureNotice
   if (outcome.external) {
     metadata.external = outcome.external
   }
@@ -285,6 +111,7 @@ const finalizeTurn = async (
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),
     content: outcome.content,
+    metadata,
     createdAt: message.createdAt.toISOString(),
     messageId: message.id,
     runId: parseRunId(context.run.id),
@@ -328,7 +155,14 @@ export const runExternalConversation = async (
   // context, so an external turn's terminal writes are fenced by the same
   // chokepoint the inference path uses. The heartbeat keeps the claim alive
   // while the external product is answering, and is stopped below.
-  const claim = await claimRunForExecution(deps.prisma, context.run.id)
+  const { claim, kickoff } = await claimRunJobExecution(deps, context, payload.messageId)
+  if (!claim) return
+  if (kickoff) prompt = kickoff.content
+  if (!claim.claimed && claim.reason === 'cancel_requested') {
+    // Stop was requested before the turn started: end it, never send it.
+    await cancelRunAtClaim(deps, payload, context)
+    return
+  }
   if (!claim.claimed) {
     // Terminal, or a live executor holds it: the turn is being driven
     // elsewhere, so this one records nothing and lets the job be acked.
@@ -362,12 +196,21 @@ export const runExternalConversation = async (
       // proxied verbatim and never threads under the trigger.
       rootMessageId: null,
       runId: parseRunId(context.run.id),
+      // The external product answers the turn; this run takes nothing mid-run,
+      // and its claim stored null.
+      steeringRequesterUserId: null,
       threadId: parseThreadId(context.run.threadId),
     })
 
     // Emit `stream.start` first so a validation failure still balances with the
     // `stream.done` the catch path finalizes.
     await validateRunActorContext(deps.prisma, payload.actorContext, context)
+    const emailTurn = Boolean(context.emailConversationId && context.emailMailboxId)
+    if (emailTurn && await resumeExternalEmailReply(deps, payload, context)) {
+      await finalize({ content: 'The approved email is queued for delivery.', uiCards: [],
+        runStatus: 'completed', agentStatus: 'idle' })
+      return
+    }
 
     // Serialize per thread so a concurrent first turn's conversationId write is
     // observed here rather than each turn minting a fresh DeepSignal conversation.
@@ -400,17 +243,25 @@ export const runExternalConversation = async (
         return
       }
 
-      const outcome = await dispatchTurn(
+      const emailPrompt = emailTurn ? await prepareExternalEmailPrompt(deps, payload, context) : null
+      if (emailTurn && !emailPrompt) {
+        await cancelRunAtClaim(deps, payload, context)
+        return
+      }
+      const outcome = await dispatchExternalChatTurn(
         deps,
         payload,
         context,
         resolution.target,
-        prompt,
+        emailPrompt ?? prompt,
         callChat,
       )
+      if (emailTurn && await stageExternalEmailReply(deps, payload, context, outcome)) return
       await finalize(outcome)
     })
   } catch (error) {
+    if (error instanceof QueueRetryAfterError) throw error
+    if (context.emailMailboxId && await preserveExternalEmailWait(deps, context)) return
     const message = error instanceof Error ? error.message : String(error)
     console.error(`[worker] external conversation run ${context.run.id} failed`, message)
     if (terminalMessageCreated) {

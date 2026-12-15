@@ -19,7 +19,7 @@ import {
   useScreenTitle,
   type ScreenMessage,
 } from '../../navigation/screen'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { nativeTabRoot } from '../../navigation/native-tab-roots'
 import { matchSurface } from '../../navigation/surfaces'
@@ -30,6 +30,7 @@ type NativePhoneWindow = Window & {
   __nessieNativeBack?: () => void
   __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string) => void
   __nessieScreenBarBack?: (layerKey: string) => void
+  __nessiePendingTab?: string
   __nessieSelectTab?: (path: string) => void
 }
 
@@ -150,8 +151,14 @@ export const NativePhoneNavigationBridge = () => {
   // cannot name.
   useEffect(() => {
     const target = window as NativePhoneWindow
-    target.__nessieScreenBarBack = performScreenBarBack
-    target.__nessieScreenBarAction = performScreenBarAction
+    target.__nessieScreenBarBack = (layer) => {
+      const closed = (window as Window & { __nessieCloseScreenBarMenu?: () => boolean }).__nessieCloseScreenBarMenu?.()
+      if (!closed) performScreenBarBack(layer)
+    }
+    target.__nessieScreenBarAction = (layer, id, itemId) => {
+      ;(window as Window & { __nessieCloseScreenBarMenu?: () => void }).__nessieCloseScreenBarMenu?.()
+      performScreenBarAction(layer, id, itemId)
+    }
     return () => {
       delete target.__nessieScreenBarAction
       delete target.__nessieScreenBarBack
@@ -170,6 +177,11 @@ export const NativePhoneNavigationBridge = () => {
       if (typeof path === 'string' && path.startsWith('/')) {
         navigation?.selectTab(nativeTabRoot(path))
       }
+    }
+    if (navigation && target.__nessiePendingTab) {
+      const path = target.__nessiePendingTab
+      delete target.__nessiePendingTab
+      target.__nessieSelectTab(path)
     }
     return () => {
       delete target.__nessieNativeBack

@@ -76,7 +76,11 @@ test('the form offers the channels the viewer may put an agent on, one lacking c
   assert.doesNotMatch(markup, new RegExp(MAILBOX), 'a channel the viewer may not put an agent on is not offered')
   assert.match(markup, /<option value="suggest" selected="">Suggest replies for approval<\/option>/, 'suggest by default')
   assert.match(markup, /A person approves every public reply and hide on its card in the post’s thread\./)
-  assert.match(markup, /data-field-error="endpointId"[^>]*>Comments need permissions/)
+  assert.match(markup, /aria-describedby="endpointId-error"[^>]*id="social-comment-channel"/)
+  assert.match(
+    markup,
+    /data-field-error="endpointId"[^>]*>\s*<[^>]+id="endpointId-error"[^>]*>Comments need permissions/,
+  )
   assert.match(markup, /id="social-comment-instructions"/)
   await i18n.changeLanguage('cs')
   assert.match(render({ mode: 'automatic' }), /Agent odpovídá a skrývá sám/)

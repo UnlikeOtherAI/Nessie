@@ -55,7 +55,7 @@ test('Details can change a room only for somebody the server lets change it', ()
 test('the header and Details honour ordinary and announcement management separately', () => {
   assert.match(source('components/features/channels/ChannelHeader.tsx'), /channelRoomControls\(/)
   assert.match(source('components/features/channels/details/DetailsGeneral.tsx'), /channelRoomControls\(/)
-  assert.match(source('pages/channels/useConversationDetails.tsx'), /channelRoomControls\(/)
+  assert.match(source('components/features/channels/workspace/useConversationDetails.tsx'), /channelRoomControls\(/)
   // A team admin may set a room's announcement settings without managing the
   // room: they open Details like every reader, and only those two settings
   // are theirs to change there.
@@ -70,9 +70,14 @@ test('the header and Details honour ordinary and announcement management separat
     /canConfigureAnnouncements=\{channel\.viewerCanConfigureAnnouncements === true\}/,
   )
   const form = source('components/features/channels/details/DetailsRoomForm.tsx')
-  assert.match(form, /canManage && nextLabel !== initial\.label/)
-  assert.match(form, /canConfigureAnnouncements && draft\.adminOnlyPosting !== initial\.adminOnlyPosting/)
-  assert.match(form, /canConfigureAnnouncements && draft\.mandatoryAnnouncements !== initial\.mandatoryAnnouncements/)
+  // Each field is sent only by somebody its own gate admits: the room's four
+  // by those who manage it, the announcement switches by the announcement gate.
+  assert.match(form, /\.\.\.\(canManage \? ROOM_FIELDS : \[\]\)/)
+  assert.match(form, /\.\.\.\(canConfigureAnnouncements \? ANNOUNCEMENT_FIELDS : \[\]\)/)
+  assert.equal(form.match(/disabled=\{!canConfigureAnnouncements\}/g)?.length, 2)
+  // A switch saves as it is pressed with only its own field; nothing is a Save button.
+  assert.match(form, /save\(\{ \[key\]: value \}\)/)
+  assert.doesNotMatch(form, /adminOnlyPosting: draft\.adminOnlyPosting|<FormActions>|type="submit"/)
 })
 
 test('a project is created in the session’s active team, with no team picker', () => {
@@ -156,14 +161,17 @@ test('a member of the room and the assistant DM are both authorized to post', ()
 })
 
 test('the conversation surface renders the composer behind canPost', () => {
-  const surface = source('pages/channels/ChannelConversationSurface.tsx')
+  const surface = source('components/features/channels/workspace/ChannelConversationSurface.tsx')
   // The render condition itself, not merely a mention of the field: the
   // composer must be inside a `canPost` branch rather than beside one.
   // A ticket's work thread takes it away from a member who cannot edit the
   // ticket's board, too (docs/standards/ticket-work.md → "The work thread").
-  assert.match(surface, /visibleActiveTab === 'messages' && !sessionHome && roomControls\.canPost/)
+  // An agent DM's home is the one other place the box stands: in the middle
+  // of that page, and in this slot only on a phone.
   assert.match(surface,
-    /roomControls\.canPost && !workThread\?\.readOnly \? \(\s*<>[\s\S]*?<ChannelComposer/)
+    /\(sessionHome \? phoneLayout : roomControls\.canPost && !workThread\?\.readOnly\)\s+\? surfaceComposer : null/)
+  assert.match(surface, /const surfaceComposer = \(\s*<ConversationSurfaceComposer/)
+  assert.match(source('components/features/channels/workspace/ConversationSurfaceComposer.tsx'), /<ChannelComposer\s/)
   // …and the refusal is drawn in its place, so a person is told why rather
   // than shown a room with no way to type in it.
   assert.match(

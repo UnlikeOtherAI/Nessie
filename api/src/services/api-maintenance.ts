@@ -1,16 +1,26 @@
+import type { ApiSectionName } from '../contracts/api-sections.js'
+import { reconcileParkedCards } from '@nessie/worker/parked-card'
+import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
+import { createMaintenanceTimers } from './maintenance-timers.js'
+import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
+import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
+import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
-import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 
-import {
-  sweepExpiredAgentCards,
-  sweepExpiredTemporaryBrowserLoginCards,
-} from './agent-card-sweep.js'
+import { sweepExpiredAgentCards } from './agent-card-sweep.js'
+import { sweepApprovalEffects } from './approval-effect-delivery.js'
+import type { ApprovalEffectServices } from './approval-effects.js'
 import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
-import { requestRunCancellation } from './runs.js'
+import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
+import { sweepExpiredImportSourceSessions } from './comms/import-sources/sessions.js'
+import { sweepExecutorPairingCodes, sweepT3Broker } from '@nessie/executor-manage'
+import { executorPairingAudit } from './executor-pairing-audit.js'
+import { sweepAgentAuthorizations } from './mcp-agent/authorization-sweep.js'
+import { sweepExpiredCrmCreateChallenges } from './comms/crm-records/create-attempt-cleanup.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -30,6 +40,7 @@ import { requestRunCancellation } from './runs.js'
  * its DELETE takes.
  */
 const APPROVAL_SWEEP_LOCK = 'api-maintenance:expired-approvals'
+const RECOVERY_SWEEP_LOCK = 'api-maintenance:workflow-approval-recovery'
 const AGENT_CARD_SWEEP_LOCK = 'api-maintenance:expired-agent-cards'
 const REFRESH_CREDENTIAL_SWEEP_LOCK = 'api-maintenance:expired-uoa-session-credentials'
 const PUSH_SURFACE_SWEEP_LOCK = 'api-maintenance:stale-push-surface-presence'
@@ -38,12 +49,35 @@ const LOCAL_INFERENCE_TRANSPORT_SWEEP_LOCK = 'api-maintenance:expired-local-infe
 const runApprovalSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
+  fileService?: FileService,
+  realtime?: CardSweepRealtime,
 ): Promise<void> => {
   try {
-    await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, () => sweepExpiredApprovals(prisma))
+    await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
+      await sweepExpiredApprovals(prisma)
+      await sweepExpiredCrmCreateChallenges(prisma)
+      if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
+    })
   } catch {
     console.error('[approval-sweep] Failed to sweep expired approvals')
   }
+}
+
+/** Recovery holds a different lock/timer, so failed effects never delay expiry. */
+const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool,
+  humanAuthority?: HumanAuthorityAdmission, effects?: ApprovalEffectServices): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, RECOVERY_SWEEP_LOCK, async () => {
+      const sweeps: Array<readonly [string, () => Promise<void>]> = [
+        ['workflow queue', () => sweepQueuedWorkflowRuns(prisma)],
+        ['workflow identity', () => sweepWorkflowExecutionIdentityFailures(prisma)],
+        ['approval effects', () => sweepApprovalEffects(prisma, humanAuthority, effects)],
+      ]
+      for (const [label, sweep] of sweeps) {
+        try { await sweep() } catch { console.error('[recovery-sweep] failed', label) }
+      }
+    })
+  } catch { console.error('[recovery-sweep] Failed to acquire recovery sweep lock') }
 }
 
 export const runRefreshCredentialSweep = async (
@@ -52,8 +86,12 @@ export const runRefreshCredentialSweep = async (
   initial = false,
 ): Promise<void> => {
   try {
-    await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, () =>
-      sweepExpiredUoaSessionCredentials(prisma))
+    await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, async () => {
+      await sweepExpiredUoaSessionCredentials(prisma)
+      const expired = { expiresAt: { lte: new Date() } }
+      await prisma.mailboxShareRequest.deleteMany({ where: expired })
+      await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
+    })
   } catch {
     console.error(
       initial
@@ -63,21 +101,20 @@ export const runRefreshCredentialSweep = async (
   }
 }
 
+/** What the card sweep tells a room after it expires a card or ends a run. */
+type CardSweepRealtime = Omit<Parameters<typeof sweepExpiredAgentCards>[0], 'prisma'>
+
 const runAgentCardSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
-  browserDeps: CloudBrowserDeps,
+  realtime: CardSweepRealtime,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
-      await sweepExpiredTemporaryBrowserLoginCards(browserDeps, async (input) => {
-        await requestRunCancellation(prisma, {
-          cancelledByUserId: input.userId,
-          organizationId: input.organizationId,
-          runId: input.runId,
-        })
-      })
-      await sweepExpiredAgentCards(prisma)
+      await reconcileParkedCards(prisma, humanAuthority)
+      await sweepExpiredAgentCards({ ...realtime, prisma })
+      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma }, humanAuthority)
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
@@ -108,32 +145,57 @@ const runLocalInferenceTransportSweep = async (
   }
 }
 
+export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-customer-imports', async () => {
+      await sweepExpiredCustomerImports(prisma)
+      // The sign-ins an import read through lapse with it: their tokens are erased in the same pass.
+      await sweepExpiredImportSourceSessions(prisma)
+    })
+  } catch { console.error('[customer-import-sweep] Failed to erase expired staging') }
+}
+
+/** Retires lapsed pairings and deletes code rows past their retention window. */
+export const runExecutorPairingCodeSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-executor-pairing-codes', () =>
+      sweepExecutorPairingCodes(prisma, executorPairingAudit))
+  } catch { console.error('[executor-pairing-sweep] Failed to retire expired pairing codes') }
+}
+
+/** Deletes lapsed MCP pairing requests and OAuth clients that never connected. */
+export const runAgentAuthorizationSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-agent-authorizations', () =>
+      sweepAgentAuthorizations(prisma))
+  } catch { console.error('[agent-authorization-sweep] Failed to delete lapsed pairing requests') }
+}
+
 /** Start bounded API housekeeping and return one shutdown callback. */
 export const startApiMaintenance = (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
-  browserDeps: Pick<CloudBrowserDeps, 'clientFactory' | 'connect' | 'encryptionSecret' | 'resolveSecret'>,
-): (() => void) => {
-  const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool)
-  }, 60_000)
-  const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool, { ...browserDeps, prisma })
-  }, 60_000)
-  const refreshCredentialInterval = setInterval(() => {
-    void runRefreshCredentialSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const pushSurfaceInterval = setInterval(() => {
-    void runPushSurfaceSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const localInferenceInterval = setInterval(() => {
-    void runLocalInferenceTransportSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  return () => {
-    clearInterval(agentCardInterval)
-    clearInterval(approvalInterval)
-    clearInterval(refreshCredentialInterval)
-    clearInterval(pushSurfaceInterval)
-    clearInterval(localInferenceInterval)
+  cardRealtime: CardSweepRealtime,
+  fileService?: FileService,
+  humanAuthority?: HumanAuthorityAdmission,
+  effects?: ApprovalEffectServices,
+  sections: ReadonlySet<ApiSectionName> | null = null,
+): (() => Promise<void>) => {
+  const timers = createMaintenanceTimers()
+  const schedule = (owner: ApiSectionName, ms: number, run: () => Promise<void>) => {
+    if (!sections || sections.has(owner)) timers.every(ms, run)
   }
+  schedule('executors', 15_000, async () => {
+    await withSweepLock(lockPool, 'api-maintenance:t3-broker', () => sweepT3Broker(prisma))
+  })
+  schedule('workflows', 60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
+  schedule('workflows', 60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority, effects))
+  schedule('agents', 60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
+  schedule('identity', 5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
+  schedule('identity', 5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
+  schedule('inference', 5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
+  schedule('comms', 60_000, () => runCustomerImportSweep(prisma, lockPool))
+  schedule('executors', 5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
+  schedule('integrations', 60 * 60_000, () => runAgentAuthorizationSweep(prisma, lockPool))
+  return timers.stop
 }

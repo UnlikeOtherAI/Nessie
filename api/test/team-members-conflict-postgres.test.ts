@@ -13,7 +13,7 @@ import {
 import { registerTeamRoutes } from '../src/routes/teams.js'
 
 /**
- * `POST /api/teams/:teamId/members` on an install with no sign-in provider:
+ * `POST /api/v1/identity/teams/:teamId/members` on an install with no sign-in provider:
  * adding somebody who is already in the team is a `409 USER_ALREADY_IN_TEAM`
  * the caller can act on — never the unique index surfacing as a 500 — and it
  * leaves their one membership as it was. Against a real database because the
@@ -86,9 +86,9 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
       MEMBERSHIP_ROLES,
       prisma,
       requireActorContext: () => owner,
-      requireOrgAdmin: () => assert.fail('adding a team member is the owner’s'),
-      requireOwner: (context: AuthorizedActionContext, reply: FastifyReply) => {
-        if (context.actor.roles?.includes('owner')) return true
+
+      requireOrgAdmin: (context: AuthorizedActionContext, reply: FastifyReply) => {
+        if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
         void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
         return false
       },
@@ -99,7 +99,7 @@ const withApp = async (run: (add: (userId: string) => Promise<Answer>, prisma: P
       const res = await app.inject({
         method: 'POST',
         payload: { role: 'member', userId },
-        url: `/api/teams/${teamId}/members`,
+        url: `/api/v1/identity/teams/${teamId}/members`,
       })
       return { body: res.json() as Answer['body'], status: res.statusCode }
     }, prisma)

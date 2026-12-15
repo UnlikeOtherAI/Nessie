@@ -9,8 +9,9 @@ import {
   type WebSearchOutput,
 } from './builtin-handlers/index.js'
 import { postWebSearchCard } from './web-search-card.js'
-import { assertSafeUrl, safeFetch, UrlSafetyError } from './builtin-handlers/url-safety.js'
-import { hashJsonValue, MAX_TOOL_RESULT_CHARS, truncate } from './tool-util.js'
+import { readPublicWebPage, previewWebPage, WebPageStatusError } from './web-page-reader.js'
+import { PRIVATE_SOURCE_NOTE } from './web-gathering-catalog.js'
+import { MAX_TOOL_RESULT_CHARS, truncate } from './tool-util.js'
 import type {
   BuiltinToolRuntimeContext,
   ToolExecutionResult,
@@ -19,31 +20,9 @@ import type {
 // Read-only "content" tools the agent uses to bring in outside information:
 // Ledger-metered web search, web fetch (a single URL), and project document read.
 
-const MAX_FETCH_RESPONSE_BYTES = 512_000
-const FETCH_TIMEOUT_MS = 15_000
-const URL_PATTERN = /https?:\/\/[^\s)]+/i
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const docsRoot = resolve(repoRoot, 'docs')
 const docsRootPrefix = `${docsRoot}${sep}`
-
-const extractUrl = (prompt: string): string | null => {
-  const rawMatch = prompt.match(URL_PATTERN)?.[0]
-  if (!rawMatch) {
-    return null
-  }
-
-  return rawMatch.replace(/[.,!?;:]+$/, '')
-}
-
-const stripHtml = (value: string): string =>
-  value
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ')
-    .trim()
 
 const collectMarkdownFiles = async (directory: string): Promise<string[]> => {
   const entries = await readdir(directory, { withFileTypes: true })
@@ -100,102 +79,33 @@ export const collectWebSearchResults = async (
     page,
   })
 
-const readResponseText = async (
-  response: Response,
-  maxBytes: number,
-): Promise<{ text: string; truncated: boolean }> => {
-  if (!response.body) {
-    const text = await response.text()
-    const encoded = new TextEncoder().encode(text)
-    if (encoded.byteLength <= maxBytes) {
-      return { text, truncated: false }
-    }
-    return {
-      text: new TextDecoder().decode(encoded.subarray(0, maxBytes)),
-      truncated: true,
-    }
-  }
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let bytesRead = 0
-  let text = ''
-  let truncated = false
-
-  while (true) {
-    const chunk = await reader.read()
-    if (chunk.done) {
-      break
-    }
-
-    const value = chunk.value
-    bytesRead += value.byteLength
-
-    if (bytesRead > maxBytes) {
-      const overflow = bytesRead - maxBytes
-      const allowedBytes = Math.max(0, value.byteLength - overflow)
-      text += decoder.decode(value.subarray(0, allowedBytes), { stream: true })
-      truncated = true
-      await reader.cancel()
-      break
-    }
-
-    text += decoder.decode(value, { stream: true })
-  }
-
-  text += decoder.decode()
-
-  return { text, truncated }
-}
-
-export const collectWebFetchResult = async (
-  rawUrl: string,
-): Promise<{
-  content: string
-  contentHash: string
-  contentType: string
-  text: string
-  truncated: boolean
-  url: string
-}> => {
-  // The model chooses this URL, so it is the most directly attacker-steerable
-  // egress in the product. safeFetch resolves once, pins the socket to the
-  // vetted address (no rebinding window), and re-validates every redirect hop
-  // rather than refusing redirects outright.
-  let response: Response
-  let safeUrl: URL
+/** Workflow compatibility fields accompany the shared full source result. */
+export const collectWebFetchResult = async (rawUrl: string, signal?: AbortSignal) => {
   try {
-    safeUrl = await assertSafeUrl(rawUrl)
-    response = await safeFetch(safeUrl, {
-      headers: {
-        'user-agent': 'NessieWorker/0.0.0',
-      },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    })
+    const page = await readPublicWebPage(rawUrl, signal)
+    const truncated = page.responseTruncated || page.text.length > MAX_TOOL_RESULT_CHARS
+    return { ...page, content: page.text.slice(0, MAX_TOOL_RESULT_CHARS), truncated }
   } catch (error) {
-    if (error instanceof UrlSafetyError) {
-      throw new HttpFetchError(error.message)
+    if (error instanceof Error) {
+      throw new HttpFetchError(error.message, error instanceof WebPageStatusError ? error.status : undefined)
     }
     throw error
   }
-  const contentType = response.headers.get('content-type') ?? 'text/plain'
-  const { text: body, truncated: bodyTruncated } = await readResponseText(
-    response,
-    MAX_FETCH_RESPONSE_BYTES,
-  )
-  const text = contentType.includes('text/html') ? stripHtml(body) : body
-  const truncated = bodyTruncated || text.length > MAX_TOOL_RESULT_CHARS
-  const content = truncated ? text.slice(0, MAX_TOOL_RESULT_CHARS) : text
-
-  return {
-    content,
-    contentHash: hashJsonValue(text),
-    contentType,
-    text,
-    truncated,
-    url: safeUrl.toString(),
-  }
 }
+
+/** Statuses a private page commonly answers with, rather than a page that is truly gone. */
+const PRIVATE_SOURCE_STATUSES: ReadonlySet<number> = new Set([401, 403, 404])
+
+/**
+ * Whether a failed fetch may point the agent at a connection: only on the
+ * requesting person's live turn, and only when both app tools are admitted.
+ * A confined or unattended run keeps the bare error.
+ */
+const canOfferConnection = (
+  context: Pick<BuiltinToolRuntimeContext, 'resolvedBuiltinToolIds' | 'run'>,
+): boolean => context.run.interactive === true
+  && context.resolvedBuiltinToolIds?.has('app_search') === true
+  && context.resolvedBuiltinToolIds.has('app_connect_request')
 
 const selectDocumentPath = async (prompt: string): Promise<string | null> => {
   const explicitPathMatch = prompt.match(/\bdocs\/[A-Za-z0-9._/-]+\.md\b/)
@@ -235,8 +145,6 @@ export const shouldUseDocumentRead = (prompt: string): boolean =>
 export const shouldUseWebSearch = (prompt: string): boolean =>
   /\b(search|latest|look up|lookup|find on the web|web)\b/i.test(prompt)
 
-export const shouldUseWebFetch = (prompt: string): boolean => URL_PATTERN.test(prompt)
-
 export const runDocumentReadTool = async (prompt: string): Promise<ToolExecutionResult> => {
   const filePath = await selectDocumentPath(prompt)
   if (!filePath) {
@@ -255,21 +163,23 @@ export const runDocumentReadTool = async (prompt: string): Promise<ToolExecution
   }
 }
 
-export const runWebFetchTool = async (prompt: string): Promise<ToolExecutionResult> => {
-  const url = extractUrl(prompt)
-  if (!url) {
-    return {
-      inputSummary: 'no url provided',
-      outputPreview: 'No URL was present in the request.',
-      toolName: 'web_fetch',
+export const runWebFetchTool = async (
+  context: Pick<BuiltinToolRuntimeContext, 'resolvedBuiltinToolIds' | 'run' | 'signal'>,
+  url: string,
+): Promise<ToolExecutionResult> => {
+  let result: Awaited<ReturnType<typeof collectWebFetchResult>>
+  try {
+    result = await collectWebFetchResult(url, context.signal)
+  } catch (error) {
+    if (error instanceof HttpFetchError && error.status !== undefined
+      && PRIVATE_SOURCE_STATUSES.has(error.status) && canOfferConnection(context)) {
+      throw new HttpFetchError(`${error.message} ${PRIVATE_SOURCE_NOTE}`, error.status)
     }
+    throw error
   }
-
-  const result = await collectWebFetchResult(url)
-
   return {
     inputSummary: result.url,
-    outputPreview: truncate(result.text),
+    outputPreview: previewWebPage(result),
     toolName: 'web_fetch',
   }
 }

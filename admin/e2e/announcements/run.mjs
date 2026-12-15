@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
@@ -27,6 +28,37 @@ const visit = async (context, path) => {
   const { page, errors, close } = await context.newPage()
   await page.goto(`${ADMIN_URL}${path}`)
   return { page, errors, close }
+}
+
+const useReleaseArchive = async (page) => {
+  const files = new Map()
+  const object = (value) => {
+    const body = JSON.stringify(value)
+    const hash = createHash('sha256').update(body).digest('hex')
+    files.set(`objects/${hash}.json`, body)
+    return hash
+  }
+  const releases = Array.from({ length: 12 }, (_, index) => ({
+    schema: 1, version: (index + 1).toString(16).padStart(64, '0'), releaseVersion: `2.3.${11 - index}`,
+  }))
+  const id = '2026-12-12-test-change'
+  const note = object({ schema: 1, id, date: '2026-12-12', title: 'A change in the newest release',
+    changes: ['This note comes from the published version catalog.'] })
+  const index = object({ schema: 1, notes: [{ id, sha256: note }] })
+  files.set(`notes/${releases[0].version}.json`, JSON.stringify({
+    schema: 1, version: releases[0].version, months: [{ month: '2026-12', sha256: index }],
+  }))
+  files.set('release-history.json', JSON.stringify({ schema: 1, releases }))
+  let failHistory = true
+  await page.route('**/.nessie-native-admin/**', (route) => {
+    const path = new URL(route.request().url()).pathname.split('/.nessie-native-admin/')[1]
+    if (path === 'release-history.json' && failHistory) {
+      return route.fulfill({ status: 503 })
+    }
+    const body = files.get(path)
+    return route.fulfill(body ? { body, contentType: 'application/json' } : { status: 404 })
+  })
+  return () => { failHistory = false }
 }
 
 let api = null
@@ -58,7 +90,7 @@ try {
   const memberEmail = 'announcements-reader@example.com'
   const memberPassword = 'announcements-reader-password'
   if (!await prisma.user.findUnique({ where: { email: memberEmail } })) {
-    await call('/api/users', {
+    await call('/api/v1/identity/users', {
       body: { displayName: 'News reader', email: memberEmail, password: memberPassword, role: 'member' },
       method: 'POST', token: seed.token,
     })
@@ -66,7 +98,7 @@ try {
   const member = await call('/api/auth/session', {
     body: { email: memberEmail, password: memberPassword }, method: 'POST',
   })
-  const denied = await fetch(`${API_URL}/api/platform/announcements`, {
+  const denied = await fetch(`${API_URL}/api/v1/billing-platform/platform/announcements`, {
     headers: { authorization: `Bearer ${member.token}` },
   })
   assert.equal(denied.status, 403, 'a member cannot open the operator editor')
@@ -86,17 +118,18 @@ try {
       await page.screenshot({ path: resolve(shots, 'operator-load-failure.png') })
       throw error
     }
+    // The strip saves as it changes: its words when left, showing it when the switch is pressed.
     await page.getByLabel('Strip text').fill('Scheduled maintenance')
     await page.getByLabel('Link (optional)').fill('/projects')
     await page.getByLabel('Show this strip to everyone').check()
-    await page.getByRole('button', { name: 'Save strip' }).click()
-    await page.getByText('The strip is saved for this installation.').waitFor()
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the strip has no Save')
     await page.getByRole('region', { name: 'Announcement' }).getByRole('link', {
       name: 'Scheduled maintenance',
     }).waitFor()
     await page.screenshot({ path: resolve(shots, 'operator-strip.png'), fullPage: true })
 
     await page.getByRole('tab', { name: 'News' }).click()
+    await page.getByRole('button', { name: 'New article', exact: true }).click()
     await page.getByLabel('Header').fill('Release notes')
     await page.getByLabel('Text').fill('A short update and a video preview.')
     await page.getByLabel('Image file (optional)').setInputFiles({
@@ -104,25 +137,27 @@ try {
     })
     await page.getByLabel('YouTube link (optional)').fill('https://youtu.be/dQw4w9WgXcQ')
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
-    await page.getByRole('button', { name: /Release notes.*Published/ }).waitFor()
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).waitFor()
     await page.getByRole('button', { name: /New in News.*Release notes/ }).click()
     const operatorNews = page.getByRole('dialog', { name: 'News' })
     await operatorNews.getByRole('heading', { name: 'Release notes' }).waitFor()
     await operatorNews.getByRole('button', { name: 'Close' }).click()
     await page.waitForFunction(() => location.pathname === '/admin/advanced/announcements')
+    await page.getByRole('row').filter({ hasText: 'Release notes' }).getByRole('button', { name: 'Edit article' }).click()
     assert.equal(await page.getByLabel('Header').inputValue(), 'Release notes',
       'closing News restores the article being edited')
-    const firstPublication = await call('/api/news', { token: seed.token })
+    const firstPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
+    // An article that exists saves as it changes: the text when left, a new image when picked.
     await page.getByLabel('Text').fill('The release notes now have an updated preview.')
+    await page.getByLabel('Text').blur()
     await page.getByLabel('Image file (optional)').setInputFiles({
       name: 'updated-release.png', mimeType: 'image/png', buffer: png,
     })
-    await page.getByRole('button', { name: 'Save article' }).click()
     let editedPublication
     for (let attempt = 0; attempt < 20; attempt += 1) {
-      editedPublication = await call('/api/news', { token: seed.token })
+      editedPublication = await call('/api/v1/billing-platform/news', { token: seed.token })
       if (editedPublication.articles[0]?.body === 'The release notes now have an updated preview.') break
       await new Promise((done) => { setTimeout(done, 100) })
     }
@@ -135,12 +170,14 @@ try {
 
     const reader = await visit(readerContext, `/channels/${seed.channels[0].id}`)
     const readerPage = reader.page
+    const restoreReleaseArchive = await useReleaseArchive(readerPage)
     await readerPage.getByRole('region', { name: 'Announcement' }).waitFor()
     await readerPage.getByRole('button', { name: 'Account menu' }).click()
     await readerPage.getByRole('button', { name: 'News' }).getByLabel('1 unread news articles').waitFor()
     await readerPage.getByRole('button', { name: 'News' }).click()
     const dialog = readerPage.getByRole('dialog', { name: 'News' })
     await dialog.waitFor()
+    await dialog.getByRole('tab', { name: 'News', selected: true }).waitFor()
     await dialog.getByRole('heading', { name: 'Release notes' }).waitFor()
     await dialog.getByRole('button', { name: 'Play Release notes' }).waitFor()
     await readerPage.screenshot({ path: resolve(shots, 'desktop-news.png') })
@@ -152,14 +189,27 @@ try {
     await readerPage.getByRole('button', { name: 'Account menu' }).click()
     assert.equal(await readerPage.getByRole('button', { name: 'News' })
       .getByLabel('1 unread news articles').count(), 0)
-    await readerPage.getByRole('button', { name: 'Account menu' }).click()
+    await readerPage.getByRole('button', { name: 'News' }).click()
+    await dialog.getByRole('tab', { name: 'Release notes', selected: true }).waitFor()
+    const retryArchive = dialog.getByRole('button', { name: 'Try again' })
+    await retryArchive.waitFor()
+    restoreReleaseArchive()
+    await retryArchive.click()
+    await dialog.getByText('2.3.11', { exact: true }).click()
+    await dialog.getByRole('heading', { name: 'A change in the newest release' }).waitFor()
+    assert.equal(await dialog.getByText('2.3.0', { exact: true }).count(), 0)
+    await dialog.getByRole('button', { name: 'Load more' }).click()
+    await dialog.getByText('2.3.0', { exact: true }).waitFor()
+    await dialog.getByRole('tab', { name: 'News' }).click()
+    await dialog.getByRole('heading', { name: 'Release notes' }).waitFor()
+    await dialog.getByRole('button', { name: 'Close' }).click()
 
     await readerPage.getByRole('button', { name: 'Dismiss announcement' }).click()
     await readerPage.reload()
     assert.equal(await readerPage.getByRole('region', { name: 'Announcement' }).count(), 0)
     assert.equal(await page.getByRole('region', { name: 'Announcement' }).count(), 1)
 
-    await call('/api/platform/announcements/news', {
+    await call('/api/v1/billing-platform/platform/announcements/news', {
       body: articleInput('Second publication'), method: 'POST', token: seed.token,
     })
     await readerPage.reload()
@@ -183,6 +233,9 @@ try {
     await phonePage.getByRole('button', { name: 'News' }).click()
     await phonePage.waitForURL('**/news')
     await phonePage.getByRole('heading', { name: 'Second publication' }).waitFor()
+    await phonePage.getByRole('tab', { name: 'Release notes' }).click()
+    await phonePage.waitForURL('**/news?tab=release-notes')
+    await phonePage.getByRole('tab', { name: 'Release notes', selected: true }).waitFor()
     assert.equal(await phonePage.getByRole('dialog', { name: 'News' }).count(), 0)
     await phonePage.screenshot({ path: resolve(shots, 'phone-news.png') })
     await phonePage.getByRole('button', { name: /Back/ }).click()
@@ -222,15 +275,15 @@ try {
       await ipadContext.close()
     }
 
-    const visibleFeed = await call('/api/news', { token: member.token })
-    await call('/api/platform/announcements/news', {
+    const visibleFeed = await call('/api/v1/billing-platform/news', { token: member.token })
+    await call('/api/v1/billing-platform/platform/announcements/news', {
       body: articleInput('Published during reading'), method: 'POST', token: seed.token,
     })
-    await call('/api/news/read', {
+    await call('/api/v1/billing-platform/news/read', {
       body: { throughVersion: visibleFeed.articles[0].publicationVersion },
       method: 'POST', token: member.token,
     })
-    const afterRead = await call('/api/news', { token: member.token })
+    const afterRead = await call('/api/v1/billing-platform/news', { token: member.token })
     assert.equal(afterRead.unreadCount, 1,
       'a publication arriving after the visible feed remains unread')
 
@@ -241,12 +294,12 @@ try {
       name: 'image-only.png', mimeType: 'image/png', buffer: png,
     })
     await page.getByLabel('Published for everyone').check()
-    await page.getByRole('button', { name: 'Save article' }).click()
+    await page.getByRole('button', { name: 'Create article' }).click()
     await page.getByText('Article published.').waitFor()
-    const mediaOnly = await call('/api/news', { token: member.token })
+    const mediaOnly = await call('/api/v1/billing-platform/news', { token: member.token })
     assert.equal(mediaOnly.articles[0].title, 'Image-only update')
     assert.equal(mediaOnly.articles[0].body, '')
-    assert.match(mediaOnly.articles[0].imageUrl, /^\/api\/news\/.+\/image$/)
+    assert.match(mediaOnly.articles[0].imageUrl, /^\/api\/v1\/billing-platform\/news\/.+\/image$/)
 
     assert.deepEqual(operator.errors, [], 'operator page has no uncaught errors')
     assert.deepEqual(reader.errors, [], 'reader page has no uncaught errors')

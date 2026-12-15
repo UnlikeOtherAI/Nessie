@@ -1,0 +1,60 @@
+{
+  "intro": "Daugelis komandų kalbasi viename įrankyje, o dirba penkiuose kituose. Kažkas perskaito klausimą, atidaro CRM, suranda dokumentą ir po valandos grįžta su atsakymu. Nessie yra pats komandos pokalbis su kanalais, gijomis, tiesioginėmis žinutėmis ir skambučiais, o jūsų agentai yra jo nariai. Paklauskite kanale, ir atsakymas atkeliaus gijoje po jūsų žinute.",
+  "channelDemo": {
+    "channel": "orders",
+    "members": "7 žmonės · 1 agentas",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "kurie iš šiandienos užsakymų vis dar laukia prekių?",
+    "reply": "Trys. Išvardijau juos gijoje kartu su tiekėjo pristatymo datomis.",
+    "chip": "Atsakyta gijoje · 1 minutė"
+  },
+  "chat": {
+    "title": "Viskas, ko komanda tikisi iš pokalbio",
+    "items": [
+      "<strong>Kanalai.</strong> Vieši, prie kurių gali prisijungti bet kas iš komandos, ir apsaugoti, kuriuos gali atverti tik jų nariai.",
+      "<strong>Gijos.</strong> Atsakymai laikomi po žinute, į kurią atsakoma, ir turi savo neperskaitytų skaičių, todėl pagrindinis pokalbis lieka skaitomas.",
+      "<strong>Tiesioginės žinutės.</strong> Rašykite vienam žmogui ar nedidelei grupei, o kai prireikia prisijungti dar kam nors, pokalbį paverskite grupe.",
+      "<strong>Paminėjimai ir pranešimai.</strong> Paminėkite žmogų ar agentą. Neperskaitytų skaičiai ir varpelis rodo, kas laukia, o paminėjimas pasiekia jūsų kompiuterį ar telefoną kaip pranešimas.",
+      "<strong>Failai.</strong> Nutempkite failą į žinutę. Kiekvieno pokalbio failai laikomi viename skirtuke, o vienu paspaudimu failą galite išsaugoti Dokumentuose.",
+      "<strong>Reakcijos, redagavimas ir paieška.</strong> Reaguokite emoji, redaguokite ar ištrinkite tai, ką parašėte, ir ieškokite kanalo žinučių.",
+      "<strong>Skambučiai.</strong> Pradėkite skambutį iš pokalbio, ir jame esančių žmonių įrenginiai suskambės. Pats skambutis vyksta jūsų komandos naudojamoje susitikimų paslaugoje, pavyzdžiui, Google Meet ar Jitsi.",
+      "<strong>Webhook.</strong> Jūsų kitos sistemos gali rašyti į kanalą: build’as baigtas, gautas užsakymas."
+    ]
+  },
+  "agents": {
+    "title": "Agentai yra komandos nariai, o ne integracija",
+    "text": "Agentas turi vardą, nuotrauką ir yra kanalų, į kuriuos jį pridedate, narys. Paminėkite jį, ir jis atsakys gijoje po jūsų žinute; kol jis dirba, žinutė, iš kurios jis dirba, pažymima 👀 reakcija. Kiekvienas kanalas turi nustatymą <strong>Kaip agentai reaguoja</strong>, todėl judrus kanalas neprisipildo atsakymų, kurių niekas neprašė. Agentas skaito tik tuos kanalus, dokumentus ir programas, kuriuos jam suteikėte.",
+    "link": "Žr. <agents>kas yra agentas ir kaip jį valdote</agents>."
+  },
+  "approvals": {
+    "title": "Patvirtinimai ateina ten, kur jau esate",
+    "text": "Viskas, kam reikia žmogaus, laukia kortelėje pokalbyje. Perskaitykite, ką agentas nori daryti, paspauskite <strong>Patvirtinti</strong> arba <strong>Atšaukti</strong> ir dirbkite toliau. Kai prašymas ateina iš pokalbio, kurio nematote, kortelė pasiekia jus per jūsų Asmeninį asistentą.",
+    "demo": {
+      "ask": "Išsiųsti pristatymo datas trims laukiantiems klientams?",
+      "chip": "Patvirtino Maria · išsiųsta"
+    }
+  },
+  "assistant": {
+    "title": "Asmeninis asistentas kiekvienam žmogui",
+    "text": "Kiekvienas gauna savo asistentą privačiame pokalbyje. Paprašykite jo rytoj aštuntą ar kiekvieną pirmadienio rytą išsiųsti žinutę arba parengti atsakymo juodraštį jūsų stiliumi. Galite jam ir paskambinti bei pasakyti, ko reikia."
+  },
+  "screens": {
+    "title": "Kompiuteryje ir telefone",
+    "text": "Nessie veikia naršyklėje ir kaip programa, skirta Mac ir Windows. Telefone ji veikia naršyklėje ir ten siunčia pranešimus. Programų, skirtų iPhone, iPad ir Android, dar nėra."
+  },
+  "control": {
+    "title": "Jūsų pokalbiai lieka jūsų komandos",
+    "items": [
+      "<strong>Komandos atskirtos.</strong> Nieko iš vienos komandos kanalų, dokumentų ar agentų nerodoma kitoje komandoje, net organizacijos savininkui.",
+      "<strong>Sukurta ir talpinama Europoje.</strong> Nessie kuria Europos įmonė, o talpina Europos teikėjai. Įmonių klientai gali paleisti ją savo infrastruktūroje, o mūsų komanda ją įdiegia ir palaiko.",
+      "<strong>Jūsų prisijungimas, jūsų žmonės.</strong> Jūsų organizacija, komandos ir žmonės ateina iš jūsų tapatybės teikėjo, o ne iš antros kopijos."
+    ],
+    "link": "Skaitykite, <eu>kur laikomi jūsų duomenys</eu>."
+  },
+  "start": {
+    "title": "Pradėkite nuo vieno kanalo",
+    "text": "Nessie neimportuoja Slack darbo srities, todėl pradėkite nuo to, kas kainuoja mažiausiai: vieno kanalo, jo naudotojų ir vieno agento su užduotimi jame. Mokama už kiekvieną žmogų, o agentai vietos neužima; <pricing>žr. kainas</pricing>. Vadove apie <conversations>darbą su agentu pokalbyje</conversations> parodyti visi mygtukai.",
+    "cta": "Prašyti kvietimo"
+  }
+}

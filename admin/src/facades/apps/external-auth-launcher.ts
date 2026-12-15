@@ -24,6 +24,7 @@ export type ExternalAuthWindow = {
    * back-reference to sever.
    */
   opener?: unknown
+  location?: { replace: (url: string) => void }
 }
 
 export type AuthHandle = {
@@ -42,7 +43,11 @@ export type AuthHandle = {
   close: () => void
 }
 
+export type ReservedAuthWindow = AuthHandle & { navigate: (url: string) => boolean }
+
 export type ExternalAuthLauncher = {
+  /** Claim the browser gesture before OAuth discovery starts. Native launches need the final URL. */
+  reserve?: () => ReservedAuthWindow | null
   open: (url: string) => AuthHandle | null
 }
 
@@ -139,18 +144,30 @@ export const authPopupFeatures = (host: {
  * works when the popup lands in another process or on a phone that left the
  * page entirely.
  */
+const openWindow = (host: ExternalAuthHost, url: string): ReservedAuthWindow | null => {
+  const popup = host.open(url, AUTH_POPUP_TARGET, authPopupFeatures(host))
+  if (!popup) return null
+  popup.opener = null
+  popup.focus()
+  return {
+    close: () => popup.close(),
+    focus: () => popup.focus(),
+    isClosed: () => popup.closed,
+    navigate: (destination) => {
+      try {
+        if (popup.closed || !popup.location) return false
+        popup.location.replace(destination)
+        return true
+      } catch {
+        return false
+      }
+    },
+  }
+}
+
 export const createWindowAuthLauncher = (host: ExternalAuthHost): ExternalAuthLauncher => ({
-  open: (url) => {
-    const popup = host.open(url, AUTH_POPUP_TARGET, authPopupFeatures(host))
-    if (!popup) return null
-    popup.opener = null
-    popup.focus()
-    return {
-      close: () => popup.close(),
-      focus: () => popup.focus(),
-      isClosed: () => popup.closed,
-    }
-  },
+  open: (url) => openWindow(host, url),
+  reserve: () => openWindow(host, 'about:blank'),
 })
 
 /**

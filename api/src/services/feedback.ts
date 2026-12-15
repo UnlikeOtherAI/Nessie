@@ -1,12 +1,15 @@
-import type { Feedback, PrismaClient } from '@prisma/client'
+import { Prisma, type Feedback, type PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import type { FeedbackRecord } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type FeedbackRecord, type PaginationParams } from '@nessie/schemas'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 
-import { canAccessAttachment, isRelinkableAttachment } from './attachments.js'
 import { createGithubIssue } from './github.js'
 
 export type FeedbackOwner = {
+  sourceActor?: import('@nessie/schemas').AuthorizedActionContext
   organizationId: string
+  /** The submitter's selected team, which an attached file must be readable in. */
+  teamId: string
   userId: string
 }
 
@@ -69,17 +72,18 @@ export const createFeedback = async (
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     // Scope to the submitter's own uploads (uploaderId === null covers system
     // attachments) so a member cannot attach another member's file to feedback.
-    // An executor command's image names the person it ran for as its
-    // uploader, but it is the run's, and is never re-linked.
+    // Run-scoped tool images name the requesting person as uploader, but remain
+    // private to that run and are never re-linked.
     const ownedBySubmitter =
       attachment !== null
-      && isRelinkableAttachment(attachment)
+      && await isRelinkableAttachment(prisma, attachment)
       && attachment.organizationId === owner.organizationId
       && (attachment.uploaderId === null || attachment.uploaderId === owner.userId)
     const accessible =
       attachment !== null
-      && await canAccessAttachment(prisma, attachment, {
+      && await canAccessAttachment(prisma, attachment, { sourceActor: owner.sourceActor,
         organizationId: owner.organizationId,
+        teamId: owner.teamId,
         userId: owner.userId,
       })
     if (!ownedBySubmitter || !accessible) {
@@ -142,15 +146,28 @@ export const createFeedback = async (
   return toRecord(feedback, attachmentFilename)
 }
 
+/** Personal history in the organisation; selected-team scope governs attachments. */
 export const listFeedback = async (
   prisma: PrismaClient,
   owner: FeedbackOwner,
-): Promise<FeedbackRecord[]> => {
-  const items = await prisma.feedback.findMany({
-    where: { organizationId: owner.organizationId, userId: owner.userId },
-    orderBy: { createdAt: 'desc' },
-    include: { attachment: { select: { filename: true } } },
-  })
-
-  return items.map((item) => toRecord(item, item.attachment?.filename ?? null))
+  query: PaginationParams = {},
+) => {
+  const where: Prisma.FeedbackWhereInput = { organizationId: owner.organizationId, userId: owner.userId }
+  const cursor = decodeKeysetCursor(query.cursor)
+  const backward = query.direction === 'backward'
+  const boundary: Prisma.FeedbackWhereInput = cursor ? { OR: [
+    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
+    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
+  ] } : {}
+  const limit = resolvePageLimit(query.limit)
+  const [total, rows] = await prisma.$transaction([
+    prisma.feedback.count({ where }),
+    prisma.feedback.findMany({
+      where: { AND: [where, boundary] }, take: limit + 1,
+      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
+      include: { attachment: { select: { filename: true } } },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
+  return { meta: page.meta, data: page.data.map((item) => toRecord(item, item.attachment?.filename ?? null)) }
 }

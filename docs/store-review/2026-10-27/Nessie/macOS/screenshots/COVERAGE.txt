@@ -1,0 +1,24 @@
+Nessie — macOS App Store screenshots, 27 October 2026
+
+Uploaded to the 0.1.3 en-GB macOS version in App Store Connect (APP_DESKTOP),
+2880×1800. The PNGs are not in Git (*.png is ignored); the hashes below
+identify them.
+
+Source: the admin the Mac app loads, captured headless in Chromium at the Mac
+window's 1440×900 at 2×, signed in to this worktree's API with the Northwind
+fixture (admin/e2e/marketing-shots/fixture.mjs). The people, the company and
+the mail are invented. These are not captures of the Tauri window: the App
+Store build is signed for distribution and loads app.nessie.works, so it could
+not be pointed at the fixture. The window frame and title-bar inset of the
+real app are therefore absent.
+
+  01-channel.png         #Customers: people and agents in one conversation
+                         a142da41356ba59137f077e6feccb0b10e6d4dde0ab0cc73407de57be72d1662
+  02-handoff.png         #Month end: Ada hands a check to Leo and takes it back
+                         d0d676073bf31987846cfe72a44fea5b23accef26d8c15ec473b0fa32c37fe02
+  03-document.png        Docs: the renewal brief Leo prepared
+                         d7499282eb4674f02ffc6455cb0585661c6e0526a0894bcbbb87c776161aa35b
+  04-channel-agents.png  The agents in #Customers
+                         8e75c35f4d8dc3e8a83cf0c53157806eb61c7923b27c9cc64132c10b34efd43a
+
+Not covered: dark appearance, other locales and the signed-out sign-in screen.

@@ -1,9 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
 import { ChannelDecisionPolicyError } from '@nessie/team-admin'
+import { prepareNarrativeReader, resumeRunWithNarrativeAdmission } from '@nessie/worker/checkpoint-admission'
 
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { resolveRunReplayContext } from './run-policy-replay.js'
+import { prepareRunOwnerGrant } from './run-owner-authority.js'
 import {
   ACTIVE_RUN_STATUSES,
   handoffProductSlug,
@@ -12,8 +16,7 @@ import {
 import {
   ResumeNotEntitled,
   ResumeRollback,
-  resumeSuspendedRun,
-} from './run-resume-core.js'
+} from '@nessie/team-admin'
 
 // Why a terminal run cannot be continued. All three map to the single
 // `RUN_NOT_CONTINUABLE` 409; the detail only shapes the message.
@@ -32,7 +35,7 @@ export type ContinueRunResult =
   | { kind: 'continued'; runId: string; taskId: string; agentId: string; channelId: string }
 
 /**
- * Resume a run that stopped at a policy ceiling, seeding the fresh run from the
+ * Resume a run that stopped with saved work, seeding the fresh run from the
  * stopped run's durable `RunCheckpoint`.
  *
  * Authorization is deliberately the same access that could have triggered the
@@ -52,12 +55,14 @@ export type ContinueRunResult =
 export const continueRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
-  input: { organizationId: string; runId: string },
+  input: { organizationId: string; runId: string; humanAuthority?: HumanAuthorityAdmission },
 ): Promise<ContinueRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
+    sourceActor: actorContext,
     organizationId: input.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
-  })
+  }, { ordinaryReplay: true })
   if (!run) return { kind: 'not_found' }
 
   // A PA presence belongs to its principal, even though colleagues can read
@@ -104,8 +109,15 @@ export const continueRun = async (
       })) {
       return { kind: 'policy_authority_unavailable' }
     }
+    const ownerGrant = await prepareRunOwnerGrant(prisma, {
+      organizationId: input.organizationId, runId: run.id,
+    }, input.humanAuthority)
+    const reader = await prepareNarrativeReader(prisma, { id: run.id }, {
+      actor: replay.actorContext, admission: input.humanAuthority,
+    })
     const resumed = await prisma.$transaction((tx) =>
-      resumeSuspendedRun(tx, {
+      resumeRunWithNarrativeAdmission(tx, {
+        ownerGrant,
         // Read outside the claim transaction on purpose: run basis scopes are
         // written by the run that produced them, never by this one, so there
         // is nothing here to serialize against.
@@ -129,7 +141,7 @@ export const continueRun = async (
         // so there is no parked status to claim.
         suspendedStatus: null,
         triggerMessageId,
-      }))
+      }, reader))
     return {
       kind: 'continued',
       runId: resumed.runId,
@@ -145,9 +157,7 @@ export const continueRun = async (
     if (error instanceof ResumeRollback) {
       if (error.reason === 'busy') return { kind: 'busy' }
       if (error.reason === 'already_resumed') return { kind: 'checkpoint_consumed' }
-      // `invalid_resume_state` here means the trigger message vanished between
-      // the load and the claim; `run_not_waiting` cannot occur with a null
-      // `suspendedStatus`.
+      // The original trigger or selected evidence is unavailable.
       return { kind: 'not_continuable', detail: 'input_unavailable', status: run.status }
     }
     throw error

@@ -24,12 +24,15 @@ type FormActionsProps = {
    * never be hit on the way to the primary action.
    */
   destructive?: ReactNode
+  /** Let long/localized action labels wrap onto further lines inside the action lane. */
+  wrap?: boolean
 }
 
-export const FormActions = ({ children, className, destructive }: FormActionsProps) => (
+export const FormActions = ({ children, className, destructive, wrap = false }: FormActionsProps) => (
   <div
     className={[
       'flex items-center gap-2 pt-1',
+      wrap ? 'min-w-0' : '',
       destructive ? 'justify-between' : 'justify-end',
       className ?? '',
     ]
@@ -37,7 +40,8 @@ export const FormActions = ({ children, className, destructive }: FormActionsPro
       .join(' ')}
   >
     {destructive ? <div className="flex items-center gap-2">{destructive}</div> : null}
-    <div className="flex items-center gap-2">{children}</div>
+    <div className={wrap ? 'flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2'
+      : 'flex items-center gap-2'}>{children}</div>
   </div>
 )
 

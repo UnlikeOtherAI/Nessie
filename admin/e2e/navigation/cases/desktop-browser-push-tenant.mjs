@@ -58,10 +58,10 @@ export const desktopBrowserPushTenant = {
     let removals = 0
     let logoutRemovals = 0
     await installPushFixture(page)
-    await page.route('**/api/push/web/**', async (route) => {
+    await page.route('**/api/v1/messaging/push/web/**', async (route) => {
       const request = route.request()
       const url = new URL(request.url())
-      if (request.method() === 'GET' && url.pathname === '/api/push/web/config') {
+      if (request.method() === 'GET' && url.pathname === '/api/v1/messaging/push/web/config') {
         await route.fulfill({
           contentType: 'application/json',
           body: JSON.stringify({
@@ -70,7 +70,7 @@ export const desktopBrowserPushTenant = {
         })
         return
       }
-      if (request.method() === 'POST' && url.pathname === '/api/push/web/unsubscribe') {
+      if (request.method() === 'POST' && url.pathname === '/api/v1/messaging/push/web/unsubscribe') {
         const body = request.postDataJSON()
         if (body?.endpoint !== ENDPOINT) throw new Error('settings removed an unexpected browser endpoint')
         removals += 1
@@ -78,7 +78,7 @@ export const desktopBrowserPushTenant = {
         await route.fulfill({ status: 204 })
         return
       }
-      if (request.method() === 'POST' && url.pathname === '/api/push/web/logout') {
+      if (request.method() === 'POST' && url.pathname === '/api/v1/messaging/push/web/logout') {
         logoutRemovals += 1
         registrations = []
         await route.fulfill({ status: 204 })
@@ -90,17 +90,18 @@ export const desktopBrowserPushTenant = {
     await gotoPath(page, '/settings/notifications')
     await page.getByText('Enabled for this organization on this browser').waitFor()
     const messageText = page.getByRole('switch', { name: 'Toggle message text in notifications' })
-    // Keep the fixture repeatable after a run that saved the opt-out.
-    if (!(await messageText.isChecked())) {
+    // A preference saves as it is pressed: wait for the PATCH it sends.
+    const pressAndSave = async () => {
+      const saved = page.waitForResponse((response) =>
+        response.url().endsWith('/api/auth/me/preferences') && response.request().method() === 'PATCH')
       await messageText.click()
-      await page.getByRole('button', { name: 'Save preferences' }).click()
-      await page.getByText('Notification preferences saved.').waitFor()
+      checks.equal('the press saved without a Save button', (await saved).ok(), true)
     }
+    // Keep the fixture repeatable after a run that saved the opt-out.
+    if (!(await messageText.isChecked())) await pressAndSave()
     checks.equal('message text previews are enabled before opt-out',
       await messageText.isChecked(), true)
-    await messageText.click()
-    await page.getByRole('button', { name: 'Save preferences' }).click()
-    await page.getByText('Notification preferences saved.').waitFor()
+    await pressAndSave()
     checks.equal('the preview choice is saved for the signed-in person', await page.evaluate(async () => {
       const token = window.localStorage.getItem('nessie.admin.token')
       const response = await fetch('/api/auth/me', {
@@ -144,7 +145,7 @@ export const desktopBrowserPushTenant = {
       const messages = window.__webPushFixture.messages()
       return messages.length > 0 ? messages.at(-1).userId : 'missing'
     }), null)
-    const sharedChannels = await call('/api/channels', { token: seed.token })
+    const sharedChannels = await call('/api/v1/messaging/channels', { token: seed.token })
     checks.ok(
       'logout leaves the shared suite session authorized for the next case',
       sharedChannels.some((channel) => channel.id === seed.channels[0].id),

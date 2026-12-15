@@ -1,9 +1,8 @@
 import type { CommsContact, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../../../lib/api.js'
 import { visibleCommsTeamIds } from '../access.js'
+import { contactForbidden, contactNotFound } from './errors.js'
 
 /**
  * Who may see and act on a contact (contact-identities/api.md §4). Reading is
@@ -37,7 +36,7 @@ export type ContactStanding = {
 
 /** The endpoints each contact's identities arrived through. */
 export const contactEndpoints = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsContactIdentity'>,
   contactIds: string[],
 ): Promise<Map<string, ContactEndpoint[]>> => {
   const identities = contactIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
@@ -55,7 +54,7 @@ export const contactEndpoints = async (
 
 /** The caller's standing on each contact, in one pass over their endpoints. */
 export const contactStandings = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsContactIdentity' | 'commsEndpointGrant'>,
   actor: AuthorizedActionContext,
   contactIds: string[],
 ): Promise<Map<string, ContactStanding>> => {
@@ -86,13 +85,10 @@ export const combinedStanding = async (
   return { canAct: standings.every((standing) => standing.canAct), missing: [...missing.values()] }
 }
 
-/** 403 naming the endpoints the caller would need to manage. */
-export const sendContactForbidden = (reply: FastifyReply, standing: ContactStanding) =>
-  sendApiError(
-    reply, 403, 'CONTACT_FORBIDDEN',
-    standing.missing.length > 0
-      ? `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ')} can change this contact.`
-      : 'Only a manager of the contact’s channels can change this contact.',
-    undefined,
-    { endpoints: standing.missing },
-  )
+export const loadActionableContact = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) => {
+  const contact = await loadVisibleContact(prisma, actor, id)
+  if (!contact) throw contactNotFound()
+  const standing = (await contactStandings(prisma, actor, [id])).get(id)!
+  if (!standing.canAct) throw contactForbidden(standing)
+  return contact
+}

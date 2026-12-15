@@ -66,7 +66,7 @@ const passwordHash = async (password) => {
  * holds for people with elevated rights, and the project's own rule is that
  * every member of a space edits it on equal terms.
  */
-const addColleagues = async ({ organizationId, people, projectId }) => {
+export const addColleagues = async ({ organizationId, people, projectId }) => {
   const prisma = new PrismaClient()
   try {
     const created = []
@@ -89,9 +89,21 @@ const addColleagues = async ({ organizationId, people, projectId }) => {
       }
       // A knowledge space is always project-scoped, so project membership is
       // what actually decides whether these two can open the workbook at all.
+      // `outsideProject` is the colleague an authorisation case needs: in the
+      // organisation, refused the space until somebody shares a page.
       const inProject = await prisma.projectMember.findFirst({ where: { projectId, userId: user.id } })
-      if (!inProject) {
+      if (!inProject && !person.outsideProject) {
         await prisma.projectMember.create({ data: { projectId, role: 'member', userId: user.id } })
+      }
+      // And the project's team: a local install names people from the selected
+      // team's own members (team-admin live-person-display.ts), so a colleague
+      // who is only an organisation and project member has no name anywhere a
+      // server stamps one — the journal's batch actor, an agent's view of who
+      // is in a document.
+      // Everybody, the outsider too: she is in the team and outside its project.
+      const team = await prisma.team.findFirst({ where: { projectId } })
+      if (team && !(await prisma.teamMember.findFirst({ where: { teamId: team.id, userId: user.id } }))) {
+        await prisma.teamMember.create({ data: { role: 'member', teamId: team.id, userId: user.id } })
       }
       created.push({ ...person, id: user.id })
     }
@@ -101,7 +113,7 @@ const addColleagues = async ({ organizationId, people, projectId }) => {
   }
 }
 
-const signIn = async (person) => {
+export const signIn = async (person) => {
   const result = await call('/api/auth/session', {
     body: { email: person.email, password: person.password, providerId: 'local' },
     method: 'POST',
@@ -130,7 +142,7 @@ export const PEOPLE = [
  * against numbers it did not choose.
  */
 export const createSpreadsheet = async (input) => {
-  const page = await call(`/api/knowledge-base/spaces/${input.spaceId}/spreadsheets`, {
+  const page = await call(`/api/v1/knowledge/spaces/${input.spaceId}/spreadsheets`, {
     body: { title: input.title },
     method: 'POST',
     token: input.token,
@@ -156,7 +168,7 @@ export const createSpreadsheet = async (input) => {
 const seedRows = async (input) => {
   const { loadNodeModel } = await import('@nessie/spreadsheet/node')
   const bootstrap = await call(
-    `/api/knowledge-base/pages/${input.pageId}/spreadsheet`,
+    `/api/v1/knowledge/pages/${input.pageId}/spreadsheet`,
     { token: input.token },
   )
   const model = loadNodeModel(Buffer.from(bootstrap.snapshot.bytes, 'base64'))
@@ -180,7 +192,7 @@ const seedRows = async (input) => {
 
   const diffs = Buffer.from(model.flushSendQueue())
   if (diffs.byteLength <= 1) return
-  await call(`/api/knowledge-base/pages/${input.pageId}/spreadsheet/ops`, {
+  await call(`/api/v1/knowledge/pages/${input.pageId}/spreadsheet/ops`, {
     body: {
       clientOpId: randomUUID(),
       baseSeq: bootstrap.headSeq,
@@ -211,7 +223,7 @@ const seedRows = async (input) => {
 export const uploadFileNode = async ({ bytes, filename, mime, spaceId, token }) => {
   const form = new FormData()
   form.set('file', new Blob([bytes], { type: mime }), filename)
-  const response = await fetch(`${API_URL}/api/knowledge-base/spaces/${spaceId}/files`, {
+  const response = await fetch(`${API_URL}/api/v1/knowledge/spaces/${spaceId}/files`, {
     body: form,
     headers: { authorization: `Bearer ${token}` },
     method: 'POST',
@@ -228,7 +240,7 @@ export const uploadFileNode = async ({ bytes, filename, mime, spaceId, token }) 
  */
 export const serverXlsx = async (pageId, token) => {
   const response = await fetch(
-    `${API_URL}/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=xlsx`,
+    `${API_URL}/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=xlsx`,
     { headers: { authorization: `Bearer ${token}` } },
   )
   if (!response.ok) throw new Error(`export xlsx → ${response.status}`)
@@ -242,21 +254,22 @@ export const legacyXlsBytes = () =>
 /** The workbook as the server holds it — the oracle every case checks against,
  *  because a value read back out of the browser that wrote it proves nothing. */
 export const serverCsv = async (pageId, token) =>
-  raw(`/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv&sheet=0`, token)
+  raw(`/api/v1/knowledge/pages/${pageId}/spreadsheet/export?format=csv&sheet=0`, token)
 
-export const seedOrganisation = async (apiServer) => {
+/** `people` defaults to this suite's two; the presence journey brings its own. */
+export const seedOrganisation = async (apiServer, { people: wanted = PEOPLE } = {}) => {
   const ownerToken = await signInOwner(apiServer)
   const me = await call('/api/auth/me', { token: ownerToken })
   const organizationId = me.context.organizationId
-  const projects = await call('/api/projects', { token: ownerToken })
+  const projects = await call('/api/v1/tasks/projects', { token: ownerToken })
   const project = projects[0]
   if (!project) throw new Error('the bootstrapped organisation has no project to hold a space')
-  const space = await call('/api/knowledge-base/spaces', {
+  const space = await call('/api/v1/knowledge/spaces', {
     body: { name: `Spreadsheets E2E ${Date.now()}`, projectId: project.id },
     method: 'POST',
     token: ownerToken,
   })
-  const people = await addColleagues({ organizationId, people: PEOPLE, projectId: project.id })
+  const people = await addColleagues({ organizationId, people: wanted, projectId: project.id })
   const tokens = []
   for (const person of people) tokens.push({ ...person, token: await signIn(person) })
   return { organizationId, ownerToken, people: tokens, projectId: project.id, spaceId: space.id }

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-import { ProjectIdSchema } from './ids.js'
-import { NonEmptyStringSchema } from './schema-primitives.js'
+import { ProjectIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Custom task fields: project-scoped definitions and the values a task carries

@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FormEvent } from 'react'
 
 import type { MailboxLegDiagnosis } from '../../../lib/api-client'
+import { Button } from '../../primitives/Button'
 import { FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import type { MailboxLeg } from './mailbox-onboarding'
 import { MailboxTechnicalDetails } from './MailboxTechnicalDetails'
 
@@ -52,12 +56,20 @@ export const MailboxLegStep = ({
   working,
 }: MailboxLegStepProps) => {
   const { t } = useTranslation('mailConnections')
+  const { t: commonT } = useTranslation('common')
+  const [hostError, setHostError] = useState('')
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const error = host.trim() ? '' : commonT('required')
+    setHostError(error)
+    if (!error) onConnect(event)
+  }
   const protocol = leg === 'imap' ? 'IMAP' : 'SMTP'
   const direction = t(leg === 'imap' ? 'setup.incoming' : 'setup.outgoing')
   const does = t(leg === 'imap' ? 'setup.receives' : 'setup.sends')
   const otherDirection = t(leg === 'imap' ? 'setup.outgoing' : 'setup.incoming').toLowerCase()
   return (
-    <form className="grid gap-5" onSubmit={onConnect}>
+    <form className="grid gap-5" noValidate onSubmit={submit}>
       <div className="grid gap-1">
         <h3 className="text-lg font-semibold text-[color:var(--tx)]">
           {direction} {t('setup.mailServer').toLowerCase()}
@@ -73,18 +85,16 @@ export const MailboxLegStep = ({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="grid gap-1 text-sm sm:col-span-2">
-          <span className="text-[color:var(--tx2)]">{direction} {t('setup.mailServer').toLowerCase()} ({protocol})</span>
-          <input
+        <FormField className="sm:col-span-2" error={hostError} label={`${direction} ${t('setup.mailServer').toLowerCase()} (${protocol})`} required>
+          <Input
             autoCapitalize="none"
             autoFocus
-            className="admin-input"
-            onChange={(event) => onHostChange(event.target.value)}
+            onChange={(event) => { setHostError(''); onHostChange(event.target.value) }}
             placeholder={`${leg}.company.com`}
             required
             value={host}
           />
-        </label>
+        </FormField>
         <label className="grid gap-1 text-sm">
           <span className="text-[color:var(--tx2)]">{t('setup.port')}</span>
           <input
@@ -108,15 +118,11 @@ export const MailboxLegStep = ({
       ) : null}
 
       <div className="flex flex-wrap gap-2">
-        <button className="admin-button admin-button-primary" disabled={pending} type="submit">
+        <Button disabled={pending} type="submit" variant="primary">
           {pending ? t('setup.connecting') : t('setup.connect')}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onAdvanced} type="button">
-          {t('setup.advanced')}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onBack} type="button">
-          {t('setup.back')}
-        </button>
+        </Button>
+        <Button onClick={onAdvanced}>{t('setup.advanced')}</Button>
+        <Button onClick={onBack}>{t('setup.back')}</Button>
       </div>
     </form>
   )

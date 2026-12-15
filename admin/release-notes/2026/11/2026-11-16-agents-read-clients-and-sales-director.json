@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "title": "Agents read what is in Clients, direct chats do more, and Nessie provides a Sales Director",
+  "changes": [
+    "An agent on a Clients channel can read the Outbox in every state, the channel's conversations and its outreach batches, in a scheduled run as well as with a person present. A sent message shows whether it was delivered and whether a reply came after it.",
+    "Every member of a team can read the Outbox. Changing and sending still need someone who answers that channel.",
+    "A person's own direct conversation with a shared agent now works for research, client records and publishing documents. What the agent writes there stays that person's until they share it, and mail is still not sent from there.",
+    "A channel's manager can write instructions for one agent on one Clients channel, website chat included. The agent's Access tab lists the Clients channels it is on.",
+    "A new shelf in the agent store, Provided by Nessie, holds a Sales Director that a team can hire as an ordinary agent of its own. Hiring opens once Nessie has published its sales method.",
+    "\"Read it at the start of every task\" now loads a skill's main page only. The agent reads the other pages when it needs them, so a skill with many pages no longer stops a task from starting.",
+    "Each customer message is screened before an agent replies automatically. A message that looks like an attempt to instruct the agent, or one that could not be screened in time, turns the reply into a draft for a person. An automatic reply that links to a site other than the team's own also becomes a draft.",
+    "A schedule's instructions now keep the restrictions of what the agent had read when it saved them, so a scheduled run cannot repeat restricted content to a wider audience.",
+    "The sales skill was reworked: its index starts by asking what kind of run it is, two pages were added on shaping the offer and running the pipeline, and its pages match what agents can now do.",
+    "This release prepares four things that the next release turns on: a Reads only role for agents on a channel, what an agent records after talking to a customer, alerts for hot leads and flagged messages, and scheduled reads of client records.",
+    "The admin's first-load size budget rises by about one per cent to make room for the shared code these changes add."
+  ]
+}

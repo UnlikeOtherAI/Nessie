@@ -18,7 +18,7 @@ packages/mcp-client/test/**                         + fixture server answering i
 packages/schemas/src/deepcrm.ts                     (new) DeepCrmToolGroupSchema, DeepCrmSyncStateSchema, DeepCrmGuideTextSchema,
                                                     DeepCrmAgentToolsResponseSchema, DeepCrmReadinessSchema, DeepCrmContinuationSchema
 packages/schemas/src/approval-records.ts            action 'deepcrm.tool.continue'; ApprovalContextSchema.deepCrm; ApprovalResumeState.deepCrm
-packages/schemas/src/access-context.ts              approval.approverIdentity
+executor/packages/protocol/src/access-context.ts              approval.approverIdentity
 packages/schemas/src/jobs.ts                        RunExecuteJobPayload.preparedToolCalls, deepCrmContinuation
 packages/schemas/src/integrations.ts                IntegratedProductResponse.crm
 packages/schemas/src/tools.ts                       SetAgentToolPolicyEntriesRequestSchema
@@ -71,7 +71,7 @@ api/src/services/integrations.ts                    crm block on the deep-crm en
 api/src/services/approvals.ts                       deepcrm.tool.continue predicate
 api/src/services/approval-effects.ts                effect → resumeRunFromApproval with approverIdentity
 api/src/services/approval-resume.ts                 approverIdentity, preparedToolCalls, deepCrmContinuation
-api/src/services/run-resume-core.ts                 payload passthrough
+packages/team-admin/src/run-resume-core.ts                 payload passthrough
 api/src/services/admin-overview.ts                  needs_reauthorization count
 api/src/routes/integrations/deep-crm.ts             (new) POST …/deep-crm/sync, GET …/deep-crm/agent-tools
 api/src/routes/integrations/products.ts             team-enablement refusal for deep-crm

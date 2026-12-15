@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Each MCP tool section now comes with a short skill for connected AI apps",
+  "changes": [
+    "Opening a tool section from a connected AI app now returns that section's skill beside its tool list: what the section is for, which tool gives each id it needs, and its rules, such as the steps that stay with the person.",
+    "A new listed tool, nessie_skill_get, reads one skill with the input schemas of the tools it names.",
+    "The section list now says what each section is for, which permissions its tools ask for and which of those the connection lacks.",
+    "The instructions an app receives when it connects now describe each section in one line taken from its skill.",
+    "The Website skill says that these tools act in a live hosted browser, and why clicking and filling use the delete runner. The Coding sessions skill names nessie_agent_computers_list as the source of a computer's id.",
+    "A skill grants nothing: every tool still checks its permission, the team and the section.",
+    "The Connect page at nessie.works/docs/connect says what these guides are, in every language."
+  ]
+}

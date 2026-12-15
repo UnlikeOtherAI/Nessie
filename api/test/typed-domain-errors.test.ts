@@ -25,12 +25,12 @@ import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = { channelId: string; organizationId: string; threadId: string; userId: string }
+type Seed = { teamId: string; channelId: string; organizationId: string; threadId: string; userId: string }
 
 const actorFor = (s: Seed): AuthorizedActionContext => ({
   actionContext: { requestId: `typed-domain-errors-${randomUUID()}` },
   actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: s.organizationId },
+  tenant: { organizationId: s.organizationId, teamId: s.teamId },
 })
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -56,6 +56,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { displayName: 'Owner', email: `owner-${randomUUID()}@example.com` },
   })
   return {
+    teamId: team.id,
     channelId: channel.id,
     organizationId: organization.id,
     threadId: thread.id,
@@ -79,7 +80,7 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.user.deleteMany({ where: { id: s.userId } })
 }
 
-const requireOwner = () => true
+const requireOrgAdmin = () => true
 
 const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register: T,
@@ -90,7 +91,7 @@ const buildApp = <T extends (app: FastifyInstance, deps: unknown) => void>(
   register(app, {
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner,
+    requireOrgAdmin,
   })
   return app
 }
@@ -103,7 +104,7 @@ dbTest('mailbox: a message for a thread outside the org maps to 404 MAILBOX_THRE
     const response = await app.inject({
       method: 'POST',
       payload: { body: 'hello', threadId: randomUUID() },
-      url: '/api/mailbox',
+      url: '/api/v1/comms/mailbox',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(
@@ -125,7 +126,7 @@ dbTest('mailbox: a channelId that does not match the thread maps to 400 MAILBOX_
     const response = await app.inject({
       method: 'POST',
       payload: { body: 'hello', channelId: randomUUID(), threadId: s.threadId },
-      url: '/api/mailbox',
+      url: '/api/v1/comms/mailbox',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(
@@ -160,7 +161,7 @@ dbTest('tools: an org entry reusing a builtin id maps to 409 BUILTIN_TOOL_ID_RES
     const response = await app.inject({
       method: 'POST',
       payload: { description: 'org override attempt', enabled: true, label: 'Org tool', toolId },
-      url: '/api/tools/registry',
+      url: '/api/v1/integrations/tools/registry',
     })
     assert.equal(response.statusCode, 409)
     assert.equal(
@@ -187,7 +188,7 @@ dbTest('execution-environments: a channelId outside the org maps to 404 EXECUTIO
         name: 'template',
         provider: 'docker',
       },
-      url: '/api/execution-environment-templates',
+      url: '/api/v1/executors/execution-environment-templates',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(
@@ -209,7 +210,7 @@ dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUEN
     const created = await app.inject({
       method: 'POST',
       payload: { goal: 'Ship the thing' },
-      url: '/api/plans',
+      url: '/api/v1/agents/plans',
     })
     assert.equal(created.statusCode, 201, created.body)
     const planId = (created.json() as { data: { id: string } }).data.id
@@ -218,12 +219,12 @@ dbTest('plans: two steps racing for the same sequence leave one PLAN_STEP_SEQUEN
       app.inject({
         method: 'POST',
         payload: { sequence: 0, title: 'Step A', type: 'task' },
-        url: `/api/plans/${planId}/steps`,
+        url: `/api/v1/agents/plans/${planId}/steps`,
       }),
       app.inject({
         method: 'POST',
         payload: { sequence: 0, title: 'Step B', type: 'task' },
-        url: `/api/plans/${planId}/steps`,
+        url: `/api/v1/agents/plans/${planId}/steps`,
       }),
     ])
     const statuses = [first.statusCode, second.statusCode].sort()
@@ -248,7 +249,7 @@ dbTest('capabilities: a session naming no scope maps to 400 TEMP_CONTEXT_SCOPE_R
     const response = await app.inject({
       method: 'POST',
       payload: { toolIds: ['some_tool'] },
-      url: '/api/capabilities/sessions',
+      url: '/api/v1/integrations/capabilities/sessions',
     })
     assert.equal(response.statusCode, 400)
     assert.equal(
@@ -290,7 +291,7 @@ dbTest('capabilities: an owner cannot create a session for another person’s pr
     const response = await app.inject({
       method: 'POST',
       payload: { agentId: privateAgent.id, toolIds: ['some_tool'] },
-      url: '/api/capabilities/sessions',
+      url: '/api/v1/integrations/capabilities/sessions',
     })
     assert.equal(response.statusCode, 404)
     assert.equal(

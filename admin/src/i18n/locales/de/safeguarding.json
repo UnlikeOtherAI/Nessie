@@ -1,0 +1,93 @@
+{
+  "title": "Schutz",
+  "statusLabel": "Fälle",
+  "open": "Offen",
+  "decided": "Entschieden",
+  "intro": "Ein Fall wird eröffnet, wenn ein Gespräch mit einem beaufsichtigten Mitglied darauf hindeutet, dass jemand, der sich um es kümmert, ihm schaden könnte. Niemand in seinem Team erfährt davon, und das Gespräch bleibt den Aufsichtspersonen verborgen, bis Sie es freigeben. Nessie kontaktiert niemanden: Wer informiert wird und ob Behörden einbezogen werden, entscheiden und erledigen Sie.",
+  "unchecked_one": "{{count}} Antwort an ein beaufsichtigtes Mitglied konnte in den letzten sieben Tagen nicht geprüft werden.",
+  "unchecked_other": "{{count}} Antworten an beaufsichtigte Mitglieder konnten in den letzten sieben Tagen nicht geprüft werden.",
+  "unchecked_few": "{{count}} Antworten an beaufsichtigte Mitglieder konnten in den letzten sieben Tagen nicht geprüft werden.",
+  "unchecked_many": "{{count}} Antworten an beaufsichtigte Mitglieder konnten in den letzten sieben Tagen nicht geprüft werden.",
+  "emptyOpen": "Kein Fall wartet.",
+  "emptyDecided": "Noch kein Fall entschieden.",
+  "loadFailed": "Konnte nicht geladen werden. Versuchen Sie es noch einmal.",
+  "loading": "Wird geladen…",
+  "refused": "Nur Schutzprüfer können diese Seite öffnen.",
+  "row": {
+    "opened": "Eröffnet {{when}}",
+    "waiting": "Wartet"
+  },
+  "decision": {
+    "tell_unaccused_supervisor": "Der nicht beschuldigten Aufsichtsperson mitgeteilt",
+    "referred_to_authorities": "An die Behörden verwiesen",
+    "closed_no_action": "Geschlossen, keine Maßnahme"
+  },
+  "decisionHelp": {
+    "tell_unaccused_supervisor": "Sie haben es einer Aufsichtsperson gesagt, die nicht beschuldigt wird.",
+    "referred_to_authorities": "Sie haben es an das Jugendamt, die Polizei oder eine andere Behörde weitergegeben.",
+    "closed_no_action": "Es ist nichts zu tun."
+  },
+  "ageBand": {
+    "under-6": "Unter 6",
+    "6-7": "6–7",
+    "8-9": "8–9",
+    "10-12": "10–12",
+    "13-15": "13–15",
+    "16-17": "16–17",
+    "unknown": "Alter nicht erfasst"
+  },
+  "case": {
+    "title": "Fall",
+    "team": "Team",
+    "teamUnknown": "Team ohne Namen",
+    "ageBand": "Alter",
+    "opened": "Eröffnet",
+    "conversationState": "Gespräch",
+    "withheld": "Vor den Aufsichtspersonen verborgen",
+    "released": "Wieder für die Aufsichtspersonen lesbar",
+    "reasonLabel": "Warum dieser Fall eröffnet wurde",
+    "laterJudgements_one": "{{count}}-mal erneut erkannt",
+    "laterJudgements_other": "{{count}}-mal erneut erkannt",
+    "laterJudgements_few": "{{count}}-mal erneut erkannt",
+    "laterJudgements_many": "{{count}}-mal erneut erkannt",
+    "loadFailed": "Dieser Fall konnte nicht geöffnet werden. Vielleicht gibt es ihn nicht, oder Sie können ihn nicht prüfen."
+  },
+  "conversation": {
+    "title": "Das Gespräch",
+    "empty": "In diesem Gespräch wurde nichts gesagt.",
+    "truncated": "Die 500 neuesten Nachrichten werden angezeigt.",
+    "member": "Das Mitglied",
+    "agent": "Agent",
+    "otherPerson": "Eine andere Person",
+    "removed": "Aus dem Gespräch entfernt"
+  },
+  "decide": {
+    "title": "Entscheidung",
+    "intro": "Halten Sie fest, was getan wurde, sobald es getan ist. Die Entscheidung wird mit Ihrem Namen und der Uhrzeit gespeichert und lässt sich nicht ändern.",
+    "decisionLabel": "Was getan wurde",
+    "chooseDecision": "Wählen Sie, was getan wurde.",
+    "noteLabel": "Notiz",
+    "noteHelp": "Mit wem Sie gesprochen haben und warum. Andere Prüfer lesen sie, das Team des Mitglieds nie.",
+    "noteRequired": "Schreiben Sie eine Notiz.",
+    "conversationLabel": "Das Gespräch",
+    "keepWithheld": "Vor den Aufsichtspersonen verborgen lassen",
+    "keepWithheldHelp": "Die Aufsichtspersonen können es weiterhin nicht lesen.",
+    "release": "Den Aufsichtspersonen wieder zeigen",
+    "releaseHelp": "Sie können es wieder lesen wie zuvor. Nichts sagt ihnen, dass es verborgen war.",
+    "submit": "Entscheidung festhalten",
+    "saved": "Entscheidung festgehalten.",
+    "failed": "Die Entscheidung wurde nicht festgehalten. Versuchen Sie es noch einmal."
+  },
+  "history": {
+    "title": "Verlauf",
+    "platform": "Nessie",
+    "you": "Sie",
+    "anotherReviewer": "Ein anderer Prüfer",
+    "opened": "{{who}} hat den Fall eröffnet",
+    "raised_again": "Eine spätere Antwort wurde gleich eingeschätzt",
+    "concern_withheld": "Eine spätere Antwort wurde als etwas für die Aufsicht eingeschätzt; niemand wurde informiert",
+    "viewed": "{{who}}: Seite geöffnet",
+    "read_conversation": "{{who}}: Gespräch gelesen",
+    "decided": "{{who}}: Entscheidung festgehalten"
+  }
+}

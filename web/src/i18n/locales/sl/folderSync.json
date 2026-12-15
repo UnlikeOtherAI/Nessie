@@ -1,0 +1,96 @@
+{
+  "intro": "Sinhronizacija mape hrani kopijo dokumentov vaše ekipe v mapi na vašem računalniku. Spremenite datoteko tam in Nessie prejme spremembo; spremenite jo v Nessie in mapa sledi. Uporabite jo, če želite delati v svojih običajnih aplikacijah ali imeti dokumente pri roki brez povezave.",
+  "sections": {
+    "where": {
+      "title": "Kje ga najdete",
+      "items": [
+        "Na vašem računalniku: aplikacija <strong>Nessie Computer</strong> → <strong>Dokumenti</strong>.",
+        "V Nessie: <strong>Admin</strong> → <strong>Računalniki</strong> → vaš računalnik → <strong>Sinhronizacija</strong>.",
+        "V Dokumentih opomba na dnu zaslona pravi <strong>Sinhronizirano z</strong> vaš računalnik ali da sinhronizacija potrebuje vas. Pritisnite jo, da odprete stran Sinhronizacija."
+      ]
+    },
+    "before": {
+      "title": "Preden začnete",
+      "items": [
+        "Namestite Nessie Computer na računalnik in ga povežite z vašim računom. Glejte <computers>Nastavitev Nessie Computer</computers>.",
+        "Računalnik mora biti samo vaš. Sinhronizacija se ne ponudi na računalniku, deljenem z ekipo."
+      ]
+    },
+    "turnOn": {
+      "title": "Vklopite jo",
+      "steps": [
+        "V Nessie Computer odprite <strong>Dokumenti</strong>.",
+        "Pritisnite <strong>Izberi mapo…</strong> in izberite, kam naj gredo dokumenti. Nessie predlaga mapo Nessie v vaši mapi Dokumenti.",
+        "Vklopite <strong>Hrani kopijo</strong> dokumentov vaše ekipe <strong>na tem računalniku</strong>. Če mapa že vsebuje datoteke, aplikacija vpraša, ali naj jih doda v Nessie.",
+        "Pritisnite <strong>Dovoli v Nessie</strong>. Nessie odpre stran <strong>Sinhronizacija</strong> vašega računalnika, ki pravi <strong>Čaka na vas</strong>.",
+        "Preberite, kaj pomeni dovoljenje, nato pritisnite <strong>Dovoli sinhronizacijo na tem računalniku</strong>. Prva kopija se začne; stran prikaže <strong>Začenjam</strong>, nato <strong>Sinhroniziram</strong> in nato <strong>Posodobljeno</strong>."
+      ],
+      "after": [
+        "V zahtevi nad zavihki si lahko ogledate mapo ekipe, odprete stran za odobritev v aplikaciji Nessie ali zavrnete zahtevo in izklopite sinhronizacijo te ekipe v računalniku.",
+        "Dovoljenje omogoča, da sinhronizacija deluje v vašem imenu: kopira vsak dokument, ki ga lahko preberete v tej ekipi, tudi občutljive in omejene, in vaše spremembe zapiše nazaj z vašim dostopom. Kopije na računalniku niso šifrirane, zato jih lahko prebere vsakdo, ki lahko uporablja ta račun računalnika."
+      ]
+    },
+    "what": {
+      "title": "Kaj je v mapi",
+      "items": [
+        "<strong>Mape</strong> se prikažejo kot mape, ena za vsak prostor in projekt, ki ga lahko preberete, vaši lastni dokumenti pa pod Moji dokumenti.",
+        "<strong>Naložene datoteke</strong> ohranijo svojo izvirno obliko in se sinhronizirajo v obe smeri, kadar jih lahko urejate.",
+        "<strong>Dokumenti</strong> postanejo datoteke Markdown (.md) in se sinhronizirajo v obe smeri. Dokument z oblikovanjem, ki ga datoteka Markdown ne more hraniti, je na računalniku samo za branje.",
+        "<strong>Spreadsheeti</strong> postanejo datoteke .xlsx z zadnjo shranjeno različico in so na računalniku samo za branje. Urejajte jih v Nessie."
+      ],
+      "after": [
+        "Mapa izpušča lastne dokumente agentov, dokumente, ki jih lahko berete samo prek posamezne skupne rabe, arhivirane dokumente, povezave, bližnjice, žične modele in datoteke, večje od 5 GB. Spremembe preglednic dosežejo mapo, ko je shranjena naslednja različica."
+      ]
+    },
+    "decide": {
+      "title": "Kdaj sinhronizacija potrebuje vas",
+      "text": [
+        "Sinhronizacija večino stvari uredi sama. Kadar ne more, stran Sinhronizacija prikaže <strong>Potrebuje vas</strong>, opomba v Dokumentih pa pravi, da sinhronizacija potrebuje vas."
+      ],
+      "items": [
+        "<strong>Potrebna je vaša odločitev</strong> — če sprememb na obeh straneh ni mogoče združiti, različica Nessie ostane na prvotni poti, vaša sprememba pa se shrani kot kopija v sporu. Uporabite <strong>Odpri dokument</strong>, da preverite različico Nessie, preden izberete <strong>Obdrži mojo</strong> ali <strong>Obdrži Nessiejino</strong>.",
+        "<strong>Opombe sinhronizacije</strong> — preverite, kaj je sinhronizacija obravnavala. Če v računalniku uredite datoteko samo za branje, sinhronizacija vrne izvirnik in vašo spremembo obdrži poleg njega. Po branju opombe pritisnite <strong>Opusti</strong>."
+      ],
+      "after": [
+        "Nessie Computer ima svoj seznam <strong>Datoteke za pregled</strong> za iste odločitve, datoteke, ki jih sinhronizacija odstrani, pa hrani pod <strong>Izbrisane datoteke</strong> 30 dni."
+      ]
+    },
+    "deletions": {
+      "title": "Izbrišite datoteke iz sinhronizirane mape",
+      "text": [
+        "Če izbrišete sinhronizirano datoteko, ki jo lahko urejate, se lahko arhivira tudi v Nessie. Če želite odstraniti lokalne kopije in hkrati obdržati dokumente v Nessie, pred brisanjem kopij uporabite <strong>Izklopi</strong>."
+      ],
+      "after": [
+        "Če hkrati izbrišete veliko datotek, na strani <strong>Sinhronizacija</strong> preverite <strong>Brisanja čakajo na vas</strong>. Izberite <strong>Postavi datoteke nazaj</strong>, da obnovite lokalne datoteke, ali <strong>Izbriši tudi v Nessie</strong>, da potrdite serijo."
+      ]
+    },
+    "stop": {
+      "title": "Začasno ustavite ali izklopite",
+      "items": [
+        "<strong>Začasno ustavi</strong> ustavi vse premikanje med Nessie in računalnikom, dokler ne pritisnete <strong>Nadaljuj</strong>.",
+        "<strong>Izklopi</strong> ustavi sinhronizacijo. Datoteke, ki so že na računalniku, ostanejo tam; nič se ne izbriše."
+      ]
+    },
+    "words": {
+      "title": "Kaj pomenijo besede",
+      "items": [
+        "<strong>Posodobljeno</strong> – mapa ustreza Nessie.",
+        "<strong>Sinhroniziram</strong> – datoteke se posodabljajo.",
+        "<strong>Potrebuje vas</strong> – nekaj čaka na vašo odločitev.",
+        "<strong>Začasno ustavljeno</strong> – to ste začasno ustavili vi.",
+        "<strong>Ustavljeno</strong> – sinhronizacija ne more več delovati v vašem imenu, na primer zato, ker se je vaš dostop spremenil. Pritisnite <strong>Dovoli znova</strong>.",
+        "<strong>Brez povezave</strong> – računalnik ni povezan. Spremembe čakajo na obeh straneh.",
+        "<strong>Mape ni</strong> ali <strong>Disk je poln</strong> – popravite na računalniku in sinhronizacija se nadaljuje."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Sinhronizacija zajema eno ekipo naenkrat in vse, kar lahko v njej preberete. Posamezne mape ne morete izbrati.",
+        "Datoteke se v sinhronizirani mapi ne morejo premikati med prostori. Premaknite jih raje v Nessie.",
+        "Lastniki in skrbniki organizacije lahko vidijo, da računalnik sinhronizira, in ga izklopijo, nikoli pa ne vidijo imen datotek.",
+        "Za vse drugo o dokumentih glejte <documents>Dokumenti</documents>."
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Recover a skipped ticket assignment",
+  "changes": [
+    "Board editors can assign a ticket from its skipped-work notice when the board has an active assignment rule for that agent.",
+    "Connected programs can read the work status on a ticket and see why an agent did not start.",
+    "Document publication requests now use the same team access check as document reads. Publishing an agent’s standing instructions also checks the approver’s current permission to edit the agent.",
+    "A document approval card shows whether the reviewed version was published. If the document or your access changed, the card explains why publication stopped.",
+    "Knowledge search keeps word matches when the embedding provider returns an unusable vector."
+  ]
+}

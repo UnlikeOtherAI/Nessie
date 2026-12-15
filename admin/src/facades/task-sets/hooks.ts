@@ -1,4 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   TaskSetItemRecordSchema,
   TaskSetProcessorOptionSchema,
@@ -6,91 +5,78 @@ import {
   type TaskSetAction,
   type TaskSetCreate,
   type TaskSetItemInput,
+  type TaskSetItemRecord,
   type TaskSetItemUpdate,
+  type TaskSetRecord,
   type TaskSetUpdate,
 } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { taskSetKeys } from './keys'
 
-export const useTaskSetProcessors = () => {
-  const api = useApiClient()
-  return useQuery({
+export const useTaskSetProcessors = () =>
+  useApiQuery({
+    path: '/api/v1/tasks/task-sets/processors',
     queryKey: taskSetKeys.processors,
-    queryFn: () => api.get('/api/task-sets/processors', TaskSetProcessorOptionSchema.array()),
+    schema: TaskSetProcessorOptionSchema.array(),
   })
-}
 
-export const useTaskSet = (id?: string) => {
-  const api = useApiClient()
-  return useQuery({
+export const useTaskSet = (id?: string) =>
+  useApiQuery({
     enabled: Boolean(id),
+    path: `/api/v1/tasks/task-sets/${id}`,
     queryKey: taskSetKeys.detail(id),
     refetchInterval: (query) => {
       const set = query.state.data
-      return set && (['running', 'waiting', 'importing'].includes(set.status)
-        || set.currentItemId || set.deliveryStatus === 'pending') ? 5_000 : false
+      return set && (
+        ['running', 'waiting', 'importing'].includes(set.status)
+        || set.currentItemId
+        || set.deliveryStatus === 'pending'
+      )
+        ? 5_000
+        : false
     },
-    // A different workload can carry a different private disclosure basis.
-    // Never paint the preceding set's input or results under a new identity.
-    queryFn: () => api.get(`/api/task-sets/${id}`, TaskSetRecordSchema),
+    schema: TaskSetRecordSchema,
   })
-}
 
-export const useTaskSetItem = (setId: string, itemId?: string) => {
-  const api = useApiClient()
-  return useQuery({
+export const useTaskSetItem = (setId: string, itemId?: string) =>
+  useApiQuery({
     enabled: Boolean(itemId),
+    path: `/api/v1/tasks/task-sets/${setId}/items/${itemId}`,
     queryKey: taskSetKeys.item(setId, itemId),
-    queryFn: () => api.get(`/api/task-sets/${setId}/items/${itemId}`, TaskSetItemRecordSchema),
+    schema: TaskSetItemRecordSchema,
   })
-}
 
-export const useCreateTaskSet = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TaskSetCreate) =>
-      api.post('/api/task-sets', input, undefined, TaskSetRecordSchema),
-    onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
+export const useCreateTaskSet = () =>
+  useApiMutation<TaskSetRecord, TaskSetCreate>({
+    waitForInvalidation: true,
+    invalidate: [taskSetKeys.all],
+    mutationFn: (api, input) => api.post('/api/v1/tasks/task-sets', input, undefined, TaskSetRecordSchema),
   })
-}
 
-export const useUpdateTaskSet = (id: string) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TaskSetUpdate) =>
-      api.patch(`/api/task-sets/${id}`, input, undefined, TaskSetRecordSchema),
-    onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
+export const useUpdateTaskSet = (id: string) =>
+  useApiMutation<TaskSetRecord, TaskSetUpdate>({
+    waitForInvalidation: true,
+    invalidate: [taskSetKeys.all],
+    mutationFn: (api, input) => api.patch(`/api/v1/tasks/task-sets/${id}`, input, undefined, TaskSetRecordSchema),
   })
-}
 
-export const useTaskSetAction = (id: string) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TaskSetAction) =>
-      api.post(`/api/task-sets/${id}/actions`, input, undefined, TaskSetRecordSchema),
-    onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
+export const useTaskSetAction = (id: string) =>
+  useApiMutation<TaskSetRecord, TaskSetAction>({
+    waitForInvalidation: true,
+    invalidate: [taskSetKeys.all],
+    mutationFn: (api, input) => api.post(`/api/v1/tasks/task-sets/${id}/actions`, input, undefined, TaskSetRecordSchema),
   })
-}
 
-export const useAddTaskSetItem = (id: string) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TaskSetItemInput) =>
-      api.post(`/api/task-sets/${id}/items`, { items: [input] }, undefined, TaskSetItemRecordSchema.array()),
-    onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
+export const useAddTaskSetItem = (id: string) =>
+  useApiMutation<TaskSetItemRecord[], TaskSetItemInput>({
+    waitForInvalidation: true,
+    invalidate: [taskSetKeys.all],
+    mutationFn: (api, input) => api.post(`/api/v1/tasks/task-sets/${id}/items`, { items: [input] }, undefined, TaskSetItemRecordSchema.array()),
   })
-}
 
-export const useUpdateTaskSetItem = (setId: string, itemId: string) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: TaskSetItemUpdate) =>
-      api.patch(`/api/task-sets/${setId}/items/${itemId}`, input, undefined, TaskSetItemRecordSchema),
-    onSuccess: () => cache.invalidateQueries({ queryKey: taskSetKeys.all }),
+export const useUpdateTaskSetItem = (setId: string, itemId: string) =>
+  useApiMutation<TaskSetItemRecord, TaskSetItemUpdate>({
+    waitForInvalidation: true,
+    invalidate: [taskSetKeys.all],
+    mutationFn: (api, input) => api.patch(`/api/v1/tasks/task-sets/${setId}/items/${itemId}`, input, undefined, TaskSetItemRecordSchema),
   })
-}

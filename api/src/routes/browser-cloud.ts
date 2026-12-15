@@ -10,6 +10,7 @@ import { registerBrowserCloudAgentSessionRoutes } from './browser-cloud-agent-se
 import { registerBrowserCloudCanvasRoutes } from './browser-cloud-canvas.js'
 import { registerBrowserCloudConnectionRoutes } from './browser-cloud-connections.js'
 import { registerBrowserCloudControlRoutes } from './browser-cloud-controls.js'
+import { registerBrowserCloudDirectRoutes } from './browser-cloud-direct.js'
 import {
   createBrowserSessionOperations,
 } from './browser-cloud-session-operations.js'
@@ -41,7 +42,12 @@ export {
 const sendCloudBrowserError = (reply: FastifyReply, error: unknown): boolean => {
   if (!isCloudBrowserError(error)) return false
   const status =
-    error.code === 'CLOUD_BROWSER_NO_CONNECTION' ? 404
+    error.code === 'CLOUD_BROWSER_BILLING_UNAVAILABLE' || error.code === 'CLOUD_BROWSER_BILLING_SETUP_REQUIRED' ? 503
+    : error.code === 'CLOUD_BROWSER_INSUFFICIENT_CREDITS' || error.code === 'CLOUD_BROWSER_BUDGET_EXCEEDED' ? 402
+    : error.code === 'CLOUD_BROWSER_BILLING_PAYMENT_REQUIRED' ? 402
+    : error.code === 'CLOUD_BROWSER_BILLING_ACCESS_REQUIRED' ? 403
+    : error.code === 'CLOUD_BROWSER_FORBIDDEN' ? 403
+    : error.code === 'CLOUD_BROWSER_NO_CONNECTION' ? 404
     : error.code === 'CLOUD_BROWSER_AUTH_FAILED' ? 400
     : error.code === 'CLOUD_BROWSER_CAPACITY' ? 409
     : error.code === 'CLOUD_BROWSER_UNTRUSTED_ENDPOINT' ? 502
@@ -74,6 +80,7 @@ export const registerBrowserCloudRoutes = (
     sendCloudBrowserError,
   })
   registerBrowserCloudAgentRoutes(app, { deps, sendCloudBrowserError })
+  registerBrowserCloudDirectRoutes(app, { deps, operations, secretResolver, sendCloudBrowserError })
   registerBrowserCloudControlRoutes(app, { deps, operations })
 
 }

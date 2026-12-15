@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   markConnected,
+  resolvePresenceSince,
   resolvePresenceState,
   touch,
 } from '../src/services/presence.js'
@@ -146,4 +147,24 @@ test('resolvePresenceState: auto online/away from recent activity', () => {
     resolvePresenceState({ lastSeenAt: fresh, lastActiveAt: null, manualState: null }, now),
     'away',
   )
+})
+
+test('resolvePresenceSince: offline reads from the last heartbeat, an unstamped row from nothing', () => {
+  const seen = new Date('2026-10-11T08:00:00.000Z')
+  const row = { lastSeenAt: seen, lastActiveAt: seen, manualState: null, stateSince: null }
+  assert.equal(resolvePresenceSince(row, 'offline')?.toISOString(), seen.toISOString())
+  assert.equal(resolvePresenceSince(row, 'online'), null)
+  assert.equal(resolvePresenceSince(row, 'away'), null)
+})
+
+test('resolvePresenceSince: idling into away starts when activity ages out, unless a later write began it', () => {
+  const since = new Date('2026-10-11T08:00:00.000Z')
+  const active = new Date('2026-10-11T09:00:00.000Z')
+  const idle = { lastSeenAt: new Date(), lastActiveAt: active, manualState: null, stateSince: since }
+  assert.equal(resolvePresenceSince(idle, 'away')?.toISOString(), '2026-10-11T09:05:00.000Z')
+  const reconnected = { ...idle, stateSince: new Date('2026-10-11T10:00:00.000Z') }
+  assert.equal(resolvePresenceSince(reconnected, 'away')?.toISOString(), '2026-10-11T10:00:00.000Z')
+  // A status the person set holds away from the moment they set it.
+  assert.equal(resolvePresenceSince({ ...idle, manualState: 'away' }, 'away')?.toISOString(), since.toISOString())
+  assert.equal(resolvePresenceSince(idle, 'online')?.toISOString(), since.toISOString())
 })

@@ -442,7 +442,7 @@ The `0.14em`/`0.12em`/`tracking-wide` outliers are migrated onto `sm` or
 | `Checkbox` (themed, `accent-[var(--accent)]`) | the unthemed raw checkboxes; **`Switch` for on/off settings, `Checkbox` for pick-many** is the rule |
 | `ChoiceGroup` (`variant="inline"\|"card"`, single-select) | compact form choices render the shared sliding `TabBar` in `radiogroup` mode; explanatory card choices retain native radios. Replaces the three copy-pasted button rows, `VersionHistory`/`ProjectSettingsPage` pickers, and `AddWidgetPanel`'s tone picker. |
 | `FormActions` | footer drift; one rule everywhere: actions right-aligned, primary rightmost, Cancel to its left only when there is an edit to discard. A form whose Save already lives in the page header keeps it there. |
-| `FieldError` (= `renderFieldError`, the boxed line) and `FormError` (= `Notice tone="danger" role="alert"`) | ~40 bare error lines; the 13 `--danger` text sites |
+| `FieldError` (= `renderFieldError`, a small red line beneath the control) and `FormError` (= `Notice tone="danger" role="alert"`) | ~40 bare error lines; the 13 `--danger` text sites |
 | `NotificationToggle` deleted; `PushResultBanner` deleted | duplicates of `Switch` and `Notice` |
 
 Required-marker and autosave cue are two small conventions to add: `*` after

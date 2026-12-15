@@ -1,12 +1,8 @@
 import type { CommsMessage as CommsMessageRow, PrismaClient } from '@prisma/client'
-import {
-  CommsMessageAttachmentSchema,
-  type CommsMessage,
-  type CommsMessageAuthorKind,
-} from '@nessie/schemas'
+import { type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
 import { z } from 'zod'
 
-const AttachmentSummarySchema = z.array(CommsMessageAttachmentSchema)
+import { loadCommsMessageAttachments } from './message-attachments.js'
 
 /** Who wrote a message, from its authorship columns alone. */
 const authorKind = (message: CommsMessageRow): CommsMessageAuthorKind | null => {
@@ -39,9 +35,11 @@ export const parseCommsMessageCursor = (
 /** Caller authorizes the conversation on every page, including continuations. */
 export const loadCommsMessagePage = async (
   prisma: PrismaClient,
-  conversationId: string,
+  conversation: { id: string; organizationId: string },
   before?: MessageCursor,
+  outboxTeamId?: string | null,
 ): Promise<{ messages: CommsMessage[]; nextCursor?: string }> => {
+  const conversationId = conversation.id
   const rows = await prisma.commsMessage.findMany({
     where: {
       conversationId,
@@ -55,6 +53,21 @@ export const loadCommsMessagePage = async (
   })
   const page = rows.slice(0, 200)
   const oldest = page.at(-1)
+  return {
+    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse(), outboxTeamId),
+    ...(rows.length > 200 && oldest ? {
+      nextCursor: Buffer.from(JSON.stringify({
+        conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
+      })).toString('base64url'),
+    } : {}),
+  }
+}
+
+/** The shared human Clients message presentation, for ticket and sender feeds. */
+export const serializeCommsMessageRows = async (
+  prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
+  outboxTeamId?: string | null,
+): Promise<CommsMessage[]> => {
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
     select: { id: true, displayName: true },
@@ -64,10 +77,21 @@ export const loadCommsMessagePage = async (
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
+  const outbound = page.filter(row => row.kind === 'outbound').map(row => row.id)
+  const [attachments, items] = await Promise.all([
+    loadCommsMessageAttachments(prisma, organizationId, page),
+    outboxTeamId && outbound.length ? prisma.outboxItem.findMany({
+      where: { organizationId, teamId: outboxTeamId, status: 'sent', messageId: { in: outbound } },
+      select: { id: true, conversationId: true, messageId: true },
+    }) : [],
+  ])
+  const itemByMessage = new Map(items.map(item => [item.messageId, item]))
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
-  return {
-    messages: page.reverse().map((message) => ({
+  return page.map((message) => {
+    const item = itemByMessage.get(message.id)
+    return {
+      ...(item?.conversationId === message.conversationId ? { outboxItemId: item.id } : {}),
       id: message.id,
       streamId: message.streamId,
       kind: message.kind,
@@ -79,20 +103,22 @@ export const loadCommsMessagePage = async (
           ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
       authorUserId: message.authorUserId,
       deliveryState: message.deliveryState,
+      deliveredAt: message.deliveredAt?.toISOString() ?? null,
+      readAt: message.readAt?.toISOString() ?? null,
       replyDisposition: message.kind !== 'inbound' ? null
         : message.importedAt ? 'imported'
           : message.noReplyNeededAt ? 'no_reply_needed'
             : message.repliedAt ? 'replied' : 'needs_reply',
       authorKind: authorKind(message),
-      attachments: message.attachmentSummary === null
-        ? [] : AttachmentSummarySchema.parse(message.attachmentSummary),
+      attachments: attachments.get(message.id) ?? [],
       deletedByCustomer: message.providerDeletedAt !== null,
       deliveryErrorCode: message.deliveryErrorCode,
-    })),
-    ...(rows.length > 200 && oldest ? {
-      nextCursor: Buffer.from(JSON.stringify({
-        conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
-      })).toString('base64url'),
-    } : {}),
-  }
+      translationSource: message.translationSourceBody
+        && message.translationSourceLanguage && message.translationTargetLanguage ? {
+          body: message.translationSourceBody,
+          sourceLanguage: message.translationSourceLanguage,
+          targetLanguage: message.translationTargetLanguage,
+        } : null,
+    }
+  })
 }

@@ -1,0 +1,486 @@
+{
+  "financePayrollSetup": {
+    "title": "Munkáltatók és osztályok beállítása",
+    "text": [
+      "A <strong>Admin › Pénzügy › Munkáltatók és osztályok</strong> menüpontban adjon hozzá egy munkáltatót, és mielőtt megadja annak jogi adatait, válassza ki az országát. A <strong>Bérszámfejtés</strong>ben állítsa be a hatályosság kezdetének időpontját, valamint azt, hogy szükség van-e egy második személy jóváhagyására. Adja hozzá a részlegeket és a hozzájuk tartozó költségkódokat.",
+      "Az Adminisztráció › Pénzügy › Hozzáférés alatt a felhatalmazott csapatadminisztrátor vagy a platform rendszergazdája kiválasztja a csapattagot és bejelöli a bérszámfejtési szerepköreit. A jóváhagyóhoz válasszon egyes részlegeket vagy minden részleget. Szerepkör eltávolításához törölje a jelölést, majd mentse a módosítást.",
+      "A <strong>Bérszámfejtő</strong> készíti elő a bérszámfejtést. A <strong>Bérszámfejtési jóváhagyó</strong> az őt kiosztott részlegeket tekinti át. Szükség esetén rendelje hozzá mindkét szerepkört, és adjon külön engedélyeket olyan feladatokhoz, mint a bérszámfejtés exportálása. Ha Ön a csapat egyetlen rendszergazdája, válassza ki <strong>saját magát</strong> az Adminisztráció › Pénzügy › Hozzáférés › Bérszámfejtési szerepkörök alatt. A számfejtés előkészítéséhez válassza a <strong>Bérszámfejtő</strong> szerepkört, a munkáltatók és a jóváhagyási beállítások megadásához pedig a <strong>Bérszámfejtés beállítása</strong> szerepkört. Ha a számfejtést maga hagyja jóvá, válassza ki az <strong>Bérszámfejtési jóváhagyó</strong> szerepkört is, majd válassza a <strong>Szerepkör mentése</strong> lehetőséget. A számfejtés indítása előtt a Pénzügyi beállítások › Bérszámfejtés › Jóváhagyás alatt kapcsolja ki a <strong>Második személy jóváhagyása szükséges</strong> beállítást. A Pénzügy menüpont láthatósága nem ad hozzáférést a bérekhez."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Munkaidők és hiányzások rögzítése",
+    "text": [
+      "A <strong>Pénzügy › Bérszámfejtés › Munkaidő és hiányzások</strong> menüpontban válasszon ki egy béridőszakot és egy személyt. Naponta rögzítse a munkaidőt vagy a szabadságot. A bérszámfejtésben való felhasználás előtt ellenőrizze és hagyja jóvá a bejegyzéseket.",
+      "Saját munkaideje rögzítéséhez nyissa meg a(z) <strong>Pénzügy › Bérjem és kiadásaim › Munkaidő és hiányzások</strong> menüpontot.",
+      "A <strong>Órák behozása</strong> lehetőséggel illesztheti be a sorokat vagy tölthet fel fájlt. Egységesítse a bérszámot, a dátumot és az óraszámot. A rendkívüli munkaidő oszlopait nevezzze el a megállapított díjak szerint. Nézze át minden sort, majd importáljon. A bérfizetés előzményeiben találja meg az eredeti fájlt, és vonja vissza egy érintetlen importot. Díj beállításához nyissa meg a személy szerződését, és válassza a(z) <strong>Óradíjak és idő</strong> lehetőséget."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Személyek vagy bérösszegek importálása",
+    "text": [
+      "A <strong>Bérszámfejtett személyek</strong> menüpontban válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatótól származó összegekhez nyisson meg egy piszkozat állapotú bérfizetést, és válassza a <strong>Összegek behozása</strong> opciót. Rendelje hozzá az oszlopokat, ellenőrizze a sorokat, majd végezze el az importálást.",
+      "A <strong>Bérszámfejtett személyek › Import › Korábbi importok</strong> menüpontban találja meg az eredeti fájlt, vagy vonja vissza annak a személyimportnak a végrehajtását, amelynek adatai még nem lettek felhasználva. Az import után nyissa meg a behozott személyt, és kapcsolja őt a kiválasztott csapat valamelyik tagjához. A kapcsolat későbbi módosításához nyissa meg a(z) <strong>Szerződés</strong> adatlapját, és válassza a <strong>Csapattag módosítása</strong> lehetőséget.",
+      "Amikor olyan import sort ellenőriz, amely új személyt hoz létre, kiválaszthatja a jelenlegi csapat egyik tagját, hogy összekapcsolja a bejelentkezését."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Bérjegyzékeinek megtalálása",
+    "text": [
+      "A <strong>Pénzügy › Bérjem és kiadásaim › Bérjegyzékek</strong> menüpontban igazolja személyazonosságát a kiadott bérjegyzékek megtekintéséhez és letöltéséhez.",
+      "A felhatalmazott bérszámfejtési munkatársak a befejezett bérfizetésből nyithatják meg a kiadott bérjegyzékeket, és kérésre igazolhatják személyazonosságukat."
+    ]
+  },
+  "financePayroll": {
+    "title": "Bérszámfejtés",
+    "steps": [
+      "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét. Amikor valakit a bérszámfejtéshez ad, írja be a nevét úgy, ahogy a bérjegyzékeken meg kell jelennie. A bejelentkezés összekapcsolása nem kötelező. A nevet később indoklással kijavíthatja. A kiadott bérjegyzések a kiadásukkor használt nevet tartják meg.",
+      "A Bérszámfejtésben válassza a <strong>Bérszámfejtés indítása</strong> lehetőséget, és jelölje ki a munkáltatót. Nézze át a javasolt heti vagy havi dátumokat, és ha szükséges, módosítsa az időszaki és a tényleges <strong>Fizetés napja</strong> mezőket. Egyesült Királyságbeli bérszámfejtésnél ellenőrizze a PAYE szempontjából használt külön <strong>Fizetési dátum az adóhatóság számára</strong> értéket. Szükség esetén módosítsa a PAYE dátumát.",
+      "Nyissa meg az egyes munkavállalók adatlapját a keresetek, a levonások és a munkáltatói járulékok áttekintéséhez. Kézzel megadott összegek esetén jegyezze fel a forrást. Ha konfigurált rendszeres tételt szeretne használni, válassza a <strong>Rendszeres bérelem hozzáadása</strong> lehetőséget, jelölje ki a tételt, és adja meg annak összegét.",
+      "Nyissa meg a <strong>Változások</strong> panelt, hogy összehasonlítsa a kifizetett nettó bért azonos munkáltatóra és pénznemre vonatkozó előző, lezárt bérszámfejtéssel. A <strong>Összesítők</strong> panelen tekintheti meg az osztályonkénti részösszegeket. Az áttekintés csak azokat a személyeket és összegeket tartalmazza, amelyekhez hozzáférése van.",
+      "A jóváhagyás előtt vegye fel mindenkit, aki jogosult a bérfizetésre, vagy jegyezzen fel indokot minden kizáráshoz. Ha valakit kihagy egy bérfizetésből, jelezze, hogy nem jár-e物理 fizetés az adott időszakra, vagy később kapja meg a fizetését, és adjon hozzá megjegyzést.",
+      "Kvesse a bérfizetés jóváhagyási szabályzatát. A bérfizetés befejezésével bocsáthatja ki a bérjegyzékeket. Befejezett bérfizetés javításához nyissa meg azt, és hozzon létre egy korrekciót a különbözet erejéig."
+    ],
+    "after": [
+      "A Bérszámfejtés oldalon a <strong>Jóváhagyást igényel</strong> menüpontban találja meg azokat a bérfizetéseket, amelyeket jóváhagyhat vagy befejezhet. Ha egy bérfizetés második jóváhagyót igényel, kérjen meg egy másik, bérszámfejtési jóváhagyási szerepkörrel rendelkező személyt az áttekintésére.",
+      "Halasztott kifizetésnél a <strong>Jóváhagyást igényel</strong> részből nyissa meg az eredeti időszakhoz tartozó utólagos számfejtést. Ellenőrizze az átfedő napokra már kiadott bérjegyzékeket és azok helyesbítéseit. Válassza a <strong>Fennmaradó bér megadása</strong> vagy a <strong>Bérjegyzékek teljes fedezetének megerősítése</strong> lehetőséget, és rögzítse az okot. Az emlékeztető törléséhez fejezze be az utólagos számfejtést.",
+      "Korábbi feltételek javításához nyissa meg a személy <strong>Szerződés</strong> adatlapját, és válassza a <strong>Hiba javítása</strong> lehetőséget. Válassza ki a verziót, adja meg a helyes adatokat, és jelölje meg az okot. Tekintse át itt felsorolt, zárolt bérfizetéseket. Befejezett bérfizetés esetén válassza a <strong>Korrekció előkészítése</strong> lehetőséget a különbözet erejéig létrehozott piszkozat megnyitásához.",
+      "Ha Nessie-n kívül fizetnek ki, nyissa meg a <strong>Fizetések</strong> lapját a befejezett futamban, és válassza a <strong>Fizetettként jelölés</strong> lehetőséget. Törölje azokat a személyeket, akiknek még nem fizetett. Adja meg a dátumot és a fizetés helyét, majd adjon hozzá fizetési hivatkozást, ha van, és mentse. A rekord visszavonásához adjon meg okot. Az eredeti rekord a Előzményben marad. A fizetési dátumra a pénzügyi könyv jelentési időzónája vonatkozik. A beállításig az UTC érvényes.",
+      "Az EU 27 tagállama és az Egyesült Királyság esetében exportálja a munkadokumentumokat a könyvelőnek. Ha az export a saját bérét is tartalmazza, igazolja személyazonosságát. A bevallások benyújtásához használja a szokásos bérszámfejtési szolgáltatót vagy beadási eljárást."
+    ]
+  },
+  "teamFinance": {
+    "title": "Csapatpénzügyek kezelése",
+    "text": [
+      "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat.",
+      "A pénzügyi beállításoknál nyissa meg a Hozzáférés lapot. A felhatalmazott csapatadminisztrátor a pénztárkönyvhöz olvasói vagy könyvelői szerepkört rendelhet egy csapattaghoz.",
+      "A kereséshez vagy a találatok szűkítéséhez nyissa meg a lista címe melletti szűrőket. Az ikonon látható szám az aktív szűrők számát jelzi.",
+      "A naptár megnyitásához koppintson vagy kattintson a dátummezőre. Dátumhoz válasszon napot, a hónapmezőben pedig hónapot.",
+      "A beállítás során válassza a <strong>Példa megtekintése</strong> lehetőséget a fiktív adatok megtekintéséhez. A csapat pénztárkönyvében azt a pénzmozgást rögzíti, amely már megtörtént. Még az átutalási tétel is csak a mozgást rögzíti a saját könyveiben.",
+      "Ha egy csatlakoztatott program módosítást kér a Xero könyvelés tulajdonjogában, nyissa meg az <strong>Alkalmazások</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> lapot. Válassza ki a csapat kapcsolatát, ellenőrizze a Xero-szervezetet, majd erősítse meg vagy utasítsa el a kérelmet. A Nessie pénzügyi része Xero nélkül is működik."
+    ],
+    "items": [
+      "<financePayrollSetup>Munkáltatók és osztályok beállítása</financePayrollSetup>",
+      "<financePayroll>Bérszámfejtés</financePayroll>",
+      "<financePayrollTime>Munkaidők és hiányzások rögzítése</financePayrollTime>",
+      "<financePayrollImport>Személyek vagy bérösszegek importálása</financePayrollImport>",
+      "<financePayrollPayslips>Bérjegyzékeinek megtalálása</financePayrollPayslips>",
+      "<financePayrollDetails>Ellenőrizze béradatait</financePayrollDetails>",
+      "<financeClientBalance>Ellenőrizze az ügyfél egyenlegét</financeClientBalance>",
+      "<financeAccounts>Számlák áttekintése és tranzakciók javítása</financeAccounts>",
+      "<financeCategories>Tranzakciók kategorizálása és címkézése</financeCategories>",
+      "<financeReceipts>Kiadási bizonylat rögzítése és könyvelése</financeReceipts>",
+      "<financeReceiptMatching>Bizonylat összekapcsolása rögzített kiadással</financeReceiptMatching>",
+      "<financeSupplierBills>Szállítói számlák és fizetések nyomon követése</financeSupplierBills>",
+      "<financeBank>Banki kivonat egyeztetése</financeBank>",
+      "<financeTemplates>Tranzakció- és átutalási sablonok újrafelhasználása</financeTemplates>",
+      "<financeSchedules>Ismétlődő tétel ütemezése</financeSchedules>",
+      "<financeCashReports>Pénzforgalmi jelentések áttekintése és könyvelői export zárolása</financeCashReports>",
+      "<financeReporting>Jelentési beállítások és árfolyamok megadása</financeReporting>",
+      "<financeInvoices>Számla vagy helyesbítő számla előkészítése és kibocsátása</financeInvoices>",
+      "<financePayments>Fizetések hozzárendelése és vitatott számlák követése</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Számlák áttekintése és tranzakciók javítása",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontot, majd válassza a <strong>Számla hozzáadása</strong> lehetőséget. Adja meg a nevét, pénznemét, nyitónapját és nyitóegyenlegét. Új tételekhez aktív számlát használjon.",
+      "Nyisson meg egy számlát a tranzakcióinak áttekintéséhez. Az <strong>Eddig</strong> mezőben beállíthatja, hogy az egyenleg az adott könyvelési dátumig látszódjon. A <strong>Számla kezelése</strong> lehetőséggel átnevezheti, archiválhatja vagy visszaaktiválhatja a számlát. Archiválás előtt fejezze be a hátralévő ütemezéseket. A számla megtartja az előzményeit és az egyenlegét.",
+      "A számláról vagy a <strong>Tranzakciók</strong> menüpontból nyissa meg a javítandó tételt. Először távolítsa el a banki kivonat párosítását, és átutalás esetén ellenőrizze mindkét számlát. Válassza a <strong>Tranzakció stornózása</strong> vagy az <strong>Átutalás stornózása</strong> lehetőséget, majd adja meg a dátumot és az okot. Az átutalás stornózása mindkét tételt ellensúlyozó könyvelési tétel. Ha a tranzakció bizonylatból származik, a javításhoz nyissa meg a bizonylatot.",
+      "A csatlakoztatott programok kérelmeit a <strong>Pénztárkönyvi jóváhagyások</strong> részen ellenőrizze.",
+      "Mentett művelet ellenőrzéséhez nyissa meg a <strong>Pénzügyek</strong> › <strong>Havi zárás</strong> › <strong>Pénzügyi művelet keresése</strong> menüpontot, és adja meg az eredeti műveleti kulcsot. A kiválasztott csapat művelet-visszakeresési engedélye és a kapcsolódó rekord megtekintési joga is szükséges."
+    ]
+  },
+  "financeCategories": {
+    "title": "Tranzakciók kategorizálása és címkézése",
+    "steps": [
+      "Nyissa meg a <strong>Adminisztráció › Pénzügyi beállítások</strong> › <strong>Kategóriák és címkék</strong> menüt kategória vagy címke hozzáadásához, átnevezéséhez, archiválásához vagy visszaállításához. Az archivált elemek a meglévő tranzakciókon maradnak, de új hozzárendelésre nem használhatók. Kategória vagy címke megnyitásával megtekintheti a hozzá tartozó tranzakciókat.",
+      "A <strong>Tranzakciók</strong> menüben nyisson meg egy tételt kategóriák és címkék hozzárendeléséhez. Ha több kategória között szeretné felosztani, adjon meg olyan összegeket, amelyek a tranzakció pénznemében összesen kiadják az eredeti előjeles összeget. A tétel megőrzi ezeknek a módosításoknak az előzményeit.",
+      "Az előzményekben látható, ki módosított egy kategóriát vagy címkét, ha a neve elérhető."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Kiadási bizonylat rögzítése és könyvelése",
+    "steps": [
+      "Szűrje a bizonylatokat állapot szerint. A tranzakciók listájának frissítéséhez alkalmazza a dátumtartományt.",
+      "A Pénzügyekben nyissa meg a saját bérek és kiadások oldalát. Adjon hozzá nyugtát, jelölje meg, ki fizetett, és küldje el a könyvelésnek. Itt követheti az állapotát. A könyvelő az ellenőrzésre váró nyugtát elfogadhatja vagy indoklással visszaküldheti. Kiadott bérjegyzék letöltéséhez nyissa meg a bérjegyzékeket, és igazolja személyazonosságát. A bizonylatok nézetében láthatja, hány munkavállalói bizonylat vár ellenőrzésre. Az elfogadott bizonylatot megnyithatja a pénztárkönyvben. A visszaküldött bizonylat újbóli beküldése után Ön és a könyvelő a bizonylat adatlapján a <strong>Korábbi beküldések</strong> alatt láthatják a korábbi adatokat és a visszaküldés okát. Az eredeti fájl csatolva marad.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot. Szükség esetén adja hozzá a szállítót, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget, és csatolja az eredeti XML, PDF, JPEG vagy PNG fájlt, legfeljebb 10 MiB méretben. Adja meg a bizonylaton szereplő összeget és pénznemet. A nyugta hozzáadásakor is kérhet javaslatot. A nyugtát telefonnal is lefényképezheti. Mentés előtt ellenőrizze az előnézetben, hogy olvasható-e a dátum és a végösszeg. Kérheti a kereskedő, a dátum, a pénznem, a végösszeg és a feltüntetett áfa beolvasását. Mentés előtt ellenőrizze az értékeket, és pótolja a hiányzó adatokat.",
+      "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon egy aktív számlát, amelynek pénzneme megegyezik a bizonylat pénznemével, majd adja meg a tényleges fizetés dátumát. Az eredeti fájl a bizonylatról tölthető le.",
+      "Egy könyvelt bizonylat javításához először távolítsa el a tranzakcióhoz tartozó banki kivonat-párosítást. Nyissa meg a bizonylatot, válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget, majd adjon meg okot és a javítás dátumát. Az eredeti bejegyzés és a javítás is megmarad a <strong>Bizonylat előzmények</strong> között.",
+      "A csatlakoztatott programok kérelmeit a <strong>Pénztárkönyvi jóváhagyások</strong> részen ellenőrizze."
+    ],
+    "after": [
+      "Az adminisztrátor külön jogosultságot adhat a bizonylatok felvitelére és szerkesztésére, a kiadások könyvelésére és a bizonylatok érvénytelenítésére. Ha a Pénzügy felkínálja egy másodpéldány újbóli megnyitását, az Ön által feltöltött bizonylatot nyitja meg.",
+      "Egy még nem könyvelt bizonylat tételekre bontásához nyissa meg a <strong>Tételsorok</strong> menüpontot, majd válassza a <strong>Bizonylatsor hozzáadása</strong> vagy a <strong>Sorok szerkesztése</strong> lehetőséget. A rögzítés vagy összekapcsolás előtt ellenőrizze, hogy a sorok összege megegyezik a mentett bizonylat összegével. Ha ugyanezt a fájlt már megőrizték, válassza a <strong>Megőrzött bizonylat megnyitása</strong> lehetőséget az eredeti bizonylat megnyitásához és adatainak ellenőrzéséhez.",
+      "Az előnézethez vagy letöltéshez válassza ki az eredeti fájlt. Ha a nyugtán szereplő egységár áfát tartalmaz, válassza az áfával növelt árat, és írja be a nyugtán szereplő árat.",
+      "Válaszd a <strong>Kategória javaslata</strong> lehetőséget, hogy a csapatod modellje kiadási kategóriát javasoljon. Vesse össze a javaslatot az eredetivel, majd fogadja el, vagy válasszon másik kategóriát. A kategória akkor kerül a kiadásra, amikor rögzíti vagy hozzákapcsolja. Először vegyen fel kiadási kategóriákat itt: <strong>Pénzügyek</strong> › <strong>Beállítások</strong>. Ha a fájl nem olvasható, vagy nincs elérhető MI-modell, válassza ki a kategóriát Ön."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Bizonylat összekapcsolása rögzített kiadással",
+    "steps": [
+      "A <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontban nyisson meg egy mentett, még nem könyvelt bizonylatot, és válassza a <strong>Meglévő kiadás keresése</strong> lehetőséget. Kiindulhat a <strong>Tranzakciók</strong> menüpontban található kimenő kiadásból is, és ott válassza a <strong>Bizonylat keresése</strong> lehetőséget.",
+      "Válassza ki a megfelelő tételt, majd válassza a <strong>Bizonylat összekapcsolása</strong> lehetőséget. Az összegnek és a pénznemnek egyeznie kell. Ha mindkét tétel megnevez szállítót, annak ugyanazon szállítónak kell lennie. Az eredeti fájl a bizonylaton marad, a kiadás pedig megtartja egyenlegét és banki egyezését.",
+      "Az összekapcsolás módosításához nyissa meg a bizonylatot, válassza a <strong>Bizonylat szétkapcsolása</strong> lehetőséget, és adjon meg indokot. Szükség esetén ezután válasszon másik kiadást. Lezárt időszak esetén előbb a <strong>Banki egyeztetés</strong> menüpontban nyissa meg újra az időszakot."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Szállítói számlák és fizetések nyomon követése",
+    "steps": [
+      "A Szállítók alatt nyissa meg a Számlák lapot. A kifizetetlen számlák esedékesség szerint jelennek meg. Az esedékesség szerinti szűréssel pénznemenként láthatja az időszakra eső tartozás összegét. A részletekhez válasszon ki egy számlát.",
+      "Az azonos nevű szállítóknak külön hivatkozást adjon meg.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Szállítók</strong> menüpontot, válassza ki a szállítót, majd használja a <strong>Számla mentése</strong> lehetőséget. Adja meg a számla adatait, és mentse el. Ha az eredetit a számlához szeretné kapcsolni, válasszon egy még nem könyvelt <strong>Forrásbizonylatot</strong>, amelynek összege és pénzneme megegyezik a számláéval. A bizonylaton ugyanannak a szállítónak kell szerepelnie, vagy a szállító mezőnek üresnek kell lennie. Az eredeti letöltéséhez nyissa meg a forrásbizonylatot.",
+      "Nyissa meg a mentett számlát a <strong>Szállítói számlák</strong> menüpontban. A fennálló tartozás csökkentéséhez válassza a <strong>Szállítói jóváírás rögzítése</strong> lehetőséget, és a jóváírást legfeljebb a fennálló összegig adja meg. Már kifizetett összeg esetén válassza a <strong>Már teljesített fizetés rögzítése</strong> lehetőséget, és a számla pénznemében válasszon egy aktív számlát. Részfizetést is rögzíthet. A mentés egy kimenő pénzmozgási tételt hoz létre.",
+      "A fizetési rekord javításához először távolítsa el a banki egyezést a pénzmozgási tételről. A szállítói számlán válassza a <strong>Fizetésrögzítés stornózása</strong> lehetőséget, adjon meg indokot, és nyílt időszakba eső dátumot használjon. A fizetés és a javító tétel a számla előzményei között marad meg.",
+      "A szállítói jóváírás javításához <strong>fordítsa vissza a jóváírást a számla előzményeiben</strong>. A <strong>számla érvénytelenítése</strong> előtt fordítsa vissza a hozzá tartozó fizetéseket és jóváírásokat. A számla, az eredeti bizonylat és az előzmények megmaradnak.",
+      "Ha egy csatlakoztatott program módosítást javasol, nyissa meg a szállítót vagy a számlát. Ellenőrizze az összegeket és az esetleges pénzmozgást, majd hagyja jóvá vagy utasítsa el a javaslatot.",
+      "Kapcsolja a rögzített terhelést a számlához. A kapcsolat feloldásakor az eredeti tétel megmarad."
+    ]
+  },
+  "financeBank": {
+    "title": "Banki kivonat egyeztetése",
+    "steps": [
+      "A(z) <strong>Adminisztráció › Pénzügyi beállítások › Bankkapcsolatok</strong> alatt adja hozzá az első bankkapcsolatát. Keressen bankot az összes támogatott országban, vagy válasszon országot a bankok listájához. Válassza ki a bankot, és engedélyezze a csak olvasási hozzáférést a finAPI-ban. Visszatéréskor a táblázatban láthatja a bankot és a számláit.",
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Banki egyeztetés</strong> › <strong>Kivonat importálása</strong> menüpontot. Válassza ki a számlát, adja meg a kivonat záródátumát és a bank záró egyenlegét, majd csatolja az eredeti UTF-8 kódolású CSV fájlt. A számlát a(z) <strong>Számlák</strong> szakaszból is megnyithatja, majd választhatja a(z) <strong>Banki egyeztetés</strong> lehetőséget. Importáláskor és visszalépéskor is ugyanaz a számla marad kiválasztva.",
+      "A következő oszlopokat használja: <code>reference,date,description,amount</code>. A dátumok formátuma <code>YYYY-MM-DD</code> legyen, az összegekben pedig tizedespontot használjon. A pozitív összeg bejövő, a negatív összeg kimenő pénzt jelöl.",
+      "Ha egy időszakban nem volt számlaforgalom, olyan CSV-fájlt töltsön fel, amely csak a fenti oszlopfejléceket tartalmazza. Adjon meg a nyitott időszakba eső zárónapot, amelyre még nincs mentett kivonat ennél a számlánál. Adja meg az előző kivonat záróegyenlegét, az első kivonatnál pedig a számla nyitóegyenlegét. Válassza az <strong>Importálás áttekintése</strong>, majd a(z) <strong>Kivonat importálása</strong> lehetőséget.",
+      "Válassza az <strong>Importálás áttekintése</strong> lehetőséget, és ellenőrizze a hibás, duplikált vagy ütköző sorokat. Javítsa a hibákat a CSV fájlban, majd ismételje meg az importálást. Nyisson meg egy párosítatlan sort, és válassza a <strong>Tranzakció párosítása</strong> lehetőséget ugyanabban a számlában szereplő, azonos előjeles összegű tételhez.",
+      "Ha egy kivonatsor több tételt foglal össze, például egy utalást és annak díját, válassza a sorban a(z) <strong>Tranzakciók összevonása</strong> lehetőséget. Jelöljön ki legalább két megfelelő tételt ugyanazon a számlán és ugyanabban a pénznemben, amelyek előjeles összege pontosan megegyezik a kivonatsor összegével. Válassza a(z) <strong>Kijelölt tranzakciók párosítása</strong> lehetőséget, és erősítse meg.",
+      "Nyissa meg a program kérelmét a megfelelő kivonatsorra mutató hivatkozásból. Hasonlítsa össze az <strong>Előtte</strong> és az <strong>Utána</strong> részt, és ellenőrizze az érintett tételek dátumát és összegét. A jóváhagyáshoz válassza a kérelemben a(z) <strong>Kijelölt tranzakciók párosítása</strong> lehetőséget.",
+      "Ha a záródátumig minden sor és tranzakció párosított, és az egyenlegek egyeznek, válassza a <strong>Kivonat lezárása</strong> lehetőséget. Javításhoz használja a legutóbbi lezárt kivonaton a <strong>Kivonat újranyitása</strong> lehetőséget, és adjon meg okot. Az előzményeket áttekintheti, a megőrzött eredeti fájlt pedig letöltheti.",
+      "Nyisson meg egy kivonatsort, és a párosítási előzményekben ellenőrizze a módosítás előtti és utáni tranzakciókat, a felhasználói azonosítót és a módosítás idejét.",
+      "Nyissa meg a csatlakoztatott program javaslatára mutató hivatkozást. Ellenőrizze a kivonat tételeit vagy az egyenlegeket, majd hagyja jóvá vagy utasítsa el a változtatást."
+    ]
+  },
+  "financeTemplates": {
+    "title": "Tranzakció- és átutalási sablonok újrafelhasználása",
+    "steps": [
+      "A <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> menüpontban nyissa meg a <strong>Tranzakciósablonok</strong> részt, majd válassza az <strong>Új sablon</strong> lehetőséget. Válassza a bevételt, a kiadást vagy az átutalást. Mentse el a számlát és a leírást, valamint az újrahasznosítani kívánt alapértékeket. Átutalás esetén válassza ki a célszámlát.",
+      "A <strong>Sablon használata</strong> lehetőséggel új tétel nyílik meg a mentett alapértékekkel. A rögzítés előtt ellenőrizze a dátumot és a tényleges összegeket. Pénznemek közötti átutalásnál a <strong>Beérkezett összeg</strong> mezőbe a célpénznemben írja be az összeget. Az opcionális <strong>Átutalási díj</strong> külön kiadásként kerül rögzítésre.",
+      "Átutalás ismétlésének ütemezéséhez nyissa meg az <strong>Ütemezett tételek</strong> › <strong>Új ütemezés</strong> menüpontot, és az <strong>Ütemezett tranzakció típusa</strong> alatt válassza az <strong>Átutalás</strong> lehetőséget. Állítsa be az ismétlődést. Amikor esedékessé válik a dátum, válassza a <strong>Tétel rögzítése</strong> lehetőséget, és a rögzítés előtt ellenőrizze a részleteket."
+    ],
+    "after": [
+      "A Pénzügyek menüből is megnyithatja a <strong>Tranzakciósablonok</strong> menüpontot. Nyissa meg a mentett sablont, majd válassza a <strong>Sablon szerkesztése</strong> lehetőséget az alapértelmezett beállítások módosításához, vagy a <strong>Sablon archiválása</strong> lehetőséget, ha el szeretné távolítani a sablont az elérhető sablonok listájából."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Ismétlődő tétel ütemezése",
+    "steps": [
+      "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Ütemezett tételek</strong> › <strong>Új ütemezés</strong> menüpontot. Válasszon egy aktív számlát, és adjon meg pozitív összeget bejövő pénzhez, vagy negatívat kimenő pénzhez.",
+      "Állítsa be a gyakoriságot és az első dátumot. Az ütemezést megadott dátumon vagy megadott számú előfordulás után is lezárhatja. Mentés előtt ellenőrizze a <strong>Következő előfordulások</strong> listát.",
+      "Amikor egy tétel esedékes, válassza a <strong>Tétel rögzítése</strong> lehetőséget, és erősítse meg a tényleges összeget és leírást a könyveléshez, vagy válassza a <strong>Tétel kihagyása</strong> lehetőséget. A jövőbeli tételek szerkesztéséhez, szüneteltetéséhez, folytatásához vagy törléséhez használja az ütemezés vezérlőit. Folytatáskor döntse el, hogy átnézi-e vagy kihagyja a kimaradt dátumokat.",
+      "Egy csatlakoztatott alkalmazás kérheti egy esedékes tétel rögzítését. Nyissa meg az ütemezést a kérésből, és a döntés előtt ellenőrizze a dátumot, a számlákat és az összegeket. A teljesített kérésből elérheti a rögzített tranzakciót."
+    ]
+  },
+  "financeCashReports": {
+    "text": [
+      "Az új exportok tartalmazzák az időszak nyitó és záró pénzegyenlegét. A sztornótételek az eredeti tétel dátumához tartozó árfolyamot használják. A követelések időbeli határát a jelentés időzónája adja meg."
+    ],
+    "title": "Pénzforgalmi jelentések áttekintése és könyvelői export zárolása",
+    "steps": [
+      "A <strong>Pénzügyek</strong> menüben keresse meg a <strong>Pénzeszköz-egyenlegek</strong> részt, és válassza a <strong>Jelentések</strong> lehetőséget. Állítsa be a <strong>Kezdete</strong> és a <strong>Vége</strong> dátumot, szükség esetén válasszon jelentési pénznemet, majd válassza az <strong>Időszak alkalmazása</strong> lehetőséget.",
+      "Ellenőrizze a számlaegyenlegeket a záró dátumig, az archivált számlákat is beleértve. A <strong>Pénzforgalom</strong> mutatja a bevételeket, a kifizetéseket és a nettó mozgást minden eredeti pénznemben. Az átutalások a forrástételekben jelennek meg, és nem szerepelnek a pénzforgalmi összesítőkben. A helyesbítések a helyesbítés dátumán számítanak.",
+      "Válasszon egy pénznemenkénti összeget a <strong>Forrástételek</strong> szűréséhez, majd nyisson meg egy tételt a részletek megtekintéséhez. Az átszámított összegek az adott tétel pontos dátumára mentett árfolyamokat használják, és megjelenítik a kizárt tételek számát.",
+      "A <strong>Könyvelői export</strong> részben válassza az <strong>Export zárolása</strong> lehetőséget. A mentett időbélyeg mellett töltse le a CSV vagy JSON fájlt. Ugyanezeket az adatokat később úgy töltheti le újra, hogy ugyanazt az időszakot nyitja meg, és a mentett exportot használja. Az export a kiválasztott időszak pénzmozgási tételeit tartalmazza.",
+      "<strong>Hó végi zárás</strong> → ZIP. Megosztás előtt ellenőrizze a manifest.json fájlban a modell verzióját, a mellékelt eredeti fájlokat és a hiányzó bizonylatokat. A benyújtási igazolást töltse fel a csapat egyik jegyéhez, majd kapcsolja hozzá a havi záráshoz."
+    ],
+    "after": [
+      "Az exportálás tartalmazza a kiválasztott időszakban záruló banki kivonatok adatait, valamint hivatkozásokat az eredeti példányokra. Elérhetőség esetén tartalmazza a követeléseket és a szállítói számlákat a záró dátumig. Az export felsorolja azokat a szakaszokat, amelyeket nem tudott beépíteni. A követeléseket tartalmazó mentett exportot csak akkor tudja letölteni, ha hozzáfér ezekhez a nyilvántartásokhoz.",
+      "Olyan csapat számára, amelynek rögzített követelései vannak, a pénztárszámla hozzáadása előtt exportot fagyaszthat be. A pénztári bejegyzések megtekintéséhez és létrehozásához, valamint a csapat követeléseinek olvasásához engedélyre van szüksége.",
+      "<strong>Hónap vége</strong> alatt a jogosult exportálók letölthetnek egy külön bérszámfejtési ZIP-et. A bérszámfejtési fájlok tartalmazzák a bérelemek összegzését, a fizetési listát és a bérjegyzékeket. Ha pénzügyi export hozzáférése is van, választhatja, hogy a bérszámfejtést is beleveszi a pénzügyi ZIP-be. Egy befejezett bérfizetésben a Pénzügyi könyvelőnek letöltés egy CSV-t ment a bérjegyzékekről és a kimaradt emberekről, a hozzájuk fűzött jegyzetekkel együtt."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Számviteli kimutatások",
+    "text": [
+      "Nyisd meg a Pénzügy → Jelentések → Számviteli kimutatások nézetet, és válassz időszakot. Nyiss meg egy számlát az egyenleget alkotó könyvelt tételek megtekintéséhez. A kimutatások és a letöltések a megjelenített sorszámig tartalmazzák a könyvelt tételeket."
+    ]
+  },
+  "financeReporting": {
+    "title": "Jelentési beállítások és árfolyamok megadása",
+    "steps": [
+      "A <strong>Adminisztráció › Pénzügyi beállítások</strong> › <strong>Jelentések</strong> menüpontban adjon meg egy jelentési pénznemet, időzónát és a pénzügyi év kezdetét.",
+      "Árfolyam mentéséhez a <strong>Jelentések</strong> menüben válassza az <strong>Árfolyam hozzáadása</strong> gombot. Adja meg a forrás- és célpénznemet, az árfolyam dátumát, az árfolyamot és a forrást. A mentett érték cseréjéhez használja az <strong>Árfolyam javítása</strong> gombot. A korábbi verziók az előzményekben maradnak.",
+      "Az <strong>Átváltás előnézete</strong> gombbal ellenőrizheti a pénznempárt, a dátumot és az összeget. A Nessie csak akkor váltja át az összeget, ha egy mentett árfolyam megfelel ennek az iránynak és dátumnak. Az eredeti összeg és pénznem a rögzített értéken marad."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Számla vagy helyesbítő számla előkészítése és kibocsátása",
+    "steps": [
+      "Állítsa be a <strong>Kibocsátó és számozás</strong> beállításait a <strong>Adminisztráció › Pénzügyi beállítások</strong> menüben. Nyissa meg a <strong>Számlák › Új számla</strong> részt, válasszon egy mentett csapatügyfelet a számlázáshoz, töltse ki a dokumentumot, majd mentse. Helyesbítő számla készítéséhez nyissa meg a kibocsátott számlát, és válassza a <strong>Helyesbítő számla áttekintése</strong> lehetőséget.",
+      "Nyissa meg a mentett tervezetet, és válassza a <strong>Mentett számla áttekintése</strong> lehetőséget. Ellenőrizze az adatokat, majd válassza a <strong>Sorszámozott dokumentum előkészítése</strong> lehetőséget. Az előkészítést a <strong>Sorszámozott előkészítés megnyitása</strong> lehetőséggel nyitja meg, vagy az <strong>Előkészített dokumentumok</strong> között keresi meg, majd válassza a <strong>Rögzített PDF letöltése</strong> lehetőséget.",
+      "Az előkészítésben válassza az <strong>Eredeti bizonyíték csatolása</strong> lehetőséget, és jelöljön ki egy olyan csapatjegyből származó eredeti JSON fájlt, amelyet olvasni tud. Ellenőrizze, hogy a fájl rögzíti, mikor küldték el a címzettnek a pontosan ezt a PDF-et, vagy mikor fért hozzá. Tekintse át az adatokat, majd válassza a <strong>Bizonyíték rögzítése</strong> lehetőséget.",
+      "Azoknál a cseh dokumentumoknál, amelyekhez nyilatkozat szükséges, minden felelős személy letöltheti a saját nyilatkozatát a <strong>Nyilatkozatom letöltése</strong> lehetőséggel. Ezután csatolja az eredeti JSON fájlt egy csapatjegyhez, és rögzítse a saját elfogadását. A két szerep két külön felelősséget fed le: az ügylet, illetve a könyvelési tétel felelősségét.",
+      "Amikor a szükséges bizonyítékok rögzítve vannak, válassza a <strong>Kibocsátás véglegesítése</strong> és a <strong>Kibocsátás megerősítése</strong> lehetőséget. Az eredmény ellenőrzéséhez használja a <strong>Kibocsátott dokumentum megnyitása</strong> lehetőséget. A sorszámozott előkészítés a megerősítés után és a Nessie kibocsátás-rögzítése után számít kibocsátottnak.",
+      "A Pénzügyekben nyissa meg a kiállított jóváíró számlát. Rendeljen hozzá elérhető jóváírást egy számlához, vagy rögzítse a már teljesített visszatérítést."
+    ],
+    "after": [
+      "A rögzített PDF e-mailben történő elküldéséhez a számozott előkészítésből válassza a <strong>PDF e-mailben küldése</strong> lehetőséget a dokumentum kibocsátásának dátumán (UTC). Válasszon egy csapattal megosztott Mail postafiókot, majd ellenőrizze a mentett címzettet, a PDF-et és az üzenetet. Válassza az <strong>E-mail áttekintése</strong> lehetőséget, majd az <strong>E-mail küldése</strong> lehetőséget. Ha a kimenetel nem egyértelmű, válassza a <strong>Küldési állapot ellenőrzése</strong> lehetőséget. A levelezőszerver általi elfogadás rögzíti az átvitel bizonyítékát. Térjen vissza az előkészítéshez a kibocsátás megerősítéséhez."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Ellenőrizze az ügyfél egyenlegét",
+    "text": [
+      "Nyissa meg az <strong>Ügyfelek</strong> részt, válassza ki az ügyfelet, majd nyissa meg a <strong>Pénzügyek</strong> lapot.",
+      "A <strong>Számlaegyenleg</strong> a kiállított számlák még fizetendő összegét mutatja. A <strong>Nettó egyenleg</strong> ebből levonja az ugyanahhoz az adóshoz tartozó, rögzített befizetések és jóváírások még felhasználható, hozzá nem rendelt összegét. A pénznemek külön jelennek meg. A negatív nettó egyenleg az ügyfél javára szóló jóváírást jelent. Ha a szükséges adatok nem érhetők el, a nettó egyenleg sem jelenik meg.",
+      "Ha ugyanannak az adósnak van egy nyitott 120 GBP összegű számlája és egy rögzített, még hozzá nem rendelt 50 GBP befizetése, a számlaegyenleg 120 GBP, a nettó egyenleg pedig 70 GBP.",
+      "A lejárt összegeket a(z) <strong>Szerződés szerinti esedékességek</strong> részben találja. Ha a rögzített összegek alapján csak egyféleképpen osztható fel a tartozás vitatott és nem vitatott részre, a nem vitatott, már lejárt rész lejártként jelenik meg. Ha több felosztás lehetséges, a fennmaradó egyenleg felosztása bizonytalan marad."
+    ]
+  },
+  "financePayments": {
+    "title": "Fizetések hozzárendelése és vitatott számlák követése",
+    "steps": [
+      "A <strong>Pénzügyek</strong> › <strong>Rögzített bevételek és visszatérítések</strong> menüben, már beérkezett összegek esetén válassza a <strong>Beérkezett összeg rögzítése</strong> gombot. Adja meg az eredeti adóst, az összeget, a pénznemet és a dátumot, valamint azonosítsa az eredeti kivonatot vagy bizonylatot. Tekintse át, majd erősítse meg a rögzítést.",
+      "Nyissa meg a bevételt, és válassza a <strong>Hozzárendelés számlához</strong> gombot. Válassza ki a kiállított számlát és az összeget. Hozzárendelés javításához válassza a <strong>Teljes hozzárendelés visszavonása</strong> gombot, majd szükség esetén készítsen új hozzárendelést. A már visszaadott, de még el nem számolt összegek esetén a fel nem használt összegből a <strong>Megfigyelt visszatérítés rögzítése</strong> gombbal rögzítse a visszatérítést.",
+      "Nyissa meg a kiállított számlát a <strong>Számlák</strong> menüben. Válassza a <strong>Vita rögzítése</strong> gombot, majd adja meg az összeget, a dátumot, az okot és a forrást. Ha a vita rendeződött, válassza a <strong>Vita lezárása</strong> gombot, és rögzítse a lezárás dátumát, okát és forrását.",
+      "A(z) <strong>Pénzügyek</strong> › <strong>Rögzített bevételek és visszatérítések</strong> alatt tekintse át a beérkezett összeg rögzítésére, befizetés vagy jóváírás számlához rendelésére, egy teljes hozzárendelés visszavonására vagy már megtörtént visszatérítés rögzítésére váró kérelmeket. Ellenőrizze az adóst, az összeget és a dátumot, majd erősítse meg vagy utasítsa el a kérelmet. Ha a könyvelési adatok megváltoztak, kérjen új ellenőrzést.",
+      "A <strong>Pénzügyek</strong> menü <strong>Szerződéses ütemezés</strong> nézete a rögzített fizetési határidők, hozzárendelések és viták alapján mutatja, mi esedékes. A megállapodott dátumokat és összegeket jeleníti meg."
+    ]
+  },
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Clients az a hely, ahol minden ügyféllel folytatott beszélgetés él, bármelyik csatornán érkezett is: e-mailen, SMS-ben, WhatsAppon, Facebookon, Instagramon vagy a weboldalán lévő csevegésben. A csapata és az ügynökei ugyanabban a postafiókban dolgoznak, így egy személy láthatja, mit mondott egy ügynök, átveheti a beszélgetést, és visszaadhatja."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Számítógépen a <strong>Clients</strong> megnyitásakor a <strong>Dashboard</strong> jelenik meg. iPhone-on koppintson a <strong>Clients</strong> lehetőségre a lapsávban vagy a <strong>More</strong> menüben, majd válasszon egy oldalt.",
+      "Nyissa meg a <strong>Calendars</strong> részt közvetlenül az <strong>Outbox</strong> felett. A rész alapból össze van csukva, és ezen az eszközön megjegyzi a választását.",
+      "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy. A személyes csatornák <strong>Csak Ön</strong> jelzéssel vannak megjelölve, a <strong>Postafiók</strong> melletti + gombbal pedig megnyílik a <strong>Csatorna hozzáadása</strong>.",
+      "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",
+      "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
+    ]
+  },
+  "salesLifecycle": {
+    "title": "A beszélgetés követése az értékesítési szakaszokban",
+    "text": [
+      "A Kimenő üzenetek Életciklus részében válaszd a „Még nincs elküldve” lehetőséget az ellenőrzésre váró, ütemezett vagy az ügynöknek visszaküldött üzenetek megtekintéséhez.",
+      "Az Ügyfelek területen nyissa meg az életciklust a kimenő vagy a beérkező üzenetek között. Csak az üzenetet tartalmazó szakaszok láthatók. Az első visszaigazolt küldés után az üzenet hideg kapcsolatként a kimenő üzenetek között marad. Az ügyfél válasza az egész beszélgetést áthelyezi a beérkező üzenetek közé. Ott előkészítheti a következő üzenetet, amelyet az aktuális szakaszban a kimenő üzenetek között ellenőrizhet.",
+      "A korábbi változatokat a piszkozat vagy az elküldött üzenet alatti verzióelőzményekben találja. Ha az ügynök átírta az üzenetet, itt látható a kért módosításokról szóló legutóbbi megjegyzés is. A csapatadminisztrátorok az Adminisztráció › Ügyfelek › Ügyféladatok › Értékesítési életciklus alatt szerkesztik a szakaszokat és az útmutatásokat. Jev ezek alapján sorolja be a kapcsolatokat."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Először, amikor megnyitja a Clients-et, a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot ajánlja. Csomag kiválasztásáig semmi nem terhelődik.",
+      "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Bárki a csapatban csatlakoztathat egyet, magának vagy a csapatnak; lásd: <channels>Ügyfélcsatornák</channels>."
+    ]
+  },
+  "dashboard": {
+    "title": "A nap kezdése az Irányítópulton",
+    "text": [
+      "Az <strong>Irányítópulton</strong> látható, hány ügyfél van az egyes életciklus-szakaszokban, a kapcsolatok, amelyek ugyanannak a személynek lehetnek, a nyitott beszélgetések, hogy ki van online a csapatban, és hogy az utóbbi időben hány beszélgetés nyílt és zárult le. Minden szám megnyitja mögötte a listát. Egy új csapat itt egy rövid beállító útmutatót lát: <strong>Csatorna csatlakoztatása</strong>, majd <strong>Döntse el, ki válaszol</strong>."
+    ]
+  },
+  "reply": {
+    "title": "Beszélgetés megválaszolása",
+    "steps": [
+      "Nyissa meg a <strong>Postafiók</strong> › <strong>Hozzárendelés nélküli</strong> menüt, ha látni szeretné, amit senki sem vett át, vagy a <strong>Saját</strong>-at a sajátjaiért. A <strong>Megjelenítés</strong> gombbal rendezhet a <strong>Legrégebben várók</strong> szerint.",
+      "Nyisson meg egy beszélgetést. Mellette látja az ügyfél adatait: a nyilvántartását, további csatornáit, e-mail-címeit és számait.",
+      "Ha egy nem hozzárendelt csapatbeszélgetést veszel át, nyisd meg a hozzárendelt menüt, és válaszd a <strong>Hozzám rendelés</strong> lehetőséget.",
+      "Írjon a <strong>Válasz</strong> alatti mezőbe, és nyomja meg a <strong>Küldés</strong> gombot. Mentett válasz beszúrásához írjon /-t. E-mailnél a <strong>Piszkozat MI-vel</strong> gomb egy első változatot ír, amelyet Ön szerkeszthet.",
+      "Váltson a <strong>Jegyzet</strong> lapra, ha valamit csak a csapatának szeretne hagyni, és nyomja meg a <strong>Jegyzet hozzáadása</strong> gombot.",
+      "Amikor kész, nyomja meg a <strong>Lezárás</strong> gombot. Ha az ügyfélre vár, válassza a mellette lévő nyílból az <strong>Ügyfélre várunk</strong> lehetőséget.",
+      "Az Apple Messages for Business használatakor nyissa meg az ügyfél beszélgetését, és írja meg a válaszát. Ha egy kollégának küldés előtt ellenőriznie kell, készítse elő a kimenő üzenetek között."
+    ],
+    "after": [
+      "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak.",
+      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben."
+    ],
+    "figure": {
+      "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",
+      "caption": "Az Átvétel után Ön maga válaszol; az Automatikus válaszok folytatása a beszélgetést visszaadja az ügynöknek."
+    }
+  },
+  "agents": {
+    "title": "Munka az ügynökkel egy beszélgetésben",
+    "text": [
+      "A válaszmező fölötti sor megmondja, mit csinál a csatorna ügynöke: automatikusan válaszol, piszkozatot ír jóváhagyásra, vagy vár, amíg kérik. Ha az ügynök bizonytalan, ott jelzi — <em>segítséget kért</em> —, és a beszélgetés megjelenik a Postafiókban.",
+      "Nyomd meg az <strong>Átvétel</strong> gombot, ha magad szeretnél válaszolni, és szüneteltetni akarod az ügynököt ebben a beszélgetésben. A visszaadáshoz nyomd meg az <strong>Automatikus válaszok folytatása</strong> gombot, e-mailnél pedig a <strong>Piszkozatkészítés folytatása</strong> gombot. Az előtted álló piszkozatnál a <strong>Áttekintés</strong> látható."
+    ]
+  },
+  "records": {
+    "title": "Mit rögzít az ügynök, miután beszélt egy ügyféllel",
+    "text": [
+      "Amikor egy ügynök válaszol egy ügyfélnek, rögzítheti, hol tart a beszélgetés. Minden bejegyzés egy sor az ügyfél üzenete alatt, az ügynök nevével, és a csapata látja a beszélgetésben."
+    ],
+    "items": [
+      "<strong>Az eredmény</strong> — érdeklődik, most nem, nem megfelelő, hívást kér, nyert, panasz, spam vagy egyéb.",
+      "<strong>Megjegyzés</strong> — rövid belső megjegyzés, legfeljebb 500 karakter, amelyet csak a csapata lát.",
+      "<strong>Mikor jöjjön vissza</strong> — legfeljebb 30 nappal előre, az ügynök újra megnézi a beszélgetést. Ha az ügyfél előbb ír, az ügynök arra az üzenetre válaszol. Facebookon és Instagramon nem jön vissza, ha a válaszadásra szóló 24 óra már letelt.",
+      "<strong>Riasztás</strong> — forró érdeklődő, panasz vagy olyan beszélgetés, amelyre rá kell nézni. Annak a személynek a <strong>Riasztások</strong> közé kerül, akihez a beszélgetés hozzá van rendelve, vagy ha nincs ilyen, a csatorna kezelőihez. Az automatikus válaszok folytatódnak."
+    ]
+  },
+  "approval": {
+    "title": "Szakaszváltás vagy következő lépés jóváhagyása",
+    "text": [
+      "Az ügynök nem módosít ügyfélrekordot egy ügyfélüzenet alapján. Javaslatot tesz a módosításra, és a csatornán válaszoló személy dönt. Két dolgot javasolhat: az ügyfél áthelyezését egy másik életciklus-szakaszba, vagy egy következő lépést címmel, a személlyel, akinek szól, és határidővel."
+    ],
+    "steps": [
+      "A javaslat egy sor az ügyfél üzenete alatt, ezzel a jelzéssel: <strong>Agent suggestion based on the customer’s message.</strong> Megnevezi az ügyfelet és a teljes módosítást: a jelenlegi és a javasolt szakaszt, vagy a következő lépést, kinek szól és mikor esedékes. Ugyanezzel a javaslattal egy kártya a csatorna <strong>Ügynöktevékenység</strong> részében is megjelenik.",
+      "Ha előbb meg szeretné nézni a rekordot, nyomja meg az <strong>Open the client record</strong> gombot.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy saját nevében végrehajtsa a módosítást, vagy a <strong>Mégse</strong> gombot."
+    ],
+    "after": [
+      "Csak a csatornán válaszoló személy dönthet. Mindenki más ezt látja: <strong>Waiting for a person who answers this channel</strong>. Ha dönthet, de nem nyithatja meg a csatorna tevékenységét, a kártya a Személyi asszisztens beszélgetésébe is megérkezik.",
+      "Az a javaslat, amelyről egy napon belül senki sem dönt, lejár, és ezt mutatja: <strong>Nobody decided in time</strong>. Semmi sem változik, és a beszélgetés folytatódik.",
+      "Ha a beszélgetés időközben másik ügyfélrekordra mutat, vagy a CRM elutasítja a módosítást, a sor ezt mutatja: <strong>Could not be applied</strong>, az okkal együtt, és semmi sem változik.",
+      "A weboldali csevegés látogatójának nincs ügyfélrekordja, ezért ott az ügynök csak eredményeket, megjegyzéseket, visszatérési időket és riasztásokat rögzít."
+    ]
+  },
+  "flagged": {
+    "title": "Üzenetek, amelyek utasítani próbálják az ügynököt",
+    "text": [
+      "Azon a csatornán, ahol az ügynök automatikusan válaszol, a Nessie minden új ügyfélüzenetet ellenőriz, mielőtt az ügynök válasza kimegy. Az az üzenet, amely az ügynöknek szóló utasításnak tűnik, vagy privát információt, jelszót vagy egy kétes hivatkozásra kattintást próbál kicsalni, egy sort kap alatta: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Az ügynök válasza abban a beszélgetésben ilyenkor nem megy ki, hanem piszkozatként vár egy személyre. Az a személy, akihez a beszélgetés hozzá van rendelve, vagy ha nincs ilyen, a csatorna kezelői riasztást kapnak: <strong>A message from … did not read as an ordinary customer message</strong>. Az ügynök ebből az üzenetből nem javasolhat szakaszváltást vagy következő lépést."
+    ],
+    "after": [
+      "Az automatikus válasz csak akkor megy ki, ha minden üzenetet, amelyre válaszol, ellenőriztek, és közönséges ügyfélüzenetnek ítéltek. Ha az ellenőrzés nem fut le, vagy túl sokáig tart, a válasz szintén piszkozatként vár.",
+      "Az az automatikus válasz is piszkozatként vár, amelyben a szervezete ellenőrzött e-mail-tartományain és a weboldali csevegései <strong>Engedélyezett weboldalak</strong> listáján kívüli weboldalra mutató hivatkozás van."
+    ]
+  },
+  "email": {
+    "title": "E-mail írása",
+    "text": [
+      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír."
+    ],
+    "steps": [
+      "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá.",
+      "Képhez válassza a <strong>Beszúrás</strong> › <strong>Kép</strong> menüpontot, majd a <strong>Ez a számítógép</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Jelölje ki a beszúrt képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót.",
+      "Videóhoz válassza a <strong>Beszúrás</strong> › <strong>Videó</strong> menüpontot, majd a <strong>Link beillesztése</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Ha a Nessie nem tud képkockát készíteni, válasszon egy képet. A címzett a képen lévő lejátszás gombra kattintva nyitja meg a videót.",
+      "Dokumentumhoz válassza a <strong>Beszúrás</strong> › <strong>Dokumentum</strong> menüpontot, és válassza ki a <strong>Dokumentumok</strong>ból. Az e-mailben a címzett által megnyitható kártya jelenik meg.",
+      "Ellenőrizze az üzenet alatti céges aláírást. A <strong>Levelezés</strong>ben a <strong>Céges aláírás</strong> segítségével módosíthatja, hogy megjelenjen-e ezen az e-mailen."
+    ],
+    "after": [
+      "Ha a piszkozat szerint a küldés megoszt egy dokumentumot vagy videót a <strong>Dokumentumok</strong>ból, a küldés vagy az ütemezés olyan hivatkozást hoz létre, amelyet bárki megnyithat. A hivatkozás működésének megszüntetéséhez nyissa meg <publicDocument>a dokumentum megosztási beállításait</publicDocument>, és kapcsolja ki a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
+      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>E-mail-aláírások</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
+      "Lehetőleg 100 KB-nál kisebb képeket használj az aláírásban. Képenként legfeljebb 500 KB tölthető fel.",
+      "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban.",
+      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki."
+    ]
+  },
+  "translate": {
+    "title": "Olvasás és válaszadás bármely nyelven",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Nyelvek és fordítás</strong> alatt állítsa be, milyen nyelveken beszél, és hogy az új beszélgetések automatikusan fordítódjanak-e, vagy amikor kéri. Egy beszélgetésben az <strong>Üzenet fordítása</strong> megmutatja az üzenetet az Ön nyelvén, az <strong>Eredeti megjelenítése</strong> pedig visszaáll. Írja a válaszát a saját nyelvén: a válaszmező megmondja, melyik nyelven kapja meg az ügyfél, és a Nessie a küldés előtt lefordítja."
+    ]
+  },
+  "savedReplies": {
+    "title": "Mentett válaszokkal használja újra a válaszokat",
+    "text": [
+      "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Mentett válaszok</strong> alatt vannak a rövid válaszok, amelyeket csapata gyakran ad. Bármelyik válaszban írjon /-t, vagy nyomja meg a mentett válaszok gombját egy beszúrásához. Bármit, amit írt, megtarthat az <strong>Az írtakat mentett válaszként menti…</strong> lehetőséggel; piszkozatként mentődik, és közzététel után megjelenik a listában."
+    ]
+  },
+  "tasks": {
+    "title": "Az utánkövetések nyomon követése a Feladatokban",
+    "text": [
+      "A <strong>Feladatok</strong> listázza azokat a teendőket, amelyeket csapata ígért az ügyfélnek: pénteken visszahívás, az árajánlat elküldése. Egy személy vagy vállalkozás nyilvántartásából a <strong>Következő lépések</strong> vagy az <strong>Utánkövetés hozzáadása</strong> gombbal adhat hozzá egyet. Szűrjön a <strong>Hozzárendelve</strong> mezővel és a <strong>Megjelenítés</strong> mezővel — <strong>Nyitott</strong>, <strong>Lejárt</strong> vagy <strong>Előzmények</strong> —, egy feladatot megnyitva pedig a <strong>Kész jelölése</strong> gombbal jelölheti késznek, új dátumot választhat, vagy emlékeztetőt állíthat be. iPhone-on a frissítéshez húzza lefelé a feladatlistát."
+    ]
+  },
+  "tickets": {
+    "title": "Beszélgetés átalakítása ticketté",
+    "text": [
+      "Ha egy ügyfél hibát jelent, vagy olyasmit kér, amit a fejlesztőknek meg kell építeniük, hozzon létre ticketet közvetlenül a beszélgetésből. A Nessie az ügyfél üzenete alapján fogalmazza meg, a tábla legutóbbi ticketjeinek stílusában és nyelvén, Ön pedig ellenőrzi, mielőtt bármi létrejönne."
+    ],
+    "steps": [
+      "A beszélgetésben nyomja meg a <strong>Továbbiak</strong> gombot, és válassza a <strong>Ticket létrehozása</strong> lehetőséget. Ha egyetlen üzenetből indítana, nyissa meg az üzenet menüjét, és válassza a <strong>Ticket létrehozása ebből az üzenetből</strong> lehetőséget.",
+      "A ticket a legutóbb használt projektben és táblán nyílik meg, a címmel, összefoglalóval, leírással, típussal és prioritással kitöltve. Ha másik táblához tartozik, válassza azt a táblát, és nyomja meg a <strong>Piszkozat újragenerálása</strong> gombot.",
+      "Jelölje be a beszélgetésből azokat a fájlokat, amelyeknek a tickethez kell tartozniuk, például képernyőképeket. Alattuk a sor megmondja, kik olvashatják a ticketet.",
+      "Módosítson, amit szeretne, és nyomja meg a <strong>Feladat létrehozása</strong> gombot."
+    ],
+    "after": [
+      "A ticketen a <strong>Clients-beszélgetésből létrehozva</strong> felirat látszik, a beszélgetést olvasni jogosultak számára pedig a <strong>Beszélgetés megnyitása</strong> gomb. A beszélgetés a fejléce alatt sorolja fel a ticketjeit.",
+      "A bejelölt fájlok a ticketbe másolódnak. Mindenki, aki megnyithatja a projektet, olvashatja a ticketet és ezeket a fájlokat, még a beszélgetéshez való hozzáférés nélkül is.",
+      "Ha az AI-piszkozat nem elérhető, vagy a csapatának elfogytak a kreditjei, ugyanebben a párbeszédablakban írja meg a ticketet maga. A létrehozása nem kerül semmibe."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "terms": [
+      {
+        "term": "Saját",
+        "meaning": "A személyes csatornáin lévő beszélgetések, valamint az Önhöz rendelt csapatbeszélgetések. A <strong>Kimenő üzenetek</strong> mappában a <strong>Saját</strong> lehetőség a személyes csatornáin előkészített üzeneteket tartja meg, az Ön kéréseihez és az Önhöz rendelt beszélgetésekhez."
+      },
+      {
+        "term": "Hozzárendelés nélküli",
+        "meaning": "Olyan beszélgetések, amelyeket még senki sem vett át."
+      },
+      {
+        "term": "Válaszra vár",
+        "meaning": "Az ügyfél írt utoljára, és válaszra vár."
+      },
+      {
+        "term": "Ügyfélre várunk",
+        "meaning": "Ön válaszolt, és rá vár."
+      },
+      {
+        "term": "Lezárva",
+        "meaning": "A csapat valamelyik tagja késznek jelölte."
+      },
+      {
+        "term": "Lezárva inaktivitás miatt",
+        "meaning": "Magától zárult le, miután egy ideig nem érkezett üzenet."
+      },
+      {
+        "term": "Életciklus",
+        "meaning": "Az a szakasz, amelyben az ügyfél tart, a lehetséges ügyféltől az ügyfélig, a CRM-je szerinti elnevezéssel."
+      },
+      {
+        "term": "Kézbesítés nincs megerősítve",
+        "meaning": "A csatorna elfogadta a válaszát, de soha nem mondta meg, megérkezett-e."
+      },
+      {
+        "term": "Csak Ön",
+        "meaning": "Személyes csatorna. Senki más nem olvashatja vagy válaszolhat a beszélgetéseire, ezért azokat soha nem rendelik hozzá senkihez: a beszélgetésnél a <strong>Csak Ön</strong> látszik ott, ahol egy csapatbeszélgetésnél az látszik, ki kezeli."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Bárki a csapatban csatlakoztathat csatornát, magának vagy a csapatnak; a Facebookhoz és az Instagramhoz a szervezet tulajdonosa vagy adminisztrátora szükséges. A <strong>Csapat</strong>ként csatlakoztatott csatornán bárki a csapatból válaszolhat, függetlenül attól, kihez van rendelve a beszélgetés.",
+      "Egy ügynök egy beszélgetésbe csak korlátozott számú automatikus választ küld óránként és naponta, majd szünetel, és ezt megmondja.",
+      "A Facebook, az Instagram és a WhatsApp csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
+      "A <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt a személyes csatornái a csapatcsatornák mellett jelennek meg, <strong>Csak Ön</strong> jelzéssel. Nyissa meg egy személyes postafiók menüjét, és válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget a kezeléséhez.",
+      "A postafiók beállításaiban egy adott ügynöknek hozzáférést adhat, a tulajdonjogot átadhatja másnak, vagy megoszthatja a postafiókot a csapattal; lásd: <share>Csatorna megosztása a csapatával</share>. Egy új Gmail-tulajdonosnak be kell jelentkeznie."
+    ]
+  },
+  "assignment": {
+    "title": "Beszélgetés hozzárendelése",
+    "steps": [
+      "Nyisd meg az <strong>Ügyfelek</strong> › <strong>Beérkező üzenetek</strong> › <strong>Hozzárendeletlen</strong> menüt, és válassz egy csapatbeszélgetést.",
+      "Nyisd meg az üzenetek feletti <strong>Felelős</strong> menüt, és válaszd a <strong>Hozzám rendelés</strong> lehetőséget. Ha az ügynök válaszol, és látod az <strong>Átvétel</strong> gombot, használd a beszélgetés átvételéhez és az ügynök szüneteltetéséhez.",
+      "A beszélgetés másnak átadásához a csatornakezelő megnyitja ugyanazt a menüt, és kiválaszt egy válaszolni képes személyt. A sorba visszahelyezéshez válaszd a <strong>Hozzárendeletlen</strong> lehetőséget."
+    ],
+    "after": [
+      "A <strong>Sajátjaim</strong> lehetőséggel megtalálod a hozzád rendelt beszélgetéseket. A hozzárendelés rögzíti, ki kezeli a beszélgetést. A csatorna továbbra is meghatározza, ki olvashat és válaszolhat.",
+      "Személyes csatornán a <strong>Csak te</strong> váltja fel a felelős menüjét. Ha a hozzárendelés mentése sikertelen, frissítsd az oldalt annak ellenőrzéséhez, kihez tartozik a beszélgetés, majd próbáld újra."
+    ]
+  },
+  "activity": {
+    "title": "Ügynöki tevékenység áttekintése egy csatornán",
+    "steps": [
+      "Nyisd meg a csatorna beállításait az <strong>Admin</strong> › <strong>Ügyfelek</strong> › <strong>Csatornák</strong> menüből, és válaszd az <strong>Ügynöki tevékenység megnyitása</strong> lehetőséget.",
+      "Az <strong>Ügynöki tevékenység</strong> alatt nyiss meg egy sort a munka elolvasásához, és nézd át az ott megjelenő jóváhagyást. A régebbi munkák megkereséséhez használd a <strong>Következő oldal</strong> gombot.",
+      "A korábbi előzmények ugyanazon oldalára való visszatéréshez válaszd a <strong>Vissza az ügynöki tevékenységhez</strong> lehetőséget. Az ügyfélnek íráshoz nyisd meg a beszélgetést a <strong>Beérkező üzenetek</strong> alatt."
+    ],
+    "after": [
+      "A tevékenység olvasására jogosult személyek az ügynökök kezelésére szolgáló vezérlők nélkül is megnyithatják azt. A tevékenység előzményei nem tartalmaznak üzenetszerkesztőt."
+    ]
+  },
+  "financeGeneralLedger": {
+    "title": "Főkönyv",
+    "text": [
+      "Nyissa meg a <strong>Adminisztráció › Pénzügyi beállítások › Főkönyvi beállítások</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Itt adja hozzá a számlákat. A <strong>Finance › General ledger</strong> menüpontban könyvelje a nyitóegyenlegeket erre a dátumra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
+      "A főkönyvben nézze át a programok javaslatait. Zárás előtt ellenőrizze a még nem könyvelt bizonylatokat, és a későbbi korrekciókat nyitott időszakban könyvelje."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Ellenőrizze béradatait",
+    "text": [
+      "A <strong>Pénzügy › Bérjem és kiadásaim › Az adataim</strong> menüpontban igazolja személyazonosságát aktuális bérszámfejtési adatai megtekintéséhez. Válassza a <strong>Értesítem a bérszámfejtést, hogy változás van</strong> lehetőséget, jelöljön ki egy kategóriát, és küldje el a kérelmet. Az eredményt a <strong>Változási kérelmek</strong> alatt ellenőrizheti. A bérszámfejtési munkatársak ezeket a kérelmeket a <strong>Bérszámfejtett személyek</strong> menüpontból tekinthetik át.",
+      "A kérelemben írja le, mit kell módosítani, és adja meg a hatálybalépés dátumát, ha tudja. A függőben lévő kérelmet visszavonhatja."
+    ]
+  }
+}

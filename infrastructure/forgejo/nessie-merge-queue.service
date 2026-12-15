@@ -1,0 +1,8 @@
+[Unit]
+Description=Verify ready Nessie pull requests and move main to the verified commit
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/merge-queue.py
+TimeoutStartSec=10min

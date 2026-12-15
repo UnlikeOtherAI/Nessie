@@ -81,7 +81,7 @@ board, one level deep; and one writer keeps the tree true.
     and the write (the foreign key's `P2003`) with the same refusal.
 
   The refusal is `TYPE_NOT_ON_BOARD` everywhere: a 400 on the `typeId` field
-  from `POST /api/tasks` and `PATCH /api/tasks/:taskId`, a sentence naming
+  from `POST /api/v1/tasks` and `PATCH /api/v1/tasks/:taskId`, a sentence naming
   `ticket_board_read` from the worker's tools, and one naming
   `nessie_task_type_list` from MCP.
 - **History.** A change writes `type_changed { from, to }` with `by` and
@@ -131,7 +131,8 @@ board, one level deep; and one writer keeps the tree true.
   `planTaskLabels` runs) and again under the locks (`lockAndCheckTaskHierarchy`,
   below), so the two cannot drift. The create, the update, the sprint setter
   (`setProjectTaskIteration`), the move (`detachForBoardMove`), a type's delete
-  and removal's move all go through it.
+  and removal's move all go through it. The grouping gesture's writer
+  (`groupProjectTask`) asks the same judge under those locks.
 - **Wire.** A route answers each refusal with its code, its sentence
   (`taskHierarchyRefusalSentence`), `field`, and `details: { field, count? }`
   (`sendTaskActivityError`): 409 for `EPIC_HAS_CHILDREN`, 400 for the rest.
@@ -171,7 +172,7 @@ board, one level deep; and one writer keeps the tree true.
 ## Administering a board's types
 
 - **Routes** (`api/src/routes/task-types.ts`):
-  `GET /api/projects/:projectId/boards/:boardId/types`,
+  `GET /api/v1/tasks/projects/:projectId/boards/:boardId/types`,
   `POST …/types`, `PATCH …/types/:typeId` and `POST …/types/:typeId/delete`.
   Reading is reading the project; every write is changing the project
   (`requireProjectModifier`) — the board gate labels and columns take, shared
@@ -185,6 +186,13 @@ board, one level deep; and one writer keeps the tree true.
 - **A rename** clears `systemNameKey`; a colour is stored lower-case; a
   `position` moves the type among its board's types and renumbers the rest in
   one transaction.
+- **Types settings** offers a pencil Edit action beside each type. It opens
+  the existing name editor with Save and Cancel; failed saves retain the draft
+  and explain the error. The name remains a rename doorway. Ordering uses
+  `SortableSettingsList` and its three-bar handle, shared with Columns settings:
+  pointer, touch and keyboard, with cancellation and confirmed-order recovery
+  after a failed save. Readers have no edit or reorder controls. The type list
+  refetch completes before a successful move releases its proposed order.
 - **Delete names its replacement, and the choice is required.** The body is
   `{ replacementTypeId: uuid | null }`: another type of the same board, or
   null for "No type" — never a default. One transaction locks the tickets of
@@ -254,7 +262,7 @@ an epic's tickets. Readability is always the caller's callback — the API's
 — the precedent `searchProjectTasks`' own `isReadable` set.
 
 - **A link names only a readable epic of the ticket's own board.** Every read
-  — the board read, a ticket's detail, a search page, `GET /api/tasks`, a
+  — the board read, a ticket's detail, a search page, `GET /api/v1/tasks`, a
   tool's answer — projects `parentTaskId` only when it names a readable
   epic-role ticket of the child's own home board (`projectReadableParents`,
   `withBoardEpics`); anything else reads as null and the child sits at the top
@@ -266,16 +274,19 @@ an epic's tickets. Readability is always the caller's callback — the API's
   counts status `done` (an archived done ticket included), and both count only
   tickets the reader may read. Two reads for the epics, one for their tickets
   and one for their pins, bounded by the ids the page names.
-- **A ticket's detail** (`GET /api/tasks/:id`, `nessie_task_get`,
+- **A ticket's detail** (`GET /api/v1/tasks/:id`, `nessie_task_get`,
   `describeTaskPlacement`) adds `parent` — its epic's summary — and, for an
   epic, `progress`, through the same epic read on the ticket's own board.
-- **The one ticket search.** `GET /api/tasks/search` takes `boardId`, `typeId`
+- **The one ticket search.** `GET /api/v1/tasks/search` takes `boardId`, `typeId`
   (or `none`), `isEpic`, `parentTaskId` (or `none`) and `includeArchived`, as
   `ticket_search` does. Filters alone are a query; `query` is needed only
   without one. An epic's tickets list only when the caller may read the epic
-  (`canListEpicTickets`), otherwise the page is empty. Filters are full-text
-  only: a semantic request with one is refused `SEARCH_FILTERS_FULLTEXT_ONLY`,
-  and the global search box's own request is unchanged.
+  (`canListEpicTickets`), otherwise the page is empty. Text and filters always
+  combine: text is the shared ticket matcher's
+  ([ticket activity](ticket-activity.md)), and ranked search with meaning is
+  `GET /api/v1/messaging/search`, so this route has no mode. Searches naming an
+  epic sort by `parentPosition ASC NULLS LAST, id ASC`; their forward/backward
+  cursors carry that same rank. Other searches keep activity-time order.
 
 ## Where a person meets types and epics
 
@@ -324,7 +335,7 @@ an epic's tickets. Readability is always the caller's callback — the API's
   included. *Add ticket* steps this dialog to a new ticket with the epic preset
   (its own draft key, `new-in:<epicId>`, so a plain *New task* never reopens
   it) and back when it is made; *Add existing…* offers the board's tickets in
-  no epic; *Remove from epic* on each row. Each action writes that ticket at
+  no epic; *Remove from epic* and keyboard-accessible Move up/Move down on each row. Each action writes that ticket at
   once — the epic's own draft is untouched — and a refusal shows on its row.
 - **A create of an epic drops the board's active sprint** (H8) that the
   header's *New task* passes on a scrum board.
@@ -336,15 +347,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
 ## The List view
 
 - **Configure → *List*** (`?view=list`, `BoardListView`): every ticket of the
-  board in one list, each epic's tickets indented under it — the one view
-  where the tree reads, because on the columns an epic's tickets sit in other
-  columns than the epic. Nested lists, one surface: depth is an indent and a
+  board in one list, each epic's tickets indented under it across all columns. Nested lists, one surface: depth is an indent and a
   `--sep` guide line, never a nested frame. A row opens its ticket; there is no
   drag.
-- **Order** (`buildBoardListTree`): within a level, the board's column order,
-  then the board read's own order; a context row sorts after its column's own
-  rows; archived rows, shown with *Show archived*, come last in their level
-  with their status in place of a column.
+- **Order** (`buildBoardListTree`): top-level rows follow column order and the
+  board read's order. Children follow canonical `parentPosition`, then id;
+  unranked children follow ranked ones. Archived rows appear with *Show archived*.
+  Context rows sort after their column's own rows.
 - **Context rows.** An epic the read left out (a scrum sprint, the read cap),
   or one a filter does not match but whose tickets it does, is drawn muted
   from the read's `epics` and described as *Shown for the tickets under it*.
@@ -363,24 +372,87 @@ an epic's tickets. Readability is always the caller's callback — the API's
 
 ## Cards and lines
 
-- A child's card names its epic (`EpicChip`: the epic's mark and title, display
-  only — a control inside the card's own button would nest one interactive
-  element in another), and an epic's card counts its tickets (`3/7`,
-  `EpicProgressCount`, *3 of 7 tickets done* for a screen reader). Both come
-  from the board read's `epics` through `BoardEpicsProvider`; outside a board —
-  a chat ticket list — there are none, and nothing is drawn.
+- **One epic across stages.** `projectKanbanGroups` projects an epic into every
+  column containing its visible tickets. Each header opens the same epic;
+  no duplicate task is stored. An empty epic appears in its own column. A
+  filtered or sprint-omitted epic remains a context header for matching children.
+  Archived children appear in their epic's Archived group with Show archived.
+- **Expanded and collapsed.** Each column's epic starts expanded. The chevron
+  folds it to its title, overall progress and a count of tickets in that column.
+  The existing guarded per-board/device collapse store remembers each projection
+  separately. Filters temporarily open groups. Motion respects reduced-motion
+  preferences. Child rows reuse the shared ticket line and have individual handles.
+- **Header order.** Each epic header uses the same right-hand pointer/keyboard
+  drag handle as its tickets. It
+  reorders that epic's projection within its current column, expanded or collapsed.
+  Projections sort by their earliest child placement; empty epics use their own
+  placement. `POST /api/v1/tasks/:taskId/epic-column-order` names the column and a
+  readable `beforeTaskId` neighbor (null appends), through the ticket-activity and
+  disclosure gates. Its writer materializes the column with each epic's children
+  as one contiguous block, including undisclosed siblings without returning them.
+  Child membership, status and `parentPosition` stay unchanged; projections in
+  other columns retain their order. Cross-column header drops are refused.
+- **The ticket follows the pointer.** A drag carries the ticket's actual card
+  or line, including its visible metadata and grip, at its original width and
+  height. The grip stays at the grabbed position as the pointer moves. An epic
+  carries its header and currently visible children. These inert copies use the
+  shared overlay portal, so page clipping and navigation transforms cannot
+  offset or hide them. The source slot and destination marker remain separate
+  from the moving ticket; releasing or cancelling removes the copy.
+- **Placement lock.** Header order and ordinary column moves share
+  `withLockedBoardTaskPool`: discover the current source and destination boards'
+  task pools, lock their rows in id order, then lock the project and recheck the
+  pools. New arrivals or default-board changes retry local discovery before any
+  writes. Local-only moves and header ordering refuse after five pool changes.
+  If the provider accepted a transition (`{ok:true}`), local pool discovery keeps
+  retrying until stable, without repeating the provider call; a native `null`
+  response retains the bounded refusal. Pool churn can delay reconciliation but
+  cannot produce a pool-change refusal after external success. Other failures
+  still propagate; remote and database writes are not an atomic commit.
+  Provider transitions stay outside transaction locks. This prevents parallel
+  column reindex writes from deadlocking on each other's placement rows. Ordinary
+  moves also keep projections contiguous using the existing parent order.
+- **Drop location decides membership.** Dropping a child into a column's root
+  track or between its root cards removes it from its epic. Dragging toward an
+  outside slot shows an accent insertion marker at the destination; an empty
+  column shows a dashed ticket slot. These previews stay outside the epic and
+  do not move the targets while the pointer hovers. Dropping into an
+  epic's header/body or between its children attaches it there. A cross-column
+  drop also runs the existing column-move writer: status, pickup and provider
+  write-back retain their rules. Other children keep their stages. The dialog's
+  Epic field and Remove action remain available for membership edits.
+- **Grouping.** Card edges show an insertion line. Holding over a standard
+  ticket's center for 550 ms highlights grouping without changing the card's
+  collision area; releasing promotes that target
+  and attaches the source in one transaction. An existing epic header accepts
+  children immediately, opening a collapsed group during the preview without
+  moving the epic out of the way. An expanded group's highlight preserves its
+  height, so dragging past it does not displace the next root ticket. Only the gap above an epic is a root insertion
+  slot; child-row edges reorder inside it. Grouping preserves
+  each child's stage; dropping into a different column changes its stage.
+- **Atomic write.** `POST /api/v1/tasks/:taskId/group` takes `parentTaskId` and an
+  optional `beforeTaskId` anchor, through the shared ticket-activity gate.
+  `groupProjectTask` authorizes every named ticket, locks all destination siblings
+  and both tickets in id order, then the project, and retries if another sibling
+  appeared. It asks the shared hierarchy judge, promotes using the built-in Epic
+  type (otherwise the first epic-role type), clears that target's sprint and
+  writes parentage and sibling order together. No epic type gives a visible
+  settings remedy. Rejections leave promotion and order untouched.
+- **Sibling order.** `Task.parentPosition` is separate from column placement.
+  Reordering names a visible sibling, so filtered-out siblings retain relative
+  order. The board, List view and paginated epic detail all use the same order.
+  Detaching or changing parents through a normal ticket edit clears the old rank.
+  The migration preserves existing children in creation/id order.
+- **Other surfaces.** A child's standalone card names its epic with `EpicChip`;
+  `EpicProgressCount` draws the board read's entitled progress. Chat ticket
+  previews reuse those same content components.
 
 ## Ticket work
 
-- **An epic starts no work** ([ticket work](ticket-work.md) → "Only a board
-  editor's own move starts work"): moving one into a start-work column says the
-  epic is under way, not "agent, do all of this". `decidePickup` skips it
-  `epic_ticket` right after the origin rule, `startTicketWork` asks again under
-  the ticket's work lock (a ticket made an epic after its pickup was decided),
-  and `resolvePickupAssignment*` hands an epic to no agent on a move, a
-  transition or a create. The skip is on the delivery and on the work chip:
-  *This is an epic, so work did not start. Move one of its tickets into the
-  column instead.*
+- Every ticket type, including an epic, can use the same agent workflow.
+  Project Manager may narrow a trigger to named type ids. Matching happens
+  before pickup assignment and again under the ticket lock before work starts;
+  changing a type alone does not start work. See [ticket work](ticket-work.md).
 
 ## Agents
 
@@ -409,6 +481,10 @@ function").
   (`boards_read` for the list, `boards_write` for the rest; `_create` takes
   `role`), each publishing `board.updated` as the routes do; `_delete` requires
   `replacementTypeId`.
+- **On `ticket_create` both names parse on every door.** `parentTicketId` and
+  `parentTaskId` are one argument (`CREATE_TICKET_ALIASES` in `@nessie/schemas`);
+  two different values are refused. On the other verbs each door still takes its
+  own name.
 - **The epic an agent names is asked through the gate its tool reads tickets
   with**: one it may not read is `PARENT_NOT_FOUND`.
 - **Type administration is MCP-only among agents**, as label administration
@@ -445,9 +521,8 @@ function").
   reader of the epic on the board read, the detail and the search, the search
   filters and `SEARCH_FILTERS_FULLTEXT_ONLY`), `api/test/mcp-task-epics.test.ts`,
   `api/test/task-types-routes.test.ts`, `api/test/mcp-task-types.test.ts`.
-- `worker/test/db/ticket-trigger-dispatch.test.ts` (the `epic_ticket` skip,
-  after the origin rule), `worker/test/db/ticket-work-epics.test.ts` (no
-  pickup assignment for an epic; the start's re-check),
+- `worker/test/db/ticket-trigger-dispatch.test.ts` (all types under the same origin rule),
+  `worker/test/db/ticket-work-epics.test.ts` (pickup, type rechecks and assignment),
   `worker/test/ticket-trigger-decision.test.ts`,
   `worker/test/pa-tools-ticket-epics.test.ts` and
   `worker/test/pa-tools-ticket-types.test.ts`.
@@ -462,6 +537,13 @@ function").
     epic-only replacement (shots 50–51) — at 1280 and 390 px;
   - `test:e2e:board-list` — the List view at 1280 and 390 px;
   - `test:e2e:agent-triggers` — the marks on the board's cards and lines, the
-    epic chip, an epic's progress and its `epic_ticket` work chip;
+    epic chip, an epic's progress and historical work chips;
   - `DATABASE_URL=… test:e2e:epics` (`admin/e2e/project-usability/epics.mjs`) —
     the real stack, on its own ports.
+  - `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:ticket-grouping` —
+    real board gestures and database reads: promotion, stable collapsed-epic
+    previews, drag-out above an epic, rejoining, cross-column membership and
+    stage changes, shared right-hand handles, sibling/header order and reloads.
+    Desktop and phone screenshots cover expanded and collapsed groups.
+    Set `NESSIE_TICKET_GROUPING_ARTIFACTS_DIR` to preserve screenshots outside
+    a disposable worktree.

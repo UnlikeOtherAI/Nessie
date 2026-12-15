@@ -24,8 +24,6 @@ const activeSession = {
   endedAt: null,
   expiresAt: new Date(Date.now() + 60_000),
   id: sessionId,
-  personalAccess: false,
-  personalAccessGrantId: null,
   runId: null,
   shared: false,
   startedAt: new Date(),
@@ -65,7 +63,7 @@ test('a screenshot captured before a browser grant revoke is never returned', as
   } as never)
   await app.ready()
   try {
-    const response = app.inject({ method: 'GET', url: `/api/browser-sessions/${sessionId}/screenshot` })
+    const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
     await started.promise
     grantActive = false
     capture.release('data:image/png;base64,private-frame')
@@ -104,7 +102,7 @@ test('a screenshot captured before its bearer is revoked is never returned', asy
   } as never)
   await app.ready()
   try {
-    const response = app.inject({ method: 'GET', url: `/api/browser-sessions/${sessionId}/screenshot` })
+    const response = app.inject({ method: 'GET', url: `/api/v1/executors/browser-sessions/${sessionId}/screenshot` })
     await started.promise
     revoked = true
     capture.release('data:image/png;base64,private-frame')
@@ -129,7 +127,7 @@ test('the removed HTTP input endpoint is not an alternate control path', async (
     const result = await app.inject({
       method: 'POST',
       payload: { type: 'reload' },
-      url: `/api/browser-sessions/${sessionId}/human-input`,
+      url: `/api/v1/executors/browser-sessions/${sessionId}/human-input`,
     })
     assert.equal(result.statusCode, 404)
   } finally {
@@ -169,7 +167,13 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     authenticateRequest: async () => ({ actorContext }),
     browserCanvasOperations: {
       agentHasBrowserOpenGrant: async () => access,
-      claimSessionControl: async () => true,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
+      claimSessionControl: async (_database, input) => {
+        assert.equal(input.sourceActor, actorContext, 'canvas gestures retain the freshly admitted original')
+        assert.equal(input.teamId, actorContext.tenant.teamId)
+        return true
+      },
       connectCdp: async () => cdp,
       dispatchHumanBrowserInput: async () => { dispatched += 1 },
       loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
@@ -185,7 +189,7 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
   } as never)
   await app.listen({ host: '127.0.0.1', port: 0 })
   const { port } = app.server.address() as AddressInfo
-  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/browser-sessions/${sessionId}/canvas`)
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas`)
   try {
     await once(socket, 'open')
     const [frame] = await once(socket, 'message') as [{ data: string }]
@@ -199,6 +203,69 @@ test('a Home navigation queued behind a lock is dropped when access changes', as
     const [close] = await once(socket, 'close') as [{ code: number }]
     assert.equal(close.code, 1011)
     assert.equal(dispatched, 0)
+  } finally {
+    socket.close()
+    await app.close()
+  }
+})
+
+test('a watch-only canvas frames the browser but never claims or drives it', async () => {
+  const app = Fastify()
+  await app.register(websocket)
+  let claims = 0
+  let dispatched = 0
+  const cdp = {
+    activatePage: async () => undefined,
+    attachToPage: async () => 'page',
+    call: async (method: string) => {
+      if (method === 'Page.captureScreenshot') return { data: 'frame' }
+      if (method === 'Runtime.evaluate') return { result: { value: 'https://example.test' } }
+      return {}
+    },
+    close: () => undefined,
+    closed: Promise.resolve(),
+    pageSessionId: () => 'page',
+    targets: async () => [],
+  }
+  app.addHook('onRequest', (request, _reply, done) => {
+    ;(request as unknown as { actorContext: typeof actorContext }).actorContext = actorContext
+    done()
+  })
+  registerBrowserCloudCanvasRoutes(app, {
+    authSecret: 'test-secret',
+    authenticateRequest: async () => ({ actorContext }),
+    browserCanvasOperations: {
+      agentHasBrowserOpenGrant: async () => true,
+      attachOwnedPage: async () => 'page',
+      liveTabs: async () => [],
+      claimSessionControl: async () => { claims += 1; return true },
+      connectCdp: async () => cdp,
+      dispatchHumanBrowserInput: async () => { dispatched += 1 },
+      loadSessionCapability: async () => ({ connectUrl: 'wss://example.test/cdp' }),
+      // The viewer holds control: a full canvas would accept this gesture.
+      loadViewableSession: async () => activeSession,
+      touchResumedSession: async () => undefined,
+      withCloudBrowserSessionControlLock: async (_prisma, _input, drive) => drive({} as never),
+    },
+    prisma: {},
+  } as never)
+  await app.listen({ host: '127.0.0.1', port: 0 })
+  const { port } = app.server.address() as AddressInfo
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas?watch=1`)
+  try {
+    await once(socket, 'open')
+    const [frame] = await once(socket, 'message') as [{ data: string }]
+    assert.equal(JSON.parse(frame.data).type, 'frame')
+    socket.send(JSON.stringify({ type: 'input', input: { type: 'reload' } }))
+    let refusal: { code?: string; type?: string } = {}
+    while (refusal.type !== 'error') {
+      const [message] = await once(socket, 'message') as [{ data: string }]
+      refusal = JSON.parse(message.data) as typeof refusal
+    }
+    assert.equal(refusal.code, 'WATCH_ONLY')
+    assert.equal(dispatched, 0, 'a watch-only canvas never reaches CDP with a gesture')
+    assert.equal(claims, 0, 'a watch-only canvas never renews or takes control')
+    assert.equal(socket.readyState, WebSocket.OPEN, 'a refused gesture leaves the picture running')
   } finally {
     socket.close()
     await app.close()

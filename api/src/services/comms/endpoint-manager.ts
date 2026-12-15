@@ -1,26 +1,32 @@
 import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { visibleCommsTeamIds } from './access.js'
+import { PRIVATE_OUTBOX_PREFIX, sharedClientsEndpointWhere } from '@nessie/team-admin'
+import { visibleCommsEndpointWhere } from './access.js'
 
 /**
- * The endpoint when this request's person manages it: an organisation
- * administrator on one of their visible teams who holds the endpoint's
- * `manager` grant. Null otherwise, which every route answers as not found.
+ * Active team members may manage a website chat or restricted email channel when granted management.
  */
 export const findManagedCommsEndpoint = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   id: string,
 ) => {
-  if (!isAdminActor(actor)) return null
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
+  const visible = await visibleCommsEndpointWhere(prisma, actor)
   return prisma.commsEndpoint.findFirst({
     where: {
+      ...sharedClientsEndpointWhere,
+      externalAccountId: { not: { startsWith: PRIVATE_OUTBOX_PREFIX } },
       id,
-      organizationId: actor.tenant.organizationId,
-      teamId: { in: teamIds },
-      grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
+      AND: [visible],
+      OR: [
+        ...(isAdminActor(actor) ? [{ audience: 'team' as const }] : []),
+        {
+          grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
+          ...(isAdminActor(actor) ? {} : { OR: [{ audience: { in: ['team', 'personal'] } },
+            { provider: 'web' }, { provider: 'email', grantRequired: true }] }),
+        },
+      ],
     },
     include: { mailboxConnection: true, metaPageConnection: true },
   })

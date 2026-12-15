@@ -3,12 +3,15 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
+import { matchesVisibilityWhere } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -29,7 +32,9 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   // A soft-deleted agent is invisible to everybody, including its owner: the
   // row survives for audit history and nothing else.
   deletedAt: null,
+  siteAgentInstallation: { isNot: { conversationEnabled: false } },
   AND: [
+    { teamId },
     {
       OR: [
         {
@@ -37,6 +42,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
             some: {
               channel: {
                 organizationId,
+                ...channelInTeamWhere(teamId),
                 OR: [
                   { visibility: 'public' },
                   { members: { some: { userId: viewerId } } },
@@ -46,18 +52,21 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
           },
         },
         {
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
       ],
     },
     {
+      siteAgentInstallation: { isNot: { conversationEnabled: false } },
       OR: [
         { visibility: 'team' },
         {
           visibility: 'private',
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -100,7 +109,7 @@ const space = {
 // home and records the (empty) core migration, so a readable home reports an
 // active core with no estimated tokens.
 const readableHome = {
-  core: { estimatedTokens: 0, state: 'active' },
+  core: { state: 'active' },
   coreDocuments: [
     {
       filename: 'AGENTS.md',
@@ -129,6 +138,7 @@ const coreRow = (
 ) => ({
   page: {
     deletedAt: null,
+    status: 'published',
     documentRole: role,
     id: pageId,
     kind: 'file',
@@ -159,34 +169,60 @@ const coreRow = (
 })
 
 const makeApp = (input: {
-  accessible: boolean
+  accessible: boolean | 'runtime'
   actorId?: string
+  actorRole?: 'owner' | 'admin' | 'member'
   agentProjectId?: string | null
   expectedVisibleAgentWhere?: unknown
   hasSpace: boolean
+  installationOwned?: boolean
   readable?: boolean
   systemManaged?: boolean
   visibleAgent?: boolean
 }) => {
   let lookupCount = 0
   let createCount = 0
+  const journalWrites: string[] = []
   let homeExists = input.hasSpace
+  const requestActor = {
+    ...actorContext,
+    actor: { ...actorContext.actor, actorId: input.actorId ?? userId, roles: [input.actorRole ?? 'member'] },
+  }
+  const audienceRow = {
+    id: agentId, organizationId, teamId, systemManaged: input.systemManaged ?? false,
+    deletedAt: null, siteAgentInstallation: input.installationOwned
+      ? { id: 'installation-1', conversationEnabled: false } : null,
+    visibility: 'team', ownerUserId: userId, ownerMembership: { deactivatedAt: null }, parentAgentId: null,
+    bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
+      project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],
+  }
   const prisma = {
     $executeRaw: async () => 0,
+    $queryRaw: async (query: Prisma.Sql) => {
+      assert.ok(query.sql.includes('INSERT INTO knowledge_change_journal'))
+      assert.equal(query.values[0], organizationId)
+      assert.equal(query.values[1], spaceId)
+      assert.equal(query.values[3], 'space_updated')
+      journalWrites.push('space_updated')
+      return [{ organizationId, spaceId, seq: BigInt(journalWrites.length) }]
+    },
     $transaction: async <T>(action: (tx: unknown) => Promise<T>) => action(prisma),
     agent: {
-      findFirst: async () => ({
+      count: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? 1 : 0,
+      findFirst: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? ({
         id: agentId,
         name: 'Researcher',
         projectId: input.agentProjectId === undefined ? projectId : input.agentProjectId,
         speakingStyle: input.systemManaged ? 'Measured and helpful.' : null,
         systemManaged: input.systemManaged ?? false,
         systemPrompt: input.systemManaged ? 'Help people find the right knowledge.' : null,
-      }),
+      }) : null,
       // Route accessibility and the live audience of an agent-owned space are
       // deliberately separate: an owner can reach an unbound agent's detail
       // surface without that agent's documents becoming readable.
-      findMany: async ({ where }: { where: unknown }) => {
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        // The viewer's team: the agent is one of its agents.
+        if (!('AND' in where)) return [{ id: agentId }]
         if (input.expectedVisibleAgentWhere) {
           assert.deepEqual(where, input.expectedVisibleAgentWhere)
         }
@@ -203,8 +239,13 @@ const makeApp = (input: {
     agentCoreDocumentMigration: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
+    // Both published empty sources exist. Recovery must not restage them.
+    attachment: { findMany: async () => [
+      { id: 'attachment-identity' }, { id: 'attachment-working_rules' },
+    ] },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
+      findMany: async () => [],
       create: async () => {
         createCount += 1
         homeExists = true
@@ -224,8 +265,13 @@ const makeApp = (input: {
     knowledgeSpaceMember: { findMany: async () => [] },
     // The viewer resolves the person's live local membership first.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
-    project: { findFirst: async () => ({ id: projectId }) },
+    user: { findUnique: async () => ({ id: input.actorId ?? userId, uoaSub: null }) },
+    organizationMember: { findFirst: async () => ({ id: 'member-1', role: input.actorRole ?? 'member' }) },
+    project: {
+      findFirst: async () => ({ id: projectId }),
+      findMany: async () => [{ id: projectId }],
+    },
+
     projectMember: {
       findMany: async () => [{ projectId }],
     },
@@ -247,21 +293,24 @@ const makeApp = (input: {
     fileService: {
       openStream: async () => ({ stream: Readable.from(['']) }),
     },
-    isAgentAccessibleToActor: async () => input.accessible,
+    isAgentAccessibleToActor: async (actor: AuthorizedActionContext, requestedId: string) => input.accessible === 'runtime'
+      ? isAgentAccessibleToActor(prisma, actor, requestedId, {
+        kind: 'local', organizationId, userId: actor.actor.actorId,
+      }) : input.accessible,
     knowledgeProvider,
     prisma,
-    requireActorContext: () => ({
-      ...actorContext,
-      actor: { ...actorContext.actor, actorId: input.actorId ?? userId },
-    }),
+    requireActorContext: () => requestActor,
   } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
-  return { app, createCount: () => createCount, lookupCount: () => lookupCount }
+  return {
+    app, createCount: () => createCount, lookupCount: () => lookupCount,
+    journalWrites: () => [...journalWrites],
+  }
 }
 
 test('GET agent docs returns the readable agent home reference without recomputing write access', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -276,7 +325,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
     systemManaged: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, {
       projectedCoreDocuments: [
@@ -303,7 +352,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
 test('GET agent docs reports when an accessible agent home is not readable', async () => {
   const { app } = makeApp({ accessible: true, hasSpace: true, readable: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, { space: { canRead: false } })
   } finally {
@@ -319,7 +368,7 @@ test('GET agent docs admits the live agent audience without a direct space membe
     visibleAgent: true,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
@@ -344,8 +393,8 @@ test('GET agent docs applies the private-agent audience fence before returning a
   })
   try {
     const [ownerResponse, readerResponse] = await Promise.all([
-      owner.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
-      sharedChannelReader.app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` }),
+      owner.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
+      sharedChannelReader.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
     ])
     assert.deepEqual(ownerResponse.json().data, readableHome)
     assert.deepEqual(readerResponse.json().data, { space: { canRead: false } })
@@ -358,7 +407,7 @@ test('GET agent docs applies the private-agent audience fence before returning a
 test('GET agent docs hides an inaccessible agent as not found', async () => {
   const { app, lookupCount } = makeApp({ accessible: false, hasSpace: true })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 404)
     assert.equal(response.json().error.code, 'AGENT_NOT_FOUND')
     assert.equal(lookupCount(), 0)
@@ -367,29 +416,53 @@ test('GET agent docs hides an inaccessible agent as not found', async () => {
   }
 })
 
+test('GET agent docs admits ordinary agents but refuses guessed installation agent IDs for every role', async () => {
+  for (const role of ['owner', 'admin', 'member'] as const) {
+    const ordinary = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true })
+    const installed = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true, installationOwned: true })
+    try {
+      const ordinaryResponse = await ordinary.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
+      assert.equal(ordinaryResponse.statusCode, 200, `${role} keeps ordinary document access`)
+      assert.deepEqual(ordinaryResponse.json().data, readableHome)
+      const installedResponse = await installed.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
+      assert.equal(installedResponse.statusCode, 404, `${role} cannot read an installation agent by guessing its id`)
+      assert.equal(installedResponse.json().error.code, 'AGENT_NOT_FOUND')
+      assert.equal(installed.lookupCount(), 0)
+      assert.equal(installed.createCount(), 0)
+    } finally {
+      await ordinary.app.close()
+      await installed.app.close()
+    }
+  }
+})
+
 test('GET agent docs provisions required files for a legacy agent with no project field', async () => {
-  const { app, createCount } = makeApp({
+  const { app, createCount, journalWrites } = makeApp({
     accessible: true,
     agentProjectId: null,
     hasSpace: false,
   })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)
+    assert.deepEqual(journalWrites(), ['space_updated'])
   } finally {
     await app.close()
   }
 })
 
 test('GET agent docs provisions a missing agent home once when the tab is opened', async () => {
-  const { app, createCount } = makeApp({ accessible: true, hasSpace: false })
+  const { app, createCount, journalWrites } = makeApp({ accessible: true, hasSpace: false })
   try {
-    const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
+    const repeated = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
+    assert.equal(repeated.statusCode, 200)
     assert.equal(createCount(), 1)
+    assert.deepEqual(journalWrites(), ['space_updated'])
   } finally {
     await app.close()
   }

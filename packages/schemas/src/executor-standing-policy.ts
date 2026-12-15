@@ -5,7 +5,7 @@ import {
   CodingRootNameSchema,
   ExecutorCodingAgentNameSchema,
   ExecutorCodingMergeCommandSchema,
-} from './executor-coding-sessions.js'
+} from '@nessie/executor-protocol/executor-coding-sessions'
 import { TicketEndOnSchema, TicketFollowKindSchema } from './ticket-triggers.js'
 
 /**
@@ -23,13 +23,17 @@ const uuid = z.string().uuid()
 
 const distinct = (values: readonly string[]): boolean => new Set(values).size === values.length
 
-/** What one ticket's work, and one policy's day, may spend, as a person may set it. */
+/**
+ * The targets one ticket's work, and one policy's day, aim for, as a person
+ * may set them. Advisory only: cost is metered, and no target stops, queues
+ * or refuses work (docs/standards/tech-and-run-budgets.md → ticket work).
+ */
 export const STANDING_POLICY_LIMIT_DEFAULTS = { dailyUsd: 60, ticketHours: 4, ticketUsd: 20 } as const
 
-/** The platform ceiling each limit is held to, whatever a person asks for. */
+/** The largest target a person may write; a bound on the number, never on the work. */
 export const STANDING_POLICY_LIMIT_CEILINGS = { dailyUsd: 1_000, ticketHours: 48, ticketUsd: 200 } as const
 
-// Coerced: a model or a form may send "20" for 20, and a limit is only ever a number.
+// Coerced: a model or a form may send "20" for 20, and a target is only ever a number.
 export const StandingPolicyLimitsSchema = z
   .object({
     ticketHours: z.coerce
@@ -37,26 +41,26 @@ export const StandingPolicyLimitsSchema = z
       .positive()
       .max(STANDING_POLICY_LIMIT_CEILINGS.ticketHours)
       .default(STANDING_POLICY_LIMIT_DEFAULTS.ticketHours)
-      .describe('Hours one ticket\'s work may stay active, not counting time it waits for a machine or a person.'),
+      .describe('A target for the hours one ticket\'s work stays active. Advice only: the work never stops on it.'),
     ticketUsd: z.coerce
       .number()
       .positive()
       .max(STANDING_POLICY_LIMIT_CEILINGS.ticketUsd)
       .default(STANDING_POLICY_LIMIT_DEFAULTS.ticketUsd)
-      .describe(
-        'US dollars one ticket\'s coding may spend. Each machine\'s per-turn budget must not exceed it, '
-        + 'so a ticket overshoots it by at most one turn.',
-      ),
+      .describe('A target for the US dollars one ticket\'s coding spends. Advice only: the work never stops on it.'),
     dailyUsd: z.coerce
       .number()
       .positive()
       .max(STANDING_POLICY_LIMIT_CEILINGS.dailyUsd)
       .default(STANDING_POLICY_LIMIT_DEFAULTS.dailyUsd)
-      .describe('US dollars all of this trigger\'s ticket work may spend in one day.'),
+      .describe(
+        'A target for the US dollars all of this trigger\'s ticket work spends in one day. Advice only: work '
+        + 'never stops or waits on it.',
+      ),
   })
   .strict()
   .default({})
-  .describe('What the work may spend. Raising a limit later takes a new confirmation; lowering one does not.')
+  .describe('What the work aims to spend. Cost is metered; no target stops, queues or refuses work.')
 export type StandingPolicyLimits = z.infer<typeof StandingPolicyLimitsSchema>
 
 /**
@@ -75,7 +79,7 @@ export type StandingPolicyAgentPin = z.infer<typeof StandingPolicyAgentPinSchema
 
 /**
  * The trigger's security-relevant fields, as the author agreed to them, the
- * agent's definition, and every limit. `triggerDigest` is the digest of
+ * agent's definition, and the policy's advisory targets. `triggerDigest` is the digest of
  * exactly this object, so the binder can recompute it from the live trigger,
  * and a fresh card can show which of them changed. Lists are sorted, so an edit that only reorders
  * changes nothing.
@@ -97,8 +101,9 @@ export const StandingPolicyPinnedTermsSchema = z
     quietWakeMinutes: z.number().int().positive().nullable(),
     limits: z
       .object({
-        wakesPerTicket: z.number().int().min(1),
-        startsPerDay: z.number().int().min(1),
+        /** Pinned only by policies confirmed while the trigger limits existed; retired, never read. */
+        wakesPerTicket: z.number().int().min(1).optional(),
+        startsPerDay: z.number().int().min(1).optional(),
         ticketHours: z.number().positive(),
         ticketUsd: z.number().positive(),
         dailyUsd: z.number().positive(),
@@ -115,9 +120,12 @@ export const StandingPolicyHostMachineSchema = z
     label: z.string().min(1).max(200),
     /** Claude Code's reviewed `--permission-mode` on that machine. */
     permissionMode: z.string().min(1).max(64),
-    /** Claude Code's signed per-turn budget there: required, and at most `ticketUsd`. */
-    maxBudgetUsd: z.number().positive(),
-    maxLiveSessionsPerOwner: z.number().int().min(1),
+    /**
+     * The per-turn budget a policy confirmed while one was required pinned.
+     * Retired: no turn has a spending cap, so nothing pins or reads it now.
+     */
+    maxBudgetUsd: z.number().positive().optional(),
+    maxLiveSessionsPerOwner: z.number().int().min(1).nullable(),
     /** Which pull-request commands it may run unasked; fewer than four stops a ticket at an open pull request. */
     mergeCommands: z.array(ExecutorCodingMergeCommandSchema),
     /**
@@ -132,7 +140,7 @@ export type StandingPolicyHostMachine = z.infer<typeof StandingPolicyHostMachine
 
 /**
  * The reviewed unattended host profile: the coding agents a start may use
- * (only one whose turn has a budget, so today only Claude Code), whether the
+ * (Claude Code, whose permission mode the profile reviews), whether the
  * author let it run any command without asking, the coding roots a start may
  * name, and each machine's pinned facts.
  */
@@ -150,8 +158,7 @@ export type StandingPolicyHostProfile = z.infer<typeof StandingPolicyHostProfile
 export const STANDING_POLICY_ANY_COMMAND_OPTION = 'Let the coding agent run any command without asking.'
 
 /**
- * What `executor_standing_policy_prepare` and the trigger's Machine access
- * section send: the trigger, one or two machines, the host profile choices and
+ * The trigger's Machine access section sends the trigger, one or two machines, the host profile choices and
  * the policy's limits. The trigger's own `wakesPerTicket` and `startsPerDay`
  * stay on the trigger.
  */
@@ -192,8 +199,7 @@ export const StandingPolicyMachineRefusalSchema = z.enum([
   'no_reviewed_coding_sessions',
   'offline',
   'older_executor',
-  'no_turn_budget',
-  'turn_budget_above_ticket',
+  'no_claude',
   'bypass_not_allowed',
   'root_missing',
 ])

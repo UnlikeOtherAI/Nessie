@@ -9,7 +9,7 @@ import {
   loadCredential,
 } from './gmail-drafts.js'
 import { toRecord } from './gmail-draft-record.js'
-import { fingerprintOf } from './gmail-draft-fingerprint.js'
+import { bindAutomaticReplyHtml, fingerprintOf, isSendableDraft } from './gmail-draft-fingerprint.js'
 
 /** A stalled provider request is ambiguous, never eligible for another send. */
 export const STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
@@ -89,6 +89,7 @@ export const dispatchClaimedDraft = async (
   draftActionId: string,
   deps: GmailDraftDeps,
   validationClaimedAt?: Date,
+  authorizeAgentSend?: () => Promise<boolean>,
 ): Promise<SendDraftResult> => {
   const now = deps.now?.() ?? new Date()
   const claimed = await prisma.gmailDraftAction.updateMany({
@@ -107,6 +108,12 @@ export const dispatchClaimedDraft = async (
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const row = await prisma.gmailDraftAction.findUniqueOrThrow({ where: { id: draftActionId } })
+  if ((!validationClaimedAt && row.heldHumanSendFingerprint !== row.contentFingerprint)
+    || (authorizeAgentSend && !await authorizeAgentSend())) {
+    await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching', claimedAt: now },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+  }
   if (!row.providerDraftId) {
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
@@ -128,7 +135,7 @@ export const dispatchClaimedDraft = async (
     // its own status read.
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
-      data: { state: 'draft', claimedAt: null, sendAfter: null },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null },
     })
     throw error
   }
@@ -136,10 +143,11 @@ export const dispatchClaimedDraft = async (
   let captured: Awaited<ReturnType<typeof getGmailDraft>>
   try {
     captured = await getGmailDraft(fetchImpl, credential.credential.accessToken, row.providerDraftId)
-    if (!captured.editable) {
+    // An automatic reply binds its HTML beside a plain draft; every other HTML draft proves itself.
+    if (!captured.editable && (deps.automaticReplyHtml || !isSendableDraft(captured, row.contentFingerprint))) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this unsupported draft in Gmail')
     }
-    if (fingerprintOf(captured) !== row.contentFingerprint) {
+    if (bindAutomaticReplyHtml(fingerprintOf(captured), deps.automaticReplyHtml) !== row.contentFingerprint) {
       throw new GmailDraftError('DRAFT_CHANGED')
     }
   } catch (error) {
@@ -147,31 +155,52 @@ export const dispatchClaimedDraft = async (
     // safe, and forces the next attempt to validate the provider version.
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
-      data: { state: 'draft', claimedAt: null, sendAfter: null },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null },
     })
     if (error instanceof GmailDraftError) throw error
     throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message)
   }
+  if (authorizeAgentSend && !await authorizeAgentSend()) {
+    await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching', claimedAt: now },
+      data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+  }
   let sent
+  let providerStarted = false
   try {
     // Send the bytes we just verified, rather than asking Gmail to send its
     // mutable draft id. A later Gmail edit therefore cannot alter this send.
-    sent = await sendGmailMessage(fetchImpl, credential.credential.accessToken, {
+    const send = async () => {
+      providerStarted = true
+      return sendGmailMessage(fetchImpl, credential.credential.accessToken, {
       to: captured.to,
       cc: captured.cc,
       bcc: captured.bcc,
       subject: captured.subject,
       body: captured.body,
+      ...(deps.automaticReplyHtml ? { bodyHtml: deps.automaticReplyHtml }
+        : captured.html !== undefined ? { bodyHtml: captured.html } : {}),
+      ...(!deps.automaticReplyHtml && captured.inlineImages ? { inlineImages: captured.inlineImages } : {}),
+      attachments: captured.attachmentContents,
+      ...(deps.automaticReply ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(captured.inReplyTo ? { inReplyTo: captured.inReplyTo } : {}),
       ...(captured.references.length > 0 ? { references: captured.references } : {}),
-    }, captured.threadId ?? row.providerThreadId ?? undefined)
+      }, captured.threadId ?? row.providerThreadId ?? undefined)
+    }
+    sent = deps.authorizeDispatch ? await deps.authorizeDispatch(send) : await send()
   } catch (error) {
+    if (!providerStarted) {
+      await prisma.gmailDraftAction.updateMany({ where: { id: row.id, state: 'dispatching' },
+        data: { state: 'draft', sendAfter: null, claimedAt: null } })
+      throw error
+    }
     await prisma.gmailDraftAction.updateMany({
       where: { id: row.id, state: 'dispatching' },
       data: { state: 'delivery_unknown', sendAfter: null, claimedAt: null },
     })
     throw new GmailDraftError('DELIVERY_UNKNOWN', (error as Error).message)
   }
+  if (!sent) throw new GmailDraftError('DELIVERY_UNKNOWN')
   const settled = await prisma.gmailDraftAction.updateMany({
     where: { id: row.id, state: 'dispatching', claimedAt: now },
     data: {

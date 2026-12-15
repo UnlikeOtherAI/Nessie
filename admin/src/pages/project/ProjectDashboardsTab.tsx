@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 /**
  * `/projects/:projectId/dashboards` — a project's dashboards, listed.
  *
@@ -13,37 +14,33 @@
 
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
-import { Pill } from '../../components/primitives/Pill'
+import { DashboardPreviewTile } from '../../components/features/projects/DashboardPreviewTile'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCreateDashboard, useDashboards } from '../../facades/dashboards/hooks'
-import {
-  DASHBOARD_DESIGNER_SLUG,
-  useOpenGlobalAgentHome,
-} from '../../facades/global-agents/hooks'
 import { useCanModifyProject } from '../../facades/projects/administration'
-import { prewarmRowHandlers, usePrewarm } from '../../navigation/prewarm'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 
 type ProjectDashboardsTabProps = {
   projectId: string
 }
 
 export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) => {
-  const { t, i18n } = useTranslation('projects')
-  const prewarm = usePrewarm()
-  const navigate = useNavigate()
+  const { t } = useTranslation('projects')
+  const navigate = useOpenRoute()
   const dashboardsQuery = useDashboards(projectId)
   const dashboards = dashboardsQuery.data
   const createDashboard = useCreateDashboard()
-  const openGlobalAgentHome = useOpenGlobalAgentHome()
   const canCreate = useCanModifyProject(projectId)
   const [search, setSearch] = useState('')
+  const [createError, setCreateError] = useState<string | null>(null)
+  const onCreateError = (error: unknown) => setCreateError(formErrorMessage(error, t('dashboardList.createFailed')))
 
   const openDashboardDesigner = () => {
-    void openGlobalAgentHome
-      .mutateAsync(DASHBOARD_DESIGNER_SLUG)
-      .then((response) => navigate(`/channels/${response.channel.id}`))
-      .catch(() => undefined)
+    setCreateError(null)
+    createDashboard.mutate(
+      { projectId, title: t('dashboardList.untitled') },
+      { onSuccess: (created) => navigate(`${href(created.id)}/designer`), onError: onCreateError },
+    )
   }
 
   const filtered = useMemo(() => {
@@ -74,7 +71,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
             onClick={() =>
               createDashboard.mutate(
                 { projectId, title: t('dashboardList.untitled') },
-                { onSuccess: (created) => navigate(href(created.id)) },
+                { onSuccess: (created) => navigate(href(created.id)), onError: onCreateError },
               )}
             type="button"
           >
@@ -83,13 +80,14 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
         ) : null}
         <button
           className="admin-button admin-button-primary"
-          disabled={openGlobalAgentHome.isPending}
+          disabled={createDashboard.isPending || !canCreate}
           onClick={openDashboardDesigner}
           type="button"
         >
           {t('dashboardList.askDesigner')}
         </button>
       </div>
+      {createError ? <p className="text-sm text-[var(--danger-text)]" role="alert">{createError}</p> : null}
 
       {/* A failed read and an empty project are different facts and render
           differently: "this project has none" is a call to action, "we could
@@ -97,6 +95,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
       <QueryState
         errorLabel={t('dashboardList.loadError')}
         loadingLabel={t('dashboardList.loading')}
+        loadingVariant="board"
         query={dashboardsQuery}
       >
         {() =>
@@ -112,39 +111,22 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
               </p>
               <button
                 className="admin-button admin-button-secondary mt-4"
-                disabled={openGlobalAgentHome.isPending}
+                disabled={createDashboard.isPending || !canCreate}
                 onClick={openDashboardDesigner}
                 type="button"
               >
-                {openGlobalAgentHome.isPending
+                {createDashboard.isPending
                   ? t('dashboardList.openingDesigner')
                   : t('dashboardList.startChat')}
               </button>
             </div>
           ) : (
-            <ul className="flex flex-col gap-1.5">
+            <div className="project-nav-grid">
               {filtered.map((dashboard) => (
-                <li key={dashboard.id}>
-                  <Link
-                    className="flex items-center gap-3 rounded-lg border border-[color:var(--sep)]
-                      bg-[color:var(--panel)] px-3 py-2.5 transition-colors
-                      hover:bg-[color:var(--overlay-weak)]"
-                    to={href(dashboard.id)}
-                    {...prewarmRowHandlers(prewarm, href(dashboard.id))}
-                  >
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--tx)]">
-                      {dashboard.title}
-                    </span>
-                    {dashboard.createdByType === 'agent' ? (
-                      <Pill size="sm" tone="accent">{t('dashboardList.builtByAgent')}</Pill>
-                    ) : null}
-                    <span className="text-[11px] text-[color:var(--tx3)]">
-                      {new Date(dashboard.updatedAt).toLocaleDateString(i18n.language)}
-                    </span>
-                  </Link>
-                </li>
+                <DashboardPreviewTile dashboardId={dashboard.id} key={dashboard.id}
+                  title={dashboard.title} to={href(dashboard.id)} />
               ))}
-            </ul>
+            </div>
           )
         }
       </QueryState>

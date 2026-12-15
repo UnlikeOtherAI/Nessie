@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Webhook access follows trigger ownership",
+  "changes": [
+    "When you make a team webhook private, copy its new API key to the service that sends deliveries. For a signed webhook, enter a new signing secret and update the sender to match.",
+    "Webhook requests and failed deliveries accepted before a change of ownership cannot start a new run with the new owner's access."
+  ]
+}

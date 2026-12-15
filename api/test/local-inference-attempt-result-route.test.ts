@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { LocalInferenceAttemptResultReceipt, LocalInferenceResult } from '@nessie/schemas'
-import Fastify from 'fastify'
 
-import { registerLocalInferenceAttemptRoutes } from '../src/routes/local-inference-attempt-routes.js'
+import { connectHost, socketApp } from './local-inference-socket-harness.js'
 
 const attemptId = '00000000-0000-4000-8000-0000000000a1'
 const hostId = '00000000-0000-4000-8000-0000000000a2'
@@ -59,8 +57,7 @@ const result = (content: string, digest = modelDigest): LocalInferenceResult => 
   usage: { inputTokens: 1, outputTokens: 1 },
 })
 
-const makeApp = (deadlineAt: Date) => {
-  let sequence = 0n
+const makeApp = async (t: TestContext, deadlineAt: Date) => {
   const attempt: Attempt = {
     deadlineAt,
     dispatchFence: 1,
@@ -68,10 +65,20 @@ const makeApp = (deadlineAt: Date) => {
     resultDigest: null,
     state: 'accepted',
   }
+  const notified: string[] = []
   const tx = {
-    $executeRaw: async () => 0,
+    $executeRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      if (strings.join('?').includes('pg_notify')) notified.push(String(values[1]))
+      return 0
+    },
+    $queryRaw: async () => [],
+    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
+    localInferenceChallenge: { updateMany: async () => ({ count: 1 }) },
+    localInferenceHost: { findFirst: async () => ({ id: hostId }) },
     localInferenceAttempt: {
-      findFirst: async () => ({ ...attempt }),
+      findFirst: async ({ where }: { where: { dispatchFence?: number } }) =>
+        where.dispatchFence === undefined || where.dispatchFence === attempt.dispatchFence
+          ? { ...attempt, id: attemptId, runId: '00000000-0000-4000-8000-0000000000a5', leaseExpiresAt: deadlineAt } : null,
       updateMany: async ({ data, where }: {
         data: Partial<Attempt> & { encryptedResult?: Uint8Array; failureReason?: string; terminalAt?: Date }
         where: { state?: { in: string[] } }
@@ -81,98 +88,57 @@ const makeApp = (deadlineAt: Date) => {
         return { count: 1 }
       },
     },
-    localInferenceHostSequence: {
-      findUnique: async () => sequence === 0n ? null : { lastSequence: sequence },
-      upsert: async ({ create, update }: { create: { lastSequence: bigint }; update: { lastSequence: bigint } }) => {
-        sequence = sequence === 0n ? create.lastSequence : update.lastSequence
-      },
-    },
+  }
+  const host = {
+    connectionEpoch: 1, custodianUserId: '00000000-0000-4000-8000-0000000000a4', executorId: null, id: hostId,
+    organizationId, publicKey: machinePublicKey, transport: 'desktop',
   }
   const prisma = {
     $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     executor: { findFirst: async () => null },
-    localInferenceHost: {
-      findFirst: async () => ({
-        connectionEpoch: 1,
-        custodianUserId: '00000000-0000-4000-8000-0000000000a4',
-        executorId: null,
-        id: hostId,
-        organizationId,
-        publicKey: machinePublicKey,
-        transport: 'desktop',
-      }),
-    },
+    localInferenceHost: { findFirst: async () => host, findUnique: async () => ({ inferenceResourceId: null }) },
+    localInferenceAttempt: { findMany: async () => [] },
   } as unknown as PrismaClient
-  const app = Fastify({ logger: false })
-  registerLocalInferenceAttemptRoutes(app, {
-    encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-secret' } },
-    prisma,
-  } as never)
-  let requestSequence = 0
+  const { app } = await socketApp(t, { prisma })
+  const socket = await connectHost(app, { challenge: 'c'.repeat(43), hostId, organizationId, privateKey: machinePrivateKey })
   const submit = async (receiptResult: LocalInferenceResult) => {
-    requestSequence += 1
-    const receipt: LocalInferenceAttemptResultReceipt = {
-      attemptId,
-      dispatchFence: 1,
-      result: receiptResult,
-    }
-    const envelope = signLocalInferenceEnvelope({
-      body: receipt,
-      header: {
-        connectionEpoch: '1',
-        hostId,
-        organizationId,
-        protocolVersion: 1,
-        purpose: 'result',
-        sentAt: new Date().toISOString(),
-        sequence: requestSequence,
-      },
-      machinePrivateKey,
-    })
-    return app.inject({
-      method: 'POST',
-      payload: { envelope, receipt },
-      url: '/api/local-inference/daemon/attempts/result',
-    })
+    const receipt: LocalInferenceAttemptResultReceipt = { attemptId, dispatchFence: 1, result: receiptResult }
+    return socket.request('result', receipt)
   }
-  return { attempt, submit }
+  return { attempt, notified, submit }
 }
 
-test('a late result is rejected and cannot resurrect the attempt', async () => {
-  const state = makeApp(new Date(Date.now() - 1_000))
+test('a late result is rejected and cannot resurrect the attempt', async (t) => {
+  const state = await makeApp(t, new Date(Date.now() - 1_000))
   const response = await state.submit(result('too late'))
-
-  assert.equal(response.statusCode, 409)
-  assert.equal(response.json().error.code, 'LOCAL_ATTEMPT_FENCED')
+  assert.equal(response.type, 'error')
+  assert.equal(response.code, 'LOCAL_ATTEMPT_FENCED')
   assert.equal(state.attempt.state, 'expired')
 })
 
-test('a result for a different model digest is rejected', async () => {
-  const state = makeApp(new Date(Date.now() + 60_000))
+test('a result for a different model digest is rejected', async (t) => {
+  const state = await makeApp(t, new Date(Date.now() + 60_000))
   const response = await state.submit(result('wrong model', 'b'.repeat(64)))
-
-  assert.equal(response.statusCode, 409)
-  assert.equal(response.json().error.code, 'LOCAL_ATTEMPT_FENCED')
+  assert.equal(response.code, 'LOCAL_ATTEMPT_FENCED')
   assert.equal(state.attempt.state, 'failed')
 })
 
-test('an exact terminal receipt replay is acknowledged', async () => {
-  const state = makeApp(new Date(Date.now() + 60_000))
+test('a receipt is sealed and announced in its transaction; an exact replay is acknowledged', async (t) => {
+  const state = await makeApp(t, new Date(Date.now() + 60_000))
   const first = await state.submit(result('stable answer'))
   const replay = await state.submit(result('stable answer'))
-
-  assert.equal(first.statusCode, 200)
-  assert.equal(replay.statusCode, 200)
+  assert.equal(first.type, 'response')
+  assert.equal(replay.type, 'response')
   assert.equal(state.attempt.state, 'completed')
+  assert.equal(state.notified.length, 1)
+  assert.deepEqual(JSON.parse(state.notified[0]!), { attemptId, hostId, resourceId: null, event: 'result' })
 })
 
-test('a conflicting terminal receipt replay is rejected', async () => {
-  const state = makeApp(new Date(Date.now() + 60_000))
+test('a conflicting terminal receipt replay is rejected', async (t) => {
+  const state = await makeApp(t, new Date(Date.now() + 60_000))
   const first = await state.submit(result('first answer'))
   const conflict = await state.submit(result('changed answer'))
-
-  assert.equal(first.statusCode, 200)
-  assert.equal(conflict.statusCode, 409)
-  assert.equal(conflict.json().error.code, 'LOCAL_ATTEMPT_FENCED')
+  assert.equal(first.type, 'response')
+  assert.equal(conflict.code, 'LOCAL_ATTEMPT_FENCED')
   assert.equal(state.attempt.state, 'completed')
 })

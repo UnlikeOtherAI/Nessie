@@ -128,7 +128,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'POST',
       payload: { parentRunId: randomUUID() },
-      url: `/api/workflow-installations/${installation.id}/run`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}/run`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -159,7 +159,7 @@ runDatabaseTest(
     const response = await app.inject({
       method: 'POST',
       payload: { triggerId: randomUUID() },
-      url: `/api/workflow-installations/${installation.id}/run`,
+      url: `/api/v1/workflows/workflow-installations/${installation.id}/run`,
     })
 
     assert.equal(response.statusCode, 404)

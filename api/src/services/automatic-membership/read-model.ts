@@ -5,6 +5,9 @@
  */
 
 import type { PrismaClient } from '@prisma/client'
+import { readUoaOrganizationTeam } from '@nessie/team-admin'
+import { withUoaRosterSubjectAssertion, UoaRosterIdentityError, type UoaRosterDeps } from '../uoa-org-roster.js'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   domainVerificationRecordName,
   domainVerificationRecordValue,
@@ -29,6 +32,17 @@ export type ReadModelScope =
 const iso = (value: Date | null | undefined): string | undefined =>
   value ? value.toISOString() : undefined
 
+const liveTeamName = async (
+  team: { externalOrgId: string | null; externalTeamId: string | null },
+  identity: UoaSessionIdentity | undefined, deps: UoaRosterDeps,
+): Promise<string> => {
+  if (!team.externalOrgId || !team.externalTeamId) throw new UoaRosterIdentityError('Team binding is required.')
+  const proof = await withUoaRosterSubjectAssertion({ externalOrgId: team.externalOrgId,
+    externalTeamId: team.externalTeamId }, identity, deps)
+  return (await readUoaOrganizationTeam({ externalOrgId: team.externalOrgId,
+    externalTeamId: team.externalTeamId }, proof)).name
+}
+
 /**
  * Teams this organisation may point a domain at. `systemManaged` teams — the
  * Personal Assistant and external-agent surfaces — are not places a person is
@@ -37,17 +51,19 @@ const iso = (value: Date | null | undefined): string | undefined =>
 export const listTeamOptions = async (
   prisma: Pick<PrismaClient, 'team'>,
   organizationId: string,
+  identity?: UoaSessionIdentity,
+  deps: UoaRosterDeps = {},
 ): Promise<AutomaticMembershipTeamOption[]> => {
   const teams = await prisma.team.findMany({
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true },
+    orderBy: { id: 'asc' },
+    select: { id: true, externalOrgId: true, externalTeamId: true },
     where: {
       externalTeamId: { not: null },
       project: { organizationId },
       systemManaged: false,
     },
   })
-  return teams.map((team) => ({ id: team.id, name: team.name }))
+  return Promise.all(teams.map(async (team) => ({ id: team.id, name: await liveTeamName(team, identity, deps) })))
 }
 
 /**
@@ -62,12 +78,14 @@ export const buildAutomaticMembershipResponse = async (
   prisma: ReadModelPrisma,
   input: {
     organizationId: string
+    uoaIdentity?: UoaSessionIdentity
     scope: ReadModelScope
     permissions: AutomaticMembershipPermissions
     provisioningEnabled: boolean
     includeChallenge: boolean
     manageableTeamIds: ReadonlySet<string> | 'all'
   },
+  deps: UoaRosterDeps = {},
 ): Promise<AutomaticMembershipResponse> => {
   const domains = await prisma.automaticMembershipDomain.findMany({
     orderBy: { createdAt: 'asc' },
@@ -108,7 +126,7 @@ export const buildAutomaticMembershipResponse = async (
           healthReason: true,
           healthState: true,
           id: true,
-          team: { select: { id: true, name: true } },
+          team: { select: { id: true, externalOrgId: true, externalTeamId: true } },
           _count: { select: { grants: { where: { outcome: 'granted' } } } },
         },
       },
@@ -135,6 +153,10 @@ export const buildAutomaticMembershipResponse = async (
   })
   const runByDomain = new Map(latestRuns.map((run) => [run.domainId, run]))
 
+  const names = new Map<string, string>()
+  for (const domain of domains) for (const rule of domain.rules) {
+    if (!names.has(rule.team.id)) names.set(rule.team.id, await liveTeamName(rule.team, input.uoaIdentity, deps))
+  }
   const records: AutomaticMembershipDomainRecord[] = domains.map((domain) => {
     const run = runByDomain.get(domain.id)
     const rules: AutomaticMembershipRuleRecord[] = domain.rules.map((rule) => ({
@@ -147,7 +169,7 @@ export const buildAutomaticMembershipResponse = async (
       manageable:
         input.manageableTeamIds === 'all' || input.manageableTeamIds.has(rule.team.id),
       teamId: rule.team.id,
-      teamName: rule.team.name,
+      teamName: names.get(rule.team.id)!,
     }))
 
     return {
@@ -193,7 +215,7 @@ export const buildAutomaticMembershipResponse = async (
     provisioningEnabled: input.provisioningEnabled,
     teamOptions:
       input.scope.kind === 'organization'
-        ? await listTeamOptions(prisma, input.organizationId)
+        ? await listTeamOptions(prisma, input.organizationId, input.uoaIdentity, deps)
         : [],
   }
 }

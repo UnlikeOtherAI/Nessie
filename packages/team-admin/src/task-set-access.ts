@@ -1,6 +1,6 @@
 import type { TaskSetReadObserver } from './task-set-disclosure.js'
 import type { Prisma, PrismaClient, TaskSet } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { selectedTeamIdOf, taskSetInTeamWhere, writeAuditEntryInTransaction } from '@nessie/db'
 import { TaskSetDisclosureSchema, TaskSetSourceSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { assertTaskSetActor, assertTaskSetDisclosure, TaskSetError } from './task-set-authority.js'
 import { authorizeTaskSetSource } from './task-set-documents.js'
@@ -27,7 +27,8 @@ export const getTaskSetForActor = async (
 ): Promise<TaskSet> => {
   const { userId } = await assertTaskSetActor(prisma, actor)
   const set = await prisma.taskSet.findFirst({
-    where: { id, organizationId: actor.tenant.organizationId, ownerUserId: userId },
+    where: { id, organizationId: actor.tenant.organizationId, ownerUserId: userId,
+      ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)) },
   })
   if (!set) throw new TaskSetError('TASK_SET_NOT_FOUND', 'Task set not found.', 404)
   await assertTaskSetContentAccess(prisma, actor, set)
@@ -37,10 +38,15 @@ export const getTaskSetForActor = async (
 
 export const auditTaskSetMutation = (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, id: string, action: string,
+  triggerDeliveryId?: string,
+  admission?: Prisma.InputJsonObject,
 ) => writeAuditEntryInTransaction(tx, {
   action: `task_set.${action}`, actorId: actor.actor.actorId, actorType: actor.actor.actorType,
-  metadata: actor.actionContext.agentCredentialId
-    ? { agentCredentialId: actor.actionContext.agentCredentialId } : {},
+  metadata: {
+    ...(actor.actionContext.agentCredentialId ? { agentCredentialId: actor.actionContext.agentCredentialId } : {}),
+    ...(triggerDeliveryId ? { triggerDeliveryId } : {}),
+    ...admission,
+  },
   organizationId: actor.tenant.organizationId, outcome: 'success',
   requestId: actor.actionContext.requestId, resourceId: id, resourceType: 'task_set',
 })

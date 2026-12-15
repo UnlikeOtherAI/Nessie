@@ -18,7 +18,7 @@ file is the rule**.
   from the repeating-apology failure the unattended-run path deliberately avoids
   (`worker/src/run/execute/failure.ts`): an unattended run posts nothing to chat
   for good reason, so the signal has to be a durable alert instead. Recovery is
-  **explicit** — `POST /api/triggers/:id/reauthorize` re-captures a live
+  **explicit** — `POST /api/v1/workflows/triggers/:id/reauthorize` re-captures a live
   identity, sharing `captureScheduledLaunchOrigin` with the create route. Never
   auto-heal at login: signing in proves the same person is present, not that
   they intend a dormant automation to resume, and an epoch may have rotated
@@ -28,11 +28,11 @@ file is the rule**.
   long-dead cron schedule grinds through every missed occurrence. And a fire
   gate must ask exactly what dispatch asks: checking a strict subset let
   triggers pass, create runs, and die at the first inference invisibly. Details:
-  `CLAUDE.md` → "A schedule that stops says so".
+  `AGENTS.md` → "A schedule that stops says so".
 
 ## Detail
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "A schedule that stops says so".
+Moved verbatim out of the former `AGENTS.md` → "A schedule that stops says so".
 
 
 The transition owns the alert — failure classification into a remedy-naming
@@ -49,24 +49,24 @@ restated there:
 - The transition is claimed by a single conditional UPDATE whose WHERE clause
   carries the decision — `dispatchEventTriggers` fans out with no claim on the
   trigger, so a read-then-write would have raced. `trigger.health-alert`
-  writes a durable `UserAlert` for the organisation's active **owners** — the
-  set who can both reach the owner-gated Triggers page and repair the schedule
-  — and pushes under its own `pushTriggerHealth` preference with a generic
-  body (the cause stays behind the deep link, so a lock-screen notification
-  cannot carry a provider error). The alert is revalidated on read
-  (`visibleUserAlertWhere`), so it stops surfacing once the trigger is healthy.
+  writes a durable `UserAlert` for entitled recipients and pushes under
+  `pushTriggerHealth`. Follow [trigger visibility](trigger-visibility.md) for
+  private triggers, including on shared agents. Notification delivery and
+  bell reads must respect the trigger's current visibility. The provider
+  error stays on the trigger page. The bell also revalidates the trigger's
+  current health (`visibleUserAlertWhere`).
   Every trigger doorway uses `triggerUrl` and its `#trigger-<id>` consumed
   anchor, so a bell click selects the failed trigger and exposes its recovery
   controls rather than opening an unselected list.
-- `POST /api/triggers/:id/reauthorize` refuses and names a changed team;
-  an owner taking over somebody else's schedule is a separate explicit act. It
-  is the only recovery path: editing preserves the server-owned identity by
-  design, resuming without repair re-arms into the same failure, and deletion
-  is refused once any delivery exists.
+- `POST /api/v1/workflows/triggers/:id/reauthorize` requires the original team for
+  team-wide authorisation. An organisation owner or admin can explicitly take
+  over the authorisation there. A team-wide schedule's runs continue using
+  the agent's access. Private triggers remain their owner's to reauthorise.
+  Use reauthorisation for a saved authority that no longer verifies.
 - **Nothing about a trigger's provenance leaves the server.** The record
   presenter strips `launchOrigin` / `createdByUserId` / `createdViaTool`, the
-  webhook intake key is opt-in per audience (`TRIGGER_ADMIN_AUDIENCE`) so a
-  call site that does not consider audience omits it, and caller-supplied
+  webhook intake secret is never on the record (`POST /api/v1/workflows/triggers/:id/webhook-secret`
+  returns a new one once), and caller-supplied
   dedupe keys are namespaced by the route's own server-decided source — the
   scheduler's keys are predictable, and a caller could otherwise pre-create a
   delivery and silently cancel a future occurrence.
@@ -85,9 +85,25 @@ restated there:
   `clients_attention` `UserAlert` per recipient
   (`worker/src/control/comms-attention-alerts.ts`): a channel entering
   `provider_needs_reauthorization` goes to its managers, keyed
-  `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover or a
+  `clients-attention:endpoint:<id>:<healthRevision>` (a WhatsApp number Meta
+  stopped accepting enters it from a refused send or media fetch; a Personal
+  number's only manager is its owner); an agent's handover or a
   customer's automatic replies pausing goes to the channel's monitor, else its
-  managers, keyed `clients-attention:conversation:<id>:<revision>`. The row is
+  managers, keyed `clients-attention:conversation:<id>:<revision>` — except
+  that a website chat's own stop (its manager paused automatic replies)
+  queues one job per widget and day
+  (`clients-attention:website-chat:<endpoint>:paused:<date>`), for the first
+  conversation it stops, so the people told hear it once; a website chat whose
+  automatic replies reach its managers' number for a UTC day tells its managers
+  once (`clients-attention:website-chat:<endpoint>:busy:<date>`) while replies
+  go on; and a
+  customer service that pauses itself because the person who saved it no
+  longer manages the channel (`healthReason: grantor_lost_channel`,
+  [customer services](clients-services.md)) goes to the channel's managers,
+  keyed `clients-attention:service:<serviceId>:<pausedAt ms>` — the
+  conditional pause update claims the transition, a manager saving the service
+  again clears it, and the row shows while one of the channel's services is
+  still paused for its health. The row is
   shown while the recipient holds a grant on the channel, the channel is
   connected and the cause still stands, so a reconnect or a resume clears it
   without a delete. Its push is generic ("A Clients channel needs
@@ -99,7 +115,7 @@ restated there:
   schema), as well as push-off, focus mode and quiet hours.
 
 - **Admin › Overview is the standing doorway beside the bell** (`/admin/overview`,
-  `GET /api/admin/overview`). An alert fires once per transition; the Overview
+  `GET /api/v1/billing-platform/admin/overview`). An alert fires once per transition; the Overview
   counts what is *still* broken whenever an administrator looks: schedules in
   `error` or `needs_reauthorization` (the owner's, as the trigger list — one
   opens its own page), tickets held because the computers a trigger's standing
@@ -136,3 +152,54 @@ restated there:
   and the next tick retries. A team in `needs_reauthorization` is skipped
   until a person presses Sync as me — recovery is explicit, never a side
   effect of someone signing in.
+
+## A person's mail and calendar
+
+A person's own Google or Microsoft account, or a mailbox they connected by
+address and password, tells its owner when it stops working: once per change
+of its state, with the remedy, and never a teammate. It is a capability of any
+team; a family sees the same row.
+
+- **The states name their remedy** (`ConnectionHealthReason`,
+  `@nessie/schemas` `connection-health.ts`): `sign_in_again` (the provider
+  refused the saved sign-in, or the mailbox refused its password: reconnect
+  it) and `calendar_not_allowed` (the account still signs in but the provider
+  refuses to let Nessie read its calendar: allow the calendar again).
+  `classifyCalendarFailure` (`@nessie/team-admin` `connection-health.ts`) reads
+  the provider's typed error and never its words: a reauthorization error is
+  `sign_in_again`; Google's `scopeMissing` or Microsoft's
+  `authorizationBlocked` is `calendar_not_allowed`; a timeout, a rate limit or
+  an outage changes nothing.
+- **The reason is kept** on the connection: `comms_connections.health_reason`
+  and `health_revision`; a mailbox keeps its status (`needs_reauthorization`)
+  and its reason in words, and gains `health_revision`. The connection list
+  (`GET /api/v1/comms/connections`) carries `healthReason`, so Settings ›
+  Connected accounts › Email shows "Allow calendar" beside an account whose
+  calendar was refused, as it does for one connected without it.
+- **One conditional UPDATE is the claim.** `recordCommsConnectionHealth`
+  changes the reason only when it differs (`health_reason IS DISTINCT FROM`),
+  bumps the revision in the same statement and returns it;
+  `markMailboxNeedsReauthorizationWithHealth` moves a mailbox from `active`
+  only. The claimant writes one `connection_health` row for the connection's
+  owner, keyed `connection-health:<comms|mailbox>:<id>:<revision>`, through the
+  `user_alerts (user_id, event_key)` uniqueness. A shared team mailbox has no
+  owner and tells nobody here; Admin › Overview counts it.
+- **Every path that already moved a connection reaches it.**
+  `markCommsConnectionNeedsReauthorization` (a refused refresh, mail sync,
+  connected mail, call links) records `sign_in_again`; `markMailboxNeedsReauthorization`
+  goes through the mailbox writer; the team's week (`readTeamCalendarWeek`)
+  and every calendar tool (`onCalendar`, `worker/src/run/pa-tools/calendar-credential.ts`)
+  pass a failed provider call to `noteCalendarFailure`.
+- **Recovery is explicit.** Connecting the account again, or allowing its
+  calendar, goes through `persistConnectedAccount`, which clears the reason
+  (a new revision, no alert). A mailbox works again when its owner tests or
+  reconnects it. Nothing heals at sign-in.
+- **The bell row** names the account and the remedy, for its owner alone (a
+  bell row, no push), and opens Settings › Connected accounts › Email
+  (`/settings/accounts?tab=mail`). It is revalidated on every read
+  (`user-alert-connection-health.ts`): it surfaces while its owner still owns
+  the connection, the connection is not disconnected and its failure still
+  stands, so a reconnect stops it with nothing to delete; removing the
+  connection cascades it away. A Google or Microsoft account belongs to the
+  team it was connected in; a mailbox connected by password is the person's in
+  the organisation.

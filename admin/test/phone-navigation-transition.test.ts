@@ -29,8 +29,11 @@ test('the full-screen phone thread owns the shared Back doorway', () => {
     '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',
   )
 
-  assert.match(threadPanel, /<ScreenHeader role="panel" flowOwnsBack onBack=\{closeThread\}/)
-  assert.match(threadPanel, /backLabel=\{commonT\('threadPanel\.backToChannel'\)\}/)
+  const header = threadPanel.match(/<ScreenHeader\b[\s\S]*?\/>/)?.[0] ?? ''
+  assert.match(header, /role="panel"/)
+  assert.match(header, /\bflowOwnsBack\b/)
+  assert.match(header, /onBack=\{closeThread\}/)
+  assert.match(header, /backLabel=\{commonT\('threadPanel\.backToChannel'\)\}/)
   assert.doesNotMatch(threadPanel, /<PhoneBackButton/)
 
 })
@@ -254,6 +257,8 @@ test('routes phone Knowledge selections and Projects rows to stack details', () 
   const finderNavigation = readSource(
     '../src/components/features/knowledge/finder/useFinderRootNavigation.ts',
   )
+  const provider = readSource('../src/components/features/knowledge/KnowledgeProvider.tsx')
+  const documentRoute = readSource('../src/components/features/knowledge/useKnowledgeDocumentRoute.ts')
   const projectsSidebar = readSource(
     '../src/layouts/admin-shell/ProjectsSidebarNav.tsx',
   )
@@ -267,10 +272,11 @@ test('routes phone Knowledge selections and Projects rows to stack details', () 
   // dies with the popped layer.
   assert.match(finderNavigation, /withFinderQuery\('\/knowledge-base\/latest', search\)/)
   assert.match(finderNavigation, /withFinderQuery\('\/knowledge-base\/shared-with-me', search\)/)
-  assert.match(
-    finderNavigation,
-    /withFinderQuery\(\s*`\/knowledge-base\/spaces\/\$\{encodeURIComponent\(row\.space\.spaceId\)\}`/,
-  )
+  // Space selection has one route owner, shared with menus and sibling spaces.
+  assert.match(finderNavigation, /knowledge\.selectSpace\(row\.space\.spaceId\)/)
+  assert.match(provider, /selectSpace: documentRoute\.selectSpace/)
+  assert.match(documentRoute, /write\(\[\], spaceId\)/)
+  assert.match(documentRoute, /knowledgeDocumentPath\(ownerPath, space, path\)/)
   assert.match(
     finderNavigation,
     /withFinderQuery\(\s*`\/knowledge-base\/views\/\$\{encodeURIComponent\(row\.view\)\}`/,

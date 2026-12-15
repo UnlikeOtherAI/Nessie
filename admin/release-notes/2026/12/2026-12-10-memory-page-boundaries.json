@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Keep memory text intact across page boundaries",
+  "changes": ["Memory reads keep emoji intact and search flags shortened previews. The local Memories list stops on its last full page."]
+}

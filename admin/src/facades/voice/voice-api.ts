@@ -1,4 +1,6 @@
+import { readTeamContentContext, scopedContentStorageKey } from '../../lib/team-content-context'
 import type {
+  ConnectVoiceWebrtcResponse,
   ReportVoiceUsageResponse,
   SubmitVoiceTranscriptResponse,
   VoiceAssistantRepliesResponse,
@@ -6,6 +8,7 @@ import type {
   VoiceDeviceToken,
   VoiceInstallationPlatform,
   VoiceInstallationRecord,
+  VoiceProvider,
   VoiceSendToAssistantResponse,
   VoiceSessionCredential,
   VoiceSessionRotation,
@@ -29,7 +32,10 @@ const NATIVE_INSTALLATION_STORAGE_KEY = 'nessie.voice.native-installation-id'
 
 export type VoiceApi = ReturnType<typeof createVoiceApi>
 
-export const createVoiceApi = (apiClient: ApiClient) => ({
+export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentContext()) => {
+  const installationKey = scopedContentStorageKey(INSTALLATION_STORAGE_KEY, context)
+  const nativeInstallationKey = scopedContentStorageKey(NATIVE_INSTALLATION_STORAGE_KEY, context)
+  return ({
   /**
    * Returns this browser's installation id, registering one on first use.
    *
@@ -38,13 +44,13 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
    * is cached locally, and a stale one is re-registered rather than trusted.
    */
   ensureInstallation: async (): Promise<string> => {
-    const cached = readCachedInstallationId(INSTALLATION_STORAGE_KEY)
+    const cached = readCachedInstallationId(installationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform: 'web', label: describeBrowser() },
     )
-    writeCachedInstallationId(INSTALLATION_STORAGE_KEY, installation.id)
+    writeCachedInstallationId(installationKey, installation.id)
     return installation.id
   },
 
@@ -60,13 +66,13 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     platform: VoiceInstallationPlatform,
     label: string,
   ): Promise<string> => {
-    const cached = readCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY)
+    const cached = readCachedInstallationId(nativeInstallationKey)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
-      '/api/voice/installations',
+      '/api/v1/messaging/voice/installations',
       { platform, label },
     )
-    writeCachedInstallationId(NATIVE_INSTALLATION_STORAGE_KEY, installation.id)
+    writeCachedInstallationId(nativeInstallationKey, installation.id)
     return installation.id
   },
 
@@ -78,27 +84,43 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
    * is the native side's own refresh exchange rather than another trip here.
    */
   mintDeviceToken: (installationId: string): Promise<VoiceDeviceToken> =>
-    apiClient.post<VoiceDeviceToken>('/api/voice/device-token', { installationId }),
+    apiClient.post<VoiceDeviceToken>('/api/v1/messaging/voice/device-token', { installationId }),
 
   forgetInstallation: (): void => {
     try {
-      window.localStorage.removeItem(INSTALLATION_STORAGE_KEY)
+      if (installationKey) window.localStorage.removeItem(installationKey)
     } catch {
       // Nothing to forget if the store is unavailable.
     }
   },
 
-  startSession: (installationId: string): Promise<VoiceSessionCredential> =>
-    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId }),
+  startSession: (
+    installationId: string,
+    target?: { agentId?: string; threadId?: string; provider?: VoiceProvider; supportsFish?: boolean; sdp?: string },
+  ): Promise<VoiceSessionCredential> =>
+    apiClient.post<VoiceSessionCredential>('/api/v1/messaging/voice/sessions', { installationId, ...target }),
 
-  rotateSession: (voiceSessionId: string): Promise<VoiceSessionRotation> =>
-    apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`),
+  connectWebrtc: (
+    voiceSessionId: string,
+    input: { sdp: string },
+  ): Promise<ConnectVoiceWebrtcResponse> =>
+    apiClient.post<ConnectVoiceWebrtcResponse>(
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/webrtc`,
+      input,
+    ),
+
+  rotateSession: (
+    voiceSessionId: string,
+    input?: { sdp?: string },
+  ): Promise<VoiceSessionRotation> =>
+    apiClient.post<VoiceSessionRotation>(`/api/v1/messaging/voice/sessions/${voiceSessionId}/rotate`, input ?? {}),
 
   reportUsage: async (report: UsageReport): Promise<ReportVoiceUsageResponse> =>
     apiClient.post<ReportVoiceUsageResponse>(
-      `/api/voice/sessions/${report.voiceSessionId}/usage`,
+      `/api/v1/messaging/voice/sessions/${report.voiceSessionId}/usage`,
       {
         sequence: report.sequence,
+        ...(report.ledgerSessionId ? { ledgerSessionId: report.ledgerSessionId } : {}),
         model: report.model,
         usage: report.usage,
         ...(report.complete ? { complete: true } : {}),
@@ -111,7 +133,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     call: { providerCallId: string; name: string; args: Record<string, unknown> },
   ): Promise<VoiceToolCallResponse> =>
     apiClient.post<VoiceToolCallResponse>(
-      `/api/voice/sessions/${voiceSessionId}/tool-call`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/tool-call`,
       call,
     ),
 
@@ -119,14 +141,15 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     voiceSessionId: string,
     lines: VoiceTranscriptLine[],
     durationMs: number,
+    endedFor?: 'credits_exhausted',
   ): Promise<SubmitVoiceTranscriptResponse> =>
     apiClient.post<SubmitVoiceTranscriptResponse>(
-      `/api/voice/sessions/${voiceSessionId}/transcript`,
-      { lines, durationMs },
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/transcript`,
+      { lines, durationMs, ...(endedFor ? { endedFor } : {}) },
     ),
 
   endSession: (voiceSessionId: string): Promise<void> =>
-    apiClient.post(`/api/voice/sessions/${voiceSessionId}/end`),
+    apiClient.post(`/api/v1/messaging/voice/sessions/${voiceSessionId}/end`),
 
   /**
    * Hands a request to the assistant as an ordinary typed message.
@@ -144,7 +167,7 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     providerCallId: string,
   ): Promise<VoiceSendToAssistantResponse> =>
     apiClient.post<VoiceSendToAssistantResponse>(
-      `/api/voice/sessions/${voiceSessionId}/pa-send`,
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/pa-send`,
       { text },
       // Gemini retries a call it did not see answered; its own id is what
       // keeps one spoken request from becoming two runs.
@@ -164,24 +187,25 @@ export const createVoiceApi = (apiClient: ApiClient) => ({
     afterMessageId: string,
   ): Promise<VoiceAssistantReply[]> => {
     const page = await apiClient.get<VoiceAssistantRepliesResponse>(
-      `/api/voice/sessions/${voiceSessionId}/replies`
+      `/api/v1/messaging/voice/sessions/${voiceSessionId}/replies`
       + `?after=${encodeURIComponent(afterMessageId)}`,
     )
     return page.replies
   },
-})
+  })
+}
 
-const readCachedInstallationId = (key: string): string | null => {
+const readCachedInstallationId = (key: string | null): string | null => {
   try {
-    return window.localStorage.getItem(key)
+    return key ? window.localStorage.getItem(key) : null
   } catch {
     return null
   }
 }
 
-const writeCachedInstallationId = (key: string, id: string): void => {
+const writeCachedInstallationId = (key: string | null, id: string): void => {
   try {
-    window.localStorage.setItem(key, id)
+    if (key) window.localStorage.setItem(key, id)
   } catch {
     // A private-mode browser re-registers next call; that is a wasted row,
     // not a failure, and the per-user cap still bounds it.

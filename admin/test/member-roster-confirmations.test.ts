@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import type { PropsWithChildren } from 'react'
 import { initializeLocalization, default as i18n } from '../src/i18n/i18n.js'
 
 import {
@@ -18,7 +19,7 @@ await initializeLocalization()
  * to learn it had gone out was to open the Pending tab. Every roster action
  * that closes its dialog — send, resend, cancel, adding an existing member —
  * now confirms through the shell's one toast surface, whose region is a polite
- * live region, and names who and where. A partial organisation send keeps its
+ * live region, and names who and where. A refused organisation send keeps its
  * dialog open with the refusal inline and confirms nothing.
  *
  * Mounted rather than read from source: the toast is pushed from the same
@@ -51,7 +52,7 @@ const { createRoot } = await import('react-dom/client')
 const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
 const { MemoryRouter } = await import('react-router-dom')
 const { ApiClientProvider } = await import('@nessie/client-core')
-const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
+const { AuthSessionProvider, useAuthSession } = await import('../src/providers/AuthSessionProvider.js')
 const { ToastProvider } = await import('../src/providers/ToastProvider.js')
 const { MemberInvitationDialog } = await import(
   '../src/components/features/settings/MemberInvitationDialog.js'
@@ -102,6 +103,11 @@ type Post = (path: string, body: unknown) => unknown
 
 const TARGETS = [{ id: 'team-design', name: 'Design' }, { id: 'team-research', name: 'Research' }]
 
+const SessionReady = ({ children }: PropsWithChildren) => {
+  const { sessionState } = useAuthSession()
+  return sessionState === 'loading' ? null : children
+}
+
 const mount = async (element: ReturnType<typeof h>, post: Post) => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
@@ -113,7 +119,7 @@ const mount = async (element: ReturnType<typeof h>, post: Post) => {
   const calls: Call[] = []
   const getPage = async (path: string) => {
     calls.push({ method: 'GET', path })
-    const items = path.startsWith('/api/team/members/candidates')
+    const items = path.startsWith('/api/v1/identity/team/members/candidates')
       ? [{ displayName: 'Ada Lovelace', email: 'ada@example.test', uoaSub: 'subject-ada' }]
       : TARGETS
     return {
@@ -141,7 +147,7 @@ const mount = async (element: ReturnType<typeof h>, post: Post) => {
       h(AuthSessionProvider, null,
         h(ApiClientProvider, { client: client as unknown as Parameters<typeof ApiClientProvider>[0]['client'] },
           h(MemoryRouter, { initialEntries: ['/admin/people'] },
-            h(ToastProvider, null, element))))))
+            h(SessionReady, null, h(ToastProvider, null, element)))))))
   })
   await settle()
 
@@ -210,38 +216,73 @@ test('team lists read the way a person writes them', () => {
   assert.equal(memberAddedToast('Ada Lovelace', 'Design', translate).body, 'Ada Lovelace is now in Design.')
 })
 
-test('an organisation invitation that goes out closes the dialog and names the address and every team', async () => {
-  let closed = 0
+test('an invitation reports missing and invalid email below the field without sending', async () => {
   const harness = await mount(
-    h(MemberInvitationDialog, { onClose: () => { closed += 1 }, open: true, scope: 'organization' }),
-    () => ({ failedTeamIds: [], invitedTeamIds: ['team-design', 'team-research'], ok: true }),
+    h(MemberInvitationDialog, { onClose: () => undefined, open: true, scope: 'team' }),
+    () => ({ ok: true }),
   )
   try {
-    await harness.click(harness.button('Select all'))
+    await harness.click(harness.body.querySelector('#member-invite-tab-workspace') as HTMLElement)
+    const email = harness.body.querySelector('#invite-email') as HTMLInputElement
+    const form = email.closest('form')
+    assert.ok(form)
+    assert.equal(form.noValidate, true)
+
+    await harness.click(harness.button('Send invitation'))
+    assert.equal(harness.body.querySelector('[role="alert"]')?.textContent, 'Enter an email address.')
+    assert.equal(email.getAttribute('aria-invalid'), 'true')
+    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
+
+    await harness.type(email, 'not-an-email')
+    await harness.click(harness.button('Send invitation'))
+    assert.equal(harness.body.querySelector('[role="alert"]')?.textContent, 'Enter a valid email address.')
+    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
+
+    await harness.type(email, 'ada@example.test')
+    await harness.click(harness.button('Send invitation'))
+    assert.equal(harness.calls.filter((call) => call.method === 'POST').length, 1)
+    assert.equal(email.getAttribute('aria-invalid'), null)
+  } finally {
+    await harness.unmount()
+  }
+})
+
+test('an organisation invitation uses the current team without a team picker', async () => {
+  let closed = 0
+  const harness = await mount(
+    h(MemberInvitationDialog, { onClose: () => { closed += 1 }, open: true,
+      scope: 'organization', team: { id: 'team-design', name: 'Design' } }),
+    () => ({ failedTeamIds: [], invitedTeamIds: ['team-design'], ok: true }),
+  )
+  try {
+    assert.equal(harness.body.querySelectorAll('input[type="checkbox"]').length, 0)
+    assert.match(harness.body.textContent ?? '', /Invite someone to Design by email/)
     await harness.type(harness.body.querySelector('#invite-email') as HTMLInputElement, 'ada@example.test')
     await harness.click(harness.button('Send invitation'))
 
     assert.equal(closed, 1)
-    assert.deepEqual(harness.toasts(), ['Invitation sentada@example.test is invited to Design and Research.x'])
+    assert.ok(harness.calls.some((call) => call.path === '/api/v1/identity/organization/member-invitations'
+      && JSON.stringify(call.body) === JSON.stringify({ email: 'ada@example.test', teamIds: ['team-design'] })))
+    assert.deepEqual(harness.toasts(), ['Invitation sentada@example.test is invited to Design.x'])
     assert.equal(harness.body.querySelector('.card-viewport')?.getAttribute('aria-live'), 'polite')
   } finally {
     await harness.unmount()
   }
 })
 
-test('a partial organisation send stays open, names both sides and confirms nothing', async () => {
+test('a refused organisation send stays open and confirms nothing', async () => {
   let closed = 0
   const harness = await mount(
-    h(MemberInvitationDialog, { onClose: () => { closed += 1 }, open: true, scope: 'organization' }),
-    () => ({ failedTeamIds: ['team-research'], invitedTeamIds: ['team-design'], ok: true }),
+    h(MemberInvitationDialog, { onClose: () => { closed += 1 }, open: true,
+      scope: 'organization', team: { id: 'team-design', name: 'Design' } }),
+    () => ({ failedTeamIds: ['team-design'], invitedTeamIds: [], ok: true }),
   )
   try {
-    await harness.click(harness.button('Select all'))
     await harness.type(harness.body.querySelector('#invite-email') as HTMLInputElement, 'ada@example.test')
     await harness.click(harness.button('Send invitation'))
 
     assert.equal(closed, 0)
-    assert.match(harness.body.textContent ?? '', /Invited to Design, but not to Research\. Send again to retry\./)
+    assert.match(harness.body.textContent ?? '', /The invitation could not be sent to this team\. Try again\./)
     assert.deepEqual(harness.toasts(), [])
   } finally {
     await harness.unmount()
@@ -264,7 +305,7 @@ test('adding someone already in the organisation confirms who joined', async () 
     assert.ok(candidate, 'the matching organisation member is offered')
     await harness.click(candidate as HTMLButtonElement)
 
-    assert.ok(harness.calls.some((call) => call.method === 'POST' && call.path === '/api/team/members'))
+    assert.ok(harness.calls.some((call) => call.method === 'POST' && call.path === '/api/v1/identity/team/members'))
     assert.equal(closed, 1)
     assert.deepEqual(harness.toasts(), ['Member addedAda Lovelace is now in your team.x'])
   } finally {
@@ -288,13 +329,13 @@ test('resending and cancelling a pending invitation each confirm with the addres
   try {
     await harness.click(harness.button('Resend'))
     assert.deepEqual(harness.calls.filter((call) => call.method === 'POST').map((call) => call.path),
-      ['/api/organization/member-invitations/invite-1/resend'])
+      ['/api/v1/identity/organization/member-invitations/invite-1/resend'])
     assert.deepEqual(harness.toasts(), ['Invitation sent againWe’ve emailed pending@example.test again.x'])
 
     await harness.click(harness.button('Cancel invitation'))
     assert.match(harness.body.textContent ?? '', /Pending won’t be able to use it to join Design\./)
     await harness.click(harness.button('Cancel invitation'))
-    assert.ok(harness.calls.some((call) => call.path === '/api/organization/member-invitations/invite-1/revoke'))
+    assert.ok(harness.calls.some((call) => call.path === '/api/v1/identity/organization/member-invitations/invite-1/revoke'))
     assert.equal(harness.toasts()[0], 'Invitation cancelledYou can invite pending@example.test again at any time.x')
   } finally {
     await harness.unmount()

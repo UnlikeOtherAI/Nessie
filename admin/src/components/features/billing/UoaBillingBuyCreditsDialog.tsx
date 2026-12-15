@@ -1,31 +1,60 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import type { BillingOrganisationFundingV1 } from '@unlikeotherai/billing-statement-protocol'
+import { billingActionErrorMessage, isBillingContextError } from '../../../facades/billing/action-errors'
+import { creditOfferRate, creditOfferTerms } from '../../../facades/billing/credit-offers'
 
 import { useUoaBillingCreditTopUp } from '../../../facades/billing/hooks'
+import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
 
 /**
  * The prototype's "Buy credits" modal, mapped onto the real funding offers
- * and the real `useUoaBillingCreditTopUp()` redirect — moved out of
+ * and the real `useUoaBillingCreditTopUp(checkoutWindow)` redirect — moved out of
  * `UoaBillingCreditsPanel`'s always-open section into a modal the balance
  * row's "Buy credits" button opens, matching the prototype's interaction.
  */
-export const UoaBillingBuyCreditsDialog = ({
-  credits,
-  onClose,
-  open,
-}: {
-  credits: BillingCreditsManagerV1
+type BuyCreditsProps = {
+  checkoutWindow?: RefObject<Window | null>
+  credits: BillingOrganisationFundingV1
   onClose: () => void
   open: boolean
-}) => {
-  const { t } = useTranslation('billing')
-  const topUp = useUoaBillingCreditTopUp()
+}
+
+export const UoaBillingBuyCreditsDialog = (props: BuyCreditsProps) => props.open
+  ? <BuyCreditsSession {...props} /> : null
+
+/** A background refresh cannot change the terms or binding of an open choice. */
+const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: BuyCreditsProps) => {
+  const [credits] = useState(() => structuredClone(current))
+  const { t, i18n } = useTranslation('billing')
+  const locale = i18n.resolvedLanguage
+  const topUp = useUoaBillingCreditTopUp(checkoutWindow)
+  const stale = isBillingContextError(topUp.error)
   const offers = credits.funding_policy.offers
-  const [selectedId, setSelectedId] = useState(offers[0]?.id)
-  const selected = offers.find((offer) => offer.id === selectedId) ?? offers[0]
+  const [selectedId, setSelectedId] = useState(
+    offers.find((offer) => offer.available && offer.action.enabled)?.id
+      ?? offers.find((offer) => offer.available)?.id ?? '',
+  )
+  const selected = offers.find(
+    (offer) => offer.id === selectedId && offer.available,
+  ) ?? offers.find((offer) => offer.available && offer.action.enabled)
+    ?? offers.find((offer) => offer.available)
+  // A UK or Europe organisation buys in its region's currency at today's rate, stated once, in credits.
+  const rate = creditOfferRate(offers, credits.conversion.credits_per_usd, (key, values) => t(key, values), locale)
+  const choices = offers.map((offer) => ({
+    value: offer.id,
+    label: creditOfferTerms(offer, (key, values) => t(key, values), locale),
+    description: [
+      offer.description,
+      !offer.available
+        ? t('buy.unavailableReason', {
+            reason: offer.unavailable_reason ?? t('buy.unavailable'),
+          })
+        : null,
+    ].filter(Boolean).join(' '),
+    disabled: !offer.available,
+  }))
 
   return (
     <Dialog
@@ -35,70 +64,50 @@ export const UoaBillingBuyCreditsDialog = ({
       open={open}
       title={credits.funding_policy.title}
     >
-      <div className="grid gap-2">
-        {offers.map((offer) => (
-          <button
-            className={[
-              'flex items-center justify-between rounded-xl border p-3 text-left transition-colors',
-              offer.id === selectedId
-                ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
-                : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
-              !offer.available ? 'cursor-not-allowed opacity-50' : '',
-            ].join(' ')}
-            disabled={!offer.available}
-            key={offer.id}
-            onClick={() => setSelectedId(offer.id)}
-            title={offer.unavailable_reason ?? offer.description}
-            type="button"
-          >
-            <span className="flex items-center gap-3">
-              <span
-                className={[
-                  'inline-block h-[18px] w-[18px] rounded-full border-[1.5px]',
-                  offer.id === selectedId
-                    ? 'border-[6px] border-[color:var(--accent)]'
-                    : 'border-[color:var(--tx3)]',
-                ].join(' ')}
-              />
-              <span className="text-sm font-medium text-[color:var(--tx)]">
-                {offer.name}
-              </span>
-            </span>
-            <span className="text-sm text-[color:var(--tx2)]">
-              {offer.payment_amount.display}
-            </span>
-          </button>
-        ))}
-      </div>
+      <ChoiceGroup
+        label={t('buy.offers')}
+        labelHidden
+        onChange={setSelectedId}
+        options={choices}
+        value={selected?.id ?? ''}
+        variant="card"
+      />
+
+      {rate && <p className="mt-3 text-sm text-[color:var(--tx2)]" data-testid="billing-offer-rate">{rate}</p>}
+
+      {selected && !selected.action.enabled && selected.action.disabled_reason && (
+        <p className="mt-3 text-sm text-[color:var(--tx2)]">
+          {t('buy.unavailableReason', { reason: selected.action.disabled_reason })}
+        </p>
+      )}
 
       <div className="mt-5 flex gap-2">
         <button
           className="admin-button admin-button-primary flex-1"
-          disabled={!selected || !selected.action.enabled || topUp.isPending}
+          disabled={!selected || !selected.action.enabled || topUp.isPending || stale}
           onClick={() => {
             if (!selected) return
-            topUp.mutate(selected.id, {
-              onSuccess: (result) => {
-                window.location.assign(result.redirect_url)
-              },
-            })
+            if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
+            topUp.mutate({ offerId: selected.id, billing_context: selected.action.request.body.billing_context },
+              { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
           }}
-          title={selected?.action.disabled_reason ?? selected?.action.description}
           type="button"
         >
           {topUp.isPending
             ? t('buy.redirecting')
             : selected
-              ? t('buy.buyAmount', { amount: selected.credits_received.display })
-              : credits.funding_policy.title}
+              ? selected.action.label
+              : t('buy.noAvailableOffers')}
         </button>
       </div>
 
       {topUp.error instanceof Error && (
-        <div className="mt-3 text-xs text-[color:var(--danger-text)]">
-          {formErrorMessage(topUp.error, t('statement.actionError'))}
+        <div className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">
+          {billingActionErrorMessage(topUp.error)}
         </div>
       )}
+      {stale && <button className="admin-button admin-button-secondary mt-3 w-full" type="button"
+        onClick={onClose}>{t('credits.reviewUpdatedOptions')}</button>}
     </Dialog>
   )
 }

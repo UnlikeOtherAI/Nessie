@@ -13,13 +13,16 @@ import {
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import { createUoaRefreshCallbacks } from '../services/uoa-refresh-coordinator.js'
 import { UoaLocalSessionBindingError } from '../services/uoa-session-context.js'
+import { identityMatchesTarget } from '../services/uoa-team-switch-intent.js'
 import { UoaSessionRefreshError } from '../services/uoa-session.js'
 import {
   parseSessionClientType,
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
+import { teamSwitchHandoff } from './auth-browser-handoff.js'
 import type { RouteDeps } from './types.js'
 
 const sendSwitchFailure = (
@@ -49,13 +52,14 @@ export const registerAuthUoaTeamRoute = (
     requireActorContext,
   } = deps
 
-  app.post('/api/auth/uoa/team', async (request, reply) => {
+  app.post('/api/auth/uoa/team', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
+    if (!parsed) return reply
+    const { browserHandoff, ...body } = parsed
     const bearer = getAuthorizationToken(request)
-    const verification = bearer ? verifySessionToken(bearer, authSecret) : null
+    const verification = bearer ? (await verifySessionToken(bearer, authSecret)) : null
     const source = verification?.ok ? verification.claims : null
     if (
       !source
@@ -94,10 +98,16 @@ export const registerAuthUoaTeamRoute = (
         rateLimitFor(config, 'refreshAccount'),
         request,
         reply,
-        { accountIdentity: tokenHint.userId },
+        { accountOnly: true, accountIdentity: tokenHint.userId },
       ))
     ) return reply
 
+    // A session standing in an organisation-wide team still holds the
+    // credential UOA issued for the person's own team. Going back to that team
+    // asks UOA for nothing: it is an ordinary rotation that forgets the
+    // organisation-wide team (completion below), not a switch UOA would
+    // refuse as "already scoped to that team".
+    const returningToOwnTeam = identityMatchesTarget(source.uoaIdentity, body)
     let consumed: Awaited<ReturnType<typeof consumeRefreshToken>>
     try {
       consumed = await consumeRefreshToken(prisma, {
@@ -107,14 +117,16 @@ export const registerAuthUoaTeamRoute = (
         ttlSeconds: config.auth.refreshTokenTtlSeconds,
         userAgent: request.headers['user-agent'] ?? null,
         clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
-        uoaTeamSwitch: {
+        ...(returningToOwnTeam ? {} : { uoaTeamSwitch: {
           sourceIdentity: source.uoaIdentity,
           sourceProviderId: source.providerId,
           sourceSessionId: source.sid,
           sourceUserId: source.sub,
           target: body,
-        },
+        } }),
         ...createUoaRefreshCallbacks(prisma, {
+          encryption: deps.encryptionKeyRing,
+          assuranceResolver: deps.uoaAssuranceResolver,
           onSystemAgentsBootstrapError: (error) =>
             request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
         }),
@@ -160,9 +172,14 @@ export const registerAuthUoaTeamRoute = (
       )
       return reply
     }
+    // The team the switch landed on, as the rotated UOA credential names it.
+    const switched = consumed.uoaIdentity
     return completeConsumedAuthSession(deps, reply, {
       consumed,
+      forgetOrganizationWideTeam: true,
       presentedRawToken: rawToken,
+      ...(browserHandoff && switched ? { tenantHandoff: teamSwitchHandoff(request, deps,
+        { externalOrgId: switched.organizationId, externalTeamId: switched.teamId }) } : {}),
     })
   })
 }

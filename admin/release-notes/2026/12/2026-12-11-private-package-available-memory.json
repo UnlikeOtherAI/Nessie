@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Private-package preparation measures available memory on macOS",
+  "changes": ["Internal only, with no visible effect. Preparing the pinned private packages still requires 10 GiB of RAM, but now counts the memory macOS can reclaim instead of only unused pages, so the check can pass on a Mac that has been running for a while."]
+}

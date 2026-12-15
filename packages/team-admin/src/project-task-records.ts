@@ -1,13 +1,21 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  ClientTaskReferenceSchema, type ClientTaskReference,
   parseAgentId,
   parseOrganizationId,
   parseProjectId,
   parseTaskId,
   parseUserId,
   TaskTypeIconSchema,
-  type TaskTypeSummary,
+  BoardSourceStateMappingsSchema, parseLinearBoardConfig, taskEvalProgress,
+  type TaskEvalProgress, type TaskTypeSummary,
 } from '@nessie/schemas'
+
+const managedStateIds = (value: unknown): string[] => {
+  const parsed = BoardSourceStateMappingsSchema.safeParse(value)
+  return parsed.success ? parsed.data.filter(row => !row.retired && row.category !== null)
+    .map(row => row.externalStateId) : []
+}
 
 export type ProjectTaskRecord = {
   id: string
@@ -29,15 +37,19 @@ export type ProjectTaskRecord = {
     remoteAssigneeDisplay: string | null
     lastInboundAt: string | null
     writeMode: 'read_only' | 'read_write'
+    validStateIds?: string[]
   } | null
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  parentPosition?: number | null
   /** What the ticket is on its home board; null is "No type". */
   type: TaskTypeSummary | null
   runId: string | null
   status: 'inbox' | 'assigned' | 'in_progress' | 'review' | 'done' | 'failed' | 'cancelled' | 'awaiting_approval'
   priority: 'low' | 'medium' | 'high' | 'urgent'
+  clientReference?: ClientTaskReference | null
+  remindAt?: string | null
   dueDate: string | null
   archivedAt: string | null
   title: string | null
@@ -46,6 +58,7 @@ export type ProjectTaskRecord = {
   assigneeUserId: string | null
   assigneeAgentId: string | null
   assigneeName: string | null
+  assigneeDelegated?: boolean
   ownerUserId: string | null
   ownerName: string | null
   createdByUserId: string | null
@@ -55,6 +68,8 @@ export type ProjectTaskRecord = {
   commentCount: number
   /** Files linked to the ticket (`Attachment.taskId`), comment files included. */
   attachmentCount: number
+  /** How many of the ticket's evals are ticked; null when it has none. */
+  evalProgress: TaskEvalProgress | null
   /** Whether the viewer this record was mapped for may change the ticket. */
   viewerCanEdit: boolean
   createdAt: string
@@ -86,7 +101,7 @@ export const projectTaskInclude = {
       remoteAssigneeExternalId: true,
       remoteAssigneeDisplay: true,
       lastInboundAt: true,
-      source: { select: { provider: true, writeMode: true } },
+      source: { select: { provider: true, writeMode: true, stateMapping: true, linearBoardConfig: true } },
     },
   },
   labels: {
@@ -97,6 +112,9 @@ export const projectTaskInclude = {
   // say what it is.
   type: { select: taskTypeSummarySelect },
   _count: { select: { comments: { where: { deletedAt: null } } } },
+  // Only whether each is ticked: every row that draws a ticket shows the share
+  // under its priority bars, and a ticket holds at most a hundred.
+  evals: { select: { checkedAt: true } },
 } satisfies Prisma.TaskInclude
 
 type TaskWithPeople = Prisma.TaskGetPayload<{ include: typeof projectTaskInclude }>
@@ -188,17 +206,24 @@ export const mapProjectTaskWithContext = (
         remoteAssigneeDisplay: task.externalLink.remoteAssigneeDisplay,
         lastInboundAt: task.externalLink.lastInboundAt?.toISOString() ?? null,
         writeMode: task.externalLink.source.writeMode,
+        ...(parseLinearBoardConfig(task.externalLink.source.linearBoardConfig) ? {
+          validStateIds: task.archivedAt ? [] : managedStateIds(task.externalLink.source.stateMapping),
+        } : {}),
       }
     : null,
   iterationId: task.iterationId ?? null,
   storyPoints: task.storyPoints ?? null,
   agentId: task.agentId ? parseAgentId(task.agentId) : null,
   parentTaskId: task.parentTaskId ? parseTaskId(task.parentTaskId) : null,
+  parentPosition: task.parentTaskId ? task.parentPosition ?? null : null,
   type: mapTaskTypeSummary(task.type),
   runId: task.runId ?? null,
   status: task.status,
   priority: task.priority,
   dueDate: task.dueDate?.toISOString() ?? null,
+  clientReference: ClientTaskReferenceSchema.safeParse(task.clientReference).success
+    ? ClientTaskReferenceSchema.parse(task.clientReference) : null,
+  remindAt: task.remindAt?.toISOString() ?? null,
   archivedAt: task.archivedAt?.toISOString() ?? null,
   title: task.title,
   purpose: task.purpose,
@@ -217,6 +242,8 @@ export const mapProjectTaskWithContext = (
   })),
   commentCount: task._count.comments,
   attachmentCount: context.attachmentCount ?? 0,
+  // A fake that never selected the relation reads as a ticket with no evals.
+  evalProgress: taskEvalProgress(task.evals ?? []),
   viewerCanEdit: context.viewerCanEdit ?? true,
   createdAt: task.createdAt.toISOString(),
   updatedAt: task.updatedAt.toISOString(),

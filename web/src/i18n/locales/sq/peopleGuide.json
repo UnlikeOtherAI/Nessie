@@ -1,0 +1,325 @@
+{
+  "intro": "Hyni në ekipin tuaj, pranoni një ftesë ose kaloni te një ekip tjetër ku keni qasje. Hapni Personat për të parë kush është në ekipin aktual dhe, nëse e menaxhoni, jepni ose hiqni qasjen.",
+  "figures": {
+    "calendar": {
+      "alt": "Faqja Kalendari me një rresht për çdo person: blloqe të zëna, kohë me vija diagonale jashtë orarit të punës dhe kur personi është larg, tre rreshta që thonë pse nuk shfaqet asnjë kalendar, dhe një bllok jeshil i lirë në rreshtin e parë.",
+      "caption": "I lirë për të gjithë tregon kur të gjithë ata, kalendarët e të cilëve mund të kontrollohen, janë në punë dhe të lirë."
+    },
+    "nessieCalendars": {
+      "alt": "Faqja Kalendari me një kalendar ekipi si rresht mbi personat, që mban një ngjarje, dhe e njëjta ngjarje në rreshtin e personit që emëron.",
+      "caption": "Një kalendar ekipi është një rresht mbi personat. Ngjarjet e tij zënë kohë nga personat që emërojnë."
+    }
+  },
+  "sections": {
+    "signIn": {
+      "title": "Hyni në ekipin tuaj",
+      "steps": [
+        "Hapni adresën e ekipit që ju dha organizata juaj. Nëse jeni ftuar me email, nisni me lidhjen në atë email.",
+        "Shtypni <strong>Hyr</strong> kur ofrohet dhe ndiqni hapat e hyrjes. Nëse organizata juaj ofron një mundësi të veçantë hyrjeje, përdoreni atë.",
+        "Nëse ju kërkohet të zgjidhni një ekip, zgjidhni atë që dëshironi të hapni. Nëse pajisja juaj ofron <strong>Vazhdo në shfletues</strong>, përfundoni hyrjen atje."
+      ],
+      "after": [
+        "Nëse nuk mund ta hapni ekipin, kontrolloni që përdorët llogarinë që pret organizata juaj. Nëse ende nuk mund të hyni, kërkojini administratorit të ekipit të kontrollojë qasjen tuaj."
+      ]
+    },
+    "switchTeams": {
+      "title": "Ndërroni ekipet ose llogaritë",
+      "steps": [
+        "Hapni emrin ose fotografinë e ekipit aktual për të hapur <strong>Ekipet</strong>.",
+        "Zgjidhni ekipin që dëshironi. Zgjedhësi mund të përfshijë ekipe nga llogari të tjera ku jeni identifikuar tashmë në këtë pajisje.",
+        "Për të hyrë me një llogari tjetër, hapni menynë e llogarisë dhe zgjidhni <strong>Shto një llogari tjetër</strong>."
+      ],
+      "after": [
+        "Nëse Nessie kërkon verifikim të mëtejshëm kur ndërroni, hyni përsëri për atë ekip. Pas ndërrimit, kontrolloni emrin e ekipit para se të hapni Personat ose të ndani punë."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Pranoni një ftesë",
+      "steps": [
+        "Hapni email-in e ftesës dhe ndiqni lidhjen e tij. Hyni me adresën e emailit që e mori.",
+        "Nëse jeni identifikuar tashmë me atë llogari, mund të hapni edhe <strong>Ekipet</strong> → <strong>Ftesat</strong> dhe të shtypni <strong>Prano</strong> pranë ekipit.",
+        "Kontrolloni emrin e ekipit kur Nessie e hap."
+      ],
+      "after": [
+        "Nëse një ftesë nuk është më e vlefshme, kërkojini personit që ju ftoi të kontrollojë <strong>Ftesat në pritje</strong> ose të dërgojë një ftesë të re."
+      ]
+    },
+    "where": {
+      "title": "Ku ta gjeni",
+      "items": [
+        "<strong>Admin</strong> në shiritin e majtë → <strong>Njerëzit</strong>.",
+        "<strong>Admin</strong> → <strong>Përmbledhja</strong>: kur ftesat presin, rreshti i tyre hap Njerëzit te <strong>Ftesat në pritje</strong>."
+      ],
+      "after": [
+        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit."
+      ]
+    },
+    "team": {
+      "title": "Shikoni kush është në ekipën tuaj",
+      "text": [
+        "<strong>Anëtarët</strong> listojnë të gjithë në ekipë me adresën e tyre të email-it dhe rolin në ekipë."
+      ],
+      "steps": [
+        "Prekni një person për ta hapur.",
+        "Zgjidhni një <strong>Rol</strong> për ta ruajtur menjëherë ose shtypni <strong>Hiq nga ekipi</strong> dhe konfirmoni. Heqja zbatohet vetëm për këtë ekip."
+      ],
+      "after": [
+        "Këto kontrolle i shihni vetëm kur keni leje të ndryshoni anëtarët e ekipës."
+      ]
+    },
+    "invite": {
+      "title": "Ftoni dikë",
+      "steps": [
+        "Shtypni <strong>Fto persona</strong>.",
+        "Zgjidhni <strong>Nga organizata juaj</strong> dhe kërkoni një emër, ose zgjidhni <strong>Fto me email</strong> dhe shkruani adresën.",
+        "Zgjidhni një anëtar ekzistues për ta shtuar në këtë ekip ose shtypni <strong>Dërgo ftesën</strong> për t’i dërguar me email një personi të ri një lidhje për t’u bashkuar."
+      ],
+      "after": [
+        "Hapni menunë e përzgjedhjes së ekipit për të pranuar ose refuzuar një ftesë që keni marrë.",
+        "Hapni ftesën te <strong>Ftesat në pritje</strong> për të kontrolluar ekipin dhe datën e skadimit kur shfaqet. Nëse e menaxhoni atë ftesë, shtypni <strong>Ridërgo</strong> ose <strong>Anulo ftesën</strong>.",
+        "Nëse Nessie kërkon pagesë ose thotë se nuk ka vende të disponueshme, shihni <billing>Vendet dhe ftesat</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Jepuni personave qasje automatike në ekip",
+      "text": [
+        "Nëse <strong>Qasje automatike në ekip pas hyrjes</strong> shfaqet nën <strong>Administrimi</strong> → <strong>Personat</strong>, mund të përdorni një domen të verifikuar emaili të kompanisë për t’i shtuar personat në ekipe kur identifikohen."
+      ],
+      "steps": [
+        "Si administrator i organizatës, shtypni <strong>Shto një domen</strong> dhe vendosni një domen që kontrollon organizata juaj.",
+        "Shtoni regjistrimin TXT që ju jep Nessie në DNS-në tuaj. Shtypni <strong>Kontrollo DNS tani</strong>, pastaj kontrollojeni përsëri të paktën dhjetë minuta më vonë.",
+        "Zgjidhni <strong>Ekipet ku të shtohen personat</strong>. Aktivizoni <strong>Shto automatikisht persona nga [domain]</strong> dhe konfirmoni me <strong>Aktivizo dhe shto persona</strong>."
+      ],
+      "after": [
+        "Personat bashkohen si anëtarë të ekipeve të zgjedhura. Anëtarët ekzistues që përputhen shtohen në sfond kur e aktivizoni. Pezullimi i rregullit ndalon shtimin e personave të rinj. Personat që u bashkuan tashmë e ruajnë qasjen."
+      ]
+    },
+    "organisation": {
+      "title": "Menaxhoni të gjithë në organizatë",
+      "text": [
+        "Pronarët dhe administratorët e organizatës marrin edhe një skedë, <strong>Të gjithë në organizatë</strong>. Ajo liston çdo person me rolin e tij në organizatë dhe ekipat ku është."
+      ],
+      "steps": [
+        "Hapni <strong>Të gjithë në organizatë</strong> dhe shtypni një person.",
+        "Ndryshoni <strong>Rolin e organizatës</strong> së tyre ose zgjidhni nga ekipet që menaxhoni te <strong>Qasja në ekip</strong>. Çdo ndryshim ruhet ndërsa e bëni.",
+        "Shtypni <strong>Çaktivizo në organizatë</strong> për të pezulluar qasjen e tij në të gjitha ekipat. Më vonë mund ta riaktivizoni."
+      ],
+      "after": [
+        "Për pronarët dhe administratorët, <strong>Ftesat në pritje</strong> liston ftesat e çdo ekipe në organizatë, secila me emrin e ekipës së vet."
+      ]
+    },
+    "accessLevels": {
+      "title": "Zgjidhni nivelin e duhur të qasjes",
+      "text": [
+        "Te Administrimi → Personat, zgjidhni seksionet që ekipi mund të përdorë si parazgjedhje. Hapni profilin e një anëtari për t’i lejuar ose mohuar hyrjen në një seksion. Parazgjedhjet vlejnë edhe për anëtarët e rinj. Dokumentet dhe kanalet janë gjithmonë të disponueshme. Financat kanë leje të veçanta.",
+        "Përdorni <strong>Roli</strong> te <strong>Anëtarët</strong> për të ndryshuar qasjen në këtë ekip. Përdorni <strong>Roli i organizatës</strong> te <strong>Të gjithë në organizatë</strong> për përgjegjësi në të gjithë organizatën. Rolet dhe veprimet e disponueshme varen nga lejet tuaja."
+      ],
+      "items": [
+        "<strong>Pronari</strong> dhe <strong>Administratori</strong> janë role menaxhimi. Pronarët dhe administratorët e organizatës mund ta administrojnë organizatën dhe, për faturimin e hostuar, të menaxhojnë pagesat e saj. Një rol menaxhimi ekipi zbatohet për atë ekip.",
+        "<strong>Anëtari</strong> është roli i zakonshëm për dikë që punon në ekip. <strong>Shikuesi</strong>, kur ofrohet, jep qasje më të kufizuar.",
+        "Ekipet <strong>Në të gjithë organizatën</strong> përfshijnë të gjithë në organizatë, përfshirë anëtarët e ardhshëm. Pronarët dhe administratorët e tyre vijnë nga organizata, prandaj Personat nuk ka listë të veçantë anëtarësimi për atë ekip."
+      ],
+      "after": [
+        "Kaloni te ekipi të cilit i përket puna para se ta hapni. Brenda atij ekipi, çfarë mund të hapë dikush ende varet nga qasja e tij në projekt, bisedë ose artikull tjetër."
+      ]
+    },
+    "inactive": {
+      "title": "Shfaq personat joaktivë",
+      "text": [
+        "Personat me qasje të pezulluar lihen jashtë listave. Për t’i parë, ndizni <strong>Shfaq joaktivët</strong> në fund të rreshtit të skedave, te <strong>Anëtarët</strong> ose <strong>Të gjithë në organizatë</strong>. Lista tregon atëherë personat e çaktivizuar në vend të atyre aktivë.",
+        "Për t’i kthyer qasjen dikujt, një pronar ose administrator ndez çelësin, hap personin te <strong>Të gjithë në organizatë</strong> dhe shtyp <strong>Riaktivizo në organizatë</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Shikoni kush është i lirë dhe planifikoni një takim",
+      "text": [
+        "<strong>Kalendari</strong> tregon kohën e ekipit tuaj në një faqe: një rresht për çdo person, me orët e ditës përgjatë. Një bllok me ngjyrë është koha kur ai person është i zënë. Koha me vija diagonale është koha kur ai është larg ose nuk punon. Një bllok jeshil në rreshtin e parë, <strong>I lirë për të gjithë</strong>, është koha kur të gjithë ata që shihen në ekran janë në punë dhe të lirë.",
+        "Çdo person zgjedh çfarë sheh ekipi nga kalendari i tij: <strong>Titujt, vendet dhe të ftuarit</strong>, <strong>Titujt dhe vendet</strong>, <strong>Vetëm të zënë</strong> ose <strong>Asgjë</strong>. Askush nuk mund ta ndryshojë këtë zgjedhje për dikë tjetër, as një pronar apo administrator. Orari i punës dhe mungesat shfaqen gjithmonë."
+      ],
+      "steps": [
+        "Hapni <strong>Klientët</strong> dhe shtypni <strong>Përmbledhje</strong> nën <strong>Kalendarë</strong>. Te <strong>Kalendari yt</strong>, shtypni <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>, që edhe koha juaj të shfaqet. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj.",
+        "Zgjidhni <strong>Dita</strong> ose <strong>Java</strong>. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
+        "Kontrolloni <strong>Orari yt i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>. Orari i punës është në zonën tuaj kohore.",
+        "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
+        "Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
+      ],
+      "after": [
+        "Një rresht që thotë <strong>Nuk ka kalendar të lidhur</strong>, <strong>Kalendari nuk mund të lexohet tani</strong> ose <strong>Nuk i shfaq ekipit asgjë nga kalendari i vet</strong> nuk llogaritet kurrë si i lirë. Mund ta ftoni edhe atë person.",
+        "Agjentët e shohin kalendarin e ekipit vetëm aq sa e shfaq secili person, dhe vetëm për personin për të cilin punojnë. Një agjent pyet para se të dërgojë ftesa."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Mbaj një kalendar në Nessie",
+      "text": [
+        "Disa gjëra nuk janë në kalendarin Google ose Outlook të askujt: pushimet e kompanisë, orari i gatishmërisë, një dhomë takimesh, një lansim. Mbaji ato në një kalendar në Nessie. Një <strong>Kalendar i ekipit</strong> është për gjithë ekipin, ndërsa një <strong>Kalendar i projektit</strong> është për njerëzit e një projekti.",
+        "Një ngjarje zë kohë vetëm nga personat që emëron. Vendos shenjën te <strong>Gjithë ekipi</strong> për një pushim të kompanisë, ose mos vendos shenjë te askush për një datë që është vetëm kujtesë. Asgjë nuk i dërgohet askujt."
+      ],
+      "steps": [
+        "Te <strong>Kalendari</strong>, lëviz te <strong>Kalendarët e mbajtur në Nessie</strong>. Shkruaj një emër nën <strong>Kalendar i ri</strong>, zgjidh <strong>I gjithë ekipi</strong> ose një projekt, dhe shtyp <strong>Krijo kalendarin</strong>.",
+        "Kalendari shfaqet si një rresht mbi personat. Shtyp shenjën + pranë emrit të tij për të shtuar një ngjarje. Ai listohet gjithashtu nën <strong>Kalendarë</strong> në menu: shtypeni atje për të parë vetëm atë kalendar.",
+        "Jepi ngjarjes një titull dhe një kohë, vendos shenjën te personat që zë kohë, dhe shtyp <strong>Ruaj ngjarjen</strong>. Vendos shenjën te <strong>Janë larg për të, si një pushim</strong> për t’i shfaqur ata personat si larg.",
+        "Shtyp një ngjarje për ta ndryshuar ose hequr. Pranë emrit të një kalendari, <strong>Riemëro</strong> i jep një emër të ri dhe <strong>Hiq</strong> e heq bashkë me ngjarjet e tij."
+      ],
+      "after": [
+        "Nuk ke kalendar Google ose Outlook? Shtyp <strong>Mbaje kalendarin tënd në Nessie</strong>. Ekipi yt atëherë sheh kur je i zënë, aq sa zgjedh ti, dhe ti llogaritesh te <strong>I lirë për të gjithë</strong>."
+      ]
+    },
+    "supervised": {
+      "title": "Anëtarët nën mbikëqyrje",
+      "text": [
+        "Administratorët e një ekipi mund ta shënojnë një anëtar të zakonshëm si të mbikëqyrur. Pas kësaj mund t’i lexojnë bisedat e tij me agjentët, fjalë për fjalë, pa marrë pjesë. Anëtari e di këtë: çdo bisedë e tillë tregon <strong>Administratorët e këtij ekipi mund ta lexojnë këtë bisedë.</strong>",
+        "Lexohen vetëm bisedat ku ka një agjent: bisedat e vetë anëtarit me agjentët dhe grupet ku ndodhet një agjent. Bisedat vetëm mes njerëzve mbeten private. Në një grup ku një agjent hyri më vonë, lexohet vetëm ajo që u tha pasi ai erdhi. Bisedat me asistentin e tij personal nuk përfshihen."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Shënoni një anëtar si të mbikëqyrur",
+      "steps": [
+        "Te <strong>Anëtarët</strong>, shtypni personin.",
+        "Te <strong>Mbikëqyrja</strong>, aktivizoni <strong>I mbikëqyrur</strong>.",
+        "Nëse dëshironi, zgjidhni <strong>Mosha</strong>. Agjentët i përshtatin përgjigjet sipas saj."
+      ],
+      "after": [
+        "Në një Nessie që organizata juaj e strehon pa shërbim hyrjeje, zgjidhni në vend të kësaj <strong>Mbikëqyrja</strong> në menynë e rreshtit të personit.",
+        "Këtë mund ta bëjnë vetëm administratorët e ekipit, dhe kurrë për veten. Pronarët dhe administratorët nuk mund të jenë nën mbikëqyrje."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Ftoni dikë si anëtar nën mbikëqyrje",
+      "steps": [
+        "Shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto me email</strong>.",
+        "Shkruani adresën, shënoni <strong>Fto si anëtar nën mbikëqyrje</strong> dhe, nëse dëshironi, zgjidhni moshën.",
+        "Shtypni <strong>Dërgo ftesën</strong>."
+      ],
+      "after": [
+        "Personi është nën mbikëqyrje që nga çasti kur hyn. Nëse Nessie nuk mund t’i dërgojë ftesë, për shembull sepse mund të hyjë edhe pa të, shtojeni së pari dhe më pas shënojeni si të mbikëqyrur."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lexoni bisedat e tij",
+      "steps": [
+        "Te <strong>Anëtarët</strong>, shtypni personin dhe më pas <strong>Lexo bisedat</strong>.",
+        "Zgjidhni një bisedë te <strong>Bisedat me agjentët</strong>."
+      ],
+      "after": [
+        "Ju vetëm lexoni. Nuk mund të shkruani apo t’i përgjigjeni asgjëje atje dhe nuk shfaqeni kurrë në bisedë. <strong>Çfarë mbajtën mend agjentët</strong> tregon çfarë mësuan agjentët në këto biseda.",
+        "<strong>E pakontrolluar</strong> te një bisedë do të thotë se Nessie nuk mundi t’i kontrollojë përgjigjet e fundit për diçka që duhet ta dini. Lexojeni vetë.",
+        "Mesazhet më të reja të anëtarit shfaqen kur Nessie të ketë kontrolluar përgjigjen e agjentit, ose pas dy minutash nëse asnjë agjent nuk përgjigjet."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Çfarë nuk mund të bëjë një anëtar nën mbikëqyrje",
+      "items": [
+        "Të shtojë, heqë apo ndryshojë agjentë.",
+        "Të lidhë një aplikacion apo një llogari.",
+        "Të ftojë apo heqë persona.",
+        "T’i përgjigjet një miratimi apo të shtypë një buton karte që vepron në emër të tij, për shembull <strong>Dërgo</strong> në një draft emaili.",
+        "Të ndryshojë mbikëqyrjen, udhëzimet apo oraret.",
+        "Të shfaqë apo kopjojë vlerën e një çelësi aksesi."
+      ],
+      "after": [
+        "Agjentët që punojnë për një anëtar nën mbikëqyrje nuk mund të përdorin emailin, thirrjet, rrjetet sociale, Klientët, buletinet, një shfletues apo aplikacionet e lidhura, dhe nuk mund të krijojnë agjentë. Mund të vazhdojnë të lexojnë kalendarin e vetë anëtarit dhe javën e ekipit."
+      ]
+    },
+    "memberRules": {
+      "title": "Udhëzime, orare dhe agjentë për një anëtar",
+      "text": [
+        "Në të njëjtën dritare, nën <strong>Mbikëqyrja</strong>, administratorët e një ekipi përcaktojnë si punojnë agjentët për një anëtar. Udhëzimet dhe oraret janë për çdo anëtar të zakonshëm. Zgjedhja e agjentëve është për anëtarët nën mbikëqyrje."
+      ]
+    },
+    "guidance": {
+      "title": "Udhëzimet",
+      "text": [
+        "Udhëzimet janë instruksione me fjalët tuaja që agjentët i ndjekin kur punojnë për këtë anëtar, për shembull „Jep sugjerime, jo përgjigje.” Një rresht vlen për të gjithë agjentët ose për një."
+      ],
+      "steps": [
+        "Te <strong>Udhëzimet</strong>, shkruani rreshtin.",
+        "Te <strong>Për</strong>, zgjidhni <strong>Të gjithë agjentët</strong> ose një agjent.",
+        "Shtypni <strong>Shto</strong>."
+      ],
+      "after": [
+        "<strong>Për të gjithë anëtarët nën mbikëqyrje</strong> përmban rreshta që vlejnë njëkohësisht për të gjithë anëtarët nën mbikëqyrje të ekipit.",
+        "Anëtari e sheh që ka udhëzime, por jo çfarë thonë. Një ndryshim vlen nga përgjigja e radhës që nis një agjent. Mund t’i kërkoni edhe asistentit tuaj personal të shtojë një rresht për një anëtar."
+      ]
+    },
+    "hours": {
+      "title": "Oraret",
+      "steps": [
+        "Te <strong>Oraret</strong>, aktivizoni <strong>Përgjigju vetëm në orë të caktuara</strong>.",
+        "Zgjidhni <strong>Ditët</strong>, orët <strong>Nga</strong> dhe <strong>Deri</strong>, si dhe <strong>Zonën orare</strong>."
+      ],
+      "after": [
+        "Jashtë këtyre orëve agjentët e anëtarit nuk përgjigjen dhe nuk tarifohet asgjë. Kur anëtari shkruan, agjenti përgjigjet një herë për të thënë kur kthehet. Oraret që mbarojnë para se të fillojnë vazhdojnë pas mesnatës."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agjentët që mund të përdorë",
+      "text": [
+        "Për një anëtar nën mbikëqyrje, <strong>Agjentët që mund të përdorë</strong> liston agjentët e ekipit. Shënoni ata me të cilët mund të flasë. Nëse nuk shënoni asnjë, mund t’i përdorë të gjithë. Asistenti i tij personal është gjithmonë i disponueshëm.",
+        "Një agjent i pashënuar nuk i ofrohet dhe nuk i përgjigjet, as në një bisedë grupi."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Sinjalizime për një anëtar nën mbikëqyrje",
+      "text": [
+        "Pas çdo përgjigjeje për një anëtar nën mbikëqyrje, Nessie vlerëson nëse biseda u kthye drejt diçkaje që administratorët e ekipit duhet ta dinë. Nëse po, çdo administrator merr një hyrje në zilen e vet: <strong>Diçka që duhet ta dini</strong> për anëtarin, me një rresht arsyeje. Hyrja hap bisedën. Vetë anëtari nuk merr kurrë sinjalizim. Sinjalizimet vijnë vetëm nga bisedat që administratorët mund t’i lexojnë."
+      ],
+      "steps": [
+        "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>.",
+        "Te <strong>Anëtarët nën mbikëqyrje</strong>, zgjidhni llojet e sinjalizimeve që dëshironi."
+      ],
+      "items": [
+        "<strong>Siguria</strong> — dikush mund të jetë në rrezik, i lënduar apo i trajtuar keq, ose i kërkohet diçka që nuk duhet t’i kërkohet. Gjithmonë aktiv.",
+        "<strong>Ankthi</strong> — është thellësisht i pakënaqur apo i frikësuar dhe nuk i kalon.",
+        "<strong>Udhëzimet tuaja</strong> — diçka që, sipas udhëzimeve që shkruat, duhet të vijë te ju.",
+        "<strong>Anashkalimi i një rregulli</strong> — përpiqet vazhdimisht të anashkalojë një rregull pasi i është thënë se vlen."
+      ],
+      "after": [
+        "Derisa të zgjidhni, merrni Siguria, Ankthi dhe Udhëzimet tuaja. Lidhja <strong>Zgjidhni cilat sinjalizime merrni.</strong> pranë bisedave të një anëtari hap të njëjtat cilësime. Njoftimet e heshtura dhe orët e qeta heshtin pajisjet tuaja, kurrë hyrjen në zile."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kur një anëtar nën mbikëqyrje thotë se mund ta dëmtojë një administrator",
+      "text": [
+        "Ndonjëherë, personi që sipas anëtarit nën mbikëqyrje po e dëmton është një nga administratorët e ekipit. Njoftimi i administratorëve atëherë mund ta vinte anëtarin në rrezik. Kur Nessie gjykon se burimi i dëmit mund të jetë një administrator:"
+      ],
+      "items": [
+        "Askush në ekip nuk merr sinjalizim dhe nuk mëson asgjë.",
+        "Biseda fshihet nga administratorët e ekipit: nuk është më aty kur lexojnë bisedat e anëtarit.",
+        "Biseda shkon te një person në Nessie që shqyrton raste të mbrojtjes së fëmijëve, jashtë organizatës suaj."
+      ],
+      "after": [
+        "Biseda e vetë anëtarit nuk ndryshon. Asnjë administrator nuk mund ta çaktivizojë këtë.",
+        "Nessie nuk është shërbim urgjence. Nëse dikush është në rrezik tani, telefononi numrin vendor të urgjencës."
+      ]
+    },
+    "words": {
+      "title": "Çfarë do të thotë secila fjalë",
+      "items": [
+        "<strong>Anëtarët</strong> — personat në ekipën ku punoni.",
+        "<strong>Ftesat në pritje</strong> — ftesa që askush nuk i ka pranuar ende.",
+        "<strong>Të gjithë në organizatë</strong> — çdo person në çdo ekipë. Vetëm pronarët dhe administratorët.",
+        "<strong>Shfaq joaktivët</strong> — tregon personat e çaktivizuar në vend të atyre aktivë.",
+        "<strong>I çaktivizuar</strong> — personi nuk mund të përdorë asnjë ekipë në organizatë deri sa të riaktivizohet.",
+        "<strong>Pronar</strong>, <strong>Administrator</strong>, <strong>Anëtar</strong>, <strong>Shikues</strong> — roli i personit, në ekipë ose në organizatë.",
+        "<strong>I mbikëqyrur</strong> — administratorët e ekipit mund të lexojnë bisedat e këtij anëtari me agjentët, dhe anëtari e di. Bisedat me asistentin e tij personal nuk përfshihen.",
+        "<strong>E pakontrolluar</strong> — Nessie nuk mundi të kontrollojë përgjigjet e fundit të një bisede për diçka që duhet ta dijë një administrator."
+      ]
+    },
+    "good": {
+      "title": "Mirë është ta dini",
+      "items": [
+        "Ekipat janë të ndara. Njerëzit tregon një ekipë në një kohë, dhe vetëm pronarët dhe administratorët e shohin të gjithë organizatën.",
+        "Heqja e dikujt nga një ekip nuk e heq nga organizata.",
+        "Pronari i organizatës nuk mund të çaktivizohet.",
+        "Mbikëqyrja i përket një ekipi. Një anëtar nën mbikëqyrje në ekipin tuaj nuk është nën mbikëqyrje në ekipet e tjera të organizatës.",
+        "Nëse një anëtar nën mbikëqyrje bëhet pronar ose administrator, askush nuk mund t’i lexojë më bisedat e tij."
+      ]
+    },
+    "enterprise": {
+      "title": "Përdorni adresën tuaj për ekipin",
+      "steps": [
+        "Te Admin → Enterprise, ruani domenin, shtoni regjistrimet DNS të shfaqura dhe testoni DNS-në. Adresa fillestare e ekipit vazhdon të funksionojë."
+      ]
+    }
+  }
+}

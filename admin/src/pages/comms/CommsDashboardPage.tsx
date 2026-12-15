@@ -1,49 +1,69 @@
-import type { ReactNode } from 'react'
+import '../../components/features/comms/comms.css'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
-import { readDashboardRange, readDashboardTab, readMemberStatus, readPage, timeZoneOffsetLabel } from '../../components/features/comms/dashboard/dashboard-format'
+import { readDashboardRange, readDashboardTab, readMemberStatus, readPage } from '../../components/features/comms/dashboard/dashboard-format'
 import { InboxCard } from '../../components/features/comms/dashboard/InboxCard'
 import { LifecycleSection } from '../../components/features/comms/dashboard/LifecycleSection'
 import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHelpRail'
+import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
+import { isFirstTime } from '../../facades/comms/clients-setup-state'
+import { Button } from '../../components/primitives/Button'
+import { Icon } from '../../components/primitives/icons'
+import { useSearchParamPatch } from '../../hooks/useUrlParams'
+import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
+import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useNow } from '../../hooks/useNow'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('../../components/features/comms/AddChannelDialog').then((module) => module.AddChannelDialog),
+)
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** "Last updated …" and "Time zone · …": two small lines, read, never pressed. */
-const UpdatedLines = ({ now, updatedAt }: { now: number; updatedAt: number }) => {
-  const { t, i18n } = useTranslation('comms')
-  return (
-    <div className="flex flex-col text-xs leading-tight text-[color:var(--tx3)] sm:items-end">
-      <span>
-        {t('dashboard.lastUpdated', {
-          time: updatedAt ? formatRelativeTime(new Date(Math.min(updatedAt, now)).toISOString(), i18n.language) : '—',
-        })}
-      </span>
-      <span>{t('dashboard.timeZone', { zone: TIME_ZONE, offset: timeZoneOffsetLabel(TIME_ZONE, new Date(now)) })}</span>
-    </div>
-  )
-}
-
 /**
- * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4): lifecycle
+ * The Clients home (docs/plans/2026-09-28-comms/dashboard.md §4 and §7). A
+ * team with no channel yet reads the two setup steps where the cards will
+ * be, behind an introduction the first time; a team at work reads lifecycle
  * stages, the merge suggestions waiting for an answer, the open queue beside
  * the people working it, and how many conversations opened and closed. Every
  * choice on it lives in the URL.
  */
 export const CommsDashboardPage = () => {
-  const { t } = useTranslation('comms')
+  const { t, i18n } = useTranslation('comms')
   const single = useNavigationLayout() === 'single'
-  const [params, setParams] = useSearchParams()
-  const { canAddChannel, canConfigureCrm, endpoints, isLoading: teamsLoading, teams } = useCommsTeams()
+  const [params, patchParams] = useSearchParamPatch()
+  const { me } = useAuthSession()
+  const endpointsQuery = useCommsEndpoints()
+  const authorities = useCustomerAuthorities()
+  const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams, waitingWebsiteChats } = useCommsTeams()
+  const help = useHelpRail('clients-home')
+  const [addingChannel, setAddingChannel] = useState(false)
+
+  // Set-up is read from structural facts: a channel the reader can see, and
+  // the active team's chosen CRM; the introduction in front of a first-time
+  // section is the shell's (ClientsIntroGate).
+  const activeTeamId = me?.context.teamId ?? ''
+  const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
+  const setup = {
+    channels: endpoints,
+    loaded: !teamsLoading && endpointsQuery.isSuccess,
+    recordsProvider: activeAuthority?.provider ?? null,
+  }
+  const firstTime = isFirstTime(setup)
+
   // A linked team is trusted until the team list arrives (the server refuses
   // one the reader cannot see); after that an unknown team reads as All teams.
   const known = (value: string | null) =>
@@ -56,10 +76,11 @@ export const CommsDashboardPage = () => {
   const memberStatus = readMemberStatus(params.get('memberStatus'))
   const memberPage = readPage(params.get('memberPage'))
   const suggestionPage = readPage(params.get('suggestionPage'))
-  const lifecycle = useCommsOverviewLifecycle(teamId)
-  const queue = useCommsOverviewQueue(tab, inboxPage, teamId)
-  const team = useCommsOverviewTeam(teamId || memberTeamId)
-  const trend = useCommsOverviewTrend(range, TIME_ZONE, teamId)
+  const showCards = setup.loaded && !firstTime
+  const lifecycle = useCommsOverviewLifecycle(teamId, showCards)
+  const queue = useCommsOverviewQueue(tab, inboxPage, teamId, showCards)
+  const team = useCommsOverviewTeam(teamId || memberTeamId, showCards)
+  const trend = useCommsOverviewTrend(range, TIME_ZONE, teamId, showCards)
   const refresh = useRefreshCommsOverview()
   const fetching = useCommsOverviewFetching()
   const now = useNow(30_000)
@@ -69,111 +90,118 @@ export const CommsDashboardPage = () => {
 
   // Filters and pages are what the screen shows, not places: `replace`, and a
   // default is written as no parameter at all.
-  const update = (values: Record<string, string | number | null>) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null || value === '' || value === 1) next.delete(key)
-      else next.set(key, String(value))
-    }
-    return next
-  }, { replace: true })
+  const update = (values: Record<string, string | number | null>) =>
+    patchParams(Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === 1 ? null : value])))
 
-  const teamSelect = (measuring: boolean): ReactNode => teams.length > 1 ? (
+  const teamSelect = teams.length > 1 ? (
     <select
-      aria-hidden={measuring || undefined}
       aria-label={t('dashboard.teamLabel')}
-      className="admin-input admin-page-custom-action w-auto"
+      className="admin-input w-auto"
       onChange={(event) => update({
         team: event.target.value, inboxPage: null, memberTeam: null, memberPage: null, suggestionPage: null,
       })}
-      tabIndex={measuring ? -1 : undefined}
       value={teamId}
     >
       <option value="">{t('dashboard.allTeams')}</option>
       {teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select>
   ) : null
-  const refreshAction: PageHeaderAction = {
-    disabled: fetching,
-    id: 'refresh',
-    label: fetching ? t('dashboard.refreshing') : t('dashboard.refresh'),
-    onSelect: () => void refresh(),
-    icon: 'refresh',
-    collapse: 'never',
-    priority: 30,
-  }
-  const actions: PageHeaderAction[] = single ? [refreshAction] : [
-    ...(teams.length > 1 ? [{
-      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), collapse: 'never' as const,
-      priority: 10, render: teamSelect,
-    }] : []),
-    {
-      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), collapse: 'never', priority: 20,
-      render: () => <UpdatedLines now={now} updatedAt={updatedAt} />,
-    },
-    refreshAction,
-  ]
 
-  return (
-    <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
-      <ScreenHeader
-        actions={actions}
-        subtitleContent={single ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <UpdatedLines now={now} updatedAt={updatedAt} />
-            {teamSelect(false)}
-          </div>
-        ) : undefined}
-        title={t('dashboard.title')}
-      />
-      <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-        {/* The cards restack on the page's own width, not the window's: the
-            pinned Clients menu takes a third of a 1024px window. */}
-        <div className="@container grid w-full gap-4">
-          <LifecycleSection
-            canConfigureCrm={canConfigureCrm}
-            lifecycle={lifecycle}
-            onTeam={(next) => update({ team: next, inboxPage: null, memberPage: null, suggestionPage: null })}
-            single={single}
-            teams={teams}
-          />
-          <MergeSuggestionsCard
-            onPage={(page) => update({ suggestionPage: page })}
-            onReview={(id) => update({ review: id })}
-            page={suggestionPage}
-            review={params.get('review')}
-            teamId={teamId}
-          />
-          <div className="grid gap-4 @min-[760px]:grid-cols-2">
-            <InboxCard
-              canAddChannel={canAddChannel}
-              hasAccounts={endpoints.length > 0}
-              now={now}
-              onPage={(page) => update({ inboxPage: page })}
-              onTab={(next) => update({ tab: next === 'open' ? null : next, inboxPage: null })}
-              queue={queue}
-              tab={tab}
-              teamId={teamId}
-            />
-            <TeamMembersCard
-              filters={{ pageTeamId: teamId, memberTeamId, status: memberStatus, page: memberPage }}
-              onFilters={(next) => update({
-                ...(next.memberTeamId !== undefined ? { memberTeam: next.memberTeamId } : {}),
-                ...(next.status !== undefined ? { memberStatus: next.status } : {}),
-                ...(next.page !== undefined ? { memberPage: next.page } : {}),
-              })}
-              team={team}
-              teams={teams}
-            />
-          </div>
-          <ConversationsCard
-            onRange={(days) => update({ range: days === 14 ? null : days })}
-            range={range}
-            trend={trend}
-          />
+  const cards = (
+    <div className="@container grid w-full gap-4">
+      {/* Which team, how fresh, and reading it again all act on the cards
+          below, so they sit above them rather than in the header. */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-[color:var(--tx3)]">
+          {t('dashboard.lastUpdated', {
+            time: updatedAt ? formatRelativeTime(new Date(Math.min(updatedAt, now)).toISOString(), i18n.language) : '—',
+          })}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {teamSelect}
+          <Button compact disabled={fetching} onClick={() => void refresh()} variant="secondary">
+            <Icon name="refresh" size="sm" />
+            {fetching ? t('dashboard.refreshing') : t('dashboard.refresh')}
+          </Button>
         </div>
       </div>
+      <LifecycleSection
+        canConfigureCrm={canConfigureCrm}
+        lifecycle={lifecycle}
+        onTeam={(next) => update({ team: next, inboxPage: null, memberPage: null, suggestionPage: null })}
+        single={single}
+        teams={teams}
+      />
+      <MergeSuggestionsCard
+        onPage={(page) => update({ suggestionPage: page })}
+        onReview={(id) => update({ review: id })}
+        page={suggestionPage}
+        review={params.get('review')}
+        teamId={teamId}
+      />
+      <div className="grid gap-4 @min-[760px]:grid-cols-2">
+        <InboxCard
+          now={now}
+          onPage={(page) => update({ inboxPage: page })}
+          onTab={(next) => update({ tab: next === 'open' ? null : next, inboxPage: null })}
+          queue={queue}
+          tab={tab}
+          teamId={teamId}
+        />
+        <TeamMembersCard
+          filters={{ pageTeamId: teamId, memberTeamId, status: memberStatus, page: memberPage }}
+          onFilters={(next) => update({
+            ...(next.memberTeamId !== undefined ? { memberTeam: next.memberTeamId } : {}),
+            ...(next.status !== undefined ? { memberStatus: next.status } : {}),
+            ...(next.page !== undefined ? { memberPage: next.page } : {}),
+          })}
+          team={team}
+          teams={teams}
+        />
+      </div>
+      <ConversationsCard
+        onRange={(days) => update({ range: days === 14 ? null : days })}
+        range={range}
+        trend={trend}
+      />
     </div>
+  )
+
+  return (
+    <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
+      open={help.open}
+      rail={<ClientsHelpRail onClose={() => help.setOpen(false)} />}
+      wide={help.wide}
+    >
+      <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
+        <ScreenHeader
+          title={t('dashboard.title')}
+        />
+        <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
+          {!setup.loaded ? null : firstTime ? (
+            <ClientsSetupGuide
+              canAddChannel={Boolean(activeTeamId)}
+              channels={endpoints}
+              mailboxesAvailable={(endpointsQuery.data?.availableMailboxes.length ?? 0) > 0}
+              onAddChannel={() => setAddingChannel(true)}
+              waitingWebsiteChats={waitingWebsiteChats}
+            />
+          ) : cards}
+          {authorities.data?.teams.some(team => team.id === activeTeamId && team.canConfigure) &&
+            <Link className="admin-button admin-button-secondary mt-4" to="/comms/sales-lifecycle">
+              {t('commsOutbox:sales.edit')}
+            </Link>}
+        </div>
+      </div>
+      {addingChannel ? (
+        <AddChannelDialog
+          availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
+          onClose={() => setAddingChannel(false)}
+          open={addingChannel}
+        />
+      ) : null}
+    </HelpRailLayout>
   )
 }
 

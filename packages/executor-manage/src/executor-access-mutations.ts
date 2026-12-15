@@ -19,7 +19,10 @@ import {
   executorLeaseAuditActor,
 } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { isServerExecutorOperationKey } from './executor-logical-tools.js'
 import { endStandingPoliciesForExecutorInTransaction } from './executor-standing-policy-fences.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { lockExecutorAssignmentAuthority } from './executor-private-assignment-authority.js'
 
 export type ExecutorMutationClient = PrismaClient | Prisma.TransactionClient
 
@@ -48,7 +51,8 @@ export const requireManagedExecutor = async (
   const actorUserId = requireHumanActor(actorContext)
   const executor = actorUserId
     ? await prisma.executor.findFirst({
-        where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
+        where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
+          AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
         select: {
           authorizationRevision: true,
           id: true,
@@ -66,6 +70,7 @@ export const requireManagedExecutor = async (
     executor.organizationId,
     actorUserId,
     executor,
+    actorContext,
   )
   if (!canManageExecutor(executor, access)) {
     throw new ExecutorError(
@@ -108,7 +113,7 @@ export const nextAuthorizationRevision = async (
  * closes name each ticket's sessions by id, which the owner-wide close here,
  * keyed without a ticket's context, never reaches.
  */
-const endLeasesForRevokedAccess = async (
+export const endLeasesForRevokedAccess = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   where: { executorId: string } & ({ agentId: string } | { actorUserId: string }),
@@ -156,148 +161,9 @@ const assertPrivateExecutorAgentAssignment = async (
   }
 }
 
-export type PrivateAssignmentMutation = {
-  executorId: string
-  assignment:
-    | { principalKind: 'user'; userId: string; role: 'use' | 'admin' }
-    | { principalKind: 'agent'; agentId: string; role: 'use' }
-}
-
-export const setPrivateAssignmentInTransaction = async (
-  tx: Prisma.TransactionClient,
-  actorContext: AuthorizedActionContext,
-  input: PrivateAssignmentMutation,
-): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
-  const existing = await tx.executorPrivateAssignment.findFirst({
-    where: input.assignment.principalKind === 'user'
-      ? { executorId: executor.id, principalKind: 'user', userId: input.assignment.userId }
-      : { executorId: executor.id, principalKind: 'agent', agentId: input.assignment.agentId },
-  })
-  if (
-    existing?.principalKind === 'user'
-    && existing.role === 'admin'
-    && input.assignment.principalKind === 'user'
-    && input.assignment.role !== 'admin'
-  ) {
-    const remainingAdmins = await tx.executorPrivateAssignment.count({
-      where: {
-        executorId: executor.id,
-        principalKind: 'user',
-        role: 'admin',
-        NOT: { id: existing.id },
-      },
-    })
-    if (remainingAdmins === 0) {
-      throw new ExecutorError(
-        EXECUTOR_ERROR_CODES.PRIVATE_FINAL_ADMIN_REQUIRED,
-        'A private executor must retain at least one human administrator.',
-      )
-    }
-  }
-  if (input.assignment.principalKind === 'user') {
-    await tx.executorPrivateAssignment.upsert({
-      where: {
-        executorId_userId: {
-          executorId: executor.id,
-          userId: input.assignment.userId,
-        },
-      },
-      create: {
-        executorId: executor.id,
-        principalKind: 'user',
-        userId: input.assignment.userId,
-        role: input.assignment.role,
-      },
-      update: { role: input.assignment.role },
-    })
-  } else {
-    await tx.executorPrivateAssignment.upsert({
-      where: {
-        executorId_agentId: {
-          executorId: executor.id,
-          agentId: input.assignment.agentId,
-        },
-      },
-      create: {
-        executorId: executor.id,
-        principalKind: 'agent',
-        agentId: input.assignment.agentId,
-        role: 'use',
-      },
-      update: { role: 'use' },
-    })
-  }
-  return nextAuthorizationRevision(tx, executor.id)
-}
-
-export const setPrivateAssignment = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  input: PrivateAssignmentMutation,
-): Promise<number> => prisma.$transaction(async (tx) => {
-  await lockExecutorMutation(tx, input.executorId)
-  return setPrivateAssignmentInTransaction(tx, actorContext, input)
-})
-
-export type PrivateAssignmentRemoval = {
-  executorId: string
-  principal: { principalKind: 'user'; userId: string } | { principalKind: 'agent'; agentId: string }
-}
-
-export const removePrivateAssignmentInTransaction = async (
-  tx: Prisma.TransactionClient,
-  actorContext: AuthorizedActionContext,
-  input: PrivateAssignmentRemoval,
-): Promise<number> => {
-  const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
-  const existing = await tx.executorPrivateAssignment.findFirst({
-    where: input.principal.principalKind === 'user'
-      ? { executorId: executor.id, principalKind: 'user', userId: input.principal.userId }
-      : { executorId: executor.id, principalKind: 'agent', agentId: input.principal.agentId },
-  })
-  if (!existing) return executor.authorizationRevision
-  if (existing.principalKind === 'user' && existing.role === 'admin') {
-    const remainingAdmins = await tx.executorPrivateAssignment.count({
-      where: {
-        executorId: executor.id,
-        principalKind: 'user',
-        role: 'admin',
-        NOT: { id: existing.id },
-      },
-    })
-    if (remainingAdmins === 0) {
-      throw new ExecutorError(
-        EXECUTOR_ERROR_CODES.PRIVATE_FINAL_ADMIN_REQUIRED,
-        'A private executor must retain at least one human administrator.',
-      )
-    }
-  }
-  if (existing.principalKind === 'agent' && existing.agentId) {
-    await tx.executorAgentOperationGrant.deleteMany({
-      where: { executorId: executor.id, agentId: existing.agentId },
-    })
-  }
-  await tx.executorPrivateAssignment.delete({ where: { id: existing.id } })
-  // Removing a person or an agent from the roster ends the leases it held.
-  // Only ever filtered by a principal that is really there: a missing id must
-  // not widen the filter to every lease on the machine. The table's shape
-  // CHECK makes that row impossible; this does not rely on it.
-  const principal = existing.principalKind === 'agent'
-    ? existing.agentId && { agentId: existing.agentId }
-    : existing.userId && { actorUserId: existing.userId }
-  if (principal) await endLeasesForRevokedAccess(tx, actorContext, { executorId: executor.id, ...principal })
-  return nextAuthorizationRevision(tx, executor.id)
-}
-
-export const removePrivateAssignment = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  input: PrivateAssignmentRemoval,
-): Promise<number> => prisma.$transaction(async (tx) => {
-  await lockExecutorMutation(tx, input.executorId)
-  return removePrivateAssignmentInTransaction(tx, actorContext, input)
-})
+export { setPrivateAssignment, setPrivateAssignmentInTransaction, removePrivateAssignment,
+  removePrivateAssignmentInTransaction, type PrivateAssignmentMutation, type PrivateAssignmentRemoval,
+} from './executor-private-assignments.js'
 
 export type AgentOperationGrantMutation = {
   executorId: string
@@ -353,6 +219,8 @@ export const setExecutorAgentOperationGrantInTransaction = async (
     input.state === 'denied'
     && (EXECUTOR_LOCAL_APPS_OPERATION_KEYS as readonly string[]).includes(operationKey.data)
   ) {
+    await tx.executorAgentOperationGrant.deleteMany({ where: { executorId: executor.id, agentId: input.agentId,
+      operationKey: 'dev.manage' } })
     await endLeasesForRevokedAccess(tx, actorContext, { executorId: executor.id, agentId: input.agentId })
   }
   return authorizationRevision
@@ -414,7 +282,9 @@ export const resolveExecutorWholeSuiteOperationKeys = async (
   if (!active) return []
   const descriptor = ExecutorCapabilityDescriptorSchema.safeParse(active.descriptor)
   if (!descriptor.success) return []
-  return executorWholeSuiteOperationKeys(descriptor.data.operationKeys)
+  // A Mac offers `imessage.send`, which Nessie does not offer agents yet:
+  // granting it would fail the policy merge and write a grant row for it.
+  return executorWholeSuiteOperationKeys(descriptor.data.operationKeys).filter(isServerExecutorOperationKey)
 }
 
 /**
@@ -511,6 +381,7 @@ export const setExecutorAgentWholeSuiteGrantInTransaction = async (
   actorContext: AuthorizedActionContext,
   input: AgentExecutorGrantMutation,
 ): Promise<number> => {
+  if (actorContext.actionContext.uoaIdentity) await lockExecutorAssignmentAuthority(tx, actorContext)
   const executor = await requireManagedExecutor(tx, actorContext, input.executorId)
   const actorUserId = requireHumanActor(actorContext)
   if (!actorUserId) {

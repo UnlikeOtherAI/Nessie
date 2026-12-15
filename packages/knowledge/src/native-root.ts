@@ -1,9 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 
 import { canWriteSpace, type SpaceViewer } from './access.js'
+import { ProjectDocumentsUnavailableError } from './errors.js'
 import { ensureMyDocsSpace, ensureProjectDocumentsSpace } from './provisioning.js'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
+import { mapSpace, spaceInclude } from './native-mappers.js'
 
 /**
  * The Finder's root column in one read: My Documents, one row per project the
@@ -15,7 +18,7 @@ import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
  * must not page.
  *
  * The project set is the caller's accessible-project read — the same
- * entitlement `GET /api/projects` is scoped by — so a project an organisation
+ * entitlement `GET /api/v1/tasks/projects` is scoped by — so a project an organisation
  * owner/admin reaches without a membership is a row here too; listing it in
  * one surface and not the other is the drift that hid an owner's own project.
  * Every listed project's Documents space is provisioned by the read itself
@@ -102,27 +105,33 @@ export const buildKnowledgeRoot = async (
 
   // My Documents is provisioned on first open by the same ensure call POST
   // /my-docs makes, so the root never shows a folder that is not there yet.
-  const myDocs = await ensureMyDocsSpace(prisma, {
-    organizationId: input.organizationId,
-    projectId: input.projectId,
-    userId: input.userId,
-  })
-  const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
-  if (!myDocsSpace) throw new Error('My Documents space could not be loaded after provisioning')
-
+  // Everything here is the selected team's; a viewer without one has no root.
+  const team = viewer.team
+  if (!team) throw new Error('The Documents root requires a selected team')
   const accessible = input.accessibleProjectIds
-  const [projects, agentPage, sharedPage, sharedWithMeCount] = await Promise.all([
+  const [myDocsResult, projects, agentPage, sharedPage, sharedWithMeCount] = await Promise.all([
+    (async () => {
+      const myDocs = await ensureMyDocsSpace(prisma, {
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        teamId: team.teamId,
+        userId: input.userId,
+      })
+      const myDocsSpace = await provider.getSpace(input.organizationId, myDocs.spaceId)
+      if (!myDocsSpace) throw new Error('My Documents space could not be loaded after provisioning')
+      return { myDocs, myDocsSpace }
+    })(),
     accessible !== 'all' && accessible.length === 0 ? [] : prisma.project.findMany({
       where: {
         organizationId: input.organizationId,
         // The same filters listProjectsForUser carries: a channel-root anchor
         // project is not a Documents folder a person opens, and a deleted
         // project is gone for everybody.
-        channelRoot: false,
         deletedAt: null,
+        ...teamContentProjectWhere(team.teamId),
         ...(accessible === 'all' ? {} : { id: { in: accessible } }),
       },
-      select: { id: true, name: true },
+      select: { id: true, name: true, avatarEmoji: true, avatarAttachmentId: true },
     }),
     // Personal spaces are excluded by the same flag GET /spaces uses; the
     // viewer's own is already above, and nobody else's is readable at space
@@ -141,43 +150,77 @@ export const buildKnowledgeRoot = async (
       viewer,
     }),
     prisma.knowledgePageShare.count({
-      where: { organizationId: input.organizationId, granteeUserId: input.userId },
+      where: {
+        organizationId: input.organizationId,
+        granteeUserId: input.userId,
+        page: { space: knowledgeSpaceInTeamWhere(team.teamId) },
+      },
     }),
   ])
+  const { myDocs, myDocsSpace } = myDocsResult
 
-  // Every listed project gets its Documents folder here rather than on first
-  // open: ensureProjectDocumentsSpace is idempotent and advisory-locked, so a
-  // repeat read finds the row and two concurrent reads cannot double-create.
+  // Existing folders are a single read, including membership facts. Only a
+  // missing folder enters the advisory-locked ensure: concurrent first reads
+  // still cannot create two, while returning users avoid one transaction and
+  // one follow-up space read per project.
+  const existing = projects.length === 0 ? [] : await prisma.knowledgeSpace.findMany({
+    where: {
+      organizationId: input.organizationId,
+      projectId: { in: projects.map((project) => project.id) },
+      visibility: 'project',
+      deletedAt: null,
+      metadata: { path: ['projectDocuments'], equals: true },
+    },
+    include: spaceInclude,
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  })
+  const projectSpaceIdByProjectId = new Map<string, string>()
+  for (const space of existing) {
+    if (!projectSpaceIdByProjectId.has(space.projectId)) {
+      projectSpaceIdByProjectId.set(space.projectId, space.id)
+    }
+  }
   const ensured = await mapInBatches(
-    projects,
+    projects.filter((project) => !projectSpaceIdByProjectId.has(project.id)),
     ROOT_PROVISION_BATCH,
-    async (project) => ({
-      projectId: project.id,
-      spaceId: (await ensureProjectDocumentsSpace(prisma, {
-        actorId: input.userId,
-        organizationId: input.organizationId,
-        projectId: project.id,
-      })).spaceId,
-    }),
+    async (project) => {
+      try {
+        const { spaceId } = await ensureProjectDocumentsSpace(prisma, {
+          actorId: input.userId,
+          organizationId: input.organizationId,
+          projectId: project.id,
+        })
+        return { projectId: project.id, spaceId }
+      } catch (error) {
+        if (error instanceof ProjectDocumentsUnavailableError) return null
+        throw error
+      }
+    },
   )
-  const projectSpaceIdByProjectId = new Map(
-    ensured.map((entry) => [entry.projectId, entry.spaceId]),
-  )
+  for (const entry of ensured) {
+    if (entry) projectSpaceIdByProjectId.set(entry.projectId, entry.spaceId)
+  }
 
   const readableById = new Map(sharedPage.data.map((space) => [space.id, space]))
+  for (const space of existing) readableById.set(space.id, mapSpace(space))
   const projectNames = new Map(projects.map((project) => [project.id, project.name]))
   // A project's Documents space may exist without being in the capped page, so
   // load the ones that belong to a project row directly.
   const missingProjectSpaceIds = Array.from(projectSpaceIdByProjectId.values()).filter(
     (id) => !readableById.has(id),
   )
-  const loadedProjectSpaces = await mapInBatches(
-    missingProjectSpaceIds,
-    ROOT_PROVISION_BATCH,
-    (id) => provider.getSpace(input.organizationId, id),
-  )
+  const loadedProjectSpaces = missingProjectSpaceIds.length === 0
+    ? []
+    : (await prisma.knowledgeSpace.findMany({
+        where: {
+          id: { in: missingProjectSpaceIds },
+          organizationId: input.organizationId,
+          deletedAt: null,
+        },
+        include: spaceInclude,
+      })).map(mapSpace)
   for (const space of loadedProjectSpaces) {
-    if (space) readableById.set(space.id, space)
+    readableById.set(space.id, space)
   }
 
   const projectRows = projects
@@ -190,7 +233,11 @@ export const buildKnowledgeRoot = async (
       return {
         projectId: project.id,
         projectName: project.name,
-        space: toRootSpace(space, project.name),
+        space: {
+          ...toRootSpace(space, project.name),
+          projectAvatarEmoji: project.avatarEmoji,
+          projectAvatarAttachmentId: project.avatarAttachmentId,
+        },
       }
     })
     .sort((left, right) => left.projectName.localeCompare(right.projectName))

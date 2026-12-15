@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import type { ChannelRecord, PersonalAssistantPresenceParticipant } from '../../../../lib/api-client'
 import {
@@ -9,9 +10,10 @@ import { CurrentPersonalAssistantRow } from '../../../shared/channel-members/Mem
 
 /**
  * Colleagues' assistants standing in this conversation, plus the control to
- * add or remove your own. It renders from both the Agent section (a one-to-one
- * conversation that also carries a presence) and the Agents list, so the
- * presence roster has one implementation rather than one per panel.
+ * add or remove your own. It renders from the Agents list, from a room's
+ * Details › Agents and — for a direct conversation with one agent, which has
+ * neither — from Details › People, so the presence roster has one
+ * implementation rather than one per panel.
  *
  * Returns null when there is nothing to say and nothing to do.
  */
@@ -29,7 +31,7 @@ export const ChannelPersonalAssistantPresences = ({
   const { t } = useTranslation('channels')
   const addPersonalAssistant = useAddPersonalAssistantPresence()
   const removePersonalAssistant = useRemovePersonalAssistantPresence()
-  // `POST /api/channels/:id/personal-assistant` resolves the channel through
+  // `POST /api/v1/messaging/channels/:id/personal-assistant` resolves the channel through
   // `getChannelIfMember`, so somebody reading a room they have not joined is
   // answered 404: the offer is made to members only (a direct message's
   // participants always are). This is the membership the room already
@@ -37,6 +39,7 @@ export const ChannelPersonalAssistantPresences = ({
   const viewerIsMember = activeChannel?.type === 'dm' || activeChannel?.viewerIsMember === true
   const canManage = Boolean(
     activeChannel
+      && !activeChannel.dashboardId
       && !activeChannel.systemChannelType
       && !isPersonalAssistantConversation
       && viewerIsMember,
@@ -65,7 +68,7 @@ export const ChannelPersonalAssistantPresences = ({
         ))}
       </div>
       {canManage && !hasMine ? (
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-secondary mt-3"
           disabled={addPersonalAssistant.isPending}
           onClick={() => {
@@ -74,7 +77,7 @@ export const ChannelPersonalAssistantPresences = ({
           type="button"
         >
           {addPersonalAssistant.isPending ? t('members.adding') : t('assistantPresences.addMine')}
-        </button>
+        </ChannelActionButton>
       ) : null}
     </article>
   )

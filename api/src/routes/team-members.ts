@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
-  CreateMemberInvitationRequestSchema,
+  CreateTeamInvitationBodySchema,
   type AuditAction,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -17,7 +17,6 @@ import {
 import { isTeamRosterSubject } from '../services/uoa-roster-subjects.js'
 import {
   addTeamMember,
-  createTeamInvitation,
   findTeamMemberCandidates,
   listTeamInvitations,
   listTeamMembers,
@@ -34,8 +33,14 @@ import {
   type UoaRosterPage,
   type UoaRosterTeam,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
+import {
+  forgetRevokedInvitation,
+  sendTeamInvitation,
+  SupervisedInvitationRefusedError,
+  supervisedInvitationRefusal,
+  withInvitationSupervision,
+} from '../services/supervised-team-invitation.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
@@ -75,7 +80,6 @@ const TeamRoleBodySchema = z.object({
   role: z.string().trim().min(1).max(100).refine((role) => role !== 'owner'),
 })
 
-const CreateMemberInvitationSchema = CreateMemberInvitationRequestSchema
 
 /**
  * What a relayed mutation records in the audit trail. Membership changes are
@@ -140,6 +144,7 @@ export const registerTeamMembersRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { requireActorContext } = deps
 
   /**
@@ -157,7 +162,7 @@ export const registerTeamMembersRoutes = (
     reply: FastifyReply,
     options: { audit?: RelayAudit; parse?: () => TBody | null },
     run: (
-      team: UoaRosterTeam,
+      team: TargetTeam,
       body: TBody,
       actorContext: AuthorizedActionContext,
       subjectDeps: UoaRosterDeps,
@@ -178,7 +183,7 @@ export const registerTeamMembersRoutes = (
         team,
         body as TBody,
         actorContext,
-        withUoaRosterSubjectAssertion(
+        await withUoaRosterSubjectAssertion(
           team,
           actorContext.actionContext.uoaIdentity,
           rosterDeps,
@@ -187,7 +192,7 @@ export const registerTeamMembersRoutes = (
       // A roster write makes this process forget its short-lived display
       // projections of the organisation at once: who is in it, and which
       // team each person is in.
-      uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
+      deps.uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
       uoaTeamMembershipDirectory.invalidateOrganization(team.externalOrgId)
       if (options.audit) {
         await emitAuditEvent(deps.prisma, {
@@ -203,6 +208,10 @@ export const registerTeamMembersRoutes = (
       }
       return createApiResponse(result)
     } catch (error) {
+      if (error instanceof SupervisedInvitationRefusedError) {
+        sendApiError(reply, error.refusal.status, error.refusal.code, error.refusal.message)
+        return reply
+      }
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
       throw error
     }
@@ -212,7 +221,7 @@ export const registerTeamMembersRoutes = (
     request: FastifyRequest,
     reply: FastifyReply,
     run: (
-      team: UoaRosterTeam,
+      team: TargetTeam,
       actorContext: AuthorizedActionContext,
       subjectDeps: UoaRosterDeps,
     ) => Promise<UoaRosterPage<TItem, TPermissions>>,
@@ -227,7 +236,7 @@ export const registerTeamMembersRoutes = (
       const result = await run(
         team,
         actorContext,
-        withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+        await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {
@@ -242,7 +251,7 @@ export const registerTeamMembersRoutes = (
    * is what lets the Members page show each person beside the agents they
    * steward, without Nessie storing any second copy of UOA's roster.
    */
-  app.get('/api/team/members', async (request, reply) =>
+  app.get('/api/v1/identity/team/members', async (request, reply) =>
     relayPage(request, reply, async (team, actorContext, subjectDeps) => {
       const page = await listTeamMembers(team, RosterQuerySchema.parse(request.query), subjectDeps)
       const localIdBySub = await resolveLocalUserIdsByUoaSub(
@@ -259,13 +268,13 @@ export const registerTeamMembersRoutes = (
       }
     }))
 
-  app.get('/api/team/members/candidates', async (request, reply) =>
+  app.get('/api/v1/identity/team/members/candidates', async (request, reply) =>
     relayPage(request, reply, async (team, _actorContext, subjectDeps) => {
       const query = RosterQuerySchema.parse(request.query)
       return findTeamMemberCandidates(team, { ...query, q: query.q ?? '' }, subjectDeps)
     }))
 
-  app.post('/api/team/members', async (request, reply) =>
+  app.post('/api/v1/identity/team/members', async (request, reply) =>
     relay(
       request,
       reply,
@@ -273,8 +282,9 @@ export const registerTeamMembersRoutes = (
         audit: {
           action: 'team.member_added',
           resourceType: 'team_member',
-          ...(typeof (request.body as { uoaSub?: unknown } | undefined)?.uoaSub === 'string'
-            ? { resourceId: (request.body as { uoaSub: string }).uoaSub }
+          ...(typeof request.body === 'object' && request.body !== null && 'uoaSub' in request.body
+            && typeof request.body.uoaSub === 'string'
+            ? { resourceId: request.body.uoaSub }
             : {}),
         },
         parse: () => parseInput(AddTeamMemberSchema, request.body, reply),
@@ -288,7 +298,7 @@ export const registerTeamMembersRoutes = (
   /**
    * The picture UOA holds for one person in this team's roster. Same
    * entitlement as the roster read itself — a roster row is only a UOA subject,
-   * so `GET /api/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
+   * so `GET /api/v1/identity/users/:userId/avatar` (keyed by a Nessie user id) cannot serve
    * people who have no local row.
    *
    * The roster-membership check is load-bearing, not a formality: UOA's
@@ -298,7 +308,7 @@ export const registerTeamMembersRoutes = (
    * read the Members page is served from, briefly cached per team.
    */
   app.get<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub/avatar',
+    '/api/v1/identity/team/members/:uoaSub/avatar',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -340,7 +350,7 @@ export const registerTeamMembersRoutes = (
   )
 
   app.put<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub/role',
+    '/api/v1/identity/team/members/:uoaSub/role',
     async (request, reply) =>
       relay(
         request,
@@ -361,7 +371,7 @@ export const registerTeamMembersRoutes = (
   )
 
   app.delete<{ Params: { uoaSub: string } }>(
-    '/api/team/members/:uoaSub',
+    '/api/v1/identity/team/members/:uoaSub',
     async (request, reply) =>
       relay(request, reply, {
         audit: {
@@ -377,7 +387,7 @@ export const registerTeamMembersRoutes = (
 
   for (const action of ['deactivate', 'reactivate'] as const) {
     app.post<{ Params: { uoaSub: string } }>(
-      `/api/team/members/:uoaSub/${action}`,
+      `/api/v1/identity/team/members/:uoaSub/${action}`,
       async (request, reply) =>
         relay(request, reply, {
           audit: {
@@ -399,30 +409,39 @@ export const registerTeamMembersRoutes = (
   }
 
   // UOA's separate actionable feed carries its own live visibility verdict.
-  app.get('/api/team/invitations', async (request, reply) =>
-    relayPage(request, reply, async (team, _actorContext, subjectDeps) =>
-      listTeamInvitations(team, RosterQuerySchema.parse(request.query), subjectDeps)))
+  // Nessie's marker on an invitation sent as supervised rides beside it, for the team's admins.
+  app.get('/api/v1/identity/team/invitations', async (request, reply) =>
+    relayPage(request, reply, async (team, actorContext, subjectDeps) => {
+      const page = await listTeamInvitations(team, RosterQuerySchema.parse(request.query), subjectDeps)
+      return { ...page, items: await withInvitationSupervision(deps.prisma, team.teamId, actorContext, page.items) }
+    }))
 
-  app.post('/api/team/invitations', async (request, reply) =>
+  app.post('/api/v1/identity/team/invitations', async (request, reply) =>
     relay(
       request,
       reply,
       {
         audit: {
           action: 'organization.member_invited',
-          metadata: { scope: 'team' },
+          metadata: { scope: 'team', supervised: Boolean(typeof request.body === 'object' && request.body
+            && 'supervision' in request.body && request.body.supervision) },
           resourceType: 'team_invitation',
         },
-        parse: () => parseInput(CreateMemberInvitationSchema, request.body, reply),
+        // A supervised invitation's refusals come before the relay asks UOA for anything.
+        parse: () => {
+          const body = parseInput(CreateTeamInvitationBodySchema, request.body, reply)
+          const actorContext = body ? requireActorContext(request, reply) : null
+          const refusal = body && actorContext ? supervisedInvitationRefusal(actorContext, body) : null
+          if (refusal) sendApiError(reply, refusal.status, refusal.code, refusal.message)
+          return refusal ? null : body
+        },
       },
-      async (team, body, _actorContext, subjectDeps) => {
-        await createTeamInvitation(team, body, subjectDeps)
-        return { ok: true }
-      },
+      async (team, body, actorContext, subjectDeps) => sendTeamInvitation(deps.prisma,
+        { ...team, organizationId: actorContext.tenant.organizationId }, body, actorContext, subjectDeps),
     ))
 
   app.post<{ Params: { inviteId: string } }>(
-    '/api/team/invitations/:inviteId/resend',
+    '/api/v1/identity/team/invitations/:inviteId/resend',
     async (request, reply) =>
       relay(request, reply, {}, async (team, _body, _actorContext, subjectDeps) => {
         await resendTeamInvitation(team, request.params.inviteId, subjectDeps)
@@ -437,7 +456,7 @@ export const registerTeamMembersRoutes = (
    * now, and removing them is a different decision.
    */
   app.post<{ Params: { inviteId: string } }>(
-    '/api/team/invitations/:inviteId/revoke',
+    '/api/v1/identity/team/invitations/:inviteId/revoke',
     async (request, reply) =>
       relay(request, reply, {
         audit: {
@@ -446,8 +465,10 @@ export const registerTeamMembersRoutes = (
           resourceId: request.params.inviteId,
           resourceType: 'team_invitation',
         },
-      }, async (team, _body, _actorContext, subjectDeps) => {
+      }, async (team, _body, actorContext, subjectDeps) => {
         await revokeTeamInvitation(team, request.params.inviteId, subjectDeps)
+        await forgetRevokedInvitation(deps.prisma, { ...team, organizationId: actorContext.tenant.organizationId },
+          request.params.inviteId, actorContext.actor.actorId)
         return { ok: true }
       }),
   )
@@ -456,7 +477,7 @@ export const registerTeamMembersRoutes = (
   // that was never sent. Withdrawing a sent one is `/revoke`, above.
   for (const action of ['approve', 'deny'] as const) {
     app.post<{ Params: { inviteId: string } }>(
-      `/api/team/invitations/:inviteId/${action}`,
+      `/api/v1/identity/team/invitations/:inviteId/${action}`,
       async (request, reply) =>
         relay(request, reply, {
           audit: {

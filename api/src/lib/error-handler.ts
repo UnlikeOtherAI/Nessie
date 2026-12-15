@@ -1,8 +1,15 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { sendEmailMediaError } from '../services/email-media.js'
+import { AgentAccessUnavailableError } from '@nessie/runtime'
 
+import { sendPersonDisplayError } from './person-display-errors.js'
 import { sendApiError } from './api.js'
+import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
+import { redactRequestLogUrl } from './request-log-url.js'
+import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 
 /**
  * Fastify's own errors (unsupported content-type, request/body too large, a
@@ -32,6 +39,30 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if ((error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError)
+      && error.message.includes('PROJECT_ARCHIVED')) {
+      sendApiError(reply, 409, 'PROJECT_ARCHIVED', 'This project is archived and read-only. Restore it before making changes.')
+      return
+    }
+    if (sendPersonDisplayError(reply, error)) return
+    if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
+    if (error instanceof UoaSessionAdmissionError) {
+      sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,
+        error.reason === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED', error.message)
+      return
+    }
+    // An agent read whose live UOA check could not complete: retry, never
+    // "not found" — a 404 tells the client the agent is gone.
+    if (error instanceof AgentAccessUnavailableError) {
+      sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
+      return
+    }
+    if (error instanceof InvitationAlertDisplayError) {
+      sendApiError(reply, error.statusCode,
+        error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)
+      return
+    }
     if (error instanceof ZodError) {
       sendApiError(
         reply,
@@ -44,8 +75,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       return
     }
 
-    // Path and query params reach Prisma unvalidated in most route files
-    // (`request.params as { … }` casts), so a caller-typed id lands on a
+    // Some identifiers accept opaque strings at the HTTP boundary. If one lands on a
     // `@db.Uuid` column raw and Postgres rejects the cast: Prisma rethrows
     // that as P2023. That is a client typo, not a server fault — the same
     // trap `gmail-drafts.ts` used to guard per-route — so it answers 400.
@@ -65,6 +95,10 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
     // refuses. Fixed wording only, and no log line: a malformed id is a
     // client event, not an operator one.
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002' && error.meta?.modelName === 'Agent') {
+        sendApiError(reply, 409, 'AGENT_NAME_CONFLICT', 'An agent name or identifier is already reserved in this team.')
+        return
+      }
       if (error.code === 'P2023') {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'A request parameter was malformed')
         return
@@ -92,7 +126,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       reply,
       404,
       'NOT_FOUND',
-      `Route ${request.method}:${request.url} not found`,
+      `Route ${request.method}:${redactRequestLogUrl(request.url)} not found`,
     )
   })
 }

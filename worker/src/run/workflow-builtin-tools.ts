@@ -126,6 +126,11 @@ export const executeWorkflowBuiltinTool = async (
           content: result.content,
           contentHash: result.contentHash,
           contentType: result.contentType,
+          requestedUrl: result.requestedUrl,
+          status: result.status,
+          fetchedAt: result.fetchedAt,
+          responseTruncated: result.responseTruncated,
+          contentTruncated: result.content.length < result.text.length,
           text: result.text,
           truncated: result.truncated,
           url: result.url,
@@ -317,13 +322,12 @@ export const executeWorkflowBuiltinTool = async (
         // can be in it.
         const posted = await context.prisma.$transaction((tx) =>
           createWorkflowChannelMessage(tx, {
-            actorId: context.actorContext.actor.actorId,
-            actorType: context.actorContext.actor.actorType,
+            actorContext: context.actorContext,
             body,
             channelId: typeof args.channelId === 'string' ? args.channelId : undefined,
             installationChannelId: context.installationChannelId,
-            organizationId: context.organizationId,
             threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
+            workflowInstallationId: context.workflowInstallationId,
             workflowRunId: context.workflowRunId,
             workflowStepRunId: context.workflowStepRunId,
           }),

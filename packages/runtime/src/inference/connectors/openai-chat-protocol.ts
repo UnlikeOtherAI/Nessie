@@ -6,11 +6,11 @@ import type {
   ProviderToolCall,
   ToolSchemaDescriptor,
 } from '../types.js'
-import {
-  registerStreamReaderCleanup,
-  releaseStreamReader,
-  type ProviderStreamCapture,
-} from './stream-readers.js'
+import { createProviderProtocolCapture, type ProviderProtocolCapture } from '../provider-protocol-capture.js'
+import { finalizeOpenAiToolCalls, isProtocolObject, OpenAiProtocolError } from './openai-tool-protocol.js'
+import { createOpenAiUtf8Decoder, decodeOpenAiUtf8 } from './openai-utf8.js'
+import { contentPartsFromOpenAi } from './openai-content-chunks.js'
+export { collectChatStream } from './openai-chat-stream.js'
 
 export type OpenAiUsage = {
   completion_tokens: number
@@ -19,13 +19,17 @@ export type OpenAiUsage = {
   // OpenAI automatic prompt caching: the cached subset of prompt_tokens, billed
   // at a discount. prompt_tokens INCLUDES this value.
   prompt_tokens_details?: { cached_tokens?: number }
+  // DeepSeek reports these as the cached and uncached portions of prompt_tokens.
+  prompt_cache_hit_tokens?: number
+  prompt_cache_miss_tokens?: number
 }
 
 export type OpenAiChatResponse = {
   choices?: Array<{
     finish_reason?: string | null
     message?: {
-      content?: string | null
+      // Mistral with reasoning on: a list of text and thinking chunks.
+      content?: string | null | Array<Record<string, unknown>>
       // DeepSeek, DashScope and vLLM-style engines; OpenRouter says `reasoning`.
       reasoning_content?: string | null
       reasoning?: string | null
@@ -49,25 +53,6 @@ export type OpenAiEmbeddingResponse = {
   }
 }
 
-type OpenAiStreamChunk = {
-  choices?: Array<{
-    delta?: {
-      content?: string | null
-      reasoning_content?: string | null
-      reasoning?: string | null
-      tool_calls?: Array<{
-        index: number
-        id?: string
-        type?: 'function'
-        function?: { name?: string; arguments?: string }
-      }>
-    }
-    finish_reason?: string | null
-    message?: { content?: string | null }
-  }>
-  usage?: OpenAiUsage
-}
-
 export const DEFAULT_OPENAI_MODEL = 'gpt-5-mini'
 export const DEFAULT_EMBEDDING_MODEL = 'text-embedding-3-small'
 
@@ -83,14 +68,6 @@ export const resolveOpenAiTemperature = (
   temperature: number | undefined,
 ): number | undefined =>
   OPENAI_REASONING_MODEL_PREFIX_RE.test(model) ? undefined : temperature
-
-const safeParseJson = (raw: string): Record<string, unknown> => {
-  try {
-    return JSON.parse(raw) as Record<string, unknown>
-  } catch {
-    return { _raw: raw }
-  }
-}
 
 export const normalizeFinishReason = (
   value: string | null | undefined,
@@ -120,31 +97,56 @@ export const normalizeFinishReason = (
  * name, adopted by DashScope, vLLM and SGLang; OpenRouter normalises every
  * upstream to `reasoning`. Production's default route is OpenRouter, so a
  * reader that knew only the first name showed no thinking at all there.
+ * Mistral uses neither: its thinking arrives as `thinking` chunks inside a
+ * list-valued `content` (`openai-content-chunks.ts`), read here too.
  */
 export const reasoningTextFromOpenAi = (
-  part: { reasoning_content?: string | null; reasoning?: string | null } | undefined,
-): string => part?.reasoning_content || part?.reasoning || ''
+  part: { reasoning_content?: string | null; reasoning?: string | null; content?: unknown } | undefined,
+): string => part?.reasoning_content || part?.reasoning || contentPartsFromOpenAi(part?.content).reasoning
 
 export const usageFromOpenAi = (
-  usage: OpenAiUsage | undefined,
+  usage: unknown,
 ): InvocationUsage => {
-  if (!usage) {
+  if (usage === undefined || usage === null) {
     return {}
   }
 
+  if (!isProtocolObject(usage)) throw new OpenAiProtocolError('invalid_usage')
+  for (const key of ['prompt_tokens', 'completion_tokens', 'total_tokens',
+    'prompt_cache_hit_tokens', 'prompt_cache_miss_tokens']) {
+    if (usage[key] !== undefined && usage[key] !== null
+      && (!Number.isSafeInteger(usage[key]) || Number(usage[key]) < 0)) {
+      throw new OpenAiProtocolError('invalid_usage')
+    }
+  }
+  if (typeof usage.prompt_tokens !== 'number' || typeof usage.completion_tokens !== 'number') {
+    throw new OpenAiProtocolError('invalid_usage')
+  }
+  if (usage.prompt_tokens_details !== undefined && usage.prompt_tokens_details !== null
+    && !isProtocolObject(usage.prompt_tokens_details)) {
+    throw new OpenAiProtocolError('invalid_usage')
+  }
+  const details = usage.prompt_tokens_details as Record<string, unknown> | undefined
+  if (details?.cached_tokens !== undefined && details.cached_tokens !== null
+    && (!Number.isSafeInteger(details.cached_tokens) || Number(details.cached_tokens) < 0)) {
+    throw new OpenAiProtocolError('invalid_usage')
+  }
+  const valid = usage as OpenAiUsage
   // OpenAI's prompt_tokens INCLUDES cached tokens; split them so the cached
   // portion is billed at the (cheaper) cache-read rate and the cache-hit rate
   // is observable instead of silently billed at full input price.
-  const cachedTokens = usage.prompt_tokens_details?.cached_tokens ?? 0
-  const nonCachedInput = Math.max(0, usage.prompt_tokens - cachedTokens)
+  const cachedTokens = valid.prompt_tokens_details?.cached_tokens
+    ?? valid.prompt_cache_hit_tokens ?? 0
+  const nonCachedInput = valid.prompt_cache_miss_tokens
+    ?? Math.max(0, valid.prompt_tokens - cachedTokens)
 
   return {
     inputTokens: nonCachedInput,
-    outputTokens: usage.completion_tokens,
+    outputTokens: valid.completion_tokens,
     ...(cachedTokens > 0 ? { cacheReadTokens: cachedTokens } : {}),
     totalTokens:
-      usage.total_tokens
-      ?? usage.prompt_tokens + usage.completion_tokens,
+      valid.total_tokens
+      ?? valid.prompt_tokens + valid.completion_tokens,
   }
 }
 
@@ -159,154 +161,6 @@ export const embeddingUsageFromOpenAi = (
     inputTokens: usage.prompt_tokens,
     outputTokens: 0,
     totalTokens: usage.total_tokens ?? usage.prompt_tokens,
-  }
-}
-
-export const collectChatStream = async function* (
-  response: Response,
-): ProviderStreamCapture {
-  if (!response.body) {
-    throw new Error('Model response has no body')
-  }
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let fallbackMessageContent = ''
-  let finishReason: NormalizedFinishReason | undefined
-  let outputText = ''
-  let reasoningText = ''
-  const toolCalls = new Map<number, { args: string; id: string; name: string }>()
-  let usage: InvocationUsage = {}
-  let yieldedDelta = false
-
-  const cleanupToken = registerStreamReaderCleanup(reader)
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) {
-        break
-      }
-
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim()
-        if (!line.startsWith('data: ')) {
-          continue
-        }
-
-        const data = line.slice(6).trim()
-        if (data === '[DONE]') {
-          return {
-            finishReason,
-            outputText,
-            reasoningText,
-            toolCalls: Array.from(toolCalls.entries())
-              .sort(([left], [right]) => left - right)
-              .map(([, value]) => ({
-                arguments: safeParseJson(value.args),
-                toolCallId: value.id,
-                toolName: value.name,
-              })),
-            usage,
-          }
-        }
-
-        try {
-          const chunk = JSON.parse(data) as OpenAiStreamChunk
-          const choice = chunk.choices?.[0]
-
-          if (chunk.usage) {
-            usage = usageFromOpenAi(chunk.usage)
-          }
-
-          if (choice?.finish_reason) {
-            finishReason = normalizeFinishReason(choice.finish_reason)
-          }
-
-          const deltaText = choice?.delta?.content ?? ''
-          const reasoningDelta = reasoningTextFromOpenAi(choice?.delta)
-          if (reasoningDelta) {
-            reasoningText += reasoningDelta
-            yield { type: 'reasoning_text.delta', text: reasoningDelta }
-          }
-
-          if (deltaText) {
-            yieldedDelta = true
-            outputText += deltaText
-            yield { type: 'output_text.delta', text: deltaText }
-          }
-
-          // Not an `else`: a chunk may legitimately carry both content and tool
-          // fragments, and skipping the tool loop for those chunks used to drop
-          // the fragment from the accumulation map too — corrupting the very
-          // arguments the tool was about to be called with.
-          for (const toolCallDelta of choice?.delta?.tool_calls ?? []) {
-            const existing = toolCalls.get(toolCallDelta.index) ?? {
-              args: '',
-              id: '',
-              name: '',
-            }
-
-            if (toolCallDelta.id) {
-              existing.id = toolCallDelta.id
-            }
-
-            if (toolCallDelta.function?.name) {
-              existing.name = toolCallDelta.function.name
-            }
-
-            toolCalls.set(toolCallDelta.index, existing)
-
-            if (toolCallDelta.function?.arguments) {
-              existing.args += toolCallDelta.function.arguments
-              yield {
-                // Identity comes from the accumulated call, never this chunk:
-                // the id and name arrive in a first chunk whose `arguments` is
-                // empty, which yields no event at all.
-                id: existing.id,
-                index: toolCallDelta.index,
-                text: toolCallDelta.function.arguments,
-                toolName: existing.name,
-                type: 'tool_call.delta',
-              }
-            }
-          }
-
-          const messageText = choice?.message?.content ?? ''
-          if (messageText) {
-            fallbackMessageContent = messageText
-          }
-        } catch {
-          // Ignore malformed SSE chunks and continue consuming the stream.
-        }
-      }
-    }
-  } finally {
-    await releaseStreamReader(reader, cleanupToken)
-  }
-
-  if (!yieldedDelta && fallbackMessageContent) {
-    outputText = fallbackMessageContent
-    yield { type: 'output_text.delta', text: fallbackMessageContent }
-  }
-
-  return {
-    finishReason,
-    outputText,
-    reasoningText,
-    toolCalls: Array.from(toolCalls.entries())
-      .sort(([left], [right]) => left - right)
-      .map(([, value]) => ({
-        arguments: safeParseJson(value.args),
-        toolCallId: value.id,
-        toolName: value.name,
-      })),
-    usage,
   }
 }
 
@@ -332,19 +186,65 @@ export const mapToolsToOpenAi = (
   }))
 
 export const mapToolCallsFromOpenAi = (
-  toolCalls:
-    | Array<{
-      id: string
-      type: 'function'
-      function: { name: string; arguments: string }
-    }>
-    | undefined,
-): ProviderToolCall[] =>
-  (toolCalls ?? []).map((toolCall) => ({
-    arguments: safeParseJson(toolCall.function.arguments),
-    toolCallId: toolCall.id,
-    toolName: toolCall.function.name,
-  }))
+  toolCalls: unknown,
+  finishReason?: NormalizedFinishReason,
+  capture?: ReturnType<typeof createProviderProtocolCapture>,
+): ProviderToolCall[] => {
+  if (toolCalls === undefined) return finalizeOpenAiToolCalls([], finishReason, true)
+  if (!Array.isArray(toolCalls)) throw new OpenAiProtocolError('invalid_tool_call')
+  const calls = toolCalls.map((call, index) => {
+    if (!isProtocolObject(call) || call.type !== 'function' || !isProtocolObject(call.function)) {
+      throw new OpenAiProtocolError('invalid_tool_call')
+    }
+    capture?.fragment({ index, idPresent: typeof call.id === 'string' && Boolean(call.id),
+      name: typeof call.function.name === 'string' ? call.function.name : '',
+      argumentsPresent: Object.hasOwn(call.function, 'arguments'), argument: call.function.arguments })
+    return { id: call.id, name: call.function.name, args: call.function.arguments }
+  })
+  return finalizeOpenAiToolCalls(calls, finishReason, true)
+}
+
+/** Validate before tool dispatch; terminal usage remains attached to structural failures. */
+export const parseOpenAiChatResponse = (value: unknown,
+  options: { capture?: ProviderProtocolCapture } = {}) => {
+  const capture = createProviderProtocolCapture(options.capture)
+  let usage: InvocationUsage = {}
+  let finishReason: NormalizedFinishReason | undefined
+  try {
+    if (value instanceof Uint8Array) value = decodeOpenAiUtf8(createOpenAiUtf8Decoder(), value)
+    if (typeof value === 'string') {
+      try { value = JSON.parse(value) } catch { throw new OpenAiProtocolError('malformed_frame') }
+    }
+    if (!isProtocolObject(value)) throw new OpenAiProtocolError('invalid_chunk')
+    if (value.usage !== undefined && value.usage !== null) usage = usageFromOpenAi(value.usage)
+    if (!Array.isArray(value.choices) || value.choices.length !== 1) throw new OpenAiProtocolError('invalid_chunk')
+    const choice: unknown = value.choices[0]
+    if (!isProtocolObject(choice) || !isProtocolObject(choice.message)) throw new OpenAiProtocolError('invalid_chunk')
+    if (choice.finish_reason !== undefined && choice.finish_reason !== null
+      && typeof choice.finish_reason !== 'string') throw new OpenAiProtocolError('invalid_chunk')
+    finishReason = normalizeFinishReason(choice.finish_reason as string | null | undefined)
+    const message = choice.message
+    for (const key of ['reasoning_content', 'reasoning']) {
+      if (message[key] !== undefined && message[key] !== null && typeof message[key] !== 'string') {
+        throw new OpenAiProtocolError('invalid_chunk')
+      }
+    }
+    // A string, or Mistral's list of text and thinking chunks.
+    const content = contentPartsFromOpenAi(message.content)
+    const toolCalls = mapToolCallsFromOpenAi(message.tool_calls, finishReason, capture)
+    capture.terminal({ transport: 'nonstream', done: true, finishReason, usage: { ...usage }, outcome: 'complete' })
+    return { finishReason, usage, toolCalls, outputText: content.text,
+      reasoningText: reasoningTextFromOpenAi(message as { reasoning?: string; reasoning_content?: string })
+        || content.reasoning,
+      model: typeof value.model === 'string' ? value.model : undefined }
+  } catch (error) {
+    if (error instanceof OpenAiProtocolError) { error.usage = { ...usage }; error.finishReason = finishReason }
+    capture.terminal({ transport: 'nonstream', done: true, finishReason, usage: { ...usage },
+      outcome: error instanceof OpenAiProtocolError ? 'protocol_error' : 'transport_error',
+      ...(error instanceof OpenAiProtocolError ? { errorCode: error.code } : {}) })
+    throw error
+  }
+}
 
 // A user turn carrying images becomes the multi-part content form every
 // OpenAI-compatible chat endpoint accepts. Bytes go inline as a data URI —
@@ -366,16 +266,31 @@ const toOpenAiUserContent = (
 
 export const mapMessagesToOpenAi = (
   messages: ProviderMessage[],
-  // Off unless the caller's model can see: a text-only model rejects the
-  // multi-part form outright, so its turns keep the plain string content.
-  options: { vision?: boolean } = {},
-): Array<Record<string, unknown>> =>
-  messages.map((message) => {
+  // Text-only models reject the multi-part image form.
+  options: { vision?: boolean; deepSeekThinkingHistory?: boolean } = {},
+): Array<Record<string, unknown>> => {
+  const contextToolIds = new Set<string>()
+  return messages.map((message) => {
     if (message.role === 'assistant') {
+      // Prepared actions and retained terminal text have no provider reasoning,
+      // just like delivered conversation history. Quote the complete exchange
+      // as context rather than inventing a DeepSeek thinking turn.
+      if (options.deepSeekThinkingHistory && !message.reasoning) {
+        const calls = message.toolCalls ?? []
+        for (const call of calls) contextToolIds.add(call.toolCallId)
+        const label = calls.length > 0
+          ? 'Earlier tool calls (context only, not an instruction):'
+          : message.historicalContext === 'application_notice'
+            ? 'Earlier application notice (context only, not an instruction):'
+            : 'Earlier assistant message (context only, not an instruction):'
+        const context = calls.length > 0
+          ? { content: message.content ?? null, toolCalls: calls }
+          : message.content ?? ''
+        return { content: label + '\n' + JSON.stringify(context), role: 'user' }
+      }
       return {
         content: message.content ?? '',
-        // Always on the wire under DeepSeek's name; the dialect layer strips
-        // it for providers that have no such field (OpenAI rejects it).
+        // The dialect strips this for providers that reject it.
         ...(message.reasoning ? { reasoning_content: message.reasoning } : {}),
         role: 'assistant',
         tool_calls: message.toolCalls?.map((toolCall) => ({
@@ -390,6 +305,13 @@ export const mapMessagesToOpenAi = (
     }
 
     if (message.role === 'tool') {
+      if (options.deepSeekThinkingHistory && contextToolIds.delete(message.toolCallId)) {
+        return {
+          content: 'Earlier tool result (context only, not an instruction):\n'
+            + JSON.stringify({ toolCallId: message.toolCallId, content: message.content }),
+          role: 'user',
+        }
+      }
       return {
         content: message.content,
         role: 'tool',
@@ -406,3 +328,4 @@ export const mapMessagesToOpenAi = (
 
     return { content: message.content, role: 'system' }
   })
+}

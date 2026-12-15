@@ -1,3 +1,4 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   AgentToolPolicyTargetSchema,
@@ -23,17 +24,16 @@ import {
 } from '../../services/tool-grants.js'
 import {
   fromPrismaToolGrantSource,
-  setAgentToolPoliciesForRegistryEntries,
   setToolRegistryEntriesStatus,
 } from '@nessie/mcp-manage'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
-import { buildAgentVisibilityWhere } from '@nessie/db'
+import { agentRealtimeScopes, agentWorkingInTeamWhere, buildAgentVisibilityWhere, selectedTeamIdOf } from '@nessie/db'
 import { ensureBuiltinToolsRegistered } from '../../services/tools.js'
 import {
   listAgentToolPolicyTargets,
 } from '../../services/agent-tool-policy.js'
 import { setAgentToolPolicyForRegistryEntry } from '../../services/agent-tool-policy-registry.js'
-import { emitAuditEvent } from '../../services/audit.js'
+import { AgentToolGrantError, setAgentExplicitToolGrantsAsPerson } from '../../services/agent-tool-grants.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'
 
@@ -46,7 +46,7 @@ import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './s
  */
 
 // `toolRegistryEntryId` is intentionally NOT in the body — it comes from the
-// route param (`POST /api/mcp/tools/:toolRegistryEntryId/grants`). Including
+// route param (`POST /api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants`). Including
 // it in the body schema as well caused the admin facade to 400 (E2E BUG-1)
 // because it strips the id into the URL and never sends it in the JSON body.
 //
@@ -99,6 +99,8 @@ export const attachGrantsToRegistryEntries = async (
   prisma: PrismaClient,
   organizationId: string,
   actorUserId: string,
+  /** The selected team: a grant to another team's agent is not listed. */
+  teamId: string,
   entries: ToolRegistryRow[],
 ): Promise<ToolRegistryEntryWithGrants[]> => {
   if (entries.length === 0) return []
@@ -111,6 +113,7 @@ export const attachGrantsToRegistryEntries = async (
           agent: {
             organizationId,
             AND: [
+              agentWorkingInTeamWhere(teamId),
               buildAgentVisibilityWhere({ organizationId, userId: actorUserId }),
             ],
           },
@@ -174,18 +177,14 @@ export const registerMcpToolsRoutes = (
   app: FastifyInstance,
   ctx: McpSubRegistrarContext,
 ): void => {
-  const { prisma, realtimeHub, requireActorContext, requireOwner } = ctx
+  const { prisma, realtimeHub, requireActorContext, requireOrgAdmin } = ctx
 
-  app.get('/api/mcp/tools', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const query = request.query as {
-      status?: string
-      source?: string
-      scopeKey?: string
-    }
+    const query = scalarQuery.parse(request.query)
     const statusParsed = query.status
       ? ToolRegistryEntryStatusSchema.safeParse(query.status)
       : null
@@ -203,7 +202,7 @@ export const registerMcpToolsRoutes = (
 
     // Builtin tools are upserted into the registry on demand; ensure they exist
     // so the canonical /admin/advanced/tools surface always lists them (the legacy
-    // /api/tools path is no longer guaranteed to run first).
+    // /api/v1/integrations/tools path is no longer guaranteed to run first).
     await Promise.all([
       ensureBuiltinToolsRegistered(prisma, actorContext.tenant.organizationId),
       ensureExecutorLogicalTools(prisma, actorContext.tenant.organizationId),
@@ -218,6 +217,7 @@ export const registerMcpToolsRoutes = (
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
       tools,
     )
     return createApiResponse(withGrants)
@@ -233,10 +233,10 @@ export const registerMcpToolsRoutes = (
    * never say "approve everything matching my filter", because the reviewer
    * must have had each destructive tool on screen to approve it.
    */
-  app.post('/api/mcp/tools/status', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/tools/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetToolRegistryStatusRequestSchema, request.body, reply)
     if (!body) return reply
@@ -265,15 +265,16 @@ export const registerMcpToolsRoutes = (
     }
   })
 
-  app.get('/api/mcp/tools/policy-targets', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/tools/policy-targets', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const targets = await listAgentToolPolicyTargets(
       prisma,
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
     return createApiResponse(AgentToolPolicyTargetSchema.array().parse(targets))
   })
@@ -283,70 +284,39 @@ export const registerMcpToolsRoutes = (
    * switch (grants-and-picker.md → "PATCH …/policy-targets/:agentId"). Each
    * entry is decided by the single-row writer, so a DeepWater row keeps its
    * guards; a refused entry is named in `details.toolRegistryEntryId` and
-   * nothing is written. Owner-only, as the single-row route.
+   * nothing is written. Organisation-management, as the single-row route.
    */
-  app.patch('/api/mcp/tools/policy-targets/:agentId', async (request, reply) => {
+  app.patch('/api/v1/integrations/mcp/tools/policy-targets/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
     const body = parseInput(SetAgentToolPolicyEntriesRequestSchema, request.body, reply)
     if (!body) return reply
     const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
     if (!params) return reply
 
-    const ids = body.entries.map((entry) => entry.toolRegistryEntryId)
-    const executorRow = await prisma.toolRegistryEntry.findFirst({
-      where: { id: { in: ids }, organizationId: actorContext.tenant.organizationId, source: 'executor' },
-      select: { id: true },
-    })
-    if (executorRow) {
-      sendApiError(
-        reply,
-        409,
-        'EXECUTOR_LOGICAL_TOOL_MANAGED',
-        'Executor logical tools are managed from the Executors access controls.',
-        undefined,
-        { toolRegistryEntryId: executorRow.id },
-      )
-      return reply
-    }
-
     try {
-      const target = await setAgentToolPoliciesForRegistryEntries(prisma, {
-        agentId: params.agentId,
-        actorUserId: actorContext.actor.actorId,
-        organizationId: actorContext.tenant.organizationId,
-        entries: body.entries,
-      })
-      await emitAuditEvent(prisma, {
-        actorContext,
-        action: 'agent.tool_policy.batch_set',
-        resourceType: 'agent',
-        resourceId: target.id,
-        outcome: 'success',
-        metadata: { entries: body.entries },
-      })
-      await realtimeHub?.publishWs(
-        [
-          { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-          { kind: 'agent', agentId: target.id },
-        ],
-        { data: { agentId: target.id }, event: 'agent.updated' },
-      )
+      // The function the MCP `nessie_agent_access_set` tool calls too.
+      const target = await setAgentExplicitToolGrantsAsPerson({ prisma, realtimeHub }, actorContext,
+        params.agentId, body.entries)
       return createApiResponse(AgentToolPolicyTargetSchema.parse(target))
     } catch (error) {
+      if (error instanceof AgentToolGrantError) {
+        sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
+        return reply
+      }
       if (sendMcpError(reply, error)) return reply
       throw error
     }
   })
 
   app.patch(
-    '/api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId',
+    '/api/v1/integrations/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
 
       const body = parseInput(
         SetAgentToolPolicyEntryRequestSchema,
@@ -375,14 +345,16 @@ export const registerMcpToolsRoutes = (
         const target = await setAgentToolPolicyForRegistryEntry(prisma, {
           agentId: params.agentId,
           actorUserId: actorContext.actor.actorId,
+          actorTeamId: selectedTeamIdOf(actorContext.tenant),
           enabled: body.enabled,
           organizationId: actorContext.tenant.organizationId,
           toolRegistryEntryId: params.toolRegistryEntryId,
         })
         await realtimeHub?.publishWs(
           [
-            { kind: 'organization', organizationId: actorContext.tenant.organizationId },
-            { kind: 'agent', agentId: target.id },
+            ...await agentRealtimeScopes(prisma, {
+              agentId: target.id, organizationId: actorContext.tenant.organizationId,
+            }),
           ],
           { data: { agentId: target.id }, event: 'agent.updated' },
         )
@@ -394,12 +366,12 @@ export const registerMcpToolsRoutes = (
     },
   )
 
-  app.post('/api/mcp/tools/:toolRegistryEntryId/grants', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
 
-    const { toolRegistryEntryId } = request.params as { toolRegistryEntryId: string }
+    const { toolRegistryEntryId } = routeParams(request.params, 'toolRegistryEntryId')
     const body = parseInput(CreateGrantBodySchema, request.body, reply)
     if (!body) return reply
     if (await isExecutorManagedTool(prisma, actorContext.tenant.organizationId, toolRegistryEntryId)) {
@@ -410,6 +382,7 @@ export const registerMcpToolsRoutes = (
     try {
       const grant = await createGrant(prisma, {
         actorUserId: actorContext.actor.actorId,
+        actorTeamId: selectedTeamIdOf(actorContext.tenant),
         toolRegistryEntryId,
         organizationId: actorContext.tenant.organizationId,
         state: body.state,
@@ -425,16 +398,13 @@ export const registerMcpToolsRoutes = (
   })
 
   app.delete(
-    '/api/mcp/tools/:toolRegistryEntryId/grants/:grantId',
+    '/api/v1/integrations/mcp/tools/:toolRegistryEntryId/grants/:grantId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
-      if (!requireOwner(actorContext, reply)) return reply
+      if (!requireOrgAdmin(actorContext, reply)) return reply
 
-      const { toolRegistryEntryId, grantId } = request.params as {
-        toolRegistryEntryId: string
-        grantId: string
-      }
+      const { toolRegistryEntryId, grantId } = routeParams(request.params, 'toolRegistryEntryId', 'grantId')
       if (await isExecutorManagedTool(prisma, actorContext.tenant.organizationId, toolRegistryEntryId)) {
         rejectExecutorManagedTool(reply)
         return reply
@@ -444,7 +414,7 @@ export const registerMcpToolsRoutes = (
         actorContext.tenant.organizationId,
         toolRegistryEntryId,
         grantId,
-        actorContext.actor.actorId,
+        { teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId },
       )
       if (!deleted) {
         sendApiError(

@@ -172,12 +172,12 @@ const settle = async () => {
   })
 }
 
-const mount = async () => {
+const mount = async (appUnderTest: AppSummaryRecord = app) => {
   const restoreDom = installDom()
   const calls: ConnectCall[] = []
   const apiClient = {
     delete: async () => undefined,
-    get: async (path: string) => path === '/api/projects' ? [project] : [channel],
+    get: async (path: string) => path === '/api/v1/tasks/projects' ? [project] : [channel],
     patch: async () => undefined,
     post: async (path: string, body: unknown) => {
       calls.push({ body, path })
@@ -200,7 +200,7 @@ const mount = async () => {
         h(
           ApiClientProvider,
           { client: apiClient },
-          h(AppConnectDialog, { app, onClose: () => undefined, open: true }),
+          h(AppConnectDialog, { app: appUnderTest, onClose: () => undefined, open: true }),
         ),
       ),
     )
@@ -239,7 +239,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(harness.calls[0], {
       body: { scopeType: 'user' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await harness.unmount()
@@ -280,7 +280,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(channelHarness.calls[0], {
       body: { scopeId: CHANNEL_ID, scopeType: 'channel' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await channelHarness.unmount()
@@ -317,7 +317,7 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     await settle()
     assert.deepEqual(projectHarness.calls[0], {
       body: { scopeId: project.id, scopeType: 'project' },
-      path: '/api/apps/kilo-support/connect',
+      path: '/api/v1/integrations/apps/kilo-support/connect',
     })
   } finally {
     await projectHarness.unmount()
@@ -348,5 +348,36 @@ test('the dialog posts personal scope by default and posts only the explicitly s
     assert.doesNotMatch(switchHarness.scope.textContent ?? '', /Customer support/)
   } finally {
     await switchHarness.unmount()
+  }
+})
+
+test('a remote at the customer\'s own address asks for its address before connecting, whatever its sign-in', async () => {
+  const connectionFields = [
+    { key: 'instance', kind: 'subdomain', pattern: '^[a-z0-9-]+$', example: 'acme', required: true },
+    { key: 'serverName', kind: 'server_name', pattern: '^[A-Za-z0-9_.-]+$', example: 'now-assist-mcp', required: true },
+  ] as const
+  const templated = await mount({ ...app, displayName: 'ServiceNow', connectionFields: [...connectionFields],
+    fieldsBeforeConnect: true })
+  try {
+    const fields = templated.scope.querySelector('[data-testid="app-connect-fields"]')
+    assert.ok(fields)
+    assert.equal(fields.querySelectorAll('input').length, 2)
+    assert.match(fields.textContent ?? '', /ServiceNow subdomain/)
+    assert.match(fields.textContent ?? '', /ServiceNow MCP server name/)
+    assert.match(fields.textContent ?? '', /The name of the MCP server you set up in ServiceNow, such as now-assist-mcp\./)
+    // Nothing is sent until both are filled.
+    const confirm = templated.scope.querySelector<HTMLButtonElement>('[data-testid="app-connect-confirm"]')
+    await act(async () => confirm?.click())
+    await settle()
+    assert.equal(templated.calls.length, 0)
+  } finally {
+    await templated.unmount()
+  }
+  // A key app whose fields do not build its address keeps asking for them beside the key.
+  const keyApp = await mount({ ...app, connectionFields: [connectionFields[0]] })
+  try {
+    assert.equal(keyApp.scope.querySelector('[data-testid="app-connect-fields"]'), null)
+  } finally {
+    await keyApp.unmount()
   }
 })

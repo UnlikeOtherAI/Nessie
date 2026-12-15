@@ -242,16 +242,17 @@ test('half a pair, or halves on two machines, is no local-apps grant; no grant s
   assert.equal(await load(none, { kind: 'no_lease' }, new Set()), null)
 })
 
-test('another bundle bound, or setup never having run, says nothing about local apps', async () => {
+test('another bundle bound names its own tools and never the grants; setup never having run says nothing', async () => {
   const { calls, prisma } = stubPrisma({
     grants: [
       { executorId, operationKey: 'mcp.tools' },
       { executorId, operationKey: 'mcp.call' },
     ],
   })
-  assert.equal(await load(prisma, { kind: 'already_bound', lease: null }, new Set(['executor_browser_open'])), null)
+  assert.deepEqual(await load(prisma, { kind: 'already_bound', lease: null }, new Set(['executor_browser_open'])),
+    { executorLabel: null, kind: 'operations', toolNames: ['executor_browser_open'] })
   assert.equal(await load(prisma, undefined), null)
-  assert.deepEqual(calls, [])
+  assert.deepEqual(calls.filter((call) => call === 'grants'), [])
   const nothing: ExecutorReachFacts | null = null
   assert.equal(buildExecutorReachBlock(nothing), null)
 })
@@ -380,11 +381,9 @@ test('a standing bind reads as bound, lists only the ticket\'s own sessions, and
     }],
   })
   const standing = {
-    binding: {
-      bindingIds: ['b1', 'b2'], executorId, kind: 'bound' as const, policyId: runId, workId: agentId,
-    },
+    bound: true,
     // Its policy pinned Claude Code in one of the machine's two folders.
-    coding: { allowedRootNames: ['nessie'], codingAgents: ['claude'], contextId } as never,
+    coding: [{ executorId, allowedRootNames: ['nessie'], codingAgents: ['claude'], contextId }] as never,
   }
   const facts = await loadExecutorReachFacts(prisma, {
     agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId, standing,
@@ -400,23 +399,35 @@ test('a standing bind reads as bound, lists only the ticket\'s own sessions, and
   assert.doesNotMatch(block, /Minis/)
   // Coding sessions alone, and the run is told so.
   assert.doesNotMatch(block, /executor_mcp_call/)
-  assert.match(block, /covers its coding sessions alone: no other program on the machine is offered to you/)
+  assert.match(block, /Use any available computer granted to you in Computers/)
   // Whose machine it is, and only what the policy pinned on it.
-  assert.ok(block.startsWith('You can have a coding agent on the ticket owner\'s machine (Claude Code, in the folders '
+  assert.ok(block.startsWith('You can have a coding agent on a computer available to this agent (Claude Code, in the folders '
     + 'nessie)'), block)
 })
 
-test('a standing refusal is its own line, and nothing else is read', async () => {
+test('ticket work with no computer is told so, and nothing else is read', async () => {
   const { calls, prisma } = stubPrisma()
   const facts = await loadExecutorReachFacts(prisma, {
     agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId,
-    standing: { binding: { kind: 'refused', policyId: null, reason: 'machine_unavailable', workId: agentId }, coding: null },
+    standing: { bound: false, coding: [] },
     toolNames: LOCAL_APPS,
   })
-  assert.deepEqual(facts, { kind: 'standing_refused', reason: 'machine_unavailable' })
+  assert.deepEqual(facts, { kind: 'ticket_no_computer', bound: false })
   assert.deepEqual(calls, [])
-  assert.equal(buildExecutorReachBlock(facts), 'You have no machine tools this turn. The machine is offline or no '
-    + 'longer offers you its coding tools, so no machine is bound this turn.')
+  const block = buildExecutorReachBlock(facts) ?? ''
+  assert.match(block, /^You have no machine tools this turn\. None of the computers granted to you/)
+  assert.match(block, /Do not search for other tools\. Comment on the ticket naming what is missing/)
+})
+
+test('a ticket computer bound without coding sessions says what its owner must do', async () => {
+  const { prisma } = stubPrisma()
+  const facts = await loadExecutorReachFacts(prisma, {
+    agentId, channelId, hostOutput: null, lease: undefined, organizationId, personUserId: null, runId,
+    standing: { bound: true, coding: [] },
+    toolNames: new Set<string>(),
+  })
+  assert.deepEqual(facts, { kind: 'ticket_no_computer', bound: true })
+  assert.match(buildExecutorReachBlock(facts) ?? '', /offers you no coding sessions: on its Computers page its owner/)
 })
 
 test('a machine with no interactive terminal is still told as coding tools', async () => {
@@ -446,4 +457,23 @@ test('a terminal-only executor is reachable through its actual descriptors on la
     assert.match(prompt, /coding_session_close/)
     assert.doesNotMatch(prompt, /no machine tools|offline|coding agent on|never write the code yourself/)
   }
+})
+
+test('a bundle other than local apps names its own loaded tools, and the machine only in the person\'s DM', async () => {
+  const fileTools = new Set(['executor_file_read', 'executor_file_list'])
+  const { prisma: shared } = stubPrisma({ channel: { members: [{ id: 'other' }], type: 'standard' } })
+  const facts = await load(shared, { kind: 'already_bound', lease: null }, fileTools)
+  assert.deepEqual(facts, { executorLabel: null, kind: 'operations',
+    toolNames: ['executor_file_list', 'executor_file_read'] })
+  const block = buildExecutorReachBlock(facts)
+  assert.match(block ?? '', /^The person started this run on the person's machine with `executor_file_list` \/ `executor_file_read`, already loaded/)
+  assert.match(block ?? '', /no other tool here reaches/)
+  assert.doesNotMatch(block ?? '', /Minis/)
+
+  const { prisma: dm } = stubPrisma({ channel: { members: [], type: 'dm' } })
+  assert.match(buildExecutorReachBlock(await load(dm, { kind: 'already_bound', lease: null }, fileTools)) ?? '',
+    /the person's machine, "Minis", with/)
+
+  // A bundle whose toolset dropped every operation still says nothing.
+  assert.equal(await load(shared, { kind: 'already_bound', lease: null }, new Set()), null)
 })

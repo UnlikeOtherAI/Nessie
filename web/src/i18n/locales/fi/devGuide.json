@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Mihin se on tarkoitettu",
+    "text": "Dev näyttää tiimisi ohjelmistokehityksen yhdessä paikassa: mitä tikettejä agentit kehittävät, mitkä niistä tarvitsevat sinua, mitä kukin koodausistunto teki ja mitkä koneet voivat ottaa lisää työtä. Sinä päätät, missä tiketti saa pyöriä, milloin kukin kone on käytettävissä ja montako istuntoa se ottaa kerralla, ja voit milloin tahansa pysäyttää kaiken työn koneella."
+  },
+  "where": {
+    "title": "Mistä se löytyy",
+    "items": [
+      "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
+      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. Tietokoneidesi koodausistunnot on lueteltu niiden jälkeen.",
+      "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
+      "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Vähintään yhdellä tietokoneella on käynnissä <strong>Nessie Computer</strong>, ja se on yhdistetty tiimiisi. <setup>Asennusopas</setup> käy sen läpi. Siihen asti Työ ja Koneet näyttävät, miten kone yhdistetään.",
+      "Jokin agentti työstää tikettejä, esimerkiksi CTO-agentti, jolla on tiketityönkulku. <development>Kehitys</development> kertoo, miten sellainen otetaan käyttöön.",
+      "Jotta agentit voivat työskennellä T3 Coden kautta, jokainen kehittäjä yhdistää oman T3 Codensa. Katso alta <connect>Yhdistä T3 Code</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Mikä T3 Code on",
+    "intro": "T3 Code on avoimen lähdekoodin sovellus, joka ajaa koodausagentteja, kuten Claude Codea ja Codexia, kehittäjän omalla koneella. Jokainen työ kulkee säikeenä: keskusteluna koodausagentin kanssa yhdessä projektikansiossa. T3 Codesta on työpöytä-, verkko- ja puhelinsovellukset, joten kehittäjä voi seurata säikeitään ja vastata niihin mistä tahansa.",
+    "items": [
+      "<strong>Jokainen kehittäjä asentaa sen ja kirjautuu itse.</strong> Nessie ei asenna T3 Codea, ei sisällä mitään siitä eikä korvaa sitä.",
+      "<strong>Nessie yhdistää siihen ulkopuolelta, sovelluksen tavoin</strong>, ja vain kun kehittäjä niin valitsee. Kehittäjä hyväksyy yhteyden T3 Codessa ja voi perua sen siellä.",
+      "<strong>Nessien tikettiä varten aloittama säie on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla.",
+      "<strong>Vastaat säikeisiin ja ohjaat niitä T3 Codessa.</strong> Dev näyttää vain luku -tilassa, mitä säie teki, ja avaa sen T3 Codessa painikkeella <strong>Avaa T3 Codessa</strong>.",
+      "<strong>Nessie lukee vain ne säikeet, jotka se on aloittanut tikettejä varten.</strong> Kehittäjän muita T3 Code -säikeitä ei koskaan luetella eikä lueta Nessiessä."
+    ],
+    "native": "Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: ne näkyvät samoissa luetteloissa, ja niiden omistaja vastaa niihin istunnon omalla sivulla Devissä."
+  },
+  "work": {
+    "title": "Katso, mitä tikettejä kehitetään",
+    "intro": "<strong>Työ</strong> luettelee tiketit, joita agentit kehittävät. Sinua tarvitsevat ovat ensimmäisinä.",
+    "steps": [
+      "Avaa <strong>Dev → Työ</strong>. <strong>Käynnissä</strong> on valittuna. Valitse <strong>Valmis</strong>, niin näet tiketit, joiden kehitys on päättynyt.",
+      "Lue jokaiselta riviltä: tiketin tunnus, projekti ja otsikko; sen <strong>Vaihe</strong> ja sen alta, miksi se on siinä; kuka <strong>Työstää sitä</strong> sekä istuntojen määrä ja kone; ja sen <strong>Pull request</strong> sekä tarkistusten tila.",
+      "Katso valikosta <strong>Tarvitsee sinua</strong> tai luettelosta vaihe <strong>Tarvitsee sinua</strong>. Ne tiketit odottavat vastausta, jonka vain sinä voit antaa.",
+      "Avaa rivi, niin näet kyseisen tiketin kehityksen."
+    ],
+    "allSessions": "Luettelon alla <strong>Kaikki koodausistunnot</strong> näyttää kaikki koodausistunnot tietokoneilla, joihin pääset, myös ilman tikettiä aloitetut.",
+    "figure": {
+      "alt": "Devin Työ-sivu: luettelo tiketeistä, niiden vaiheesta, niitä työstävästä agentista ja istunnoista sekä pull requestista. Kaksi ylintä tikettiä on merkitty Tarvitsee sinua.",
+      "caption": "Työ luettelee kehitettävät tiketit. Sinua tarvitsevat tulevat ensin."
+    }
+  },
+  "ticket": {
+    "title": "Avaa tiketti ja lue, mitä istunto teki",
+    "steps": [
+      "Avaa tiketti sivulta <strong>Työ</strong> tai Dev-valikosta.",
+      "Jos istunto odottaa sinua, ylhäällä oleva ilmoitus kertoo sen. T3 Code -istunnossa paina <strong>Vastaa T3 Codessa</strong> ja vastaa siellä. Nessie Computer -istunnossa paina <strong>Vastaa siihen</strong>, niin vastaat sen sivulla Devissä.",
+      "Kohdassa <strong>Työstää sitä</strong> jokainen rivi on yksi koodausistunto: <strong>Pääistunto</strong>, <strong>Tarkistusistunto</strong> tai <strong>Apuistunto</strong>, ja sen tila, kone ja malli.",
+      "Avaa T3 Code -istunto ja lue, mitä se teki: ohjeesi, agentin viestit ja jokainen sen ajama työkalu. <strong>Näytä tuloste</strong> näyttää tuloksen. Vanhemmat vaiheet saat painikkeella <strong>Näytä aiemmat</strong>.",
+      "Kun haluat vastata istunnolle tai muuttaa sen suuntaa, paina <strong>Avaa T3 Codessa</strong>.",
+      "Alhaalla <strong>Mitä tapahtui</strong> luettelee tiketin tapahtumat uusimmasta alkaen. Ylhäällä <strong>Avaa tiketti</strong> ja <strong>Avaa työkeskustelu</strong> vievät tiketille sen taululla ja agentin keskusteluun siitä."
+    ],
+    "readOnly": "Devin istuntosivu on loki. Mikään, mitä teet siellä, ei mene istunnolle; siihen vastataan T3 Codessa.",
+    "figure": {
+      "alt": "Tiketin sivu Devissä: ilmoitus, että istunto odottaa hyväksyntää, ja painike Vastaa T3 Codessa, tikettiä työstävä istunto sekä luettelo koneista, jotka voisivat ajaa sen.",
+      "caption": "Hyväksyntää odottava tiketti. Vastaus annetaan T3 Codessa."
+    },
+    "log": {
+      "alt": "T3 Code -istunnon loki Devissä: ohjeet, agentin viestit ja komennot tiloilla Valmis, Epäonnistui ja Käynnissä sekä painike Avaa T3 Codessa.",
+      "caption": "Istunnon loki on vain luku -muotoinen. Avaa istunto T3 Codessa vastataksesi."
+    }
+  },
+  "placement": {
+    "title": "Valitse, missä tiketti pyörii",
+    "intro": "Oletuksena agentti valitsee minkä tahansa koneen, joka voi ottaa työn. Voit rajata valintaa tiketin sivulla kohdassa <strong>Missä se pyörii</strong>.",
+    "steps": [
+      "Avaa tiketti Devissä ja vieritä kohtaan <strong>Missä se pyörii</strong>.",
+      "Jos tarvitaan tietty alusta, valitse se kohdasta <strong>Tarvittava alusta</strong>: macOS, Windows tai Linux.",
+      "Jos haluat käyttää vain yhtä konetta, valitse se kohdasta <strong>Aja vain koneella</strong>. Valittu kone ohittaa alustan. Valitse <strong>Mikä tahansa kone, joka voi ottaa sen</strong>, niin agentti saa taas valita.",
+      "Lue alla oleva taulukko: kunkin koneen käytössä olevat <strong>Koodausistunnot</strong> ja <strong>Voi ottaa sen nyt</strong>. Jos ei voi, syy on vieressä ja lisäksi aika, jolloin tilanne muuttuu, jos se tiedetään."
+    ],
+    "rules": "Agentit aloittavat työn vain koneella, joka voi ottaa sen. Jos valitsemasi kone on offline-tilassa tai täynnä, tiketti odottaa sitä eikä siirry toiselle koneelle. Vain ne, jotka voivat muokata tiketin taulua, voivat muuttaa, missä se pyörii."
+  },
+  "machines": {
+    "title": "Lue Koneet-sivua",
+    "intro": "<strong>Koneet</strong> kertoo, minne työtä mahtuu nyt. <strong>Kapasiteetti</strong> ryhmittelee koneet:",
+    "groups": [
+      "<strong>Tiimin koneet:</strong> tiimin työlle varatut koneet. Tiketit menevät ensin näille.",
+      "<strong>Omat tietokoneesi:</strong> oma työsi tulee ensin. Ne ottavat tiimin tikettejä vain, kun lainaat ne.",
+      "<strong>Sinulle jaetut:</strong> muiden tietokoneet, joita saat käyttää."
+    ],
+    "columns": "Jokainen rivi näyttää, montako <strong>Koodausistunnot</strong>-paikkaa on käytössä koneen sallimasta määrästä (<strong>4/6 käytössä</strong>), ja sen alla <strong>Ottaa työtä</strong> tai miksi ei; saako <strong>Koonnit</strong> ajaa; sekä koneen <strong>Kuormitus</strong>, suoritin ja muisti. Kuormitus luetaan, kun sivu on auki; <strong>Ei lukemaa</strong> tarkoittaa, ettei kone ole raportoinut viimeiseen 30 sekuntiin, usein siksi, että se on offline-tilassa. Valitse <strong>Reaaliaikainen kuormitus</strong>, niin näet kaikkien koneiden reaaliaikaiset lukemat.",
+    "t3": "Alhaalla osio <strong>T3 Code</strong> luettelee Devin käyttämät T3 Code -yhteydet, sen, onko kukin <strong>Yhdistetty</strong>, ja tietokoneen, jolla se <strong>Pyörii</strong>.",
+    "figure": {
+      "alt": "Devin Koneet-sivu: tiimin koneet, omat tietokoneet ja sinulle jaetut tietokoneet, kussakin käytössä olevat koodausistunnot, koonnit ja kuormitus, sekä T3 Code -yhteydet.",
+      "caption": "Kapasiteetti näyttää, paljonko kukin kone ajaa ja miksi jokin ei ota työtä."
+    }
+  },
+  "availability": {
+    "title": "Aseta, milloin kone tekee työtä ja kuinka paljon",
+    "intro": "Avaa kone sivulta <strong>Koneet</strong> ja valitse välilehti <strong>Saatavuus</strong>. Muutokset tallentuvat sitä mukaa kuin teet niitä.",
+    "steps": [
+      "Kohdassa <strong>Mikä tämä kone on</strong> valitse <strong>Henkilökohtainen tietokone</strong> (omistajan työ tulee ensin) tai <strong>Tiimin kone</strong> (varattu tiimin työlle; tiketit menevät ensin tänne).",
+      "Kohdassa <strong>Koodausistunnot</strong> kytkin <strong>Agentit saavat työstää tikettejä täällä</strong> ottaa tikettityön käyttöön tai pois.",
+      "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi.",
+      "Kohdassa <strong>Montako kerralla</strong> aseta <strong>Istuntoja kerralla</strong>: suurin määrä koodausistuntoja, jotka saavat pyöriä koneella yhtä aikaa, apuistunnot mukaan lukien.",
+      "Henkilökohtaisella tietokoneella kytke <strong>Lainaa tiimille</strong>, jos tiimin tiketit saavat pyöriä sillä yllä olevina aikoina.",
+      "Kohdassa <strong>Koonnit</strong> kytkin <strong>Koonteja saa ajaa tällä koneella</strong> ja sen omat ajat päättävät, saavatko tiimin koonnit ja testit pyöriä siellä."
+    ],
+    "rules": "Kun aika päättyy, mitään uutta ei aloiteta; jo käynnissä oleva työ valmistuu. <strong>Istuntoja kerralla</strong> -rajan ylittävä aloitus hylätään, joten konetta ei voi ylikuormittaa. Lainaaminen ei koskaan estä omaa työtäsi. Näitä asetuksia voi muuttaa vain koneen yhdistänyt henkilö, joku, jolla on siihen Ylläpitäjä-oikeus, tai tiimin koneella tiimin ylläpitäjä.",
+    "figure": {
+      "alt": "Tietokoneen Saatavuus-välilehti: henkilökohtainen tietokone valittuna, koodausistunnot käytössä maanantaista perjantaihin klo 08.00–18.00 ulkopuolella aikavyöhykkeellä Europe/Prague, kaksi istuntoa kerralla, Lainaa tiimille pois, koonnit pois.",
+      "caption": "Henkilökohtainen tietokone, joka ottaa koodausistuntoja työajan ulkopuolella, kaksi kerrallaan."
+    }
+  },
+  "pause": {
+    "title": "Keskeytä kaikki työ koneella",
+    "intro": "Käytä tätä, kun koneen pitää pysähtyä heti: tarvitset sen takaisin, jokin menee vikaan tai sitä ollaan siirtämässä.",
+    "steps": [
+      "Avaa kone sivulta <strong>Koneet</strong>.",
+      "Paina ylhäällä <strong>Keskeytä kaikki työ</strong> ja valitse <strong>Tunniksi</strong>, <strong>Huomiseen klo 08.00 asti</strong> tai <strong>Kunnes jatkan</strong>.",
+      "Käynnissä olevat vaiheet pysähtyvät. Istunnot ja niiden kansiot säilyvät. Sivu kertoo, kuka keskeytti koneen ja mihin asti, esimerkiksi ”Marta keskeytti kaiken työn tällä koneella 7.12.2026 klo 11.00 asti.”, kone näkyy sivulla Koneet tilassa <strong>Keskeytetty</strong> ja sen tiketit sivulla Työ tilassa <strong>Keskeytetty</strong>.",
+      "Aloita uudelleen painamalla <strong>Jatka työtä</strong>. Määräaikainen keskeytys päättyy myös itsestään."
+    ],
+    "rules": "Kuka tahansa, joka voi muuttaa koneen saatavuutta, voi keskeyttää sen. Tämä keskeytys on eri asia kuin tietokoneella Nessie Computerin oman valikon <strong>Keskeytä</strong>, jonka Dev näyttää tilana <strong>Keskeytetty koneella</strong>, ja kuin <strong>Sammuta toistaiseksi</strong> kohdassa Ylläpito › Koneet, joka näkyy tilana <strong>Kytketty pois</strong>.",
+    "figure": {
+      "alt": "Koneen sivu, jossa ilmoitetaan, että Marta keskeytti kaiken työn sillä 7.12.2026 klo 11.00 asti, että käynnissä olleet vaiheet pysäytettiin ja istunnot säilytettiin, sekä painike Jatka työtä.",
+      "caption": "Keskeytetty kone kertoo, kuka keskeytti sen ja mihin asti."
+    },
+    "agents": "Agentti voi aina keskeyttää itse aloittamansa koodausistunnon. Jotta agentti voi keskeyttää koneen kaiken työn ja jatkaa sitä, avaa tietokone kohdassa <strong>Ylläpito › Koneet</strong>, valitse välilehti <strong>Agentit</strong> ja kytke agentin vierestä <strong>Saa keskeyttää kaiken työn</strong>. Kytkin näkyy, kun agentti saa käyttää tietokonetta."
+  },
+  "connect": {
+    "title": "Yhdistä T3 Code",
+    "intro": "Avaa hallinnan Tietokoneet-kohdassa yksityisen tietokoneesi Istunnot ja ota T3-istuntojen näyttö käyttöön. Kun T3 Code ja Nessie Computer ovat käynnissä, vain sinä näet luettelon kirjautumatta uudelleen. Jos haluat antaa agenteille luvan aloittaa keskusteluja, toimi näin.",
+    "steps": [
+      "Avaa kyseisen koneen T3 Codessa <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong> ja kytke <strong>T3 Connect</strong> päälle, jotta Nessie tavoittaa sen internetin yli. Pelkän komentorivin koneella aja <code>t3 up</code> ja valitse T3 Connect.",
+      "Avaa Nessiessä <strong>Dev → Koneet</strong> ja paina osiossa <strong>T3 Code</strong> painiketta <strong>Yhdistä T3 Code</strong>.",
+      "Valitse Nessie Computerin löytämä palvelin tai liitä T3 Coden MCP-osoite ja muodosta yhteys. Kopioi ympäristön osoite: avaa T3 Codessa <strong>Asetukset → Ympäristöt</strong>, avaa ympäristön valikko ja valitse <strong>Kopioi MCP-URL</strong>.",
+      "T3 Code avaa kirjautumissivun, jolla mainitaan Nessie. Hyväksy se parituskoodilla kohdasta <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong> tai selaimella, joka on jo kirjautunut T3 Codeen. Valitse <strong>Valvottu</strong> tai laajemman käyttöoikeuden tila: <strong>Vain luku</strong> ei anna Nessien aloittaa säikeitä.",
+      "Takaisin kohdassa <strong>Dev → Koneet</strong> T3 Code -osio kertoo, että T3 Codesi on yhdistetty mutta Dev ei vielä käytä sitä. Paina <strong>Käytä Devissä</strong>.",
+      "Valitse kohdassa <strong>Pyörii koneella</strong> tietokone, jolla T3 Code pyörii. Sen jälkeen tuon tietokoneen ajat, istuntoraja ja keskeytys koskevat säikeitä, joita agentit aloittavat siellä.",
+      "Valitse, mitkä agentit saavat käyttää sitä: avaa T3 Codesi kohdassa <strong>Ylläpito › Sovellukset ja yhteydet</strong> ja kytke agentit kohdassa <strong>Agentit, joilla on pääsy</strong>. Koneet-sivun T3 Code -osio luettelee ne sen jälkeen."
+    ],
+    "states": "Sarake <strong>Yhteys</strong> näyttää <strong>Yhdistetty</strong>, <strong>Ei vastaa</strong> (tarkista, että T3 Code on käynnissä koneella) tai <strong>Kirjautunut ulos</strong> (yhdistä uudelleen). T3 Coden kirjautuminen Nessielle on voimassa 30 päivää; sen jälkeen yhdistä uudelleen. Voit perua Nessien pääsyn T3 Codessa kohdassa <strong>Asetukset → Jakaminen ja käyttöoikeudet</strong>.",
+    "who": "Vain sinä näet T3 Codesi projektit ja voit muuttaa, missä se pyörii. Muut tiimin jäsenet näkevät, onko se yhdistetty ja mitkä agentit saavat käyttää sitä.",
+    "agentPicks": "Agentti ei tarvitse muuta. Se näkee, millä tietokoneilla T3 Codesi pyörii ja mitä projekteja siinä on, ja valitsee itse projektin kullekin tiketille; sinun ei tarvitse antaa sille projektia eikä osoitetta."
+  },
+  "apps": {
+    "title": "Dev iPhone- ja iPad-sovelluksissa",
+    "intro": "Avaa iPhone- ja iPad-sovelluksissa <strong>Lisää</strong>-välilehti ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
+    "items": [
+      "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
+      "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",
+      "Istunnon loki: lue, mitä T3 Code -istunto teki. Vastaa siihen painamalla <strong>Avaa T3 Codessa</strong>.",
+      "<strong>Koneet</strong>: lue <strong>Kapasiteetti</strong> tiimin koneille, omille tietokoneillesi ja sinulle jaetuille tietokoneille ja katso T3 Code -yhteydet.",
+      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä."
+    ],
+    "pages": "Koneen <strong>Seuranta</strong>- ja <strong>Istunnot</strong>-välilehdet, <strong>Reaaliaikainen kuormitus</strong> kohdassa <strong>Koneet</strong>, <strong>Epäonnistuva CI</strong> ja istunto, jota Nessie Computer ajaa itse, avautuvat sovelluksessa samoina sivuina, jotka selain näyttää. Takaisin vie sinut sinne, missä olit. Vaaka-asennossa pidetty puhelin näyttää koko Devin sivuina. Tiketit, koneet ja se, kuka niitä saa muuttaa, ovat samat kuin selaimessa.",
+    "android": "Androidilla sovellus näyttää Devin samoina sivuina kuin selain."
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "headers": {
+      "word": "Näytöllä",
+      "meaning": "Mitä se tarkoittaa"
+    },
+    "rows": [
+      {
+        "word": "Odottaa alkamista",
+        "meaning": "Yksikään istunto ei vielä työstä tikettiä. Alla oleva rivi kertoo miksi: <strong>Jonossa</strong>, <strong>Odottaa konetta</strong>, <strong>Odottaa jonkun vastausta</strong> tai mikä estää sen konetta ottamasta sitä, esimerkiksi <strong>Sen koneella ei ole vapaata paikkaa</strong>."
+      },
+      {
+        "word": "Käynnissä",
+        "meaning": "Istunto työstää tikettiä."
+      },
+      {
+        "word": "Tarvitsee sinua",
+        "meaning": "Istunto odottaa vastausta, jonka vain sinä voit antaa: <strong>Vaatii hyväksynnän</strong>, <strong>On kysymys</strong> tai <strong>Pyytää salaisuutta</strong>."
+      },
+      {
+        "word": "Tarkistettavana",
+        "meaning": "Tarkistusistunto tarkistaa työtä, tai tiketti on tarkistuksessa taulullaan."
+      },
+      {
+        "word": "Tarkistukset ennen yhdistämistä",
+        "meaning": "Pull request on auki, tai <strong>Yhdistetty; odottaa merkintää valmiiksi</strong>."
+      },
+      {
+        "word": "Keskeytetty",
+        "meaning": "Kaikki työ tiketin koneella on keskeytetty."
+      },
+      {
+        "word": "Estynyt",
+        "meaning": "Jokin pysäytti työn: <strong>Istunto epäonnistui</strong>, <strong>Työ epäonnistui</strong>, <strong>Pull requestin tarkistukset epäonnistuvat</strong> tai <strong>Yhdistäminen on pidossa</strong>."
+      },
+      {
+        "word": "Valmis",
+        "meaning": "Tiketin kehitys on päättynyt, tai tiketti on <strong>Peruttu</strong>."
+      },
+      {
+        "word": "Ei vapaata paikkaa",
+        "meaning": "Koneella pyörii jo niin monta istuntoa kuin <strong>Istuntoja kerralla</strong> sallii."
+      },
+      {
+        "word": "Aikojensa ulkopuolella",
+        "meaning": "Koneen saatavuusajat eivät salli uutta työtä nyt. Vieressä oleva aika kertoo, milloin tilanne muuttuu."
+      },
+      {
+        "word": "Ei lainattu tiimille",
+        "meaning": "Henkilökohtainen tietokone, jonka omistaja ei ole kytkenyt <strong>Lainaa tiimille</strong> -asetusta."
+      },
+      {
+        "word": "Väärä alusta",
+        "meaning": "Tiketti tarvitsee eri alustan kuin tällä koneella on."
+      },
+      {
+        "word": "Kaikki työ keskeytetty",
+        "meaning": "Joku on painanut koneella <strong>Keskeytä kaikki työ</strong>."
+      },
+      {
+        "word": "Keskeytetty koneella",
+        "meaning": "Omistaja on keskeyttänyt Nessie Computerin itse koneella."
+      },
+      {
+        "word": "Kytketty pois",
+        "meaning": "Tietokone on kytketty pois kohdassa Ylläpito › Koneet."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Tietokone on lepotilassa tai Nessie Computer ei ole käynnissä."
+      },
+      {
+        "word": "Agentti ei voi käyttää sitä",
+        "meaning": "Agentille ei ole annettu tätä konetta. Kytke se päälle tietokoneen <strong>Agentit</strong>-välilehdellä kohdassa Ylläpito › Koneet."
+      },
+      {
+        "word": "Toinen kone on valittu",
+        "meaning": "Tiketti on asetettu pyörimään vain toisella koneella kohdassa <strong>Missä se pyörii</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "<strong>Jokainen tiimi on itsenäinen.</strong> Dev näyttää vain valitun tiimin tiketit, koneet ja T3 Code -yhteydet.",
+      "<strong>Kuka näkee istunnon lokin.</strong> Jokainen, joka voi lukea tiketin, voi lukea sitä työstävien T3 Code -istuntojen lokit.",
+      "<strong>Henkilökohtaiset tietokoneet pysyvät yksityisinä.</strong> Muut näkevät henkilökohtaisen tietokoneen kapasiteetin, mutta eivät sitä, mitä sillä pyörii.",
+      "<strong>Raja on ehdoton.</strong> Agentit eivät voi aloittaa koneella enempää istuntoja kuin <strong>Istuntoja kerralla</strong> sallii, päättivätpä ne mitä tahansa.",
+      "<strong>Työ ei siirry itsestään.</strong> Kun koneelta vapautuu paikka, Nessie ei vielä anna sille automaattisesti seuraavaa odottavaa tikettiä; agentti aloittaa työn, kun se seuraavan kerran katsoo tikettiä.",
+      "<strong>Käyttöä ja kustannuksia</strong> T3 Codesta ei näytetä Nessiessä. Kiintiö, jonka Nessie Computer lukee koodaussovelluksistasi, on kohdassa <strong>Reaaliaikainen kuormitus</strong>."
+    ],
+    "more": "Agenttien ja tiketityönkulkujen asettamisesta katso <development>Kehitys</development>. Itse tietokoneista katso <computers>Nessie Computer</computers>."
+  }
+}

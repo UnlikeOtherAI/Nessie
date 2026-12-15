@@ -1,3 +1,4 @@
+import { recoverLocalUploads } from './local-storage-recovery.js'
 import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync,
@@ -9,12 +10,15 @@ import {
   watch,
   writeFileSync,
 } from 'node:fs'
+import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deriveRuntimeCapabilities, loadConfig, type NessieConfig } from '@nessie/config'
 
 type LaunchMode = 'docker' | 'no-docker'
 type ServiceName = 'admin' | 'api' | 'worker'
+
+type ServiceEntry = { logFile: string; pid: number }
 
 type LocalState = {
   adminUrl: string
@@ -24,13 +28,7 @@ type LocalState = {
   databaseUrl: string
   logsDir: string
   mode: LaunchMode
-  services: Record<
-    ServiceName,
-    {
-      logFile: string
-      pid: number
-    }
-  >
+  services: Record<'api' | 'admin', ServiceEntry> & { worker?: ServiceEntry }
   startedAt: string
   stateDir: string
   version: 1
@@ -41,13 +39,11 @@ type LocalPaths = {
   apiRoot: string
   composeFile: string
   configPath: string
-  dockerDataDir: string
   logsDir: string
   repoRoot: string
   stateDir: string
   stateFile: string
   storageDir: string
-  workerRoot: string
 }
 
 type DoctorSummary = {
@@ -76,17 +72,16 @@ const buildPaths = (): LocalPaths => {
     apiRoot: resolve(repoRoot, 'api'),
     composeFile: resolve(repoRoot, 'infrastructure', 'compose', 'docker-compose.yml'),
     configPath: resolve(stateDir, 'nessie.config.json'),
-    dockerDataDir: resolve(repoRoot, '.nessie', 'docker', 'postgres'),
     logsDir: resolve(stateDir, 'logs'),
     repoRoot,
     stateDir,
     stateFile: resolve(stateDir, 'state.json'),
     storageDir: resolve(repoRoot, '.nessie', 'storage'),
-    workerRoot: resolve(repoRoot, 'worker'),
   }
 }
 
 const paths = buildPaths()
+const lastLaunchFile = resolve(paths.stateDir, 'last-launch.json')
 
 const loadDotEnv = (filePath: string): NodeJS.ProcessEnv => {
   if (!existsSync(filePath)) {
@@ -143,8 +138,6 @@ const getDefaultNoDockerDatabaseUrl = (env: NodeJS.ProcessEnv): string => {
 
 const ensureDirectories = (): void => {
   mkdirSync(paths.logsDir, { recursive: true })
-  mkdirSync(paths.storageDir, { recursive: true })
-  mkdirSync(paths.dockerDataDir, { recursive: true })
 }
 
 const readState = (): LocalState | null => {
@@ -157,7 +150,7 @@ const readState = (): LocalState | null => {
 
 const writeState = (state: LocalState): void => {
   mkdirSync(paths.stateDir, { recursive: true })
-  writeFileSync(paths.stateFile, JSON.stringify(state, null, 2))
+  writeFileSync(paths.stateFile, JSON.stringify(state, null, 2), { mode: 0o600 })
 }
 
 const removeState = (): void => {
@@ -175,16 +168,12 @@ const isProcessAlive = (pid: number): boolean => {
   }
 }
 
-const getPnpmCommand = (): string =>
-  process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
-
-const resolveLocalBin = (cwd: string, name: 'tsx' | 'vite'): string =>
-  resolve(
-    cwd,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? `${name}.cmd` : name,
-  )
+const resolvePackageBin = (root: string, name: 'vite' | 'prisma'): string => {
+  const localRequire = createRequire(resolve(root, 'package.json'))
+  const manifest = localRequire.resolve(`${name}/package.json`)
+  const { bin } = localRequire(manifest) as { bin: string | Record<string, string> }
+  return resolve(dirname(manifest), typeof bin === 'string' ? bin : bin[name]!)
+}
 
 const runChecked = (
   command: string,
@@ -312,9 +301,10 @@ const waitForTcpPort = async (
   throw new Error(`Timed out waiting for ${host}:${port}`)
 }
 
-const waitForHttp = async (url: string, timeoutMs = 20_000): Promise<void> => {
+const waitForHttp = async (url: string, service: ServiceEntry, timeoutMs = 180_000): Promise<void> => {
   const startedAt = Date.now()
   while (Date.now() - startedAt < timeoutMs) {
+    if (!isProcessAlive(service.pid)) throw new Error(`Service exited during startup. See ${service.logFile}`)
     try {
       const response = await fetch(url)
       if (response.ok || response.status === 401) {
@@ -368,10 +358,10 @@ const waitForPostgresReady = async (
     await wait(500)
   }
 
-  throw new Error(`Timed out waiting for Postgres readiness at ${databaseUrl}`)
+  throw new Error(`Timed out waiting for Postgres readiness at ${new URL(databaseUrl).host}`)
 }
 
-const createGeneratedConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
+const buildLocalConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): NessieConfig => {
   const baseConfig = loadConfig({
     argv: [],
     cwd: repoRoot,
@@ -403,15 +393,8 @@ const createGeneratedConfig = (mode: LaunchMode, env: NodeJS.ProcessEnv): Nessie
     queue: {
       provider: 'local',
     },
-    storage: {
-      ...baseConfig.storage,
-      bucket: undefined,
-      localPath: paths.storageDir,
-      provider: 'filesystem',
-    },
   }
 
-  writeFileSync(paths.configPath, JSON.stringify(config, null, 2))
   return config
 }
 
@@ -492,7 +475,7 @@ const renderDoctor = (summary: DoctorSummary): void => {
   console.log(`repo: ${summary.paths.repoRoot}`)
   console.log(`pnpm: ${summary.pnpmAvailable ? 'ok' : 'missing'}`)
   console.log(`docker: ${summary.dockerAvailable ? 'ok' : 'missing'}`)
-  console.log(`postgres (${summary.config.database.url}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
+  console.log(`postgres (${new URL(summary.config.database.url).host}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
   console.log(`model provider: ${capabilities.hasModelProvider ? 'ok' : 'missing api key'}`)
   console.log(`object storage: ${summary.config.storage.provider}`)
   console.log(`recommended mode: ${summary.dockerAvailable ? 'docker' : 'no-docker'}`)
@@ -511,7 +494,9 @@ const renderDoctor = (summary: DoctorSummary): void => {
 const collectDoctorSummary = async (): Promise<DoctorSummary> => {
   const env = resolveEnv()
   const pnpmAvailable =
-    spawnSync(getPnpmCommand(), ['--version'], { stdio: 'ignore' }).status === 0
+    (process.platform === 'win32'
+      ? spawnSync('where.exe', ['pnpm.cmd'], { stdio: 'ignore' })
+      : spawnSync('pnpm', ['--version'], { stdio: 'ignore' })).status === 0
   const dockerAvailable =
     spawnSync(
       process.platform === 'win32' ? 'docker.exe' : 'docker',
@@ -519,9 +504,7 @@ const collectDoctorSummary = async (): Promise<DoctorSummary> => {
       { stdio: 'ignore' },
     ).status === 0
 
-  ensureDirectories()
-
-  const config = createGeneratedConfig('no-docker', env)
+  const config = buildLocalConfig('no-docker', env)
   const postgresReady = canReachPostgresServer(config.database.url)
 
   return {
@@ -562,14 +545,13 @@ const printStatus = (state: LocalState): void => {
   console.log(`api: ${state.apiUrl}`)
   console.log(`admin: ${state.adminUrl}`)
 
-  for (const [service, entry] of Object.entries(state.services) as Array<
-    [ServiceName, LocalState['services'][ServiceName]]
-  >) {
+  for (const [service, entry] of Object.entries(state.services)) {
     console.log(
       `${service}: ${isProcessAlive(entry.pid) ? 'running' : 'stopped'} ` +
       `(pid ${entry.pid}, log ${entry.logFile})`,
     )
   }
+  if (!state.services.worker) console.log(`worker: embedded in api (pid ${state.services.api.pid})`)
 }
 
 const downLocalStack = (
@@ -578,6 +560,7 @@ const downLocalStack = (
   keepState = false,
 ): void => {
   if (state) {
+    writeFileSync(lastLaunchFile, JSON.stringify({ mode: state.mode, databaseUrl: state.databaseUrl }), { mode: 0o600 })
     for (const service of Object.values(state.services)) {
       stopProcessGroup(service.pid)
     }
@@ -666,16 +649,24 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   }
 
   ensureDirectories()
-  const config = createGeneratedConfig(mode, env)
+  const config = buildLocalConfig(mode, env)
   const capabilities = deriveRuntimeCapabilities(config)
   if (!capabilities.hasModelProvider) {
     throw new Error('Model API key is missing. Run `nessie local doctor` for guidance.')
   }
 
+  if (config.storage.provider === 'filesystem' && config.storage.localPath) {
+    await recoverLocalUploads(paths.storageDir, resolve(repoRoot, config.storage.localPath))
+    config.storage.localPath = resolve(repoRoot, config.storage.localPath)
+  }
+  writeFileSync(paths.configPath, JSON.stringify(config, null, 2), { mode: 0o600 })
+
   const childEnv: NodeJS.ProcessEnv = {
     ...env,
     DATABASE_URL: config.database.url,
+    ...(config.storage.provider === 'filesystem' ? { NESSIE_STORAGE_LOCAL_PATH: config.storage.localPath } : {}),
     NESSIE_API_PORT: String(API_PORT),
+    NESSIE_ADMIN_PORT: String(ADMIN_PORT),
     NESSIE_CONFIG_PATH: paths.configPath,
   }
 
@@ -696,7 +687,7 @@ const upLocalStack = async (args: string[]): Promise<void> => {
       const postgresReachable = await canReachTcpPort(host, port)
       if (!postgresReachable) {
         throw new Error(
-          `Postgres is not reachable at ${config.database.url}. ` +
+          `Postgres is not reachable at ${new URL(config.database.url).host}. ` +
           'Start Postgres or use `nessie local up --docker`.',
         )
       }
@@ -705,8 +696,8 @@ const upLocalStack = async (args: string[]): Promise<void> => {
     }
 
     runChecked(
-      getPnpmCommand(),
-      ['--filter', '@nessie/api', 'prisma:migrate:deploy'],
+      process.execPath,
+      [resolvePackageBin(paths.apiRoot, 'prisma'), 'migrate', 'deploy', '--schema', resolve(paths.apiRoot, 'prisma/schema.prisma')],
       { env: childEnv },
     )
   } catch (error) {
@@ -720,22 +711,15 @@ const upLocalStack = async (args: string[]): Promise<void> => {
     admin: spawnDetachedService(
       'admin',
       paths.adminRoot,
-      resolveLocalBin(paths.adminRoot, 'vite'),
-      ['--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT)],
+      process.execPath,
+      [resolvePackageBin(paths.adminRoot, 'vite'), '--host', LAN_BIND_HOST, '--port', String(ADMIN_PORT), '--strictPort'],
       childEnv,
     ),
     api: spawnDetachedService(
       'api',
       paths.apiRoot,
-      resolveLocalBin(repoRoot, 'tsx'),
-      ['src/index.ts'],
-      childEnv,
-    ),
-    worker: spawnDetachedService(
-      'worker',
-      paths.workerRoot,
-      resolveLocalBin(repoRoot, 'tsx'),
-      ['src/index.ts'],
+      process.execPath,
+      ['--import', 'tsx', 'src/index.ts'],
       childEnv,
     ),
   }
@@ -757,15 +741,8 @@ const upLocalStack = async (args: string[]): Promise<void> => {
   writeState(state)
 
   try {
-    await waitForHttp(`${state.apiUrl}/api/auth/providers`)
-    await waitForHttp(`${state.adminUrl}/login`)
-    const workerReady = await waitForLogMatch(
-      state.services.worker.logFile,
-      /"status": "ready"/,
-    )
-    if (!workerReady) {
-      throw new Error('Timed out waiting for worker readiness log entry.')
-    }
+    await waitForHttp(`${state.apiUrl}/api/auth/providers`, state.services.api)
+    await waitForHttp(`${state.adminUrl}/login`, state.services.admin)
   } catch (error) {
     downLocalStack(state, childEnv)
     throw error
@@ -798,28 +775,32 @@ const resetLocalData = async (args: string[]): Promise<void> => {
   const state = readState()
   downLocalStack(state, env)
 
-  const mode = state?.mode ?? 'no-docker'
-  const config = createGeneratedConfig(mode, env)
+  // Down removes PIDs. Keep the database it actually ran, even if a later
+  // shell points DATABASE_URL at a different installation.
+  const lastLaunch = state ?? (existsSync(lastLaunchFile)
+    ? JSON.parse(readFileSync(lastLaunchFile, 'utf8')) as Pick<LocalState, 'mode' | 'databaseUrl'> : null)
+  const previousConfig = !lastLaunch && existsSync(paths.configPath)
+    ? JSON.parse(readFileSync(paths.configPath, 'utf8')) as NessieConfig : null
+  const mode = lastLaunch?.mode ?? (previousConfig?.database.url === DOCKER_DB_URL ? 'docker' : 'no-docker')
+  const databaseUrl = lastLaunch?.databaseUrl ?? previousConfig?.database.url
+    ?? buildLocalConfig(mode, env).database.url
   const childEnv: NodeJS.ProcessEnv = {
     ...env,
-    DATABASE_URL: config.database.url,
+    DATABASE_URL: databaseUrl,
     NESSIE_CONFIG_PATH: paths.configPath,
   }
 
   if (mode === 'no-docker') {
     runChecked(
-      getPnpmCommand(),
+      process.execPath,
       [
-        '--filter',
-        '@nessie/api',
-        'exec',
-        'prisma',
+        resolvePackageBin(paths.apiRoot, 'prisma'),
         'migrate',
         'reset',
         '--force',
         '--skip-generate',
         '--schema',
-        'prisma/schema.prisma',
+        resolve(paths.apiRoot, 'prisma/schema.prisma'),
       ],
       { env: childEnv },
     )
@@ -827,11 +808,13 @@ const resetLocalData = async (args: string[]): Promise<void> => {
     runDockerCompose(['down', '--remove-orphans', '--volumes'], childEnv)
   }
 
-  rmSync(paths.logsDir, { force: true, recursive: true })
-  rmSync(paths.storageDir, { force: true, recursive: true })
-  rmSync(paths.dockerDataDir, { force: true, recursive: true })
+  // A shared or explicitly configured blob store may contain another installation's files.
+  for (const service of ['admin', 'api', 'worker'] as const) {
+    rmSync(getServiceLogFile(service), { force: true })
+  }
+  rmSync(lastLaunchFile, { force: true })
   rmSync(paths.configPath, { force: true })
-  rmSync(paths.stateDir, { force: true, recursive: true })
+  removeState()
 
   console.log('Local Nessie state reset.')
 }
@@ -882,12 +865,25 @@ export const runLocalCommand = async (args: string[]): Promise<void> => {
         return
       }
 
-      await tailLogFile(state.services[service].logFile, follow)
+      const entry = state.services[service] ?? (service === 'worker' ? state.services.api : undefined)
+      if (!entry) throw new Error('Unknown local service.')
+      await tailLogFile(entry.logFile, follow)
       return
     }
     case 'doctor':
       renderDoctor(await collectDoctorSummary())
       return
+    case 'recover-uploads': {
+      if (rest.length !== 1 || !rest[0]) throw new Error('Usage: nessie local recover-uploads <legacy-storage-directory>')
+      const config = buildLocalConfig('no-docker', resolveEnv())
+      if (config.storage.provider !== 'filesystem' || !config.storage.localPath) {
+        throw new Error('Upload recovery requires a configured local filesystem store.')
+      }
+      if (!existsSync(rest[0])) throw new Error('The legacy upload directory does not exist.')
+      await recoverLocalUploads(resolve(rest[0]), resolve(repoRoot, config.storage.localPath))
+      console.log('Local upload recovery complete.')
+      return
+    }
     case 'reset':
       await resetLocalData(rest)
       return

@@ -1,13 +1,15 @@
+import { Skeleton } from '../../primitives/Skeleton'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppDetailRecord } from '@nessie/schemas'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { appText } from '../../../i18n/apps'
 import { mcpInstanceToolsPath } from '../../../facades/tools/mcp-instance-tool-filter'
 import { useMcpToolRegistry, useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import { Section } from '../../shared/PageBody'
 import { AppLockControl } from './AppLockControl'
+import { AppTransportControl } from './AppTransportControl'
 import { appIsManagedDeepCrm } from './app-detail-view'
 
 const linkClass = 'text-[color:var(--lnk)] hover:underline'
@@ -20,20 +22,24 @@ const linkClass = 'text-[color:var(--lnk)] hover:underline'
  * The registry route is the owner's, so an admin is told who reviews.
  */
 const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
-  const isOwner = useIsOwner()
-  const registry = useMcpToolRegistry({ status: 'pending_review' }, isOwner)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const registry = useMcpToolRegistry({ status: 'pending_review' }, isOrganizationAdmin)
   const setStatus = useSetToolRegistryStatus()
   const [error, setError] = useState<string | null>(null)
   const connectionIds = useMemo(() => new Set(app.connections.map((connection) => connection.id)), [app.connections])
+  const connectionNameById = useMemo(
+    () => new Map(app.connections.map((connection) => [connection.id, connection.displayName])),
+    [app.connections],
+  )
   const waiting = useMemo(
     () => (registry.data ?? []).filter((tool) => tool.mcpInstanceId !== null && connectionIds.has(tool.mcpInstanceId)),
     [connectionIds, registry.data],
   )
 
-  if (!isOwner) {
+  if (!isOrganizationAdmin) {
     return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
   }
-  if (registry.isPending) return <p className="text-sm text-[color:var(--tx3)]">{appText('manage.checking')}</p>
+  if (registry.isPending) return <Skeleton label={appText('manage.checking')} variant="list" />
   if (registry.isError) {
     return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.checkFailed')}</p>
   }
@@ -48,7 +54,9 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
       { onError: (cause) => setError(formErrorMessage(cause, appText('manage.reviewSaveFailed'))) },
     )
   }
-  const firstInstance = waiting[0]?.mcpInstanceId
+  const waitingInstanceIds = [...new Set(
+    waiting.map((tool) => tool.mcpInstanceId).filter((id): id is string => Boolean(id)),
+  )]
 
   return (
     <div className="grid gap-3" data-testid="app-review-capabilities">
@@ -56,12 +64,17 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
         {waiting.length === 1 ? appText('manage.oneWaiting') : appText('manage.manyWaiting', { count: waiting.length })}
       </p>
       <ul className="grid divide-y divide-[color:var(--sep)] text-sm">
-        {waiting.map((tool) => (
-          <li className="py-2" key={tool.id}>
-            <span className="font-medium text-[color:var(--tx)]">{tool.label}</span>
-            {tool.description ? <span className="block text-xs text-[color:var(--tx3)]">{tool.description}</span> : null}
-          </li>
-        ))}
+        {waiting.map((tool) => {
+          const accountName = app.connections.length > 1 && tool.mcpInstanceId
+            ? connectionNameById.get(tool.mcpInstanceId) : undefined
+          return (
+            <li className="py-2" key={tool.id}>
+              <span className="font-medium text-[color:var(--tx)]">{tool.label}</span>
+              {accountName ? <span className="ml-2 text-xs text-[color:var(--tx3)]">{accountName}</span> : null}
+              {tool.description ? <span className="block text-xs text-[color:var(--tx3)]">{tool.description}</span> : null}
+            </li>
+          )
+        })}
       </ul>
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-2">
@@ -81,11 +94,15 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
         >
           {appText('manage.keepOff')}
         </button>
-        {firstInstance ? (
-          <Link className={`${linkClass} text-sm`} to={mcpInstanceToolsPath(firstInstance)}>
+        {waitingInstanceIds.length === 1 ? (
+          <Link className={`${linkClass} text-sm`} to={mcpInstanceToolsPath(waitingInstanceIds[0]!)}>
             {appText('manage.reviewOneByOne')}
           </Link>
-        ) : null}
+        ) : waitingInstanceIds.map((instanceId) => (
+          <Link className={`${linkClass} text-sm`} key={instanceId} to={mcpInstanceToolsPath(instanceId)}>
+            {`${appText('manage.reviewOneByOne')} · ${connectionNameById.get(instanceId) ?? instanceId}`}
+          </Link>
+        ))}
       </div>
     </div>
   )
@@ -98,15 +115,22 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
  * (team-enablement.md → "The app page"); who holds which tool is the Agents
  * tab's. Lock is offered as for any managed entry, which refuses.
  */
-export const AppManageTab = ({ app }: { app: AppDetailRecord }) => (
+export const AppManageTab = ({ app, administers }: { app: AppDetailRecord; administers: boolean }) => (
   <div className="grid gap-6" data-testid="app-manage">
-    {appIsManagedDeepCrm(app) ? null : (
+    {app.canEditTransport ? (
+      <Section title={appText('manage.transportTitle')}>
+        <AppTransportControl app={app} />
+      </Section>
+    ) : null}
+    {!administers || appIsManagedDeepCrm(app) ? null : (
       <Section title={appText('manage.reviewCapabilities')}>
         <ReviewCapabilities app={app} />
       </Section>
     )}
-    <Section title={appText('manage.lock')}>
-      <AppLockControl app={app} />
-    </Section>
+    {administers ? (
+      <Section title={appText('manage.lock')}>
+        <AppLockControl app={app} />
+      </Section>
+    ) : null}
   </div>
 )

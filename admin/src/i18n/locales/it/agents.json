@@ -1,9 +1,19 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT pronto",
+      "offline": "Computer ChatGPT offline",
+      "unknown": "Disponibilità di ChatGPT sconosciuta",
+      "reselect": "ChatGPT va scelto di nuovo"
+    },
     "online": "Modello locale online",
     "offline": "Modello locale offline",
     "unknown": "Disponibilità del modello locale sconosciuta",
-    "repair": "Ripara"
+    "repair": "Ripara",
+    "reselect": "Il modello locale va scelto di nuovo",
+    "busy": "Modello locale occupato: i nuovi messaggi aspettano il loro turno",
+    "shared": "Funziona su {{computer}}, condiviso con il tuo team",
+    "notShared": "Modello locale non condiviso con il tuo team"
   },
   "ownership": {
     "providedByNessie": "Fornito da Nessie",
@@ -16,7 +26,7 @@
     "transferTeam": "Trasferisci la proprietà al team",
     "takeOwnership": "Assumi la proprietà",
     "transferBody": "Chiunque abbia accesso a questo agente tramite un canale può modificarne istruzioni, modello, strumenti e limiti.",
-    "claimBody": "In seguito solo tu e i proprietari dell’organizzazione potrete modificare questo agente.",
+    "claimBody": "In seguito solo tu e i proprietari e gli amministratori dell’organizzazione potrete modificare questo agente.",
     "transferTitle": "Trasferire la proprietà di {{name}} al team?",
     "claimTitle": "Assumere la proprietà di {{name}}?"
   },
@@ -32,7 +42,7 @@
     "deleteAgent": "Elimina agente",
     "deleteTitle": "Eliminare l’agente?",
     "deleteTitleNamed": "Eliminare {{name}}?",
-    "deleteBody": "{{name}} smetterà di funzionare: verrà rimosso da tutti i canali in cui è presente, i suoi trigger verranno eliminati e tutte le esecuzioni in corso saranno annullate. Il lavoro svolto resterà nella cronologia.",
+    "deleteBody": "{{name}} verrà rimosso da tutti i canali, i suoi attivatori verranno eliminati e le esecuzioni in corso annullate. Le sue cartelle di documenti e i suoi file verranno eliminati. I messaggi e i riferimenti precedenti lo indicheranno come “Agente ritirato”.",
     "deleteFailed": "Impossibile eliminare questo agente.",
     "scope": {
       "ariaLabel": "Ambiti degli agenti",
@@ -53,11 +63,12 @@
       }
     },
     "deleteNamed": "Elimina {{name}}",
+    "builtInNote": "Forniti da Nessie, uguali in ogni team.",
     "tabs": {
       "ariaLabel": "Gruppi di agenti",
       "built-in": {
         "label": "Integrati",
-        "description": "Forniti da Nessie. Sono uguali in tutti i team e cambiano solo quando Nessie viene aggiornata; qui nessuno può modificarli. Aprine uno per scoprire cosa fa e parlargli.",
+        "description": "Agenti forniti da Nessie, disponibili in ogni team.",
         "empty": "In questo team non sono disponibili agenti integrati."
       },
       "mine": {
@@ -73,7 +84,12 @@
     },
     "conversationFailed": "Impossibile aprire una conversazione con questo agente.",
     "conversationFailedTitle": "Nessuna conversazione aperta",
-    "message": "Messaggio"
+    "message": "Messaggio",
+    "downloadZip": "Scarica ZIP",
+    "preparingZip": "Preparazione dello ZIP…",
+    "zipStarted": "Download dello ZIP avviato.",
+    "downloadFailed": "Impossibile scaricare lo ZIP. L’agente e i suoi documenti non sono stati eliminati.",
+    "downloadLimit": "Lo ZIP supporta fino a 500 elementi e 60 MiB di contenuti dei file. Prima di eliminare, scarica i documenti in gruppi più piccoli da Documenti."
   },
   "detail": {
     "title": "Agente",
@@ -85,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Scegli un file immagine da usare come avatar.",
-    "saveStyleFailed": "Impossibile salvare lo stile",
     "editNamed": "Modifica l’avatar di {{name}}",
     "change": "Cambia avatar",
     "namedTitle": "Avatar di {{name}}",
@@ -93,8 +108,6 @@
     "saving": "Salvataggio…",
     "useThis": "Usa questo",
     "style": "Stile del ritratto",
-    "stylePlaceholder": "Cartoon, fotografico, illustrazione piatta…",
-    "styleHelp": "Salvato al momento della generazione, verrà usato per tutti i ritratti degli agenti, qui e nel Designer degli agenti.",
     "describe": "Descrivi l’avatar",
     "promptPlaceholder": "Un dettaglio specifico per questa immagine (facoltativo)",
     "generating": "Generazione…",
@@ -117,14 +130,21 @@
     "saveFailed": "Impossibile salvare l’avatar",
     "generateFailed": "Impossibile generare il ritratto",
     "replaceFailed": "Impossibile sostituire l’avatar",
-    "removeFailed": "Impossibile rimuovere l’avatar"
+    "removeFailed": "Impossibile rimuovere l’avatar",
+    "teamStyleOption": "Stile del team: {{style}}",
+    "ownStyleOption": "Il tuo stile salvato: {{style}}",
+    "oneOffHelp": "Un altro stile vale solo per questo ritratto.",
+    "openTeamStyle": "Impostazioni dello stile dei ritratti",
+    "costNote": "Ogni disegno è addebitato al tuo team. Caricare un’immagine è gratuito.",
+    "organisationStyleOption": "Stile dell’organizzazione: {{style}}",
+    "lockedHelp": "I nuovi ritratti sono disegnati in questo stile."
   },
   "documents": {
     "projectedReadOnly": "I file richiesti di questo agente fornito dall’app sono gestiti dal codice e in sola lettura.",
     "empty": "(Vuoto)",
     "spaceUnavailable": "Questo spazio dei documenti non è disponibile.",
     "loading": "Caricamento documenti…",
-    "overTokenLimit": "Le istruzioni principali sono di {{estimated}} token circa, oltre il limite di {{limit}}. Accorciale prima che l’agente possa avviare o riprendere un’esecuzione.",
+    "longAdvice": "Le istruzioni principali sono lunghe. L’agente le segue comunque tutte, ma istruzioni più brevi lasciano più spazio al lavoro. Metti il materiale di consultazione in altri documenti: l’agente li legge quando un’attività ne ha bisogno.",
     "guidance": "I file AGENTS.md e personality.md pubblicati definiscono ogni nuova esecuzione. I documenti possono avere accesso più limitato rispetto all’agente. Non salvare segreti qui.",
     "readOnly": "Sola lettura",
     "loadFailed": "Impossibile caricare i documenti di questo agente.",
@@ -155,14 +175,15 @@
     "failed": "non riuscito",
     "active": "attivo",
     "explicitAccessHelp": "Qui vengono concessi in modo esplicito gli accessi ai progetti e al browser cloud. Le app collegate si gestiscono in App.",
-    "protectedAccessOwnerOnly": "Solo i proprietari dell’organizzazione possono modificare l’accesso al browser cloud e agli altri strumenti protetti.",
+    "protectedAccessOwnerOnly": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare l’accesso al browser cloud e agli altri strumenti protetti.",
     "personalAssistantAllTools": "L’assistente personale ha sempre tutti gli strumenti integrati, compresi quelli aggiunti in seguito, quindi non c’è nulla da attivare.",
     "personalAssistantAllToolsExceptTodos": "L’assistente personale ha sempre tutti gli strumenti integrati, compresi quelli aggiunti in seguito, tranne le liste di attività: un agente tiene una sola lista di attività e l’assistente personale di tutti è lo stesso agente.",
-    "protectedToolsLoading": "Gli strumenti protetti si stanno ancora caricando. Attendi il catalogo, poi salva di nuovo.",
-    "missingRegistryEntry": "Manca nel registro la voce per lo strumento protetto {{tool}}.",
     "saveFailed": "Impossibile salvare l’accesso agli strumenti.",
     "saving": "Salvataggio…",
-    "saveChanges": "Salva modifiche"
+    "assistantProposed_one": "L’assistente ha cambiato {{count}} strumento. Applicalo per salvarlo, oppure scartalo.",
+    "assistantProposed_other": "L’assistente ha cambiato {{count}} strumenti. Applicali per salvarli, oppure scartali.",
+    "applyProposed": "Applica",
+    "discardProposed": "Scarta"
   },
   "subAgents": {
     "title": "Albero dei sottoagenti",
@@ -190,7 +211,8 @@
     "tools": "Strumenti",
     "messages": "Messaggi",
     "documents": "Documenti",
-    "email": "E-mail"
+    "email": "E-mail",
+    "schedule": "Trigger"
   },
   "activity": {
     "conversations": "Conversazioni",
@@ -204,7 +226,7 @@
     "title": "Esecuzioni non riuscite di recente",
     "loading": "Caricamento delle esecuzioni non riuscite…",
     "loadFailed": "Impossibile caricare le esecuzioni non riuscite.",
-    "empty": "Di recente non è fallita alcuna esecuzione automatica senza supervisione.",
+    "empty": "Di recente nessuna attività avviata da solo è fallita.",
     "run": "Esecuzione {{runId}}",
     "messageUnavailable": "Questa esecuzione non è riuscita. Aprila per i dettagli."
   },
@@ -233,31 +255,45 @@
     "runNow": "Esegui ora",
     "resume": "Riprendi",
     "pause": "Metti in pausa",
-    "recentDeliveries": "Consegne recenti",
     "noDeliveries": "Nessuna consegna ancora",
     "run": "esecuzione {{runId}}",
     "manual": "manuale",
-    "ownerAccessRequired": "È richiesto l’accesso del proprietario.",
+    "ownerAccessRequired": "È richiesto l’accesso del proprietario o amministratore.",
     "description": "Attivazione automatica e controlli di avvio manuale per questo agente.",
     "configuredCount": "{{count}} configurati",
     "configuredCount_one": "{{count}} configurato",
     "configuredCount_other": "{{count}} configurati",
-    "new": "Nuovo trigger",
-    "empty": "{{name}} non esegue ancora nulla automaticamente.",
+    "empty": "{{name}} non ha ancora trigger.",
+    "emptyHere": "{{name}} non ha ancora trigger in questa conversazione.",
     "configuredCount_few": "{{count}} configurati",
     "notRunYet": "Non è ancora stato eseguito.",
     "reauthorize": "Autorizza di nuovo",
     "edit": "Modifica",
     "lastRun": "Ultima esecuzione: {{time}}",
-    "ownerCanSee": "Solo un proprietario dell’organizzazione può vedere e modificare cosa attiva {{name}}.",
+    "ownerCanSee": "Solo un proprietario o amministratore dell’organizzazione può vedere e modificare cosa attiva {{name}}.",
     "runPrompt": "Esegui {{name}} secondo la sua pianificazione.",
     "fireFailed": "Impossibile avviare.",
     "pauseFailed": "Impossibile disattivare.",
     "reauthorizeFailed": "Impossibile autorizzare di nuovo.",
     "resumeFailed": "Impossibile riprendere.",
-    "descriptionFor": "Cosa attiva {{name}} e quando è stato eseguito l’ultima volta.",
+    "descriptionFor": "Cosa attiva {{name}}: una pianificazione, un evento nel team, un webhook o un avvio manuale. Ogni trigger mostra quando è stato eseguito l’ultima volta.",
     "personalDescription": "Cosa attiva {{name}} per te. Li vedi solo tu: ognuno viene eseguito a tuo nome e risponde in questa conversazione.",
-    "seeAutomations": "Vedi in Automazioni"
+    "seeAutomations": "Vedi in Automazioni",
+    "askAgent": "Chiedi a {{name}} una nuova pianificazione",
+    "askHere": "Per aggiungere una pianificazione, chiedila a {{name}} in questa conversazione.",
+    "askHerePersonal": "Per aggiungere una pianificazione o un trigger «{{type}}», chiedilo a {{name}} in questa conversazione.",
+    "askFailed": "Impossibile aprire la conversazione.",
+    "addByHand": "Aggiungi un trigger manualmente",
+    "addOfType": "Aggiungi un trigger «{{type}}»",
+    "done": {
+      "heading": "Completate",
+      "ran": "Eseguita",
+      "result": "Risultato",
+      "didNotRun": "Non eseguita",
+      "label": "Pianificazioni singole già eseguite",
+      "open": "Apri {{name}}",
+      "loadError": "Impossibile caricare le pianificazioni già eseguite."
+    }
   },
   "triggerStatus": {
     "active": "Attivo",
@@ -265,13 +301,9 @@
     "error": "Errore",
     "needs_reauthorization": "Nuova autorizzazione richiesta"
   },
-  "deliveryStatus": {
-    "delivered": "Consegnato",
-    "failed": "Non riuscito",
-    "pending": "In attesa"
-  },
   "designer": {
     "chatFailed": "Il Designer degli agenti non ha potuto rispondere. Riprova.",
+    "configureManually": "Configura manualmente",
     "sections": {
       "ariaLabel": "Sezioni di configurazione agente",
       "basics": "Nozioni di base",
@@ -315,7 +347,7 @@
       "title": "Attività",
       "description": "Fornisci all’agente checklist riutilizzabili da seguire.",
       "privacy": "Le istruzioni dei passaggi sono visibili a chiunque possa vedere l’agente. Non inserire segreti.",
-      "ownerOnly": "Solo i proprietari dell’organizzazione possono attivare o disattivare le attività.",
+      "ownerOnly": "Solo i proprietari e gli amministratori dell’organizzazione possono attivare o disattivare le attività.",
       "enable": "Attiva le attività per questo agente"
     },
     "tools": {
@@ -323,9 +355,9 @@
       "accessHelp": "L’accesso ai progetti viene concesso esplicitamente. Gli strumenti protetti si gestiscono nelle pagine Strumenti e App.",
       "protectedHelp": "Gli strumenti con autorizzazione esplicita non possono essere modificati nel Designer degli agenti.",
       "manageIn": "Gestisci in",
-      "ownerManages": "Un proprietario dell’organizzazione li gestisce in Strumenti.",
-      "executorGrantHelp": "Le operazioni dell’esecutore richiedono un’autorizzazione separata e specifica per agente ed esecutore.",
-      "manageExecutors": "Gestisci esecutori e accesso",
+      "ownerManages": "Un proprietario o amministratore dell’organizzazione li gestisce in Strumenti.",
+      "executorGrantHelp": "Il lavoro su un computer richiede un’autorizzazione propria per questo agente e per ogni azione che può svolgervi.",
+      "manageExecutors": "Gestisci computer e accesso",
       "enabledCount": "{{enabled}}/{{total}} attivati",
       "enabled": "{{name}} è attivo",
       "disabled": "{{name}} è disattivato",
@@ -335,7 +367,10 @@
       "loadFailed": "Impossibile caricare gli strumenti.",
       "loading": "Caricamento strumenti…",
       "search": "Cerca strumenti…",
-      "noMatches": "Nessuno strumento corrisponde a “{{query}}”."
+      "noMatches": "Nessuno strumento corrisponde a “{{query}}”.",
+      "enableSection": "Attiva tutti gli strumenti della sezione {{section}}",
+      "disableSection": "Disattiva tutti gli strumenti della sezione {{section}}",
+      "sectionState": "{{enabled}} strumenti su {{total}} attivi nella sezione {{section}}"
     },
     "model": "Modello",
     "noModelMatches": "Nessun modello corrisponde alla ricerca",
@@ -344,14 +379,14 @@
     "runsThrough": "Eseguito tramite {{provider}}.",
     "connectedAccounts": "Account collegati",
     "localNoFallback": "I modelli locali non passano mai a un provider cloud.",
-    "modelUnavailableNamed": "Il modello attuale ({{model}}) non è disponibile: potrebbe essere stato ritirato o disattivato per questa organizzazione. Scegli un sostituto.",
-    "modelUnavailable": "Impossibile identificare il modello salvato dell’agente: scegline uno sostitutivo.",
+    "modelUnavailableNamed": "Il modello attuale ({{model}}) non è disponibile. Seleziona un sostituto.",
+    "modelUnavailable": "Non è configurato alcun modello per il luogo in cui possono funzionare i modelli di questo team. Seleziona uno dei tuoi modelli, oppure chiedi a chi gestisce questo Nessie.",
     "organizationModels": "Modelli dell’organizzazione",
     "linkSubscription": "Collega un abbonamento personale…",
     "modelSources": {
       "computers": "I tuoi computer",
-      "subscriptions": "I tuoi abbonamenti",
-      "ledger": "Modelli Ledger"
+      "subscriptions": "I tuoi piani IA",
+      "ledger": "Modelli della tua organizzazione"
     },
     "openAssistant": "Apri Designer degli agenti",
     "assistant": "Designer degli agenti",
@@ -361,41 +396,6 @@
       "createTitle": "Descrivi l’agente e il Designer ne preparerà una bozza",
       "configure": "Configura",
       "configureTitle": "Imposta tutte le opzioni dell’agente"
-    },
-    "runLimits": {
-      "title": "Limiti di esecuzione",
-      "description": "Limiti facoltativi per una singola esecuzione. Lascia un campo vuoto per non impostare un limite esplicito — resta valido il limite del deployment.",
-      "noLimit": "Nessun limite",
-      "fields": {
-        "maxTokens": {
-          "label": "Numero massimo di token",
-          "hint": "Totale di token che l’esecuzione può consumare."
-        },
-        "maxToolCalls": {
-          "label": "Numero massimo di chiamate agli strumenti",
-          "hint": "Totale di chiamate agli strumenti nell’esecuzione."
-        },
-        "maxIterations": {
-          "label": "Numero massimo di passaggi di ragionamento",
-          "hint": "Cicli di ragionamento e azione prima dell’arresto."
-        },
-        "maxDurationMinutes": {
-          "label": "Durata massima (minuti)",
-          "hint": "Durata effettiva massima dell’esecuzione."
-        },
-        "maxCostCents": {
-          "label": "Costo massimo (centesimi)",
-          "hint": "Soglia di spesa per l’esecuzione, in centesimi."
-        }
-      },
-      "pageLimits": {
-        "description": "Facoltativo. Lascia un campo vuoto per non impostare un limite specifico per questo agente; restano validi i limiti dell’organizzazione.",
-        "more": "Altri limiti",
-        "cost": {
-          "label": "Interrompi un’attività dopo (dollari di costo stimato)",
-          "hint": "L’attività si interrompe quando il costo stimato raggiunge questo importo in dollari."
-        }
-      }
     },
     "speech": {
       "title": "Voce e stile",
@@ -415,7 +415,10 @@
         "formal": "Formale e preciso",
         "playful": "Giocoso",
         "patient": "Paziente e chiaro"
-      }
+      },
+      "providerFish": "Fish Audio (Live 3)",
+      "providerOpenAi": "Voce OpenAI (gpt-live-1.1)",
+      "providerGemini": "Voce Google (gemini-4-live)"
     },
     "chat": {
       "name": "Designer degli agenti",
@@ -424,7 +427,7 @@
       "continue": "Continua nella chat",
       "close": "Chiudi {{name}}",
       "guidedIntro": "Dimmi cosa deve fare l’agente e ne preparerò la bozza.",
-      "guidedDetails": "Descrivi il lavoro con parole tue. Puoi rivedere la bozza in Configura prima di creare l’agente.",
+      "guidedDetails": "Gli do un nome e compilo il resto. Quando ti convince, premi Crea agente.",
       "configureIntro": "Dimmi cosa deve fare l’agente e preparerò una bozza.",
       "configureDetails": "Puoi modificare la bozza qui o continuare nella chat; la tua richiesta e la bozza verranno conservate.",
       "placeholder": "Descrivi l’agente…",
@@ -444,7 +447,7 @@
         "description": "Esamina questo agente e i controlli del team a cui hai accesso."
       },
       "edit": {
-        "description": "Configura identità, modello, istruzioni e limiti di esecuzione di questo agente.",
+        "description": "Configura identità, modello, istruzioni e budget di crediti di questo agente.",
         "action": "modificare la configurazione dell’agente"
       },
       "activity": {
@@ -474,13 +477,11 @@
     },
     "instructionsLoadFailed": "Impossibile caricare le istruzioni dell’agente.",
     "loadingInstructions": "Caricamento delle istruzioni dell’agente…",
-    "approveLocalModel": "Approva questo modello locale prima di salvare.",
     "modelsLoadFailed": "Impossibile caricare i modelli dal catalogo.",
     "back": "Indietro",
     "cancel": "Annulla",
     "saving": "Salvataggio…",
     "creating": "Creazione…",
-    "saveChanges": "Salva modifiche",
     "createAgent": "Crea agente",
     "editTitle": "Modifica agente",
     "createTitle": "Progettazione agenti",
@@ -489,57 +490,61 @@
         "nameAndModel": "Inserisci un nome e scegli un modello per creare questo agente.",
         "name": "Inserisci un nome per creare questo agente.",
         "model": "Scegli un modello per creare questo agente."
-      },
-      "save": {
-        "nameAndModel": "Inserisci un nome e scegli un modello per salvare le modifiche.",
-        "name": "Inserisci un nome per salvare le modifiche.",
-        "model": "Scegli un modello per salvare le modifiche."
       }
     },
-    "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in"
+    "localOllamaPrefix": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in",
+    "localReselect": "L’agente non può rispondere con questo modello finché non lo scegli di nuovo.",
+    "localReselectAction": "Scegli di nuovo",
+    "modelUnavailableIn": "Non ci sono modelli configurati per {{residency}}, dove funzionano i modelli di questo team. Scegli uno dei tuoi modelli o chiedi a un proprietario o a un amministratore di scegliere un altro luogo.",
+    "modelUnavailableInAdmin": "Non ci sono modelli configurati per {{residency}}, dove funzionano i modelli di questo team. Scegli un altro luogo in"
   },
   "email": {
     "loading": "Caricamento e-mail…",
-    "unavailable": "La posta ospitata non è disponibile in questo deployment.",
-    "missingPrefix": "Mancanti:",
-    "createIntro": "Assegna a questo agente un indirizzo e-mail. Le persone potranno scrivergli direttamente e lui potrà rispondere, con la tua approvazione per impostazione predefinita.",
-    "ownerCanCreate": "Un proprietario dell’organizzazione può assegnare un indirizzo a questo agente.",
-    "claimFailed": "Impossibile richiedere questo indirizzo.",
-    "addressPlaceholder": "supporto",
-    "claiming": "Richiesta in corso…",
-    "claimAddress": "Richiedi indirizzo",
-    "availableSuggestions": "Disponibili: {{suggestions}}",
-    "openMailbox": "Apri casella di posta",
+    "unavailable": "L’email non è ancora disponibile qui.",
+    "openMailbox": "Apri posta in arrivo",
     "sending": "Invio",
-    "policy": {
-      "approval": {
-        "label": "Approva ogni invio",
-        "detail": "Ogni messaggio attende la tua approvazione prima di partire. Consigliato."
-      },
-      "auto_reply": {
-        "label": "Invia automaticamente le risposte",
-        "detail": "Le risposte in una conversazione esistente partono subito. Una nuova conversazione attende comunque la tua approvazione."
-      },
-      "auto": {
-        "label": "Invia tutto automaticamente",
-        "detail": "Ogni messaggio parte subito, anche verso chi non ha mai scritto a questo indirizzo."
-      }
+    "canSend": "Può scrivere email che invii tu",
+    "canSendHelp": "Premi Invia per ognuna.",
+    "disabledHelp": "La ricezione è disattivata. Le email inviate a questo indirizzo non arrivano; l’indirizzo e la cronologia restano.",
+    "readOnly": "Puoi leggere questa casella. Il suo responsabile può modificare i permessi email.",
+    "loadFailed": "Impossibile caricare le impostazioni email.",
+    "updateFailed": "Impossibile aggiornare le impostazioni email.",
+    "suspended": "L’email è temporaneamente sospesa. Contatta il tuo amministratore.",
+    "receive": "Ricevi email",
+    "receiveHelp": "All’agente arrivano le email delle persone di questo team e dei mittenti che consenti qui sotto. Jev controlla prima ogni messaggio per individuare tentativi di prendere il controllo dell’agente.",
+    "sendsAs": "Invia come {{name}}",
+    "noAccess": "Non puoi vedere le email di questo agente.",
+    "instructions": "Quando arriva un’email",
+    "instructionsHelp": "Di’ all’agente cosa fare con la sua posta. Senza istruzioni tiene le email nella posta in arrivo e non ne fa nulla.",
+    "instructionsPlaceholder": "Per esempio: avvisi di Sentry – apri un ticket sulla bacheca Bug.",
+    "saveInstructions": "Salva istruzioni",
+    "senders": {
+      "allowed": "Mittenti consentiti",
+      "allowedHelp": "Oltre alle persone di questo team. Un indirizzo, oppure @ e un dominio per tutti quelli del dominio. Le persone a cui l’agente scrive dopo che hai premuto Invia vengono aggiunte qui.",
+      "blocked": "Mittenti bloccati",
+      "blockedHelp": "La loro posta va direttamente nello spam.",
+      "placeholder": "nome@example.com o @example.com",
+      "add": "Aggiungi",
+      "addLabel": "Aggiungi a {{list}}",
+      "remove": "Rimuovi",
+      "removeRule": "Rimuovi {{rule}}",
+      "invalid": "Inserisci un indirizzo email, oppure @ e un dominio."
     },
-    "sendPolicyHelpPrefix": "Per inviare serve anche concedere all’agente lo strumento",
-    "sendPolicyHelpSuffix": "nella pagina Strumenti. I messaggi basati su contenuti accessibili all’agente ma non al destinatario attendono sempre la tua approvazione, indipendentemente da questa impostazione.",
-    "deleteMailbox": "Elimina casella",
-    "deleteBody": "{{address}} non riceverà più posta e verrà dismesso per sempre. Non sarà possibile richiederlo di nuovo, così nessuno erediterà i contatti dell’agente. La cronologia delle conversazioni sarà conservata in sola lettura.",
-    "deleteTitle": "Eliminare questa casella?",
-    "sendPolicyHelp": "Anche lo strumento {{tool}} deve essere abilitato per questo agente nella pagina Strumenti. Qualunque sia la policy, un messaggio con informazioni accessibili all’agente ma non al destinatario attende sempre la tua approvazione.",
-    "deleteBodyRetired": "{{address}} non riceverà più email e l’indirizzo verrà ritirato definitivamente: non potrà mai essere reclamato di nuovo, così nessuno erediterà i corrispondenti di questo agente. La cronologia delle conversazioni viene conservata in sola lettura."
+    "subscription": {
+      "label": "Inviami le sue email",
+      "help": "Le invia dal proprio indirizzo a chiunque attivi questa opzione. Ognuno la attiva e la disattiva solo per sé.",
+      "failed": "Non è stato possibile modificarlo. Riprova."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agenti"
   },
   "todos": {
-    "disabledTitle": "Le attività sono disattivate",
-    "disabledOwner": "Attiva le attività nelle Impostazioni della pagina dell’agente per fornirgli liste di controllo riutilizzabili.",
-    "disabledMember": "Le attività non sono attive per questo agente. Un proprietario dell’organizzazione può attivarle nelle Impostazioni della pagina dell’agente.",
+    "visibility": {
+      "label": "Visibilità",
+      "private": "Solo tu",
+      "team": "Condiviso con il team"
+    },
     "title": "Attività",
     "loading": "Caricamento attività…",
     "loadFailed": "Impossibile caricare le attività.",
@@ -548,8 +553,8 @@
     "cancelFailed": "Impossibile annullare l’attività.",
     "startFailed": "Impossibile avviare l’attività.",
     "archiveFailed": "Impossibile archiviare il modello.",
-    "ownerOnly": "Solo i proprietari dell’organizzazione possono gestire i modelli di attività.",
-    "ownerAccessTitle": "È necessario l’accesso del proprietario",
+    "ownerOnly": "Solo i proprietari e gli amministratori dell’organizzazione possono gestire i modelli di attività.",
+    "ownerAccessTitle": "È necessario l’accesso del proprietario o amministratore",
     "instances": {
       "description": "Liste riutilizzabili e relativo avanzamento.",
       "channelForRun": "Canale di esecuzione",
@@ -575,6 +580,7 @@
     "templates": {
       "title": "Modelli",
       "description": "Liste riutilizzabili per questo agente. Le istruzioni dei passaggi sono visibili a chiunque possa vedere l’agente: non inserirvi segreti.",
+      "privateDescription": "Liste riutilizzabili per il tuo lavoro privato con questo agente. Solo tu puoi vedere questi modelli e i loro progressi.",
       "new": "Nuovo modello",
       "emptyOwner": "Nessun modello. Creane uno con una lista riutilizzabile per l’agente.",
       "emptyMember": "Nessun modello disponibile.",
@@ -611,7 +617,16 @@
       "cancel": "Annulla",
       "saving": "Salvataggio…",
       "save": "Salva modello",
-      "create": "Crea modello"
+      "create": "Crea modello",
+      "todoDialogTitle": "Nuova attività o modello",
+      "templateDialogTitle": "Nuovo modello",
+      "saveAsTemplate": "Salva come modello",
+      "todoTitle": "Titolo dell’attività",
+      "saveTemplate": "Crea modello",
+      "createTodo": "Crea attività",
+      "close": "Chiudi",
+      "held": "Non ancora salvato: il modello ha bisogno di un nome, e ogni passaggio di un titolo e di istruzioni.",
+      "saveFailed": "Non è stato possibile salvare il modello."
     },
     "status": {
       "open": "Aperta",
@@ -643,17 +658,39 @@
     "scheduledTriggerName_one": "Ripeti l’attività ogni {{count}} ora",
     "scheduledTriggerName_few": "Ripeti l’attività ogni {{count}} ore",
     "scheduledTriggerName_other": "Ripeti l’attività ogni {{count}} ore",
-    "scheduledTriggerName": "Ripeti l’attività ogni {{count}} ore"
+    "scheduledTriggerName": "Ripeti l’attività ogni {{count}} ore",
+    "table": {
+      "name": "Nome",
+      "status": "Stato",
+      "progress": "Avanzamento",
+      "updated": "Aggiornato",
+      "description": "Tutte le attività e i modelli di questo agente.",
+      "empty": "Non ci sono ancora attività o modelli.",
+      "newItem": "Nuova attività",
+      "templatePill": "Modello",
+      "progressValue": "{{done}}/{{total}} completate",
+      "stepCount": "{{count}} passaggi",
+      "label": "Attività e modelli dell’agente",
+      "open": "Apri {{name}}",
+      "updatedAt": "Aggiornato {{date}}",
+      "stepCount_one": "{{count}} passaggio",
+      "stepCount_other": "{{count}} passaggi"
+    },
+    "detail": {
+      "back": "Torna alle attività",
+      "title": "Dettagli attività",
+      "loading": "Caricamento attività…",
+      "loadFailed": "Impossibile caricare questa attività.",
+      "notFound": "Questa attività non è disponibile.",
+      "makeTemplate": "Crea modello",
+      "createFromTemplate": "Crea attività dal modello"
+    },
+    "createSchedule": "Crea pianificazione"
   },
   "mailbox": {
-    "title": "{{name}} — casella di posta",
-    "policy": {
-      "approval": "le risposte richiedono approvazione",
-      "autoReply": "le risposte vengono inviate automaticamente",
-      "auto": "i messaggi vengono inviati automaticamente"
-    },
+    "title": "Posta in arrivo di {{name}}",
     "noAddress": "Nessun indirizzo ancora",
-    "noAddressHelp": "Questo agente non ha un indirizzo email. Un proprietario dell’organizzazione può assegnargliene uno dalla sezione Email dell’agente.",
+    "noAddressHelp": "Qui non puoi leggere le email di questo agente.",
     "filter": "Filtra le conversazioni",
     "all": "Tutte",
     "inbox": "Ricevuti",
@@ -663,18 +700,42 @@
     "loadingConversations": "Caricamento delle conversazioni…",
     "selectConversation": "Seleziona una conversazione da leggere.",
     "conversationFailed": "Impossibile caricare questa conversazione.",
-    "loadingMessages": "Caricamento dei messaggi…"
+    "loadingMessages": "Caricamento dei messaggi…",
+    "spam": "Spam",
+    "spamRetention": "La posta nello spam viene eliminata definitivamente sette giorni dopo lo spostamento. Ripristinare un messaggio consente il suo mittente.",
+    "spamExpires": "Eliminato definitivamente il {{date}}",
+    "restore": "Ripristina nella posta in arrivo",
+    "markSpam": "Segna come Spam",
+    "restored": "Ripristinato. Jev lo sta controllando e ora il suo mittente è consentito.",
+    "markedSpam": "Spostato in Spam.",
+    "actionFailed": "Impossibile modificare questo messaggio.",
+    "search": "Cerca nella posta",
+    "searchButton": "Cerca",
+    "noResults": "Nessuna email corrispondente.",
+    "searchFailed": "Impossibile cercare in questa casella.",
+    "searching": "Ricerca nella posta…",
+    "openAccess": "Apri Accesso",
+    "quarantine": "Quarantena",
+    "quarantineRetention": "Jev ha trattenuto questi messaggi perché potrebbero tentare di prendere il controllo dell’agente. Vengono eliminati sette giorni dopo l’arrivo qui. Rilasciane uno solo se ti fidi.",
+    "release": "Rilascia nella posta in arrivo",
+    "released": "Rilasciato nella posta in arrivo.",
+    "block": "Blocca mittente",
+    "blocked": "Mittente bloccato. La sua posta ora va nello spam.",
+    "holdReason": {
+      "malware": "Il servizio di posta ha trovato malware in questo messaggio.",
+      "authentication_failed": "Il dominio del mittente non ha confermato di aver inviato questo messaggio.",
+      "provider_spam": "Il servizio di posta ha segnato questo messaggio come spam.",
+      "user_marked": "Qualcuno ha segnato questo messaggio come spam.",
+      "sender_not_allowed": "Il mittente non fa parte di questo team e non è tra i mittenti consentiti.",
+      "sender_unverified": "Non è stato possibile verificare l’indirizzo del mittente.",
+      "blocked_sender": "Il mittente è bloccato.",
+      "rate_limited": "Nell’ultima ora sono arrivati troppi messaggi.",
+      "prompt_injection": "Jev ha trovato testo che tenta di dare istruzioni all’agente o di prenderne il controllo.",
+      "too_long_to_screen": "Troppo lungo perché Jev lo controlli. Rilascialo solo se ti fidi."
+    }
   },
   "personalAssistant": {
     "title": "Assistente personale"
-  },
-  "systemAgent": {
-    "dmOnly": "Solo messaggi diretti",
-    "sharedSurface": "Superficie condivisa",
-    "actsAsUser": "Agisce come utente",
-    "noDelegation": "Nessuna delega",
-    "personalAssistantNotice": "Questa conversazione diretta è privata. Le impostazioni amministrative possono influenzare il comportamento, ma l’assistente continua a operare con le tue autorizzazioni.",
-    "globalAgentNotice": "Questa conversazione diretta è privata e qui l’agente opera con le tue autorizzazioni. È fornito da Nessie, quindi cambia solo con gli aggiornamenti di Nessie."
   },
   "drawer": {
     "title": "Dettagli di {{name}}",
@@ -687,7 +748,8 @@
   },
   "table": {
     "label": "Tabella degli agenti",
-    "agentColumn": "Agente"
+    "agentColumn": "Agente",
+    "ownerColumn": "Proprietario"
   },
   "members": {
     "noAgents": "Nessun agente",
@@ -712,26 +774,30 @@
     "blueprints": {
       "agentDesigner": "Progettista di agenti",
       "dashboardDesigner": "Progettista di dashboard",
-      "deliveryManager": "Responsabile delle consegne"
+      "deliveryManager": "Responsabile delle consegne",
+      "cfo": "CFO",
+      "appReleaseAgent": "Agente per il rilascio delle app"
     },
     "roles": {
       "personalAssistant": "Assistente",
       "agentDesigner": "Progettista di agenti",
       "dashboardDesigner": "Progettista di dashboard",
-      "deliveryManager": "Responsabile delle consegne"
+      "deliveryManager": "Responsabile delle consegne",
+      "cfo": "Contabilità e finanza",
+      "appReleaseAgent": "Gestione dei rilasci delle app"
     }
   },
   "overhaul": {
     "managedByTeam": "Gestito dal team",
     "toolRegistryLead": "Gestiscili nel",
     "toolRegistry": "Registro degli strumenti",
-    "executorGrant": "Le operazioni dell’esecutore richiedono un’autorizzazione executor-agent-operation specifica e separata.",
-    "executorAccess": "Gestisci esecutori e accessi",
+    "executorGrant": "Il lavoro su un computer richiede un’autorizzazione propria per questo agente e per ogni azione che può svolgervi.",
+    "executorAccess": "Gestisci computer e accessi",
     "localIntro": "Per eseguire questo agente in locale, collega Ollama sul tuo computer in",
     "connectedAccounts": "Account collegati",
     "localNoCloud": ". I modelli locali non passano mai a un provider cloud.",
     "aiModels": "Modelli IA →",
-    "projectDelegatedOnly": "Disponibile solo in un’esecuzione avviata da una persona in un canale di progetto a cui è associato questo agente.",
+    "projectDelegatedOnly": "Per il lavoro autorizzato sui ticket in un canale di progetto a cui questo agente è associato.",
     "toolCategories": {
       "conversation": {
         "label": "Conversazione",
@@ -750,8 +816,12 @@
         "description": "Leggere e modificare file e allegati dei messaggi."
       },
       "spreadsheets": {
-        "label": "Fogli di calcolo",
-        "description": "Modificare celle, formule, fogli, ordinamenti e filtri."
+        "label": "Spreadsheets",
+        "description": "Modificare gli spreadsheet: celle, formule, fogli, ordinamenti e filtri."
+      },
+      "tables": {
+        "label": "Tabelle di dati",
+        "description": "Gli elenchi del team in tabelle con colonne tipizzate: filtrare, contare, aggiungere e modificare righe."
       },
       "web": {
         "label": "Web e ricerca",
@@ -776,6 +846,10 @@
       "social": {
         "label": "Commenti pubblici",
         "description": "Leggere e rispondere ai commenti pubblici sulle pagine Facebook e sugli account Instagram a cui questo agente risponde."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Preparare campagne newsletter e le loro email, e leggere che cosa ne hanno fatto i destinatari."
       },
       "calls": {
         "label": "Chiamate",
@@ -810,8 +884,12 @@
         "description": "Registrato per questa organizzazione senza una categoria dichiarata."
       },
       "executors": {
-        "label": "Dispositivi",
+        "label": "Computer",
         "description": "Abbinare e controllare le macchine che eseguono il lavoro in locale."
+      },
+      "coding-sessions": {
+        "label": "Sessioni di programmazione",
+        "description": "Leggere e controllare le sessioni di programmazione."
       },
       "dashboards": {
         "label": "Dashboard",
@@ -825,22 +903,161 @@
         "label": "Persone e team",
         "description": "Cercare nell’elenco del team e modificare le preferenze."
       }
-    }
+    },
+    "checklistIncluded": "Incluso nell’accesso ai ticket.",
+    "channelServiceGranted": "Concesso dal canale: i suoi gestori scelgono i servizi nella pagina del canale."
   },
   "deepCrm": {
     "sectionDescription": "Record dei clienti in DeepCRM, per conto della persona per cui agisce questo agente. Attiva un intero gruppo o un singolo strumento; ogni strumento è quello di DeepCRM.",
-    "enableGroup": "Attiva tutti gli strumenti del gruppo {{group}}",
-    "disableGroup": "Disattiva tutti gli strumenti del gruppo {{group}}",
-    "groupState": "{{enabled}} strumenti su {{total}} attivi nel gruppo {{group}}",
-    "groupOwnerOnly_one": "Solo un proprietario può attivare lo strumento che richiede l’autorizzazione di un proprietario.",
-    "groupOwnerOnly_other": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
-    "explicitCaption": "Disattivato finché un proprietario non lo autorizza.",
+    "groupOwnerOnly_one": "Solo un proprietario o amministratore può attivare lo strumento che richiede l’autorizzazione di un proprietario o amministratore.",
+    "groupOwnerOnly_other": "Solo un proprietario o amministratore può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario o amministratore.",
+    "explicitCaption": "Disattivato finché un proprietario o amministratore non lo autorizza.",
     "staleGrant": "DeepCRM ha modificato questo strumento; autorizzalo di nuovo.",
     "personalAssistantTools": "Ha anche ogni strumento DeepCRM di ogni team il cui CRM è DeepCRM.",
     "saveFailed_one": "Impossibile salvare {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
     "saveFailed_other": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche.",
     "removedTools": "DeepCRM ha rimosso {{tools}}; il resto è stato salvato.",
-    "groupOwnerOnly": "Solo un proprietario può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario.",
+    "groupOwnerOnly": "Solo un proprietario o amministratore può attivare i {{count}} strumenti che richiedono l’autorizzazione di un proprietario o amministratore.",
     "saveFailed": "Impossibile salvare questi {{count}} strumenti: {{tools}}. {{reason}} Nient’altro è stato salvato: premi di nuovo Salva modifiche."
+  },
+  "memories": {
+    "home": "Documenti e ricordi",
+    "documents": "Documenti",
+    "memories": "Ricordi",
+    "title": "Ricordi",
+    "description": "Ciò che questo agente ha imparato. Vedi solo i ricordi di luoghi che puoi aprire.",
+    "switchLabel": "Conserva i ricordi di questo agente",
+    "switchOn": "Attivo",
+    "switchOff": "Disattivo",
+    "switchDescription": "Se attivo, questo agente impara procedure riutilizzabili e usa il servizio di memoria. Disattivandolo si interrompono entrambe le funzioni. I ricordi esistenti restano disponibili da leggere e dimenticare.",
+    "identityRequired": "Accedi con UnlikeOtherAI in questo team per vedere i ricordi.",
+    "scope": "Di chi sono i ricordi",
+    "personal": "Tuoi",
+    "shared": "Condivisi con il team",
+    "personalDescription": "Come vuoi essere trattato e ciò che questo agente ha imparato con te.",
+    "sharedDescription": "Ciò che questo agente conserva per tutto il team.",
+    "search": "Cerca nei ricordi",
+    "searchButton": "Cerca",
+    "clearSearch": "Cancella",
+    "loading": "Caricamento dei ricordi…",
+    "card": "Come vuoi essere trattato",
+    "cardEntries": "Anche sulla tua scheda",
+    "cardOmitted": "Sono conservate più preferenze di quante ne stiano sulla tua scheda; la ricerca le trova.",
+    "learned": "Imparato",
+    "keptForTeam": "Conservato per il team",
+    "byAnotherAgent": "un altro agente",
+    "empty": "Qui non è ancora conservato nulla.",
+    "emptySearch": "Nessun ricordo corrisponde a questa ricerca.",
+    "loadMore": "Carica altri",
+    "select": "Scegli un ricordo per leggerlo, vedere dove è stato imparato e correggerlo o dimenticarlo.",
+    "learnedIn": "Imparato in",
+    "otherAgent": "Questo l’ha imparato un altro agente del team. Modificalo da quell’agente.",
+    "edit": "Correggi",
+    "forget": "Dimentica",
+    "editTitle": "Correggi questo ricordo",
+    "editGuidance": "La tua correzione viene salvata come bozza. La versione in uso resta in uso.",
+    "localCandidateEditGuidance": "La correzione sostituisce questo ricordo con una versione non verificata. Controlla i passaggi corretti prima di farvi affidamento.",
+    "editLabel": "Testo del ricordo",
+    "cancel": "Annulla",
+    "saved": "Salvato come bozza.",
+    "forgetTitle": "Dimenticare questo ricordo?",
+    "forgetBody": "Ogni versione viene dimenticata per tutte le persone per cui era conservata, e l’agente non lo ricorda più. Ciò che è già stato detto nelle conversazioni resta lì.",
+    "forgotten": "Dimenticato.",
+    "slots": {
+      "form_of_address": "Come rivolgersi a te",
+      "language": "Lingua",
+      "tone": "Tono",
+      "answer_format": "Formato delle risposte"
+    },
+    "roles": {
+      "preference": "Preferenza",
+      "constraint": "Regola",
+      "knowledge": "Conoscenza",
+      "experience": "Esperienza",
+      "procedure": "Procedura",
+      "template": "Modello",
+      "example": "Esempio"
+    },
+    "states": {
+      "candidate": "Bozza",
+      "provisional": "In prova",
+      "active": "In uso",
+      "suspended": "In pausa",
+      "stale": "Non aggiornato",
+      "rejected": "Rifiutato",
+      "superseded": "Sostituito",
+      "tombstoned": "Dimenticato"
+    },
+    "sources": {
+      "channel": "#{{name}}",
+      "conversation": "Una conversazione",
+      "project": "Progetto {{name}}",
+      "someProject": "Un progetto",
+      "team": "Il team {{name}}",
+      "yourTeam": "Il tuo team",
+      "organization": "Tutta l’organizzazione",
+      "personal": "Le tue conversazioni",
+      "document": "Un documento"
+    },
+    "errors": {
+      "MEMORY_NOT_CONFIGURED": "Questo Nessie non ha un servizio di memoria.",
+      "MEMORY_IDENTITY_REQUIRED": "Accedi con UnlikeOtherAI in questo team per usare i ricordi.",
+      "MEMORY_NOT_PAIRED": "I ricordi appresi non sono disponibili al momento. Un proprietario dell’organizzazione può verificare la connessione nella pagina Memoria.",
+      "MEMORY_REFUSED": "Il servizio di memoria ha rifiutato la richiesta.",
+      "MEMORY_UNAVAILABLE": "Il servizio di memoria non ha risposto. Riprova tra poco.",
+      "MEMORY_NOT_FOUND": "Questo ricordo non esiste più oppure è stato imparato in un luogo che non puoi aprire.",
+      "MEMORY_WRITE_DENIED": "Non puoi modificare questo ricordo.",
+      "MEMORY_UNCHANGED": "Non è stato modificato nulla.",
+      "generic": "Qualcosa è andato storto. Riprova."
+    },
+    "savedPreferences": "Ricordi salvati",
+    "localAvailable": "I ricordi che chiedi a questo agente di salvare restano disponibili quando l’apprendimento è disattivato o scollegato.",
+    "personalEditGuidance": "Aggiorna ciò che l’agente deve ricordare per te. La versione precedente non sarà più utilizzata.",
+    "corrected": "Il tuo ricordo salvato è stato aggiornato.",
+    "proposeCorrection": "Proponi la correzione",
+    "updatePreference": "Aggiorna ricordo",
+    "procedures": "Procedure apprese",
+    "reliable": "Affidabile",
+    "unverifiedProcedure": "Procedura non verificata. Controllane l’applicabilità e i passaggi prima di usarla.",
+    "lastSuccessfulRun": "Ultima esecuzione riuscita",
+    "learningStates": {
+      "candidate": "Candidato",
+      "suspended": "Sospeso"
+    },
+    "reliableHelp": "Segna una procedura come affidabile dopo averne verificato passaggi e condizioni. Senza connessione, può farlo solo una persona.",
+    "evidence": "Utilizzi: {{applied}} · Successi: {{passed}} · Errori: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confermata nelle esecuzioni successive",
+      "failed_in_run": "Fallita durante un’esecuzione",
+      "failed_trial": "Non ha superato una prova",
+      "marked_reliable": "Segnata come affidabile da una persona",
+      "marked_unreliable": "Segnata come non affidabile da una persona",
+      "corrected": "Corretta; da verificare di nuovo",
+      "forgotten": "Dimenticata"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Questa procedura richiede una verifica indipendente prima di poter essere contrassegnata come affidabile.",
+      "write_denied": "Serve il permesso per modificare questo agente.",
+      "retired": "Questa versione è stata ritirata."
+    }
+  },
+  "thinking": {
+    "label": "Ragionamento",
+    "quick": {
+      "name": "Rapido",
+      "hint": "Ragiona meno prima di ogni passo. Le risposte arrivano prima.",
+      "notOffered": "Rapido non è offerto su {{level}}."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "Il ragionamento previsto per {{level}}."
+    },
+    "deep": {
+      "name": "Approfondito",
+      "hint": "Ragiona più a lungo prima di ogni passo. Le risposte sono più lente e un’esecuzione di solito usa il 10–30% di crediti in più.",
+      "hintLong": "Un’attività lunga può richiedere 30 minuti o più.",
+      "notOffered": "Approfondito non è offerto su {{level}}."
+    },
+    "fellBack": "{{choice}} non è più offerto su {{level}}, quindi questo agente usa Standard."
   }
 }

@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Wat MCP is",
+    "body": "Het Model Context Protocol is een kleine, open conventie om tools te beschrijven aan een taalmodel en ze aan te roepen. Een server meldt wat hij kan doen — een lijst van benoemde tools, elk met een JSON-schema voor zijn argumenten — en een client ontdekt die lijst en roept ze aan namens het model. Het is bewust saai: de waarde is dat één eenmalig geschreven integratie werkt met elk model en elk product dat het spreekt."
+  },
+  "bothSides": {
+    "heading": "Nessie zit aan beide kanten",
+    "intro": "Dat is het waard om precies te zijn, want de twee helften zijn gemakkelijk te verwarren en ze leven bewust op verschillende paden.",
+    "items": [
+      "<strong>Uitgaand.</strong> Nessie is een MCP-<em>client</em>. Je koppelt servers die iemand anders beheert, en de tools die ze aanbieden worden tools die je agents kunnen gebruiken. Het beheeroppervlak is <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Inkomend.</strong> Nessie is ook een MCP-<em>server</em>. Een agent die ergens anders draait — Claude Code of Codex op de machine van een ontwikkelaar — kan je borden en documenten aanroepen. Dat eindpunt is <code>POST /mcp</code>, bewust buiten <code>/api</code>, zodat de twee tegengestelde betekenissen niet één padsegment van elkaar verwijderd staan."
+    ]
+  },
+  "connectService": {
+    "title": "Een dienst verbinden in Apps",
+    "steps": [
+      "Zoek bovenaan de pagina Apps. Open <strong>Apps › Openbare store</strong> en zoek de dienst. Heeft een vertrouwde provider een extern MCP-adres gegeven, kies dan <strong>Aangepaste app toevoegen</strong>, plak de HTTPS-URL in <strong>Appadres</strong> en selecteer <strong>App toevoegen</strong>.",
+      "Kies op de appvermelding <strong>Voor jou verbinden</strong> om die in je eigen gesprekken te gebruiken. Biedt de app <strong>Voor een project of kanaal verbinden</strong>, kies die dan om een verbinding voor dat project of kanaal in te stellen.",
+      "Controleer de verbinding en rond het inloggen bij de provider af. Vraagt de app om een sleutel, kies dan <strong>De sleutel toevoegen</strong> en voer die in bij <strong>API-sleutel of token</strong>. Nessie slaat hem versleuteld op en toont hem niet opnieuw.",
+      "Gebruik bij een project- of kanaalverbinding <strong>Agents met toegang</strong> om te kiezen welke agents die mogen gebruiken."
+    ]
+  },
+  "reconnectService": {
+    "title": "Een dienst herstellen of de verbinding verbreken",
+    "items": [
+      "Is het providervenster geblokkeerd, selecteer dan in het verbindingsvenster <strong>Inloggen openen ↗</strong>. Log in met het account dat je wilde verbinden.",
+      "Zegt de verbinding <strong>Opnieuw verbinden nodig</strong>, open haar dan op de apppagina en selecteer <strong>Opnieuw verbinden</strong>. Rond het inloggen bij de provider af of geef een nieuwe sleutel op als daarom wordt gevraagd.",
+      "Open de verbinding en kies <strong>Verbinding verbreken</strong> om toekomstig gebruik van het account via de app te stoppen."
+    ]
+  },
+  "outbound": {
+    "heading": "Een MCP-server aan Nessie koppelen",
+    "objects": {
+      "heading": "Catalogusvermeldingen en instanties",
+      "intro": "Er zijn twee objecten, en het onderscheid is van belang:",
+      "items": [
+        "Een <strong>catalogusvermelding</strong> is de definitie van een server — zijn naam, zijn transport, hoe hij zich authenticeert. Hij wordt één keer geschreven en kan worden gedeeld.",
+        "Een <strong>instantie</strong> is die vermelding geïnstalleerd op één bereik, met de credentials die erbij komen. Je kunt voor elke app zoveel instanties verbinden als je nodig hebt — in verschillende teams of binnen dezelfde doelgroep."
+      ],
+      "appStore": "Open <strong>Apps</strong> om een vermelding te vinden en haar verbindingen te beheren. Operators kunnen de onderliggende vermeldingen en instanties lezen op <code>/api/v1/integrations/mcp/catalog</code> en <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Staat een server nog niet in de catalogus, dan neemt <code>POST /api/v1/integrations/mcp/discover</code> een URL en leest terug wat de server over zichzelf zegt, en haalt <code>POST /api/v1/integrations/mcp/library/import</code> een vermelding uit de openbare serverbibliotheek. Een eerste verbinding kan ook rechtstreeks uit een URL worden aangemaakt met <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transports",
+      "http": "Nessie verbindt met externe servers via HTTP. Twee transports werken: streamable HTTP (het huidige MCP-transport) en het oudere HTTP+SSE-transport. Kies <code>http</code>, tenzij de server alleen <code>sse</code> aanbiedt.",
+      "stdio": "<strong>Het <code>stdio</code>-transport wordt geweigerd voor connectors die je zelf schrijft.</strong> stdio betekent dat de MCP-server een lokaal proces is dat de host start, en het uitvoeren van willekeurige programma’s binnen de Nessie-server is niet iets dat een beheerder zinvol kan beoordelen. Servers die alleen als pakket voor lokaal gebruik worden gepubliceerd, vallen om dezelfde reden af bij bibliotheekimports. Een <code>ws</code>-waarde bestaat in het protocolveld en is niet geïmplementeerd — een verbinding die die gebruikt, mislukt zodra Nessie haar probeert te openen."
+    },
+    "authentication": {
+      "heading": "Hoe Nessie zich bij de server authenticeert",
+      "methods": "Een catalogusvermelding declareert een van vijf methoden: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> of <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> is header-injectie, en de vermelding zegt welke header en welk voorvoegsel — dus <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> en <code>X-Auth-Token: Token …</code> zijn allemaal dezelfde methode, anders ingesteld. De sleutel zelf wordt één keer geplakt met <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> en is daarna nooit meer leesbaar; geen enkel antwoord van de instantieroutes bevat een credentialverwijzing.",
+      "oauth": "<code>oauth2</code> komt in twee vormen. Een server met vaste eindpunten heeft ze in zijn catalogusvermelding. Een server die standaardmetadata publiceert, heeft niets nodig om in te stellen: Nessie leest de documenten van de beschermde bron en de autorisatieserver, en maakt zelf een client aan via dynamische clientregistratie of via het clientmetadata-document dat het op zijn eigen well-known-pad publiceert. Hoe dan ook is de handshake <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, gevolgd door de redirect van de provider terug naar <code>GET /api/mcp/oauth/callback</code>. Het state-token is eenmalig, staat in de database en is tien minuten geldig, en PKCE wordt altijd gebruikt.",
+      "personal": "Eén regel verrast mensen: zelfs een eigenaar van de organisatie kan geen persoonlijk of OAuth-token aan iemand anders koppelen. Een gedeeld credential is alleen mogelijk voor een API-sleutelvermelding die als zodanig is gevalideerd; al het andere wordt geweigerd. Een credential dat aan een persoon toebehoort, blijft een credential dat aan die persoon toebehoort."
+    },
+    "credentials": {
+      "heading": "Waar de credentials staan",
+      "body": "Connectorgeheimen en OAuth-tokenbundels worden opgeslagen in je eigen Postgres-database, in AES-256-GCM-enveloppen met een doelbepaald doel onder de onafhankelijk versiebeheerde encryptiesleutelring van de implementatie, en alleen geadresseerd via ondoorzichtige <code>secret_*</code>-verwijzingen. Ze staan bewust <em>niet</em> in de externe geheimenkluis die andere Nessie-geheimen bewaart. Een productie-implementatie die de versleutelde opslag niet heeft ingesteld, weigert te starten in plaats van een OAuth-handshake af te ronden die ze daarna zou laten vallen."
+    },
+    "reach": {
+      "heading": "Waar een verbinding bij komt",
+      "scopes": "Een instantie wordt geïnstalleerd op één van zes bereiken: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> of <code>user</code>. Dat bereik is een harde limiet voor welke runs het kunnen gebruiken, en toekenningen kunnen het alleen verder beperken, nooit verruimen — zo kan een connector die je met je eigen account hebt geïnstalleerd niet stilletjes een organisatiebrede connector worden.",
+      "who": "Wie waar mag installeren volgt dezelfde vorm: eigenaars en beheerders van de organisatie beheren installaties op elk bereik; iedereen anders installeert connectors op het eigen <code>user</code>-bereik, en kan gedeelde installaties zien die ze mogen bereiken."
+    },
+    "tools": {
+      "heading": "Een agent een tool geven",
+      "projection": "Een server koppelen geeft zijn tools aan niemand. Wanneer een instantie is geïnstalleerd, test Nessie hem en projecteert elke tool die hij aankondigt in het toolregister — wat de admin toont op <code>/admin/advanced/tools</code>: ingebouwde tools, MCP-tools, bundeltools en computertools in één lijst, elk met zijn bron en status.",
+      "status": "Een geprojecteerde tool heeft een van drie statussen: <code>active</code>, <code>pending_review</code> of <code>disabled</code>. Tools van een installatie met gedeeld bereik komen binnen als <code>pending_review</code> en moeten op die pagina worden goedgekeurd voordat een agent ze ziet; tools van je eigen installatie met <code>user</code>-bereik zijn meteen actief, omdat jij de enige bent die wordt blootgesteld. Beoordeling is terugkerend, geen eenmalige ceremonie: vindt een latere test dat de beschrijving of het schema van een tool is veranderd, dan gaat hij terug naar <code>pending_review</code> en wordt hij niet meer aangeboden totdat iemand de wijziging bekijkt.",
+      "whoMayCall": "Welke agents een actieve tool dan mogen aanroepen, wordt op een van twee manieren bepaald:",
+      "callItems": [
+        "Een verbinding die via de app store is gemaakt, <strong>vereist een expliciete toekenning</strong>. Een agent krijgt de tool alleen wanneer een toekenning hem noemt, en de toekenning wordt gecontroleerd tegen de huidige vingerafdruk van de tool, dus een gewijzigde tool vraagt om een nieuwe beslissing.",
+        "Anders staat de tool standaard aan voor de agents binnen het bereik van zijn bereik, en worden afzonderlijke agents uitgeschakeld in het detailpaneel van de tool."
+      ],
+      "grants": "Een toekenning noemt precies één principaal — een rol of een agent, nooit beide — en een weigering wint van een toestemming. Voor een verbinding met <code>user</code>-bereik doet de vraag zich niet voor: elke agent waarmee die persoon praat, kan hem gebruiken, en een expliciete uitschakeling is het enige dat hem achterhoudt.",
+      "wrongPlace": "Iets dat makkelijk op de verkeerde plek wordt gezocht: <code>/settings/accounts</code> in de admin zijn <em>gekoppelde accounts</em> — Slack, postbussen, modelabonnementen en de OAuth-koppelingen naar Linear, Jira, GitHub en Trello die externe borden ondersteunen. MCP-connectors staan op <code>/admin/apps</code>, en de tools die ze maken staan op <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Goedkeuringspoorten bij toolaanroepen",
+      "body": "Sommige toolaanroepen stoppen en wachten op een persoon. Wanneer dat gebeurt, mislukt de run niet: de aanroep wordt bevroren — de toolnaam, een hash van de argumenten en genoeg status om te hervatten — en er verschijnt een goedkeuringsverzoek in <code>/api/v1/workflows/approvals</code> dat iemand moet beantwoorden. Hervatten is idempotent, dus een dubbele goedkeuring kan de aanroep niet twee keer laten draaien. De persoon die beslist, ziet een begrensde samenvatting van wat wordt gevraagd; de exacte argumenten en de oorspronkelijke run blijven aan de serverkant.",
+      "intro": "Er zijn twee aparte poorten, en ze worden anders ingesteld.",
+      "items": [
+        "<strong>Structurele poorten</strong> horen bij bepaalde ingebouwde tools en zijn niet configureerbaar. Mail versturen vanuit de eigen postbus van een agent of vanuit een gekoppelde, een Gmail-concept verzenden, een mailaccount ontkoppelen, een agendagebeurtenis aanmaken, wijzigen of annuleren, en een browseractie die naar een site zou schrijven waarop de browser niet is aangemeld, worden allemaal zo afgeschermd. Ze krijgen een venster van 24 uur om beantwoord te worden in plaats van de gebruikelijke 30 minuten.",
+        "<strong>Beleidspoorten</strong> komen van beleidsregels op het paar <code>tool</code>/<code>invoke</code>. Een regel die een aanroep toestaat, kan <code>requiresApproval</code> bevatten, en zonder geverifieerde goedkeuring geeft de evaluatie <code>APPROVAL_REQUIRED</code> terug in plaats van te draaien. Regels worden eerst-weigeren geëvalueerd en gesorteerd op bereik."
+      ],
+      "gap": "Welk admin-scherm een beleidsregel met <code>requiresApproval</code> voor een tool opstelt, is niet bevestigd: het datamodel en de handhaving staan er beide, maar we konden het scherm dat zo’n regel schrijft niet vaststellen."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Officiële connectors",
+    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business en Google Ads.",
+    "supported": {
+      "heading": "Elke app die Nessie ondersteunt",
+      "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd.",
+      "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app.",
+      "accounts": "Elke app kan zoveel verbonden accounts bevatten als je nodig hebt, zelfs binnen dezelfde doelgroep. Voer bij het verbinden een optioneel accountlabel in — zoals Sandbox of Live — of bewerk het later via Doelgroep bewerken. Voor Odoo, Google Analytics, Stripe en Fermentea heeft elk account onder <strong>Accounts</strong> ook een schakelaar voor <strong>Basic tools</strong> en <strong>Full toolset</strong>: Basic geeft agenten de dagelijkse hulpmiddelen en Full voegt elke bewerking toe die de dienst documenteert.",
+      "required": "Elk lid verbindt een eigen account met elke verplichte app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen dit ook doen voor de organisatie of een project. Kies na het aanmelden of vernieuwen van de pagina Verbinden naast elke verplichte app. Lagere prioriteitsnummers komen eerst."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Agenten kunnen Odoo-records lezen, aanmaken, wijzigen en verwijderen met de rechten van je account. Je geeft voor elke wijziging toestemming.",
+      "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Odoo</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Odoo</strong>.",
+      "before": "Gebruik Odoo 19 of hoger met toegang tot de externe API. Voor Odoo Online is een Custom-abonnement nodig. Maak een API-sleutel via <strong>Preferences → Account Security → New API Key</strong>. Bekijk de <odooApi>Odoo-handleiding voor de externe JSON-2-API</odooApi>. Houd het HTTPS-adres van je Odoo-website bij de hand. Voeg de databasenaam alleen toe als je server die nodig heeft.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang de sleutel kunnen gebruiken. <strong>Personal key</strong> werkt alleen in runs namens jou. Voer het HTTPS-adres van je Odoo-website, eventueel de databasenaam en de API-sleutel in. Kies daarna <strong>Save key</strong>.",
+        "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
+      ],
+      "goodToKnow": "Voer de API-sleutel alleen in het gemaskeerde veld in, nooit in een gesprek. Bij <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets en Slides",
+      "purpose": "Koppel je Google-account zodat de agents met wie je praat kunnen werken met je Gmail, Google Calendar, Meet, contacten, Drive, Docs, Sheets en Slides. Je kiest elke toestemming zelf, en agents gebruiken je account alleen in je eigen gesprekken.",
+      "where": "Kies in je instellingen <strong>Google</strong>. In <strong>Apps</strong> leiden Gmail, Google Drive, Google Docs, Google Sheets en Google Slides er ook naartoe: kies <strong>Connect</strong> en daarna <strong>Manage Google services</strong>.",
+      "before": "Gebruik je eigen Google-account. In een Google Workspace-organisatie bepaalt je beheerder welke toestemmingen mensen mogen geven.",
+      "steps": [
+        "Zet onder <strong>Permissions</strong> aan wat agents mogen doen, bijvoorbeeld <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> of <strong>Add and change rows in your Google Sheets</strong>.",
+        "Kies <strong>Grant selected permissions</strong>, of <strong>Grant all permissions</strong> voor de hele lijst.",
+        "Keur de toestemmingen goed op het toestemmingsscherm van Google. Je komt terug in Nessie, waar je account in de lijst staat.",
+        "Wil je later een toestemming toevoegen, open dan het account en kies <strong>Grant</strong> ernaast. Wil je er een stoppen zonder de koppeling te verbreken, kies dan <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agents werken als jou en zien alleen wat je Google-account kan openen. Voordat een agent een Google-document maakt, er tekst aan toevoegt of een Google-spreadsheet wijzigt, laat Nessie je de exacte tekst of elke cel zien en wacht op je goedkeuring. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Heeft een agent een toestemming nodig die je niet hebt gegeven, dan zet hij een knop naar je Google-instellingen in je gesprek met je persoonlijke assistent. Een toestemming gemarkeerd als <strong>Not available yet</strong> staat nog niet aan in je Nessie-installatie; wie die beheert, kan haar inschakelen."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Lees GA4-rapporten en beheer property's, gegevensstreams, belangrijke gebeurtenissen en aangepaste definities.",
+      "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Google Analytics</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Google Analytics</strong>.",
+      "before": "Meld je aan met een Google-account dat de benodigde GA4-properties kan lezen. Is aanmelden niet beschikbaar, vraag dan je Nessie-beheerder de Google Analytics-verbinding in te stellen.",
+      "steps": [
+        "Log in bij Google en controleer de rechten. Koppel een alleen-lezenaccount opnieuw om wijzigingen toe te staan.",
+        "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
+      ],
+      "goodToKnow": "Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koppel een Brave Search API-sleutel zodat een agent op het web, in het nieuws en in afbeeldingen kan zoeken. De verbinding leest alleen zoekresultaten.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Brave Search. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak een API-sleutel aan in het Brave Search API-dashboard. Elke zoekopdracht, ook de controle van de verbinding, telt mee voor je Brave-abonnement.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Brave Search. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koppel een Discord-bot zodat een agent de servers en kanalen kan opsommen die de bot ziet, recente berichten kan lezen en berichten kan plaatsen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Discord. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in het Discord Developer Portal een applicatie met een bot en kopieer het bottoken. Nodig de bot uit op je server met toestemming om kanalen te zien, de berichtgeschiedenis te lezen en berichten te sturen. Zet de Message Content intent van de bot aan om berichttekst te kunnen lezen.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Discord. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht plaatst, vraagt hij het je in het gesprek, en het bericht wordt pas geplaatst nadat je het hebt goedgekeurd. Dat geldt ongeacht de eigen goedkeuringsinstellingen van de agent. Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Verbind een Freshdesk-account zodat een agent tickets, hun gesprekken en contacten kan lezen, klanten kan antwoorden en privénotities kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Freshdesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Freshdesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.freshdesk.com. Kopieer je API-sleutel uit je Freshdesk-profielinstellingen. De agent werkt met de rechten van de Freshdesk-gebruiker van wie je de sleutel gebruikt.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul je <strong>Freshdesk subdomain</strong> in. Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Freshdesk. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een klant antwoordt of een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Een Freshdesk-sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe. Vul de sleutel alleen in het afgeschermde formulier in, nooit in een gesprek."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Verbind een Zendesk-account zodat een agent tickets, hun opmerkingen en gebruikers kan lezen en doorzoeken, en een openbaar antwoord of interne notitie aan een ticket kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Zendesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Zendesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.zendesk.com. Zendesk meldt je aan met OAuth. Vraagt Nessie om je eigen OAuth-client, dan maakt een Zendesk-beheerder er een in Admin Center onder Apps and integrations → APIs → OAuth clients, met het doorstuuradres dat Nessie toont.",
+      "steps": [
+        "Vul je <strong>Zendesk subdomain</strong> in en kies <strong>Connect Zendesk</strong>.",
+        "Meld je aan bij Zendesk in het venster dat opent en sta toegang toe. Als Zendesk je terugstuurt, is de verbinding klaar.",
+        "Heeft Nessie je eigen OAuth-client nodig, verbind dan vanuit een gesprek: als een agent Zendesk aanbiedt, kies <strong>Connect Zendesk</strong>, vul het subdomein in, kies <strong>Continue to Zendesk sign-in</strong> en vul daarna de id en het geheim van je client in."
+      ],
+      "goodToKnow": "Voordat een agent een opmerking toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. De agent werkt met de rechten van de aangemelde Zendesk-gebruiker. In <strong>Accounts</strong> kun je het account opnieuw verbinden of loskoppelen."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Verbind een Telegram-bot zodat een agent de berichten kan lezen die mensen naar de bot sturen, een chat kan opzoeken en berichten kan sturen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Telegram. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in Telegram @BotFather, maak een bot met /newbot en kopieer het token dat je krijgt. Voeg de bot toe aan de groepen of kanalen waarin hij moet werken. Nessie leest de updates die op de bot wachten, dus de bot mag geen webhook hebben.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Telegram. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Telegram bewaart de updates van een bot 24 uur, en lezen markeert ze niet als afgehandeld. Een bot-token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe. Vul het token alleen in het afgeschermde formulier in, nooit in een gesprek."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Verbind WordPress.com zodat een agent de berichten en pagina’s van je sites kan lezen, nieuwe concepten kan schrijven en een concept kan publiceren.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WordPress.com. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Meld je aan met het WordPress.com-account dat de site beheert. Sites die via Jetpack met WordPress.com verbonden zijn werken ook; een zelf gehoste site zonder Jetpack niet.",
+      "steps": [
+        "Kies <strong>Connect WordPress.com</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Een agent mag een concept zonder te vragen opslaan, want niemand ziet een concept tot het gepubliceerd is. Voordat hij publiceert, vraagt hij het je in het gesprek, en er wordt niets gepubliceerd voordat je het goedkeurt."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Verbind een WooCommerce-winkel zodat een agent bestellingen, hun notities, producten en klanten kan lezen en een notitie aan een bestelling kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WooCommerce. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in WordPress je gebruikersprofiel en maak een applicatiewachtwoord aan. Houd het domein van je winkel bij de hand, zoals shop.example.com, en je WordPress-gebruikersnaam. De agent werkt met de rechten van die gebruiker.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul <strong>Store domain</strong> en <strong>WooCommerce user name</strong> in. Plak het applicatiewachtwoord in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan WooCommerce. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een klantnotitie mailt WooCommerce naar de klant. Het wachtwoord is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen wachtwoord toe."
+    },
+    "shopifyAdmin": "Open Shopify Admin onder Apps en maak een persoonlijke verbinding. Publiceer de app van je organisatie met de benodigde rechten in het Shopify Dev Dashboard en installeer deze in je winkel. Vul in Nessie het subdomein van de winkel, de client-ID en het clientgeheim in. Vraag je agent om zijn rechten te controleren of winkelgegevens te lezen. Keur elke wijziging goed in het gesprek.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Verbind een Shopify-winkel zodat een agent bestellingen, producten en klanten kan lezen en de notitie van een bestelling kan vervangen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Shopify. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd het subdomein van je winkel bij de hand: het deel vóór .myshopify.com. Zolang Nessie geen eigen Shopify-app heeft, maakt de eigenaar van de winkel een app in het Shopify Dev Dashboard met het omleidingsadres dat Nessie toont, en vult de client-ID en het geheim in wanneer een agent Shopify in een gesprek aanbiedt.",
+      "steps": [
+        "Vul je <strong>Shopify subdomain</strong> in en kies <strong>Connect Shopify</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Voordat een agent de notitie van een bestelling wijzigt, vraagt hij het je in het gesprek, en er verandert niets voordat je het goedkeurt. De nieuwe notitie vervangt de oude."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Verbind Square zodat een agent je locaties, betalingen, bestellingen, klanten en facturen kan lezen, een bestelling kan aanmaken en er een conceptfactuur voor kan maken.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Square. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in de Square Developer Console je applicatie, kies Production en kopieer het toegangstoken. Het token geeft toegang tot je hele Square-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Square. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bestelling aanmaakt, vraagt hij het je in het gesprek. Een conceptfactuur mag hij zonder te vragen maken, want Square stuurt de klant niets tot je de factuur in Square publiceert. Het token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Verbind QuickBooks Online zodat een agent klanten, facturen, inkoopfacturen en andere gegevens kan opzoeken, de winst-en-verliesrekening, balans en kasstroom kan opvragen en een factuur kan maken.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar QuickBooks Online. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je QuickBooks-bedrijfs-ID bij de hand; QuickBooks toont die in de accountinstellingen van je bedrijf. Zolang Nessie geen eigen Intuit-app heeft, gebruik je een app uit het Intuit Developer-portaal met het omleidingsadres dat Nessie toont.",
+      "steps": [
+        "Vul <strong>QuickBooks Online company ID</strong> in en kies <strong>Connect QuickBooks Online</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "QuickBooks kent geen conceptfacturen, dus een goedgekeurde factuur komt meteen in je boekhouding. Voordat een agent er een maakt, vraagt hij het je in het gesprek, en Nessie mailt hem nooit."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Verbind Mailchimp zodat een agent je doelgroepen, contacten en campagneresultaten kan lezen en een contact aan een doelgroep kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Mailchimp. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak een API-sleutel aan in het onderdeel API Keys van je Mailchimp-account. De sleutel geeft toegang tot je hele Mailchimp-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Mailchimp. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een contact toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een contact dat als pending wordt toegevoegd, krijgt van Mailchimp een e-mail om te bevestigen. De sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Verbind Vercel zodat een agent je teams, projecten, deployments en buildlogs kan lezen en een bestaande deployment opnieuw kan uitrollen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Vercel. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in je Vercel-accountinstellingen een toegangstoken aan met toegang tot de teams die de agent moet zien.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Vercel. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent opnieuw uitrolt, vraagt hij het je in het gesprek, en er wordt niets gebouwd voordat je het goedkeurt. Opnieuw uitrollen naar productie verandert wat je bezoekers zien. Het token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Verbind BambooHR zodat een agent je bedrijfsgids, de gegevens van een medewerker, verlofaanvragen en wie er afwezig is kan lezen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar BambooHR. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je bedrijfsdomein bij de hand: het deel vóór .bamboohr.com in je BambooHR-adres. Kies in BambooHR je naam en daarna API Keys om een API-sleutel te maken. De agent ziet alleen wat die gebruiker mag zien.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul je <strong>BambooHR subdomain</strong> in. Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan BambooHR. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "De verbinding leest alleen: agents kunnen niets wijzigen in BambooHR. De sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Verbind LinkedIn zodat een agent de bedrijfspagina’s die je beheert en hun berichten kan lezen en een bericht kan publiceren.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar LinkedIn. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Meld je aan met het LinkedIn-account dat de pagina’s beheert. LinkedIn moet de app waarmee Nessie zich aanmeldt goedkeuren voor toegang tot pagina’s; tot dan weigert LinkedIn de aanmelding.",
+      "steps": [
+        "Kies <strong>Connect LinkedIn</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Voordat een agent een bericht publiceert, vraagt hij het je in het gesprek, en er wordt niets geplaatst voordat je het goedkeurt. LinkedIn kent geen concepten, dus een goedgekeurd bericht is meteen openbaar."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koppel je eigen Slack-account, zodat de agents met wie je praat kunnen zoeken in de Slack-berichten die Nessie voor je importeert, hele threads kunnen lezen en namens jou kunnen posten zodra je akkoord geeft.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek op Slack. De knop Connect opent de Slack-pagina, waar je inlogt.",
+      "before": "Iedereen koppelt een eigen Slack-account. Mogelijk moet een beheerder van de Slack-werkruimte de Slack-app van Nessie eerst toestaan.",
+      "steps": [
+        "Kies <strong>Connect Slack</strong>, log in bij Slack in het venster dat opent en geef toegang.",
+        "Open bij <strong>Accounts</strong> het Slack-account en zet elk kanaal of direct bericht aan dat Nessie moet importeren. Kanalen staan eerst aan, directe berichten uit."
+      ],
+      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Voordat een agent namens jou post, laat hij je de exacte tekst zien, en er wordt niets geplaatst tot je akkoord geeft. Een account dat gekoppeld is voordat posten erbij kwam, moet eerst opnieuw gekoppeld worden. Agents kunnen in Slack nergens op reageren en niets bewerken of verwijderen. Plaatsen moet eerst door de beheerder van Nessie worden ingeschakeld; tot die tijd staat op de Slack-pagina dat het nog niet beschikbaar is."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koppel je eigen Twilio-account, zodat een agent de berichten, gesprekken en telefoonnummers ervan kan lezen, een sms kan sturen en kan bellen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Twilio. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Kopieer in de Twilio Console de Account SID en de Auth Token vanaf het dashboard van je account. De token geeft toegang tot je hele Twilio-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de Account SID, die met AC begint, in bij <strong>Twilio account ID</strong>. Plak de Auth Token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Twilio. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een sms stuurt of belt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Twilio brengt elk ervan in rekening op je account. Een gesprek volgt de TwiML-instructies op het adres dat de agent opgeeft. De eigen telefoonnummers van agents in Nessie gebruiken dit account niet. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koppel een WhatsApp Business-nummer via de Cloud API van Meta, zodat een agent de gegevens van het nummer en je berichtsjablonen kan lezen en WhatsApp-berichten kan sturen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WhatsApp Business. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in Meta Business Settings een systeemgebruiker voor je WhatsApp Business-account en genereer de token met de machtigingen whatsapp_business_messaging en whatsapp_business_management. Kopieer de telefoonnummer-ID en de WhatsApp Business-account-ID van de pagina WhatsApp API Setup van je app.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de twee ID's in bij <strong>WhatsApp Business phone number ID</strong> en <strong>WhatsApp Business account ID</strong>. Plak de token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Meta. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Een goedgekeurd sjabloon kan altijd worden verstuurd; vrije tekst bereikt iemand alleen binnen 24 uur na diens laatste bericht aan jou. Meta brengt berichten in rekening op je account. Dit voegt WhatsApp niet toe aan <strong>Clients</strong>, waar het nog niet beschikbaar is. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koppel Google Ads, zodat een agent de advertentieaccounts kan tonen waar je bij kunt en kan rapporteren over campagnes, zoekwoorden, budgetten en hun resultaten. De koppeling leest alleen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Google Ads. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Log in met het Google-account dat je advertenties beheert. Bereik je het account via een beheerdersaccount, vul dan eerst de 10-cijferige ID daarvan in bij <strong>Google Ads manager account ID</strong>. Google antwoordt voor echte advertentieaccounts alleen als het Google-project achter de login van Nessie Explorer-toegang of hoger heeft tot de Google Ads API.",
+      "steps": [
+        "Kies <strong>Connect Google Ads</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Agents kunnen geen campagne, bod of budget wijzigen, en Google past de rechten toe van het account dat is ingelogd. Zeg welke datums en campagnes je bedoelt, bijvoorbeeld klikken en kosten per campagne over de afgelopen 30 dagen."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Open Stripe onder Apps en voeg een beperkte sleutel toe. Om er een in Stripe te maken, open je <strong>Developers → API keys → Create secret key</strong>, kies je <strong>Sharing with a third-party service</strong> en stel je de rechten in. Nessie vraagt voor elke wijziging om goedkeuring, ook voor terugbetalingen. Met een live-sleutel leest Nessie alleen, gebruik dus een sandboxsleutel voor wijzigingen."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Teamavatar vervangen",
+      "consent": "Open het team en verbind je programma of maak opnieuw verbinding. Kies in het goedkeuringsscherm van Nessie het huidige team en geef toestemming om de avatar te vervangen. Trek de verbinding van het programma in bij de beveiligingsinstellingen om de toestemming in te trekken.",
+      "upload": "Vraag het programma de avatar te vervangen. De tool <code>nessie_team_avatar_upload</code> accepteert PNG, JPEG of WebP tot 1 MiB, gecodeerd als Base64 in <code>contentBase64</code>."
+    },
+    "heading": "Een externe agent aan Nessie koppelen",
+    "intro": "De andere richting. Nessie draait een eigen MCP-server op <code>POST /mcp</code>, over streamable HTTP, en die is stateless: elke aanroep draagt zijn eigen credential en bepaalt zijn eigen actor, dus er is geen sessie om een client aan één replica vast te pinnen. ChatGPT, Claude, Claude Code, Codex of een agent op iemands laptop kan binnen de tool die die persoon al gebruikt aan je borden, documenten en klanten werken. De stap-voor-stap per app staat in <connect>ChatGPT, Claude en andere AI-apps koppelen</connect>.",
+    "credential": {
+      "heading": "Wat een gekoppeld credential werkelijk is",
+      "intro": "Dit is het deel dat je goed moet begrijpen, want het voor de hand liggende mentale model — een API-sleutel met rechten eraan — is het verkeerde.",
+      "notIdentity": "Een gekoppelde referentie identificeert de persoon die deze heeft gemachtigd. Elke aanroep controleert de verleende scopes en de huidige toegang van die persoon. Voor sommige acties is ook goedkeuring van een persoon vereist.",
+      "liveness": "De geldigheid wordt bij elke afzonderlijke aanroep opnieuw gelezen, nooit uit het token vertrouwd: intrekking, vervaldatum, de tokenversie van de gebruiker, zijn lidmaatschap van de organisatie en zijn actuele rol. Een degradatie, een deactivering of een ‘meld me overal af’ komt bij de volgende aanroep van de agent aan, niet pas bij de vervaldatum van het credential.",
+      "token": "Het token is ondoorzichtig, begint met <code>nag1_</code> en wordt alleen als SHA-256-hash opgeslagen. Een verbinding die vernieuwt, duurt tot ze wordt ingetrokken of 90 dagen niet gebruikt is; een verbinding die niet vernieuwt, duurt tot de aanmelding van wie haar heeft goedgekeurd eindigt. Het wordt op elke route buiten het MCP-eindpunt geweigerd met een specifieke <code>403</code> — het elders aanbieden is geen gedeeltelijk succes om opnieuw te proberen, en dat is wat voorkomt dat “ik heb een agent mijn borden geleend” betekent “ik heb hem mijn account geleend”."
+    },
+    "connect": {
+      "heading": "Twee manieren om te verbinden",
+      "browser": "Een app die een browser kan openen — ChatGPT, Claude, Claude Code, Codex — gebruikt het MCP-autorisatieprofiel: OAuth 2.1 met PKCE (S256), dynamische clientregistratie op <code>POST /mcp/oauth/register</code>, verlengtokens en resource-indicators. De app stuurt de persoon naar <code>/settings/security</code>, die kiest wat het mag doen en tot welke van hun teams het reikt, en de browser keert met een code terug naar de app. Het toegangstoken is een uur geldig en wordt vernieuwd, en elk verlengtoken werkt één keer; de verbinding duurt tot ze wordt ingetrokken of 90 dagen niet gebruikt is.",
+      "device": "Een opdrachtregelagent beheert geen browser en kan geen callback-URL hosten, dus koppelt hij met de device-autorisatiegrant (RFC 8628) in plaats daarvan.",
+      "steps": [
+        "De agent roept <code>POST /mcp/auth/device</code> aan met een <code>clientName</code> en de <code>scopes</code> die hij wil. Hij krijgt een <code>device_code</code>, een korte <code>user_code</code>, een <code>verification_uri</code> en een <code>verification_uri_complete</code> met de code al in de query, plus het poll-<code>interval</code> en een <code>expires_in</code>. Hij toont de URI.",
+        "Een persoon opent die URI terwijl hij is aangemeld, op <code>/settings/security</code>. Die ziet welke agent vraagt, namens welk account hij zou werken, tot wanneer, en precies wat hij zou kunnen doen — en kiest <strong>Toestaan</strong> of <strong>Niet toestaan</strong>.",
+        "De agent pollt <code>POST /mcp/auth/token</code> met de <code>deviceCode</code>, en respecteert <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> en <code>access_denied</code>. Bij succes ontvangt hij <code>{ access_token, token_type, scope, expires_at }</code>. Een agent die is gestart met <code>\"refresh\": true</code> ontvangt ook <code>refresh_token</code> en <code>expires_in</code>, vernieuwt op dezelfde route en behoudt zijn verbinding zolang die wordt gebruikt."
+      ],
+      "humanStep": "Alle gevraagde rechten zijn geselecteerd. Haal het vinkje weg om ze afzonderlijk te kiezen, of selecteer alles en vink uit wat je niet wilt toestaan. Bij afzonderlijk kiezen is eerst geen enkel recht aangevinkt. In beide gevallen is er een menselijke stap, omdat het credential de rechten van een persoon erft, dus een persoon moet kiezen om ze uit te lenen. Hier wordt niets uit het niets gecreëerd. Koppelen kan ook voor een hele organisatie worden uitgeschakeld op <code>/admin/security?tab=programs</code>, en dat antwoord wordt gecontroleerd wanneer iemand een verbinding toestaat, niet wanneer een agent er een start."
+    },
+    "discovery": {
+      "heading": "Ontdekking",
+      "chain": "Een niet-geauthenticeerde <code>POST /mcp</code> antwoordt met <code>401</code> en een header <code>WWW-Authenticate</code> die verwijst naar <code>/.well-known/oauth-protected-resource</code> (RFC 9728), dat deze oorsprong als autorisatieserver noemt; de metadata op <code>/.well-known/oauth-authorization-server</code> (RFC 8414) noemt de eindpunten voor registratie, autorisatie, token en intrekking. Die keten is alles wat een client nodig heeft zodra hij het adres heeft. Om het adres vanaf een domein te vinden, leest een agent <code>/.well-known/ai-catalog.json</code>, dat de Server Card op <code>/mcp/server-card</code> noemt (MCP Server Cards, SEP-2127). De eindpunten van de device-grant staan in het document van de beschermde bron onder <code>x-nessie-device-authorization</code>.",
+      "alias": "Een implementatie kan ook op een tweede, kortere adres antwoorden: <code>https://nessie.works/mcp</code> van Nessie Cloud wordt doorgestuurd naar de API, en een client die zo binnenkomt, krijgt dat adres als resource teruggegeven, terwijl het aanmelden bij de API blijft. Een redirect zou niet werken, omdat een client metadata weigert die een ander adres noemt dan het adres waarmee hij is begonnen. De beheerder vermeldt deze oorsprongen in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "In Clients › Postvak UIT › Te beoordelen kan een gekoppelde app met schrijftoegang tot Clients je verbonden privé-e-mailadres kiezen in het veld Van. Verzend het concept zelf vanuit Postvak UIT.",
+      "heading": "Bereiken en tools",
+      "intro": "Gebruik <strong>Je instellingen › Beveiliging › Nessie MCP</strong> om de toegang van een programma te controleren en je huidige team toe te voegen. <strong>Al mijn teams</strong> bevat teams waarvan je later lid wordt. Gebruik <code>nessie_team_list</code> om verbonden teams te zien en <code>nessie_team_target</code> om een team op te zoeken.",
+      "scopeHeader": "Bereik",
+      "reachesHeader": "Bereikt",
+      "htmlEdit": "Om een HTML-bestand in Documenten te bewerken, geef je je assistent een tekstfragment dat maar één keer in het bestand voorkomt en de tekst die ervoor in de plaats moet komen.",
+      "archiveUpload": "Vraag je verbonden assistent om een ZIP-bestand naar Documenten te uploaden. De assistent kan het archief bewaren, het uitpakken in een map of een <code>.wf.zip</code> importeren als bewerkbaar wireframe.",
+      "rows": {
+        "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",
+        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen. Nessie-tickets permanent verwijderen en checklistitems of volledige checklists verwijderen.",
+        "documentsRead": "Lees toegankelijke kennisruimtes, documenten, spreadsheets en tabellen.",
+        "documentsWrite": "Maak documentruimtes voor teams en bewerk documenten en spreadsheets. Wijzig tabellen en verwijder rijen, kolommen of tabellen. Beheer het deelbeleid en trek openbare links in waar dit is toegestaan.",
+        "clientsRead": "Gesprekken, contacten, nieuwsbrieven, leveringsrapporten en kanaalinstellingen lezen waartoe u toegang hebt.",
+        "clientsWrite": "Gesprekken, contacten, opgeslagen antwoorden, kanalen, kanaalagents en e-mailhandtekeningen beheren. Imports en nieuwsbrieven voorbereiden, concepten verwijderen en geplande verzendingen annuleren. Bereid concepten voor om nieuwsbrieven opnieuw te versturen.",
+        "clientsSend": "Berichten en beoordeelde outreach verzenden. Nieuwsbrieven verzenden, inplannen, testen of hervatten. Bepaal de doelgroep voordat u verzendt of inplant.",
+        "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren.",
+        "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
+        "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Bewerk <code>AGENTS.md</code> en <code>personality.md</code> van agents die je momenteel mag bewerken. Publiceren vereist goedkeuring.",
+        "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
+        "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, en agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard.",
+        "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, afhankelijk van de toegang tot elk gesprek afzonderlijk.",
+        "codingSessionsExecute": "Codingwerk starten en aansturen, vastgehouden imports aanvragen en importrechten intrekken waar dit is toegestaan. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte rechteninstelling.",
+        "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten. Bekijk een voorbeeld van bank-CSV’s, zoek bijpassende bonnen en download opgeslagen rapporten.",
+        "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
+        "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld.",
+        "mailWrite": "Mail in die mailboxen ordenen, concepten maken en handelingen op een e-mail uitvoeren",
+        "mailSend": "Vanuit die mailboxen verzenden zonder telkens te vragen. Elke e-mail is 15 seconden terug te halen",
+        "channelsRead": "Je overzicht van ongelezen berichten, threads, kanalen en directe berichten",
+        "channelsWrite": "Gesprekken als gelezen markeren en berichten namens jou plaatsen"
+      },
+      "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
+      "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."
+    },
+    "inheritance": {
+      "heading": "Toegang voor gekoppelde apps (Let paired apps use my access)",
+      "body": "Schakel dit in via Instellingen › Beveiliging › Nessie MCP. Bestaande en toekomstige apps die met een apparaat zijn gekoppeld, zonder token- of resourcebeperkingen, kunnen uw huidige machtigingen gebruiken binnen de teams waartoe zij gemachtigd zijn. OAuth-apps behouden de scopes op hun huidige token en het eindpunt waarvoor dit is uitgegeven. Apps die aan een specifiek team-eindpunt zijn gekoppeld, behouden hun oorspronkelijke machtigingen.",
+      "limits": "Teamlidmaatschap en toegang tot elke resource blijven van toepassing. Met <code>mail_read</code> kunnen in aanmerking komende apps uw eigen verbonden mailbox lezen en elke gedeelde mailbox die u kunt lezen in het gemachtigde team. Schakel deze instelling hier uit om de oorspronkelijke scopes en mailboxselecties van elke app te herstellen, of trek een afzonderlijke app in."
+    },
+    "publishing": {
+      "heading": "Een document publiceren is een goedkeuring, nooit een bereik",
+      "rule": "Een persoon keurt het document en de versie goed voordat deze wordt gepubliceerd.",
+      "approval": "<code>nessie_doc_publish</code> opent een goedkeuringsverzoek en geeft <code>{ status: \"awaiting_approval\", approvalId }</code> terug. Een herhaald verzoek voor hetzelfde concept geeft de bestaande goedkeuring terug.",
+      "noScope": "<code>nessie_doc_publish</code> vereist <code>documents_write</code> om goedkeuring aan te vragen.",
+      "identities": "Twee identiteiten worden bij het verzoek vastgelegd, en het onderscheid draagt het gewicht. De <strong>aanvrager is het credential</strong>, nooit de mens namens wie het handelt. De <strong>vereiste goedkeurder is die mens</strong>, en alleen die mag antwoorden. Als het verzoek de persoon als aanvrager noemde, zou de regel die voorkomt dat iemand zijn eigen verzoek goedkeurt, precies de enige persoon uitsluiten die bevoegd is om te beslissen."
+    },
+    "revoking": {
+      "heading": "Zien en intrekken wat is gekoppeld",
+      "list": "Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong> om je eigen verbindingen te bekijken en in te trekken. Eigenaren en beheerders van de organisatie kunnen organisatieverbindingen bekijken en intrekken in <strong>Admin › Beveiliging › Nessie MCP</strong>.",
+      "audit": "Schrijfacties die via een credential worden gedaan, worden toegeschreven aan de lenende mens en dragen de id van het credential in de auditmetadata, zodat het logboek een eigen wijziging van een persoon kan onderscheiden van een wijziging die hun agent voor hen maakte."
+    },
+    "gaps": {
+      "heading": "Machtigingen en goedkeuringen",
+      "intro": "Sommige acties hebben aparte vereisten.",
+      "items": [
+        "Privé-triggers zijn alleen zichtbaar voor hun eigenaar en draaien doorgaans als die persoon. Triggers voor het hele team draaien doorgaans als de agent. Sentry-webhooks en workflow-triggers hebben hun eigen bevoegdheid. Wijzigingen aan MCP-triggers vereisen ook toegang als organisatie-eigenaar of beheerder.",
+        "Nieuwsbriefrapporten zijn alleen-lezen. Bepaal de nieuwe doelgroep vast voor aflevering.",
+        "Documentpublicatie in Nessie goedkeuren. Finance-acties zoals het vastleggen van geld, het goedkeuren van statements en het uitgeven of verzenden van facturen vereisen nog steeds een persoon."
+      ]
+    }
+  }
+}

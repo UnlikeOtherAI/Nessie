@@ -1,0 +1,151 @@
+// LAN-only verification boundary for the real iOS/Android WebView shell.
+// Run beside this worktree's Vite dev server; never publish this fixture.
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { resolve, sep, extname, delimiter } from 'node:path'
+import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
+import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
+import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
+import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
+import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
+
+// Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
+const dev = process.env.DEV_NATIVE_FIXTURE === '1'
+const clients = !dev && process.env.CLIENTS_NATIVE_FIXTURE === '1'
+const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
+const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
+const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
+const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
+  : clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
+  : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
+  identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
+  : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const recentRequests = []
+const clientStates = []
+const clientErrors = []
+const vite = process.env.TABLET_NATIVE_VITE_URL || 'http://127.0.0.1:6515'
+const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TABLET_NATIVE_ADMIN_DIST) : null
+const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
+const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
+const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : clients ? '/comms' : projectShortcuts
+    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+  + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
+  + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
+  + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
+  + 'window.addEventListener("error",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:e.message})}));'
+  + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
+  + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
+  + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'
+    + 'body:JSON.stringify({path:m.path,owner:m.owner,routeKey:m.routeKey,generation:m.generation,userId:m.userId,'
+    + 'teamId:m.teamId,organizationId:m.organizationId,apiOrigin:m.apiOrigin,'
+    + 'fixtureToken:m.token==="connected-mail-e2e-token"})});' : '')
+  + 'if(m.type==="nessie:route"||m.type==="nessie:screen-bar"||m.type==="nessie:navigation-tabs")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({message:m})});}catch{}};'
+  + 'setInterval(()=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({path:location.pathname,'
+  + 'text:document.body.innerText.slice(0,200),native:window.__nessieNativeShell,'
+  + 'viewport:[innerWidth,innerHeight],root:document.getElementById("root").getBoundingClientRect().toJSON(),'
+  + 'rail:document.querySelectorAll(".admin-sidebar-rail").length})}),2000);</script>'
+const server = createServer(async (incoming, response) => {
+  try {
+    const url = new URL(incoming.url || '/', `http://${incoming.headers.host}`)
+    if (dev && url.pathname === '/__dev-fixture') {
+      const result = fixtures.control(incoming.method, incoming.headers['x-dev-fixture'])
+      response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      response.end(JSON.stringify(result.data))
+      return
+    }
+    if (clients && url.pathname === '/__clients-fixture') {
+      const result = fixtures.control(incoming.method, incoming.headers['x-clients-fixture'])
+      response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      response.end(JSON.stringify(result.data))
+      return
+    }
+    if (clients && url.pathname === '/__clients-grant' && incoming.method === 'POST') {
+      const chunks = []
+      for await (const chunk of incoming) chunks.push(chunk)
+      fixtures.recordGrant(JSON.parse(Buffer.concat(chunks).toString('utf8')), url.origin)
+      response.writeHead(204).end()
+      return
+    }
+    if (url.pathname === '/__tablet-state') {
+      if (incoming.method === 'POST') {
+        const chunks = []
+        for await (const chunk of incoming) chunks.push(chunk)
+        const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        clientStates.push(value)
+        if (value.error || value.rejection) clientErrors.push(value)
+        if (clientStates.length > 20) clientStates.shift()
+      }
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors }))
+      return
+    }
+    recentRequests.push(url.pathname)
+    if (recentRequests.length > 30) recentRequests.shift()
+    if (url.pathname.startsWith('/api/')) {
+      if (process.env.TABLET_NATIVE_PERSON_AVATAR === '1' && /^\/api\/v1\/identity\/users\/[^/]+\/avatar$/.test(url.pathname)) {
+        response.writeHead(200, { 'content-type': 'image/svg+xml' })
+        response.end('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">'
+          + '<rect width="64" height="64" fill="#15803d"/><circle cx="32" cy="24" r="12" fill="#fff"/>'
+          + '<path d="M12 64v-6a20 20 0 0140 0v6" fill="#fff"/></svg>')
+        return
+      }
+      const chunks = []
+      for await (const chunk of incoming) chunks.push(chunk)
+      const body = Buffer.concat(chunks).toString('utf8')
+      const request = { url: () => url.href, method: () => incoming.method,
+        headers: () => incoming.headers, postData: () => body,
+        postDataJSON: () => body ? JSON.parse(body) : null }
+      const fulfill = async ({ status = 200, json, body: output, contentType, headers }) => {
+        response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
+        response.end(json !== undefined ? JSON.stringify(json) : output)
+      }
+      const route = { request: () => request, fulfill }
+      await fixtures.respond(route, request)
+      if (!response.writableEnded) route.fulfill({ json: { data: [] } })
+      return
+    }
+    if (staticRoot) {
+      let target = resolve(staticRoot, '.' + decodeURIComponent(url.pathname))
+      if (!target.startsWith(staticRoot + sep) && target !== staticRoot) { response.writeHead(403); response.end(); return }
+      let bytes
+      try { bytes = await readFile(target) } catch {
+        // Keep previously accepted releases available when comparing builds, as hosting does.
+        if (url.pathname.startsWith('/.nessie-native-admin/')) {
+          for (const root of archiveRoots) {
+            const archived = resolve(root, '.' + decodeURIComponent(url.pathname))
+            if (!archived.startsWith(root + sep)) continue
+            try { bytes = await readFile(archived); break } catch { /* Try the next retained release. */ }
+          }
+          if (!bytes) { response.writeHead(404); response.end(); return }
+        } else {
+          target = resolve(staticRoot, 'index.html')
+          bytes = await readFile(target)
+        }
+      }
+      const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
+        '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
+      response.setHeader('content-type', types[extname(target)] || 'application/octet-stream')
+      const inject = extname(target) === '.html' && !url.pathname.startsWith('/.nessie-native-admin/')
+      response.end(inject ? bytes.toString('utf8').replace('</head>', bootstrap + '</head>') : bytes)
+      return
+    }
+    const asset = new URL(vite)
+    asset.pathname = url.pathname
+    asset.search = url.search
+    const upstream = await fetch(asset)
+    const headers = Object.fromEntries([...upstream.headers].filter(([name]) =>
+      !['content-length', 'content-encoding', 'transfer-encoding'].includes(name)))
+    response.writeHead(upstream.status, headers)
+    if (headers['content-type']?.includes('text/html')) {
+      response.end((await upstream.text()).replace('</head>', bootstrap + '</head>'))
+    } else response.end(Buffer.from(await upstream.arrayBuffer()))
+  } catch (error) {
+    console.error(error)
+    if (!response.headersSent) response.writeHead(500)
+    response.end('Native tablet fixture failed')
+  }
+})
+const host = clients || dev ? '127.0.0.1' : '0.0.0.0'
+server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

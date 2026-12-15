@@ -1,33 +1,32 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useAgentRealtime, useAgents } from '../../facades/agents/hooks';
-import { useChannels } from '../../facades/channels/hooks';
-import { useNavigateToDm } from '../../facades/channels/dm-navigation';
-import { useFavorites, useSetFavorite } from '../../facades/favorites/hooks';
+import { useLocation } from 'react-router-dom';
+import { useAgentRealtime } from '../../facades/agents/realtime';
+import { countUnreadChannelMessages } from '../../facades/channels/unread-count';
+import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
+import { useSetFavorite } from '../../facades/favorites/hooks';
 import { useProductSurfaces } from '../../facades/integrations/useProductSurfaces';
 import {
   isPersonalAssistantChannel,
   usePersonalAssistant,
   usePersonalAssistantBootstrap,
 } from '../../facades/personal-assistant/hooks';
-import { useProjects, useTeams } from '../../facades/projects/hooks';
-import { useUsers } from '../../facades/users/hooks';
 import { useCurrentOrganization } from '../../facades/organization/hooks';
-import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
+import type { ChannelRecord } from '../../lib/api-client';
 import { newChannelComposeLocationState } from '../../lib/channel-compose-navigation';
 import {
   parseChannelIdFromPath,
   parseChannelProjectIdFromPath,
   parseThreadIdFromPath,
 } from '../../lib/channel-route';
-import { useIsOwner } from '../../facades/auth/hooks';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { matchesAdminRoute, matchesSettingsRoute } from '../../navigation/nav-items';
 import { projectSettingsPath } from '../../navigation/project-sections';
 import { useAgentDmEntry } from './useAgentDmEntry';
 import { useSidebarDms } from './useSidebarDms';
 import { useSidebarTree } from './useSidebarTree';
+import { useShellAgentLookup, useShellDirectoryReads } from './useShellDirectoryReads';
 import { useStarredItems } from './useStarredItems';
 import { useVisibleStarredEntries } from './useVisibleStarredEntries';
 import {
@@ -43,47 +42,36 @@ import {
  */
 export const useAdminShell = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useOpenRoute();
   const { logout, me, sessionState, token } = useAuthSession();
-  useExecutorRealtime(token, me?.context.organizationId);
-  const { data: channels = [] } = useChannels();
-  const projectsQuery = useProjects();
-  const projects = projectsQuery.data ?? [];
-  const { data: teams = [] } = useTeams();
-  const { data: agents = [] } = useAgents();
-  // The read-only system tier, shared (same query key) with the identity
-  // directory. A global agent's home DM resolves through it; nothing else
-  // in the shell widens on it.
-  const { data: allScopeAgents = [] } = useAgents({ scope: 'all' });
-  const systemAgents = useMemo(
-    () => allScopeAgents.filter((agent) => agent.systemManaged === true),
-    [allScopeAgents],
-  );
-  const { data: favorites = [] } = useFavorites();
+  useExecutorRealtime(token, me?.context.organizationId, me?.user.id);
+  const { channels, navigationChannels, projectsQuery, projects, teams, agents,
+    systemAgents, favorites, navigationUsers, navigationAgents } = useShellDirectoryReads();
   const setFavorite = useSetFavorite();
   const isAdmin = me?.user.roleIds.includes('admin') ?? false;
-  const isOwner = useIsOwner();
+  const isOwner = me?.user.roleIds.includes('owner') ?? false;
   const isSuperAdmin = me?.user.superAdmin ?? false;
   // UOA owns membership on an UnlikeOtherAI session, which changes who the
   // Members doorway belongs to (any active member reads the roster).
   const isUoaSession = me?.auth.providerType === 'uoa';
-  // Every member reads the people directory (owners get the management view
-  // of the same list), so the DM picker and sidebar resolve colleagues.
-  const { data: users = [] } = useUsers();
   const organization = useCurrentOrganization();
   const canManageOrganization = organization.data?.administration.status === 'allowed';
   const isSettingsRoute = matchesSettingsRoute(location.pathname);
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
-  const isCommsRoute = location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail');
+  const isCommsRoute = !matchesAdminRoute(location.pathname)
+    && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail')
+      || location.pathname === '/calendar');
   const isProjectsRoute = location.pathname.startsWith('/projects');
+  const isFinanceRoute = location.pathname === '/finance' || location.pathname.startsWith('/finance/');
+  const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/');
   const isFeedbackRoute = location.pathname.startsWith('/feedback');
   const isAdminRoute = matchesAdminRoute(location.pathname);
   const productSurfaces = useProductSurfaces();
   const currentChannelId = parseChannelIdFromPath(location.pathname);
   const currentChannelsProjectId = parseChannelProjectIdFromPath(location.pathname);
   const personalAssistantChannel = useMemo(
-    () => channels.find(isPersonalAssistantChannel) ?? null,
-    [channels],
+    () => navigationChannels.find(isPersonalAssistantChannel) ?? null,
+    [navigationChannels],
   );
   const hasAgentFavorite = useMemo(
     () => favorites.some((favorite) => favorite.targetType === 'agent'),
@@ -219,7 +207,7 @@ export const useAdminShell = () => {
     visibleSidebarProjects,
     standaloneChannels,
   } = useSidebarTree({
-    channels,
+    channels: navigationChannels,
     projects,
     starredChannelIds,
     starredProjectIds,
@@ -229,7 +217,8 @@ export const useAdminShell = () => {
   const currentProjectId = useMemo(
     () =>
       currentChannelsProjectId
-      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId,
+      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId
+      ?? undefined,
     [currentChannelId, currentChannelsProjectId, standardChannels],
   );
 
@@ -247,12 +236,15 @@ export const useAdminShell = () => {
       expandChannels();
       return;
     }
+    if (!channel.projectId || channel.scope === 'clients') return;
     expandProjects();
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);
+  const projectsAllowed = me?.context.allowedSections?.includes('projects') !== false;
   const openCreateProject = useCallback(() => {
-    setCreateProjectOpen(true);
-  }, []);
+    if (projectsAllowed) setCreateProjectOpen(true);
+    else void navigate('/projects');
+  }, [navigate, projectsAllowed]);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
   const openCreateTicket = useCallback(() => {
     setCreateTicketOpen(true);
@@ -291,14 +283,7 @@ export const useAdminShell = () => {
     [agents, selectedAgentId],
   );
 
-  const agentById = useMemo(() => {
-    const byId = new Map<string, AgentRecord>();
-    agents.forEach((agent) => byId.set(agent.id, agent));
-    if (personalAssistantAgent) {
-      byId.set(personalAssistantAgent.id, personalAssistantAgent);
-    }
-    return byId;
-  }, [agents, personalAssistantAgent]);
+  const agentById = useShellAgentLookup(navigationAgents, personalAssistantAgent);
 
   const selectAgent = useCallback((agentId: string) => {
     setSelectedAgentId(agentId);
@@ -346,13 +331,13 @@ export const useAdminShell = () => {
     sidebarProductAssistants,
   } = useSidebarDms({
     agents,
-    channels,
+    channels: navigationChannels,
     chatAssistants: productSurfaces.chatAssistants,
     currentChannelId,
     me,
     starredChannelIds,
     systemAgents,
-    users,
+    users: navigationUsers,
   });
 
   const visibleStarredEntries = useVisibleStarredEntries({
@@ -382,7 +367,7 @@ export const useAdminShell = () => {
     return byChannel;
   }, [agents, personalAssistantAgent, personalAssistantChannel, sidebarAgentDms, sidebarProductAssistants]);
 
-  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, channels, currentChannelId });
+  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, currentChannelId });
 
   const openPersonalAssistant = useCallback(async () => {
     if (personalAssistantChannel) {
@@ -432,7 +417,7 @@ export const useAdminShell = () => {
     activeDmChannelId: activeDmChannel?.id,
     // A ticket is made on a project's board, so the Create menu offers one only
     // to somebody with a project the create route admits them to — exactly the
-    // list `GET /api/projects` returns.
+    // list `GET /api/v1/tasks/projects` returns.
     canCreateTicket: projects.length > 0,
     channelsCollapsed,
     closeAgentDrawer,
@@ -454,6 +439,8 @@ export const useAdminShell = () => {
     isKnowledgeRoute,
     isCommsRoute,
     isProjectsRoute,
+    isDevRoute,
+    isFinanceRoute,
     isOwner,
     isAdmin,
     isSuperAdmin,
@@ -480,6 +467,7 @@ export const useAdminShell = () => {
     personalAssistantAgent,
     personalAssistantBootstrapping: personalAssistantBootstrap.isPending,
     personalAssistantChannelId: personalAssistantChannel?.id,
+    defaultChannelId: navigationChannels[0]?.id,
     personalAssistantUnreadCount: personalAssistantChannel?.unreadCount ?? 0,
     projectsCollapsed,
     realtime,
@@ -506,6 +494,7 @@ export const useAdminShell = () => {
     toggleStar,
     toggleStarredCollapsed,
     unreadCountByChannelId,
+    unreadMessageCount: countUnreadChannelMessages(channels),
     visibleSidebarProjects,
     visibleStarredEntries,
     standaloneChannels,

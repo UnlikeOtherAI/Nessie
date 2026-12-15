@@ -1,0 +1,167 @@
+{
+  "intro": "Triggeri herättää agentin ilman, että kukaan pyytää: joka arkipäivä kello yhdeksän, joka viidestoista minuutti, kun sähköposti saapuu, kun tiketti siirtyy sarakkeeseen tai kun dokumentti tallennetaan. Agentti tekee työn, kirjoittaa löytämänsä siihen paikkaan, jonka valitsit, ja pysyy hiljaa, kun uutta ei ole.",
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Kysy keskustelussa.</strong> Kerro agentille, mitä sen pitää tehdä ja milloin — ”joka maanantai kello 8.00, tiivistä viime viikon tiketit” — ja se tallentaa aikataulun itse.",
+      "Agentin sivu → <strong>Triggerit</strong>: kaikki, mikä herättää tämän agentin, ja kertaluonteiset aikataulut, jotka ovat jo ajettuina, näkyvät kohdassa <strong>Valmiit</strong>. <strong>Kysy … uutta aikataulua</strong> avaa keskustelun agentin kanssa, joka voi asettaa aikataulun itse; <strong>Lisää trigger itse</strong> avaa lomakkeen mille tahansa triggerityypille.",
+      "<strong>Ylläpito</strong> → <strong>Automaatiot</strong> → <strong>Aikataulut ja triggerit</strong> — triggerit, joihin sinulla on pääsy, suodatettavissa agentin, projektin, tyypin ja tilan mukaan.",
+      "Oman <strong>Personal Assistant</strong> -avustajasi keskustelu → <strong>Triggerit</strong>: triggerit, jotka asetit omalle avustajallesi. Vain sinä näet ne.",
+      "Avaa kanavassa <strong>Tiedot</strong> → <strong>Automatisoinnit</strong> nähdäksesi, mitä kanavalle on määritetty.",
+      "Projektitaulun sarakeasetukset, dokumenttikansio ja postilaatikon sähköpostiasetukset tarjoavat niihin kuuluvat triggerit: tiketin muutos, dokumentin muutos ja saapunut sähköposti."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Jaetun agentin triggerin asettaa ja muuttaa organisaation omistaja tai ylläpitäjä. Kuka tahansa voi pyytää agenttia keskustelussa aikatauluttamaan jotakin hänelle.",
+      "Agentin on jo oltava kanavalla, johon triggeri kirjoittaa. Tiketti- ja dokumenttitriggerit kirjoittavat julkiselle projektikanavalle, joten kaikki, jotka voivat lukea työn, näkevät agentin siitä käydyn viestiketjun."
+    ]
+  },
+  "types": {
+    "title": "Mikä voi herättää agentin",
+    "items": [
+      "<strong>Aikataulu</strong> — kerran asetettuna aikana tai toistuvasti, esimerkiksi <strong>Arkipäivät 9:00</strong>, valitsemassasi aikavyöhykkeessä.",
+      "<strong>Väli</strong> — joka tietty määrä minuutteja, valitsemastasi ensimmäisestä ajosta alkaen, halutessasi siihen asti kunnes <strong>Lopeta jälkeen</strong> -aika tulee.",
+      "<strong>Tapahtuma</strong> — kun Nessiessä tapahtuu jotakin, kuten tehtävän tilan muutos, työnkulun päättyminen, uusi kommentti tiimin Facebook-sivulla tai Instagram-tilillä tai uutiskirjeen avaaminen vastaanottajien toimesta.",
+      "<strong>Webhook</strong> — kun toinen palvelu kutsuu Nessietä tämän triggerin omalla avaimella.",
+      "<strong>Tiketin muutos</strong> — kun henkilö antaa tiketin agentille tai siirtää sen aloitustyön sarakkeeseen. Jokaisella tiketillä on oma työketjunsa, ja agentti lähettää kyseiselle henkilölle kortin <strong>Työ aloitettu</strong> keskusteluunsa sen kanssa.",
+      "<strong>Dokumentin muutos</strong> — kun henkilö tallentaa projektidokumentin, jota agentti seuraa. Agentti tarkastelee muutosta ketjussa.",
+      "<strong>Saapunut sähköposti</strong> — kun postilaatikkoon saapuu viesti: <strong>Tarkista sähköposti</strong>, <strong>Valmistele vastaus</strong> tai <strong>Vastaa automaattisesti</strong>.",
+      "<strong>Manuaalinen</strong> — vain kun joku painaa <strong>Suorita nyt</strong> -painiketta."
+    ]
+  },
+  "ticketTriggerStatus": {
+    "title": "Tiketin käynnistimen tila",
+    "text": "Punainen × osoitetun tiketin käynnistimen vieressä kertoo, että sääntö ei ole aktiivinen. Viereinen tila kertoo syyn."
+  },
+  "inboxReaders": {
+    "title": "Saapuvan postin lukijat",
+    "items": [
+      "Avaa yhdistetty sähköpostitili. Valitse kohdassa <strong>Kansiotoiminnot</strong> yksi tai useampi agentti luettelosta <strong>Saapuvan postin lukijat</strong>.",
+      "Jos saapuvan postin kansio perii toiminnon, kukin valittu agentti lukee uudet viestit, joihin sillä on pääsy. Kansiolle erikseen asetettu toiminto on ensisijainen. Tyhjennä luettelo palauttaaksesi postilaatikon oletustoiminnon.",
+      "Yksityisen postilaatikon omistaja valitsee sen lukijat. Tiimin ylläpitäjät valitsevat jaetun postilaatikon lukijat.",
+      "Automaattiset vastaukset tarvitsevat erillisen luvan. Vaihda yksityispostiin vastaavaa agenttia pysäyttämällä nykyisen käynnistimen automaattiset vastaukset ja antamalla lupa korvaavalle. Ota keskustelu Clientsissa haltuun vastataksesi itse. Palauta se agentille jatkamalla vastauksia."
+    ]
+  },
+  "schedule": {
+    "title": "Aseta agentti aikatauluun",
+    "steps": [
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Jos haluat agentin asettavan sen, katso alla kohta <strong>Aikatauluta keskustelusta</strong>.",
+      "Anna sille <strong>Triggerin nimi</strong>, kuten ”Aamun toimitustarkistus”, ja valitse kohdasta <strong>Triggerin tyyppi</strong> <strong>Aikataulu</strong>.",
+      "Tarkista <strong>Agentti</strong> ja valitse <strong>Kanava</strong>, johon se kirjoittaa.",
+      "Kohdassa <strong>Aikataulun tila</strong> valitse <strong>Kertaluonteinen</strong> ja aika kohdasta <strong>Suorita kello</strong>, tai <strong>Cron</strong> toistuvaa aikataulua varten.",
+      "Toistuvaa aikataulua varten valitse kohdasta <strong>Toistuu</strong> jokin vaihtoehto — <strong>Tunnin välein</strong>, <strong>Päivittäin 9:00</strong>, <strong>Arkisin 9:00</strong>, <strong>Viikoittain ma 9:00</strong> tai <strong>Kuukausittain 1. 9:00</strong> — ja tarkista <strong>Aikavyöhyke</strong>. <strong>Lisäasetukset</strong> ottaa vastaan muun ajoituksen. Vaihtoehtojen alla oleva rivi kertoo, milloin se ajetaan.",
+      "Tarkistusta varten, joka useimmiten ei löydä mitään, kytke päälle <strong>Kerää hiljaiset ajot yhteen tilaviestiin</strong>: ajo, jossa ei ole uutta, muokkaa viimeisintä viestiään sen sijaan, että lisäisi uuden.",
+      "Paina <strong>Luo triggeri</strong>."
+    ],
+    "instructions": "Joka kerta kun se herää, agentti työskentelee omien ohjeidensa mukaan. Kerro niissä, mitä aikataulutetun ajon pitää tehdä, tai pyydä agenttia keskustelussa, jolloin tehtävä tallentuu aikataulun kanssa. Avaa yksityinen viikkoaikataulusi ja ota käyttöön kalenteritapahtumien laskenta. Valittuun kanavaan julkaistaan henkilökohtaisessa kalenterissasi edeltävien 168 tunnin aikana alkaneiden tapahtumien määrä. Kun poistat toiminnon käytöstä, uudet julkaisut loppuvat. Aiemmat määrät säilyvät kanavalla. Valitse suojattu kanava. Jos Nessieltä jää viikoittainen laskenta kokonaan tekemättä ja seuraava ajastettu aika koittaa, se ohittaa väliin jääneen laskennan. Nessie julkaisee kunkin viikon tapahtumamäärän vain kerran. Kun agentti suoritetaan toistuvasti kiinteinä aikoina, Nessie ohittaa kokonaan väliin jääneen suorituksen seuraavan ajankohdan koittaessa. Jonossa oleva työ voidaan silti suorittaa, jos käyttöoikeus on yhä voimassa. Jos poistat viikoittaisen laskennan käytöstä Nessien valmistellessa sitä, Nessie ohittaa kyseisen laskennan, jos muutos tulee voimaan ennen julkaisua. Kalenteritapahtumien viikoittaisen lukumäärän julkaisun voi ottaa käyttöön tai poistaa käytöstä täällä: Agentin sivu → Triggerit.",
+    "figureAlt": "Triggerin luominen: Cron-aikataulu, joka toistuu arkisin kello 9:00 aikavyöhykkeellä Europe/London",
+    "figureCaption": "Aikataulu: milloin se toistuu, missä aikavyöhykkeessä ja pysyvätkö hiljaiset ajot hiljaisina."
+  },
+  "visibility": {
+    "title": "Yksityinen vai koko tiimin",
+    "items": [
+      "Valitse näkyvyys, kun kenttä <strong>Kenelle se on</strong> näkyy. Luettelon tapahtumien ja Sentry-webhookien näkyvyys on kiinteä. Uusi aikataulu alkaa <strong>yksityisenä</strong>; webhook, tapahtuma tai manuaalinen triggeri alkaa <strong>koko tiimin</strong> triggerinä. Voit muuttaa valintaa myöhemmin triggerin muokkaimessa.",
+      "<strong>Yksityinen</strong> — vain sinä näet triggerin ja vain sinä voit muuttaa sitä. Se toimii sinun nimissäsi, joten agentti voi käyttää tiedostoja ja yhdistettyjä tilejä, joihin sinulla on pääsy.",
+      "<strong>Koko tiimi</strong> — se toimii agentin omilla oikeuksilla tiimissä, ei koskaan henkilökohtaisilla tiedostoillasi. Tämä koskee myös painiketta <strong>Suorita</strong>.",
+      "Organisaation omistajat ja ylläpitäjät näkevät listoissa tiimin triggerit, joihin heillä on pääsy, sekä omat yksityiset triggerinsä. Kukaan muu ei näe yksityistä triggeriä, ei edes organisaation omistaja tai ylläpitäjä.",
+      "Personal Assistant -avustajan triggerit ovat aina yksityisiä. Triggerit <strong>Tiketin muutos</strong> ja <strong>Dokumentin muutos</strong> ovat aina koko tiimin.",
+      "Kun vaihdat tavallisen webhookin yksityiseksi, sen API-avain vaihtuu. Allekirjoittamattomia pyyntöjä varten aseta uusi avain lähettävään integraatioon. Jos pyynnöt allekirjoitetaan, anna tallentaessasi uusi allekirjoitussalaisuus ja aseta se myös lähettäjälle."
+    ]
+  },
+  "chat": {
+    "title": "Aikatauluta keskustelusta",
+    "items": [
+      "Pyydä mitä tahansa agenttia tekemään jotakin myöhemmin tai toistuvasti. Se lukee kellonajat aikavyöhykkeessäsi, jonka asetat kohdassa <strong>Asetuksesi</strong> → <strong>Profiili</strong>.",
+      "Anna muistutusta tai tiimin muistiinpanoa varten tarkka teksti, kohde, aika ja aikavyöhyke. Pyydä esimerkiksi julkaisemaan täällä joka perjantai klo 15.00 aikavyöhykkeellä Europe/London teksti “Lähettäkää päivityksenne”. Kaikki jaetun kanavan jäsenet saavat saman julkaisun samaan aikaan.",
+      "Kysy “mitä olet ajastanut?” tarkistaaksesi tallennetun tekstin ja seuraavan toimituksen. Aikataulut näkyvät myös agentin käynnistimissä. Jos haluat muuttaa tarkan viestin sanamuotoa, pyydä agenttia peruuttamaan se ja tallentamaan korvaavan viestin."
+    ]
+  },
+  "manage": {
+    "title": "Suorita, keskeytä tai korjaa trigger",
+    "items": [
+      "<strong>Suorita nyt</strong> käynnistää sen heti. Paina triggerin nimeä avataksesi sen sivun, jossa ajo näkyy kohdassa <strong>Viimeisimmät toimitukset</strong>.",
+      "<strong>Keskeytä</strong> pysäyttää sen, kunnes painat <strong>Jatka</strong>. <strong>Muokkaa</strong> muuttaa sitä. Kun keskeytät asiakirjan muutoksiin reagoivan käynnistimen, jonossa olevat tarkistukset eivät käynnisty. Kun ajastus päättyy asetettuna ajankohtana, viimeinen ajastettu suoritus voi vielä toteutua.",
+      "Kertaluonteinen aikataulu siirtyy kohtaan <strong>Valmiit</strong>, kun sen aika on mennyt: yksi rivi, jossa näkyy, milloin se ajettiin ja miten se päättyi. Avaa rivi painamalla sitä. Ajaaksesi sen uudelleen paina sen sivulla <strong>Muokkaa</strong> ja anna uusi aika; se palaa aktiivisten aikataulujen joukkoon.",
+      "Agentin <strong>Triggerit</strong>-välilehdellä aktiiviset triggerit näkyvät aina kaikki, valmiiden yläpuolella. Valmiiden luettelo on jaettu sivuihin; vaihda sivua alareunassa. Kohdassa <strong>Automaatiot</strong> <strong>Valmiit</strong>-suodatin näyttää valmiit triggerit, joihin sinulla on pääsy.",
+      "Tiketin käynnistimen poistaminen säilyttää työhistorian. <strong>Keskeytä</strong> muut käynnistimet, joilla on toimitushistoriaa. Kun käynnistin on otettu uudelleen käyttöön, avaa jo osoitettu tiketti ja valitse käynnistimen vierestä <strong>Suorita nyt</strong>. Tauon aikana osoitetut tiketit eivät käynnisty automaattisesti.",
+      "Kun aikataulu pysähtyy itsestään, sen sivu kertoo syyn ja sen, mitä tehdä. <strong>Valtuuta uudelleen</strong> käynnistää sen uudelleen, kun olet korjannut syyn."
+    ]
+  },
+  "history": {
+    "title": "Tarkista, miksi käynnistin suoritettiin tai jätettiin suorittamatta",
+    "steps": [
+      "Avaa käynnistin nimen perusteella. Tarkista aikataulusta tai aikavälistä <strong>Seuraava suoritus</strong>. Käynnistin voi olla <strong>Päällä</strong>, vaikka sen viimeisin suoritus epäonnistui, joten tarkista myös viimeisin tulos.",
+      "Etsi kohdasta <strong>Viimeisimmät toimitukset</strong> yrityksen aika ja lähde. <strong>Toimitettu</strong> tarkoittaa, että suoritus alkoi. Tarkista sen suorituksen tila ja tulos kohdekeskustelusta. Toimituksen <strong>Epäonnistui</strong> tarkoittaa, ettei suoritus voinut alkaa. <strong>Ohitettu</strong> voi tarkoittaa, ettei tehtävää ollut tai että aiempi suoritus oli vielä käynnissä. Lue tuloksen vieressä näkyvä syy, jos sellainen on.",
+      "Jos kyseessä on vanhempi yritys, käytä <strong>Seuraava sivu</strong> -toimintoa tai muuta <strong>Kohteita sivulla</strong> -määrää. Jos käynnistin tarvitsee huomiota, noudata sen sivulla olevia ohjeita ennen uutta yritystä.",
+      "Avaa keskustelun ajatusloki nähdäksesi, mikä käynnistin aloitti ajon, jos sinulla on siihen käyttöoikeus."
+    ]
+  },
+  "connectedSourceDoorways": "Jos sinulla on pääsy lähteeseen, avaa se agentin Käynnistimet-välilehdeltä tai ajon Käynnistäjä-kohdasta.",
+  "oneTimeStarts": {
+    "title": "Kertakäynnistykset",
+    "text": "Kun käynnistät tehtävän tai asennetun työnkulun, Hallinta → Automaatiot kirjaa kertaluonteisen toimituksen. Vain suorituksen käynnistänyt henkilö näkee käynnistyskuitin kyseisessä tiimissä. Avaa manuaalinen käynnistin nähdäksesi sen. Alkuperäisestä ajosta näet tuloksen ja sen käynnistämät työt. Tavallinen chatviesti ei tarvitse käynnistintä."
+  },
+  "subscriptions": {
+    "title": "Vastaanota agentin päivitykset sähköpostitse",
+    "steps": [
+      "Avaa jaetun agentin sivulla <strong>Käyttöoikeudet</strong> ja ota käyttöön <strong>Lähetä minulle sen lähettämät viestit sähköpostitse</strong>. Asetus on käytettävissä agenteille, jotka saavat lähettää sähköpostia tilaajille.",
+      "Kun agentti lähettää päivityksen tilaajille, se tulee agentin omasta sähköpostiosoitteesta. Jos päivityksessä käytetään aineistoa, jota kaikki tilaajat eivät voi lukea, agentti pyytää keskustelussa tarkistusta ennen lähettämistä.",
+      "Palaa kohtaan <strong>Käyttöoikeudet</strong> ja poista asetus käytöstä lopettaaksesi päivitysten vastaanottamisen. Jokainen tiimikaveri hallinnoi omaa tilaustaan."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "items": [
+      "<strong>Päällä</strong> — se ajetaan seuraavalla ajankohdallaan tai tapahtumalla.",
+      "<strong>Pois päältä</strong> — joku keskeytti sen, tai toistuva aikataulu ohitti <strong>Lopeta jälkeen</strong> -aikansa.",
+      "<strong>Valmis</strong> — se oli asetettu ajettavaksi kerran ja tuo aika on mennyt. Se ei aja uudelleen, ellet anna sille uutta aikaa.",
+      "<strong>Virhe</strong> — se on lakannut ajamasta; sivu kertoo syyn.",
+      "<strong>Vaatii huomiota</strong> — Triggerin valtuutusta ei voitu tarkistaa. Avaa se ja valtuuta se uudelleen.",
+      "<strong>Käynnissä</strong>, <strong>Onnistui</strong>, <strong>Epäonnistui</strong>, <strong>Peruttu</strong> — mitä sen viimeisin ajo tekee tai miten se päättyi."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Aikataulutettu ajo raportoi poikkeuksista. Kun uutta ei ole, agentti voi päättyä kirjoittamatta mitään.",
+      "Personal Assistant -avustajasi triggerit ovat vain sinun, ja ne kirjoittavat vain omaan keskusteluusi avustajan kanssa.",
+      "Sisäänrakennetuilla agenteilla ei ole omia triggereitä; pyydä niitä Personal Assistantiltasi tai jonkin omasi agentin kautta.",
+      "Työnkulut ja eräajot ovat triggerien rinnalla kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Suorita työnkulku editorissa, niin valitun tiimin vaiheiden esimerkkitulokset päivittyvät. Avaa eräajo siinä tiimissä, jossa loit sen. Työnkulkuluettelo laskee asennukset, jotka näet valitussa tiimissä.",
+      "Kun työnkulku saapuu estettyyn vaiheeseen, se jää odottamaan. Järjestelmänvalvoja voi avata suorituksen ja joko poistaa vaiheen eston tai ohittaa vaiheen. Jos suoritus perutaan, odottavat vaiheet eivät käynnisty.",
+      "Jos tapahtuma käynnistää työnkulun, jossa agentin vaihe edellyttää ihmisen käynnistämää suoritusta, suoritus epäonnistuu. Avaa suoritus nähdäksesi syyn. Käynnistä uusi suoritus käsin omilla käyttöoikeuksillasi.",
+      "Keskusteluista, hyväksynnöistä ja ajon pysäyttämisestä lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
+    ]
+  },
+  "sentry": {
+    "title": "Muuta Sentry-ongelmat virheilmoituksiksi",
+    "steps": [
+      "Luo projektitaululle kolme epicia valvomillesi alueille, kuten Bugs - Admin, Bugs - API ja Bugs - Apps. Luo agentti lajitteluun ja valitse sen malli.",
+      "Avaa agentin sivu → <strong>Triggerit</strong> → <strong>Lisää trigger itse</strong>. Valitse <strong>Webhook</strong> ja kohdasta <strong>Webhook-lähde</strong> <strong>Sentry</strong>.",
+      "Valitse <strong>Nessie-projekti</strong>, <strong>Taulu</strong> ja virheen <strong>Tiketin tyyppi</strong>. Kohdassa <strong>Ohjaa Sentry-projektit epiceihin</strong> syötä jokaisen Sentry-projektin tunniste ja valitse sille epic.",
+      "Pidä <strong>Uudet ja uudelleen ilmenevät ongelmat</strong> valittuna liikenteen rajoittamiseksi. <strong>Jokainen virhetapahtuma</strong> vaatii Sentry Business- tai Enterprise-tilauksen ja virhe-webhook-tilauksen.",
+      "Luo Sentryssä sisäinen integraatio. Liitä sen asiakassalaisuus kenttään <strong>Sentryn asiakassalaisuus</strong> ja paina <strong>Luo triggeri</strong>. Kopioi syntynyt <strong>Webhook-URL</strong> Sentryyn ja tilaa ongelmien webhookit.",
+      "Yhdistä Nessien <strong>Sovelluksissa</strong> projektin jakama vain luku -Sentry-integraation tunnus ja myönnä agentille sen tarkistetut lukutyökalut. Agentin <strong>Käyttöoikeudet</strong>-välilehdessä ota käyttöön <strong>Lue tiketti</strong> ja <strong>Päivitä tiketti</strong>. Käytä kohdeprojektin kanavaa ja kehota agenttia säilyttämään olemassa oleva kuvaus, kun se lisää löydöksiä."
+    ],
+    "limits": "Jokainen Sentry-ongelma saa yhden tiketin ja alkuanalyysin. Toistuvat tapahtumat päivittävät sen kuittia ilman uutta mallin ajoa; uudelleen ilmenevistä ongelmista sallitaan yksi jatkoanalyysi ongelmaa kohden UTC-päivässä. Tiketille tehdyt ihmisen muutokset säilyvät. Monet erilliset ongelmat voivat silti aiheuttaa monta analyysiä, joten käytä tarvittaessa agenttisi ja tiimisi kulutusrajoja.",
+    "recovery": "Jos tiketti ei ilmesty, tarkista triggerin toimitushistoria. Kun palautat käyttöoikeuden tai korjaat kohteen, tallennettu toimitus voi yrittää uudelleen. Testaa Sentrystä; Suorita nyt ei ole käytettävissä. Vaihtaaksesi salaisuuden liitä uusi ja paina Tallenna asiakassalaisuus. Tallennettua salaisuutta ei näytetä enää koskaan."
+  },
+  "boardResearch": {
+    "title": "Tutki yhtä yritystä kerrallaan taulusta",
+    "steps": [
+      "Avaa tutkijan sivu → <strong>Tiedot</strong> ja valitse sen oma hyväksytty paikallinen malli. Käytä kahta erillistä, henkilölle kuuluvaa agenttia, jotka ovat näkyvissä valitulle tiimille, molemmat taulun julkisella projektikanavalla.",
+      "Koordinaattorin <strong>Triggerit</strong>-välilehdellä valitse <strong>Lisää trigger itse → Tiketin muutos</strong> ja luo sääntö, joka poimii taulun sarakkeen <strong>Tarkistus</strong>. Pidä koordinaattorin nykyinen malli ja käyttöoikeudet ennallaan.",
+      "Tutkijan <strong>Triggerit → Lisää trigger itse → Tiketin muutos</strong> -kohdassa valitse sama taulu, sen tutkimuksen poimintasarakkeet ja <strong>Määritä poimittaessa</strong>. Sarake Tarkistus ei saa aloittaa eikä lopettaa tutkijan työtä.",
+      "Ota käyttöön <strong>sponsoroitu yritystutkimus</strong>. Valitse tarkka koordinaattori, Tarkistus-sarake, vastaanottava sääntö ja sallitut CRM-työkalut. Valitse palveluntarjoajan ilmoittamat vain lukevat työkalut takaisinlukua varten. Olemassa olevat työkalujen käyttöoikeudet pätevät edelleen: myönnä tutkijalle toiminto <strong>ticket_research_ready</strong> sen nykyisten <strong>Lisäasetukset → Käyttöoikeudet</strong> -säätimien kautta. Tallenna sponsorina, joka tätä työtä tukee.",
+      "Anna tutkijalle pysyvä tutkimuksen kontrollilista sekä ohjeet tallentaa lähteistetty CRM-tutkimus ja täydellinen dossier, joka on linkitetty tikettiin ja CRM:ään. Koordinaattori voi nyt sijoittaa yritysten tiketit valittuihin poimintasarakkeisiin. Tutkija pitää yhden yrityksen kerrallaan, kunnes se nimenomaisesti luovuttaa tallennetun todistusaineistonsa; taulu toimittaa seuraavan yrityksen."
+    ],
+    "limits": [
+      "Tallennettu sponsori on erillinen agentin toimijasta. Jokainen vaikutus tarkistaa uudelleen alkuperäisen sponsorin nykyiset oikeudet tiimiin, tauluun, lähteeseen, dokumenttiin ja CRM:ään. Pysäytä sääntö tai kytke sponsorointi pois, jotta työ lakkaa. Puuttuva valtuutus vaatii alkuperäisen henkilön; jos valtuuspalvelu ei ole saatavilla, yritys pidetään uudelleenyritystä varten.",
+      "Valmis vastaus tai siirto Tarkistukseen ei saa tutkimusta valmiiksi. Tutkijan on luettava tallennettu dossier ja CRM-todisteet kokonaan takaisin, suoritettava tutkimuksen kontrollilista ja käytettävä nimenomaista valmiustoimintoa. Koordinaattori saa todisteet sitten oman tiketin työketjuunsa tarkistettavaksi ja lähettämättömän viestinnän valmisteltavaksi.",
+      "CRM-toiminto, jonka tulos on epävarma, pitää tuon yrityksen ja tutkijan seuraavan poiminnan kiinni, vaikka sen vanha ajo käynnistettäisiin uudelleen tai poistettaisiin. Hyväksytty takaisinluku on edelleen saatavilla. Epävarmojen natiivien CRM-kirjoitusten automaattista täsmäytystä tai toistoa ei tueta tässä julkaisussa; yleinen onnistuminen tai siirtovirhe ei voi poistaa pitoa.",
+      "Tämän työnkulun dossierin tallennus jättää pois automaattisen tekoälyupotusten (embedding) jonotuksen. Täysi dossier pysyy saatavilla tiketin/CRM:n dokumenttilinkkien ja suorien lukujen kautta. Tekstipalaset ja deterministiset dokumenttilinkit tallennetaan edelleen; semanttista hakua ja automaattista muistamista, jotka tarvitsevat jätetyt upotukset, ei lupaa. Tämä on toimintokohtainen rajoitus, ei pysyvä kielto erikseen valtuutetulle indeksoinnille.",
+      "Generatiivinen työ käyttää tutkijan hyväksyttyä paikallista kaistaa ilman pilvivaihtoehtoa. Julkaisun upotukset ja indeksointi ovat erillinen käsittelyraja. Sponsorointi ei anna tutkijalle sähköpostin tai Outboxin lähetysoikeuksia, eikä se peri koordinaattorin yksityisiä korjauksia tai muistia."
+    ]
+  }
+}

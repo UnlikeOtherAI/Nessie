@@ -23,16 +23,18 @@ conversations and existing return queues without widening identity-tool access.
   under `acquireAgentToolPolicyLock` *after re-reading the row* so a targeted
   grant committed in between survives, and the blueprint's own policy passes
   `assertGenericAgentToolPolicyInput` like user input: vendor config is not
-  authority. Its home is a per-user private DM keyed
-  `gagent:{slug}:{orgId}:{userId}`, admitted by the channel-surface CHECK under
-  its own `system_agent` type (never a widened pattern — the `extagent:` lesson)
-  and held to exactly its encoded member (owner at **segment 4**) by the deferred
-  home-membership trigger. It hangs from the organisation's hidden "Global
-  Agent System" team, which lives under the channel-root project like every
-  system team (`ensureSystemTeam`; [team-model](team-model.md) → "The
-  exceptions"), so no project deletion can take it, and the bootstrap takes no
-  team of the person's — it never did anything but seed that container, and a
-  person in no team of the organisation yet was refused their Designer for it.
+  authority. Its home is a per-user, **per-team** private DM keyed
+  `gagent:{slug}:{orgId}:{userId}:{teamId}` (`globalAgentHomeKey` in
+  `@nessie/schemas`, the one module every home and DM key is spelled in),
+  admitted by the channel-surface CHECK under its own `system_agent` type
+  (never a widened pattern — the `extagent:` lesson) and held to exactly its
+  encoded member (owner at **segment 4**, the team last so that position
+  holds) by the deferred home-membership trigger. It hangs from that team's
+  hidden "Global Agent System" team, which lives under the team's own
+  channel-root project like every system team (`ensureSystemTeam`;
+  [team-model](team-model.md) → "The exceptions"), so no project deletion can
+  take it and no other team reaches it: a person in two teams has a home in
+  each, and what they say in one is never in the other.
   The bootstrap clears both `archivedAt` and `deletedAt` on the DM it ensures:
   nothing legitimate stamps a system channel, so either is collateral.
   Sole membership is what makes `effectiveUserId =
@@ -61,6 +63,18 @@ conversations and existing return queues without widening identity-tool access.
   status, activity, messages and children still 404, a global agent's activity
   spanning every member's private DM. `docs/global-agents.md`; spec:
   `docs/plans/2026-09-02-agent-designer-global-agent.md`.
+- **Dashboard Designer's integrated workspace owns its scheduled updates.**
+  Each dashboard has one public-by-entitlement channel with one designer thread,
+  outside the ordinary channel directory. Its self-scheduling tools capture the
+  human authorizer and selected team, force that dashboard's destination, and
+  recheck live dashboard access at fire time. This is the one blueprint declaring
+  `allowsSelfTriggers`; generic global-agent trigger creation remains refused.
+  Identity-delegated tools still require an interactive turn in the specialist's
+  private home. Shared authoring, public HTTP acquisition and explicitly granted
+  Browser/DeepWater capabilities use their existing narrower authorities; they
+  do not gain that private identity-tool lane. See
+  [dashboard capabilities](../dashboard-agent-capabilities.md) and
+  [conversation lifecycle](../dashboard-conversations.md).
 - **A capability can be moved to a specialist without being deleted.**
   `BuiltinToolDefinition.identityDelegatedOnly` narrows `personalAssistantOnly`
   to the identity-delegated arm alone — `agent_create`, `agent_read`,
@@ -225,6 +239,12 @@ conversations and existing return queues without widening identity-tool access.
   test and the proposal-card fixture suite (`admin/e2e/agent-proposal-card`),
   which renders both placements — the unplaced one a researcher, whose job
   needs no room, with no `#` anywhere on its card.
+- **A tool policy is a sparse override map, not an allowlist.** Omitted keys
+  retain their catalogue defaults on creation and remain unchanged on update.
+  Enabling a research tool does not disable other tools. The Designer reads
+  `agent_tool_catalog`, writes explicit false entries for requested restrictions,
+  and verifies the resulting access before claiming that only named tools are
+  enabled. Protected grants retain their separate admission and mutation path.
 - **The Designer hands a person links, and its tools hand it data.**
   `agent_create`, `agent_bind_channel`, `agent_list`, `channel_create`,
   `project_create`, `project_list`, `team_create`, `agent_trigger_create`,
@@ -253,7 +273,7 @@ conversations and existing return queues without widening identity-tool access.
   `agent_create` → `agent_bind_channel`, `project_create` → `channel_create`
   (project and team both read from the result), `agent_list` →
   `agent_update`, and `agent_trigger_create` → `agent_trigger_list` →
-  `agent_trigger_update` (`worker/test/db/designer-team-structure.test.ts`).
+  `agent_trigger_update` (`worker/test/db/designer-agent-placement.test.ts`).
   `project_create`'s "no second channel unless asked" (its description's rule
   and the prompt's) and `channel_create`'s next steps (its description's) are
   no longer lines in their results. `agent_bind_channel` and
@@ -385,9 +405,11 @@ captured requester, UOA provenance, or disclosure basis.
 
 The same project-channel binding is re-read for every delegated ticket call.
 Content-bearing ticket, board, and checklist writes share
-`assertProjectWriteDestination`: they refuse material the run consumed from a
-scope the destination audience does not imply. Checklist snapshots additionally
-require that each project collaborator can see the template's source agent.
+`assertProjectWriteDestination`: material the run consumed beyond what the
+project's readers already read goes in only when the person asking can open
+the project and read it ([requester authority](disclosure-boundaries/requester-authority.md));
+a run with nobody asking is refused. Task-owned Checklist steps use
+only ticket entitlement and never read an agent's private to-dos or templates.
 The lendable set is `PEER_PROJECT_TOOL_IDS`; it now includes
 `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`,
 `ticket_comment_add`, `ticket_attachment_list` and `ticket_attachment_add`,
@@ -422,6 +444,21 @@ call `channel_list`: it names a channel's project, never its id. (Listing
 channels does not stamp the run's disclosure basis; reading a channel's content
 does, and that stamp blocks the project write.) The Personal Assistant works
 across projects and still names one.
+
+**The conversations a lent tool works in.** The run must be a project
+delegation (`isProjectDelegatedRun`: an ordinary agent, a channel with a
+project, a person's turn) in a channel the agent is bound to, and every call
+re-checks that the project is the channel's and that the person can open it.
+A person's own chat with an ordinary agent counts: it is a direct message in
+the team's own project (`Team.projectId`, where `ensureSharedAgentDm` puts
+it), so an agent lent the list tools works the boards of that project for the
+person in it, as a family's helper keeps the family's lists. A recruit's
+`lists` access ([Nessie recruits](nessie-recruits.md#access)) is a fixed six
+of the lendable tools, granted by whoever may edit the agent; the agent never
+gets board administration from it. Pinned by
+`worker/test/helper-list-tools-db.test.ts`: read, add, tick, untick, edit and
+remove for the person asking, and refusals in another project, another team
+and a project the person cannot open.
 
 **Unattended runs never reconstruct a requester — and the one unattended run
 lent these tools acts as its agent instead.** A `ticket.work` run (a ticket's
@@ -480,19 +517,20 @@ recall the same way against its own room rather than the project
 (`recallLineageGate`). The rule and its trade-off are in
 [disclosure-boundaries.md](disclosure-boundaries.md).
 
-Moved verbatim out of [`CLAUDE.md`](../../CLAUDE.md) → "Global agents — one blueprint, one row per organisation".
+Moved verbatim out of the former `AGENTS.md` → "Global agents — one blueprint, one row per organisation".
 
 
 App-provided agents (the **Agent Designer**, `agent-designer`, is the first) are
 blueprints in `@nessie/team-admin`, instantiated by `ensureGlobalAgent` as
 one `systemManaged` row per organisation keyed by `Agent.systemSlug`, reachable
-through a per-user private home DM (`gagent:{slug}:{orgId}:{userId}`,
-`systemChannelType='system_agent'`, one member and one binding, both database
-facts). Bootstrap runs beside the PA's at login and user provisioning but
-**best-effort** (`attemptGlobalAgentsBootstrap`) — a global agent must never
-lock anyone out. **Both tiers are one row per organisation, so every team of
-an organisation has them; what a login provisions is the person's home DMs
-there.** A person's first entry into an organisation is not always a login:
+through a per-user, per-team private home DM
+(`gagent:{slug}:{orgId}:{userId}:{teamId}`, `systemChannelType='system_agent'`,
+one member and one binding, both database facts). Bootstrap runs beside the
+PA's at login and user provisioning but **best-effort**
+(`attemptGlobalAgentsBootstrap`) — a global agent must never lock anyone out.
+**Both tiers are one row per organisation, so every team of an organisation
+has them; what a login or a team switch provisions is the person's home DMs
+in the team they entered.** A person's first entry into an organisation is not always a login:
 a team switch, a team or organisation they just created in-app, an accepted
 invitation and an adopted refresh drift all land through `materializeUoaTeam`,
 and a local-mode `POST /api/auth/switch-context` can cross organisations too —
@@ -526,7 +564,7 @@ everyone they have ever messaged is the roster again a year later; messaging
 that person again brings the row straight back, since the only thing that ages
 out is the row. The channel, its history and its URL are untouched, and every
 door back to it (the section's `+`, a project member row, any `useNavigateToDm`
-caller) resolves that same DM through `POST /api/dm/:userId`. Two facts outrank
+caller) resolves that same DM through `POST /api/v1/messaging/dm/:userId`. Two facts outrank
 the window because hiding the row would cost the reader something: the channel
 they are standing in, and a DM still holding unread messages. Agent DMs keep the
 plain "has a message" rule — `ChannelRecord.lastMessageAt` is the default
@@ -538,7 +576,7 @@ and marked "you"** — before its first message and however long it has been
 quiet, because it is where a person keeps notes to themselves and nobody else's
 activity ever surfaces it. Starring themselves moves the row to Starred like
 anyone else's. Selecting it before it exists provisions it through the same
-`POST /api/dm/:userId`, with the viewer's own id (`personRow` in
+`POST /api/v1/messaging/dm/:userId`, with the viewer's own id (`personRow` in
 `channels-menu/rows.tsx`, shared with Starred). Starring is otherwise unaffected —
 it resolves through the full people directory, because starring somebody *is*
 adding them, and a starred person renders in Starred rather than here, so an
@@ -595,7 +633,99 @@ grants follow the existing dependency checks. See the
 workflow-guide and sidebar-discovery work.
 
 Computer facts in the guide use the same ticket-work eligibility projection as
-executor inspection. They retain pairing ownership, active capabilities,
-per-turn spending limits and online state. Ordinary computer grants use the
+executor inspection. They retain pairing ownership, active capabilities and
+online state; no machine needs a per-turn spending limit. Ordinary computer grants use the
 Allow access card; separate standing ticket policies retain their own
 verification. Signed capability reports activate automatically.
+
+## Private internal checklists
+
+The shared blueprint is configuration, not a working-state or permission owner.
+Personal Assistant, Agent Designer, Dashboard Designer, Delivery Manager and
+Project Manager have requester-private to-do instances and templates in their exact home DMs.
+The trusted actor context supplies `principalUserId`; model arguments cannot
+choose it. Queued/restored runs keep that actor context, and admission, prompt
+facts, kickoff adoption and writes enforce the same home owner. Other members,
+including administrators, receive no inventory or direct-ID access. Realtime
+invalidations go only to the principal. Templates cannot change principal or be
+copied into shared ticket checklists. Legacy unscoped records are inaccessible.
+
+Personal template creation uses the same private route authority as its owner's
+UI and saves active; ordinary shared-agent templates retain admin publication.
+Ordinary agents also use requester-private checklist state in an exact
+one-person agent home. The To-dos page joins the caller's private rows with
+entitled team rows without granting other members or admins private access.
+Ordinary agents can copy an active shared template into a new private instance;
+an existing shared instance remains shared when addressed from a private home.
+Private-source content never enters that shared row. Private template authoring
+belongs to the home owner, while shared template administration retains its
+existing admin gate.
+Private prompt facts and tool receipts stamp the principal's user disclosure
+scope; an empty inventory shows nothing of theirs and stamps nothing, so a
+Personal Assistant with no checklist can still write where its team reads
+(`todoFactsShowItems`). Agent-authored personal templates may reuse only that owner's user scope
+and exact home channel, with private conversation sources authored by the owner
+there. Other scoped material and unknown authors refuse the write. Shared
+agent templates continue to refuse all scoped sources. The activity socket
+subscribes to the authenticated user's scope so private progress invalidations
+reach that user's To-dos tab and conversation cards.
+Checklist tools are withheld in shared rooms or without a matching principal.
+Global agents still cannot create schedules; existing PA schedules require their
+validated personal execution origin. The To-dos tab in each private conversation
+reuses the same instance, template editor and progress-card surfaces.
+
+A normal reply's `todoRef` uses those same agent, organization, selected-team
+and private-home owner predicates. It references open/running work owned by
+the replying run first, otherwise the latest completed result from that run
+(`completedAt`, then update time and id). Cancellation-only work has no
+completion timestamp and ranks after completed results; if no completed result
+exists, the latest updated cancelled instance remains visible. Failed/skipped
+steps retain their recorded status in the existing all-terminal completed-list
+rollup. Finishing one checklist and starting another in the same run must not
+leave the final reply
+pointing at the older completed instance. Terminal cleanup releases unfinished
+work to `open`; a later run must claim it before writing its progress.
+
+
+Model-authored private standalone checklist titles/steps, step notes and
+non-null progress measurements use the same intrinsic owner/home source
+predicate as personal templates. This prevents foreign-source text or numbers
+from becoming an owner-stamped fact on a later run. Existing same-principal
+template/to-do claims, status-only updates and explicit measurement clearing
+remain available after other reads. The step-update schema has no
+title/instruction editing or other free-text write surface.
+
+When a private home run is offered any checklist write tool, automatic thought
+recall admits only that same intrinsic owner/home lineage, including its
+private authors. Legacy home memories without represented authors are not
+injected. The floor applies to offered tools, including runs that only reuse a
+template or update status, so automatic recall cannot disable a private text
+write before the agent chose a read. Other entitled resources remain reachable
+through explicit tools; those reads retain their provenance and the private
+text guard. Current conversation and checkpoint lineage remain intact.
+
+## Project Manager
+
+The `project-manager` blueprint is a built-in global agent with one private home
+conversation per person. Configure Board Settings opens it with a server-authored
+brief naming the authorized project and board. It discovers and configures ticket
+workflows, agent instructions, tools and project bindings through the normal
+identity-delegated operations. Opening the chat is not authorization to change
+configuration. Its saved rules and execution model are specified in
+[ticket workflows](ticket-work.md); machine grants remain in Computers.
+
+## CFO
+
+The `cfo` global blueprint is available through the ordinary Agents directory
+and each person's team-scoped Direct messages home. It asks for drafts or full
+bookkeeping and follows the person's editable rulebook. Its Access tab exposes
+the existing browser grant; there is no permanent financial mode or Money row. Connecting Xero grants only the requesting agent through the
+connection card. No browser or connector access is granted at bootstrap.
+
+The bookkeeping method lives in `packages/team-admin/src/cfo-prompt.ts` and
+uses the person's My Docs rulebook and purchase register as durable progress.
+`sheet_create` may omit `spaceId` only in the requesting person's own private
+home, resolving My Docs in the run's selected team before the normal write
+gate. In other conversations an explicit destination is required. CFO runs
+on the High tier of the organisation's models and the limits specified in the
+[finance plan](../plans/2026-10-05-finance-agent/xero-evidence-and-cfo.md).

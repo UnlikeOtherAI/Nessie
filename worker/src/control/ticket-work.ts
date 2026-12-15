@@ -1,3 +1,5 @@
+import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   closeTicketWorkQuestion,
@@ -7,18 +9,17 @@ import {
   lockTicketWorkPoliciesInTransaction,
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
-import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
-import { ensureTicketWorkThread, lockTicketColumn, lockTicketForWork, ticketWorkThreadTitle } from '@nessie/team-admin'
+import { TICKET_WORK_LIVE_STATUSES, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
+import {
+  ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+  resolveTaskHomeBoard, ticketWorkThreadTitle,
+} from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
-import { ticketWorkConfigOf } from './ticket-work-kickoff.js'
-import { holdTicketWorkBeforeWake, placeTicketWorkForWake } from './ticket-work-machine.js'
 import {
   loadDetailSeen,
   queueTicketWorkRun,
-  stopTicketWorkAtWakeLimit,
-  writeTicketWorkThreadRow,
 } from './ticket-work-run.js'
 import type {
   TicketWorkSeam,
@@ -29,13 +30,16 @@ import type {
 } from './ticket-work-seam.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { lockThreadRunSlot } from '../run/thread-serialization.js'
+import { enqueueQueueJob } from '../queue.js'
+import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
 /**
  * The ticket work seam as the worker wires it (docs/standards/ticket-work.md):
  * a pickup creates the work record and its thread, and every later wake goes
  * through that record. Both run inside the dispatcher's delivery transaction;
- * reads of what is already committed (the event, its comment, its author) go
- * through the root client.
+ * event, comment and author reads use that same transaction client. A root
+ * client read could wait for a spare pool connection while every connection
+ * is already held by a concurrent pickup.
  *
  * A start, a resume and an end are decided against where the ticket is **now**,
  * read under the ticket's work lock (`lockTicketColumn`), never against the
@@ -44,17 +48,11 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  * lock, so one of the two always sees what the other committed.
  */
 
-/** Each trigger's starts are counted under one lock, so two pickups cannot both take the last one. */
-const lockTriggerStarts = (tx: Prisma.TransactionClient, triggerId: string) =>
-  tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-work-starts:${triggerId}`}, 0))`)
-
-const startOfUtcDay = (at: Date): Date => new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
-
 /**
  * The target channel has to be where the agent still is: live and bound, and
- * still readable by the whole project audience — public, ordinary. A trigger
+ * still readable by the whole project audience â€” public, ordinary. A trigger
  * that lost it cannot work any ticket, so this is the trigger's health, not a
- * skip — the same classified failure a scheduled trigger records.
+ * skip â€” the same classified failure a scheduled trigger records.
  */
 export const assertTargetChannel = async (
   tx: Pick<Prisma.TransactionClient, 'channel'>,
@@ -89,24 +87,95 @@ const inColumns = (columnId: string | null, columnIds: Iterable<string>): boolea
   columnId !== null && new Set(columnIds).has(columnId)
 
 const startTicketWork = async (
-  prisma: PrismaClient,
   tx: Prisma.TransactionClient,
   input: TicketWorkStartInput,
 ): Promise<TicketWorkSeamOutcome> => {
   const { trigger, task, event } = input
+  await lockBoardResearchAgent(tx, trigger.agentId)
+  const active = await tx.agentTrigger.findFirst({
+    where: { id: trigger.id, retiredAt: null, enabled: true, status: 'active' },
+    select: { ticketEventsAfter: true, createdAt: true },
+  })
+  if (!active || (active.ticketEventsAfter && event.createdAt <= active.ticketEventsAfter)) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  const unknownEffects = await tx.agentTicketWorkEffect.count({ where: { agentId: trigger.agentId,
+    organizationId: trigger.organizationId, state: { in: ['dispatched', 'unknown'] } } })
+  const rules = await tx.agentTrigger.findMany({ where: { agentId: trigger.agentId, type: 'ticket_changed',
+    enabled: true, status: 'active' }, select: { config: true } })
+  const serial = trigger.config.boardResearch || unknownEffects > 0
+    || rules.some(rule => rule.config && typeof rule.config === 'object' && !Array.isArray(rule.config)
+      && rule.config.boardResearch) || await tx.agentTicketWork.count({ where: {
+    agentId: trigger.agentId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
+    boardResearchAuthorization: { not: Prisma.DbNull },
+  } }) > 0
+  if (serial && (await tx.agentTicketWork.count({ where: { agentId: trigger.agentId,
+    status: { in: [...TICKET_WORK_LIVE_STATUSES] } } }) > 0
+    || unknownEffects > 0
+    || await tx.run.count({ where: { agentId: trigger.agentId, ticketWorkId: { not: null },
+      status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } } }) > 0)) {
+    return { outcome: 'refused', reason: 'research_owned' }
+  }
+  if (trigger.config.boardResearch && !trigger.boardResearchSponsor) {
+    return { outcome: 'refused', reason: 'agent_origin' }
+  }
   // Where the ticket is now, under the lock its moves' teardown takes: a
   // ticket moved out again before this job ran starts nothing.
-  if (!inColumns(await lockTicketColumn(tx, task.id), trigger.config.pickup?.columnIds ?? [])) {
+  const columnId = await lockTicketColumn(tx, task.id)
+  const current = await tx.task.findUnique({
+    where: { id: task.id }, select: {
+      assigneeAgentId: true, assignmentTriggerIds: true, typeId: true, assignmentRevision: true,
+      projectId: true, boardId: true,
+      externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
+    },
+  })
+  const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
+  if (assignmentStart) {
+    const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
+    const payload = row?.payload as {
+      assignmentRevision?: number
+      sourceLocalAssignment?: boolean
+      sourceAssigneeExternalId?: string | null
+    } | null
+    if ((payload?.assignmentRevision ?? 0) !== current?.assignmentRevision
+      || !current || (await resolveTaskHomeBoard(tx, current))?.id !== trigger.config.boardId) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
+    if (payload?.sourceLocalAssignment === true
+      && (!current?.externalLink?.localAgentAssignment
+        || current.externalLink.remoteAssigneeExternalId !== payload.sourceAssigneeExternalId)) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
+  }
+  const binding = current?.assignmentTriggerIds
+  const matchesBinding = Array.isArray(binding) ? binding.includes(trigger.id) : active.createdAt <= event.createdAt
+  const assigned = matchesBinding && trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
+    && (assignmentStart || (event.eventType === 'created' && current.assignmentRevision === 0))
+  // A delayed assignment must never start the former assignee, even when
+  // the ticket also happens to be in that trigger's pickup column.
+  if ((assignmentStart && !assigned)
+    || (current?.assigneeAgentId && current.assigneeAgentId !== trigger.agentId)) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  if (!assigned && !inColumns(columnId, trigger.config.pickup?.columnIds ?? [])) {
     return { outcome: 'refused', reason: 'left_pickup_column' }
   }
-  // Asked again under the same lock: a ticket made an epic between the
-  // decision and this start still starts nothing.
-  const kind = await tx.task.findUnique({ where: { id: task.id }, select: { type: { select: { role: true } } } })
-  if (kind?.type?.role === 'epic') return { outcome: 'refused', reason: 'epic_ticket' }
-  const channelId = await assertTargetChannel(tx, trigger)
-  await lockTriggerStarts(tx, trigger.id)
+  if (trigger.config.typeIds.length > 0
+    && (!current?.typeId || !trigger.config.typeIds.includes(current.typeId))) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  const columns = await tx.boardColumn.findMany({
+    where: { boardId: trigger.config.boardId }, select: { id: true, category: true },
+  })
+  if (inColumns(columnId, endColumnIds(trigger.config, columns))) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
+  await consumeTicketWorkOwner(tx, trigger, task.projectId)
+  await trigger.boardResearchSponsor?.consume(tx, {})
+  const privateChannelId = await privateTicketWorkTarget(tx, trigger, task.id)
+  const channelId = privateChannelId ?? await assertTargetChannel(tx, trigger)
   const live = await tx.agentTicketWork.count({
-    where: { triggerId: trigger.id, taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
+    where: { taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
   })
   // A second pickup raced this one to the same ticket: its record is the work.
   if (live > 0) return { outcome: 'refused', reason: 'no_longer_applies' }
@@ -119,22 +188,15 @@ const startTicketWork = async (
     taskId: task.id,
     agentId: trigger.agentId,
     channelId,
-    title: ticketWorkThreadTitle(ticket),
+    // The home thread list does not carry the ticket's disclosure basis.
+    title: privateChannelId ? 'Private ticket work' : ticketWorkThreadTitle(ticket),
   })
-  const startedToday = await tx.agentTicketWork.count({
-    where: {
-      triggerId: trigger.id,
-      startedAt: { gte: startOfUtcDay(new Date()) },
-      // A pickup refused by this limit never started. (`NOT` alone would also
-      // drop every record with no end reason: SQL's NULL is not "not equal".)
-      OR: [{ endedReason: null }, { endedReason: { not: 'limit_daily' } }],
-    },
-  })
-  const { startsPerDay } = ticketWorkConfigOf(trigger.config).limits
-  const overDaily = startedToday >= startsPerDay
   const work = await tx.agentTicketWork.create({
     data: {
       organizationId: trigger.organizationId,
+      ownerOrigin: trigger.ownerOrigin as Prisma.InputJsonValue | undefined,
+      boardResearchAuthorization: trigger.boardResearchSponsor?.authorization as unknown as
+        Prisma.InputJsonValue | undefined,
       triggerId: trigger.id,
       agentId: trigger.agentId,
       taskId: task.id,
@@ -142,51 +204,37 @@ const startTicketWork = async (
       threadId: thread.id,
       startedByUserId: input.startedByUserId,
       startedByEventId: event.kind === 'thread_message' ? null : event.id,
-      // Recorded, then stopped at once when the day's starts are used up: the
-      // ticket and its thread say why nothing started.
-      status: overDaily ? 'failed' : 'active',
-      // Live work starts its hours clock with the record.
-      ...(overDaily
-        ? { stateReason: 'limit_daily', endedAt: new Date(), endedReason: 'limit_daily', endedBy: 'system' }
-        : { clockStartedAt: new Date() }),
+      status: 'active',
+      clockStartedAt: new Date(),
     },
     select: { id: true, taskId: true, triggerId: true, agentId: true },
   })
   const ref = { id: work.id, taskId: task.id, projectId: task.projectId, threadId: thread.id }
-  if (overDaily) {
-    await recordTicketWorkActivity(tx, { work, eventType: 'work_ended', status: 'failed', reason: 'limit_daily' })
-    await writeTicketWorkThreadRow(tx, {
-      threadId: thread.id,
-      event: {
-        kind: 'stopped',
-        workId: work.id,
-        reason: 'limit_daily',
-        summary: `this trigger already started ${startsPerDay} tickets today, so this one did not start`,
-      },
-    })
-    return { outcome: 'refused', reason: 'limit_starts' }
-  }
-  const described = await describeWakeEvent(prisma, {
+  const described = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     organizationId: trigger.organizationId,
     projectId: task.projectId,
     taskId: task.id,
     reason: 'pickup',
-    source: { kind: 'task_event', taskEventId: event.id },
+    source: event.described ? { kind: 'described', ...event.described } : { kind: 'task_event', taskEventId: event.id },
     at: event.createdAt,
     untrusted: false,
     machineLess: false,
   })
-  // A machine from the policy's pool, at dispatch; or a place in its queue;
-  // or no machine access yet. The one wake says which.
-  const placed = await placeTicketWorkForWake(tx, {
-    by: input.startedByUserId,
-    event: described,
-    kind: 'start',
-    organizationId: trigger.organizationId,
-    startedByEventId: event.kind === 'thread_message' ? null : event.id,
-    work,
+  await recordTicketWorkActivity(tx, {
+    by: event.by ?? input.startedByUserId, eventType: 'work_started', reason: null, status: 'active', work,
   })
-  await queueTicketWorkRun(tx, { work: ref, trigger, event: placed, deliveryId: input.deliveryId })
+  await queueTicketWorkRun(tx, { work: ref, trigger, event: described, deliveryId: input.deliveryId })
+  // The person whose own assignment or move started it hears from the agent in
+  // their conversation with it. Only queued here: opening that conversation
+  // can lose a unique-key race, which would abort this pickup's transaction.
+  if (input.startedByUserId) {
+    await enqueueQueueJob(tx, {
+      topic: TICKET_WORK_STARTED_ACK_TOPIC,
+      idempotencyKey: `ticket-work-started-ack:${work.id}`,
+      payload: { organizationId: trigger.organizationId, workId: work.id },
+    })
+  }
   return { outcome: 'started', workId: work.id }
 }
 
@@ -242,14 +290,13 @@ const settleMoveAgainstColumn = async (
 }
 
 /** Where the kickoff reads what woke the record. */
-const wakeSource = (event: TicketWorkWakeInput['event'], trigger: TicketWorkTrigger): WakeEventSource => {
+const wakeSource = (event: TicketWorkWakeInput['event']): WakeEventSource => {
+  if (event.kind === 'workflow' && event.described) return { kind: 'described', ...event.described }
   switch (event.kind) {
     case 'thread_message':
       return { kind: 'thread_message', messageId: event.id }
     case 'reminder':
       return { kind: 'reminder', reminderId: event.id }
-    case 'quiet':
-      return { kind: 'quiet', quietMinutes: ticketWorkConfigOf(trigger.config).quietWakeMinutes ?? 0 }
     // A document change arrives already told, metadata only, by its
     // dispatcher; a session's turn as its machine reported it.
     case 'document':
@@ -262,7 +309,6 @@ const wakeSource = (event: TicketWorkWakeInput['event'], trigger: TicketWorkTrig
 }
 
 const wakeTicketWork = async (
-  prisma: PrismaClient,
   tx: Prisma.TransactionClient,
   input: TicketWorkWakeInput,
 ): Promise<TicketWorkSeamOutcome> => {
@@ -278,63 +324,66 @@ const wakeTicketWork = async (
   // Only the end wake reaches a record that has ended.
   if (!work || (!live && !input.machineLess)) return { outcome: 'refused', reason: 'no_longer_applies' }
   // Every lock before any write, in the one order ticket work takes them:
-  // the ticket (only a move's wake needs it), then the thread's run slot,
-  // then the policy rows the wake reads, shared — so a suspension or an end
-  // waits for a resume that read its policy live (T5) — then the record: the
+  // the ticket, then the thread's run slot,
+  // then the policy rows the wake reads, shared â€” so a suspension or an end
+  // waits for a resume that read its policy live (T5) â€” then the record: the
   // order a pickup, a reminder's claim and a quiet wake's claim take them too,
   // so no two of them can wait on each other.
-  if (input.resumes || input.machineLess) await lockTicketForWork(tx, input.task.id)
+  await lockTicketForWork(tx, input.task.id)
+  const privateAgent = await tx.agent.findUnique({ where: { id: work.agentId }, select: { visibility: true } })
+  if (privateAgent?.visibility === 'private') {
+    const current = await tx.agentTicketWork.findUnique({ where: { id: work.id }, select: { status: true } })
+    if (!current || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(current.status)) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
+  }
   await lockThreadRunSlot(tx, { agentId: work.agentId, threadId: work.threadId })
   if (live) await lockTicketWorkPoliciesInTransaction(tx, { policyId: work.policyId, triggerId: work.triggerId })
   const settled = await settleMoveAgainstColumn(tx, { ...input, work, live })
   if (settled) return settled
-  await assertTargetChannel(tx, trigger)
+  await consumeTicketWorkOwner(tx, trigger, work.projectId, work.id)
+  if (!await privateTicketWorkTarget(tx, trigger, work.taskId)) await assertTargetChannel(tx, trigger)
   // A description change is told as a diff against what this agent last saw.
   const detailSeen = event.eventType === 'detail_edited' ? await loadDetailSeen(tx, work) : undefined
-  const told = await describeWakeEvent(prisma, {
+  const told = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     detailSeen,
     organizationId: trigger.organizationId,
     projectId: work.projectId,
     taskId: work.taskId,
     reason: input.reason,
-    source: wakeSource(event, trigger),
+    source: wakeSource(event),
     at: event.createdAt,
     untrusted: input.untrusted,
     machineLess: input.machineLess,
   })
   // A session wake names its turn and delivery on the kickoff: a wait that reads the turn withdraws it.
   const described = event.session ? { ...told, session: { ...event.session, deliveryId: input.deliveryId } } : told
-  // Live work over a limit stops instead of waking, and work whose machine is
-  // offline waits for it without a run. A person's move back into a
-  // start-work column resumes parked work on a machine — before the kickoff is
-  // rendered, so the run is told where the work stands now.
+  // A person's move back into the flow resumes historical parked work.
   const resumed = input.resumes && work.status === 'parked'
   // A person's comment, message or move is the answer to any open question:
   // it closes, and the hours clock runs again. A reminder, a quiet wake, a
   // connected board's event, an edit to one of the ticket's documents and a
   // coding session's turn answer nothing (docs/standards/document-triggers.md).
   const personEvent = live && !input.untrusted && !input.machineLess
-    && event.kind !== 'reminder' && event.kind !== 'quiet' && event.kind !== 'document' && event.kind !== 'session'
+    && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session' && event.kind !== 'workflow'
   if (personEvent) await closeTicketWorkQuestion(tx, work.id)
-  const held = live && !input.machineLess ? await holdTicketWorkBeforeWake(tx, { work }) : null
-  if (held) return { outcome: 'refused', reason: held }
-  // The placement moves the record — active, queued or waiting — and its
-  // hours clock with it.
-  const wake = resumed
-    ? await placeTicketWorkForWake(tx, {
-        by: event.by ?? null, causeEventId: event.id, event: described, kind: 'resume',
-        organizationId: trigger.organizationId, work,
-      })
-    : described
-  const outcome = await queueTicketWorkRun(tx, { work, trigger, event: wake, deliveryId: input.deliveryId })
-  if (outcome.kind === 'over_limit') {
-    if (live) await stopTicketWorkAtWakeLimit(tx, { work, wakesUsed: outcome.wakesUsed })
-    return { outcome: 'refused', reason: 'limit_wakes' }
+  if (resumed) {
+    await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active', stateReason: null } })
+    await recordTicketWorkActivity(tx, {
+      by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
+    })
   }
+  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
+    deliveryTriggerId: input.deliveryTriggerId })
   return { outcome: 'woken', workId: work.id }
 }
 
-export const createTicketWorkSeam = (prisma: PrismaClient): TicketWorkSeam => ({
-  startTicketWork: (tx, input) => startTicketWork(prisma, tx, input),
-  wakeTicketWork: (tx, input) => wakeTicketWork(prisma, tx, input),
+export const createTicketWorkSeam = (
+  prisma: PrismaClient, humanAuthorityAdmission?: HumanAuthorityAdmission,
+): TicketWorkSeam => ({
+  prepare: input => prepareTicketWorkOwner(prisma, input, humanAuthorityAdmission)
+    .catch(error => ({ ...input.trigger, ownerPreparationError: error })),
+  startTicketWork: (tx, input) => startTicketWork(tx, input),
+  wakeTicketWork: (tx, input) => wakeTicketWork(tx, input),
 })

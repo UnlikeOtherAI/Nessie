@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Read agent failure notices in your language on iPhone",
+  "changes": [
+    "When an agent's run fails, the iPhone conversation now shows the explanation in your language instead of an internal code such as local_pickup_deadline. Messages people or agents wrote are shown as written."
+  ]
+}

@@ -1,4 +1,7 @@
-import { useNavigate } from 'react-router-dom'
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
+import { Skeleton } from '../../primitives/Skeleton'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import {
   useStartWorkflowRun,
@@ -11,7 +14,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Pill } from '../../primitives/Pill'
-import { useIsOwner } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import {
   getInstallationTone,
 } from '../workflows/presentation'
@@ -39,7 +42,7 @@ const InstallationAutomationRow = ({
   canPause: boolean
 }) => {
   const { t, i18n } = useTranslation('channels')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const startRun = useStartWorkflowRun()
   const updateInstallation = useUpdateWorkflowInstallation()
@@ -91,7 +94,7 @@ const InstallationAutomationRow = ({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <button
+        <ChannelActionButton
           className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50"
           data-testid="channel-automation-run-now"
           disabled={startRun.isPending || status !== 'active'}
@@ -99,9 +102,9 @@ const InstallationAutomationRow = ({
           type="button"
         >
           {t('child.automation.runNow')}
-        </button>
+        </ChannelActionButton>
         {canPause ? (
-          <button
+          <ChannelActionButton
             className="rounded-md border border-[color:var(--sep)] px-3 py-1.5 text-xs font-semibold text-[color:var(--tx2)] disabled:opacity-50"
             data-testid="channel-automation-pause"
             disabled={updateInstallation.isPending}
@@ -109,9 +112,9 @@ const InstallationAutomationRow = ({
             type="button"
           >
             {t(status === 'paused' ? 'child.automation.resume' : 'child.automation.pause')}
-          </button>
+          </ChannelActionButton>
         ) : null}
-        <button
+        <ChannelActionButton
           className="rounded-md px-2 py-1.5 text-xs font-semibold text-[color:var(--tx3)] hover:text-[var(--tx)]"
           onClick={() =>
             navigate(`/admin/automations?tab=workflows&installation=${encodeURIComponent(installationId)}`)
@@ -119,7 +122,7 @@ const InstallationAutomationRow = ({
           type="button"
         >
           {t('child.automation.open')}
-        </button>
+        </ChannelActionButton>
       </div>
       <span className="hidden" data-testid="channel-automation-channel">{channelId}</span>
     </div>
@@ -129,14 +132,14 @@ const InstallationAutomationRow = ({
 export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
-  const isWorkflowAdmin = isOwner || (me?.user.roleIds.includes('admin') ?? false)
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const isWorkflowAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
   const { data: installations = [], isLoading } = useWorkflowInstallations(true, channelId)
   const { data: templates = [] } = useWorkflowTemplates()
   const templateNameById = new Map(templates.map((template) => [template.id, template.name]))
 
   if (isLoading) {
-    return <div className="p-5 text-sm text-[color:var(--tx3)]">{t('child.automation.loading')}</div>
+    return <Skeleton className="p-5" label={t('child.automation.loading')} variant="list" />
   }
 
   if (installations.length === 0) {

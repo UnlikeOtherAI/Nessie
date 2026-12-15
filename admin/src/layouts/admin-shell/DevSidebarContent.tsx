@@ -1,0 +1,37 @@
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { buildDevMenuModel, DEV_FOLDS, DEV_SETTLED_FOLD } from '../../components/features/dev/buildDevMenuModel'
+import { type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
+import { ExecutorSessionCatalog } from '../../components/features/executors/ExecutorSessionCatalog'
+import { useDevWork } from '../../facades/dev/hooks'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { useComputerNavigation } from '../../facades/executors/navigation'
+import { useCookieBackedSidebarSections } from './useCookieBackedSidebarSections'
+
+/** Dev's pages and tickets, then the same session catalog the owning pages use. */
+export const DevSidebarContent = ({ pathname }: { pathname: string }) => {
+  const { t } = useTranslation('dev')
+  const layout = useNavigationLayout()
+  const work = useDevWork('open')
+  const executors = useComputerNavigation()
+  const cookieName = useCallback((id: string) => `devMenuCollapsed-${id.replace(/^group:/, '')}`, [])
+  const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
+    DEV_FOLDS, cookieName, id => id === DEV_SETTLED_FOLD,
+  )
+  const controller = useMemo<SidebarMenuExpansionController>(() => ({
+    isExpanded: (id, fallback) => DEV_FOLDS.includes(id) ? !collapsedSections[id] : fallback,
+    toggle: id => { if (DEV_FOLDS.includes(id)) toggleSection(id) },
+  }), [collapsedSections, toggleSection])
+  const model = buildDevMenuModel({
+    currentPath: pathname,
+    t,
+    // A list that failed to load leaves the pages reachable; the Work page itself says what went wrong.
+    work: work.isPending ? { label: t('work.loading'), status: 'loading' }
+      : { items: work.data?.items ?? [], status: 'ready' },
+    workPath: layout === 'split' ? '/dev' : '/dev/work',
+  })
+  return (
+    <ExecutorSessionCatalog home="dev"
+      sidebar={{ expansion: controller, model, hasComputers: (executors.data ?? []).length > 0 }} />
+  )
+}

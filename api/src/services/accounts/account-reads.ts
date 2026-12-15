@@ -1,88 +1,73 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AccountKind, AccountListScope, AccountRecord } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import {
   readAiPlanAccounts,
   readAppAccounts,
-  readBrowserAccounts,
   readCommsAccounts,
   readMailboxAccounts,
   readTicketsAccounts,
   type AccountViewer,
 } from './account-sources.js'
 
-/**
- * Whose accounts a list reads (plan §10.1):
- *
- * - `me` — the viewer's own: Google, Microsoft and Slack accounts, personal
- *   mailboxes, ticket tool accounts, AI plans, a personal cloud browser
- *   account and personal app connections;
- * - `team:<id>` — that team's shared mailboxes and cloud browser account;
- * - `organisation` — the company's cloud browser account.
- *
- * Narrowing is the scope the address names, never the session's team. The
- * route decides who may read a team or the organisation; this only reads.
- */
+/** Personal accounts and the selected team's mailboxes; provider credentials are instance infrastructure. */
 export const listAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
   scope: AccountListScope,
 ): Promise<AccountRecord[]> => {
-  if (scope.kind === 'team') {
-    const [mailboxes, browsers] = await Promise.all([
-      readMailboxAccounts(prisma, viewer, { teamId: scope.teamId }),
-      readBrowserAccounts(prisma, viewer, { scope: 'team', teamId: scope.teamId }),
-    ])
-    return [...mailboxes, ...browsers]
-  }
-  if (scope.kind === 'organisation') {
-    return readBrowserAccounts(prisma, viewer, { scope: 'organization' })
-  }
+  if (scope.kind === 'team') return readMailboxAccounts(prisma, viewer, { teamId: scope.teamId })
+  if (scope.kind === 'organisation') return []
   const groups = await Promise.all([
     readCommsAccounts(prisma, viewer),
     readMailboxAccounts(prisma, viewer, { ownerUserId: viewer.userId }),
     readTicketsAccounts(prisma, viewer),
     readAiPlanAccounts(prisma, viewer),
-    readBrowserAccounts(prisma, viewer, { scope: 'user', userId: viewer.userId }),
     readAppAccounts(prisma, viewer),
   ])
   return groups.flat()
 }
 
-/**
- * Every account the company holds rather than a person, in one pass: the rows
- * `listAccounts` returns for every `team:<id>` scope and for `organisation`
- * together — each team's shared mailboxes and cloud browser account, and the
- * company's own cloud browser account. Admin › Overview counts these, so the
- * number it shows is the number Company connections lists across its scopes.
- * The caller decides who may read them (Company connections' own gate, an
- * owner or admin); this only reads.
- */
+/** The selected team's shared accounts, also counted on Company connections. */
 export const listCompanyAccounts = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
 ): Promise<AccountRecord[]> => {
-  const [mailboxes, browsers] = await Promise.all([
-    readMailboxAccounts(prisma, viewer, { teamId: { not: null } }),
-    readBrowserAccounts(prisma, viewer, { scope: { in: ['team', 'organization'] } }),
-  ])
-  return [...mailboxes, ...browsers]
+  return readMailboxAccounts(prisma, viewer, { teamId: viewer.teamId })
 }
 
 /**
- * The team ids the viewer belongs to, for the one read a member may make of a
- * shared account: a team's shared mailbox is visible to that team's members
- * (as `listMailboxConnectionsForUser` has it), and managed by owners and
- * admins alone.
+ * The teams whose shared accounts the viewer reads: the selected team, for an
+ * owner or admin (who manage it) or a member of it (as
+ * `listMailboxConnectionsForUser` has it). Never another team's, whatever
+ * else the person belongs to.
  */
-const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> =>
-  (await prisma.teamMember.findMany({
+export const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> => {
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) {
+    if (!viewer.actorContext) throw new UoaRosterUnavailableError('The original request admission is unavailable.')
+    const decision = await consumeActorHumanAuthority(prisma, viewer.actorContext)
+    if (decision.status === 'unavailable' || decision.status === 'expired') {
+      throw new UoaRosterUnavailableError('The original request admission needs to be refreshed.')
+    }
+    return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+      && decision.entitlements.teamIds.includes(viewer.teamId) ? [viewer.teamId] : []
+  }
+  if (viewer.isManager) return [viewer.teamId]
+  const membership = await prisma.teamMember.findFirst({
     select: { teamId: true },
     where: {
+      teamId: viewer.teamId,
       team: { project: { organizationId: viewer.organizationId } },
       userId: viewer.userId,
     },
-  })).map((row) => row.teamId)
+  })
+  return membership ? [membership.teamId] : []
+}
 
 /**
  * One account, or null when the viewer may not see it — a refusal the route
@@ -104,22 +89,12 @@ export const loadAccount = async (
       return only(await readAiPlanAccounts(prisma, viewer, target.id))
     case 'app':
       return only(await readAppAccounts(prisma, viewer, target.id))
-    case 'mailbox': {
-      const sharedWhere = viewer.isManager
-        ? { teamId: { not: null } }
-        : { teamId: { in: await viewerTeamIds(prisma, viewer) } }
+    case 'mailbox':
       return only(await readMailboxAccounts(prisma, viewer, {
-        OR: [{ ownerUserId: viewer.userId }, sharedWhere],
+        OR: [{ ownerUserId: viewer.userId }, { teamId: { in: await viewerTeamIds(prisma, viewer) } }],
         id: target.id,
       }))
-    }
     case 'browser':
-      return only(await readBrowserAccounts(prisma, viewer, {
-        OR: [
-          { scope: 'user', userId: viewer.userId },
-          ...(viewer.isManager ? [{ scope: { not: 'user' as const } }] : []),
-        ],
-        id: target.id,
-      }))
+      return null
   }
 }

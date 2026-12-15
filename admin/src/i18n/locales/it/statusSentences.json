@@ -49,6 +49,10 @@
     "paused": {
       "label": "Disattivato",
       "sentence": "Disattivato: riattivalo per riprendere le esecuzioni."
+    },
+    "done": {
+      "label": "Completato",
+      "sentence": "Completato: doveva essere eseguito una volta e quel momento è passato. Assegnagli un nuovo orario per eseguirlo di nuovo."
     }
   },
   "delivery": {
@@ -142,7 +146,7 @@
     },
     "pending_pairing": {
       "label": "Incompleto",
-      "sentence": "Incompleto: conferma l’associazione sul computer."
+      "sentence": "Incompleto: lascia Nessie Computer aperto su quel computer finché non si connette."
     },
     "revoked": {
       "label": "Disconnesso",
@@ -193,7 +197,8 @@
     "policy_suspended": "il suo accesso permanente è stato sospeso",
     "ticket_left_flow": "il suo ticket ha raggiunto una colonna finale",
     "trigger_changed": "il suo trigger è stato modificato o disattivato",
-    "work_limit": "ha raggiunto uno dei limiti di lavoro"
+    "work_limit": "ha raggiunto uno dei limiti di lavoro",
+    "goal_completed": "il suo obiettivo esplicito è stato completato"
   },
   "companion": {
     "awaiting_confirmation": "In attesa che tu lo confermi su questo computer",
@@ -206,6 +211,7 @@
     "descriptor_unreviewed": "il proprietario non ha ancora approvato questa operazione sul computer",
     "executor_not_discoverable": "qui non è condiviso alcun computer con questo agente",
     "executor_offline": "i computer che potrebbe usare sono offline",
+    "owner_paused": "il proprietario ha messo in pausa il computer che userebbe",
     "local_policy_denied": "le impostazioni del computer non lo consentono",
     "logical_tool_ungranted": "all’agente non è stato assegnato questo strumento",
     "operation_ungranted": "l’agente non è autorizzato a farlo su nessun computer",

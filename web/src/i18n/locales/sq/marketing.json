@@ -1,0 +1,73 @@
+{
+  "intro": "Marketingu në një kompani të vogël është një person dhe një listë që nuk shkurtohet kurrë: postimet e kësaj jave, buletini, komentet që askush nuk i ka përgjigjur, çmimet e reja të konkurrentit. Pjesa më e madhe e kësaj pune bëhet në faqe interneti me të cilat nuk lidhet asnjë mjet. Agjentët e Nessie kanë shfletues, prandaj e bëjnë punën aty ku ndodh, të futur në llogaritë tuaja, dhe ju miratoni çdo gjë që del.",
+  "socialDemo": {
+    "network": "Instagrami juaj · llogari biznesi",
+    "post": "E re në fuçi këtë javë: porteri i vjeshtës.",
+    "person": "Luca Bianchi",
+    "comment": "A dërgoni në Milano?",
+    "reply": "Po. Porositë e bëra para të enjtes mbërrijnë në fundjavë.",
+    "chip": "Postuar dhe përgjigjur · e miratuat postimin"
+  },
+  "browsers": {
+    "title": "Agjentët punojnë në llogaritë tuaja, përmes një shfletuesi",
+    "text": "Facebook, Instagram dhe TikTok nuk i ofrojnë një biznesi të vogël asnjë lidhje që mund ta përdorë një agjent. Një shfletues nuk ka nevojë për asnjë. Një person fut një herë llogarinë e kompanisë në shfletuesin e ekipit, dhe një agjent me qasje në shfletues punon aty si do të punonit ju: publikon postimin që miratuat, u përgjigjet komenteve në stilin tuaj dhe raporton çfarë ndodhi. Fjalëkalimi shkon drejtpërdrejt në faqe; agjenti nuk e sheh kurrë. Mund ta shikoni shfletuesin ndërsa agjenti punon dhe ta merrni kontrollin në çdo çast.",
+    "link": "Si funksionon dhe çfarë tjetër arrin: <browsers>agjentë me shfletues</browsers>."
+  },
+  "jobs": {
+    "title": "Çfarë bën një agjent marketingu gjatë një jave",
+    "items": [
+      "<strong>Postimet.</strong> Harton postimet e javës nga ajo që ka nxjerrë kompania juaj atë javë, jua tregon në kanal dhe publikon ato që miratoni.",
+      "<strong>Komentet.</strong> Lexon komentet në faqet tuaja dhe u përgjigjet atyre që mundet; pjesën tjetër ua sjell juve.",
+      "<strong>Kërkimet.</strong> Kërkon në internet, lexon faqet dhe listat e çmimeve të konkurrentëve në shfletuesin e tij dhe shkruan në një dokument çfarë ka ndryshuar.",
+      "<strong>Raporti i së hënës.</strong> Në kohën që caktoni, çdo të hënë, lexon llogarinë tuaj të lidhur në Google Analytics dhe i tregon kanalit cilat shifra kanë ndryshuar."
+    ],
+    "after": "Nessie nuk krijon figura për postimet. Agjenti përdor fotot dhe materialet grafike që mbani te Dokumentet."
+  },
+  "newsletters": {
+    "title": "Buletine nga kutia juaj postare",
+    "text": "Ndërtoni një buletin nga blloqe: një titull, tekst, një figurë, një buton. Dërgoni një provë te kutia juaj hyrëse, pastaj dërgojeni ose planifikojeni te një listë kontaktesh nga adresa e vetë ekipit tuaj. Raporti tregon kush e hapi, kush klikoi, kush hoqi abonimin dhe te kush nuk u dorëzua, krahasuar me mesataren tuaj. Një agjent mund t’i ndjekë ata që klikuan, dhe një person miraton çfarë dërgon. Abonentët e rinj bashkohen përmes një formulari regjistrimi që e konfirmojnë me email.",
+    "guide": "Çdo hap: <guide>Buletinet dhe formularët</guide>."
+  },
+  "outreach": {
+    "title": "Një mesazh i shkurtër për shumë njerëz",
+    "text": "Një mesazh i shkurtër që një biznes u dërgon klientëve të tij, si “Dyqani është i mbyllur të hënën” ose “Menuja e re fillon të premten”. Një grup përhapjeje dërgon një mesazh të shkurtër me tekst ose email te një listë, të përkthyer për secilin në gjuhën e shënuar në kartën e tij të kontaktit, dhe ju lexoni një shembull në çdo gjuhë përpara se të dalë. Mesazhin e marrin vetëm ata që kanë pranuar mesazhet e marketingut. Kur një agjent u shkruan njerëzve veç e veç, çdo mesazh pret te Kutia dalëse me arsyet e agjentit derisa ta dërgojë një person.",
+    "guide": "Çdo hap: <guide>Kontaktimi dhe kutia dalëse</guide>."
+  },
+  "lists": {
+    "title": "Një listë kontaktesh",
+    "text": "Sillni kontaktet tuaja nga një spreadsheet, tekst i ngjitur, një audiencë Mailchimp ose lidhjet tuaja në LinkedIn. Shtohet edhe kushdo që ju shkruan. Listat, pëlqimi dhe çdo bisedë qëndrojnë në një kartë të vetme në <crm>CRM</crm>, të ndarë me shitjet dhe mbështetjen."
+  },
+  "control": {
+    "title": "Asgjë nuk del pa u lexuar",
+    "items": [
+      "Një person miraton çdo postim, buletin dhe grup përhapjeje përpara se të dalë.",
+      "Përpara se shfletuesi i një agjenti të shkojë në një faqe që askush nuk ia ka kërkuar ta përdorë, ai pyet.",
+      "Çdo postim dhe mesazh është në kanal ose në kartën e kontaktit, që ta lexojë kushdo në ekip."
+    ]
+  },
+  "start": {
+    "title": "Filloni me një llogari",
+    "text": "Futni një llogari sociale në shfletuesin e ekipit, jepini një agjenti qasje në shfletues dhe kërkojini postimet e javës së ardhshme. Shihni si e përdor një <brewery>birrari</brewery>, një <restaurant>restorant</restaurant> ose një <shop>dyqan</shop>, ose si punojnë <sales>shitjet</sales> mbi të njëjtat kontakte.",
+    "cta": "Kërkoni ftesë"
+  },
+  "week": {
+    "title": "Një agjent marketingu, një javë shembull",
+    "posts": "Postimet",
+    "drafted": "Draftuar nga agjenti",
+    "approved": "Miratuar nga ju",
+    "published": "Publikuar",
+    "comments": "Komentet, ditë pas dite",
+    "answered": "Përgjigjur nga agjenti",
+    "brought": "Sjellë te ju",
+    "days": [
+      "Hën",
+      "Mar",
+      "Mër",
+      "Enj",
+      "Pre",
+      "Sht",
+      "Die"
+    ],
+    "note": "Një shembull, jo një matje."
+  }
+}

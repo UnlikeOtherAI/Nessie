@@ -20,6 +20,13 @@ test('the layer tokens in styles.css mirror OVERLAY_LAYER exactly', () => {
   }
 })
 
+test('native chrome menus clear the assistant drawer while yielding to blocking dialogs', () => {
+  assert.ok(OVERLAY_LAYER.nativePopover > OVERLAY_LAYER.modalPopover)
+  assert.ok(OVERLAY_LAYER.nativePopover < OVERLAY_LAYER.blocking)
+  assert.ok(OVERLAY_BACK_PRIORITY.nativePopover > OVERLAY_BACK_PRIORITY.modalPopover)
+  assert.ok(OVERLAY_BACK_PRIORITY.nativePopover < OVERLAY_BACK_PRIORITY.blocking)
+})
+
 test('an overlay outranks every nested stage and column for Back, and blocking outranks modal', () => {
   const stageMax = Math.max(...Object.values(LOCAL_BACK_PRIORITY))
   assert.ok(OVERLAY_BACK_PRIORITY.popover > stageMax + 20, 'above any column depth in reach')

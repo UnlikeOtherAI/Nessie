@@ -50,7 +50,7 @@ export const exerciseConversationStart = async ({
   plan,
   prisma,
   screenshots,
-  sendNamingMessage,
+  sendFirstMessage,
   sidebarNewConversation,
 }) => {
   const desktop = gallery.pages.desktop
@@ -61,15 +61,14 @@ export const exerciseConversationStart = async ({
   plan.conversationTitles = { ...(plan.conversationTitles ?? {}), [NAMING_QUESTION]: NAMING_TITLE }
 
   // ---- short title ------------------------------------------------------
+  // Said in the home's message box: the conversation it opens is named by it.
   await goto(desktop, home)
   await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
-  const beforeNaming = desktop.url()
-  await desktop.getByTestId('agent-session-home')
-    .getByRole('button', { exact: true, name: 'New conversation' }).click()
-  await desktop.waitForURL((url) => url.href !== beforeNaming && inDm.test(url.pathname))
+  const naming = await sendFirstMessage(desktop, NAMING_QUESTION)
+  assert.ok(inDm.test(new URL(desktop.url()).pathname), 'the home opens the conversation in the DM')
   const namingThreadId = threadIdOf(desktop)
-  const interim = await sendNamingMessage(desktop, namingThreadId, NAMING_QUESTION)
-  assert.equal(interim, NAMING_INTERIM, 'the first message names it at once, cut at eight words')
+  assert.equal(naming.threadId, namingThreadId)
+  assert.equal(naming.title, NAMING_INTERIM, 'the first message names it at once, cut at eight words')
   await expectTopHeading(desktop, NAMING_TITLE,
     'the model’s short name replaces the interim one on the open header, with no reload')
   await sidebarRows(desktop).filter({ hasText: NAMING_TITLE }).first().waitFor({ timeout: 30_000 })
@@ -99,7 +98,7 @@ export const exerciseConversationStart = async ({
   assert.equal(await sidebarRows(desktop).filter({ hasText: 'New conversation' }).count(), 0,
     'leaving it takes it off the list')
   const listed = await api(
-    `/api/agents/${fixture.agent.id}/conversations?channelId=${fixture.dmRoom.id}`, ownerToken,
+    `/api/v1/agents/${fixture.agent.id}/conversations?channelId=${fixture.dmRoom.id}`, ownerToken,
   )
   assert.equal(listed.status, 200)
   assert.ok(listed.payload.data.every((row) => row.id !== emptyThreadId),
@@ -128,7 +127,7 @@ export const exerciseConversationStart = async ({
     && toggleBox.y + toggleBox.height > panelBox.y + panelBox.height * 0.75,
   'the switch sits in the home’s bottom-right corner')
   const saved = desktop.waitForResponse((response) => response.request().method() === 'PATCH'
-    && response.url().endsWith(`/api/channels/${fixture.dmRoom.id}/conversation-start`))
+    && response.url().endsWith(`/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`))
   await toggle.click()
   assert.equal((await saved).status(), 200)
   assert.equal(await toggle.getAttribute('aria-checked'), 'true')
@@ -158,7 +157,7 @@ export const exerciseConversationStart = async ({
   // The phone's channel list is restored from its read cache from before the
   // switch was pressed and refreshed behind it; the choice is on the fresh one.
   const freshChannels = phone.waitForResponse((response) => response.request().method() === 'GET'
-    && new URL(response.url()).pathname === '/api/channels', { timeout: 60_000 })
+    && new URL(response.url()).pathname === '/api/v1/messaging/channels', { timeout: 60_000 })
   await goto(phone, '/channels')
   // No request at all means the restored list was still fresh, and so right.
   await freshChannels.catch(() => {})
@@ -170,6 +169,9 @@ export const exerciseConversationStart = async ({
   await phone.waitForFunction((needle) => document.body.innerText.includes(needle),
     NAMING_QUESTION, { timeout: 30_000 })
   await shot(phone, screenshots, 'conversation-start', 'phone-entry-latest')
+  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
+  await phone.waitForURL((url) => url.pathname === '/channels')
+  await shot(phone, screenshots, 'conversation-start', 'phone-latest-back-to-menu')
   // A phone's home opens on the DM's Conversations section; the home itself,
   // switch and all, is its Messages section.
   await goto(phone, home)
@@ -185,7 +187,7 @@ export const exerciseConversationStart = async ({
     .getByRole('switch', { name: START_WITH_LATEST })
   await off.waitFor({ timeout: 30_000 })
   const unsaved = desktop.waitForResponse((response) => response.request().method() === 'PATCH'
-    && response.url().endsWith(`/api/channels/${fixture.dmRoom.id}/conversation-start`))
+    && response.url().endsWith(`/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`))
   await off.click()
   assert.equal((await unsaved).status(), 200)
   await goto(desktop, elsewhere)

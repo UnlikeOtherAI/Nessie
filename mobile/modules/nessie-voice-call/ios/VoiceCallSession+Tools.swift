@@ -25,9 +25,7 @@ extension VoiceCallSession {
             return await dispatchHandoff(text, providerCallId: providerCallId)
         }
 
-        guard claimToolCall(limit: session.limits.maxToolCalls) else {
-            return ["ok": false, "error": "This call has used all of its tool calls."]
-        }
+        claimToolCall()
 
         do {
             let answer = try await api.runTool(
@@ -45,10 +43,7 @@ extension VoiceCallSession {
                 }
             }
             return answer.result.foundationValue
-        } catch let error as NessieVoiceApiError {
-            if case .http(let status, _, _) = error, status == 429 {
-                return ["ok": false, "error": "This call has used all of its tool calls."]
-            }
+        } catch is NessieVoiceApiError {
             VoiceLog.failure("tool \(name) failed")
             return ["ok": false, "error": "That did not work. Say so and carry on."]
         } catch {
@@ -69,13 +64,8 @@ extension VoiceCallSession {
                 Task { @MainActor [weak self] in self?.speak(reply) }
             }
             return ["ok": true, "status": "working"]
-        } catch let error as NessieVoiceApiError {
-            // A hand-off spends from the same per-call tool budget the relay
-            // enforces, so the model hears the same sentence it would for any
-            // other tool that ran out.
-            if case .http(let status, _, _) = error, status == 429 {
-                return ["ok": false, "error": "This call has used all of its tool calls."]
-            }
+        } catch is NessieVoiceApiError {
+            // Report the failed hand-off while retaining the active voice call.
             return ["ok": false, "error": "That could not be handed over. Say so and carry on."]
         } catch {
             return ["ok": false, "error": "That could not be handed over. Say so and carry on."]

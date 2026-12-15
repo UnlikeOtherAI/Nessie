@@ -189,6 +189,29 @@ export default [
     },
   },
   {
+    // The signup forms' embed script is plain browser JavaScript served as
+    // written (api/src/routes/newsletter-embed.ts), so the TypeScript block
+    // does not reach it; it is held to the same length and dead-code rules,
+    // may name no global but the page's own, and is ES5, so a browser too old
+    // for `fetch` still runs its checks before its own plain post. The build
+    // serves it minified (api/scripts/copy-static.mjs).
+    files: ['api/src/newsletter-embed/*.js'],
+    languageOptions: {
+      ecmaVersion: 5,
+      // The browser's own, which every browser with `fetch` has.
+      globals: {
+        DataView: 'readonly', Promise: 'readonly', Uint8Array: 'readonly', document: 'readonly', window: 'readonly',
+      },
+      sourceType: 'script',
+    },
+    rules: {
+      'max-len': ['error', { code: 120, ignoreStrings: true, ignoreTemplateLiterals: true }],
+      'no-undef': 'error',
+      // ES5 has no catch without a binding.
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
+  },
+  {
     // Public-origin admission rule (docs/plans/2026-08-13-security-boundary-hardening.md,
     // Workstream 5 / Phase 0 item 5): every server-minted absolute URL (OAuth
     // callback, dynamic client registration redirect) must derive its origin
@@ -230,15 +253,8 @@ export default [
       // The same drag geometry, lifted out of useReplyThread so the reply
       // panel and the agent-screen panel cannot disagree about clamping.
       'admin/src/hooks/useSidePanelGeometry.ts',
-      // Popover/overlay placement geometry (D11): they clamp coordinates to the
-      // window, they do not classify the device. The list shrinks as call sites
-      // adopt the one placePopover helper (docs/navigation/overview.md §7) — the account,
-      // team, create and reaction menus and the wikilink suggestion list
-      // came off it that way in step 8; the wikilink create confirm and the
-      // page-notes layer came off it with D11's clipping-ancestor placement
-      // (admin/src/lib/popover-placement.ts + popover-placement-hook.ts).
-      'admin/src/components/overlays/placePopover.ts',
-      'admin/src/lib/popover-placement-hook.ts',
+      // Placement uses viewport bounds for geometry, never for device classification.
+      'admin/src/lib/popover-placement.ts',
       'admin/src/layouts/admin-shell/GroupDmSidebarLabel.tsx',
     ],
     rules: {
@@ -341,30 +357,14 @@ export default [
     },
   },
   {
-    // navigate()/useNavigate() admission rule (docs/navigation/overview.md §11 "Gates",
-    // plan §4.18) — OFF. The controller API this rule will hold call sites to
-    // (PhoneNavigationProvider's `push`) does not exist yet; enabled in step
-    // 13 once controller.push exists. Left declared, not deleted, so the
-    // shape (files, ignores, the two selectors) is ready to flip to 'error'
-    // in that step rather than being reinvented then.
+    // Router dispatch belongs to navigation and the named shell controller adapter.
     files: ['admin/src/**/*.ts', 'admin/src/**/*.tsx'],
-    ignores: ['admin/src/navigation/**'],
+    ignores: ['admin/src/navigation/**', 'admin/src/layouts/admin-shell/PhoneNavigationProvider.tsx'],
     rules: {
-      'no-restricted-syntax': [
-        'off',
-        {
-          selector: "CallExpression[callee.name='navigate']",
-          message:
-            'navigate() belongs to admin/src/navigation/** — use the controller '
-            + '(push/back/redirect) once it exists. See docs/navigation/overview.md §4.2.',
-        },
-        {
-          selector: "ImportSpecifier[imported.name='useNavigate']",
-          message:
-            'useNavigate() belongs to admin/src/navigation/** — use the controller '
-            + '(push/back/redirect) once it exists. See docs/navigation/overview.md §4.2.',
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [{ name: 'react-router-dom',
+        importNames: ['useNavigate'],
+        message: 'Use navigation/useOpenRoute for person actions, useRedirect for redirects, or declarative Link.',
+      }] }],
     },
   },
   {
@@ -407,8 +407,8 @@ export default [
     //   - `typeof fetch` type queries (they make the ambient fetch part of a
     //     module's contract and invite the value to leak in through them).
     //   - `import ... from 'node:http' | 'node:https'` — the raw request
-    //     modules; hosting a server never belongs in these trees (api serves
-    //     via Fastify; only test fixtures do).
+    //     modules; production servers require a specific import admission
+    //     (the fixed loopback callback below), never a raw request exemption.
     // Test files are NOT allowlisted individually: they are excluded from the
     // rule entirely (test globs below — mocks and loopback fixtures there talk
     // to themselves, never to a caller-supplied address).
@@ -453,7 +453,7 @@ export default [
       'packages/comms-slack/src/types.ts', // (c) `FetchLike = typeof fetch` DI-seam type for the Slack client.
       'packages/team-admin/src/ledger-agent-model-catalog.ts', // (b)+(c) catalog fetch default targets the fixed Ledger endpoint.
       'api/src/services/github.ts', // (b) fixed api.github.com host, path built from a validated owner/repo.
-      'api/src/services/uoa-billing-client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
+      'packages/team-admin/src/uoa-billing/client.ts', // (c) `fetchImpl?: PinnedFetch` type position; values are already pinned.
       'api/src/services/uoa-avatar.ts', // (c) `fetchImpl?: PinnedFetch` type position; the dial itself goes through safeFetch.
       'api/src/realtime/hub.ts', // (c) `import type { ServerResponse } from 'node:http'` — Fastify reply internals, not a request client.
       'executor/src/api-client.ts', // (b) executor daemon → our own configured API base URL only.
@@ -468,10 +468,11 @@ export default [
       'packages/runtime/src/deepsignal-mcp-identity.ts', // (c) `fetchImpl?: typeof fetch` DI seam awaiting the W3 migration batch.
       'packages/runtime/src/inference/connectors/openai.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/runtime/src/inference/connectors/codex.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
-      'packages/runtime/src/inference/connectors/kimi.ts', // (b)+(c) vendor baseUrl; pinned-transport migration is W3's remaining batch.
       'packages/client-core/src/pkce.ts', // (b) desktop/mobile shell → our own API's authorize-url endpoint.
       'packages/client-core/src/auth-session-api.ts', // (b) desktop/mobile shell session calls → our own configured API base URL.
       'packages/client-core/src/api-client.ts', // (b) desktop/mobile shell → our own configured API base URL.
+      'packages/website-chat/src/transport/api.ts', // (b) the website chat widget, in a visitor's browser → only the API origin its own script was served from (`/api/widget/v1/:key`).
+      'packages/site-agent-browser/src/host.ts', // (b) browser SDK → exact script API origin, fixed public bootstrap route, no credentials or redirects.
       'packages/mcp-manage/src/mcp-security.ts', // (a) defines pinnedMcpFetch (`typeof fetch` shape wrapping safeFetch) — transport implementation.
       'packages/mcp-manage/src/mcp-oauth-secret-store.ts', // (c) `fetchImpl: typeof fetch` DI parameter types; callers pass the pinned fetch.
       'packages/mcp-manage/src/oauth-discovery.ts', // (c) `fetchImpl?: typeof fetch` DI seam; production passes pinnedMcpFetch.
@@ -482,6 +483,7 @@ export default [
       'worker/src/run/tool-dispatch.ts', // (c) `httpFetchImpl?: typeof fetch` type position; the dispatch path injects the pinned transport.
       'worker/src/run/tool-http.ts', // (c) `fetchImpl?: typeof fetch` DI seam; callers inject the pinned transport.
       'worker/src/run/builtin-handlers/http-fetch.ts', // (c) `fetchImpl?: typeof fetch` DI seam on the http_fetch handler; pinned at the seam.
+      'worker/src/run/clients-identity-transport.ts', // (b) worker → configured internal API origins only, with a fixed route, worker secret and redirects refused; safeFetch rejects in-network origins.
       'worker/src/run/browser-cloud/download.ts', // (b) fetch inside a Runtime.evaluate string runs in the REMOTE browser against its own origin, not in this process.
       'packages/mcp-client/src/types.ts', // (c) `fetchImpl?: typeof globalThis.fetch` SDK-transport DI seam; the default is safeMcpFetch.
       'packages/mcp-client/src/transport/safe-fetch.ts', // (a) defines safeMcpFetch (`typeof globalThis.fetch` shape wrapping safeFetch) — transport implementation.
@@ -519,6 +521,19 @@ export default [
           ],
         },
       ],
+    },
+  },
+  {
+    // A fixed IPv4 loopback OAuth callback is an incoming server, never an
+    // outbound HTTP client. Keep the ordinary pinned-egress rules and allow
+    // only the three server API imports this bounded one-shot listener needs.
+    files: ['executor/src/chatgpt-loopback-login.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [
+        { name: 'node:http', allowImportNames: ['createServer', 'IncomingMessage', 'ServerResponse'],
+          message: 'Only the bounded loopback callback server APIs are admitted; use pinned egress for requests.' },
+        { name: 'node:https', message: 'Use the IP-pinned transport for every outbound OAuth request.' },
+      ] }],
     },
   },
   {
@@ -655,7 +670,8 @@ export default [
     // (with this block's allowlist temporarily emptied, or the offenders are
     // invisible to the run). mobile/ lints against its own standalone
     // eslint.config.js and is outside this ratchet until that changes.
-    files: ['**/*.ts', '**/*.tsx'],
+    // The lint policy itself follows the same code-line boundary.
+    files: ['**/*.ts', '**/*.tsx', 'eslint.config.js'],
     ignores: [
       '**/*.test.ts',
       '**/*.test.tsx',
@@ -666,6 +682,11 @@ export default [
       '**/test-*.ts',
       '**/__fixtures__/**',
       '**/fixtures/**',
+      // Generated data, exempt by Ondrej's decision of 2026-11-17: the file is
+      // written by scripts/generate-platform-skills.mjs from the Markdown under
+      // docs/platform-skills, one readable block per document, and its length
+      // follows the number of platform skills, not a responsibility seam.
+      'api/src/services/platform-skill-seed-data.ts',
       // --- snapshot regenerated 2026-09-17; shrinking, no admissions ---
       // (count beside each entry is the code-line total that earned it)
       //
@@ -676,28 +697,31 @@ export default [
       // would have to be split instead of listed.
       'admin/src/components/features/knowledge/spreadsheet/SpreadsheetPane.tsx', // 514
       'admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx', // 541
-      'api/src/routes/agents.ts', // 878
-      'api/src/routes/dashboards.ts', // 592
       'api/src/routes/knowledge-base-files.ts', // 571
-      'api/src/routes/knowledge-base.ts', // 674
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
-      'executor/src/index.ts', // 515
       'executor/src/state-store.ts', // 588
-      'packages/schemas/src/executor.ts', // 939
+      'executor/packages/protocol/src/executor.ts', // 939
       'packages/schemas/src/realtime-ws.ts', // 648
       'packages/team-admin/src/agent-conversations.ts', // 627
-      'web/src/home/desktop3d.tsx', // 586
       'web/src/pages/api.tsx', // 503
       'web/src/pages/executors.tsx', // 852
       'worker/src/control/workflows.ts', // 1015
-      'worker/src/run/execute/run-job.ts', // 508
       'worker/src/run/pa-tools/agent-conversations.ts', // 564
       'worker/src/run/workflows.ts', // 580
       'worker/src/worker-subscriptions-core.ts', // 600
     ],
     rules: {
       'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // UOA's conformance tests are vendored byte-for-byte; their regex fixtures
+    // and intentional rest omissions follow the upstream test style.
+    files: ['packages/billing-statement-protocol/tests/**/*.ts'],
+    rules: {
+      'max-len': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
     },
   },
 ]

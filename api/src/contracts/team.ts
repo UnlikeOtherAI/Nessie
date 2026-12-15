@@ -1,13 +1,12 @@
 import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
-  ChannelIdSchema,
   TeamIdSchema,
   UserIdSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
+import { NonEmptyStringSchema } from './shared.js'
 
 // The channel, project and team records are produced by
 // `@nessie/team-admin`, which the worker also uses, so their schemas live
@@ -36,7 +35,7 @@ export {
 export const SelectableVisibilitySchema = z.enum(['public', 'protected'])
 export type SelectableVisibility = z.infer<typeof SelectableVisibilitySchema>
 
-// sp-channels: body for PATCH /api/channels/:channelId
+// sp-channels: body for PATCH /api/v1/messaging/channels/:channelId
 export const UpdateChannelBodySchema = z
   .object({
     label: NonEmptyStringSchema.optional(),
@@ -65,44 +64,14 @@ export type UpdateChannelBody = z.infer<typeof UpdateChannelBodySchema>
 
 export const ProjectMemberRecordSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
-  email: z.string(),
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
   role: z.string(),
 })
 export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
 
-export const CallParticipantRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string(),
-  joinedAt: TimestampSchema,
-  leftAt: TimestampSchema.nullable(),
-})
-
-export const CallInviteRecordSchema = z.object({
-  userId: UserIdSchema,
-  displayName: z.string(),
-  state: z.enum(['ringing', 'accepted', 'declined', 'missed', 'cancelled']),
-  respondedAt: TimestampSchema.nullable(),
-})
-
-export const CallRecordSchema = z.object({
-  id: z.string().uuid(),
-  channelId: ChannelIdSchema,
-  channelName: z.string(),
-  roomId: z.string().nullable(),
-  provider: z.enum(['google_meet', 'jitsi', 'microsoft_teams', 'jitsi_embedded']),
-  meetingUri: z.string().url().nullable(),
-  status: z.enum(['ringing', 'active', 'ended', 'missed', 'declined', 'cancelled']),
-  startedById: UserIdSchema,
-  startedByDisplayName: z.string(),
-  startedAt: TimestampSchema,
-  ringExpiresAt: TimestampSchema.nullable(),
-  endedAt: TimestampSchema.nullable(),
-  revision: z.number().int().nonnegative(),
-  participants: z.array(CallParticipantRecordSchema),
-  invites: z.array(CallInviteRecordSchema),
-})
-export type CallRecord = z.infer<typeof CallRecordSchema>
+export { CallParticipantRecordSchema, CallInviteRecordSchema, CallRecordSchema } from '@nessie/schemas'
+export type { CallRecord } from '@nessie/schemas'
 
 export const EmptyBodySchema = z.object({})
 
@@ -120,7 +89,7 @@ export const CreateChannelBodySchema = z.object({
 })
 
 /**
- * `POST /api/projects`. Named rather than inline so the route, the tests and
+ * `POST /api/v1/tasks/projects`. Named rather than inline so the route, the tests and
  * the admin agree on one shape — the inline `z.object({ name, teamId })` it
  * replaces could not carry `visibility` without being re-spelled per caller.
  */
@@ -152,7 +121,7 @@ export const AddChannelMemberBodySchema = z.object({
   userId: UserIdSchema,
 })
 
-// `GET /api/channels/:channelId/mention-audience?userIds=a,b` — which of the
+// `GET /api/v1/messaging/channels/:channelId/mention-audience?userIds=a,b` — which of the
 // people a draft @mentions cannot read the channel, asked before sending.
 export const MAX_MENTION_AUDIENCE_USER_IDS = 50
 
@@ -162,6 +131,7 @@ export const ChannelMentionAudienceUserIdsSchema = z
   .max(MAX_MENTION_AUDIENCE_USER_IDS)
 
 export const ChannelMentionAudienceRecordSchema = z.object({
+  unavailable: z.literal(true).optional(),
   outsiderUserIds: z.array(UserIdSchema),
   viewerCanAddMembers: z.boolean(),
 })
@@ -184,3 +154,14 @@ export const StartChannelConversationBodySchema = z
 export type StartChannelConversationBody = z.infer<
   typeof StartChannelConversationBodySchema
 >
+
+export const MembershipInputSchema = z.object({
+  userId: z.string().optional(),
+  role: z.string().optional(),
+}).nullish()
+
+export const CreateTeamInputSchema = z.object({
+  name: z.string().optional(),
+  projectId: z.string().optional(),
+  organizationWide: z.unknown(),
+}).nullish()

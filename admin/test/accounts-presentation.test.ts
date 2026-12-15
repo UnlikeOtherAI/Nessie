@@ -15,7 +15,7 @@ import { INTEGRATIONS, integrationFor, integrationPath } from '../src/pages/admi
 
 // How an account is said on screen, and the Integrations shelf's registry:
 // the five status words, who may use an account in words, where its page is,
-// the finishing sentence after connecting, and every way each of the ten
+// the finishing sentence after connecting, and every way each of the
 // integrations can be connected.
 
 const PROTOCOL = /\b(?:IMAP|SMTP|OAuth|MCP|Browserbase|Ledger|UOA|Infisical|cron|JSONL)\b/
@@ -57,12 +57,14 @@ test('the five status words follow the viewer language', async () => {
 })
 
 test('who may use an account is said by its own rule, never as a raw count alone', () => {
-  assert.equal(agentsSummary({ canManage: true, count: 0, rule: 'listed' }), 'No agent may use this yet')
-  assert.equal(agentsSummary({ canManage: true, count: 1, rule: 'listed' }), '1 agent may use this')
-  assert.equal(agentsSummary({ canManage: true, count: 3, rule: 'listed' }), '3 agents may use this')
-  assert.equal(agentsSummary({ canManage: false, count: null, rule: 'requester' }), 'Any agent you talk to')
-  assert.equal(agentsSummary({ canManage: false, count: 2, rule: 'owned_agents' }), '2 agents run on this')
-  assert.equal(agentsSummary({ canManage: false, count: null, rule: 'not_used' }), 'Not used by agents')
+  assert.equal(agentsSummary(account()), 'No agent may use this yet')
+  assert.equal(agentsSummary(account({ owner: { kind: 'team', name: 'Support', teamId: 't' }, scope: 'team' })),
+    'Set up agent access and choose incoming mail actions')
+  assert.equal(agentsSummary(account({ agents: { canManage: true, count: 1, rule: 'listed' } })), '1 agent may use this')
+  assert.equal(agentsSummary(account({ agents: { canManage: true, count: 3, rule: 'listed' } })), '3 agents may use this')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: null, rule: 'requester' } })), 'Any agent you talk to')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: 2, rule: 'assigned_agents' } })), '2 agents run on this')
+  assert.equal(agentsSummary(account({ agents: { canManage: false, count: null, rule: 'not_used' } })), 'Not used by agents')
 })
 
 test('a person’s own account opens under Your settings, a team’s or the company’s under Company connections', () => {
@@ -89,10 +91,22 @@ test('finishing a connection says what is still missing, never a bare tick', () 
   assert.match(nextStepSentence(account({ agents: { canManage: false, count: null, rule: 'not_used' }, kind: 'comms' })), /automation/)
 })
 
-test('the Integrations shelf is exactly the ten agreed slugs, each saying every way it connects', () => {
-  assert.deepEqual(Object.keys(INTEGRATIONS).sort(), [...INTEGRATION_SLUGS].sort())
-  for (const slug of INTEGRATION_SLUGS) {
-    const integration = INTEGRATIONS[slug]
+test('the Integrations shelf keeps each service at its owning page with every supported way to connect', () => {
+  assert.deepEqual([...INTEGRATION_SLUGS].sort(), [
+    'cloud-browser', 'deep-water', 'github', 'google-analytics', 'google-workspace',
+    'jira', 'linear', 'local-ai', 'memory', 'microsoft-365', 'odoo', 'slack', 'trello',
+  ])
+  assert.deepEqual(Object.keys(INTEGRATIONS).sort(), [
+    'cloud-browser', 'deep-water', 'github', 'google-workspace', 'jira', 'linear',
+    'local-ai', 'memory', 'microsoft-365', 'slack', 'trello',
+  ])
+  // Catalog-backed connectors reuse the shared app page instead of a second integration view.
+  for (const slug of ['odoo', 'google-analytics'] as const) {
+    assert.equal(integrationPath(slug), `/admin/apps/${slug}`)
+    assert.equal(integrationFor(slug), null)
+  }
+  for (const integration of Object.values(INTEGRATIONS)) {
+    const slug = integration.slug
     assert.equal(integration.slug, slug)
     assert.equal(integrationPath(slug), `/admin/apps/integrations/${slug}`)
     for (const [scope, way] of Object.entries(integration.ways)) {

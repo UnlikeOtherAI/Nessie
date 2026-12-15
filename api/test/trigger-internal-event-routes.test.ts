@@ -14,6 +14,7 @@ import {
 import type { InternalEventInstallHooks } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
@@ -70,6 +71,8 @@ const seed = async (prisma: PrismaClient) => {
   })
   const project = await prisma.project.create({ data: { name: 'Finance', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [owner!, otherOwner!, installer!, stranger!].map(user =>
+    ({ teamId: team.id, userId: user.id })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'research', organizationId: organization.id, projectId: project.id, slug: `research-${suffix}`,
@@ -88,8 +91,10 @@ const seed = async (prisma: PrismaClient) => {
     },
   })
   return {
-    organizationId: organization.id, ownerId: owner!.id, otherOwnerId: otherOwner!.id, installerId: installer!.id,
-    strangerId: stranger!.id, agentId: agent!.id, reviewerId: reviewer!.id, channelId: channel.id, endpointId: endpoint.id,
+    teamId: team.id, organizationId: organization.id, ownerId: owner!.id,
+    otherOwnerId: otherOwner!.id, installerId: installer!.id,
+    strangerId: stranger!.id, agentId: agent!.id, reviewerId: reviewer!.id,
+    channelId: channel.id, endpointId: endpoint.id,
     cleanup: async () => {
       await prisma.$executeRawUnsafe(
         'DELETE FROM queue_jobs WHERE payload->\'actorContext\'->\'tenant\'->>\'organizationId\' = $1',
@@ -107,18 +112,22 @@ const buildApp = (prisma: PrismaClient, s: Seed) => {
   const context = (): AuthorizedActionContext => ({
     actor: { actorId: as.userId, actorType: 'user', roles: [as.owner ? 'owner' : 'member'] },
     actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: parseOrganizationId(s.organizationId) },
+    tenant: { organizationId: parseOrganizationId(s.organizationId), teamId: s.teamId },
   })
   const app = Fastify({ logger: false })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, context)
   registerTriggerRoutes(app, {
+    ...authority,
     isTriggerAccessibleToActor: async () => true,
     isTriggerTargetWritableByActor: async () => true,
     parseHeaderValue: (value: unknown) => (typeof value === 'string' ? value : undefined),
     prisma,
-    requireActorContext: () => context(),
-    requireOwner: (actor: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
-      if (actor.actor.roles?.includes('owner')) return true
-      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner access required' } })
+    requireActorContext,
+    requireOrgAdmin: (actor: AuthorizedActionContext,
+      reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+      if ((actor.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
+      reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false
     },
     requireUserActor: () => true,
@@ -130,7 +139,7 @@ const buildApp = (prisma: PrismaClient, s: Seed) => {
 const createPing = async (app: ReturnType<typeof buildApp>['app'], s: Seed, agentId: string) =>
   app.inject({
     method: 'POST',
-    url: `/api/agents/${agentId}/triggers`,
+    url: `/api/v1/workflows/agents/${agentId}/triggers`,
     payload: {
       type: 'event', name: 'Answer support', targetChannelId: s.channelId,
       config: { event: PING.name, endpointId: s.endpointId, instructions: INSTRUCTIONS },
@@ -145,7 +154,7 @@ runDatabaseTest('a create is refused field by field, a hand fire and a catalogue
 
   const refused = await app.inject({
     method: 'POST',
-    url: `/api/agents/${s.agentId}/triggers`,
+    url: `/api/v1/workflows/agents/${s.agentId}/triggers`,
     payload: {
       type: 'event', name: 'Research', targetChannelId: s.channelId, targetThreadId: randomUUID(),
       nextRunAt: new Date(Date.now() + 60_000).toISOString(),
@@ -161,7 +170,7 @@ runDatabaseTest('a create is refused field by field, a hand fire and a catalogue
 
   const created = await app.inject({
     method: 'POST',
-    url: `/api/agents/${s.agentId}/triggers`,
+    url: `/api/v1/workflows/agents/${s.agentId}/triggers`,
     payload: { type: 'event', name: 'Research', targetChannelId: s.channelId, config: { event: FINANCE.name, instructions: INSTRUCTIONS } },
   })
   assert.equal(created.statusCode, 201, created.body)
@@ -172,7 +181,7 @@ runDatabaseTest('a create is refused field by field, a hand fire and a catalogue
   // check and is refused for what the trigger is, not for who asks.
   await seedDefaultPolicies(prisma, s.organizationId, s.ownerId)
   const fired = await app.inject({
-    method: 'POST', url: `/api/triggers/${trigger.id}/fire`, payload: { dedupeKey: 'by-hand' },
+    method: 'POST', url: `/api/v1/workflows/triggers/${trigger.id}/fire`, payload: { dedupeKey: 'by-hand' },
   })
   assert.equal(fired.statusCode, 409)
   assert.deepEqual((fired.json() as { error: { code: string; message: string } }).error, {
@@ -182,14 +191,14 @@ runDatabaseTest('a create is refused field by field, a hand fire and a catalogue
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 0)
 
   const reserved = await app.inject({
-    method: 'POST', url: '/api/events', payload: { eventType: FINANCE.name, payload: { requestId: randomUUID() } },
+    method: 'POST', url: '/api/v1/workflows/events', payload: { eventType: FINANCE.name, payload: { requestId: randomUUID() } },
   })
   assert.equal(reserved.statusCode, 400)
   assert.deepEqual((reserved.json() as { error: { code: string; field: string; message: string } }).error, {
     code: 'EVENT_NAME_RESERVED', field: 'eventType',
     message: 'finance.research_requested is an internal event that only its source fires.',
   })
-  const open = await app.inject({ method: 'POST', url: '/api/events', payload: { eventType: 'task.state_changed' } })
+  const open = await app.inject({ method: 'POST', url: '/api/v1/workflows/events', payload: { eventType: 'task.state_changed' } })
   assert.equal(open.statusCode, 202, 'an open event is published as before')
 })
 
@@ -205,8 +214,8 @@ runDatabaseTest('the trigger\'s page is read by an owner and by whoever the even
 
   const read = async (userId: string, owner: boolean) => {
     Object.assign(as, { userId, owner })
-    const page = await app.inject({ method: 'GET', url: `/api/triggers/${triggerId}` })
-    const history = await app.inject({ method: 'GET', url: `/api/triggers/${triggerId}/history` })
+    const page = await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${triggerId}` })
+    const history = await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${triggerId}/history` })
     return [page.statusCode, history.statusCode]
   }
   assert.deepEqual(await read(s.ownerId, true), [200, 200])
@@ -214,7 +223,7 @@ runDatabaseTest('the trigger\'s page is read by an owner and by whoever the even
   assert.deepEqual(await read(s.strangerId, false), [404, 404])
   // Admitted to read, not to change: the owner-only routes stay the owner's.
   Object.assign(as, { userId: s.installerId, owner: false })
-  assert.equal((await app.inject({ method: 'PUT', url: `/api/triggers/${triggerId}`, payload: { name: 'x' } })).statusCode, 403)
+  assert.equal((await app.inject({ method: 'PUT', url: `/api/v1/workflows/triggers/${triggerId}`, payload: { name: 'x' } })).statusCode, 403)
 })
 
 runDatabaseTest('a resume re-resolves the trigger, is blocked while another holds its scope, and re-stamps the resumer', async (t) => {
@@ -223,20 +232,20 @@ runDatabaseTest('a resume re-resolves the trigger, is blocked while another hold
   const { app, as } = buildApp(prisma, s)
   t.after(async () => { await app.close(); await s.cleanup(); await prisma.$disconnect() })
   const first = (await createPing(app, s, s.agentId).then((r) => r.json())) as { data: { id: string } }
-  await app.inject({ method: 'POST', url: `/api/triggers/${first.data.id}/pause` })
+  await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${first.data.id}/pause` })
   const replacement = await createPing(app, s, s.reviewerId)
   assert.equal(replacement.statusCode, 201, replacement.body)
   const replacementId = (replacement.json() as { data: { id: string } }).data.id
 
-  const blocked = await app.inject({ method: 'POST', url: `/api/triggers/${first.data.id}/resume` })
+  const blocked = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${first.data.id}/resume` })
   assert.equal(blocked.statusCode, 409)
   const error = (blocked.json() as { error: { code: string; message: string } }).error
   assert.equal(error.code, 'TRIGGER_RESUME_BLOCKED')
   assert.match(error.message, new RegExp(`endpointId: already answered by Reviewer \\(triggerId=${replacementId}\\)`))
 
-  await app.inject({ method: 'POST', url: `/api/triggers/${replacementId}/pause` })
+  await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${replacementId}/pause` })
   Object.assign(as, { userId: s.otherOwnerId, owner: true })
-  const resumed = await app.inject({ method: 'POST', url: `/api/triggers/${first.data.id}/resume` })
+  const resumed = await app.inject({ method: 'POST', url: `/api/v1/workflows/triggers/${first.data.id}/resume` })
   assert.equal(resumed.statusCode, 200, resumed.body)
   assert.equal((resumed.json() as { data: { status: string } }).data.status, 'active')
   const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: first.data.id } })

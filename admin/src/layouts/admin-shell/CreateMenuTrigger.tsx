@@ -1,13 +1,6 @@
+import { useAuthSession } from '../../providers/auth-session-context'
 import { useRef, useState, type RefObject } from 'react'
-import {
-  faFolderPlus,
-  faHashtag,
-  faPenToSquare,
-  faPlus,
-  faRobot,
-  faTicket,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../components/primitives/icons'
 import { Popover } from '../../components/overlays/Popover'
 import { RailTooltip } from './RailTooltip'
 import { useTransientMenu } from './TransientMenuContext'
@@ -48,6 +41,7 @@ const CreateMenuPopover = ({
   open,
 }: CreateMenuPopoverProps) => {
   const { t } = useTranslation('shell')
+  const allowed = useAuthSession().me?.context.allowedSections
   const select = (action: () => void) => {
     onClose()
     action()
@@ -67,17 +61,17 @@ const CreateMenuPopover = ({
       <h2 className="px-1.5 pb-2 pt-1 text-sm font-semibold text-[color:var(--tx)]">{t('create.title')}</h2>
       <button className={actionRowClassName} onClick={() => select(onCreateMessage)} type="button">
         <span className="create-menu-icon create-menu-icon-message" aria-hidden="true">
-          <FontAwesomeIcon icon={faPenToSquare} />
+          <Icon name="squarePen" size="md" />
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.message')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.messageDescription')}</span>
         </span>
       </button>
-      {onCreateTicket ? (
+      {allowed?.includes('projects') !== false && onCreateTicket ? (
         <button className={actionRowClassName} onClick={() => select(onCreateTicket)} type="button">
           <span className="create-menu-icon create-menu-icon-ticket" aria-hidden="true">
-            <FontAwesomeIcon icon={faTicket} />
+            <Icon name="ticket" size="md" />
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.ticket')}</span>
@@ -87,31 +81,31 @@ const CreateMenuPopover = ({
       ) : null}
       <button className={actionRowClassName} onClick={() => select(onCreateChannel)} type="button">
         <span className="create-menu-icon create-menu-icon-channel" aria-hidden="true">
-          <FontAwesomeIcon icon={faHashtag} />
+          <Icon name="hash" size="md" />
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.channel')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.channelDescription')}</span>
         </span>
       </button>
-      <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
+      {allowed?.includes('projects') !== false && <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
         <span className="create-menu-icon create-menu-icon-project" aria-hidden="true">
-          <FontAwesomeIcon icon={faFolderPlus} />
+          <Icon name="folderPlus" size="md" />
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.project')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.projectDescription')}</span>
         </span>
-      </button>
-      <button className={actionRowClassName} onClick={() => select(onCreateAgent)} type="button">
+      </button>}
+      {allowed?.includes('admin') !== false && <button className={actionRowClassName} onClick={() => select(onCreateAgent)} type="button">
         <span className="create-menu-icon create-menu-icon-agent" aria-hidden="true">
-          <FontAwesomeIcon icon={faRobot} />
+          <Icon name="bot" size="md" />
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.agent')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.agentDescription')}</span>
         </span>
-      </button>
+      </button>}
     </Popover>
   )
 }
@@ -159,7 +153,7 @@ export const CreateMenuTrigger = ({
         ref={buttonRef}
         type="button"
       >
-        <FontAwesomeIcon aria-hidden="true" icon={faPlus} />
+        <Icon name="plus" size="md" />
       </button>
       <CreateMenuPopover
         anchorRef={buttonRef}

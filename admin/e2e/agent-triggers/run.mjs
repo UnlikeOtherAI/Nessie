@@ -4,10 +4,15 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { emailDestinationMembershipJourneys, emailReceivedJourneys } from './email-received-run.mjs'
+import { emailReplyConsentFlow } from './email-reply-consent-run.mjs'
+import { emailEditDraftJourneys } from './email-edit-draft-run.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
+import { issueTriageForm } from './issue-triage-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
-import { machineAccess } from './machine-access-run.mjs'
+import { personalAssistantPanel, savedScheduleEdit } from './personal-assistant-run.mjs'
+import { manualReceiptJourneys } from './manual-receipts-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
   SHOTS,
@@ -36,29 +41,14 @@ import {
  * - the Personal Assistant's panel says its triggers are the reader's own,
  *   and its editor offers the five released types only and the reader's own
  *   PA conversation as the one channel (docs/standards/personal-assistant-tools.md);
- * - a ticket trigger's editor: public project channels only, and why; the
- *   board and its columns picked, not typed; a server refusal on the field it
- *   names (a second trigger on a column that already starts work); and the
- *   typed config a corrected create posts, with the quiet wake's minutes (T3);
- * - the board: each ticket's type mark on its card and its line,
- *   "Moving here starts work: <agent>" on the start-work column,
- *   the agent's avatar and state dot on the cards it works, and the column
- *   menu's "Start work with an agent…", which opens the editor prefilled;
- * - a ticket trigger's page: its board and columns by name, and each delivery
- *   saying what was decided and why — a reminder and a quiet wake included —
- *   and its quiet wake;
- * - the document half (`documents-run.mjs`): a document trigger's form, a
- *   refusal on the space field, the typed create payload, its page, and the
- *   project's Documents — review badges from one read per folder, and the row
- *   menu's "Tell an agent when this changes…", which opens the editor
- *   prefilled with its type fixed;
- * - the Machine access section (`machine-access-run.mjs`): every state, where
- *   a card still out is after a reload, the author's setup form and its
- *   refusals, the one card and its review, and End; and a run the binder bound
- *   no machine to, in words;
- * - the ticket trigger's real page (`trigger-page-run.mjs`): an owner's edit
- *   that would pause live machine access says so above Save and after it, and
- *   the trigger's author, not an owner, reads the page with no controls;
+ * - ticket workflow setup: board columns and types, assignment starts, one
+ *   written process, field refusals and the saved typed configuration;
+ * - board cards show their ticket type and working agent; column headers have
+ *   read-only workflow badges and no setup menu;
+ * - Board Settings opens Project Manager with the selected board context;
+ * - trigger details describe configured starts and historical deliveries;
+ * - document forms, Finder entry points and review badges reuse their surfaces;
+ * - the real trigger page edits the workflow without a machine-access form.
  * - an internal event (`internal-events-run.mjs`): "What happens" offering
  *   the finance example by label and "Another event (advanced)", its form, a
  *   refusal on its field, the arm it posts, and its trigger's page.
@@ -70,13 +60,10 @@ const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
 const LEADS_ID = '60000000-0000-4000-8000-000000000005'
 const INSTALLATION = '60000000-0000-4000-8000-000000000040'
-const PA_ID = '60000000-0000-4000-8000-000000000050'
-const PA_DM = '60000000-0000-4000-8000-000000000051'
+const BOARD_PROJECT = '60000000-0000-4000-8000-000000000011'
 const BOARD = '60000000-0000-4000-8000-000000000012'
-const BACKLOG = '60000000-0000-4000-8000-000000000013'
 const DOING = '60000000-0000-4000-8000-000000000014'
 const REVIEW = '60000000-0000-4000-8000-000000000015'
-const DONE = '60000000-0000-4000-8000-000000000016'
 const WORKFLOW_TYPES = ['manual', 'scheduled', 'interval', 'webhook', 'event']
 const AGENT_TYPES = [...WORKFLOW_TYPES, 'ticket_changed', 'document_changed']
 const AGENT_LABELS = ['Manual', 'Schedule', 'Interval', 'Webhook', 'Event', 'Ticket change', 'Document change']
@@ -130,7 +117,7 @@ const openTicketForm = async (dialog, label) => {
   const channel = dialog.locator('#trigger-channel')
   assert.deepEqual(
     await channel.locator('option').evaluateAll((nodes) => nodes.map((node) => node.textContent)),
-    ['engineering'],
+    ['Nessie / #engineering'],
     `${label}: only the public project channel is offered`,
   )
   await dialog.getByText(/Only public project channels are listed/).waitFor()
@@ -152,6 +139,37 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--issue-triage-only')) {
+      await issueTriageForm(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-cancel-only')) {
+      await emailEditDraftJourneys(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-membership-only')) {
+      await emailDestinationMembershipJourneys(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-consent-only')) {
+      await emailReplyConsentFlow(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-only')) {
+      await emailReceivedJourneys(browser, { name, options })
+      await emailReplyConsentFlow(browser, { name, options })
+      await socialCommentForm(browser, { name, options })
+      await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+      continue
+    }
+    if (process.argv.includes('--timing-only')) {
+      await savedScheduleEdit(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--personal-assistant-only')) {
+      await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+      continue
+    }
 
     // 1. The picker, as every create opens.
     {
@@ -167,7 +185,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [webhook] = await posted(page)
-        assert.equal(webhook.path, `/api/agents/${AGENT_ID}/triggers`)
+        assert.equal(webhook.path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
         assert.equal(webhook.body.type, 'webhook')
         assert.equal(webhook.body.name, 'Check the board')
         // A webhook may target the protected room; only ticket work is narrowed.
@@ -186,7 +204,7 @@ try {
       await context.close()
     }
 
-    // 1c. From the agent's own Triggers panel (its page's Schedule tab, a
+    // 1c. From the agent's own Triggers panel (its page's Triggers tab, a
     // conversation's Triggers tab): the editor is the CTO's and nobody else's.
     {
       const { context, errors, page } = await openPage(browser, options, `agent&channel=${CHANNEL_ID}`)
@@ -207,7 +225,7 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
-        assert.equal(created.path, `/api/agents/${AGENT_ID}/triggers`)
+        assert.equal(created.path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
         assert.equal(created.body.type, 'manual')
         assert.equal(created.body.targetChannelId, CHANNEL_ID)
       }
@@ -233,46 +251,15 @@ try {
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
-        assert.equal(created.path, `/api/workflow-installations/${INSTALLATION}/triggers`)
+        assert.equal(created.path, `/api/v1/workflows/workflow-installations/${INSTALLATION}/triggers`)
         assert.equal(created.body.type, 'manual')
       }
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()
     }
 
-    // 1e. The Personal Assistant's own Triggers tab: each trigger its reader's
-    // own, in their own PA conversation, and never a ticket or document one.
-    {
-      const { context, errors, page } = await openPage(browser, options, 'pa')
-      const panel = page.getByTestId('agent-trigger-panel')
-      await panel.getByText('Only you see these: each one runs as you and answers in this conversation.', { exact: false }).waitFor()
-      await page.screenshot({ path: resolve(SHOTS, `pa-panel-${width}.png`) })
-      await page.getByTestId('agent-trigger-create').click()
-      const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
-      await dialog.waitFor()
-      await settled(page)
-      await dialog.getByText('Choose what wakes up Personal Assistant and how it should run.').waitFor()
-      await assertTargetLocked(dialog, `${name} PA panel`)
-      assert.deepEqual(await radioValues(dialog), WORKFLOW_TYPES, `${name}: the PA holds no ticket or document trigger`)
-      assert.doesNotMatch(await dialog.evaluate((node) => node.outerHTML), AGENT_ONLY, `${name}: neither is named`)
-      const channel = dialog.locator('#trigger-channel')
-      assert.deepEqual(await optionValues(channel), [PA_DM], `${name}: only the reader's own PA conversation`)
-      assert.equal(await channel.inputValue(), PA_DM)
-      await assertNoSidewaysScroll(page, `${name} PA panel`)
-      await page.screenshot({ path: resolve(SHOTS, `pa-panel-create-${width}.png`) })
-      if (name === 'desktop') {
-        await dialog.getByText('Webhook', { exact: true }).click()
-        await dialog.getByLabel('Trigger name').fill('Inbound mail')
-        await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
-        await dialog.waitFor({ state: 'detached' })
-        const [created] = await posted(page)
-        assert.equal(created.path, `/api/agents/${PA_ID}/triggers`)
-        assert.equal(created.body.type, 'webhook')
-        assert.equal(created.body.targetChannelId, PA_DM)
-      }
-      assert.deepEqual(errors, [], `${name}: no page errors`)
-      await context.close()
-    }
+    await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+    await savedScheduleEdit(browser, { name, options })
 
     // 2. A ticket trigger: its form, a refusal on the field it names, then the create.
     {
@@ -283,45 +270,24 @@ try {
       await dialog.locator('#trigger-channel').scrollIntoViewIfNeeded()
       await settled(page)
       await page.screenshot({ path: resolve(SHOTS, `ticket-type-${width}.png`) })
+      await dialog.getByRole('checkbox', { name: 'Bug', exact: true }).check()
       await dialog.getByLabel('Trigger name').fill('Start work from In progress')
       await dialog.getByRole('checkbox', { name: 'Review' }).first().check()
       await dialog.locator('#ticket-instructions-general').fill('Read the ticket and comment a plan on it.')
       await settled(page)
       await page.screenshot({ path: resolve(SHOTS, `ticket-form-${width}.png`) })
 
-      // The quiet wake (T3): on at 30 minutes, off says what that costs, and
-      // the minutes a person sets are what the create posts.
-      const quiet = dialog.locator('fieldset', { has: page.locator('legend', { hasText: /^Quiet wake$/ }) })
-      const minutes = quiet.locator('#ticket-trigger-quiet')
-      assert.equal(await minutes.inputValue(), '30', `${name}: the quiet wake starts at its default`)
-      await quiet.scrollIntoViewIfNeeded()
-      await settled(page)
-      await assertNoSidewaysScroll(page, `${name} quiet wake`)
-      await quiet.screenshot({ path: resolve(SHOTS, `ticket-quiet-${width}.png`) })
-      const toggle = quiet.getByRole('switch', { name: 'Wake the agent when its work has gone quiet' })
-      await toggle.click()
-      assert.equal(await minutes.count(), 0, `${name}: off hides the minutes`)
-      await quiet.getByText('Off: work the agent forgets to check on waits until a person changes the ticket.').waitFor()
-      await settled(page)
-      await quiet.screenshot({ path: resolve(SHOTS, `ticket-quiet-off-${width}.png`) })
-      await toggle.click()
-      await minutes.fill('45')
-
-      // Waiting for an offline machine (T5): beside the limits, 24 hours by
-      // default, and the hours a person sets are what the create posts.
-      const limits = dialog.locator('fieldset', { has: page.locator('legend', { hasText: /^Limits$/ }) })
-      const waiting = limits.getByLabel('Hours to wait for an offline machine')
-      assert.equal(await waiting.inputValue(), '24', `${name}: waiting starts at its default`)
-      await limits.scrollIntoViewIfNeeded()
-      await limits.getByText('Work whose machine goes offline pauses until it reconnects.', { exact: false }).waitFor()
-      await settled(page)
-      await assertNoSidewaysScroll(page, `${name} waiting hours`)
-      await limits.screenshot({ path: resolve(SHOTS, `ticket-waiting-hours-${width}.png`) })
-      await waiting.fill('12')
+      assert.equal(await dialog.getByLabel('Wakes per ticket').count(), 0)
+      assert.equal(await dialog.getByLabel('Hours to wait for an offline machine').count(), 0)
+      assert.equal(await dialog.getByRole('switch', { name: 'Start when a ticket is assigned to this agent' }).isChecked(), true)
 
       await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
       const refusal = dialog.locator('[data-field-error="pickup"]')
       await refusal.waitFor()
+      const pickupGroup = dialog.locator('fieldset[aria-describedby="pickup-error"]')
+      assert.equal(await pickupGroup.getAttribute('aria-invalid'), 'true',
+        'the invalid start-work group points to its inline refusal')
+      assert.equal(await pickupGroup.getByRole('alert').count(), 1)
       assert.match(
         await refusal.innerText(),
         /column "Review" is already a start-work column of the enabled trigger "Review pass"/,
@@ -345,28 +311,27 @@ try {
       assert.equal(body.nextRunAt, undefined, 'a ticket trigger has no schedule')
       assert.deepEqual(body.config, {
         boardId: BOARD,
-        endOn: [{ category: 'todo' }, { category: 'done' }],
+        endOn: [{ category: 'done' }],
+        onAssignment: true,
+        typeIds: ['60000000-0000-4000-8000-000000000401'],
         follow: {
           includeSourceEvents: false,
           kinds: ['comment', 'description', 'moved', 'thread_message', 'document'],
         },
         instructions: { general: 'Read the ticket and comment a plan on it.' },
-        limits: { startsPerDay: 20, wakesPerTicket: 30 },
         pickup: { assignOnPickup: true, columns: [{ id: DOING }] },
-        quietWakeMinutes: 45,
-        waitingMachineHours: 12,
       })
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()
     }
 
-    // 3. The board: the badge, the dots, and the doorway that opens the editor prefilled.
+    // 3. The board: informational badges and no column configuration menu.
     {
       const { context, errors, page } = await openPage(browser, options, 'board')
       const review = page.locator(`[data-kanban-column="${REVIEW}"]`)
       const badge = review.getByTestId('column-starts-work')
       await badge.waitFor()
-      assert.equal((await badge.innerText()).trim(), 'Moving here starts work: Reviewer')
+      assert.equal((await badge.innerText()).trim(), 'Agent workflow: Reviewer')
       assert.equal(
         await page.getByTestId('column-starts-work').count(), 1,
         'only the column a trigger starts work from carries the badge',
@@ -380,13 +345,13 @@ try {
       // type; the untyped card draws none. (An epic chip's own mark is the epic's.)
       const marks = (selector) => page.locator(selector).evaluateAll((nodes) =>
         nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label')))
-      assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature', 'Epic'])
-      // An epic's ticket names its epic, and the epic counts its tickets:
-      // display only, from the board read's epics.
-      const chip = page.locator('[data-kanban-card]').filter({ hasText: 'Refactor billing' }).locator('[data-epic-chip]')
-      assert.equal(await chip.getAttribute('aria-label'), 'In epic “Tidy the settings page”')
-      assert.equal(await chip.locator('.admin-type-mark').getAttribute('aria-label'), 'Epic')
-      const progress = page.locator('[data-kanban-card]:has([data-epic-progress]) [data-epic-progress]')
+      assert.deepEqual(await marks('[data-kanban-card] .admin-type-mark'), ['Bug', 'Feature'])
+      // The epic is the group header for its child in this column.
+      const group = page.locator('[data-kanban-group]').filter({ hasText: 'Refactor billing' })
+      const header = group.locator('[data-kanban-group-open]')
+      assert.match(await header.innerText(), /Tidy the settings page/)
+      assert.equal(await header.locator('.admin-type-mark').getAttribute('aria-label'), 'Epic')
+      const progress = header.locator('[data-epic-progress]')
       assert.equal(await progress.count(), 1, 'only the epic counts tickets')
       assert.equal(await progress.getAttribute('aria-label'), '0 of 1 ticket done')
       assert.equal((await progress.innerText()).trim(), '0/1')
@@ -397,9 +362,7 @@ try {
           nodes.map((node) => Math.round(node.getBoundingClientRect().top)))
         assert.equal(new Set(trackTops).size, 1, `every track starts on one line (${trackTops.join(', ')})`)
       }
-      // "Start work with an agent…" on every column but Done, whose menu archives.
-      assert.equal(await page.locator(`[data-kanban-column="${BACKLOG}"]`).getByTestId('column-work-menu').count(), 1)
-      assert.equal(await page.locator(`[data-kanban-column="${DONE}"]`).getByTestId('column-work-menu').count(), 0)
+      assert.equal(await page.getByTestId('column-work-menu').count(), 0, 'column configuration menus are removed')
       await settled(page)
       await page.screenshot({ path: resolve(SHOTS, `board-${width}.png`) })
       if (name === 'phone') {
@@ -416,26 +379,7 @@ try {
         }
       }
 
-      const doing = page.locator(`[data-kanban-column="${DOING}"]`)
-      await doing.getByTestId('column-work-menu').click()
-      await page.getByRole('menuitem', { name: 'Start work with an agent…' }).click()
-      const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
-      await dialog.waitFor()
-      await settled(page)
-      // Opened on a ticket trigger for this column: its type is fixed, and an
-      // agent is the only kind of target, so only which agent is asked.
-      assert.equal(await dialog.locator('input[type="radio"]').count(), 0, 'no type picker from the board')
-      // (The field labels are set in capitals.)
-      assert.match(await dialog.innerText(), /Trigger type\s+Ticket change/i)
-      assert.doesNotMatch(await dialog.innerText(), /Target kind/i, 'no target kind from the board')
-      assert.equal(await dialog.locator('#trigger-target-kind').count(), 0)
-      assert.equal(await dialog.locator('#trigger-agent').count(), 1, 'the agent is still chosen from the board')
-      assert.equal(await dialog.getByLabel('Trigger name').inputValue(), 'Start work from In progress')
-      assert.equal(await dialog.locator('#ticket-trigger-board').inputValue(), BOARD)
-      assert.equal(await dialog.getByRole('checkbox', { name: 'In progress' }).first().isChecked(), true)
-      assert.equal(await dialog.getByRole('checkbox', { name: 'Review' }).first().isChecked(), false)
-      await assertNoSidewaysScroll(page, `${name} doorway`)
-      await page.screenshot({ path: resolve(SHOTS, `board-start-work-${width}.png`) })
+      assert.equal(await page.getByRole('dialog').count(), 0)
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()
     }
@@ -473,8 +417,9 @@ try {
       assert.deepEqual(
         await page.locator('[data-kanban-view="lines"] .admin-type-mark').evaluateAll((nodes) =>
           nodes.filter((node) => !node.closest('[data-epic-chip]')).map((node) => node.getAttribute('aria-label'))),
-        ['Bug', 'Feature', 'Epic'],
+        ['Bug', 'Feature'],
       )
+      assert.equal(await page.locator('[data-kanban-group-open] .admin-type-mark').getAttribute('aria-label'), 'Epic')
       const mark = await line.locator('.admin-type-mark').boundingBox()
       const title = await line.getByText('Fix login redirect').boundingBox()
       assert.ok(mark && title && mark.x + mark.width <= title.x, 'the mark comes before the title')
@@ -491,9 +436,7 @@ try {
       await page.getByText('When a person moves a ticket into In progress', { exact: false }).waitFor()
       const lines = page.getByTestId('ticket-delivery-line')
       await lines.first().waitFor()
-      await page.getByText('After 30 minutes with nothing scheduled', { exact: false }).waitFor()
-      // T5: how long work waits for its own machine, from the trigger's stored config.
-      await page.getByText('Work waits 24 hours for its machine to reconnect, then moves to another').waitFor()
+      // Historical delivery reasons remain readable after the workflow upgrade.
       assert.deepEqual(await lines.allInnerTexts(), [
         'A coding session closed, but the agent had closed it itself, the work had moved to another machine, or the '
           + 'work was not active, so it was not woken for it.',
@@ -518,11 +461,22 @@ try {
     await documentDetail(browser, { name, options })
     await documentsFinder(browser, { name, options })
 
-    // 8. A ticket trigger's Machine access section: every state, the setup form, the card and End.
-    await machineAccess(browser, { name, options })
+    // 8. Board Settings opens Project Manager with the board context.
+    {
+      const { context, errors, page } = await openPage(browser, options, 'project-manager')
+      await page.getByRole('button', { name: 'Set up with Project Manager' }).waitFor()
+      await assertNoSidewaysScroll(page, `${name} project manager`)
+      await page.screenshot({ path: resolve(SHOTS, `project-manager-${width}.png`) })
+      await page.getByRole('button', { name: 'Set up with Project Manager' }).click()
+      await page.getByText('Project Manager conversation', { exact: true }).waitFor()
+      assert.equal((await posted(page))[0].path, `/api/v1/messaging/projects/${BOARD_PROJECT}/boards/${BOARD}/project-manager`)
+      assert.deepEqual(errors, [])
+      await context.close()
+    }
 
-    // 9. The ticket trigger's real page: an owner's edit warned before it pauses access, and its author read-only.
+    // 9. The ticket trigger page: editing one workflow without a machine-access section.
     await triggerPage(browser, { name, options })
+    await manualReceiptJourneys(browser, options)
 
     // 10. An internal event: "What happens" with the finance example, its form and refusal, and its page.
     await internalEventForm(browser, { name, options })
@@ -530,6 +484,8 @@ try {
 
     // 11. The comment agent's form: its channels, the reconnect one needs, its mode, a refusal and the arm posted.
     await socialCommentForm(browser, { name, options })
+    await emailReceivedJourneys(browser, { name, options })
+    await emailReplyConsentFlow(browser, { name, options })
   }
 
   console.log(`Agent triggers proofs passed; screenshots: ${SHOTS}`)

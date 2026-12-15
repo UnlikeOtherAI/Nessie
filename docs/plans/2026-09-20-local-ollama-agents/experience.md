@@ -35,18 +35,17 @@ in-context doorways. The value and ancestor lock come from the one resolver.
 **Direct desktop, Ollama running:** open an existing person-owned agent → Model → Local
 Ollama. The app offers “Find Ollama on this computer” once, then immediately
 shows detected compatible models. With one model there is no mandatory
-dropdown interaction. Choose/confirm the model, see one concise native consent
-describing whose prompts the computer may process, then “Allow this model”. A
-bounded test and signed confirmation produce an inactive, exact consent. They
-either enable the existing Save action or leave the old selection intact with
-a specific remedy. **Save is the only activation action.** The agent becomes
-online when the server confirms the fresh binding. No executor wizard appears.
+dropdown interaction. Choose the model and press the existing Save: Save
+prepares the exact binding and activates it, or leaves the old selection intact
+with a specific remedy. **Save is the only activation action**, and nothing is
+asked of the computer. The agent becomes online when the server confirms the
+fresh binding. No executor wizard appears.
 
 **Executor relay:** on the agent owner's existing paired executor, choose
 “Use Ollama for Nessie agents”. Discovery uses that executor's machine. The
 person publishes only selected models. In the existing agent picker select
-that computer and model; the owner/custodian confirms its exact prepared binding
-locally, then the editor commits it with Save. Existing reviewed policy mechanics remain visible only if this is a
+that computer and model, then Save. Only the computer's owner, choosing for
+their own agent, can do this; the server refuses anyone else. Existing reviewed policy mechanics remain visible only if this is a
 real new scope to review. A person who administers both ends gets one composed
 review explaining the exact change, not unrelated workspace/browser prompts.
 No teammate can select or receive inventory from that host. The agent stays available while that executor and Ollama run even if Desktop
@@ -96,7 +95,10 @@ details rather than the main flow.
 | Policy/custodian identity revoked | “Access needs to be restored.” Only the entitled administrator/custodian gets the exact repair; signing in alone does not resume. |
 | Prompt source denied | “This computer isn't allowed to process this conversation's context.” An editor may explicitly choose their own eligible host/model; do not reveal the withheld source or offer a bypass. |
 | Viewer realtime disconnected | “Connection lost”; no stale online dot. Restore from the normal reconnect path. |
+| Saved selection's original proof refused (its sign-in ended, it was saved in another team, a forced sign-out) | “Local model needs choosing again.” The owner's Agent Designer → Model shows “Choose again”, which prepares and saves a new binding under their current session; signing in alone does not resume. |
 | UOA authority unavailable | “Availability can't be verified right now.” Show Unknown, wait/retry; do not claim revocation or green availability. |
+| Teammate on a computer not shared with the team | “Local model not shared with your team.” A refused run says to ask the owner to share that computer with everyone in the team; nothing falls back to cloud. |
+| Teammate on a shared computer whose slot is full | “Local model busy — new messages wait their turn.” Still online; the message queues behind the current generation under the ordinary pickup deadline. |
 
 “Install/help” opens official documentation; this feature does not execute an
 installer. “Open Ollama” launches only a platform package-verified fixed target
@@ -115,15 +117,16 @@ computer; **admin** has live organisation management authority.
 | Surface / element | Audience | Decision/action enabled | Why necessary | State/source | What happens if omitted |
 | --- | --- | --- | --- | --- | --- |
 | Designer / Local Ollama option and current unavailable selection | Editor | Choose or repair this agent's inference lane | This is the capability's existing home | Unified model-options facade and selection DTO | Feature exists but cannot be selected or repaired |
-| Designer / computer selector, only when choices differ | Owner/editor | Pick which of the agent owner's consented computers processes prompts | Two own computers imply different uptime; V1 never lists another person's host | Owner-matched hosts plus unexpired server lease | The app would silently pick a computer |
+| Designer / computer selector, only when choices differ | Owner/editor | Pick which of the agent owner's paired computers processes prompts | Two own computers imply different uptime; V1 never lists another person's host | Owner-matched hosts plus unexpired server lease | The app would silently pick a computer |
 | Designer / installed model selector | Editor | Choose model quality/capability from what is installed | Existing agent needs an explicit usable model | Host inventory names/digests/capabilities | The app would infer a model choice |
+| Designer / team share line under a local model on a team agent | Owner | Whether teammates can talk to this agent on that computer, and the doorway to share it | The share is the only way a teammate reaches the model; without it the agent looks broken to them | Host list `sharedWithTeam` from `ExecutorTeamAccess` | The owner cannot tell why teammates are refused or where to fix it |
+| Agent header / availability “Runs on {computer}, shared with your team” | Teammate | Know their prompt goes to that computer before sending | Inference-locality disclosure for a computer that is not theirs | Availability `inference.sharedWithTeam` and computer label | A teammate sends content to someone's computer without being told |
 | Designer / incompatible reason beside a model | Editor | Choose a compatible model or edit tools | Prevents saving a choice that cannot run | Capability intersection and smoke result | Runtime fails after apparently valid setup |
 | Designer / “Find Ollama on this computer” | Local desktop user | Permit local discovery once | Marks when native local observation begins | Native permission and server eligibility | Discovery would occur without local consent |
 | Setup / bounded progress and Cancel | Person performing setup | Wait briefly or abandon setup | Discovery/test can take seconds | Native task state and hard deadline | A stopped app looks hung; Cancel must abort work and revoke pending preparation |
-| Setup / native consent summary and Allow/Cancel | Owner/custodian | Authorise this canonical origin, org, agent and exact local model to process input | Server permission cannot consent for the computer | Opaque challenge fetched by main native window; canonical signed fields | Webview text could mint misleading consent |
-| Designer / existing Save with confirmed test result | Owner/editor | Solely commit the exact inactive consented binding | Gives one unambiguous final activation decision | Prepared binding, policy/form/host revisions and transactional CAS | Confirmation could unexpectedly switch the lane |
+| Designer / existing Save | Owner (the computer's custodian) | Prepare and commit the exact binding for the chosen local model | Gives one unambiguous final activation decision | Server custodian/owner check, fresh host inventory, policy/form/host revisions and transactional CAS | The lane could switch without the person's Save |
+| Designer / new-agent or unavailable-model notice | Owner | Create the agent on a hosted model first, or choose a model the computer still reports | Save cannot bind a model to an agent that does not exist or to weights the computer no longer reports | Agent id and the custodian's host list | Save would fail with no explanation |
 | Setup / concise data-boundary and lifecycle sentence | Owner/editor and custodian | Decide whether local processing meets the need | Nessie still assembles prompts and deployment judges/memory may remain cloud | Static accurate contract for chosen transport | Person may believe this is offline/private-to-device chat |
-| Designer / pending consent + Cancel request | Editor | Wait for custodian or choose another route | Remote consent cannot be assumed | Expiring prepared binding | A half-configured agent appears usable |
 | Local host repair / alternate loopback port | Custodian, on failed discovery | Reach a non-default local Ollama install | Endpoint ownership belongs on the machine, not a remote editor | Native literal-loopback validator and canonical saved socket | Person must reconfigure a working installation |
 | Local host repair / conflicting-daemon selector | Custodian, only when distinct loopback daemons answer | Bind the exact local daemon that may receive prompts | Response timing cannot safely choose an endpoint | Canonical literal sockets plus normalized reported identities | A hostile or accidental second daemon could win a race |
 | Setup / Open Ollama | Custodian with package-verified install | Start their existing application after an explicit click | Fixes installed-but-stopped state without auto-launch | Platform package identity and fixed launch target | They must hunt for the app after setup fails |
@@ -189,15 +192,11 @@ and recovery controls live. Pause, resume, and revoke remain next to the
 connection they affect; no heartbeat, socket, GPU, token, or raw-id telemetry
 is rendered.
 
-Selecting a local model on an existing agent renders one approval block. Its
-only actions are **Approve local model**, the already-paired executor doorway
-when applicable, and the existing final Save. Desktop receives just the opaque
-challenge identifier and must fetch the canonical consent details before its
-native confirmation; it never trusts browser display text. The executor path
-shows its exact existing command only after the server created that one-use
-challenge. “I approved it in the executor” merely enables Save; the server
-still rejects Save unless that machine's signature has created the inactive
-consent, so the acknowledgement cannot activate or bypass anything.
+Selecting a local model on an existing agent adds nothing to the form but a
+notice when Save cannot bind it (a new agent, or a model the computer no
+longer reports). The existing Save prepares the exact binding and activates it
+in one press. There is no approval block, executor command or native dialog:
+the server's owner-host-only check is the guard.
 
 ## Reuse and accessibility
 
@@ -214,8 +213,7 @@ Create one feature `LocalInferenceSetup` under
 parameterized by host and editor rights. The Designer, Connections and executor
 detail compose it. Settings reuse one `LocalInferenceEnablement` control with
 scope. Existing `Dialog`, `TabBar`, `ScreenHeader`, `ScopedSettingGate`, facade
-keys and navigation registry own structure. Native consent is the deliberate
-OS trust boundary; it does not recreate the Designer form.
+keys and navigation registry own structure.
 
 Text accompanies colour; online/offline is announced when relevant without
 announcing every heartbeat. Focus stays on the initiating control after

@@ -81,7 +81,8 @@ test('realtime replay query returns only accessible channel events after the cur
   // 5001, not 5000: the row past the cap is asked for so a page that ended *on*
   // the cap can be told from one the cap cut short. It is counted, never
   // delivered — see `listRealtimeEventsAfterCursor`.
-  assert.deepEqual(capturedParams, [organizationId, 2n, [channelA, channelB], userId, 5001])
+  // Channel-only replay has no selected-team directory audience.
+  assert.deepEqual(capturedParams, [organizationId, 2n, [channelA, channelB], userId, 5001, null])
 })
 
 test('realtime membership resolution returns the union of channel scopes', async () => {

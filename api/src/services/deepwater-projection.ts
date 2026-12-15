@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import {
   isLedgerDeepWaterToolContract,
+  isCurrentDeepWaterToolContract,
   projectMcpToolDescriptors,
   regrantDeepWaterBundleHolders,
   retireDeepWaterToolProjections,
@@ -14,7 +15,7 @@ import {
  * connector last projected:
  *
  * - `projected` — a new connector: the contract is projected from scratch.
- * - `preserved` — already on this contract: a probed adapter's richer schemas
+ * - `preserved` — already on this contract, including report composition: a probed adapter's richer schemas
  *   are kept, only the Ledger endpoint and app key are re-pinned.
  * - `upgraded` — an older Ledger contract (Water plan amendments N9.1): rows
  *   for tools both contracts share keep their registry ids and grants, rows for
@@ -72,6 +73,7 @@ export const projectDeepWaterTeamContract = async (
   const outcome: DeepWaterProjectionOutcome = input.firstProvision
     ? 'projected'
     : sameNameSet(discoveredNames(instance.discoveredTools), contractToolNames)
+      && isCurrentDeepWaterToolContract(instance.discoveredTools)
       ? 'preserved'
       : isLedgerDeepWaterToolContract(instance.discoveredTools)
         ? 'upgraded'

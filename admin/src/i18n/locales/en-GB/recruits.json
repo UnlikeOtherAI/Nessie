@@ -1,0 +1,215 @@
+{
+  "shelf": {
+    "title": "Provided by Nessie",
+    "description": "Agents Nessie made for one job. Hiring one adds it to this team as your agent, and you can change it like any other.",
+    "hire": "Hire",
+    "hiring": "Hiring…",
+    "inTeam": "In this team",
+    "hired": "Joined the team. Its page lists what it still needs.",
+    "hireError": "The agent could not be hired. Try again.",
+    "nameTaken": "This team already has an agent called {{name}}. Rename that agent, then hire again.",
+    "beforeHire": "After hiring, you choose where it works and what it may use. It answers customers only on channels you add it to.",
+    "cannotHire": "Only people who can create agents in this team can hire it.",
+    "accessRequired": "Ask this agent’s owner for access.",
+    "openSkill": "Open the skill",
+    "loading": "Loading the agents Nessie provides…",
+    "error": "The agents Nessie provides couldn’t be loaded.",
+    "comesWith": "Comes with {{count}} sub-agents.",
+    "comesWith_one": "Comes with {{count}} sub-agent.",
+    "comesWith_other": "Comes with {{count}} sub-agents.",
+    "hiredWith": "Hired with {{count}} sub-agents.",
+    "hiredWith_one": "Hired with {{count}} sub-agent.",
+    "hiredWith_other": "Hired with {{count}} sub-agents.",
+    "unavailable": "{{name}} is not available yet. Nessie needs to publish its method.",
+    "beforeHireGeneric": "After hiring, it is your team's agent. You choose where it works and what it may use.",
+    "firstMessage": "You’ve just joined us. Go through INSTALL.md and IMPORT.md in your documents with me: what I need to connect, and what you should do first.",
+    "firstMessageSent": "Nessie sent its first message for you, asking it to go through its notes with you."
+  },
+  "recruit": {
+    "advertising": {
+      "name": "Advertising Agent",
+      "summary": "Manages campaigns for the client you select in AdGoes.live."
+    },
+    "salesDirector": {
+      "name": "Sales Director",
+      "summary": "Finds work for the business and helps win it. Works from a project's conversation and your Clients channels.",
+      "unavailable": "The Sales Director is not available yet. Nessie needs to publish its sales method."
+    }
+  },
+  "setup": {
+    "title": "Getting started",
+    "description": "What this agent still needs to do its job. A step with a switch is set here; any other opens the place where it is set.",
+    "projectChannel": {
+      "todo": "Add it to a project's conversation, so the team can give it work",
+      "done": "Works in a project's conversation",
+      "ask": "Ask a team owner or admin to add it to a project’s conversation"
+    },
+    "clientsRole": {
+      "todo": "Give it a role on a Clients channel",
+      "done": "Has a role on a Clients channel",
+      "renew": "Its role on a Clients channel needs renewing: open the channel and renew it",
+      "ask": "Ask the manager of a Clients channel to give it a role there",
+      "askRenew": "Its role on a Clients channel needs renewing: ask that channel’s manager to renew it"
+    },
+    "research": {
+      "todo": "Let it run research",
+      "done": "Can run research",
+      "unavailable": "Turn on research for this team, then let it run research",
+      "ask": "Ask a team owner or admin to allow research for this agent"
+    },
+    "clientRecords": {
+      "todo": "Let this agent read client records",
+      "done": "This agent may read client records",
+      "ask": "Ask a team owner or admin to let this agent read client records"
+    },
+    "skillPublished": {
+      "todo": "Publish the required skill."
+    },
+    "loading": "Loading what this agent still needs…",
+    "error": "What this agent still needs couldn’t be loaded.",
+    "ready": "Ready.",
+    "readyOpen": "Open its project conversation to give it work.",
+    "clientRecordsConnected": {
+      "todo": "Connect your team’s client records",
+      "done": "Your team’s client records are connected",
+      "ask": "Ask a team owner or admin to connect your team’s client records"
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Or hire the Sales Director Nessie provides",
+    "hiredOnChannel": "The Sales Director is hired. Give it a role on this channel."
+  },
+  "access": {
+    "heading": "Hiring it also lets it:",
+    "adminLater": "(a team owner or admin gives this)",
+    "whoCanGive": "It joins without what you cannot give. A team owner or admin can give that later on its page.",
+    "failed": "That could not be changed. Try again.",
+    "lists": {
+      "offer": "Read and change tickets on the boards of the project it works in",
+      "todo": "Let it read and change tickets on its project’s boards",
+      "done": "Reads and changes tickets on its project’s boards",
+      "ask": "Ask its owner or a team owner or admin to let it read and change tickets on its project’s boards"
+    },
+    "calendarRead": {
+      "offer": "Read calendars, as far as each person shares theirs with the team",
+      "todo": "Let it read calendars as each person shares them",
+      "done": "Reads calendars as each person shares them",
+      "ask": "Ask a team owner or admin to let it read calendars"
+    },
+    "calendarWrite": {
+      "offer": "Change calendar entries for the person who asks",
+      "todo": "Let it change calendar entries for the person who asks",
+      "done": "Changes calendar entries for the person who asks",
+      "ask": "Ask a team owner or admin to let it change calendar entries"
+    },
+    "browser": {
+      "offer": "Use a browser",
+      "todo": "Let it use a browser",
+      "done": "Uses a browser",
+      "ask": "Ask a team owner or admin to let it use a browser"
+    },
+    "emailRead": {
+      "offer": "Read the email of the person who asks",
+      "todo": "Let it read the email of the person who asks",
+      "done": "Reads the email of the person who asks",
+      "ask": "Ask a team owner or admin to let it read email"
+    },
+    "emailSubscribers": {
+      "offer": "Email the people in the team who switch its emails on",
+      "todo": "Let it email the people who switch its emails on",
+      "done": "Emails the people who switched its emails on",
+      "ask": "Ask a team owner or admin to let it send emails"
+    }
+  },
+  "advertising": {
+    "writeApproval": "Requires your approval for each change.",
+    "read": "Reads data your account can access.",
+    "exact": "Review the client and exact changes below before approving.",
+    "spend": "This can spend money on the selected ad account. Check the account, daily budget, currency and time zone before approving.",
+    "operations": {
+      "adgoes_team_alerts_list": "List team alerts",
+      "adgoes_team_alert_acknowledge": "Acknowledge a team alert",
+      "adgoes_team_audit_decisions_list": "List team audit decisions",
+      "adgoes_team_audit_decision_get": "View a team audit decision",
+      "adgoes_workspace_get": "View workspace",
+      "adgoes_projects_list": "List clients",
+      "adgoes_provider_capabilities": "View provider capabilities",
+      "adgoes_project_get": "View client profile",
+      "adgoes_campaigns_list": "List campaigns",
+      "adgoes_campaign_get": "View campaign",
+      "adgoes_settings_get": "View campaign settings",
+      "adgoes_budget_history": "View budget history",
+      "adgoes_ads_list": "List ads",
+      "adgoes_ad_get": "View ad",
+      "adgoes_targeting_get": "View targeting",
+      "adgoes_launch_readiness": "Check launch readiness",
+      "adgoes_report_performance": "View performance",
+      "adgoes_platform_accounts_list": "List connected ad accounts",
+      "adgoes_deployment_get": "View deployment receipt",
+      "adgoes_project_create": "Create a client",
+      "adgoes_project_update": "Update the client profile",
+      "adgoes_campaign_create": "Create a draft campaign",
+      "adgoes_draft_geography": "Find draft countries and languages",
+      "adgoes_campaign_details_update": "Edit campaign details",
+      "adgoes_campaign_copy_update": "Edit campaign copy by language",
+      "adgoes_campaign_update": "Edit the campaign brief",
+      "adgoes_settings_update": "Change draft budget and settings",
+      "adgoes_ad_create": "Create a draft ad",
+      "adgoes_creative_update": "Replace the ad creative",
+      "adgoes_targeting_set": "Replace campaign targeting",
+      "adgoes_targeting_approve": "Approve targeting",
+      "adgoes_ad_review": "Record an ad review",
+      "adgoes_platform_account_connect": "Start ad account authorization",
+      "adgoes_platform_account_disconnect": "Disconnect an ad account",
+      "adgoes_deploy_paused_ad": "Deploy a paused ad",
+      "adgoes_deployment_refresh": "Refresh the deployment receipt",
+      "adgoes_deployment_set_status": "Change ad delivery status",
+      "adgoes_deployment_update_budget": "Change the provider’s daily budget",
+      "adgoes_ad_performance": "View ad performance",
+      "adgoes_budget_ledger": "View budget transactions",
+      "adgoes_budget_export": "Export budget transactions",
+      "adgoes_audit_decisions_list": "List audit decisions",
+      "adgoes_audit_decision_get": "View an audit decision",
+      "adgoes_alerts_list": "List alerts",
+      "adgoes_replacement_targeting_get": "View replacement targeting",
+      "adgoes_alert_acknowledge": "Acknowledge an alert",
+      "adgoes_replacement_create": "Create a replacement draft",
+      "adgoes_replacement_targeting_set": "Edit replacement targeting",
+      "adgoes_replacement_targeting_approve": "Approve replacement targeting",
+      "adgoes_provider_options": "Find provider options",
+      "adgoes_deployment_market_check": "Check market eligibility",
+      "adgoes_assets_list": "List creative assets",
+      "adgoes_asset_get": "View a creative asset",
+      "adgoes_asset_upload_begin": "Request a file upload",
+      "adgoes_deployment_budget_terms": "Read provider budget terms"
+    },
+    "amazonPolicySource": "Amazon Ads daily budget policy",
+    "microsoftPolicySource": "Microsoft Advertising budget policy",
+    "terms": {
+      "alert": "Alert",
+      "campaign": "Campaign",
+      "client": "Client",
+      "account": "Ad account",
+      "daily": "Daily budget",
+      "maximum": "Lifetime maximum",
+      "zone": "Time zone",
+      "start": "Start",
+      "end": "End",
+      "status": "New status",
+      "creative": "Creative for review",
+      "targeting": "Effective targeting",
+      "asset": "Selected asset",
+      "reservation": "Local reservation",
+      "exclusiveEnd": "End (exclusive)",
+      "deliveryDates": "Delivery dates (inclusive)",
+      "providerTerms": "Provider budget terms"
+    },
+    "openAssets": "Open client assets",
+    "openProvider": "Continue to the provider",
+    "averageDaily": "The provider uses an average daily budget. The local reservation covers the schedule. The provider has no verified lifetime spending cap.",
+    "amazonDelivery": "Amazon can use unspent budget to spend up to {{percent}}% more on a day. Its calendar-month limit uses the average daily budget and the number of days in the month.",
+    "microsoftDelivery": "Microsoft can spend more on high-traffic days. The account has no verified daily overdelivery percentage. The monthly target uses calendar days and changes when the budget is edited.",
+    "monthlyLimit": "Verified billing-period limit: {{amount}} {{currency}}.",
+    "monthlyUnknown": "The provider has not verified a billing-period limit for this account."
+  }
+}

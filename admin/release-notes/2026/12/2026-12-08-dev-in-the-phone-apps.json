@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Dev in the iPhone and iPad apps",
+  "changes": [
+    "The iPhone and iPad apps show Dev's Work, a ticket, a T3 Code session's log, Machines and a machine's Availability as native screens. Open the More tab and choose Dev.",
+    "On a machine's screen you can press Pause all work or Resume work and set what the machine is, its hours for coding sessions and builds, Sessions at once and Lend to the team. Each choice saves when you make it.",
+    "On a ticket's screen you can choose the platform or machine under Where it runs, and press Answer in T3 Code when a session waits for you.",
+    "A machine's Monitor and Sessions tabs, Live load on Machines, Failing CI and a session that Nessie Computer runs itself open as pages inside the app. A phone held sideways shows Dev as pages.",
+    "On Android the app shows Dev as the same pages as the browser. The preview build draws the same five native screens.",
+    "The Dev guide in the docs gains a section on the iPhone and iPad apps."
+  ],
+  "pullRequest": 50
+}

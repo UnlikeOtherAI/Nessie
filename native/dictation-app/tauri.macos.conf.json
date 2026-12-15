@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBundleCommand": "node ../dictation/scripts/prepare-apple-profile.mjs standalone"
+  },
+  "bundle": {
+    "macOS": {
+      "files": { "embedded.provisionprofile": "./apple/embedded.provisionprofile" }
+    }
+  }
+}

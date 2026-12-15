@@ -1,0 +1,13 @@
+{
+  "component": "FinanceFormControl",
+  "variants": [
+    "text",
+    "decimal",
+    "calendar",
+    "integer",
+    "choice",
+    "record",
+    "attachment",
+    "statement"
+  ]
+}

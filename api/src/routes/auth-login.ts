@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance } from 'fastify'
 import { MeResponseSchema, UserPreferencesSchema, type UoaSessionIdentity, type UserPreferences } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -8,25 +10,26 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import {
   buildMeResponse,
-  createActorContextFromClaims,
   LOCAL_AUTH_PROVIDER_ID,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'
+import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import {
   rejectTeamIdentity,
   rejectTeamRecovery,
   rejectTeamTarget,
+  exchangeRecoveryTeamSession,
   verifyRecoveryBearer,
 } from './auth-login-recovery.js'
+import { UoaTeamSessionError } from '../services/uoa-team-session.js'
 import {
   assertUoaRecoveryAccountLink,
   claimUoaRecoveryAccountLink,
@@ -36,6 +39,7 @@ import { UoaUnrecognizedRoleError } from '../services/uoa-roles.js'
 import { resolveUoaTeamContext } from '../services/team-context.js'
 import { UoaSubjectConflictError } from '../services/team-principal.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
+import { answerLoginHandoff } from './auth-browser-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -85,17 +89,18 @@ export const registerAuthLoginRoute = (
     // password login, a local provider, an incomplete exchange — is refused
     // at the top, before any password verification or upstream path runs.
     let recoveryClaims: SessionTokenClaims | null = null
+    if (body.teamSession && !body.expectedTeam) {
+      rejectTeamRecovery(reply)
+      return reply
+    }
     if (body.expectedTeam) {
       if (body.locale) {
         rejectTeamRecovery(reply)
         return reply
       }
-      const isUoaExchange = Boolean(
-        body.providerId === 'uoa'
-        && body.code
-        && body.codeVerifier
-        && body.redirectUri
-      )
+      const isUoaExchange = body.providerId === 'uoa' && (body.teamSession
+        ? !body.code && !body.codeVerifier && !body.redirectUri
+        : Boolean(body.code && body.codeVerifier && body.redirectUri))
       const provider = isUoaExchange
         ? resolveConfiguredAuthProvider(config, body.providerId as string)
         : null
@@ -136,7 +141,7 @@ export const registerAuthLoginRoute = (
     }
 
     if (body.providerId && body.providerId !== LOCAL_AUTH_PROVIDER_ID) {
-      if (!body.code || !body.codeVerifier || !body.redirectUri) {
+      if (!body.teamSession && (!body.code || !body.codeVerifier || !body.redirectUri)) {
         sendApiError(
           reply,
           400,
@@ -152,14 +157,25 @@ export const registerAuthLoginRoute = (
       }
 
       try {
-        const exchange = await exchangeExternalAuthCode(provider, {
-          code: body.code,
-          codeVerifier: body.codeVerifier,
-          redirectUri: body.redirectUri,
-          theme: body.theme,
-        })
+        const exchange = body.teamSession && recoveryClaims && body.expectedTeam
+          ? await exchangeRecoveryTeamSession(request, deps, recoveryClaims, body.expectedTeam)
+          : body.code && body.codeVerifier && body.redirectUri
+            ? await exchangeExternalAuthCode(provider, {
+              code: body.code,
+              codeVerifier: body.codeVerifier,
+              redirectUri: body.redirectUri,
+              theme: body.theme,
+              organizationId: body.organizationId,
+            })
+            : null
+        if (!exchange) throw new Error('The sign-in exchange is incomplete.')
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
+        if (body.organizationId
+          && resolveExternalTeamSelection(uoaSession?.identity.team).organizationId !== body.organizationId) {
+          throw new Error('UnlikeOtherAI returned a different organization.')
+        }
+        if (uoaSession) await persistUoaExchangeAssurance(prisma, uoaSession, deps.encryptionKeyRing)
         let uoaLocale: UserPreferences['language']
         let localeWriteFailed = false
         if (provider.type === 'uoa' && !uoaSession) {
@@ -254,10 +270,17 @@ export const registerAuthLoginRoute = (
             organizationId: verifiedUoaTeam.organizationId,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaSession.identity.uoaTokenVersion,
+            assuranceCredentialId: uoaSession.identity.assuranceCredentialId,
             userId: uoaSession.identity.externalSubject,
-          })
+          }, { assuranceResolver: deps.uoaAssuranceResolver })
         }
 
+        // Whether this exchange creates the person's account: the admin asks a
+        // new person what they will use Nessie for before anything else.
+        const firstSignIn = !recoveryClaims && uoaSession && !uoaSession.teamEntryInterface
+          && !await prisma.user.findUnique({
+            where: { uoaSub: uoaSession.identity.externalSubject }, select: { id: true },
+          })
         let context
         try {
           context = await resolveUoaTeamContext(prisma, {
@@ -310,6 +333,12 @@ export const registerAuthLoginRoute = (
                 }
               : {}),
             team: identity.team,
+            teamEntryInterface: uoaSession?.teamEntryInterface,
+            startingSetLanguage: body.locale,
+            startingSetFamilyName: uoaSession?.teamEntryInterface === 'family'
+              ? uoaSession.teamDirectory?.entries.find((entry) =>
+                  entry.organizationId === verifiedUoaTeam?.organizationId && entry.teamId === verifiedUoaTeam?.teamId,
+                )?.label : undefined,
           })
         } catch (error) {
           if (error instanceof UoaRecoveryAccountLinkError) {
@@ -345,31 +374,41 @@ export const registerAuthLoginRoute = (
           return reply
         }
 
-
         let uoaSessionIdentity: UoaSessionIdentity | undefined
         if (uoaSession && verifiedUoaTeam?.organizationId && verifiedUoaTeam.teamId) {
           const uoaIdentity = uoaSession.identity
-          // Recovery refreshed exactly the Nessie link inside the resolver
-          // transaction (epoch + directory/active tuple, atomically with the
-          // membership upserts). Running the generic all-products sync here
-          // could upsert an UNRELATED first-party link and strand an
-          // otherwise committed recovery, so it stays an ordinary-login step.
+          const productLinks = {
+            email: identity.email,
+            externalSubject: uoaIdentity.externalSubject,
+            organizationId: context.organizationId,
+            uoaTokenVersion: uoaIdentity.uoaTokenVersion,
+            userId: context.userId,
+            team: uoaIdentity.team,
+          }
           if (!recoveryClaims) {
-            await syncUoaProductAccountLinks(prisma, {
-              email: identity.email,
-              externalSubject: uoaIdentity.externalSubject,
-              organizationId: context.organizationId,
-              uoaTokenVersion: uoaIdentity.uoaTokenVersion,
-              userId: context.userId,
-              team: uoaIdentity.team,
-              teamDirectory: uoaSession.teamDirectory,
-            })
+            await syncUoaProductAccountLinks(prisma, { ...productLinks, teamDirectory: uoaSession.teamDirectory })
+          } else {
+            // Recovery refreshed exactly the Nessie link inside the resolver
+            // transaction (epoch + directory/active tuple, atomically with the
+            // membership upserts), and must not be stranded by a failure here.
+            // But a cross-org reauthorization is also how a person first enters
+            // an organisation they just created, and without the other
+            // first-party links (DeepWater carries Ledger's identity) no agent
+            // there can reach a model. So the same sync a login runs follows
+            // the committed recovery, best-effort; the next login or team
+            // switch repeats it.
+            try {
+              await syncUoaProductAccountLinks(prisma, productLinks)
+            } catch (error) {
+              request.log.warn({ err: error }, 'first-party account links were not synced after a recovery login')
+            }
           }
           uoaSessionIdentity = {
             organizationId: verifiedUoaTeam.organizationId,
             subject: uoaIdentity.externalSubject,
             teamId: verifiedUoaTeam.teamId,
             tokenVersion: uoaIdentity.uoaTokenVersion,
+            assuranceCredentialId: uoaIdentity.assuranceCredentialId,
           }
         }
 
@@ -383,23 +422,14 @@ export const registerAuthLoginRoute = (
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
         })
-        const actorContext = createActorContextFromClaims(session.claims)
         await ensureSystemAgentsForMember(
           prisma,
-          { organizationId: context.organizationId, userId: context.userId },
+          { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
           (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
         )
-        await attemptPersonalAssistantAvatar({
-          actorContext,
-          config: deps.config.model,
-          fileService: deps.fileService,
-          ledgerIdentity: deps.ledgerIdentity,
-          modelClient: deps.sharedModelClient,
-          organizationId: context.organizationId,
-          prisma,
-        })
+        const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
-          userId: sessionUser.id,
+          userId: sessionUser.id, familyId,
           organizationId: session.claims.org,
           sessionId: session.sessionId,
           providerId: session.claims.providerId,
@@ -413,13 +443,19 @@ export const registerAuthLoginRoute = (
               }
             : {}),
         })
+        // The saved language is read beside the session's own UOA reads, not
+        // after them. A failed settings read must not prevent sign-in.
+        const readSavedLocale = () => readUoaLocale(uoaSession!.accessToken).catch(() => undefined)
+        const savedLocale = uoaSession && !body.locale ? readSavedLocale() : undefined
         const me = MeResponseSchema.parse(
-          await buildMeResponse(prisma, sessionUser, session.claims, config),
+          await buildMeResponse(prisma, sessionUser, session.claims, config,
+            { assuranceResolver: deps.uoaAssuranceResolver }),
         )
         if (uoaSession) {
           // Save the pre-login choice only after the identity and team have
           // passed every login guard. A rejected callback must not mutate
-          // the person's ecosystem-wide setting.
+          // the person's ecosystem-wide setting. The staged cookie lets the
+          // signed-in client retry a failed write.
           if (body.locale) {
             try {
               await writeUoaLocale(uoaSession.accessToken, body.locale)
@@ -429,14 +465,9 @@ export const registerAuthLoginRoute = (
             }
           }
           if (!uoaLocale) {
-            try {
-              const savedLocale = await readUoaLocale(uoaSession.accessToken)
-              const parsedLocale = UserPreferencesSchema.shape.language.safeParse(savedLocale)
-              if (parsedLocale.success) uoaLocale = parsedLocale.data
-            } catch {
-              // A failed settings read must not prevent sign-in. The staged
-              // cookie lets the signed-in client retry a failed write.
-            }
+            const parsedLocale = UserPreferencesSchema.shape.language.safeParse(
+              await (savedLocale ?? readSavedLocale()))
+            if (parsedLocale.success) uoaLocale = parsedLocale.data
           }
         }
         if (uoaLocale) {
@@ -446,8 +477,26 @@ export const registerAuthLoginRoute = (
           token: session.token,
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
+          ...(firstSignIn ? { firstSignIn: true } : {}),
+          ...await answerLoginHandoff(request, deps, { browserHandoff: body.browserHandoff,
+            activeTeamHandoff: body.activeTeamHandoff, redirectUri: body.redirectUri,
+            claims: session.claims, familyId, sessionId: session.sessionId }),
         })
       } catch (error) {
+        if (error instanceof UoaTeamSessionError) {
+          // Only INTERACTION_REQUIRED and an ended sign-in send the person to the browser.
+          sendApiError(reply, error.status, error.code, 'The team could not be opened from this sign-in.')
+          return reply
+        }
+        if (error instanceof UoaBillingError && error.statusCode !== 401) {
+          const denied = error.code === 'UOA_BILLING_FORBIDDEN'
+          sendApiError(
+            reply, denied ? 403 : 503,
+            denied ? 'SERVICE_ACCESS_DENIED' : 'SERVICE_ACCESS_UNAVAILABLE',
+            denied ? 'Team access was not granted.' : 'Team access cannot be verified right now.',
+          )
+          return reply
+        }
         if (error instanceof UoaSubjectConflictError) {
           // Identity conflict: the asserted email belongs to a Nessie account
           // bound to a different UOA subject. Fail closed — never take the

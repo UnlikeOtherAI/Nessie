@@ -74,9 +74,6 @@ runDatabaseTest('verified invite sync creates, moves, updates, and deletes durab
     inviteId: firstInvites[0]!.inviteId,
     organizationId: firstInvites[0]!.organizationId,
     teamId: firstInvites[0]!.teamId,
-    teamName: 'Engineering',
-    invitedBy: 'Ada Lovelace',
-    expiresAt: '2026-09-30T12:00:00.000Z',
   })
 
   await syncTeamInviteAlerts(prisma, {
@@ -90,10 +87,11 @@ runDatabaseTest('verified invite sync creates, moves, updates, and deletes durab
   })
   assert.equal(movedRows.length, 1, 'the vanished invitation is deleted')
   assert.equal(movedRows[0]?.organizationId, organizationB.id)
-  assert.equal(
-    (movedRows[0]?.metadata as { teamName?: string } | null)?.teamName,
-    'Engineering renamed',
-  )
+  assert.deepEqual(movedRows[0]?.metadata, {
+    inviteId: firstInvites[0]!.inviteId,
+    organizationId: firstInvites[0]!.organizationId,
+    teamId: firstInvites[0]!.teamId,
+  })
 
   await syncTeamInviteAlerts(prisma, {
     organizationId: organizationB.id,

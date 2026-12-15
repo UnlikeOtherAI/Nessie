@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -13,7 +14,8 @@ import { EXECUTOR_RESULT_IMAGE_MAX_BASE64_LENGTH } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
+import { rateLimitFor } from '../src/services/rate-limit-rules.js'
+import { resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonRoutes } from '../src/routes/executor-daemon-routes.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
@@ -54,6 +56,7 @@ const withApp = async (
   const app = Fastify({ logger: false })
   registerRawBodyJsonParser(app)
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     authSecret: 'executor-command-attachment-route-test-secret',
     buildChannelRealtimeScopes: () => [],
     encryptionKeyRing: ATTACHMENT_SECRET,
@@ -65,7 +68,7 @@ const withApp = async (
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: world.organizationId },
+      tenant: { organizationId: world.organizationId, teamId: world.teamId },
     }),
   }
   registerExecutorDaemonRoutes(app, deps as never)
@@ -246,7 +249,7 @@ dbTest('a screenshot is never re-linked to a message nor discarded as a pending 
     harness.as(world.holderId)
     const posted = await app.inject({
       method: 'POST',
-      url: `/api/threads/${world.threadId}/messages`,
+      url: `/api/v1/messaging/threads/${world.threadId}/messages`,
       payload: { attachmentIds: [attachmentId], content: 'Look at this' },
     })
     assert.equal(posted.statusCode, 201, posted.body)
@@ -268,7 +271,7 @@ dbTest('a screenshot is not feedback its launching person can file, though they 
     const attachmentId = await uploadedScreenshot(harness)
     await assert.rejects(
       createFeedback(world.prisma, loadConfig({ argv: [], env: {} }), {
-        organizationId: world.organizationId, userId: world.holderId,
+        organizationId: world.organizationId, teamId: world.teamId, userId: world.holderId,
       }, { attachmentId, body: 'The page looks wrong', title: 'Screenshot' }),
       (error: unknown) => error instanceof FeedbackServiceError && error.code === 'INVALID_ATTACHMENT',
     )

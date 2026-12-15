@@ -5,6 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const MAX_LINES = 1000;
+// AGENTS.md is loaded into every agent session (Claude Code, Codex, Antigravity),
+// so it stays under 200 lines on branches (220 on main to absorb concurrent
+// merges). Route subsystem rules into docs/standards/ and the matching skill
+// under .agents/skills/*/SKILL.md rather than growing the root file.
+const BRANCH_LIMITS = new Map([['AGENTS.md', 200]]);
+const MAIN_LIMITS = new Map([['AGENTS.md', 220]]);
+const ON_MAIN = process.env.GITHUB_REF_NAME === 'main';
 const BASELINE_PATH = path.join(process.cwd(), '.markdown-doc-structure-baseline.json');
 
 function fail(message) {
@@ -95,12 +102,20 @@ function main() {
 
   for (const file of markdownFiles) {
     const lines = markdownLineCount(file);
-    if (lines > MAX_LINES && !baseline.has(file)) {
-      const overviewPath = expectedOverviewPath(file);
-      violations.push(
-        `${file}: ${lines} lines (limit ${MAX_LINES}); split into ${overviewPath} plus chapter files`,
-      );
+    const limit = (ON_MAIN ? MAIN_LIMITS.get(file) : BRANCH_LIMITS.get(file)) ?? MAX_LINES;
+    if (lines <= limit || baseline.has(file)) {
+      continue;
     }
+    if (BRANCH_LIMITS.has(file) || MAIN_LIMITS.has(file)) {
+      violations.push(
+        `${file}: ${lines} lines (limit ${limit}${ON_MAIN ? ' on main' : ' on a branch'}); route subsystem rules to docs/ and .agents/skills/*/SKILL.md`,
+      );
+      continue;
+    }
+    const overviewPath = expectedOverviewPath(file);
+    violations.push(
+      `${file}: ${lines} lines (limit ${MAX_LINES}); split into ${overviewPath} plus chapter files`,
+    );
   }
 
   const overviewFiles = markdownFiles.filter((file) => path.basename(file) === 'overview.md');

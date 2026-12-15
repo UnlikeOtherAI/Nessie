@@ -1,15 +1,26 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { agentKeys } from '../agents/keys'
+import { useAdmittedQuery, useApiMutation } from '../shared/api-hooks'
 import { localInferenceKeys } from './keys'
 
 export type LocalInferenceHost = {
+  role: 'local_weights' | 'chatgpt' | 'local_cli'
+  displayLabel: string
+  personalProfileId: string | null
+  personalTeamId: string | null
   availability: 'online' | 'offline' | 'unknown'
   executorId: string | null
   id: string
   lastSeenAt: string | null
-  models: Array<{ manifestDigest: string; name: string }>
+  models: Array<{ manifestDigest: string; name: string; displayName?: string; cliEngineState?: 'ready' | 'signed_out' }>
+  cli?: {
+    engine: 'claude-code' | 'codex'
+    profileId: string | null
+    withdrawnReason: 'switched_off' | 'signed_out' | 'not_installed' | null
+  }
+  modelChoice?: { revision: number; modelName: string; displayName: string; manifestDigest: string } | null
   paused: boolean
-  status: 'consented_pending_activation' | 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
+  sharedWithTeam?: boolean
+  status: 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
   transport: 'desktop' | 'executor'
   resource?: {
     resourceId: string
@@ -20,102 +31,57 @@ export type LocalInferenceHost = {
   }
 }
 
-type HostList = { hosts: LocalInferenceHost[]; meta: { total: number } }
+type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[] }
 
-export const useLocalInferenceHosts = () => {
-  const apiClient = useApiClient()
-  return useQuery<HostList>({
-    queryKey: localInferenceKeys.hosts,
-    queryFn: () => apiClient.get('/api/local-inference/hosts'),
+export const useLocalInferenceHosts = () =>
+  useAdmittedQuery<HostList>({
+    path: '/api/v1/inference/local/hosts',
+    queryKey: (generation) => localInferenceKeys.hostsInContext(generation),
     refetchInterval: 30_000,
   })
-}
 
-export const useLocalInferenceHostAction = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { action: 'pause' | 'resume' | 'revoke'; hostId: string }) =>
-      apiClient.post(`/api/local-inference/hosts/${input.hostId}/${input.action}`, {}),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
+export const useLocalInferenceHostAction = () =>
+  useApiMutation<unknown, { action: 'pause' | 'resume' | 'revoke'; hostId: string }>({
+    invalidate: [localInferenceKeys.all],
+    mutationFn: (api, input) => api.post(`/api/v1/inference/local/hosts/${input.hostId}/${input.action}`, {}),
   })
-}
 
-export const useLocalInferenceCapacity = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { hostId: string; capacity: number }) =>
-      api.post(`/api/local-inference/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
-    onSuccess: () => void cache.invalidateQueries({ queryKey: localInferenceKeys.all }),
+export const useLocalInferenceCapacity = () =>
+  useApiMutation<unknown, { hostId: string; capacity: number }>({
+    invalidate: [localInferenceKeys.all],
+    mutationFn: (api, input) => api.post(`/api/v1/inference/local/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
   })
-}
 
-/** Registers a native-protected Desktop key. Model discovery still happens only
- * in the direct host daemon after the person has deliberately prepared it. */
-export const useEnrollLocalInferenceDesktopHost = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { displayLabel: string; publicKey: string }) =>
-      apiClient.post<{ hostId: string; organizationId: string }>('/api/local-inference/hosts/enroll', input),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
+export const useEnrollLocalInferenceDesktopHost = () =>
+  useApiMutation<{ hostId: string; organizationId: string }, { displayLabel: string; publicKey: string }>({
+    invalidate: [localInferenceKeys.all],
+    mutationFn: (api, input) => api.post('/api/v1/inference/local/hosts/enroll', input),
   })
-}
 
-export const usePrepareLocalInferenceBinding = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; hostId: string; manifestDigest: string; modelName: string }) => {
-      const { agentId, ...body } = input
-      return apiClient.post<{ bindingId: string; challengeId: string; expiresAt: string }>(
-        `/api/agents/${agentId}/local-inference/prepare`, body,
-      )
+export const useEnterLocalModelContext = () =>
+  useApiMutation<unknown, { hostId: string; modelName: string; contextTokens: number }>({
+    waitForInvalidation: true,
+    invalidate: [agentKeys.models, localInferenceKeys.all],
+    mutationFn: (api, input) => api.put(`/api/v1/inference/local/hosts/${input.hostId}/model-context`, {
+      modelName: input.modelName,
+      contextTokens: input.contextTokens,
+    }),
+  })
+
+export const usePrepareLocalInferenceBinding = () =>
+  useApiMutation<
+    { bindingId: string },
+    { agentId: string; hostId: string; manifestDigest: string; modelName: string }
+  >({
+    mutationFn: (api, { agentId, ...body }) => api.post(`/api/v1/inference/agents/${agentId}/local-inference/prepare`, body),
+  })
+
+export const usePersonalConnectionModel = () =>
+  useApiMutation<unknown, { hostId: string; expectedRevision: number; modelName: string; manifestDigest: string }>({
+    waitForInvalidation: true,
+    invalidate: [localInferenceKeys.all, agentKeys.all],
+    mutationFn: (api, { hostId, ...body }) => api.put(`/api/v1/inference/local/hosts/${hostId}/chatgpt-model`, body),
+    onError: (_err, _vars, { queryClient }) => {
+      void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all })
     },
   })
-}
-
-export const useConfirmLocalInferenceBinding = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; challengeId: string; signature: string }) => {
-      const { agentId, ...body } = input
-      return apiClient.post<{ bindingId: string }>(`/api/agents/${agentId}/local-inference/confirm`, body)
-    },
-  })
-}
-
-/** The Designer observes this server transition rather than treating an
- * executor command or a browser acknowledgement as local-machine consent. */
-export const useLocalInferenceBindingStatus = (
-  agentId: string | undefined,
-  bindingId: string | undefined,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-  return useQuery<{ bindingId: string; status: LocalInferenceHost['status'] }>({
-    enabled: enabled && Boolean(agentId) && Boolean(bindingId),
-    // A consent status is authority for one exact agent/binding pair. Keep it
-    // during that pair's refetch only; never replay it onto another approval.
-    placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[2] === agentId && previousQuery?.queryKey[3] === bindingId
-        ? previousData
-        : undefined
-    ),
-    queryKey: localInferenceKeys.bindingStatus(agentId, bindingId),
-    queryFn: () => apiClient.get(
-      `/api/agents/${agentId ?? ''}/local-inference/bindings/${bindingId ?? ''}/status`,
-    ),
-    refetchInterval: 2_000,
-  })
-}
-
-export const useCheckLocalInferenceBindingStatus = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; bindingId: string }) => apiClient.get<{
-      bindingId: string
-      status: LocalInferenceHost['status']
-    }>(`/api/agents/${input.agentId}/local-inference/bindings/${input.bindingId}/status`),
-  })
-}

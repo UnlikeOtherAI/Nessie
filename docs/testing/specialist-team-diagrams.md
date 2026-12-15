@@ -14,9 +14,10 @@ saved chat reads its stated snapshot with the viewer's current access.
 Graph and candidate queries deliberately do not retain a previous root's data
 while a different root, revision or job resolves its authorization.
 
-`TeamDiagram` is the common Mermaid presentation. It uses top-down rectangles,
-solid coordinator-to-specialist arrows, readable scrolling, an optional fit
-control and a full-size navigation `Dialog`. The equivalent list comes from
+`TeamDiagram` is the common Mermaid presentation. It draws a card ruled with a
+faint grid; top-down rounded boxes, each with the agent's name and, smaller,
+what it does; solid coordinator-to-specialist arrows; readable scrolling; an
+optional fit control and a full-size navigation `Dialog`. The equivalent list comes from
 the same graph. A selected job adds actual temporary branches with dashed
 arrows, a run-details doorway and the existing run cancellation control. The
 default structure excludes temporary branches; Activity retains their history.
@@ -48,8 +49,11 @@ own server. It uses product components with a deterministic API fixture at
 `/e2e/specialist-teams/index.html`; the fixture is excluded from production
 build inputs. It does not replace database authorization or live-model tests.
 
-The suite covers matching saved/tab graphs, shared specialists, proposal
-streaming and rejected callbacks, relationship editing, selected-job temporary
+The suite covers the first-time view of an agent with no sub-agents (the
+explanation, the ready-made Researcher added in one press, a box's name and
+caption styles), the Add sub-agent dialog with the ready-made list above the
+agents a person already has, matching saved/tab graphs, shared specialists,
+proposal streaming and rejected callbacks, relationship editing, selected-job temporary
 workers, run inspection, cancellation, node navigation, diagram expansion,
 light/dark themes, phone overflow, all seven locales and a simulated access
 revocation on a saved snapshot. Screenshots are written to

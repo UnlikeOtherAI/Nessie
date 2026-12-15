@@ -1,0 +1,296 @@
+{
+  "docs": {
+    "sidebar": "Dokumentacija",
+    "categories": {
+      "agents": {
+        "label": "Agenti",
+        "summary": "Pravite agente, razgovarajte s njima i dajte im posao po rasporedima i događajima."
+      },
+      "projects": {
+        "label": "Projekti i table",
+        "summary": "Organizujte rad u projekte, table i zadatke, i pratite ga na kontrolnim tablama."
+      },
+      "documents": {
+        "label": "Dokumenti",
+        "summary": "Pišite, delite i sinhronizujte dokumente i spreadsheete sa ljudima i agentima."
+      },
+      "clients": {
+        "label": "Klijenti i prodaja",
+        "summary": "Odgovarajte kupcima na svim kanalima, vodite CRM i dopirite do lista."
+      },
+      "computers": {
+        "label": "Računari",
+        "summary": "Dajte agentima pravi računar i pokrenite ih na AI modelima koje već imate."
+      },
+      "connect": {
+        "label": "Instalacija i povezivanje",
+        "summary": "Instalirajte Nessie, koristite njegov API i povežite ChatGPT, Claude i MCP alate."
+      }
+    },
+    "menu": {
+      "expand": "Prikaži stranice u kategoriji {{category}}"
+    },
+    "search": {
+      "label": "Pretraži dokumentaciju",
+      "placeholder": "Pretraži dokumentaciju",
+      "noResults": "U dokumentaciji nema rezultata za „{{query}}“."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Novi poslovi i kupci",
+      "title": "Mi nalazimo poslove. Vaši prodavci zaključuju ugovor.",
+      "summary": "Naši prodajni agenti sa veštačkom inteligencijom prate svaki tender i svakog kupca na vašem tržištu, uspostavljaju kontakt, javljaju se ponovo i zakazuju sastanak. Vaš prodavac dolazi sa kompletnim brifom."
+    },
+    "sales": {
+      "navLabel": "Prodajno odeljenje",
+      "title": "Vaše prodajno odeljenje, uz agente koji obavljaju pripremni posao",
+      "summary": "Agenti prave liste potencijalnih kupaca, ostvaruju prvi kontakt i šalju sve naknadne poruke. Vaši prodavci razgovaraju sa zainteresovanima."
+    },
+    "crm": {
+      "navLabel": "CRM i kanali za komunikaciju sa klijentima",
+      "title": "CRM i svi kanali za komunikaciju sa klijentima, koje delite sa svojim agentima",
+      "summary": "Jedan CRM za ljude i agente, sa ćaskanjem na veb-sajtu, tekstualnim porukama, Facebookom, Instagramom, zajedničkim sandučićima, biltenima i društvenim mrežama."
+    },
+    "teamFinance": {
+      "navLabel": "Finansije tima",
+      "title": "Vodite knjige tima uz Nessie Finance",
+      "summary": "Pogledajte koliko kupac još duguje, pronađite priznanicu za trošak i uskladite knjige sa bankovnim izvodom."
+    },
+    "employees": {
+      "navLabel": "Digitalni zaposleni",
+      "title": "Digitalni zaposleni u vašem softveru",
+      "summary": "Jedan isečak koda dodaje Nessie agenta u veb-aplikaciju ili administratorski panel koji vaš tim već koristi."
+    },
+    "browsers": {
+      "navLabel": "Agenti sa pregledačima",
+      "title": "Agenti koji koriste pregledač kao i svi drugi",
+      "summary": "Prijavite se na nalog jednom, a agenti će raditi na svakom sajtu koji vaše preduzeće koristi, sa konektorom ili bez njega."
+    },
+    "docs": {
+      "navLabel": "Pregled",
+      "title": "Nessie dokumentacija",
+      "summary": "Kako da radite sa Nessiejem i njegovim agentima, podesite ga i povežete sa alatima koje već koristite."
+    },
+    "installation": {
+      "navLabel": "Započnite",
+      "title": "Započnite sa Nessie",
+      "summary": "Prijavite se u Nessie Cloud, pronađite svoj tim ili uvedite platformu Nessie u infrastrukturu svoje organizacije za poslovnu upotrebu."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API koji koriste svi Nessie klijenti i način autentifikacije."
+    },
+    "connect": {
+      "navLabel": "Povežite ChatGPT i Claude",
+      "title": "Povežite ChatGPT, Claude i druge AI aplikacije",
+      "summary": "Dodajte Nessie u ChatGPT, Claude, Claude Code ili bilo koji MCP klijent i izaberite šta sme da radi u vaše ime."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i povezani alati",
+      "summary": "Povežite Nessie sa MCP serverima i uparite spoljnog agenta kako bi mogao da radi u Nessieju u vaše ime."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Povezivanje Microsofta 365",
+      "summary": "Neka vaši agenti u vaše ime rade sa Outlookom, Teamsom, OneDriveom, SharePointom i Excelom, a vi izaberite šta smeju."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Omogućite agentu da radi na pravom računaru sa Linuxom, macOS-om ili Windowsom."
+    },
+    "executorSetup": {
+      "navLabel": "Instalirajte Nessie Computer",
+      "title": "Podesite Nessie Computer",
+      "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
+    },
+    "browsersGuide": {
+      "navLabel": "Pregledači",
+      "title": "Radite zajedno sa pregledačem agenta",
+      "summary": "Pratite pregledač agenta iz razgovora, držite ga u zasebnom prozoru i preuzmite kontrolu kad god vam zatreba."
+    },
+    "docsClients": {
+      "navLabel": "Prijemno sanduče klijenata",
+      "title": "Odgovarajte klijentima u prijemnom sandučetu klijenata",
+      "summary": "Odgovarajte na razgovore sa klijentima sa svih kanala, dodeljujte ih i rešavajte uz pomoć svojih agenata."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakti i CRM",
+      "title": "Kontakti i CRM",
+      "summary": "Dodajte i uvezite kontakte, održavajte liste i radite sa podacima o ljudima i preduzećima kojima pružate usluge."
+    },
+    "docsChannels": {
+      "navLabel": "Kanali za klijente",
+      "title": "Povežite kanale za klijente",
+      "summary": "Objedinite ćaskanje sa sajta, Facebook, Instagram, zajedničku e-poštu i tekstualne poruke u odeljku Klijenti i izaberite ko odgovara."
+    },
+    "docsNewsletters": {
+      "navLabel": "Bilteni i obrasci",
+      "title": "Bilteni, obrasci za prijavu i kontakt obrasci",
+      "summary": "Pokrenite bilten iz gotovog dizajna, pošaljite ga listi kontakata, pogledajte kako je prošao i prikupljajte prijave i poruke na svom sajtu."
+    },
+    "docsOutreach": {
+      "navLabel": "Kontaktiranje i odlazno sanduče",
+      "title": "Kontaktiranje i odlazno sanduče",
+      "summary": "Pošaljite jednu poruku celoj listi putem tekstualne poruke ili e-pošte i proverite poruke koje su agenti pripremili pre slanja."
+    },
+    "projectManagement": {
+      "navLabel": "Upravljanje projektima",
+      "title": "Upravljanje projektima uz agente na tabli",
+      "summary": "Table i zadaci na kojima ljudi i agenti rade zajedno, uz pregled svakog posla i pravila napisana jednostavnim rečima."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekti",
+      "title": "Projekti",
+      "summary": "Napravite projekat, izaberite ko može da ga vidi i čuvajte njegov rad, dokumente i razgovore na jednom mestu."
+    },
+    "boardsGuide": {
+      "navLabel": "Table i zadaci",
+      "title": "Table i zadaci",
+      "summary": "Organizujte rad na projektu u table, kolone i zadatke i dodeljujte zadatke ljudima ili agentima."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Povezani izvori",
+      "title": "Povežite GitHub, Jira, Linear ili Trello",
+      "summary": "Prenesite poslove sa GitHuba, Jire, Lineara ili Trella na projektnu tablu i izaberite da li Nessie sme da ih menja."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Kontrolne table",
+      "title": "Kontrolne table",
+      "summary": "Prikažite aktuelne brojčane podatke iz povezanih usluga i zadataka projekta tako što ćete opisati šta želite da vidite."
+    },
+    "agents": {
+      "navLabel": "AI agenti",
+      "title": "Agenti koji rade kao kolege i odgovaraju vama",
+      "summary": "Opišite agenta u razgovoru, dajte mu samo pristup koji mu je potreban i zadržite kontrolu dok radi."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenti",
+      "title": "Agenti",
+      "summary": "Napravite agenta, recite mu šta da radi i izaberite šta sme da koristi i ko može da radi sa njim."
+    },
+    "agentConversations": {
+      "navLabel": "Rad sa agentom",
+      "title": "Rad sa agentom",
+      "summary": "Razgovarajte sa agentima u razgovorima i kanalima, usmeravajte ili zaustavite njihov rad i odgovarajte na njihova pitanja."
+    },
+    "agentAutomations": {
+      "navLabel": "Okidači i automatizacije",
+      "title": "Okidači i automatizacije",
+      "summary": "Zakažite rad agenta ili ga pokrenite kada stigne e-poruka, zadatak promeni kolonu ili se dokument sačuva."
+    },
+    "documents": {
+      "navLabel": "Dokumenti",
+      "title": "Dokumenti",
+      "summary": "Organizujte, pišite, delite i pregledajte dokumente i datoteke na kojima ljudi i agenti rade zajedno."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheeti",
+      "title": "Spreadsheeti",
+      "summary": "Pravite, uvozite, uređujte i izvozite spreadsheete na kojima ljudi i agenti rade istovremeno."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Držite spiskove tima u tabelama: uvozite ih, filtrirajte i prebrojavajte, postavljajte pitanja svojim rečima i neka agenti drže ih ažurnim."
+    },
+    "folderSync": {
+      "navLabel": "Sinhronizujte dokumente sa računarom",
+      "title": "Sinhronizujte dokumente sa računarom",
+      "summary": "Čuvajte kopiju dokumenata svog tima u fascikli na svom računaru, uz dvosmernu sinhronizaciju."
+    },
+    "sharedDocuments": {
+      "navLabel": "Deljeni dokumenti",
+      "title": "Deljeni dokumenti na kojima vaši agenti mogu da rade",
+      "summary": "Jedno mesto za dokumente, spreadsheete i datoteke vašeg tima, na kojem agenti čitaju i pišu zajedno sa vama prema istim pravilima pristupa."
+    },
+    "development": {
+      "navLabel": "Razvoj softvera",
+      "title": "Razvoj softvera uz CTO agenta i vaše računare",
+      "summary": "Agent piše zadatke i razvija ih na vašim mašinama preko T3 Code-a ili aplikacije Nessie Computer, a Dev prati svaki zadatak, prvo one kojima ste potrebni."
+    },
+    "developmentGuide": {
+      "navLabel": "Razvoj",
+      "title": "Razvoj",
+      "summary": "Podesite CTO agenta, šaljite zadatke na svoje računare i pratite posao i odgovarajte na njega u Dev-u i T3 Code-u."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: zadaci, sesije kodiranja i mašine",
+      "summary": "Pratite zadatke koje agenti razvijaju, čitajte šta je svaka sesija kodiranja uradila i odlučite gde se posao izvršava i koliko ga svaka mašina prima."
+    },
+    "localAi": {
+      "navLabel": "Vaši AI modeli",
+      "title": "Pokrenite agente na AI modelima koje već imate",
+      "summary": "Za svakog svog agenta koristite sopstveni Codex ili Claude Code plan ili model koji radi na vašem hardveru."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Agent za istraživanje prodaje",
+      "title": "Podesite agenta za istraživanje prodaje",
+      "summary": "Dajte agentu listu preduzeća, dozvolite mu da istraži svako i sačuva rezultate u CRM-u, a zatim proverite svaku poruku koju pripremi pre slanja."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI modeli na vašim računarima",
+      "title": "AI modeli na vašim računarima",
+      "summary": "Pokrenite agenta na Codexu ili Claude Codeu u okviru svog plana ili na modelu koji hostujete pomoću Ollame ili drugog servera kompatibilnog sa OpenAI-jem."
+    },
+    "download": {
+      "navLabel": "Preuzmi",
+      "title": "Preuzmite Nessie",
+      "summary": "Aplikacija Nessie za Mac i Windows i Nessie Computer, koji omogućava vašim agentima da rade na računaru po vašem izboru."
+    },
+    "dictation": {
+      "title": "Besplatno diktiranje na engleskom",
+      "summary": "Izdiktirajte nacrt, proverite tekst i pošaljite ga kada budete spremni. Bez naplate po minutu.",
+      "navLabel": "Besplatno diktiranje na engleskom"
+    },
+    "billingGuide": {
+      "navLabel": "Krediti i naplata",
+      "title": "Krediti i naplata",
+      "summary": "Podesite plaćanja, pozovite ljude i vratite pristup."
+    },
+    "peopleGuide": {
+      "navLabel": "Ljudi",
+      "title": "Ljudi u vašem timu",
+      "summary": "Pogledajte ko je u vašem timu, pozovite nekoga novog i upravljajte svim osobama u organizaciji."
+    },
+    "usingNessie": {
+      "title": "Korišćenje Nessie",
+      "summary": "Pronađite svoj rad, pretražite tim, pratite upozorenja i zatražite pomoć u Nessieju.",
+      "navLabel": "Korišćenje Nessie"
+    },
+    "yourSettings": {
+      "navLabel": "Vaša podešavanja",
+      "title": "Vaša podešavanja",
+      "summary": "Izaberite kako izgledate i šta vaš tim vidi iz vašeg kalendara te se brinite o povezanim nalozima i pristupnim ključevima."
+    },
+    "marketing": {
+      "navLabel": "Društvene mreže i kampanje",
+      "title": "Marketing agenata koji imaju pregledače",
+      "summary": "Agenti rade na vašim nalozima na društvenim mrežama i na bilo kom sajtu preko pregledača u koji ste se jednom prijavili, a šalju i vaše biltene i kampanje. Vi odobravate šta izlazi."
+    },
+    "communication": {
+      "navLabel": "Timski čet",
+      "title": "Timski čet u kojem rade i vaši agenti",
+      "summary": "Kanali, niti, direktne poruke i pozivi za ceo tim, napravljeni i hostovani u Evropi, s agentima koji odgovaraju u niti i pitaju pre nego što urade bilo šta važno."
+    },
+    "support": {
+      "navLabel": "Podrška kupcima",
+      "title": "Podrška kupcima koja odgovara iz onoga što znate",
+      "summary": "Svi kanali za kupce u jednom inboxu. Agent odgovara iz dokumenata koje ste izabrali, na jeziku kupca, a kada nije siguran, predaje razgovor osobi."
+    },
+    "teamFinance": {
+      "navLabel": "Finansije tima",
+      "title": "Vodite knjige tima uz Nessie Finance",
+      "summary": "Pogledajte koliko kupac još duguje, pronađite priznanicu za trošak i uskladite knjige sa bankovnim izvodom."
+    },
+    "inboxGuide": {
+      "navLabel": "Premna pošta",
+      "title": "E-pošta i nepročitano u Premnoj pošti",
+      "summary": "Povežite sandučad, razvrstajte i odgovorite na poštu, nadoknadite odgovore i pretvorite poruke u posao."
+    }
+  }
+}

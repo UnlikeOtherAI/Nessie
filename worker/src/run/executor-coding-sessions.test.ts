@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
+import { parseBridgeResult, presentCodingCall } from './coding-session-presentation.js'
+import { ticketWorkCodingDescriptors } from './ticket-work-coding-sessions.js'
 import { CODING_SESSION_TOOL_NAMES } from './coding-session-tools.js'
 import type { ExecutorCommandOutcome } from './executor-command-dispatch.js'
 import { ExecutorUnknownOutcomeError } from './executor-command-timing.js'
@@ -35,8 +37,16 @@ const binding = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 })
 
-test('the tools are offered on a private executor, to its pairing owner, for a revision with the bridge', async () => {
-  assert.deepEqual(await codingSessionsOffer(candidates(OWNER), [binding()], true), { bindingId: 'binding-call', facts })
+test('bare UUID ownership and reviewed bridge facts cannot offer tools without the owner’s live authority', async () => {
+  // No actor at all: the owner is admitted live (any sign-in of theirs) before tools are offered.
+  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding()], true), null)
+  // A bare owner UUID with a saved identity but no live admission carrier.
+  assert.equal(await codingSessionsOffer(candidates(OWNER), [binding({ executorId: OWNER })], true,
+    AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: OWNER }, tenant: { organizationId: OWNER, teamId: OWNER },
+      actionContext: { requestId: 'saved', uoaIdentity: { subject: 'owner', organizationId: 'org', teamId: 'team',
+        tokenVersion: 1, assuranceCredentialId: SESSION } },
+    })), null)
   // Someone else on the owner's private machine.
   assert.equal(await codingSessionsOffer(candidates(OTHER), [binding()], true), null)
   // The owner on a shared machine.
@@ -59,6 +69,7 @@ type Sent = {
   parentToolCallId?: string
   providerToolCallId: string
   toolName: string
+  signal?: AbortSignal
 }
 
 const answer = (body: Record<string, unknown>, toolCallRecordId: string): ExecutorCommandOutcome => ({
@@ -92,6 +103,90 @@ const harness = (reply: (sent: Sent, index: number) => ExecutorCommandOutcome, c
   return { ended, sent, sessions }
 }
 
+const questionEvent = { reason: 'reminder', text: 'Question available', at: '2026-12-01T12:00:00.000Z',
+  session: { sessionId: SESSION, deliveryId: OTHER, turn: 2, questionId: `req-${SESSION}` } }
+const questionRow = (events: unknown[] = [questionEvent]) => ({
+  interactive: false, actorContext: { actionContext: { purpose: TICKET_WORK_PURPOSE, ticketWorkId: OWNER } },
+  message: { role: 'system', metadata: { ticketWorkKickoff: { workId: OWNER, events } } },
+})
+const pendingChecks = (rows: () => unknown[]) => codingWaitRunChecks({
+  run: { findUnique: async () => ({ createdAt: new Date(0), principalUserId: null, threadId: 'thread-1' }) },
+  runThreadPendingMessage: { findMany: async () => rows() },
+} as unknown as Pick<PrismaClient, 'run' | 'runThreadPendingMessage'>, {
+  agentId: 'agent-1', runId: 'run-1', ticketWorkId: OWNER,
+})
+
+test('only a system kickoff made entirely of questions for the polled ticket session can wait', async () => {
+  const row = questionRow()
+  const steers = [
+    questionRow([questionEvent, { ...questionEvent, reason: 'thread_message' }]),
+    questionRow([{ ...questionEvent, session: { ...questionEvent.session, sessionId: OTHER } }]),
+    questionRow([{ ...questionEvent, session: { sessionId: SESSION, turn: 2, deliveryId: OTHER } }]),
+    questionRow([]),
+    { ...row, interactive: true },
+    { ...row, message: { ...row.message, role: 'user' } },
+    { ...row, actorContext: { actionContext: { ticketWorkId: OWNER } } },
+    { ...row, message: { ...row.message,
+      metadata: { ticketWorkKickoff: { workId: OTHER, events: [questionEvent] } } } },
+  ]
+  for (const steer of steers) assert.equal(await pendingChecks(() => [row, steer]).personWrote(SESSION), true)
+  assert.equal(await pendingChecks(() => [questionRow([questionEvent, questionEvent])]).personWrote(SESSION), false)
+})
+
+test('ticket answer pending, uncertain and stale reach the worker as distinct fixed outcomes', () => {
+  const canary = 'private-fixture-' + SESSION
+  for (const [code, expected] of [
+    ['coding_session_question_in_progress', 'still being delivered'],
+    ['coding_session_question_uncertain', 'delivery is uncertain'],
+    ['coding_session_question_stale', 'no longer pending'],
+  ] as const) {
+    const content = [{ type: 'text', text: JSON.stringify({ code, message: canary }) }]
+    const data = { success: false, isError: true, content }
+    const result = { inputSummary: '', success: false, output: JSON.stringify(data) }
+    const shown = presentCodingCall(
+      CODING_SESSION_TOOL_NAMES.answer, parseBridgeResult(result), result, { ticket: true })
+    assert.equal(shown.success, false)
+    assert.equal(shown.output.includes(expected), true)
+    assert.equal(shown.output.includes(code), true)
+    assert.equal(shown.output.includes(canary), false)
+  }
+})
+
+test('a ticket wait reads and answers the original question using its native and host IDs', async () => {
+  const enabled = { ...facts, ticketQuestions: true as const }
+  const descriptors = ticketWorkCodingDescriptors(enabled, { allowedRootNames: ['nessie'], codingAgents: ['codex'] })
+  const sent: Record<string, unknown>[] = []
+  const pending: unknown[] = []
+  let now = 0
+  const question = { status: 'pending', turn: 2, requestId: SESSION, providerRequestId: '19',
+    questions: [{ id: 'engine', question: 'Which engine?', options: [{ label: 'SQLite' }] }] }
+  const sessions = createExecutorCodingSessions({
+    facts: enabled, ticket: true, descriptors,
+    ...pendingChecks(() => pending),
+    call: async (_, args) => {
+      sent.push(args)
+      if (sent.length === 1) {
+        pending.push(questionRow())
+        return answer({ sessionId: SESSION, status: 'working', turn: 2 }, 'row-first')
+      }
+      return answer({ sessionId: SESSION, status: 'working', turn: 2, providerQuestion: question }, 'row')
+    },
+    endRecord: async () => {},
+    timing: { now: () => now, pollMs: 5_000, sleep: async (ms) => { now += ms } },
+  })
+  const read = await sessions.execute(CODING_SESSION_TOOL_NAMES.wait, { sessionId: SESSION }, 'read')
+  assert.match(read.output, /Which engine/)
+  assert.equal(sent.length, 2)
+  assert.equal(sent[0]?.tool, 'session_question_status')
+  assert.equal((sent[0]?.arguments as Record<string, unknown>).role, 'implementer')
+  const fields = { sessionId: SESSION, role: 'implementer', requestId: SESSION, providerRequestId: '19',
+    answers: [{ questionId: 'engine', values: ['SQLite'] }] }
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'answer')
+  assert.deepEqual(sent[2], { server: facts.serverName, tool: 'session_question_answer', arguments: fields })
+  const ordinary = harness(() => { throw new Error('An owner-only tool list cannot forward a ticket reply') })
+  assert.equal((await ordinary.sessions.execute(CODING_SESSION_TOOL_NAMES.answer, fields, 'unoffered')).success, false)
+})
+
 test('a start is the bridge’s session_start: task becomes prompt, and the agent defaults to Claude Code', async () => {
   const { sent, sessions } = harness(() => answer({ sessionId: SESSION, status: 'starting' }, 'row-1'))
   const result = await sessions.execute(CODING_SESSION_TOOL_NAMES.start, {
@@ -114,6 +209,21 @@ test('a start is the bridge’s session_start: task becomes prompt, and the agen
   assert.doesNotMatch(result.output, /Output of the program/)
 })
 
+test('every coding-session command, including a wait read, receives the call abort signal', async () => {
+  const { sessions, sent } = harness(() => answer({
+    agent: 'claude', sessionId: SESSION, status: 'waiting_for_input', turn: 1,
+  }, 'row-1'))
+  const control = new AbortController()
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', task: 'Fix it.' }, 'start', {
+    signal: control.signal,
+  })
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.wait, { sessionId: SESSION }, 'wait', {
+    signal: control.signal,
+  })
+  assert(sent.length >= 2)
+  for (const call of sent) assert.equal(call.signal, control.signal)
+})
+
 test('a blank path or title is left out of a start and a blank agent gets the default, rather than sent to be refused', async () => {
   const { sent, sessions } = harness(() => answer({ sessionId: SESSION, status: 'starting' }, 'row-1'))
   await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { path: ' ', root: 'nessie', task: 'Fix it.', title: '' }, 'call-1')
@@ -127,6 +237,69 @@ test('a blank path or title is left out of a start and a blank agent gets the de
   }
   await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { agent: 'codex', root: 'nessie', task: 'Fix it.' }, 'call-codex')
   assert.equal((sent.at(-1)!.args as { arguments: { agent: unknown } }).arguments.agent, 'codex')
+})
+
+test('a start sends the model and effort the chosen agent takes, and refuses others before the machine is asked', async () => {
+  const sent: Sent[] = []
+  const chosen: ExecutorCodingSessionsFacts = {
+    ...facts,
+    models: { claude: ['opus', 'sonnet'], codex: ['gpt-5.5'] },
+    efforts: { claude: ['high', 'max'], codex: [] },
+  }
+  const sessions = createExecutorCodingSessions({
+    call: async (toolName, args, providerToolCallId) => {
+      sent.push({ args, providerToolCallId, toolName })
+      return answer({ sessionId: SESSION, status: 'starting' }, 'row-1')
+    },
+    endRecord: async () => undefined,
+    facts: chosen,
+    personWrote: async () => false,
+    stopRequested: async () => false,
+  })
+  const start = sessions.descriptors.find((descriptor) => descriptor.toolName === CODING_SESSION_TOOL_NAMES.start)!
+  const properties = (start.inputSchema as { properties: Record<string, { enum?: string[] }> }).properties
+  assert.deepEqual(properties.model?.enum, ['opus', 'sonnet', 'gpt-5.5'])
+  assert.deepEqual(properties.effort?.enum, ['high', 'max'])
+  assert.match(start.description,
+    /Choose the agent yourself: Claude Code \("claude"\) or Codex \("codex"\), whichever suits/)
+  assert.match(start.description,
+    /If one is missing, signed out, failing or stuck, start the other instead without asking\./)
+  assert.match(start.description,
+    /Claude Code takes model opus or sonnet and effort high or max; Codex takes model gpt-5\.5\./)
+
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, {
+    agent: 'claude', effort: 'max', model: 'sonnet', root: 'nessie', task: 'Fix it.',
+  }, 'call-1')
+  assert.deepEqual((sent[0]!.args as { arguments: unknown }).arguments, {
+    agent: 'claude', effort: 'max', model: 'sonnet', prompt: 'Fix it.', root: 'nessie',
+  })
+  // Blank choices are left out, as a blank path is.
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { effort: '', model: ' ', root: 'nessie', task: 'Fix it.' }, 'call-2')
+  assert.deepEqual((sent[1]!.args as { arguments: unknown }).arguments, { agent: 'claude', prompt: 'Fix it.', root: 'nessie' })
+  for (const [args, message] of [
+    [{ agent: 'codex', model: 'opus' }, /^Codex on this computer takes model gpt-5\.5; leave model out for its default\./],
+    [{ agent: 'codex', effort: 'high' }, /^Codex on this computer takes no effort choice: leave effort out\./],
+    [{ effort: 'low' }, /^Claude Code on this computer takes effort high or max/],
+  ] as const) {
+    const refused = await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { ...args, root: 'nessie', task: 'x' }, 'call-x')
+    assert.equal(refused.success, false)
+    assert.equal(refused.correctable, true)
+    assert.match(refused.output, message)
+  }
+  assert.equal(sent.length, 2, 'a refused choice never reaches the machine')
+})
+
+test('an older machine states no choices: its start offers neither input and sends neither argument', async () => {
+  const { sent, sessions } = harness(() => answer({ sessionId: SESSION, status: 'starting' }, 'row-1'))
+  const start = sessions.descriptors.find((descriptor) => descriptor.toolName === CODING_SESSION_TOOL_NAMES.start)!
+  const properties = (start.inputSchema as { properties: Record<string, unknown> }).properties
+  assert.equal(properties.model, undefined)
+  assert.equal(properties.effort, undefined)
+  const refused = await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { model: 'opus', root: 'nessie', task: 'x' }, 'call-1')
+  assert.match(refused.output, /too old to choose a model: leave model out to use its default/)
+  assert.equal(sent.length, 0)
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', task: 'x' }, 'call-2')
+  assert.deepEqual((sent[0]!.args as { arguments: unknown }).arguments, { agent: 'claude', prompt: 'x', root: 'nessie' })
 })
 
 test('a send in a run that never read the session still owes the next turn, from the turn the send reports', async () => {
@@ -253,6 +426,17 @@ test('the bridge’s own refusals are stated as ours, and the ones a model fixes
   assert.equal(quota.success, false)
   assert.equal(quota.correctable, true)
   assert.equal(quota.output, 'The call did not complete (coding_session_quota_exceeded). You already have 3 open coding sessions.')
+  const { sessions: folder } = harness((call, index) => index === 0
+    ? refusal('coding_session_folder_unreachable', 'The computer could not enter the working folder (EACCES).')
+    : answer({ sessionId: SESSION, status: 'starting' }, `row-${call.providerToolCallId}`))
+  const denied = await folder.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', path: 'blocked', task: 'x' }, 'folder-1')
+  assert.equal(denied.correctable, true)
+  assert.match(denied.output, /selected folder \(EACCES\).*choose another reviewed folder/u)
+  const fixed = await folder.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', path: 'open', task: 'x' }, 'folder-2')
+  assert.equal(fixed.success, true)
+  const { sessions: unsafe } = harness(() => refusal('coding_session_folder_unreachable', '/private/path (EACCES)'))
+  const hidden = await unsafe.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', task: 'x' }, 'folder-3')
+  assert.doesNotMatch(hidden.output, /private\/path|EACCES/u)
   const { sessions: changed } = harness(() => refusal('coding_session_config_changed', 'Review it again.'))
   assert.equal((await changed.execute(CODING_SESSION_TOOL_NAMES.list, {}, 'call-7')).correctable, undefined)
 })

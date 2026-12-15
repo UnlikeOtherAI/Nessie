@@ -1,20 +1,47 @@
+import { canUseTeamSection } from '@nessie/db'
+import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { canInheritMcpResources } from '../services/mcp-agent/access-inheritance.js'
+import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
+import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
+import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
+import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
+import { createMailRuntime } from '../mcp/mail-runtime.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
-import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
+import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
+import type { AgentMemoriesDeps } from '../services/agent-memories.js'
+import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
+import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
+import { SKILL_EVAL_ARM_HEADER, skillEvalArmOf, skillEvalEnabled } from '../mcp/skill-eval.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import type { McpConnection } from '../mcp/connection-teams.js'
+import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
+import { hasAnyMailAccessScope } from '../mcp/scopes.js'
+import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
+import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
+import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
+import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
+import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
+import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
+import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
+import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
+import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { getTask } from '../services/tasks.js'
-import type { KnowledgeAccess } from '../mcp/tool-context.js'
+import { createKnowledgeReader, type KnowledgeAccess } from '../services/knowledge-reader.js'
+import type { McpToolContext } from '../mcp/tool-context.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
 /**
  * The MCP endpoint.
  *
- * `POST /mcp`, outside `/api` deliberately: `/api/mcp/*` is the connector
+ * `POST /mcp`, outside `/api` deliberately: `/api/v1/integrations/mcp/*` is the connector
  * surface that manages servers Nessie calls *out* to, and putting the inbound
  * server under the same prefix would leave two opposite meanings one path
  * segment apart.
@@ -57,6 +84,10 @@ export const answerHijackedFailure = (raw: {
   }))
 }
 
+/** A request carrying the largest inline attachment, base64, plus its envelope. */
+export const MCP_REQUEST_MAX_BYTES =
+  Math.ceil(Math.max(MCP_ATTACHMENT_MAX_BYTES, SPREADSHEET_IMPORT_LIMITS.maxImportBytes) / 3) * 4 + 1024 * 1024
+
 export const registerMcpEndpointRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -67,17 +98,39 @@ export const registerMcpEndpointRoutes = (
    * endpoint its own copy of every workbook a paired agent touched.
    */
   spreadsheetContext?: SpreadsheetRouteContext,
+  /** The Clients tools' runtime, built with the Clients routes' own Meta, SMS and stage readers. */
+  clients: McpClientsRuntime | null = null,
+  /** Only the local Finance companion replaces these, with its synthetic CRM readers. */
+  finance: McpFinanceRuntime = createMcpFinanceRuntime(deps, app.log),
+  /** The Memories routes' own memory service connection, shared with the agent tools. */
+  memories: AgentMemoriesDeps | null = null,
+  authority: AgentGrantDeps = agentGrantDeps(deps),
 ): void => {
-  const { prisma, isProjectAccessibleToActor, listAccessibleProjectIds } = deps
+  const { prisma, isProjectAccessibleToActor } = deps
+  // Read once, at boot. The skill evaluation arms exist for a local evaluation
+  // stack; anywhere else the setting stops the API from starting, so no
+  // deployment lists the placebo or answers with it.
+  const skillEval = skillEvalEnabled(deps.config.mode)
+  const sitePages = createSitePagesRuntime(deps)
+  const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
+  // The Calendar page's own functions; a provider failure is logged by its cause's name only.
+  const calendar = createMcpCalendarRuntime(deps, {
+    warn: (details, message) => app.log.warn(details, message),
+  })
+  const telephoneVoice = createAgentTelephoneVoice(deps)
 
   // Built once: it constructs the knowledge provider, which registers the
   // indexing and publication hooks. One per request would rebuild those.
   let knowledge: KnowledgeAccess | null = null
+  // The agent tools write instruction documents through the same provider.
+  let agents: McpAgentsRuntime | null = null
   try {
-    const access = createKnowledgeAccess(deps)
+    const access = createKnowledgeReader(deps)
+    agents = createMcpAgentsRuntime(deps, access, { log: app.log, memories })
     knowledge = {
       buildDisclosureViewer: access.buildDisclosureViewer,
       buildViewer: access.buildViewer,
+      canReadVersion: access.canReadVersion,
       filterReadablePages: access.filterReadablePages,
       provider: access.provider,
     }
@@ -85,11 +138,32 @@ export const registerMcpEndpointRoutes = (
     console.error('[mcp] knowledge access unavailable; document tools will refuse', error)
   }
 
-  app.post(
-    '/mcp',
+  // The stateless transport keeps no server-to-client stream and no session to
+  // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
+  // behind the same credential gate, so a client gets that answer rather than
+  // a 404 it would read as "no MCP server here".
+  const endpoints = ['/mcp', '/mcp/teams/:teamId', CHATGPT_MCP_PATH]
+  for (const url of endpoints) for (const method of ['GET', 'DELETE'] as const) {
+    app.route({
+      config: { agentCredential: true },
+      handler: async (_request, reply) =>
+        reply.code(405).header('allow', 'POST').send({
+          error: { code: -32000, message: 'Method not allowed: this server is stateless; use POST.' },
+          id: null,
+          jsonrpc: '2.0',
+        }),
+      method,
+      url,
+    })
+  }
+
+  for (const url of endpoints) app.post<{ Params: { teamId?: string } }>(
+    url,
     // The scope, enforced by the global hook: an agent credential reaches this
-    // route and nothing else.
-    { config: { agentCredential: true } },
+    // route and nothing else. The body limit is the largest file a tool takes
+    // inline, base64-encoded, with room for the JSON-RPC around it: Fastify's
+    // default 1 MiB refused every attachment over about 750 KB.
+    { bodyLimit: MCP_REQUEST_MAX_BYTES, config: { agentCredential: true } },
     async (request, reply) => {
       const credential = request.agentCredential
       const actorContext = request.actorContext
@@ -98,15 +172,76 @@ export const registerMcpEndpointRoutes = (
           reply,
           401,
           'AGENT_CREDENTIAL_REQUIRED',
-          'The MCP endpoint accepts an agent access credential. Pair one with `POST /mcp/auth/device`.',
+          url === CHATGPT_MCP_PATH ? 'Authorize this MCP resource through OAuth.'
+            : 'The MCP endpoint accepts an agent access credential. Pair one with `POST /mcp/auth/device`.',
         )
         return reply
       }
 
-      const server = buildNessieMcpServer({
-        actorContext,
+      const publicOrigin = resolvePublicOrigin(request, deps.config)
+      // Implementation inventory only. The gateway never captures this request's
+      // actor; each call passes the freshly admitted selected-team context below.
+      const codingSessionServices = { prisma,
+        humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
+        publicOrigin }
+      const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
+      const disconnected = new AbortController()
+      reply.raw.once('close', () => disconnected.abort())
+      // One tool context per team a call runs in: the same predicates every
+      // time, each closed over that team's actor rather than the approving one.
+      const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
+        && hasAnyMailAccessScope(credential.scopes)
+      const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        mail: mailFor(teamActor, inheritMailboxAccess, async () => {
+          const token = request.headers.authorization?.slice('Bearer '.length).trim()
+          if (!token) return null
+          const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
+          if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
+            return null
+          }
+          if (!credentialMatchesMcpRoute(request, deps.config, current.credential)) return null
+          const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
+            && hasAnyMailAccessScope(current.scopes)
+          if (current.credential.allTeams) {
+            const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
+            if (!id) return null
+            for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
+              const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
+              if (admitted) return { actorContext: admitted, inheritanceEnabled }
+            }
+            return null
+          }
+          const teams = await agentConnectionTeams(prisma, current.credential)
+          const team = teams.find(row => row.teamId === teamActor.tenant.teamId)
+          if (!team) return null
+          const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
+            deps.authorizeUoa, authority)
+          return admitted.ok ? { actorContext: admitted.actorContext, inheritanceEnabled } : null
+        }, disconnected.signal),
+        adminOrigin: resolveAdminOrigin(deps.config),
+        personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        uoaIdentityDirectory: deps.uoaIdentityDirectory,
+        buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
+        messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
+        sharedModelClient: deps.sharedModelClient,
+        auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
+        taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
+        actorContext: teamActor,
+        mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
+        replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
+        requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
+        codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
+        cursorSecret: deps.authSecret,
         fileService: deps.fileService,
+        clients,
+        publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
+        agents,
+        telephoneVoice,
+        sitePages,
+        calendar,
+        finance,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole
@@ -114,27 +249,135 @@ export const registerMcpEndpointRoutes = (
         // and passing `undefined` here — as an earlier draft did — would have
         // handed every agent an owner's reach over tasks.
         getTask: async (taskId) => {
-          const accessible = await listAccessibleProjectIds(actorContext)
-          const visibility = accessible === 'all'
-            ? undefined
-            : { accessibleProjectIds: accessible, actorUserId: actorContext.actor.actorId }
           return getTask(
             prisma,
             taskId,
-            actorContext.tenant.organizationId,
-            visibility,
-            actorContext.actor.actorId,
-            actorContext.actionContext.uoaIdentity,
+            teamActor.tenant.organizationId,
+            await deps.taskVisibilityFor(teamActor),
+            teamActor.actor.actorId,
+            teamActor.actionContext.uoaIdentity,
+            deps.personDisplays,
           ) as never
         },
         isProjectAccessibleToActor,
+        taskVisibilityFor: deps.taskVisibilityFor,
         knowledge,
         prisma,
+        publicOrigin: codingSessionServices.publicOrigin,
         realtime: deps.realtimeHub,
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,
+        teamData: deps.teamData,
         taskEventOrigin: taskEventOriginFor(request),
       })
+      const targetId = request.params.teamId
+      let pathContext: AuthorizedActionContext | null = null
+      let runnerTarget: string | undefined
+      let connected: AgentConnectionTeam[]
+      try {
+        const rpc = request.body as {
+          method?: string; params?: { name?: string; arguments?: { teamId?: unknown } }
+        } | null
+        const call = rpc?.method === 'tools/call' ? rpc.params : undefined
+        const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
+        runnerTarget = typeof call?.arguments?.teamId === 'string'
+          ? call.arguments.teamId : undefined
+        const exactTarget = targetId ?? runnerTarget
+        if (credential.allTeams && exactTarget) {
+          connected = []
+          let targetUnavailable = false
+          for (const candidate of await standingPathTeam(prisma, credential, authority, exactTarget)) {
+            try {
+              pathContext = await admitStandingTeam(deps, authority, actorContext, candidate, !!call && !directoryTool)
+            } catch (error) {
+              if (!(error instanceof TeamDirectoryError) || !error.retryable) throw error
+              targetUnavailable = true
+              continue
+            }
+            if (pathContext) {
+              connected.push(candidate)
+              break
+            }
+          }
+          if (!pathContext && targetUnavailable) throw new TeamDirectoryError(true)
+        } else if (credential.allTeams) {
+          connected = directoryTool ? await standingTeams(prisma, credential, authority) : []
+        } else {
+          connected = await agentConnectionTeams(prisma, credential, call?.name === 'nessie_team_list')
+        }
+      } catch (error) {
+        if (!(error instanceof TeamDirectoryError)) throw error
+        return sendApiError(reply, error.retryable ? 503 : 403, error.retryable ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_GRANT_REVOKED',
+          error.retryable ? 'Team access could not be verified. Retry the request.' : 'The program grant has ended.')
+      }
+      const target = connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
+      if (targetId && !target) {
+        return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
+      }
+      // Outside an evaluation stack the header is not looked at.
+      const skillEvalArm = skillEval ? skillEvalArmOf(request.headers[SKILL_EVAL_ARM_HEADER]) : undefined
+      if (skillEvalArm === 'invalid') {
+        return sendApiError(reply, 400, 'MCP_SKILL_EVAL_ARM_INVALID', `Name a1, a2 or a3 in ${SKILL_EVAL_ARM_HEADER}.`)
+      }
+      const connection: McpConnection = {
+        resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
+        requireTeamId: !target && credential.allTeams,
+        ...(target ? { pathTeamId: targetId } : {}),
+        contextIn: async (team, section) => {
+          const admittedContext = async (actor: AuthorizedActionContext) => {
+            if (section && !await canUseTeamSection(prisma, actor, section)) {
+              return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }
+            }
+            return { context: contextFor(actor) }
+          }
+          if (team && pathContext && team === connected[0]) return admittedContext(pathContext)
+          if (credential.allTeams) {
+            let admitted
+            try {
+              admitted = team && await admitStandingTeam(deps, authority, actorContext, team)
+            } catch (error) {
+              if (!(error instanceof TeamDirectoryError)) throw error
+              return { code: 'UOA_AUTHORIZATION_UNAVAILABLE', error: 'Retry the call when team access can be verified.' }
+            }
+            return admitted ? admittedContext(admitted) : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
+          }
+          if (!team) {
+            return credential.teamId === null
+              ? admittedContext(actorContext)
+              : { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
+          }
+          const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
+            authority)
+          return admitted.ok
+            ? admittedContext(admitted.actorContext)
+            : { code: admitted.code, error: admitted.message }
+        },
+        listTeams: async () => {
+          const visible = []
+          let unavailable = false
+          for (const team of target ? [target] : connected.filter(team => !runnerTarget
+            || team.teamId === runnerTarget || team.publicId === runnerTarget)) {
+            if (team.standing || (pathContext && team === connected[0])) {
+              visible.push(team)
+              continue
+            }
+            const admitted = await admitAgentTeam(prisma, { base: actorContext, team },
+              deps.authorizeUoa, authority, false)
+            if (admitted.ok) visible.push(team)
+            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') unavailable = true
+          }
+          if (!visible.length && unavailable) throw new TeamDirectoryError(true)
+          return visible
+        },
+        teams: target ? [target] : connected,
+        // A context built without the team databases (a partial test of other tools) has no Tables.
+        tablesEnabled: deps.teamData?.settings.enabled === true,
+        scopes: credential.scopes,
+        ...(skillEvalArm && skillEvalArm !== 'a2' ? { skillEvalArm } : {}),
+      }
+      const server = url === CHATGPT_MCP_PATH
+        ? buildNessieMcpServer(connection, codingSessions, codingSessionServices, 'chatgpt')
+        : buildNessieMcpServer(connection, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({
         // Stateless: no session id to allocate, and no server-side stream to
@@ -151,6 +394,7 @@ export const registerMcpEndpointRoutes = (
       // until the client's own timeout — the worst failure shape available,
       // because it looks like a slow server rather than a broken one.
       reply.hijack()
+      reply.raw.setHeader('Cache-Control', 'private, no-store')
       try {
         await server.connect(transport)
         await transport.handleRequest(request.raw, reply.raw, request.body)

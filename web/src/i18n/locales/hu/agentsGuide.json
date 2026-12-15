@@ -1,0 +1,408 @@
+{
+  "intro": "Az ügynök egy MI-munkatárs, akinek van neve, utasításai, modellje és az Ön által megengedett eszközei. Ön dönti el, mit csinál, mit használhat és ki dolgozhat vele. Beszélgetéseiben, csatornáiban és projektjeiben dolgozik, és minden olyan dologról, amihez személy kell, megkérdezi az illetékest.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "Válaszd ki a csapatodat, majd nyisd meg az <strong>Adminisztráció</strong> → <strong>Ügynökök</strong> menüt. A <strong>Saját</strong> nézetben a privát ügynökeidet, a <strong>Megosztott</strong> nézetben a látható csapatszintű ügynököket, a <strong>Beépített</strong> nézetben pedig a Nessie részeként elérhető ügynököket találod.",
+      "A lista tetején az <strong>Új ügynök</strong>, vagy a <strong>Létrehozás</strong> menü → <strong>Ügynök</strong> új ügynököt indít.",
+      "A lap megnyitásához válassz egy ügynököt a listából. Ha felajánlja a <strong>Beszélgetés megnyitása</strong> lehetőséget, használd az ügynökkel való kommunikációhoz. Ugyanerről a képernyőről válts az <strong>Ügynökáruház</strong> nézetre, hogy megtaláld a csapatodhoz hozzáadható ügynököket.",
+      "Egy ügynökkel folytatott beszélgetésben az <strong>Ügynök oldalának megnyitása</strong> a címsorban megnyitja az oldalát. Kis képernyőn a <strong>További oldalműveletek</strong> alatt található."
+    ]
+  },
+  "kinds": {
+    "title": "Az ügynökök három típusa",
+    "items": [
+      "<strong>Az Ön Személyi asszisztense.</strong> Mindenkinek van ilyen. A beszélgetése csak Önnek látható, és ott az Ön jogosultságaival dolgozik: az Ön dokumentumaival, fiókjaival, projektjeivel.",
+      "<strong>Beépített ügynökök.</strong> A <strong>A Nessie biztosítja</strong> jelöléssel szerepelnek, és minden csapatban ugyanazok. Mindegyikkel van Önnek egy privát beszélgetése, ott az Ön jogosultságaival dolgozik, és csak akkor változnak, amikor a Nessie frissül.",
+      "<strong>Saját ügynökei.</strong> Azok, amelyeket a csapata hoz létre. Egy privát ügynök a <strong>Sajátjaim</strong> alatt, egy megosztott pedig a <strong>Megosztott</strong> alatt jelenik meg."
+    ],
+    "builtInIntro": "A beépített ügynökök:",
+    "builtIn": [
+      "<strong>Ügynöktervező</strong> — Önnel együtt tervez és állít be ügynököket és ügynökcsapatokat.",
+      "<strong>Szállítási vezető</strong> — egy kért eredményt visz végig a tervezésen, a szakértői munkán, az ellenőrzésen és a kézbesítésen.",
+      "<strong>Projektvezető</strong> — szervezi a projekttáblákat, és eldönti, mely ügynökök dolgoznak a jegyeken, és hogyan.",
+      "<strong>Irányítópult-tervező</strong> — az Ön adataiból irányítópultokat épít.",
+      "<strong>Pénzügyi igazgató (CFO)</strong> — egy cég könyveit a valós bizonylatai alapján építi újra és vezeti, vázlatként vagy teljes körűen.",
+      "<strong>Vázlattervező</strong> — kattintható vázlatokat szerkeszt.",
+      "<strong>App Release Agent</strong> — Átveszi a meglévő alkalmazáskiadási folyamatot, vagy segít újat kialakítani. Nyissa meg a beszélgetést a beépített ügynökök listájából. Első használatkor válasszon önálló javításokat vagy saját végső jóváhagyást. Csatlakoztassa a szükséges fiókokat és számítógépeket. Az ügynök ellenőrzi a kiadási megjegyzéseket, képernyőképeket, leírásokat és API-kompatibilitást, és követi a megbeszélt ütemezést és közzétételi jogosultságokat. Lejárt hozzáférésnél új bejelentkezésre lehet szükség."
+    ],
+    "hire": "Az <strong>Agent Store</strong>-ban van egy <strong>A Nessie biztosítja</strong> polc is olyan ügynökökkel, amelyeket a csapata felvehet, például az <strong>Értékesítési vezető</strong>. A felvett ügynök nem beépített: közönséges megosztott ügynökként csatlakozik a csapatához, és módosíthatja. Lásd: <hire>Nessie által biztosított ügynök felvétele</hire>."
+  },
+  "designer": {
+    "title": "Ügynök létrehozása az Ügynöktervezővel",
+    "intro": "A leggyorsabb mód, ha leírja az ügynököt, és az Ügynöktervező beállítja.",
+    "steps": [
+      "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Új ügynök</strong> menüpontot. A <strong>Létrehozás</strong> lap van megnyitva.",
+      "A csevegésben a saját szavaival írja le az ügynököt: mire való, kivel dolgozik, és mit nem tehet soha.",
+      "Az Ügynöktervező megkérdezi, mit kell még tudnia, és kitölti a csevegés melletti <strong>Vázlatot</strong>: név, szerep, utasítások, modell, webes hozzáférés és az, hogy ki használhatja.",
+      "A vázlat bármely részét módosíthatja a <strong>Részletek szerkesztése</strong> gombbal, vagy folytathatja a beszélgetést. Az <strong>Újrakezdés</strong> kiüríti a vázlatot.",
+      "Nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel, és készen áll a munkára. Ha a beszélgetés nem nyílik meg, válassza a <strong>Beszélgetés megnyitása</strong> lehetőséget, és próbálja újra a már létrehozott ügynökkel."
+    ],
+    "continue": "A <strong>Folytatás a csevegésben</strong> a beszélgetést az Ön saját beszélgetésébe viszi át az Ügynöktervezővel, a vázlattal együtt. Ott több, egymással együtt dolgozó ügynököt is be lehet állítani, és a mentés előtt megmutatja a tervet.",
+    "figureAlt": "Új ügynök a Létrehozás lapon: az Ügynöktervező csevegése az egyik oldalon, a vázlatban lévő ügynök a másikon",
+    "figureCaption": "Új ügynök → Létrehozás. A vázlat kitöltődik, ahogy leírja az ügynököt.",
+    "phoneAlt": "Új ügynök telefonon, az Ügynöktervező csevegésével"
+  },
+  "advanced": {
+    "title": "Minden beállítást maga adjon meg",
+    "steps": [
+      "Nyissa meg az <strong>Új ügynök</strong> pontot, és válassza a <strong>Speciális</strong> lapot.",
+      "Az <strong>Azonosság</strong> alatt adjon neki <strong>Nevet</strong> és <strong>Rövid leírást</strong>, amely a neve mellett jelenik meg.",
+      "A <strong>Mit csinál</strong> alatt írja meg az <strong>Utasításait</strong>: mire való, és hogyan közelítse meg a munkát.",
+      "A <strong>Modell</strong> alatt válassza ki, mennyire legyen képes.",
+      "A <strong>Hozzáférés</strong> alatt kapcsolja be a <strong>Megosztás a csapattal</strong> lehetőséget, ha a csapata csatornákban is használhatja, vagy hagyja kikapcsolva, hogy csak Ön használhassa.",
+      "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
+    ],
+    "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
+  },
+  "hire": {
+    "advertising": "Az ügynökök áruházában vegye fel a hirdetési ügynököt, és nyissa meg a beszélgetést. Kérdezze meg, mely ügyfelekhez fér hozzá a csapata az UnlikeOtherAI-bejelentkezésével. Válasszon ügyfelet, mielőtt egy kampányról kérdez. Módosítás jóváhagyása előtt ellenőrizze a fiókot, az összeget és a dátumokat. Ha az eredmény bizonytalan, újabb próbálkozás előtt kérje a kampány ellenőrzését. Közzététel előtt ellenőrizze a hirdetés tartalmát és a tényleges célzást. Az Amazonnál nézze meg a terméket és a licitet is. Az Amazon és a Microsoft esetén az időszakra szánt összeg helyi foglalás. A napi költés meghaladhatja az átlagot, a szolgáltató pedig nem igazolt teljes költési plafont. Kép vagy videó feltöltéséhez nyissa meg az ügyfél anyagait a jóváhagyott kérelemből. Kérje a csapat riasztásait és az auditnaplóban szereplő döntéseket. A jóváhagyási kérelemben hivatkozást talál a platform hivatalos költségkeret-szabályaira. Ha a kampány az ellenőrzés során megváltozik, kérje meg az ügynököt, hogy mutassa meg az aktuális változatot és tegyen új javaslatot. Kérje meg az ügynököt, hogy keressen országot vagy nyelvet a vázlathoz, módosítsa a kampány adatait vagy borítóképét, vagy frissítse egy adott nyelv és platform szövegét.",
+    "title": "Nessie által biztosított ügynök felvétele",
+    "intro": "A Nessie egy-egy feladatra készült ügynököket biztosít. Az első az <strong>Értékesítési vezető</strong>: munkát keres a vállalkozásnak, és segít megnyerni, a Nessie értékesítési módszerét követve. A felvételekor megosztott ügynökként csatlakozik a csapatához, és az Öné lesz. Az utasításait, modelljét és eszközeit ugyanúgy módosíthatja, mint egy saját készítésű ügynökét.",
+    "steps": [
+      "A csapatváltóval válassza ki azt a csapatot, amelynek az ügynök dolgozni fog.",
+      "Nyissa meg az <strong>Admin</strong> → <strong>Agent Store</strong> részt. Az áruházban a „sales” keresése is megmutatja a kártyát.",
+      "Az <strong>Értékesítési vezető</strong> kártyáján nyomja meg a <strong>Felvétel</strong> gombot. Megnyílik az ügynök oldala, a <strong>Névjegy</strong> lapon egy <strong>Első lépések</strong> listával.",
+      "Haladjon végig a listán. Minden sor megnyitja azt a helyet, ahol az adott lépést be lehet állítani."
+    ],
+    "doorway": "Egy Clients csatornáról is indulhat. Ha a csatornán senki sem ír piszkozatot vagy válaszol, az ügynökválasztó felkínálja: <strong>Vagy vegye fel a Nessie által biztosított Értékesítési vezetőt</strong>, és a weboldali csevegés <strong>Ki válaszol</strong> lépése is. A felvétel után visszatér a csatornához, ahol az Értékesítési vezető már ki van választva. Válassza ki a szerepkörét, és nyomja meg az <strong>Ügynök hozzáadása</strong> gombot.",
+    "rowsIntro": "Az <strong>Első lépések</strong> egyes sorainak jelentése:",
+    "rows": [
+      "<strong>Add it to a project's conversation, so the team can give it work</strong> — a csapata egy projekt beszélgetésében ad munkát az Értékesítési vezetőnek. Egy szervezettulajdonos vagy -adminisztrátor adja hozzá oda.",
+      "<strong>Give it a role on a Clients channel</strong> — egy csatornán szerepkörrel olvassa a csatornát, a piszkozatot író vagy válaszoló szerepkörrel pedig ott válaszol az ügyfeleknek. A szerepkört a csatorna kezelője adja. Ha a sor azt mondja, hogy a szerepkört meg kell újítani, nyissa meg a csatornát, és újítsa meg.",
+      "<strong>Let it run research</strong> — lehetővé teszi, hogy cégeket és piacokat kutasson. Egy szervezettulajdonos vagy -adminisztrátor engedélyezi a kutatási szolgáltatás oldalán. Ha a csapatnál nincs bekapcsolva a kutatás, a sor azt mondja, hogy először kapcsolja be.",
+      "<strong>Connect your team’s client records</strong> — a csapat választja meg, hol tárolja az ügyfélrekordjait. Addig látszik, amíg ez a választás meg nem történik.",
+      "<strong>Let this agent read client records</strong> — bekapcsolja az ügyfélrekordokat olvasó eszközt. Egy szervezettulajdonos vagy -adminisztrátor teheti meg; a sor megnyitja a kapcsolót az ügynök Hozzáférés lapján."
+    ],
+    "rowsAfter": "Az a sor, amelyet Ön nem tud elvégezni, megmondja, ki tudja, és nincs benne hivatkozás. Ha minden sor kész, a lista helyére egyetlen sor kerül: <strong>Ready.</strong> <strong>Open its project conversation to give it work.</strong>",
+    "notes": [
+      "Amíg a Nessie nem tette közzé az értékesítési módszert, amellyel az Értékesítési vezető dolgozik, a kártyán ez áll: <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Addig nem vehető fel.",
+      "Egy csapatnak egy Értékesítési vezetője van. Miután felvették, a kártyán ez áll: <strong>In this team</strong>, és megnyitja. Ha a csapat egy másik ügynökének már ez a neve, nevezze át azt az ügynököt, és vegye fel újra.",
+      "A felvétel nem ad többet annál, amit a kártya felsorol. A kutatást, az ügyféladatokat és az <strong>Első lépések</strong> többi részét azok adják meg, akik mindig.",
+      "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik.",
+      "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket.",
+      "Egy ügynök kezdeti jegyzetekkel is érkezhet. Ilyenkor a vele folytatott beszélgetés már a felvételkor megnyílik, és az ügynök ezeken végigvezeti Önt: mit kell összekapcsolni és milyen ütemezéseket kell beállítani. Ütemezést csak az Ön jóváhagyása után állít be. Mindkét jegyzet az ügynök dokumentumai között marad <strong>INSTALL.md</strong> és <strong>IMPORT.md</strong> néven."
+    ],
+    "access": {
+      "title": "Mit kér egy felvett ügynök",
+      "intro": "A Nessie által biztosított egyes ügynököknek a saját eszközeiken túl is szükségük van hozzáférésre: jegyek vezetésére a projektjük tábláin, naptárak olvasására úgy, ahogy mindenki megosztja őket, naptárbejegyzések módosítására a kérő számára, böngésző használatára vagy a kérő e-mailjeinek olvasására. A kártyájuk ezt a <strong>Felvétellel ehhez is hozzáférést ad:</strong> alatt sorolja fel, mielőtt a <strong>Felvétel</strong> gombra koppint.",
+      "items": [
+        "A <strong>Felvétel</strong> mindent megad a listáról, amit Ön megadhat. A projekt tábláin lévő jegyeket bárki megadhatja, aki módosíthatja az ügynököt; a többihez a szervezet tulajdonosa vagy adminja kell.",
+        "Amit nem adhat meg, azt <strong>(ezt egy csapattulajdonos vagy admin adja meg)</strong> jelöli. Az ügynök enélkül csatlakozik, és egy tulajdonos vagy admin később bekapcsolhatja az <strong>Első lépések</strong> alatt, az ügynök <strong>Névjegy</strong> lapján.",
+        "Mindegyiknek saját kapcsolója van az <strong>Első lépések</strong> alatt annak, aki megadhatja vagy visszavonhatja."
+      ],
+      "note": "Az Értékesítési vezető ezek közül semmit nem kér."
+    }
+  },
+  "store": {
+    "title": "Keress és ossz meg példányokat az Ügynökáruházban",
+    "intro": "Az Ügynökáruházban hozzáadhatsz egy olyan ügynök példányát, amelyet valaki közzétett, vagy előkészítheted valamelyik saját ügynöködet, hogy mások hozzáadhassák. A példány saját beállításokkal és hozzáféréssel rendelkezik az azt hozzáadó csapatban.",
+    "install": {
+      "title": "Valaki által közzétett ügynök hozzáadása",
+      "figureAlt": "Az Ügynökáruház egyik listája a Megjegyzések lappal megnyitva; látható a Hozzáadás a csapatomhoz gomb.",
+      "figureCaption": "Nyisd meg az Ellenőrzések lapot, hogy lásd, mikor ellenőrizték a listát, és átnézte-e a Nessie csapata.",
+      "steps": [
+        "Válts arra a csapatra, amelynek szüksége van az ügynökre. Nyisd meg az <strong>Admin</strong> → <strong>Ügynökök</strong> → <strong>Agent Store</strong> → <strong>Böngészés</strong> menüt. Keress név szerint, vagy szűkítsd a találatokat a <strong>Kinek szól</strong> és a <strong>Kategória</strong> mezővel.",
+        "Nyisd meg a listát, és a pontos útmutatóért olvasd el a <strong>Mi van benne</strong> részt. Az <strong>Ellenőrzések</strong> alatt nézd meg, mit ellenőriztek, és átnézte-e a Nessie csapata.",
+        "Válaszd a <strong>Hozzáadás a csapatomhoz</strong> lehetőséget. Állítsd be a nevet, a modellt és a <strong>Ki használhatja</strong> mezőt. Válaszd ki, mely opcionális anyagokat tartalmazza, és mely eszközöket vagy kapcsolt alkalmazásokat használhatja. Az utasítások mindig bekerülnek. Itt döntöd el, hogy a másolat privát vagy megosztott legyen.",
+        "Nyomd meg az <strong>Ügynök hozzáadása</strong> gombot. Nyisd meg az <strong>Információk</strong> lapját, és a <strong>Az Agent Store-ból</strong> részben nézd meg, milyen kapcsolatokra vagy engedélyekre van még szüksége. Ha a kiválasztott emlékek némelyike nem töltődött be, használd a <strong>Többi betöltése</strong> lehetőséget."
+      ],
+      "after": "A közzétevő hitelesítő adatai, előzményei és engedélyei az eredetinél maradnak. A mellékelt ütemezések kikapcsolva érkeznek. Ha megjelenik a <strong>Mi változott</strong> lehetőség, újabb verzió van a listán. A másolatod megtartja a jelenlegi verzióját."
+    },
+    "publish": {
+      "title": "Ügynökmásolat közzététele",
+      "steps": [
+        "Nyiss meg egy általad kezelt ügynököt, és válaszd a <strong>Közzététel az Agent Store-ban</strong> lehetőséget, vagy nyisd meg az <strong>Agent Store</strong>-t, és válaszd a <strong>Saját ügynök közzététele</strong> lehetőséget.",
+        "Töltsd ki a listát. A <strong>Ki adhatja hozzá</strong> résznél válaszd a <strong>Saját csapat</strong> vagy a <strong>Saját szervezet</strong> lehetőséget. A szervezet tulajdonosa vagy adminisztrátora a <strong>Nyilvános</strong> lehetőséget is választhatja az adott Nessie-be bejelentkezett tagok számára. A nyilvános listákat a Nessie csapatának át kell néznie.",
+        "A <strong>Mi kerül át</strong> résznél válaszd ki a megosztandó anyagot, majd válaszd a <strong>Előkészítés közzétételhez</strong> lehetőséget. Mindkét utasításdokumentum bekerül. Csak olyan dokumentumokat és megtanult anyagokat válassz, amelyeket a célközönséged olvashat.",
+        "Olvasd el az előkészített szöveget. Szerkeszd vagy zárd ki mindazt, amit az ellenőrzések javítani kérnek. Ahol döntést kér a rendszer, jóváhagyás előtt nézd át a részt. Akkor tedd közzé, amikor az ellenőrzések befejeződtek, vagy küldd el a nyilvános verziót ellenőrzésre."
+      ],
+      "after": "Térj vissza az <strong>Agent Store</strong> → <strong>Sajátjaim</strong> részhez egy piszkozat folytatásához vagy egy beküldés ellenőrzéséhez. Egy listázott ügynöknél nyisd meg a <strong>Kezelés</strong> menüt új verzió közzétételéhez, vagy válaszd a <strong>Eltávolítás az áruházból</strong> lehetőséget. Az eltávolítás leállítja az új telepítéseket. A már hozzáadott másolatok tovább működnek. A beépített ügynökök, az ideiglenes segítők, a külső termékek ügynökei és a saját számítógépeden futó modellt használó ügynökök nem tehetők közzé."
+    }
+  },
+  "page": {
+    "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
+    "title": "Az ügynök oldala",
+    "intro": "Egy ügynökről minden az oldalán található, hat lapon. Aki kezeli az ügynököt, helyben szerkeszti, és minden módosítás azonnal mentődik; mindenki más ugyanazokat a lapokat csak olvashatja.",
+    "items": [
+      "<strong>Névjegy</strong> — ami figyelmet igényel, a neve és rövid leírása, az utasításai, a modellje, és hogy hol dolgozik. Az <strong>A Nessie biztosítja</strong> polcról felvett ügynöknél itt az <strong>Első lépések</strong> is látszik.",
+      "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
+      "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
+      "<strong>Al-ügynökök</strong> — azok az ügynökök, akiknek munkát adhat át.",
+      "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
+      "<strong>Speciális</strong> — ritkán megnyitott dolgok: a <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> (mit használhat és ki használhatja) és az <strong>Aktivitás</strong> (beszélgetések és sikertelen futtatások), majd a teendők kapcsolója és az ügynök törlése."
+    ],
+    "header": "Az oldal tetején a <strong>Beszélgetés megnyitása</strong> elérhető azoknál az ügynököknél, akikkel közvetlenül beszélhetsz. Ha meg tudsz nézni egy megosztott ügynököt, de nem szerkesztheted, a <strong>Saját másolat létrehozása</strong> lehetőséggel készíthetsz saját példányt. A név alatt, minden lapon láthatod, mit csinál az ügynök, és ki kezeli. Munka közben megjelenik a <strong>Leállítás</strong> gomb.",
+    "figureAlt": "Egy ügynök oldala a Névjegy lapon, a lapok sorával a Névjegytől a Speciálisig",
+    "figureCaption": "Egy ügynök oldala. Minden lap a beállítás egy részét fedi le.",
+    "assistantTitle": "Segítség egy ügynök módosításához",
+    "assistant": "Olyan ügynöknél, amelyet kezel, nyissa meg a cím sorának jobb szélén lévő <strong>Asszisztens</strong> gombot, kis képernyőn pedig a <strong>További oldalműveletek</strong> menüből. Válassza ezt: <strong>Tervezési asszisztens</strong>. Kérje, hogy módosítsa az ügynök utasításait, nevét, szerepét, modelljét vagy eszközeit. Írásos útmutatóért váltson a <strong>Súgó</strong> lapra, az oldallal kapcsolatos általános segítségért pedig az <strong>Asszisztens</strong> lapra. Ezen az eszközön a panel minden oldalon megjegyzi, hogy nyitva vagy zárva van-e, és hogy a Súgót vagy az Asszisztenst választotta. A tervezőből kilépve az általános Asszisztens jelenik meg. A beszélgetés és a félbehagyott üzenet megmarad. A Tervezési asszisztens az utasítások betöltése után érhető el, kivéve a Készségek és az Emlékek lapon."
+  },
+  "portraits": {
+    "title": "Válassza ki, hogyan nézzenek ki az ügynökei",
+    "intro": "Minden ügynök kedves portrét kap, a csapata által választott stílusban rajzolva. A karakter utal az ügynök munkájára, az emberek változatos arcot, hajat és bőrszínt kapnak, és minden ügynök megtartja a saját háttérszínét.",
+    "steps": [
+      "Nyissa meg az <strong>Ön beállításait</strong>, válassza a <strong>Megjelenés</strong> lapot, majd az <strong>Ügynök-portrék</strong> fület.",
+      "Válasszon stílust. A megnyomásakor azonnal mentődik, és minden onnantól rajzolt portrén érvényes. A <strong>Teljesen egyedi</strong> stílusnál írja le a stílust a saját szavaival.",
+      "Az ügynökei meglévő portréit az új stílusba a <strong>Meglévő portrék</strong> alatt az <strong>Újrarajzolás</strong> gombbal viheti át."
+    ],
+    "styles": [
+      "<strong>Barátságos szakemberek</strong> — illusztrált emberi munkatársak.",
+      "<strong>Fotórealisztikus szakemberek</strong> — olyan munkatársak, akik valódi embereknek látszanak.",
+      "<strong>Erdei vezetők</strong> — kivágott papírból készült erdei állatok.",
+      "<strong>Retro segítők</strong> — szitanyomott robotok.",
+      "<strong>Bűvös asztal</strong> — asztali tárgyak, amelyek életre kelnek.",
+      "<strong>Kis Nessie-k</strong> — kis tavi lények.",
+      "<strong>Teljesen egyedi</strong> — bármilyen stílus, amit leír."
+    ],
+    "notes": [
+      "A tulajdonosok és az adminisztrátorok választják ki a csapat stílusát, és a szervezet minden csapatára beállíthatnak egy stílust. Mindenki más látja a használt stílust, és azt, kit kell megkérdeznie.",
+      "Az Agent Store ügynökei és az Értékesítési vezető minden stílusban kapnak már kész portrét, a Teljesen egyedi kivételével, így a portréjuk nem kerül semmibe. Minden más rajz a csapatát terheli.",
+      "Az újrarajzolás megtartja a felhasználók által feltöltött képeket és a már az adott stílusban lévő portrékat."
+    ]
+  },
+  "instructions": {
+    "title": "Mondja meg neki, mit tegyen",
+    "items": [
+      "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
+      "Az utasítások olyan hosszúak lehetnek, amilyet a munka megkíván: az ügynök mindig teljes egészében elolvassa őket. Ha hosszúak, a <strong>Névjegy</strong> jelzi ezt, mert a rövidebb utasítások több helyet hagynak magának a munkának.",
+      "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
+      "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
+      "Ha az <strong>Információk</strong> alatt a <strong>Kötelező utasítások visszaállítása</strong> jelenik meg, valaki archivált egy fájlt, amelyre az ügynöknek szüksége van. Az ügynök kezelője a <strong>Kötelező fájl visszaállítása</strong> lehetőséggel állíthatja vissza a mentett előzményekkel együtt.",
+      "Ne tegyél titkokat az utasításokba és a dokumentumokba. Bárki elolvashatja őket, aki hozzáfér az ügynök dokumentumaihoz."
+    ]
+  },
+  "skills": {
+    "title": "Adjon neki készségeket",
+    "intro": "A készség egy közzétett utasításgyűjtemény egyfajta munkához, például a Nessie értékesítési módszere. Az ügynök <strong>Készségek</strong> lapja felsorolja a használható készségeket, mindegyiknél két kapcsolóval.",
+    "items": [
+      "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
+      "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."
+    ],
+    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik. Ha ezeknek a készségeknek a főoldalai együtt túl hosszúak ahhoz, hogy elférjenek a feladat mellett, az ügynök a munka megkezdése előtt elolvassa azokat, amelyek nem fértek el."
+  },
+  "access": {
+    "title": "Válassza ki, mit használhat",
+    "intro": "Nyissa meg az ügynök <strong>Speciális</strong> lapját, és válassza a <strong>Hozzáférés</strong> lehetőséget. Minden kapcsoló a megnyomáskor mentődik, a szakasz saját kapcsolója pedig az egész szakaszt be- vagy kikapcsolja.",
+    "items": [
+      "<strong>Ki használhatja</strong> — az ügynök privát-e vagy megosztott a csapattal, és kié.",
+      "<strong>Eszközök és alkalmazások</strong> — a Nessie saját eszközei, például a webes keresés, a dokumentumok és a jegyek, valamint a csapata által csatlakoztatott alkalmazások.",
+      "<strong>Programozási munkamenetek</strong> — külön jogosultságok a munkamenetek olvasásához és vezérléséhez. Egy jogosultság engedélyezése nem tesz elérhetővé egy nem támogatott műveletet.",
+      "<strong>Felhőböngésző</strong> — lehetővé teszi, hogy az ügynök a csapat böngészőjében használjon weboldalakat. Szervezeti tulajdonos vagy adminisztrátor kapcsolja be. Lásd: <browsers>böngészőt használó ügynökök</browsers>.",
+      "<strong>E-mail</strong> — saját e-mail-címet ad az ügynöknek.",
+      "A <strong>Számítógépek, alkalmazások és kutatás</strong> azokra a helyekre mutat, ahol hozzáférést adhatsz. Használd egy számítógép <strong>Ügynökök</strong> lapját, egy alkalmazás <strong>Hozzáféréssel rendelkező ügynökök</strong> részét vagy a kutatási szolgáltatás oldalát. Ha engedélyezni akarod, hogy az ügynök egy kapcsolt fiókot használjon, kövesd a <strong>Kapcsolt fiókok</strong> hivatkozást, és magán a fiókon kezeld a hozzáférést.",
+      "<strong>Clients csatornák</strong> — minden Clients csatorna, amelyen az ügynök ebben a csapatban szerepel: a fajtája, az ügynök szerepköre ott, van-e az ügynöknek utasítása hozzá, weboldali csevegésnél pedig a mappák, amelyekből válaszol, és a mai automatikus válaszok. Minden sor megnyitja a csatorna oldalát, ahol a szerepkör és az utasítások módosíthatók. A szakasz ezt is mondja: „When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
+    ],
+    "check": "Ha van UnlikeOtherAI-rendszergazdai hozzáférésed, az <strong>Eszközök és alkalmazások</strong> részben a <strong>Hozzáférés ellenőrzése</strong> megmutatja, mit érhet el az ügynök, és miért.",
+    "protected": "A felhőböngészőt, a projekt- és más védett eszközöket szervezeti tulajdonosnak vagy adminisztrátornak kell megadnia.",
+    "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva, az eszközei és csatlakoztatott alkalmazásai kapcsolóival",
+    "figureCaption": "Hozzáférés: minden kapcsoló a megnyomáskor mentődik."
+  },
+  "email": {
+    "title": "Az e-mail-címe",
+    "steps": [
+      "Minden ügynöknek saját címe van. Nyissa meg az ügynök <strong>Speciális</strong> lapját, válassza a <strong>Hozzáférés</strong> lehetőséget, majd lépjen az <strong>E-mail</strong> részre: itt látja a címet és azt a nevet, amellyel küld: az ügynök nevét és a csapatáét.",
+      "Kapcsolja be az <strong>E-mail fogadása</strong> lehetőséget. Ekkor a csapat tagjai e-mailt küldhetnek neki. A Jev minden üzenetet előzetesen ellenőriz, és a <strong>Karantén</strong>ban tartja azt, ami át akarja venni az ügynök irányítását.",
+      "A <strong>Ha e-mail érkezik</strong> mezőben írja le, mit tegyen a postájával, például nyisson hibajegyet minden Sentry-riasztáshoz, majd nyomja meg az <strong>Utasítások mentése</strong> gombot. Utasítás nélkül a levelek a Beérkezettekben maradnak, és nem történik velük semmi.",
+      "Ha valaki a csapaton kívül is írhat neki, vegye fel az <strong>Engedélyezett feladók</strong> közé: egy címet, vagy @ és egy domainnevet, ami az adott domain minden címére vonatkozik. Azokat, akiknek Ön a <strong>Küldés</strong> gombbal írt, a rendszer automatikusan felveszi a listára. A <strong>Letiltott feladók</strong> leveleit a rendszer közvetlenül a <strong>Spam</strong> mappába teszi.",
+      "Ha az ügynöknek e-maileket kell írnia, kapcsolja be az <strong>E-mailek írása, amelyeket Ön küld el</strong> lehetőséget. Minden levelet Ön küld el a <strong>Küldés</strong> gombbal.",
+      "Kapcsolja be az <strong>Küldje el nekem, amit küld</strong> lehetőséget, hogy megkapja azokat az e-maileket, amelyeket az ügynök a kérésükre a személyeknek küld, például a heti jelentést. Mindenki maga kapcsolja be és ki. Egy csapattulajdonos vagy adminisztrátor először engedélyezi az ügynöknek, hogy nekik küldjön, és az olyan e-mail, amely olyasmit említ, amit valamelyik olvasója nem láthat, az ügynök tulajdonosa által megnyomott <strong>Küldés</strong> gombra vár.",
+      "A <strong>Beérkezett üzenetek megnyitása</strong> gombbal olvashatja a leveleit és a teljes szálakat. Innen nem tud írni; kérje helyette az ügynököt. A <strong>Spam</strong> vagy a <strong>Karantén</strong> mappában lévő levelek hét nap után törlődnek. A <strong>Visszaállítás a Beérkezettekbe</strong> vagy a <strong>Kiengedés a Beérkezettekbe</strong> visszahozza az üzenetet, a <strong>Feladó letiltása</strong> pedig véglegesen megállít valakit."
+    ],
+    "note": "Az e-mail attól függ, hogyan van beállítva az Ön Nessie-je. Ahol nincs beállítva, a Hozzáférés lap ezt írja: <strong>Az e-mail itt még nem érhető el.</strong>"
+  },
+  "phone": {
+    "title": "Hangja telefonon",
+    "text": "<strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéggel folytatott híváskor az ügynök a privát utasításai használata nélkül üdvözli a hívót."
+  },
+  "model": {
+    "title": "Válassza ki a modelljét",
+    "steps": [
+      "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>.",
+      "A <strong>Gondolkodás</strong> alatt hagyja a <strong>Standard</strong> beállítást, vagy válassza a <strong>Gyors</strong> lehetőséget a gyorsabb válaszokhoz, illetve a <strong>Mély</strong> lehetőséget az alaposabbakhoz; lásd: <thinking>Gondolkodás</thinking>.",
+      "Nyissa meg a <strong>További beállítások</strong> részt, ha az ügynököt saját modelljei valamelyikén szeretné futtatni, az <strong>Erőfeszítést</strong> (mennyire gondolkodjon keményen a modell) a saját modelljén állítani, és a <strong>Munkakontextust</strong>, amely hosszú feladatoknál azt is eldöntheti, mit tartson szem előtt az ügynök."
+    ],
+    "notes": [
+      "Szintet választ, soha nem modellt név szerint. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
+      "Claude a következtetési ráfordítás legalacsonyabb beállításánál is gondolkodhat.",
+      "A szintek mögötti modell attól is függhet, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a modellek</residency>. Ha csapata egy régióban fut, a szint alatti sor ezt jelzi, például: „Az Európai Unióban dolgozzák fel.“",
+      "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
+      "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi, és megnevezi a helyet. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy válasszon másik helyet.",
+      "Ha saját géppel vagy helyi hálózattal működő, Ollama vagy más modellszerver által üzemeltetett modellen szeretné futtatni, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. A helyi modellek soha nem váltanak felhőszolgáltatóra."
+    ],
+    "thinking": {
+      "title": "Gondolkodás",
+      "intro": "A Gondolkodás azt határozza meg, mennyit gondolkodik az ügynök modellje minden lépés előtt. Minden szint egy bizonyos mennyiségű gondolkodásra van beállítva, a Gondolkodás pedig ennél gyorsabbá vagy alaposabbá teszi az ügynököt. A modellmező alatt jelenik meg, amíg az ügynök szinten van.",
+      "words": [
+        "<strong>Gyors</strong> — minden lépés előtt kevesebbet gondolkodik. A válaszok hamarabb érkeznek.",
+        "<strong>Standard</strong> — annyi gondolkodás, amennyire a szint be van állítva. Minden ügynök ezen indul.",
+        "<strong>Mély</strong> — minden lépés előtt tovább gondolkodik. A válaszok lassabbak, egy futtatás pedig általában 10–30%-kal több kreditet használ. Ha a Mély a modell legmagasabb beállításán fut, a mező hozzáteszi, hogy egy hosszú feladat 30 percet vagy tovább is tarthat."
+      ],
+      "notes": [
+        "Az a választás, amelyet a szint nem kínál, szürke, és az alatta lévő sor ezt jelzi.",
+        "Azok, akik a Nessie-t üzemeltetik, döntik el, mit jelent a Standard és a Mély az egyes szinteken. Az Ön választása megtartja jelentését, ha az ügynököt másik szintre helyezi át.",
+        "Ha egy szint már nem kínálja az ügynök választását, az ügynök a Standardot használja, a modellmezője pedig ezt jelzi.",
+        "A Gyors vagy Mély a szint mellett jelenik meg az ügynök <strong>Névjegy</strong> lapján és a csatorna ügynök-panelén, például: <strong>Magas · Mély gondolkodás</strong>. A Standard nem tesz hozzá semmit.",
+        "Saját modellen nincs Gondolkodás-vezérlő: a <strong>További beállítások</strong> az <strong>Erőfeszítés</strong> beállítást a szolgáltató saját skáláján tartja meg."
+      ]
+    },
+    "residency": {
+      "title": "Hol futnak a modellek",
+      "intro": "A tulajdonosok és adminisztrátorok döntik el, hogy a szervezet modelljei hol futhatnak. Ezután minden ügynök, amely egy szinten van, csak ott üzemeltetett modelleket használ.",
+      "steps": [
+        "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot.",
+        "A <strong>Hol futnak a modellek</strong> alatt válassza a <strong>Csak Európai Unió</strong>, a <strong>Csak Egyesült Államok</strong> vagy a <strong>Bárhol</strong> lehetőséget. Minden kártya megmutatja az árát és azokat a modelleket, amelyeken a szintjei futnak.",
+        "Olvassa el a párbeszédablakot. Felsorolja, mi változik: hol dolgozzák fel a kéréseket, az árat, és azokat a szinteket, amelyek ezen a helyen másik modellen futnak. A hely nevét viselő gombbal erősítse meg, például <strong>Csak Európai Unió használata</strong>.",
+        "Ha minden csapat ezen a helyen, a szervezet szintbeállításaival szeretne futni, kapcsolja be az <strong>Ezeket a beállításokat kötelezővé tenni minden csapatnak</strong> lehetőséget. Ha ki van kapcsolva, a hely csak alapértelmezés, és minden csapat választhat magának.",
+        "Ha egyetlen csapatnak szeretne helyet választani, miközben a kapcsoló ki van kapcsolva, váltson arra a csapatra. A <strong>Hol futnak a modellek ennél</strong> és a csapat neve alatt válassza a <strong>Kövesse a szervezetet</strong> lehetőséget vagy a három hely egyikét, majd erősítse meg. A csapat tulajdonosai és adminisztrátorai is megtehetik ezt."
+      ],
+      "words": [
+        "<strong>Bárhol</strong> — minden szolgáltató a kérést az általa választott régiók bármelyikében dolgozza fel. <strong>Standard ár</strong>. Az a szervezet, amely semmit nem választott, ezt használja.",
+        "<strong>Csak Egyesült Államok</strong> — minden kérést az Egyesült Államokban dolgoznak fel. <strong>10%-kal több</strong>.",
+        "<strong>Csak Európai Unió</strong> — minden kérést az Európai Unióban dolgoznak fel. <strong>10%-kal több</strong>.",
+        "<strong>Kövesse a szervezetet</strong> — a csapat a szervezet helyét használja, és változik, ha a szervezet megváltoztatja.",
+        "<strong>Nem elérhető</strong> — ezen a Nessie-n nincsenek modellek beállítva ehhez a helyhez, ezért nem választható. Kérdezze meg a Nessie-t üzemeltetőket."
+      ],
+      "notes": [
+        "Az egy régióban futó csapat 10%-kal többe kerül, mint a Bárhol. A modellszolgáltatók ezt az egy régióban történő feldolgozásért számolják fel. Ez nekik megy, nem a Nessie-nek.",
+        "Amíg a kapcsoló ki van kapcsolva, a csapat bármelyik helyet választhatja, a Bárhol is, akkor is, ha a szervezet régiót választott. Az a csapat, amely nem választott, a szervezetet követi.",
+        "A kapcsoló bekapcsolása minden csapatot a szervezet helyére visz át; a párbeszédablak megmondja, hány csapat kerül át. Kikapcsolásakor minden csapat visszakapja a korábban választott helyét.",
+        "Minden ügynök a következő futtatásakor vált. A folyamatban lévő futtatások ott fejeződnek be, ahol elkezdődtek. A személy saját modelljén futó ügynököket ez nem érinti.",
+        "Egy szint az egyik helyen más modellen futhat, mint a másikon, mert egy modell csak ott érhető el, ahol szolgáltatója fel tudja dolgozni. A <strong>Szintek, amelyek közül az emberek választhatnak</strong> ugyanezen az oldalon mutatja, mire fut egy szint a csapat számára.",
+        "A Bárhol nem tartalmazza Kínát: a Nessie nem kínál kínai szolgáltatók modelljeit.",
+        "A többiek az <strong>Admin</strong> → <strong>MI-modellek</strong> menüben látják, hol futnak csapatuk modelljei, ki döntött róla, mi az ára, és kihez forduljanak. A csapat oldala is megmutatja ezt, a <strong>Felülírások</strong> alatt.",
+        "A választás a szervezete által fizetett modellekre vonatkozik. Egy személy saját számítógépén lévő modell számára továbbra is elérhető marad; a <strong>MI a személyek saját számítógépein</strong> ugyanezen az oldalon engedélyezi vagy leállítja ezt a beállítást."
+      ]
+    },
+    "levelAccess": {
+      "title": "Ki választhat szintet",
+      "intro": "A tulajdonosok és adminisztrátorok szintenként döntik el, kik választhatják az adott szintet egy ügynöknek.",
+      "words": [
+        "<strong>Mindenki</strong> — bármelyik tag, aki módosíthatja az ügynök modelljét. Minden szint ezzel indul.",
+        "<strong>Csak adminisztrátorok</strong> — csak adminisztrátorok: a szervezet tulajdonosai és adminisztrátorai, valamint az ügynök csapatának tulajdonosai és adminisztrátorai.",
+        "<strong>Senki</strong> — a szint nem jelenik meg a modellmezőben."
+      ],
+      "steps": [
+        "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot, és lépjen a <strong>Szintek, amelyek közül az emberek választhatnak</strong> részre.",
+        "A szint sorának végén válassza a <strong>Mindenki</strong>, a <strong>Csak adminisztrátorok</strong> vagy a <strong>Senki</strong> lehetőséget. A <strong>Szervezet</strong> oszlop minden csapatra vonatkozik; a csapat neve alatti oszlop csak arra a csapatra. A csapat tulajdonosai és adminisztrátorai módosíthatják a csapat oszlopát.",
+        "Ha vannak ügynökök olyan szinten, amelyet <strong>Senki</strong>-re állított, a párbeszédablak megmondja, hányan vannak és melyik szinten fognak futni. Erősítse meg a <strong>Kínálat leállítása</strong> gombbal és a szint nevével."
+      ],
+      "notes": [
+        "Egy csapat szigorúbbá teheti a szintet a szervezethez képest, lazábbá soha. Listája a <strong>Ugyanaz, mint a szervezet</strong> lehetőséggel indul.",
+        "Ha az <strong>Ezeket a beállításokat kötelezővé tenni minden csapatnak</strong> be van kapcsolva, minden csapat a szervezet beállításait használja, és minden szintnek egy választása van.",
+        "Az az ügynök, amely már olyan szinten van, amely <strong>Csak adminisztrátorok</strong> lesz, megtartja azt. Aki nem adminisztrátor, megtarthatja, vagy másik szintre helyezheti az ügynököt, de ráhelyezni nem tudja.",
+        "Az az ügynök, amely olyan szinten van, amely <strong>Senki</strong> lesz, a következő futtatásától a legközelebbi alacsonyabb, még elérhető szinten fut, vagy a fölötte lévők közül a legalacsonyabbon. A szintet mentett választásként megtartja, és visszatér rá, ha újra elérhető lesz.",
+        "Legalább egy szintnek elérhetőnek kell maradnia.",
+        "Ez azt határozza meg, ki választhat szintet egy ügynöknek. Nem azt, ki beszélhet az ügynökkel.",
+        "A többiek ugyanezen az oldalon látják, mely szinteket választhatják csak adminisztrátorok, és melyek nincsenek kínálva."
+      ]
+    },
+    "computer": {
+      "title": "Futtatás a Codexen vagy a Claude Code-on az Ön számítógépén",
+      "intro": "Ha a Codex vagy a Claude Code telepítve van és be van jelentkezve egy olyan számítógépen, amelyet párosított a Nessie-vel, az ügynöke ezzel is válaszolhat. Az ügynök az utasításait, eszközeit és beszélgetéseit a Nessie-ben tartja; a számítógépén futó program írja meg minden válaszát, az Ön saját OpenAI- vagy Anthropic-előfizetését használva.",
+      "before": "Mielőtt elkezdi: telepítse a Nessie Computert arra a számítógépre, és csatlakoztassa a csapathoz (lásd: <computers>Nessie Computer</computers>), és jelentkezzen be ott a Codexbe vagy a Claude Code-ba. A Nessie Computer minden bejelentkezett programot magától felajánl a csapatnak; az MI lapon lévő kapcsoló alapértelmezetten be van kapcsolva, hacsak ki nem kapcsolta.",
+      "steps": [
+        "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
+        "A <strong>Az Ön számítógépei</strong> alatt válassza a <strong>Codex ezen</strong> vagy a <strong>Claude Code ezen</strong> lehetőséget, majd a számítógép nevét.",
+        "Olvassa el a mező alatti megjegyzést: az közli, hogy a kérések és válaszok az Ön előfizetése szerint az OpenAI-hoz vagy az Anthropichez kerülnek. Mentés."
+      ],
+      "wordsIntro": "Ha a program nem tud válaszolni, az ügynök modellmezője, a számítógép <strong>Ezen a számítógépen futó MI</strong> része és a beszélgetés megmondja, miért:",
+      "words": [
+        "<strong>Kikapcsolva</strong> a számítógépen: ott a Nessie Computer MI lapján kikapcsolta a programot. Kapcsolja be újra.",
+        "<strong>Kijelentkezve</strong>: futtassa a <code>codex</code> vagy a <code>claude</code> parancsot azon a számítógépen, és jelentkezzen be.",
+        "<strong>Nincs fenn</strong> a számítógépen: a program vagy a hozzáadott fiók eltűnt. Telepítse és jelentkezzen be.",
+        "<strong>Nincs kapcsolat</strong> vagy <strong>Szüneteltetve</strong>: a Nessie Computer ott nem fut, vagy Ön szüneteltette."
+      ],
+      "notes": [
+        "A kérések és válaszok nem maradnak az Ön számítógépén: az Ön saját előfizetése szerint az OpenAI-hoz (Codex) vagy az Anthropichez (Claude Code) kerülnek. A Nessie ezekért nem számít fel MI-díjat, és nem használ csapatkrediteket.",
+        "Csak a számítógép tulajdonosa választhatja ki saját ügynökeihez. Egy csapatügynöknél a munkatársai csak addig beszélgethetnek az ügynökkel az Ön számítógépén, amíg Ön megosztja azt a csapat minden tagjával.",
+        "A program maga sosem futtat eszközöket. Javasolja őket, és a Nessie az ügynök saját jogosultságaival futtatja le, mint bármely más modell esetében.",
+        "Nem kérjük Öntől a kontextusablakot: a program maga kezeli a sajátját."
+      ]
+    }
+  },
+  "sharing": {
+    "title": "Ki használhatja, és ki módosíthatja",
+    "items": [
+      "<strong>Privát</strong> — csak Ön láthatja és üzenhet az ügynöknek, és az csak az Ön privát beszélgetésében dolgozik.",
+      "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
+      "Hogy egy ügynök privát vagy megosztott, azt létrehozáskor választja ki, és utólag nem lehet megváltoztatni."
+    ],
+    "ownershipIntro": "Nyisd meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki módosíthatja</strong> menüt annak megtekintéséhez, ki kezeli az ügynököt:",
+    "ownership": [
+      "A <strong>Te tulajdonodban</strong> azt jelenti, hogy módosíthatod az ügynököt. A szervezet tulajdonosai és adminisztrátorai a tulajdonodban lévő megosztott ügynököt is módosíthatják.",
+      "<strong>Tulajdonjog átadása a csapatnak</strong> — mindenki, aki csatornán keresztül elérheti az ügynököt, szerkesztheti annak utasításait, modelljét, eszközeit és korlátait. A <strong>Csapat tulajdona</strong> jelöléssel szerepel.",
+      "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
+    ],
+    "store": "Másoknak másolat adásához <store>tedd közzé az Agent Store-ban</store>. Ha az ügynököt fájlként akarod megtartani, nyisd meg a <strong>Speciális</strong> menüt, és válaszd a <strong>Letöltés csomagként</strong> lehetőséget. A csomag tartalmazhat alügynököket, utasításokat, beállításokat, dokumentumokat, ellenőrzőlistákat, készségeket és képeket. A beszélgetések, emlékek, ügyfélrekordok, bejelentkezések és kulcsok nem kerülnek a csomagba.",
+    "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
+    "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
+  },
+  "supervision": {
+    "title": "Válaszd ki, mely ügynököket használhatja egy felügyelt tag",
+    "items": [
+      "A csapat adminisztrátorai a tag csapatában megnyithatják az <strong>Admin</strong> → <strong>Személyek</strong> → <strong>Tagok</strong> menüt, majd kiválaszthatják a személyt. Az <strong>Az általa használható ügynökök</strong> alatt jelöld be azokat, akikkel beszélhet. Hagyd az összes jelölőnégyzetet üresen, hogy minden egyébként elérhető ügynököt használhasson. A Személyi asszisztense továbbra is elérhető marad. Lásd: <memberRules>útmutató, órák és engedélyezett ügynökök</memberRules>.",
+      "Ha egy beszélgetés felügyelet alá esik, a tag ezt látja: <strong>A csapat adminisztrátorai olvashatják ezt a beszélgetést.</strong> Az adminisztrátorok a tag oldalán a <strong>Beszélgetések olvasása</strong> lehetőséggel csak olvasási hozzáférést kapnak. A tag saját Személyi asszisztensével folytatott beszélgetései privátak maradnak. Lásd: <supervision>így működik a felügyelet</supervision>."
+    ]
+  },
+  "memories": {
+    "title": "Mire emlékszik",
+    "intro": "Az ügynökök munka közben tanulnak: hogyan szeretné, ha megszólítanák, egy sikeresen elvégzett feladat lépéseit, a munkájára vonatkozó tényeket. A <strong>Speciális</strong> → <strong>Emlékek</strong> mutatja, mit tanult meg egy ügynök.",
+    "items": [
+      "Az <strong>Öné</strong> tartalmazza, hogyan szeretné, ha bánnának Önnel, és amit az ügynök Önnel együtt tanult. A <strong>Megosztva a csapattal</strong> azt tartalmazza, amit mindenki számára megőriz.",
+      "Amit mellékesen megemlít magáról, például egy étrendet, azokat az órákat, amikor nem elérhető, vagy egy költési keretet, az ügynök külön jegyzi meg attól a feladattól, amelyről kérdezett. Ezután figyelembe veszi, amikor másról kérdez, és csak akkor, ha ön kérdez.",
+      "Válassz ki egy emléket, hogy lásd, hol tanult az ügynök. Egy megtanult emléknél a <strong>Javítás</strong> általában piszkozatot ment, miközben a jelenlegi verzió marad használatban. Egy nem ellenőrzött helyi eljárás javítását újra ellenőrizni kell. Egy olyan emléknél, amelynek mentését kifejezetten kérted, az <strong>Emlék frissítése</strong> lecseréli a mentett verziót.",
+      "Kapcsold ki az <strong>Emlékek megőrzése ennél az ügynöknél</strong> lehetőséget, hogy ne tanuljon újrahasználható eljárásokat, és ne használja az emlékszolgáltatást. A meglévő emlékeket továbbra is olvashatod vagy elfelejtetheted. A <strong>Mentett emlékek</strong>, amelyek megőrzését kérted, akkor is elérhetők maradnak, ha a megtanult emlékek ki vannak kapcsolva vagy nincs kapcsolat.",
+      "Ha azt mondja egy ügynöknek, hogy megváltozott valami, amit megtanult, például egy új folyamat vagy egy új érték, az új változatot tartja meg, és abbahagyja a régi használatát. Ha látni szeretné, hogyan volt korábban, kérdezze meg az ügynököt; felsorolhatja a korábbi változatokat a módosítás dátumával."
+    ],
+    "note": "Csak azokon a helyeken megtanult emlékeket látod, amelyeket meg tudsz nyitni. Az Elfelejtés mindenki számára eltávolítja az összes megőrzött verziót. A beszélgetésekben már elküldött üzenetek ott maradnak.",
+    "figureAlt": "Egy ügynök Emlékek része a Speciálisból megnyitva: az Emlékek megtartása ehhez az ügynökhöz kapcsoló, valamint az Öné és a Megosztva a csapattal listák",
+    "figureCaption": "Emlékek: olvassa, javítsa vagy felejtesse el, amit az ügynök tanult."
+  },
+  "specialists": {
+    "title": "Adjon neki al-ügynököket",
+    "intro": "Egy ügynök át tud adni a munka egyes részeit más ügynököknek, amelyeket al-ügynököknek hívunk: egy kutatónak, egy lektornak, egy szerzőnek. Minden al-ügynök egy szokásos ügynök, saját modellszinttel, utasításokkal és hozzáféréssel.",
+    "steps": [
+      "Nyissa meg az ügynök <strong>Al-ügynökök</strong> lapját.",
+      "Egy kész ügynökhöz nyomja meg a <strong>Researcher hozzáadása</strong> gombot. A Nessie létrehozza és összekapcsolja. A Researcher a weben keres, és visszajelez az ügynöknek, a legolcsóbb olyan szinten, amelyet Ön kiválaszthat.",
+      "Ha már van ügynöke, nyomja meg az <strong>Al-ügynök hozzáadása</strong> gombot, vagy először a <strong>Meglévő ügynök használata</strong> gombot. Az <strong>Ügynök</strong> alatt válassza ki, a <strong>Mit tesz ez az ügynök számára</strong> mezőben írja le, mikor adjon neki munkát és mit küldjön vissza, majd nyomja meg az <strong>Ez az ügynök hozzáadása</strong> gombot.",
+      "Később a <strong>Szerkesztés</strong> gombbal módosíthatja, mit csinál egy al-ügynök, vagy kikapcsolhatja az <strong>Átadhat neki munkát</strong> lehetőséget, illetve az <strong>Eltávolítás</strong> gombbal leállíthatja a munka átadását. Az eltávolítással maga az ügynök megmarad."
+    ],
+    "notes": [
+      "Egyszerűen kérhet is. Mondja meg az ügynöknek, hogy egy feladathoz használjon al-ügynököt vagy olcsóbb segédet, és az hozzáadja a Researchert a saját csapatához, vagy létrehoz egy al-ügynököt egy másik, Ön által leírt feladathoz. Ezt csak az teheti meg, aki szerkesztheti.",
+      "Az Ügynöktervező a csevegésében Önnel együtt megtervezheti az egész csapatot, és mentés előtt megmutatja a diagramot.",
+      "A Researcher alapból a webes keresést és az oldalolvasást használja. Ahhoz, hogy böngészőt vagy mély kutatást használhasson, engedélyezze ezeket a <strong>Speciális</strong> → <strong>Hozzáférés</strong> oldalán.",
+      "Egy ügynök soha nem adja kölcsön a saját hozzáférését. Minden al-ügynök a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
+      "A diagram mutatja, ki kinek ad munkát. Alatta az ügynök saját al-ügynökei állnak az elsők között, mindegyik a feladatával és a szintjével.",
+      "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
+      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
+    ],
+    "figureAlt": "Egy ügynök Al-ügynökök lapja: diagram, felül az ügynökkel, alatta az al-ügynökökkel, akiknek munkát ad",
+    "figureCaption": "Al-ügynökök: a diagram mutatja, ki kinek ad munkát."
+  },
+  "delete": {
+    "title": "Ügynök törlése",
+    "text": "Nyissa meg az <strong>Admin</strong> → <strong>Ügynökök</strong> menüpontot az ügynök csapatában. A saját ügynökeit törölheti; a szervezet tulajdonosai és adminisztrátorai a megosztott ügynököket is törölhetik. Használja a sor törlés gombját, vagy nyissa meg az ügynököt → <strong>Speciális</strong> → <strong>Ezen ügynök törlése</strong>. A megerősítő ablak felajánlja a <strong>ZIP letöltését</strong>, hogy előbb megőrizhesse a dokumentumait. A ZIP tartalmazza a feltöltött fájlokat, a dokumentumok szövegét, a spreadsheeteket és a mappákat, legfeljebb 500 elemet és 60 MiB fájltartalmat. Sikertelen letöltés esetén az ügynök és a dokumentumai helyükön maradnak. Az <strong>Ügynök törlése</strong> gombot választva eltávolítja az ügynököt és a dokumentummappáit, törli a triggereit, és megszakítja a folyamatban lévő futtatásait. A korábbi üzenetek és hivatkozások a <strong>Megszűnt ügynök</strong> alatt maradnak meg."
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>A Nessie biztosítja</strong> — ügynöknél: beépített ügynök. Az oldalát elolvashatja, de a beállítása csak a Nessie frissítésekor változik. Az Agent Store-ban: a polc azokkal az ügynökökkel, amelyeket a csapata felvehet, és amelyek ezután a csapat sajátjai lesznek.",
+      "<strong>Privát</strong> / <strong>Megosztott</strong> — ki láthatja és használhatja az ügynököt.",
+      "<strong>Az Ön tulajdonában</strong> / <strong>Csapat tulajdona</strong> — ki módosíthatja.",
+      "<strong>Segítő</strong> — egy ideiglenes ügynök, amelyet egy másik ügynök indított a munkája egy részére.",
+      "<strong>Figyelmet igényel</strong> — a Névjegy lapon: valami megakadályozza, hogy az ügynök a rendeltetésszerűen dolgozzon, például egy már nem kínált modell vagy egy leállt trigger. Hivatkozik a javításra."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Egy ügynök egy csapathoz tartozik. A szervezet más csapatai nem látják sem az ügynököt, sem a beszélgetéseit, sem a dokumentumait.",
+      "Az Ön privát ügynökeit senki más nem látja, a szervezet tulajdonosait és adminisztrátorait sem beleértve.",
+      "Minden e-mailt, amelyet egy ügynök ír, addig egy személy <strong>Küldés</strong> gombjának megnyomására vár.",
+      "Az ügynökökkel való beszélgetéshez, a munkájuk irányításához és az általuk feltett kérdések megválaszolásához lásd: <conversations>munka egy ügynökkel</conversations>.",
+      "Egy csatlakoztatott alkalmazás, például a ChatGPT vagy a Claude, módosíthat helyetted egy ügynököt, miután engedélyezted az <strong>Ügynökök létrehozása és módosítása</strong> jogosultságot; lásd: <connectAgents>Ügynök módosítása csatlakoztatott alkalmazásból</connectAgents>."
+    ]
+  }
+}

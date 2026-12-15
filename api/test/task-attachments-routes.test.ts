@@ -16,7 +16,7 @@ runDatabaseTest('attachment routes link only the caller\'s uploads and remove by
     await h.close()
     await prisma.$disconnect()
   })
-  const base = `/api/tasks/${h.ids.taskId}/attachments`
+  const base = `/api/v1/tasks/${h.ids.taskId}/attachments`
   const mine = await h.upload(h.ids.memberId)
   const theirs = await h.upload(h.ids.secondMemberId)
 
@@ -24,7 +24,7 @@ runDatabaseTest('attachment routes link only the caller\'s uploads and remove by
   assert.equal(linked.statusCode, 200, linked.body)
   assert.deepEqual(JSON.parse(linked.body).data.attachments.map((entry: { id: string }) => entry.id), [mine])
   assert.deepEqual(h.published, [
-    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId } },
+    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId, changes: ['files'] } },
   ])
 
   // The discard-my-upload door refuses a file that is on a ticket.

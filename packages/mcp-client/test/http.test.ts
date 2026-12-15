@@ -47,7 +47,7 @@ test('http: 401 surfaces as AUTH error', async () => {
   try {
     await assert.rejects(
       () => mgr.open({ transport: 'http', url: fake.url, fetchImpl: globalThis.fetch }),
-      (err: unknown) => err instanceof McpAuthError && err.kind === 'AUTH',
+      (err: unknown) => err instanceof McpAuthError && err.kind === 'AUTH' && err.statusCode === 401,
     )
 
     // Same server, correct header — should succeed.
@@ -59,6 +59,27 @@ test('http: 401 surfaces as AUTH error', async () => {
     })
     const tools = await mgr.listTools(id)
     assert.ok(tools.length > 0)
+    await mgr.close(id)
+  } finally {
+    await fake.close()
+  }
+})
+
+test('http: API key 403 retains the response status without reading response prose', async () => {
+  const fake = await startHttpFake({ requireApiKey: 'sekret', rejectStatusCode: 403 })
+  const mgr = new McpClientManager()
+  try {
+    await assert.rejects(
+      () => mgr.open({
+        transport: 'http', url: fake.url, headers: { 'x-api-key': 'stale' }, fetchImpl: globalThis.fetch,
+      }),
+      (err: unknown) => err instanceof McpAuthError && err.statusCode === 403,
+    )
+
+    const id = await mgr.open({
+      transport: 'http', url: fake.url, headers: { 'x-api-key': 'sekret' }, fetchImpl: globalThis.fetch,
+    })
+    assert.ok((await mgr.listTools(id)).length > 0)
     await mgr.close(id)
   } finally {
     await fake.close()

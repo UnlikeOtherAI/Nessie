@@ -24,12 +24,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Install Tauri build prerequisites
         run: |
           sudo apt-get update
           sudo apt-get install --yes \
-            libwebkit2gtk-4.1-dev \
+            libasound2-dev libwebkit2gtk-4.1-dev \
             build-essential \
             musl-tools \
             curl \
@@ -48,7 +50,7 @@ jobs:
         with:
           # The packaged executor runtime is a copy of the build host's Node, so
           # the host must run the version the bundle targets.
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Setup Rust
@@ -71,6 +73,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         run: pnpm prisma:generate
@@ -110,7 +113,7 @@ jobs:
           mkdir -p artifacts
           cp desktop/src-tauri/target/release/bundle/deb/*.deb artifacts/
           cp desktop/src-tauri/target/release/bundle/appimage/*.AppImage artifacts/
-          cp dist/nessie-executor_*.deb artifacts/
+          cp executor/dist/nessie-executor_*.deb artifacts/
           cd artifacts
           sha256sum ./*.deb ./*.AppImage > SHA256SUMS
           cat SHA256SUMS
@@ -120,6 +123,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 2
           name: desktop-linux-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
@@ -197,6 +201,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: KVM is present and usable by this runner
         run: |
@@ -217,7 +223,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Setup Go
@@ -230,6 +236,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build shared packages
         run: pnpm exec turbo run build --filter=@nessie/executor...
@@ -281,7 +288,7 @@ jobs:
           export PATH="$RUNNER_TEMP/executor-tools:$PATH"
           cargo build --release --manifest-path executor/native/Cargo.toml
           node executor/packaging/linux/build-deb.mjs
-          sudo apt-get install --yes ./dist/nessie-executor_*.deb
+          sudo apt-get install --yes ./executor/dist/nessie-executor_*.deb
           # Root ownership is the Linux trust root: only an administrator can
           # produce it, which is what `verifyPrivateGuestVmFile` admits as a
           # packaged artifact. There is no jailer to check — the daemon runs

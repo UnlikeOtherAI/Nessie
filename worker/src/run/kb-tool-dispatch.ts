@@ -1,21 +1,39 @@
+import { z } from 'zod'
+import { runHtmlFileTool } from './pa-tools/html-file.js'
+import { runWireframePackageTool } from './pa-tools/wireframe-package.js'
 import {
   runKbCommentAddTool,
   runKbCommentReplyTool,
   runKbCommentResolveTool,
   runKbCommentsListTool,
+  runKbPageActivityTool,
   runKbDocumentComposeTool,
   runKbDocumentEditTool,
   runKbDraftWriteTool,
   runKbFileTool,
+  runKbFolderCreateTool,
   runKbListTool,
   runKbNoteAddTool,
   runKbPageDiffTool,
+  runKbPagePresenceTool,
   runKbPageReadTool,
+  runKbPageVersionsTool,
   runKbPublishRequestTool,
   runKbSearchTool,
+  runKbWorkbookReadTool,
 } from './pa-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
+
+// A malformed explicit restriction must never silently become an unrestricted read.
+// Local models sometimes serialize a schema boolean as "True" or "False".
+const publishedOnlyArguments = z.object({
+  publishedOnly: z.preprocess(value => {
+    if (typeof value !== 'string') return value
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' ? true : normalized === 'false' ? false : value
+  }, z.boolean().default(false)),
+})
 
 /**
  * Knowledge-base tool dispatch: model arguments arrive as `unknown`, so each
@@ -30,6 +48,14 @@ export const dispatchKbTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case 'wireframe_package_read':
+    case 'wireframe_package_edit':
+      return wrapTool(inputSummary, () => runWireframePackageTool(toolName, context, args))
+    case 'html_file_read':
+    case 'html_file_edit':
+      return wrapTool(inputSummary, () => runHtmlFileTool(toolName, context, args))
+    case 'kb_workbook_read':
+      return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':
       return wrapTool(inputSummary, () =>
         runKbCommentsListTool(context, {
@@ -70,6 +96,8 @@ export const dispatchKbTool = (
     case 'kb_search':
       return wrapTool(inputSummary, () =>
         runKbSearchTool(context, {
+          present: args.present === true,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           query: String(args.query ?? ''),
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           projectId: typeof args.projectId === 'string' ? args.projectId : undefined,
@@ -80,11 +108,22 @@ export const dispatchKbTool = (
     case 'kb_page_read':
       return wrapTool(inputSummary, () =>
         runKbPageReadTool(context, {
+          action: args.action, section: args.section, query: args.query, question: args.question,
+          researchId: args.researchId, retry: args.retry,
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           pageId: String(args.pageId ?? ''),
           versionId: typeof args.versionId === 'string' ? args.versionId : undefined,
           offset: args.offset,
           limit: args.limit,
         }),
+      )
+    case 'kb_page_presence':
+      return wrapTool(inputSummary, () =>
+        runKbPagePresenceTool(context, { pageId: String(args.pageId ?? '') }),
+      )
+    case 'kb_page_activity':
+      return wrapTool(inputSummary, () =>
+        runKbPageActivityTool(context, { pageId: String(args.pageId ?? ''), before: args.before, limit: args.limit }),
       )
     case 'kb_page_diff':
       return wrapTool(inputSummary, () =>
@@ -94,9 +133,17 @@ export const dispatchKbTool = (
           toVersionId: String(args.toVersionId ?? ''),
         }),
       )
+    case 'kb_page_versions':
+      return wrapTool(inputSummary, () =>
+        runKbPageVersionsTool(context, {
+          pageId: String(args.pageId ?? ''),
+          cursor: args.cursor,
+        }),
+      )
     case 'kb_list':
       return wrapTool(inputSummary, () =>
         runKbListTool(context, {
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           taskId: typeof args.taskId === 'string' ? args.taskId : undefined,
         }),
@@ -106,6 +153,7 @@ export const dispatchKbTool = (
         runKbDraftWriteTool(context, {
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
+          baseVersionId: typeof args.baseVersionId === 'string' ? args.baseVersionId : undefined,
           title: typeof args.title === 'string' ? args.title : undefined,
           body: String(args.body ?? ''),
           summary: typeof args.summary === 'string' ? args.summary : undefined,
@@ -144,6 +192,8 @@ export const dispatchKbTool = (
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
         }),
       )
+    case 'kb_folder_create':
+      return wrapTool(inputSummary, () => runKbFolderCreateTool(context, args))
     case 'kb_file':
       return wrapTool(inputSummary, () =>
         runKbFileTool(context, {
@@ -162,6 +212,7 @@ export const dispatchKbTool = (
     case 'kb_publish_request':
       return wrapTool(inputSummary, () =>
         runKbPublishRequestTool(context, {
+          publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           pageId: String(args.pageId ?? ''),
           reason: typeof args.reason === 'string' ? args.reason : undefined,
         }),

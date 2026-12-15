@@ -1,0 +1,74 @@
+{
+  "intro": "Hugbúnaðarteymi tapa heilum dögum í bilinu milli áætlunar og virks kóða: við að breyta áætluninni í verkmiða, setja upp hvert verkefni og bíða eftir forritunaraðstoð sem stöðvaðist fyrir tveimur klukkustundum til að spyrja einnar spurningar sem enginn sá. Í Nessie skrifar umboðsmaður sem þú kallar CTO verkmiðana og þróar þá á þínum eigin vélum, og Dev sýnir alla verkmiða í þróun, þá sem þarfnast þín fyrst.",
+  "plan": {
+    "title": "CTO breytir áætlun í verkmiða",
+    "text": "Segðu CTO hvað þú vilt láta byggja, í samtali þess eða á rás verkefnisins. Það spyr um það sem það þarf að vita og skrifar síðan verkmiðana á verkefnaborðið þitt — með lýsingum, gátlistum, merkimiðum og í réttan dálk — svo þú getir lesið þá áður en nokkuð hefst. Ef það hefur heimild sem verkefnastjóri getur það líka sett upp ný borð, dálka og verkflæði verkmiða með þér, með nákvæmlega sömu réttindi og þú og engin umfram þau."
+  },
+  "machines": {
+    "title": "Verkmiðar fara í þínar eigin tölvur",
+    "text": "Verkið hefst þegar þú segir til um það. Úthlutaðu verkmiða til CTO eða færðu hann í dálkinn sem verkflæðið sækir verk úr, og það ræsir forritunarlotu fyrir verkmiðann á einni af vélunum þínum: smíðatölvunni á skrifstofunni, Linux-tölvu eða fartölvunni þinni. Lotan keyrir í T3 Code, forriti með opnum frumkóða sem hver forritari setur upp og skráir sig sjálfur inn í, eða í Nessie Computer, og vinnur í kóðageymslunni þinni með verkfærum og innskráningum vélarinnar. Verkmiði getur haft nokkrar lotur, eina sem skrifar kóðann og aðra sem fer yfir hann, og CTO fylgir verkflæðinu sem Project Manager skrifaði með þér.",
+    "steps": [
+      "<strong>Skipuleggja.</strong> Þú lýsir verkinu; CTO skrifar verkmiðana.",
+      "<strong>Úthluta.</strong> Þú úthlutar verkmiða eða dregur hann í dálkinn sem sækir verk.",
+      "<strong>Byggja.</strong> CTO ræsir forritunarlotu fyrir verkmiðann á vél sem getur tekið við honum.",
+      "<strong>Svara.</strong> Þegar lota þarf samþykki eða er með spurningu svarar þú í T3 Code, eða í Dev ef það er Nessie Computer-lota.",
+      "<strong>Yfirfara.</strong> Verkmiðinn færist í Yfirferð og þú skoðar niðurstöðuna."
+    ]
+  },
+  "dev": {
+    "title": "Allir verkmiðar í þróun, og þeir sem þarfnast þín",
+    "text": "Dev byrjar á verkmiðanum, ekki lotunni. Síðan Work (Vinna) telur upp alla verkmiða í þróun með stigi þeirra, lotunum sem vinna að þeim, vélinni sem þær keyra á og pull request, og þeir sem bíða eftir svari þínu koma fyrst. Hver verkmiði segir hvers vegna hann er þar sem hann er: ekkert laust pláss á vélinni, lota sem mistókst, prófanir sem mistakast. Opnaðu verkmiða til að lesa skref fyrir skref hvað hver lota gerði. T3 Code-lota opnast í T3 Code með einum hnappi og þar svarar þú henni og stýrir, í tölvu, á vef eða í síma. Lotum sem Nessie Computer keyrir sjálft er svarað í Dev, og þú færð tilkynningu í tölvuna eða símann þegar ein þarfnast þín, lýkur eða mistekst."
+  },
+  "computers": {
+    "title": "Þínar vélar, þínar reglur",
+    "text": "Síðan Machines (Vélar) í Dev sýnir hvert vinna getur farið núna: teymisvélar sem teknar eru frá fyrir vinnu teymisins, þínar eigin tölvur og tölvur sem deilt er með þér, hver með lotum í notkun, álagi og ástæðunni fyrir því að hún tekur ekki við vinnu. Nessie Computer, litla forritið sem tengir Mac-, PC- eða Linux-vél við Nessie, tengist út á við, svo ekkert kemst inn í netið þitt.",
+    "items": [
+      "<strong>Ófrávíkjanlegt hámark á hverri vél.</strong> Þú stillir hve margar forritunarlotur vél keyrir í einu. Ræsingu umfram það er hafnað, hvað sem umboðsmaður ákveður, svo ekki er hægt að ofhlaða vél.",
+      "<strong>Tímar og lán fyrir einkatölvur.</strong> Segðu til um hvenær vél tekur við vinnu, til dæmis aðeins á nóttunni og um helgar. Einkatölva tekur verkmiða teymisins aðeins meðan eigandinn lánar hana og eigin vinna eigandans gengur alltaf fyrir.",
+      "<strong>Þú velur hvar verkmiði keyrir.</strong> Krefstu stýrikerfis eða veldu eina vél á síðu verkmiðans. Umboðsmenn hefja vinnu aðeins á vél sem getur tekið við henni; sé sú valda upptekin bíður verkmiðinn eftir henni.",
+      "<strong>Pause all work (Setja alla vinnu í bið).</strong> Einn hnappur stöðvar skref í gangi á vél í klukkustund, til næsta morguns eða þar til einhver heldur áfram. Lotur og möppur þeirra haldast og vélin segir hver setti hana í bið og hve lengi.",
+      "<strong>Þú velur hvað hún má snerta, og hver.</strong> Möppur, forrit og vefsíður eru stillt á tölvunni sjálfri. Þú velur hvaða fólk og umboðsmenn mega nota hana og hvaða umboðsmenn mega setja alla vinnu á henni í bið."
+    ]
+  },
+  "today": {
+    "title": "Hvað virkar í dag og hvað ekki enn",
+    "now": "<strong>Í dag:</strong> CTO skrifar verkmiða og vinnur að þeim, verkflæði verkmiða er sett upp með Project Manager, síðurnar Work, verkmiði og Machines í Dev, forritunarlotur í gegnum T3 Code og Nessie Computer á Mac, Windows og Linux, lotuhámark, tímar, lán, val um hvar verkmiði keyrir og Pause all work.",
+    "coming": "<strong>Ekki enn:</strong> vél sem losar pláss tekur ekki sjálf við næsta verkmiða í bið; CTO hefur vinnuna þegar það skoðar verkmiðann næst. Nessie sýnir ekki notkun eða kostnað úr T3 Code. CTO er umboðsmaður sem þú býrð til og lýsir sjálf(ur); enginn tilbúinn er til enn."
+  },
+  "start": {
+    "title": "Byrjaðu",
+    "text": "Settu Nessie Computer upp á vélinni sem vinnan á að keyra á, tengdu T3 Code ef forritararnir þínir nota það, búðu til CTO og settu upp verkflæði borðsins. <guide>Þróunarleiðbeiningarnar</guide> fara yfir hvert skref, <dev>Dev</dev> útskýrir Work, Machines og T3 Code og <setup>Settu upp Nessie Computer</setup> fjallar um uppsetninguna.",
+    "cta": "Biðja um boð"
+  },
+  "figure": {
+    "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninum og lotunum sem vinna að þeim, vélinni og pull request. Tveir efstu verkmiðarnir þarfnast þín.",
+    "caption": "Work (Vinna) telur upp verkmiðana í þróun, þá sem þarfnast þín fyrst."
+  },
+  "flow": {
+    "label": "Frá áætlun til yfirfarins kóða",
+    "you": "Þú",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Áætlun",
+        "text": "Þú lýsir verkinu."
+      },
+      {
+        "title": "Verkmiðar",
+        "text": "CTO skrifar þá á borðið."
+      },
+      {
+        "title": "Lota",
+        "text": "Claude Code eða Codex vinnur á tölvunni þinni."
+      },
+      {
+        "title": "Samþykki",
+        "text": "Þú svarar spurningum þess í T3 Code eða Dev."
+      },
+      {
+        "title": "Yfirferð",
+        "text": "Þú ferð yfir niðurstöðuna."
+      }
+    ]
+  }
+}

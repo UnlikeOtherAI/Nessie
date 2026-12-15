@@ -1,3 +1,5 @@
+import { projectTicketComments, projectTicketAttachments } from '@nessie/team-admin'
+import { ticketDisplayViewer } from '../../services/ticket-display-viewer.js'
 import { Readable } from 'node:stream'
 
 import { z } from 'zod'
@@ -12,9 +14,10 @@ import {
   inlineAttachmentPath,
   TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS,
   TASK_COMMENT_MAX_CHARS,
+  type TaskActivityChanges,
   type TaskAttachmentRecord,
 } from '@nessie/schemas'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
 import {
   linkTaskAttachments,
@@ -76,16 +79,27 @@ const reachableTask = async (
   taskId: string,
 ): Promise<TaskWithOrigin | null> => context.getTask(taskId)
 
-const announce = async (
+/**
+ * The content-free `task.activity` event the ticket routes publish after a
+ * comment, file or document link change, so an open ticket dialog refreshes.
+ * `changes` names the parts, as the routes name them.
+ */
+export const announceTaskActivity = async (
   context: McpToolContext,
   taskId: string,
   projectId: string | null,
+  changes: TaskActivityChanges,
 ): Promise<void> => {
-  if (!context.realtime) return
+  if (!context.realtime || !projectId) return
+  // The ticket's project's team, never the caller's.
+  const teamId = await projectOwningTeamId(context.prisma, projectId)
+  if (!teamId) return
   await publishTaskActivity(context.realtime, {
     organizationId: context.actorContext.tenant.organizationId,
     taskId,
     projectId,
+    teamId,
+    changes,
   })
 }
 
@@ -129,6 +143,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       limit: z.number().int().min(1).max(100).optional(),
       taskId: TaskIdSchema,
     },
+    effect: 'read',
+    title: 'List ticket comments',
     name: 'nessie_task_comment_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -140,7 +156,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         ...(input.limit ? { limit: input.limit as number } : {}),
       })
       if ('error' in result) return describeWriteFailure(result)
-      return result
+      return { ...result, comments: await projectTicketComments(context.prisma, result.comments,
+        ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)) }
     },
   },
   {
@@ -153,6 +170,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       body: CommentBodySchema,
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Comment on a ticket',
     name: 'nessie_task_comment_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -162,10 +181,10 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, body: input.body as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments'])
       const note = propagationNote(task, result.propagated)
       return {
         comment: result.comment,
@@ -185,6 +204,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       commentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Edit a ticket comment',
     name: 'nessie_task_comment_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -194,10 +215,10 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, commentId: input.commentId as string, body: input.body as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments'])
       return { comment: result.comment }
     },
   },
@@ -209,6 +230,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       commentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'delete',
+    title: 'Delete a ticket comment',
     name: 'nessie_task_comment_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -218,10 +241,10 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, commentId: input.commentId as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments', 'files'])
       return { deleted: true }
     },
   },
@@ -233,6 +256,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       + 'file stays readable) and links to files an external system keeps. '
       + 'Read one with nessie_task_attachment_get.',
     inputSchema: { taskId: TaskIdSchema },
+    effect: 'read',
+    title: 'List ticket files',
     name: 'nessie_task_attachment_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -244,7 +269,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { taskId: task.id },
       )
       if ('error' in result) return describeWriteFailure(result)
-      return result
+      return { ...result, attachments: await projectTicketAttachments(context.prisma, result.attachments,
+        ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays)) }
     },
   },
   {
@@ -259,6 +285,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       mime: z.string().trim().min(1).max(255),
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Attach a file to a ticket',
     name: 'nessie_task_attachment_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -317,10 +345,11 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       })
       const attachment = 'error' in linked ? undefined : linked.attachments[0]
       if (!attachment) {
-        await context.fileService.delete(attachmentId, actor.organizationId, attribution)
+        await context.fileService.delete(attachmentId, actor.organizationId, attribution,
+          undefined, { onlyUnreferenced: true })
         return { error: TASK_NOT_REACHABLE }
       }
-      await announce(context, task.id, 'error' in linked ? null : linked.projectId)
+      await announceTaskActivity(context, task.id, 'error' in linked ? null : linked.projectId, ['files'])
       const alt = attachment.filename.replace(/[[\]]/g, '')
       return { attachment, markdown: `![${alt}](${inlineAttachmentPath(attachment.id)})` }
     },
@@ -335,6 +364,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       attachmentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'read',
+    title: 'Read a ticket file',
     name: 'nessie_task_attachment_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -346,7 +377,9 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { taskId: task.id },
       )
       if ('error' in listed) return describeWriteFailure(listed)
-      const attachment = listed.attachments.find((candidate) => candidate.id === input.attachmentId)
+      const visibleFiles = await projectTicketAttachments(context.prisma, listed.attachments,
+        ticketDisplayViewer(context.prisma, context.actorContext, context.personDisplays))
+      const attachment = visibleFiles.find((candidate) => candidate.id === input.attachmentId)
       if (!attachment) return describeWriteFailure({ error: 'ATTACHMENT_NOT_ON_TASK' })
       if (attachment.kind === 'link') {
         return { attachment, note: 'This file is kept by an external system; `downloadPath` is its link.' }
@@ -384,6 +417,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       reason: z.string().trim().max(TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS).optional(),
       taskId: TaskIdSchema,
     },
+    effect: 'delete',
+    title: 'Remove a ticket file',
     name: 'nessie_task_attachment_remove',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -399,7 +434,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['files'])
       return { removed: true, attachment: result.attachment }
     },
   },

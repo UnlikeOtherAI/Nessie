@@ -1,0 +1,153 @@
+import { publishMessageEnvelope } from '@nessie/runtime'
+import { parseThreadId, personalAssistantHomeKey } from '@nessie/schemas'
+import { ensureDefaultThread } from '@nessie/team-admin'
+
+import { createAgentMessage } from '../execute/agent-message.js'
+import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
+import { publishMessageCreated } from '../execute/realtime.js'
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
+import { buildRealtimeScopesForChannel } from './message-destination.js'
+
+/**
+ * The in-chat connect-or-grant request a personal provider tool raises when
+ * the person has no usable account or lacks a permission — Google's
+ * `google_scope_request` and Microsoft's `microsoft_scope_request` cards, one
+ * flow for both (docs/standards/google-workspace.md, microsoft-365.md).
+ */
+
+type ScopeRequestCard = { kind: string; capabilityId: string; remedy: 'connect' | 'grant' }
+
+/**
+ * Post a connect or permission card into the owner's own Personal Assistant
+ * conversation in the run's team, and say whether it landed.
+ *
+ * A card is addressed to its person — it names their missing account and its
+ * button opens their own settings — so it never lands in a shared room
+ * (docs/standards/disclosure-boundaries.md → "A requested share is the room's
+ * own content"). It is server-authored, written by the assistant that
+ * conversation belongs to, and carries no basis: the conversation's one
+ * reader is the owner, whose own account it names.
+ */
+const postCardInOwnersConversation = async (
+  context: BuiltinToolRuntimeContext,
+  input: { card: ScopeRequestCard; content: string; ownerUserId: string },
+): Promise<boolean> => {
+  const home = await context.prisma.channel.findFirst({
+    where: {
+      deletedAt: null,
+      dmKey: personalAssistantHomeKey({
+        organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
+        userId: input.ownerUserId,
+      }),
+      organizationId: context.channel.organizationId,
+    },
+    select: {
+      agentBindings: { select: { agentId: true }, take: 1 },
+      id: true,
+      members: { select: { userId: true }, take: 2 },
+      systemChannelType: true,
+    },
+  })
+  const assistantId = home?.agentBindings[0]?.agentId
+  // Only a conversation the owner alone reads: one that has somehow gained a
+  // second member is no private place for their card.
+  const ownersAlone = home?.members.length === 1 && home.members[0]?.userId === input.ownerUserId
+  if (!home || !assistantId || !ownersAlone) return false
+  const threadId = await ensureDefaultThread(context.prisma, home.id)
+  const message = await context.prisma.message.create({
+    data: {
+      agentId: assistantId,
+      content: input.content,
+      metadata: { card: input.card },
+      role: 'assistant',
+      threadId: parseThreadId(threadId),
+    },
+    select: { id: true },
+  })
+  await publishMessageEnvelope(
+    context.realtimeTransport,
+    buildRealtimeScopesForChannel({
+      channelId: home.id,
+      organizationId: context.channel.organizationId,
+      systemChannelType: home.systemChannelType,
+    }),
+    {
+      channelId: home.id,
+      message: { agentId: assistantId, content: input.content, id: message.id, role: 'assistant' },
+      threadId,
+    },
+  )
+  return true
+}
+
+/**
+ * Raise the request and return the words the model should say.
+ *
+ * The card is server-authored — the capability id and the remedy come from
+ * the tool that failed, never from model output. It lands only where its
+ * person alone reads it: in the owner's own room (their assistant DM, a home
+ * whose sole reader they are) it is written like the run's own reply, through
+ * the one stamped write, beside the answer; anywhere else it goes to the
+ * owner's own Personal Assistant conversation and the answer in the room says
+ * the connection has to happen privately first. The caller has already put
+ * the owner's `user` scope in the run's basis: the words name their missing
+ * account, so on a run nobody is live in they stay the owner's.
+ */
+export const requestProviderCapability = async (
+  context: BuiltinToolRuntimeContext,
+  input: {
+    ask: string
+    card: ScopeRequestCard
+    ownerUserId: string
+    providerName: string
+    remedy: 'connect' | 'grant'
+    settingsPath: string
+  },
+): Promise<string> => {
+  const connect = input.remedy === 'connect'
+  const content = connect
+    ? `Connect your ${input.providerName} account so I can ${input.ask}.`
+    : `I need permission to ${input.ask} before I can do that.`
+  const runContext = context.runContext
+  if (!runContext) {
+    return `${content} Open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}.`
+  }
+  if (runContext.soleReaderUserId !== input.ownerUserId) {
+    const posted = await postCardInOwnersConversation(context, {
+      card: input.card,
+      content: connect
+        ? `Connect your ${input.providerName} account so ${runContext.agent.name} can ${input.ask}.`
+        : `${runContext.agent.name} needs permission to ${input.ask}.`,
+      ownerUserId: input.ownerUserId,
+    })
+    return posted
+      ? `${content} That happens privately: I have put a ${connect
+        ? `Connect ${input.providerName} button` : `button to your ${input.providerName} settings`} `
+        + 'in your conversation with your Personal Assistant. Do it there, then ask me again here.'
+      : `${content} That happens privately: open ${input.settingsPath} to ${connect ? 'connect it' : 'grant it'}, `
+        + 'then ask me again here.'
+  }
+  const message = await createAgentMessage(context.prisma, runContext, {
+    agentId: context.agentId,
+    content,
+    metadata: { card: input.card },
+    role: 'assistant',
+    threadId: context.run.threadId,
+    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+  })
+  const reply = runContext.replyRootMessageId
+    ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
+    : undefined
+  await publishMessageCreated(context.realtimeTransport, runContext, {
+    content: message.content,
+    messageId: message.id,
+    role: 'assistant',
+    ...(message.basis.length > 0 ? { restricted: true } : {}),
+    ...(reply ? { reply } : {}),
+  })
+  return connect
+    ? `${content} I have put a Connect ${input.providerName} button in the chat.`
+    : `${content} I have put a button to your ${input.providerName} settings in the chat.`
+}

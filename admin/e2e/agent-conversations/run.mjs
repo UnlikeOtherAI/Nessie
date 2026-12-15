@@ -25,6 +25,8 @@ import {
   stopProcess,
 } from '../navigation/lib/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { exerciseAgentCommunicationHistory } from './communications-history.mjs'
+import { seedCommunicationHistory } from './communications-seed.mjs'
 import { exerciseConversationCard } from './conversation-card.mjs'
 import { exerciseConversationStart } from './conversation-start.mjs'
 import { exerciseDocumentsFold, seedDocumentReviewThread } from './documents-fold.mjs'
@@ -43,8 +45,9 @@ import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
-const SCREENSHOTS = resolve(
+const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
   import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'agent-conversations',
 )
 
@@ -126,7 +129,7 @@ const sidebarNewConversation = (page, agentName) =>
  */
 const nextStartAnswer = (page, agentId) => page.waitForResponse(
   (response) => response.request().method() === 'POST'
-    && new URL(response.url()).pathname === `/api/agents/${agentId}/conversations`,
+    && new URL(response.url()).pathname === `/api/v1/agents/${agentId}/conversations`,
   { timeout: 30_000 },
 ).then((response) => response.json()).then((payload) => payload?.data ?? null)
 
@@ -244,7 +247,7 @@ const settledAgentStripPresentation = async (page, agents) => {
  * `h1:visible` is enough only because the header's measuring copy is
  * `visibility: hidden`; the *last* one is required because a phone retains the
  * layer being left underneath the layer arriving. The title itself lands with
- * `GET /api/threads/:id/conversation`, not with the navigation, so this waits
+ * `GET /api/v1/agents/threads/:id/conversation`, not with the navigation, so this waits
  * for it rather than reading once and calling it a verdict.
  */
 const expectTopHeading = async (page, expected, message) => {
@@ -261,7 +264,7 @@ const expectTopHeading = async (page, expected, message) => {
 /**
  * Send the first thing said in a conversation and read the send's own answer.
  *
- * The claim is the 201 body, not the screen: `POST /api/threads/:id/messages`
+ * The claim is the 201 body, not the screen: `POST /api/v1/messaging/threads/:id/messages`
  * reports `conversationTitle` on exactly the send that named a still-unnamed
  * conversation, and a client reading it must not have to guess. The listener is
  * armed before the composer is touched, because the request is in flight before
@@ -270,7 +273,7 @@ const expectTopHeading = async (page, expected, message) => {
 const sendNamingMessage = async (page, threadId, text) => {
   const created = page.waitForResponse(
     (response) => response.request().method() === 'POST'
-      && response.url().endsWith(`/api/threads/${threadId}/messages`),
+      && response.url().endsWith(`/api/v1/messaging/threads/${threadId}/messages`),
     { timeout: 90_000 },
   )
   await sendMessage(page, text)
@@ -278,6 +281,28 @@ const sendNamingMessage = async (page, threadId, text) => {
   assert.equal(response.status(), 201, `the send was accepted (${text})`)
   const payload = await response.json()
   return payload?.data?.conversationTitle ?? null
+}
+
+/**
+ * Type into an agent home's message box and send: the first message of a
+ * conversation that does not exist yet. Answers with the conversation it was
+ * said in and the name that message gave it, both read from the thread's own
+ * message route — the home opens the conversation through the start door and
+ * then says the message exactly as any composer does.
+ */
+const sendFirstMessage = async (page, text) => {
+  const created = page.waitForResponse(
+    (response) => response.request().method() === 'POST'
+      && /^\/api\/v1\/messaging\/threads\/[0-9a-f-]{36}\/messages$/u.test(new URL(response.url()).pathname),
+    { timeout: 90_000 },
+  )
+  await sendMessage(page, text)
+  const response = await created
+  assert.equal(response.status(), 201, `the first message was accepted (${text})`)
+  const threadId = new URL(response.url()).pathname.split('/')[5]
+  await page.waitForURL((url) => url.pathname.endsWith(`/threads/${threadId}`), { timeout: 30_000 })
+  const payload = await response.json()
+  return { threadId, title: payload?.data?.conversationTitle ?? null }
 }
 
 /**
@@ -379,13 +404,14 @@ const selectStripAgent = async (page, agent) => {
 }
 
 /**
- * Open the rename dialog from the header action a person can actually press.
+ * Start renaming from the header action a person can actually press: the
+ * title becomes a field holding the name.
  *
  * The action is deliberately not `primary` (`rename-conversation.ts`), so a
  * narrow header sweeps it into "More" rather than dropping it — which is the
- * behaviour worth pinning: both routes reach the same dialog.
+ * behaviour worth pinning: both routes reach the same field.
  */
-const openRenameDialog = async (page) => {
+const startRename = async (page) => {
   const direct = page.locator('[data-page-header-action="rename-conversation"]:visible')
   if (await direct.count() > 0) {
     await direct.last().click()
@@ -393,9 +419,9 @@ const openRenameDialog = async (page) => {
     await page.getByRole('button', { name: 'More page actions' }).last().click()
     await page.getByRole('menuitem', { name: 'Rename' }).click()
   }
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Rename conversation' }).last()
-  await dialog.waitFor({ timeout: 30_000 })
-  return dialog
+  const field = page.getByRole('textbox', { name: 'Rename this conversation' }).last()
+  await field.waitFor({ timeout: 30_000 })
+  return field
 }
 
 const main = async () => {
@@ -432,11 +458,12 @@ const main = async () => {
   // must be able to run while another is still running, and a single-consumer
   // queue would serialise the very thing this suite is here to disprove.
   const pipeline = await startMockPipeline({ workers: 2 })
-  const fixture = await seedFixture(pipeline, seedScope, ensurePersonalAssistantBootstrap)
+  const fixture = await seedFixture(pipeline, seedScope, process.env.NESSIE_COMMUNICATION_ONLY === '1'
+    ? async () => null : ensurePersonalAssistantBootstrap)
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
-  const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
-  const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
+  const ownerToken = await tokenFor(issueSessionToken, fixture.owner, fixture.scope)
+  const outsiderToken = await tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
   // The reader starts on Classic, the default, which is what the first case
   // judges: a DM nobody has talked in draws no column or section. From the
@@ -469,6 +496,50 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
+      await setNavigationStyle('tree')
+      const title = 'Tree menu return fixture'
+      const conversation = await pipeline.prisma.thread.create({
+        data: {
+          agentId: fixture.agent.id,
+          channelId: fixture.dmRoom.id,
+          startedByUserId: fixture.owner.id,
+          title,
+          messages: { create: { content: title, role: 'user', userId: fixture.owner.id } },
+        },
+      })
+      await exerciseTreeMenuReturn({
+        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+      })
+      console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
+      return
+    }
+    const exerciseCommunications = async () => {
+      const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
+      const listed = await apiOk(`/api/v1/agents/${fixture.agent.id}/communications`, ownerToken)
+      assert.equal(listed.items.filter((row) => row.title === seeded.exchanges[0].title).length, 2)
+      const forbiddenPath = `/api/v1/agents/${fixture.agent.id}/communications/${encodeURIComponent(seeded.exchanges[0].id)}`
+      const forbidden = await api(forbiddenPath, outsiderToken)
+      assert.ok([403, 404].includes(forbidden.status), 'outsider cannot read the private exchange')
+      assert.ok(!forbidden.body.includes(seeded.exchanges[0].brief))
+      assert.ok(!forbidden.body.includes(seeded.exchanges[0].correspondent))
+      const outsiderList = await apiOk(`/api/v1/agents/${fixture.agent.id}/communications`, outsiderToken)
+      assert.equal(outsiderList.items.length, 0, 'hidden correspondents and previews stay out of the list')
+      await exerciseAgentCommunicationHistory({
+        fixture, gallery, goto, setNavigationStyle, screenshots: SCREENSHOTS, ...seeded,
+        openTreeMenu: async (page, agent) => {
+          await goto(page, '/channels')
+          const toggle = page.locator(`button[aria-controls="sidebar-agent-sessions-${agent.id}"]:visible`).last()
+          await toggle.waitFor({ timeout: 30_000 })
+          if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click()
+        },
+      })
+    }
+    if (process.env.NESSIE_COMMUNICATION_ONLY === '1') {
+      await exerciseCommunications()
+      console.log('[agent-conversations e2e] PASS: persisted communication browser and direct history')
+      return
+    }
     // Agent X's own room with A: one agent, so the rail names it without a
     // strip. The ordinary rooms get their own cases at the end.
     const room = `/channels/${fixture.dmRoom.id}`
@@ -480,7 +551,7 @@ const main = async () => {
     for (const page of [desktop, gallery.pages.phone]) {
       const listed = page.waitForResponse((response) => {
         const url = new URL(response.url())
-        return url.pathname === `/api/agents/${fixture.agent.id}/conversations`
+        return url.pathname === `/api/v1/agents/${fixture.agent.id}/conversations`
           && url.searchParams.get('channelId') === fixture.dmRoom.id
           && url.searchParams.get('limit') === '30'
       }, { timeout: 60_000 })
@@ -492,33 +563,53 @@ const main = async () => {
         'a DM nobody has talked in has no conversations column')
       assert.equal(await page.getByTestId('agent-conversations-tab').count(), 0,
         'nor a Conversations section')
-      assert.match(await page.getByTestId('agent-session-home').last().innerText(), /Start a conversation/u,
-        'and its home asks for the first one')
+      assert.match(await page.getByTestId('agent-session-home').last().innerText(),
+        /Start a new conversation for each subject/u, 'and its home asks for the first one')
+      assert.equal(await page.getByTestId('agent-session-home').getByRole('switch').count(), 0,
+        'with no latest conversation to open, the home offers no switch for it')
     }
-    assert.equal(await desktop.locator('form.admin-compose:visible').count(), 0,
-      'the agent home has no selected session composer')
-    assert.equal(await desktop.getByTestId('agent-session-home').getByRole('button', {
-      name: 'New conversation',
-    }).count(), 1, 'the home offers a new session')
+    // The home starts a conversation with a message box, not a button: the
+    // one composer, in the middle of the page at 1280 px with the caret in it,
+    // and under the page at the bottom edge on a phone, where nothing is
+    // focused for the keyboard to cover the page.
+    const desktopHome = desktop.getByTestId('agent-session-home')
+    assert.equal(await desktopHome.getByRole('button', { name: 'New conversation' }).count(), 0,
+      'the home has no New conversation button')
+    assert.equal(await desktopHome.locator('form.admin-compose:visible').count(), 1,
+      'the home’s message box stands inside it')
+    await desktop.waitForFunction(
+      () => document.activeElement?.getAttribute('contenteditable') === 'true', undefined, { timeout: 15_000 })
+    const phoneHome = gallery.pages.phone.getByTestId('agent-session-home').last()
+    assert.equal(await phoneHome.locator('form.admin-compose').count(), 0, 'a phone’s home holds no box of its own')
+    assert.equal(await gallery.pages.phone.locator('form.admin-compose:visible').count(), 1,
+      'its box is the surface’s, under the home')
+    assert.equal(await gallery.pages.phone.evaluate(
+      () => document.activeElement?.getAttribute('contenteditable') ?? null), null,
+    'and a phone’s box is not focused on arrival')
+    await shot(desktop, SCREENSHOTS, 'home-message-box', 'desktop')
+    await shot(gallery.pages.phone, SCREENSHOTS, 'home-message-box', 'phone')
 
     // From here the reader prefers Tree: their DM's conversations are the rows
     // under its row in the sidebar, which the cases below read.
     await setNavigationStyle('tree')
 
-    // The Personal Assistant's DM before anything is said in it: its tree is
-    // "New conversation" alone. The assistant is system-managed, which the
+    // The Personal Assistant's DM before anything is said in it has an empty
+    // tree and a New conversation action. The assistant is system-managed, which the
     // agent entitlement refuses, so its own list must still find it here.
     const assistantListed = desktop.waitForResponse((response) => {
       const url = new URL(response.url())
-      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
+      return url.pathname === `/api/v1/agents/${fixture.assistant.agentId}/conversation-summaries`
         && url.searchParams.get('channelId') === fixture.assistant.channelId
         && url.searchParams.get('limit') === '15'
     }, { timeout: 60_000 })
     await goto(desktop, `/channels/${fixture.assistant.channelId}`)
     await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
-    assert.equal((await assistantListed).status(), 200,
+    const assistantResponse = await assistantListed
+    assert.equal(assistantResponse.status(), 200,
       'the assistant DM’s own list answers, empty, rather than not finding the assistant')
+    assert.deepEqual((await assistantResponse.json()).data, [])
     const assistantTree = desktop.locator(`#sidebar-agent-sessions-${fixture.assistant.agentId}`)
+    await assistantTree.getByText('No conversations yet', { exact: true }).waitFor()
     await assistantTree.getByRole('button', { name: /^New conversation with / }).waitFor({ timeout: 30_000 })
     assert.equal(await assistantTree.getByRole('alert').count(), 0, 'and its tree reports no failure')
     assert.equal(await assistantTree.getByTestId('agent-session-sidebar-row').count(), 0,
@@ -573,10 +664,11 @@ const main = async () => {
     })
 
     // ---- start-two --------------------------------------------------------
-    // Two presses, two threads, two isolated jobs. While the DM holds nothing
+    // Two starts, two threads, two isolated jobs. While the DM holds nothing
     // its sidebar doorway leads home and opens nothing — the home is where a
-    // first conversation starts — so the first is the home's press and the
-    // second the sidebar's, once the first is listed under the DM.
+    // first conversation starts — so the first is what is typed into the
+    // home's message box and the second the sidebar's press, once the first is
+    // listed under the DM.
     await goto(desktop, dmGeneral)
     await composer(desktop).waitFor({ timeout: 60_000 })
     const dmThreadCount = () => pipeline.prisma.thread.count({ where: { channelId: fixture.dmRoom.id } })
@@ -590,10 +682,10 @@ const main = async () => {
     const started = []
     for (const question of [ALPHA_QUESTION, BETA_QUESTION]) {
       const before = desktop.url()
-      if (started.length === 0) {
-        await desktop.getByTestId('agent-session-home')
-          .getByRole('button', { exact: true, name: 'New conversation' }).click()
-      } else {
+      // The home's box sends the question itself as the first message of a
+      // conversation it opens; the sidebar opens an empty one to type into.
+      const fromHome = started.length === 0 ? await sendFirstMessage(desktop, question) : null
+      if (!fromHome) {
         await desktop.getByTestId('agent-session-sidebar-row').first().waitFor({ timeout: 30_000 })
         await sidebarNewConversation(desktop, fixture.agent.name).click()
       }
@@ -602,6 +694,10 @@ const main = async () => {
       await desktop.waitForURL((url) => url.href !== before
         && new RegExp(`${fixture.dmRoom.id}/threads/[0-9a-f-]{36}$`, 'u').test(url.pathname))
       const threadId = desktop.url().split('/threads/')[1]
+      if (fromHome) {
+        assert.equal(fromHome.threadId, threadId, 'the home opens the conversation its message was said in')
+        assert.equal(await dmThreadCount(), threadsBeforeHome + 1, 'and opened exactly one')
+      }
       assert.ok(!started.includes(threadId), 'the second press opens a second thread, not the first')
       // The reader is here to say the first thing; the caret has to be there.
       // The focus is applied on arrival rather than during the navigation, so
@@ -624,7 +720,7 @@ const main = async () => {
       // two "New conversation" rows tellable apart without anybody typing a
       // title. Asserted three times over, because three different readers
       // depend on it — the send's own response, the header, and the list.
-      const named = await sendNamingMessage(desktop, threadId, question)
+      const named = fromHome ? fromHome.title : await sendNamingMessage(desktop, threadId, question)
       assert.equal(named, question,
         'the send that named the conversation reports the name it chose')
       // The header takes the name from the send that gave it — no reload, no
@@ -651,7 +747,7 @@ const main = async () => {
 
 
     // The same door, refusing the thread that may not be renamed.
-    const generalRename = await api(`/api/threads/${fixture.privateThread.id}`, ownerToken, {
+    const generalRename = await api(`/api/v1/agents/threads/${fixture.privateThread.id}`, ownerToken, {
       body: JSON.stringify({ title: 'Not allowed' }), method: 'PATCH',
     })
     assert.equal(generalRename.status, 400, 'a room’s own thread takes the room’s name')
@@ -666,16 +762,22 @@ const main = async () => {
     })
     runIds.push(alphaRun.id, betaRun.id)
 
-    // The live dot, while there still is one. The list polls at
-    // WATCHING_POLL_MS (5s) and each answer is delayed by the mock, so the
-    // window is real but not generous — hence a poll rather than one look.
+    // Both conversations are in the list by the name their first message gave
+    // them, and neither wears a run dot while its run is in flight: a green
+    // dot is the agent's own "its local model is online", never a
+    // conversation's (`AgentConversationList`). Until 2026-11-10 this step
+    // still waited for the "Running now" dot those rows lost on 2026-10-12.
     await goto(desktop, `${room}/threads/${alphaThreadId}`)
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
-    const sawLiveDot = await desktop.waitForFunction(() => {
+    await desktop.waitForFunction((titles) => {
       const rows = [...document.querySelectorAll('[data-testid="agent-conversation-row"]')]
-      return rows.some((row) => row.textContent?.includes('Running now'))
-    }, undefined, { timeout: 30_000 }).then(() => true).catch(() => false)
-    assert.ok(sawLiveDot, 'a conversation with a run in flight shows the live dot in the list')
+        .map((row) => row.textContent ?? '')
+      return titles.every((title) => rows.some((row) => row.includes(title)))
+    }, [ALPHA_QUESTION, BETA_QUESTION], { timeout: 30_000 })
+    assert.equal(
+      await desktop.locator('[data-testid="agent-conversation-row"]').filter({ hasText: 'Running now' }).count(), 0,
+      'a conversation with a run in flight wears no run dot in the list',
+    )
 
     const terminal = await pipeline.waitForTerminalRuns([alphaRun.id, betaRun.id], 90_000)
     assert.equal(terminal.get(alphaRun.id), 'completed', 'the first conversation’s run completes')
@@ -691,7 +793,7 @@ const main = async () => {
         'a conversation opened after its first message is named by it')
     }
 
-    // Every message of the thread, replies included. `GET /api/threads/:id/messages`
+    // Every message of the thread, replies included. `GET /api/v1/messaging/threads/:id/messages`
     // returns the top-level feed and summarises a reply thread as a count, and
     // where an answer lands depends on the room: under the opening message in a
     // shared room, in the main chat of a one-on-one one
@@ -711,6 +813,10 @@ const main = async () => {
       'the first conversation holds nothing the second was told')
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
+
+    await exerciseTreeMenuReturn({
+      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+    })
 
     await gallery.capture('start-two', async (page, viewport) => {
       await goto(page, `${room}/threads/${betaThreadId}`)
@@ -802,7 +908,7 @@ const main = async () => {
     })
 
     // ---- rename -----------------------------------------------------------
-    // The doorway, not the endpoint. `PATCH /api/threads/:id` has always taken
+    // The doorway, not the endpoint. `PATCH /api/v1/agents/threads/:id` has always taken
     // a rename and `useRenameThread` has always been wired to it; until the
     // header action existed there was nothing a person could press that reached
     // either, which is exactly what Rule zero calls unfinished. So the case
@@ -811,38 +917,34 @@ const main = async () => {
     await gallery.capture('rename', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
       await expectTopHeading(page, ALPHA_QUESTION, `the header shows the current name (${viewport})`)
-      const dialog = await openRenameDialog(page)
-      const field = dialog.locator('input').first()
+      const field = await startRename(page)
       assert.equal(await field.inputValue(), ALPHA_QUESTION,
-        `the field arrives holding the name being changed (${viewport})`)
+        `the title becomes a field holding the name being changed (${viewport})`)
       assert.equal(await field.getAttribute('maxlength'), '80',
         'and holds the server’s own bound rather than letting a refusal be typed')
-      assert.equal(
-        await dialog.getByRole('button', { name: 'Save' }).isDisabled(), true,
-        'Save commits nothing until something has changed',
-      )
+      assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'there is no Save to press')
     })
-    // Cancel closes the desktop copy; the rename itself is done once, there.
-    await desktop.getByRole('dialog').last().getByRole('button', { name: 'Cancel' }).click()
-    const renameDialog = await openRenameDialog(desktop)
-    const renameField = renameDialog.locator('input').first()
+    // Escape keeps the name on the desktop copy; the rename itself is done once, there.
+    const leftAlone = desktop.getByRole('textbox', { name: 'Rename this conversation' }).last()
+    await leftAlone.press('Escape')
+    await expectTopHeading(desktop, ALPHA_QUESTION, 'Escape keeps the name it had')
+    const renameField = await startRename(desktop)
     await renameField.press('ControlOrMeta+A')
     await renameField.pressSequentially(RENAMED_TITLE)
-    const save = renameDialog.getByRole('button', { name: 'Save' })
-    assert.equal(await save.isDisabled(), false, 'a changed title enables Save')
-    await save.click()
-    await renameDialog.waitFor({ state: 'detached', timeout: 30_000 })
+    // Enter is the save.
+    await renameField.press('Enter')
+    await renameField.waitFor({ state: 'detached', timeout: 30_000 })
     await expectTopHeading(desktop, RENAMED_TITLE, 'the header takes the new name')
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
     await desktop.waitForFunction((needle) => [...document.querySelectorAll(
       '[data-testid="agent-conversation-row"]',
     )].some((row) => row.textContent?.includes(needle)), RENAMED_TITLE, { timeout: 30_000 })
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'rename', 'desktop-renamed.png') })
-    const renamed = await apiOk(`/api/threads/${alphaThreadId}/conversation`, ownerToken)
+    const renamed = await apiOk(`/api/v1/agents/threads/${alphaThreadId}/conversation`, ownerToken)
     assert.equal(renamed.title, RENAMED_TITLE, 'and so does the record behind it')
     // The rule is the server's, not the header's: a reader who cannot see the
     // conversation cannot rename it either, however the request is made.
-    const outsiderRename = await api(`/api/threads/${alphaThreadId}`, outsiderToken, {
+    const outsiderRename = await api(`/api/v1/agents/threads/${alphaThreadId}`, outsiderToken, {
       body: JSON.stringify({ title: 'Not yours' }), method: 'PATCH',
     })
     assert.ok([403, 404].includes(outsiderRename.status),
@@ -916,7 +1018,7 @@ const main = async () => {
     // X is bound to the public room, and what B gets is that room and nothing
     // else: a conversation's audience is its own room's.
     const outsiderList = await apiOk(
-      `/api/agents/${fixture.agent.id}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.agent.id}/conversations`, outsiderToken,
     )
     assert.equal(outsiderList.length, 1,
       `B sees only the room B is in: ${JSON.stringify(outsiderList.map((row) => row.title))}`)
@@ -925,14 +1027,14 @@ const main = async () => {
     // An agent B may not see at all is not confirmed to exist. A's Personal
     // Assistant is that agent: system-managed, and bound only to A's own DM.
     const outsiderAssistant = await api(
-      `/api/agents/${fixture.assistant.agentId}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.assistant.agentId}/conversations`, outsiderToken,
     )
     assert.equal(outsiderAssistant.status, 404,
       'another person’s assistant is not confirmed to exist')
     assert.equal(outsiderAssistant.payload?.error?.code, 'AGENT_NOT_FOUND',
       'the refusal is the ordinary not-found, not a forbidden')
     for (const threadId of [alphaThreadId, betaThreadId]) {
-      const read = await api(`/api/threads/${threadId}/conversation`, outsiderToken)
+      const read = await api(`/api/v1/agents/threads/${threadId}/conversation`, outsiderToken)
       assert.equal(read.status, 404, 'a conversation in a private room reads as absent')
       assert.equal(read.payload?.error?.code, 'THREAD_NOT_FOUND', 'in the same words as every thread read')
       assert.equal(read.body.includes(RENAMED_TITLE) || read.body.includes(BETA_QUESTION), false,
@@ -940,14 +1042,14 @@ const main = async () => {
     }
     // A person-started conversation previews its newest message, which is the
     // control for the delegated path the card case reads.
-    const started2 = await apiOk(`/api/threads/${alphaThreadId}/conversation`, ownerToken)
+    const started2 = await apiOk(`/api/v1/agents/threads/${alphaThreadId}/conversation`, ownerToken)
     assert.equal(started2.lastMessagePreview, `Echo: ${ALPHA_QUESTION}`,
       'a person-started conversation previews its newest message')
     assert.equal(started2.lastRunOutcome, 'completed', 'and carries how its last run ended')
     assert.equal(started2.activeRun, null, 'with nothing still in flight')
 
     const ownerConversations = await apiOk(
-      `/api/agents/${fixture.agent.id}/conversations`, ownerToken,
+      `/api/v1/agents/${fixture.agent.id}/conversations`, ownerToken,
     )
     assert.equal(ownerConversations.length, 5,
       'the member sees both conversations and all three rooms the agent works in')
@@ -956,7 +1058,7 @@ const main = async () => {
       'the three General rows arrive through the binding arm of the list rule',
     )
     for (const threadId of [alphaThreadId, betaThreadId]) {
-      const record = await apiOk(`/api/threads/${threadId}/conversation`, ownerToken)
+      const record = await apiOk(`/api/v1/agents/threads/${threadId}/conversation`, ownerToken)
       assert.equal(record.id, threadId, 'the member reads the record behind the card')
       assert.equal(record.agentId, fixture.agent.id, 'the record names the agent it is with')
     }
@@ -1038,7 +1140,7 @@ const main = async () => {
       await composer(page).waitFor({ timeout: 60_000 })
       if (viewport !== 'phone') {
         // The rail here is derived from the room's *bindings*, so it lands with
-        // `GET /api/agents` rather than with the channel: a rendered composer
+        // `GET /api/v1/agents` rather than with the channel: a rendered composer
         // does not mean the rail has been decided. Reading it without this wait
         // passed on the dev server and failed against the built bundle.
         const labels = page.locator('aside[aria-label="Agent tools"] .admin-rail-btn-label')
@@ -1166,7 +1268,7 @@ const main = async () => {
     // Visibility is the room's, not the starter's: B never touched this
     // conversation and is not its starter, and B is in the room.
     const outsiderStrip = await apiOk(
-      `/api/agents/${fixture.secondAgent.id}/conversations`, outsiderToken,
+      `/api/v1/agents/${fixture.secondAgent.id}/conversations`, outsiderToken,
     )
     const outsiderStripRow = outsiderStrip.find((record) => record.id === stripThreadId)
     assert.ok(outsiderStripRow,
@@ -1233,7 +1335,7 @@ const main = async () => {
 
     // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
     const visitorContext = await openViewportContext(browser, {
-      name: 'desktop', token: tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
+      name: 'desktop', token: await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
     })
     try {
       const visitorPage = (await visitorContext.newPage()).page
@@ -1319,9 +1421,11 @@ const main = async () => {
       plan,
       prisma: pipeline.prisma,
       screenshots: SCREENSHOTS,
-      sendNamingMessage,
+      sendFirstMessage,
       sidebarNewConversation,
     })
+
+    await exerciseCommunications()
 
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'

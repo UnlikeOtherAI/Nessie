@@ -1,7 +1,17 @@
+import { routeParams } from '../lib/request-input.js'
+import { randomUUID } from 'node:crypto'
+import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
+import { readAgentCoreForPerson } from '../services/agent-core-read.js'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
+import { voiceAgentCore } from '../services/voice/voice-agent-core.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
+  ConnectVoiceWebrtcRequestSchema,
+  ConnectVoiceWebrtcResponseSchema,
+  findFishLiveVoice,
   ReportVoiceUsageRequestSchema,
+  RotateVoiceSessionRequestSchema,
   StartVoiceSessionRequestSchema,
   VoiceSessionCredentialSchema,
   VoiceSessionRotationSchema,
@@ -12,28 +22,45 @@ import {
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { fishCallingConfigured } from '../services/voice/ledger-fish-live.js'
 import { relayVoiceUsage } from '../services/voice/ledger-gemini-live.js'
+import {
+  isOpenAiVoiceModel,
+  toGptLiveInput,
+} from '../services/voice/ledger-openai-live.js'
 import { transcribeVoiceDictation } from '../services/voice/ledger-google-speech.js'
 import {
-  buildVoiceSystemInstruction,
-  loadVoiceSeedTurns,
-  resolveVoiceName,
-  voiceToolNames,
+  resolveCallProvider, resolveGeminiVoiceModel, resolveOpenAiVoiceName, resolveVoiceName,
+} from '../services/voice/voice-config.js'
+import {
+  buildGptLiveInstructions, buildVoiceSystemInstruction, loadVoiceSeedTurns,
 } from '../services/voice/voice-context.js'
 import {
-  endVoiceSession,
   requireActiveSession,
-  requireOwnedInstallation,
-  rotateVoiceSession,
-  startVoiceSession,
-} from '../services/voice/voice-session.js'
+  requireRecordableSession,
+  resolveVoiceUsageGeneration,
+  voiceSessionBillingContext,
+} from '../services/voice/voice-session-access.js'
+import { requireOwnedInstallation, rotateVoiceSession, startVoiceSession } from '../services/voice/voice-session.js'
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { voiceToolDeclarations, voiceToolNames } from '../services/voice/voice-tool-catalog.js'
+import { requireVoiceThreadReadAccess } from '../services/voice/voice-record-access.js'
+import { resolveVoiceAgentTarget } from '../services/voice/voice-agent-target.js'
+import { VoiceSessionError } from '../services/voice/voice-session-caps.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'
 import { registerVoiceEnrolmentRoutes } from './voice-enrolment.js'
+import {
+  formatParticipantSeedTurns,
+  loadGeminiRotationConfig,
+  loadOpenAiRotationConfig,
+} from './voice-openai-config.js'
+import { registerVoiceStreamRoute } from './voice-stream.js'
 import { sendVoiceError } from './voice-route-errors.js'
-import { guardAuthRequest, RATE_LIMIT_BUCKETS } from './auth-rate-limit.js'
+import { RATE_LIMIT_BUCKETS } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 
 import type { RouteDeps } from './types.js'
 
@@ -53,20 +80,20 @@ import type { RouteDeps } from './types.js'
  *
  * | Method | Path                                 | Who                 | Auth            |
  * |--------|--------------------------------------|---------------------|-----------------|
- * | GET    | /api/voice/capability                | any active member   | session         |*
- * | POST   | /api/voice/installations             | any active member   | session         |*
- * | DELETE | /api/voice/installations/:id         | its owner           | session         |*
- * | POST   | /api/voice/device-token              | any active member   | session         |*
- * | POST   | /api/voice/device-token/refresh      | the device itself   | device          |*
- * | POST   | /api/voice/transcriptions            | any active member   | session         |
- * | POST   | /api/voice/sessions                  | any active member   | session, device |
- * | POST   | /api/voice/sessions/:id/rotate       | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/usage        | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/tool-call    | the call's own user | session, device |
- * | POST   | /api/voice/sessions/:id/pa-send      | the call's own user | session, device |†
- * | GET    | /api/voice/sessions/:id/replies      | the call's own user | session, device |†
- * | POST   | /api/voice/sessions/:id/transcript   | the call's own user | session, device |‡
- * | POST   | /api/voice/sessions/:id/end          | the call's own user | session, device |
+ * | GET    | /api/v1/messaging/voice/capability                | any active member   | session         |*
+ * | POST   | /api/v1/messaging/voice/installations             | any active member   | session         |*
+ * | DELETE | /api/v1/messaging/voice/installations/:id         | its owner           | session         |*
+ * | POST   | /api/v1/messaging/voice/device-token              | any active member   | session         |*
+ * | POST   | /api/v1/messaging/voice/device-token/refresh      | the device itself   | device          |*
+ * | POST   | /api/v1/messaging/voice/transcriptions            | any active member   | session         |
+ * | POST   | /api/v1/messaging/voice/sessions                  | any active member   | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/rotate       | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/usage        | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/tool-call    | the call's own user | session, device |
+ * | POST   | /api/v1/messaging/voice/sessions/:id/pa-send      | the call's own user | session, device |†
+ * | GET    | /api/v1/messaging/voice/sessions/:id/replies      | the call's own user | session, device |†
+ * | POST   | /api/v1/messaging/voice/sessions/:id/transcript   | the call's own user | session, device |‡
+ * | POST   | /api/v1/messaging/voice/sessions/:id/end          | the call's own user | session, device |
  *
  * The rows marked * are enrolment rather than calling — whether this
  * deployment can call, which device is calling, and what that device holds —
@@ -112,11 +139,12 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerVoiceEnrolmentRoutes(app, deps)
   registerVoiceConversationRoutes(app, deps, duringACall)
   registerVoiceCallRecordRoute(app, deps, duringACall)
+  registerVoiceStreamRoute(app, deps, duringACall)
 
   // Dictation is intentionally outside `duringACall`: an ordinary user session
   // chooses where its transcript goes by inserting it in the current composer;
   // a device credential may never turn into generic message-writing authority.
-  app.post('/api/voice/transcriptions', { bodyLimit: 2_500_000 }, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/transcriptions', { bodyLimit: 2_500_000 }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     if (!(await guardAuthRequest(
@@ -149,75 +177,146 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
     const body = parseInput(StartVoiceSessionRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
 
-    // The call is always with the caller's own Personal Assistant, resolved
-    // server-side: the client never names a channel, so there is no target to
-    // tamper with.
-    const assistant = await loadPersonalAssistantState(actorContext)
-    if (!assistant?.agent || !assistant.channel || !assistant.thread) {
-      return sendApiError(
-        reply,
-        404,
-        'VOICE_ASSISTANT_UNAVAILABLE',
-        'Your Personal Assistant is not set up yet.',
-      )
-    }
-
     try {
+      const target = body.agentId && body.threadId
+        ? await resolveVoiceAgentTarget(prisma, {
+          actorContext, agentId: body.agentId, threadId: body.threadId,
+        })
+        : await (async () => {
+          const assistant = await loadPersonalAssistantState(actorContext)
+          if (!assistant?.agent || !assistant.channel || !assistant.thread) {
+            throw new VoiceSessionError('VOICE_ASSISTANT_UNAVAILABLE',
+              'Your Personal Assistant is not set up yet.', 404)
+          }
+          return {
+            agent: { ...assistant.agent, agentKind: 'personal_assistant' as const,
+              visibility: 'private' as const, systemManaged: true },
+            channel: { ...assistant.channel, type: 'dm' as const, visibility: 'private' },
+            thread: assistant.thread,
+          }
+        })()
       const installation = await requireOwnedInstallation(prisma, {
         installationId: body.installationId,
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       })
 
-      const started = await startVoiceSession(prisma, {
-        actorContext,
-        agentId: assistant.agent.id,
-        authSecret,
-        channelId: assistant.channel.id,
-        installation,
-        ledgerIdentity,
-        threadId: assistant.thread.id,
-      })
-
-      const [seedTurns, user] = await Promise.all([
+      const admittedCallId = randomUUID()
+      await requireVoiceOccurrence(prisma, actorContext, { id: admittedCallId, agentId: target.agent.id,
+        channelId: target.channel.id, threadId: target.thread.id, installationId: installation.id }, true)
+      const [core, seedTurns, people] = await Promise.all([
+        voiceAgentCore(target.agent, () => readAgentCoreForPerson(
+          deps, createKnowledgeAccess(deps), actorContext, target.agent.id,
+        )),
         loadVoiceSeedTurns(prisma, {
+          viewer: { actor: actorContext, personDisplays: deps.personDisplays },
           organizationId: actorContext.tenant.organizationId,
-          threadId: assistant.thread.id,
+          threadId: target.thread.id,
           viewerUserId: actorContext.actor.actorId,
         }),
-        prisma.user.findUnique({
-          where: { id: actorContext.actor.actorId },
-          select: { displayName: true },
-        }),
+        organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId!, uoaIdentity: actorContext.actionContext.uoaIdentity },
+        deps.personDisplays)([actorContext.actor.actorId]),
       ])
+      const fullSeedTurns = formatParticipantSeedTurns(people.get(actorContext.actor.actorId), seedTurns)
+      let provider = resolveCallProvider({
+        requestedProvider: body.provider,
+        supportsFish: body.supportsFish,
+        agentVoiceName: target.agent.voiceName,
+      })
+      const fishVoice = findFishLiveVoice(target.agent.voiceName)
+      if (provider === 'fish' && !fishVoice && !body.provider && !process.env['NESSIE_VOICE_PROVIDER']?.trim()
+          && !await fishCallingConfigured({ actorContext, ledgerIdentity }, request.headers.origin)) {
+        provider = 'openai'
+      }
+      const openAi = provider === 'openai'
+      const systemInstruction = openAi
+        ? buildGptLiveInstructions({
+          agentName: target.agent.name,
+          agentKind: target.agent.agentKind,
+          agentVisibility: target.agent.visibility,
+          agentSystemManaged: target.agent.systemManaged,
+          conversationType: target.channel.type,
+          conversationVisibility: target.channel.visibility,
+          ...core,
+        })
+        : buildVoiceSystemInstruction({
+          agentName: target.agent.name,
+          agentKind: target.agent.agentKind,
+          agentVisibility: target.agent.visibility,
+          agentSystemManaged: target.agent.systemManaged,
+          conversationType: target.channel.type,
+          conversationVisibility: target.channel.visibility,
+          ...core,
+          toolNames: voiceToolNames(),
+        })
+      const geminiVoiceName = resolveVoiceName(target.agent.voiceName)
+      const geminiModel = resolveGeminiVoiceModel()
 
-      const catalog = await voiceSessionCatalog(prisma, started.session.id)
-      return reply.code(201).send(
+      const identity = actorContext.actionContext.uoaIdentity
+      await requireVoiceThreadReadAccess(prisma, actorContext, { channelId: target.channel.id,
+        threadId: target.thread.id, organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
+        uoaSubject: identity?.subject ?? null, uoaOrganizationId: identity?.organizationId ?? null,
+        uoaTeamId: identity?.teamId ?? null })
+      const started = await startVoiceSession(prisma, {
+        admittedCallId,
+        actorContext,
+        agentId: target.agent.id,
+        authSecret,
+        channelId: target.channel.id,
+        installation,
+        ledgerIdentity,
+        threadId: target.thread.id,
+        provider,
+        origin: request.headers.origin,
+        sdp: body.sdp,
+        ...(openAi
+          ? {
+            openai: {
+              voice: resolveOpenAiVoiceName(target.agent.voiceName),
+              instructions: systemInstruction,
+              inputItems: toGptLiveInput(fullSeedTurns),
+            },
+          }
+          : {
+            gemini: {
+              model: geminiModel,
+              voiceName: geminiVoiceName,
+              systemInstruction,
+              functionDeclarations: voiceToolDeclarations(),
+              sessionDurationSeconds: 900,
+            },
+          }),
+      })
+
+      const catalog = await voiceSessionCatalog(prisma, started.session.id, started.session.model)
+      return reply.header('Cache-Control', 'no-store').code(201).send(
         createApiResponse(
           VoiceSessionCredentialSchema.parse({
             voiceSessionId: started.session.id,
+            ledgerSessionId: started.session.ledgerSessionId,
+            provider: started.provider,
+            transport: started.transport,
             accessToken: started.accessToken,
             websocketUrl: started.websocketUrl,
+            ...(started.sdpAnswer ? { sdpAnswer: started.sdpAnswer } : {}),
+            streamPath: started.streamPath,
             model: started.session.model,
             expiresAt: started.session.credentialExpiresAt.toISOString(),
             newSessionExpiresAt: started.newSessionExpiresAt,
-            // The agent's own voice, falling back to the deployment default.
-            voiceName: resolveVoiceName(assistant.agent.voiceName),
-            systemInstruction: buildVoiceSystemInstruction({
-              agentName: assistant.agent.name,
-              agentSpeakingStyle: assistant.agent.speakingStyle ?? null,
-              agentSystemPrompt: assistant.agent.systemPrompt ?? null,
-              toolNames: voiceToolNames(),
-              userDisplayName: user?.displayName ?? null,
-            }),
-            seedTurns,
+            voiceName: openAi
+              ? resolveOpenAiVoiceName(target.agent.voiceName)
+              : started.provider === 'fish' ? fishVoice?.name ?? 'Fish default' : geminiVoiceName,
+            systemInstruction,
+            seedTurns: fullSeedTurns,
             functionDeclarations: catalog.functionDeclarations,
             catalogRevision: catalog.revision,
             catalogSequence: catalog.sequence,
@@ -225,10 +324,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               maxDurationMs: started.session.maxDurationMs,
               maxToolCalls: started.session.maxToolCalls,
             },
-            channelId: assistant.channel.id,
-            threadId: assistant.thread.id,
-            agentId: assistant.agent.id,
-            agentName: assistant.agent.name,
+            channelId: target.channel.id,
+            threadId: target.thread.id,
+            agentId: target.agent.id,
+            agentName: target.agent.name,
           }),
         ),
       )
@@ -237,10 +336,12 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/rotate', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/rotate', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
+    const body = parseInput(RotateVoiceSessionRequestSchema, request.body ?? {}, reply)
+    if (!body) return reply
 
     try {
       const session = await requireActiveSession(prisma, {
@@ -253,13 +354,22 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         authSecret,
         ledgerIdentity,
         session,
+        sdp: body.sdp,
+        buildOpenAi: (billingContext) => loadOpenAiRotationConfig(deps, { billingContext, session }),
+        buildGemini: (billingContext) => loadGeminiRotationConfig(deps, { billingContext, session }),
+        rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
       })
-      const catalog = await voiceSessionCatalog(prisma, rotated.session.id)
-      return createApiResponse(
+      const catalog = await voiceSessionCatalog(prisma, rotated.session.id, rotated.session.model)
+      return reply.header('Cache-Control', 'no-store').send(createApiResponse(
         VoiceSessionRotationSchema.parse({
           voiceSessionId: rotated.session.id,
+          ledgerSessionId: rotated.session.ledgerSessionId,
+          provider: rotated.provider,
+          transport: rotated.transport,
           accessToken: rotated.accessToken,
           websocketUrl: rotated.websocketUrl,
+          ...(rotated.sdpAnswer ? { sdpAnswer: rotated.sdpAnswer } : {}),
+          streamPath: rotated.streamPath,
           model: rotated.session.model,
           expiresAt: rotated.session.credentialExpiresAt.toISOString(),
           newSessionExpiresAt: rotated.newSessionExpiresAt,
@@ -267,16 +377,48 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
           catalogSequence: catalog.sequence,
           functionDeclarations: catalog.functionDeclarations,
         }),
-      )
+      ))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
   })
 
-  app.post('/api/voice/sessions/:sessionId/usage', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/webrtc', duringACall, async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    const { sessionId } = routeParams(request.params, 'sessionId')
+
+    const body = parseInput(ConnectVoiceWebrtcRequestSchema, request.body ?? {}, reply)
+    if (!body) return reply
+
+    try {
+      const session = await requireActiveSession(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        sessionId,
+        userId: actorContext.actor.actorId,
+      })
+      if (!isOpenAiVoiceModel(session.model)) {
+        return sendApiError(reply, 409, 'VOICE_WEBRTC_UNSUPPORTED', 'This call does not use OpenAI WebRTC.')
+      }
+      const rotated = await rotateVoiceSession(prisma, {
+        actorContext,
+        authSecret,
+        ledgerIdentity,
+        session,
+        sdp: body.sdp,
+        buildOpenAi: (billingContext) => loadOpenAiRotationConfig(deps, { billingContext, session }),
+        rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
+      })
+      return createApiResponse(ConnectVoiceWebrtcResponseSchema.parse({ sdp: rotated.sdpAnswer }))
+    } catch (error) {
+      return sendVoiceError(reply, error) ?? Promise.reject(error)
+    }
+  })
+
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/usage', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(ReportVoiceUsageRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -285,21 +427,20 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       // A usage report is accepted after the call ends: the client's outbox
       // replays what it could not deliver, and refusing those reports would
       // discard exactly the spend nobody else can account for.
-      const session = await prisma.voiceSession.findFirst({
-        where: {
-          id: sessionId,
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-        },
+      const session = await requireRecordableSession(prisma, {
+        sessionId,
+        organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
       })
-      if (!session) {
-        return sendApiError(reply, 404, 'VOICE_SESSION_NOT_FOUND', 'Call not found.')
+      if (session.model === 'live-3') {
+        return sendApiError(reply, 409, 'VOICE_USAGE_UNSUPPORTED', 'Fish calls do not report model tokens.')
       }
+      const reportLedgerSessionId = resolveVoiceUsageGeneration(session, body.ledgerSessionId)
 
       const relayed = await relayVoiceUsage({
-        actorContext,
+        actorContext: await voiceSessionBillingContext(prisma, actorContext, session),
         ledgerIdentity,
-        ledgerSessionId: session.ledgerSessionId,
+        ledgerSessionId: reportLedgerSessionId,
         sequence: body.sequence,
         model: body.model,
         usage: body.usage,
@@ -333,10 +474,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
    * key, because it retries a call it did not see answered and the work must
    * not run twice.
    */
-  app.post('/api/voice/sessions/:sessionId/tool-call', duringACall, async (request, reply) => {
+  app.post('/api/v1/messaging/voice/sessions/:sessionId/tool-call', duringACall, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const { sessionId } = request.params as { sessionId: string }
+    const { sessionId } = routeParams(request.params, 'sessionId')
 
     const body = parseInput(VoiceToolCallRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
@@ -348,37 +489,19 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
 
+      await requireVoiceThreadReadAccess(prisma, actorContext, session)
       const { result, replayed, catalog } = await runVoiceToolCall(prisma, {
         session,
         name: body.name,
         args: body.args,
         providerCallId: body.providerCallId,
-        context: { actorContext, ledgerIdentity, prisma, session },
+        context: { actorContext, ledgerIdentity, prisma, session,
+          rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       })
 
       return createApiResponse(VoiceToolCallResponseSchema.parse({ result, replayed, catalog }))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }
-  })
-
-  app.post('/api/voice/sessions/:sessionId/end', duringACall, async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
-
-    const session = await prisma.voiceSession.findFirst({
-      where: {
-        id: sessionId,
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      },
-      select: { id: true },
-    })
-    if (!session) {
-      return sendApiError(reply, 404, 'VOICE_SESSION_NOT_FOUND', 'Call not found.')
-    }
-    await endVoiceSession(prisma, session.id)
-    return reply.code(204).send()
   })
 }

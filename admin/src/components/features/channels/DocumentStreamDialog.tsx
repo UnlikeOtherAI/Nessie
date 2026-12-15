@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRetargetDocumentStream } from '../../../facades/threads/document-stream'
 import {
@@ -13,11 +14,9 @@ import {
 } from '../../../facades/threads/document-stream-entries'
 import { useCancelRun } from '../../../facades/runs/hooks'
 import { useCursorFollow } from '../../../hooks/useCursorFollow'
-import { useLeaveGuard } from '../../../hooks/useLeaveGuard'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
-import { DocumentStreamChip } from './DocumentStreamChip'
 import { DocumentStreamLeaveConfirm } from './DocumentStreamLeaveConfirm'
 import { DocumentTargetBar } from './DocumentTargetBar'
 import { StreamingMarkdown } from './StreamingMarkdown'
@@ -85,7 +84,7 @@ export const DocumentStreamDialog = ({
   })
   const retarget = useRetargetDocumentStream(threadId)
   const cancelRun = useCancelRun()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [confirmStop, setConfirmStop] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -139,7 +138,7 @@ export const DocumentStreamDialog = ({
               'flex min-h-0 flex-col overflow-hidden',
               phoneLayout
                 ? 'h-[100dvh] w-full bg-[color:var(--main)] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
-                : 'max-h-[calc(100dvh-3rem)] w-full max-w-3xl rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] shadow-2xl',
+                : 'max-h-[calc(100dvh-3rem)] w-full max-w-3xl admin-dialog-panel',
             ].join(' ')}
             data-testid="document-stream-dialog"
             ref={overlay.panelRef}
@@ -321,102 +320,4 @@ export const DocumentStreamDialog = ({
       </>
     </OverlayPortal>
   )
-}
-
-/**
- * Owns the popup for a feed, mirroring `useThoughtProcessDialog`'s seam so the
- * channel feed and the reply panel share one implementation.
- *
- * A session opens its popup once, by itself, the moment it announces itself.
- * After that the reader is in charge: hiding it leaves a chip and never
- * re-opens it, because a popup that keeps reappearing is a popup you cannot
- * read past.
- *
- * It also owns the leave guard, because the question is "is anything still
- * being written *here*" — every session of this thread, open popup or minimized
- * chip — not "is the popup open".
- */
-export const useDocumentStreamDialog = (
-  documentSessions: DocumentStreamEntry[],
-  store: DocumentStreamStore,
-  threadId?: string,
-) => {
-  const [openSessionId, setOpenSessionId] = useState<string | null>(null)
-  const offeredRef = useRef(new Set<string>())
-  const cancelRun = useCancelRun()
-
-  const writing = documentSessions.filter(isDocumentStreamActive)
-  const blocker = useLeaveGuard(writing.length > 0)
-
-  useEffect(() => {
-    offeredRef.current = new Set<string>()
-    setOpenSessionId(null)
-  }, [threadId])
-
-  useEffect(() => {
-    const fresh = documentSessions.filter(
-      (session) => !offeredRef.current.has(session.sessionId),
-    )
-    if (fresh.length === 0) {
-      return
-    }
-    for (const session of fresh) {
-      offeredRef.current.add(session.sessionId)
-    }
-    const newest = [...fresh].reverse().find((session) => isDocumentStreamActive(session))
-    if (newest) {
-      setOpenSessionId(newest.sessionId)
-    }
-  }, [documentSessions])
-
-  const openSession = useCallback((sessionId: string) => {
-    offeredRef.current.add(sessionId)
-    setOpenSessionId(sessionId)
-  }, [])
-
-  const entry =
-    documentSessions.find((session) => session.sessionId === openSessionId) ?? null
-
-  return {
-    chips: documentSessions
-      .filter((session) => session.sessionId !== openSessionId)
-      .map((session) => (
-        <DocumentStreamChip
-          entry={session}
-          key={session.sessionId}
-          store={store}
-          onOpen={openSession}
-        />
-      )),
-    dialog: (
-      <>
-        {entry ? (
-          <DocumentStreamDialog
-            entry={entry}
-            store={store}
-            threadId={threadId}
-            onHide={() => setOpenSessionId(null)}
-          />
-        ) : null}
-        {blocker.state === 'blocked' ? (
-          <DocumentStreamLeaveConfirm
-            mode="navigate"
-            stopPending={cancelRun.isPending}
-            title={writing[0]?.title ?? null}
-            onCancel={() => blocker.reset()}
-            onProceed={() => blocker.proceed()}
-            onStop={() => {
-              // Every document still being written here — leaving with one of
-              // several stopped would be the worst of both answers.
-              for (const session of writing) {
-                cancelRun.mutate(session.runId)
-              }
-              blocker.proceed()
-            }}
-          />
-        ) : null}
-      </>
-    ),
-    openSession,
-  }
 }

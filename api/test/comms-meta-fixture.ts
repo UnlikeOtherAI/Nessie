@@ -149,11 +149,16 @@ export const fakeMetaRuntime = (
     subscribePage: record('subscribePage', async () => undefined),
     unsubscribePage: record('unsubscribePage', async () => undefined),
     verifyPage: record('verifyPage', async () => ({ name: 'Harbour Books', subscribed: true })),
-    customerProfile: record('customerProfile', async () => ({ displayName: null })),
+    customerProfile: record('customerProfile', async () => ({ displayName: null, pictureUrl: null })),
+    customerPicture: record('customerPicture', async () => null),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
+    senderAction: record('senderAction', async () => undefined),
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
     setCommentHidden: record('setCommentHidden', async () => undefined),
+    messageAttachments: record('messageAttachments', async () => []),
+    uploadAttachment: record('uploadAttachment', async () => ({ attachmentId: String(randomInt(100_000_000, 999_999_999)) })),
+    sendAttachment: record('sendAttachment', async () => ({ messageId: `m_${randomInt(100_000_000, 999_999_999)}` })),
   }
   return {
     config: { ...META_APP, ...config },
@@ -175,7 +180,7 @@ export const discoveredPage = (page: Partial<MetaPage> & { pageId: string }): Me
 
 /** Route deps for `app.inject`, signed in as `userId`, with a permitted browser origin. */
 export const metaRouteDeps = (
-  fixture: { prisma: PrismaClient; organizationId: string },
+  fixture: { prisma: PrismaClient; organizationId: string; teamId?: string },
   userId: string,
   roles: string[] = ['admin'],
 ): RouteDeps => ({
@@ -194,7 +199,7 @@ export const metaRouteDeps = (
   isJsonContentType: (request: { headers: Record<string, string | string[] | undefined> }) =>
     /^application\/json(?:;|$)/i.test(String(request.headers['content-type'] ?? '')),
   requireActorContext: () => {
-    const context = actor(fixture.organizationId, userId)
+    const context = actor(fixture.organizationId, userId, fixture.teamId)
     return { ...context, actor: { ...context.actor, roles } }
   },
   requireUserActor: () => true,

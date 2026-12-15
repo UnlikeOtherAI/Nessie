@@ -3,8 +3,8 @@ import { z } from 'zod'
 import {
   McpServerInstanceIdSchema,
 } from './mcp.js'
-import { ImplementedExecutorOperationKeySchema } from './executor.js'
-import { AgentIdSchema } from './ids.js'
+import { ImplementedExecutorOperationKeySchema } from '@nessie/executor-protocol/executor'
+import { AgentIdSchema } from '@nessie/executor-protocol/ids'
 
 /**
  * Tool registry contracts for the MCP universal connector (Slice B).
@@ -134,7 +134,7 @@ export type ToolGrantSource = z.infer<typeof ToolGrantSourceSchema>
 /**
  * Minimal owner-facing agent projection for targeted tool-policy edits.
  *
- * This is deliberately separate from `GET /api/agents`: the ordinary agent
+ * This is deliberately separate from `GET /api/v1/agents`: the ordinary agent
  * list excludes the organization-wide, system-managed Personal Assistant so
  * its private DM bindings and activity never leak into shared agent surfaces.
  * The tool-policy surface needs only identity + policy state.
@@ -162,7 +162,7 @@ export type SetAgentToolPolicyEntryRequest =
 export const AGENT_TOOL_POLICY_BATCH_LIMIT = 100
 
 /**
- * `PATCH /api/mcp/tools/policy-targets/:agentId` — several explicit-grant rows
+ * `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId` — several explicit-grant rows
  * for one agent, all or nothing (a DeepCRM group switch). Each entry is the
  * single-row write's verdict; ids are distinct so no row is decided twice.
  */

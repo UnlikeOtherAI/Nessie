@@ -1,30 +1,30 @@
-import { TabBar } from '../../components/primitives/TabBar'
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Skeleton } from '../../components/primitives/Skeleton'
+import { TabBar } from '../../components/primitives/TabBar'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useTabParam } from '../../navigation/useTabParam'
-import { TaskSetsPage } from '../TaskSetsPage'
-import { TriggersPage } from '../TriggersPage'
-import { WorkflowsPage } from '../WorkflowsPage'
+
+const TaskSetsPage = lazyDoorway(() => import('../TaskSetsPage').then((m) => m.TaskSetsPage))
+const TriggersPage = lazyDoorway(() => import('../TriggersPage').then((m) => m.TriggersPage))
+const WorkflowsPage = lazyDoorway(() => import('../WorkflowsPage').then((m) => m.WorkflowsPage))
 
 const AUTOMATION_TABS = ['triggers', 'batch-jobs', 'workflows'] as const
 
 type AutomationTab = (typeof AUTOMATION_TABS)[number]
 
-// What one tab's list shows — its search, its filters, its selection, its
-// page. A tab change is a different list, so these leave with it rather than
-// narrowing the next one: `?search=` means a trigger phrase on one tab and a
-// workflow phrase on another.
 const TAB_OWNED_PARAMS = [
   'search', 'status', 'type', 'agent', 'project', 'trigger',
   'template', 'installation', 'run', 'failedRuns',
   'cursor', 'direction', 'page',
 ]
 
+const tabFallback = <Skeleton className="p-6" variant="list" />
+
 /**
- * Admin › Automations: everything that runs without anybody asking — what
- * wakes an agent (Schedules and triggers), ordered work processed one item at a
- * time (Batch jobs), and multi-step workflows. One header with one strip; each
- * tab is the list page it replaced, with its own filters and links intact.
+ * Admin › Automations: schedules and triggers, batch jobs, and multi-step workflows.
+ * Each tab loads lazily so opening Triggers does not download TaskSets or Workflows.
  */
 export const AutomationsPage = () => {
   const { t } = useTranslation('triggers')
@@ -50,7 +50,11 @@ export const AutomationsPage = () => {
     title: t('automations.title'),
   }
 
-  if (tab === 'batch-jobs') return <TaskSetsPage host={host} />
-  if (tab === 'workflows') return <WorkflowsPage host={host} />
-  return <TriggersPage host={host} />
+  return (
+    <Suspense fallback={tabFallback}>
+      {tab === 'batch-jobs' ? <TaskSetsPage host={host} />
+        : tab === 'workflows' ? <WorkflowsPage host={host} />
+          : <TriggersPage host={host} />}
+    </Suspense>
+  )
 }

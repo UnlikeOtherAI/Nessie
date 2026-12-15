@@ -104,3 +104,13 @@ test('the accounts list is one credentialed read of every sign-in', async () => 
     assert.equal(seen[0]?.slot, null)
   })
 })
+
+test('confirmed family logout rejects upstream errors and preserves captured slot', async () => {
+  const api = createAuthSessionApi('https://api.example.test', { accountSlot: () => SLOT })
+  await recordingFetch(() => new Response(JSON.stringify({ error: { code: 'LOGOUT_UNAVAILABLE',
+    message: 'Retry logout' } }), { status: 503, headers: { 'content-type': 'application/json' } }), async seen => {
+    await assert.rejects(api.logout('source-bearer', { accountSlot: OTHER, requireConfirmation: true }))
+    assert.equal(seen[0]?.slot, OTHER)
+    assert.equal(seen[0]?.credentials, 'include')
+  })
+})

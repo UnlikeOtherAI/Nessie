@@ -1,0 +1,25 @@
+{
+  "formLabel": "联系表单",
+  "writeTo": "请写信到 <mail>{{email}}</mail>，我们会在一个工作日内回复。",
+  "next": {
+    "title": "接下来会怎样",
+    "text": "Nessie 团队的真人会阅读每一条消息，并通过电子邮件回复。如果你选择接收资讯，我们会先发一封邮件让你确认地址，在你确认之前不会再发送任何内容。",
+    "direct": "你也可以直接写信到 <mail>{{email}}</mail>。"
+  },
+  "form": {
+    "title": "联系我们",
+    "description": "请告诉我们能帮你做什么，我们会通过电子邮件回复。",
+    "required": "表示必填",
+    "email": "电子邮件地址",
+    "firstName": "名",
+    "lastName": "姓",
+    "message": "留言",
+    "marketing": "通过电子邮件向我发送资讯和优惠。我可以随时退订。",
+    "send": "发送留言",
+    "success": "谢谢！你的留言已发送。",
+    "invalidEmail": "请输入有效的电子邮件地址。",
+    "failed": "留言未能发送，请稍后再试。",
+    "requiredField": "此字段为必填项。",
+    "tooLong": "内容过长。"
+  }
+}

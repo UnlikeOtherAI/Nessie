@@ -6,12 +6,15 @@ import type { SidebarMenuExpansionController, SidebarMenuItem, SidebarMenuRow } 
 export type SidebarMenuContextValue = {
   expansion: SidebarMenuExpansionController
   menuId: string
+  menuLabel: string
   /** The row whose "⋯" is open; one at a time. */
   openMenuRowId: string | null
   prewarm: (to: string) => void
   setOpenMenuRowId: (rowId: string | null) => void
   /** Drawn inside the native shell, where a finger presses and marks are larger. */
   touch: boolean
+  unreadLabel: (count: number) => string
+  starActionsInMenu?: boolean
 }
 
 export const SidebarMenuContext = createContext<SidebarMenuContextValue | null>(null)

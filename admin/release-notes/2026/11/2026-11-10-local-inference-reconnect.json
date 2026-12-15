@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Local models recover after a lost connection",
+  "changes": [
+    "Nessie Computer can reconnect its local inference automatically after a lost reconnect response, without restarting the computer connection or choosing the model again."
+  ]
+}

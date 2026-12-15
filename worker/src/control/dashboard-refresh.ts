@@ -21,6 +21,7 @@ import type { PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import {
+  prepareDashboardSourceAuthority, consumeDashboardSourceAuthority,
   DashboardFetchError,
   DashboardNormalizeError,
   fetchDashboardSource,
@@ -30,6 +31,7 @@ import {
 import type { DashboardOutputColumn } from '@nessie/schemas'
 import {
   exponentialBackoffMs,
+  type HumanAuthorityAdmission,
   type FileService,
   type LedgerAttribution,
   type PgRealtimeTransport,
@@ -37,14 +39,16 @@ import {
 
 export type DashboardRefreshDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   fileService: FileService
+  fetchDeps?: Parameters<typeof fetchDashboardSource>[2]
   egressPolicy: DashboardEgressPolicy
   /** Resolves a `secret_dashboard_*` ref. Server-side only, never returned. */
   resolveCredential: (ref: string) => Promise<string | null>
   realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
 }
 
-export type DashboardRefreshPayload = { sourceId: string }
+export type DashboardRefreshPayload = { sourceId: string; authorityEpochId?: string; attemptId?: string }
 
 /**
  * The worker is the actor; the source authority is who it is done for, so
@@ -79,7 +83,7 @@ const publishDashboardsUsingSource = async (
     where: {
       organizationId,
       sourceId,
-      dashboard: { archivedAt: null },
+      dashboard: { archivedAt: null, project: { archivedAt: null } },
     },
     select: {
       dashboard: { select: { id: true, revision: true } },
@@ -121,6 +125,7 @@ const pruneOldDatasets = async (
       organizationId,
       id: { notIn: keepIds },
       snapshots: { none: {} },
+      archivedProjectWidgets: { none: {} },
     },
     select: { id: true, attachmentId: true },
     take: 25,
@@ -142,7 +147,7 @@ export const refreshDashboardDataSource = async (
 ): Promise<'refreshed' | 'not_modified' | 'failed' | 'skipped'> => {
   const { prisma } = deps
   const source = await prisma.dashboardDataSource.findFirst({
-    where: { id: payload.sourceId, archivedAt: null, kind: 'http' },
+    where: { id: payload.sourceId, archivedAt: null, kind: 'http', teamId: { not: null } },
   })
   // A source deleted or archived between enqueue and execution: cancel quietly
   // rather than fetching on behalf of something that no longer exists.
@@ -153,13 +158,47 @@ export const refreshDashboardDataSource = async (
   // into an accidental request with fabricated endpoint fields.
   if (!source.origin || !source.path || !source.transform) return 'skipped'
 
+  // A queued claim binds its exact immutable epoch. It cannot adopt a reconnect.
+  if (!payload.authorityEpochId || !payload.attemptId || !source.claimedAt
+    || payload.authorityEpochId !== source.currentAuthorityEpochId
+    || payload.attemptId !== source.refreshAttemptId) return 'skipped'
+  // Sources can serve several projects, and an unattached source can still be
+  // previewed. Pause only when every existing consumer is in a project archive.
+  const consumers = await prisma.dashboardWidget.findMany({ where: { sourceId: source.id },
+    select: { dashboard: { select: { project: { select: { archivedAt: true } } } } } })
+  if (consumers.length > 0 && consumers.every((widget) => widget.dashboard.project.archivedAt)) {
+    await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
+      refreshAttemptId: payload.attemptId, currentAuthorityEpochId: payload.authorityEpochId,
+      archivedAt: null }, data: { claimedAt: null,
+      nextRunAt: source.refreshMode === 'interval'
+        ? new Date(Date.now() + (source.intervalMinutes ?? 60) * 60_000) : null } })
+    return 'skipped'
+  }
+  let authority
+  try {
+    authority = await prepareDashboardSourceAuthority(prisma, source, { admission: deps.humanAuthorityAdmission })
+  } catch {
+    // Machine-owned health may name the exact failed claim; it grants no access,
+    // changes no dataset and cannot overwrite a reconnect's health.
+    await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
+      currentAuthorityEpochId: payload.authorityEpochId, refreshAttemptId: payload.attemptId,
+      archivedAt: null }, data: { lastErrorCode: 'SOURCE_AUTHORITY_UNAVAILABLE' } })
+    throw new Error('SOURCE_AUTHORITY_UNAVAILABLE')
+  }
+  const guarded = async <T>(effect: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<T>) =>
+    prisma.$transaction(async (tx) => {
+      await consumeDashboardSourceAuthority(tx, authority, payload.attemptId)
+      return effect(tx)
+    })
+  await guarded(async () => undefined)
+
   const credentialValue = source.credentialRef
     ? await deps.resolveCredential(source.credentialRef)
     : null
 
   const finishFailure = async (code: string) => {
     const failures = source.consecutiveFailures + 1
-    await prisma.dashboardDataSource.update({
+    await guarded((tx) => tx.dashboardDataSource.update({
       where: { id: source.id },
       data: {
         lastAttemptAt: new Date(),
@@ -170,11 +209,14 @@ export const refreshDashboardDataSource = async (
           ? new Date(Date.now() + backoffMs(failures))
           : null,
       },
-    })
+    }))
     await publishDashboardsUsingSource(deps, source.id, source.organizationId)
     return 'failed' as const
   }
 
+  if (source.credentialRef && !credentialValue) return finishFailure('SOURCE_CREDENTIAL_REENTRY_REQUIRED')
+
+  await guarded(async () => undefined)
   let outcome
   try {
     outcome = await fetchDashboardSource(
@@ -195,6 +237,7 @@ export const refreshDashboardDataSource = async (
           : {}),
       },
       deps.egressPolicy,
+      deps.fetchDeps,
     )
   } catch (error) {
     // Only a stable code is persisted. An upstream message is
@@ -204,7 +247,7 @@ export const refreshDashboardDataSource = async (
 
   if (outcome.status === 'not_modified') {
     // A valid 304 advances freshness without writing another blob.
-    await prisma.dashboardDataSource.update({
+    await guarded((tx) => tx.dashboardDataSource.update({
       where: { id: source.id },
       data: {
         lastAttemptAt: new Date(),
@@ -214,7 +257,7 @@ export const refreshDashboardDataSource = async (
         claimedAt: null,
         nextRunAt: nextRunAfterSuccess(source.intervalMinutes),
       },
-    })
+    }))
     await publishDashboardsUsingSource(deps, source.id, source.organizationId)
     return 'not_modified'
   }
@@ -239,7 +282,9 @@ export const refreshDashboardDataSource = async (
   // carries a StorageUsageEvent like every other blob.
   let stored
   try {
+    await guarded(async () => undefined)
     stored = await deps.fileService.store({
+      admit: async (tx) => { await consumeDashboardSourceAuthority(tx, authority, payload.attemptId) },
       attribution: attributionFor(source.organizationId, source.authorityUserId),
       organizationId: source.organizationId,
       uploaderId: source.authorityUserId,
@@ -254,32 +299,41 @@ export const refreshDashboardDataSource = async (
     return finishFailure('SOURCE_DATASET_STORE_FAILED')
   }
 
-  const row = await prisma.dashboardDataset.create({
-    data: {
-      organizationId: source.organizationId,
-      sourceId: source.id,
-      attachmentId: stored.attachment.id,
-      schemaVersion: dataset.schemaVersion,
-      rowCount: dataset.rows.length,
-      byteSize: bytes.byteLength,
-      fetchedAt: new Date(dataset.fetchedAt),
-    },
-  })
+  try {
+    await guarded(async (tx) => {
+      const row = await tx.dashboardDataset.create({
+        data: {
+          organizationId: source.organizationId,
+          sourceId: source.id,
+          authorityEpochId: payload.authorityEpochId,
+          attachmentId: stored.attachment.id,
+          schemaVersion: dataset.schemaVersion,
+          rowCount: dataset.rows.length,
+          byteSize: bytes.byteLength,
+          fetchedAt: new Date(dataset.fetchedAt),
+        },
+      })
 
-  await prisma.dashboardDataSource.update({
-    where: { id: source.id },
-    data: {
-      latestDatasetId: row.id,
-      lastAttemptAt: new Date(),
-      lastValidatedAt: new Date(),
-      lastErrorCode: null,
-      consecutiveFailures: 0,
-      etag: outcome.etag,
-      lastModified: outcome.lastModified,
-      claimedAt: null,
-      nextRunAt: nextRunAfterSuccess(source.intervalMinutes),
-    },
-  })
+      await tx.dashboardDataSource.update({
+        where: { id: source.id },
+        data: {
+          latestDatasetId: row.id,
+          lastAttemptAt: new Date(),
+          lastValidatedAt: new Date(),
+          lastErrorCode: null,
+          consecutiveFailures: 0,
+          etag: outcome.etag,
+          lastModified: outcome.lastModified,
+          claimedAt: null,
+          nextRunAt: nextRunAfterSuccess(source.intervalMinutes),
+        },
+      })
+    })
+  } catch (error) {
+    await deps.fileService.delete(stored.attachment.id, source.organizationId,
+      attributionFor(source.organizationId, source.authorityUserId)).catch(() => undefined)
+    throw error
+  }
 
   await pruneOldDatasets(deps, source.id, source.organizationId).catch(() => undefined)
   await publishDashboardsUsingSource(deps, source.id, source.organizationId)
@@ -296,7 +350,7 @@ export const refreshDashboardDataSource = async (
 export const sweepDueDashboardSources = async (
   prisma: PrismaClient,
   input: { limit: number; now?: Date },
-): Promise<{ sourceId: string }[]> => {
+): Promise<{ sourceId: string; authorityEpochId: string; attemptId: string }[]> => {
   const now = input.now ?? new Date()
   // A claim older than 15 minutes belonged to a worker that died mid-fetch;
   // the 10 s request deadline means nothing legitimate runs that long.
@@ -305,23 +359,29 @@ export const sweepDueDashboardSources = async (
   const due = await prisma.dashboardDataSource.findMany({
     where: {
       archivedAt: null,
+      teamId: { not: null },
       kind: 'http',
+      currentAuthorityEpochId: { not: null },
       refreshMode: 'interval',
       nextRunAt: { lte: now },
       OR: [{ claimedAt: null }, { claimedAt: { lt: staleClaim } }],
     },
     orderBy: { nextRunAt: 'asc' },
     take: input.limit,
-    select: { id: true, claimedAt: true },
+    select: { id: true, claimedAt: true, currentAuthorityEpochId: true },
   })
 
-  const claimed: { sourceId: string }[] = []
+  const claimed: { sourceId: string; authorityEpochId: string; attemptId: string }[] = []
   for (const source of due) {
+    if (!source.currentAuthorityEpochId) continue
+    const attemptId = randomUUID()
     const result = await prisma.dashboardDataSource.updateMany({
-      where: { id: source.id, claimedAt: source.claimedAt },
-      data: { claimedAt: now },
+      where: { id: source.id, currentAuthorityEpochId: source.currentAuthorityEpochId,
+        claimedAt: source.claimedAt, archivedAt: null, teamId: { not: null } },
+      data: { claimedAt: now, refreshAttemptId: attemptId },
     })
-    if (result.count === 1) claimed.push({ sourceId: source.id })
+    if (result.count === 1) claimed.push({ sourceId: source.id,
+      authorityEpochId: source.currentAuthorityEpochId, attemptId })
   }
   return claimed
 }

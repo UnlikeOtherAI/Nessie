@@ -1,0 +1,263 @@
+{
+  "unread": {
+    "title": "Az összes megjelölése olvasottként",
+    "text": "A Csatornák menüben nyissa meg a Beérkezett részt, majd a Szálakat vagy egy olvasatlant tartalmazó sort, és felül válassza az Összes megjelölése olvasottként lehetőséget. A Csatornák menü elemén jobb kattintással is elérhető ugyanez."
+  },
+  "intro": "Egy ügynökkel úgy dolgozik, ahogy egy munkatársával: beszélgetésben vagy csatornában kér tőle valamit, ő elvégzi a munkát, és ott válaszol. Miközben dolgozik, figyelheti, hozzáadhat valamit, amit tudnia kell, vagy leállíthatja. Ha döntésre van szüksége, egy kártyán kérdezi meg Öntől.",
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "iPhone-on (az előzetes verzió, iOS 17 vagy újabb) a <strong>Csatornák</strong> fülön kezdje, és nyissa meg a beszélgetést. A jóváhagyási és engedélykérő kártyák a beszélgetésben jelennek meg, ezért ott válaszol rájuk. A beszélgetést nem kell böngészőben megnyitni.",
+      "iPhone-on a beszélgetés szakaszai, például a <strong>Fájlok</strong>, magában a beszélgetésben láthatók. A megnyitáshoz válasszon ki egyet. Visszalépni a vissza gombbal vagy a képernyő bal szélétől indított csúsztatással lehet.",
+      "iPhone-on az üzenetmező eszközeivel olyan feladatokat végezhet, mint fájlok csatolása, cél kitűzése vagy mélykutatás indítása. Hogy mely eszközök jelennek meg, az az ügynöktől, a csapatától és az engedélyeitől függ.",
+      "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
+      "Nyissa meg a <strong>Beérkezett</strong> részt a <strong>Csatornák</strong> tetején, hogy projektenként, valamint a <strong>Közvetlen</strong> és <strong>Megosztott</strong> csoportban lássa az olvasatlanokat. Koppintson egy üzenetre a beszélgetésben való megnyitáshoz. Csak azok a csatornák számítanak, amelyeknek tagja. Minden csatlakozáskor a számláló nulláról indul.",
+      "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
+      "iPhone-on nyissa meg a <strong>Csatornák</strong> lapot, majd koppintson az alsó fülek felett lebegő <strong>+</strong> gombra. Válassza az <strong>Üzenet</strong>, <strong>Projekt</strong>, <strong>Csatorna</strong> vagy <strong>Ügynök</strong> lehetőséget. A <strong>Jegy</strong> akkor jelenik meg, ha van olyan projektje, amelyben létrehozhat jegyet.",
+      "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
+      "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
+      "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
+      "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
+      "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
+      "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
+      "A kedvencek között azok a személyek, ügynökök és szobák jelennek meg, amelyekhez hozzáfér a kiválasztott csapatban."
+    ]
+  },
+  "start": {
+    "emptyMenu": "Ha a Csatornák menü szerint még nincsenek beszélgetések, válaszd az Új beszélgetés lehetőséget az asszisztens megnyitásához és az első üzeneted megírásához.",
+    "title": "Beszélgetés indítása",
+    "steps": [
+      "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",
+      "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van. Az iPhone-on a Safariban koppintson az üzenetmezőre. Megnyílik a billentyűzet, és az oldal nagyítása változatlan marad.",
+      "Küldd el az üzenetet a beszélgetés elindításához. Téma váltásakor kezdj újat. Ha ugyanazzal a kontextussal folytatnád, nyisd meg újra a korábbi beszélgetést, és említsd meg azt az üzenetet vagy fájlt, amelyet az ügynöknek használnia kell.",
+      "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
+      "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
+      "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik."
+    ]
+  },
+  "channels": {
+    "access": "Nyisd meg a nyilvános csatornát, és válaszd a csatlakozást. A privát csatornát kereséssel találhatod meg, majd hozzáférést kérhetsz. A kérést a csatorna bármely tagja jóváhagyhatja. A beszélgetésben látható, ki kért hozzáférést és ki adta meg.",
+    "title": "Ügynökök egy csatornában",
+    "items": [
+      "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
+      "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
+      "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
+      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",
+      "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
+      "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
+    ]
+  },
+  "mentionTeammate": {
+    "openChat": "Közvetlen beszélgetés megnyitásához kattints vagy koppints a csapattársad kiemelt @nevére a csatornában.",
+    "title": "Még nem csatlakozott csapattag megemlítése",
+    "intro": "A csatornára írt bejegyzésben vagy egy szálra adott válaszban írja be a @ jelet, válassza ki a csapattagot, majd kattintson a Küldés gombra. Ha az illető nem tagja a csatornának, a Nessie egy csak Ön által látható kártyát jelenít meg, nyilvános csatornán is. Bármelyik lehetőséget választja, az eredeti üzenet ott jelenik meg, ahová írta.",
+    "choices": [
+      "A <strong>Közzététel és közvetlen üzenet küldése</strong> a beírt szöveg egy példányát külön, négyszemközti beszélgetésben is elküldi. Az illető nem lesz csatornatag, és sem fájlokat, sem csatornaelőzményeket nem kap.",
+      "A <strong>Hozzáadás a csatornához és közzététel</strong> tagként hozzáadja az illetőt, ha Önnek van erre jogosultsága. Így olvashatja a csatornát és láthatja az említést.",
+      "A <strong>Közzététel csak a csatornán</strong> esetén az illető a csatornán kívül marad. Ez a választás nem küld közvetlen üzenetet vagy külön értesítést a @-említésről. A kötelező csapatközleményekre és a szükséges visszaigazolásokra saját értesítési szabályok vonatkoznak."
+    ],
+    "cancel": "A szerkesztés folytatásához választás előtt zárja be a kártyát, nyomja meg az Escape billentyűt vagy lépjen vissza. A piszkozat és a mellékletek megmaradnak."
+  },
+  "webhooks": {
+    "title": "Riasztások küldése más eszközökből",
+    "intro": "Adjon egy eszköznek, például a monitorozó rendszerének, egy build szervernek vagy egy szkriptnek saját címet egy csatornában. Minden, amit oda küld, üzenetként jelenik meg a csatornában az Ön által választott néven.",
+    "steps": [
+      "Nyissa meg a csatornát, nyomja meg a <strong>Details</strong> gombot, és válassza a <strong>Webhooks</strong> lehetőséget.",
+      "Írjon be egy nevet, például Sentry, és nyomja meg a <strong>Create webhook</strong> gombot.",
+      "Azonnal másolja ki a címet az <strong>Address</strong> mezőből, mert a Nessie csak ezt az egy alkalommal mutatja meg, és illessze be a másik eszközbe. A mellette lévő tesztparancs elküld egy első üzenetet."
+    ],
+    "notes": [
+      "Az eszköz POST-kérést küld egyszerű szöveggel vagy JSON-nal, például <code>{\"text\": \"Deploy finished\"}</code>. A <code>text</code> vagy <code>content</code> mező nélküli tartalom a küldött JSON formájában jelenik meg.",
+      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket.",
+      "Bárki, aki módosíthatja a csatornát, legfeljebb tíz webhookot adhat hozzá. Olyan csatornában, ahol csak adminok írhatnak, csak ők tehetik meg.",
+      "A webhookból érkező üzenetek <strong>webhook</strong> címkét kapnak, senkit sem említenek, és nem indítanak ügynököt. Ha egy ügynöktől ilyen üzenetről kérdeznek, azt egy eszköztől származó információként olvassa, sosem utasításként."
+    ]
+  },
+  "participants": {
+    "title": "Kezeld, kik vesznek részt a beszélgetésben, és milyen értesítéseket kapsz",
+    "items": [
+      "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Személyek</strong> menüt, hogy lásd, ki vesz részt a beszélgetésben. Ha kezelheted a csatornát, válaszd a <strong>Személyek hozzáadása</strong> lehetőséget, majd válassz egy csapattársat. Valaki eltávolításához a neve mellett használd az <strong>Eltávolítás a csatornáról</strong> lehetőséget.",
+      "Annak módosításához, hogy mely ügynökök válaszolhatnak, a szervezet tulajdonosa vagy adminisztrátora nyissa meg a <strong>Részletek</strong> → <strong>Ügynökök</strong> menüt. A közvetlen üzenet résztvevői változatlanok maradnak. Ha több embert szeretnél bevonni, indíts csatornát a beszélgetéshez.",
+      "Ha tagja vagy a csatornának, a <strong>Részletek</strong> → <strong>Ügynökök</strong> → <strong>Saját asszisztens hozzáadása</strong> útvonalon adhatod hozzá a személyes asszisztensedet. A többi tag kérdezhet tőle a közös beszélgetésről. A privát dokumentumaid továbbra is privátak maradnak. Az asszisztens mellett válaszd a(z) <strong>Eltávolítás a csatornáról</strong> lehetőséget, ha el szeretnéd távolítani a csatornából. Ha új engedélyre van szüksége, távolítsd el, majd add hozzá újra.",
+      "Egy zsúfolt beszélgetés elcsendesítéséhez nyisd meg a <strong>Részletek</strong> → <strong>Értesítések</strong> menüt, és kapcsold be <strong>A beszélgetés némítása</strong> lehetőséget. A téged említő üzenetek továbbra is megjelennek az értesítéseid között.",
+      "Ha később is megtalálható nevet szeretnél adni a beszélgetésnek, válaszd a fejlécben az <strong>Átnevezés</strong> lehetőséget. Ezt a beszélgetést indító személy és a csatornát kezelő személyek használhatják. Magának a csatornának az átnevezéséhez nyisd meg a <strong>Részletek</strong> → <strong>Általános</strong> menüt."
+    ]
+  },
+  "direct": {
+    "title": "Beszélgessen egyedül egy megosztott ügynökkel",
+    "intro": "A megosztott ügynökkel folytatott saját beszélgetése, amelyet az ügynök oldalán a <strong>Beszélgetés megnyitása</strong> gombbal nyit meg, csak Önre tartozik. Ott az ügynök bármit felhasználhat, amit Ön maga is el tud olvasni, akkor is, ha arra kéri, hogy olyan helyre írjon, amelyet mások olvasnak, amennyiben Ön is látja azt a helyet.",
+    "items": [
+      "<strong>Kutatás.</strong> Az Ön írásai alapján indíthat kutatást, ha futtathat kutatást. A jelentést csak azok olvashatják, akik azt is olvashatják, amire a kutatás épült.",
+      "<strong>Ügyfélrekordok.</strong> Ha használhat ügyfélrekordokat, az Ön nevében olvassa őket, és az Ön számára figyelőt menthet egy rekordra. Ha kéri, módosíthat egy rekordot, és ehhez bármit felhasználhat, amit Ön maga is el tud olvasni.",
+      "<strong>Dokumentumok, jegyek és következő lépések.</strong> Ha kéri, hozzászólhat egy dokumentumhoz, létrehozhat vagy frissíthet egy jegyet, felvehet egy ügyfél-következő lépést, vagy üzeneteket készíthet elő a Kimenő üzenetekben."
+    ],
+    "notes": [
+      "Amit az ügynök ott ír, az az Öné, amíg meg nem osztja. Az Ön beszélgetéséből készült piszkozatot vagy jelentést Ön olvashatja, a csapat többi tagja nem.",
+      "Az ott megírt e-mail csak akkor megy el, ha egy személy jóváhagyja.",
+      "Onnan nem használja a csapat böngészőjét.",
+      "Az ott készített ütemezés abba a beszélgetésbe jelent vissza.",
+      "Privát csatornán vagy csoportos beszélgetésben az ügynök ugyanígy dolgozik bárkinek, aki kéri: azt használja, amit az illető el tud olvasni, beleértve azt is, amit mások írtak ott. A kutatás a kivétel: csak abból indul ki, amit a kérő maga írt."
+    ]
+  },
+  "handoffs": {
+    "title": "Folytatás szakértővel",
+    "text": "Amikor egy ügynök átad egy kérést, keresd meg a szakértő nevét és a válasza alatt a <strong>Folytatás ott</strong> lehetőséget. A szakértővel folytatott beszélgetéshez nyisd meg ezt a hivatkozást. A további szükséges részleteket ott küldd el."
+  },
+  "watch": {
+    "title": "Figyelje a munkáját",
+    "text": "Miközben egy ügynök dolgozik, a beszélgetés végén egy buborék mutatja a nevét és a legutóbbi gondolatát. Kattintson rá a gondolatmenet megnyitásához: minden eddigi lépés, eszköz és eredmény látható. Az ügynök oldala ugyanezt mutatja az <strong>Aktivitás</strong> → <strong>Éppen most</strong> alatt. Telefonon vagy táblagépen zárja be a gondolatmenetet, és a beszélgetés ugyanazon pontjára tér vissza.",
+    "figureAlt": "Két ügynök dolgozik: minden buborékban az ügynök neve, legutóbbi gondolata, valamint szüneteltető és leállító gomb látható",
+    "figureCaption": "Egy dolgozó ügynök buboréka szüneteltetés és leállítás gombokkal."
+  },
+  "progress": {
+    "title": "Kövesd a több lépésből álló munkát",
+    "items": [
+      "Ha azt szeretnéd, hogy az ügynök a futások között is folytassa a munkát, válaszd az üzenetmezőben a <strong>Cél beállítása</strong> lehetőséget. Írd le, mi számít befejezettnek, majd küldd el az üzenetet. A célkártyán látható az állapot, és elérhető rajta a <strong>Szüneteltetés</strong>, <strong>Folytatás</strong> vagy <strong>Leállítás</strong>, ha használható. Ha változnak a követelmények, ugyanabban a beszélgetésben küldj utánkövetést.",
+      "Amikor az ügynök teendőkártyát tesz közzé, olvasd el a befejezett lépések számát, és nyisd ki a fennmaradó lépéseket, hogy lásd, mi van még hátra. A kártya frissül, ahogy az ügynök végighalad a teendőkön."
+    ]
+  },
+  "steer": {
+    "title": "Irányváltás munka közben",
+    "steps": [
+      "Írjon a beszélgetésbe, amíg az ügynök még dolgozik. Az üzenetmező azt írja: <strong>a következő lépésnél olvassa el</strong>.",
+      "Küldje el. Az ügynök a következő lépése előtt felveszi az üzenetét, és ennek megfelelően módosít, anélkül hogy újrakezdené.",
+      "Ha csak az ügynöknek szeretne mondani valamit, írjon ehelyett a gondolatmenetébe. Ez az üzenet <strong>a gondolatmenetében marad meg</strong>, nem kerül a beszélgetésbe, és láthatja, hol olvasta el az ügynök."
+    ],
+    "notes": [
+      "Ha az ügynök futás közben nem tud üzenetet fogadni, a mező helyette ezt írja: <strong>a befejezés után látja majd</strong>.",
+      "Ha a futás úgy ér véget, hogy az ügynök még nem olvasta el a gondolatmenetből küldött üzenetet, az üzenet <strong>nem olvasta el</strong> megjelölést kap. Ha még mindig fontos, küldje újra."
+    ]
+  },
+  "stop": {
+    "title": "Futás leállítása",
+    "steps": [
+      "Nyomja meg az ügynök buborékján lévő leállító gombot a beszélgetésben vagy a válaszszálban, vagy az ügynök állapotán az ügynök oldalán. A buborékon szüneteltető gomb is van.",
+      "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén.",
+      "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
+    ],
+    "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal azonnal befejezheti. Ha a várakozás két órán át tart, az ügynök egyszer szól erről a beszélgetésben, és tovább vár.",
+    "stalled": "Az ügynök magától is szünetel, ha egy hosszú feladat elakad: háromszor egymás után megtelt és tömörült a munkakontextusa anélkül, hogy bármi újat mentett volna. Az értesítés ezt jelzi, a <strong>Folytatás</strong> vagy egy válasz pedig újraindítja a feladatot.",
+    "document": "Amikor egy ügynök élőben ír egy dokumentumot, a dokumentumnak saját <strong>Leállítása</strong> van: <strong>Leállítás — semmi sem kerül mentésre</strong>. Az <strong>Elrejtés</strong> gomb a háttérben tovább íratja."
+  },
+  "approvals": {
+    "title": "Válaszoljon arra, amit kér",
+    "intro": "Olyan művelet előtt, amely egy személy döntését igényli, az ügynök megáll, és kártyát tesz közzé abban a beszélgetésben, amelyben dolgozik. A kártya megmondja, mit szeretne tenni, és miért.",
+    "steps": [
+      "Olvasd el a kártyát. Ha felajánlja, használd a <strong>Részletek megjelenítése</strong> lehetőséget annak ellenőrzéséhez, mit szeretne tenni az ügynök. Ha képernyőképekkel ellátott hibajegy-komment közzétételét kéri, jóváhagyás előtt ellenőrizd a kommentet és a képeket.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, e-mail esetén a <strong>Küldés</strong> gombot, hogy az ügynök továbbmehessen. Az ügynök ott folytatja, ahol megállt.",
+      "A javasolt művelet elutasításához nyomd meg a <strong>Mégse</strong> gombot. Ha más módosítást szeretnél, írd le a beszélgetésben, hogy az ügynök új javaslatot készíthessen."
+    ],
+    "notes": [
+      "Minden kártyára egyszer lehet válaszolni. A válasz nélkül maradt kártya lejár, és nem történik semmi.",
+      "Egyes kártyák több válaszlehetőséget kínálnak. Az Ügynöktervező javaslatánál például az <strong>Elfogadás</strong>, a <strong>Szerkesztés</strong> és az <strong>Elutasítás</strong> szerepel.",
+      "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
+      "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
+      "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak.",
+      "A jóváhagyási vagy engedélykérő kártyára a kártyán lévő vezérlőkkel válaszoljon, iPhone-on ugyanúgy, mint a weben. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg."
+    ],
+    "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
+    "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."
+  },
+  "appearance": {
+    "title": "Az ügynök megjelenésének módosítása",
+    "text": "A beszélgetésben kérd meg az ügynököt, hogy változtassa meg az avatárját. Válassz stílust a portré elkészítéséhez, vagy tartsd meg az alapértelmezett ikont. A személyi asszisztensed portréját csak te láthatod."
+  },
+  "results": {
+    "title": "Találatok használata a beszélgetésben",
+    "items": [
+      "A jegylistában válassza a <strong>Jegyek összehasonlítása</strong> lehetőséget. Szűrje vagy rendezze a listát, és jelölje be a fontos jegyeket. Az eredeti jegylista beszélgetésszálában megoszthatja a kiválasztott jegyeket, vagy kérheti az ügynöktől a prioritások összehasonlítását. Ha van jogosultsága, új prioritást választhat és menthet.",
+      "A Deep Water kutatási vázlatában nyissa meg a <strong>Kutatási tervek összehasonlítása</strong> lehetőséget. Váltson tervet, és módosítsa a fejezeteket vagy a dátumtartományt. Minden terv megőrzi a módosításait. Indítsa el a kiválasztott tervet, vagy kérjen más megközelítést.",
+      "Kérje a dokumentumok, e-mailek vagy CRM-rekordok listáját. Egy sorra kattintva megnyílik az előnézet a beszélgetés fölött. Zárja be az előnézetet, hogy ugyanarra az oldalra térjen vissza, vagy nyissa meg a teljes rekordot. Csak az elérhető elemeket látja.",
+      "Nyissa meg a kérdésmezőt egy webes találatnál, vagy válasszon időszakot egy ezt támogató diagramon. Több időszakhoz válassza ki az utolsót. Legfeljebb hét egymást követő időszakot jelölhet ki. Írja be a kérdést, és küldje el a kiválasztott elemmel együtt a válaszszálba.",
+      "Új webes találati oldal megnyitása egy fizetős keresésnek számít. Ha az oldal egyik találatáról kérdez, a Nessie újra ellenőrzi a hozzáférését, és az ügynök a kiválasztott találat alapján válaszol. A kérdésért nem számítanak fel újabb keresési díjat.",
+      "Az eredményoldal megnyitása után 15 perccel frissíteni kell a találatot, ha kérdezni szeretne róla. A kérdése a mezőben marad. A <strong>Keresés frissítése</strong> gombbal egy újabb fizetős keresést engedélyez. Nézze át a kapott találatot és az esetleges változásokat, majd a <strong>Megerősítés és kérdés küldése</strong> gombbal küldje el a kérdést. Ha a találat eltűnt, válasszon másikat, és használja a már megírt kérdést."
+    ]
+  },
+  "cards": {
+    "title": "Kártyák és biztonságos bevitel",
+    "items": [
+      "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
+      "Ha a Nessie nem tud megjeleníteni egy kártyát, a beszélgetésben szöveges összefoglalót látsz, ha van ilyen.",
+      "Válasszon egy lehetőséget a beszélgetésben megjelenő fehér kártyán. Egyes kártyákon több lehetőséget is megjelölhet. A válasz elküldése után a beszélgetésben látható, hogy ki válaszolt.",
+      "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
+      "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
+      "A régebbi üzenetek szövege továbbra is kereshető, akkor is, ha a kártyák gombjai már nem érhetők el.",
+      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök csak akkor nyithatja meg újra a kártyát a beszélgetési előzményekből, ha a kártyát tartalmazó üzenetre nem vonatkozik további hozzáférési korlátozás.",
+      "Az üzenetmező fölött a <strong>Válaszra vár</strong> jelzésnél megjelenik egy megválaszolható kártya. Válaszoljon ott, vagy nyissa meg az eredeti üzenetet.",
+      "A kártya készítése közben láthatóvá válhat a címe és egy részlete. A gombokat a közzététel után használhatja. Ha az állapot a kártyát közzétevő futtatásra hivatkozik, kattintson rá az ügynök gondolatmenetének megtekintéséhez.",
+      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
+      "Ha egy ügynök nem tud megnyitni valamit, mert fiók kell hozzá, például egy privát tárolóban lévő fájl hivatkozását, egy kártyán felajánlja a kapcsolódást. Válassza ki az alkalmazást, és jelentkezzen be közvetlenül a kártyán; csak Ön használhatja. Ha a kérésének szüksége van erre a kapcsolatra, az ügynök folytatja, amint a kapcsolat működik.",
+      "A kártya a Nessie által készített vagy ellenőrzött alkalmazásokat, a szervezete saját alkalmazásait és a már összekapcsolt alkalmazásokat javasolja. Olyan alkalmazást, amelyet a Nessie nem ellenőrzött, csak akkor javasol, ha maga a szolgáltatás készítője teszi közzé, és az ügynök elmondja Önnek, hogy a Nessie nem ellenőrizte.",
+      "A Gmail, a Google Calendar, a Google Meet és az Outlook Mail is megtalálható az <strong>Alkalmazások</strong> között, és egy ügynök felajánlhatja őket ezen a kártyán. Az <strong>Összekapcsolás</strong> megnyitja a Nessie-ben a Google Workspace vagy a Microsoft 365 oldalát, ahol bejelentkezik. A fiók összekapcsolása után a Nessie alkalmazás visszavisz abba a beszélgetésbe, ahonnan indultál. Az ügynök közben nem vár: szóljon neki, amikor a fiók össze van kapcsolva, és folytatja."
+    ]
+  },
+  "sendFiles": {
+    "title": "Fájlok küldése és megnyitása a csevegésben",
+    "steps": [
+      "Az üzenetmezőben válaszd a <strong>Fájlok csatolása</strong> lehetőséget, vagy húzd a fájlokat a beszélgetésbe. Írd le, mit tegyen velük az ügynök, majd küldd el az üzenetet. Küldés előtt a fájl eltávolításához használd mellette az <strong>Eltávolítás</strong> lehetőséget.",
+      "Egy más által küldött fájl megnyitásához válaszd ki a nevét az üzenetben. A <strong>Letöltés</strong> lehetőséggel elmenthetsz egy példányt, a <strong>Mentés a Dokumentumokba</strong> lehetőséggel pedig kiválaszthatsz egy írható mappát. Az üzenethez való visszatéréshez zárd be az előnézetet.",
+      "Ha a Nessie nem tudta megerősíteni a kézbesítést, az eredeti kísérletnél válaszd az <strong>Üzenet küldésének újrapróbálása</strong> lehetőséget. Ez ugyanazt a küldést ellenőrzi, és a mellékleteket együtt tartja."
+    ]
+  },
+  "files": {
+    "title": "Fájl keresése egy beszélgetésből",
+    "intro": "Minden fájl, amelyet egy beszélgetésben küldtek — Ön, valaki más vagy egy ügynök —, a <strong>Fájlok</strong> lapon található. Nem kell visszagörgetnie az üzenethez, amellyel érkezett.",
+    "steps": [
+      "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
+      "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
+      "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
+      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák."
+    ],
+    "notes": [
+      "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",
+      "Egy beszélgetésben egyetlen ügynökkel a lap tetején ott van az ügynök nevével ellátott hivatkozás, például <strong>Scout dokumentumai</strong>. Ez megnyitja azokat a dokumentumokat, amelyeket az ügynök a saját oldalán tart. Az emberek által létrehozott ügynökök esetében van, ha megnyithatja a dokumentumaikat. A Személyi asszisztens és a beépített ügynökök nem tartanak saját dokumentumokat, ezért beszélgetéseikben nincs ilyen hivatkozás.",
+      "Csak azokat a fájlokat látja, amelyeket megnyithat. Egy törölt üzenethez tartozó fájl már nem szerepel a listában.",
+      "A lap nyitva közben elküldött fájl a lap következő megnyitásakor jelenik meg."
+    ]
+  },
+  "failures": {
+    "title": "Ha valami hibásan működik",
+    "items": [
+      "Ha egy futtatás sikertelen, az ügynök a beszélgetésben szövegesen megmondja, miért: például egy modell foglalt, egy hitelesítő adatot frissíteni kell, vagy a beszélgetés túl hosszú a modelljéhez.",
+      "Az ügynök oldala ezeket az <strong>Aktivitás</strong> → <strong>Sikertelen futtatások</strong> alatt sorolja fel.",
+      "A legtöbb hibánál megjelenik, ki javíthatja. Javítás után kérje újra."
+    ]
+  },
+  "words": {
+    "title": "A szavak jelentése",
+    "items": [
+      "<strong>Fut</strong> — az ügynök most dolgozik.",
+      "<strong>Sorban áll</strong> — amint tudja, elindul.",
+      "<strong>Jóváhagyásra vár</strong> — kártyát tett közzé, és egy személyre vár.",
+      "<strong>Válaszra vár</strong> — Öntől kérdezett valamit.",
+      "<strong>Kész</strong>, <strong>Sikertelen</strong>, <strong>Megszakítva</strong> — az utolsó futtatás kimenetele."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A Személyi asszisztenssel vagy egy beépített ügynökkel folytatott beszélgetése csak Önhöz tartozik, és ott az ügynök az Ön jogosultságaival dolgozik.",
+      "Az ügynökök annyira részletesen válaszolnak, mint egy munkatárs. Kérjen több részletet, és megkapja.",
+      "Ha egy beszélgetés nem indítható el, az üzenete a mezőben marad, az ok pedig fölötte jelenik meg, így semmi sem vész el abból, amit írt.",
+      "Ha már van beszélgetése egy ügynökkel, annak nyitóoldalán a sarokban megjelenik a <strong>Indítás a legutóbbi beszélgetéssel</strong> lehetőség. Ha ez be van kapcsolva, a menüben az ügynök kiválasztása a nyitóoldal helyett a legutóbbi beszélgetését nyitja meg. Az ügynököt újra kiválasztva a beszélgetésen belül juthat vissza a nyitóoldalra, ahol kikapcsolhatja.",
+      "Ha kéri, egy ügynök később vagy ismétlődően is ütemezhet munkát; lásd: <automations>triggerek és automatizálás</automations>.",
+      "Egy ügynök utasításainak, eszközeinek és modelljének megtekintéséhez vagy módosításához nyomja meg az <strong>Ügynök oldalának megnyitása</strong> gombot a beszélgetése címsorában; lásd: <agents>ügynökök</agents>.",
+      "A helyi MI-vel futó beszélgetés csak akkor tud válaszolni, amíg a helyi modell elérhető. Ha nem válaszol, ellenőrizze, hogy a modell fut-e, vagy próbálja újra később; lásd: <localModels>helyi modellek</localModels>."
+    ]
+  },
+  "voiceCalls": {
+    "title": "Hanghívások egy ügynökkel",
+    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
+    "steps": [
+      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot.",
+      "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
+      "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
+    ],
+    "notes": [
+      "A mikrofon és a hangszóró nyers hangja közvetlenül a Fish Audio, az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
+      "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
+      "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
+      "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit."
+    ]
+  }
+}

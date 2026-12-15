@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "A failed read no longer stops an agent",
+  "changes": ["When one of an agent's own reads failed, such as paging through a long web page it had fetched, the whole run stopped with \"root_usage_unknown\". The agent now sees the failed read and carries on."]
+}

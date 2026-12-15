@@ -60,7 +60,7 @@ export const registerExternalAgentProductRoutes = (
     teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,
   })
 
-  app.post('/api/integrations/products/:productSlug/activate', async (request, reply) => {
+  app.post('/api/v1/integrations/products/:productSlug/activate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -84,7 +84,7 @@ export const registerExternalAgentProductRoutes = (
     }
   })
 
-  app.post('/api/integrations/products/:productSlug/deactivate', async (request, reply) => {
+  app.post('/api/v1/integrations/products/:productSlug/deactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

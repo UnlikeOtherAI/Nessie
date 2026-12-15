@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { fileContentDisposition } from './content-disposition.js'
 
 import {
   DeleteObjectCommand,
@@ -16,24 +17,15 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
 import {
   byteCounter,
+  type PutStreamOptions,
   type SignedDownloadRequest,
   type StorageConfig,
+  type StorageByteRange,
   StreamingStorage,
 } from './base.js'
 
 const PART_SIZE = 8 * 1024 * 1024
 const QUEUE_SIZE = 4
-
-/**
- * A filename is echoed back inside `Content-Disposition`, so it has to survive
- * being put in a quoted-string: a `"` would end the parameter early and a
- * newline would end the header. Both are already impossible in a stored
- * filename — but this value is signed into a URL the store replays verbatim,
- * and a header the API no longer writes is one it can no longer sanitise at
- * send time, so the escaping happens where the signature is minted.
- */
-const headerSafeFilename = (filename: string): string =>
-  filename.replace(/[\r\n"\\]/g, '')
 
 const isNotFound = (error: unknown): boolean => {
   const err = error as { name?: string; $metadata?: { httpStatusCode?: number } }
@@ -112,7 +104,7 @@ export class S3Storage extends StreamingStorage {
           // anything else.
           ResponseContentType: request.mime,
           ResponseContentDisposition:
-            `${request.disposition}; filename="${headerSafeFilename(request.filename)}"`,
+            fileContentDisposition(request.disposition, request.filename),
         }),
         { expiresIn: request.expiresInSeconds },
       )
@@ -121,7 +113,7 @@ export class S3Storage extends StreamingStorage {
   async putStream(
     key: string,
     body: Readable,
-    opts: { mime: string; abortSignal?: AbortSignal },
+    opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }> {
     const counter = byteCounter()
     // Forward source errors onto the counted stream so the Upload rejects
@@ -136,6 +128,7 @@ export class S3Storage extends StreamingStorage {
         Key: key,
         Body: counter.stream,
         ContentType: opts.mime,
+        ...(opts.cacheControl ? { CacheControl: opts.cacheControl } : {}),
       },
       partSize: PART_SIZE,
       queueSize: QUEUE_SIZE,
@@ -150,10 +143,11 @@ export class S3Storage extends StreamingStorage {
     return { bytesWritten: counter.bytes }
   }
 
-  async getStream(key: string): Promise<Readable | null> {
+  async getStream(key: string, range?: StorageByteRange): Promise<Readable | null> {
     try {
       const result = await this.client.send(
-        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+        new GetObjectCommand({ Bucket: this.bucket, Key: key,
+          ...(range ? { Range: `bytes=${range.start}-${range.end}` } : {}) }),
       )
       // In Node the SDK returns a Readable for Body.
       return (result.Body as Readable | undefined) ?? null

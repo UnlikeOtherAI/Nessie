@@ -122,6 +122,21 @@ export type RealtimeNotificationPayload =
       /** Always empty — the compatibility shim described above. */
       scopes: []
     }
+  | {
+      /**
+       * A control message between processes, never delivered to a client: UOA
+       * said something changed in one of its organisations (a directory event
+       * or a revocation receipt), so every process drops the UOA decisions it
+       * holds for that organisation (`invalidateUoaLiveCaches`) instead of
+       * reusing them until their own deadline. `null` names every
+       * organisation (a person-wide revocation). Inert to an older build by the
+       * `auth` construction: no `eventId`, no `message`, and empty `scopes`.
+       */
+      kind: 'uoa'
+      uoa: { organizationId: string | null }
+      /** Always empty — the compatibility shim described above. */
+      scopes: []
+    }
 
 /**
  * What actually travels over NOTIFY. A `*-ref` variant carries the row id in
@@ -270,6 +285,7 @@ export type RealtimeReplayEvent = {
   payload: unknown
   createdAt: Date
   recipientUserId: string | null
+  teamId?: string | null
 }
 
 /**
@@ -294,6 +310,7 @@ export type RealtimeEventRow = {
   organization_id: string
   channel_id: string | null
   recipient_user_id: string | null
+  team_id?: string | null
   event_type: string
   payload: unknown
   created_at: Date
@@ -317,6 +334,7 @@ export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent 
   payload: row.payload,
   createdAt: row.created_at,
   recipientUserId: row.recipient_user_id,
+  teamId: row.team_id ?? null,
 })
 
 /**
@@ -330,7 +348,7 @@ export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent 
  * is dropped rather than raised. Dropping is the outcome these lanes are
  * already built for — an ephemeral document delta is dropped under
  * backpressure too and the client rebuilds from
- * `GET /api/threads/:threadId/document-streams/:sessionId`, and a revocation
+ * `GET /api/v1/messaging/threads/:threadId/document-streams/:sessionId`, and a revocation
  * converges on its cache TTL. Raising is the outcome none of them are built
  * for: it fails the caller's operation (audit 2.7 is exactly that failure on
  * the durable lane) over an announcement that was never the authority.

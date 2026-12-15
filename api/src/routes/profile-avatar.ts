@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
-import { clearProfileAvatarMirror } from '../services/uoa-profile-mirror.js'
+import { acknowledge, sendApiError } from '../lib/api.js'
+import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import {
   deleteUoaUserAvatar,
@@ -25,7 +25,7 @@ import type { RouteDeps } from './types.js'
  * subject from the request would let any signed-in user rewrite any picture in
  * the domain.
  *
- * Reads stay on the existing relay (`GET /api/users/:userId/avatar`), which
+ * Reads stay on the existing relay (`GET /api/v1/identity/users/:userId/avatar`), which
  * every avatar in the admin already resolves through.
  */
 
@@ -61,18 +61,8 @@ export const registerProfileAvatarRoutes = (
    * the previous one, so it is dropped once the relay succeeded. Display data:
    * a failure here must not turn a stored picture into an error.
    */
-  const dropStaleMirror = async (
-    request: FastifyRequest,
-    userId: string,
-  ): Promise<void> => {
-    try {
-      await clearProfileAvatarMirror(prisma, userId)
-    } catch (error) {
-      request.log.warn({ err: error }, 'uoa profile avatar mirror clear failed')
-    }
-  }
 
-  app.put('/api/auth/me/avatar/uoa', async (request, reply) => {
+  app.put('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
 
@@ -92,11 +82,11 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
-    return createApiResponse({ ok: true })
+    invalidateUoaLiveCaches()
+    return acknowledge()
   })
 
-  app.delete('/api/auth/me/avatar/uoa', async (request, reply) => {
+  app.delete('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
 
@@ -113,7 +103,7 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
-    return createApiResponse({ ok: true })
+    invalidateUoaLiveCaches()
+    return acknowledge()
   })
 }

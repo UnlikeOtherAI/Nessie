@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
-import { faArrowUpRightFromSquare, faCopy, faDownload } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { Icon } from '../../primitives/icons'
 import {
   copyText,
   downloadResearchArtifact,
   fetchResearchReportMarkdown,
 } from '../../../facades/deep-water/artifacts'
+import { researchWebUrl } from '../../../lib/research-report'
 import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -29,15 +29,16 @@ type CopyState =
   | { kind: 'manual'; markdown: string }
   | { kind: 'failed' }
 
-const buttonClass = 'admin-button admin-button-secondary admin-button-compact gap-1.5'
+const buttonClass = 'admin-button admin-button-secondary admin-button-compact min-h-11! gap-1.5'
 
 export const hasResearchArtifacts = (run: DeepWaterResearchRunView): boolean =>
-  Boolean(run.artifacts?.report || run.artifacts?.sources || run.publicUrl)
+  Boolean(run.artifacts?.report || run.artifacts?.sources || researchWebUrl(run.publicUrl))
 
 export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView }) => {
   const { t } = useTranslation('deepWater')
   const api = useApiClient()
   const { token } = useAuthSession()
+  const publicUrl = researchWebUrl(run.publicUrl)
   const [copy, setCopy] = useState<CopyState>({ kind: 'idle' })
   const [downloadError, setDownloadError] = useState<string | null>(null)
 
@@ -70,9 +71,9 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
   }
 
   const openPublic = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!run.publicUrl || !usesExternalUrlShell()) return
+    if (!publicUrl || !usesExternalUrlShell()) return
     event.preventDefault()
-    void openExternalUrl(run.publicUrl)
+    void openExternalUrl(publicUrl)
   }
 
   return (
@@ -80,13 +81,13 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
       <div className="flex flex-wrap items-center gap-2">
         {run.artifacts?.report ? (
           <button className={buttonClass} onClick={() => download('report')} type="button">
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faDownload} />
+            <Icon className="h-3 w-3" name="download" size="xs" />
             {downloadReportLabel(run.reportKind)}
           </button>
         ) : null}
         {run.artifacts?.sources ? (
           <button className={buttonClass} onClick={() => download('sources')} type="button">
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faDownload} />
+            <Icon className="h-3 w-3" name="download" size="xs" />
             {t('artifacts.downloadSources')}
           </button>
         ) : null}
@@ -97,19 +98,19 @@ export const ResearchArtifactActions = ({ run }: { run: DeepWaterResearchRunView
             onClick={() => void copyMarkdown()}
             type="button"
           >
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faCopy} />
+            <Icon className="h-3 w-3" name="copy" size="xs" />
             {copy.kind === 'copied' ? t('artifacts.copied') : copy.kind === 'copying' ? t('artifacts.copying') : t('artifacts.copyMarkdown')}
           </button>
         ) : null}
-        {run.publicUrl ? (
+        {publicUrl ? (
           <a
             className={buttonClass}
-            href={run.publicUrl}
+            href={publicUrl}
             onClick={openPublic}
             rel="noopener noreferrer"
             target="_blank"
           >
-            <FontAwesomeIcon aria-hidden="true" className="h-3 w-3" icon={faArrowUpRightFromSquare} />
+            <Icon className="h-3 w-3" name="arrowUpRight" size="xs" />
             {t('artifacts.openPublic')}
           </a>
         ) : null}
@@ -154,7 +155,7 @@ const ManualCopy = ({ markdown, onDone }: { markdown: string; onDone: () => void
         value={markdown}
       />
       <div>
-        <button className="admin-button admin-button-secondary admin-button-compact" onClick={onDone} type="button">
+        <button className="admin-button admin-button-secondary admin-button-compact min-h-11!" onClick={onDone} type="button">
           {t('common.done')}
         </button>
       </div>

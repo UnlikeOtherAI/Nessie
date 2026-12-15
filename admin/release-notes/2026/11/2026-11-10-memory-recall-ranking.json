@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Agents recall the right memory first about twice as often",
+  "changes": [
+    "Recall no longer lets any recent memory outrank a better match. Recency can now move a memory by three places at most. On the new recall benchmark with 10,000 stored memories and a local stand-in embedding model, the right memory came first for 65% of questions, up from 33%, and was among the five recalled for 81%, up from 62%.",
+    "Recall now keeps its results in rank order. On a small memory store the database could return the candidates in storage order, and recall kept the first five of those.",
+    "A memory recall benchmark measures both memory searches with a labelled set of look-alike, outdated and unrelated memories at store sizes up to 20,000. It runs on request and is not part of CI.",
+    "Not fixed here: recall still returns five memories for a prompt that needs none, because a relevance floor has to be measured on the production embedding model first."
+  ]
+}

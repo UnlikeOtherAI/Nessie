@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": [
+      "La <strong>Bandeja de entrada</strong> reúne tu correo y tus conversaciones de Nessie sin leer. Lees, ordenas y respondes el correo, te pones al día con las respuestas y conviertes un mensaje en trabajo sin cambiar de herramienta."
+    ]
+  },
+  "where": {
+    "title": "Dónde está",
+    "items": [
+      "Abre <strong>Canales</strong>. <strong>Bandeja de entrada</strong> es la primera sección del menú, encima de <strong>Destacados</strong>, <strong>Proyectos</strong>, <strong>Canales</strong> y <strong>Mensajes directos</strong>.",
+      "Los <strong>Hilos</strong> y los mensajes sin leer están ahora dentro de la <strong>Bandeja de entrada</strong>, no en filas aparte arriba del menú. Los enlaces antiguos al correo, los hilos y lo no leído se abren allí.",
+      "En <strong>Tus ajustes</strong> → <strong>Cuentas conectadas</strong>, o <strong>Administración</strong> → <strong>Direcciones de correo</strong>, elige <strong>Abrir correo</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Conectar una cuenta de correo",
+    "steps": [
+      "Junto a <strong>Bandeja de entrada</strong>, pulsa <strong>+</strong> y elige <strong>Conectar buzón</strong>.",
+      "Elige Gmail, Microsoft 365 u otra dirección. Gmail y Microsoft 365 te piden iniciar sesión con el proveedor. Las demás usan sus servidores IMAP y SMTP y una contraseña.",
+      "El buzón aparece bajo <strong>Bandeja de entrada</strong>. Su menú <strong>⋯</strong> ofrece <strong>Ajustes del buzón</strong> y <strong>Sincronizar ahora</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Buzones personales y de equipo",
+    "items": [
+      "Un buzón personal muestra un candado y <strong>Solo tú</strong>. Tus compañeros no ven su correo, archivos, borradores, resultados de búsqueda ni contadores de no leídos.",
+      "Un buzón de equipo está abierto a las personas del equipo seleccionado que tienen acceso a él.",
+      "Los canales de clientes y las respuestas a mensajes de la bandeja de salida enviados desde un buzón personal se atienden en <clients>Clientes › Bandeja de entrada</clients>, para asignar y seguir las respuestas; el resto del correo personal sigue siendo privado.",
+      "Antes de copiar algo de un buzón <strong>Solo tú</strong> donde tu equipo pueda verlo, Nessie te pide confirmación."
+    ]
+  },
+  "organise": {
+    "title": "Leer y organizar el correo",
+    "items": [
+      "Con dos o más buzones, <strong>Todas las bandejas</strong> junta su correo, el más reciente primero. Al abrir una conversación, el mensaje más nuevo aparece arriba.",
+      "La flecha de un buzón muestra sus carpetas: <strong>Bandeja de entrada</strong>, <strong>Marcados</strong>, <strong>Borradores</strong>, <strong>Enviados</strong>, <strong>Archivo</strong>, <strong>Spam</strong>, <strong>Papelera</strong> y tus carpetas o etiquetas. Los mensajes que envías sin respuesta permanecen en Enviados hasta que alguien conteste.",
+      "Muestra <strong>Todos</strong>, <strong>No leídos</strong>, <strong>Marcados</strong> o <strong>Archivos</strong>. En la búsqueda, acota con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
+      "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez."
+    ]
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "text": [
+      "Funcionan en el ordenador y con un teclado conectado a un iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversación siguiente o anterior"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Responder, responder a todos, reenviar"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archivar, mover a la papelera"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Marcar con bandera, leído o no leído, mover a una carpeta"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nuevo correo, buscar"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Enviar"
+      },
+      {
+        "term": "Espacio",
+        "meaning": "Vista previa del archivo seleccionado"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Quitar la selección o cerrar"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Ponerte al día en Nessie",
+    "items": [
+      "<strong>Hilos</strong> muestra los hilos de respuestas que sigues. Permanece en el menú aunque no haya nada sin leer.",
+      "Aparece una fila por cada proyecto con mensajes sin leer, y para los canales <strong>Directos</strong> y <strong>Compartidos</strong>. Desaparece cuando lo has leído todo.",
+      "Abre una fila para ver sus conversaciones sin leer junto a la que estás leyendo, desde el primer mensaje sin leer. Responde allí mismo.",
+      "Haz clic derecho o mantén pulsada una fila para marcarla como leída."
+    ]
+  },
+  "compose": {
+    "title": "Escribir y enviar",
+    "steps": [
+      "Elige <strong>Nuevo correo</strong>, o <strong>Responder</strong>, <strong>Responder a todos</strong> o <strong>Reenviar</strong> en un mensaje.",
+      "Revisa <strong>De</strong>, añade destinatarios y escribe. Puedes dar formato, añadir imágenes y tu firma, o dictar.",
+      "Para adjuntar un archivo, arrástralo, elígelo en tu dispositivo o usa <strong>Adjuntar desde Documentos de Nessie</strong>. Puedes adjuntar una copia o insertar un enlace al documento.",
+      "Pulsa <strong>Enviar</strong>. Tienes 15 segundos para pulsar <strong>Deshacer</strong>, que recupera el borrador."
+    ]
+  },
+  "files": {
+    "title": "Archivos e imágenes remotas",
+    "items": [
+      "Abre un adjunto para previsualizarlo. En iPhone y iPad se abre en Vista rápida, y en Android en el visor del sistema.",
+      "Descarga el archivo o elige <strong>Guardar en Documentos</strong> para dejar una copia en una carpeta de <documents>Documentos</documents>.",
+      "Las imágenes remotas en correos de otras personas se bloquean para que el remitente no sepa que abriste el mensaje; si confías en él, elige <strong>Cargar imágenes</strong>. Tus propios correos enviados siempre muestran sus imágenes."
+    ]
+  },
+  "actions": {
+    "title": "Convertir un correo en trabajo",
+    "terms": [
+      {
+        "term": "Crear ticket",
+        "meaning": "Crea un ticket con el asunto, un resumen, un enlace al correo y los archivos que elijas."
+      },
+      {
+        "term": "Enviar a Finanzas",
+        "meaning": "Pasa una factura o un recibo a Finanzas para su revisión. Necesitas acceso a Finanzas en el equipo."
+      },
+      {
+        "term": "Aceptar, Quizá, Rechazar",
+        "meaning": "Responde a una invitación de calendario (archivo .ics) y muestra si coincide con algo de tu calendario."
+      },
+      {
+        "term": "Compartir en un canal",
+        "meaning": "Publica en un canal o mensaje directo un enlace al correo, o un fragmento que confirmes."
+      },
+      {
+        "term": "Preguntar a un agente",
+        "meaning": "Pide a un agente con acceso a este buzón un resumen, un borrador de respuesta o la lista de tareas."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Usa tu bandeja desde Claude o Codex",
+    "text": [
+      "Una aplicación de IA conectada puede usar dos secciones de herramientas, <strong>Mail</strong> y <strong>Channels · Inbox</strong>. Solo llega a lo que tú puedes ver, con los permisos y buzones que marques en <strong>Tus ajustes</strong> → <strong>Seguridad</strong> → <strong>Nessie MCP</strong>. Leer, cambiar y enviar son permisos separados.",
+      "Una aplicación con permiso para enviar no te pregunta cada vez. Cada correo espera 15 segundos, durante los cuales se puede deshacer. Consulta <connect>conectar una aplicación de IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "En el móvil y el ordenador",
+    "items": [
+      "iPhone y iPad: pantallas de correo nativas con gestos de deslizamiento y Vista rápida. El iPad muestra menú, lista y mensaje lado a lado.",
+      "Android: pantallas nativas con deslizar y deshacer, lista y mensaje lado a lado en pantallas anchas, y el visor y guardado de archivos del sistema.",
+      "Aplicación de escritorio: un menú <strong>Mail</strong> con atajos para nuevo correo, responder, responder a todos, archivar y sincronizar todos los buzones."
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "Un agente solo lee un buzón después de recibir acceso a él.",
+      "Lo que un agente lee de un buzón <strong>Solo tú</strong> no se muestra a tus compañeros.",
+      "Enviar a la papelera se puede deshacer desde la <strong>Papelera</strong>."
+    ]
+  }
+}

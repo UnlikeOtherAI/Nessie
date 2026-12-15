@@ -23,7 +23,7 @@ const SESSION_B = randomUUID()
 const SLOT = '0123456789abcdef'
 const SLOT_TOKEN = 'raw-slot-token'
 
-const bearerFor = (sessionId: string): string => issueSessionToken({
+const bearerFor = async (sessionId: string): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -32,7 +32,7 @@ const bearerFor = (sessionId: string): string => issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, sessionId).token
+}, AUTH_SECRET, 3600, sessionId)).token
 
 const buildApp = async (tokenSessions: Record<string, string>) => {
   const revokedRawTokens: string[] = []
@@ -80,7 +80,7 @@ test('signing out of a named slot forgets that slot once its own session is revo
     method: 'DELETE',
     url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A))}`,
       cookie: `nessie_refresh=other; nessie_refresh_${SLOT}=${SLOT_TOKEN}`,
       'x-nessie-account-slot': SLOT,
     },
@@ -101,7 +101,7 @@ test('a bearer for a different session never clears the named slot it did not en
     method: 'DELETE',
     url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A))}`,
       cookie: `nessie_refresh_${SLOT}=${SLOT_TOKEN}`,
       'x-nessie-account-slot': SLOT,
     },

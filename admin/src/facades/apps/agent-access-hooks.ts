@@ -1,30 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useIsOwner } from '../auth/hooks'
 import type { AgentToolPolicyTarget } from '@nessie/schemas'
-
+import { useIsOrganizationAdmin } from '../auth/hooks'
+import { useApiMutation } from '../shared/api-hooks'
 import {
-  useAgentToolPolicyTargets,
   invalidateAgentToolPolicy,
+  useAgentToolPolicyTargets,
   useMcpToolRegistry,
   useSetAgentToolPolicyEntry,
   type McpToolRegistryRecord,
 } from '../tool-grants/hooks'
 import { APPS_QUERY_KEY } from './hooks'
-
-/**
- * Reads and writes for the app detail page's *Agents with access* tab.
- *
- * There is no apps-specific grant endpoint and there must not be one: the
- * verdict this tab edits is `Agent.toolPolicy`, and the one route that writes
- * it — `PATCH /api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId` — is
- * already in use by the Tools page. This facade wires that route to this
- * surface; it does not restate it.
- *
- * Both reads are owner-only endpoints, so a member's queries stay disabled and
- * the tab falls back to the server's own `agentsWithAccess` list, which
- * `/api/apps/:slug` already scopes by the same entitlement rule as
- * `GET /api/agents`.
- */
 
 export type AppAgentAccessSource = {
   canManage: boolean
@@ -40,7 +24,7 @@ export type AppAgentAccessSource = {
 }
 
 export const useAppAgentAccessSource = (): AppAgentAccessSource => {
-  const canManage = useIsOwner()
+  const canManage = useIsOrganizationAdmin()
   const toolsQuery = useMcpToolRegistry({}, canManage)
   const targetsQuery = useAgentToolPolicyTargets(canManage)
 
@@ -69,11 +53,6 @@ export type SetAppAgentAccessResult = {
   total: number
 }
 
-/**
- * Thrown when the fan-out stops part way. `landed` is how many capabilities
- * actually changed, which the row needs in order to say so rather than pretend
- * the switch never moved.
- */
 export class AppAgentAccessWriteError extends Error {
   override readonly name = 'AppAgentAccessWriteError'
 
@@ -102,34 +81,20 @@ export const writeAppAgentAccess = async (
   return { landed, total: input.toolRegistryEntryIds.length }
 }
 
-/**
- * One switch, one write per capability.
- *
- * The route takes a single registry entry because that is the granularity the
- * policy is keyed at; there is no bulk form, and inventing one client-side
- * would be a second write path. The loop is sequential on purpose: each call is
- * a read-modify-write of the same agent's policy under a per-agent advisory
- * lock, so a failure leaves a prefix that landed and a suffix that did not —
- * knowable only if they went in a known order.
- */
+/** One switch, one sequential write per capability under the agent's advisory lock. */
 export const useSetAppAgentAccess = () => {
-  const queryClient = useQueryClient()
   const setPolicyEntry = useSetAgentToolPolicyEntry()
 
-  return useMutation<SetAppAgentAccessResult, Error, SetAppAgentAccessInput>({
-    mutationFn: (input) => writeAppAgentAccess(input, async (toolRegistryEntryId) => {
+  return useApiMutation<SetAppAgentAccessResult, SetAppAgentAccessInput>({
+    mutationFn: (_api, input) => writeAppAgentAccess(input, async (toolRegistryEntryId) => {
       await setPolicyEntry.mutateAsync({
-            agentId: input.agentId,
-            enabled: input.enabled,
-            invalidate: false,
-            toolRegistryEntryId,
+        agentId: input.agentId,
+        enabled: input.enabled,
+        invalidate: false,
+        toolRegistryEntryId,
       })
     }),
-    // Whether an agent can now *reach* the app is the server's answer, not this
-    // client's: the detail record is refetched so `agentsWithAccess` and the tab
-    // count come back from the same rule the worker enforces. Failures refetch
-    // too — a partial fan-out changed real state.
-    onSettled: (_data, _error, input) => {
+    onSettled: (_data, _error, input, { queryClient }) => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
       invalidateAgentToolPolicy(queryClient, input.agentId)
     },

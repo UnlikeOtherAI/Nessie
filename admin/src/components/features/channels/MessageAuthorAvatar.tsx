@@ -10,7 +10,7 @@ type MessageAuthorAvatarProps = {
   agent?: AgentAvatarSource | null
   /** Lets the agent identity directory resolve a portrait the row lacks. */
   agentId?: string | null
-  displayName: string
+  displayName: string | null
   isAgent: boolean
   /** Absent when the author is not openable (a deleted user, a system post). */
   onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void

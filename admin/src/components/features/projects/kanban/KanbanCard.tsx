@@ -1,12 +1,13 @@
+import type { InactiveAssignmentRule } from '@nessie/schemas'
+import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { faComment, faGripVertical, faPaperclip } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { TicketWorkCardRecord } from '@nessie/schemas'
-import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
+import type { TaskCardDisplayRecord } from '@nessie/schemas'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { ExternalKeyPill } from './ExternalKeyPill'
@@ -17,35 +18,31 @@ import type { BoardView } from './board-view'
 import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
+import { markdownToPlainText } from './markdown-excerpt'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
+import { KanbanDragGrip, KanbanDragHandle } from './KanbanDragHandle'
 
 type KanbanCardProps = {
+  nested?: boolean
+  groupReady?: boolean
+  dropEdge?: 'before' | 'after' | null
   readOnly?: boolean
-  task: TaskRecord
+  task: TaskCardDisplayRecord
   showProject: boolean
   projectName: string | null
-  onOpen: (task: TaskRecord) => void
+  onOpen: (task: TaskCardDisplayRecord) => void
   // Pulse the card briefly after it lands in a column from a drag.
   pulse?: boolean
   onPulseEnd?: () => void
   view?: BoardView
   /** An agent's live (or limit-stopped) work on this ticket, as the board read says it. */
-  work?: TicketWorkCardRecord | null
+  inactiveAssignmentRules?: readonly InactiveAssignmentRule[] | undefined
+  work?: TicketWorkCardRecord | DelegatedTicketCard | null
 }
 
 const MAX_EXCERPT_CHARS = 180
 
-/**
- * The description is Markdown now; a card reads it as words. Images drop out
- * (the dialog shows them), links keep their text, and block and emphasis
- * markers go — this is presentation of the stored text, nothing is inferred.
- */
-export const markdownToPlainText = (markdown: string): string =>
-  markdown
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, '')
-    .replace(/^\s*(?:```|~~~).*$/gm, '')
-    .replace(/(\*\*|__|\*|_|`)(?=\S)([^\n]*?\S)\1/g, '$2')
+export { markdownToPlainText } from './markdown-excerpt'
 
 const buildCardExcerpt = (value: string | null | undefined): string | null => {
   const normalized = value ? markdownToPlainText(value).replace(/\s+/g, ' ').trim() : undefined
@@ -60,14 +57,16 @@ export const KanbanCardContent = ({
   projectName,
   archived,
   work,
-}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work'> & { archived?: boolean }) => {
+  inactiveAssignmentRules,
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work' | 'inactiveAssignmentRules'>
+  & { archived?: boolean }) => {
   const { t } = useTranslation('projects')
   const excerpt = buildCardExcerpt(task.title ? task.purpose : null)
     ?? buildCardExcerpt(task.detail)
   const { data: fieldDefinitions = [] } = useTaskFields(task.projectId ?? undefined)
   const { data: assignees = [] } = useTaskAssignees()
   const peopleById = useMemo(
-    () => Object.fromEntries(assignees.map((person) => [person.id, person.displayName])),
+    () => Object.fromEntries(assignees.map((person) => [person.id, userDisplayLabel(person.displayName)])),
     [assignees],
   )
   // The epic a child sits in, and an epic's own progress, from the board read.
@@ -115,7 +114,7 @@ export const KanbanCardContent = ({
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <TicketPriorityGlyph priority={task.priority} />
+        <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
         <TicketAssigneePill task={task} />
         {/* Discussion and material to read are a different decision from a
             bare card, which is what earns the glyphs — shown only when > 0. */}
@@ -124,7 +123,7 @@ export const KanbanCardContent = ({
             className="flex shrink-0 items-center gap-1 text-[10px] text-[color:var(--tx3)]"
             title={t('board.comments', { count: task.commentCount })}
           >
-            <FontAwesomeIcon icon={faComment} />
+            <Icon name="message" size="xs" />
             {task.commentCount}
           </span>
         ) : null}
@@ -133,12 +132,13 @@ export const KanbanCardContent = ({
             className="flex shrink-0 items-center gap-1 text-[10px] text-[color:var(--tx3)]"
             title={t('board.files', { count: task.attachmentCount })}
           >
-            <FontAwesomeIcon icon={faPaperclip} />
+            <Icon name="paperclip" size="xs" />
             {task.attachmentCount}
           </span>
         ) : null}
         {ownEpic ? <EpicProgressCount progress={ownEpic.progress} /> : null}
         {work ? <TicketWorkCardDot work={work} /> : null}
+        <InactiveAssignmentRules rules={inactiveAssignmentRules} />
         {task.dueDate || archived ? (
           <span className="ml-auto flex items-center gap-1.5">
             {task.dueDate ? <TicketDuePill dueDate={task.dueDate} /> : null}
@@ -153,12 +153,13 @@ export const KanbanCardContent = ({
 // The `lines` view: the priority signal, the type's mark and the title,
 // nothing else — the mark is one glyph that says what the ticket is. The full
 // title stays reachable as a tooltip because one line truncates it.
-export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' | 'work'>) => {
+export const KanbanLineContent = ({ task, work, inactiveAssignmentRules }: Pick<KanbanCardProps,
+  'task' | 'work' | 'inactiveAssignmentRules'>) => {
   const { t } = useTranslation('projects')
   const title = task.title ?? task.purpose ?? t('task.untitled')
   return (
     <>
-      <TicketPriorityGlyph priority={task.priority} />
+      <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
       {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span
         className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"
@@ -167,12 +168,37 @@ export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' |
         {title}
       </span>
       {work ? <TicketWorkCardDot work={work} /> : null}
+      <InactiveAssignmentRules rules={inactiveAssignmentRules} />
     </>
   )
 }
 
 const LINE_CLASS = 'admin-card relative flex min-h-11 select-none items-center gap-2 py-1 pl-3'
 const CARD_CLASS = 'admin-card relative grid select-none gap-2 p-3'
+const cardClass = (view: BoardView, nested: boolean) => nested
+  ? 'relative flex min-h-11 select-none items-center gap-2 rounded-md py-1 pl-1'
+  : view === 'lines' ? LINE_CLASS : CARD_CLASS
+
+/** The same ticket drawing, without registering another sortable with its id. */
+export const KanbanCardPreview = ({
+  task, showProject, projectName, work, inactiveAssignmentRules, view = 'cards', nested = false, floating = true,
+}: Pick<KanbanCardProps,
+  'task' | 'showProject' | 'projectName' | 'work' | 'inactiveAssignmentRules' | 'view' | 'nested'>
+  & { floating?: boolean }) => (
+  <div
+    aria-hidden inert
+    className={`${cardClass(view, nested)} pr-12 ${floating ? 'admin-card shadow-lg' : ''}`}
+    data-kanban-drag-preview={floating ? task.id : undefined}
+  >
+    <KanbanDragGrip centered={view === 'lines' || nested} />
+    {view === 'lines' || nested ? (
+      <KanbanLineContent task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+    ) : (
+      <KanbanCardContent projectName={projectName} showProject={showProject}
+        task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+    )}
+  </div>
+)
 
 // A board card: sortable within its column (vertical priority order) and
 // draggable to another column via dnd-kit. Must live inside a SortableContext.
@@ -186,6 +212,10 @@ export const KanbanCard = ({
   onPulseEnd,
   view = 'cards',
   work,
+  inactiveAssignmentRules,
+  nested = false,
+  groupReady = false,
+  dropEdge,
 }: KanbanCardProps) => {
   const { t } = useTranslation('projects')
   const {
@@ -209,16 +239,15 @@ export const KanbanCard = ({
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     downAt.current = { x: event.clientX, y: event.clientY }
   }
-  const handleClick = (event: { clientX: number; clientY: number }) => {
+  const handleClick = (event: { clientX: number; clientY: number; stopPropagation: () => void }) => {
+    event.stopPropagation()
     const start = downAt.current
     if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) return
     onOpen(task)
   }
 
-  // While dragging, this card becomes the drop placeholder: it stays put in the
-  // slot it would land in (no follow transform) and shows as a dashed, card-sized
-  // rectangle with its contents hidden. Siblings animate to make room
-  // (transition). The board relocates this slot to wherever the cursor hovers.
+  // The dashed source slot stays put during the drag. A separate root-track
+  // insertion marker shows where a child will land when it leaves an epic.
   const style = isDragging
     ? {
         transition,
@@ -232,11 +261,16 @@ export const KanbanCard = ({
   return (
     <div
       ref={setNodeRef}
-      data-kanban-card
+      data-kanban-card={task.id}
+      data-kanban-group-ready={groupReady ? 'true' : undefined}
+      data-kanban-child={nested ? task.id : undefined}
       data-kanban-placeholder={isDragging ? 'true' : undefined}
       data-kanban-view={view}
       className={[
-        view === 'lines' ? LINE_CLASS : CARD_CLASS,
+        cardClass(view, nested),
+        groupReady ? 'ring-2 ring-[color:var(--accent)] bg-[color:var(--overlay)]' : '',
+        dropEdge === 'before' ? 'border-t-2 border-t-[color:var(--accent)]' : '',
+        dropEdge === 'after' ? 'border-b-2 border-b-[color:var(--accent)]' : '',
         readOnly ? '' : 'pr-12',
         isDragging ? '[&>*]:invisible' : '',
         pulse ? 'admin-attention-pulse' : '',
@@ -251,24 +285,18 @@ export const KanbanCard = ({
           full-card activator prevented both horizontal board paging and the
           column's vertical native scroll before dnd-kit could even decide
           whether a long press was a drag. */}
-      {!readOnly ? <button
-        aria-label={t('board.reorderNamed', { name: taskLabel })}
-        className={`absolute right-1 ${view === 'lines' ? 'top-1/2 -translate-y-1/2' : 'top-1'} flex h-11 w-11 cursor-grab touch-none items-center justify-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] active:cursor-grabbing`}
-        data-kanban-drag-handle
-        onClick={(event) => event.stopPropagation()}
-        ref={setActivatorNodeRef}
+      {!readOnly ? <KanbanDragHandle
+        attributes={attributes} listeners={listeners} setActivatorNodeRef={setActivatorNodeRef}
+        label={t('board.reorderNamed', { name: taskLabel })}
+        centered={view === 'lines' || nested}
         title={t('board.dragTask')}
-        type="button"
-        {...attributes}
-        {...listeners}
-      >
-        <FontAwesomeIcon icon={faGripVertical} />
-      </button> : null}
-      {view === 'lines' ? (
-        <KanbanLineContent task={task} work={work} />
-      ) : (
-        <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
-      )}
+      /> : null}
+        {view === 'lines' || nested ? (
+          <KanbanLineContent task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+        ) : (
+          <KanbanCardContent projectName={projectName} showProject={showProject}
+            task={task} work={work} inactiveAssignmentRules={inactiveAssignmentRules} />
+        )}
     </div>
   )
 }
@@ -276,11 +304,11 @@ export const KanbanCard = ({
 const OPENABLE_CLASS = 'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)]'
 
 /** A read-only card or line opens on a tap, and on Enter or Space when focused. */
-const useOpenableProps = (task: TaskRecord, onOpen: (task: TaskRecord) => void) => {
+const useOpenableProps = (task: TaskCardDisplayRecord, onOpen: (task: TaskCardDisplayRecord) => void) => {
   const { t } = useTranslation('projects')
   return {
     'aria-label': t('task.openNamed', { name: task.title ?? task.purpose ?? t('task.untitled') }),
-    'data-kanban-card': true,
+    'data-kanban-card': task.id,
     onClick: () => onOpen(task),
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
       if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return

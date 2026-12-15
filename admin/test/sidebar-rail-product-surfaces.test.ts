@@ -49,7 +49,7 @@ test('the New message composer is one address book with no agent creation', () =
   assert.doesNotMatch(compose, /DirectMessageTargetTabs|DirectMessageAgentCreator|agents\/new/)
   // Visibility is still chosen when creating an agent — in New agent itself.
   assert.match(fields, /<AgentVisibilityPicker/)
-  assert.match(newAgent, /<AgentVisibilityField form=\{form\} readOnly=\{false\} \/>/)
+  assert.match(newAgent, /form\.actions\.setVisibility\(shared \? 'team' : 'private'\)/)
   assert.match(visibility, /label: t\('visibility\.private'\)/)
   assert.match(visibility, /label: t\('visibility\.shared'\)/)
   assert.match(visibility, /t\('visibility\.sharedHelp'\)/)

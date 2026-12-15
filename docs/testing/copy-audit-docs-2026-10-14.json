@@ -1,0 +1,217 @@
+{
+  "scope": [
+    "Public site and product copy in web/src/home, web/src/pages, and web/index.html",
+    "Active documentation pages in web/src/pages and targeted active docs/ search",
+    "Repository skill skills/ui-design/SKILL.md"
+  ],
+  "baseRevision": "f7978419beaf57238ce4e94847940776360c2f40",
+  "skillUrl": "https://api.github.com/repos/UnlikeOtherAI/nessie-skills/contents/skills/unslop/SKILL.md",
+  "limitations": [
+    "Read-only audit; no product copy or documentation source was changed.",
+    "No builds or tests were run.",
+    "The active docs/ search was targeted, not a line-by-line review of every technical specification and runbook. Archived/done plans, research, evidence records, machine output, hidden placeholders, and legal prose were excluded except where Terms established a direct wording contradiction.",
+    "Findings about claims, product positioning, scheduling, availability, and outcomes require product-owner review where marked. Recommendations do not establish that the proposed behavior is implemented."
+  ],
+  "findings": [
+    {
+      "file": "web/src/home/hero-content.ts",
+      "line": 5,
+      "key": "hero-employment-claim",
+      "severity": "medium",
+      "original": "Nobody has to lose their job.",
+      "suggested": "Remove this sentence, or replace it with a substantiated statement about how Nessie agents support people's work.",
+      "reason": "This is a broad employment reassurance rather than a description of product behavior. The preceding sentence already explains the stated benefit.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 102,
+      "key": "real-teammates-claim",
+      "severity": "medium",
+      "original": "Not bots. Real teammates.",
+      "suggested": "AI employees that work across email and channels.",
+      "reason": "The slogan says agents are not bots and are real teammates, while the public Terms describe agents as software, not people or employees (web/src/pages/terms.tsx:147). Preserve the established AI employees brand, but avoid a literal contradiction.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 103,
+      "key": "first-class-member",
+      "severity": "medium",
+      "original": "Every Nessie agent is a first-class member of your team.",
+      "suggested": "Each Nessie AI employee has an email address, can join channels and direct messages, and can work with people and other AI employees.",
+      "reason": "“First-class member” is abstract product jargon. The same paragraph already names concrete capabilities that explain the claim.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 45,
+      "key": "tautological-teamwork-summary",
+      "severity": "low",
+      "original": "A team of agents that works like a team.",
+      "suggested": "Agents hand work to each other and share results.",
+      "reason": "The sentence repeats “team” without explaining the teamwork; the adjacent card says agents hand off work, ask questions, and share results.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/home/teams-content.ts",
+      "line": 52,
+      "key": "sales-outcome-promise",
+      "severity": "high",
+      "original": "From a form filled in at midnight to a booked demo. You only approve the reply.",
+      "suggested": "Confirm whether the agent actually books the demo and whether approval is the only human step; then align this summary with the demonstrated flow without promising an unverified outcome.",
+      "reason": "The copy promises a booked demo and says approval is the only human step, while the visible stages stop at an approved reply and a booked-meeting outcome. The booking and approval boundaries need evidence before rewriting.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/teams-content.ts",
+      "line": 65,
+      "key": "marketing-metaphor-and-scheduling",
+      "severity": "medium",
+      "original": "Keep the drum beating.",
+      "suggested": "Draft campaign posts.",
+      "reason": "The metaphor does not tell the reader what the agent does. The nearby flow shows a release, drafted posts, visual selection, approval, and a scheduled week; validate the actual post-approval scheduling behavior before describing it in the summary.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/teams-content.ts",
+      "line": 100,
+      "key": "finance-outcome-claim",
+      "severity": "high",
+      "original": "Money comes in.",
+      "suggested": "Use a label for the verified final step in this workflow; confirm whether Nessie records payment receipt before replacing this outcome.",
+      "reason": "The label promises a financial result, while the preceding stages show invoice reminders. Do not replace it with another assumed outcome without checking the actual workflow.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/teams-content.ts",
+      "line": 114,
+      "key": "operations-absolute-claim",
+      "severity": "medium",
+      "original": "Nobody chases.",
+      "suggested": "Customers are notified about the delay.",
+      "reason": "This is an absolute, vague outcome. The workflow's preceding stage is “Tells customers,” which gives a more concrete description; confirm it matches the implemented behavior.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 134,
+      "key": "full-control-overclaim",
+      "severity": "medium",
+      "original": "A bigger team. Full control.",
+      "suggested": "Set each agent's identity and access, and choose where Nessie runs.",
+      "reason": "“Full control” is broader than the following sentence, which lists the specific controls the product offers. The replacement narrows the claim to those named controls.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 144,
+      "key": "subjective-access-copy",
+      "severity": "low",
+      "original": "It sees only what it should.",
+      "suggested": "Grant access by channel, document, and app.",
+      "reason": "“Should” depends on an unstated judgment. The following sentence already describes the concrete access model.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/home/content.ts",
+      "line": 206,
+      "key": "continuous-availability-claim",
+      "severity": "high",
+      "original": "24/7 — agents keep working while your people rest.",
+      "suggested": "Qualify this claim to match supported schedules and service availability; use “24/7” only if continuous operation is guaranteed.",
+      "reason": "“24/7” can imply continuous service availability, while the public Terms state there is no uptime commitment (web/src/pages/terms.tsx:171). Confirm the intended meaning before changing or retaining the claim.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/index.html",
+      "line": 11,
+      "key": "generic-meta-description",
+      "severity": "medium",
+      "original": "Nessie gives your team AI employees with their own email addresses, who work alongside your people and each other — so your people can focus on customers and creative work. A self-hostable European Slack alternative.",
+      "suggested": "Nessie gives teams AI employees with email addresses, channel access, and approval controls. Run Nessie in the cloud or self-host it.",
+      "reason": "The description repeats the homepage hero, uses a generic competitor comparison, and does not give a concise account of the product's distinctive controls. Keep the AI employees brand if desired, but check the final product-positioning claim before publishing.",
+      "requiresValidation": true
+    },
+    {
+      "file": "web/src/pages/eu.tsx",
+      "line": 31,
+      "key": "self-hosting-cliche",
+      "severity": "low",
+      "original": "Self-hosting puts the choice in your hands.",
+      "suggested": "Choose where to run a self-hosted instance.",
+      "reason": "The phrase is a familiar reassurance; the section explains the specific deployment choices immediately below.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/eu.tsx",
+      "line": 35,
+      "key": "region-explanation-repeats",
+      "severity": "low",
+      "original": "In the Terraform tree for a managed cloud, the region is an input with no default at all: nothing there can be guessed, so nothing there has a default, and the database, the object-storage bucket and the services all follow the region you name.",
+      "suggested": "For Terraform deployments, set the region explicitly. The database, object storage, and services deploy in that region.",
+      "reason": "The paragraph says there is no region default three times before stating the consequence. The shorter version keeps the configuration requirement and its effect.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/installation.tsx",
+      "line": 108,
+      "key": "ports-misstates-configurability",
+      "severity": "high",
+      "original": "Those two are fixed and non-negotiable: other tooling in the repository, including the browser test suites, assumes them, and starting either service somewhere else to dodge a conflict breaks that tooling rather than working around it.",
+      "suggested": "The defaults are API 5454 and admin 5455. If they are occupied, set NESSIE_API_PORT and NESSIE_ADMIN_PORT to another pair before starting the services; keep the pair fixed for that dev session.",
+      "reason": "The published guide says the ports cannot change, but the active root AGENTS.md says worktrees can use another pair through these two variables and should do so when defaults are busy.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/installation.tsx",
+      "line": 95,
+      "key": "whole-team-metaphor-in-install-guide",
+      "severity": "low",
+      "original": "Dockerfile.app builds the whole team once",
+      "suggested": "Dockerfile.app builds the API and worker packages into one image",
+      "reason": "“Whole team” is an unexplained metaphor in a deployment guide; the surrounding paragraph already names the API, worker, and image.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/mcp.tsx",
+      "line": 10,
+      "key": "editorial-aside-and-universal-claim",
+      "severity": "medium",
+      "original": "It is deliberately dull: the value is that one integration written once works with every model and every product that speaks it.",
+      "suggested": "MCP defines a common format for describing and calling tools, so compatible clients can connect to compatible servers.",
+      "reason": "“Deliberately dull” is an editorial aside. The universal wording is broader than needed; protocol compatibility is the relevant condition.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/mcp.tsx",
+      "line": 15,
+      "key": "mcp-sides-metaphor",
+      "severity": "low",
+      "original": "Nessie sits on both sides of it",
+      "suggested": "Nessie supports both MCP client and server roles.",
+      "reason": "The heading uses a metaphor where the next two bullets name the client and server roles directly.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/executors.tsx",
+      "line": 33,
+      "key": "executor-throat-clearing-and-surface-jargon",
+      "severity": "low",
+      "original": "It is worth being precise about what an executor is not, because most remote-access tools are one of these things and an executor is deliberately none of them.",
+      "suggested": "An executor accepts only its named operations. It does not provide SSH, a remote shell, terminal-multiplexer access, cloud-side standard input, or a local-network proxy.",
+      "reason": "The introduction delays the useful distinction, and the paragraph later repeats the closed-operation-list point as “that list is the entire surface” (line 39). State the boundary directly and remove the jargon.",
+      "requiresValidation": false
+    },
+    {
+      "file": "web/src/pages/privacy.tsx",
+      "line": 210,
+      "key": "subjective-section-heading",
+      "severity": "low",
+      "original": "Model providers — the important one",
+      "suggested": "Model providers",
+      "reason": "The heading calls this section important without explaining why; the following paragraph states what content reaches a model provider.",
+      "requiresValidation": false
+    }
+  ]
+}

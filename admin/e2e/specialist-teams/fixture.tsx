@@ -5,12 +5,12 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { AgentSubAgentsTab } from '../../src/components/features/agents/page/AgentSubAgentsTab'
-import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
+import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
 import { SpecialistTeamMessage } from '../../src/components/features/channels/SpecialistTeamMessage'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
-import { ModelAvailabilitySettings } from '../../src/components/features/inference-models/ModelAvailabilitySettings'
 import { operatingCard, respondToOperatingCard } from './operating-proposal'
+import { ModelProfilesScreen } from '../../src/components/features/inference-models/home/ModelProfilesScreen'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
@@ -39,6 +39,21 @@ let current: AgentSpecialistGraph = {
   assignments: [],
 }
 const snapshot = structuredClone(current)
+// An agent nobody has given a sub-agent yet: the first-time state.
+let lone: AgentSpecialistGraph = {
+  rootAgentId: id(100), revision: id(110), nodes: [node(100, 'Marketing lead', 'plans campaigns')], edges: [],
+  canEdit: true, truncated: false, jobs: [], assignments: [],
+}
+const RESEARCHER_PURPOSE = 'Looks things up on the public web. It takes one specific question, with what is '
+  + 'already known, and returns a short answer, the facts with the pages they came from, what it could not '
+  + 'find, and whether looking further is worthwhile.'
+/** The ready-made researcher as the server makes it: on a level, never a named model. */
+const researcher = (n: number): AgentSpecialistNode => ({
+  agentId: id(n), name: 'Researcher', role: 'web research',
+  model: null, provider: null, modelTier: 'low', status: 'idle', canEdit: true,
+})
+const addedResearcher = (graph: AgentSpecialistGraph) =>
+  graph.nodes.find((entry) => entry.name === 'Researcher')?.agentId ?? null
 const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
 let revoked = false
 const at = '2026-09-28T09:00:00.000Z'
@@ -74,7 +89,7 @@ const project = (value: AgentSpecialistGraph) => !revoked ? value : {
 }
 const client = {
   getPage: async (path: string) => {
-    if (path.startsWith('/api/inference/model-catalog')) return {
+    if (path.startsWith('/api/v1/inference/model-catalog')) return {
       data: [{ provider: 'configured-provider', model: 'economical-model',
         providerDisplayName: 'Configured provider', displayName: 'Economical model', enabled: true,
         hasLocalDecision: true, agentCount: 0 }], meta: { total: 1, hasMore: false },
@@ -82,22 +97,28 @@ const client = {
     return { data: [], meta: { total: 0, hasMore: false } }
   },
   get: async (path: string) => {
-    if (path === '/api/inference/routing-profiles') return []
-    if (path === `/api/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
-    if (path === `/api/outcome-jobs/${id(91)}/graph`) return project({ ...current,
+    if (path === '/api/v1/inference/routing-profiles') return []
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}`) return structuredClone(outcomeJob)
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}/graph`) return project({ ...current,
       rootRunId: id(90), canEdit: false,
       nodes: current.nodes.map((agent) => ({ ...agent, canEdit: false })),
       edges: current.edges.map((relation) => ({ ...relation, canEdit: false, canRemove: false })),
       jobs: [{ rootRunId: id(90), createdAt: at, status: outcomeJob.status }],
     })
-    if (path === `/api/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
-    if (path === `/api/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
-    if (path.startsWith('/api/agent-cards/')) return structuredClone(operatingCard)
+    if (path === `/api/v1/agents/outcome-jobs?rootRunId=${id(90)}`) return [structuredClone(outcomeJob)]
+    if (path === `/api/v1/agents/threads/${id(94)}/conversation`) return { id: id(94), channel: { id: id(95) } }
+    if (path.startsWith('/api/v1/agents/agent-cards/')) return structuredClone(operatingCard)
     if (path.endsWith('/tools')) {
       document.getElementById('last-tool-path')!.textContent = path
       return []
     }
     if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
+    if (path.endsWith('/templates')) return { canAdd: true, templates: [{
+      key: 'researcher', addedAgentId: addedResearcher(path.includes(id(100)) ? lone : current),
+      // The definition that ships: one agent, in the app's own translated words.
+      agentCount: 1, appCopy: true, name: 'Researcher', summary: 'Looks things up on the web.',
+    }] }
+    if (path.includes(`/agents/${id(100)}/specialists`)) return structuredClone(lone)
     if (path.includes('revision=')) return project(snapshot)
     if (path.includes('rootRunId=')) return project({
       ...current, rootRunId: id(50),
@@ -111,17 +132,35 @@ const client = {
         { invocationId: id(62), agentId: id(7), coordinatorAgentId: id(2), runId: id(52), status: 'failed' },
         { invocationId: id(63), agentId: id(2), coordinatorAgentId: id(1), runId: id(53), status: 'completed' },
         { invocationId: id(64), agentId: id(2), coordinatorAgentId: id(1), runId: id(54), status: 'awaiting_input' },
+        { invocationId: id(66), agentId: id(1), coordinatorAgentId: id(1), runId: id(55), status: 'completed',
+          worker: { executionIdentity: 'same_principal', task: 'Vyplň schválený formulář a vrať přesné hodnoty.',
+            resultState: 'partial' } },
+        { invocationId: id(67), agentId: id(1), coordinatorAgentId: id(1), runId: id(56), status: 'awaiting_input',
+          worker: { executionIdentity: 'same_principal', task: 'Continue the same permitted session after discovery expands.',
+            resultState: 'needs_capability' } },
         { invocationId: id(65), agentId: id(4), coordinatorAgentId: id(3), runId: null, status: 'queued' },
       ],
     })
     return project(current)
   },
   post: async (path: string, body: { actionKey: string }) => {
-    if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
+    const hired = /\/agents\/([^/]+)\/specialists\/templates\/researcher$/u.exec(path)
+    if (hired) {
+      const forLone = hired[1] === id(100)
+      const added = researcher(forLone ? 101 : 8)
+      const relation = edge(forLone ? 121 : 28, forLone ? 100 : 1, forLone ? 101 : 8, RESEARCHER_PURPOSE)
+      const grown = (graph: AgentSpecialistGraph, revision: string): AgentSpecialistGraph => ({
+        ...graph, revision, nodes: [...graph.nodes, added], edges: [...graph.edges, relation],
+      })
+      if (forLone) lone = grown(lone, id(111))
+      else current = grown(current, id(12))
+      return { agentId: added.agentId, name: added.name, created: true, graph: forLone ? lone : project(current) }
+    }
+    if (path === `/api/v1/agents/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
       outcomeJob.accessBlocks[0]!.status = 'resolved'
       return { status: 'resolved' }
     }
-    if (path.startsWith('/api/agent-cards/')) {
+    if (path.startsWith('/api/v1/agents/agent-cards/')) {
       document.getElementById('card-responses')!.textContent = '1'
       return respondToOperatingCard(body.actionKey)
     }
@@ -151,6 +190,7 @@ const client = {
   },
 } as unknown as ApiClient
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current) } })
 const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
   + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
 const Fixture = () => {
@@ -188,10 +228,21 @@ const Fixture = () => {
       <OutcomeJobMessage metadata={{ outcomeJobId: id(91) }} />
     </section>
     <section data-testid="curated-profiles" className="my-6 min-w-0">
-      <ModelAvailabilitySettings />
+      {/* Model profiles as AI models opens them, over the stub's one switched-on model. */}
+      <ModelProfilesScreen
+        initialHelpOpen={false}
+        models={[{ displayName: 'Economical model', model: 'economical-model', provider: 'configured-provider',
+          providerDisplayName: 'Configured provider' }]}
+        onBack={() => undefined}
+        onSave={() => Promise.resolve(true)}
+        profiles={[]}
+      />
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />
+    </section>
+    <section data-testid="sub-agents-first-time" className="mt-10 min-w-0">
+      <AgentSubAgentsTab agentId={id(100)} />
     </section>
   </main>
 }

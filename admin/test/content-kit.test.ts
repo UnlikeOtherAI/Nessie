@@ -5,6 +5,7 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
+import { TableWidgetView } from '../src/components/features/dashboards/WidgetPanels.js'
 import { Card } from '../src/components/shared/Card.js'
 import { ChoiceGroup } from '../src/components/shared/ChoiceGroup.js'
 import { DataTable } from '../src/components/shared/DataTable.js'
@@ -18,8 +19,13 @@ import { StatTile } from '../src/components/shared/StatTile.js'
 import { Notice } from '../src/components/primitives/Notice.js'
 import { Pill } from '../src/components/primitives/Pill.js'
 import { SectionLabel } from '../src/components/primitives/SectionLabel.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The kit's own words ("Required", a row's "Open") are read below, so this
+// file loads them itself rather than relying on whichever file ran before it.
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 const render = (node: React.ReactElement): string => renderToStaticMarkup(node)
 
@@ -53,7 +59,7 @@ test('a RowList draws its own frame alone and drops it inside a Card', () => {
   const standalone = render(
     createElement(RowList, {}, createElement(Row, { key: 'a', title: 'Alpha' })),
   )
-  assert.match(standalone, /rounded-xl border/)
+  assert.match(standalone, /record-list-frame/)
   assert.match(standalone, /divide-y/)
 
   const nested = render(
@@ -63,7 +69,7 @@ test('a RowList draws its own frame alone and drops it inside a Card', () => {
       createElement(RowList, {}, createElement(Row, { key: 'a', title: 'Alpha' })),
     ),
   )
-  assert.doesNotMatch(nested, /rounded-xl border/, 'a bordered box inside a bordered box')
+  assert.doesNotMatch(nested, /record-list-frame/, 'a bordered box inside a bordered box')
   assert.match(nested, /divide-y/, 'depth is still expressed, as dividers')
 })
 
@@ -95,6 +101,11 @@ test('a KeyValueList is a real definition list', () => {
 })
 
 test('a KeyValueList drops its frame inside a Card too', () => {
+  const standalone = render(
+    createElement(KeyValueList, { items: [{ label: 'Team', value: 'Ops' }] }),
+  )
+  assert.match(standalone, /record-list-frame/)
+
   const nested = render(
     createElement(
       Card,
@@ -103,7 +114,7 @@ test('a KeyValueList drops its frame inside a Card too', () => {
     ),
   )
 
-  assert.doesNotMatch(nested, /rounded-xl border/)
+  assert.doesNotMatch(nested, /record-list-frame/)
 })
 
 test('a DataTable renders real column headers and a caption', () => {
@@ -123,7 +134,7 @@ test('a DataTable renders real column headers and a caption', () => {
   assert.match(markup, /<caption class="sr-only">Agents<\/caption>/)
   assert.match(markup, /scope="col"/)
   assert.match(markup, /admin-table/)
-  assert.match(markup, /overflow-hidden rounded-xl border/)
+  assert.match(markup, /admin-table-frame/)
   assert.match(markup, /border-b border-\[color:var\(--sep\)\]/)
   assert.match(markup, /Alpha/)
   assert.doesNotMatch(markup, /aria-label="Expand Agents"/)
@@ -181,7 +192,7 @@ test('a fixed table gives its trailing Open column a width of its own', () => {
   const openHeader = /<th[^>]*style="width:([^"]+)"[^>]*><span class="sr-only">Open<\/span><\/th>/
   // A fixed table shares what is left between the columns without a width, so
   // an unsized Open column would take an equal share — half the row on a phone.
-  assert.equal(openHeader.exec(table('fixed'))?.[1], '4rem')
+  assert.equal(openHeader.exec(table('fixed'))?.[1], 'calc(2rem + var(--table-row-open-target, 2rem))')
   // An auto table sizes it to the chevron already.
   assert.doesNotMatch(table('auto'), openHeader)
 })
@@ -289,6 +300,22 @@ test('an inline ChoiceGroup delegates to the animated TabBar radio group', () =>
   assert.equal(markup.match(/tabindex="0"/g)?.length, 1)
 })
 
+test('a ChoiceGroup field error is linked to its fieldset and uses the inline error renderer', () => {
+  const markup = render(
+    createElement(ChoiceGroup<'a' | 'b'>, {
+      error: 'Choose a business type.',
+      label: 'Business type',
+      onChange: () => undefined,
+      options: [{ label: 'Company', value: 'a' }, { label: 'Partnership', value: 'b' }],
+      value: 'a',
+    }),
+  )
+
+  assert.match(markup, /<fieldset[^>]*aria-describedby="choice-group-[^"]+-error"[^>]*aria-invalid="true"/)
+  assert.match(markup, /class="mt-1 text-xs text-\[color:var\(--danger-text\)\]"[^>]*role="alert"/)
+  assert.match(markup, /Choose a business type\./)
+})
+
 test('a card ChoiceGroup stays a native radio field', () => {
   const markup = render(
     createElement(ChoiceGroup<'a' | 'b'>, {
@@ -318,7 +345,7 @@ test('an EmptyState can carry a title and a way out', () => {
     ),
   )
 
-  assert.match(markup, /border-dashed/)
+  assert.match(markup, /admin-empty-state/)
   assert.match(markup, /No connections/)
   assert.match(markup, /Connect an account/)
   assert.match(markup, /<button type="button">Connect<\/button>/)
@@ -343,4 +370,46 @@ test('the primitive gaps the audit named are closed', () => {
   assert.doesNotMatch(render(createElement(Pill, { tone: 'outline' }, 'x')), /bg-/)
   assert.match(render(createElement(Pill, { height: 'control' }, 'x')), /h-6/)
   assert.match(render(createElement(SectionLabel, { size: 'sm' }, 'x')), /tracking-\[0\.16em\]/)
+})
+
+test('embedded tables retain compact sticky cells and formatted value titles without a record frame', () => {
+  const markup = render(createElement(DataTable<{ id: string; value: string }>, {
+    columns: [{ header: 'Value', key: 'value', render: (row) => row.value, title: (row) => row.value }],
+    expandable: true,
+    label: 'Delivery evidence',
+    presentation: 'embedded',
+    rowKey: (row) => row.id,
+    rows: [{ id: '1', value: 'Long delivery evidence' }],
+    viewportClassName: 'min-h-0 flex-1',
+  }))
+  assert.match(markup, /sticky top-0 truncate/)
+  assert.match(markup, /max-w-\[240px\] truncate px-2 py-1\.5 tabular-nums/)
+  assert.match(markup, /title="Long delivery evidence"/)
+  assert.match(markup, /min-h-0 flex-1/)
+  assert.doesNotMatch(markup, /admin-table-frame/)
+  assert.doesNotMatch(markup, /class="admin-table /)
+  assert.match(markup, /aria-label="Delivery evidence"/)
+  assert.doesNotMatch(markup, /<caption/)
+})
+
+
+test('embedded dashboard tables sort, limit and preserve repeated records with formatted titles', () => {
+  const repeated = { name: 'Repeat', value: 2, completed: '2026-10-02T09:00:00.000Z' }
+  const markup = render(createElement(TableWidgetView, {
+    widget: { schemaVersion: 1, kind: 'table', sourceId: 'source',
+      presentation: { title: 'Delivery', style: 'standard', density: 'cozy', tone: 'neutral', legend: 'hidden' }, binding: { columns: [
+        { key: 'name', label: 'Name' }, { key: 'value', label: 'Value' },
+        { key: 'completed', label: 'Completed' },
+      ], sort: { key: 'value', direction: 'desc' }, maxRows: 3 } },
+    dataset: { schemaVersion: 1, fetchedAt: '2026-10-02T09:00:00.000Z', columns: [
+      { key: 'name', label: 'Name', type: 'string', nullable: false },
+      { key: 'value', label: 'Value', type: 'number', nullable: false },
+      { key: 'completed', label: 'Completed', type: 'datetime', nullable: false },
+    ], rows: [{ ...repeated, name: 'First', value: 10 }, repeated, repeated, { ...repeated, name: 'Limited', value: 1 }] },
+  }))
+  assert.ok(markup.indexOf('First') < markup.indexOf('Repeat'))
+  assert.equal((markup.match(/title="Repeat"/g) ?? []).length, 2)
+  assert.doesNotMatch(markup, /Limited/)
+  assert.doesNotMatch(markup, /title="2026-10-02T09:00:00.000Z"/)
+  assert.equal((markup.match(/<td/g) ?? []).length, 9)
 })

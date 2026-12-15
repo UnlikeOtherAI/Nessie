@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { MouseEvent, ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import type { DocumentReviewRecord } from '@nessie/schemas'
 
 import i18n from '../../../../i18n/i18n'
@@ -43,7 +44,7 @@ const reviewedOn = (value: string): string =>
   new Date(value).toLocaleString(i18n.language, { day: 'numeric', hour: '2-digit', minute: '2-digit', month: 'short' })
 
 export const DocumentReviewBadge = ({ review }: { review: DocumentReviewRecord }) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const thread = review.thread
   const when = review.state === 'reviewed'
     ? finderText('reviewedVersionTooltip', '{{agent}} reviewed version {{version}}, sent on {{date}}', { agent: review.agent.name, version: review.versionNumber, date: reviewedOn(review.sentAt) })

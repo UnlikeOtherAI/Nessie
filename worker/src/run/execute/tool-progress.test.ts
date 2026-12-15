@@ -4,7 +4,7 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog } from '@nessie/runtime'
 
 import {
-  actorContext,
+  prepareDeepCrmTestActor as actorContext,
   AGENT,
   ATTRIBUTION,
   CHANNEL,
@@ -36,7 +36,7 @@ const ROWS: DeepCrmRowSeed[] = [
 ]
 
 const describerFor = async () => {
-  const mcpToolset = await buildMcpToolset(fakeDeepCrmDb(ROWS).prisma, ORG, null, actorContext({ actor: 'user' }), {
+  const mcpToolset = await buildMcpToolset(fakeDeepCrmDb(ROWS).prisma, ORG, null, await actorContext({ actor: 'user' }), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
   const catalog = createRunToolCatalog({

@@ -1,38 +1,7 @@
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useState } from 'react'
+import { SignedInTeamsList, type LandingTeam } from '@nessie/sign-in-surface'
 
-import { type LandingTeam } from './landing-teams'
+import { useCopy } from '../i18n/catalog'
 import { useLandingTeams } from './use-landing-teams'
-
-const initialsOf = (label: string): string =>
-  label
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('') || '?'
-
-const TeamAvatar = ({ team }: { team: LandingTeam }) => {
-  const [failed, setFailed] = useState(false)
-  if (team.avatarImageUrl && !failed) {
-    return (
-      <img
-        alt=""
-        className="n-teams-avatar"
-        height={40}
-        onError={() => setFailed(true)}
-        src={team.avatarImageUrl}
-        width={40}
-      />
-    )
-  }
-  return (
-    <span aria-hidden="true" className="n-teams-avatar n-teams-avatar-initials">
-      {initialsOf(team.label)}
-    </span>
-  )
-}
 
 /**
  * The "Your teams" list, above everything the page has to say.
@@ -41,38 +10,21 @@ const TeamAvatar = ({ team }: { team: LandingTeam }) => {
  * to get back into their team, and the doorway has to be the first thing on the
  * page rather than something to scroll past. Renders nothing for an empty list,
  * which is what a signed-out visitor always gets, so the anonymous homepage has
- * no section, no placeholder and nothing that moves.
+ * no section, no placeholder and nothing that moves. The rows themselves are
+ * the sign-in page's (`SignedInTeamsList`); this band titles them and lays them
+ * out three across.
  */
 export const SignedInTeamsSection = ({ teams }: { teams: readonly LandingTeam[] }) => {
+  const copy = useCopy('signedInTeams')
   if (teams.length === 0) return null
   return (
     <section aria-labelledby="n-teams-title" className="n-teams">
       {/* The bar belongs to the content, not the section: it has to span the
           heading and the cards together and grow with them. */}
       <div className="n-teams-inner">
-      <h2 className="n-teams-title" id="n-teams-title">You’re signed in</h2>
-      <p className="n-teams-lede">
-        Open one of your teams to pick up where you left off — or keep reading.
-      </p>
-      <ul className="n-teams-list">
-        {teams.map((team, index) => (
-          <li key={`${team.href}-${team.label}-${index}`}>
-            <a
-              aria-current={team.active ? 'true' : undefined}
-              className={team.active ? 'n-teams-entry n-teams-entry-active' : 'n-teams-entry'}
-              href={team.href}
-            >
-              <TeamAvatar team={team} />
-              <span className="n-teams-text">
-                <span className="n-teams-label">{team.label}</span>
-                {team.orgName ? <span className="n-teams-org">{team.orgName}</span> : null}
-              </span>
-              {team.active ? <span className="n-teams-current">Current</span> : null}
-              <FontAwesomeIcon aria-hidden="true" className="n-teams-chevron" icon={faChevronRight} />
-            </a>
-          </li>
-        ))}
-      </ul>
+        <h2 className="n-teams-title" id="n-teams-title">{copy.title}</h2>
+        <p className="n-teams-lede">{copy.lede}</p>
+        <SignedInTeamsList className="n-teams-list" copy={copy} teams={teams} />
       </div>
     </section>
   )

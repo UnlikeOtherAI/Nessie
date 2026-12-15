@@ -3,11 +3,11 @@ import {
   issueExecutorAccessChangeConfirmationToken,
   issueExecutorWorkspacePromotionConfirmationToken,
   settledExecutorReviewOutcome,
-  type ClosedExecutorReviewCard,
 } from "@nessie/executor-manage";
-import { parseThreadId, type AgentCardRespondResult, type AuthorizedActionContext } from "@nessie/schemas";
+import { type AgentCardRespondResult, type AuthorizedActionContext } from "@nessie/schemas";
 
 import { emitAuditEvent } from "./audit.js";
+import { announceClosedAgentCards } from "./agent-card-closed-announce.js";
 import type { LoadedAgentCard } from "./agent-cards.js";
 import type { RouteDeps } from "../routes/types.js";
 
@@ -24,50 +24,6 @@ export const executorReviewOf = (
       : null;
 
 type Refusal = { code: "CARD_NOT_OPEN" | "EXECUTOR_ACCESS_CHANGE_STALE"; message: string };
-
-/**
- * Tell every screen showing these review cards that they closed. The close
- * committed with the change — or with the press that found it over — so this
- * runs after it and is logged, never thrown: a failed notice costs those
- * screens a refresh, never the confirm. Without it the preparer's other
- * devices kept a live Review button, and the rest of the room an open card,
- * until they reloaded.
- */
-export const announceClosedExecutorReviewCards = async (
-  deps: ReviewCardDeps,
-  cards: readonly ClosedExecutorReviewCard[],
-): Promise<void> => {
-  for (const card of cards) {
-    try {
-      const channel = await deps.prisma.channel.findUnique({
-        where: { id: card.channelId },
-        select: { systemChannelType: true, visibility: true },
-      });
-      await deps.realtimeHub.publishWs(
-        deps.buildChannelRealtimeScopes({
-          channelId: card.channelId,
-          organizationId: card.organizationId,
-          systemChannelType: channel?.systemChannelType ?? null,
-          ...(channel ? { visibility: channel.visibility } : {}),
-        }),
-        {
-          data: {
-            cardId: card.id,
-            messageId: card.messageId,
-            status: card.status,
-            threadId: parseThreadId(card.threadId),
-          },
-          event: "card.updated",
-        },
-      );
-    } catch (error) {
-      console.error("[agent-card] card.updated publish failed after the review card closed", {
-        cardId: card.id,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-};
 
 /**
  * A press of an executor review card: a fresh confirmation token for the
@@ -117,7 +73,7 @@ export const pressExecutorReviewCard = async (
     const closed = settled ? await closeExecutorReviewCards(tx, { ...settled, continuationId }) : [];
     return { closed, settled: settled !== null, token: null, wasOpen: true };
   });
-  await announceClosedExecutorReviewCards(deps, minted.closed);
+  await announceClosedAgentCards(deps, minted.closed);
   if (!minted.wasOpen) {
     return { refused: { code: "CARD_NOT_OPEN", message: "This card has already been answered or is no longer open." } };
   }

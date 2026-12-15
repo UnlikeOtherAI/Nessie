@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { AgentRecord } from '../src/lib/api-client'
-import { areConversationParticipantsSettled, CHANNEL_TABS, isAgentsTabAvailable, isConversationAgentTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent } from '../src/components/features/channels/channel-tabs'
+import {
+  areConversationParticipantsSettled,
+  CHANNEL_TABS,
+  isAgentsTabAvailable,
+  isConversationTriggersTabAvailable,
+  isConversationTodosTabAvailable,
+  resolveConversationAgent,
+  RETIRED_CHANNEL_TABS,
+} from '../src/components/features/channels/channel-tabs'
 
 const agent = (overrides: Partial<AgentRecord> = {}): AgentRecord => ({
   channelIds: [],
@@ -24,9 +32,20 @@ const conversation = {
 }
 
 test('the sections a conversation can show include the agent-shaped ones', () => {
-  for (const tab of ['agent', 'to-dos', 'triggers'] as const) {
+  for (const tab of ['to-dos', 'triggers'] as const) {
     assert.ok(CHANNEL_TABS.includes(tab), `${tab} must be a validated ?tab= value`)
   }
+})
+
+// The agent's own page holds what the Agent section showed. `useTabParam`
+// reads a value the strip does not list as the section the conversation opens
+// on (pinned in tab-param.test.ts and, for this strip, in
+// channel-retired-tab.test.ts), so an old `?tab=agent` link needs no redirect —
+// provided the value never becomes a section again without one.
+test('the Agent section is retired: an old ?tab=agent names no section', () => {
+  assert.deepEqual([...RETIRED_CHANNEL_TABS], ['agent'])
+  const tabs: readonly string[] = CHANNEL_TABS
+  for (const retired of RETIRED_CHANNEL_TABS) assert.equal(tabs.includes(retired), false)
 })
 
 test('a channel has no conversation agent, so it never shows an agent section', () => {
@@ -36,9 +55,11 @@ test('a channel has no conversation agent, so it never shows an agent section', 
     isConversationSurface: false,
   })
   assert.equal(conversationAgent, null)
-  assert.equal(isConversationAgentTabAvailable(conversationAgent), false)
   assert.equal(isConversationTodosTabAvailable(conversationAgent), false)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: true }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: true }),
+    false,
+  )
   // …and it keeps its roster.
   assert.equal(
     isAgentsTabAvailable({
@@ -57,7 +78,6 @@ test('a DM with one agent shows that agent, and drops the roster of one', () => 
     boundAgents: [agent({ todosEnabled: true })],
   })
   assert.equal(conversationAgent?.id, 'agent-1')
-  assert.equal(isConversationAgentTabAvailable(conversationAgent), true)
   assert.equal(isConversationTodosTabAvailable(conversationAgent), true)
   assert.equal(
     isAgentsTabAvailable({
@@ -75,7 +95,7 @@ test('to-dos follow the agent’s own switch, not the fact that it is an agent',
     ...conversation,
     boundAgents: [agent({ todosEnabled: false })],
   })
-  assert.equal(isConversationAgentTabAvailable(conversationAgent), true)
+  assert.equal(conversationAgent?.id, 'agent-1')
   assert.equal(isConversationTodosTabAvailable(conversationAgent), false)
 })
 
@@ -84,8 +104,14 @@ test('triggers are owner-only, because the trigger read is', () => {
     ...conversation,
     boundAgents: [agent()],
   })
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: true }), true)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent, isOwner: false }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: true }),
+    true,
+  )
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin: false }),
+    false,
+  )
 })
 
 test('a group conversation carrying two agents has no single subject', () => {
@@ -106,7 +132,7 @@ test('a group conversation carrying two agents has no single subject', () => {
   )
 })
 
-// The tab and `GET /api/agents/:id/triggers` agree (Rule zero): the route
+// The tab and `GET /api/v1/workflows/agents/:id/triggers` agree (Rule zero): the route
 // answers an owner on the Personal Assistant with their own triggers on it, and
 // answers "not found" on every other built-in agent, which holds none.
 test('the Personal Assistant conversation offers an owner its Triggers; a global agent\'s does not', () => {
@@ -116,13 +142,22 @@ test('the Personal Assistant conversation offers an owner its Triggers; a global
     isPersonalAssistantConversation: true,
     personalAssistantAgent: pa,
   })
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: true }), true)
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOwner: false }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOrganizationAdmin: true }),
+    true,
+  )
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: paConversation, isOrganizationAdmin: false }),
+    false,
+  )
 
   const designer = agent({ agentKind: 'shared', id: 'designer', systemManaged: true, systemSlug: 'agent_designer' })
   const designerConversation = resolveConversationAgent({ ...conversation, boundAgents: [designer] })
   assert.equal(designerConversation?.id, 'designer')
-  assert.equal(isConversationTriggersTabAvailable({ conversationAgent: designerConversation, isOwner: true }), false)
+  assert.equal(
+    isConversationTriggersTabAvailable({ conversationAgent: designerConversation, isOrganizationAdmin: true }),
+    false,
+  )
 })
 
 test('the Personal Assistant DM is its agent, and never flashes a roster first', () => {
@@ -149,9 +184,9 @@ test('the Personal Assistant DM is its agent, and never flashes a roster first',
   )
 })
 
-test('a person-to-person DM shows neither an agent section nor a roster', () => {
+test('a person-to-person DM has no agent to open, and no roster', () => {
   const conversationAgent = resolveConversationAgent(conversation)
-  assert.equal(isConversationAgentTabAvailable(conversationAgent), false)
+  assert.equal(conversationAgent, null)
   assert.equal(
     isAgentsTabAvailable({
       boundAgentCount: 0,
@@ -172,9 +207,9 @@ const settledReads = {
 }
 
 test('a global agent’s DM holds its tab until the built-in agents read lands', () => {
-  // The Agent Designer is absent from GET /api/agents and arrives with the
+  // The Agent Designer is absent from GET /api/v1/agents and arrives with the
   // `scope=all` read. Settling without it made the DM agent-less for a beat,
-  // and `useChannelTab` rewrote a reloaded `?tab=agent` to Messages.
+  // and `useChannelTab` rewrote a reloaded `?tab=to-dos` to Messages.
   assert.equal(
     areConversationParticipantsSettled({ ...settledReads, systemAgentsPending: true }),
     false,

@@ -37,11 +37,14 @@ export const openApprovalCard = async (
     originChannelId: string
     originSystemChannelType?: string | null
     originThreadId: string
+    /** The run's team: an approver's copy goes to their assistant there. */
+    teamId: string
   },
 ): Promise<ApprovalCardTarget[]> => {
   const targets = await resolveApprovalCardTargets(deps.prisma, {
     approverUserIds: input.approverUserIds,
     organizationId: input.organizationId,
+    teamId: input.teamId,
     originChannelId: input.originChannelId,
     originSystemChannelType: input.originSystemChannelType ?? null,
     originThreadId: input.originThreadId,

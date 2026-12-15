@@ -1,5 +1,7 @@
+import { routeParams, scalarQuery } from '../../lib/request-input.js'
 import {
   AppLockScopeSchema,
+  CapabilityPurposeDescriptorSchema,
   McpCatalogAuthMethodSchema,
   McpCatalogProtocolSchema,
   McpCatalogStatusSchema,
@@ -16,12 +18,12 @@ import {
   deprecateCatalogEntry,
   setCatalogEntryLocked,
   getAccessibleCatalogEntry,
-  isOwnerRole,
   isSuperAdminUser,
   listCatalogEntries,
   MCP_CATALOG_ERROR_CODES,
   publishCatalogEntry,
   updateCatalogEntry,
+  updateCustomCatalogTransport,
   type CatalogView,
 } from '@nessie/mcp-manage'
 import {
@@ -35,7 +37,7 @@ import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './s
 
 /**
  * Catalog sub-registrar (plan §6,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`).
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`).
  *
  * CRUD plus the lifecycle transitions on `McpCatalogEntry`:
  * - any signed-in user creates/edits/self-publishes their own `private`
@@ -50,6 +52,7 @@ const CreateCatalogEntryBodySchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
+  purposeDescriptor: CapabilityPurposeDescriptorSchema.nullable().optional(),
   protocol: McpCatalogProtocolSchema,
   authMethod: McpCatalogAuthMethodSchema,
   authConfig: McpServerAuthConfigSchema,
@@ -63,6 +66,7 @@ const CreateCatalogEntryBodySchema = z.object({
 const UpdateCatalogEntryBodySchema = z.object({
   label: z.string().min(1).optional(),
   description: z.string().optional(),
+  purposeDescriptor: CapabilityPurposeDescriptorSchema.nullable().optional(),
   protocol: McpCatalogProtocolSchema.optional(),
   authMethod: McpCatalogAuthMethodSchema.optional(),
   authConfig: McpServerAuthConfigSchema.optional(),
@@ -72,6 +76,10 @@ const UpdateCatalogEntryBodySchema = z.object({
   sourceUrl: z.string().url().nullable().optional(),
   signature: z.string().nullable().optional(),
 })
+
+const CorrectCustomTransportBodySchema = z.object({
+  transport: z.enum(['http', 'sse']),
+}).strict()
 
 const RejectSubmissionBodySchema = z.object({
   reason: z.string().min(1).max(2000),
@@ -113,11 +121,11 @@ export const registerMcpCatalogRoutes = (
 ): void => {
   const { prisma, requireActorContext } = ctx
 
-  app.get('/api/mcp/catalog', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as { status?: string; view?: string }
+    const query = scalarQuery.parse(request.query)
     const viewParsed = query.view ? CatalogViewSchema.safeParse(query.view) : null
     if (viewParsed && !viewParsed.success) {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid view filter', 'view')
@@ -154,7 +162,7 @@ export const registerMcpCatalogRoutes = (
 
   // Any signed-in user can author a connector; it starts private + draft, owned
   // by the author. Publishing it to the public store goes through `submit`.
-  app.post('/api/mcp/catalog', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -172,21 +180,21 @@ export const registerMcpCatalogRoutes = (
     }
   })
 
-  app.get('/api/mcp/catalog/:catalogEntryId', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/catalog/:catalogEntryId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     const entry = await getAccessibleCatalogEntry(prisma, actorContext, catalogEntryId)
     if (!entry) return notFound(reply)
     return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
   })
 
-  app.patch('/api/mcp/catalog/:catalogEntryId', async (request, reply) => {
+  app.patch('/api/v1/integrations/mcp/catalog/:catalogEntryId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     const body = parseInput(UpdateCatalogEntryBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -200,11 +208,30 @@ export const registerMcpCatalogRoutes = (
     }
   })
 
-  app.delete('/api/mcp/catalog/:catalogEntryId', async (request, reply) => {
+  // A custom app may correct HTTP vs legacy SSE at its saved destination.
+  // The server keeps the URL and any credential headers; this request cannot
+  // retarget an existing account to a different host.
+  app.patch('/api/v1/integrations/mcp/catalog/:catalogEntryId/transport', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
+    const body = parseInput(CorrectCustomTransportBodySchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const entry = await updateCustomCatalogTransport(prisma, actorContext, catalogEntryId, body.transport)
+      if (!entry) return notFound(reply)
+      return createApiResponse(await presentCatalogEntry(prisma, entry, actorContext.tenant.organizationId))
+    } catch (error) {
+      if (sendMcpError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.delete('/api/v1/integrations/mcp/catalog/:catalogEntryId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     try {
       const deleted = await deleteCatalogEntry(prisma, actorContext, catalogEntryId)
       if (!deleted) return notFound(reply)
@@ -216,11 +243,11 @@ export const registerMcpCatalogRoutes = (
   })
 
   // ─── Private self-publish / deprecate ───────────────────────────────────
-  app.post('/api/mcp/catalog/:catalogEntryId/publish', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/publish', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     try {
       const entry = await publishCatalogEntry(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
@@ -233,11 +260,11 @@ export const registerMcpCatalogRoutes = (
 
   // ─── Lock / unlock: the instance administrator for every organisation, an
   // organisation's owners and admins for their own (`catalogLockScopes`) ────
-  app.post('/api/mcp/catalog/:catalogEntryId/lock', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/lock', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     const body = parseInput(LockBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     try {
@@ -250,11 +277,11 @@ export const registerMcpCatalogRoutes = (
     }
   })
 
-  app.post('/api/mcp/catalog/:catalogEntryId/unlock', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/unlock', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     const body = parseInput(LockBodySchema, request.body ?? {}, reply)
     if (!body) return reply
     try {
@@ -267,11 +294,11 @@ export const registerMcpCatalogRoutes = (
     }
   })
 
-  app.post('/api/mcp/catalog/:catalogEntryId/deprecate', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/deprecate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     try {
       const entry = await deprecateCatalogEntry(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
@@ -284,11 +311,11 @@ export const registerMcpCatalogRoutes = (
 
   // ─── Public-store review flow ───────────────────────────────────────────
   // submit: owner of the entry asks for it to be listed publicly.
-  app.post('/api/mcp/catalog/:catalogEntryId/submit', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/submit', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     try {
       const entry = await submitForReview(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
@@ -302,12 +329,12 @@ export const registerMcpCatalogRoutes = (
   // approve / reject: instance super-admin decisions on the pending queue.
   // Publishing puts a connector in front of every organisation on the
   // deployment, which is instance administration, not org administration.
-  app.post('/api/mcp/catalog/:catalogEntryId/approve', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/approve', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireCatalogSuperAdmin(prisma, actorContext, reply))) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     try {
       const entry = await approveSubmission(prisma, actorContext, catalogEntryId)
       if (!entry) return notFound(reply)
@@ -318,12 +345,12 @@ export const registerMcpCatalogRoutes = (
     }
   })
 
-  app.post('/api/mcp/catalog/:catalogEntryId/reject', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/catalog/:catalogEntryId/reject', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireCatalogSuperAdmin(prisma, actorContext, reply))) return reply
 
-    const { catalogEntryId } = request.params as { catalogEntryId: string }
+    const { catalogEntryId } = routeParams(request.params, 'catalogEntryId')
     const body = parseInput(RejectSubmissionBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -342,7 +369,3 @@ export const registerMcpCatalogRoutes = (
     }
   })
 }
-
-// `isOwnerRole` is re-exported for route tests that assert the gating logic
-// without standing up a full Fastify instance.
-export { isOwnerRole }

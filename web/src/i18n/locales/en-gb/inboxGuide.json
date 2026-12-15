@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "<strong>Inbox</strong> puts your email and your unread Nessie conversations in one place. You can read, sort and answer mail, catch up on replies, and turn a message into work without switching tools."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Open <strong>Channels</strong>. <strong>Inbox</strong> is the first section of the menu, above <strong>Starred</strong>, <strong>Projects</strong>, <strong>Channels</strong> and <strong>Direct messages</strong>.",
+      "<strong>Threads</strong> and unread messages are now inside <strong>Inbox</strong>, not in separate rows at the top of the menu. Old links to mail, threads and unread messages still open there.",
+      "In <strong>Your settings</strong> → <strong>Connected accounts</strong>, or <strong>Admin</strong> → <strong>Email addresses</strong>, choose <strong>Open mail</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Connect an email account",
+    "steps": [
+      "Next to <strong>Inbox</strong>, press <strong>+</strong> and choose <strong>Connect mailbox</strong>.",
+      "Choose Gmail, Microsoft 365 or another address. Gmail and Microsoft 365 ask you to sign in with the provider. Other addresses use their IMAP and SMTP servers and password.",
+      "The mailbox appears under <strong>Inbox</strong>. Open its <strong>⋯</strong> menu for <strong>Mailbox settings</strong> or <strong>Sync now</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Personal and team mailboxes",
+    "items": [
+      "A personal mailbox shows a lock and <strong>Only you</strong>. Teammates see none of its mail, files, drafts, search results or unread counts.",
+      "A team mailbox is open to the people in the selected team who have access to it.",
+      "Customer channels and replies to Outbox messages sent from a personal mailbox are answered in <clients>Clients › Inbox</clients>, so that replies are assigned and tracked; unrelated personal mail stays private.",
+      "Before anything from an <strong>Only you</strong> mailbox is copied somewhere your team can see it, Nessie asks you to confirm."
+    ]
+  },
+  "organise": {
+    "title": "Read and organise mail",
+    "items": [
+      "With two or more mailboxes, <strong>All Inboxes</strong> lists their mail together, newest first. Opening a conversation shows the newest message on top.",
+      "Open a mailbox’s arrow for its folders: <strong>Inbox</strong>, <strong>Flagged</strong>, <strong>Drafts</strong>, <strong>Sent</strong>, <strong>Archive</strong>, <strong>Junk</strong>, <strong>Trash</strong> and your own folders or labels. Messages you send without a reply stay in Sent until someone writes back.",
+      "Show <strong>All</strong>, <strong>Unread</strong>, <strong>Flagged</strong> or <strong>Files</strong>. In search, narrow results with <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> or <code>since:2026-01-31</code>.",
+      "Select several conversations to mark them read, flag, archive, move or trash them together."
+    ]
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "text": [
+      "These work on a computer and with a keyboard attached to an iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Next or previous conversation"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Reply, reply all, forward"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archive, move to the bin"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Flag, mark read or unread, move to a folder"
+      },
+      {
+        "term": "C, /",
+        "meaning": "New email, search"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Send"
+      },
+      {
+        "term": "Space",
+        "meaning": "Preview the selected file"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Clear the selection or close"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Catch up on Nessie conversations",
+    "items": [
+      "<strong>Threads</strong> lists the reply threads you follow. It stays in the menu when nothing is unread.",
+      "A row appears for each project with unread messages, and for <strong>Direct</strong> and <strong>Shared</strong> channels. A row disappears once you have read everything in it.",
+      "Open a row to see its unread conversations beside the one you are reading, starting at the first unread message. Reply there.",
+      "Right-click or long-press a row to mark it as read."
+    ]
+  },
+  "compose": {
+    "title": "Write and send",
+    "steps": [
+      "Choose <strong>New email</strong>, or <strong>Reply</strong>, <strong>Reply all</strong> or <strong>Forward</strong> on a message.",
+      "Check <strong>From</strong>, add recipients and write. You can format text, add pictures and your signature, or dictate.",
+      "To add a file, drop it in, pick one from your device, or choose <strong>Attach from Nessie Documents</strong>. You can attach a copy, or insert a link to the document.",
+      "Press <strong>Send</strong>. You have 15 seconds to press <strong>Undo</strong>, which brings the draft back."
+    ]
+  },
+  "files": {
+    "title": "Files and remote images",
+    "items": [
+      "Open an attachment to preview it. On iPhone and iPad it opens in Quick Look, and on Android in the system viewer.",
+      "Download a file, or choose <strong>Save to Documents</strong> to put a copy in a folder in <documents>Documents</documents>.",
+      "Remote pictures in emails from others are blocked, so the sender cannot tell that you opened the message; choose <strong>Load images</strong> if you trust it. Your own sent emails always show their images."
+    ]
+  },
+  "actions": {
+    "title": "Turn an email into work",
+    "terms": [
+      {
+        "term": "Create Ticket",
+        "meaning": "Makes a ticket with the subject, a summary, a link back to the email and the files you choose."
+      },
+      {
+        "term": "Send to Finance",
+        "meaning": "Passes an invoice or receipt to Finance for review. You need Finance access in the team."
+      },
+      {
+        "term": "Accept, Maybe, Decline",
+        "meaning": "Answers a calendar invitation (an .ics file) and shows whether it clashes with your calendar."
+      },
+      {
+        "term": "Share in Channel",
+        "meaning": "Posts a link to the email, or an excerpt you confirm, in a channel or direct message."
+      },
+      {
+        "term": "Ask Agent",
+        "meaning": "Asks an agent that has access to this mailbox to summarise, draft a reply or list the actions."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Use your inbox from Claude or Codex",
+    "text": [
+      "A connected AI app can use two tool sections, <strong>Mail</strong> and <strong>Channels · Inbox</strong>. It reaches only what you can reach yourself, with the permissions and mailboxes you tick under <strong>Your settings</strong> → <strong>Security</strong> → <strong>Nessie MCP</strong>. Reading, changing and sending are separate permissions.",
+      "An app allowed to send does not ask you each time. Each email waits 15 seconds, in which it can be undone. See <connect>connect an AI app</connect>."
+    ]
+  },
+  "devices": {
+    "title": "On phones and desktop",
+    "items": [
+      "iPhone and iPad: native mail screens with swipe actions and Quick Look. iPad shows the menu, the list and the message side by side.",
+      "Android: native screens with swipe and undo, a list and message side by side on wide screens, and the system’s own file viewer and save screen.",
+      "Desktop app: a <strong>Mail</strong> menu with shortcuts for a new email, reply, reply all, archive and syncing all mailboxes."
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "An agent reads a mailbox only after it has been given access to that mailbox.",
+      "What an agent reads from an <strong>Only you</strong> mailbox is not shown to your teammates.",
+      "Moving mail to the bin can be undone from <strong>Trash</strong>."
+    ]
+  }
+}

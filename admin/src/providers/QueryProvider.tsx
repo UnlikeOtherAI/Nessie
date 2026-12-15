@@ -1,8 +1,11 @@
 import type { PropsWithChildren } from 'react'
+import { reportError } from '../lib/error-reporting-client'
 import { createQueryClient, QueryProvider as BaseQueryProvider } from '@nessie/client-core'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import i18n from '../i18n/i18n'
+import { errorClaimed } from '../lib/claimed-errors'
 import { notifyMutationError } from './ToastProvider'
+import { recoverNativeAdminApiFailure } from '../lib/native-admin-api-recovery'
 
 /**
  * The admin's own `QueryClient`: `@nessie/client-core`'s standard
@@ -15,18 +18,34 @@ import { notifyMutationError } from './ToastProvider'
  * module-level sink `ToastProvider` registers on mount rather than through
  * context.
  */
-export const adminQueryClient = createQueryClient({
-  onMutationError: (error) => {
-    notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
-  },
-})
+export const createAdminQueryClient = (canNotify: () => boolean = () => true) => {
+  const client = createQueryClient({
+    // One tick later than the failure, so a caller that reads its own error
+    // (`lib/claimed-errors.ts`) has claimed it first and it is said once.
+    onMutationError: (error) => {
+      reportError(error, 'mutation')
+      window.setTimeout(() => {
+        if (!canNotify() || errorClaimed(error)) return
+        notifyMutationError(formErrorMessage(error, i18n.t('forms.actionFailed', { ns: 'common' })))
+      }, 0)
+    },
+  })
+  // Keep visited screens available independently of their refresh policy.
+  client.setDefaultOptions({
+    ...client.getDefaultOptions(),
+    queries: { ...client.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
+  })
+  client.getQueryCache().subscribe((event) => {
+    if (event.type === 'updated' && event.action.type === 'error' && canNotify()) {
+      reportError(event.query.state.error, 'query')
+      recoverNativeAdminApiFailure(event.query.state.error)
+    }
+  })
 
-// Keep visited screens available while a person works elsewhere in the app.
-// Freshness stays independent: stale reads still refresh in the background.
-adminQueryClient.setDefaultOptions({
-  ...adminQueryClient.getDefaultOptions(),
-  queries: { ...adminQueryClient.getDefaultOptions().queries, gcTime: 30 * 60 * 1000 },
-})
+  return client
+}
+
+export const adminQueryClient = createAdminQueryClient()
 
 export const QueryProvider = ({ children }: PropsWithChildren) => (
   <BaseQueryProvider client={adminQueryClient}>{children}</BaseQueryProvider>

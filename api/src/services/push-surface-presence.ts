@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { resolveKnowledgeSpaceTeamId, visibleKnowledgeSpaceWhere } from '@nessie/db'
 import type { PushSurface } from '@nessie/schemas'
 import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
@@ -20,6 +20,7 @@ type PushSurfacePresenceTransaction = Pick<
   | 'channelMember'
   | 'organizationMember'
   | 'knowledgeSpace'
+  | 'project'
   | 'message'
   | 'projectMember'
   | 'refreshToken'
@@ -44,14 +45,14 @@ const resolveRecordableSurface = async (
   }
 
   // Usage and limits and the Schedules and triggers list both answer owners only
-  // (`requireOwner`), so nobody else is ever looking at what they show.
+  // (`requireOrgAdmin`), so nobody else is ever looking at what they show.
   if (input.surface.kind === 'ops_usage' || input.surface.kind === 'triggers') {
     const membership = await prisma.organizationMember.findFirst({
       where: {
         organizationId: input.organizationId,
         userId: input.userId,
         deactivatedAt: null,
-        role: 'owner',
+        role: { in: ['owner', 'admin'] },
       },
       select: { id: true },
     })
@@ -79,7 +80,15 @@ const resolveRecordableSurface = async (
     const space = await prisma.knowledgeSpace.findFirst({
       where: {
         id: input.surface.spaceId,
-        ...visibleKnowledgeSpaceWhere(input),
+        // The open space is judged in its own team until presence carries the
+        // reader's selected team (docs/standards/team-model.md).
+        ...visibleKnowledgeSpaceWhere({
+          ...input,
+          teamId: await resolveKnowledgeSpaceTeamId(prisma, {
+            organizationId: input.organizationId,
+            spaceId: input.surface.spaceId,
+          }),
+        }),
       },
       select: { id: true },
     })

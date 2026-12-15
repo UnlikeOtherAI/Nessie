@@ -47,7 +47,7 @@ export const verifyReactionFeedback = async (browser) => {
     await context.route('**/api/**', async (route) => {
       const url = new URL(route.request().url())
       if (url.pathname === '/api/auth/me') return route.fulfill({ json: { data: me } })
-      if (url.pathname === '/api/projects') return route.fulfill({ json: { data: [] } })
+      if (url.pathname === '/api/v1/tasks/projects') return route.fulfill({ json: { data: [] } })
       if (url.pathname.endsWith('/thinking')) {
         const data = url.pathname.includes('/runs/')
           ? { entries: thinking, run: { id: RUN, agentId: AGENT, rootMessageId: ROOT, status: 'running' }, truncated: false }
@@ -68,6 +68,9 @@ export const verifyReactionFeedback = async (browser) => {
       return route.fulfill({ status: 404, json: {} })
     })
     const page = await context.newPage()
+    // The source server compiles a cold route before the page loads; on a busy
+    // machine that outlasts Playwright's 30 s default.
+    page.setDefaultNavigationTimeout(180_000)
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/run-stop/reactions.html`)
     const channel = page.getByRole('region', { name: 'Channel', exact: true })

@@ -30,11 +30,12 @@ import { useOverlay } from '../overlays/useOverlay'
 type DialogSize = 'md' | 'lg' | 'xl' | 'full'
 
 // The panel is its natural height until its content cannot fit in the dynamic
-// viewport. `overflowY: auto` makes it a scroll owner only in that case, and
-// `dvh` follows the space remaining above a phone's soft keyboard.
+// viewport. `overflowY: auto` makes it a scroll owner only in that case.
+// The iPhone shell publishes the tab bar and home indicator together, and
+// zero when the docked keyboard covers them. Browser dialogs use the safe area.
 const PANEL_BASE_MAX_HEIGHT = [
   'calc(100dvh - env(safe-area-inset-top, 0px)',
-  '- env(safe-area-inset-bottom, 0px) - 2rem)',
+  '- var(--nessie-native-phone-tabbar-clearance, env(safe-area-inset-bottom, 0px)) - 2rem)',
 ].join(' ')
 const PANEL_MAX_HEIGHT = [
   `min(${PANEL_BASE_MAX_HEIGHT},`,
@@ -72,9 +73,22 @@ const PANEL_STYLE: Record<DialogSize, CSSProperties> = {
     maxHeight: 'none',
     maxWidth: 'none',
     minHeight: 0,
-    overflow: 'hidden',
+    overflowX: 'hidden',
+    overflowY: 'hidden',
     width: 'calc(100vw - 2rem)',
   },
+}
+
+// A panel with a footer scrolls its body instead of itself. Longhands only,
+// like every size above: when a footer went away, React cleared an `overflow`
+// shorthand and took the `overflowY: 'auto'` it shadowed with it, so a dialog
+// whose step had no footer — Add contacts' columns — stopped scrolling and its
+// buttons sat below a phone's screen out of reach.
+const FOOTER_PANEL_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  overflowX: 'hidden',
+  overflowY: 'hidden',
 }
 
 const SCRIM_STYLE: CSSProperties = {
@@ -84,14 +98,17 @@ const SCRIM_STYLE: CSSProperties = {
   display: 'flex',
   inset: 0,
   justifyContent: 'center',
-  paddingBottom: 'var(--overlay-visual-inset, 0px)',
+  // Centre above the larger obstruction. The visual viewport can already
+  // exclude the tab bar when a keyboard covers it.
+  paddingBottom: 'max(var(--overlay-visual-inset, 0px), var(--nessie-native-phone-tabbar-clearance, 0px))',
   position: 'fixed',
 }
 
 const closeButtonClass = [
-  'flex h-7 w-7 items-center justify-center',
+  'admin-dialog-close flex h-7 w-7 shrink-0 items-center justify-center',
   'rounded text-[color:var(--tx3)]',
   'hover:bg-[color:var(--overlay)] hover:text-[color:var(--tx)]',
+  'disabled:cursor-wait disabled:opacity-50',
 ].join(' ')
 
 type DialogProps = {
@@ -104,16 +121,23 @@ type DialogProps = {
   blocking?: boolean
   /**
    * Refuses every close path the shell owns — scrim, Escape, and the close
-   * cross — while a submit is in flight. The cross keeps its enabled styling
-   * and tab stop, exactly as the pending-gated call sites rendered it; only the
-   * action is withheld.
+   * cross — while a submit is in flight. The cross is visibly disabled and
+   * leaves the tab order, so dismissing cannot be mistaken for cancellation.
    */
   dismissDisabled?: boolean
   description?: ReactNode
+  /** Give a scrollable reader the same viewport-bounded height in every state. */
+  fillHeight?: boolean
   /** Focused on open; without one, focus lands on the first focusable child. */
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Actions that belong beside the close control, such as expanding a reader. */
   headerActions?: ReactNode
+  largeClose?: boolean
+  /** A fixed action row below the scrolling body, for multi-step forms. */
+  footer?: ReactNode
+  /** Optional tighter viewport cap; the shared safe-area limit still applies. */
+  maxHeight?: string
+  maxWidth?: string
   onClose: () => void
   open: boolean
   size?: DialogSize
@@ -125,8 +149,13 @@ export const Dialog = ({
   children,
   description,
   dismissDisabled = false,
+  fillHeight = false,
   headerActions,
+  largeClose = false,
+  footer,
   initialFocusRef,
+  maxHeight,
+  maxWidth,
   onClose,
   open,
   size = 'md',
@@ -165,11 +194,14 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={PANEL_STYLE[size]}
+          style={{ ...PANEL_STYLE[size], ...(footer || fillHeight ? FOOTER_PANEL_STYLE : undefined),
+            ...(fillHeight ? { height: PANEL_MAX_HEIGHT } : undefined),
+            ...(maxHeight ? { maxHeight: `min(${PANEL_MAX_HEIGHT}, ${maxHeight})` } : undefined),
+            ...(maxWidth ? { maxWidth } : undefined) }}
           tabIndex={-1}
         >
-          <div className="create-channel-header">
-            <div>
+          <div className="create-channel-header shrink-0">
+            <div className="min-w-0">
               <h2 className="text-lg font-bold text-[color:var(--tx)]" id={titleId}>
                 {title}
               </h2>
@@ -179,11 +211,12 @@ export const Dialog = ({
                 </div>
               ) : null}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1">
               {headerActions}
               <button
                 aria-label={t('close')}
-                className={closeButtonClass}
+                className={closeButtonClass + (footer || largeClose ? ' min-h-11 min-w-11' : '')}
+                disabled={dismissDisabled}
                 onClick={requestClose}
                 type="button"
               >
@@ -206,7 +239,12 @@ export const Dialog = ({
               dialog that holds it. A `blocking` panel announces nothing: it
               sits at 80, above every popover layer there is, so claiming an
               owner would promise a menu it still cannot rise above. */}
-          <OverlayOwnerProvider value={blocking ? null : 'modal'}>{children}</OverlayOwnerProvider>
+          <OverlayOwnerProvider value={blocking ? null : 'modal'}>
+            {footer ? <>
+              <div className="min-h-0 overflow-y-auto pb-4">{children}</div>
+              <div className="shrink-0">{footer}</div>
+            </> : children}
+          </OverlayOwnerProvider>
         </div>
       </div>
     </OverlayPortal>

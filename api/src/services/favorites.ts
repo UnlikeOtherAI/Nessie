@@ -1,3 +1,4 @@
+import { agentInTeamWhere, buildAgentVisibilityWhere } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 
@@ -5,6 +6,10 @@ import type { FavoriteRecord, FavoriteTargetType } from '../contracts/favorites.
 type FavoriteOwner = {
   includeAllOrgChannels?: boolean
   organizationId: string
+  /** The selected team: only its channels can be favourited from here. */
+  teamId: string
+  eligiblePeople?: () => Promise<ReadonlySet<string>>
+  uoaMembershipVerified?: boolean
   userId: string
 }
 
@@ -44,103 +49,51 @@ const mapFavoriteRecord = (favorite: FavoriteRow): FavoriteRecord => ({
   targetType: favorite.targetType as FavoriteTargetType,
 })
 
-const canFavoriteUser = async (
-  prisma: PrismaClient,
-  input: FavoriteInput,
-): Promise<boolean> =>
-  (await prisma.organizationMember.count({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.targetId,
-    },
-  })) > 0
+const agentWhere = (owner: FavoriteOwner): Prisma.AgentWhereInput => ({
+  organizationId: owner.organizationId,
+  deletedAt: null,
+  OR: [
+    { systemManaged: false, AND: [
+      agentInTeamWhere(owner.teamId),
+      buildAgentVisibilityWhere(owner),
+      ...(owner.includeAllOrgChannels ? [] : [{
+        bindings: { some: { channel: buildAccessibleChannelWhere(owner) } },
+      }]),
+    ] },
+    { agentKind: 'personal_assistant', systemManaged: true },
+  ],
+})
 
-const canFavoriteChannel = async (
-  prisma: PrismaClient,
-  input: FavoriteInput,
-): Promise<boolean> =>
-  (await prisma.channel.count({
-    where: {
-      id: input.targetId,
-      ...buildAccessibleChannelWhere(input),
-    },
-  })) > 0
-
-const canFavoriteAgent = async (
-  prisma: PrismaClient,
-  input: FavoriteInput,
-): Promise<boolean> => {
-  const userVisibleAgent: Prisma.AgentWhereInput = input.includeAllOrgChannels
-    ? {
-        systemManaged: false,
-        OR: [
-          { organizationId: input.organizationId },
-          {
-            bindings: {
-              some: {
-                channel: { organizationId: input.organizationId },
-              },
-            },
-          },
-        ],
-      }
-    : {
-        systemManaged: false,
-        bindings: {
-          some: {
-            channel: buildAccessibleChannelWhere(input),
-          },
-        },
-      }
-
-  return (
-    await prisma.agent.count({
-      where: {
-        id: input.targetId,
-        OR: [
-          userVisibleAgent,
-          {
-            agentKind: 'personal_assistant',
-            organizationId: input.organizationId,
-            systemManaged: true,
-          },
-        ],
-      },
-    })
-  ) > 0
+const visibleTargetIds = async (
+  prisma: PrismaClient, owner: FavoriteOwner, type: FavoriteTargetType, ids: string[],
+): Promise<ReadonlySet<string>> => {
+  if (!ids.length) return new Set()
+  if (type === 'user') return owner.eligiblePeople ? owner.eligiblePeople() : new Set()
+  const id = { in: ids }
+  const rows = type === 'channel'
+    ? await prisma.channel.findMany({ where: { ...buildAccessibleChannelWhere(owner), id }, select: { id: true } })
+    : await prisma.agent.findMany({ where: { ...agentWhere(owner), id }, select: { id: true } })
+  return new Set(rows.map(row => row.id))
 }
 
-const canFavoriteTarget = async (
-  prisma: PrismaClient,
-  input: FavoriteInput,
-): Promise<boolean> => {
-  if (input.targetType === 'agent') {
-    return canFavoriteAgent(prisma, input)
-  }
-  if (input.targetType === 'channel') {
-    return canFavoriteChannel(prisma, input)
-  }
-  return canFavoriteUser(prisma, input)
-}
+const canFavoriteTarget = async (prisma: PrismaClient, input: FavoriteInput): Promise<boolean> =>
+  (await visibleTargetIds(prisma, input, input.targetType, [input.targetId])).has(input.targetId)
 
 export const listFavorites = async (
   prisma: PrismaClient,
   owner: FavoriteOwner,
 ): Promise<FavoriteRecord[]> => {
-  const favorites = await prisma.favorite.findMany({
-    where: {
-      organizationId: owner.organizationId,
-      userId: owner.userId,
-    },
+  const rows = await prisma.favorite.findMany({
+    where: { organizationId: owner.organizationId, userId: owner.userId },
+    select: { targetType: true, targetId: true, createdAt: true },
     orderBy: { createdAt: 'asc' },
-    select: {
-      createdAt: true,
-      targetId: true,
-      targetType: true,
-    },
   })
-
-  return favorites.map(mapFavoriteRecord)
+  const types = ['channel', 'agent', 'user'] as const
+  const visible = new Map(await Promise.all(types.map(async type => {
+    const ids = rows.filter(row => row.targetType === type).map(row => row.targetId)
+    return [type, await visibleTargetIds(prisma, owner, type, ids)] as const
+  })))
+  return rows.filter(row => visible.get(row.targetType)?.has(row.targetId)).map(mapFavoriteRecord)
 }
 
 export const setFavorite = async (
@@ -177,6 +130,7 @@ export const unsetFavorite = async (
   prisma: PrismaClient,
   input: FavoriteInput,
 ): Promise<void> => {
+  if (!await canFavoriteTarget(prisma, input)) return
   await prisma.favorite.deleteMany({
     where: favoriteWhere(input),
   })

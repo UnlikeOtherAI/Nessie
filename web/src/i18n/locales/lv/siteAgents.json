@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dodiet katram produktam savu vietnes aģentu",
+    "text": "Site Agent Toolbox savieno aģentu ar tīmekļa produktu, ko izmanto jūsu komanda. Nessie Admin jūs izveidojat šī produkta instalāciju, iestatāt tās savienojumu un nokopējat tās paša koda fragmentu vietnē. Citam produktam varat pievienot citu instalāciju, nedalot ar to savienojumu, iestatīšanas piezīmes vai piekļuvi vietnei."
+  },
+  "can": {
+    "title": "Ko aģents var darīt",
+    "inspect": "Ja savienotajā vietnē ir pieteicies cilvēks ar tiesībām rīkoties, aģents var apskatīt pašreizējo lapu, atvērt redzamu saiti, aizpildīt veidlapu un izmantot tās vadīklas. Tas redz lapu, kurā cilvēks atrodas, un izmanto vietnes esošās atļaujas. Tērzēšana paliek pašreizējā pārlūka sesijā. Nessie neglabā šī lapas asistenta sarunas ierakstu vai darbību vēsturi.",
+    "teach": "Instalācijas administrators var iemācīt atkārtoti izmantojamu lapas procedūru tieši no tērzēšanas. Jev pārskata katru piedāvāto atmiņu. Informācija, kas attiecas uz konkrētu cilvēku vai komandu, tiek izņemta un pārskatīta vēlreiz, pirms procedūru var saglabāt. Mācīšanas ieraksti apraksta lapas vadīklas un soļus, nevis klientus vai komandas saturu."
+  },
+  "pays": {
+    "title": "Par MI lietojumu maksā jūsu komanda, kurā esat pieteicies",
+    "signIn": "Cilvēki Nessie tērzēšanā pieteicas ar UnlikeOtherAI un izvēlas komandu, kas maksā par secināšanu. Lietojums seko šīs komandas esošajiem modeļu un kredītu noteikumiem. Instalācija neaktivizē abonementu vai izmēģinājuma periodu; atkārtotas instalācijas maksas un izmēģinājuma periodi pagaidām nav pieejami.",
+    "frame": "Vietne saņem lapas rīku savienojumu. Nessie rāmis pieteikšanos, komandas izvēli un secināšanas pieprasījumus patur Nessie avotā (origin)."
+  },
+  "start": {
+    "title": "Kā sākt",
+    "text": "Nessie Admin atveriet sadaļu Vietņu aģenti izvēlētajai komandai, reģistrējiet vietnes precīzo drošo avotu (origin) un nokopējiet tās uzstādīšanas skriptu. Pievienojiet šo vienu skriptu vietnei, lai parādītu tērzēšanu. Nessie to pašu integrāciju izmanto savā palīdzības panelī, kur cilvēki var pārslēgties starp lapas palīdzību un tērzēšanu.",
+    "setUp": "Iestatīt vietnes aģentu"
+  }
+}

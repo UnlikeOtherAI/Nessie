@@ -1,0 +1,17 @@
+{
+  "extends": [
+    "./tsconfig.json",
+    "../worker/tsconfig.workspace-declarations.json"
+  ],
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "./.artifacts/typecheck.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "e2e"
+  ]
+}

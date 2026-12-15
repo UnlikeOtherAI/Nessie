@@ -1,0 +1,97 @@
+{
+  "intro": "Nessie spreadsheetid elavad Dokumentides, kõigi muude meeskonna kirjutatavate asjade kõrval. Mitu inimest ja agenti saavad sama spreadsheeti kallal korraga töötada, iga muudatus on kohe nähtav ja versioonid võetakse sinu eest, nii et viga ei ole kunagi lõplik.",
+  "sections": {
+    "find": {
+      "title": "Kust seda leida",
+      "items": [
+        "Ava põhinavigatsioonis <strong>Dokumendid</strong>, mine kausta ja ava spreadsheet. Spreadsheetidel on ruudustiku ikoon.",
+        "Projektis ava projekti menüüst <strong>Dokumendid</strong>.",
+        "Avatud spreadsheeti allservas olev riba sisaldab selle toiminguid: sorteerimine, filter, otsing, <strong>Salvesta versioon</strong>, <strong>Ajalugu</strong>, <strong>Ekspordi</strong> ja <strong>Täisekraan</strong>."
+      ]
+    },
+    "create": {
+      "title": "Loo spreadsheet",
+      "steps": [
+        "Ava kaust, kuhu see peaks minema.",
+        "Vajuta <strong>Uus</strong> → <strong>Spreadsheet</strong>.",
+        "Kirjuta <strong>Pealkiri</strong> ja vajuta <strong>Loo</strong>. Avaneb tühi ruudustik."
+      ]
+    },
+    "import": {
+      "title": "Too sisse Exceli või CSV fail",
+      "steps": [
+        "Ava kaust ja vali <strong>Uus</strong> → <strong>Laadi üles…</strong> või lohista fail kausta.",
+        "Vali .xlsx, .csv või .tsv fail. See muutub spreadsheetiks, mida saad siin muuta.",
+        "Loe märkust, kui import lõpeb: <strong>Imporditud, midagi ei jäänud välja.</strong> või loend kõigest, mida see versioon ei suuda kanda."
+      ],
+      "after": [
+        "Vanad .xls failid ei saa importida. Ava need Excelis, salvesta .xlsx-na ja laadi see üles.",
+        "Arvutustabeli tüpiseeritud veergudega loendina kasutamiseks vali <strong>Make a table from this</strong>. <tables>Impordi see Tablesisse</tables>, et töötada eraldi koopiaga selle viimati salvestatud versioonist."
+      ]
+    },
+    "edit": {
+      "title": "Tööta ruudustikus",
+      "items": [
+        "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, ääred, külmutatud read ja veerud ning mitu lehte ühes spreadsheetis töötavad kõik. <strong>Vorming</strong> näitab või peidab vormindustööriistariba.",
+        "<strong>Sorteeri.</strong> Vali vahemik ja vajuta <strong>Sorteeri…</strong>. Sorteeri ühe või mitme veeru järgi ning märgi <strong>Andmetel on päisereal</strong>, et pealkirjad jääksid üles.",
+        "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustikust ülal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need.",
+        "<strong>Otsi ja asenda.</strong> Otsi seda lehte, kõiki lehti või vahemikku, valikutega sobitada suurtäht, sobitada terved lahtrid, otsida valemite seest või kasutada regulaarseid avaldisi.",
+        "<strong>Täisekraan.</strong> Täidab akna ruudustikuga."
+      ]
+    },
+    "together": {
+      "title": "Tööta koos",
+      "text": [
+        "Kõik, kellel arvutustabel on avatud, näevad üksteise muudatusi nende tegemise ajal ning üleval näidatakse, kes selles on. Kui ühendus katkeb, saad edasi kirjutada. Võrgus tagasi olles saadab Nessie järjekorras olnud muudatused.",
+        "Kui keegi liigutab või kustutab rea ajal, mil muudatus ootab, proovib Nessie seda õigesse kohta rakendada. Kui teatatakse, et muudatust ei saanud uuesti rakendada, kontrolli mõjutatud ridu enne selle uuesti sisestamist."
+      ]
+    },
+    "versions": {
+      "title": "Versioonid ja tagasipööramine",
+      "text": [
+        "Spreadsheetil ei ole mustandit ega Avalda nuppu: see, mida kirjutad, salvestatakse kohe. Versioonid on sinu turvavõrk."
+      ],
+      "items": [
+        "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda.",
+        "Nessie võtab versiooni ka ise enne mis tahes hävitavat toimingut, näiteks ridade kustutamist, pärast mõnda vaikset minutit ja iga 200 muudatuse järel. Riba nimetab, mis juhtus ja kes seda tegi, ning selle kõrval on <strong>Taasta</strong>.",
+        "<strong>Ajalugu</strong> loetleb versioonid. Laadi mõni neist alla .xlsx-na või taasta üks; praegune seis salvestatakse enne versioonina, nii et taastamine ei kaota midagi."
+      ]
+    },
+    "export": {
+      "title": "Laadi alla",
+      "steps": [
+        "Vajuta <strong>Ekspordi</strong>.",
+        "Vali <strong>Excel'i töövihik (.xlsx) — kõik lehed</strong> või <strong>CSV (.csv) — üks leht, väärtused nii, nagu need on kuvatud</strong> ja leht.",
+        "Vajuta <strong>Laadi alla</strong>."
+      ],
+      "after": [
+        "Exceli töövihikus jäävad filtriga peidetud read peidetuks. Töövihik ei säilita filtrireegleid.",
+        "Paigaldatud telefonirakenduses järgi <downloads>samu salvestamissamme nagu teiste Docs-i allalaadimiste puhul</downloads>."
+      ]
+    },
+    "agents": {
+      "title": "Agendid spreadsheetides",
+      "text": [
+        "Palu agendil vestluses spreadsheeti täita, korrastada või kontrollida. Ta töötab samas elavas spreadsheetis, mis sul on avatud, nii et näed lahtrite muutumist. Agendi muudatusi ei hoita kinnituse ootel: automaatsed versioonid on see, mis lubavad need tagasi võtta, ja riba ütleb, milline agent mida tegi."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Imporditud failist pärinevad ühendatud lahtrid säilivad failis, kuid neid ei näidata ühendatutena. Andmete valideerimine, lahtrite kommentaarid, diagrammid, pildid ja pivot-tabelid pole veel toetatud.",
+        "Spreadsheet järgib sama ligipääsu kausta, kus ta asub, nagu iga muu dokument. Vaata <documents>Kes mida näeb</documents>.",
+        "Spreadsheeti muudatus ei ärata agenti, mis valvab kausta muudatusi."
+      ]
+    }
+  },
+  "figures": {
+    "grid": {
+      "alt": "Spreadsheet, kus veerus Owner on filter, automaatse versiooni riba, vormindustööriistariba ja toimingurida.",
+      "caption": "Kasutusel olev filter ja riba versiooni kohta, mille Nessie salvestas enne, kui agent kustutas read."
+    },
+    "phone": {
+      "alt": "Sama spreadsheet telefonis.",
+      "caption": "Spreadsheetid töötavad ka telefonides."
+    }
+  }
+}

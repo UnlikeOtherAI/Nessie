@@ -8,6 +8,7 @@ import {
   type AnnotationActor,
   type AnnotationRecord,
 } from '@nessie/knowledge'
+import { assertRunWriteReleasable } from '../execute/requester-authority.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveEffectiveUserId } from './access.js'
 import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
@@ -50,9 +51,30 @@ const loadPageAccess = async (context: BuiltinToolRuntimeContext, pageId: string
   // knowledge read has to be recorded as run provenance: annotation bodies are
   // content from the page's space just as the page body is.
   recordKnowledgeSpaceRead(context, [space])
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   return { access, page }
+}
+
+/**
+ * A comment or note carries no disclosure basis: everyone who can open its
+ * document reads it. Private conversation a shared agent read goes into one
+ * only when the person whose own live turn this is can read the document and
+ * every source right now (requester authority,
+ * docs/standards/disclosure-boundaries/requester-authority.md); a run with
+ * nobody asking adds none. `loadPageAccess` has already opened the document
+ * as the person the run acts for and recorded its home among the sources, so
+ * reading every source includes reading the document. Other sources go in as
+ * they always have; the private-conversation gate only ever closed these on
+ * private conversation.
+ */
+export const assertAnnotationReleasable = async (
+  context: BuiltinToolRuntimeContext, toolName: string,
+): Promise<void> => {
+  if (context.agentKind !== 'shared' || !context.consumedSources?.privateConversationSources().length) return
+  await assertRunWriteReleasable(context, { toolName, surface: 'this document’s comments and notes',
+    outcome: 'nothing was added', readers: 'Everyone who can open the document',
+    instead: 'A person who may read that source can add it themselves.' })
 }
 
 const resolveAccessForAnnotation = async (
@@ -99,6 +121,7 @@ export const runKbCommentAddTool = async (
   input: { pageId: string; body: string },
 ): Promise<ToolExecutionResult> => {
   const { access } = await loadPageAccess(context, input.pageId)
+  await assertAnnotationReleasable(context, 'kb_comment_add')
   const service = createAnnotationService({ prisma: context.prisma })
   const created = await service.createComment(access, { body: input.body, actor: buildActor(context) })
   return {
@@ -120,6 +143,7 @@ export const runKbNoteAddTool = async (
   }
   const anchor = computeAnchor(plain, input.quote, offset)
   if (!anchor) throw new Error('Could not anchor the note to the provided quote.')
+  await assertAnnotationReleasable(context, 'kb_note_add')
   const service = createAnnotationService({ prisma: context.prisma })
   const created = await service.createNote(access, {
     body: input.body,
@@ -139,6 +163,7 @@ export const runKbCommentReplyTool = async (
   input: { annotationId: string; body: string },
 ): Promise<ToolExecutionResult> => {
   const { access } = await resolveAccessForAnnotation(context, input.annotationId)
+  await assertAnnotationReleasable(context, 'kb_comment_reply')
   const service = createAnnotationService({ prisma: context.prisma })
   const created = await service.reply(access, {
     parentId: input.annotationId,

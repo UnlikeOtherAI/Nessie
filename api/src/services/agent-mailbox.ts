@@ -1,70 +1,100 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  buildPage,
-  decodeKeysetCursor,
-  encodeKeysetCursor,
-  type AgentMailboxRecord,
-  type EmailConversationRecord,
-  type EmailMessageRecord,
-  type PaginationMeta,
-} from '@nessie/schemas'
-import { isAgentVisibleToUser, type MailboxRecord } from '@nessie/team-admin'
+import { READABLE_EMAIL_FOLDERS } from '@nessie/agent-mail'
+import { buildPage, decodeKeysetCursor, EmailHoldReasonSchema, encodeKeysetCursor, type AgentMailboxFilter,
+  type AgentMailboxRecord, type AuthorizedActionContext, type EmailConversationRecord, type EmailMessageRecord,
+  type MailboxSignatureSettings, type PaginationMeta, type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
+import { ensureAgentMailbox, loadAgentMailbox, mailboxSenderName, readMailboxSignatureSettings,
+  resolveMailboxDisplayName, resolveMailboxTeamLabel, writeMailboxSignatureSettings,
+  type MailboxRecord } from '@nessie/team-admin'
+import { queryAgentMailConversations, resolveAgentMailboxAuthority,
+  type MailboxViewer, type MailboxAuthorityDeps } from '@nessie/runtime'
 
-/**
- * Reads for the mailbox surface.
- *
- * Entitlement is the shared agent-visibility predicate: whoever can see the
- * agent can read its correspondence. Deliberately not "any org member" and
- * deliberately not the session's project/team — narrowing by ambient context is
- * the mistake Rule zero names, and widening past agent visibility would let a
- * member read mail for an agent `GET /api/agents` would withhold.
- */
-
-export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
-  address: mailbox.address,
-  agentId: mailbox.agentId,
-  channelId: mailbox.channelId,
-  createdAt: mailbox.createdAt.toISOString(),
-  displayName: mailbox.displayName,
-  domain: mailbox.domain,
-  id: mailbox.id,
-  sendPolicy: mailbox.sendPolicy as AgentMailboxRecord['sendPolicy'],
-  status: mailbox.status as AgentMailboxRecord['status'],
-  statusReason: mailbox.statusReason,
+export const agentMailboxViewer = (actor: AuthorizedActionContext, agentId: string): MailboxViewer => ({
+  agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+  userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
 })
 
-export const readableMailboxForAgent = async (
-  prisma: PrismaClient,
-  input: { agentId: string; organizationId: string; userId: string },
-): Promise<MailboxRecord | null> => {
-  const visible = await isAgentVisibleToUser(
-    prisma,
-    input.userId,
-    input.organizationId,
-    input.agentId,
-  )
-  if (!visible) return null
+/** Update signature settings for a mailbox admitted by manageableMailboxForAgent. */
+export const updateManagedAgentMailboxSignature = (
+  prisma: PrismaClient, viewer: MailboxViewer, mailbox: MailboxRecord, write: UpdateMailboxSignatureSettingsBody,
+) => prisma.$transaction((tx) => writeMailboxSignatureSettings(tx, {
+  organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId,
+  kind: 'agent', mailboxId: mailbox.id, write,
+}))
 
-  const mailbox = await prisma.agentMailbox.findFirst({
-    select: {
-      address: true,
-      agentId: true,
-      channelId: true,
-      createdAt: true,
-      displayName: true,
-      id: true,
-      sendPolicy: true,
-      status: true,
-      statusReason: true,
-    },
-    where: {
-      agentId: input.agentId,
-      organizationId: input.organizationId,
-      retiredAt: null,
-    },
-  })
-  if (!mailbox) return null
-  return { ...mailbox, domain: mailbox.address.slice(mailbox.address.lastIndexOf('@') + 1) }
+export const presentMailbox = (
+  mailbox: MailboxRecord & { senderName?: string | null }, signature: MailboxSignatureSettings,
+): AgentMailboxRecord => ({
+  address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
+  createdAt: mailbox.createdAt.toISOString(), displayName: mailbox.displayName, domain: mailbox.domain,
+  senderName: mailbox.senderName ?? null, incomingInstructions: mailbox.incomingInstructions,
+  id: mailbox.id, enabled: mailbox.enabled, canSend: mailbox.canSend, canManage: mailbox.canManage ?? false,
+  sendPolicy: mailbox.sendPolicy as AgentMailboxRecord['sendPolicy'],
+  status: mailbox.status as AgentMailboxRecord['status'], statusReason: mailbox.statusReason, signature,
+})
+
+/** The From name recipients see; a team name UOA cannot give right now leaves it unknown, not guessed. */
+export const mailboxSenderNameFor = async (
+  prisma: PrismaClient, mailbox: MailboxRecord, input: Pick<MailboxViewer, 'organizationId' | 'uoaIdentity'>,
+  deps: MailboxAuthorityDeps = {},
+): Promise<string | null> => {
+  if (!mailbox.displayName) return null
+  try {
+    return mailboxSenderName(mailbox.displayName, await resolveMailboxTeamLabel(prisma, {
+      organizationId: input.organizationId, teamId: mailbox.teamId, uoaIdentity: input.uoaIdentity,
+    }, deps))
+  } catch {
+    return null
+  }
+}
+
+/** The agent-mailbox read, signature settings and sender name included. */
+export const presentMailboxWithSignature = async (
+  prisma: PrismaClient, mailbox: MailboxRecord, viewer: Pick<MailboxViewer, 'organizationId' | 'uoaIdentity'>,
+  deps: MailboxAuthorityDeps = {},
+): Promise<AgentMailboxRecord> => {
+  const [signature, senderName] = await Promise.all([
+    readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id, organizationId: viewer.organizationId }),
+    mailboxSenderNameFor(prisma, mailbox, viewer, deps),
+  ])
+  return presentMailbox({ ...mailbox, senderName }, signature)
+}
+
+type ReadableMailbox = MailboxRecord & { displayName: string; canManage: boolean }
+
+export const readableMailboxForAgent = async (
+  prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
+): Promise<ReadableMailbox | null> => {
+  const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
+  if (!authority.canRead) return null
+  const mailbox = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
+  return mailbox ? { ...mailbox, canManage: authority.canManage,
+    displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
+      organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }, deps) } : null
+}
+/**
+ * Every agent a person can use has an address: the first read by somebody
+ * entitled to it allocates one (receiving and sending off). This is the only
+ * read that allocates; every other mailbox route reads what exists.
+ */
+export const ensureReadableMailboxForAgent = async (
+  prisma: PrismaClient, input: MailboxViewer & { baseDomain: string },
+  deps: MailboxAuthorityDeps & Pick<NonNullable<Parameters<typeof ensureAgentMailbox>[2]>, 'actorContext'> = {},
+): Promise<{ mailbox: MailboxRecord; allocated: boolean } | null> => {
+  const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
+  if (!authority.canRead) return null
+  const existing = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
+  const ensured = existing ? null : await ensureAgentMailbox(prisma, { agentId: input.agentId,
+    organizationId: input.organizationId, teamId: input.teamId, baseDomain: input.baseDomain,
+    createdByUserId: input.userId, principalUserId: authority.principalUserId }, { actorContext: deps.actorContext })
+  const mailbox = await readableMailboxForAgent(prisma, input, deps)
+  return mailbox ? { mailbox, allocated: Boolean(ensured?.allocated) } : null
+}
+export const manageableMailboxForAgent = async (
+  prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
+): Promise<ReadableMailbox | null> => {
+  const mailbox = await readableMailboxForAgent(prisma, input, deps)
+  return mailbox?.canManage ? mailbox : null
 }
 
 type ConversationRow = {
@@ -75,6 +105,12 @@ type ConversationRow = {
   threadId: string
   lastMessageAt: Date
   messageCount: number
+  snippet: string
+}
+
+const holdReason = (value: string | null): EmailMessageRecord['holdReason'] => {
+  const parsed = EmailHoldReasonSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
 }
 
 const asStringList = (value: unknown): string[] =>
@@ -86,59 +122,39 @@ export const listMailboxConversations = async (
     mailboxId: string
     limit: number
     cursor?: string
-    filter: 'all' | 'inbox' | 'sent'
+    filter: 'all' | AgentMailboxFilter
   },
 ): Promise<{ items: EmailConversationRecord[]; pagination: PaginationMeta }> => {
   const cursor = decodeKeysetCursor(input.cursor)
-
-  // Inbox / Sent narrow to conversations that contain at least one message in
-  // that direction — a reply thread legitimately appears under both.
-  const where: Prisma.EmailConversationWhereInput = {
-    mailboxId: input.mailboxId,
-    ...(cursor ? { lastMessageAt: { lt: cursor.createdAt } } : {}),
-    ...(input.filter === 'all'
-      ? {}
-      : {
-          messages: {
-            some: { direction: input.filter === 'inbox' ? 'inbound' : 'outbound' },
-          },
-        }),
+  const messageWhere: Prisma.EmailMessageWhereInput = {
+    deletedAt: null,
+    folder: input.filter === 'spam' || input.filter === 'quarantine' ? input.filter : { in: [...READABLE_EMAIL_FOLDERS] },
+    ...(input.filter === 'inbox' ? { direction: 'inbound' } : {}),
+    ...(input.filter === 'sent' ? { direction: 'outbound' } : {}),
   }
 
-  const rows = await prisma.emailConversation.findMany({
-    orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
-    select: {
-      createdAt: true,
-      id: true,
-      lastMessageAt: true,
-      messageCount: true,
-      participants: true,
-      subject: true,
-      threadId: true,
-    },
-    take: input.limit + 1,
-    where,
-  })
+  // Each folder derives its summary and ordering from its own messages. Spam
+  // in a mixed conversation must not change the Inbox's subject or bump it.
+  const where: Prisma.EmailConversationWhereInput = {
+    mailboxId: input.mailboxId,
+    messages: { some: messageWhere },
+  }
+  const rows = await queryAgentMailConversations(prisma, { ...input, limit: input.limit + 1 })
 
   const page = buildPage<ConversationRow & { createdAt: Date }>({
     hasCursor: Boolean(cursor),
     limit: input.limit,
-    rows: rows.map((row) => ({ ...row, createdAt: row.lastMessageAt })),
-    total: await prisma.emailConversation.count({ where: { mailboxId: input.mailboxId } }),
+    rows,
+    total: await prisma.emailConversation.count({ where }),
   })
 
   const conversationIds = page.data.map((row) => row.id)
-  const [snippets, bounced, pendingApprovals] = await Promise.all([
-    prisma.emailMessage.findMany({
-      distinct: ['conversationId'],
-      orderBy: { occurredAt: 'desc' },
-      select: { conversationId: true, snippet: true },
-      where: { conversationId: { in: conversationIds } },
-    }),
+  const [bounced, pendingApprovals] = await Promise.all([
     prisma.emailMessage.findMany({
       distinct: ['conversationId'],
       select: { conversationId: true },
       where: {
+        ...messageWhere,
         conversationId: { in: conversationIds },
         deliveryState: { in: ['bounced', 'complained', 'delivery_unknown'] },
       },
@@ -154,9 +170,6 @@ export const listMailboxConversations = async (
     }),
   ])
 
-  const snippetByConversation = new Map(
-    snippets.map((row) => [row.conversationId, row.snippet]),
-  )
   const bouncedSet = new Set(bounced.map((row) => row.conversationId))
   const awaitingSet = new Set(
     pendingApprovals
@@ -171,8 +184,8 @@ export const listMailboxConversations = async (
       id: row.id,
       lastMessageAt: row.lastMessageAt.toISOString(),
       messageCount: row.messageCount,
-      participants: asStringList(row.participants),
-      snippet: snippetByConversation.get(row.id) ?? '',
+      participants: [...new Set(asStringList(row.participants))],
+      snippet: row.snippet,
       subject: row.subject,
       threadId: row.threadId,
     })),
@@ -182,7 +195,7 @@ export const listMailboxConversations = async (
 
 export const listConversationMessages = async (
   prisma: PrismaClient,
-  input: { conversationId: string; mailboxId: string },
+  input: { conversationId: string; mailboxId: string; filter?: AgentMailboxFilter },
 ): Promise<EmailMessageRecord[] | null> => {
   // The mailbox gate alone is not enough: a conversation id is a global UUID,
   // so the pair is re-checked here and an unreadable one is shaped exactly like
@@ -198,6 +211,9 @@ export const listConversationMessages = async (
     select: {
       ccAddresses: true,
       classification: true,
+      folder: true,
+      spamReason: true,
+      spamExpiresAt: true,
       deliveryState: true,
       direction: true,
       fromAddress: true,
@@ -210,7 +226,9 @@ export const listConversationMessages = async (
       textBody: true,
       toAddresses: true,
     },
-    where: { conversationId: input.conversationId },
+    where: { conversationId: input.conversationId, deletedAt: null,
+      folder: input.filter === 'spam' || input.filter === 'quarantine' ? input.filter
+        : { in: [...READABLE_EMAIL_FOLDERS] } },
   })
 
   const attachments = await prisma.attachment.findMany({
@@ -235,6 +253,9 @@ export const listConversationMessages = async (
     })),
     ccAddresses: asStringList(message.ccAddresses),
     classification: message.classification,
+    folder: message.folder as EmailMessageRecord['folder'],
+    holdReason: holdReason(message.spamReason),
+    spamExpiresAt: message.spamExpiresAt?.toISOString() ?? null,
     deliveryState: message.deliveryState,
     direction: message.direction,
     fromAddress: message.fromAddress,

@@ -1,3 +1,4 @@
+import { runTicketCommentListTool } from '../../src/run/pa-tools/ticket-comments.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
@@ -19,6 +20,7 @@ type Seed = {
   publicChannelId: string
   publicTaskId: string
   sourceAuthorId: string
+  teamId: string
 }
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -118,6 +120,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     ownerId: owner.id,
     privateTaskId: privateTask.id,
     projectId: project.id,
+    teamId: team.id,
     publicChannelId: publicChannel.id,
     publicTaskId: publicTask.id,
     sourceAuthorId: sourceAuthor.id,
@@ -128,7 +131,7 @@ const contextFor = (prisma: PrismaClient, seed: Seed): BuiltinToolRuntimeContext
   actorContext: {
     actionContext: { effectiveUserId: seed.ownerId, requestId: randomUUID() },
     actor: { actorId: seed.ownerId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: seed.organizationId, projectId: seed.projectId },
+    tenant: { organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId },
   },
   agentId: seed.agentId,
   // Ticket tools are personal-assistant tools. A shared agent belongs to its
@@ -163,4 +166,32 @@ runDatabaseTest('ticket tools withhold a private run-linked task from an organis
   )
   const publicRead = await runTicketReadTool(context, { ticketId: s.publicTaskId })
   assert.match(publicRead.outputPreview, /Public ticket detail/)
+})
+
+runDatabaseTest('assistant ticket summaries omit another owner’s private assignment and comment actor', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [s.ownerId, s.sourceAuthorId] } } })
+    await prisma.$disconnect()
+  })
+  const worker = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+    visibility: 'private', ownerUserId: s.sourceAuthorId, name: 'PRIVATE-WORKER-SENTINEL' } })
+  await prisma.task.update({ where: { id: s.publicTaskId }, data: { assigneeAgentId: worker.id } })
+  await prisma.taskComment.create({ data: { taskId: s.publicTaskId, organizationId: s.organizationId,
+    authorAgentId: worker.id, body: 'The requested public update.' } })
+  const context = contextFor(prisma, s)
+  for (const read of [
+    () => runTicketReadTool(context, { ticketId: s.publicTaskId }),
+    () => runTicketListTool(context, { projectId: s.projectId }),
+    () => runTicketCommentListTool(context, { ticketId: s.publicTaskId }),
+  ]) {
+    const output = (await read()).outputPreview
+    assert.ok(!output.includes(worker.id))
+    assert.ok(!output.includes(worker.name))
+    assert.match(output, /delegated/)
+    assert.ok(output.includes(s.sourceAuthorId))
+  }
+  assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: s.publicTaskId } })).assigneeAgentId, worker.id)
 })

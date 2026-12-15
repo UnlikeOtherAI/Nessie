@@ -10,7 +10,7 @@ import {
   reconnectAppConnection,
   refreshAppConnectionCapabilities,
 } from '../src/apps/app-connect.js'
-import { presentAppConnection } from '../src/apps/app-connections.js'
+import { disambiguateConnectionDisplayNames, presentAppConnection } from '../src/apps/app-connections.js'
 import {
   MEMBER,
   ORG,
@@ -162,4 +162,55 @@ test('a connection that is not this organisation’s is simply not found', async
       error instanceof AppConnectError
       && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
   )
+})
+
+test('reconnecting an API-key account prompts for a key by default and probes the saved key when verify is true', async () => {
+  const apiEntry = catalogEntry({
+    authMethod: 'api_key',
+    authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
+  })
+  const existing = instanceRow({ scopeType: 'user', scopeId: MEMBER })
+  const { ctx } = makeAppConnectStub({
+    credentialRef: 'secret_saved_api_key',
+    entry: apiEntry,
+    instance: existing,
+    probe: { descriptors: [{ name: 'ping', description: '' } as McpToolDescriptor] },
+  })
+
+  assert.deepEqual(await reconnectAppConnection(ctx, existing.id), {
+    status: 'needs_secret',
+    connectionId: existing.id,
+  })
+  assert.deepEqual(await reconnectAppConnection(ctx, existing.id, { verify: true }), {
+    status: 'connected',
+    connectionId: existing.id,
+  })
+})
+
+test('presentAppConnection includes accountLabel and disambiguateConnectionDisplayNames numbers duplicates stably', () => {
+  const controls = { canDisconnect: true, canReconnect: true, canRefreshCapabilities: true }
+  const first = presentAppConnection(instanceRow({ id: 'b-first' }), 'Acme', controls)
+  const second = presentAppConnection(instanceRow({ id: 'a-second' }), 'Acme', controls)
+  const labeled = presentAppConnection(instanceRow({ id: 'c-work', accountLabel: 'Work' }), 'Acme', controls)
+  assert.equal(first.accountLabel, undefined)
+  assert.equal(labeled.accountLabel, 'Work')
+  assert.equal(labeled.displayName, 'Work · Just me')
+
+  const single = disambiguateConnectionDisplayNames([first], new Map([['b-first', new Date('2026-01-01T00:00:00Z')]]))
+  assert.equal(single[0]?.displayName, 'Just me')
+
+  const ordered = disambiguateConnectionDisplayNames(
+    // Input is newest-first (as listInstancesVisibleToUser returns), but ordinals follow creation order.
+    [second, first, labeled],
+    new Map([
+      ['b-first', new Date('2026-01-01T00:00:00Z')],
+      ['a-second', new Date('2026-01-02T00:00:00Z')],
+      ['c-work', new Date('2026-01-03T00:00:00Z')],
+    ]),
+  )
+  assert.deepEqual(ordered.map((row) => [row.id, row.displayName]), [
+    ['a-second', 'Just me (2)'],
+    ['b-first', 'Just me (1)'],
+    ['c-work', 'Work · Just me'],
+  ])
 })

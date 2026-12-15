@@ -1,14 +1,18 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import {
-  buildAuditLogWhere,
-  toAuditLogRecord,
+  auditLogProjectionWhere,
+  readAuditLogProjection,
+  type AuditLogBoundary,
   type AuditLogFilters,
+} from './audit-log-projection.js'
+import {
+  toAuditLogRecord,
   type AuditLogRecord,
 } from './audit.js'
 
 /**
- * The audit trail as a file (`GET /api/audit-log/export`): every entry the same
+ * The audit trail as a file (`GET /api/v1/workflows/audit-log/export`): every entry the same
  * filters would list, newest first — the order Admin › Security shows — as
  * CSV, streamed a page at a time so a long trail never sits in memory whole.
  *
@@ -65,26 +69,10 @@ export async function* streamAuditLogCsv(
   filters: AuditLogFilters,
 ): AsyncGenerator<string> {
   yield csvRow(AUDIT_EXPORT_COLUMNS.map(([heading]) => heading))
-  const where = buildAuditLogWhere(filters)
-  let after: { createdAt: Date; id: string } | null = null
+  const where = auditLogProjectionWhere(filters)
+  let after: AuditLogBoundary | null = null
   for (;;) {
-    const page: Awaited<ReturnType<PrismaClient['auditLog']['findMany']>> = await prisma.auditLog.findMany({
-      where: (after
-        ? {
-            AND: [
-              where,
-              {
-                OR: [
-                  { createdAt: { lt: after.createdAt } },
-                  { createdAt: after.createdAt, id: { lt: after.id } },
-                ],
-              },
-            ],
-          }
-        : where) as Prisma.AuditLogWhereInput,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: EXPORT_PAGE_SIZE,
-    })
+    const page = await readAuditLogProjection(prisma, where, EXPORT_PAGE_SIZE, after)
     if (page.length === 0) return
     yield page
       .map((row) => {
@@ -104,7 +92,7 @@ export async function* streamAuditLogCsv(
  * entries left, never the entries themselves.
  */
 export const describeAuditExportFilters = (
-  filters: Omit<AuditLogFilters, 'organizationId'>,
+  filters: Omit<AuditLogFilters, 'organizationId' | 'selectedTeamId'>,
 ): Record<string, string> =>
   Object.fromEntries(
     Object.entries(filters).flatMap(([key, value]) => {

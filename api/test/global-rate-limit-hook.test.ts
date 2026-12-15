@@ -17,43 +17,24 @@ import test from 'node:test'
  * the database's clock, and that clock stands still — see `STORE_NOW_MS`.
  */
 
-// The counter statement itself is NOT stubbed: `rate-limit-window.ts` in
-// @nessie/db owns the `rate_limit_buckets` SQL that both this limiter and the
-// worker's outbound UOA pacer issue, and the fake `$queryRaw`/`$executeRaw`
-// below are what assert on it. The stub re-exports the real module by file URL
-// (a data: URL module cannot resolve a bare specifier, and resolving
-// '@nessie/db' from inside the stub would re-enter this loader).
-const dbRateLimitUrl = new URL(
-  '../../packages/db/src/rate-limit-window.ts',
-  import.meta.url,
-).href
-// Standing machine access digests its terms with the audit chain's canonical
-// JSON, reached through @nessie/executor-manage and @nessie/team-admin, so the
-// stub carries that one real export too.
-const dbAuditChainUrl = new URL('../../packages/db/src/audit-chain.ts', import.meta.url).href
+// Use the real package export surface by file URL so transitive consumers do
+// not require another hand-maintained list of named exports. Prisma connects
+// lazily; the explicit overrides below isolate database and queue effects.
+// Rate-limit SQL and scope predicates remain the canonical implementations.
 const dbStub = [
-  `export { lockThreadRunSlot } from ${JSON.stringify(
-    new URL('../../packages/db/src/thread-serialization.ts', import.meta.url).href,
-  )}`,
-  `export { stableStringify } from ${JSON.stringify(dbAuditChainUrl)}`,
-  'export {',
-  '  clearRateLimitWindows,',
-  '  countRateLimitHit,',
-  '  pruneRateLimitWindows,',
-  '  rateLimitKeyHash,',
-  '  rateLimitWindowStart,',
-  '  summarizeRateLimitWindows,',
-  '  takeRateLimitSlot,',
-  `} from ${JSON.stringify(dbRateLimitUrl)}`,
+  `export * from ${JSON.stringify(new URL('../../packages/db/src/index.ts', import.meta.url).href)}`,
   'export const disconnectPrismaClient = async () => {}',
   'export const getPrismaClient = () => {',
   '  throw new Error("@nessie/db is stubbed in global-rate-limit-hook.test.ts")',
   '}',
   'export const writeAuditEntry = async () => {}',
   'export const enqueueQueueJob = async () => {}',
+  'export const enqueueRunExecution = async () => { throw new Error("Unexpected run dispatch in route gate test") }',
   'export const buildVisibleAgentWhere = () => {',
   '  throw new Error("agent visibility is not used here")',
   '}',
+  'export const agentInSelectedTeamWhere = () => ({})',
+  'export const agentWorkingInTeamWhere = () => ({})',
   'export const buildAgentVisibilityWhere = () => {',
   '  throw new Error("agent visibility is not used here")',
   '}',
@@ -163,7 +144,7 @@ const buildApp = async (input: {
   // A public route the table says nothing about: it gets the floor.
   app.post('/api/comms/webhooks/unknown-provider', { config: { public: true } }, async () => ({ ok: true }))
   // A public route the table names: it gets that bucket instead.
-  app.post('/api/threads/:threadId/messages', { config: { public: true } }, async () => ({ ok: true }))
+  app.post('/api/v1/messaging/threads/:threadId/messages', { config: { public: true } }, async () => ({ ok: true }))
   // Neither public nor named: no limiter is consulted at all.
   app.get('/api/health', { config: { public: true } }, async () => ({ ok: true }))
 
@@ -202,8 +183,8 @@ test('a route the table names counts against its own bucket, not the floor', asy
   const store = new FakeRateLimitStore()
   const { app } = await buildApp({ store })
 
-  assert.equal((await post(app, '/api/threads/t1/messages')).statusCode, 200)
-  assert.equal((await post(app, '/api/threads/t1/messages')).statusCode, 429)
+  assert.equal((await post(app, '/api/v1/messaging/threads/t1/messages')).statusCode, 200)
+  assert.equal((await post(app, '/api/v1/messaging/threads/t1/messages')).statusCode, 429)
   assert.deepEqual([...new Set(store.buckets)], ['api.thread_message.ip'])
 
   await app.close()
@@ -213,9 +194,9 @@ test('a rejected request is never body-parsed: the limiter runs at onRequest', a
   const store = new FakeRateLimitStore()
   const { app, parsedBodies } = await buildApp({ store, threadMessageMax: 1 })
 
-  await post(app, '/api/threads/t1/messages')
+  await post(app, '/api/v1/messaging/threads/t1/messages')
   assert.equal(parsedBodies.length, 1)
-  const limited = await post(app, '/api/threads/t1/messages')
+  const limited = await post(app, '/api/v1/messaging/threads/t1/messages')
   assert.equal(limited.statusCode, 429)
   // Still one: the 429 was decided before the JSON parser ever saw the bytes.
   assert.equal(parsedBodies.length, 1)
@@ -233,11 +214,11 @@ test('a route with no bucket and no public flag consults no limiter', async () =
     prisma: {} as never,
     rateLimiter,
   })
-  app.get('/api/dashboards', async () => ({ ok: true }))
+  app.get('/api/v1/integrations/dashboards', async () => ({ ok: true }))
   await app.ready()
 
   for (let index = 0; index < 5; index += 1) {
-    await app.inject({ method: 'GET', url: '/api/dashboards' })
+    await app.inject({ method: 'GET', url: '/api/v1/integrations/dashboards' })
   }
   assert.equal(rateLimiter.snapshot().checks, 0)
 

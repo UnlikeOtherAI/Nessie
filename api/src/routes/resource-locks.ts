@@ -1,5 +1,7 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { AcquireResourceLockBodySchema, ResourceLockRecordSchema } from '../contracts/execution.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -17,28 +19,30 @@ const ReleaseResourceLockBodySchema = z.object({
 }).strict()
 
 export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/resource-locks', async (request, reply) => {
+  app.get('/api/v1/workflows/resource-locks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
-    const query = request.query as { agentId?: string }
-    const locks = await listResourceLocks(prisma, actorContext.tenant.organizationId, query)
+    const query = scalarQuery.parse(request.query)
+    const locks = await listResourceLocks(prisma, actorContext.tenant.organizationId, {
+      ...query, teamId: selectedTeamIdOf(actorContext.tenant),
+    })
     return createApiResponse(ResourceLockRecordSchema.array().parse(locks))
   })
 
-  app.post('/api/resource-locks/acquire', async (request, reply) => {
+  app.post('/api/v1/workflows/resource-locks/acquire', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -47,7 +51,16 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, body)
+    const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, {
+      ...body, teamId: selectedTeamIdOf(actorContext.tenant),
+    })
+    if (lock === 'reference_not_found') {
+      return sendApiError(reply, 404, 'RESOURCE_LOCK_REFERENCE_NOT_FOUND', 'Lock reference not found')
+    }
+    if (lock === 'agent_not_found') {
+      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+      return reply
+    }
     if (!lock) {
       sendApiError(reply, 409, 'RESOURCE_LOCK_CONFLICT', 'Resource is already locked')
       return reply
@@ -56,16 +69,16 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     return reply.code(201).send(createApiResponse(ResourceLockRecordSchema.parse(lock)))
   })
 
-  app.post('/api/resource-locks/:lockId/release', async (request, reply) => {
+  app.post('/api/v1/workflows/resource-locks/:lockId/release', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
-    const { lockId } = request.params as { lockId: string }
+    const { lockId } = routeParams(request.params, 'lockId')
     // The holder is named, not inferred. A lock belongs to the agent that
     // acquired it; the organisation alone is not an entitlement to drop it.
     const body = parseInput(ReleaseResourceLockBodySchema, request.body, reply)
@@ -76,6 +89,7 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     const lock = await releaseResourceLock(prisma, actorContext.tenant.organizationId, {
       agentId: body.agentId,
       lockId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
     })
     if (!lock) {
       sendApiError(reply, 404, 'RESOURCE_LOCK_NOT_FOUND', 'Resource lock not found')

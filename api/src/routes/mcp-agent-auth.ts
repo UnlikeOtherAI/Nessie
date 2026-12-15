@@ -1,11 +1,15 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentAccessScope } from '@prisma/client'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
+import { discoverOrgProgramAccess } from '../services/mcp-agent/org-program-access.js'
+import { connectionTeamNames } from '../services/mcp-agent/agent-teams.js'
+import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
+import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
 import {
-  decideDeviceAuthorization,
   loadPendingAuthorization,
   normalizeUserCode,
   redeemDeviceAuthorization,
@@ -16,9 +20,15 @@ import {
   AGENT_CREDENTIAL_TTL_MS,
   revokeAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
-import { loadLedgerIdentitySettings, resolveScopedSetting } from '@nessie/runtime'
-import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, isAdminActor } from '@nessie/schemas'
+import { isMcpAccessInheritanceEnabled } from '../services/mcp-agent/access-inheritance.js'
+import { isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import { agentGrantDeps, endAgentCredentialGrants } from '../services/mcp-agent/agent-connection-grant.js'
+import { refreshAgentAccessCredential } from '../services/mcp-agent/oauth-tokens.js'
+import type { MintedAgentCredential } from '../services/mcp-agent/agent-credential.js'
+import { MailboxSelectionsSchema, resolveMailboxSelections } from './mcp-agent-mailboxes.js'
+import { offerTeamAvatarConsent, TeamAvatarConsentSchema, verifyTeamAvatarConsent } from './mcp-team-avatar-consent.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -31,27 +41,45 @@ import type { RouteDeps } from './types.js'
  * are ordinary authenticated routes.
  */
 
-// Read once at startup, exactly as the runtime signer is: whether this
-// deployment signs Ledger calls is never a per-request decision.
-const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
-
 const ScopeSchema = z.nativeEnum(AgentAccessScope)
 
 const StartDeviceBodySchema = z.object({
   /** Whatever the client calls itself. Untrusted display text. */
   clientName: z.string().min(1).max(120),
   scopes: z.array(ScopeSchema).min(1),
+  /** Ask for an hour-long access token plus a rotating refresh token; only these connections last while used. */
+  refresh: z.boolean().optional(),
 })
 
-const DeviceTokenBodySchema = z.object({
-  deviceCode: z.string().min(1),
-  label: z.string().min(1).max(120).optional(),
-})
+const DeviceTokenBodySchema = z.union([
+  z.object({
+    deviceCode: z.string().min(1),
+    label: z.string().min(1).max(120).optional(),
+  }),
+  /** A refreshing device client trades its refresh token for a new pair; the old pair stops working. */
+  z.object({ grantType: z.literal('refresh_token'), refreshToken: z.string().min(1) }),
+])
 
 const ApproveBodySchema = z.object({
+  allTeams: z.boolean().default(false),
   approve: z.boolean(),
+  /** The approving team's chosen mailboxes, as reviewed selection proofs. */
+  mailboxSelections: MailboxSelectionsSchema,
   scopes: z.array(ScopeSchema).default([]),
   userCode: z.string().min(1),
+  teamAvatarConsent: TeamAvatarConsentSchema,
+})
+
+/** RFC 8628 §3.5 token response; a refreshing client also gets its rotating refresh token. */
+const deviceTokenBody = (minted: MintedAgentCredential) => ({
+  access_token: minted.token,
+  expires_at: minted.credential.expiresAt.toISOString(),
+  scope: minted.credential.scopes.join(' '),
+  token_type: 'Bearer',
+  ...(minted.refreshToken && minted.credential.accessExpiresAt ? {
+    refresh_token: minted.refreshToken,
+    expires_in: Math.max(0, Math.floor((minted.credential.accessExpiresAt.getTime() - Date.now()) / 1000)),
+  } : {}),
 })
 
 export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -67,6 +95,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const started = await startDeviceAuthorization(prisma, {
         clientName: body.clientName,
         scopes: body.scopes,
+        ...(body.refresh === undefined ? {} : { refresh: body.refresh }),
       })
 
       // The ADMIN origin, not this one. The person approving opens a page in
@@ -106,19 +135,22 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const body = parseInput(DeviceTokenBodySchema, request.body, reply)
       if (!body) return reply
 
+      const authorizeWithCustody = (organizationId: string, identity: Parameters<typeof authorizeUoaRequest>[1]) =>
+        authorizeUoaRequest(organizationId, identity, { assuranceResolver: deps.uoaAssuranceResolver })
+      if ('grantType' in body) {
+        const refreshed = await refreshAgentAccessCredential(prisma, { refreshToken: body.refreshToken,
+          scope: undefined }, authorizeWithCustody, agentGrantDeps(deps))
+        if (refreshed.kind !== 'issued') {
+          return reply.code(refreshed.kind === 'temporarily_unavailable' ? 503 : 400).send({ error: refreshed.kind })
+        }
+        return reply.code(200).send(deviceTokenBody(refreshed.credential))
+      }
       const result = await redeemDeviceAuthorization(prisma, {
         deviceCode: body.deviceCode,
         ...(body.label === undefined ? {} : { label: body.label }),
-      })
+      }, authorizeWithCustody, agentGrantDeps(deps))
 
-      if (result.kind === 'issued') {
-        return reply.code(201).send({
-          access_token: result.credential.token,
-          expires_at: result.credential.credential.expiresAt.toISOString(),
-          scope: result.credential.credential.scopes.join(' '),
-          token_type: 'Bearer',
-        })
-      }
+      if (result.kind === 'issued') return reply.code(201).send(deviceTokenBody(result.credential))
 
       // RFC 8628 §3.5 keeps every polling outcome at 400 with a
       // machine-readable `error` — including the ones that are not failures at
@@ -133,11 +165,11 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
 
   // --- The human's side. Ordinary authenticated routes. ----------------------
 
-  app.get('/api/mcp/agent-access/pending', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/pending', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { code } = request.query as { code?: string }
+    const { code } = scalarQuery.parse(request.query)
     if (!code) {
       sendApiError(reply, 400, 'USER_CODE_REQUIRED', 'A pairing code is required')
       return reply
@@ -157,18 +189,29 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
+    const proofId = actorContext.actionContext.uoaIdentity?.assuranceCredentialId
+    const proof = proofId ? await prisma.uoaAssuranceCredential.findUnique({ where: { id: proofId },
+      select: { expiresAt: true, revokedAt: true } }) : null
+    if (proofId && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
+      return sendApiError(reply, 403, 'UOA_REAUTH_REQUIRED', 'Sign in again to approve this agent.')
+    }
+    reply.header('Cache-Control', 'private, no-store')
     return createApiResponse({
       clientName: pending.clientName,
       // What the person is actually agreeing to, in the only unit that means
       // anything to them: a date. The TTL lives on the server, so a surface
       // that wants to say "until 7 December" should be told, not left to
       // hardcode ninety days and drift the day that changes.
-      credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
+      credentialExpiresAt: new Date(Math.min(Date.now() + AGENT_CREDENTIAL_TTL_MS,
+        proof?.expiresAt.getTime() ?? Number.POSITIVE_INFINITY)).toISOString(),
+      // A refreshing connection lives on a UOA grant its own use keeps alive: no fixed date.
+      lastsWhileUsed: pending.refreshTokens && Boolean(proofId && config.api.publicUrl),
       requestedScopes: pending.requestedScopes,
+      teamAvatarConsent: pending.refreshTokens ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
     })
   })
 
-  app.post('/api/mcp/agent-access/decide', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/decide', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -186,96 +229,32 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    // One team, decided once.
-    //
-    // The tenant's team and the action context's are not always both present,
-    // and reading the setting from one while minting the credential against the
-    // other is a bypass: a team that locked pairing off would be skipped by the
-    // resolve and then be the team the credential is scoped to.
-    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
-    const projectId = actorContext.tenant.projectId
-
-    // Is pairing allowed for this person at all?
-    //
-    // Checked on approval rather than at the start of the flow on purpose: the
-    // organisation's answer depends on who is approving, and nobody is signed
-    // in when an agent starts a device request. Refusing here is also the only
-    // refusal that matters — a pairing request that is never approved mints
-    // nothing.
-    if (body.approve) {
-      const pairing = await resolveScopedSetting(
-        prisma,
-        {
-          organizationId: actorContext.tenant.organizationId,
-          teamId,
-          userId: actorContext.actor.actorId,
-        },
-        AGENT_PAIRING_SETTING_KEY,
-      )
-      if (!agentPairingAllowed(pairing.value)) {
-        sendApiError(
-          reply,
-          403,
-          'AGENT_PAIRING_DISABLED',
-          pairing.lockedAtScope === 'organization'
-            ? 'Pairing outside agents is turned off for this organisation.'
-            : pairing.lockedAtScope === 'team'
-              ? 'Pairing outside agents is turned off for your team.'
-              : 'Pairing outside agents is turned off for your account.',
-        )
-        return reply
-      }
-    }
-
-    // A team is required, not optional.
-    //
-    // Attribution here is scoped by project AND team — the knowledge indexer
-    // refuses a version whose origin carries no team, so a credential minted
-    // without one can read documents but fails the moment it writes any. The
-    // same requirement the scheduled-trigger route already states, and for the
-    // same reason: refuse now, while there is somebody to tell, rather than at
-    // every use.
-    if (body.approve && (!teamId || !projectId)) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_TEAM_REQUIRED',
-        'Pairing an agent needs an active project and team. Pick one, then approve again.',
-      )
-      return reply
-    }
-
     // The credential will act as this person, in this tenant. Taking the scope
     // from their live session rather than anything the agent proposed is what
     // stops an agent naming a workspace its human cannot reach.
-    // A signing deployment cannot let an agent write documents without an
-    // identity to sign the indexing that follows: the tool would report success
-    // and the embedding would fail later, in the background, where nobody is
-    // looking. Refuse now, while there is somebody to tell — the same refusal
-    // the scheduled-trigger create route makes, for the same reason.
-    const writesDocuments =
-      body.approve && (body.scopes ?? []).some((scope) => scope.startsWith('documents_'))
-    if (
-      writesDocuments
-      && ledgerSigningConfigured
-      && !actorContext.actionContext.uoaIdentity
-    ) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_UOA_IDENTITY_REQUIRED',
-        'Granting document access needs an UnlikeOtherAI SSO session. Sign in through SSO and approve again.',
-      )
-      return reply
-    }
+    const tenant = await resolveAgentApprovalTenant(deps, actorContext, {
+      approve: body.approve, scopes: body.scopes.filter(scope => pending.requestedScopes.includes(scope)),
+    }, reply)
+    if (!tenant) return reply
+    if (!verifyTeamAvatarConsent(deps, actorContext, { approve: body.approve, refreshable: pending.refreshTokens,
+      singleTeam: !body.allTeams, requestId: pending.id, proof: body.teamAvatarConsent }, reply)) return reply
+    const mailboxes = await resolveMailboxSelections(deps, actorContext, {
+      approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
+      tokens: body.mailboxSelections,
+    }, reply)
+    if (!mailboxes) return reply
 
-    const outcome = await decideDeviceAuthorization(prisma, {
+    const outcome = await decideAgentAuthorization(prisma, {
+      allTeams: body.allTeams,
       approve: body.approve,
       approvedScopes: body.scopes ?? [],
+      grant: 'device_code',
+      mailboxes,
       organizationId: actorContext.tenant.organizationId,
-      projectId: projectId ?? '',
+      projectId: tenant.projectId,
       requestId: pending.id,
-      teamId: teamId ?? null,
+      teamId: tenant.teamId,
+      teamAvatarUpload: body.teamAvatarConsent !== undefined,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
         : {}),
@@ -295,13 +274,43 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     return createApiResponse({ approved: body.approve })
   })
 
-  app.get('/api/mcp/agent-access/credentials', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const enabled = await isMcpAccessInheritanceEnabled(prisma, actor.actor.actorId)
+    return createApiResponse({ enabled })
+  })
+
+  app.post('/api/v1/integrations/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const body = parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
+    if (!body) return reply
+    const user = await prisma.user.update({
+      where: { id: actor.actor.actorId }, data: { mcpAccessInheritanceEnabled: body.enabled },
+      select: { mcpAccessInheritanceEnabled: true },
+    })
+    return createApiResponse({ enabled: user.mcpAccessInheritanceEnabled })
+  })
+
+  app.get('/api/v1/integrations/mcp/agent-access/credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
     const credentials = await prisma.agentAccessCredential.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
+        allTeams: true, resourceTeamId: true,
         createdAt: true,
         expiresAt: true,
         id: true,
@@ -309,53 +318,68 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
+        teamId: true,
         tokenPrefix: true,
       },
       // Their own. An owner-wide view is a separate, deliberate surface — a
       // credential list is a list of live footholds, not general reading.
       where: {
-        organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
-      credentials: credentials.map((credential) => ({
+      credentials: credentials.map(({ teamId: homeTeamId, ...credential }) => ({
+        homeTeamId,
         ...credential,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
+        teams: teams.get(credential.id) ?? [],
       })),
     })
   })
 
-  app.post('/api/mcp/agent-access/credentials/:credentialId/revoke', async (request, reply) => {
+  app.post('/api/v1/integrations/mcp/agent-access/credentials/:credentialId/revoke', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { credentialId } = request.params as { credentialId: string }
+    const { credentialId } = routeParams(request.params, 'credentialId')
     // Your own, or anyone's if you run the organisation. An owner who can see a
     // live foothold and not take it back has a report, not a control — and the
     // moment an owner most needs this is the moment the person who paired it is
     // unreachable.
+    const complete = !isAdminActor(actorContext) || await discoverOrgProgramAccess(deps, actorContext, credentialId)
     const reachable = await prisma.agentAccessCredential.findFirst({
-      select: { id: true },
+      select: { id: true, organizationId: true, userId: true },
       where: {
         id: credentialId,
-        organizationId: actorContext.tenant.organizationId,
-        ...(isAdminActor(actorContext) ? {} : { userId: actorContext.actor.actorId }),
+        OR: [{ userId: actorContext.actor.actorId }, ...(isAdminActor(actorContext)
+          ? [{ organizationId: actorContext.tenant.organizationId },
+            { reachedOrgIds: { has: actorContext.tenant.organizationId } }] : [])],
       },
     })
     if (!reachable) {
+      if (!complete) return sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Program access could not be verified. Retry the request.')
       sendApiError(reply, 404, 'AGENT_CREDENTIAL_NOT_FOUND', 'Agent credential not found')
       return reply
     }
 
+    if (reachable.userId !== actorContext.actor.actorId
+      && reachable.organizationId !== actorContext.tenant.organizationId) {
+      const orgId = actorContext.tenant.organizationId
+      const result = await prisma.agentAccessCredential.updateMany({ where: { id: credentialId,
+        NOT: { blockedOrgIds: { has: orgId } } },
+        data: { blockedOrgIds: { push: orgId } } })
+      return createApiResponse({ revoked: result.count > 0 })
+    }
     const revoked = await revokeAgentAccessCredential(prisma, {
       credentialId,
-      organizationId: actorContext.tenant.organizationId,
+      organizationId: reachable.organizationId,
     })
+    if (revoked) await endAgentCredentialGrants(prisma, agentGrantDeps(deps), [credentialId])
     return createApiResponse({ revoked })
   })
 
@@ -371,14 +395,16 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
    * token prefix is deliberately absent: an owner needs to know a credential
    * exists and be able to end it, not to tell two of somebody else's apart.
    */
-  app.get('/api/mcp/agent-access/org-credentials', async (request, reply) => {
+  app.get('/api/v1/integrations/mcp/agent-access/org-credentials', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
+    const discoveryComplete = await discoverOrgProgramAccess(deps, actorContext)
 
     const credentials = await prisma.agentAccessCredential.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
+        allTeams: true,
         createdAt: true,
         expiresAt: true,
         id: true,
@@ -386,24 +412,24 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
-        // Name and id, never email.
-        //
-        // `User.displayName` is a documented non-authoritative mirror, re-synced
-        // from the provider's claims at login, team switch and refresh, and
-        // every comparable surface renders it from the local row. `User.email`
-        // is not that: nothing re-syncs it after the row is created, so it is a
-        // first-login snapshot that silently goes stale when somebody changes
-        // their address at UOA. Rendering it here would put a wrong address on
-        // the one screen used to decide whether to end a live acts-as-them
-        // credential, while the Members page beside it showed the right one.
-        // The id is the join key for a client that wants the live roster.
-        user: { select: { displayName: true, id: true } },
+        teamId: true,
+        userId: true,
       },
-      where: { organizationId: actorContext.tenant.organizationId },
+      where: { OR: [{ organizationId: actorContext.tenant.organizationId },
+        { reachedOrgIds: { has: actorContext.tenant.organizationId },
+          NOT: { blockedOrgIds: { has: actorContext.tenant.organizationId } } }] },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials, actorContext.tenant.organizationId)
+    const names = actorContext.tenant.teamId && credentials.length
+      ? await deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId, identity: actorContext.actionContext.uoaIdentity,
+        userIds: [...new Set(credentials.map(credential => credential.userId))] }) : []
+    const people = new Map(names.map(person => [person.userId, person.displayName]))
     return createApiResponse({
+      discoveryComplete,
       credentials: credentials.map((credential) => ({
+        allTeams: credential.allTeams,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
         id: credential.id,
@@ -411,9 +437,10 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
         scopes: credential.scopes,
+        teams: teams.get(credential.id) ?? [],
         user: {
-          displayName: credential.user.displayName,
-          id: credential.user.id,
+          displayName: people.get(credential.userId) ?? credential.userId,
+          id: credential.userId,
         },
       })),
     })

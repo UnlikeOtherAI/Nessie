@@ -1,0 +1,11 @@
+utc,arm,case,trigger_message_id,elapsed_ms,displayed,reason
+2026-11-25T16:25:50.422997+00:00,persona,handover-en,11c79929-93f8-423c-a518-d0b98583c727,1584,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:25:52.255690+00:00,persona,authored-cs,c010484b-f6c4-463a-9657-672f908e0263,1531,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:25:53.992074+00:00,persona,published,174a527d-0498-4392-8ce8-f4fa98b825ee,1511,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:25:55.732921+00:00,persona,rewrite,3d8c0c3a-4c5f-4f8b-9af2-e1ebea70be5d,1429,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:25:57.371749+00:00,persona,browser-setup,94d3c8f5-3b1c-418f-a01f-d88e7d1cca0f,1509,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:25:59.144386+00:00,persona,handover-cs,916698de-8a28-49ac-8a49-5fb8e5d0566a,1497,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:26:00.910597+00:00,persona,schedules,2d5db429-49dc-458e-9046-ab2886205b2f,1460,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:26:02.604567+00:00,persona,published-repeat,efce8f5d-a353-4356-a1d4-7d841c032cf3,1422,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:26:04.324877+00:00,persona,future,ab8d0724-0921-44dd-ab22-cb13e48523e2,1549,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.
+2026-11-25T16:27:34.502986+00:00,persona,populated,3d611811-ced4-4e22-b2aa-16550ed49ed7,2542,unknown,Local fixture adapter failed to import its renderer before opening the model endpoint.

@@ -1,16 +1,26 @@
-import type { AuthorizedActionContext, ProviderReasoningEffort } from '@nessie/schemas'
+import type {
+  ToolSchemaDescriptor, ProviderToolCall, ProviderMessage,
+} from '@nessie/executor-support/provider-message'
+export type {
+  ToolSchemaDescriptor, ProviderToolCall, ProviderImage, ProviderMessage,
+} from '@nessie/executor-support/provider-message'
+import type { AuthorizedActionContext, ProviderReasoningEffort, ResponsesContinuation } from '@nessie/schemas'
+import type { ProviderProtocolCapture } from './provider-protocol-capture.js'
 
 export type ModelProviderName =
   | 'openai'
   | 'kimi'
   | 'deepseek'
   | 'openai-compatible'
+  /** Signed personal executor cloud results; never a deployment connector or Ledger fallback. */
+  | 'executor/chatgpt'
   /**
    * ChatGPT's Codex backend, reached with a person's own subscription grant.
    * It speaks the Responses API rather than chat/completions, which is why it
    * is a provider of its own instead of another `openai-compatible` base URL.
    */
   | 'codex-subscription'
+  | 'grok-subscription'
 
 export type ModelProviderConfig = {
   apiKey?: string
@@ -50,48 +60,6 @@ export type NormalizedFinishReason =
 export type JsonObjectResponseFormat = {
   type: 'json_object'
 }
-
-export type ToolSchemaDescriptor = {
-  toolName: string
-  description: string
-  inputSchema: Record<string, unknown>
-}
-
-export type ProviderToolCall = {
-  toolCallId: string
-  toolName: string
-  arguments: Record<string, unknown>
-}
-
-/**
- * An image riding along with a user turn so a vision-capable model can actually
- * look at it. The bytes are inlined rather than referenced by URL: attachment
- * bytes are private to the team and no provider can fetch them.
- *
- * Connectors whose model cannot take images drop these and send the text alone
- * — the turn still names its attachments, so the model knows they exist.
- */
-export type ProviderImage = {
-  mime: string
-  dataBase64: string
-}
-
-export type ProviderMessage =
-  | { role: 'system'; content: string }
-  | { role: 'user'; content: string; images?: ProviderImage[] }
-  | {
-    role: 'assistant'
-    content: string | null
-    toolCalls?: ProviderToolCall[]
-    /**
-     * The reasoning the provider emitted with this turn, kept so a dialect
-     * that demands it back (DeepSeek answers 400 on a tool round without it)
-     * can replay it. Connectors whose provider has no such field drop it at
-     * the transport boundary; see `reasoning-dialect.ts`.
-     */
-    reasoning?: string
-  }
-  | { role: 'tool'; content: string; toolCallId: string }
 
 export type UsageReporting = {
   cacheReadTokens: boolean
@@ -155,6 +123,8 @@ export type InvocationRecord = {
 }
 
 export type ProviderInvocationRequest = {
+  /** Code-owned opt-in for the fixed fictional bank; never serialized to the provider. */
+  providerProtocolCapture?: ProviderProtocolCapture
   requestId: string
   correlationId?: string
   messages: ProviderMessage[]
@@ -183,6 +153,7 @@ export type ProviderInvocationRequest = {
 }
 
 export type ProviderInvocationResult = {
+  responsesContinuation?: ResponsesContinuation
   finishReason?: NormalizedFinishReason
   invocation: InvocationRecord
   outputText: string
@@ -281,6 +252,7 @@ export interface CapabilityCatalog {
 }
 
 export type InferenceRequest = {
+  providerProtocolCapture?: ProviderProtocolCapture
   actorContext?: AuthorizedActionContext
   correlationId?: string
   maxOutputTokens?: number
@@ -304,6 +276,7 @@ export type InferenceRequest = {
 }
 
 export type InferenceResult = {
+  responsesContinuation?: ResponsesContinuation
   correlationId?: string
   finishReason?: NormalizedFinishReason
   invocations: InvocationRecord[]
@@ -352,6 +325,8 @@ export interface InferenceService {
 export type ProviderFailureDetails = {
   creditRefusal?: 'ledger'
   providerCode?: string
+  /** The service's own `Retry-After`, in milliseconds: when it asked to be called again. */
+  retryAfterMs?: number
   statusCode?: number
 }
 
@@ -364,6 +339,7 @@ export type ProviderFailureDetails = {
 export class ProviderHttpError extends Error {
   readonly creditRefusal?: 'ledger'
   readonly providerCode?: string
+  readonly retryAfterMs?: number
   readonly statusCode: number
 
   constructor(
@@ -374,6 +350,7 @@ export class ProviderHttpError extends Error {
     this.name = 'ProviderHttpError'
     this.creditRefusal = details.creditRefusal
     this.providerCode = details.providerCode
+    this.retryAfterMs = details.retryAfterMs
     this.statusCode = details.statusCode
   }
 }
@@ -382,6 +359,7 @@ export class ProviderInvocationError extends Error {
   readonly creditRefusal?: 'ledger'
   readonly invocation: InvocationRecord
   readonly providerCode?: string
+  readonly retryAfterMs?: number
   readonly statusCode?: number
 
   constructor(
@@ -396,6 +374,7 @@ export class ProviderInvocationError extends Error {
     this.invocation = invocation
     this.cause = cause
     this.providerCode = details.providerCode
+    this.retryAfterMs = details.retryAfterMs
     this.statusCode = details.statusCode
   }
 }
@@ -417,6 +396,7 @@ export const providerFailureDetails = (
     return {
       ...(error.creditRefusal ? { creditRefusal: error.creditRefusal } : {}),
       ...(error.providerCode ? { providerCode: error.providerCode } : {}),
+      ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
       ...(error.statusCode !== undefined ? { statusCode: error.statusCode } : {}),
     }
   }
@@ -424,6 +404,7 @@ export const providerFailureDetails = (
     ? {
       ...(error.creditRefusal === 'ledger' ? { creditRefusal: error.creditRefusal } : {}),
       ...(error.providerCode ? { providerCode: error.providerCode } : {}),
+      ...(typeof error.retryAfterMs === 'number' ? { retryAfterMs: error.retryAfterMs } : {}),
       ...(error.statusCode !== undefined ? { statusCode: error.statusCode } : {}),
     }
     : undefined

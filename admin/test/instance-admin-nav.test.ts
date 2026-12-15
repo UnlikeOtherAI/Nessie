@@ -49,6 +49,7 @@ test('System health and Mobile push setup are visible to the instance super-admi
   for (const path of ['/admin/advanced/health', '/admin/advanced/push']) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer()), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isAdmin: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
   }
 })
@@ -60,16 +61,17 @@ test('Announcements is visible to the instance super-admin only', () => {
   assert.equal(isAdminNavItemVisible(announcements, viewer({ isSuperAdmin: true })), true)
 })
 
-test('org-scoped operational surfaces retain their owner doorway', () => {
-  // The neighbouring items read org-filtered data, so they are deliberately
-  // NOT swept into the instance role along with System health.
+test('Models and levels is the installation\'s, so only its operator sees it', () => {
+  const levels = navItem('/admin/advanced/models')
+  assert.equal(isAdminNavItemVisible(levels, viewer()), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isOwner: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ canManageOrganization: true, isAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(levels, viewer({ isSuperAdmin: true })), true)
+})
+
+test('organisation controls stay owner-scoped while private metering is instance-only', () => {
   for (const path of [
     '/admin/usage',
-    '/admin/security',
-    '/admin/advanced/tools',
-    '/admin/advanced/access-rules',
-    '/admin/advanced/pricing',
-    '/admin/advanced/telemetry',
   ]) {
     assert.equal(
       isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })),
@@ -82,32 +84,61 @@ test('org-scoped operational surfaces retain their owner doorway', () => {
       `${path} is organisation-scoped, so superAdmin alone must not open it`,
     )
   }
+  // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
+  for (const path of [
+    '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
+    '/admin/advanced/agent-templates',
+    '/admin/advanced/tool-feedback', '/admin/advanced/skills', '/admin/advanced/access-rules',
+  ]) {
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
+  }
 })
 
-test('Advanced holds the rarely used controls, folded, for owners and instance operators', () => {
+test('Super users owns platform controls separately from Advanced', () => {
   assert.deepEqual(
-    advanced().items.map((item) => [item.path, item.label]),
+    ADMIN_NAV.find(group => group.id === 'superUsers')!.items.map((item) => [item.path, item.label]),
     [
-      ['/admin/advanced/tools', 'Tool registry'],
+      ['/admin/advanced/super-users', 'Super users'],
+      ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
+      ['/admin/advanced/browsers', 'Cloud browsers'],
       ['/admin/advanced/pricing', 'Model pricing'],
+      ['/admin/advanced/models', 'AI models'],
+      ['/admin/advanced/model-profiles', 'Model profiles'],
       ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
+      ['/admin/advanced/tool-feedback', 'System tool feedback'],
+      ['/admin/advanced/agent-templates', 'Agent templates'],
+      ['/admin/advanced/agent-store-review', 'Agent Store review'],
+      ['/admin/advanced/safeguarding', 'Safeguarding'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
     ],
   )
+  assert.deepEqual(advanced().items.map(item => item.path), ['/admin/advanced/tools'])
   assert.equal(advanced().collapsedByDefault, true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isOwner: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer({ isSuperAdmin: true })), true)
-  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canManageOrganization: true, isAdmin: true })), false)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canManageOrganization: true, isAdmin: true })), true)
   assert.equal(isAdminNavGroupVisible(advanced(), viewer()), false)
-  // Session debug is the one item both audiences share.
+  // Session debugging is platform administration, regardless of organisation role.
   const debug = navItem('/admin/advanced/debug')
-  assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), true)
+  assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), false)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), false)
+  // Safeguarding is for a super user who also holds the platform safeguarding flag.
+  const safeguarding = navItem('/admin/advanced/safeguarding')
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isOwner: true, isSafeguardingReviewer: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true, isSafeguardingReviewer: true })), true)
+})
+
+test('team admins and platform operators can reach Advanced with its independently gated contents', () => {
+  assert.equal(isAdminNavItemVisible(navItem('/admin/advanced/tools'), viewer({ isSuperAdmin: true })), true)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer({ canSeeTeamDanger: true })), true)
+  assert.equal(isAdminNavGroupVisible(advanced(), viewer()), false)
 })
 
 test('the organisation page is also reachable by an organisation admin', () => {
@@ -138,4 +169,15 @@ test('the Agents page creation action uses its localized label', () => {
     import.meta.url,
   )), 'utf8')
   assertTranslationCall(source, 'agents', 'list.newAgent')
+})
+
+ test('every organisation management navigation item and group matches for owners and admins', () => {
+  const owner = viewer({ canManageOrganization: true, isOwner: true })
+  const admin = viewer({ canManageOrganization: true, isAdmin: true })
+  for (const group of ADMIN_NAV) {
+    assert.equal(isAdminNavGroupVisible(group, admin), isAdminNavGroupVisible(group, owner), group.id)
+    for (const item of group.items) {
+      assert.equal(isAdminNavItemVisible(item, admin), isAdminNavItemVisible(item, owner), item.path)
+    }
+  }
 })

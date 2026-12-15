@@ -78,6 +78,11 @@
     "denied": "denegado"
   },
   "review": {
+    "selectedHeading_one": "Revisar {{count}} herramienta seleccionada",
+    "selectedHeading_other": "Revisar {{count}} herramientas seleccionadas",
+    "selectedHeading_few": "Revisar {{count}} herramientas seleccionadas",
+    "selectedTitle": "Revisar herramientas seleccionadas",
+    "disableHelp": "Desactivar: ningún agente podrá usar estas herramientas.",
     "title": "Revisión",
     "pending": "Pendiente de revisión: los agentes no pueden usar esta herramienta hasta que se apruebe.",
     "approved": "Aprobada. Los agentes autorizados abajo pueden usar esta herramienta.",
@@ -85,7 +90,7 @@
     "approve": "Aprobar",
     "disable": "Desactivar",
     "error": "No se pudo actualizar esta herramienta. Vuelve a intentarlo.",
-    "selectedCount": "{{selected}} de {{total}} seleccionadas",
+    "selectedCount": "{{selected}} de {{total}} herramientas seleccionables seleccionadas",
     "availableCount_one": "{{count}} herramienta del conector por revisar",
     "availableCount_other": "{{count}} herramientas del conector por revisar",
     "clear": "Borrar selección",
@@ -93,7 +98,7 @@
     "applying": "Aplicando…",
     "approveSelected": "Aprobar selección",
     "disableSelected": "Desactivar selección",
-    "help": "Al aprobar, los agentes autorizados pueden usar la herramienta. Revisa primero qué hace cada una: un conector puede ofrecer acciones destructivas junto con acciones de solo lectura.",
+    "help": "Aprobar: los agentes con permiso pueden usar estas herramientas. Revisa primero qué hace cada una; algunas pueden cambiar o eliminar datos.",
     "batchError": "No se pudieron actualizar esas herramientas. Vuelve a intentarlo.",
     "availableCount": "{{count}} herramienta del conector por revisar",
     "availableCount_few": "{{count}} herramientas del conector por revisar"
@@ -114,14 +119,14 @@
     "source": {
       "builtin": "Integrada",
       "custom": "A medida",
-      "executor": "Executor",
+      "executor": "Ordenador",
       "mcp": "MCP",
       "session": "Sesión"
     }
   },
   "transport": {
     "direct": "Directo",
-    "executor": "Ejecutor",
+    "executor": "Ordenador",
     "mcp": "MCP",
     "http": "HTTP",
     "stdio": "stdio",

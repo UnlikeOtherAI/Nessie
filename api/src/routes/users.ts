@@ -1,3 +1,9 @@
+import { routeParams } from '../lib/request-input.js'
+import { withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { isAdminActor } from '@nessie/schemas'
+
 import type { FastifyInstance } from 'fastify'
 
 import { hashPassword } from '../auth/password.js'
@@ -12,67 +18,62 @@ import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
 import { requireUnboundMembershipManagement } from './membership-mode-gate.js'
 import {
   fetchUoaUserAvatar,
+  fetchUoaTeamPersonAvatar,
   resolveUoaAvatarSubject,
   UoaAvatarUnavailableError,
 } from '../services/uoa-avatar.js'
-import { LAST_OWNER_ERROR } from '../services/organization-owner-lock.js'
+import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
-  uoaIdentityDirectory,
   type UoaIdentityDirectory,
 } from '../services/uoa-identity-directory.js'
 import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUoaUsersForOrganization,
-  listUsersForOrganization,
-  setOrganizationMemberDeactivated,
+  listLocalUsersForTeam,
   toMemberDirectoryView,
   UoaIdentityMappingError,
-  updateOrganizationMemberRole,
 } from '../services/users.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
+import {
+  setOrganizationMemberDeactivated,
+  updateOrganizationMemberRole,
+} from '../services/local-organization-membership.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
 
-// The membership mutators throw LAST_OWNER_ERROR from inside their transaction
-// (after an atomic, row-locked owner-count check); translate it to a 400.
-const isLastOwnerError = (error: unknown): boolean =>
-  error instanceof Error && error.message === LAST_OWNER_ERROR
-
 export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  identityDirectory: UoaIdentityDirectory = deps.uoaIdentityDirectory,
 ): void => {
   const {
     prisma,
     requireActorContext,
-    requireOwner,
+    requireOrgAdmin,
     resolveMembershipRole,
     MEMBERSHIP_ROLES,
   } = deps
 
   /**
-   * The organisation's people directory. Any authenticated member may read it,
+   * The selected team's people directory. Any authenticated member may read it,
    * because every doorway that addresses a person — the DM `+` picker, the
    * sidebar, search, @mentions, project and watcher pickers — is built on it.
-   * The response is shaped by the caller's role: an owner receives the
+   * The response is shaped by the caller's role: an owner or admin receives the
    * management record, everyone else the directory view
    * (`toMemberDirectoryView`), which drops deactivated people and their
    * deactivation timestamp and narrows `channelIds` to channels the viewer
    * shares.
    */
-  app.get('/api/users', async (request, reply) => {
+  app.get('/api/v1/identity/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const isOwnerActor = actorContext.actor.roles?.includes('owner') === true
+    const isOrganizationAdmin = isAdminActor(actorContext)
     const shapeForActor = (users: UserRecord[]): UserRecord[] =>
-      isOwnerActor ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
+      isOrganizationAdmin ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
 
     const organizationId = actorContext.tenant.organizationId
     const organization = await prisma.organization.findUnique({
@@ -91,11 +92,8 @@ export const registerUserRoutes = (
         return reply
       }
       try {
-        const members = await identityDirectory.list({
-          externalOrgId: organization.externalOrgId,
-          identity,
-        })
-        const users = await listUoaUsersForOrganization(prisma, organizationId, members)
+        const users = await listSelectedTeamPeople(prisma,{organizationId,
+          teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {
         if (error instanceof UoaIdentityMappingError) {
@@ -114,17 +112,17 @@ export const registerUserRoutes = (
       }
     }
 
-    const users = await listUsersForOrganization(prisma, organizationId)
+    const users = await listLocalUsersForTeam(prisma, organizationId, selectedTeamIdOf(actorContext.tenant))
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   })
 
-  app.post('/api/users', async (request, reply) => {
+  app.post('/api/v1/identity/users', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -156,6 +154,11 @@ export const registerUserRoutes = (
     const role = resolveMembershipRole(body.role)
     if (!role) {
       sendApiError(reply, 400, 'INVALID_ROLE', `role must be one of: ${MEMBERSHIP_ROLES.join(', ')}`)
+      return reply
+    }
+
+    if (role === 'owner') {
+      sendApiError(reply, 400, 'OWNER_ROLE_RESERVED', 'Ownership changes only through handover.')
       return reply
     }
 
@@ -191,18 +194,9 @@ export const registerUserRoutes = (
 
       await ensureSystemAgentsForMember(
         prisma,
-        { organizationId: actorContext.tenant.organizationId, userId: user.id },
+        { organizationId: actorContext.tenant.organizationId, teamId, userId: user.id },
         (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
       )
-      await attemptPersonalAssistantAvatar({
-        actorContext,
-        config: deps.config.model,
-        fileService: deps.fileService,
-        ledgerIdentity: deps.ledgerIdentity,
-        modelClient: deps.sharedModelClient,
-        organizationId: actorContext.tenant.organizationId,
-        prisma,
-      })
 
       return reply.code(201).send(createApiResponse(UserRecordSchema.parse(user)))
     } catch (error) {
@@ -214,10 +208,10 @@ export const registerUserRoutes = (
     }
   })
 
-  app.patch('/api/users/:userId', async (request, reply) => {
+  app.patch('/api/v1/identity/users/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
@@ -230,7 +224,7 @@ export const registerUserRoutes = (
       return reply
     }
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
 
     // No actor may rewrite their own role in a single call (a stale owner token
@@ -246,30 +240,27 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // The last-active-owner guard is enforced atomically inside the service
-    // transaction (row-locked) and surfaces as LAST_OWNER_ERROR.
     try {
-      await updateOrganizationMemberRole(prisma, { organizationId, userId, role })
+      await updateOrganizationMemberRole(prisma, {
+        actorUserId: actorContext.actor.actorId, organizationId, userId, role,
+      })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot demote the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
-  app.post('/api/users/:userId/deactivate', async (request, reply) => {
+  app.post('/api/v1/identity/users/:userId/deactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
 
     if (userId === actorContext.actor.actorId) {
@@ -283,7 +274,6 @@ export const registerUserRoutes = (
       return reply
     }
 
-    // Last-active-owner guard is enforced atomically inside the service.
     try {
       await setOrganizationMemberDeactivated(prisma, {
         actorUserId: actorContext.actor.actorId,
@@ -293,25 +283,22 @@ export const registerUserRoutes = (
         userId,
       })
     } catch (error) {
-      if (isLastOwnerError(error)) {
-        sendApiError(reply, 400, 'LAST_OWNER', 'Cannot deactivate the last active owner')
-        return reply
-      }
+      if (sendLocalMembershipError(reply, error)) return reply
       throw error
     }
     const updated = await getOrganizationUserRecord(prisma, organizationId, userId)
     return createApiResponse(UserRecordSchema.parse(updated))
   })
 
-  app.post('/api/users/:userId/reactivate', async (request, reply) => {
+  app.post('/api/v1/identity/users/:userId/reactivate', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    if (!requireOwner(actorContext, reply)) return reply
+    if (!requireOrgAdmin(actorContext, reply)) return reply
     if (!await requireUnboundMembershipManagement(prisma, reply, {
       organizationId: actorContext.tenant.organizationId,
     })) return reply
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const organizationId = actorContext.tenant.organizationId
     const membership = await getOrganizationMembership(prisma, organizationId, userId)
     if (!membership) {
@@ -336,28 +323,41 @@ export const registerUserRoutes = (
    * fetch it directly; the API resolves the caller-visible UOA subject and
    * streams the bytes back.
    *
-   * Any authenticated actor may read any avatar in their own organization —
-   * avatars render everywhere, and the `ProductAccountLink` lookup is already
-   * organization-scoped. A user who never linked (or a deployment with no UOA)
-   * is a 404, which the client treats as "no such source" and falls through to
-   * its provider/Gravatar/initials chain.
+   * A member can load an avatar for a person in their selected team. An
+   * unavailable image answers as missing so the client can use its fallback.
    */
-  app.get('/api/users/:userId/avatar', async (request, reply) => {
+  app.get('/api/v1/identity/users/:userId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { userId } = request.params as { userId: string }
-    const uoaSub = await resolveUoaAvatarSubject(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      userId,
-    })
-
+    const { userId } = routeParams(request.params, 'userId')
     let image = null
     try {
-      image = uoaSub ? await fetchUoaUserAvatar(uoaSub) : null
+      const identity = actorContext.actionContext.uoaIdentity
+      if (identity) {
+        const selectedTeamId = selectedTeamIdOf(actorContext.tenant)
+        const team = await prisma.team.findFirst({ where: { id: selectedTeamId,
+          project: { organizationId: actorContext.tenant.organizationId } },
+        select: { externalOrgId: true, externalTeamId: true } })
+        const person = await prisma.user.findUnique({ where: { id: userId }, select: { uoaSub: true } })
+        if (team?.externalOrgId && team.externalTeamId && person?.uoaSub
+          && identity.organizationId === team.externalOrgId && identity.teamId === team.externalTeamId) {
+          const target = { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }
+          image = await fetchUoaTeamPersonAvatar({ ...target, subject: person.uoaSub },
+            await withUoaRosterSubjectAssertion(target, identity, { assuranceResolver: deps.uoaAssuranceResolver }))
+        }
+      } else {
+        const uoaSub = await resolveUoaAvatarSubject(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          userId,
+        })
+        image = uoaSub ? await fetchUoaUserAvatar(uoaSub) : null
+      }
     } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
       if (error instanceof UoaAvatarUnavailableError) {
         request.log.warn({ err: error, userId }, 'uoa avatar relay failed')
         sendApiError(

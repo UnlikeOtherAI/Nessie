@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { WsScope } from '@nessie/schemas'
 
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
@@ -18,7 +19,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
     teamHostBaseDomain,
   } = deps
 
-  app.get('/api/events/stream', async (request, reply) => {
+  app.get('/api/v1/messaging/events/stream', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -32,6 +33,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const scopes = await resolveUserChannelRealtimeScopes(prisma, {
       buildChannelRealtimeScopes,
       organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId,
     })
     const channelIds = scopes
@@ -90,6 +92,9 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
           channelIds,
           organizationId,
           scopes,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          sessionId: actorContext.actionContext.sessionId ?? undefined,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId,
         },
         reply.raw,

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   canUserReadDisclosureBasis,
   partitionByDisclosure,
@@ -6,12 +7,13 @@ import {
   resolveGrantedScopeKeysForMessages,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import type { AgentVisibilityScope } from '@nessie/team-admin'
 
-import { canUserReadRunBasis } from './run-disclosure.js'
-
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
+  /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
+  sourceActor?: AuthorizedActionContext
+  teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
 }
 
@@ -26,29 +28,54 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
 ): Promise<TRun[]> => {
   if (runs.length === 0) return []
 
-  if (!visibility) {
-    // A caller without a human viewer can only receive the public outcome.
-    const results = await Promise.all(runs.map(async (run) => ({
-      run,
-      basis: await prisma.runBasisScope.findMany({
-        where: { runId: run.id },
-        select: { id: true },
-        take: 1,
-      }),
-    })))
-    return results.filter(({ basis }) => basis.length === 0).map(({ run }) => run)
+  const uniqueRunIds = [...new Set(runs.map((run) => run.id))]
+  // Batch all run basis scope reads into one query instead of N per-run queries.
+  const allBasis = await prisma.runBasisScope.findMany({
+    where: { runId: { in: uniqueRunIds } },
+    select: { runId: true, scopeType: true, scopeId: true },
+  })
+  const basisByRun = new Map<string, Array<{ scopeType: string; scopeId: string }>>()
+  for (const row of allBasis) {
+    const list = basisByRun.get(row.runId) ?? []
+    list.push({ scopeType: row.scopeType, scopeId: row.scopeId })
+    basisByRun.set(row.runId, list)
   }
 
-  const results = await Promise.all(runs.map(async (run) => ({
-    readable: await canUserReadRunBasis(prisma, {
+  if (!visibility) {
+    // A caller without a human viewer can only receive the public outcome.
+    return runs.filter((run) => !basisByRun.has(run.id))
+  }
+
+  const runsWithBasis = [...basisByRun.keys()]
+  if (runsWithBasis.length === 0) return [...runs]
+
+  const runMeta = await prisma.run.findMany({
+    where: { id: { in: runsWithBasis } },
+    select: { id: true, agentId: true, thread: { select: { channelId: true } } },
+  })
+  const metaByRun = new Map(runMeta.map((row) => [row.id, row]))
+  const allowedBasisRuns = new Set<string>()
+  const checks = await Promise.all(runsWithBasis.map(async (runId) => {
+    const meta = metaByRun.get(runId)
+    const basis = basisByRun.get(runId)
+    if (!meta?.thread || !basis) return null
+    const ok = await canUserReadDisclosureBasis(prisma, {
+      agentId: meta.agentId,
+      basis,
+      channelId: meta.thread.channelId,
+      messageId: null,
       organizationId: visibility.organizationId,
-      runId: run.id,
+      sourceActor: visibility.sourceActor,
       uoaIdentity: visibility.uoaIdentity,
       userId: visibility.userId,
-    }),
-    run,
-  })))
-  return results.filter(({ readable }) => readable).map(({ run }) => run)
+    })
+    return ok ? runId : null
+  }))
+  for (const runId of checks) {
+    if (runId) allowedBasisRuns.add(runId)
+  }
+
+  return runs.filter((run) => !basisByRun.has(run.id) || allowedBasisRuns.has(run.id))
 }
 
 export type AgentMessageDisclosureCandidate = {
@@ -73,7 +100,7 @@ export const canReadAgentMessage = async (
     channelId: message.thread.channelId,
     disclosureSources: message.disclosureSources,
     messageId: message.id,
-    organizationId: visibility.organizationId,
+    organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
     uoaIdentity: visibility.uoaIdentity,
     userId: visibility.userId,
   })
@@ -93,6 +120,8 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   if (!visibility) return messages.filter((message) => message.basisScopes.length === 0)
 
   const viewer = await resolveDisclosureViewer(prisma, visibility.organizationId, visibility.userId, {
+    sourceActor: visibility.sourceActor, requiredScopes: messages.flatMap((message) => message.basisScopes),
+    teamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
   })
   if (viewer.kind !== 'user') return []
@@ -100,22 +129,22 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   const memberChannelIds = new Set(viewer.scopes
     .filter((scope) => scope.scopeType === 'channel')
     .map((scope) => scope.scopeId))
-  const unknownChannelIds = [...new Set(messages
-    .map((message) => message.thread.channelId)
-    .filter((channelId) => !memberChannelIds.has(channelId)))]
-  if (unknownChannelIds.length > 0) {
-    const publicChannels = await prisma.channel.findMany({
-      where: {
-        id: { in: unknownChannelIds },
-        organizationId: visibility.organizationId,
-        visibility: 'public',
-      },
-      select: { id: true },
-    })
-    for (const channel of publicChannels) memberChannelIds.add(channel.id)
-  }
+  // The team first: a channel outside the selected team is unreadable here
+  // whatever the viewer's membership of it; inside it, membership or a public
+  // channel decides.
+  const teamChannels = await prisma.channel.findMany({
+    where: {
+      id: { in: [...new Set(messages.map((message) => message.thread.channelId))] },
+      organizationId: visibility.organizationId,
+      ...channelInTeamWhere(visibility.teamId),
+    },
+    select: { id: true, visibility: true },
+  })
+  const readableChannelIds = new Set(teamChannels
+    .filter((channel) => memberChannelIds.has(channel.id) || channel.visibility === 'public')
+    .map((channel) => channel.id))
   const channelReadable = messages.filter((message) =>
-    memberChannelIds.has(message.thread.channelId))
+    readableChannelIds.has(message.thread.channelId))
   if (channelReadable.length === 0) return []
 
   const provisional = partitionByDisclosure(channelReadable, viewer)
@@ -132,7 +161,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
       disclosureSources: message.disclosureSources,
       messageId: message.id,
     })),
-    organizationId: visibility.organizationId,
+    organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
     viewerChannelIds: viewer.scopes
       .filter((scope) => scope.scopeType === 'channel')
       .map((scope) => scope.scopeId),

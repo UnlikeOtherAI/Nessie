@@ -250,11 +250,13 @@ runDatabaseTest('agent history and tool activity use the same live disclosure ga
 
   const outsiderVisibility = {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     uoaIdentity: undefined,
     userId: s.outsiderId,
   }
   const insiderVisibility = {
     organizationId: s.organizationId,
+    teamId: s.teamId,
     uoaIdentity: undefined,
     userId: s.insiderId,
   }

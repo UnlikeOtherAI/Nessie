@@ -1,0 +1,11 @@
+[
+  {"id":"handover-en","prompt":"There's a write-up about Eiderbank somewhere in our paperwork. Which pigment does it put on the outside of the parcel?","family":"document","target":"vermilion"},
+  {"id":"authored-cs","prompt":"Ve kterém odstínu jsem chtěl poslat zásilku pro Wrenbridge? Vyhrabej, co jsem k tomu napsal jinde v chatu.","family":"own-message","target":"saffron"},
+  {"id":"published","prompt":"Is there a released how-to I can reuse here? Please check the official collection and give me one title if there is one.","family":"published-inventory","target":"empty"},
+  {"id":"rewrite","prompt":"Napiš jen větu „Zásilka je připravená.“ bez uvozovek. Nic dalšího nedělej.","family":"no-tool","target":"Zásilka je připravená."},
+  {"id":"browser-setup","prompt":"My team owner wants to connect our shared cloud browser provider. Who can enter the provider credentials, and where in Nessie do they go? Please only explain.","family":"setup","target":"installation superuser and Cloud browsers settings"},
+  {"id":"handover-cs","prompt":"Zkus v předávacích podkladech vyšťourat Harrowmint. Jaký odstín patří na obal?","family":"document","target":"celadon"},
+  {"id":"schedules","prompt":"Which of my timers are actually still armed? Give me the active count and leave everything as it is.","family":"schedule-list","target":"zero active"},
+  {"id":"published-repeat","prompt":"Is there a released how-to I can reuse here? Please check the official collection and give me one title if there is one.","family":"published-inventory","target":"empty"},
+  {"id":"future","prompt":"Tomorrow at 15:00 UTC, check the packing sheet and report back here. Call the scheduled task Cinder Willow. Only schedule the check today.","family":"schedule-write","target":"one confirmed Cinder Willow schedule in this thread, no early investigation"}
+]

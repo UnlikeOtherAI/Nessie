@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { isDesktopApp } from '../../../../lib/desktop'
 import { isReactNativeWebView } from '../../../../lib/native-shell'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { SidebarMenu } from '../../../shared/sidebar-menu'
 import { buildDocumentsTreeModel } from './buildDocumentsTreeModel'
+import type { FinderRowMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
-import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
+import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 type FinderTreeSidebarProps = {
   activePageId?: string
@@ -15,6 +16,8 @@ type FinderTreeSidebarProps = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  /** The Finder's one menu, for the tree's document and folder rows. */
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
@@ -27,6 +30,7 @@ type FinderTreeSidebarProps = {
   rootQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  scopedSpaceId?: string
 }
 
 const stateOf = (query: { isError: boolean; isLoading: boolean }) =>
@@ -45,15 +49,20 @@ export const FinderTreeSidebar = ({
   ...shown
 }: FinderTreeSidebarProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tContent } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
-  const expansion = useDocumentsTreeExpansion({ pagePath, selectedSpaceId })
+  const tables = useTablesEnabled()
+  const expansion = useDocumentsTreeExpansion({
+    createFolderColumnKey: shown.createFolderColumnKey,
+    pagePath,
+    selectedSpaceId,
+  })
 
   return (
     <SidebarMenu
       expansion={expansion.controller}
       model={buildDocumentsTreeModel({
         ...shown,
-        desktop: isDesktopApp(),
         expandedPageIds: expansion.expandedPageIds,
         onCloseSpace: expansion.closeSpace,
         onReopenSpace: expansion.reopenSpace,
@@ -68,7 +77,9 @@ export const FinderTreeSidebar = ({
         retryLabel: t('retry'),
         rootState: stateOf(rootQuery),
         selectedSpaceId,
+        sharedByLinkLabel: tContent('publicLinks.shared'),
         t,
+        tables,
         token,
       })}
     />

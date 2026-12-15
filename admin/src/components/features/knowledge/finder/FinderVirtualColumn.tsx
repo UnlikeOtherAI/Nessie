@@ -41,6 +41,7 @@ export type FinderVirtualRow = {
   access?: KnowledgePageShareAccess
   /** Shared with me only: who shared it, for the subtitle and the read-out. */
   sharedByUserId?: string
+  sharedByLink?: boolean
 }
 
 /** "My Documents › Contracts" — the root folder, then the folders under it. */
@@ -119,6 +120,7 @@ export const FinderVirtualColumn = ({
                   onOpen={() => onOpen(row)}
                   onSelect={(event) => onSelect(row, event)}
                   selected={selectedIds.includes(row.id)}
+                  sharedByLink={row.sharedByLink}
                   subtitle={row.access && row.sharedByUserId
                     ? (
                       // "{Sharer} · Can edit · My Documents › Contracts": who

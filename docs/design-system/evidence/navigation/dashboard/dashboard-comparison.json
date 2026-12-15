@@ -1,0 +1,98 @@
+[
+  {
+    "before": "before-dashboard-1280-back-to-overview.png",
+    "after": "after-dashboard-1280-back-to-overview.png",
+    "byteIdentical": true,
+    "beforeSha256": "35744e985f37615c33286ffb6ea8f706af5a63600ac80fdb81b8d0d8cd81ae6c",
+    "afterSha256": "35744e985f37615c33286ffb6ea8f706af5a63600ac80fdb81b8d0d8cd81ae6c",
+    "changedPixels": 0,
+    "bounds": null
+  },
+  {
+    "before": "before-dashboard-1280-opened.png",
+    "after": "after-dashboard-1280-opened.png",
+    "byteIdentical": false,
+    "beforeSha256": "c34e719931dc8e4903ce6d23e9779f9eff230da35a750d6d0dfe7b147dbf51a1",
+    "afterSha256": "0ef7f2d5708fba5f09ea527a331f3731c48bab23ea5931242f3bb7d51a8e7e0d",
+    "changedPixels": 4,
+    "bounds": [
+      316,
+      53,
+      317,
+      57
+    ]
+  },
+  {
+    "before": "before-dashboard-1280-overview.png",
+    "after": "after-dashboard-1280-overview.png",
+    "byteIdentical": true,
+    "beforeSha256": "c7e38a989a57886b0894290ceac25154af8b6ffe4f7e6bf595ee111e470c5777",
+    "afterSha256": "c7e38a989a57886b0894290ceac25154af8b6ffe4f7e6bf595ee111e470c5777",
+    "changedPixels": 0,
+    "bounds": null
+  },
+  {
+    "before": "before-dashboard-1280-reloaded.png",
+    "after": "after-dashboard-1280-reloaded.png",
+    "byteIdentical": true,
+    "beforeSha256": "166a58fb19d36070d6ec09eeffaf37b4f68e68444746ec102f1eaa6b6400d8f9",
+    "afterSha256": "166a58fb19d36070d6ec09eeffaf37b4f68e68444746ec102f1eaa6b6400d8f9",
+    "changedPixels": 0,
+    "bounds": null
+  },
+  {
+    "before": "before-dashboard-390-back-to-overview.png",
+    "after": "after-dashboard-390-back-to-overview.png",
+    "byteIdentical": true,
+    "beforeSha256": "611785db90ca4c52d8d5346ecbf6f79b58304f7d6e34f7e7f4fc5aba4960c315",
+    "afterSha256": "611785db90ca4c52d8d5346ecbf6f79b58304f7d6e34f7e7f4fc5aba4960c315",
+    "changedPixels": 0,
+    "bounds": null
+  },
+  {
+    "before": "before-dashboard-390-opened.png",
+    "after": "after-dashboard-390-opened.png",
+    "byteIdentical": false,
+    "beforeSha256": "9d770fbdad8778a9eea7014135378fc85454db04afde376a200e1a381a09e3a7",
+    "afterSha256": "e96f27833b4a1fd895b79d3b0f2be6228bdfe8d355ab9bba7d1cc36c776a865e",
+    "changedPixels": 55,
+    "bounds": [
+      28,
+      129,
+      354,
+      671
+    ]
+  },
+  {
+    "before": "before-dashboard-390-overview.png",
+    "after": "after-dashboard-390-overview.png",
+    "byteIdentical": true,
+    "beforeSha256": "18c07ca95dc328b5fe77f9447d94f4d77cf805685746d5fe21b92bf79669077e",
+    "afterSha256": "18c07ca95dc328b5fe77f9447d94f4d77cf805685746d5fe21b92bf79669077e",
+    "changedPixels": 0,
+    "bounds": null
+  },
+  {
+    "before": "before-dashboard-390-reloaded.png",
+    "after": "after-dashboard-390-reloaded.png",
+    "byteIdentical": false,
+    "beforeSha256": "6051de3bcd8f8eb52ff907e41da144b388d0c5ee3c7678ab0d0bc6aba056cb8b",
+    "afterSha256": "fb4e3fb98c0e00e4cf6b634a0b9e9aa55f5c48c2d37eebdd7f2b4a129250d299",
+    "changedPixels": 44,
+    "bounds": [
+      359,
+      137,
+      362,
+      671
+    ]
+  },
+  {
+    "before": "before-dashboard-390-rotated-and-reloaded.png",
+    "after": "after-dashboard-390-rotated-and-reloaded.png",
+    "byteIdentical": true,
+    "beforeSha256": "f9129f7acae3bc49811d547fa2bba0da7353541601b6787c01012a36fb1663e7",
+    "afterSha256": "f9129f7acae3bc49811d547fa2bba0da7353541601b6787c01012a36fb1663e7",
+    "changedPixels": 0,
+    "bounds": null
+  }
+]

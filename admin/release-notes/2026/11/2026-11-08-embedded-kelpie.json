@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Open Nessie’s built-in Browser",
+  "changes": [
+    "Supported native builds can open Browser from Accounts → Browsers or the conversation browser picker.",
+    "Browser uses the current Nessie sign-in and keeps website data separate for each person.",
+    "The iOS build requires iOS 16.4 or later and retains accepted admin releases through a document cache that permits browsing other websites.",
+    "On Apple and Android builds, returning to Nessie keeps Browser tabs available for the next visit."
+  ]
+}

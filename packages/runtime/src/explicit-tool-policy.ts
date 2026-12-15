@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isPersonalAssistantToolEligible, mcpToolPolicyDefault } from '@nessie/schemas'
 
+import { explicitGrantKey } from './builtin-browser-tools.js'
 import { DEEP_WATER_RUN_UPDATE_TOOL_ID } from './builtin-integration-tools.js'
 import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS } from './builtin-tools.js'
 
@@ -29,9 +30,12 @@ const normalizePolicy = (value: unknown): Record<string, boolean> =>
     ),
   )
 
-/** Whether an explicit-grant tool has its required per-agent allow. */
+/**
+ * Whether an explicit-grant tool has its required per-agent allow — read from
+ * the key that grants it, so every browser verb follows the browser grant.
+ */
 export const isExplicitToolGranted = (value: unknown, toolId: string): boolean =>
-  normalizePolicy(value)[toolId] === true
+  normalizePolicy(value)[explicitGrantKey(toolId)] === true
 
 /**
  * The builtins the Personal Assistant holds whatever its policy says: every

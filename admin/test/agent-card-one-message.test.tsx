@@ -10,10 +10,15 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
+import { MailApprovalForm } from '../src/components/features/channels/MailApprovalForm.js'
 import { AgentCardMessage } from '../src/components/features/channels/AgentCardMessage.js'
 import { agentCardKeys } from '../src/facades/agent-cards/keys.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 /**
  * One message, not two.
@@ -61,8 +66,10 @@ const apiClient = {
 // The card is seeded into the cache rather than fetched: this asks what the
 // real component draws for a given presenter, which is the only fact under
 // test here.
-const render = (card: AgentCardPresenter): string => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const render = (card: AgentCardPresenter | null, projectedReceipt = false): string => {
+  const queryClient = new QueryClient({ defaultOptions: {
+    queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
+  } })
   queryClient.setQueryData(agentCardKeys.card(CARD_ID), card)
   return renderToStaticMarkup(
     createElement(
@@ -74,9 +81,12 @@ const render = (card: AgentCardPresenter): string => {
         createElement(
           MemoryRouter,
           { initialEntries: ['/channels/sales'] },
-          createElement(AgentCardMessage, {
-            metadata: { agentCard: { cardId: CARD_ID, schemaVersion: 1 } },
-          }),
+          createElement(AuthSessionContext.Provider,
+            { value: { token: null } as unknown as AuthSessionContextValue },
+            createElement(AgentCardMessage, {
+              projectedReceipt,
+              metadata: { agentCard: { cardId: CARD_ID, schemaVersion: 1 } },
+            })),
         ),
       ),
     ),
@@ -116,4 +126,112 @@ test('a card without a message renders unchanged', () => {
   assert.ok(card)
   assert.equal(card.querySelector('.agent-card-prose'), null)
   assert.equal(card.children[0]?.className.split(' ')[0], 'agent-card-header')
+})
+
+test('resolved email renders populated recipient arrays without empty Cc/Bcc rows', () => {
+  for (const populated of [false, true]) {
+    const html = render({ ...baseCard, action: 'none', status: 'resolved', service: { key: 'mail', label: 'Mail' },
+      blocks: [{ type: 'input', input: 'text', key: 'cc', label: 'Cc' },
+        { type: 'input', input: 'text', key: 'bcc', label: 'Bcc' }],
+      resolution: { actionKey: 'send', actionLabel: 'Send', at: '2026-10-13T12:00:00Z',
+        byUserId: null, byName: null, secrets: {},
+        values: { cc: populated ? ['team@example.test'] : [], bcc: populated ? ['audit@example.test'] : [] } },
+    })
+    const doc = new JSDOM(`<body>${html}</body>`).window.document
+    const labels = [...doc.querySelectorAll('.agent-card-value-row > span:first-child')].map(node => node.textContent)
+    assert.deepEqual(labels, populated ? ['Cc', 'Bcc'] : [])
+    if (populated) assert.match(doc.body.textContent ?? '', /team@example.test/)
+  }
+})
+
+test('frozen Clients email form shares optional-recipient visibility', () => {
+  for (const populated of [false, true]) {
+    const html = renderToStaticMarkup(createElement(AuthSessionContext.Provider,
+      { value: { token: null } as unknown as AuthSessionContextValue }, createElement(MailApprovalForm, {
+      draft: { approvalId: CARD_ID, mailboxAddress: 'support@example.test', to: ['customer@example.test'],
+        cc: populated ? ['team@example.test'] : [], bcc: populated ? ['audit@example.test'] : [],
+        subject: 'Proposal', text: 'Complete reply', status: 'pending', expiresAt: '2099-10-13T12:00:00Z',
+        externalDisclosureSources: [] }, loading: false, failed: false, pending: false, error: null,
+      onSend: () => undefined, onCancel: () => undefined,
+    })))
+    const doc = new JSDOM(`<body>${html}</body>`).window.document
+    // A frozen draft's addresses are its text, never a field that looks editable.
+    const values = [...doc.querySelectorAll('.email-composer-value')].map(value => value.textContent)
+    assert.equal(doc.querySelectorAll('input').length, 0)
+    assert.equal(values.filter(value => value === 'team@example.test').length, populated ? 1 : 0)
+    assert.equal(values.filter(value => value === 'audit@example.test').length, populated ? 1 : 0)
+    assert.equal([...doc.querySelectorAll('label')].filter(label => ['Cc', 'Bcc'].includes(label.textContent ?? '')).length,
+      populated ? 2 : 0)
+  }
+})
+
+test('a quick choice has a single answer control per option and no second submit button', () => {
+  const choices = { type: 'choice', key: 'day', label: 'Choose a delivery day', mode: 'single',
+    options: [{ value: 'mon', label: 'Monday', description: 'Next week' }, { value: 'fri', label: 'Friday' }],
+    allowOwnAnswer: true } as const
+  const card: AgentCardPresenter = { ...baseCard, blocks: [{ ...choices, options: [...choices.options] }] }
+  const doc = new JSDOM(render(card)).window.document
+  assert.equal(doc.querySelectorAll('[data-testid^="agent-card-choice-option-day-"]').length, 2)
+  assert.equal(doc.querySelector('[data-testid="agent-card-action-accept"]'), null)
+  assert.ok(doc.querySelector('[data-testid="agent-card-choice-other-day"]'))
+  assert.ok(doc.querySelector('[data-testid="agent-card-choice-send-day"]'))
+  assert.match(doc.body.textContent ?? '', /Next week/)
+  const waiting = new JSDOM(render({ ...card, action: 'none' })).window.document
+  assert.ok(waiting.querySelector('fieldset[disabled]'))
+  assert.equal(waiting.querySelectorAll('.agent-card-footer button').length, 0)
+})
+
+test('a choice titled with its question keeps one visible question and a named group', () => {
+  const title = 'Which report?'
+  const card: AgentCardPresenter = { ...baseCard, title, message: 'Both reports are ready.', blocks: [
+    { type: 'choice', label: title, mode: 'single', key: 'report', options: [
+      { label: 'March', value: 'mar' }, { label: 'April', value: 'apr' },
+    ] },
+  ] }
+  const doc = new JSDOM(render(card)).window.document
+  assert.equal(doc.body.textContent?.split(title).length, 2)
+  assert.equal(doc.querySelector('h3')?.textContent, title)
+  assert.equal(doc.querySelector('fieldset')?.getAttribute('aria-label'), title)
+  assert.equal(doc.querySelector('fieldset [role="group"]')?.getAttribute('aria-label'), title)
+  assert.equal(doc.querySelector('.agent-card-choice-hint')?.textContent, 'Choose one')
+  assert.equal(doc.querySelector('.agent-card-prose')?.textContent, card.message)
+  const different = new JSDOM(render({ ...card, title: 'Reports' })).window.document
+  assert.equal(different.querySelector('legend')?.textContent, title)
+
+  const receipt = new JSDOM(render({ ...card, action: 'none', status: 'resolved',
+    resolution: { actionKey: 'accept', actionLabel: 'Accept', at: '2026-10-13T12:00:00Z',
+      byUserId: null, byName: null, secrets: {}, values: { report: 'apr' } },
+  })).window.document
+  assert.equal(receipt.body.textContent?.split(title).length, 2)
+  assert.equal(receipt.querySelector('.agent-card-choice-answer')?.textContent, 'April')
+})
+
+test('conditional fields use the visible binding value and keep the original label and required state on SSR', () => {
+  for (const active of [false, true]) {
+    const doc = new JSDOM(render({ ...baseCard, blocks: [
+      { type: 'input', input: 'checkbox', label: 'Add a note', key: 'add_note', default: active },
+      { type: 'input', input: 'textarea', label: 'Note', key: 'note', required: true,
+        showWhen: { field: 'add_note', equals: true }, maxLength: 27 },
+    ] })).window.document
+    const note = doc.querySelector('textarea')
+    assert.equal(!!note, active)
+    if (note) {
+      assert.equal(note.labels[0]?.textContent?.trim(), 'Note *')
+      assert.equal(note.getAttribute('aria-required'), 'true')
+      assert.equal(note.maxLength, 27)
+    }
+  }
+})
+
+test('projected receipts keep the viewer-scoped card and omit its response buttons', () => {
+  const doc = new JSDOM(render(baseCard, true)).window.document
+  assert.equal(doc.querySelector('.agent-card-title')?.textContent, baseCard.title)
+  assert.equal(doc.querySelector('[data-testid^="agent-card-action-"]'), null)
+  const detail = new JSDOM(render({ ...baseCard, actions: [...baseCard.actions,
+    { key: 'view', href: '/projects', label: 'View project', style: 'secondary', submits: false },
+  ] }, true)).window.document
+  assert.equal(detail.querySelector('[data-testid="agent-card-action-view"]')?.textContent, 'View project')
+  const denied = new JSDOM(render(null)).window.document
+  assert.equal(denied.querySelector('[data-testid="agent-card"]'), null)
+  assert.match(denied.body.textContent ?? '', /This card is unavailable/)
 })

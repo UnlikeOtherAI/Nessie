@@ -12,11 +12,17 @@ UOA-owned profile or membership data.
 
 The operator writes a short plain-text message, optionally gives it an internal
 path (for example `/projects`) or an HTTP(S) link, and switches it on. The
-entire text area is the link. The strip is at the top of the authenticated app,
-before the page or the mobile menu. Its X stores the current revision in that
+entire text area is the link. The strip stays at the top of the authenticated
+app, before the global top bar, page or mobile menu. On Windows and Linux,
+the authenticated shell sits above the frame's background drag layer so its
+link and X receive clicks in that original position. Plain banner text and
+the top bar's existing empty zones are explicit drag regions; window controls
+keep their own higher layer. Its X stores the current revision in that
 device's local storage. Closing it on one device does not close it elsewhere;
-editing and saving creates a new revision that can be shown again. A dismissed
-revision has no retrieval surface for the reader.
+editing creates a new revision that can be shown again. The editor saves as it
+changes — the text and link when each is left, **Show this banner to
+everyone** when it is pressed — so a revision is one committed change, never
+a keystroke. A dismissed revision has no retrieval surface for the reader.
 
 ## News
 
@@ -28,7 +34,10 @@ served only to signed-in readers after publication. News is a chronological
 article list. If an article has a YouTube link, its image (or YouTube thumbnail)
 is a preview button. The YouTube player is loaded only when the reader taps it.
 The editor keeps the selected article in the page URL so returning from News
-restores the article being edited.
+restores the article being edited. An article that exists saves as it changes:
+its fields when each is left, an image when it is picked, **Published for
+everyone** when it is pressed; its dialog has Delete and Close. A new article
+exists once **Create article** is pressed.
 
 **News** is in the account menu. On a single-column mobile layout it opens a
 full page with the navigation framework's Back to the actual origin. On wider
@@ -37,10 +46,15 @@ that page in place. The Dialog suspends native iPad list-column chrome while it
 is open; the channel creation control cannot float above News. The same reader
 component renders in both presentations.
 
+The reader opens the News tab when the account has unread articles, and
+Release notes otherwise. The tabs stay visible as their contents scroll.
+The release list starts with the ten newest numbered admin versions. Expand
+a version to read its changes or choose Load more to see older versions.
+
 Each account has one `platform_news_read_states` row across all organisations
 and devices. `last_seen_publication_version` records the latest publication
-visible when News is opened. The account-menu counter counts published articles newer than that
-marker and clears after opening News. A new publication increments it. Editing
+visible when the News tab is opened. The account-menu counter counts published
+articles newer than that marker and clears after opening that tab. A new publication increments it. Editing
 an existing published article does not create a new publication; unpublishing
 removes it from the feed; republishing gives it a new publication number. There is no per-organisation alert fan-out or copied
 news message. The account-keyed query never reuses a previous account's
@@ -76,3 +90,13 @@ The headless `pnpm --filter @nessie/admin test:e2e:announcements` suite drives
 two accounts on an isolated install, uploads a preview image, checks the desktop
 dialog and phone page, and verifies that an iPad shell retires the channel
 creation column while News is open.
+
+The headless `pnpm --filter @nessie/admin test:e2e:announcement-strip` suite
+uses the authenticated app with mock API responses and the desktop shell's web
+contract. It verifies pointer dismissal, dismissal after reload, a new revision,
+keyboard dismissal and the strip link on Windows, Linux, macOS, web and phone
+layouts. Screenshots are saved outside the checkout under
+`~/.nessie/testing/announcement-strip` (override with `ANNOUNCEMENT_STRIP_SHOTS_DIR`).
+It also pins the original banner position and checks that window controls and
+the plain-text drag area remain reachable. This checks browser hit targets;
+it does not build or launch native binaries.

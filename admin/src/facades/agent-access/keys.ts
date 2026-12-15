@@ -5,7 +5,25 @@
 
 export const agentAccessKeys = {
   all: ['agent-access'] as const,
+  // A program's sign-in request (OAuth), looked up by its id from the consent
+  // link. Under the family root for the same reason the pairing code is.
+  authorization: (requestId: string) => ['agent-access', 'authorization', requestId] as const,
+  authorizationAll: ['agent-access', 'authorization'] as const,
+  // An approval this person left part-way. Under the authorization root, so
+  // every step that changes it refreshes it too.
+  authorizationInProgress: ['agent-access', 'authorization', 'in-progress'] as const,
   credentials: ['agent-access', 'credentials'] as const,
+  credentialInheritance: ['agent-access', 'credentials', 'inheritance'] as const,
+  // One credential's mailboxes as its owner sees them in a team. Under the
+  // credentials root, so a revoke refreshes it with the list.
+  credentialMailboxes: (credentialId: string, teamId: string) =>
+    ['agent-access', 'credentials', credentialId, 'mailboxes', teamId] as const,
+  credentialT3LaunchGrants: (credentialId: string, teamId: string | undefined) =>
+    ['agent-access', 'credentials', credentialId, 't3-launch-grants', teamId] as const,
+  // The mailboxes a person may choose for one decision in one team.
+  mailboxChoicesAll: ['agent-access', 'mailboxes'] as const,
+  mailboxChoices: (teamId: string, requestKey: string) =>
+    ['agent-access', 'mailboxes', teamId, requestKey] as const,
   // The organisation-wide list is a different question with a different
   // audience, so it is its own member rather than a parameter on the personal
   // one — a revoke invalidates both through the family root.

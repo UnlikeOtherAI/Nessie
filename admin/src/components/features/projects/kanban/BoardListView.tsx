@@ -1,13 +1,17 @@
+import './board-list.css'
+import type { InactiveAssignmentRule } from '@nessie/schemas'
+import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useId, useMemo } from 'react'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import type { BoardTicketWorkRecord, EpicSummary, TicketWorkCardRecord } from '@nessie/schemas'
+import type { BoardTicketWorkRecord, BoardEpicDisplayRecord, TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 
-import type { BoardColumnRecord, BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardColumnRecord } from '../../../../facades/boards/hooks'
 import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
-import { projectBoardColumnName } from '../board-name-presentation'
+import { projectBoardColumnName } from '../../../../facades/boards/board-name-presentation'
 import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import { EpicProgressCount, useEpicTitle } from './board-epics'
 import { buildBoardListTree, epicIdsWithTickets, type BoardListNode } from './board-list-tree'
@@ -15,12 +19,12 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
-type Node = BoardListNode<BoardTaskRecord>
+type Node = BoardListNode<BoardCardDisplayRecord>
 
 type BoardListViewProps = {
   board: { id: string; columns: readonly BoardColumnRecord[] }
   /** The board read's epics: the rows name them, and a context row is drawn from one. */
-  epics: readonly EpicSummary[]
+  epics: readonly BoardEpicDisplayRecord[]
   /** The filter in force, or null. While one narrows the board every group opens. */
   filterKey: string | null
   /** *Add a ticket to "…"* — the create dialog with the epic preset; absent where nobody may add. */
@@ -28,7 +32,7 @@ type BoardListViewProps = {
   onOpenTask: (task: { id: string }) => void
   showArchived: boolean
   /** The cards to draw, already narrowed by the board's filters. */
-  tasks: readonly BoardTaskRecord[]
+  tasks: readonly BoardCardDisplayRecord[]
   ticketWork?: BoardTicketWorkRecord | undefined
 }
 
@@ -37,10 +41,11 @@ type RowContext = {
   onAddToEpic: ((epicId: string) => void) | undefined
   onOpenTask: (task: { id: string }) => void
   toggle: (epicId: string) => void
-  workByTask: ReadonlyMap<string, TicketWorkCardRecord>
+  inactiveAssignmentsByTask: ReadonlyMap<string, readonly InactiveAssignmentRule[]>
+  workByTask: ReadonlyMap<string, TicketWorkCardRecord | DelegatedTicketCard>
 }
 
-const isOpen = (epic: EpicSummary): boolean =>
+const isOpen = (epic: BoardEpicDisplayRecord): boolean =>
   !epic.archivedAt && epic.status !== 'failed' && epic.status !== 'cancelled'
 
 /**
@@ -73,7 +78,14 @@ export const BoardListView = ({
     [board.columns, t],
   )
   const workByTask = useMemo(
-    () => new Map((ticketWork?.cards ?? []).map((card) => [card.taskId as string, card])),
+    () => new Map<string, TicketWorkCardRecord | DelegatedTicketCard>(
+      [...(ticketWork?.cards ?? []), ...(ticketWork?.delegatedCards ?? [])]
+        .map((card) => [card.taskId as string, card]),
+    ),
+    [ticketWork],
+  )
+  const inactiveAssignmentsByTask = useMemo(
+    () => new Map((ticketWork?.inactiveAssignments ?? []).map(({ taskId, rules }) => [taskId, rules] as const)),
     [ticketWork],
   )
   const folded = epicIdsWithTickets(tree)
@@ -83,6 +95,7 @@ export const BoardListView = ({
     onAddToEpic,
     onOpenTask,
     toggle,
+    inactiveAssignmentsByTask,
     workByTask,
   }
 
@@ -126,6 +139,7 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
   const hasChildren = node.children.length > 0
   const canAdd = context.onAddToEpic && node.epic && isOpen(node.epic)
   const work = row.kind === 'ticket' ? context.workByTask.get(row.task.id) : undefined
+  const inactiveRules = row.kind === 'ticket' ? context.inactiveAssignmentsByTask.get(row.task.id) : undefined
 
   return (
     <li className="board-list-item" data-board-list-item={node.id}>
@@ -172,9 +186,14 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
           {row.kind === 'ticket' ? (
             <span className="board-list-meta">
               <TicketAssigneePill task={row.task} />
-              <TicketPriorityGlyph priority={row.task.priority} />
+              <TicketPriorityGlyph evals={row.task.evalProgress} priority={row.task.priority} />
               {row.task.dueDate ? <TicketDuePill dueDate={row.task.dueDate} /> : null}
               {work ? <TicketWorkCardDot work={work} /> : null}
+            </span>
+          ) : null}
+          {inactiveRules?.length ? (
+            <span className="flex max-w-[40%] shrink-0 flex-col gap-1">
+              <InactiveAssignmentRules rules={inactiveRules} />
             </span>
           ) : null}
         </button>

@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
 import { ColumnCategorySchema } from './board-lifecycle.js'
-import { AgentIdSchema, BoardColumnIdSchema, BoardIdSchema, ProjectIdSchema, UserIdSchema } from './ids.js'
-import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { AgentIdSchema, BoardColumnIdSchema, BoardIdSchema, ProjectIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
+import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
  * Boards, their columns, and the filter that makes a board a *view* over its
@@ -10,9 +10,6 @@ import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
  * read returns lives here too, because the server — not the client — decides
  * which column a task renders in (`resolveBoardPlacement`).
  */
-
-export const BoardStyleSchema = z.enum(['kanban', 'scrum'])
-export type BoardStyle = z.infer<typeof BoardStyleSchema>
 
 /**
  * External states a column shows and, in `read_write`, writes back to. Empty
@@ -70,14 +67,18 @@ export type BoardSystemNameKey = z.infer<typeof BoardSystemNameKeySchema>
 export const BoardColumnSystemNameKeySchema = z.enum(['todo', 'in_progress', 'review', 'done'])
 export type BoardColumnSystemNameKey = z.infer<typeof BoardColumnSystemNameKeySchema>
 
+export const BoardIconEmojiSchema = z.string().trim().min(1).max(32)
+
 export const BoardColumnRecordSchema = z.object({
   id: BoardColumnIdSchema,
   boardId: BoardIdSchema,
   name: NonEmptyStringSchema,
+  iconEmoji: BoardIconEmojiSchema.nullable(),
   systemNameKey: BoardColumnSystemNameKeySchema.nullable(),
   category: ColumnCategorySchema,
   position: z.number().int(),
   stateBindings: BoardColumnStateBindingsSchema,
+  sourceStateRetired: z.boolean().optional(),
 })
 export type BoardColumnRecord = z.infer<typeof BoardColumnRecordSchema>
 
@@ -87,20 +88,25 @@ export type BoardColumnRecord = z.infer<typeof BoardColumnRecordSchema>
  * looking at a project's work, so it decorates itself without the upload,
  * crop and attachment lifecycle a project avatar carries.
  */
-export const BoardIconEmojiSchema = z.string().trim().min(1).max(32)
-
 export const BoardRecordSchema = z.object({
+  managedSourceId: z.string().uuid().nullable().optional(),
   id: BoardIdSchema,
   projectId: ProjectIdSchema,
   name: NonEmptyStringSchema,
   systemNameKey: BoardSystemNameKeySchema.nullable(),
   iconEmoji: BoardIconEmojiSchema.nullable(),
-  style: BoardStyleSchema,
   isDefault: z.boolean(),
   archivedAt: TimestampSchema.nullable().optional(),
   position: z.number().int(),
   filter: BoardFilterSchema,
   columns: BoardColumnRecordSchema.array(),
+  /**
+   * When the board was made. A team's starting set tells its boards apart by
+   * age (`findTeamLists`), so a screen needs it from the same read. Optional so
+   * a reply from an older replica, or a board snapshot cached by the previous
+   * build, still parses.
+   */
+  createdAt: TimestampSchema.optional(),
 })
 export type BoardRecord = z.infer<typeof BoardRecordSchema>
 
@@ -111,7 +117,6 @@ export const CreateBoardBodySchema = z
     name: NonEmptyStringSchema.max(120),
     /** Absent or `null` leaves the board on the shared board icon. */
     iconEmoji: BoardIconEmojiSchema.nullable().optional(),
-    style: BoardStyleSchema.optional(),
     /** Start from this board's columns instead of the four defaults. */
     copyColumnsFromBoardId: z.string().uuid().optional(),
   })
@@ -122,7 +127,6 @@ export const UpdateBoardBodySchema = z
     name: NonEmptyStringSchema.max(120).optional(),
     /** `null` clears it, back to the shared board icon. */
     iconEmoji: BoardIconEmojiSchema.nullable().optional(),
-    style: BoardStyleSchema.optional(),
     filter: BoardFilterSchema.optional(),
     position: z.number().int().nonnegative().optional(),
     /** Only `true` is meaningful: a board is demoted by promoting another. */
@@ -133,6 +137,7 @@ export const UpdateBoardBodySchema = z
 export const CreateBoardColumnBodySchema = z
   .object({
     name: NonEmptyStringSchema.max(80),
+    iconEmoji: BoardIconEmojiSchema.nullable().optional(),
     category: ColumnCategorySchema,
     position: z.number().int().nonnegative().optional(),
     stateBindings: BoardColumnStateBindingsSchema.optional(),
@@ -142,6 +147,7 @@ export const CreateBoardColumnBodySchema = z
 export const UpdateBoardColumnBodySchema = z
   .object({
     name: NonEmptyStringSchema.max(80).optional(),
+    iconEmoji: BoardIconEmojiSchema.nullable().optional(),
     category: ColumnCategorySchema.optional(),
     position: z.number().int().nonnegative().optional(),
     stateBindings: BoardColumnStateBindingsSchema.optional(),
@@ -173,7 +179,7 @@ export const BoardWatcherRecordSchema = z.object({
   /** The user or agent id, whichever `kind` names. */
   recipientId: z.string().uuid(),
   /** For the chip, so the list renders without a second round trip. */
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   addedByUserId: UserIdSchema,
   createdAt: TimestampSchema,
 })
@@ -214,3 +220,7 @@ export const BoardRouteParamsSchema = z.object({
   projectId: z.string().uuid(),
   boardId: z.string().uuid(),
 })
+
+/** A chosen column emoji travels with its name in every human or agent read. */
+export const boardColumnDisplayName = (column: { name: string; iconEmoji?: string | null }): string =>
+  column.iconEmoji ? `${column.iconEmoji} ${column.name}` : column.name

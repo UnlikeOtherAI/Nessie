@@ -25,6 +25,7 @@ export const MCP_CREDENTIAL_ERROR_CODES = {
   SHARED_CREDENTIAL_AUTH_FORBIDDEN: 'MCP_SHARED_CREDENTIAL_AUTH_FORBIDDEN',
   PERSONAL_CREDENTIAL_PRINCIPAL_FORBIDDEN: 'MCP_PERSONAL_CREDENTIAL_PRINCIPAL_FORBIDDEN',
   USER_SCOPE_MISMATCH: 'MCP_CREDENTIAL_USER_SCOPE_MISMATCH',
+  INSTANCE_SCOPE_CHANGED: 'MCP_CREDENTIAL_INSTANCE_SCOPE_CHANGED',
 } as const
 
 export class McpCredentialError extends Error {
@@ -50,6 +51,8 @@ export type McpCredentialOverrideRow = {
  * principals that apply to the current call. Any missing entry is skipped.
  */
 export type CredentialResolutionContext = {
+  /** Scope of the admitted instance snapshot; refuse a mixed registry/credential read. */
+  expectedInstanceScope?: { scopeType: string; scopeId: string }
   userId?: string | null
   agentId?: string | null
   channelId?: string | null
@@ -71,7 +74,7 @@ export type CredentialRefResolution = {
 
 const CREDENTIAL_RESOLUTION_ORDER: Array<{
   principalType: McpCredentialPrincipalType
-  field: keyof CredentialResolutionContext
+  field: keyof Omit<CredentialResolutionContext, 'expectedInstanceScope'>
 }> = [
   { principalType: 'user', field: 'userId' },
   { principalType: 'agent', field: 'agentId' },
@@ -195,6 +198,11 @@ export const resolveCredentialRefWithSource = async (
     )
   }
 
+  if (context.expectedInstanceScope && (instance.scopeType !== context.expectedInstanceScope.scopeType
+    || instance.scopeId !== context.expectedInstanceScope.scopeId)) {
+    throw new McpCredentialError(MCP_CREDENTIAL_ERROR_CODES.INSTANCE_SCOPE_CHANGED,
+      'The connected operation changed its scope; open its capability guide again')
+  }
   if (instance.scopeType === 'user' && context.userId !== instance.scopeId) {
     throw new McpCredentialError(
       MCP_CREDENTIAL_ERROR_CODES.USER_SCOPE_MISMATCH,

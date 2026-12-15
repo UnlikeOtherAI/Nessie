@@ -1,0 +1,96 @@
+{
+  "home": {
+    "kicker": "Atvinnugreinar",
+    "title": "Í hvaða atvinnugrein ert þú?",
+    "text": "Veldu þína til að sjá hvað teymi fulltrúa gerir þar allan daginn, hvað það gerir næst án þess að vera beðið um það, og hvar fólkið þitt heldur stjórninni.",
+    "other": "Aðrar atvinnugreinar"
+  },
+  "suite": {
+    "sales": "Söludeild",
+    "research": "Rannsóknir og eftirlit með útboðum",
+    "crm": "CRM",
+    "phone": "Símanúmer, WhatsApp og textaskilaboð",
+    "mailboxes": "Sameiginleg pósthólf",
+    "newsletter": "Fréttabréf og herferðir",
+    "social": "Samfélagsmiðlar",
+    "support": "Þjónusta við viðskiptavini úr þínum eigin skjölum",
+    "translation": "Öll tungumál",
+    "documents": "Skjölin þín",
+    "employees": "Stafrænt starfsfólk í þínum eigin hugbúnaði",
+    "browser": "Fulltrúar með vafra"
+  },
+  "items": {
+    "breweries": {
+      "label": "Brugghús og drykkjarframleiðendur",
+      "subtitle": "Sérhver krá í landinu fundin, höfð samband við og fylgt eftir.",
+      "title": "Brugghús sem nær til hverrar handverksbjórkrár í landinu",
+      "summary": "Fulltrúar sem setja saman lista yfir hverja krá sem vert er að birgja upp, hefja samtalið með skilaboðum eða tölvupósti, fylgja eftir án þess að gleyma og bjóða aðeins þann bjór sem þú átt til á lager."
+    },
+    "escapeRooms": {
+      "label": "Flóttaherbergi og afþreying",
+      "subtitle": "Bókanir, spurningar og fréttabréf, á tungumáli hvers gests.",
+      "title": "Flóttaherbergi sem svarar hverjum gesti á hans eigin tungumáli",
+      "summary": "Snertieyðublað, bókunardagatal og fréttabréfalisti, allt afgreitt af fulltrúum sem muna hvern gest og skrifa til hans á hans eigin tungumáli."
+    },
+    "hotels": {
+      "label": "Hótel og orlofshús",
+      "subtitle": "Gestum svarað allan sólarhringinn, á þeirra eigin tungumáli.",
+      "title": "Móttaka sem lokar aldrei",
+      "summary": "Fulltrúar sem svara gestum í tölvupósti, á WhatsApp og í síma, á þeirra tungumáli, út frá því sem þú hefur sagt þeim um herbergin, svæðið og reglurnar."
+    },
+    "restaurants": {
+      "label": "Veitingastaðir og kaffihús",
+      "subtitle": "Birgðir, bókanir, umsagnir og miðvikudagspöntunin.",
+      "title": "Veitingastaður sem pantar áður en hillan tæmist",
+      "summary": "Fulltrúar sem sjá birgðakerfið þitt, bókanirnar og umsagnirnar, og spyrja á miðvikudögum hvort eigi að leggja inn pöntun, svo þú verðir ekki uppiskroppa með vörur um helgina."
+    },
+    "accountants": {
+      "label": "Bókhaldsstofur og ráðgjafar",
+      "subtitle": "Gögn innheimt, skilafrestir haldnir, viðskiptavinir teknir inn.",
+      "title": "Skrifstofa þar sem hverjum skilafresti er fylgt eftir áður en hann rennur út",
+      "summary": "Fulltrúar sem elta viðskiptavini eftir gögnunum sem þú bíður eftir, halda utan um alla skilafresti á verkefnatöflunni, taka inn nýjan viðskiptavin og svara spurningunum sem viðskiptavinir spyrja á hverjum ársfjórðungi."
+    },
+    "charities": {
+      "label": "Góðgerðar- og félagasamtök",
+      "subtitle": "Styrkir fundnir og drög að umsóknum skrifuð, gefendur þakkaðir, sjálfboðaliðar skipulagðir.",
+      "title": "Góðgerðarsamtök með fimm styrkumsóknir tilbúnar að morgni",
+      "summary": "Fulltrúar sem finna alla styrki sem þú átt rétt á, skrifa umsóknina upp úr þínum eigin skjölum, þakka hverjum gefanda og halda sjálfboðaliðum upplýstum."
+    },
+    "clinics": {
+      "label": "Læknastofur, hárstofur og vinnustofur",
+      "subtitle": "Dagbókin full, áminningar sendar, afbókunum fyllt í.",
+      "title": "Dagbók sem fyllist sjálf og helst full",
+      "summary": "Fulltrúar sem bóka tíma úr hvaða rás sem er, senda áminningar, fylla í laust pláss af biðlista þegar tíma er aflýst og svara spurningunum sem þú færð á hverjum degi."
+    },
+    "recruiters": {
+      "label": "Ráðningarskrifstofur",
+      "subtitle": "Umsækjendur fundnir, metnir og settir í viðtöl; viðskiptavinum sinnt.",
+      "title": "Ráðningarskrifstofa sem finnur umsækjendur á meðan þú kemur fólki í störf",
+      "summary": "Fulltrúar sem finna umsækjendur, sjá um fyrstu skimun, bóka viðtölin og halda sambandi við alla viðskiptavini og umsækjendur, svo ráðgjafarnir geti varið deginum í að koma fólki í störf."
+    },
+    "architects": {
+      "label": "Arkitektastofur",
+      "subtitle": "Sveitarfélögin og stóru viðskiptavinirnir sem þú nefnir, vöktuð vegna næsta útboðs.",
+      "title": "Arkitektastofa með fjögur tilboð sem bíða hvern morgun",
+      "summary": "Segðu fulltrúa að fylgjast með öllum sveitarfélögum og stærstu fyrirtækjunum vegna arkitektaverka, og tilboðin eru samin áður en þú mætir."
+    },
+    "builders": {
+      "label": "Byggingarfyrirtæki og iðnaðarmenn",
+      "subtitle": "Útboð fundin, tilboð samin, viðskiptavinir upplýstir.",
+      "title": "Byggingarfyrirtæki sem býður í hvert verk sem það ætti",
+      "summary": "Fulltrúar sem fylgjast með opinberum útboðum og fyrirspurnum frá einkaaðilum, semja tilboðin út frá verðskránni þinni og halda hverjum viðskiptavini upplýstum um það sem gerist á verkstað."
+    },
+    "estateAgents": {
+      "label": "Fasteignasölur og leigumiðlanir",
+      "subtitle": "Skoðanir bókaðar, kaupendum fylgt eftir, leigusölum og seljendum haldið upplýstum.",
+      "title": "Fasteignasala þar sem engri skoðun er gleymt",
+      "summary": "Fulltrúar sem svara öllum fyrirspurnum af gáttinni, bóka skoðanir, fylgja hverjum kaupanda eftir og halda leigusölum og seljendum upplýstum án þess að sölumaður þurfi að lyfta símtólinu."
+    },
+    "shops": {
+      "label": "Verslanir og netverslanir",
+      "subtitle": "Lagerfréttir til fastakúnna, aðstoð úr þínum eigin skjölum, herferðir.",
+      "title": "Verslun þar sem fastakúnnar vita alltaf hvað er nýkomið",
+      "summary": "Fulltrúar sem segja fastakúnnunum þínum hvað er nýkomið á WhatsApp eða í textaskilaboðum, svara þjónustuspurningum úr þínum eigin skjölum og keyra þær herferðir sem teymið þitt samþykkir."
+    }
+  }
+}

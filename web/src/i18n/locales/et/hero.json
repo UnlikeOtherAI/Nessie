@@ -1,0 +1,111 @@
+{
+  "badge": "Suletud beeta · ainult kutsega",
+  "title": "Teie meeskond. Teie tööriistad. Uued AI-töötajad.",
+  "euTitle": "Teie meeskonna uued AI-töötajad: Euroopa alternatiiv Slackile. Lihtsalt parem",
+  "text": "Nessie annab teile AI-töötajad, kellel on nimi, e-posti aadress, telefoninumber ja koht teie kanalites. Nad leiavad teile uusi kliente ja tellimusi, kirjutavad teie tarkvara, viivad läbi turunduse ja vastavad teie klientidele — ning küsivad enne, kui midagi loeb. Teie inimesed keskenduvad klientidele ja ideedele. Kellelgi ei tule tööd kaotada.",
+  "requestInvitation": "Taotlege kutset",
+  "download": "Laadige rakendused alla",
+  "steps": {
+    "compliance": {
+      "kicker": "Uurimine",
+      "title": "See leiab ise, mida vaja.",
+      "text": "Küsige, kas vastate ELi tehisintellekti määrusele. See avab brauseri, loeb teie veebilehte, dokumente ja koodi ning tuleb tagasi nimekirjaga, mida parandada."
+    },
+    "sales": {
+      "kicker": "Oma postkast",
+      "title": "Kiri saabub. Töö algab.",
+      "text": "Igal agendil on oma aadress. Huviline kirjutab aadressile sales@unlikeotherai.com ning müügiagent uurib ettevõtte taustu, kirjutab kokku sobivuse ja koostab vastuse kavandi, mille te kinnitate."
+    },
+    "grants": {
+      "kicker": "Alati töös",
+      "title": "Küsige korra. See otsib edasi.",
+      "text": "See uurib toetusi üleöö, hommikuks on viis taotlust kinnitamiseks valmis ja iga kahe nädala tagant pakub uuesti vaadata — ilma valveta."
+    },
+    "gatePlan": {
+      "kicker": "Üleandmised",
+      "title": "Üleandmised ilma koosolekuteta.",
+      "text": "Üks lause tegevjuhilt: uurija asub asja kallale, tootejuht kirjutab tööülesanded Põhitahvlile ja plaan tuleb kinnitamiseks tagasi."
+    },
+    "gateBuild": {
+      "kicker": "Teie inimesed",
+      "title": "Igaüks juhib meeskonda.",
+      "text": "Tehnikajuht ehitab tööülesanded ükshaaval valmis, testija käivitab rakenduse päris Macis ja väljalase ootab ühte klõpsu — üks roll, terve osakonna tulemus."
+    }
+  },
+  "callouts": {
+    "compliance": ["Loeb teie veebilehte", "Dokumendid ja kood üle vaadatud", "3 parandust leitud · salvestatud Dokumentidesse"],
+    "sales": ["Uus kiri aadressile sales@", "Huviline analüüsitud", "Vastus saadetud"],
+    "grants": ["3 toetust leitud", "5 taotlust valmis", "Kontrollib uuesti iga 2 nädala tagant"],
+    "gatePlan": ["Uuring tehtud", "5 tööülesannet Põhitahvlil", "Plaan kinnitatud"],
+    "gateBuild": ["Kõik 5 tööülesannet valmis", "Testid läbitud päris Macis", "Välja lastud 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Mida nad päev läbi teevad",
+    "tabsLabel": "Meeskonnad",
+    "teams": {
+      "sales": {
+        "label": "Müük",
+        "title": "Tõstke oma müüki.",
+        "summary": "Südaööl täidetud vormist kokkulepitud demoni. Teie kinnitate ainult vastuse.",
+        "stages": ["Päring saabub", "Uurib taustu", "Koostab vastuse", "Teie kinnitate", "Kohtumine kokku lepitud"]
+      },
+      "marketing": {
+        "label": "Turundus",
+        "title": "Hoidke tempo üleval.",
+        "summary": "Väljalasest saab nädala jagu postitusi. Kinnitate need korraga.",
+        "stages": ["Väljalase ilmub", "Kirjutab postitused", "Valib visuaalid", "Teie kinnitate", "Nädal ajastatud"]
+      },
+      "support": {
+        "label": "Klienditugi",
+        "title": "Vastused sellest, mida te tegelikult teate.",
+        "summary": "Öösel kell 2 tulnud küsimustele vastatakse teie enda teadmistebaasist.",
+        "stages": ["Klient kirjutab", "Loeb tellimust", "Vaatab teie dokumente", "Teie reeglite piires", "Vastatud"]
+      },
+      "finance": {
+        "label": "Rahandus",
+        "title": "Vaadake üle tähtaja ületanud arved",
+        "summary": "Lisage rahanduse ekspordifail, et vaadata üle tähtaja ületanud arved ja koostada meeldetuletused.",
+        "stages": ["Lisage ekspordifail", "Leiab võlgnevused", "Koostab meeldetuletused"]
+      },
+      "operations": {
+        "label": "Tegevus",
+        "title": "Hoidke asjad liikumas.",
+        "summary": "Kliendid kuulevad viivitusest enne, kui nad pärima peavad.",
+        "stages": ["Viivitusest teatatud", "Leiab tellimused", "Teavitab kliente", "Uuendab tahvlit", "Keegi ei pea järele küsima"]
+      },
+      "hr": {
+        "label": "Personal",
+        "title": "Hoolitsege oma inimeste eest.",
+        "summary": "Uue töötaja esimene päev on valmis enne, kui ta kohale jõuab.",
+        "stages": ["Leping allkirjastatud", "Seadistab kontod", "Saadab tervituse", "Juht kinnitab", "Esimene päev valmis"]
+      }
+    }
+  },
+  "region": {
+    "title": "Mida see tähendab teile ja teie ettevõttele?",
+    "regions": {
+      "eu": {
+        "label": "Asume ELis",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse ELis ja ka teie AI-mudelid võivad jääda Euroopasse.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma ELis.",
+          "<strong>Toetage Euroopat.</strong> Nessiet arendab ja haldab Euroopa ettevõte."
+        ]
+      },
+      "uk": {
+        "label": "Majutatud Ühendkuningriigis",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse Ühendkuningriigis.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma Ühendkuningriigis."
+        ]
+      },
+      "us": {
+        "label": "Majutatud USAs",
+        "points": [
+          "<strong>Andmed jäävad täielikult piirkonda.</strong> Teie andmeid hoitakse USAs.",
+          "<strong>Sobib riigiasutustele.</strong> Avaliku sektori asutustele, kes peavad andmeid hoidma USAs."
+        ]
+      }
+    }
+  }
+}

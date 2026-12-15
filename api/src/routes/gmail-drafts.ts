@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   GmailDraftError,
   discardDraftForUser,
@@ -12,6 +13,9 @@ import {
   SEND_GRANT_DURATIONS,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { EmailAttachmentError } from '@nessie/runtime'
+import { loadMailSendFiles } from '../services/mail-send-files.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -34,6 +38,8 @@ const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
 const DraftIdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 
 const DraftUpdateSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
@@ -124,6 +130,10 @@ export const registerGmailDraftRoutes = (
   const draftDeps = { encryptionSecret: encryptionKeyRing }
 
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (error instanceof EmailAttachmentError) {
+      sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
     if (error instanceof GmailDraftError) {
       sendApiError(reply, statusForDraftError(error.code), error.code, error.message)
       return reply
@@ -131,11 +141,11 @@ export const registerGmailDraftRoutes = (
     throw error
   }
 
-  // ── GET /api/gmail/drafts/:id/status ──────────────────────────────────────
+  // ── GET /api/v1/comms/gmail/drafts/:id/status ──────────────────────────────────────
   // This is intentionally separate from the content-bearing draft read. It
   // lets a reloaded composer settle an already-created action even after Gmail
   // has deleted its source draft, without asking for recipients or body.
-  app.get('/api/gmail/drafts/:id/status', async (request, reply) => {
+  app.get('/api/v1/comms/gmail/drafts/:id/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // A non-uuid id would reach Prisma and raise P2023, answering 500 where an
@@ -164,8 +174,8 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  // ── GET /api/gmail/drafts/:id ─────────────────────────────────────────────
-  app.get('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── GET /api/v1/comms/gmail/drafts/:id ─────────────────────────────────────────────
+  app.get('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -176,6 +186,7 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
         },
@@ -203,8 +214,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── PATCH /api/gmail/drafts/:id ───────────────────────────────────────────
-  app.patch('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── PATCH /api/v1/comms/gmail/drafts/:id ───────────────────────────────────────────
+  app.patch('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -217,9 +228,12 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
-          message: body,
+          message: { ...body, attachments: (await loadMailSendFiles(deps, actorContext, body.attachmentIds))
+            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })) },
+          retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
         },
         draftDeps,
       )
@@ -229,13 +243,16 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── POST /api/gmail/drafts/:id/send ───────────────────────────────────────
+  // ── POST /api/v1/comms/gmail/drafts/:id/send ───────────────────────────────────────
   // A person clicking Send on their own draft. Not an agent action, so no
   // approval machinery — but the same fingerprint check, because the draft can
   // change between the card rendering and the click.
-  app.post('/api/gmail/drafts/:id/send', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/drafts/:id/send', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+    if (actorContext.actionContext.agentCredentialId) {
+      return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
+    }
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const { id } = params
@@ -246,6 +263,7 @@ export const registerGmailDraftRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,
           draftActionId: id,
           ...(body.expectedFingerprint
@@ -273,8 +291,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── POST /api/gmail/drafts/:id/undo ───────────────────────────────────────
-  app.post('/api/gmail/drafts/:id/undo', async (request, reply) => {
+  // ── POST /api/v1/comms/gmail/drafts/:id/undo ───────────────────────────────────────
+  app.post('/api/v1/comms/gmail/drafts/:id/undo', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireDraftUndoRequest(request, reply, deps)) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -300,8 +318,8 @@ export const registerGmailDraftRoutes = (
     }
   })
 
-  // ── DELETE /api/gmail/drafts/:id ──────────────────────────────────────────
-  app.delete('/api/gmail/drafts/:id', async (request, reply) => {
+  // ── DELETE /api/v1/comms/gmail/drafts/:id ──────────────────────────────────────────
+  app.delete('/api/v1/comms/gmail/drafts/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')
@@ -324,7 +342,7 @@ export const registerGmailDraftRoutes = (
   })
 
   // ── Standing send consent ─────────────────────────────────────────────────
-  app.get('/api/gmail/send-grants', async (request, reply) => {
+  app.get('/api/v1/comms/gmail/send-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse({
@@ -335,7 +353,7 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  app.post('/api/gmail/send-grants', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/send-grants', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(GrantSchema, request.body, reply)
@@ -349,6 +367,7 @@ export const registerGmailDraftRoutes = (
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
         provider: 'google',
+        teamId: selectedTeamIdOf(actorContext.tenant),
       },
       select: { id: true },
     })
@@ -385,14 +404,14 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  // ── POST /api/gmail/send-grants/from-approval ─────────────────────────────
+  // ── POST /api/v1/comms/gmail/send-grants/from-approval ─────────────────────────────
   // "Don't ask me again", from the approval card.
   //
   // The client knows the approval, not the mailbox — resolving the connection
   // here keeps the caller from having to name one, and keeps a caller from
   // naming somebody else's. The grant is only ever created for the person the
   // approval is pinned to.
-  app.post('/api/gmail/send-grants/from-approval', async (request, reply) => {
+  app.post('/api/v1/comms/gmail/send-grants/from-approval', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(FromApprovalSchema, request.body, reply)
@@ -472,7 +491,7 @@ export const registerGmailDraftRoutes = (
     })
   })
 
-  app.delete('/api/gmail/send-grants/:id', async (request, reply) => {
+  app.delete('/api/v1/comms/gmail/send-grants/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(DraftIdParamsSchema, request.params, reply, 'params')

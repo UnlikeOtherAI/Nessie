@@ -1,3 +1,12 @@
+import type {
+  ChannelsInboxMarkReadInput,
+  ChannelsInboxUnreadResponse,
+  ConnectedMailAccountRecord,
+  ConnectedMailAccountSummaryResponse,
+  ConnectedMailSource,
+} from '@nessie/schemas'
+import type { SidebarMenuAction } from '../../../components/shared/sidebar-menu/model'
+import type { BulkReadScope } from '../../../facades/threads/bulk-read'
 import type { TFunction } from 'i18next'
 
 import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
@@ -13,8 +22,39 @@ import type {
   VisibleStarredEntry,
 } from '../types'
 
+export type LiveInboxActiveRoute = {
+  accountId?: string
+  allInboxes: boolean
+  direct?: boolean
+  folder?: string
+  inboxOverview: boolean
+  projectId?: string
+  section?: string
+  shared?: boolean
+  source?: ConnectedMailSource
+  threads: boolean
+  unread: boolean
+}
+
+export type LiveInboxMenuContext = {
+  activeRoute: LiveInboxActiveRoute
+  mailAccounts: ConnectedMailAccountRecord[]
+  mailAccountsError?: boolean
+  mailAccountsPending?: boolean
+  mailSummary: ConnectedMailAccountSummaryResponse | undefined
+  markInboxPending: boolean
+  markInboxScopeRead: (input: ChannelsInboxMarkReadInput) => void
+  onComposeMail: (account: ConnectedMailAccountRecord) => void
+  onOpenMailConnections: () => void
+  onOpenPath: (path: string) => void
+  onReconnectMail: (account: ConnectedMailAccountRecord) => void
+  tMail: TFunction<'mailConnections'>
+  unread: ChannelsInboxUnreadResponse | undefined
+}
+
 /** What the shell knows, as the Channels menu is built from it. */
 export type ChannelsMenuInput = {
+  inbox?: LiveInboxMenuContext
   activeDmChannelId?: string
   attentionCountByProjectId: Map<string, number>
   collapsedProjectIds: ReadonlySet<string>
@@ -22,8 +62,10 @@ export type ChannelsMenuInput = {
   currentProjectId?: string
   /** A person's status as it is now. */
   getPresence: (userId: string) => { statusEmoji: string | null; statusLabel: string | null } | null
+  markReadAction: (scope: BulkReadScope, count: number) => SidebarMenuAction
   onNavigateAgent: (agentId: string) => void
   onNavigateChannel: (channelId: string) => void
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
   onNavigateDm: (userId: string) => void
   onNavigateNewConversation: () => void
   onNavigateProject: (projectId: string) => void
@@ -53,6 +95,7 @@ export type ChannelsMenuInput = {
   sidebarGroupDms: SidebarGroupDm[]
   sidebarPeople: SidebarPerson[]
   sidebarProductAssistants: SidebarProductAssistant[]
+  lockedChannels?: import('@nessie/schemas').LockedChannelDoor[]
   standaloneChannels: ChannelRecord[]
   starredAgentIds: Set<string>
   starredChannelIds: Set<string>
@@ -70,7 +113,7 @@ export type ChannelsMenuInput = {
   /** Inside the native shell, where a person's picture carries their presence. */
   touch: boolean
   unreadCountByChannelId: Map<string, number>
-  unreadDirectMessageCount: number
+  unreadMessageCount: number
   visibleSidebarProjects: SidebarProject[]
   visibleStarredEntries: VisibleStarredEntry[]
 }

@@ -41,6 +41,33 @@ const untilField = z
   .optional()
   .describe('An ISO 8601 time after which it never runs again.')
 
+/**
+ * Whose a trigger is, as the agent tools describe their `visibility` argument
+ * (docs/standards/trigger-visibility.md). Beside the config union rather than
+ * in it: it is one choice for the trigger, not a setting of a type.
+ */
+export const TRIGGER_VISIBILITY_RULE =
+  '"private": only the owner sees the trigger, and automatic runs act as them, with their access to files '
+  + 'and connected accounts. "team": the trigger follows team access, and automatic runs act as the agent, '
+  + 'with the access the agent has in the team.'
+
+export const TRIGGER_CREATE_VISIBILITY_DESCRIPTION = `${TRIGGER_VISIBILITY_RULE} On a shared agent, scheduled and `
+  + 'interval triggers default to private. Manual, ordinary webhook and open event triggers default to team. '
+  + 'The Personal Assistant is always private. A private agent’s selectable triggers are private. '
+  + 'Ticket, document, catalogue event and Sentry webhook triggers are team-wide.'
+
+export const TRIGGER_UPDATE_VISIBILITY_DESCRIPTION = `${TRIGGER_VISIBILITY_RULE} Omit visibility to keep it. `
+  + 'On a live turn in your private conversation, an eligible trigger made private belongs to you. '
+  + 'Made team-wide, it uses the agent’s team access and you become its payer. '
+  + 'Fixed-scope and email triggers keep their scope.'
+
+/** Deliveries accepted before a change of authority keep their original revision. */
+export const triggerVisibilityRevision = (config: unknown): string | undefined => {
+  if (!config || typeof config !== 'object' || !('visibilityRevision' in config)) return undefined
+  const parsed = uuid.safeParse(config.visibilityRevision)
+  return parsed.success ? parsed.data : undefined
+}
+
 export const ManualTriggerConfigSchema = z
   .object({ prompt: promptField })
   .passthrough()
@@ -55,7 +82,7 @@ export const ScheduledTriggerConfigSchema = z
     prompt: promptField,
   })
   .passthrough()
-  .describe('Runs on a cron schedule, as the person who created it.')
+  .describe('Runs on a cron schedule.')
 
 export const IntervalTriggerConfigSchema = z
   .object({
@@ -64,14 +91,13 @@ export const IntervalTriggerConfigSchema = z
     prompt: promptField,
   })
   .passthrough()
-  .describe('Runs every so many minutes, as the person who created it.')
+  .describe('Runs every so many minutes.')
 
 export const WebhookTriggerConfigSchema = z
   .object({ prompt: promptField })
   .passthrough()
   .describe(
-    'Runs when a request reaches its intake URL. Its intake key is generated for it '
-    + 'and read from the Triggers page, never from chat.',
+    'Runs when a request reaches its intake URL. Its secret is created on the trigger page and shown once.',
   )
 
 export const EventTriggerConfigSchema = z
@@ -111,37 +137,6 @@ export const INTERNAL_EVENT_TARGET_CHANNEL_RULE =
 
 // ─── ticket_changed ─────────────────────────────────────────────────────────
 
-/** A trigger's per-ticket limits, as a person may set them. */
-export const TICKET_TRIGGER_LIMIT_DEFAULTS = { startsPerDay: 20, wakesPerTicket: 30 } as const
-
-/** The platform ceiling each limit is clamped to, whatever a trigger says. */
-export const TICKET_TRIGGER_LIMIT_CEILINGS = { startsPerDay: 100, wakesPerTicket: 100 } as const
-
-export const TicketTriggerLimitsSchema = z
-  .object({
-    wakesPerTicket: z
-      .number()
-      .int()
-      .min(1)
-      .max(TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket)
-      .default(TICKET_TRIGGER_LIMIT_DEFAULTS.wakesPerTicket)
-      .describe(
-        'Model runs one ticket\'s work may use, the pickup included. When they are used up the '
-        + 'work stops, and a person restarts it by moving the ticket out of and back into a start-work column.',
-      ),
-    startsPerDay: z
-      .number()
-      .int()
-      .min(1)
-      .max(TICKET_TRIGGER_LIMIT_CEILINGS.startsPerDay)
-      .default(TICKET_TRIGGER_LIMIT_DEFAULTS.startsPerDay)
-      .describe('Tickets this trigger may start work on in one day.'),
-  })
-  .strict()
-  .default({})
-  .describe('Limits the platform enforces on this trigger\'s work.')
-export type TicketTriggerLimits = z.infer<typeof TicketTriggerLimitsSchema>
-
 /** The quiet wake's default and bounds, in minutes. */
 export const TICKET_QUIET_WAKE_MINUTES = { default: 30, min: 15, max: 1440 } as const
 
@@ -159,8 +154,7 @@ export const TicketQuietWakeMinutesSchema = z
   .default(TICKET_QUIET_WAKE_MINUTES.default)
   .describe(
     'Minutes of quiet after which the platform wakes the agent on live work that has nothing else '
-    + 'scheduled — no reminder, no question waiting for an answer, no wake. Each quiet wake counts '
-    + 'against wakesPerTicket. null turns the quiet wake off.',
+    + 'scheduled — no reminder, no question waiting for an answer, no wake. null turns the quiet wake off.',
   )
 
 /** How long work waits for its own offline machine before another may take it, in hours. */
@@ -185,36 +179,18 @@ export const TicketWaitingMachineHoursSchema = z
     + 'for another machine of the pool, and a new coding session starts there.',
   )
 
-const section = (when: string) =>
-  z.string().trim().min(1).optional().describe(`Added after general ${when}.`)
-
-export const TicketTriggerInstructionsSchema = z
-  .object(
-    {
-      general: z
-        .string({ required_error: 'say what the agent does with every ticket; it opens every wake' })
-        .trim()
-        .min(1, 'say what the agent does with every ticket; it opens every wake')
-        .describe('What the agent does with every ticket. Every wake shows it first.'),
-      onPickup: section('when work on a ticket starts'),
-      onTicketChanged: section('when the ticket changes while its work is live: a comment, an edit, a move'),
-      onSessionTurnEnded: section('when a coding session working the ticket ends a turn'),
-      onReminder: section(
-        'when a reminder the agent set for the ticket fires, or the platform wakes it because nothing else is scheduled',
-      ),
-      onQueued: section('when the ticket has to wait for a free machine'),
-    },
-    { required_error: 'give the agent standing instructions, at least {"general": "…"}' },
-  )
-  .strict()
-  .describe(
-    'Standing instructions, written by whoever sets the trigger up. Each wake shows general, then '
-    + 'the section that matches why the agent woke.',
-  )
+export const TicketTriggerInstructionsSchema = z.object({
+  general: z.string({ required_error: 'Give the agent its written workflow.' })
+    .trim().min(1, 'Give the agent its written workflow.').describe(
+    'The complete written workflow. Read the ticket as the task brief. Describe startup, progress, '
+    + 'follow-up, completion and machine choice here, or reference a skill the agent can read.',
+  ),
+}, { required_error: 'give the agent its written workflow, at least {"general": "…"}' })
+  .strict().describe('One written workflow, applied in the context of each event.')
 export type TicketTriggerInstructions = z.infer<typeof TicketTriggerInstructionsSchema>
 
 const PICKUP_COLUMN_REFUSAL =
-  'name a column by exactly one of {"id": …}, {"name": …} or {"category": "in_progress" | "review"}'
+  'name a column by exactly one of {"id": …}, {"name": …} or {"category": "todo" | "in_progress" | "review"}'
 
 /**
  * A start-work column as a person or the Designer names it; stored by id.
@@ -230,7 +206,7 @@ export const TicketPickupColumnSchema = z.union(
     }).strict(PICKUP_COLUMN_REFUSAL),
     z.object({
       category: z
-        .enum(['in_progress', 'review'])
+        .enum(['todo', 'in_progress', 'review'])
         .describe('Every column of this category on the board.'),
     }).strict(PICKUP_COLUMN_REFUSAL),
   ],
@@ -251,6 +227,12 @@ export const TicketChangedTriggerConfigSchema = z
     boardId: uuid
       .optional()
       .describe('The board whose tickets this trigger works. May be left out when the project has one board.'),
+    boardResearch: stored.boardResearch.describe(
+      'Explicit human-sponsored serial research. Null keeps ordinary human-origin admission. '
+      + 'Only a person can authorize the exact coordinator, receiving rule and CRM tools.',
+    ),
+    onAssignment: stored.onAssignment,
+    typeIds: stored.typeIds,
     pickup: z
       .object({
         columns: z
@@ -262,17 +244,14 @@ export const TicketChangedTriggerConfigSchema = z
       .strict()
       .nullable()
       .optional()
-      .describe('Leave out, or set null, for a trigger that never starts work itself.'),
+      .describe('Leave out, or set null, when only assignment starts work.'),
     follow: stored.follow.describe('Which changes wake the agent while a ticket\'s work is live.'),
     endOn: stored.endOn,
-    quietWakeMinutes: TicketQuietWakeMinutesSchema,
-    waitingMachineHours: TicketWaitingMachineHoursSchema,
-    limits: TicketTriggerLimitsSchema,
     instructions: TicketTriggerInstructionsSchema,
   })
   .strict()
   .describe(
-    'Starts an agent\'s work on a ticket when a person who can edit the board moves it into a '
+    'Starts an agent\'s work when a board editor assigns a ticket to it (onAssignment), or moves it into a '
     + 'start-work column, or creates it there, and wakes the agent again while the work is live. '
     + 'A move by an agent, an API token or a connected board never starts work. Every ticket '
     + 'gets its own work thread in the target channel.',
@@ -286,9 +265,6 @@ export type TicketChangedTriggerConfig = z.infer<typeof TicketChangedTriggerConf
  * writes them.
  */
 export const TicketChangedWorkConfigSchema = TicketChangedStoredConfigSchema.extend({
-  quietWakeMinutes: TicketQuietWakeMinutesSchema,
-  waitingMachineHours: TicketWaitingMachineHoursSchema,
-  limits: TicketTriggerLimitsSchema,
   instructions: TicketTriggerInstructionsSchema.optional(),
 })
 export type TicketChangedWorkConfig = z.infer<typeof TicketChangedWorkConfigSchema>

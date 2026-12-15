@@ -15,14 +15,91 @@ refusal. A route maps the typed result to a status
 turns it into words. A fourth surface that re-implements a check is the bug
 this layout exists to prevent.
 
+## Internal document and folder links
+
+Opening or listing a ticket's Documents never provisions a space or folder.
+New notes, spreadsheets and uploads are filed directly in the project's
+Documents space with their ticket association. Existing ticket folders and their
+contents remain readable; no per-ticket container is created automatically.
+Folder links remain explicit and use the same access checks as document links.
+See the [automatic folder audit](../testing/automatic-document-folders.md).
+
+The ticket dialog's Documents section owns links to existing internal documents
+and folders. Its Link document or folder action opens the shared document picker,
+including readable project documents, general knowledge and direct page shares
+inside the selected team. Links are separate from ownership: one source can appear
+on several tickets, and removing a link never archives or deletes its source.
+Linked rows open the shared Documents view through its stable item route.
+
+The shared `@nessie/team-admin` task-document-links service checks both the person
+and the board's project audience. The person's creator privileges, organisation
+role, personal shares and access to other projects never become board access.
+Every list rechecks source access and retained-version provenance, including new
+folder descendants. An inaccessible source returns an unavailable link without
+its title. A link does not grant document access.
+
+When only the person can read the source, the action asks before making a copy
+in the ticket's project Documents space. The warning names the new audience and
+explains that future updates and original history do not follow. Cancelling adds
+nothing. Confirming uses the existing acknowledged transfer API: folders retain
+their contents, files get independent bytes, and spreadsheets get a fresh editable
+head containing their current cells. Preparing the warning creates no folder.
+Confirmed copies target the project Documents root and explicitly bind their
+copied roots to the ticket, including queued copies. The transfer rechecks the
+ticket's project under a row lock. Provenance restrictions still apply; copying
+cannot release material the destination is forbidden to receive.
+
+`POST /api/v1/knowledge/tasks/:taskId/pages` accepts `kind: document | spreadsheet`
+(default `document`), and creates either at the project Documents root.
+Ticket copy destinations carry `taskId` with `parentPageId: null`; the transfer
+accepts that binding only for copies into the ticket project’s canonical Documents space.
+
+The same links are read from the document: an open document lists the tickets
+that link it under **Linked tickets**, drawn by the shared `RelatedPanel` (group
+`document.tickets`, `GET /api/v1/messaging/related`) and not by a panel of its own. Each row
+opens the ticket on its board through `useOpenRoute`, so Back returns to the
+document. `readDocumentLinkedTicketRows` in the ticket–document owner applies
+every rule above in this direction: the person must read the page as the ticket
+side requires (including every retained version, so a published-only reader gets
+nothing), each ticket must pass `findAccessibleTask`'s predicate
+(`personReadableTaskWhere`) inside the selected team, and the ticket's board
+audience must read the page and its current folder descendants. The board rule is
+asked once per project and every rule is decided before ordering and the page
+limit, so a ticket the person cannot open is omitted, never counted, and the
+read's extra row exists only for another readable ticket. There is no count
+anywhere. Rows are newest link first over the page-leading
+`task_document_links(page_id)` index, with a link-time-and-ticket position that
+the service seals into a viewer-bound continuation. The route asks the knowledge
+`view` policy before any lookup and answers a missing, unreadable, policy-denied
+or another team's page with the same 404. The cards are the one ticket card
+(`ticketCardOf`), and the pages that link a page by wikilink stay a separate
+list ("Linked from"). The focused gate is `test:related`
+(`api/test/task-document-links-tickets.test.ts` and the Related suites); see
+[the Related sweep](../plans/2026-12-09-nessie-ontology/step3-related-sweep.md).
+
+REST: `GET/POST /api/v1/knowledge/tasks/:taskId/links` and
+`DELETE /api/v1/knowledge/tasks/:taskId/links/:pageId`. These routes use the
+normal ticket disclosure gate, knowledge policy and shared service. Writes also
+require project modification access; read-only Knowledge access is sufficient
+because linking does not edit the source. Audit events record the link change and the
+content-free `task.activity` event refreshes open tickets.
+
+A paired program adds a link with `nessie_task_document_link_add`, which runs the
+same gate, policy and shared command and needs `boards_write` and `documents_read`.
+Its `copy_required` answer hands the copy to the person and writes no link
+([paired agents](paired-agents.md#the-tools)). Removing a link and a built-in
+agent tool for links have no caller outside the app yet.
+
 ## Access: one predicate, asked everywhere
 
 - **`findAccessibleTask` / `isTaskAccessibleToUser` (`task-access.ts`) is the
   only answer to "may this actor touch this ticket".** It is `getTask`'s
-  visibility rule lifted into the shared package: the viewer's accessible
-  projects (`listAccessibleProjectIds`, `'all'` for an organisation
-  owner/admin), projectless work, and whatever the viewer owns or is assigned;
-  a task whose project is soft-deleted is gone for admins too. A path id that
+  visibility rule lifted into the shared package, inside the selected team
+  (`taskInTeamWhere`, docs/standards/team-model.md): the viewer's accessible
+  projects (`listAccessibleProjectIds`, every project of the team for an
+  organisation owner/admin), projectless work of the team, and whatever the
+  viewer owns or is assigned in it; a task whose project is soft-deleted is
+  gone for admins too, and another team's ticket answers as a missing one. A path id that
   is not a UUID names nothing (`isUuid`) rather than reaching a `uuid` cast.
   "No such task" and "not yours" are the same `NOT_FOUND`, so an id never
   confirms a ticket exists. The route gate additionally runs `getTask` itself
@@ -125,12 +202,12 @@ reads say who made the change and how the call was authenticated.
 
 ## Files: one upload door, several link doors
 
-- **Bytes enter only through `POST /api/uploads`** (25 MiB, secret scan,
+- **Bytes enter only through `POST /api/v1/knowledge/uploads`** (25 MiB, secret scan,
   thumbnail job, readable by the uploader alone until linked) and leave only
   through `FileService.delete` — the [file-storage](file-storage.md)
   chokepoint. There is no ticket multipart route. Tickets **link** uploads:
-  `POST /api/tasks` and `PATCH /api/tasks/:taskId` (`attachmentIds`),
-  `POST /api/tasks/:taskId/attachments`, and `POST /api/tasks/:taskId/comments`
+  `POST /api/v1/tasks` and `PATCH /api/v1/tasks/:taskId` (`attachmentIds`),
+  `POST /api/v1/tasks/:taskId/attachments`, and `POST /api/v1/tasks/:taskId/comments`
   (which sets `taskCommentId` too). All four go through `linkUploadsToTask`,
   which links **only the actor's own still-unlinked uploads** (no `messageId`,
   `knowledgePageId`, `emailMessageId`, `taskId` or `taskCommentId`) and
@@ -143,15 +220,20 @@ reads say who made the change and how the call was authenticated.
   link does not take; `ticket_attachment_add` links a file the run already
   uploaded with `attachment_upload`. The only other writer of
   `Attachment.taskId` is the sync's provider-file store (below).
+- A ticket created from a Clients conversation takes that conversation's files
+  by **copy, then link**: `FileService.copy` stores each ticked file as the
+  person's own unlinked upload and `createHumanTask` links it like any other.
+  The conversation's file keeps its `commsMessageId` readers; the copy answers
+  to the ticket's. See [Clients conversation tickets](clients-conversation-tickets.md).
 - **`Attachment.taskId` / `taskCommentId` are app-enforced, like `messageId`.**
-  `canAccessAttachment` (`api/src/services/attachments.ts`) has a `taskId` arm,
+  `canAccessAttachment` (`packages/dashboard/src/services/attachment-access.ts`) has a `taskId` arm,
   after `messageId` and `emailMessageId` and before the knowledge-page denial
   and the uploader fallback: a ticket's file is readable by exactly whoever
   `isTaskAccessibleToUser` admits — nobody else, the uploader included once
   they lose the ticket. Comment files carry `taskId` too, so the one arm covers
   them. `DELETE /api/attachments/:id` (discard my unused upload) keeps refusing
   a linked file; a ticket's file is removed through
-  `DELETE /api/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
+  `DELETE /api/v1/tasks/:taskId/attachments/:attachmentId` (optional `reason` in
   the body), the door that marks, audits and publishes.
 - **Removing a file is a mark, not a delete, and anyone who can see the
   ticket may do it** (`removeTaskAttachment`). The row keeps its bytes and
@@ -185,9 +267,23 @@ reads say who made the change and how the call was authenticated.
   `inlineAttachmentIds` finds the references (ignoring fenced and inline code)
   and the Attachments list marks those rows `inline`; a URL in any other form —
   a provider URL still pending import, an external image — is left alone.
-- `Task.detail` and comment bodies are **stored as Markdown**. The editor
-  (Tiptap + `@tiptap/markdown`) round-trips it and HTML never leaves the
-  browser, so agents, search and import all read the same text.
+- `Task.detail` and comment bodies are **stored as Markdown**. Descriptions
+  rest as a single-line excerpt; selecting it opens Tiptap + `@tiptap/markdown`
+  for an editor, or the full rendered Markdown for a reader. The formatting
+  toolbar belongs to that expanded description only. On an open ticket the
+  description saves when typing rests and Done sends whatever is still waiting,
+  as every field of the dialog saves as it is finished; a new ticket's
+  description goes with Create task. Comments and comment edits use the same
+  compact plain textarea, retain Markdown text verbatim, and render Markdown
+  after posting. HTML never leaves the browser.
+- The comment composer's **Attach** menu offers Upload file as document and
+  Upload file as attachment. Documents use the existing task Knowledge upload
+  route and appear in Documents immediately, with progress and explicit retry
+  after failure. Attachments use the existing staged `/api/v1/knowledge/uploads` path and
+  link to the comment only after a successful Post. Failed posts keep the text
+  and files; a failed upload blocks Post until removed or uploaded again.
+  Completed staged file metadata and comment edits use the existing scoped
+  draft store, never local file bytes.
 - Written back upstream, a description goes through `rewriteForProvider`: a
   stored provider file returns to the provider's own URL, and a Nessie-born
   image becomes an absolute link to this deployment when `appOrigin` is known
@@ -322,13 +418,30 @@ reads say who made the change and how the call was authenticated.
 
 ## Realtime is content-free
 
-- `task.activity { taskId, projectId }` (`publishTaskActivity`) after every
-  comment and attachment change — routes, MCP tools, worker builtins — and once
-  per sync job that touched comments or files. `task.updated` from the task
-  routes. `board.updated { projectId }` (`publishProjectBoardUpdated`) when a
-  label or a ticket type is created, renamed, recoloured or deleted — and a
-  type re-marked or reordered — because cards repaint.
-- All three are ids only, on the organisation scope, inside the unchanged
+- `task.activity { taskId, projectId, changes? }` (`publishTaskActivity`) after
+  every comment, attachment, checklist, eval, document-link and epic-grouping change —
+  routes, MCP tools, worker builtins — and once per sync job that touched
+  comments or files. `changes` names the parts that changed (`comments`,
+  `files`, `checklist`, `evals`, `documents`, `grouping`), never what was written, and
+  each writer passes the parts it wrote. The client
+  (`admin/src/facades/tasks/activity-realtime.ts`) refreshes the ticket's reads
+  for those parts, and the project's lists only for `comments`, `files`, `evals` and
+  `grouping`, which is what a card counts or lists. `changes` is a new key
+  inside the unchanged envelope: a client on the previous build drops it and
+  refreshes everything, and a writer on the previous build publishes none,
+  which the current client reads the same way, so the swap needs no shim.
+  `WsEventNameSchema`, the `WsEventSchema` envelopes and the typed `WsEventMap`
+  are one list, held by `packages/schemas/src/__tests__/realtime.test.ts`.
+  `task.updated` from the task routes, a new ticket included, and for a new
+  ticket from `nessie_task_create` and `ticket_create` too. `board.updated { projectId }`
+  (`publishProjectBoardUpdated`) when a label or a ticket type is created,
+  renamed, recoloured or deleted — and a type re-marked or reordered — because
+  cards repaint; when a board is created, renamed or removed; and once when
+  Archive done takes any tickets off a board.
+- All three are ids only, on the ticket's team scope (`teamScope`: a
+  connection holds only its own session's team, so another team's sockets
+  never see them; worker and sync publishers name the project's own team and
+  run-scoped `task.updated` rides the run's channel), inside the unchanged
   envelope: the client's refetch is the entitlement check, and a replica or
   client that predates a name ignores it — the
   [inert-notification rule](horizontal-scaling/storage-and-realtime.md). Never
@@ -339,7 +452,7 @@ reads say who made the change and how the call was authenticated.
 
 | Surface | Tools | Reaches |
 |---|---|---|
-| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get` | `boards_read` / `boards_write` |
+| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get`; `nessie_task_search` over the search `ticket_search` runs; `documents` on `nessie_task_get` from `listTaskDocumentLinks`, readable links only | `boards_read` / `boards_write`; `documents` also needs `documents_read` |
 | Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds`, `typeId` and `parentTicketId` on `ticket_create`/`ticket_update`; `typeId`, `isEpic` and `parentTicketId` on `ticket_search`; `ticket_read` names a ticket's epic or an epic's tickets; each board read names the board's types | `personalAssistantOnly` |
 | Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-setup.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add` | a shared agent in a project channel, per explicit grant |
 
@@ -354,8 +467,135 @@ reads say who made the change and how the call was authenticated.
 - Worker reads stamp the project on the consumed-source basis
   (`recordProjectRead`) and worker writes pass `assertProjectWriteDestination`,
   as the other ticket tools do ([global agents](../global-agents.md) → "Project
-  tickets from the Personal Assistant"). Comment bodies are not searched in v1:
-  search fails closed on anything carrying a basis, and comment text has not
-  been given one.
+  tickets from the Personal Assistant"): what the run read beyond what the
+  project's readers already read goes in only when the person asking can read
+  it ([requester authority](disclosure-boundaries/requester-authority.md)).
+- **Ticket search reads comments and custom field values.** A comment's
+  audience is its ticket's (there is no comment audience column, and a
+  narrower-audience provider comment is never imported, above), so every
+  reader of the ticket may find it by a comment's words, as opening the ticket
+  already shows the comment. Text and number field values match as words, a
+  choice by its option's label; a person field is not searched (names are
+  UOA's). Deleted comments never match. One matcher serves every surface:
+  `packages/team-admin/src/ticket-search-match.ts` holds the admission (the
+  viewer's projects, a live project, not archived unless a list asks, and the
+  search-safe rule for a run-derived ticket) inside each arm's own query, in
+  the `simple` configuration, which assumes no language. `GET /api/v1/messaging/search`
+  ranks it (`ticket-search-generator.ts`, with the meaning arm in `hybrid`);
+  `searchProjectTasks` narrows its filters and keyset pages to every match it
+  admits, so `ticket_search`, `nessie_task_search`, `GET /api/v1/tasks/search`
+  and the pickers find the same set. A passage quotes the comment, or names the
+  custom field it matched in; a ticket that fails the search-safe rule is not
+  matched at all, so none of its comments is ever a passage.
 - MCP tool definitions carry no category ([tool-categories.md](tool-categories.md));
   the builtins are `category: 'projects'`.
+
+## Task-owned Checklist
+
+The task dialog's Checklist tab creates a title and ordered steps directly.
+Anyone entitled to that ticket in the selected team may read and edit it.
+`TaskChecklist` and `TaskChecklistStep` own the data; private `AgentTodo` and
+`AgentTodoTemplate` inventories are independent. The migration makes legacy source-template metadata nullable, retains all
+titles/steps/results and gives optional instructions an empty-string database
+default. These columns remain historical provenance only: new readers/writers,
+public schemas and tools never reference them. Remove the columns in a future
+contract migration after old replicas have drained, preserving rolling deployment.
+
+`getTaskChecklist` and `writeTaskChecklist` in `@nessie/team-admin` ask
+`findAccessibleTask`; the writer locks the task and changes data/history in
+one transaction. Stable step keys and ids survive relabeling and reordering.
+Creation refuses an existing checklist, reordering names every current key
+once, and edits preserve omitted completion/results. Removing a step or
+checklist removes only its task-owned rows. `checklist_updated` history stamps
+`by`, origin and action and never starts agent work.
+
+REST GET/POST/PATCH `/api/v1/tasks/:taskId/checklist` use `createTaskActivityGate`.
+Paired MCP exposes `nessie_task_checklist_read` under `boards_read` and
+`nessie_task_checklist_write` under `boards_write`, rechecking the same ticket
+read and service gates. Worker Checklist operations keep their existing ids,
+flags and project gates. Ticket grant inheritance is the shared schema
+predicate `ticketChecklistPolicyValue`, used by the access picker and worker;
+inherited Checklist rows show “Included with ticket access” and cannot be
+toggled separately while the ticket grant remains;
+registry disablement, explicit policies and live binding checks still apply.
+Writes use `resolveTicketMember`/`ticketActorFor`, including unattended
+`ticket.work`, and enforce `assertProjectWriteDestination` (requester
+authority) before mutation.
+Returned checklist content records its project source. All doors publish the
+existing task activity event so the open tab refreshes.
+
+Checklist regression checks run through `pnpm exec turbo run test:checklists
+--filter=@nessie/team-admin --filter=@nessie/runtime --filter=@nessie/worker
+--filter=@nessie/api --filter=@nessie/admin --concurrency=1`, with `DATABASE_URL`
+exported to an isolated migrated database. The focused scripts cover durable
+CRUD, historical content, ticket/team isolation, private-store independence,
+REST/MCP/builtin parity and inherited tool admission. The same test files remain
+in each package's ordinary CI test glob. The task-dialog headless journey adds
+desktop and phone rendering proof through `checklist-run.mjs`.
+
+## Ticket evals
+
+Evals say how a ticket is judged done: ordered tick boxes, each with a title,
+an optional Markdown description and up to ten links. They are information,
+never a gate. A ticket moves to Done with evals unticked, and ticking every
+eval moves nothing. A ticket holds at most 100.
+
+`TaskEval` rows belong to the ticket (deleted with it; read-only on an
+archived board or in an archived project, through the same triggers as the
+Checklist). `writeTaskEvals` in `@nessie/team-admin` asks `findAccessibleTask`, locks the
+ticket and asks again under the lock, then applies one change
+(`add`, `update`, `reorder`, `remove`) and writes `evals_updated` history with
+`by`, origin, action, `evalId` and the tick state in one transaction. Ticking
+an already ticked eval keeps its first `checkedAt`. History never starts agent
+work.
+
+A link is `{ label, url }`. `isTaskEvalLinkUrl` admits a path inside Nessie
+(starting with one `/`) or an http(s) address and refuses everything else,
+including `//host`, `/\host` and other schemes. In the dialog a path opens
+through `MessageLink` and the navigation framework, so a document opens in
+Documents (where a file downloads) under the person's team path; an address
+opens in a new tab. *Link a document* uses the shared `KnowledgeDocumentPicker`
+and stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])` with an
+empty label: the dialog names the link through each reader's own read of the
+document (`useKnowledgePage`), and "Document" for a reader who cannot open it,
+so a ticket never carries a restricted document's title to its other readers.
+A link grants no access: the page it opens decides who may see it, as for a
+link written in the description.
+
+Every ticket record carries `evalProgress` (`{ total, checked }`, or null
+without evals), counted by `projectTaskInclude` from the ticket's own rows.
+`TicketPriorityGlyph` prints the ticked share in 6 pt type under the priority
+bars on board cards, the Lines view, the List view and an epic's ticket rows.
+Agents read the same count in `ticket_read` and `ticket_list` lines.
+
+Doors, all over the one writer:
+
+- REST `GET` and `PATCH /api/v1/tasks/:taskId/evals`, behind
+  `createTaskActivityGate`. `GET` reads with `readTaskEvals`, because the gate
+  is the ticket's own read policy: whoever may read the ticket (a public
+  project's other members included) reads its evals. The `PATCH` body is one
+  change.
+- Paired MCP `nessie_task_evals_read` (`boards_read`, after the client's
+  ticket read, like REST `GET`) and
+  `nessie_task_evals_write` (`boards_write`; `remove` is a delete effect), in
+  the Projects and tickets section.
+- Agent builtins `ticket_evals_read` and `ticket_evals_update`, lent like the
+  Checklist tools: `ticketInheritedToolPolicyValue` gives them to an agent
+  holding ticket read or write grants, the access picker shows them as
+  "Included with ticket access", and `ticket.work`, peer and sponsored
+  research runs admit them. Writes pass `assertProjectWriteDestination`.
+- Page tools on the open ticket: `ticket_evals_inspect`,
+  `ticket_eval_set_checked` and `ticket_eval_add`, which enter the section's
+  own tick and add handlers.
+
+Every write publishes the content-free `task.activity` event, which refreshes
+the open ticket, its project's boards and open epic lists. The
+`project-management` platform skill tells agents how to write evals and when
+to tick them.
+
+The service, REST, MCP and agent-tool tests (`task-evals.test.ts`,
+`task-eval-routes.test.ts`, `mcp-task-evals.test.ts`, `db/ticket-evals.test.ts`)
+run in the same focused `test:checklists` Turbo gate as Checklist, with
+`DATABASE_URL` exported to an isolated migrated database. The local-only
+task-dialog headless journey (`test:e2e:task-dialog`) adds desktop and phone
+rendering proof through `evals-run.mjs`.

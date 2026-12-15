@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Remove an unrelated SQLite build dependency",
+  "changes": [
+    "Production image builds prepare Remember's learning package without installing its separate SQLite-backed CLI. The compiler tools added for that CLI are removed. This build change has no visible effect and leaves Dev coding-session storage unchanged."
+  ]
+}

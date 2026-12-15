@@ -26,7 +26,7 @@
 //                Back over a Classic browser and none beside the tree.
 //
 // It needs the admin server and nothing else: no API, no database. Rules:
-// docs/plans/2026-09-29-navigation-style-preference.md.
+// docs/done/2026-09-29-navigation-style-preference.md.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -73,13 +73,22 @@ const openPage = async (context) => {
   page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
-  await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  await page.routeWebSocket('**/api/v1/messaging/activity*', (socket) => socket.onMessage(() => {}))
   return { errors, page }
 }
 
 const go = (page, path) => page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
 const shot = (page, name) => page.screenshot({ path: resolve(SCREENSHOTS, `${name}.png`) })
 const rows = (page) => page.getByTestId('agent-session-sidebar-row')
+
+/**
+ * A green dot is the agent's own "its local model is online"; no conversation
+ * row wears one, a running one included (the fixture's first CTO conversation).
+ */
+const assertNoRowDot = async (page, testId) => {
+  const dots = await page.locator(`[data-testid="${testId}"] [class*="--success"]`).count()
+  assert.equal(dots, 0, `no ${testId} carries a dot`)
+}
 const rowCount = (page, count) => page.waitForFunction(
   (expected) => document.querySelectorAll('[data-testid="agent-session-sidebar-row"]').length === expected,
   count,
@@ -193,7 +202,9 @@ const treeConversations = (browser) => scenario(browser, {
     'and is read a page of fifteen at a time')
   assert.equal(await page.getByTestId('agent-conversations-column').count(), 0, 'the page has no conversations column')
   assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and no Conversations section')
-  assert.match(await page.getByTestId('agent-session-home').innerText(), /in the menu/u, 'its home points at the menu')
+  assert.equal(await page.getByTestId('agent-session-home').locator('form.admin-compose').count(), 1,
+    'its home is a message box, with the list in the menu beside it')
+  await assertNoRowDot(page, 'agent-session-sidebar-row')
   await shot(page, 'tree-dm-desktop')
 
   // Load more shows ten more than are shown, in place. Six and ten reach past
@@ -253,7 +264,8 @@ const classicConversations = (browser, viewport) => scenario(browser, {
       (count) => document.querySelectorAll('[data-testid="agent-conversation-column-row"]').length === count,
       TOTAL,
     )
-    assert.match(await home.innerText(), /on the left/u, 'the home points at the column')
+    assert.equal(await home.locator('form.admin-compose').count(), 1, 'the home is a message box beside the column')
+    await assertNoRowDot(page, 'agent-conversation-column-row')
     assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and there is no section beside it')
   } else {
     // No room for a column: the list is the DM's first section.

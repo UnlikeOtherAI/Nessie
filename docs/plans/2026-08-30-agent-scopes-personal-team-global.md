@@ -500,6 +500,11 @@ is a lie and the security model has a hole:
 
 ### Engagement — how a stranger's task reaches my PA
 
+For an ordinary shared-room reply, the member's message and the owner's
+authenticated placement supply separate authority. Removing the presence
+withdraws its queued turns. The original owner, requester and room must still
+qualify when the reply is released. See [Personal Assistant tools](../standards/personal-assistant-tools.md).
+
 The orchestrator's `channelAgents` assembly expands: a presence contributes
 one candidate entry `{agentId: PA, principalUserId}` alongside ordinary bound
 agents. Addressing stays **model-judged** (the no-string-matching rule):
@@ -511,8 +516,8 @@ with two structural assists:
   principalUserId?}` in message metadata. The server validates the exact
   identity; PA presences additionally validate that exact owner binding.
   Duplicate display names therefore cannot address or invite a sibling agent.
-  Plain-text messages submitted without structured metadata retain the legacy
-  ordinary-agent name path; plain-text "@PA" resolves to nobody.
+  Without a structured selection the scoped engagement model decides whom
+  the speaker addressed, including when the text contains an @ sign.
 - The engagement decision for an *unaddressed* message stays model-judged
   like any bound agent's, and may pick at most one presence — the
   one-run-per-slot discipline keyed per presence:

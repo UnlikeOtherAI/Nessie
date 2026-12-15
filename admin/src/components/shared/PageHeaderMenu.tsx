@@ -1,5 +1,6 @@
 import type { HeaderRenderItem } from './page-header-render-types'
 import { Icon } from '../primitives/icons'
+import { appDocumentPath } from '../../lib/team-path'
 
 type PageHeaderMenuProps = {
   action: HeaderRenderItem
@@ -32,16 +33,21 @@ export const PageHeaderMenu = ({ action, onSelect }: PageHeaderMenuProps) => {
         disabled ? 'cursor-not-allowed opacity-50' : '',
       ].join(' ')
       const content = <>
-        {item.icon ? <Icon name={item.icon} size="sm" /> : null}
+        {action.leading ?? (item.icon ? <Icon name={item.icon} size="sm" /> : null)}
         <span className="min-w-0 flex-1"><span className="block truncate">{item.label}</span>
           {item.detail ? <span className="block text-[10px] leading-snug text-[color:var(--tx3)]">{item.detail}</span> : null}
         </span>
+        {action.id === 'alerts' && action.badge !== null && action.badge > 0 ? (
+          <span className="rounded-full bg-[color:var(--danger-soft)] px-1.5 text-xs font-semibold text-[color:var(--danger-text)]">
+            {action.badge}
+          </span>
+        ) : null}
         {item.checked ? <Icon name="check" size="sm" /> : null}
       </>
       const select = () => { if (!disabled) onSelect(action.id, action.kind === 'menu' ? item.id : undefined) }
       const role = item.checked === null ? 'menuitem' : item.checkbox ? 'menuitemcheckbox' : 'menuitemradio'
       if (item.href !== null) return <a aria-disabled={disabled} aria-checked={item.checked ?? undefined}
-        className={className} href={item.href} key={item.id}
+        className={className} href={appDocumentPath(item.href)} key={item.id}
         onClick={(event) => {
           if (disabled || (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)) {
             event.preventDefault()

@@ -77,6 +77,7 @@ export type DeepCrmProjectionInput = {
    * Enable and Sync as me: the person who becomes the sync identity. Omitted
    * (Refresh, the sweep): the stored sync identity stands.
    */
+  expectSyncIdentity?: DeepCrmSyncIdentity
   syncIdentity?: DeepCrmSyncIdentity
   now?: Date
 }
@@ -195,6 +196,10 @@ export const projectDeepCrmTeamTools = async (
   })
   const stored = DeepCrmSyncStateSchema.safeParse(enablement?.metadata)
   const previousSync = stored.success ? stored.data.sync : null
+  if (input.expectSyncIdentity && JSON.stringify(previousSync?.identity) !== JSON.stringify(input.expectSyncIdentity)) {
+    throw new DeepCrmProjectionError(DEEP_CRM_PROJECTION_ERROR_CODES.SYNC_IDENTITY_WRONG_TEAM,
+      'The saved sync source changed during the refresh.')
+  }
   const identity = input.syncIdentity ?? previousSync?.identity
   if (!identity) {
     throw new DeepCrmProjectionError(

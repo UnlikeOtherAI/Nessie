@@ -1,10 +1,24 @@
 import { EXECUTOR_ATTACHMENT_RATE_WINDOW_MS, ExecutorError } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
+import { UoaInteractiveActionRequiredError } from '@nessie/runtime'
 
 import { sendApiError } from '../lib/api.js'
+import { UoaPublicTeamLookupUnavailableError } from '../services/uoa-public-team-lookup.js'
 
 export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof UoaInteractiveActionRequiredError) {
+    sendApiError(reply, 401, 'EXECUTOR_FRESH_VERIFICATION_REQUIRED', error.message)
+    return true
+  }
   if (!(error instanceof ExecutorError)) return false
+  if (error.code === 'EXECUTOR_PAIRING_CONNECTION_INACTIVE') {
+    sendApiError(reply, 410, error.code, error.message)
+    return true
+  }
+  if (error.code === 'RETAINED_IMPORT_UNAVAILABLE') {
+    sendApiError(reply, 503, error.code, error.message)
+    return true
+  }
   // A daemon retries a 429 on its next poll and gives an image up on any other
   // 4xx (docs/executor-protocol/command-attachments.md), so the rate is the
   // one attachment answer that must not be a plain refusal.
@@ -38,8 +52,19 @@ export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean 
             || error.code === 'EXECUTOR_COMMAND_ATTACHMENT_REFUSED'
             || error.code === 'EXECUTOR_PROMOTION_STALE'
             || error.code === 'EXECUTOR_PROMOTION_UNAVAILABLE'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_NOT_PENDING'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_NOT_ANSWERABLE'
+            || error.code === 'EXECUTOR_SESSION_REQUEST_ALREADY_ANSWERED'
           ? 409
           : 400
   sendApiError(reply, status, error.code, error.message)
+  return true
+}
+
+/** UOA's public team lookup did not answer: temporary, so the computer asks again later. */
+export const sendTeamNamesUnavailable = (reply: FastifyReply, error: unknown): boolean => {
+  if (!(error instanceof UoaPublicTeamLookupUnavailableError)) return false
+  reply.header('Retry-After', '60')
+  sendApiError(reply, 503, 'EXECUTOR_TEAM_NAMES_UNAVAILABLE', 'Team names are temporarily unavailable.')
   return true
 }

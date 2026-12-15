@@ -1,16 +1,18 @@
+import { canViewerReachProject } from '../services/knowledge-document-policy.js'
+import { routeParams } from '../lib/request-input.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FastifyReply, FastifyRequest, FastifyInstance } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
+  createSpreadsheetPage,
   ensureMyDocsSpace,
   ensureProjectDocumentsSpace,
-  ensureTaskFolder,
   mapPage,
   pageInclude,
+  ProjectDocumentsUnavailableError,
   readableKnowledgePageVersionsWhere,
   type KnowledgePageRecord,
-  type TaskFolderTask,
 } from '@nessie/knowledge'
 import {
   CreateTaskDocumentBodySchema,
@@ -22,7 +24,6 @@ import { sendFileServiceError } from './uploads.js'
 import {
   actorAuthorType,
   attachPageEnvelope,
-  canViewerReachProject,
   createKnowledgeAccess,
   requireKnowledgePolicy,
   requireProjectId,
@@ -30,39 +31,33 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
+import { registerTaskDocumentLinkRoutes } from './task-document-links.js'
+import { createSpreadsheetRouteContext, sendSpreadsheetError, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 
-// Ticket-bound documents + personal-space provisioning. Every /tasks/:taskId/*
-// route resolves the same "ticket team" — the org-wide "Project
-// Documents" space plus this ticket's document folder inside it — before
-// branching per method, so a GET can 404/403 exactly like the writes and the
-// folder always exists by the time a client lists or creates a document.
-//
-// That folder is a `kind: 'folder'` page (`ensureTaskFolder`), which is the
-// only thing that makes it one: nothing here reads `metadata.folder` or infers
-// folder-ness from having children. `createPage` accepts it as a parent — a
-// folder and a document may both parent pages; only a `file` node may not.
-// The GET below is keyed by the `taskId` column, which the folder carries too,
-// so the ticket's own container is one of the rows it returns; that has always
-// been true and the kind did not change it.
+// Ticket documents belong directly to the project's Documents space.
+// Reading a ticket must never provision a space or a per-ticket folder.
 const loadTask = (
   prisma: PrismaClient,
   organizationId: string,
   taskId: string,
-): Promise<TaskFolderTask & { projectId: string | null } | null> =>
+): Promise<{ id: string; projectId: string | null } | null> =>
   prisma.task.findFirst({
     where: { id: taskId, organizationId },
-    select: { id: true, title: true, projectId: true },
+    select: { id: true, projectId: true },
   })
 
 export const registerKnowledgeTaskRoutes = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
+  spreadsheetContext?: SpreadsheetRouteContext,
 ): void => {
+  let spreadsheet = spreadsheetContext
+  registerTaskDocumentLinkRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
   const { provider, buildViewer, buildDisclosureViewer, accessSpace } = createKnowledgeAccess(deps)
 
   // ─── Provision the caller's personal "My Docs" space ──────────────────────
-  app.post('/api/knowledge-base/my-docs', async (request, reply) => {
+  app.post('/api/v1/knowledge/my-docs', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (actorContext.actor.actorType !== 'user') {
@@ -79,9 +74,15 @@ export const registerKnowledgeTaskRoutes = (
     const projectId = requireProjectId(actorContext, undefined, reply)
     if (!projectId) return reply
 
+    const teamId = actorContext.tenant.teamId
+    if (!teamId) {
+      sendApiError(reply, 400, 'TEAM_CONTEXT_REQUIRED', 'My Documents belong to a team')
+      return reply
+    }
     const { spaceId, created } = await ensureMyDocsSpace(prisma, {
       organizationId: actorContext.tenant.organizationId,
       projectId,
+      teamId,
       userId: actorContext.actor.actorId,
     })
     if (created) {
@@ -98,10 +99,7 @@ export const registerKnowledgeTaskRoutes = (
     return createApiResponse(MyDocsSpaceResponseSchema.parse({ spaceId }))
   })
 
-  // Shared setup for every /tasks/:taskId/* route: load the task, resolve its
-  // project, and ensure the project's document space + this ticket's folder
-  // exist. Returns null (having already replied) when the caller may not
-  // proceed.
+  // Check reach before writes; read requests only resolve an existing space.
   const resolveTicketTeam = async (
     _request: FastifyRequest,
     reply: FastifyReply,
@@ -126,7 +124,7 @@ export const registerKnowledgeTaskRoutes = (
     const projectId = task.projectId
 
     const viewer = await buildViewer(actorContext)
-    // Prove entitlement before either provisioner writes. Otherwise a caller
+    // Prove entitlement before the space provisioner writes. Otherwise a caller
     // who merely knows a foreign ticket id can become the creator of its
     // lazily-provisioned Project Documents space and bypass the project fence.
     if (!canViewerReachProject(viewer, projectId)) {
@@ -138,35 +136,38 @@ export const registerKnowledgeTaskRoutes = (
       )
       return null
     }
-    const { spaceId: docsSpaceId } = await ensureProjectDocumentsSpace(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      projectId,
-      actorId: actorContext.actor.actorId,
+    const existing = mode === 'read' ? await prisma.knowledgeSpace.findFirst({
+      where: { organizationId: actorContext.tenant.organizationId, projectId,
+        visibility: 'project', deletedAt: null, metadata: { path: ['projectDocuments'], equals: true } },
+      select: { id: true },
+    }) : null
+    if (mode === 'read' && !existing) return { task, projectId, docsSpaceId: null }
+    const ensured = existing ? { spaceId: existing.id } : await ensureProjectDocumentsSpace(prisma, {
+      organizationId: actorContext.tenant.organizationId, projectId, actorId: actorContext.actor.actorId,
+    }).catch((error: unknown) => {
+      if (error instanceof ProjectDocumentsUnavailableError) return null
+      throw error
     })
+    if (!ensured) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return null
+    }
+    const docsSpaceId = ensured.spaceId
     if (!(await accessSpace(actorContext, docsSpaceId, viewer, mode, reply))) return null
-
-    const folderId = await ensureTaskFolder(prisma, provider, {
-      organizationId: actorContext.tenant.organizationId,
-      projectId,
-      spaceId: docsSpaceId,
-      task,
-      actorId: actorContext.actor.actorId,
-      authorType: actorAuthorType(actorContext),
-    })
-
-    return { task, projectId, docsSpaceId, folderId }
+    return { task, projectId, docsSpaceId }
   }
 
   // ─── List a ticket's documents ─────────────────────────────────────────────
-  app.get('/api/knowledge-base/tasks/:taskId/pages', async (request, reply) => {
+  app.get('/api/v1/knowledge/tasks/:taskId/pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'read')
     if (!team) return reply
+    if (!team.docsSpaceId) return createApiResponse([])
 
     const viewer = await buildViewer(actorContext)
     const disclosureViewer = buildDisclosureViewer(viewer)
@@ -187,33 +188,37 @@ export const registerKnowledgeTaskRoutes = (
   })
 
   // ─── Create a ticket document ───────────────────────────────────────────────
-  app.post('/api/knowledge-base/tasks/:taskId/pages', async (request, reply) => {
+  app.post('/api/v1/knowledge/tasks/:taskId/pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateTaskDocumentBodySchema, request.body, reply)
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'write')
-    if (!team) return reply
+    if (!team?.docsSpaceId) return reply
 
     let page: KnowledgePageRecord
     try {
-      page = await provider.createPage({
+      const input = {
         organizationId: actorContext.tenant.organizationId,
         projectId: team.projectId,
         spaceId: team.docsSpaceId,
-        parentPageId: team.folderId,
+        parentPageId: null,
         taskId,
         title: body.title,
-        body: body.body ?? null,
         authorId: actorContext.actor.actorId,
         authorType: actorAuthorType(actorContext),
         createdBy: actorContext.actor.actorId,
-      })
+      }
+      if (body.kind === 'spreadsheet') {
+        spreadsheet ??= createSpreadsheetRouteContext(deps)
+        page = await createSpreadsheetPage(spreadsheet.service, input)
+      } else page = await provider.createPage({ ...input, body: body.body ?? null })
     } catch (error) {
+      if (body.kind === 'spreadsheet') return sendSpreadsheetError(reply, error)
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_PAGE_INVALID',
         message: 'Ticket document could not be created',
@@ -239,15 +244,15 @@ export const registerKnowledgeTaskRoutes = (
   // shared helper — extraction would require editing that file, which this
   // task does not own. Keep the two in sync if the upload/rollback shape ever
   // changes.
-  app.post('/api/knowledge-base/tasks/:taskId/files', async (request, reply) => {
+  app.post('/api/v1/knowledge/tasks/:taskId/files', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
     if (!decision) return reply
-    const { taskId } = request.params as { taskId: string }
+    const { taskId } = routeParams(request.params, 'taskId')
 
     const team = await resolveTicketTeam(request, reply, actorContext, taskId, 'write')
-    if (!team) return reply
+    if (!team?.docsSpaceId) return reply
 
     const file = await request.file()
     if (!file) {
@@ -274,6 +279,8 @@ export const registerKnowledgeTaskRoutes = (
           attachmentId,
           actorContext.tenant.organizationId,
           attributionFromActorContext(actorContext),
+          undefined,
+          { onlyUnreferenced: true },
         )
         sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
         return reply
@@ -288,7 +295,7 @@ export const registerKnowledgeTaskRoutes = (
         organizationId: actorContext.tenant.organizationId,
         projectId: team.projectId,
         spaceId: team.docsSpaceId,
-        parentPageId: team.folderId,
+        parentPageId: null,
         taskId,
         kind: 'file',
         title: filename,
@@ -309,7 +316,8 @@ export const registerKnowledgeTaskRoutes = (
       return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
     } catch (error) {
       await fileService
-        .delete(attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext))
+        .delete(attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
+          undefined, { onlyUnreferenced: true })
         .catch(() => undefined)
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_PAGE_INVALID',

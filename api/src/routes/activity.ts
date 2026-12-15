@@ -1,4 +1,6 @@
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { WsClientMessageSchema, type WsScope } from '@nessie/schemas'
 import { buildSnapshotForScopes } from '../services/agents.js'
@@ -12,7 +14,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     createAgentVisibilityScope,
   } = deps
 
-  app.get('/api/activity', { websocket: true }, (socket, request) => {
+  app.get('/api/v1/messaging/activity', { websocket: true }, (socket, request) => {
     const actorContext = request.actorContext
     if (!actorContext) {
       socket.close(4001, 'Authentication required')
@@ -21,8 +23,12 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     const userId = actorContext.actor.actorId
     const tenantOrganizationId = actorContext.tenant.organizationId
+    const teamId = selectedTeamIdOf(actorContext.tenant)
     const wsConnection = realtimeHub.registerWsConnection({
       organizationId: tenantOrganizationId,
+      sessionId: actorContext.actionContext.sessionId ?? undefined,
+      teamId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId,
       send: (message) => {
         sendJson(message)
@@ -50,8 +56,8 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     resetIdleTimer()
 
     socket.on('message', async (rawMessage: Buffer) => {
+      if (!await realtimeHub.admitsWsSession(wsConnection)) return
       resetIdleTimer()
-
       let payload: unknown
       try {
         payload = JSON.parse(rawMessage.toString())
@@ -83,12 +89,23 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
           ? parsed.data.scopes
           : [...currentScopes, ...parsed.data.scopes]
 
-      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes)
+      let reader = actorContext
+      if (reader.actionContext.uoaIdentity) {
+        const prepared = await prepareActorHumanAuthority(deps.humanAuthority, reader)
+        if (!prepared.actorContext) {
+          sendJson({ type: 'error', code: prepared.decision.status === 'unavailable'
+            ? 'AUTHORITY_UNAVAILABLE' : 'AUTHENTICATION_REQUIRED' })
+          return
+        }
+        reader = prepared.actorContext
+      }
+      currentScopes = await filterAuthorizedScopes(userId, tenantOrganizationId, nextScopes, teamId, reader)
       realtimeHub.setWsScopes(wsConnection, currentScopes)
       const snapshot = await buildSnapshotForScopes(prisma, currentScopes, {
-        visibility: createAgentVisibilityScope(actorContext),
+        visibility: await createAgentVisibilityScope(reader),
       })
 
+      if (!await realtimeHub.admitsWsSession(wsConnection)) return
       sendJson({
         type: 'subscribed',
         scopes: currentScopes,

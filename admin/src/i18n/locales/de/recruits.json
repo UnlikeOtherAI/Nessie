@@ -1,0 +1,215 @@
+{
+  "shelf": {
+    "title": "Von Nessie",
+    "description": "Agenten, die Nessie für eine Aufgabe gebaut hat. Wenn Sie einen einstellen, kommt er als Ihr Agent in dieses Team, und Sie können ihn wie jeden anderen ändern.",
+    "hire": "Einstellen",
+    "hiring": "Wird eingestellt…",
+    "inTeam": "In diesem Team",
+    "hired": "Ist dem Team beigetreten. Seine Seite zeigt, was noch fehlt.",
+    "hireError": "Der Agent konnte nicht eingestellt werden. Versuchen Sie es erneut.",
+    "nameTaken": "Dieses Team hat schon einen Agenten namens {{name}}. Benennen Sie ihn um und stellen Sie dann erneut ein.",
+    "beforeHire": "Nach dem Einstellen legen Sie fest, wo er arbeitet und was er verwenden darf. Kunden antwortet er nur in Kanälen, denen Sie ihn hinzufügen.",
+    "cannotHire": "Nur Personen, die in diesem Team Agenten erstellen dürfen, können ihn einstellen.",
+    "accessRequired": "Bitten Sie den Eigentümer dieses Agenten um Zugriff.",
+    "openSkill": "Fähigkeit öffnen",
+    "loading": "Agenten von Nessie werden geladen…",
+    "error": "Die Agenten von Nessie konnten nicht geladen werden.",
+    "comesWith": "Kommt mit {{count}} Unteragenten.",
+    "comesWith_one": "Kommt mit {{count}} Unteragent.",
+    "comesWith_other": "Kommt mit {{count}} Unteragenten.",
+    "hiredWith": "Mit {{count}} Unteragenten eingestellt.",
+    "hiredWith_one": "Mit {{count}} Unteragent eingestellt.",
+    "hiredWith_other": "Mit {{count}} Unteragenten eingestellt.",
+    "unavailable": "{{name}} ist noch nicht verfügbar. Nessie muss zuerst die Methode veröffentlichen.",
+    "beforeHireGeneric": "Nach dem Einstellen ist er der Agent Ihres Teams. Sie legen fest, wo er arbeitet und was er nutzen darf.",
+    "firstMessage": "Du bist gerade zu uns gestoßen. Geh mit mir in deinen Dokumenten INSTALL.md und IMPORT.md durch: was ich anschließen muss und was du zuerst tun solltest.",
+    "firstMessageSent": "Nessie hat in Ihrem Namen seine erste Nachricht gesendet und ihn gebeten, mit Ihnen seine Notizen durchzugehen."
+  },
+  "recruit": {
+    "advertising": {
+      "name": "Werbeagent",
+      "summary": "Verwaltet Kampagnen für den Kunden, den Sie in AdGoes.live auswählen."
+    },
+    "salesDirector": {
+      "name": "Vertriebsleiter",
+      "summary": "Findet Aufträge für das Unternehmen und hilft, sie zu gewinnen. Arbeitet aus einer Projektunterhaltung und Ihren Kunden-Kanälen.",
+      "unavailable": "Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen."
+    }
+  },
+  "setup": {
+    "title": "Erste Schritte",
+    "description": "Was dieser Agent noch für seine Arbeit braucht. Ein Schritt mit Schalter wird hier eingestellt; jeder andere öffnet die Stelle, an der er eingestellt wird.",
+    "projectChannel": {
+      "todo": "Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann",
+      "done": "Arbeitet in einer Projektunterhaltung",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihn einer Projektunterhaltung hinzuzufügen"
+    },
+    "clientsRole": {
+      "todo": "Geben Sie ihm eine Rolle in einem Kunden-Kanal",
+      "done": "Hat eine Rolle in einem Kunden-Kanal",
+      "renew": "Seine Rolle in einem Kunden-Kanal muss erneuert werden: Öffnen Sie den Kanal und erneuern Sie sie",
+      "ask": "Bitten Sie den Verwalter eines Kunden-Kanals, ihm dort eine Rolle zu geben",
+      "askRenew": "Seine Rolle in einem Kunden-Kanal muss erneuert werden: Bitten Sie den Verwalter dieses Kanals, sie zu erneuern"
+    },
+    "research": {
+      "todo": "Erlauben Sie ihm Recherchen",
+      "done": "Darf recherchieren",
+      "unavailable": "Schalten Sie Recherche für dieses Team ein und erlauben Sie sie dann dem Agenten",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten Recherchen zu erlauben"
+    },
+    "clientRecords": {
+      "todo": "Erlauben Sie diesem Agenten, Kundendatensätze zu lesen",
+      "done": "Dieser Agent darf Kundendatensätze lesen",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, diesem Agenten das Lesen von Kundendatensätzen zu erlauben"
+    },
+    "skillPublished": {
+      "todo": "Veröffentlichen Sie die erforderliche Fähigkeit."
+    },
+    "loading": "Wird geladen, was dieser Agent noch braucht…",
+    "error": "Was dieser Agent noch braucht, konnte nicht geladen werden.",
+    "ready": "Bereit.",
+    "readyOpen": "Öffnen Sie seine Projektunterhaltung, um ihm Arbeit zu geben.",
+    "clientRecordsConnected": {
+      "todo": "Verbinden Sie die Kundendatensätze Ihres Teams",
+      "done": "Die Kundendatensätze Ihres Teams sind verbunden",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, die Kundendatensätze Ihres Teams zu verbinden"
+    }
+  },
+  "doorway": {
+    "hireSalesDirector": "Oder stellen Sie den Vertriebsleiter von Nessie ein",
+    "hiredOnChannel": "Der Vertriebsleiter ist eingestellt. Geben Sie ihm eine Rolle in diesem Kanal."
+  },
+  "access": {
+    "heading": "Wenn Sie ihn einstellen, darf er auch:",
+    "adminLater": "(vergibt ein Teaminhaber oder Admin)",
+    "whoCanGive": "Er kommt ohne das, was Sie nicht vergeben können. Ein Teaminhaber oder Admin kann es später auf seiner Seite vergeben.",
+    "failed": "Das konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "lists": {
+      "offer": "Tickets auf den Boards des Projekts lesen und ändern, in dem er arbeitet",
+      "todo": "Ihm erlauben, Tickets auf den Boards seines Projekts zu lesen und zu ändern",
+      "done": "Liest und ändert Tickets auf den Boards seines Projekts",
+      "ask": "Bitten Sie seinen Inhaber oder einen Teaminhaber oder Admin, ihm das Lesen und Ändern von Tickets auf den Boards seines Projekts zu erlauben"
+    },
+    "calendarRead": {
+      "offer": "Kalender lesen, so weit jede Person ihren mit dem Team teilt",
+      "todo": "Ihm erlauben, Kalender so zu lesen, wie jede Person sie teilt",
+      "done": "Liest Kalender so, wie jede Person sie teilt",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Lesen von Kalendern zu erlauben"
+    },
+    "calendarWrite": {
+      "offer": "Kalendereinträge für die Person ändern, die darum bittet",
+      "todo": "Ihm erlauben, Kalendereinträge für die Person zu ändern, die darum bittet",
+      "done": "Ändert Kalendereinträge für die Person, die darum bittet",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Ändern von Kalendereinträgen zu erlauben"
+    },
+    "browser": {
+      "offer": "Einen Browser verwenden",
+      "todo": "Ihm erlauben, einen Browser zu verwenden",
+      "done": "Verwendet einen Browser",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm die Verwendung eines Browsers zu erlauben"
+    },
+    "emailRead": {
+      "offer": "Die E-Mails der Person lesen, die darum bittet",
+      "todo": "Ihm erlauben, die E-Mails der Person zu lesen, die darum bittet",
+      "done": "Liest die E-Mails der Person, die darum bittet",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Lesen von E-Mails zu erlauben"
+    },
+    "emailSubscribers": {
+      "offer": "Den Personen im Team E-Mails senden, die sie einschalten",
+      "todo": "Ihm erlauben, Personen E-Mails zu senden, die sie einschalten",
+      "done": "Sendet E-Mails an Personen, die sie eingeschaltet haben",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Senden von E-Mails zu erlauben"
+    }
+  },
+  "advertising": {
+    "writeApproval": "Jede Änderung erfordert Ihre Freigabe.",
+    "read": "Liest Daten, auf die Ihr Konto zugreifen darf.",
+    "exact": "Prüfen Sie vor der Freigabe den Kunden und die genauen Änderungen unten.",
+    "spend": "Dadurch können Kosten auf dem gewählten Werbekonto entstehen. Prüfen Sie Konto, Tagesbudget, Währung und Zeitzone vor der Freigabe.",
+    "operations": {
+      "adgoes_team_alerts_list": "Teamwarnungen auflisten",
+      "adgoes_team_alert_acknowledge": "Eine Teamwarnung bestätigen",
+      "adgoes_team_audit_decisions_list": "Entscheidungen im Team-Auditprotokoll auflisten",
+      "adgoes_team_audit_decision_get": "Eine Entscheidung im Team-Auditprotokoll ansehen",
+      "adgoes_workspace_get": "Arbeitsbereich anzeigen",
+      "adgoes_projects_list": "Kunden auflisten",
+      "adgoes_provider_capabilities": "Anbieterfunktionen anzeigen",
+      "adgoes_project_get": "Kundenprofil anzeigen",
+      "adgoes_campaigns_list": "Kampagnen auflisten",
+      "adgoes_campaign_get": "Kampagne anzeigen",
+      "adgoes_settings_get": "Kampagneneinstellungen anzeigen",
+      "adgoes_budget_history": "Budgetverlauf anzeigen",
+      "adgoes_ads_list": "Anzeigen auflisten",
+      "adgoes_ad_get": "Anzeige ansehen",
+      "adgoes_targeting_get": "Zielgruppeneinstellungen ansehen",
+      "adgoes_launch_readiness": "Startbereitschaft prüfen",
+      "adgoes_report_performance": "Leistung ansehen",
+      "adgoes_platform_accounts_list": "Verbundene Werbekonten auflisten",
+      "adgoes_deployment_get": "Bereitstellungsbeleg ansehen",
+      "adgoes_project_create": "Kunden anlegen",
+      "adgoes_project_update": "Kundenprofil bearbeiten",
+      "adgoes_campaign_create": "Kampagnenentwurf erstellen",
+      "adgoes_draft_geography": "Länder und Sprachen für Entwürfe suchen",
+      "adgoes_campaign_details_update": "Kampagnendetails bearbeiten",
+      "adgoes_campaign_copy_update": "Kampagnentexte nach Sprache bearbeiten",
+      "adgoes_campaign_update": "Kampagnenbriefing bearbeiten",
+      "adgoes_settings_update": "Budget und Einstellungen des Entwurfs ändern",
+      "adgoes_ad_create": "Anzeigenentwurf erstellen",
+      "adgoes_creative_update": "Anzeigeninhalt ersetzen",
+      "adgoes_targeting_set": "Zielgruppeneinstellungen ersetzen",
+      "adgoes_targeting_approve": "Zielgruppe freigeben",
+      "adgoes_ad_review": "Anzeigenprüfung dokumentieren",
+      "adgoes_platform_account_connect": "Autorisierung des Werbekontos starten",
+      "adgoes_platform_account_disconnect": "Werbekonto trennen",
+      "adgoes_deploy_paused_ad": "Pausierte Anzeige bereitstellen",
+      "adgoes_deployment_refresh": "Bereitstellungsbeleg aktualisieren",
+      "adgoes_deployment_set_status": "Auslieferungsstatus ändern",
+      "adgoes_deployment_update_budget": "Tagesbudget beim Anbieter ändern",
+      "adgoes_ad_performance": "Anzeigenleistung ansehen",
+      "adgoes_budget_ledger": "Budgetbuchungen ansehen",
+      "adgoes_budget_export": "Budgetbuchungen exportieren",
+      "adgoes_audit_decisions_list": "Protokollierte Entscheidungen auflisten",
+      "adgoes_audit_decision_get": "Protokollierte Entscheidung ansehen",
+      "adgoes_alerts_list": "Warnmeldungen auflisten",
+      "adgoes_replacement_targeting_get": "Zielgruppe der Ersatzanzeige ansehen",
+      "adgoes_alert_acknowledge": "Warnmeldung bestätigen",
+      "adgoes_replacement_create": "Ersatzanzeige als Entwurf erstellen",
+      "adgoes_replacement_targeting_set": "Zielgruppe der Ersatzanzeige bearbeiten",
+      "adgoes_replacement_targeting_approve": "Zielgruppe der Ersatzanzeige freigeben",
+      "adgoes_provider_options": "Anbieteroptionen suchen",
+      "adgoes_deployment_market_check": "Marktzulassung prüfen",
+      "adgoes_assets_list": "Werbematerialien auflisten",
+      "adgoes_asset_get": "Werbematerial ansehen",
+      "adgoes_asset_upload_begin": "Dateiupload anfordern",
+      "adgoes_deployment_budget_terms": "Budgetbedingungen des Anbieters lesen"
+    },
+    "amazonPolicySource": "Tagesbudget-Regeln von Amazon Ads",
+    "microsoftPolicySource": "Budgetregeln von Microsoft Advertising",
+    "terms": {
+      "alert": "Warnung",
+      "campaign": "Kampagne",
+      "client": "Kunde",
+      "account": "Werbekonto",
+      "daily": "Tagesbudget",
+      "maximum": "Höchstbetrag für die gesamte Laufzeit",
+      "zone": "Zeitzone",
+      "start": "Beginn",
+      "end": "Ende",
+      "status": "Neuer Status",
+      "creative": "Anzeigeninhalt zur Prüfung",
+      "targeting": "Wirksame Zielgruppeneinstellungen",
+      "asset": "Ausgewähltes Werbematerial",
+      "reservation": "Lokal reservierter Betrag",
+      "exclusiveEnd": "Ende (ausschließlich)",
+      "deliveryDates": "Auslieferungstage (einschließlich)",
+      "providerTerms": "Budgetbedingungen des Anbieters"
+    },
+    "openAssets": "Werbematerialien des Kunden öffnen",
+    "openProvider": "Beim Anbieter fortfahren",
+    "averageDaily": "Der Anbieter verwendet ein durchschnittliches Tagesbudget. Der lokal reservierte Betrag gilt für den geplanten Zeitraum. Der Anbieter bestätigt keine feste Ausgabenobergrenze für die gesamte Laufzeit.",
+    "amazonDelivery": "Amazon kann ungenutztes Budget einsetzen und an einem Tag bis zu {{percent}} % mehr ausgeben. Der Monatsgrenzwert beruht auf dem durchschnittlichen Tagesbudget und den Tagen im Kalendermonat.",
+    "microsoftDelivery": "Microsoft kann an besucherstarken Tagen mehr ausgeben. Für dieses Konto ist kein maximaler Prozentsatz der täglichen Überschreitung bestätigt. Das Monatsziel richtet sich nach den Kalendertagen und ändert sich bei einer Budgetänderung.",
+    "monthlyLimit": "Bestätigter Grenzwert im Abrechnungszeitraum: {{amount}} {{currency}}.",
+    "monthlyUnknown": "Der Anbieter hat für dieses Konto keinen Grenzwert im Abrechnungszeitraum bestätigt."
+  }
+}

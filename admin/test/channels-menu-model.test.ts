@@ -53,7 +53,11 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     attentionCountByProjectId: new Map(),
     collapsedProjectIds: new Set(),
     getPresence: () => null,
-    onNavigateAgent: record('agent'),
+    openFromMenu: record('openFromMenu'),
+    markReadAction: (_scope, count) => ({
+        disabled: count === 0, icon: 'check', id: 'mark-all-read', label: 'Mark all as read', onPress: () => {},
+      }),
+      onNavigateAgent: record('agent'),
     onNavigateChannel: record('channel'),
     onNavigateDm: record('dm'),
     onNavigateNewConversation: record('newConversation'),
@@ -93,7 +97,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     token: null,
     touch: false,
     unreadCountByChannelId: new Map(),
-    unreadDirectMessageCount: 0,
+    unreadMessageCount: 0,
     visibleSidebarProjects: [],
     visibleStarredEntries: [],
     ...overrides,
@@ -138,31 +142,100 @@ test('the menu is the Channels list the shells already find', () => {
   assert.equal(model.scrollKey, 'sidebar:channel-list')
 })
 
-test('Threads and Unread messages head the menu, above Starred', () => {
+test('Inbox heads the menu, above Starred', () => {
   const model = build({
     threadsUnreadCount: 3,
+    unreadMessageCount: 2,
     visibleStarredEntries: [{ channel: channel('starred'), type: 'channel' }],
   })
 
-  assert.deepEqual(model.groups.map((held) => held.id), ['top', 'starred', 'projects', 'channels', 'dms'])
-  assert.equal(group(model, 'top').header, undefined)
-  assert.deepEqual(rows(model, 'top').map((held) => held.label), ['Threads', 'Unread messages'])
-  assert.equal(row(model, 'top', 'threads').unread, 3)
-  // A permanent destination: it is listed with nothing unread too.
-  assert.equal(row(model, 'top', 'unread-messages').unread, 0)
+  assert.deepEqual(model.groups.map((held) => held.id), ['inbox', 'starred', 'projects', 'channels', 'dms'])
+  assert.equal(group(model, 'inbox').header?.label, 'Inbox')
+  assert.equal(group(model, 'inbox').header?.collapsible, true)
+  assert.deepEqual(rows(model, 'inbox').map((held) => held.label), ['Threads', 'Unread messages'])
+  assert.equal(row(model, 'inbox', 'threads').unread, 3)
+  assert.equal(row(model, 'inbox', 'unread-messages').unread, 2)
 })
 
-test('Threads and Unread messages are current on their own pages', () => {
-  assert.equal(row(build({ pathname: '/threads' }), 'top', 'threads').selection, 'current')
-  assert.equal(row(build({ pathname: '/threads' }), 'top', 'unread-messages').selection, undefined)
+test('Threads and Unread messages are current on both canonical and legacy paths', () => {
+  assert.equal(row(build({ pathname: '/threads' }), 'inbox', 'threads').selection, 'current')
+  assert.equal(row(build({ pathname: '/channels/inbox/threads' }), 'inbox', 'threads').selection, 'current')
+  assert.equal(row(build({ pathname: '/threads' }), 'inbox', 'unread-messages').selection, undefined)
   assert.equal(
-    row(build({ pathname: '/unread-messages' }), 'top', 'unread-messages').selection,
+    row(build({ pathname: '/unread-messages' }), 'inbox', 'unread-messages').selection,
+    'current',
+  )
+  assert.equal(
+    row(build({ pathname: '/channels/inbox/unread' }), 'inbox', 'unread-messages').selection,
     'current',
   )
 })
 
+test('live inbox routes and suppresses Connect email until mail accounts settle', () => {
+  const opened: string[] = []
+  const tMail = i18n.getFixedT('en-GB', 'mailConnections')
+  const baseInbox = {
+    activeRoute: { allInboxes: false, inboxOverview: false, threads: false, unread: false },
+    mailAccounts: [],
+    mailSummary: undefined,
+    markInboxPending: false,
+    markInboxScopeRead: () => {},
+    onComposeMail: () => {},
+    onOpenMailConnections: () => {},
+    onOpenPath: (path: string) => { opened.push(path) },
+    onReconnectMail: () => {},
+    tMail,
+    unread: {
+      direct: [{ channelId: 'dm-1', href: '/channels/dm-1', label: 'Ada', lastMessageAt: '', preview: 'Hi', unreadCount: 2 }],
+      directUnreadTotal: 2,
+      projects: [{
+        channels: [{ channelId: 'ch-p1', href: '/channels/ch-p1', label: 'build', lastMessageAt: '', preview: 'Ok', unreadCount: 1 }],
+        icon: null,
+        name: 'Alpha',
+        projectId: 'proj-1',
+        unreadCount: 1,
+      }],
+      projectsUnreadTotal: 1,
+      shared: [{ channelId: 'ch-s1', href: '/channels/ch-s1', label: 'general', lastMessageAt: '', preview: 'Yo', unreadCount: 3 }],
+      sharedUnreadTotal: 3,
+      threadsUnreadTotal: 0,
+    },
+  }
+
+  const pendingModel = build({ inbox: { ...baseInbox, mailAccountsPending: true } })
+  assert.equal(rows(pendingModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), false)
+
+  const errorModel = build({ inbox: { ...baseInbox, mailAccountsError: true } })
+  assert.equal(rows(errorModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), false)
+
+  const directModel = build({
+    inbox: {
+      ...baseInbox,
+      activeRoute: { ...baseInbox.activeRoute, direct: true },
+    },
+  })
+  assert.equal(rows(directModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), true)
+  assert.equal(row(directModel, 'inbox', 'inbox:direct').selection, 'current')
+  assert.equal(row(directModel, 'inbox', 'inbox:projects').selection, undefined)
+  assert.equal(row(directModel, 'inbox', 'inbox:shared').selection, undefined)
+
+  const projectModel = build({
+    inbox: {
+      ...baseInbox,
+      activeRoute: { ...baseInbox.activeRoute, projectId: 'proj-1' },
+    },
+  })
+  assert.equal(row(projectModel, 'inbox', 'inbox:projects').selection, 'ancestor')
+  const projRows = itemsOf(row(projectModel, 'inbox', 'inbox:projects').children) as SidebarMenuRow[]
+  assert.equal(projRows[0]?.selection, 'current')
+  projRows[0]?.onSelect()
+  row(directModel, 'inbox', 'inbox:direct').onSelect()
+  row(directModel, 'inbox', 'inbox:shared').onSelect()
+  assert.deepEqual(opened, ['/channels/inbox/projects/proj-1', '/channels/inbox/direct', '/channels/inbox/shared'])
+})
+
 test('Starred is left out when nothing is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['top', 'projects', 'channels', 'dms'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['inbox', 'projects', 'channels', 'dms'])
 })
 
 test('the sections keep the ids things outside the menu find them by', () => {
@@ -170,7 +243,8 @@ test('the sections keep the ids things outside the menu find them by', () => {
 
   assert.deepEqual(
     model.groups.map((held) => held.domId),
-    [undefined, 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels', 'sidebar-nav-direct-messages'],
+    ['sidebar-nav-inbox', 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
+      'sidebar-nav-direct-messages'],
   )
   assert.equal(group(model, 'starred').header?.icon, 'star')
 })
@@ -341,7 +415,8 @@ test('a starred project’s channels are always shown, and only a starred projec
   assert.equal(starred.star?.starred, true)
   assert.equal(holder.star, undefined)
   const [launch] = itemsOf(starred.children) as SidebarMenuRow[]
-  assert.equal(launch?.star?.starred, true)
+  assert.equal(launch?.star?.starred, false)
+  assert.equal(launch?.star?.label, 'Add launch to Starred')
   launch?.star?.onToggle()
   starred.star?.onToggle()
   assert.deepEqual(calls, [['star', 'channel', 'launch'], ['star', 'project', 'website']])
@@ -499,7 +574,9 @@ test('an agent’s conversations hang under its row, remembered by agent', () =>
   })
   assert.equal(cto.childrenDomId, 'sidebar-agent-sessions-cto')
   assert.ok(cto.children && isSidebarBranch(cto.children), 'they load when the row is opened')
-  assert.deepEqual(cto.children.params, {
+  const { openFromMenu: openCtoFromMenu, ...ctoParams } = cto.children.params
+  assert.equal(typeof openCtoFromMenu, 'function')
+  assert.deepEqual(ctoParams, {
     agentId: 'cto',
     agentName: 'CTO',
     channelId: 'dm-cto',
@@ -648,7 +725,9 @@ test('a starred agent DM is the row Direct messages draws for it, with its pictu
   // Its conversations hang under it, open or closed as wherever else it is listed.
   assert.deepEqual(dm.expansion, listed.expansion)
   assert.ok(dm.children && isSidebarBranch(dm.children), 'its conversations load under it')
-  assert.deepEqual(dm.children.params, {
+  const { openFromMenu: openStarredFromMenu, ...starredParams } = dm.children.params
+  assert.equal(typeof openStarredFromMenu, 'function')
+  assert.deepEqual(starredParams, {
     agentId: 'cto',
     agentName: 'CTO',
     channelId: 'dm-cto',
@@ -762,6 +841,33 @@ test('unread counts come from the room each row opens', () => {
   assert.equal(row(model, 'dms', 'agent:cto').unread, 5)
   assert.equal(row(model, 'dms', 'group:dm-group').unread, 1)
   assert.equal(row(model, 'dms', 'user:new').unread, 0)
+})
+
+test('collapsed categories count their own rows, including rooms hidden under projects and agents', () => {
+  const starredRoom = channel('dm-cto', { type: 'dm', unreadCount: 5 })
+  const input: Partial<ChannelsMenuInput> = {
+    ...directMessages,
+    attentionCountByProjectId: new Map([['delivery', 2]]),
+    personalAssistantUnreadCount: 1,
+    standaloneChannels: [channel('general', { unreadCount: 4 })],
+    starredAgentIds: new Set(['cto']),
+    starredChannelIds: new Set(['dm-cto']),
+    unreadCountByChannelId: new Map([['dm-cto', 5], ['dm-designer', 2], ['dm-group', 3]]),
+    visibleSidebarProjects: [project('delivery', [channel('design', { unreadCount: 3 })])],
+    visibleStarredEntries: [
+      { agent: agent('cto'), type: 'agent' },
+      { channel: starredRoom, type: 'channel' },
+      { agent: agent('designer', { homeChannelId: 'dm-designer' as never }), type: 'agent' },
+      { channels: [channel('findings', { unreadCount: 2 })], project: project('research'), starred: true, type: 'project' },
+    ],
+  }
+  for (const collapsedProjectIds of [new Set<string>(), new Set(['delivery'])]) {
+    const model = build({ ...input, collapsedProjectIds })
+    assert.deepEqual(model.groups.map((held) => held.header?.unreadWhenCollapsed?.text),
+      [undefined, '9', '5', '4', '4'])
+    assert.equal(group(model, 'projects').header?.unreadWhenCollapsed?.label, 'Unread (5)')
+  }
+  assert.ok(build().groups.every((held) => held.header?.unreadWhenCollapsed === undefined))
 })
 
 test('row ids are the menu’s own, so no two rows share one', () => {

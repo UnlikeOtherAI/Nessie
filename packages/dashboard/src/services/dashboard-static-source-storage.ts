@@ -1,5 +1,6 @@
 /** Durable storage and provenance for a parsed static dashboard source. */
 
+import { currentDashboardActor } from './dashboard-actor.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { Prisma } from '@prisma/client'
@@ -10,7 +11,8 @@ import {
   staticSourceBytesFor,
   type DashboardStaticImportFormat,
 } from './dashboard-static-sources.js'
-import { DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { dashboardTransactionContext, DashboardServiceError, type DashboardContext } from './dashboards.js'
+import { selectedDashboardSourceTeam } from './dashboard-source-access.js'
 
 type OriginalSourceAttachment = {
   bytes: Buffer
@@ -57,6 +59,7 @@ const loadAuthorizedOriginalAttachment = async (
     ? await context.membership.canReadKnowledgePageVersion(context.actor.userId, knowledgeVersion.id)
     : false
   const readableOwnUpload = attachment.uploaderId === context.actor.userId
+    && !attachment.messageId && !attachment.knowledgePageId && !knowledgeVersion
   if (!readableMessage && !readableKnowledge && !readableOwnUpload) {
     throw new DashboardServiceError(404, 'SOURCE_ATTACHMENT_NOT_FOUND', 'source attachment is not available')
   }
@@ -100,6 +103,18 @@ export const importStaticDashboardSource = async (
   },
   fileService: FileService,
 ) => {
+  const teamId = selectedDashboardSourceTeam(context)
+  const admit = async (tx: Prisma.TransactionClient) => {
+    await currentDashboardActor(tx, context.actor, teamId)
+    const membership = dashboardTransactionContext(context, tx).membership
+    for (const basis of input.accessBasis ?? []) {
+      if (basis.scopeType === 'project' && (!await membership.isProjectInSelectedTeam(basis.scopeId)
+        || !await membership.isProjectMember(context.actor.userId, basis.scopeId))) {
+        throw new DashboardServiceError(403, 'DASHBOARD_SCOPE_FORBIDDEN', 'not a member of that project')
+      }
+    }
+  }
+  await currentDashboardActor(context.prisma, context.actor, teamId)
   const original = input.originalAttachmentId
     ? await loadAuthorizedOriginalAttachment(context, fileService, input.originalAttachmentId)
     : null
@@ -115,26 +130,34 @@ export const importStaticDashboardSource = async (
   const dataset = await parseStaticDataset({ content: normalizedContent, format: input.format })
   const bytes = Buffer.from(JSON.stringify(dataset), 'utf8')
   const digest = createHash('sha256').update(sourceBytes).digest('hex')
-  const source = await context.prisma.dashboardDataSource.create({
-    data: {
-      organizationId: context.actor.organizationId,
-      name: input.name,
-      kind: 'static',
-      origin: null,
-      path: null,
-      transform: null,
-      outputColumns: dataset.columns as unknown as Prisma.InputJsonValue,
-      refreshMode: 'manual',
-      intervalMinutes: null,
-      authorityUserId: context.actor.userId,
-      createdByType: input.createdByType ?? 'user',
-      createdBy: context.actor.userId,
-    },
-  })
+  const create = async (tx: Prisma.TransactionClient) => {
+    await admit(tx)
+    return tx.dashboardDataSource.create({
+      data: {
+        organizationId: context.actor.organizationId,
+        teamId,
+        name: input.name,
+        kind: 'static',
+        origin: null,
+        path: null,
+        transform: null,
+        outputColumns: dataset.columns as unknown as Prisma.InputJsonValue,
+        refreshMode: 'manual',
+        intervalMinutes: null,
+        authorityUserId: context.actor.userId,
+        createdByType: input.createdByType ?? 'user',
+        createdBy: context.actor.userId,
+      },
+    })
+  }
+  if (!('$transaction' in context.prisma)) throw new DashboardServiceError(500,
+    'DASHBOARD_TRANSACTION_REQUIRED', 'source import needs a root database client')
+  const source = await context.prisma.$transaction(create)
   let stored: Awaited<ReturnType<FileService['store']>> | undefined
   let originalStored: Awaited<ReturnType<FileService['store']>> | undefined
   try {
     originalStored = await fileService.store({
+      admit,
       attribution: {
         actorId: context.actor.userId,
         actorType: input.createdByType === 'agent' ? 'agent' : 'user',
@@ -153,6 +176,7 @@ export const importStaticDashboardSource = async (
       body: Readable.from(sourceBytes),
     })
     stored = await fileService.store({
+      admit,
       attribution: {
         actorId: context.actor.userId,
         actorType: input.createdByType === 'agent' ? 'agent' : 'user',
@@ -175,6 +199,7 @@ export const importStaticDashboardSource = async (
       throw new DashboardServiceError(500, 'DASHBOARD_TRANSACTION_REQUIRED', 'source import needs a root database client')
     }
     await context.prisma.$transaction(async (tx) => {
+      await admit(tx)
       const row = await tx.dashboardDataset.create({
         data: {
           organizationId: context.actor.organizationId,

@@ -1,3 +1,4 @@
+import { isAdminActor } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import {
@@ -13,7 +14,6 @@ import {
   DeepCrmAgentToolsResponseSchema,
   DeepCrmSyncStateSchema,
   DeepCrmToolGroupsResponseSchema,
-  isOwnerActor,
   type AuthorizedActionContext,
   type DeepCrmAgentToolsResponse,
   type DeepCrmToolAccess,
@@ -24,11 +24,11 @@ import { canEditAgent } from '@nessie/team-admin'
 import { visibleCommsTeamIds } from './comms/access.js'
 
 /**
- * `GET /api/integrations/products/deep-crm/agent-tools?agentId=` — the
+ * `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` — the
  * member-safe read of an agent's DeepCRM tools, one section per team, one
  * group per DeepCRM group (grants-and-picker.md → "Reads and writes").
  *
- * `/api/mcp/tools` is owner-only and carries transport configuration, so this
+ * `/api/v1/integrations/mcp/tools` is organisation-management and carries transport configuration, so this
  * read is assembled field by field from narrow selects: no endpoint,
  * credential reference or transport config has a field to be emitted through.
  * `enabled` is `isMcpRegistryRowExposed` over an in-scope context, so the
@@ -122,7 +122,8 @@ export const loadDeepCrmAgentTools = async (
       id: agentId,
       OR: [
         { organizationId, agentKind: 'personal_assistant', systemManaged: true, deletedAt: null },
-        { agentKind: { not: 'personal_assistant' }, ...buildVisibleAgentWhere({ organizationId, userId }) },
+        { agentKind: { not: 'personal_assistant' },
+          ...buildVisibleAgentWhere({ organizationId, teamId: actorContext.tenant.teamId ?? null, userId }) },
       ],
     },
     select: {
@@ -164,7 +165,7 @@ export const loadDeepCrmAgentTools = async (
     }),
     prisma.team.findMany({
       where: { id: { in: instances.map((instance) => instance.scopeId) } },
-      select: { id: true, name: true },
+      select: { id: true, name: true, externalTeamId:true },
     }),
     prisma.toolRegistryEntry.findMany({
       where: { organizationId, mcpInstanceId: { in: instanceIds }, status: 'active' },
@@ -214,6 +215,7 @@ export const loadDeepCrmAgentTools = async (
           description: summarise(row.description),
           access: toolClass.access as DeepCrmToolAccess,
           enabled,
+          readOnly: mcpToolDescriptorAnnotationsFromMetadata(row.metadata).readOnlyHint === true,
           stale,
         },
       }
@@ -223,7 +225,7 @@ export const loadDeepCrmAgentTools = async (
     const all = tools.map((entry) => entry.value)
     return [{
       teamId: team.id,
-      teamName: team.name,
+      teamName:team.externalTeamId ? null : team.name,
       instanceId: instance.id,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: {
@@ -239,19 +241,19 @@ export const loadDeepCrmAgentTools = async (
         tools: group.values,
       })),
     }]
-  }).sort((a, b) => a.teamName.localeCompare(b.teamName))
+  }).sort((a, b) => (a.teamName ?? '').localeCompare(b.teamName ?? ''))
 
   return DeepCrmAgentToolsResponseSchema.parse({
     agentId: agent.id,
     agentKind,
-    viewerCanGrant: isOwnerActor(actorContext),
+    viewerCanGrant: isAdminActor(actorContext),
     viewerCanEdit,
     teams: sections,
   })
 }
 
 /**
- * `GET /api/integrations/products/deep-crm/tool-groups` — what the session
+ * `GET /api/v1/integrations/products/deep-crm/tool-groups` — what the session
  * team's DeepCRM offers agents, by DeepCRM's group, for the app page's About
  * tab: the same rows, order and grouping the Access tab reads, with no agent
  * and so no verdicts. Counts and DeepCRM's own group labels only. `team` is
@@ -286,7 +288,8 @@ export const loadDeepCrmToolGroups = async (
       where: { organizationId, teamId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true },
       select: { metadata: true },
     }),
-    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } }, select: { id: true, name: true } }),
+    prisma.team.findFirst({ where: { id: teamId, project: { organizationId } },
+      select: { id: true, name: true,externalTeamId:true } }),
   ])
   if (!instance || !enablement || !team) return DeepCrmToolGroupsResponseSchema.parse({ team: null })
   const rows = await prisma.toolRegistryEntry.findMany({
@@ -309,7 +312,7 @@ export const loadDeepCrmToolGroups = async (
   return DeepCrmToolGroupsResponseSchema.parse({
     team: {
       teamId: team.id,
-      teamName: team.name,
+      teamName:team.externalTeamId ? null : team.name,
       lastSyncedAt: sync.success ? sync.data.sync.lastSyncedAt : null,
       counts: { tools: entries.length, explicit: explicitCount(entries.map((entry) => entry.value)) },
       groups: byGroup(entries).map((group) => ({

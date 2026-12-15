@@ -1,91 +1,68 @@
 import {
   attributionFromActorContext,
   completeLedgerAttribution,
-  CREDITS_EXHAUSTED_USER_MESSAGE,
   isCreditsExhaustedError,
-  reasoningTextFromOpenAi,
+  providerFailureDetails,
   runWebSearch,
   WebSearchError,
   TOOL_CATALOG_NAME,
-  type ToolCatalogSnapshot,
   type ModelClient,
 } from '@nessie/runtime'
-import {
-  AGENT_DESIGNER_BLUEPRINT,
-  loadAgentToolCatalog,
-  resolveGlobalAgentModel,
-} from '@nessie/team-admin'
+import Ajv2020 from 'ajv/dist/2020.js'
+import { loadAgentToolCatalog } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
+import {
+  openEventStream,
+  runToolRounds,
+  streamModelTurn,
+  writeSseEvent,
+  type ChatLoopMessage,
+  type ChatToolCall,
+} from './chat-tool-loop.js'
 import { isWebSearchConfigured } from './web-search.js'
 import {
+  buildDesignerFormContext,
   buildDesignerSystemPrompt,
+  DESIGNER_TOOLS,
   type DesignerChatInput,
 } from './designer-prompt.js'
 import { createDesignerToolCatalog, designerDeclarations } from './designer-tool-catalog.js'
-import { recordDesignerLedgerUsage, type DesignerUsageChunk,
-  type DesignerUsageContext } from './designer-usage.js'
+import type { DesignerUsageContext } from './designer-usage.js'
 
 /**
- * The Designer's model, by the blueprint's own rule (D1/D9): a blueprint pin,
- * else `NESSIE_DESIGNER_MODEL`, else the organisation's default. One resolution
- * for both faces — the DM face reads it at bootstrap, this face at request
- * time — so the sidebar cannot quietly answer on a different model than the
- * chat.
- *
- * It used to be the literal `gpt-5-mini`, which is a guaranteed
- * `403 gpt-5-mini is not allowed for deepseek` on any deployment whose provider
- * is not OpenAI — the Design Assistant was dead on this one.
+ * The model the sidebar Designer answers on: the deployment's configured chat
+ * model. It was once the literal `gpt-5-mini`, a guaranteed 403 on any
+ * deployment whose provider is not OpenAI. The Designer's home conversation
+ * runs on its blueprint's tier instead (`modelTier`).
  */
-export const resolveDesignerModel = (modelClient: ModelClient): string =>
-  resolveGlobalAgentModel(AGENT_DESIGNER_BLUEPRINT).model ?? modelClient.chatModel
-// Five independent draft fields plus a final prose turn. Tool choices are
-// batched, so this is enough for a complete ordinary draft without an
-// unbounded model conversation.
-const MAX_TOOL_ROUNDS = 10
-const DESIGNER_FORM_TOOLS = new Set([
-  'set_name', 'set_role', 'set_system_prompt', 'set_model', 'set_tool_selection', 'toggle_tool', 'batch_toggle_tools',
-])
+export const resolveDesignerModel = (modelClient: ModelClient): string => modelClient.chatModel
+const ajv = new Ajv2020.default()
+const validators = new Map(DESIGNER_TOOLS.map(({ function: tool }) =>
+  [tool.name, ajv.compile<Record<string, unknown>>(tool.parameters)]))
 
-const hasValidToolSelection = (
-  argsBuffer: string,
-  eligibleToolIds: ReadonlySet<string>,
-): boolean => {
-  try {
-    const args = JSON.parse(argsBuffer) as { toolIds?: unknown }
-    return Array.isArray(args.toolIds)
-      && args.toolIds.every((toolId) => typeof toolId === 'string' && eligibleToolIds.has(toolId))
-  } catch {
-    return false
-  }
+export type DesignerErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
+
+export const designerErrorCodeFor = (error: unknown): DesignerErrorCode =>
+  isCreditsExhaustedError(error) ? 'CREDITS_EXHAUSTED' : 'UNAVAILABLE'
+
+/**
+ * A designer answers on an already-open 200 event stream, so its failures never
+ * become an HTTP error response the API's Sentry reporting would see. Log them
+ * here: an empty credit balance is expected (warn), anything else is an error
+ * that reaches Sentry through the Pino integration with its provider status.
+ */
+export const reportDesignerFailure = (reply: FastifyReply, error: unknown, designer: string): void => {
+  const code = designerErrorCodeFor(error)
+  if (code === 'CREDITS_EXHAUSTED') reply.log.warn({ designer }, 'designer_chat_credits_exhausted')
+  else reply.log.error({ designer, err: error, provider: providerFailureDetails(error) }, 'designer_chat_failed')
+  writeSseEvent(reply, 'error', { code })
 }
 
-export const userMessageForDesignerError = (error: unknown): string =>
-  isCreditsExhaustedError(error)
-    ? CREDITS_EXHAUSTED_USER_MESSAGE
-    : 'The Design Assistant could not complete that request. Please try again.'
-
-type OpenAIMessage = {
-  content: string | null
-  // The turn's reasoning, sent back under DeepSeek's field name so a provider
-  // that refuses a tool round without it (DeepSeek) accepts the next request;
-  // the connector strips it for providers that have no such field.
-  reasoning_content?: string
-  role: 'assistant' | 'system' | 'tool' | 'user'
-  tool_call_id?: string
-  tool_calls?: Array<{
-    id: string
-    type: 'function'
-    function: { name: string; arguments: string }
-  }>
-}
-
-const writeSseEvent = (
-  reply: FastifyReply,
-  event: string,
-  data: unknown,
-): void => {
-  reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+/** A turn that ended with no words is shown as a failure, so it is reported as one. */
+export const reportDesignerEmptyAnswer = (reply: FastifyReply, designer: string): void => {
+  reply.log.error({ designer }, 'designer_chat_empty_answer')
+  writeSseEvent(reply, 'error', { code: 'UNAVAILABLE' })
 }
 
 /**
@@ -133,174 +110,6 @@ const executeWebSearch = async (
   }
 }
 
-type DesignerToolCall = { argsBuffer: string; id: string; name: string }
-
-type DesignerTurn = {
-  /** The reasoning the model showed, joined, for replay on the next round. */
-  reasoning: string
-  /** An empty streamed turn must not leave the person with no visible result. */
-  hasText: boolean
-  toolCalls: DesignerToolCall[]
-}
-
-/**
- * Stream a single model turn. Returns collected tool calls (if any)
- * so the caller can execute them and continue the loop.
- */
-const streamModelTurn = async (
-  reply: FastifyReply,
-  messages: OpenAIMessage[],
-  modelClient: ModelClient,
-  usageContext: DesignerUsageContext,
-  toolSnapshot: ToolCatalogSnapshot,
-): Promise<DesignerTurn> => {
-  const startedAt = Date.now()
-  const response = await modelClient.fetchCompletion(
-    {
-      model: resolveDesignerModel(modelClient),
-      messages,
-      tools: designerDeclarations(toolSnapshot),
-      max_completion_tokens: 4096,
-      stream: true,
-      stream_options: { include_usage: true },
-    },
-    {
-      usage: attributionFromActorContext(usageContext.actorContext, {
-        systemComponent: 'designer',
-      }),
-    },
-  )
-
-  if (!response.body) {
-    throw new Error('Designer model returned no response body')
-  }
-
-  const reader = response.body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let reasoning = ''
-  let text = ''
-  const toolCalls = new Map<number, DesignerToolCall>()
-  const visibleToolNames = new Set(toolSnapshot.descriptors.map((tool) => tool.toolName))
-  const shouldStreamTool = (name: string): boolean =>
-    name !== TOOL_CATALOG_NAME && visibleToolNames.has(name)
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split('\n')
-      buffer = lines.pop() ?? ''
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue
-        const data = line.slice(6).trim()
-        if (data === '[DONE]') {
-          // Finalize open tool calls
-          for (const [, tc] of toolCalls) {
-            try {
-              const args = JSON.parse(tc.argsBuffer) as Record<string, unknown>
-              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args,
-              })
-            } catch {
-              if (shouldStreamTool(tc.name)) writeSseEvent(reply, 'tool_call.done', {
-                id: tc.id,
-                name: tc.name,
-                args: tc.argsBuffer,
-              })
-            }
-          }
-          return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
-        }
-
-        try {
-          const chunk = JSON.parse(data) as {
-            choices?: Array<{
-              delta?: {
-                content?: string
-                reasoning_content?: string | null
-                reasoning?: string | null
-                tool_calls?: Array<{
-                  function?: { arguments?: string; name?: string }
-                  id?: string
-                  index: number
-                }>
-              }
-            }>
-            usage?: DesignerUsageChunk
-          }
-
-          if (chunk.usage) {
-            modelClient.usage.record(
-              usageContext.designerModel,
-              chunk.usage.prompt_tokens,
-              chunk.usage.completion_tokens,
-            )
-            await recordDesignerLedgerUsage(
-              usageContext,
-              chunk.usage,
-              Date.now() - startedAt,
-            )
-          }
-
-          const delta = chunk.choices?.[0]?.delta
-          if (!delta) continue
-
-          const reasoningDelta = reasoningTextFromOpenAi(delta)
-          if (reasoningDelta) {
-            reasoning += reasoningDelta
-            writeSseEvent(reply, 'reasoning.delta', { content: reasoningDelta })
-          }
-
-          if (delta.content) {
-            text += delta.content
-            writeSseEvent(reply, 'text.delta', { content: delta.content })
-          }
-
-          if (delta.tool_calls) {
-            for (const tc of delta.tool_calls) {
-              const idx = tc.index
-              let existing = toolCalls.get(idx)
-
-              if (tc.id && tc.function?.name) {
-                existing = {
-                  argsBuffer: '',
-                  id: tc.id,
-                  name: tc.function.name,
-                }
-                toolCalls.set(idx, existing)
-                if (shouldStreamTool(tc.function.name)) writeSseEvent(reply, 'tool_call.start', {
-                  id: tc.id,
-                  name: tc.function.name,
-                })
-              }
-
-              if (tc.function?.arguments && existing) {
-                existing.argsBuffer += tc.function.arguments
-                if (shouldStreamTool(existing.name)) writeSseEvent(reply, 'tool_call.delta', {
-                  id: existing.id,
-                  args: tc.function.arguments,
-                })
-              }
-            }
-          }
-        } catch {
-          // ignore malformed chunks
-        }
-      }
-    }
-  } finally {
-    reader.releaseLock()
-  }
-
-  return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
-}
-
 export const streamDesignerChat = async (
   reply: FastifyReply,
   input: DesignerChatInput,
@@ -329,135 +138,135 @@ export const streamDesignerChat = async (
   const eligibleToolIds = new Set(catalogue.togglable.map((tool) => tool.key))
   const catalog = createDesignerToolCatalog({
     catalogue, executors, models: input.availableModels,
+    readOnly: input.pageContext?.actions.length === 0,
     webSearchAvailable: isWebSearchConfigured(usageContext.ledgerIdentity),
   })
 
-  // Writing to reply.raw directly bypasses @fastify/cors, so the cross-origin
-  // allow-origin header must be merged in here (computed by the route).
-  reply.raw.writeHead(200, {
-    ...corsHeaders,
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive',
-    'Content-Type': 'text/event-stream',
-    'X-Accel-Buffering': 'no',
-  })
+  openEventStream(reply, corsHeaders)
 
-  reply.raw.socket?.setNoDelay(true)
-
-  const messages: OpenAIMessage[] = [
+  const messages: ChatLoopMessage[] = [
     {
       role: 'system',
       content: buildDesignerSystemPrompt({
-        availableModels: input.availableModels,
-        catalogue,
-        executors,
-        formState: input.formState,
-        organizationId: usageContext.actorContext.tenant.organizationId,
-        ...(input.pageContext ? { pageContext: input.pageContext } : {}),
+        ...(input.quickSetup ? { quickSetup: true } : {}),
         webSearchAvailable: isWebSearchConfigured(
           usageContext.ledgerIdentity,
         ),
       }),
     },
+    { role: 'user', content: buildDesignerFormContext(input) },
     ...input.messages.map((m) => ({
       role: m.role as 'assistant' | 'user',
       content: m.content,
     })),
   ]
 
+  let declared = new Set<string>()
+  let changed = false
+  let canRetryDraft = Boolean(input.quickSetup && input.pageContext?.actions.length !== 0)
+  let provisionalText = ''
+  let hasVisibleText = false
+  const sendText = (content: string): void => {
+    if (content.trim()) hasVisibleText = true
+    writeSseEvent(reply, 'text.delta', { content })
+  }
+  const flushText = (): void => {
+    if (provisionalText) sendText(provisionalText)
+    provisionalText = ''
+  }
+  const answer = async (tc: ChatToolCall): Promise<string> => {
+    if (!declared.has(tc.name) || (tc.name !== TOOL_CATALOG_NAME && !catalog.isActive(tc.name))) {
+      return catalog.hasOperation(tc.name)
+        ? 'This operation was not loaded for that turn. Load it with tool_catalog, then retry.'
+        : 'That operation is unavailable here. To edit the draft, call its form controls.'
+    }
+    let args: unknown
+    try {
+      args = JSON.parse(tc.argsBuffer)
+    } catch { return 'No change. Send a JSON object matching the tool schema.' }
+    if (tc.name === TOOL_CATALOG_NAME) {
+      if (!args || typeof args !== 'object' || Array.isArray(args)) return 'Invalid catalog arguments.'
+      return catalog.execute(args as Record<string, unknown>).output
+    }
+    const validate = validators.get(tc.name)
+    if (!validate || !validate(args)) return 'No change. Check the required arguments in the tool schema.'
+    if (tc.name === 'web_search') {
+      const query = args.query as string
+      writeSseEvent(reply, 'status', { message: `Searching: ${query}` })
+      return executeWebSearch(query, usageContext, tc.id)
+    }
+
+    if (tc.name === 'set_model' && !input.availableModels?.some(
+      (option) => option.provider === args.provider && option.model === args.model,
+    )) return 'No change. Choose a provider and model from the available-models guide.'
+    let toolIds: string[] = []
+    if (tc.name === 'set_tool_selection') toolIds = args.toolIds as string[]
+    if (tc.name === 'toggle_tool') toolIds = [args.toolId as string]
+    if (tc.name === 'batch_toggle_tools') {
+      toolIds = (args.tools as { toolId: string }[]).map((tool) => tool.toolId)
+    }
+    if (toolIds.some((id) => !eligibleToolIds.has(id))) {
+      return 'No change. Choose ordinary tool keys from the agent-tool-options guide.'
+    }
+    // The start event reveals the owning control. Both events wait for the
+    // complete, validated call so an invalid argument cannot erase a field.
+    writeSseEvent(reply, 'tool_call.start', { id: tc.id, name: tc.name })
+    writeSseEvent(reply, 'tool_call.done', { id: tc.id, name: tc.name, args })
+    changed = true
+    flushText()
+    return 'Field updated on the unsaved draft. Sharing did not change. If privacy was requested, '
+      + 'tell the owner to switch off Shared with the team under Advanced → Access before saving.'
+  }
+
   try {
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
-    let exhausted = true
-    let hasText = false
-    for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-      const { reasoning, hasText: turnHasText, toolCalls } = await streamModelTurn(
-        reply,
-        messages,
-        modelClient,
-        usageContext,
-        catalog.snapshot(),
-      )
-      hasText ||= turnHasText
-
-      // No tool calls — model is done
-      if (toolCalls.length === 0) { exhausted = false; break }
-
-      // Every recognised form update gets an acknowledgement and another
-      // bounded turn. Sequential-tool models otherwise stop after `set_name`
-      // and never reach role, prompt, or tool judgement. Unknown calls remain
-      // terminal rather than being silently treated as designer actions.
-      const needsContinuation = toolCalls.every((tc) =>
-        (tc.name === TOOL_CATALOG_NAME || catalog.hasOperation(tc.name))
-        && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds)))
-      if (!needsContinuation) { exhausted = false; break }
-
-      // Build assistant message with all tool calls for conversation history
-      const assistantToolCalls = toolCalls.map((tc) => ({
-        id: tc.id,
-        type: 'function' as const,
-        function: { name: tc.name, arguments: tc.argsBuffer },
-      }))
-      messages.push({
-        role: 'assistant',
-        content: null,
-        ...(reasoning ? { reasoning_content: reasoning } : {}),
-        tool_calls: assistantToolCalls,
-      })
-
-      // Execute web_search calls and add tool result messages
-      for (const tc of toolCalls) {
-        if (tc.name === TOOL_CATALOG_NAME) {
-          let result = { output: 'Invalid catalog arguments.', success: false }
-          try {
-            result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
-          } catch { /* Invalid JSON. */ }
-          messages.push({ role: 'tool', content: result.output, tool_call_id: tc.id })
-        } else if (!catalog.isActive(tc.name)) {
-          messages.push({ role: 'tool', tool_call_id: tc.id,
-            content: 'That operation is available in the catalog but is not loaded. Load it with tool_catalog, then retry.' })
-        } else if (tc.name === 'web_search') {
-          let query = ''
-          try {
-            const args = JSON.parse(tc.argsBuffer) as { query?: string }
-            query = args.query ?? ''
-          } catch {
-            query = tc.argsBuffer
-          }
-
-          writeSseEvent(reply, 'status', {
-            message: `Searching: ${query}`,
-          })
-
-          const results = await executeWebSearch(query, usageContext, tc.id)
-          messages.push({
-            role: 'tool',
-            content: results,
-            tool_call_id: tc.id,
-          })
-        } else {
-          // Non-search tool calls get a simple ack so the model can continue
-          messages.push({
-            role: 'tool',
-          content: DESIGNER_FORM_TOOLS.has(tc.name)
-            ? 'Draft update was sent for review by the form.'
-            : 'Done.',
-            tool_call_id: tc.id,
-          })
-        }
-      }
-
+    const { stalled } = await runToolRounds({
+      messages,
+      gone: () => reply.raw.destroyed,
+      turn: () => {
+        // The catalog's loaded operations change between rounds; each turn declares what is loaded now.
+        const snapshot = catalog.snapshot()
+        declared = new Set(snapshot.descriptors.map((tool) => tool.toolName))
+        return streamModelTurn(reply, {
+          messages,
+          model: resolveDesignerModel(modelClient),
+          modelClient,
+          streams: () => false,
+          onText: (content) => {
+            if (canRetryDraft && !changed) provisionalText += content
+            else sendText(content)
+          },
+          tools: designerDeclarations(snapshot),
+          usageContext: { ...usageContext, model: usageContext.designerModel, systemComponent: 'designer' },
+        })
+      },
+      retryWithoutCalls: () => {
+        if (!canRetryDraft || changed) return false
+        canRetryDraft = false
+        provisionalText = ''
+        // Only the server's outcome is added to its own instructions. The
+        // original request and editable form keep their roles on the retry.
+        messages[0] = { ...messages[0]!, content: `${messages[0]!.content}\n\n`
+          + 'The last attempt ended without changing a draft field. If the person asked for a draft, '
+          + 'call the name, role and instruction controls now. Use the current model when they ask for '
+          + 'the deployment default. If they asked for advice, answer their question. '
+          + 'Describe a change only after a control accepts it.' }
+        return true
+      },
+      // A refusal also goes back to the model so it can correct the call.
+      answers: () => true,
+      answer,
       // Signal that search is complete and model will continue
-      writeSseEvent(reply, 'status', { message: 'Processing results...' })
-    }
-    if (exhausted) writeSseEvent(reply, 'status', {
+      afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
+    })
+    flushText()
+    if (stalled && changed) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText) writeSseEvent(reply, 'error', {
-      message: userMessageForDesignerError(new Error('Designer returned no text')),
-    })
+    if (!hasVisibleText && !changed) reportDesignerEmptyAnswer(reply, 'agent')
   } catch (error) {
-    writeSseEvent(reply, 'error', { message: userMessageForDesignerError(error) })
+    reportDesignerFailure(reply, error, 'agent')
   }
 
   writeSseEvent(reply, 'done', {})

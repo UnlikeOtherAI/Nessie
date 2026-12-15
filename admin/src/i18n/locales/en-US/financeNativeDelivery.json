@@ -1,0 +1,39 @@
+{
+  "open": "Email the PDF",
+  "title": "Email the PDF",
+  "close": "Close",
+  "back": "Back",
+  "retry": "Retry send",
+  "send": "Send email",
+  "record": "Record transmission",
+  "check": "Check send status",
+  "review": "Review email",
+  "failed": "Could not complete this step. Check the send status before trying again.",
+  "working": "Checking the send status…",
+  "noMailboxes": "Connect a mailbox shared with this team in Mail to send the PDF.",
+  "from": "From",
+  "to": "To",
+  "subject": "Subject",
+  "attachment": "Attachment",
+  "message": "Message",
+  "acceptedAt": "Accepted at",
+  "chooseMailbox": "Choose a team mailbox",
+  "retryUnavailable": "The original sender must have access to this mailbox to retry.",
+  "defaultBody": "Please find the PDF for {{number}} attached.",
+  "state": {
+    "ready": "The server did not accept this email. You can retry the same email.",
+    "sending": "Waiting for the mail server.",
+    "unknown": "The mail server may have accepted the email. Check your mail records before sending another copy.",
+    "accepted": "The mail server accepted the email. You can save the transmission record.",
+    "recorded": "The mail server accepted the email and Finance saved the transmission."
+  },
+  "blocked": {
+    "recipient_missing": "This preparation has no saved delivery contact email. You can record independent evidence if you send it another way.",
+    "issue_date": "Email sending is available on the issue date shown on the PDF, in UTC.",
+    "existing_delivery": "Finance already has a delivery record or an unresolved delivery attempt.",
+    "other_pdf": "A different frozen PDF for this document already has a send attempt.",
+    "recipient_changed": "The email on this preparation has changed in Clients. Check the current address before sending."
+  },
+  "openMail": "Open Mail",
+  "sendingEmail": "Sending email…"
+}

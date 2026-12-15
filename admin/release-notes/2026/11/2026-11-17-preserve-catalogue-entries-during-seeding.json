@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep existing Apps catalogue entries during updates",
+  "changes": [
+    "Update preparation can seed Nessie’s connectors when another public catalogue entry already uses the same name. Existing catalogue identities, connections and source-owned settings are retained. This adds no new controls."
+  ]
+}

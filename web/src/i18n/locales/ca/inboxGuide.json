@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "La <strong>Safata d’entrada</strong> reuneix el teu correu i les converses de Nessie sense llegir. Llegeixes, ordenes i contestes el correu, et poses al dia amb les respostes i converteixes un missatge en feina sense canviar d’eina."
+    ]
+  },
+  "where": {
+    "title": "On és",
+    "items": [
+      "Obre <strong>Canals</strong>. <strong>Safata d’entrada</strong> és la primera secció del menú, per sobre de <strong>Destacats</strong>, <strong>Projectes</strong>, <strong>Canals</strong> i <strong>Missatges directes</strong>.",
+      "Els <strong>Fils</strong> i els missatges sense llegir són ara dins la <strong>Safata d’entrada</strong>, no en files separades a dalt del menú. Els enllaços antics al correu, els fils i els no llegits s’obren allà.",
+      "A <strong>La teva configuració</strong> → <strong>Comptes connectats</strong>, o <strong>Administració</strong> → <strong>Adreces de correu</strong>, tria <strong>Obre el correu</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Connectar un compte de correu",
+    "steps": [
+      "Al costat de <strong>Safata d’entrada</strong>, prem <strong>+</strong> i tria <strong>Connecta una bústia</strong>.",
+      "Tria Gmail, Microsoft 365 o una altra adreça. Gmail i Microsoft 365 et demanen iniciar sessió al proveïdor. Les altres adreces fan servir els seus servidors IMAP i SMTP i una contrasenya.",
+      "La bústia apareix sota <strong>Safata d’entrada</strong>. El seu menú <strong>⋯</strong> té <strong>Configuració de la bústia</strong> i <strong>Sincronitza ara</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Bústies personals i d’equip",
+    "items": [
+      "Una bústia personal mostra un cadenat i <strong>Només tu</strong>. Els companys no en veuen el correu, fitxers, esborranys, resultats de cerca ni comptadors de no llegits.",
+      "Una bústia d’equip és oberta a les persones de l’equip seleccionat que hi tenen accés.",
+      "Els canals de clients i les respostes a missatges de la bústia de sortida enviats des d’una bústia personal s’atenen a <clients>Clients › Safata d’entrada</clients>, perquè s’assignin i se’n faci el seguiment; la resta del correu personal continua sent privada.",
+      "Abans de copiar res d’una bústia <strong>Només tu</strong> on l’equip ho pugui veure, Nessie et demana confirmació."
+    ]
+  },
+  "organise": {
+    "title": "Llegir i organitzar el correu",
+    "items": [
+      "Amb dues bústies o més, <strong>Totes les bústies</strong> n’ajunta el correu, el més recent primer. En obrir una conversa, el missatge més nou apareix a dalt.",
+      "La fletxa d’una bústia en mostra les carpetes: <strong>Safata d’entrada</strong>, <strong>Marcats</strong>, <strong>Esborranys</strong>, <strong>Enviats</strong>, <strong>Arxiu</strong>, <strong>Correu brossa</strong>, <strong>Paperera</strong> i les teves carpetes o etiquetes. Els missatges enviats sense resposta romanen a Enviats fins que algú respongui.",
+      "Mostra <strong>Tots</strong>, <strong>No llegits</strong>, <strong>Marcats</strong> o <strong>Fitxers</strong>. A la cerca, afina amb <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
+      "Selecciona diverses converses per marcar-les com a llegides, senyalar-les, arxivar-les, moure-les o llençar-les alhora."
+    ]
+  },
+  "shortcuts": {
+    "title": "Dreceres de teclat",
+    "text": [
+      "Funcionen a l’ordinador i amb un teclat connectat a un iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversa següent o anterior"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Respon, respon a tothom, reenvia"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arxiva, mou a la paperera"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Marca, llegit o no llegit, mou a una carpeta"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Correu nou, cerca"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Envia"
+      },
+      {
+        "term": "Espai",
+        "meaning": "Previsualitza el fitxer seleccionat"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Treu la selecció o tanca"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Posar-se al dia a Nessie",
+    "items": [
+      "<strong>Fils</strong> llista els fils de respostes que segueixes. Es manté al menú encara que no hi hagi res per llegir.",
+      "Apareix una fila per cada projecte amb missatges sense llegir i per als canals <strong>Directes</strong> i <strong>Compartits</strong>. Desapareix quan ho has llegit tot.",
+      "Obre una fila per veure’n les converses sense llegir al costat de la que llegeixes, des del primer missatge no llegit. Respon allà mateix.",
+      "Fes clic dret o mantén premuda una fila per marcar-la com a llegida."
+    ]
+  },
+  "compose": {
+    "title": "Escriure i enviar",
+    "steps": [
+      "Tria <strong>Correu nou</strong>, o <strong>Respon</strong>, <strong>Respon a tothom</strong> o <strong>Reenvia</strong> en un missatge.",
+      "Comprova <strong>De</strong>, afegeix destinataris i escriu. Pots donar format, afegir imatges i la signatura, o dictar.",
+      "Per adjuntar un fitxer, arrossega’l, tria’l del dispositiu o usa <strong>Adjunta des de Documents de Nessie</strong>. Pots adjuntar-ne una còpia o inserir un enllaç al document.",
+      "Prem <strong>Envia</strong>. Tens 15 segons per prémer <strong>Desfés</strong>, que recupera l’esborrany."
+    ]
+  },
+  "files": {
+    "title": "Fitxers i imatges remotes",
+    "items": [
+      "Obre un adjunt per previsualitzar-lo. A l’iPhone i l’iPad s’obre amb Vista ràpida, i a Android amb el visor del sistema.",
+      "Baixa el fitxer o tria <strong>Desa a Documents</strong> per posar-ne una còpia en una carpeta de <documents>Documents</documents>.",
+      "Les imatges remotes dels correus d’altres persones es bloquegen perquè el remitent no sàpiga que has obert el missatge; si hi confies, tria <strong>Carrega les imatges</strong>. Els teus propis correus enviats sempre mostren les imatges."
+    ]
+  },
+  "actions": {
+    "title": "Convertir un correu en feina",
+    "terms": [
+      {
+        "term": "Crea un tiquet",
+        "meaning": "Crea un tiquet amb l’assumpte, un resum, un enllaç al correu i els fitxers que triïs."
+      },
+      {
+        "term": "Envia a Finances",
+        "meaning": "Passa una factura o un rebut a Finances per revisar-lo. Necessites accés a Finances a l’equip."
+      },
+      {
+        "term": "Accepta, Potser, Rebutja",
+        "meaning": "Contesta una invitació de calendari (fitxer .ics) i mostra si coincideix amb el teu calendari."
+      },
+      {
+        "term": "Comparteix al canal",
+        "meaning": "Publica en un canal o missatge directe un enllaç al correu, o un fragment que confirmis."
+      },
+      {
+        "term": "Pregunta a un agent",
+        "meaning": "Demana a un agent amb accés a aquesta bústia un resum, un esborrany de resposta o la llista d’accions."
+      }
+    ]
+  },
+  "apps": {
+    "title": "La safata des de Claude o Codex",
+    "text": [
+      "Una aplicació d’IA connectada pot usar dues seccions d’eines, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Només arriba on arribes tu, amb els permisos i les bústies que marquis a <strong>La teva configuració</strong> → <strong>Seguretat</strong> → <strong>Nessie MCP</strong>. Llegir, canviar i enviar són permisos separats.",
+      "Una aplicació amb permís per enviar no t’ho pregunta cada vegada. Cada correu espera 15 segons, durant els quals es pot desfer. Vegeu <connect>connectar una aplicació d’IA</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Al mòbil i a l’ordinador",
+    "items": [
+      "iPhone i iPad: pantalles de correu natives amb accions de lliscament i Vista ràpida. L’iPad mostra menú, llista i missatge de costat.",
+      "Android: pantalles natives amb lliscar i desfer, llista i missatge de costat en pantalles amples, i el visor i desat de fitxers del sistema.",
+      "Aplicació d’escriptori: un menú <strong>Mail</strong> amb dreceres per a correu nou, respondre, respondre a tothom, arxivar i sincronitzar totes les bústies."
+    ]
+  },
+  "good": {
+    "title": "Convé saber",
+    "items": [
+      "Un agent només llegeix una bústia després que se li hagi donat accés.",
+      "El que un agent llegeix d’una bústia <strong>Només tu</strong> no es mostra als companys.",
+      "Llençar correu es pot desfer des de la <strong>Paperera</strong>."
+    ]
+  }
+}

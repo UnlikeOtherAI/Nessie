@@ -1,4 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
+import { withLockedInboundItem } from './board-source-item-lock.js'
+import { providerName } from './board-source-assignee-writeback.js'
+export { resolveOutboundAssignee } from './board-source-assignee-writeback.js'
+import { boardSourceResultAuthorityFor } from './board-source-result-authority.js'
+import type { PrismaClient, TaskStatus } from '@prisma/client'
 import {
   type BoardSourceAdapter,
   type NormalisedComment,
@@ -8,15 +12,16 @@ import {
   itemFingerprint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import type { ColumnCategory } from '@nessie/schemas'
+import { parseLinearBoardConfig, type ColumnCategory } from '@nessie/schemas'
+import type { ManagedTaskMoveActor } from './linear-managed-move-authority.js'
+import { moveManagedLinearTask, type ManagedTaskMoveInput } from './linear-managed-move.js'
+import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task-move.js'
 
 import {
-  applyInboundItem,
+  applyInboundItemInTransaction,
   mappedFieldKeys,
-  mapsNativeLabels,
   parseFieldMappings,
   parseStateMapping,
-  syncTaskSourceLabels,
 } from './board-source-apply.js'
 import { loadStoredAssetUrls, rewriteForProvider } from './board-source-apply-activity.js'
 import {
@@ -24,6 +29,7 @@ import {
   loadBoardSourceConnectionContext,
 } from './board-source-credential.js'
 import { externalTenantKeyFor, loadIdentityLinks } from './board-source-identity.js'
+import { applyFieldMappings } from './board-source-fields.js'
 
 /**
  * Changing a mirrored item where it actually lives.
@@ -38,6 +44,13 @@ import { externalTenantKeyFor, loadIdentityLinks } from './board-source-identity
  * construction: the only way a mapped field changes locally is a write-back
  * that already succeeded, so there is no merge to do.
  */
+
+type ProjectedTicket = {
+  status: TaskStatus
+  detail: string | null
+  remoteAssigneeExternalId: string | null
+  link: { id: string; inboundFingerprint: string }
+}
 
 export type BoardSourceWriteBackError =
   | { error: 'SOURCE_READ_ONLY'; provider: string; detail: string }
@@ -56,6 +69,7 @@ export const isWriteBackError = <T>(
  * gets exactly the refusal a person's drag gets.
  */
 export type BoardSourceWriteBack = {
+  moveToManagedColumn?: (input: ManagedTaskMoveInput) => Promise<ProjectTaskMoveResult | ProjectTaskMoveError>
   /**
    * Ask the provider to change one item and apply its echo. Returns null when
    * the task is not mirrored, so a native task costs nothing.
@@ -64,14 +78,16 @@ export type BoardSourceWriteBack = {
     taskId: string
     change: OutboundChange
     /** The lifecycle category the change moves the item into, when it moves. */
-    category?: ColumnCategory
+    category?: ColumnCategory | 'archived'
     /** Set when a specific column asked for a specific external state. */
     boundStateId?: string | null
-  }) => Promise<{ ok: true } | BoardSourceWriteBackError | null>
+    actor?: ManagedTaskMoveActor
+  }) => Promise<{ ok: true; projection?: ProjectedTicket } | BoardSourceWriteBackError | null>
 }
 
 export type WriteBackDeps = {
   prisma: PrismaClient
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   resolveAdapter?: (provider: string) => BoardSourceAdapter
   /**
@@ -84,12 +100,13 @@ export type WriteBackDeps = {
 }
 
 export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWriteBack => ({
-  apply: async ({ taskId, change, category, boundStateId }) => {
+  moveToManagedColumn: input => moveManagedLinearTask(deps, input),
+  apply: async ({ taskId, change, category, boundStateId, actor }) => {
     const { prisma } = deps
     const link = await prisma.taskExternalLink.findUnique({
       where: { taskId },
       include: {
-        task: { select: { board: { select: { archivedAt: true } } } },
+        task: { select: { boardId: true, board: { select: { archivedAt: true } } } },
         source: { include: { connection: { select: { externalTenantId: true } } } },
       },
     })
@@ -100,18 +117,39 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     }
 
     const source = link.source
+    if (parseLinearBoardConfig(source.linearBoardConfig)) {
+      if (category || change.stateId !== undefined) return { error: 'SOURCE_REJECTED',
+        code: 'SOURCE_MANAGED_COLUMN_REQUIRED', detail: 'Choose an exact managed Linear column to change its workflow.' }
+      const column = link.remoteStateId && link.task.boardId ? await prisma.boardColumn.findFirst({ where: {
+        boardId: link.task.boardId, sourceStateRetired: false,
+        stateBindings: { array_contains: [{ sourceId: source.id, externalStateId: link.remoteStateId }] },
+      }, select: { id: true } }) : null
+      if (!actor || !column) return { error: 'SOURCE_UNAVAILABLE',
+        detail: 'Sync the managed source and retry this ticket change with current access.' }
+      const outbound = { ...change }
+      if (typeof outbound.description === 'string') {
+        const stored = await loadStoredAssetUrls(prisma, source.id, [taskId])
+        outbound.description = rewriteForProvider(outbound.description, stored.get(taskId) ?? [], deps.appOrigin)
+      }
+      const result = await moveManagedLinearTask(deps, { ...actor, taskId,
+        organizationId: link.organizationId, columnId: column.id, change: outbound })
+      if (!('error' in result)) return { ok: true }
+      return result.error === 'SOURCE_READ_ONLY' || result.error === 'SOURCE_REJECTED'
+        || result.error === 'SOURCE_UNAVAILABLE' || result.error === 'ASSIGNEE_NOT_LINKED'
+        ? result : { error: 'SOURCE_UNAVAILABLE', detail: 'Current access no longer permits this managed ticket change.' }
+    }
     const stateMapping = parseStateMapping(source.stateMapping)
-    const fieldMappings = parseFieldMappings(source.fieldMappings)
+    if (source.writeMode === 'read_only') return { error: 'SOURCE_READ_ONLY', provider: source.provider,
+      detail: `${providerName(source.provider)} owns this ticket. Switch the source to read & write in Settings → Sources to change it from here.` }
 
     // Which external state this move asks for: the column's own binding when it
     // has one, else the category's default state.
     let stateId: string | undefined
     if (category) {
-      stateId =
-        boundStateId ??
-        stateMapping.find(
-          (entry) => entry.category === category && entry.isDefaultForCategory,
-        )?.externalStateId
+      const candidates = stateMapping.filter(entry => entry.category === category && !entry.retired)
+      const target = candidates.find(entry => entry.isDefaultForCategory)
+        ?? (category === 'archived' && candidates.length === 1 ? candidates[0] : undefined)
+      stateId = boundStateId ?? target?.externalStateId
       if (!stateId) {
         return {
           error: 'SOURCE_REJECTED',
@@ -134,19 +172,10 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
       )
     }
 
-    if (source.writeMode === 'read_only') {
-      return {
-        error: 'SOURCE_READ_ONLY',
-        provider: source.provider,
-        detail: `${providerName(source.provider)} owns this ticket. Switch the source to read & write in Settings → Sources to change it from here.`,
-      }
-    }
-
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId })
     if (isBoardSourceCredentialError(context)) {
       return {
         error: 'SOURCE_UNAVAILABLE',
@@ -173,40 +202,41 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
       }
     }
 
-    // Stamp the echo's fingerprint before applying it, so the webhook this
-    // write triggers is recognised as our own and writes no event.
-    await prisma.taskExternalLink.update({
-      where: { id: link.id },
-      data: {
-        outboundFingerprint: itemFingerprint(echo, mappedFieldKeys(fieldMappings)),
-        lastOutboundAt: new Date(),
-      },
+    // Persist the provider's confirmed content and the redelivery marker under the
+    // same item lock. Board moves and human assignments commit their own events.
+    const sourceAuthority = boardSourceResultAuthorityFor(context)
+    const identityByExternalUserId = await loadIdentityLinks(prisma, {
+      organizationId: source.organizationId, provider: source.provider, externalTenantKey: externalTenantKeyFor(source),
     })
-    await applyInboundItem(
-      prisma,
-      {
-        id: source.id,
-        organizationId: source.organizationId,
-        projectId: source.projectId,
-        provider: source.provider,
-        stateMapping,
-        fieldMappings,
-        identityByExternalUserId: await loadIdentityLinks(prisma, {
-          organizationId: source.organizationId,
-          provider: source.provider,
-          externalTenantKey: externalTenantKeyFor(source),
-        }),
-      },
-      echo,
-    )
-    // The fingerprint stamped above makes that apply an `echo`, which writes
-    // nothing — right for fields the caller then writes itself, but labels are
-    // links the caller does not own. The source-owned subset is mirrored from
-    // what the provider actually stored, never from what was asked for.
-    if (change.labelIds !== undefined && mapsNativeLabels(fieldMappings)) {
-      await syncTaskSourceLabels(prisma, source, taskId, echo.labels, { recordEvent: false })
-    }
-    return { ok: true }
+    return withLockedInboundItem(prisma, { id: source.id, organizationId: source.organizationId,
+      projectId: source.projectId, sourceAuthority }, echo, async (tx, current, existing) => {
+      if (!current || existing?.id !== link.id || existing.taskId !== taskId
+        || parseLinearBoardConfig(current.linearBoardConfig)
+        || (existing.externalUpdatedAt && existing.externalUpdatedAt > new Date(echo.updatedAt))) {
+        return { error: 'SOURCE_UNAVAILABLE' as const, detail: 'The source changed during this edit. Refresh the ticket.' }
+      }
+      const mappings = parseFieldMappings(current.fieldMappings)
+      const applied = await applyInboundItemInTransaction(prisma, tx, {
+        id: current.id, organizationId: current.organizationId, projectId: current.projectId,
+        provider: current.provider,
+        fieldMappings: mappings, stateMapping: parseStateMapping(current.stateMapping), identityByExternalUserId,
+        sourceAuthority,
+      }, echo, current, existing, undefined, true)
+      if (!('taskId' in applied)) return { error: 'SOURCE_UNAVAILABLE' as const,
+        detail: 'Sync the source and its state mapping before retrying this edit.' }
+      if (change.dueDate !== undefined && applyFieldMappings(echo, mappings).taskData.dueDate === undefined) {
+        await tx.task.update({ where: { id: taskId }, data: { dueDate: echo.dueDate ? new Date(echo.dueDate) : null } })
+      }
+      const fingerprint = itemFingerprint(echo, mappedFieldKeys(mappings))
+      await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
+        outboundFingerprint: fingerprint, lastOutboundAt: new Date(),
+      } })
+      const stored = await tx.task.findUniqueOrThrow({ where: { id: taskId },
+        select: { status: true, detail: true } })
+      const projection = { ...stored, remoteAssigneeExternalId: echo.assignee?.externalUserId ?? null,
+        link: { id: existing.id, inboundFingerprint: fingerprint } }
+      return { ok: true as const, projection }
+    }, async () => null)
   },
 })
 
@@ -263,6 +293,7 @@ const commentEcho = (sourceId: string, echo: NormalisedComment): CommentEcho => 
 })
 
 type CommentSourceRow = {
+  projectId: string
   id: string
   provider: import('@nessie/board-sources').BoardSourceProvider
   connectionId: string
@@ -286,8 +317,7 @@ export const createBoardSourceCommentWriteBack = (
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId })
     if (isBoardSourceCredentialError(context)) {
       return {
         error: 'SOURCE_UNAVAILABLE',
@@ -430,47 +460,5 @@ export const createTaskCommentWriteBackFromSource = (deps: WriteBackDeps) => {
       return { ok: true as const, comment: asComment(outcome.echo) }
     },
     deleteComment: async (input: { commentId: string }) => source.remove({ commentId: input.commentId }),
-  }
-}
-
-const PROVIDER_NAMES: Record<string, string> = {
-  jira: 'Jira',
-  linear: 'Linear',
-  trello: 'Trello',
-  github: 'GitHub',
-}
-
-const providerName = (provider: string): string => PROVIDER_NAMES[provider] ?? provider
-
-/**
- * The external user id a Nessie assignee writes back as. `null` clears the
- * assignment upstream; a refusal names the remedy, because "it silently did not
- * assign anybody" is the worst of the three outcomes.
- */
-export const resolveOutboundAssignee = async (
-  prisma: PrismaClient,
-  input: {
-    organizationId: string
-    provider: string
-    externalTenantKey: string
-    userId: string | null
-    agentId: string | null
-    displayName: string | null
-  },
-): Promise<string | null | BoardSourceWriteBackError> => {
-  if (!input.userId && !input.agentId) return null
-  const link = await prisma.boardSourceIdentityLink.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      provider: input.provider as 'jira' | 'linear' | 'trello' | 'github',
-      externalTenantKey: input.externalTenantKey,
-      ...(input.userId ? { userId: input.userId } : { agentId: input.agentId }),
-    },
-    select: { externalUserId: true },
-  })
-  if (link) return link.externalUserId
-  return {
-    error: 'ASSIGNEE_NOT_LINKED',
-    detail: `${input.displayName ?? 'That assignee'} is not linked to a ${providerName(input.provider)} account. Link them in Settings → Sources → People.`,
   }
 }

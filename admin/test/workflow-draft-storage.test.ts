@@ -1,3 +1,4 @@
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -23,8 +24,10 @@ const withStub = (run: () => void) => () => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
   Object.defineProperty(globalThis, 'window', { configurable: true, value: stubWindow, writable: true })
   try {
+    activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
     run()
   } finally {
+    retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else delete (globalThis as { window?: unknown }).window
   }
@@ -60,7 +63,7 @@ test('drafts are scoped per template id', withStub(() => {
   assert.equal(loadWorkflowDraft(undefined)?.workflowName, 'New workflow draft')
 }))
 
-test('the legacy global draft migrates into the new-workflow slot exactly once', withStub(() => {
+test('the legacy global draft remains held and is never imported into an admitted team', withStub(() => {
   store.clear()
   store.set(
     'nessie.admin.workflow-designer.draft',
@@ -68,7 +71,7 @@ test('the legacy global draft migrates into the new-workflow slot exactly once',
   )
 
   assert.equal(loadWorkflowDraft('template-a'), null) // not leaked into a template
-  assert.equal(loadWorkflowDraft(undefined)?.workflowName, 'Legacy draft')
-  assert.equal(store.has('nessie.admin.workflow-designer.draft'), false)
-  assert.ok(store.has(workflowDraftStorageKey(undefined)))
+  assert.equal(loadWorkflowDraft(undefined), null)
+  assert.equal(store.has('nessie.admin.workflow-designer.draft'), true)
+  assert.equal(store.has(workflowDraftStorageKey(undefined)!), false)
 }))

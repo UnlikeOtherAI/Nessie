@@ -1,0 +1,42 @@
+{
+  "catalogId": "f00484a8-d41f-4345-9135-e9cac6b8dac3",
+  "slug": "firecrawl",
+  "kind": "connector",
+  "name": "nessie-firecrawl",
+  "metadata": {
+    "name": "firecrawl",
+    "displayName": "Firecrawl",
+    "description": "Search, scrape, crawl and extract structured data from websites with Firecrawl.",
+    "vendor": "Firecrawl",
+    "websiteUrl": "https://www.firecrawl.dev",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.firecrawl.dev/mcp-server",
+    "categories": [
+      "ai_search"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp-oauth",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Firecrawl account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Firecrawl account when prompted.",
+    "aliases": [
+      "firecrawl",
+      "web scraping",
+      "crawl"
+    ]
+  }
+}

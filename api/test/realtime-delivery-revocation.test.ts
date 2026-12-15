@@ -9,6 +9,7 @@ import {
   type ThreadSseConnection,
   type UserSseConnection,
 } from '../src/realtime/notification-delivery.js'
+import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**
@@ -239,7 +240,7 @@ const createUserConnection = (written: string[]): UserSseConnection => ({
       return true
     },
   },
-  scopes: channelScopes,
+  scopes: [...channelScopes, { kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }],
   userId: USER_ID,
 })
 
@@ -438,4 +439,135 @@ test('caching the entitlement does not cache the subscription', async () => {
   await deliverNotification({ kind: 'ws', message: wsMessage, scopes: channelScopes })
   assert.equal(sent.length, 1, 'an unsubscribed scope stops delivering on the next event')
   assert.equal(channelChecks, 1, 'and the declared-scope match answered without a query')
+})
+
+test('recovery reauthorizes durable and buffered channel rows and preserves other recipients in order', async () => {
+  const delivery = createWsNotificationDelivery({
+    canAccessChannelEvent: async () => false,
+    entitlements: { resolveThreadChannelId: async () => CHANNEL_ID },
+  })
+  const written: string[] = []
+  const user = createUserConnection(written)
+  const thread = createThreadConnection(written)
+  delivery.threadSseConnections.add(thread)
+  delivery.userSseConnections.add(user)
+  const row = (id: bigint, recipientUserId: string | null) => ({
+    id, channelId: recipientUserId ? null : CHANNEL_ID, recipientUserId,
+    payload: wsMessage, eventType: wsMessage.event, createdAt: new Date(0),
+  })
+  user.pending = [{ ...row(3n, null), scopes: channelScopes }, row(4n, USER_ID)]
+  thread.pending = [{ kind: 'sse', event: 'stream.done', threadId: THREAD_ID,
+    sequence: 1, ts: wsMessage.ts, data: {} } as ThreadSseConnection['pending'][number]]
+  const hydration = createConnectionHydration({
+    ...delivery, canReadThread: delivery.threadConnectionStillEntitled,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
+      events: [row(1n, null), row(2n, USER_ID)], truncated: false,
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.deepEqual(written.map(frame => frame.split('\n')[0]), ['id: 2', 'id: 4'])
+  assert.equal(user.lastEventId, 4n)
+  assert.equal(delivery.threadSseConnections.size, 0)
+})
+
+test('revocation retires only streams from the named login, including a check already in flight', async () => {
+  let release!: (value: boolean) => void
+  let entered!: () => void
+  const checking = new Promise<void>(resolve => { entered = resolve })
+  const delivery = createWsNotificationDelivery({
+    isSessionActive: async () => { entered(); return new Promise<boolean>(resolve => { release = resolve }) },
+    onSessionRevoked: () => undefined,
+  })
+  const first = createUserConnection([])
+  const second = createUserConnection([])
+  const thread = createThreadConnection([])
+  first.sessionId = thread.sessionId = 'first'
+  second.sessionId = 'second'
+  delivery.userSseConnections.add(first)
+  delivery.userSseConnections.add(second)
+  delivery.threadSseConnections.add(thread)
+  const pending = delivery.sessions.admits(first)
+  await checking
+  await delivery.deliverNotification({ kind: 'auth', sessionId: 'first', scopes: [] })
+  release(true)
+  assert.equal(await pending, false)
+  assert.deepEqual([...delivery.userSseConnections], [second])
+  assert.equal(delivery.threadSseConnections.size, 0)
+})
+
+test('recovery checks the durable login after a missed broadcast before replaying any rows', async () => {
+  let active = true
+  const delivery = createWsNotificationDelivery({ isSessionActive: async () => active })
+  const written: string[] = []
+  const user = createUserConnection(written)
+  const thread = createThreadConnection(written)
+  thread.sessionId = user.sessionId = 'fixture-login'
+  delivery.userSseConnections.add(user)
+  delivery.threadSseConnections.add(thread)
+  assert.equal(await delivery.sessions.admits(user), true)
+  assert.equal(await delivery.sessions.admits(thread), true)
+  active = false
+  const hydration = createConnectionHydration({
+    ...delivery, canReadThread: delivery.threadConnectionStillEntitled,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
+      events: [{ id: 1n, channelId: null, recipientUserId: USER_ID, eventType: wsMessage.event,
+        createdAt: new Date(0), payload: wsMessage }], truncated: false,
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.deepEqual(written, [])
+  assert.equal(delivery.threadSseConnections.size, 0)
+  assert.equal(delivery.userSseConnections.size, 0)
+})
+
+test('approval visibility gates both live transports and durable replay', async () => {
+  const approvalId = '40000000-0000-4000-8000-000000000007'
+  const teamId = '40000000-0000-4000-8000-000000000008'
+  let allowed = true
+  const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessApprovalEvent: async input => allowed && input.approvalId === approvalId
+      && input.userId === USER_ID && input.organizationId === ORGANIZATION_ID && input.teamId === teamId,
+  } })
+  const frames: string[] = []
+  const connection = { ...createUserConnection(frames), teamId }
+  delivery.userSseConnections.add(connection)
+  delivery.wsConnections.add({ ...connection, close: () => undefined, send: message => frames.push(message.event) })
+  const messages: WsEventMessage[] = [
+    { ...wsMessage, event: 'approval.needed', data: { taskId: THREAD_ID, agentId: AGENT_ID,
+      approvalId, reason: 'Review the draft', action: 'tool.invoke' } },
+    { ...wsMessage, event: 'approval.resolved', data: { taskId: THREAD_ID, approvalId,
+      resolvedAt: wsMessage.ts, outcome: 'approved' } },
+  ]
+  for (const message of messages) {
+    const row = { id: 1n, eventType: message.event, channelId: CHANNEL_ID, recipientUserId: null,
+      createdAt: new Date(0), payload: message }
+    allowed = true
+    await delivery.deliverNotification({ kind: 'ws', message, scopes: channelScopes })
+    assert.equal(frames.length, 2)
+    assert.equal(await delivery.canReadUserReplay(connection, row), true)
+    allowed = false
+    await delivery.deliverNotification({ kind: 'ws', message, scopes: channelScopes })
+    assert.equal(frames.length, 2)
+    assert.equal(await delivery.canReadUserReplay(connection, row), false)
+    frames.length = 0
+  }
+})
+
+test('logout closes the activity socket and document stream belonging to that login', async () => {
+  const ended: string[] = []
+  const delivery = createWsNotificationDelivery({
+    isSessionActive: async () => true,
+    onSessionRevoked: () => undefined,
+  })
+  for (const sessionId of ['first', 'second']) {
+    delivery.wsConnections.add({ organizationId: ORGANIZATION_ID, userId: USER_ID, sessionId, scopes: [],
+      close: () => ended.push('ws-' + sessionId), send: () => undefined })
+    delivery.documentConnections.add({ kind: 'document', pageId: CHANNEL_ID, spaceId: THREAD_ID,
+      organizationId: ORGANIZATION_ID, userId: USER_ID, sessionId, clientId: sessionId, saturated: false,
+      response: { once: () => undefined, write: () => true, end: () => ended.push('document-' + sessionId) } })
+  }
+  await delivery.deliverNotification({ kind: 'auth', scopes: [], sessionId: 'first' })
+  assert.deepEqual(ended.sort(), ['document-first', 'ws-first'])
+  assert.deepEqual([...delivery.wsConnections].map(c => c.sessionId), ['second'])
+  assert.deepEqual([...delivery.documentConnections].map(c => c.sessionId), ['second'])
 })

@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "<strong>Prejeto</strong> na enem mestu združuje vašo e-pošto in neprebrane pogovore v Nessie. Pošto berete, urejate in nanjo odgovarjate, nadoknadite odgovore in sporočilo spremenite v delo brez menjave orodja."
+    ]
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Odprite <strong>Kanali</strong>. <strong>Prejeto</strong> je prvi razdelek menija, nad <strong>Z zvezdico</strong>, <strong>Projekti</strong>, <strong>Kanali</strong> in <strong>Neposredna sporočila</strong>.",
+      "<strong>Niti</strong> in neprebrana sporočila so zdaj v <strong>Prejetem</strong>, ne v ločenih vrsticah na vrhu menija. Stare povezave do pošte, niti in neprebranega se odprejo tam.",
+      "V <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong> ali <strong>Skrbništvo</strong> → <strong>E-poštni naslovi</strong> izberite <strong>Odpri pošto</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Povezovanje e-poštnega računa",
+    "steps": [
+      "Ob <strong>Prejeto</strong> pritisnite <strong>+</strong> in izberite <strong>Poveži predal</strong>.",
+      "Izberite Gmail, Microsoft 365 ali drug naslov. Gmail in Microsoft 365 zahtevata prijavo pri ponudniku. Drugi naslovi uporabljajo svoje strežnike IMAP in SMTP ter geslo.",
+      "Predal se pojavi pod <strong>Prejeto</strong>. V njegovem meniju <strong>⋯</strong> sta <strong>Nastavitve predala</strong> in <strong>Sinhroniziraj zdaj</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Osebni in ekipni predali",
+    "items": [
+      "Osebni predal ima ključavnico in oznako <strong>Samo vi</strong>. Sodelavci ne vidijo njegove pošte, datotek, osnutkov, zadetkov iskanja ali števcev neprebranega.",
+      "Ekipni predal je odprt ljudem v izbrani ekipi, ki imajo dostop.",
+      "Kanali za stranke in odgovori na sporočila iz Odhodnega predala, poslana iz osebnega predala, se rešujejo v <clients>Stranke › Prejeto</clients>, da so odgovori dodeljeni in spremljani; preostala osebna pošta ostane zasebna.",
+      "Preden se kaj iz predala <strong>Samo vi</strong> kopira tja, kjer to vidi ekipa, Nessie prosi za potrditev."
+    ]
+  },
+  "organise": {
+    "title": "Branje in urejanje pošte",
+    "items": [
+      "Pri dveh ali več predalih <strong>Vsi predali</strong> prikažejo pošto skupaj, najnovejšo najprej. Ko odprete pogovor, je najnovejše sporočilo na vrhu.",
+      "Puščica ob predalu pokaže mape: <strong>Prejeto</strong>, <strong>Označeno</strong>, <strong>Osnutki</strong>, <strong>Poslano</strong>, <strong>Arhiv</strong>, <strong>Neželeno</strong>, <strong>Koš</strong> in vaše mape ali oznake. Poslana sporočila brez odgovora ostanejo v mapi Poslano, dokler nekdo ne odgovori.",
+      "Prikažite <strong>Vse</strong>, <strong>Neprebrano</strong>, <strong>Označeno</strong> ali <strong>Datoteke</strong>. Iskanje zožite z <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ali <code>since:2026-01-31</code>.",
+      "Izberite več pogovorov, da jih hkrati označite kot prebrane, z zastavico, arhivirate, premaknete ali zavržete."
+    ]
+  },
+  "shortcuts": {
+    "title": "Bližnjice na tipkovnici",
+    "text": [
+      "Delujejo v računalniku in s tipkovnico, priključeno na iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Naslednji ali prejšnji pogovor"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Odgovori, odgovori vsem, posreduj"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arhiviraj, premakni v koš"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Zastavica, prebrano ali neprebrano, premakni v mapo"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Novo sporočilo, iskanje"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Pošlji"
+      },
+      {
+        "term": "Preslednica",
+        "meaning": "Predogled izbrane datoteke"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Počisti izbiro ali zapri"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Pogovori v Nessie",
+    "items": [
+      "<strong>Niti</strong> prikazujejo niti odgovorov, ki jim sledite. Ostanejo v meniju, tudi ko ni nič neprebranega.",
+      "Vrstica se pojavi za vsak projekt z neprebranimi sporočili ter za <strong>Neposredne</strong> in <strong>Skupne</strong> kanale. Izgine, ko vse preberete.",
+      "Odprite vrstico, da vidite neprebrane pogovore ob tistem, ki ga berete, od prvega neprebranega sporočila. Odgovorite kar tam.",
+      "Z desnim klikom ali dolgim pritiskom vrstico označite kot prebrano."
+    ]
+  },
+  "compose": {
+    "title": "Pisanje in pošiljanje",
+    "steps": [
+      "Izberite <strong>Novo sporočilo</strong> ali pri sporočilu <strong>Odgovori</strong>, <strong>Odgovori vsem</strong> ali <strong>Posreduj</strong>.",
+      "Preverite <strong>Od</strong>, dodajte prejemnike in pišite. Besedilo lahko oblikujete, dodate slike in podpis ali narekujete.",
+      "Datoteko dodate z vlečenjem, izbiro iz naprave ali z <strong>Priloži iz dokumentov Nessie</strong>. Priložite kopijo ali vstavite povezavo do dokumenta.",
+      "Pritisnite <strong>Pošlji</strong>. Imate 15 sekund za <strong>Razveljavi</strong>, kar vrne osnutek."
+    ]
+  },
+  "files": {
+    "title": "Datoteke in oddaljene slike",
+    "items": [
+      "Odprite priponko za predogled. V iPhonu in iPadu se odpre v Quick Look, v Androidu v sistemskem pregledovalniku.",
+      "Prenesite datoteko ali izberite <strong>Shrani v Dokumente</strong>, da kopijo shranite v mapo v <documents>Dokumentih</documents>.",
+      "Oddaljene slike v sporočilih drugih so blokirane, da pošiljatelj ne izve, da ste sporočilo odprli; če mu zaupate, izberite <strong>Naloži slike</strong>. Vaša lastna poslana sporočila vedno prikažejo svoje slike."
+    ]
+  },
+  "actions": {
+    "title": "Spremenite e-pošto v delo",
+    "terms": [
+      {
+        "term": "Ustvari zahtevek",
+        "meaning": "Ustvari zahtevek z zadevo, povzetkom, povezavo do sporočila in izbranimi datotekami."
+      },
+      {
+        "term": "Pošlji v Finance",
+        "meaning": "Preda račun ali potrdilo Financam v pregled. V ekipi potrebujete dostop do Financ."
+      },
+      {
+        "term": "Sprejmi, Morda, Zavrni",
+        "meaning": "Odgovori na koledarsko vabilo (datoteka .ics) in pokaže, ali se prekriva z vašim koledarjem."
+      },
+      {
+        "term": "Deli v kanalu",
+        "meaning": "V kanalu ali neposrednem sporočilu objavi povezavo do e-pošte ali odlomek, ki ga potrdite."
+      },
+      {
+        "term": "Vprašaj agenta",
+        "meaning": "Agenta z dostopom do predala prosi za povzetek, osnutek odgovora ali seznam nalog."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Prejeto iz Claude ali Codex",
+    "text": [
+      "Povezana aplikacija z UI lahko uporablja dva razdelka orodij, <strong>Mail</strong> in <strong>Channels · Inbox</strong>. Doseže le to, kar vi, z dovoljenji in predali, ki jih označite v <strong>Vaše nastavitve</strong> → <strong>Varnost</strong> → <strong>Nessie MCP</strong>. Branje, spreminjanje in pošiljanje so ločena dovoljenja.",
+      "Aplikacija, ki sme pošiljati, ne vpraša vsakič. Vsako sporočilo čaka 15 sekund in ga lahko takrat prekličete. Glejte <connect>povezovanje aplikacije z UI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "V telefonu in računalniku",
+    "items": [
+      "iPhone in iPad: izvorni poštni zasloni s potegi in Quick Look. iPad prikaže meni, seznam in sporočilo drug ob drugem.",
+      "Android: izvorni zasloni s potegom in razveljavitvijo, na širokih zaslonih seznam in sporočilo drug ob drugem ter sistemsko odpiranje in shranjevanje datotek.",
+      "Namizna aplikacija: meni <strong>Mail</strong> z bližnjicami za novo sporočilo, odgovor, odgovor vsem, arhiviranje in sinhronizacijo vseh predalov."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Agent bere predal šele, ko dobi dostop do njega.",
+      "Kar agent prebere iz predala <strong>Samo vi</strong>, se sodelavcem ne prikaže.",
+      "Premik v koš lahko razveljavite iz mape <strong>Koš</strong>."
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import {
@@ -6,6 +7,7 @@ import {
   readDeepWaterBriefRun,
   reapUnconfirmedDeepWaterBrief,
   type FileService,
+  type HumanAuthorityAdmission,
   type LedgerIdentityService,
   type PgQueueProvider,
 } from '@nessie/runtime'
@@ -51,6 +53,7 @@ const REAP_SWEEP_MS = 10 * 60_000
 const CLAIM_BATCH = 50
 
 export type DeepWaterWorkerDeps = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   abortSignal: AbortSignal
   fileService: Pick<FileService, 'store' | 'delete' | 'openStream'>
   ledgerIdentity: LedgerIdentityService | null
@@ -69,6 +72,11 @@ export type DeepWaterWorkerDeps = {
  * Everything commits with the reap.
  */
 const reapOne = async (deps: DeepWaterWatchDeps, target: { organizationId: string; runId: string }): Promise<void> => {
+  const original = await readDeepWaterBriefRun(deps.prisma, target)
+  if (!original) return
+  const scoped = await prepareDeepWaterSource(deps, original)
+  if (!scoped) return
+  deps = scoped
   await runDeepWaterTransaction(deps, async (tx, announce) => {
     const run = await reapUnconfirmedDeepWaterBrief(tx, target)
     if (!run) return
@@ -88,7 +96,7 @@ const reapOne = async (deps: DeepWaterWatchDeps, target: { organizationId: strin
         kind: 'start_unconfirmed',
         turnId: null,
         content: startUnconfirmedKickoff(topic),
-      })
+      }, deps.sourceAuthority?.prepared)
       if (wake.kind !== 'unreachable') return
       console.warn(`[deep-water] wake unreachable (${wake.reason}) for reaped run ${run.id}`)
     }
@@ -114,7 +122,7 @@ export const retryDeepWaterDelivery = async (
   const run = await readDeepWaterBriefRun(deps.prisma, payload)
   if (!run) return
   // Only a person's own retry puts a page back; the watch never undoes a deletion.
-  if (identity) await restoreDeepWaterReportPage(deps.prisma, run)
+  if (identity) await restoreDeepWaterReportPage(deps.prisma, run, deps)
   await watchDeepWaterRun(deps, run)
 }
 
@@ -127,6 +135,7 @@ export const reapUnconfirmedDeepWaterBriefs = async (deps: DeepWaterWatchDeps, l
 
 export const startDeepWaterWorker = (deps: DeepWaterWorkerDeps): { stop: () => void } => {
   const callDeps: DeepWaterWatchDeps = {
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
     prisma: deps.prisma,
     ledgerIdentity: deps.ledgerIdentity,
     fileService: deps.fileService,

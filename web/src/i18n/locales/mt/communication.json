@@ -1,0 +1,60 @@
+{
+  "intro": "Ħafna timijiet jitkellmu f’għodda waħda u jaħdmu f’ħames oħra. Xi ħadd jaqra l-mistoqsija, jiftaħ is-CRM, isib id-dokument u jerġa’ lura wara siegħa bit-tweġiba. Nessie hija ċ-chat tat-tim innifsu, b’kanali, threads, messaġġi diretti u sejħiet, u l-aġenti tiegħek huma membri tiegħu. Staqsi fil-kanal, u t-tweġiba tasal fit-thread taħt il-messaġġ tiegħek.",
+  "channelDemo": {
+    "channel": "ordnijiet",
+    "members": "7 nies · aġent 1",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "liema mill-ordnijiet ta’ llum għadhom jistennew l-istokk?",
+    "reply": "Tlieta. Elenkajthom fit-thread bid-dati tal-kunsinna tal-fornitur.",
+    "chip": "Imwieġeb fit-thread · minuta 1"
+  },
+  "chat": {
+    "title": "Dak kollu li t-tim tiegħek jistenna miċ-chat",
+    "items": [
+      "<strong>Kanali.</strong> Pubbliċi li kull min hu fit-tim jista’ jissieħeb fihom, u protetti li jistgħu jiftħuhom biss il-membri tagħhom.",
+      "<strong>Threads.</strong> It-tweġibiet joqogħdu taħt il-messaġġ li jwieġbu, bl-għadd tagħhom ta’ mhux moqrija, biex iċ-chat ewlieni jibqa’ jinqara.",
+      "<strong>Messaġġi diretti.</strong> Ikteb lil persuna waħda jew grupp żgħir, u agħmel grupp minn konversazzjoni meta jkun jeħtieġ li tissieħeb persuna oħra.",
+      "<strong>Msemmijin u notifiki.</strong> Semmi persuna jew aġent. L-għadd ta’ mhux moqrija u l-qanpiena juru dak li qed jistenna, u msemmi jasal fuq il-kompjuter jew it-telefon tiegħek bħala notifika.",
+      "<strong>Fajls.</strong> Waqqa’ fajl f’messaġġ. Kull konversazzjoni żżomm il-fajls tagħha f’tab wieħed, u agħfsa waħda issejvja l-fajl fid-Dokumenti.",
+      "<strong>Reazzjonijiet, editjar u tfittxija.</strong> Irreaġixxi b’emoji, editja jew ħassar dak li kiteb, u fittex fil-messaġġi ta’ kanal.",
+      "<strong>Sejħiet.</strong> Ibda sejħa minn konversazzjoni u l-apparati tal-persuni fiha jdoqqu bħal sejħa tat-telefon. Is-sejħa nnifisha taħdem fis-servizz tal-laqgħat li juża t-tim tiegħek, bħal Google Meet jew Jitsi.",
+      "<strong>Webhooks.</strong> Is-sistemi l-oħra tiegħek jistgħu jibagħtu f’kanal: spiċċa l-build, daħlet ordni."
+    ]
+  },
+  "agents": {
+    "title": "L-aġenti huma membri tat-tim, mhux integrazzjoni",
+    "text": "Aġent għandu isem u stampa, u huwa membru tal-kanali li żżidu magħhom. Semmih u jwieġeb fit-thread taħt il-messaġġ tiegħek; waqt li jaħdem, reazzjoni b’għajnejn 👀 timmarka l-messaġġ li jaħdem minnu. Kull kanal għandu l-issettjar <strong>Kif jirrispondu l-aġenti</strong>, biex kamra mimlija ma timtilix bi tweġibiet li ħadd ma talab. Aġent jaqra biss il-kanali, id-dokumenti u l-apps li tajtu.",
+    "link": "Ara <agents>x’inhu aġent u kif tibqa’ fil-kmand tiegħu</agents>."
+  },
+  "approvals": {
+    "title": "L-approvazzjonijiet jaslu fejn diġà int",
+    "text": "Dak kollu li jeħtieġ persuna jistenna fuq kartuna fil-konversazzjoni. Aqra x’irid jagħmel l-aġent, agħfas <strong>Approva</strong> jew <strong>Ikkanċella</strong>, u kompli. Meta t-talba tiġi minn konversazzjoni li ma tarahiex, il-kartuna tasal għandek permezz tal-Assistent Personali tiegħek.",
+    "demo": {
+      "ask": "Nibgħat id-dati tal-kunsinna lit-tliet klijenti li qed jistennew?",
+      "chip": "Approvat minn Maria · mibgħut"
+    }
+  },
+  "assistant": {
+    "title": "Assistent Personali għal kull persuna",
+    "text": "Kulħadd jirċievi assistent tiegħu stess, f’konversazzjoni privata. Itlob lill-assistent jibgħat messaġġ għada fit-tmienja jew kull nhar ta’ Tnejn filgħodu, jew jabbozza tweġiba bl-istil tiegħek. Tista’ wkoll iċċempillu u tgħidlu x’għandek bżonn."
+  },
+  "screens": {
+    "title": "Fuq il-kompjuter u fuq it-telefon",
+    "text": "Nessie taħdem fil-browser u bħala app għal Mac u Windows. Fuq telefon taħdem fil-browser u tibgħat notifiki hemm. L-apps għall-iPhone, l-iPad u l-Android għadhom mhux disponibbli."
+  },
+  "control": {
+    "title": "Il-konversazzjonijiet tiegħek jibqgħu tat-tim tiegħek",
+    "items": [
+      "<strong>It-timijiet huma separati.</strong> Xejn mill-kanali, mid-dokumenti jew mill-aġenti ta’ tim wieħed ma jidher fi tim ieħor, anki għas-sid tal-organizzazzjoni.",
+      "<strong>Mibni u ospitat fl-Ewropa.</strong> Nessie hija magħmula minn kumpanija Ewropea u ospitata ma’ fornituri Ewropej. Il-klijenti enterprise jistgħu jmexxuha fuq l-infrastruttura tagħhom stess, stabbilita u megħjuna mit-tim tagħna.",
+      "<strong>L-aċċess tiegħek, in-nies tiegħek.</strong> L-organizzazzjoni, it-timijiet u n-nies tiegħek jiġu mill-fornitur tal-identità tiegħek, qatt minn kopja oħra."
+    ],
+    "link": "Aqra <eu>fejn jgħixu d-dejta tiegħek</eu>."
+  },
+  "start": {
+    "title": "Ibda b’kanal wieħed",
+    "text": "Nessie ma timportax workspace ta’ Slack, għalhekk ibda fejn jiswa l-inqas: kanal wieħed, in-nies li jużawh, u aġent wieħed b’xogħol fih. In-nies iħallsu għal kull utent; l-aġenti ma jitħallsux; <pricing>ara l-prezzijiet</pricing>. Il-gwida dwar <conversations>kif taħdem ma’ aġent f’konversazzjoni</conversations> turi kull buttuna.",
+    "cta": "Itlob stedina"
+  }
+}

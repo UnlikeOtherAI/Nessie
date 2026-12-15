@@ -61,6 +61,18 @@ export type CalendarEvent = {
   meetingUri?: string
   organizerEmail?: string
   status: string
+  /** Marked "show as free" (`transparency: transparent`): nobody is busy. */
+  free?: boolean
+  /** Private or confidential: its details stay its owner's. */
+  private?: boolean
+  /** An out-of-office event (`eventType: outOfOffice`): its owner is away. */
+  away?: boolean
+  /** A working-location marker (`eventType: workingLocation`): where its owner works, not an event. */
+  workingLocation?: boolean
+  /** The meeting's own name (`iCalUID`): the same on every guest's calendar, at any provider. */
+  uid?: string
+  /** The calendar's owner said no to it: it is on their calendar, and not their time. */
+  declined?: boolean
 }
 
 type RawEvent = {
@@ -69,11 +81,15 @@ type RawEvent = {
   location?: unknown
   description?: unknown
   status?: unknown
+  transparency?: unknown
+  visibility?: unknown
+  eventType?: unknown
+  iCalUID?: unknown
   hangoutLink?: unknown
   start?: { dateTime?: unknown; date?: unknown }
   end?: { dateTime?: unknown; date?: unknown }
   organizer?: { email?: unknown }
-  attendees?: { email?: unknown; responseStatus?: unknown }[]
+  attendees?: { email?: unknown; responseStatus?: unknown; self?: unknown }[]
   conferenceData?: { entryPoints?: { uri?: unknown; entryPointType?: unknown }[] }
 }
 
@@ -134,6 +150,13 @@ const toEvent = (raw: unknown): CalendarEvent[] => {
       ? { organizerEmail: event.organizer.email }
       : {}),
     status: typeof event.status === 'string' ? event.status : 'confirmed',
+    ...(event.transparency === 'transparent' ? { free: true } : {}),
+    ...(event.visibility === 'private' || event.visibility === 'confidential' ? { private: true } : {}),
+    ...(event.eventType === 'outOfOffice' ? { away: true } : {}),
+    ...(event.eventType === 'workingLocation' ? { workingLocation: true } : {}),
+    ...(typeof event.iCalUID === 'string' && event.iCalUID.length > 0 ? { uid: event.iCalUID } : {}),
+    ...((event.attendees ?? []).some((attendee) => attendee?.self === true && attendee.responseStatus === 'declined')
+      ? { declined: true } : {}),
   }]
 }
 
@@ -194,14 +217,19 @@ export const queryFreeBusy = async (
     },
   )
   const calendars = (body as {
-    calendars?: Record<string, { busy?: { start?: unknown; end?: unknown }[] }>
+    calendars?: Record<string, { errors?: unknown[]; busy?: { start?: unknown; end?: unknown }[] }>
   }).calendars ?? {}
   const blocks: BusyBlock[] = []
-  for (const [email, entry] of Object.entries(calendars)) {
-    for (const slot of entry?.busy ?? []) {
-      if (typeof slot?.start === 'string' && typeof slot.end === 'string') {
-        blocks.push({ email, start: slot.start, end: slot.end })
-      }
+  for (const email of input.emails) {
+    const entry = calendars[email]
+    if (!entry || entry.errors?.length || !Array.isArray(entry.busy)) {
+      throw new Error('CALENDAR_AVAILABILITY_UNAVAILABLE')
+    }
+    for (const slot of entry.busy) {
+      if (typeof slot?.start !== 'string' || typeof slot.end !== 'string'
+        || !Number.isFinite(Date.parse(slot.start)) || !Number.isFinite(Date.parse(slot.end))
+        || Date.parse(slot.end) <= Date.parse(slot.start)) throw new Error('CALENDAR_AVAILABILITY_UNAVAILABLE')
+      blocks.push({ email, start: slot.start, end: slot.end })
     }
   }
   return blocks

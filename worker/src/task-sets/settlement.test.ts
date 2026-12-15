@@ -26,6 +26,7 @@ const claimExecution = async (prisma: PrismaClient, id: string) => {
 /** Saved settlement must touch neither a model, search, files nor transports. */
 const settlementOnlyDeps = (prisma: PrismaClient) => new Proxy({ prisma }, {
   get(target, key) {
+    if (key === 'humanAuthorityAdmission' || key === 'uoaAssuranceResolver') return undefined
     assert.equal(key, 'prisma', `Settlement accessed unexpected dependency ${String(key)}`)
     return target.prisma
   },
@@ -46,7 +47,7 @@ const pinResource = async (prisma: PrismaClient, claim: TaskSetClaim, running = 
 
 for (const stopped of ['paused', 'cancelled'] as const) {
   databaseTest(`a ${stopped} set retains an already completed result without starting the next item`, async (t) => {
-    const { prisma, create } = await seedTaskSetRecoveryFixture(t)
+    const { prisma, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
     const set = await create()
     const { claim, fence } = await claimExecution(prisma, set.id)
     const admission = await pinResource(prisma, claim)
@@ -75,7 +76,7 @@ for (const stopped of ['paused', 'cancelled'] as const) {
 }
 
 databaseTest('a stale worker cannot release the resource or commit a result after another worker takes over', async (t) => {
-  const { prisma, second, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, second, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create()
   const { claim, fence } = await claimExecution(prisma, set.id)
   const admission = await pinResource(prisma, claim)
@@ -99,7 +100,7 @@ databaseTest('a stale worker cannot release the resource or commit a result afte
 })
 
 databaseTest('offline and interrupted attempts do not consume the allowance for actual processor failures', async (t) => {
-  const { prisma, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create({ maxAttempts: 2 })
   const attempt = async (outcome: Parameters<typeof settleTaskSetItem>[3], pause = false) => {
     await prisma.taskSet.update({ where: { id: set.id }, data: {
@@ -131,7 +132,7 @@ databaseTest('offline and interrupted attempts do not consume the allowance for 
 })
 
 databaseTest('a persisted pending outcome settles after restart and the confirmed-resource sweep remains eligible', async (t) => {
-  const { prisma, second, create } = await seedTaskSetRecoveryFixture(t)
+  const { prisma, second, createAdmitted: create } = await seedTaskSetRecoveryFixture(t)
   const set = await create()
   const { claim, fence } = await claimExecution(prisma, set.id)
   const admission = await pinResource(prisma, claim, true)

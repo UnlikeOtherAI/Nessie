@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected assistants list documents in short, paged summaries",
+  "changes": [
+    "nessie_doc_list now returns short page summaries (id, title, kind, updatedAt and the folder tree) instead of full page objects, 100 per page and up to 200, so listing a large Documents space stays compact.",
+    "List and document-history cursors continue only for the connection that received them, on the same space or page and page size, and expire after ten minutes.",
+    "A connected assistant can read a document you may see only in its published form, showing the published words with no history or editing tools, as the document page does."
+  ]
+}

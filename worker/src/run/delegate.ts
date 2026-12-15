@@ -1,4 +1,5 @@
 import type {
+  CatalogOperation,
   InferenceResult,
   InvocationRecord,
   ProviderMessage,
@@ -6,27 +7,42 @@ import type {
   ToolCatalog,
 } from '@nessie/runtime'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
+import type { BudgetLimits } from './loop-budget.js'
+import type { LoopResumeState } from './loop-resume.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
+import type { ExecutorToolset } from './executor-toolset.js'
+import { localProgramTimingName, type createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
+import {
+  PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness, type ProductAgentIdentity, type ProductConversation,
+} from './execute/product-awareness.js'
+import type { RefreshProductAccess } from './execute/product-access-context.js'
 
-const SUB_AGENT_SYSTEM_PROMPT = `You are a focused sub-agent dispatched by another agent to complete a single task using external tools (MCP).
+/** The rules every disposable worker follows, `delegate` and capability workers alike. */
+export const SUB_AGENT_RULES = [
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
+  'Use the available tools to gather facts. Do not invent results.',
+  'Be concise. Return a short, direct answer the parent can paste into a conversation.',
+  'If a tool fails, try at most one alternative; otherwise report the failure plainly.',
+  'Do not ask follow-up questions. Make the best decision with the information you have.',
+  AGENT_SECRET_SAFETY_INSTRUCTION,
+  'You cannot delegate further. Stop when you have an answer or when no progress is possible.',
+].map((rule) => `- ${rule}`).join('\n')
 
-Rules:
-- Use the available tools to gather facts. Do not invent results.
-- Be concise. Return a short, direct answer the parent can paste into a conversation.
-- If a tool fails, try at most one alternative; otherwise report the failure plainly.
-- Do not ask follow-up questions. Make the best decision with the information you have.
-- ${AGENT_SECRET_SAFETY_INSTRUCTION}
-- You cannot delegate further. Stop when you have an answer or when no progress is possible.`
+const SUB_AGENT_SYSTEM_PROMPT = 'You are a focused sub-agent dispatched by another agent to complete a single task '
+  + `using external tools (MCP).\n\nRules:\n${SUB_AGENT_RULES}`
 
 export type DelegateToolResultCapture = {
   output: string
@@ -41,13 +57,32 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  agent?: ProductAgentIdentity
+  conversation?: ProductConversation
+  refreshProductAccess?: RefreshProductAccess
+  selectedOperationIds?: ReadonlySet<string> | null
+  workerContext?: IsolatedWorkerContext
+  /** The run's own model, which every inline worker runs on. */
+  model?: string | null
+  contextWindowTokens?: number | null
+  outputReserveTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
-    name: string, args: Record<string, unknown>, work: () => Promise<AgenticToolResult>,
+    name: string, args: Record<string, unknown>,
+    work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
+    activeMs?: number,
+    /** The call reaches an MCP server or a computer; anything else is Nessie's own builtin. */
+    leavesNessie?: boolean,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
   catalog: ToolCatalog
+  localPrograms?: Awaited<ReturnType<typeof createLocalProgramRun>>
+  executorToolset?: ExecutorToolset
+  executeExecutorTool?: (
+    name: string, args: Record<string, unknown>, id: string, actor: ToolActorContext,
+    signal?: AbortSignal, expiresBy?: Date,
+  ) => Promise<AgenticToolResult>
   /** Bound to call runInferenceGraph with sub-agent-specific tools each turn. */
   runInference: DelegateRunner
   /**
@@ -66,7 +101,8 @@ export type DelegateExecuteContext = {
     toolCallId: string,
     toolActorContext: ToolActorContext,
     gmailDraftSendApproved?: true,
-    gmailDraftSendStandingAuthorized?: true,
+    signal?: AbortSignal, expiresBy?: Date,
+    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -95,7 +131,7 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   ]
   const userParts = [`Task:\n${task}`]
   if (hint && hint.trim()) {
-    userParts.push(`Hint: ${hint.trim()}`)
+    userParts.push(`Hint: ${hint}`)
   }
   messages.push(coverProviderInputComponent(
     { role: 'user', content: userParts.join('\n\n') },
@@ -104,71 +140,100 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   return messages
 }
 
+/** A refusal before any inference: nothing ran, nothing was spent. */
+export const refusedWorker = (inputSummary: string, output: string, correctable?: true): DelegateResult => ({
+  inputSummary, output, success: false, ...(correctable ? { correctable } : {}),
+  invocations: [], iterations: 0, toolCallsUsed: 0, exhaustedBudget: null,
+})
+
+/** The operation through which an isolated worker inspects its own retained evidence. */
+export const workerContextOperation = (descriptor: ToolSchemaDescriptor): CatalogOperation => ({
+  capabilityId: 'working-context', capabilityLabel: 'Working context',
+  capabilityBrief: 'Inspect and maintain this isolated worker context.', descriptor,
+  summary: descriptor.description,
+})
+
 export const runDelegate = async (
   args: Record<string, unknown>,
   ctx: DelegateExecuteContext,
 ): Promise<DelegateResult> => {
-  const task = typeof args['task'] === 'string' ? (args['task'] as string).trim() : ''
+  const task = typeof args['task'] === 'string' ? args['task'] : ''
   const hintRaw = args['hint']
-  const hint = typeof hintRaw === 'string' ? hintRaw.trim() : undefined
+  const hint = typeof hintRaw === 'string' ? hintRaw : undefined
   const inputSummary = summarizeToolInput({ task: task.slice(0, 160), hint })
 
-  if (!task) {
-    return {
-      inputSummary,
-      output: 'delegate failed: "task" is required.',
-      success: false,
-      invocations: [],
-      iterations: 0,
-      toolCallsUsed: 0,
-      exhaustedBudget: null,
-    }
+  if (!task.trim() || task.length > 8_000 || (hint?.length ?? 0) > 8_000) {
+    return refusedWorker(inputSummary, 'delegate failed: "task" is required.')
   }
+  if (ctx.workerContext) {
+    const descriptor = ctx.workerContext.toolDescriptor
+    ctx.catalog.addOperations([workerContextOperation(descriptor)])
+    ctx.catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
+  }
+  return runInlineWorkerLoop(ctx, { toolName: 'delegate', budget: DELEGATE_BUDGET, inputSummary,
+    initialMessages: buildInitialMessages(task, hint), resume: ctx.workerContext?.resume ?? null })
+}
 
-  const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
+/**
+ * The disposable worker core: one bounded loop over the context's catalog,
+ * every nested call through the same gate. `delegate` and capability workers
+ * differ only in their catalog, messages, budget and whether they resume.
+ */
+export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
+  /** The outer tool, as the worker's own failure text names it. */
+  toolName: string
+  budget: BudgetLimits & { maxWallclockMs: number }
+  inputSummary: string
+  initialMessages: ProviderMessage[]
+  resume: LoopResumeState | null
+}): Promise<DelegateResult> => {
+  const { inputSummary } = run
+  const signal = inlineWorkerSignal(run.budget.maxWallclockMs, ctx.signal)
   ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
+  ctx.catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
-    return {
-      inputSummary,
-      output: 'delegate failed: no MCP or builtin tools available to the sub-agent.',
-      success: false,
-      invocations: [],
-      iterations: 0,
-      toolCallsUsed: 0,
-      exhaustedBudget: null,
-    }
+    return refusedWorker(inputSummary, `${run.toolName} failed: no MCP or builtin tools available to the sub-agent.`)
   }
 
   const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
 
-  const loopResult = await runAgenticLoop({
-    budget: DELEGATE_BUDGET,
-    checkCancelled: async () => signal.aborted,
-    callbacks: {
-      onIterationStart: async () => undefined,
-      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
-      onToolCallEnd: async () => undefined,
-      onTextDelta: async () => undefined,
-      onBudgetExhausted: async () => undefined,
-    },
-    executeTool: async (toolName, toolArgs, toolCallId) => {
-      signal.throwIfAborted()
+  const executeWorkerTool = async (
+    toolName: string, toolArgs: Record<string, unknown>, toolCallId: string,
+    boundedSignal = signal, expiresBy?: Date,
+  ): Promise<AgenticToolResult> => {
+      const effectSignal = AbortSignal.any([signal, boundedSignal])
+      effectSignal.throwIfAborted()
+      if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
+        inputSummary: summarizeToolInput(toolArgs),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId, effectSignal),
+      }
       if (toolName === TOOL_CATALOG_NAME) {
+        if ((toolArgs.action === 'open' || toolArgs.action === 'search')
+          && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
+          const source = ctx.localPrograms?.sourceFor(toolArgs)
+          if (!source || typeof source === 'string') return {
+            inputSummary: summarizeToolInput(toolArgs), success: false,
+            output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
+          }
+          const answer = await ctx.localPrograms!.inspect(source, toolCallId,
+            Number(toolArgs.cursor) || 0, toolArgs.query, effectSignal)
+          if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
+            answer.toolCallRecordId, answer.success, source.executorId,
+          )
+          return { inputSummary: summarizeToolInput(toolArgs), ...answer }
+        }
         const { loaded, ...result } = ctx.catalog.execute(toolArgs)
-        if (result.success && toolArgs.action === 'open'
-          && isConnectorGuidePage(toolArgs.capabilityId)) {
+        if (result.selectionError || (result.success && (toolArgs.action === 'search'
+          || (toolArgs.action === 'open' && isConnectorGuidePage(toolArgs.capabilityId))))) {
           await ctx.recordMcpGuidePage?.(result.output)
         }
         if (loaded) await ctx.recordMcpLoadedSources?.(loaded)
         return { inputSummary: summarizeToolInput(toolArgs), ...result }
       }
-      if (toolName !== TOOL_CATALOG_NAME
-        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
-        return { inputSummary: summarizeToolInput(toolArgs),
-          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
-      }
+      // Before the catalog check: a denied tool is never in a worker's catalog,
+      // and "load it first" would send the worker looking for it.
       if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
@@ -176,10 +241,17 @@ export const runDelegate = async (
           success: false,
         }
       }
+      if (toolName !== TOOL_CATALOG_NAME
+        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
+        return { inputSummary: summarizeToolInput(toolArgs),
+          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
+      }
+      ctx.catalog.markUsed(toolName)
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
       // authorization context rebuilt for this nested tool name.
-      const authorization = await ctx.authorizeSubAgentTool(toolName, toolArgs)
+      const canonical = ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
+      const authorization = await ctx.authorizeSubAgentTool(canonical.name, canonical.args)
       if (authorization.decision !== 'allow') {
         return authorization.decision === 'deny'
           ? authorization.result
@@ -190,8 +262,13 @@ export const runDelegate = async (
           }
       }
       if (mcpExposedNames.has(toolName)) {
-        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId)
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        const dispatch = () => ctx.mcpToolset.dispatch(toolName, toolArgs, toolCallId, effectSignal)
+        return dispatch()
+      }
+      if (ctx.executorToolset?.handledNames.has(canonical.name) && ctx.executeExecutorTool) {
+        const dispatch = () => ctx.executeExecutorTool!(canonical.name, canonical.args,
+          toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
+        return dispatch()
       }
       if (ctx.builtinNames.has(toolName)) {
         const dispatch = () => ctx.executeBuiltinTool(
@@ -200,24 +277,58 @@ export const runDelegate = async (
           toolCallId,
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
-          authorization.gmailDraftSendStandingAuthorized,
+          effectSignal, expiresBy, authorization.hostedEmailSend,
         )
-        return ctx.wrapToolCall ? ctx.wrapToolCall(toolName, toolArgs, dispatch) : dispatch()
+        return dispatch()
       }
       return {
         inputSummary: summarizeToolInput(toolArgs),
         output: `Sub-agent attempted to call a tool not in its toolset: ${toolName}`,
         success: false,
       }
+  }
+
+  const loopResult = await runAgenticLoop({
+    budget: run.budget,
+    ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
+      invocationSink: ctx.workerContext.invocationSink } : {}),
+    ...(run.resume ? { resume: run.resume } : {}),
+    checkCancelled: async () => signal.aborted,
+    callbacks: {
+      onIterationStart: async () => undefined,
+      onToolCallStart: async (toolName, toolArgs) => { await ctx.onToolStep?.(toolName, toolArgs) },
+      onToolCallEnd: async () => undefined,
+      onTextDelta: async () => undefined,
+      onBudgetExhausted: async () => undefined,
+      ...(ctx.workerContext ? { onCheckpoint: ctx.workerContext.onCheckpoint } : {}),
     },
-    initialMessages: buildInitialMessages(task, hint),
-    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+    executeTool: async (toolName, toolArgs, toolCallId) => {
+      const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
+        executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
+      const timingName = localProgramTimingName(toolName, toolArgs, ctx.localPrograms?.calls ?? new Map())
+      const activeMs = ctx.executorToolset?.timeoutMsFor(timingName)
+      const canonicalName = ctx.localPrograms?.canonical(toolName, toolArgs).name ?? toolName
+      const leavesNessie = mcpExposedNames.has(toolName)
+        || Boolean(ctx.executorToolset?.handledNames.has(canonicalName))
+      const result = ctx.wrapToolCall
+        ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs, leavesNessie) : await dispatch()
+      return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
+    },
+    initialMessages: run.initialMessages,
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: ctx.model,
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
+      contextWindowTokens: ctx.contextWindowTokens,
+      outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
-    runInference: (messages, captured, _options, snapshot) => {
+    runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
+      const access = { agent: ctx.agent, conversation: ctx.conversation, catalog: ctx.catalog,
+        mcpToolset: ctx.mcpToolset, executorToolset: ctx.executorToolset,
+        selectedOperationIds: ctx.selectedOperationIds }
+      const informed = withProductAwareness(messages, await ctx.refreshProductAccess?.(access) ?? access)
       return ctx.runInference(
-        messages,
+        await ctx.workerContext?.admitProviderContext(informed) ?? informed,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,
@@ -229,7 +340,13 @@ export const runDelegate = async (
         },
       )
     },
-    toolTimeoutError: ctx.mcpToolset.timeoutErrorFor,
+    toolTimeoutMsFor: (name, args) => ctx.executorToolset?.timeoutMsFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())),
+    dispatchesInOrder: (name, args) => ctx.executorToolset?.handledNames.has(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())) === true,
+    toolTimeoutError: (name, toolCallId, args) => ctx.executorToolset?.timeoutErrorFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map()), toolCallId)
+      ?? ctx.mcpToolset.timeoutErrorFor(name),
     tools,
   })
 
@@ -238,11 +355,13 @@ export const runDelegate = async (
 
   const output = finalText.length > 0
     ? finalText
-    : `delegate exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
+    : `${run.toolName} exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
 
+  const evidence = await ctx.workerContext?.evidenceReceipt?.()
   return {
     inputSummary,
-    output,
+    ...(evidence ? { workerEvidence: evidence } : {}),
+    output: evidence ? `${JSON.stringify({ workerEvidence: evidence })}\n${output}` : output,
     success,
     invocations: loopResult.invocations,
     iterations: loopResult.iterations,

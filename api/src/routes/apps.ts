@@ -1,3 +1,4 @@
+import { readNessieAppIcon } from '@nessie/nessie-apps/load'
 import { AppCategorySchema } from '@nessie/schemas'
 import {
   CATEGORY_PAGE_LIMIT,
@@ -21,8 +22,8 @@ import type { RouteDeps } from './types.js'
 /**
  * App Store read surface (`docs/plans/2026-08-29-apps-catalogue/`).
  *
- * `/api/apps` is a projection of `McpCatalogEntry`, not a second view of
- * `/api/mcp/catalog`. The connector surface answers "how is this server
+ * `/api/v1/integrations/apps` is a projection of `McpCatalogEntry`, not a second view of
+ * `/api/v1/integrations/mcp/catalog`. The connector surface answers "how is this server
  * configured" for whoever governs the catalog; this one answers "which apps can
  * I connect, and which have I connected already" for any active member. That
  * difference in audience is what decides the payload: every member of the
@@ -36,7 +37,7 @@ import type { RouteDeps } from './types.js'
  * worker's assistant tools can answer the same questions from the same rows.
  * These handlers validate input and pick a status code; nothing else.
  *
- * **`GET /api/apps` is bounded and always has been counted separately.** The
+ * **`GET /api/v1/integrations/apps` is bounded and always has been counted separately.** The
  * registry puts thousands of apps in this catalogue, so the response body is a
  * slice — the featured strip plus a shelf per category, one category's page, or
  * a search's top results — while `totalCount`, `installedCount`, and every
@@ -44,7 +45,7 @@ import type { RouteDeps } from './types.js'
  * needs more of one category asks for the next page; it never infers a total
  * from what it was handed.
  *
- * **`GET /api/apps?locked=true` is the one whole read**, and a narrower
+ * **`GET /api/v1/integrations/apps?locked=true` is the one whole read**, and a narrower
  * audience: every app locked for the caller's organisation, by the instance
  * administrator or by the organisation itself, for Company connections'
  * Locked apps — so it answers that page's owners and admins, not every member.
@@ -56,10 +57,11 @@ const AppListQuerySchema = z.object({
   // A query string carries no booleans, and the catalogue's filter control has
   // exactly one narrowing today ("Installed"), so the enum is the vocabulary.
   installed: z.enum(['true', 'false']).optional(),
-  // Paging is a property of a flat list — a category page, or the Installed
-  // view, which spans every category. The default shelf and a search have
-  // fixed sizes the server owns, so `limit`/`offset` are simply ignored there
-  // rather than quietly resizing a view the client did not ask to page.
+  // Paging is a property of a flat list — a category page, the Installed
+  // view, which spans every category, or Nessie's apps with or without a
+  // search. The default shelf and the store's search have fixed sizes the
+  // server owns, so `limit`/`offset` are simply ignored there rather than
+  // quietly resizing a view the client did not ask to page.
   limit: z.coerce.number().int().min(1).max(CATEGORY_PAGE_LIMIT_MAX).optional(),
   // Offset rather than an opaque cursor: `SHELF_ORDER` is a total order on
   // (label, id), so a page boundary is stable without one, and a deep link to
@@ -69,6 +71,9 @@ const AppListQuerySchema = z.object({
   // connections' Locked apps. Its own read with its own audience, so it takes
   // none of the catalogue's narrowing and there is no `false`.
   locked: z.literal('true').optional(),
+  // Apps › Verified by Nessie's own group: every app in Nessie's manifest,
+  // searched and paged like a category page.
+  vouched: z.literal('true').optional(),
 })
 
 const AppSlugParamsSchema = z.object({
@@ -82,7 +87,7 @@ const AppIconParamsSchema = z.object({
 export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireOrgAdmin, fileService } = deps
 
-  app.get('/api/apps', async (request, reply) => {
+  app.get('/api/v1/integrations/apps', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -94,7 +99,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       // page's audience — the organisation's owners and admins — rather than to
       // every member the catalogue itself answers.
       if (!requireOrgAdmin(actorContext, reply)) return reply
-      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset]
+      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset, query.vouched]
       if (narrowing.some((value) => value !== undefined)) {
         sendApiError(
           reply,
@@ -108,6 +113,12 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       return createApiResponse(await listLockedStoreApps(prisma, actorContext))
     }
 
+    if (query.vouched === 'true' && query.installed !== undefined) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR',
+        'Nessie\'s apps are a list of their own; ask for them without the Installed filter.', 'query')
+      return reply
+    }
+
     const result = await listStoreApps(prisma, actorContext, {
       query: query.query,
       category: query.category,
@@ -117,11 +128,12 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       installed: query.installed === undefined ? undefined : query.installed === 'true',
       limit: query.limit ?? CATEGORY_PAGE_LIMIT,
       offset: query.offset,
+      vouched: query.vouched === 'true',
     })
     return createApiResponse(result)
   })
 
-  app.get('/api/apps/categories', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/categories', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -129,7 +141,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     return createApiResponse({ categories })
   })
 
-  app.get('/api/apps/:slug', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/:slug', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -166,7 +178,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
    * through `FileService.openStream`). A dangling reference (its org deleted, the
    * cascade took the bytes) simply 404s and the client falls back to a monogram.
    */
-  app.get('/api/apps/:id/icon', async (request, reply) => {
+  app.get('/api/v1/integrations/apps/:id/icon', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -179,11 +191,16 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     // and must not be able to make this server fetch on their behalf either.
     const entry = await prisma.mcpCatalogEntry.findFirst({
       where: { AND: [{ id: params.id }, storeCatalogWhere(actorContext)] },
-      select: { iconAttachmentId: true },
+      select: { iconAttachmentId: true, slug: true, name: true, nessieAppKind: true, appSource: true },
     })
     if (!entry) {
       sendApiError(reply, 404, 'APP_ICON_NOT_FOUND', 'This app has no cached icon')
       return reply
+    }
+
+    if (entry.nessieAppKind && entry.appSource === 'nessie') {
+      const icon = await readNessieAppIcon(entry.slug ?? entry.name.replace(/^nessie-/, ''))
+      if (icon) return reply.type('image/png').header('Cache-Control', 'private, max-age=3600').send(icon)
     }
 
     // Nothing cached yet: start resolving, but never make the browser wait for

@@ -41,7 +41,7 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
   })
 
   h.as('member')
-  const { body, status } = await get(h, '/api/accounts')
+  const { body, status } = await get(h, '/api/v1/identity/accounts')
   assert.equal(status, 200)
   const { accounts } = AccountListResponseSchema.parse(body.data)
   const byId = new Map(accounts.map((account) => [account.id, account]))
@@ -59,7 +59,8 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
   assert.equal(google.status.word, 'connected')
   assert.deepEqual(google.capabilities, ['Read your email'])
   assert.ok(google.actions.includes('open_mail'))
-  assert.equal(google.agents.rule, 'requester')
+  assert.equal(google.agents.rule, 'listed')
+  assert.equal(google.agents.count, 0)
 
   const jira = byId.get(`tickets:${h.ids.tickets}`)!
   assert.equal(jira.purpose, 'tickets')
@@ -69,7 +70,7 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
 
   const plan = byId.get(`ai-plan:${h.ids.plan}`)!
   assert.equal(plan.purpose, 'ai')
-  assert.equal(plan.agents.rule, 'owned_agents')
+  assert.equal(plan.agents.rule, 'assigned_agents')
   assert.equal(plan.agents.count, 1, 'the agent pinned to the plan')
 
   const mailbox = byId.get(`mailbox:${h.ids.mailboxPersonal}`)!
@@ -93,11 +94,11 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
 
   // A member of the team is still not a manager of company connections.
   h.as('member')
-  assert.equal((await get(h, `/api/accounts?scope=team:${h.ids.team}`)).status, 403)
-  assert.equal((await get(h, '/api/accounts?scope=organisation')).status, 403)
+  assert.equal((await get(h, `/api/v1/identity/accounts?scope=team:${h.ids.team}`)).status, 403)
+  assert.equal((await get(h, '/api/v1/identity/accounts?scope=organisation')).status, 403)
 
   h.as('admin')
-  const team = await get(h, `/api/accounts?scope=team:${h.ids.team}`)
+  const team = await get(h, `/api/v1/identity/accounts?scope=team:${h.ids.team}`)
   assert.equal(team.status, 200)
   const teamAccounts = AccountListResponseSchema.parse(team.body.data).accounts
   const shared = teamAccounts.find((account) => account.id === `mailbox:${h.ids.mailboxShared}`)!
@@ -108,31 +109,21 @@ runDatabaseTest('a team’s and the organisation’s accounts are read by an own
   })
   assert.equal(shared.status.word, 'needs_attention')
   assert.equal(shared.agents.count, 1)
-  // The team's own cloud browser account — which the cloud browser list
-  // never returned — is on its team's page.
-  const browser = teamAccounts.find((account) => account.id === `browser:${h.ids.browserTeam}`)!
-  assert.equal(browser.scope, 'team')
-  assert.equal(browser.integration, 'cloud-browser')
-  // Its key is the owner's to change, so an admin is offered no action.
-  assert.deepEqual(browser.actions, [])
-
-  const organisation = AccountListResponseSchema.parse(
-    (await get(h, '/api/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(organisation.map((account) => account.id), [`browser:${h.ids.browserOrganisation}`])
-  assert.equal(organisation[0]!.status.remedy, 'replace_key')
-
-  h.as('owner')
-  const owned = AccountListResponseSchema.parse(
-    (await get(h, '/api/accounts?scope=organisation')).body.data,
-  ).accounts
-  assert.deepEqual(owned[0]!.actions, ['reconnect', 'disconnect'])
+  // Retired tenant credentials never appear as accounts a team administrator can manage.
+  assert.ok(!teamAccounts.some(account => account.integration === 'cloud-browser'))
+  for (const role of ['admin', 'owner'] as const) {
+    h.as(role)
+    const organisation = AccountListResponseSchema.parse(
+      (await get(h, '/api/v1/identity/accounts?scope=organisation')).body.data,
+    ).accounts
+    assert.deepEqual(organisation, [])
+  }
 
   // A team the address cannot name, or another organisation's team, is an
   // error — never a fall-back to the viewer's own team.
-  assert.equal((await get(h, `/api/accounts?scope=team:${h.ids.foreignTeam}`)).status, 404)
-  assert.equal((await get(h, '/api/accounts?scope=team:support')).status, 400)
-  assert.equal((await get(h, '/api/accounts?scope=organization')).status, 400)
+  assert.equal((await get(h, `/api/v1/identity/accounts?scope=team:${h.ids.foreignTeam}`)).status, 404)
+  assert.equal((await get(h, '/api/v1/identity/accounts?scope=team:support')).status, 400)
+  assert.equal((await get(h, '/api/v1/identity/accounts?scope=organization')).status, 400)
 })
 
 runDatabaseTest('one account, and what depends on it', async (t) => {
@@ -144,14 +135,14 @@ runDatabaseTest('one account, and what depends on it', async (t) => {
   })
 
   h.as('member')
-  const plan = await get(h, `/api/accounts/ai-plan:${h.ids.plan}`)
+  const plan = await get(h, `/api/v1/identity/accounts/ai-plan:${h.ids.plan}`)
   assert.equal(plan.status, 200)
   const detail = AccountDetailSchema.parse(plan.body.data)
   assert.deepEqual(detail.usedIn.agents, [{ id: h.ids.agentPrivate, name: 'Diary', reason: 'runs_on' }])
 
   // A shared mailbox is visible to its team's members, read-only, and its
   // dependents are named.
-  const shared = AccountDetailSchema.parse((await get(h, `/api/accounts/mailbox:${h.ids.mailboxShared}`)).body.data)
+  const shared = AccountDetailSchema.parse((await get(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxShared}`)).body.data)
   assert.equal(shared.account.agents.canManage, false)
   assert.deepEqual(shared.account.actions, [])
   assert.deepEqual(shared.usedIn.agents.map((agent) => agent.reason), ['may_use'])
@@ -159,9 +150,9 @@ runDatabaseTest('one account, and what depends on it', async (t) => {
   // Somebody else's account answers exactly as one that does not exist, and
   // so does the retired bare id and a store that does not exist.
   for (const url of [
-    `/api/accounts/comms:${h.ids.commsOthers}`,
-    `/api/accounts/${h.ids.comms}`,
-    `/api/accounts/vault:${h.ids.comms}`,
+    `/api/v1/identity/accounts/comms:${h.ids.commsOthers}`,
+    `/api/v1/identity/accounts/${h.ids.comms}`,
+    `/api/v1/identity/accounts/vault:${h.ids.comms}`,
   ]) {
     const refused = await get(h, url)
     assert.equal(refused.status, 404, url)
@@ -170,7 +161,7 @@ runDatabaseTest('one account, and what depends on it', async (t) => {
 
   // Not a team member and not a manager: the shared mailbox is not theirs to read.
   h.as('other')
-  assert.equal((await get(h, `/api/accounts/mailbox:${h.ids.mailboxShared}`)).status, 404)
+  assert.equal((await get(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxShared}`)).status, 404)
 })
 
 runDatabaseTest('agents with access: the mailbox’s own rows, both decisions side by side', async (t) => {
@@ -182,7 +173,7 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
   })
 
   h.as('member')
-  const read = await get(h, `/api/accounts/mailbox:${h.ids.mailboxPersonal}/agents`)
+  const read = await get(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxPersonal}/agents`)
   assert.equal(read.status, 200)
   const grants = AccountAgentGrantsSchema.parse(read.body.data)
   assert.equal(grants.rule, 'listed')
@@ -194,7 +185,7 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
   assert.equal(scout.allowed, false)
   assert.equal(scout.tools, 'on')
 
-  const allowed = await put(h, `/api/accounts/mailbox:${h.ids.mailboxPersonal}/agents/${h.ids.agentShared}`, {
+  const allowed = await put(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxPersonal}/agents/${h.ids.agentShared}`, {
     allowed: true,
   })
   assert.equal(allowed.status, 200)
@@ -209,18 +200,18 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
 
   // A team member may read a shared mailbox's agents but not change them.
   const sharedRead = AccountAgentGrantsSchema.parse(
-    (await get(h, `/api/accounts/mailbox:${h.ids.mailboxShared}/agents`)).body.data,
+    (await get(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxShared}/agents`)).body.data,
   )
   assert.equal(sharedRead.canManage, false)
   assert.ok(sharedRead.manageReason)
-  const refused = await put(h, `/api/accounts/mailbox:${h.ids.mailboxShared}/agents/${h.ids.agentShared}`, {
+  const refused = await put(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxShared}/agents/${h.ids.agentShared}`, {
     allowed: false,
   })
   assert.equal(refused.status, 403)
   assert.equal(refused.body.error?.code, 'NOT_PERMITTED')
 
   h.as('admin')
-  const revoked = await put(h, `/api/accounts/mailbox:${h.ids.mailboxShared}/agents/${h.ids.agentShared}`, {
+  const revoked = await put(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxShared}/agents/${h.ids.agentShared}`, {
     allowed: false,
   })
   assert.equal(revoked.status, 200)
@@ -228,6 +219,30 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
     await prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: h.ids.mailboxShared } }),
     0,
   )
+})
+
+runDatabaseTest('Gmail belongs to the owner until they grant a specific agent access', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+  const account = `/api/v1/identity/accounts/comms:${h.ids.comms}/agents`
+  const agent = `${account}/${h.ids.agentShared}`
+  h.as('member')
+  const initial = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.equal(initial.canManage, true)
+  assert.ok(initial.agents.every((entry) => entry.allowed === false))
+  assert.equal((await put(h, agent, { allowed: true })).status, 200)
+  const granted = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.deepEqual(granted.agents.filter((entry) => entry.allowed).map((entry) => entry.agentId), [h.ids.agentShared])
+  h.as('admin')
+  assert.equal((await get(h, account)).status, 404)
+  assert.equal((await put(h, agent, { allowed: false })).status, 404)
+  h.as('member')
+  assert.equal((await put(h, agent, { allowed: false })).status, 200)
+  assert.equal(await prisma.gmailMailboxAgentAccess.count({ where: { connectionId: h.ids.comms } }), 0)
 })
 
 runDatabaseTest('every kind without a per-agent switch is refused, saying where its decision lives', async (t) => {
@@ -239,22 +254,22 @@ runDatabaseTest('every kind without a per-agent switch is refused, saying where 
   })
 
   h.as('member')
-  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`, `comms:${h.ids.comms}`]) {
-    const refused = await put(h, `/api/accounts/${id}/agents/${h.ids.agentShared}`, { allowed: true })
+  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`]) {
+    const refused = await put(h, `/api/v1/identity/accounts/${id}/agents/${h.ids.agentShared}`, { allowed: true })
     assert.equal(refused.status, 409, id)
     assert.equal(refused.body.error?.code, 'ACCOUNT_NOT_GRANTABLE')
   }
   const planGrants = AccountAgentGrantsSchema.parse(
-    (await get(h, `/api/accounts/ai-plan:${h.ids.plan}/agents`)).body.data,
+    (await get(h, `/api/v1/identity/accounts/ai-plan:${h.ids.plan}/agents`)).body.data,
   )
-  assert.equal(planGrants.rule, 'owned_agents')
+  assert.equal(planGrants.rule, 'assigned_agents')
   assert.deepEqual(
     planGrants.agents.map((agent) => [agent.name, agent.allowed]),
     [['Diary', true], ['Scout', false]],
   )
-  assert.equal((await put(h, `/api/accounts/${h.ids.comms}/agents/${h.ids.agentShared}`, { allowed: true })).status, 404)
+  assert.equal((await put(h, `/api/v1/identity/accounts/${h.ids.comms}/agents/${h.ids.agentShared}`, { allowed: true })).status, 404)
   assert.equal(
-    (await put(h, `/api/accounts/mailbox:${h.ids.mailboxPersonal}/agents/${h.ids.agentShared}`, { allowed: 'yes' })).status,
+    (await put(h, `/api/v1/identity/accounts/mailbox:${h.ids.mailboxPersonal}/agents/${h.ids.agentShared}`, { allowed: 'yes' })).status,
     400,
   )
 })
@@ -269,7 +284,7 @@ runDatabaseTest('the same decisions from the agent’s side', async (t) => {
 
   h.as('member')
   const mirror = AgentAccountGrantsSchema.parse(
-    (await get(h, `/api/accounts/for-agent/${h.ids.agentShared}`)).body.data,
+    (await get(h, `/api/v1/identity/accounts/for-agent/${h.ids.agentShared}`)).body.data,
   )
   const rows = new Map(mirror.accounts.map((entry) => [entry.account.id, entry]))
   assert.equal(rows.get(`mailbox:${h.ids.mailboxShared}`)?.allowed, true)
@@ -278,7 +293,7 @@ runDatabaseTest('the same decisions from the agent’s side', async (t) => {
   assert.equal(rows.get(`mailbox:${h.ids.mailboxPersonal}`)?.tools, 'on')
 
   // Another member's private agent is not the viewer's to inspect.
-  assert.equal((await get(h, `/api/accounts/for-agent/${h.ids.agentOthers}`)).status, 404)
+  assert.equal((await get(h, `/api/v1/identity/accounts/for-agent/${h.ids.agentOthers}`)).status, 404)
 })
 
 runDatabaseTest('a disconnected AI plan is no longer an account', async (t) => {
@@ -303,12 +318,12 @@ runDatabaseTest('a disconnected AI plan is no longer an account', async (t) => {
   })
 
   h.as('member')
-  const { accounts } = AccountListResponseSchema.parse((await get(h, '/api/accounts')).body.data)
+  const { accounts } = AccountListResponseSchema.parse((await get(h, '/api/v1/identity/accounts')).body.data)
   const ids = accounts.map((account) => account.id)
   assert.ok(ids.includes(`ai-plan:${h.ids.plan}`), 'the live plan is still listed')
   assert.ok(!ids.includes(`ai-plan:${gone.id}`), 'the disconnected one is not')
 
-  const detail = await get(h, `/api/accounts/ai-plan:${gone.id}`)
+  const detail = await get(h, `/api/v1/identity/accounts/ai-plan:${gone.id}`)
   assert.equal(detail.status, 404)
   assert.equal(detail.body.error?.code, 'ACCOUNT_NOT_FOUND')
 })

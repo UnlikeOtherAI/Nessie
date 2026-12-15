@@ -83,10 +83,14 @@ export const recordMcpGuidePageSources = async (
   room: RunRoom,
 ): Promise<void> => {
   if (!sink) return
-  const page = JSON.parse(output) as { capabilityId?: string; operations?: Array<{ id?: string }> }
-  const exposed = new Set((page.operations ?? []).map((item) => item.id))
+  type Metadata = { id?: string; capabilityId?: string }
+  const page = JSON.parse(output) as { capabilityId?: string; operations?: Metadata[];
+    matches?: Metadata[]; availableChildren?: Metadata[] }
+  const metadata = [...(page.operations ?? []), ...(page.matches ?? []), ...(page.availableChildren ?? [])]
+  const exposed = new Set(metadata.map((item) => item.id))
   // Every DeepCRM page is the team's: its groups and guides as much as its operations.
   const deepCrmPage = page.capabilityId === 'deep-crm'
+    || metadata.some((item) => item.capabilityId === 'deep-crm')
   const scopes = new Map<string, { scopeType: string; scopeId: string }>()
   for (const entry of entries) {
     if (!(deepCrmPage && entry.deepCrm)

@@ -62,13 +62,14 @@ export const DirectDesktopUpdatePrompt = () => {
 
   return (
     <Dialog
+      blocking
       description={t('desktopUpdate.description', { version: update.version, currentVersion: update.currentVersion })}
       dismissDisabled={installing || savingPreference}
       onClose={remindLater}
       open
       title={t('desktopUpdate.title')}
     >
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4">
         <p className="m-0 text-sm text-[color:var(--tx2)]">
           {update.body?.trim() || t('desktopUpdate.installPrompt')}
         </p>

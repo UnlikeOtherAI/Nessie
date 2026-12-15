@@ -2,8 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-
-import { canAccessAttachment } from '../src/services/attachments.js'
+import { canAccessAttachment } from '@nessie/dashboard'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const uploaderId = '00000000-0000-4000-8000-000000000002'
@@ -22,6 +21,10 @@ type Published = {
   taskReadable?: boolean
   /** The viewer's organisation role, read when the caller does not pass it. */
   role?: string
+  legalDocument?: boolean
+  boundOrganization?: boolean
+  /** A Clients customer's profile picture, on a stream whose endpoint is in this team. */
+  customerPictureTeam?: string
 }
 
 /**
@@ -33,9 +36,27 @@ type Published = {
  */
 const makePrisma = (published: Published = {}): PrismaClient =>
   ({
+    dashboardDataset: { findMany: async () => [] },
+    dashboardSourceMaterial: { findMany: async () => [] },
     knowledgePageVersion: { findFirst: async () => null },
-    user: { count: async () => (published.userAvatar ? 1 : 0) },
+    smsDocument: { findFirst: async () => published.legalDocument ? { business: { organizationId } } : null },
+    toolImageAttachment: { findUnique: async () => null, count: async () => 0 },
+    personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
+    toolImageAttachmentRun: { findMany: async () => [] },
+    commsStream: {
+      findUnique: async () => published.customerPictureTeam
+        ? { endpoint: { organizationId, teamId: published.customerPictureTeam } } : null,
+    },
+    user: { count: async () => (published.userAvatar ? 1 : 0),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        [uploaderId, otherMemberId].includes(where.id) ? { id: where.id, uoaSub: null } : null },
     agent: {
+      findFirst: async () => ({ id: '00000000-0000-4000-8000-0000000000ee', organizationId,
+        visibility: 'team', ownerUserId: uploaderId, systemManaged: false, parentAgentId: null,
+        agentKind: 'shared', executionMode: 'inference' }),
       count: async (args?: { where?: { id?: string } }) => {
         // `isAgentVisibleToUser` counts by agent id; `isPublishedOrgAsset`
         // counts by avatar reference. One delegate, two callers.
@@ -43,31 +64,42 @@ const makePrisma = (published: Published = {}): PrismaClient =>
         return published.agentAvatar ? 1 : 0
       },
     },
-    project: { count: async () => (published.projectAvatar ? 1 : 0) },
-    organization: { count: async () => (published.orgLogo ? 1 : 0) },
-    feedback: { count: async () => (published.feedback ? 1 : 0) },
-    // The email arm resolves the mailbox's AGENT and then asks the shared
-    // agent-visibility predicate, so both delegates are modelled: the message
-    // exists, and `agent.count` is what decides whether the viewer may read it.
-    emailMessage: {
-      findFirst: async () => ({ mailbox: { agentId: '00000000-0000-4000-8000-0000000000ee' } }),
+    project: {
+      count: async () => (published.projectAvatar ? 1 : 0),
+      // `listAccessibleProjectIds`: the team's projects for an admin, the
+      // viewer's memberships of them for anybody else.
+      findMany: async (args: { where: { members?: unknown } }) =>
+        (args.where.members ? published.taskReadable : true)
+          ? [{ id: '00000000-0000-4000-8000-0000000000aa' }]
+          : [],
     },
+    organization: { count: async () => (published.orgLogo ? 1 : 0),
+      findUnique: async () => ({ externalOrgId: published.boundOrganization ? 'uoa-bound-org' : null }) },
+    feedback: { count: async () => (published.feedback ? 1 : 0) },
+    // A mail attachment resolves its exact live mailbox, selected team,
+    // membership and agent visibility. This fixture is one shared team inbox.
+    emailMessage: {
+      findFirst: async () => ({ mailboxId: '00000000-0000-4000-8000-0000000000ef' }),
+    },
+    agentMailbox: {
+      findFirst: async ({ where }: { where: { id: string; organizationId: string; teamId: string } }) => {
+        assert.equal(where.id, '00000000-0000-4000-8000-0000000000ef')
+        return where.organizationId === organizationId && where.teamId === 'team-1'
+          ? { agentId: '00000000-0000-4000-8000-0000000000ee', principalUserId: null } : null
+      },
+    },
+    teamMember: { count: async () => 1 },
     // The task arm asks the shared `isTaskAccessibleToUser`: the viewer's
     // role (when not passed), their project memberships, then whether the
     // task is inside that visibility. The count stands in for the last query.
     organizationMember: {
+      findFirst: async () => ({ id: 'active-local-membership' }),
       findUnique: async () => ({ role: published.role ?? 'member', deactivatedAt: null }),
     },
-    projectMember: {
-      findMany: async () => (published.taskReadable ? [{ projectId: '00000000-0000-4000-8000-0000000000aa' }] : []),
-    },
     task: {
-      count: async (args: { where: { AND?: unknown[] } }) => {
-        const visibility = JSON.stringify(args.where.AND ?? [])
-        // An admin's query carries no project-id filter (`projectId: { in }`) at all.
-        if (!visibility.includes('"in"')) return 1
-        return published.taskReadable ? 1 : 0
-      },
+      count: async (args: { where: { AND?: unknown[] } }) =>
+        // The ticket's project is readable when it is in the visibility's list.
+        JSON.stringify(args.where.AND ?? []).includes('00000000-0000-4000-8000-0000000000aa') ? 1 : 0,
     },
   }) as unknown as PrismaClient
 
@@ -164,9 +196,18 @@ test('an email attachment is readable by someone who can see its agent', async (
   const allowed = await canAccessAttachment(
     makePrisma({ emailReadable: true }),
     { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
-    { organizationId, userId: otherMemberId },
+    { organizationId, teamId: 'team-1', userId: otherMemberId },
   )
   assert.equal(allowed, true)
+})
+
+test('a readable mailbox attachment is refused outside the selected team', async () => {
+  const allowed = await canAccessAttachment(
+    makePrisma({ emailReadable: true }),
+    { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
+    { organizationId, teamId: 'team-2', userId: otherMemberId },
+  )
+  assert.equal(allowed, false)
 })
 
 test('an email attachment is refused to someone who cannot see its agent', async () => {
@@ -176,7 +217,7 @@ test('an email attachment is refused to someone who cannot see its agent', async
   const allowed = await canAccessAttachment(
     makePrisma({ userAvatar: true }),
     { ...unlinked, emailMessageId: '00000000-0000-4000-8000-00000000000b', uploaderId: null },
-    { organizationId, userId: otherMemberId },
+    { organizationId, teamId: 'team-1', userId: otherMemberId },
   )
   assert.equal(allowed, false)
 })
@@ -225,4 +266,53 @@ test('a removed ticket file stays readable through the ticket, and only through 
     await canAccessAttachment(makePrisma(), removed, { organizationId, userId: otherMemberId }),
     false,
   )
+})
+
+test('legal evidence refuses its uploader and published asset shortcuts after management revocation', async () => {
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, userAvatar: true }), unlinked, {
+    organizationId, userId: uploaderId, teamId: '00000000-0000-4000-8000-000000000005',
+  }), false)
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, role: 'admin' }), unlinked, {
+    organizationId, userId: otherMemberId, teamId: '00000000-0000-4000-8000-000000000005',
+  }), true)
+})
+
+test('bound legal evidence never uses a stale local admin role without fresh UOA identity', async () => {
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, boundOrganization: true, role: 'owner' }),
+    unlinked, { organizationId, userId: uploaderId, teamId: '00000000-0000-4000-8000-000000000005' }), false)
+})
+
+test('legal management access preserves the exact preview reader proof before every legal shortcut', async () => {
+  const teamId = '00000000-0000-4000-8000-000000000005'
+  const input = { organizationId, userId: otherMemberId, teamId }
+  const proof = { kind: 'local' as const, organizationId, userId: otherMemberId }
+  const admin = makePrisma({ legalDocument: true, role: 'admin', userAvatar: true })
+  assert.equal(await canAccessAttachment(admin, unlinked, { ...input, liveEntitlements: proof }), true)
+  for (const liveEntitlements of [
+    { kind: 'denied' as const },
+    { ...proof, userId: uploaderId },
+    { ...proof, organizationId: '00000000-0000-4000-8000-000000000099' },
+    { kind: 'uoa' as const, organizationId, userId: otherMemberId, organizationRole: 'owner',
+      teamIds: [], teamRoles: {} },
+  ]) {
+    assert.equal(await canAccessAttachment(admin, unlinked, { ...input, liveEntitlements }), false)
+  }
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, role: 'member' }), unlinked,
+    { ...input, liveEntitlements: proof }), false, 'an exact reader receipt is not organization management authority')
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, boundOrganization: true, role: 'owner' }),
+    unlinked, { ...input, liveEntitlements: { kind: 'uoa', organizationId, userId: otherMemberId,
+      organizationRole: 'owner', teamIds: [teamId], teamRoles: { [teamId]: 'admin' } } }), false,
+  'bound legal management still requires the canonical current UOA identity read')
+})
+
+test('a Clients customer picture is readable in its endpoint’s team, and only there', async () => {
+  // The same boundary as the conversations and contact it is drawn beside: the
+  // selected team. A published avatar elsewhere in the org does not open it.
+  const picture = { ...unlinked, uploaderId: null }
+  const prisma = makePrisma({ customerPictureTeam: 'team-1', userAvatar: true })
+  assert.equal(await canAccessAttachment(prisma, picture, { organizationId, teamId: 'team-1', userId: otherMemberId }), true)
+  assert.equal(await canAccessAttachment(prisma, picture, { organizationId, teamId: 'team-2', userId: otherMemberId }), false)
+  assert.equal(await canAccessAttachment(prisma, picture, {
+    organizationId: '00000000-0000-4000-8000-0000000000ff', teamId: 'team-1', userId: otherMemberId,
+  }), false)
 })

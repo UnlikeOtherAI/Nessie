@@ -1,31 +1,64 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { ApiClientError } from '@nessie/client-core'
+import type { QueryClient } from '@tanstack/react-query'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { agentAccessKeys } from './keys'
 
-/**
- * Pairing an agent with your account, and managing what that produced.
- *
- * The credential these mint acts as you. That is the whole point — an agent
- * reaches exactly what you reach — and it is also why this surface exists: a
- * foothold in your account should be something you can see and take back, not
- * something that only lives in a config file on some machine.
- */
+const refreshChangedMailboxes = (client: QueryClient, error: unknown) => {
+  if (error instanceof ApiClientError && error.code === 'MAILBOX_SELECTION_INVALID') {
+    void client.invalidateQueries({ queryKey: agentAccessKeys.mailboxChoicesAll })
+  }
+}
 
 export type AgentAccessScope =
-  | 'boards_read'
-  | 'boards_write'
-  | 'documents_read'
-  | 'documents_write'
+  | 'boards_read' | 'boards_write' | 'documents_read' | 'documents_write'
+  | 'clients_read' | 'clients_write' | 'clients_send' | 'website_tools'
+  | 'coding_sessions_read' | 'coding_sessions_execute' | 'agents_read' | 'agents_write'
+  | 'calendar_read' | 'calendar_write' | 'mail_read' | 'mail_write' | 'mail_send'
+  | 'channels_read' | 'channels_write' | 'finance_read' | 'finance_write'
 
 export type PendingAgentAuthorization = {
   clientName: string
-  /** When the credential this would mint stops working, ISO. */
   credentialExpiresAt: string
+  lastsWhileUsed?: boolean
   requestedScopes: AgentAccessScope[]
+  teamAvatarConsent?: { organizationId: string; teamId: string; uoaTeamId: string; proof: string }
 }
 
-/** One paired agent as an owner sees it, whoever paired it. */
+export type PendingAgentOAuthAuthorization = PendingAgentAuthorization & {
+  allTeams?: boolean
+  resourceTeamId?: string | null
+  progress?: AgentAuthorizationProgress
+  redirectHost: string
+}
+
+export type AuthorizationPendingTeam = { organizationRef: string; teamRef: string }
+
+export type AgentAuthorizationProgress = {
+  homeTeamRefs: string[]
+  recorded: { id: string; name: string }[]
+  remaining: AuthorizationPendingTeam[]
+  mailRead: boolean
+}
+
+export type AgentAccessMailboxChoice = {
+  accountId: string
+  address: string
+  label: string
+  scope: 'personal' | 'shared'
+  selectionToken: string
+  source: 'gmail' | 'mailbox' | 'microsoft'
+}
+
+export type AgentAccessCredentialMailbox = Omit<AgentAccessMailboxChoice, 'selectionToken'>
+
+export type AgentAuthorizationStep = {
+  approved: boolean
+  redirectTo: string | null
+  remaining: AuthorizationPendingTeam[]
+}
+
+export type AgentConnectionTeam = { id: string; name: string }
+
 export type OrgAgentAccessCredentialRecord = {
   createdAt: string
   expiresAt: string
@@ -34,11 +67,14 @@ export type OrgAgentAccessCredentialRecord = {
   lastUsedAt: string | null
   revokedAt: string | null
   scopes: AgentAccessScope[]
-  /** Name and id only — see the route: `User.email` is not a live mirror. */
+  teams: AgentConnectionTeam[]
   user: { displayName: string; id: string }
 }
 
 export type AgentAccessCredentialRecord = {
+  resourceTeamId?: string | null
+  allTeams?: boolean
+  homeTeamId?: string | null
   createdAt: string
   expiresAt: string
   id: string
@@ -46,90 +82,153 @@ export type AgentAccessCredentialRecord = {
   lastUsedAt: string | null
   revokedAt: string | null
   scopes: AgentAccessScope[]
+  teams: AgentConnectionTeam[]
   tokenPrefix: string
 }
 
-/**
- * The request behind a pairing code.
- *
- * Only enabled once there is a code to look up: a bare visit to the page is
- * somebody managing their credentials, not approving anything.
- */
 export const usePendingAgentAuthorization = (code: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
-    enabled: code.trim().length > 0,
-    queryFn: () =>
-      apiClient.get<PendingAgentAuthorization>(
-        `/api/mcp/agent-access/pending?code=${encodeURIComponent(code.trim())}`,
-      ),
-    queryKey: agentAccessKeys.pending(code.trim()),
-    // A rejected pairing code is a definitive answer, not a blip: retrying it
-    // three times only makes the person wait several seconds to be told they
-    // mistyped. The credential list beside it keeps the default policy.
+  const trimmed = code.trim()
+  return useApiQuery<PendingAgentAuthorization>({
+    enabled: trimmed.length > 0,
+    path: `/api/v1/integrations/mcp/agent-access/pending?code=${encodeURIComponent(trimmed)}`,
+    queryKey: agentAccessKeys.pending(trimmed),
     retry: false,
-    // A code lasts ten minutes and is single use, so a cached "still pending"
-    // is worth nothing once it has been decided.
     staleTime: 0,
   })
 }
 
-export const useAgentAccessCredentials = () => {
-  const apiClient = useApiClient()
-  return useQuery({
-    queryFn: () =>
-      apiClient.get<{ credentials: AgentAccessCredentialRecord[] }>(
-        '/api/mcp/agent-access/credentials',
-      ),
+export const usePendingAgentOAuthAuthorization = (requestId: string) =>
+  useApiQuery<PendingAgentOAuthAuthorization>({
+    enabled: requestId.length > 0,
+    path: `/api/v1/integrations/mcp/agent-access/authorization?request=${encodeURIComponent(requestId)}`,
+    queryKey: agentAccessKeys.authorization(requestId),
+    retry: false,
+    staleTime: 0,
+  })
+
+export const useDecideAgentOAuthAuthorization = () =>
+  useApiMutation<AgentAuthorizationStep, {
+    allTeams?: boolean
+    approve: boolean
+    mailboxSelections: string[]
+    requestId: string
+    scopes: AgentAccessScope[]
+    teamAvatarConsent?: string
+  }>({
+    invalidate: [agentAccessKeys.credentials, agentAccessKeys.authorizationAll],
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/authorization/decide', input),
+    onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
+  })
+
+export const useAgentAuthorizationInProgress = (enabled: boolean) =>
+  useApiQuery<{ requestId: string | null }>({
+    enabled,
+    path: '/api/v1/integrations/mcp/agent-access/authorization/in-progress',
+    queryKey: agentAccessKeys.authorizationInProgress,
+    retry: false,
+    staleTime: 0,
+  })
+
+export const useAgentAuthorizationTeamSteps = () => {
+  const settleKeys = [agentAccessKeys.credentials, agentAccessKeys.authorizationInProgress] as const
+  const addTeam = useApiMutation<{ remaining: AuthorizationPendingTeam[] }, {
+    mailboxSelections?: string[]
+    requestId: string
+    skip?: string
+  }>({
+    invalidate: [agentAccessKeys.authorizationAll],
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/authorization/teams', input),
+    onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
+  })
+  const finish = useApiMutation<AgentAuthorizationStep, string>({
+    invalidate: settleKeys,
+    mutationFn: (api, requestId) => api.post('/api/v1/integrations/mcp/agent-access/authorization/finish', { requestId }),
+  })
+  const cancel = useApiMutation<AgentAuthorizationStep, string>({
+    invalidate: settleKeys,
+    mutationFn: (api, requestId) => api.post('/api/v1/integrations/mcp/agent-access/authorization/cancel', { requestId }),
+  })
+  return { addTeam, cancel, finish }
+}
+
+export const useMcpAccessInheritance = () => {
+  const path = '/api/v1/integrations/mcp/agent-access/inheritance'
+  const queryKey = agentAccessKeys.credentialInheritance
+  type Preference = { enabled: boolean }
+  const preference = useApiQuery<Preference>({ path, queryKey })
+  const update = useApiMutation<Preference, boolean>({
+    mutationFn: (api, enabled) => api.post<Preference>(path, { enabled }),
+    onSuccess: (value, _vars, { queryClient }) => { queryClient.setQueryData(queryKey, value) },
+  })
+  return { preference, update }
+}
+
+export const useAgentAccessCredentials = () =>
+  useApiQuery<{ credentials: AgentAccessCredentialRecord[] }>({
+    path: '/api/v1/integrations/mcp/agent-access/credentials',
     queryKey: agentAccessKeys.credentials,
   })
-}
 
-/**
- * Every paired agent in the organisation. Owner and organisation-admin only —
- * the API refuses anyone else, and the surface that calls this is behind the
- * same gate, so a 403 here is a bug rather than a state to render.
- */
-export const useOrgAgentAccessCredentials = (enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useOrgAgentAccessCredentials = (enabled: boolean) =>
+  useApiQuery<{ credentials: OrgAgentAccessCredentialRecord[]; discoveryComplete?: boolean }>({
     enabled,
-    queryFn: () =>
-      apiClient.get<{ credentials: OrgAgentAccessCredentialRecord[] }>(
-        '/api/mcp/agent-access/org-credentials',
-      ),
+    path: '/api/v1/integrations/mcp/agent-access/org-credentials',
     queryKey: agentAccessKeys.orgCredentials,
   })
-}
 
-export const useDecideAgentAuthorization = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      approve: boolean
-      scopes: AgentAccessScope[]
-      userCode: string
-    }) => apiClient.post('/api/mcp/agent-access/decide', input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
-      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.pendingAll })
-    },
+export const useDecideAgentAuthorization = () =>
+  useApiMutation<unknown, {
+    allTeams?: boolean
+    approve: boolean
+    mailboxSelections: string[]
+    scopes: AgentAccessScope[]
+    teamAvatarConsent?: string
+    userCode: string
+  }>({
+    invalidate: [agentAccessKeys.credentials, agentAccessKeys.pendingAll],
+    mutationFn: (api, input) => api.post('/api/v1/integrations/mcp/agent-access/decide', input),
+    onError: (error, _vars, { queryClient }) => refreshChangedMailboxes(queryClient, error),
   })
-}
 
-export const useRevokeAgentAccessCredential = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (credentialId: string) =>
-      apiClient.post(`/api/mcp/agent-access/credentials/${credentialId}/revoke`),
-    onSuccess: () => {
-      // Both lists show the same row to different audiences.
-      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
-      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.orgCredentials })
-    },
+export const useRevokeAgentAccessCredential = () =>
+  useApiMutation<unknown, string>({
+    invalidate: [agentAccessKeys.credentials, agentAccessKeys.orgCredentials],
+    mutationFn: (api, credentialId) => api.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/revoke`),
   })
-}
+
+export const useAgentAccessMailboxChoices = (input: {
+  enabled: boolean
+  requestKey: string
+  teamId: string | null
+}) =>
+  useApiQuery<AgentAccessMailboxChoice[]>({
+    enabled: input.enabled && Boolean(input.teamId),
+    gcTime: 0,
+    path: '/api/v1/integrations/mcp/agent-access/mailboxes',
+    queryKey: agentAccessKeys.mailboxChoices(input.teamId ?? '', input.requestKey),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+    staleTime: 0,
+  })
+
+export const useAgentAccessCredentialMailboxes = (input: {
+  credentialId: string
+  enabled: boolean
+  teamId: string | null
+}) =>
+  useApiQuery<AgentAccessCredentialMailbox[]>({
+    enabled: input.enabled && Boolean(input.teamId),
+    path: `/api/v1/integrations/mcp/agent-access/credentials/${encodeURIComponent(input.credentialId)}/mailboxes`,
+    queryKey: agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId ?? ''),
+  })
+
+export const useExpandProgramTeams = () =>
+  useApiMutation<unknown, { credentialId: string; mode: 'current' | 'all'; teamId: string; mailboxSelections?: string[] }>({
+    waitForInvalidation: true,
+    invalidate: (_data, input) => [
+      agentAccessKeys.credentials,
+      agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId),
+    ],
+    mutationFn: (api, { credentialId, ...body }) => api.post(`/api/v1/integrations/mcp/agent-access/credentials/${credentialId}/teams`, body),
+  })

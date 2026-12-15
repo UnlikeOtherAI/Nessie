@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom'
+import './finder.css'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+
 import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
@@ -44,6 +46,7 @@ const SIZE_MIN = 480
 export type FinderBreadcrumbCrumb = { id: string | null; title: string }
 
 type FinderListViewProps = {
+  showSpaceReviews?: boolean
   /** The folder's own menu, off the list's empty background. */
   backgroundProps?: FinderBackgroundMenuProps
   columnActive: boolean
@@ -116,12 +119,13 @@ export const FinderListView = ({
   rowProps,
   selectedIds,
   sort,
+  showSpaceReviews = true,
 }: FinderListViewProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const gridRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(KIND_MIN)
   // One read for the folder on screen, never one per row.
-  const reviews = useFolderDocumentReviews(rows)
+  const reviews = useFolderDocumentReviews(showSpaceReviews ? rows : [])
 
   useEffect(() => {
     const element = gridRef.current
@@ -260,6 +264,7 @@ export const FinderListView = ({
                   onSelect={(event) => onSelect(page, event)}
                   selected={selectedIds.includes(page.id)}
                   shareCount={page.shareCount}
+                  sharedByLink={page.sharedByLink}
                   status={page.status}
                   tabIndex={tabbableId === page.id ? 0 : -1}
                   title={page.title}
@@ -277,6 +282,7 @@ export const FinderListView = ({
 }
 
 type FinderListHostProps = {
+  showSpaceReviews?: boolean
   /** Project and agent scope only: the org root column carries them instead. */
   actions?: PageHeaderAction[]
   backgroundProps?: FinderBackgroundMenuProps
@@ -328,8 +334,9 @@ export const FinderListHost = ({
   rowProps,
   selection,
   sort,
+  showSpaceReviews = true,
 }: FinderListHostProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   const selectedIds = selection.columnKey === level.key ? selection.ids : []
@@ -359,6 +366,7 @@ export const FinderListHost = ({
         />
       ) : null}
       <FinderListView
+        showSpaceReviews={showSpaceReviews}
         backgroundProps={backgroundProps}
         columnActive
         createFolderPending={createFolderPending}

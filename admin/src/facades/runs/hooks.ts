@@ -1,45 +1,28 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useApiMutation } from '../shared/api-hooks'
+import { threadKeys } from '../threads/keys'
+import type { RunThinkingLog } from '../threads/thinking'
 import { runKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { withSteeringInput, type RunSteeringInputView } from './steering'
 
-// Cancel/continue invalidate the active-run list so a run's state refreshes
-// wherever it is shown (the document-stream cancel control, budget-stop
-// Continue notices).
-export const useCancelRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation<{ status: 'cancelled' | 'cancel_requested' }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/cancel`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: runKeys.active })
+const useRunAction = <TData = unknown>(action: 'cancel' | 'pause' | 'continue' | 'restart') =>
+  useApiMutation<TData, string>({
+    invalidate: [runKeys.active],
+    mutationFn: (apiClient, runId) => apiClient.post<TData>(`/api/v1/agents/runs/${runId}/${action}`),
+  })
+
+export const useCancelRun = () => useRunAction<{ status: 'cancelled' | 'cancel_requested' }>('cancel')
+export const usePauseRun = () => useRunAction('pause')
+export const useContinueRun = () => useRunAction<{ runId: string }>('continue')
+export const useRestartRun = () =>
+  useRunAction<{ run: { id: string; restartOfRunId: string; status: 'pending'; taskId: string } }>('restart')
+
+export const useSteerRun = (threadId: string | undefined) =>
+  useApiMutation<RunSteeringInputView, { content: string; id: string; runId: string }>({
+    mutationFn: (apiClient, { runId, ...body }) => apiClient.post<RunSteeringInputView>(`/api/v1/agents/runs/${runId}/steer`, body),
+    onSuccess: (input, _vars, { queryClient }) => {
+      queryClient.setQueryData<RunThinkingLog>(
+        threadKeys.runThinking(threadId, input.runId),
+        (log) => (log ? withSteeringInput(log, input) : log),
+      )
     },
   })
-}
-
-// Resume a run that stopped at a policy ceiling from its saved working state.
-// The API refuses with a 409 whose message names the reason (already continued,
-// agent busy, handoff-managed); callers surface that message verbatim rather
-// than re-deriving meaning on the client.
-export const useContinueRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation<{ runId: string }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/continue`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: runKeys.active })
-    },
-  })
-}
-
-// A terminal local-host failure is repaired by minting a fresh run.  It does
-// not replay the old attempt or reuse any provider receipt.
-export const useRestartRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation<{ run: { id: string; restartOfRunId: string; status: 'pending'; taskId: string } }, Error, string>({
-    mutationFn: (runId) => apiClient.post(`/api/runs/${runId}/restart`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: runKeys.active })
-    },
-  })
-}

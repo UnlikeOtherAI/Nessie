@@ -7,7 +7,7 @@ import {
   DEFAULT_LAST_KNOWN_SCREEN,
   type LastKnownScreen,
 } from './native-shell-layout'
-import { TABS } from './tabs'
+import { TABS, type TabDef } from './tabs'
 
 const buildInput = () => {
   const state = {
@@ -16,6 +16,7 @@ const buildInput = () => {
     lastBackDepth: undefined as boolean | undefined,
     lastKnownScreen: DEFAULT_LAST_KNOWN_SCREEN as LastKnownScreen,
     screenBar: null as ScreenBarMessage | null,
+    menuActive: false,
     appIcons: [] as string[],
     voiceCalls: [] as Array<{ action: string; detail?: unknown }>,
   }
@@ -32,8 +33,9 @@ const buildInput = () => {
     flushExternalAuthDelivery: () => undefined,
     get lastKnownScreen() { return state.lastKnownScreen },
     markBooted: () => undefined,
+    noteTransientMenu: (active: boolean) => { state.menuActive = active },
     noteBackState: (hasBackDepth: boolean) => { state.lastBackDepth = hasBackDepth },
-    openConnectorAuthorization: () => undefined,
+    openConnectorAuthorization: async () => 'opened' as const,
     openExternalUrl: () => undefined,
     reconcileNativeAttention: async () => undefined,
     replayPendingPushPath: () => null,
@@ -175,6 +177,7 @@ test('nessie:search-overlay closing restores the last-known section\'s tab, not 
 })
 
 const VOICE_CALL_PROVISIONING = {
+  ownerKey: 'caller-A',
   agentName: 'Personal Assistant',
   apiBaseUrl: 'https://api.nessie.works',
   installationId: '8f2e6d9a-1c3b-4a5e-9f70-2b6c8d1e4a30',
@@ -246,4 +249,66 @@ test('nessie:app-icon ignores an icon the shell does not ship', () => {
   handleNativeShellMessage({ type: 'nessie:app-icon' }, input)
 
   assert.deepEqual(state.appIcons, [])
+})
+
+test('both transient-menu states reach Android hardware Back independently of screen messages', () => {
+  const { input, state, screenActiveRef } = buildInput()
+  screenActiveRef.current = true
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: true }, input)
+  assert.equal(state.menuActive, true)
+  handleNativeShellMessage({ type: 'nessie:transient-menu', active: false }, input)
+  assert.equal(state.menuActive, false)
+})
+
+
+test('ordered native destinations select project shortcuts and retire on sign out', () => {
+  const { input, state } = buildInput()
+  let tabs: TabDef[] = TABS
+  const native = { ...input, get tabs() { return tabs }, setTabs: (next: TabDef[]) => { tabs = next } }
+  const id = '12345678-1234-4234-8234-123456789012'
+  input.currentPathRef.current = '/projects/' + id
+  handleNativeShellMessage({ type: 'nessie:navigation-tabs', tabs: [
+    { id: 'project:' + id, path: '/projects/' + id, title: 'Launch' },
+    { id: 'channels', path: '/channels', title: 'Channels' },
+  ] }, native)
+  assert.equal(tabs[0].key, 'project:' + id)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'projects', path: '/projects/' + id,
+    screenType: 'detail', title: 'Launch', hasBack: true, depth: 1 }, native)
+  assert.equal(state.index, 0)
+  handleNativeShellMessage({ type: 'nessie:route', path: '/login' }, native)
+  assert.equal(tabs, TABS)
+  assert.equal(state.index, 0)
+})
+
+test('a family screen is tracked and selects its tab in the family list', () => {
+  const { input, state } = buildInput()
+  let tabs: TabDef[] = TABS
+  const native = { ...input, get tabs() { return tabs }, setTabs: (next: TabDef[]) => { tabs = next } }
+  handleNativeShellMessage({ type: 'nessie:navigation-tabs', tabs: [
+    { id: 'family-home', path: '/family', title: 'Home' },
+    { id: 'family-chat', path: '/family/chat', title: 'Chat' },
+    { id: 'family-lists', path: '/family/lists', title: 'Lists' },
+    { id: 'family-me', path: '/family/me', title: 'Me' },
+  ] }, native)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'family-chat', path: '/family/chat/channel_1',
+    screenType: 'detail', title: 'Family', hasBack: true, depth: 1 }, native)
+  assert.equal(state.lastKnownScreen.section, 'family-chat')
+  assert.equal(state.lastKnownScreen.title, 'Family')
+  assert.equal(state.index, 1)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'family-me', path: '/family/me',
+    screenType: 'root', title: 'Me', hasBack: false, depth: 0 }, native)
+  assert.equal(state.index, 3)
+})
+
+test('nessie:external-auth passes the page\'s requested return to the auth session', () => {
+  const { input } = buildInput()
+  const calls: unknown[][] = []
+  const native = { ...input, runExternalAuth: async (...args: unknown[]) => { calls.push(args) } }
+  handleNativeShellMessage({ type: 'nessie:external-auth', url: 'https://sso.example/auth', state: 's1',
+    callbackUrl: 'nessie-family://auth/callback' }, native)
+  handleNativeShellMessage({ type: 'nessie:external-auth', url: 'https://sso.example/auth' }, native)
+  assert.deepEqual(calls, [
+    ['https://sso.example/auth', 's1', 'nessie-family://auth/callback'],
+    ['https://sso.example/auth', undefined, undefined],
+  ])
 })

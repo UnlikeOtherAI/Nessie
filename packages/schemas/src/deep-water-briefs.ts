@@ -1,6 +1,7 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
-import { PaginationMetaSchema } from './api.js'
+import { PaginationMetaSchema } from '@nessie/executor-protocol/api'
 import {
   DeepWaterBriefContextSchema,
   DeepWaterBriefMessageSchema,
@@ -24,7 +25,7 @@ import {
 
 /**
  * The research-brief views and requests of the Nessie DeepWater API
- * (`/api/integrations/products/deep-water/research-runs`, Water plan nessie.md
+ * (`/api/v1/integrations/products/deep-water/research-runs`, Water plan nessie.md
  * §7.1–7.2 and §7.9 as amended). A view names a research by Nessie's product
  * run id, never by Ledger's id, and carries no model, vendor, price or
  * infrastructure vocabulary.
@@ -113,6 +114,9 @@ export const DeepWaterResearchRunViewSchema = z
      * delivery not blocked, and before DeepWater has said anything.
      */
     progress: DeepWaterResearchProgressSchema.nullable(),
+    stages: DeepWaterResearchStagesSchema.nullable().default(null),
+    outputTier: DeepWaterOutputTierSchema.default('full'),
+    summary: z.object({ spaceId: uuid, pageId: uuid }).strict().nullable().default(null),
     viewer: DeepWaterResearchRunViewerSchema,
   })
   .strict()
@@ -206,7 +210,7 @@ export const DeepWaterReportArtifactResponseSchema = z
   .strict()
 export type DeepWaterReportArtifactResponse = z.infer<typeof DeepWaterReportArtifactResponseSchema>
 
-/** Readiness on the `deep-water` entry of `GET /api/integrations/products`. */
+/** Readiness on the `deep-water` entry of `GET /api/v1/integrations/products`. */
 export const DeepWaterResearchReadinessStateSchema = z.enum([
   'ready',
   'team_off',
@@ -290,7 +294,7 @@ export const DeepWaterBriefReplyRequestSchema = z
   .object({
     actionId: uuid,
     message: DeepWaterBriefMessageSchema,
-    baseRevision: z.number().int().nonnegative().optional(),
+    baseRevision: z.number().int().nonnegative().safe().optional(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
   })
@@ -308,10 +312,11 @@ export type DeepWaterBriefReplyRequest = z.infer<typeof DeepWaterBriefReplyReque
 export const StartDeepWaterBriefRequestSchema = z
   .object({
     actionId: uuid,
-    revision: z.number().int().nonnegative(),
+    revision: z.number().int().nonnegative().safe(),
     pillars: DeepWaterBriefPillarsSchema.optional(),
     settings: DeepWaterBriefSettingsEditSchema.optional(),
     public: z.boolean().optional(),
+    outputTier: DeepWaterOutputTierSchema.optional(),
   })
   .strict()
 export type StartDeepWaterBriefRequest = z.infer<typeof StartDeepWaterBriefRequestSchema>

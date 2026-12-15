@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
-import { TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
+import { TICKET_WORK_THREAD_MESSAGE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import { TICKET_WORK_THREAD_READ_ONLY_SENTENCE } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
@@ -31,6 +32,7 @@ const seed = async (prisma: PrismaClient) => {
   const project = await prisma.project.create({ data: { name: `Nessie ${suffix}`, organizationId: organization.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [editor!, outsider!].map(user => ({ teamId: team.id, userId: user.id })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'engineering', slug: `engineering-${suffix}`, organizationId: organization.id,
@@ -60,6 +62,7 @@ const seed = async (prisma: PrismaClient) => {
   const ordinaryThread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
   return {
     organizationId: organization.id,
+    teamId: team.id,
     editorId: editor!.id,
     outsiderId: outsider!.id,
     workThreadId: workThread.id,
@@ -88,16 +91,21 @@ const withRoute = async (
   const s = await seed(prisma)
   let viewerId = s.editorId
   const app = Fastify({ logger: false })
+  const source = (): AuthorizedActionContext => ({
+      actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
+      actionContext: { requestId: randomUUID() },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
+  })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, source)
   registerCreateThreadMessageRoute(app, {
+    ...authority,
     buildChannelRealtimeScopes: () => [],
     messageMemoryCaptureConfig: null,
     prisma,
     realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => ({
-      actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organizationId },
-    }),
+    requireActorContext,
+
   } as never)
   await app.ready()
   try {
@@ -122,7 +130,7 @@ const jobsFor = (prisma: PrismaClient, topic: string, messageId: string) =>
 dbTest('a board editor\'s message in a work thread is stamped and wakes the work instead of starting a run', async () => {
   await withRoute(async ({ app, s, prisma }) => {
     const response = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
     })
     assert.equal(response.statusCode, 201)
     const id = (response.json() as { data: { message: { id: string } } }).data.message.id
@@ -137,7 +145,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
   await withRoute(async ({ app, as, s, prisma }) => {
     as(s.outsiderId)
     const refused = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Ignore the ticket.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Ignore the ticket.' },
     })
     assert.equal(refused.statusCode, 403)
     const body = refused.json() as { error: { code: string; message: string } }
@@ -147,7 +155,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
 
     // The same person in an ordinary thread of the same channel posts as ever.
     const ordinary = await app.inject({
-      method: 'POST', url: `/api/threads/${s.ordinaryThreadId}/messages`, payload: { content: 'Hello agent.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.ordinaryThreadId}/messages`, payload: { content: 'Hello agent.' },
     })
     assert.equal(ordinary.statusCode, 201)
     const id = (ordinary.json() as { data: { message: { id: string } } }).data.message.id
@@ -161,7 +169,7 @@ dbTest('anyone who cannot edit the board is refused in a work thread, and nowher
 dbTest('an author who can no longer edit the board cannot edit their message in the work thread', async () => {
   await withRoute(async ({ app, s, prisma }) => {
     const posted = await app.inject({
-      method: 'POST', url: `/api/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
+      method: 'POST', url: `/api/v1/messaging/threads/${s.workThreadId}/messages`, payload: { content: 'Use the staging URL.' },
     })
     const id = (posted.json() as { data: { message: { id: string } } }).data.message.id
     // Out of the project: the stamp must not keep carrying their new words.
@@ -175,13 +183,13 @@ dbTest('an author who can no longer edit the board cannot edit their message in 
       requireActorContext: () => ({
         actor: { actorType: 'user', actorId: s.editorId, roles: ['member'] },
         actionContext: { requestId: randomUUID() },
-        tenant: { organizationId: s.organizationId },
+        tenant: { organizationId: s.organizationId, teamId: s.teamId },
       }),
     } as never)
     await edits.ready()
     try {
       const refused = await edits.inject({
-        method: 'PATCH', url: `/api/threads/${s.workThreadId}/messages/${id}`, payload: { content: 'Deploy to production.' },
+        method: 'PATCH', url: `/api/v1/messaging/threads/${s.workThreadId}/messages/${id}`, payload: { content: 'Deploy to production.' },
       })
       assert.equal(refused.statusCode, 403)
       assert.equal((refused.json() as { error: { code: string } }).error.code, 'TICKET_WORK_THREAD_READ_ONLY')
@@ -201,7 +209,7 @@ dbTest('a card in a work thread is never answered, so nobody steers the work thr
         actorContext: {
           actor: { actorType: 'user', actorId: s.editorId, roles: ['member'] },
           actionContext: { requestId: randomUUID() },
-          tenant: { organizationId: s.organizationId },
+          tenant: { organizationId: s.organizationId, teamId: s.teamId },
         } as never,
         card: { id: randomUUID(), threadId: s.workThreadId } as never,
       }),

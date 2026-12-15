@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — 用 AI 员工壮大你的团队",
+    "homeDescription": "Nessie 为你的团队配备与同事在同一个聊天里工作的 AI 员工：寻找新业务，在你自己的电脑上开发软件，用专属浏览器开展营销，并依据你的文档回答客户。这是一款欧洲版 Slack 替代品；企业客户也可在自己的基础设施上运行，并获得我们的支持。安装 Nessie Computer 可连接你自己的设备。",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "主导航",
+    "team": {
+      "label": "你的团队",
+      "items": {
+        "employees": {
+          "label": "AI 员工",
+          "summary": "看他们调研、回复并汇报。"
+        },
+        "teamwork": {
+          "label": "团队协作",
+          "summary": "一支像真正团队一样协作的智能体团队。"
+        },
+        "people": {
+          "label": "你的同事",
+          "summary": "为客户、专注工作和创造性工作腾出更多时间。"
+        },
+        "control": {
+          "label": "掌控",
+          "summary": "团队更大，全程可控。"
+        }
+      }
+    },
+    "solutions": {
+      "label": "解决方案",
+      "areas": {
+        "sales": {
+          "label": "销售",
+          "summary": "我们找到订单，你的销售负责成交。"
+        },
+        "development": {
+          "label": "开发",
+          "summary": "工单的编写与开发，都在你自己的电脑上完成。"
+        },
+        "marketing": {
+          "label": "营销",
+          "summary": "用浏览器的智能体，在你自己的账号里工作。"
+        },
+        "communication": {
+          "label": "沟通",
+          "summary": "智能体也在其中工作的团队聊天。"
+        },
+        "support": {
+          "label": "客户支持",
+          "summary": "依据你自己的文档，在每个渠道作答。"
+        }
+      },
+      "items": {
+        "newBusiness": {
+          "label": "拓展新业务",
+          "summary": "我们监控你市场中的每项招标和每位买家；你的销售人员得到已约好的会面。"
+        },
+        "sales": {
+          "label": "销售部门"
+        },
+        "crm": {
+          "label": "CRM 与客户渠道"
+        },
+        "development": {
+          "label": "软件开发"
+        },
+        "projectManagement": {
+          "label": "项目管理"
+        },
+        "localAi": {
+          "label": "自有 AI 模型"
+        },
+        "marketing": {
+          "label": "社交媒体与营销活动"
+        },
+        "browsers": {
+          "label": "带浏览器的智能体"
+        },
+        "communication": {
+          "label": "团队聊天"
+        },
+        "agents": {
+          "label": "AI 智能体"
+        },
+        "support": {
+          "label": "客户支持"
+        },
+        "sharedDocuments": {
+          "label": "共享文档"
+        },
+        "employees": {
+          "label": "数字员工"
+        },
+        "industries": {
+          "label": "行业",
+          "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
+        },
+        "teamFinance": {
+          "label": "团队财务"
+        }
+      }
+    },
+    "pricing": "定价",
+    "docs": "文档",
+    "why": "为什么选择 Nessie",
+    "download": "下载"
+  },
+  "header": {
+    "search": "搜索",
+    "menu": "菜单",
+    "signIn": "登录",
+    "account": "你的账户"
+  },
+  "language": {
+    "button": "语言：{{language}}",
+    "search": "搜索语言",
+    "list": "语言",
+    "noMatch": "没有符合该搜索的语言。"
+  },
+  "cookie": {
+    "label": "Cookie 同意设置",
+    "text": "我们使用必要的 Cookie 来运行本网站。经你同意，我们还会使用分析类 Cookie，了解哪些页面对用户有帮助。",
+    "policy": "Cookie 政策",
+    "essential": "<strong>必要</strong> 用于登录和安全防护，始终开启。",
+    "analytics": "<strong>分析</strong> 帮助我们了解哪些页面有用。",
+    "save": "保存选择",
+    "preferences": "偏好设置",
+    "reject": "拒绝非必要 Cookie",
+    "accept": "全部接受"
+  },
+  "footer": {
+    "product": {
+      "title": "产品",
+      "employees": "AI 员工",
+      "teamwork": "团队协作",
+      "people": "你的同事",
+      "control": "掌控",
+      "pricing": "定价",
+      "download": "下载"
+    },
+    "solutions": {
+      "title": "解决方案",
+      "sales": "销售部门",
+      "crm": "CRM 与客户渠道",
+      "development": "软件开发",
+      "projectManagement": "项目管理",
+      "localAi": "自有 AI 模型",
+      "marketing": "社交媒体与营销活动",
+      "browsers": "带浏览器的智能体",
+      "communication": "团队聊天",
+      "agents": "AI 智能体",
+      "support": "客户支持",
+      "sharedDocuments": "共享文档",
+      "employees": "数字员工",
+      "industries": "行业",
+      "teamFinance": "团队财务"
+    },
+    "documentation": {
+      "title": "文档"
+    },
+    "why": {
+      "title": "为什么选择 Nessie",
+      "eu": "欧盟制造与数据驻留",
+      "contact": "联系我们"
+    },
+    "privacy": "隐私",
+    "terms": "条款",
+    "cookiePreferences": "Cookie 偏好设置",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "pages": {
+    "siteAgents": {
+      "navLabel": "网站智能体设置",
+      "title": "网站智能体工具箱",
+      "summary": "数字员工如何安装：可使用的网站域名、脚本、它可以做什么，以及由谁为它的 AI 用量付费。"
+    },
+    "eu": {
+      "navLabel": "欧盟制造与数据驻留",
+      "title": "欧盟制造，你的数据存放何处",
+      "summary": "Nessie 的开发地点、你的数据存放位置，以及企业部署可以掌控的内容。"
+    },
+    "contact": {
+      "navLabel": "联系",
+      "title": "联系我们",
+      "summary": "关于 Nessie 的任何问题，无论是初步了解，还是为整个公司部署，都可以问我们。"
+    },
+    "terms": {
+      "navLabel": "条款",
+      "title": "服务条款",
+      "summary": "你使用 Nessie Cloud 时需要同意的条款。"
+    },
+    "privacy": {
+      "navLabel": "隐私",
+      "title": "隐私政策",
+      "summary": "Nessie 处理哪些个人数据、出于何种目的，以及你可以要求我们对这些数据做什么。"
+    }
+  },
+  "legal": {
+    "translationNotice": "本页面为译文，便于你以自己的语言阅读。如与英文版本有出入，以英文版本为准。"
+  },
+  "notFound": {
+    "title": "页面不存在。",
+    "lede": "地址可能已经变更，也可能从未存在。以下是现有的页面。",
+    "home": "首页"
+  }
+}

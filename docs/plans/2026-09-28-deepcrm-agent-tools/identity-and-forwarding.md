@@ -313,8 +313,15 @@ source. Role-dependent attribute visibility is open question O3.
 The private-conversation write gate applies to every DeepCRM tool exactly as
 to every external tool (`externalContentToolNames`): a shared agent in a run
 with private-conversation lineage may not send it to DeepCRM, reads included,
-and the routing block says not to retry but to answer without DeepCRM. The
-Personal Assistant in its own conversation is unaffected.
+and the routing block says not to retry or bypass that native refusal. When a
+run actually holds the canonical Clients product tools, routing names those
+typed reads/record/field actions separately. An explicit own-source structured
+CRM write may proceed only through their exact per-call disclosure admission;
+unknown or other private authors remain blocked. Product actions are preferred
+for typed fields so their presentation agrees with Clients. No unavailable
+product tool is advertised. The Personal Assistant's native integrations in
+its own conversation retain their existing rules. See
+[Clients CRM](../../standards/clients-crm-records.md#agent-and-public-mcp-adapters).
 
 ## Usage rows
 

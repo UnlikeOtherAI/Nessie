@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const migrationSql = readFileSync(
   resolve(
     dirname(fileURLToPath(import.meta.url)),
-    '../prisma/migrations/20260912100000_workflow_installation_channel_relation/migration.sql',
+    '../prisma/historical-test-fixtures/20260912100000_workflow_installation_channel_relation/migration.sql',
   ),
   'utf8',
 )

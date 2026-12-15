@@ -1,9 +1,19 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT bereit",
+      "offline": "ChatGPT-Computer offline",
+      "unknown": "Verfügbarkeit von ChatGPT unbekannt",
+      "reselect": "ChatGPT muss erneut ausgewählt werden"
+    },
     "online": "Lokales Modell online",
     "offline": "Lokales Modell offline",
     "unknown": "Verfügbarkeit des lokalen Modells unbekannt",
-    "repair": "Reparieren"
+    "repair": "Reparieren",
+    "reselect": "Lokales Modell muss erneut ausgewählt werden",
+    "busy": "Lokales Modell ausgelastet — neue Nachrichten warten, bis sie an der Reihe sind",
+    "shared": "Läuft auf {{computer}}, mit deinem Team geteilt",
+    "notShared": "Lokales Modell nicht mit deinem Team geteilt"
   },
   "ownership": {
     "providedByNessie": "Von Nessie bereitgestellt",
@@ -16,7 +26,7 @@
     "transferTeam": "Besitz an das Team übertragen",
     "takeOwnership": "Besitz übernehmen",
     "transferBody": "Alle, die über einen Kanal Zugriff auf diesen Agenten haben, können seine Anweisungen, sein Modell, seine Werkzeuge und seine Grenzen bearbeiten.",
-    "claimBody": "Danach können nur Sie und die Eigentümer der Organisation diesen Agenten bearbeiten.",
+    "claimBody": "Danach können nur Sie und die Eigentümer oder Administratoren der Organisation diesen Agenten bearbeiten.",
     "transferTitle": "Besitz von {{name}} an das Team übertragen?",
     "claimTitle": "Besitz von {{name}} übernehmen?"
   },
@@ -32,7 +42,7 @@
     "deleteAgent": "Agent löschen",
     "deleteTitle": "Agent löschen?",
     "deleteTitleNamed": "{{name}} löschen?",
-    "deleteBody": "{{name}} stellt den Betrieb ein: Der Agent wird aus allen Kanälen entfernt, in denen er eingesetzt ist. Seine Auslöser werden gelöscht und laufende Durchläufe abgebrochen. Die bisherige Arbeit bleibt im Verlauf erhalten.",
+    "deleteBody": "{{name}} wird aus allen Kanälen entfernt, seine Auslöser werden gelöscht und laufende Ausführungen abgebrochen. Seine Dokumentordner und Dateien werden gelöscht. Bei bisherigen Nachrichten und Verweisen steht „Stillgelegter Agent“.",
     "deleteFailed": "Dieser Agent konnte nicht gelöscht werden.",
     "scope": {
       "ariaLabel": "Agentenbereiche",
@@ -53,11 +63,12 @@
       }
     },
     "deleteNamed": "{{name}} löschen",
+    "builtInNote": "Von Nessie bereitgestellt, in jedem Team gleich.",
     "tabs": {
       "ariaLabel": "Agentengruppen",
       "built-in": {
         "label": "Integriert",
-        "description": "Von Nessie bereitgestellt. Diese Agenten sind in jedem Team gleich und ändern sich nur mit einem Nessie-Update. Hier kann sie niemand bearbeiten; öffne einen Agenten, um mehr über ihn zu erfahren und mit ihm zu sprechen.",
+        "description": "Von Nessie bereitgestellte Agenten, die in jedem Team verfügbar sind.",
         "empty": "In diesem Team sind keine integrierten Agenten verfügbar."
       },
       "mine": {
@@ -73,7 +84,12 @@
     },
     "conversationFailed": "Eine Unterhaltung mit diesem Agenten konnte nicht geöffnet werden.",
     "conversationFailedTitle": "Keine Unterhaltung geöffnet",
-    "message": "Nachricht"
+    "message": "Nachricht",
+    "downloadZip": "ZIP herunterladen",
+    "preparingZip": "ZIP wird vorbereitet…",
+    "zipStarted": "ZIP-Download gestartet.",
+    "downloadFailed": "Die ZIP-Datei konnte nicht heruntergeladen werden. Der Agent und seine Dokumente wurden nicht gelöscht.",
+    "downloadLimit": "Die ZIP-Datei unterstützt bis zu 500 Einträge und 60 MiB Dateiinhalt. Laden Sie die Dokumente vor dem Löschen in kleineren Gruppen unter Dokumente herunter."
   },
   "detail": {
     "title": "Agent",
@@ -85,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Wähle eine Bilddatei für diesen Avatar aus.",
-    "saveStyleFailed": "Stil konnte nicht gespeichert werden",
     "editNamed": "Avatar von {{name}} bearbeiten",
     "change": "Avatar ändern",
     "namedTitle": "Avatar von {{name}}",
@@ -93,8 +108,6 @@
     "saving": "Wird gespeichert…",
     "useThis": "Übernehmen",
     "style": "Porträtstil",
-    "stylePlaceholder": "Cartoon, Foto, flache Illustration…",
-    "styleHelp": "Wird beim Generieren gespeichert und danach für alle Agentenporträts verwendet — hier und im Agenten-Designer.",
     "describe": "Avatar beschreiben",
     "promptPlaceholder": "Etwas Bestimmtes für dieses Bild (optional)",
     "generating": "Wird generiert…",
@@ -117,14 +130,21 @@
     "saveFailed": "Avatar konnte nicht gespeichert werden",
     "generateFailed": "Porträt konnte nicht generiert werden",
     "replaceFailed": "Avatar konnte nicht ersetzt werden",
-    "removeFailed": "Avatar konnte nicht entfernt werden"
+    "removeFailed": "Avatar konnte nicht entfernt werden",
+    "teamStyleOption": "Teamstil: {{style}}",
+    "ownStyleOption": "Ihr gespeicherter Stil: {{style}}",
+    "oneOffHelp": "Ein anderer Stil gilt nur für dieses Porträt.",
+    "openTeamStyle": "Einstellungen zum Porträtstil",
+    "costNote": "Jede Zeichnung wird Ihrem Team berechnet. Ein Bild hochzuladen ist kostenlos.",
+    "organisationStyleOption": "Stil der Organisation: {{style}}",
+    "lockedHelp": "Neue Porträts werden in diesem Stil gezeichnet."
   },
   "documents": {
     "projectedReadOnly": "Die erforderlichen Dateien dieses von der App bereitgestellten Agenten sind codeverwaltet und schreibgeschützt.",
     "empty": "(Leer)",
     "spaceUnavailable": "Dieser Dokumentbereich ist nicht verfügbar.",
     "loading": "Dokumente werden geladen…",
-    "overTokenLimit": "Die Kernanweisungen umfassen schätzungsweise {{estimated}} Tokens und liegen damit über dem Limit von {{limit}}. Kürze sie, bevor der Agent einen Durchlauf startet oder fortsetzt.",
+    "longAdvice": "Die Kernanweisungen sind lang. Der Agent befolgt sie trotzdem vollständig, aber kürzere lassen mehr Raum für die Arbeit. Lege Nachschlagematerial in andere Dokumente; der Agent liest sie, wenn eine Aufgabe sie braucht.",
     "guidance": "Veröffentlichte AGENTS.md und personality.md prägen jeden neuen Durchlauf. Dokumente können engeren Zugriff haben als dieser Agent. Speichere hier keine Geheimnisse.",
     "readOnly": "Schreibgeschützt",
     "loadFailed": "Die Dokumente dieses Agenten konnten nicht geladen werden.",
@@ -155,14 +175,15 @@
     "failed": "fehlgeschlagen",
     "active": "aktiv",
     "explicitAccessHelp": "Der Zugriff auf Projekte und den Cloud-Browser wird hier ausdrücklich erteilt. Verbundene Apps verwaltest du unter Apps.",
-    "protectedAccessOwnerOnly": "Nur Organisationsinhaber können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
+    "protectedAccessOwnerOnly": "Nur Organisationsinhaber oder Administratoren können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
     "personalAssistantAllTools": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, daher gibt es nichts einzuschalten.",
     "personalAssistantAllToolsExceptTodos": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, außer Aufgabenlisten: Ein Agent führt eine einzige Aufgabenliste, und der Persönliche Assistent aller Personen ist derselbe Agent.",
-    "protectedToolsLoading": "Geschützte Tools werden noch geladen. Warte auf den Katalog und speichere dann erneut.",
-    "missingRegistryEntry": "Für das geschützte Tool {{tool}} fehlt der Registrierungseintrag.",
     "saveFailed": "Der Tool-Zugriff konnte nicht gespeichert werden.",
     "saving": "Wird gespeichert…",
-    "saveChanges": "Änderungen speichern"
+    "assistantProposed_one": "Der Assistent hat {{count}} Tool umgeschaltet. Übernehmen Sie es, um es zu speichern, oder verwerfen Sie es.",
+    "assistantProposed_other": "Der Assistent hat {{count}} Tools umgeschaltet. Übernehmen Sie sie, um sie zu speichern, oder verwerfen Sie sie.",
+    "applyProposed": "Übernehmen",
+    "discardProposed": "Verwerfen"
   },
   "subAgents": {
     "title": "Unteragentenbaum",
@@ -190,7 +211,8 @@
     "tools": "Tools",
     "messages": "Nachrichten",
     "documents": "Dokumente",
-    "email": "E-Mail"
+    "email": "E-Mail",
+    "schedule": "Auslöser"
   },
   "activity": {
     "conversations": "Unterhaltungen",
@@ -204,7 +226,7 @@
     "title": "Kürzliche fehlgeschlagene Durchläufe",
     "loading": "Fehlgeschlagene Durchläufe werden geladen…",
     "loadFailed": "Fehlgeschlagene Durchläufe konnten nicht geladen werden.",
-    "empty": "Kürzlich ist kein unbeaufsichtigter Durchlauf fehlgeschlagen.",
+    "empty": "Keine selbst gestartete Aufgabe ist in letzter Zeit fehlgeschlagen.",
     "run": "Durchlauf {{runId}}",
     "messageUnavailable": "Dieser Lauf ist fehlgeschlagen. Öffnen Sie den Lauf für weitere Details."
   },
@@ -233,31 +255,45 @@
     "runNow": "Jetzt ausführen",
     "resume": "Fortsetzen",
     "pause": "Pausieren",
-    "recentDeliveries": "Letzte Zustellungen",
     "noDeliveries": "Noch keine Zustellungen",
     "run": "Durchlauf {{runId}}",
     "manual": "manuell",
-    "ownerAccessRequired": "Zugriff als Inhaber erforderlich.",
+    "ownerAccessRequired": "Zugriff als Inhaber oder Administrator erforderlich.",
     "description": "Automatische Aktivierung und manuelle Auslösung für diesen Agenten.",
     "configuredCount": "{{count}} konfiguriert",
     "configuredCount_one": "{{count}} konfiguriert",
     "configuredCount_other": "{{count}} konfiguriert",
-    "new": "Neuer Auslöser",
-    "empty": "{{name}} führt noch nichts automatisch aus.",
+    "empty": "{{name}} hat noch keine Auslöser.",
+    "emptyHere": "{{name}} hat in dieser Unterhaltung noch keine Auslöser.",
     "configuredCount_few": "{{count}} konfiguriert",
     "notRunYet": "Bisher nicht ausgeführt.",
     "reauthorize": "Erneut autorisieren",
     "edit": "Bearbeiten",
     "lastRun": "Zuletzt ausgeführt: {{time}}",
-    "ownerCanSee": "Nur ein Organisationsinhaber kann sehen und ändern, wodurch {{name}} aktiviert wird.",
+    "ownerCanSee": "Nur ein Organisationsinhaber oder Administrator kann sehen und ändern, wodurch {{name}} aktiviert wird.",
     "runPrompt": "{{name}} nach Zeitplan ausführen.",
     "fireFailed": "Konnte nicht gestartet werden.",
     "pauseFailed": "Konnte nicht deaktiviert werden.",
     "reauthorizeFailed": "Konnte nicht erneut autorisiert werden.",
     "resumeFailed": "Konnte nicht fortgesetzt werden.",
-    "descriptionFor": "Was {{name}} aktiviert und wann es zuletzt ausgeführt wurde.",
+    "descriptionFor": "Was {{name}} aktiviert: ein Zeitplan, ein Ereignis im Team, ein Webhook oder ein manueller Start. Jeder Auslöser zeigt, wann er zuletzt lief.",
     "personalDescription": "Was {{name}} für dich aktiviert. Nur du siehst sie: Jeder läuft in deinem Namen und antwortet in dieser Unterhaltung.",
-    "seeAutomations": "In Automatisierungen anzeigen"
+    "seeAutomations": "In Automatisierungen anzeigen",
+    "askAgent": "{{name}} um einen neuen Zeitplan bitten",
+    "askHere": "Für einen neuen Zeitplan bitte {{name}} in dieser Unterhaltung darum.",
+    "askHerePersonal": "Für einen neuen Zeitplan oder einen Auslöser „{{type}}“ bitte {{name}} in dieser Unterhaltung darum.",
+    "askFailed": "Die Unterhaltung konnte nicht geöffnet werden.",
+    "addByHand": "Auslöser selbst hinzufügen",
+    "addOfType": "Auslöser „{{type}}“ hinzufügen",
+    "done": {
+      "heading": "Erledigt",
+      "ran": "Ausgeführt",
+      "result": "Ergebnis",
+      "didNotRun": "Nicht ausgeführt",
+      "label": "Einmalige Zeitpläne, die bereits gelaufen sind",
+      "open": "{{name}} öffnen",
+      "loadError": "Die bereits gelaufenen Zeitpläne konnten nicht geladen werden."
+    }
   },
   "triggerStatus": {
     "active": "Aktiv",
@@ -265,13 +301,9 @@
     "error": "Fehler",
     "needs_reauthorization": "Erneute Autorisierung erforderlich"
   },
-  "deliveryStatus": {
-    "delivered": "Zugestellt",
-    "failed": "Fehlgeschlagen",
-    "pending": "Ausstehend"
-  },
   "designer": {
     "chatFailed": "Der Agenten-Designer konnte nicht antworten. Bitte erneut versuchen.",
+    "configureManually": "Manuell konfigurieren",
     "sections": {
       "ariaLabel": "Agentenkonfigurationsbereiche",
       "basics": "Grundlagen",
@@ -315,7 +347,7 @@
       "title": "Aufgaben",
       "description": "Gib diesem Agenten wiederverwendbare Checklisten.",
       "privacy": "Schrittanweisungen sehen alle, die diesen Agenten sehen können. Keine Geheimnisse eintragen.",
-      "ownerOnly": "Nur Organisationsinhaber können Aufgaben aktivieren oder deaktivieren.",
+      "ownerOnly": "Nur Organisationsinhaber oder Administratoren können Aufgaben aktivieren oder deaktivieren.",
       "enable": "Aufgaben für diesen Agenten aktivieren"
     },
     "tools": {
@@ -323,9 +355,9 @@
       "accessHelp": "Projektzugriff wird ausdrücklich gewährt. Geschützte Tools verwaltest du unter Tools und Apps.",
       "protectedHelp": "Tools mit ausdrücklicher Freigabe können nicht im Agenten-Designer geändert werden.",
       "manageIn": "Verwalten unter",
-      "ownerManages": "Ein Organisationsinhaber verwaltet sie unter Tools.",
-      "executorGrantHelp": "Executor-Aktionen benötigen eine separate, genaue Agent-Executor-Berechtigung.",
-      "manageExecutors": "Executors und Zugriff verwalten",
+      "ownerManages": "Ein Organisationsinhaber oder Administrator verwaltet sie unter Tools.",
+      "executorGrantHelp": "Arbeit auf einem Computer braucht eine eigene Berechtigung für diesen Agenten und jede Aktion, die er dort ausführen darf.",
+      "manageExecutors": "Computer und Zugriff verwalten",
       "enabledCount": "{{enabled}}/{{total}} aktiviert",
       "enabled": "{{name}} ist aktiviert",
       "disabled": "{{name}} ist deaktiviert",
@@ -335,7 +367,10 @@
       "loadFailed": "Tools konnten nicht geladen werden.",
       "loading": "Tools werden geladen…",
       "search": "Tools suchen…",
-      "noMatches": "Keine Tools passen zu „{{query}}“."
+      "noMatches": "Keine Tools passen zu „{{query}}“.",
+      "enableSection": "Alle Tools der Rubrik {{section}} aktivieren",
+      "disableSection": "Alle Tools der Rubrik {{section}} deaktivieren",
+      "sectionState": "{{enabled}} von {{total}} Tools der Rubrik {{section}} aktiviert"
     },
     "model": "Modell",
     "noModelMatches": "Keine Modelle passen zu dieser Suche",
@@ -344,14 +379,14 @@
     "runsThrough": "Wird über {{provider}} ausgeführt.",
     "connectedAccounts": "Verbundene Konten",
     "localNoFallback": "Lokale Modelle wechseln nie zu einem Cloudanbieter.",
-    "modelUnavailableNamed": "Das aktuelle Modell ({{model}}) ist nicht verfügbar — es wurde möglicherweise eingestellt oder für diese Organisation deaktiviert. Wähle einen Ersatz.",
-    "modelUnavailable": "Das gespeicherte Modell dieses Agenten wurde nicht erkannt — wähle einen Ersatz.",
+    "modelUnavailableNamed": "Das aktuelle Modell ({{model}}) ist nicht verfügbar. Wählen Sie einen Ersatz.",
+    "modelUnavailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein Modell eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder fragen Sie, wer dieses Nessie betreibt.",
     "organizationModels": "Organisationsmodelle",
     "linkSubscription": "Persönliches Abo verknüpfen…",
     "modelSources": {
       "computers": "Deine Computer",
-      "subscriptions": "Deine Abos",
-      "ledger": "Ledger-Modelle"
+      "subscriptions": "Deine KI-Abos",
+      "ledger": "Modelle Ihrer Organisation"
     },
     "openAssistant": "Agenten-Designer öffnen",
     "assistant": "Agenten-Designer",
@@ -361,41 +396,6 @@
       "createTitle": "Beschreibe den Agenten; der Agenten-Designer erstellt den Entwurf",
       "configure": "Einrichten",
       "configureTitle": "Lege alle Optionen selbst fest"
-    },
-    "runLimits": {
-      "title": "Durchlauflimits",
-      "description": "Optionale Grenzen pro Durchlauf. Ein leeres Feld bedeutet kein ausdrückliches Limit — die Bereitstellungsgrenze gilt weiterhin.",
-      "noLimit": "Kein Limit",
-      "fields": {
-        "maxTokens": {
-          "label": "Max. Tokens",
-          "hint": "Gesamtzahl der Tokens, die der Durchlauf verbrauchen darf."
-        },
-        "maxToolCalls": {
-          "label": "Max. Tool-Aufrufe",
-          "hint": "Tool-Aufrufe insgesamt pro Durchlauf."
-        },
-        "maxIterations": {
-          "label": "Max. Denkschritte",
-          "hint": "Denk-/Aktionszyklen vor dem Ende des Durchlaufs."
-        },
-        "maxDurationMinutes": {
-          "label": "Max. Dauer (Minuten)",
-          "hint": "Maximale Echtzeitdauer des Durchlaufs."
-        },
-        "maxCostCents": {
-          "label": "Max. Kosten (Cent)",
-          "hint": "Ausgabenlimit pro Durchlauf in Cent."
-        }
-      },
-      "pageLimits": {
-        "description": "Optional. Lassen Sie ein Feld leer, wenn für diesen Agenten kein eigenes Limit gelten soll. Die Limits der Organisation gelten weiterhin.",
-        "more": "Weitere Limits",
-        "cost": {
-          "label": "Aufgabe stoppen nach (Dollar geschätzter Kosten)",
-          "hint": "Die Aufgabe wird gestoppt, sobald die geschätzten Kosten diesen Dollarbetrag erreichen."
-        }
-      }
     },
     "speech": {
       "title": "Stimme und Ausdruck",
@@ -415,7 +415,10 @@
         "formal": "Formell und präzise",
         "playful": "Verspielt",
         "patient": "Geduldig und erklärend"
-      }
+      },
+      "providerFish": "Fish Audio (Live 3)",
+      "providerOpenAi": "OpenAI-Stimme (gpt-live-1.1)",
+      "providerGemini": "Google-Stimme (gemini-4-live)"
     },
     "chat": {
       "name": "Agenten-Designer",
@@ -424,7 +427,7 @@
       "continue": "Im Chat fortfahren",
       "close": "{{name}} schließen",
       "guidedIntro": "Sag mir, was der Agent tun soll, dann erstelle ich den Entwurf.",
-      "guidedDetails": "Beschreibe die Aufgabe in deinen eigenen Worten. Vor dem Erstellen kannst du den Entwurf unter „Einrichten“ prüfen.",
+      "guidedDetails": "Ich gebe ihm einen Namen und fülle den Rest aus. Wenn alles passt, drücke auf Agenten erstellen.",
       "configureIntro": "Sag mir, was der Agent tun soll, dann bereite ich einen Entwurf vor.",
       "configureDetails": "Du kannst den Entwurf hier anpassen oder im Chat fortfahren; deine Anfrage und der Entwurf kommen mit.",
       "placeholder": "Beschreibe deinen Agenten…",
@@ -474,13 +477,11 @@
     },
     "instructionsLoadFailed": "Die Anweisungen des Agenten konnten nicht geladen werden.",
     "loadingInstructions": "Agentenanweisungen werden geladen…",
-    "approveLocalModel": "Genehmigen Sie dieses lokale Modell vor dem Speichern.",
     "modelsLoadFailed": "Die Modelle aus dem Katalog konnten nicht geladen werden.",
     "back": "Zurück",
     "cancel": "Abbrechen",
     "saving": "Speichern…",
     "creating": "Erstellen…",
-    "saveChanges": "Änderungen speichern",
     "createAgent": "Agenten erstellen",
     "editTitle": "Agenten bearbeiten",
     "createTitle": "Agenten-Designer",
@@ -489,57 +490,61 @@
         "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um den Agenten zu erstellen.",
         "name": "Geben Sie einen Namen ein, um den Agenten zu erstellen.",
         "model": "Wählen Sie ein Modell, um den Agenten zu erstellen."
-      },
-      "save": {
-        "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um die Änderungen zu speichern.",
-        "name": "Geben Sie einen Namen ein, um die Änderungen zu speichern.",
-        "model": "Wählen Sie ein Modell, um die Änderungen zu speichern."
       }
     },
-    "localOllamaPrefix": "Um diesen Agenten lokal auszuführen, verbinde Ollama auf deinem Computer unter"
+    "localOllamaPrefix": "Um diesen Agenten lokal auszuführen, verbinde Ollama auf deinem Computer unter",
+    "localReselect": "Der Agent kann mit diesem Modell erst antworten, wenn du es erneut auswählst.",
+    "localReselectAction": "Erneut auswählen",
+    "modelUnavailableIn": "Für {{residency}}, wo die Modelle dieses Teams laufen, sind keine Modelle eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder bitten Sie einen Eigentümer oder Admin, einen anderen Ort zu wählen.",
+    "modelUnavailableInAdmin": "Für {{residency}}, wo die Modelle dieses Teams laufen, sind keine Modelle eingerichtet. Wählen Sie einen anderen Ort unter"
   },
   "email": {
     "loading": "E-Mail wird geladen…",
-    "unavailable": "Gehostete E-Mail ist in dieser Bereitstellung nicht verfügbar.",
-    "missingPrefix": "Fehlt:",
-    "createIntro": "Gib diesem Agenten eine eigene E-Mail-Adresse. Andere können ihm dann direkt schreiben und er kann antworten — standardmäßig mit deiner Freigabe.",
-    "ownerCanCreate": "Ein Organisationsinhaber kann diesem Agenten eine Adresse geben.",
-    "claimFailed": "Diese Adresse konnte nicht beansprucht werden.",
-    "addressPlaceholder": "support",
-    "claiming": "Wird beansprucht…",
-    "claimAddress": "Adresse beanspruchen",
-    "availableSuggestions": "Verfügbar: {{suggestions}}",
-    "openMailbox": "Postfach öffnen",
+    "unavailable": "E-Mail ist hier noch nicht verfügbar.",
+    "openMailbox": "Posteingang öffnen",
     "sending": "Senden",
-    "policy": {
-      "approval": {
-        "label": "Jeden Versand freigeben",
-        "detail": "Jede Nachricht wartet vor dem Versand auf dich. Empfohlen."
-      },
-      "auto_reply": {
-        "label": "Antworten automatisch senden",
-        "detail": "Antworten in bestehenden Unterhaltungen werden sofort gesendet. Eine neue Unterhaltung wartet weiterhin auf dich."
-      },
-      "auto": {
-        "label": "Alles automatisch senden",
-        "detail": "Jede Nachricht wird sofort gesendet, auch an Personen, die noch nie an diese Adresse geschrieben haben."
-      }
+    "canSend": "Darf E-Mails schreiben, die Sie senden",
+    "canSendHelp": "Sie drücken bei jeder auf Senden.",
+    "disabledHelp": "Der Empfang ist aus. E-Mails an diese Adresse kommen nicht an; Adresse und Verlauf bleiben erhalten.",
+    "readOnly": "Sie können dieses Postfach lesen. Seine Verwaltung kann die E-Mail-Berechtigungen ändern.",
+    "loadFailed": "E-Mail-Einstellungen konnten nicht geladen werden.",
+    "updateFailed": "E-Mail-Einstellungen konnten nicht geändert werden.",
+    "suspended": "E-Mail ist vorübergehend gesperrt. Wenden Sie sich an Ihre Administration.",
+    "receive": "E-Mails empfangen",
+    "receiveHelp": "E-Mails von Personen in diesem Team und von den unten erlaubten Absendern erreichen den Agenten. Jev prüft zuerst jede Nachricht auf Versuche, den Agenten zu übernehmen.",
+    "sendsAs": "Sendet als {{name}}",
+    "noAccess": "Sie können die E-Mails dieses Agenten nicht sehen.",
+    "instructions": "Wenn eine E-Mail ankommt",
+    "instructionsHelp": "Sagen Sie dem Agenten, was er mit seiner Post tun soll. Ohne Anweisungen behält er E-Mails im Posteingang und tut nichts damit.",
+    "instructionsPlaceholder": "Zum Beispiel: Sentry-Warnungen – ein Ticket auf dem Board „Fehler“ anlegen.",
+    "saveInstructions": "Anweisungen speichern",
+    "senders": {
+      "allowed": "Erlaubte Absender",
+      "allowedHelp": "Zusätzlich zu den Personen in diesem Team. Eine Adresse oder @ und eine Domain für alle dort. Personen, denen der Agent schreibt, nachdem Sie auf Senden gedrückt haben, werden hier ergänzt.",
+      "blocked": "Blockierte Absender",
+      "blockedHelp": "E-Mails von ihnen landen direkt im Spam.",
+      "placeholder": "name@example.com oder @example.com",
+      "add": "Hinzufügen",
+      "addLabel": "Zu {{list}} hinzufügen",
+      "remove": "Entfernen",
+      "removeRule": "{{rule}} entfernen",
+      "invalid": "Geben Sie eine E-Mail-Adresse ein oder @ und eine Domain."
     },
-    "sendPolicyHelpPrefix": "Zum Senden muss dem Agenten außerdem das Tool",
-    "sendPolicyHelpSuffix": "auf der Tools-Seite gewährt werden. Nachrichten aus Inhalten, auf die der Agent, aber nicht der Empfänger zugreifen kann, warten unabhängig von dieser Einstellung immer auf deine Freigabe.",
-    "deleteMailbox": "Postfach löschen",
-    "deleteBody": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie erneut beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten.",
-    "deleteTitle": "Dieses Postfach löschen?",
-    "sendPolicyHelp": "Für diesen Agenten muss außerdem das Tool {{tool}} auf der Seite „Tools“ aktiviert sein. Unabhängig von der Richtlinie wartet eine Nachricht mit Informationen, auf die der Agent, aber nicht der Empfänger zugreifen kann, immer auf deine Freigabe.",
-    "deleteBodyRetired": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie wieder beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten."
+    "subscription": {
+      "label": "Mir seine E-Mails senden",
+      "help": "Es sendet sie von seiner eigenen Adresse an alle, die sie einschalten. Jede Person schaltet sie nur für sich selbst ein und aus.",
+      "failed": "Das konnte nicht geändert werden. Versuchen Sie es erneut."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agenten"
   },
   "todos": {
-    "disabledTitle": "Aufgaben sind deaktiviert",
-    "disabledOwner": "Aktiviere Aufgaben in den Einstellungen auf der Agentenseite, damit dieser Agent wiederverwendbare Checklisten nutzen kann.",
-    "disabledMember": "Für diesen Agenten sind Aufgaben nicht aktiviert. Ein Organisationsinhaber kann sie in den Einstellungen auf der Agentenseite aktivieren.",
+    "visibility": {
+      "label": "Sichtbarkeit",
+      "private": "Nur Sie",
+      "team": "Mit dem Team geteilt"
+    },
     "title": "Aufgaben",
     "loading": "Aufgaben werden geladen…",
     "loadFailed": "Aufgaben konnten nicht geladen werden.",
@@ -548,8 +553,8 @@
     "cancelFailed": "Die Aufgabe konnte nicht abgebrochen werden.",
     "startFailed": "Die Aufgabe konnte nicht gestartet werden.",
     "archiveFailed": "Die Vorlage konnte nicht archiviert werden.",
-    "ownerOnly": "Nur Organisationsinhaber können Aufgabenvorlagen verwalten.",
-    "ownerAccessTitle": "Inhaberzugriff erforderlich",
+    "ownerOnly": "Nur Organisationsinhaber oder Administratoren können Aufgabenvorlagen verwalten.",
+    "ownerAccessTitle": "Inhaber oder Administratorzugriff erforderlich",
     "instances": {
       "description": "Wiederverwendbare Checklisten und ihr aktueller Fortschritt.",
       "channelForRun": "Kanal für die Ausführung",
@@ -575,6 +580,7 @@
     "templates": {
       "title": "Vorlagen",
       "description": "Wiederverwendbare Checklisten für diesen Agenten. Die Schrittanweisungen sind für alle sichtbar, die den Agenten sehen können. Füge dort keine Geheimnisse ein.",
+      "privateDescription": "Wiederverwendbare Checklisten für Ihre private Arbeit mit diesem Agenten. Nur Sie können diese Vorlagen und ihren Fortschritt sehen.",
       "new": "Neue Vorlage",
       "emptyOwner": "Noch keine Vorlagen. Erstelle eine wiederverwendbare Checkliste für diesen Agenten.",
       "emptyMember": "Keine Vorlagen verfügbar.",
@@ -611,7 +617,16 @@
       "cancel": "Abbrechen",
       "saving": "Wird gespeichert…",
       "save": "Vorlage speichern",
-      "create": "Vorlage erstellen"
+      "create": "Vorlage erstellen",
+      "todoDialogTitle": "Neue Aufgabe oder Vorlage",
+      "templateDialogTitle": "Neue Vorlage",
+      "saveAsTemplate": "Als Vorlage speichern",
+      "todoTitle": "Aufgabentitel",
+      "saveTemplate": "Vorlage erstellen",
+      "createTodo": "Aufgabe erstellen",
+      "close": "Schließen",
+      "held": "Noch nicht gespeichert: Die Vorlage braucht einen Namen und jeder Schritt einen Titel und Anweisungen.",
+      "saveFailed": "Die Vorlage konnte nicht gespeichert werden."
     },
     "status": {
       "open": "Offen",
@@ -643,17 +658,39 @@
     "scheduledTriggerName_one": "To-do alle {{count}} Stunde wiederholen",
     "scheduledTriggerName_few": "To-do alle {{count}} Stunden wiederholen",
     "scheduledTriggerName_other": "To-do alle {{count}} Stunden wiederholen",
-    "scheduledTriggerName": "To-do alle {{count}} Stunden wiederholen"
+    "scheduledTriggerName": "To-do alle {{count}} Stunden wiederholen",
+    "table": {
+      "name": "Name",
+      "status": "Status",
+      "progress": "Fortschritt",
+      "updated": "Aktualisiert",
+      "description": "Alle Aufgaben und Vorlagen für diesen Agenten.",
+      "empty": "Noch keine Aufgaben oder Vorlagen.",
+      "newItem": "Neue Aufgabe",
+      "templatePill": "Vorlage",
+      "progressValue": "{{done}}/{{total}} erledigt",
+      "stepCount": "{{count}} Schritte",
+      "label": "Agentenaufgaben und Vorlagen",
+      "open": "{{name}} öffnen",
+      "updatedAt": "Aktualisiert {{date}}",
+      "stepCount_one": "{{count}} Schritt",
+      "stepCount_other": "{{count}} Schritte"
+    },
+    "detail": {
+      "back": "Zurück zu den Aufgaben",
+      "title": "Aufgabendetails",
+      "loading": "Aufgabe wird geladen…",
+      "loadFailed": "Diese Aufgabe konnte nicht geladen werden.",
+      "notFound": "Diese Aufgabe ist nicht verfügbar.",
+      "makeTemplate": "Vorlage erstellen",
+      "createFromTemplate": "Aufgabe aus Vorlage erstellen"
+    },
+    "createSchedule": "Zeitplan erstellen"
   },
   "mailbox": {
-    "title": "{{name}} — Postfach",
-    "policy": {
-      "approval": "Antworten müssen genehmigt werden",
-      "autoReply": "Antworten werden automatisch gesendet",
-      "auto": "Nachrichten werden automatisch gesendet"
-    },
+    "title": "Posteingang von {{name}}",
     "noAddress": "Noch keine Adresse",
-    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. Ein Organisationsinhaber kann ihm im Bereich „E-Mail“ des Agenten eine zuweisen.",
+    "noAddressHelp": "Sie können die E-Mails dieses Agenten hier nicht lesen.",
     "filter": "Unterhaltungen filtern",
     "all": "Alle",
     "inbox": "Posteingang",
@@ -663,18 +700,42 @@
     "loadingConversations": "Unterhaltungen werden geladen…",
     "selectConversation": "Wählen Sie eine Unterhaltung aus.",
     "conversationFailed": "Diese Unterhaltung konnte nicht geladen werden.",
-    "loadingMessages": "Nachrichten werden geladen…"
+    "loadingMessages": "Nachrichten werden geladen…",
+    "spam": "Spam",
+    "spamRetention": "E-Mails im Spam werden sieben Tage nach dem Verschieben endgültig gelöscht. Wer eine Nachricht wiederherstellt, erlaubt ihren Absender.",
+    "spamExpires": "Endgültig gelöscht am {{date}}",
+    "restore": "Im Posteingang wiederherstellen",
+    "markSpam": "Als Spam markieren",
+    "restored": "Wiederhergestellt. Jev prüft die Nachricht, und ihr Absender ist jetzt erlaubt.",
+    "markedSpam": "In Spam verschoben.",
+    "actionFailed": "Diese Nachricht konnte nicht geändert werden.",
+    "search": "E-Mails durchsuchen",
+    "searchButton": "Suchen",
+    "noResults": "Keine passenden E-Mails.",
+    "searchFailed": "Dieses Postfach konnte nicht durchsucht werden.",
+    "searching": "E-Mails werden durchsucht…",
+    "openAccess": "Zugriff öffnen",
+    "quarantine": "Quarantäne",
+    "quarantineRetention": "Jev hat diese Nachrichten zurückgehalten, weil sie versuchen könnten, den Agenten zu übernehmen. Sie werden sieben Tage nach ihrer Ankunft hier gelöscht. Geben Sie nur frei, was Sie für vertrauenswürdig halten.",
+    "release": "In den Posteingang freigeben",
+    "released": "In den Posteingang freigegeben.",
+    "block": "Absender blockieren",
+    "blocked": "Absender blockiert. Seine E-Mails landen jetzt im Spam.",
+    "holdReason": {
+      "malware": "Der E-Mail-Dienst hat in dieser Nachricht Schadsoftware gefunden.",
+      "authentication_failed": "Die Domain des Absenders hat nicht bestätigt, dass sie diese Nachricht gesendet hat.",
+      "provider_spam": "Der E-Mail-Dienst hat diese Nachricht als Spam markiert.",
+      "user_marked": "Jemand hat diese Nachricht als Spam markiert.",
+      "sender_not_allowed": "Der Absender gehört nicht zu diesem Team und steht nicht auf der Liste der erlaubten Absender.",
+      "sender_unverified": "Die Adresse des Absenders konnte nicht bestätigt werden.",
+      "blocked_sender": "Der Absender ist blockiert.",
+      "rate_limited": "In der letzten Stunde sind zu viele Nachrichten angekommen.",
+      "prompt_injection": "Jev hat Text gefunden, der versucht, dem Agenten Anweisungen zu geben oder ihn zu übernehmen.",
+      "too_long_to_screen": "Zu lang, um von Jev geprüft zu werden. Geben Sie die Nachricht nur frei, wenn Sie ihr vertrauen."
+    }
   },
   "personalAssistant": {
     "title": "Persönlicher Assistent"
-  },
-  "systemAgent": {
-    "dmOnly": "Nur Direktnachrichten",
-    "sharedSurface": "Geteilte Oberfläche",
-    "actsAsUser": "Handelt als Benutzer",
-    "noDelegation": "Keine Delegierung",
-    "personalAssistantNotice": "Diese Direktnachricht bleibt privat. Administratoreinstellungen können das Verhalten beeinflussen, aber der Assistent arbeitet weiterhin mit deinen Berechtigungen.",
-    "globalAgentNotice": "Diese Direktnachricht bleibt privat, und der Agent arbeitet hier mit deinen Berechtigungen. Nessie stellt ihn bereit, daher ändert er sich nur mit einem Nessie-Update."
   },
   "drawer": {
     "title": "Details zu {{name}}",
@@ -687,7 +748,8 @@
   },
   "table": {
     "label": "Agententabelle",
-    "agentColumn": "Agent"
+    "agentColumn": "Agent",
+    "ownerColumn": "Eigentümer"
   },
   "members": {
     "noAgents": "Keine Agenten",
@@ -712,26 +774,30 @@
     "blueprints": {
       "agentDesigner": "Agenten-Designer",
       "dashboardDesigner": "Dashboard-Designer",
-      "deliveryManager": "Umsetzungsmanager"
+      "deliveryManager": "Umsetzungsmanager",
+      "cfo": "CFO",
+      "appReleaseAgent": "Agent für App-Veröffentlichungen"
     },
     "roles": {
       "personalAssistant": "Assistent",
       "agentDesigner": "Agenten-Designer",
       "dashboardDesigner": "Dashboard-Designer",
-      "deliveryManager": "Umsetzungsmanager"
+      "deliveryManager": "Umsetzungsmanager",
+      "cfo": "Buchhaltung und Finanzen",
+      "appReleaseAgent": "Verwaltung von App-Veröffentlichungen"
     }
   },
   "overhaul": {
     "managedByTeam": "Vom Team verwaltet",
     "toolRegistryLead": "Verwalten Sie sie in der",
     "toolRegistry": "Tool-Register",
-    "executorGrant": "Executor-Vorgänge erfordern eine separate, exakte Berechtigung für executor-agent-operation.",
-    "executorAccess": "Executor und Zugriff verwalten",
+    "executorGrant": "Arbeit auf einem Computer braucht eine eigene Berechtigung für diesen Agenten und jede Aktion, die er dort ausführen darf.",
+    "executorAccess": "Computer und Zugriff verwalten",
     "localIntro": "Um diesen Agenten lokal auszuführen, verbinden Sie Ollama auf Ihrem Computer unter",
     "connectedAccounts": "Verbundene Konten",
     "localNoCloud": ". Lokale Modelle wechseln nie ersatzweise zu einem Cloud-Anbieter.",
     "aiModels": "KI-Modelle →",
-    "projectDelegatedOnly": "Nur in einem von einer Person gestarteten Lauf in einem Projektkanal verfügbar, dem dieser Agent zugewiesen ist.",
+    "projectDelegatedOnly": "Für berechtigte Ticketarbeit in einem Projektkanal, dem dieser Agent zugeordnet ist.",
     "toolCategories": {
       "conversation": {
         "label": "Unterhaltung",
@@ -750,8 +816,12 @@
         "description": "Dateien und Nachrichtenanhänge lesen und bearbeiten."
       },
       "spreadsheets": {
-        "label": "Tabellen",
-        "description": "Zellen, Formeln, Tabellenblätter, Sortierungen und Filter bearbeiten."
+        "label": "Spreadsheets",
+        "description": "Spreadsheets lesen und bearbeiten: Zellen, Formeln, Tabellenblätter, Sortierungen und Filter."
+      },
+      "tables": {
+        "label": "Datentabellen",
+        "description": "Listen des Teams in Tabellen mit typisierten Spalten: filtern, zählen, Zeilen hinzufügen und ändern."
       },
       "web": {
         "label": "Web und Recherche",
@@ -776,6 +846,10 @@
       "social": {
         "label": "Öffentliche Kommentare",
         "description": "Öffentliche Kommentare auf den Facebook-Seiten und Instagram-Konten lesen und beantworten, für die dieser Agent antwortet."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Newsletter-Kampagnen und ihre E-Mails vorbereiten und lesen, was die Empfänger damit gemacht haben."
       },
       "calls": {
         "label": "Anrufe",
@@ -810,8 +884,12 @@
         "description": "Für diese Organisation ohne festgelegte Kategorie registriert."
       },
       "executors": {
-        "label": "Ausführungsgeräte",
+        "label": "Computer",
         "description": "Geräte koppeln und steuern, auf denen Arbeit lokal ausgeführt wird."
+      },
+      "coding-sessions": {
+        "label": "Programmiersitzungen",
+        "description": "Programmiersitzungen lesen und steuern."
       },
       "dashboards": {
         "label": "Dashboards",
@@ -825,22 +903,161 @@
         "label": "Personen und Team",
         "description": "Im Teamverzeichnis suchen und Einstellungen ändern."
       }
-    }
+    },
+    "checklistIncluded": "Im Zugriff auf Tickets enthalten.",
+    "channelServiceGranted": "Vom Kanal vergeben: Seine Verwalter wählen die Dienste auf der Seite des Kanals."
   },
   "deepCrm": {
     "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
-    "enableGroup": "Alle Tools der Gruppe {{group}} aktivieren",
-    "disableGroup": "Alle Tools der Gruppe {{group}} deaktivieren",
-    "groupState": "{{enabled}} von {{total}} Tools der Gruppe {{group}} aktiviert",
-    "groupOwnerOnly_one": "Nur ein Inhaber schaltet das Tool hier, das die Freigabe eines Inhabers braucht.",
-    "groupOwnerOnly_other": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
-    "explicitCaption": "Aus, bis ein Inhaber es freigibt.",
+    "groupOwnerOnly_one": "Nur ein Inhaber oder Administrator schaltet das Tool hier, das die Freigabe eines Inhabers oder Administrators braucht.",
+    "groupOwnerOnly_other": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers oder Administrators brauchen.",
+    "explicitCaption": "Aus, bis ein Inhaber oder Administrator es freigibt.",
     "staleGrant": "DeepCRM hat dieses Tool geändert; geben Sie es erneut frei.",
     "personalAssistantTools": "Er hat außerdem jedes DeepCRM-Tool jedes Teams, dessen CRM DeepCRM ist.",
     "saveFailed_one": "{{tools}} konnte nicht gespeichert werden. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
     "saveFailed_other": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern.",
     "removedTools": "DeepCRM hat {{tools}} entfernt; der Rest wurde gespeichert.",
-    "groupOwnerOnly": "Nur ein Inhaber schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers brauchen.",
+    "groupOwnerOnly": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers oder Administrators brauchen.",
     "saveFailed": "Diese {{count}} Tools konnten nicht gespeichert werden: {{tools}}. {{reason}} Danach wurde nichts gespeichert – klicken Sie erneut auf Änderungen speichern."
+  },
+  "memories": {
+    "home": "Dokumente und Erinnerungen",
+    "documents": "Dokumente",
+    "memories": "Erinnerungen",
+    "title": "Erinnerungen",
+    "description": "Was dieser Agent gelernt hat. Du siehst nur Erinnerungen aus Bereichen, die du öffnen kannst.",
+    "switchLabel": "Erinnerungen für diesen Agenten behalten",
+    "switchOn": "An",
+    "switchOff": "Aus",
+    "switchDescription": "Wenn eingeschaltet, lernt dieser Agent wiederverwendbare Abläufe und nutzt den Gedächtnisdienst. Ausschalten stoppt beides. Gespeicherte Erinnerungen bleiben zum Lesen und Vergessen verfügbar.",
+    "identityRequired": "Melde dich in diesem Team mit UnlikeOtherAI an, um Erinnerungen zu sehen.",
+    "scope": "Wessen Erinnerungen",
+    "personal": "Deine",
+    "shared": "Mit dem Team geteilt",
+    "personalDescription": "Wie du behandelt werden möchtest und was dieser Agent mit dir gelernt hat.",
+    "sharedDescription": "Was dieser Agent für das ganze Team aufbewahrt.",
+    "search": "Erinnerungen durchsuchen",
+    "searchButton": "Suchen",
+    "clearSearch": "Zurücksetzen",
+    "loading": "Erinnerungen werden geladen…",
+    "card": "Wie du behandelt werden möchtest",
+    "cardEntries": "Ebenfalls auf deiner Karte",
+    "cardOmitted": "Es sind mehr Vorlieben gespeichert, als auf deine Karte passen; die Suche findet sie.",
+    "learned": "Gelernt",
+    "keptForTeam": "Für das Team aufbewahrt",
+    "byAnotherAgent": "ein anderer Agent",
+    "empty": "Hier ist noch nichts aufbewahrt.",
+    "emptySearch": "Keine Erinnerung passt zu dieser Suche.",
+    "loadMore": "Mehr laden",
+    "select": "Wähle eine Erinnerung, um sie zu lesen, zu sehen, wo sie gelernt wurde, und sie zu korrigieren oder zu vergessen.",
+    "learnedIn": "Gelernt in",
+    "otherAgent": "Ein anderer Agent des Teams hat das gelernt. Ändere es bei diesem Agenten.",
+    "edit": "Korrigieren",
+    "forget": "Vergessen",
+    "editTitle": "Diese Erinnerung korrigieren",
+    "editGuidance": "Deine Korrektur wird als Entwurf gespeichert. Die verwendete Version bleibt in Gebrauch.",
+    "localCandidateEditGuidance": "Deine Korrektur ersetzt diese Erinnerung durch eine ungeprüfte Version. Prüfe die korrigierten Schritte, bevor du dich darauf verlässt.",
+    "editLabel": "Text der Erinnerung",
+    "cancel": "Abbrechen",
+    "saved": "Als Entwurf gespeichert.",
+    "forgetTitle": "Diese Erinnerung vergessen?",
+    "forgetBody": "Jede Version wird für alle vergessen, für die sie aufbewahrt wurde, und der Agent ruft sie nicht mehr ab. Was in Unterhaltungen schon gesagt wurde, bleibt dort.",
+    "forgotten": "Vergessen.",
+    "slots": {
+      "form_of_address": "Wie du angesprochen wirst",
+      "language": "Sprache",
+      "tone": "Ton",
+      "answer_format": "Antwortformat"
+    },
+    "roles": {
+      "preference": "Vorliebe",
+      "constraint": "Regel",
+      "knowledge": "Wissen",
+      "experience": "Erfahrung",
+      "procedure": "Vorgehen",
+      "template": "Vorlage",
+      "example": "Beispiel"
+    },
+    "states": {
+      "candidate": "Entwurf",
+      "provisional": "Wird erprobt",
+      "active": "In Gebrauch",
+      "suspended": "Pausiert",
+      "stale": "Veraltet",
+      "rejected": "Abgelehnt",
+      "superseded": "Ersetzt",
+      "tombstoned": "Vergessen"
+    },
+    "sources": {
+      "channel": "#{{name}}",
+      "conversation": "Eine Unterhaltung",
+      "project": "Projekt {{name}}",
+      "someProject": "Ein Projekt",
+      "team": "Team {{name}}",
+      "yourTeam": "Dein Team",
+      "organization": "Alle in der Organisation",
+      "personal": "Deine eigenen Unterhaltungen",
+      "document": "Ein Dokument"
+    },
+    "errors": {
+      "MEMORY_NOT_CONFIGURED": "Dieses Nessie hat keinen Gedächtnisdienst.",
+      "MEMORY_IDENTITY_REQUIRED": "Melde dich in diesem Team mit UnlikeOtherAI an, um Erinnerungen zu verwenden.",
+      "MEMORY_NOT_PAIRED": "Gelernte Erinnerungen sind gerade nicht verfügbar. Ein Organisationsinhaber kann die Verbindung auf der Seite Gedächtnis prüfen.",
+      "MEMORY_REFUSED": "Der Gedächtnisdienst hat die Anfrage abgelehnt.",
+      "MEMORY_UNAVAILABLE": "Der Gedächtnisdienst hat nicht geantwortet. Versuch es gleich noch einmal.",
+      "MEMORY_NOT_FOUND": "Diese Erinnerung gibt es nicht mehr, oder sie wurde an einem Ort gelernt, den du nicht öffnen kannst.",
+      "MEMORY_WRITE_DENIED": "Du kannst diese Erinnerung nicht ändern.",
+      "MEMORY_UNCHANGED": "Es wurde nichts geändert.",
+      "generic": "Etwas ist schiefgelaufen. Versuch es erneut."
+    },
+    "savedPreferences": "Gespeicherte Erinnerungen",
+    "localAvailable": "Erinnerungen, um deren Speicherung du diesen Agenten bittest, bleiben verfügbar, wenn das automatische Lernen ausgeschaltet oder nicht verbunden ist.",
+    "personalEditGuidance": "Ändern Sie, was sich der Agent für Sie merken soll. Die vorherige Version wird nicht mehr verwendet.",
+    "corrected": "Deine gespeicherte Erinnerung wurde aktualisiert.",
+    "proposeCorrection": "Korrektur vorschlagen",
+    "updatePreference": "Erinnerung aktualisieren",
+    "procedures": "Gelernte Verfahren",
+    "reliable": "Zuverlässig",
+    "unverifiedProcedure": "Ungeprüfter Ablauf. Prüfen Sie vor der Nutzung, ob er passt und die Schritte stimmen.",
+    "lastSuccessfulRun": "Letzter erfolgreicher Lauf",
+    "learningStates": {
+      "candidate": "Kandidat",
+      "suspended": "Ausgesetzt"
+    },
+    "reliableHelp": "Markieren Sie ein Verfahren nach Prüfung seiner Schritte und Voraussetzungen als zuverlässig. Offline kann das nur eine Person tun.",
+    "evidence": "Nutzungen: {{applied}} · Erfolge: {{passed}} · Fehlschläge: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "In späteren Ausführungen bestätigt",
+      "failed_in_run": "Bei einer Ausführung fehlgeschlagen",
+      "failed_trial": "Prüfung fehlgeschlagen",
+      "marked_reliable": "Von einer Person als zuverlässig markiert",
+      "marked_unreliable": "Von einer Person als unzuverlässig markiert",
+      "corrected": "Korrigiert; erneute Prüfung erforderlich",
+      "forgotten": "Vergessen"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Dieses Verfahren muss unabhängig geprüft werden, bevor es als zuverlässig markiert werden kann.",
+      "write_denied": "Sie benötigen die Berechtigung, diesen Agenten zu ändern.",
+      "retired": "Diese Version wurde außer Betrieb genommen."
+    }
+  },
+  "thinking": {
+    "label": "Denken",
+    "quick": {
+      "name": "Schnell",
+      "hint": "Denkt vor jedem Schritt weniger. Antworten kommen schneller.",
+      "notOffered": "Schnell wird auf {{level}} nicht angeboten."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "So viel Denken, wie {{level}} vorsieht."
+    },
+    "deep": {
+      "name": "Gründlich",
+      "hint": "Denkt vor jedem Schritt länger. Antworten kommen langsamer, und ein Lauf verbraucht meist 10–30 % mehr Credits.",
+      "hintLong": "Eine lange Aufgabe kann 30 Minuten oder länger dauern.",
+      "notOffered": "Gründlich wird auf {{level}} nicht angeboten."
+    },
+    "fellBack": "{{choice}} wird auf {{level}} nicht mehr angeboten, daher nutzt dieser Agent Standard."
   }
 }

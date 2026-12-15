@@ -1,0 +1,56 @@
+/* Shared master-detail split layout used by Family Chat, Lists, and Notes. */
+
+.family-split {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 100%;
+  background: var(--family-paper);
+  color: var(--family-ink);
+  font-family: var(--family-font);
+}
+
+.family-split[data-layout='single'] { flex-direction: column; }
+.family-split[data-layout='single'] > .family-page { flex: 1 1 auto; }
+
+.family-split-list {
+  display: flex;
+  width: var(--family-split-list-width, 340px);
+  flex: none;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--family-line);
+  background: var(--family-paper);
+}
+
+.family-split-list > .family-page {
+  --page-gutter: 20px;
+  --page-header-height: 72px;
+  --page-header-title-font-size: 26px;
+}
+
+.family-split-detail {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.family-split-detail > .family-page { flex: 1 1 auto; }
+.family-split-detail[data-surface='card'] { background: var(--family-card); }
+
+.family-split-missing {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+}
+
+.family-split-missing[data-center] {
+  align-items: center;
+  background: var(--family-card);
+}

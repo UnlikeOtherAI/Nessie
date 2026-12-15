@@ -132,7 +132,7 @@ Owns:
   else model-judged with the fold defined once; a pair is judged once and
   `not_same` stands; contacts never cross a team; a merge is local first and
   CRM second; dismissal is durable; the calibrated shortlist distance and its
-  fixture), one routing sentence in `AGENTS.md` → Architecture, `CLAUDE.md` →
+  fixture), one routing sentence in `AGENTS.md` → Architecture, `AGENTS.md` →
   the suite entry;
 - `docs/plans/2026-09-28-comms/interface.md` §7 (contact matching now has a
   home), `implementation.md` (the merged slice), and `dashboard.md` §1's

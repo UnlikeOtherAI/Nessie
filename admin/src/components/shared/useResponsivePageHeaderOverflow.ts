@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent,
   type RefObject,
 } from 'react'
 import {
@@ -74,6 +73,12 @@ export const useResponsivePageHeaderOverflow = ({
     return action ? [action] : []
   })
 
+  // For Alerts, a bell takes the same compact slot as the overflow trigger.
+  if (overflowActions.length === 1 && overflowActions[0]?.id === 'alerts') {
+    visibleActions.push({ ...overflowActions[0], compact: true })
+    overflowActions.length = 0
+  }
+
   useLayoutEffect(() => {
     const header = headerRef.current
     if (!header) return undefined
@@ -117,7 +122,10 @@ export const useResponsivePageHeaderOverflow = ({
       frame = requestAnimationFrame(recalculate)
     }
 
-    schedule()
+    // Partition now, before the paint: a frame later, the header had already
+    // painted every action in one row and then moved some into More, which a
+    // phone saw as its action row jumping on every screen it opened.
+    recalculate()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
     observer?.observe(header)
     // The hidden intrinsic row holds the measured content: observing it keeps
@@ -172,33 +180,12 @@ export const useResponsivePageHeaderOverflow = ({
     closeMenu(false)
     handlers[id]?.(itemId)
   }
-  const handleMenuKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      closeMenu()
-      return
-    }
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-    const items = Array.from(
-      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])'),
-    )
-    if (items.length === 0) return
-    event.preventDefault()
-    const current = items.indexOf(document.activeElement as HTMLElement)
-    const next = event.key === 'Home'
-      ? 0
-      : event.key === 'End'
-        ? items.length - 1
-        : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
-    items[next]?.focus()
-  }
   const toggleMenu = (id: string) => setOpenMenu((current) => (current === id ? null : id))
 
   return {
     actionMeasureRefs,
     anchorRefFor,
     closeMenu,
-    handleMenuKeys,
     headerRef,
     leadingMeasureRef,
     measurementRef,

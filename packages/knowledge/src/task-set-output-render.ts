@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { once } from 'node:events'
 import { finished } from 'node:stream/promises'
 import ExcelJS from 'exceljs'
-import { TaskSetDisclosureSchema, type TaskSetDisclosure, type TaskSetOutput } from '@nessie/schemas'
+import type { TaskSetDisclosure, TaskSetOutput } from '@nessie/schemas'
 import { TaskSetSourceError, taskSetCanonicalJson, taskSetField } from './task-set-records.js'
+import { taskSetArtifactEvidence } from './task-set-output-evidence.js'
 
 export type TaskSetArtifactRow = {
   id: string
@@ -12,10 +12,12 @@ export type TaskSetArtifactRow = {
   input: unknown
   result: string | null
   disclosure: unknown
+  sourceLocator?: string | null
+  status?: string
 }
 export type TaskSetArtifactFormat = Exclude<TaskSetOutput, { kind: 'journal' }>
 
-const excelText = (value: unknown): string | number | boolean => {
+export const taskSetExcelText = (value: unknown): string | number | boolean => {
   const cell = typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string'
     ? value : taskSetCanonicalJson(value)
   if (typeof cell === 'string' && cell.length > 32_767) {
@@ -25,22 +27,24 @@ const excelText = (value: unknown): string | number | boolean => {
   return cell
 }
 
-const spreadsheetValues = (row: TaskSetArtifactRow, output: TaskSetArtifactFormat): unknown[] => {
-  if (output.kind !== 'spreadsheet') return []
-  const fields = Object.values(output.fields)
+export const taskSetMappedResultValues = (row: TaskSetArtifactRow, mapping: Record<string, string>): unknown[] => {
+  const fields = Object.values(mapping)
   let result: unknown = row.result
   if (fields.length && row.result !== null) {
     try { result = JSON.parse(row.result) as unknown } catch {
       throw new TaskSetSourceError('invalid_output', 'Mapped spreadsheet output requires a JSON result.')
     }
   }
-  return [row.sequence, row.id, taskSetCanonicalJson(row.input), row.result ?? '',
-    ...fields.map((field) => row.result === null ? '' : taskSetField(result, field))]
+  return fields.map((field) => row.result === null ? '' : taskSetField(result, field))
 }
+
+const spreadsheetValues = (row: TaskSetArtifactRow, output: TaskSetArtifactFormat): unknown[] =>
+  output.kind === 'spreadsheet' ? [row.sequence, row.id, taskSetCanonicalJson(row.input), row.result ?? '',
+    ...taskSetMappedResultValues(row, output.fields)] : []
 
 /** Validate before committing an item, using the exact rules the final artifact writer applies. */
 export const validateTaskSetArtifactRow = (output: TaskSetOutput, row: TaskSetArtifactRow): void => {
-  if (output.kind === 'spreadsheet') spreadsheetValues(row, output).forEach(excelText)
+  if (output.kind === 'spreadsheet') spreadsheetValues(row, output).forEach(taskSetExcelText)
 }
 
 /** A streaming writer consumes persisted rows; it never calls a model or mutates the input workbook. */
@@ -49,13 +53,7 @@ export const renderTaskSetArtifact = async (
   revalidate: () => Promise<unknown>,
   baseDisclosure: TaskSetDisclosure = { classified: true, basisScopes: [], disclosureSources: [] },
 ): Promise<{ contentHash: string; disclosure: TaskSetDisclosure; count: number; mime: string; extension: string }> => {
-  const digest = createHash('sha256').update(taskSetCanonicalJson(output))
-  const scopes = new Map<string, TaskSetDisclosure['basisScopes'][number]>()
-  const authors = new Map<string, TaskSetDisclosure['disclosureSources'][number]>()
-  const base = TaskSetDisclosureSchema.parse(baseDisclosure)
-  for (const scope of base.basisScopes) scopes.set(taskSetCanonicalJson(scope), scope)
-  for (const author of base.disclosureSources) authors.set(taskSetCanonicalJson(author), author)
-  digest.update(taskSetCanonicalJson(base))
+  const evidence = taskSetArtifactEvidence(output, baseDisclosure)
   let count = 0
   const destination = createWriteStream(path, { flags: 'wx', mode: 0o600 })
   const destinationDone = finished(destination)
@@ -71,13 +69,10 @@ export const renderTaskSetArtifact = async (
     for await (const row of rows) {
       if (count % 200 === 0) await revalidate()
       validateTaskSetArtifactRow(output, row)
-      const basis = TaskSetDisclosureSchema.parse(row.disclosure)
-      for (const scope of basis.basisScopes) scopes.set(taskSetCanonicalJson(scope), scope)
-      for (const author of basis.disclosureSources) authors.set(taskSetCanonicalJson(author), author)
-      digest.update(taskSetCanonicalJson({ ...row, disclosure: basis })).update('\n')
+      evidence.row(row)
       if (sheet) {
         if (count >= 1_048_575) throw new TaskSetSourceError('output_too_large', 'The result exceeds the Excel row limit.')
-        sheet.addRow(spreadsheetValues(row, output).map(excelText)).commit()
+        sheet.addRow(spreadsheetValues(row, output).map(taskSetExcelText)).commit()
       } else if (text) {
         const chunk = output.kind === 'documents' && output.format === 'jsonl'
           ? `${taskSetCanonicalJson({ id: row.id, sequence: row.sequence, input: row.input, result: row.result })}\n`
@@ -90,8 +85,7 @@ export const renderTaskSetArtifact = async (
     if (text) text.end()
     await destinationDone
     return {
-      contentHash: digest.digest('hex'), count,
-      disclosure: { classified: true, basisScopes: [...scopes.values()], disclosureSources: [...authors.values()] },
+      ...evidence.result(), count,
       mime: spreadsheet ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         : output.kind === 'documents' && output.format === 'jsonl' ? 'application/x-ndjson' : 'text/plain; charset=utf-8',
       extension: spreadsheet ? 'xlsx' : output.kind === 'documents' && output.format === 'jsonl' ? 'jsonl' : 'txt',

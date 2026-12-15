@@ -43,7 +43,7 @@ const brief = (overrides: Partial<LedgerScopeBrief> = {}): LedgerScopeBrief => (
   pillars: ['Costs'],
   settings: {
     depth: 'standard',
-    chapterDepth: 'standard',
+    chapterDepth: 'standard', reportLength: 'standard',
     searchQuality: 'standard',
     languages: [],
     outputLanguage: 'en',
@@ -218,4 +218,19 @@ test('while DeepWater\'s events reach a run the watch is the backstop: 60 s, nev
   assert.equal(delay('running', idle, null), 30_000)
   // A quiet run keeps its longer backoff: an event never makes the watch read more often.
   assert.equal(delay('drafting', idle, 0), 10 * 60_000)
+})
+
+test('a settled planner turn keeps the watch fast until its transcript catches up', () => {
+  const state = applyScopeResultToState(emptyDeepWaterScopeState(), result({
+    brief: brief({ revision: 2 }), turn: turn({ status: 'complete' }),
+  })).state
+  const delay = (current: DeepWaterScopeState, sinceEvent: number | null = null) => deepWaterWatchDelayMs({
+    status: 'drafting', state: current, msSinceLastChange: 24 * 3_600_000, msSinceLastEvent: sinceEvent,
+  })
+  assert.equal(delay(state), 5_000)
+  assert.equal(delay(state, 0), 60_000, 'events retain the backstop cadence')
+  const olderTranscript = { ...state, brief: { ...state.brief!, messagesRevision: 1 } }
+  assert.equal(delay(olderTranscript), 5_000)
+  const caughtUp = applyScopeResultToState(state, result({ brief: brief({ revision: 2, messages: [] }) })).state
+  assert.equal(delay(caughtUp), 6 * 3_600_000, 'only a fully read brief can idle')
 })

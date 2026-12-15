@@ -81,7 +81,7 @@ export const SpreadsheetSortDialog = ({
       size="lg"
       title={t('sortRange')}
     >
-      <div className="grid gap-4 p-4" data-testid="spreadsheet-sort-dialog">
+      <div className="grid gap-4" data-testid="spreadsheet-sort-dialog">
         {singleCell ? (
           <Notice tone="warning">
             {t('singleCellSortNotice')}

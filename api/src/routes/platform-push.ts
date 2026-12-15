@@ -23,7 +23,7 @@ import {
 
 /**
  * Platform-scoped, super-admin-only push-credentials surface
- * (`/api/platform/push/*`). Backs Nessie's direct APNs/FCM delivery service.
+ * (`/api/v1/billing-platform/platform/push/*`). Backs Nessie's direct APNs/FCM delivery service.
  * Secret bytes are write-only — never returned by any handler.
  *
  * Plan: `docs/plans/2026-06-07-native-apps-and-push.md` → "Push credentials —
@@ -115,7 +115,7 @@ export const registerPlatformPushRoutes = (
     fcmTokenExchange: deps.fcmTokenExchange,
   })
 
-  app.put('/api/platform/push/apns', async (request, reply) => {
+  app.put('/api/v1/billing-platform/platform/push/apns', async (request, reply) => {
     const actorContext = await requireSuperAdminActor(request, reply, deps)
     if (!actorContext) return reply
 
@@ -172,7 +172,7 @@ export const registerPlatformPushRoutes = (
     }
   })
 
-  app.put('/api/platform/push/fcm', async (request, reply) => {
+  app.put('/api/v1/billing-platform/platform/push/fcm', async (request, reply) => {
     const actorContext = await requireSuperAdminActor(request, reply, deps)
     if (!actorContext) return reply
 
@@ -210,13 +210,13 @@ export const registerPlatformPushRoutes = (
     }
   })
 
-  app.get('/api/platform/push/status', async (request, reply) => {
+  app.get('/api/v1/billing-platform/platform/push/status', async (request, reply) => {
     const actorContext = await requireSuperAdminActor(request, reply, deps)
     if (!actorContext) return reply
     return createApiResponse(await service.getStatus())
   })
 
-  app.post('/api/platform/push/test', async (request, reply) => {
+  app.post('/api/v1/billing-platform/platform/push/test', async (request, reply) => {
     const actorContext = await requireSuperAdminActor(request, reply, deps)
     if (!actorContext) return reply
 
@@ -282,8 +282,8 @@ export const registerPlatformPushRoutes = (
       })
     }
 
-  app.delete('/api/platform/push/apns', deleteHandler('apns'))
-  app.delete('/api/platform/push/fcm', deleteHandler('fcm'))
+  app.delete('/api/v1/billing-platform/platform/push/apns', deleteHandler('apns'))
+  app.delete('/api/v1/billing-platform/platform/push/fcm', deleteHandler('fcm'))
 }
 
 const handlePushError = (reply: FastifyReply, error: unknown): FastifyReply => {

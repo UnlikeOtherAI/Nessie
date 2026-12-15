@@ -70,6 +70,7 @@ export const startReconciliation = async (
       authorizedByUoaSub: input.authorization.authorizedByUoaSub,
       authorizedTeamId: input.authorization.authorizedTeamId,
       authorizedTokenVersion: input.authorization.authorizedTokenVersion,
+      authorizedAssuranceCredentialId: input.authorization.authorizedAssuranceCredentialId,
       domainId: input.domainId,
       requestedByUserId: input.requestedByUserId,
       ruleIds: rules.map((rule) => rule.id),

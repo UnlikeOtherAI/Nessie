@@ -98,13 +98,13 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   await settled(page)
   await page.screenshot({ path: shot(`46-epic-add-existing-${width}.png`) })
   await picker.locator(`[data-ticket-option="${FREE}"]`).click()
-  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/tasks/${FREE}`)).body, { parentTaskId: EPIC })
+  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${FREE}`)).body, { parentTaskId: EPIC })
   await section.locator(`[data-task-epic-ticket="${FREE}"]`).waitFor()
   await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
 
   // Remove from epic: that ticket, at once; the epic's own draft is untouched.
   await section.getByRole('button', { name: 'Remove “Card form” from this epic' }).click()
-  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/tasks/${CHILD}`)).body, { parentTaskId: null })
+  assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${CHILD}`)).body, { parentTaskId: null })
   await first.waitFor({ state: 'detached' })
   await section.getByText('Tickets in this epic · 11 of 30 done').waitFor()
   assert.equal(
@@ -122,7 +122,7 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   await settled(page)
   await page.screenshot({ path: shot(`47-epic-add-ticket-${width}.png`) })
   await create.getByRole('button', { name: 'Create task' }).click()
-  const created = await waitForWrite(page, 'POST', '/api/tasks')
+  const created = await waitForWrite(page, 'POST', '/api/v1/tasks')
   assert.equal(created.body.parentTaskId, EPIC, 'the new ticket is created in the epic')
   await dialog.locator('[data-task-epic-children]').getByText('Refund receipts').waitFor()
   await section.getByText('Tickets in this epic · 11 of 31 done').waitFor()
@@ -164,14 +164,13 @@ const childProofs = async ({ context, settled, shot, width }) => {
   await page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]').waitFor()
   assert.ok((await page.evaluate(() => window.epicsFixture.address())).includes(CHILD), 'Back returned to the ticket')
 
-  // An epic that moved board meanwhile: the save is refused, beside the field.
+  // An epic that moved board meanwhile: the pick is saved as it is made, and
+  // the refusal is said beside the field, which goes back to the stored epic.
   const again = page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]')
   await again.getByRole('button', { name: 'Epic' }).click()
   await page.getByRole('listbox', { name: 'Epic' }).locator(`[data-ticket-option="${MOVED_EPIC}"]`).click()
-  await again.locator('[data-task-epic-value]').getByText('Onboarding revamp').waitFor()
-  await page.getByRole('dialog', { name: 'Task details' }).getByRole('button', { name: 'Save changes' }).click()
-  const saved = await waitForWrite(page, 'PATCH', `/api/tasks/${CHILD}`)
-  assert.equal(saved.body.parentTaskId, MOVED_EPIC, 'Save posts the chosen epic')
+  const saved = await waitForWrite(page, 'PATCH', `/api/v1/tasks/${CHILD}`)
+  assert.equal(saved.body.parentTaskId, MOVED_EPIC, 'the pick posts the chosen epic')
   assert.ok(!('typeId' in saved.body) && !('labelIds' in saved.body), 'and no type or labels it did not change')
   await again.getByRole('alert')
     .getByText('That epic is on another board. A ticket can only be in an epic on its own board.').waitFor()

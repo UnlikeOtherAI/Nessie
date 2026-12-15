@@ -1,16 +1,26 @@
+import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSignature,
+  verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
+export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
+export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
+import { receiveT3SessionList } from './t3-local-sessions.js'
+import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
-import { createHash, createPublicKey, verify } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
+  type ExecutorMonitorSnapshot,
+  type T3SessionsReport,
+  type T3SessionsRequest,
+  type ExecutorSoftwareStatus,
   type ExecutorLocalMcpReport,
+  type FolderSyncHeartbeatSummary,
   type ExecutorSignedDescriptor,
 } from '@nessie/schemas'
 
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
 import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-session-closes.js'
-import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import {
@@ -24,116 +34,8 @@ import {
   withLastKnownCodingSessions,
 } from './ticket-work-session-intake.js'
 
-const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex')
-
 const challengeHash = (challenge: string): string =>
   `sha256:${createHash('sha256').update(challenge).digest('hex')}`
-
-const machineKey = (encoded: string) => {
-  try {
-    const decoded = Buffer.from(encoded, 'base64url')
-    return createPublicKey({
-      format: 'der',
-      // Enrollment stores the compact raw Ed25519 public key. Accepting an
-      // SPKI wrapper as well keeps this verifier compatible with the earlier
-      // internal test fixture, but the paired database representation is the
-      // 32-byte form and is always wrapped before Node parses it.
-      key: decoded.length === 32
-        ? Buffer.concat([ED25519_SPKI_PREFIX, decoded])
-        : decoded,
-      type: 'spki',
-    })
-  } catch {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID,
-      'Executor machine key is invalid.',
-    )
-  }
-}
-
-/**
- * The signed domains of an authenticated daemon control call. Each is its own
- * domain so that no call can be replayed as another: an image upload
- * (`attachment`) is not a receipt, and a receipt is not a poll.
- */
-export type ExecutorDaemonControlType =
-  | 'session_view'
-  | 'attachment'
-  | 'browser_cookie_import.poll'
-  | 'browser_cookie_import.upload'
-  | 'local_inference.host'
-  | 'poll'
-  | 'receipt'
-
-export const verifyExecutorDaemonSignature = (
-  machinePublicKey: string,
-  domain: ExecutorDaemonControlType | 'claim' | 'heartbeat',
-  payload: Record<string, unknown>,
-  signature: string,
-): boolean => {
-  try {
-    return verify(
-      null,
-      Buffer.from(canonicalExecutorPayload(`nessie.executor.daemon.${domain}.v1`, payload)),
-      machineKey(machinePublicKey),
-      Buffer.from(signature, 'base64url'),
-    )
-  } catch {
-    return false
-  }
-}
-
-/** The capability descriptor is signed directly by the paired machine key. */
-export const verifyExecutorDescriptorSignature = (
-  machinePublicKey: string,
-  descriptor: ExecutorSignedDescriptor,
-): boolean => {
-  try {
-    return verify(
-      null,
-      Buffer.from(canonicalExecutorPayload('nessie.executor.descriptor.v1', descriptor.descriptor)),
-      machineKey(machinePublicKey),
-      Buffer.from(descriptor.signature, 'base64url'),
-    )
-  } catch {
-    return false
-  }
-}
-
-const lockExecutorConnection = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-): Promise<void> => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`executor:${executorId}`}, 0))
-  `)
-}
-
-const requireDaemonExecutor = async (
-  tx: Prisma.TransactionClient,
-  executorId: string,
-) => {
-  const executor = await tx.executor.findUnique({
-    where: { id: executorId },
-    select: {
-      activeConnectionEpoch: true,
-      scopeKind: true,
-      id: true,
-      lastSeenAt: true,
-      machinePublicKey: true,
-      status: true,
-    },
-  })
-  if (
-    !executor
-    || !executor.machinePublicKey
-    || executor.status === 'pending_pairing'
-    || executor.status === 'revoked'
-  ) {
-    throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Executor is unavailable.')
-  }
-  return { ...executor, machinePublicKey: executor.machinePublicKey as string }
-}
 
 /**
  * Persist the opaque, signed challenge only for an already paired executor.
@@ -176,9 +78,10 @@ export const recordExecutorDaemonChallenge = async (
 export const claimExecutorConnection = async (
   prisma: PrismaClient,
   input: { challenge: string; executorId: string; signature: string },
-): Promise<{ connectionEpoch: string; status: string }> => prisma.$transaction(async (tx) => {
+): Promise<{ connectionEpoch: string; status: string;
+  sessionPairingSource?: import('@nessie/schemas').ExecutorSessionPairingSource }> => prisma.$transaction(async (tx) => {
   await lockExecutorConnection(tx, input.executorId)
-  const executor = await requireDaemonExecutor(tx, input.executorId)
+  const executor = await requireDaemonExecutor(tx, input.executorId, true)
   if (!verifyExecutorDaemonSignature(
     executor.machinePublicKey,
     'claim',
@@ -202,12 +105,19 @@ export const claimExecutorConnection = async (
       'Executor challenge is invalid or has already been used.',
     )
   }
+  if (executor.t3SessionFeed?.digest) {
+    await tx.executorT3SessionFeed.update({
+      where: { executorId: executor.id }, data: { digest: null, ciphertext: null },
+    })
+  }
   const claimedAt = new Date()
   const updated = await tx.executor.update({
     where: { id: executor.id },
     data: {
       activeConnectionEpoch: { increment: 1 },
       lastSeenAt: claimedAt,
+      t3ConnectHost: null,
+      t3ConnectObservedAt: null,
       status: executor.status === 'offline' ? 'online' : executor.status,
       statusDetail: executor.status === 'offline'
         ? 'Authenticated executor daemon connected.'
@@ -223,7 +133,9 @@ export const claimExecutorConnection = async (
       cameOnline: executorWasOffline(executor, claimedAt), executorId: executor.id, now: claimedAt,
     })
   }
-  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status }
+  const sessionPairingSource = await executorSessionPairingSource(tx, executor.id)
+  return { connectionEpoch: updated.activeConnectionEpoch.toString(), status: updated.status,
+    ...(sessionPairingSource ? { sessionPairingSource } : {}) }
 })
 
 /**
@@ -236,13 +148,28 @@ export const reportExecutorHeartbeat = async (
   input: {
     connectionEpoch: string
     executorId: string
+    /** The folder-sync summary (`ExecutorDaemonHeartbeatWithFolderSyncRequestSchema`); signed when present. */
+    folderSync?: FolderSyncHeartbeatSummary
+    monitor?: ExecutorMonitorSnapshot
+    monitorVersion?: 1
+    t3ConnectHost?: string
+    t3Sessions?: T3SessionsReport
+    t3SessionsServiceOnly?: true
+    software?: ExecutorSoftwareStatus
     localMcp?: ExecutorLocalMcpReport
+    /** Present, and true, exactly while the owner has paused this team on the computer. */
+    ownerPaused?: true
     observedAt: string
     signature: string
   },
   now = new Date(),
+  monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
   existingSessionsAllowed: boolean
+  t3Discovery?: true
+  t3SessionsRequest?: T3SessionsRequest
+  t3SessionsSupported?: true
+  monitorRequest?: { expiresAt: string } | null
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string
@@ -256,7 +183,7 @@ export const reportExecutorHeartbeat = async (
   }
   return prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
-    const executor = await requireDaemonExecutor(tx, input.executorId)
+    const executor = await requireDaemonExecutor(tx, input.executorId, true)
     if (executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
     }
@@ -266,16 +193,32 @@ export const reportExecutorHeartbeat = async (
       {
         connectionEpoch: input.connectionEpoch,
         executorId: executor.id,
+        ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
         // The field joins the signed payload exactly when the daemon sent it.
         // Canonical JSON distinguishes an absent key from a present one, so a
         // daemon too old to report still verifies the payload it always sent.
         ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
         observedAt: input.observedAt,
+        ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
+        ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
+        ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
+        ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
+        ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
+        // Absent while not paused, so an unpaused daemon signs what an older one did.
+        ...(input.ownerPaused === undefined ? {} : { ownerPaused: input.ownerPaused }),
+        ...(input.software === undefined ? {} : { software: input.software }),
       },
       input.signature,
     )) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
+    const privatePairing = executor.scopeKind === 'private'
+    const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
+    const t3SessionsRequest = executor.t3SessionFeed
+      ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
+        input.t3Sessions, observedAt, now, monitorEncryption)
+      : undefined
+    const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -286,6 +229,14 @@ export const reportExecutorHeartbeat = async (
         lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt
           ? observedAt
           : executor.lastSeenAt,
+        ...monitor.data,
+        // A newer signed omission withdraws the suggestion. Other proof-bearing
+        // traffic can advance lastSeenAt, so discovery has its own freshness clock.
+        ...(!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt ? {
+          t3ConnectObservedAt: observedAt,
+          t3ConnectHost: discovery ? input.t3ConnectHost ?? null : null,
+          t3SessionsServiceOnly: privatePairing && input.t3SessionsServiceOnly === true,
+        } : {}),
         // Absent leaves the stored report alone: a daemon that stops reporting
         // has not told us its servers vanished, and overwriting the last
         // observation with nothing would destroy the only thing we know.
@@ -297,6 +248,11 @@ export const reportExecutorHeartbeat = async (
               localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
               localMcpObservedAt: observedAt,
             }),
+        // Every heartbeat states the owner's pause: present means paused (since
+        // the first report that said so), absent means not. Nessie routes
+        // nothing to a paused computer (`owner_paused`) and shows it as
+        // "Paused on the computer"; the status stays the computer's presence.
+        ownerPausedAt: input.ownerPaused === true ? executor.ownerPausedAt ?? observedAt : null,
         status: executor.status === 'offline' ? 'online' : executor.status,
         statusDetail: executor.status === 'offline'
           ? 'Authenticated executor daemon connected.'
@@ -304,20 +260,20 @@ export const reportExecutorHeartbeat = async (
       },
       select: { activeConnectionEpoch: true, status: true },
     })
+    // The sync summary keeps Nessie's Sync tab live between reports. Only an
+    // existing row takes it: the handshake is the one path that creates one.
+    if (input.folderSync !== undefined) {
+      await tx.executorFolderSync.updateMany({
+        where: { executorId: executor.id },
+        data: { heartbeatSummary: input.folderSync, heartbeatSummaryAt: observedAt },
+      })
+    }
     // The heartbeat intake: what the ticket's sessions here cost since they
-    // were last counted, then a ticket working on this machine — or charged
-    // by it — past one of its limits stops here, and its sessions' closes
-    // ride this very answer; then its sessions' turns, interruptions and
-    // closes wake their tickets, and a machine back online resumes the work
-    // waiting for it (T5).
-    const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {
+    // were last counted (metering only: no total stops the work); then its
+    // sessions' turns, interruptions and closes wake their tickets, and a
+    // machine back online resumes the work waiting for it (T5).
+    await recordTicketWorkHeartbeatCostsInTransaction(tx, {
       executorId: executor.id, localMcp: input.localMcp, now,
-    })
-    await enforceTicketWorkLimitsInTransaction(tx, {
-      now,
-      where: {
-        OR: [{ executorId: executor.id, status: 'active' }, ...(charged.length > 0 ? [{ id: { in: charged } }] : [])],
-      },
     })
     if (updated.status === 'online') {
       await intakeTicketWorkHeartbeatInTransaction(tx, {
@@ -329,10 +285,14 @@ export const reportExecutorHeartbeat = async (
       })
     }
     const codingSessionClose = await takeExecutorCodingSessionClosesInTransaction(tx, {
-      executorId: executor.id, ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
+      executorId: executor.id, connectionEpoch: input.connectionEpoch, observedAt,
+      ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }), now,
     })
     return {
-      existingSessionsAllowed: executor.scopeKind === 'private',
+      existingSessionsAllowed: privatePairing,
+      ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
+      ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const } : {}),
+      ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),
       status: updated.status,
@@ -423,16 +383,30 @@ export const submitExecutorDescriptor = async (
  * Validate an authenticated daemon control call. This deliberately uses its
  * own signed domain so a heartbeat cannot be replayed as a poll or receipt.
  */
+export type ExecutorDaemonControlCall = {
+  connectionEpoch: string
+  executorId: string
+  observedAt: string
+  payload: Record<string, unknown>
+  signature: string
+  type: ExecutorDaemonControlType
+}
+
 export const authorizeExecutorDaemonControlCall = async <Result>(
   prisma: PrismaClient,
-  input: {
-    connectionEpoch: string
-    executorId: string
-    observedAt: string
-    payload: Record<string, unknown>
-    signature: string
-    type: ExecutorDaemonControlType
-  },
+  input: ExecutorDaemonControlCall,
+  action: (tx: Prisma.TransactionClient) => Promise<Result>,
+  now = new Date(),
+): Promise<Result> => prisma.$transaction(tx =>
+  authorizeExecutorDaemonControlCallInTransaction(tx, input, action, now))
+
+/** Same authenticated control boundary in a caller-owned transaction. An actor
+ * operation may acquire its canonical policy locks before the executor lock;
+ * this function still checks the current machine signature, epoch and liveness.
+ */
+export const authorizeExecutorDaemonControlCallInTransaction = async <Result>(
+  tx: Prisma.TransactionClient,
+  input: ExecutorDaemonControlCall,
   action: (tx: Prisma.TransactionClient) => Promise<Result>,
   now = new Date(),
 ): Promise<Result> => {
@@ -443,25 +417,24 @@ export const authorizeExecutorDaemonControlCall = async <Result>(
   ) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Executor control call is stale.')
   }
-  return prisma.$transaction(async (tx) => {
-    await lockExecutorConnection(tx, input.executorId)
-    await expireStaleExecutorHeartbeats(tx, { executorId: input.executorId }, now)
-    const executor = await requireDaemonExecutor(tx, input.executorId)
-    if (executor.status !== 'online' || executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
-    }
-    if (!verifyExecutorDaemonSignature(
-      executor.machinePublicKey,
-      input.type,
-      input.payload,
-      input.signature,
-    )) {
-      throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
-    }
-    await tx.executor.update({
-      where: { id: executor.id },
-      data: { lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt ? observedAt : executor.lastSeenAt },
-    })
-    return action(tx)
+  await lockExecutorConnection(tx, input.executorId)
+  await expireStaleExecutorHeartbeats(tx, { executorId: input.executorId }, now)
+  const executor = await requireDaemonExecutor(tx, input.executorId)
+  if (executor.status !== 'online' || executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
+  }
+  if (!verifyExecutorDaemonSignature(
+    executor.machinePublicKey,
+    input.type,
+    input.payload,
+    input.signature,
+  )) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
+  }
+  await tx.executor.update({
+    where: { id: executor.id },
+    data: { lastSeenAt: !executor.lastSeenAt || observedAt > executor.lastSeenAt ? observedAt : executor.lastSeenAt },
   })
+  return action(tx)
 }
+import { executorSessionPairingSource } from './executor-session-pairing-source.js'

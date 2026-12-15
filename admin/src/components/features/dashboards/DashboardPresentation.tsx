@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 /**
  * A complete dashboard presented in a conversation.
  *
@@ -11,12 +12,12 @@
 
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { DashboardPresentationMessageMetadataSchema } from '@nessie/schemas'
 import { useDashboard, type DashboardDetailRecord } from '../../../facades/dashboards/hooks'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { ScaledDashboard } from './ScaledDashboard'
-import { useDashboardRealtime } from './DashboardRealtimeProvider'
+import { useDashboardRealtime } from '../../../providers/DashboardRealtimeProvider'
 
 const PREVIEW_MAX_HEIGHT = 380
 
@@ -34,7 +35,7 @@ const UnavailableDashboard = () => {
 
 const PresentedDashboard = ({ dashboard, threadId }: { dashboard: DashboardDetailRecord; threadId: string }) => {
   const { t } = useTranslation('dashboards')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { channelId } = useParams()
   const open = useCallback(() => {
     if (!channelId) return

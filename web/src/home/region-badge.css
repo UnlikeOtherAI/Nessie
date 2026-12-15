@@ -1,0 +1,334 @@
+/* The hosting-region badge (`home/region-badge.tsx`): a quarter disc in the
+   far corner under the header, the region's flag at its centre, that grows
+   into a disc of words.
+
+   The holder is a strip of no height at the top of the page's content, so
+   the badge lies over whatever comes first without moving it. The disc is a
+   full-width panel clipped to a circle on the corner: a rim round the flag
+   while closed, `--n-region-r` wide once open. What is clipped away takes no
+   pointer, so the page under it stays usable. The script sets the radius to
+   what the words need. */
+
+.n-region {
+  --n-region-f: 80px; /* the flag's radius */
+  --n-region-rim: 6px;
+  --n-region-gap: 16px; /* between the flag and the words beside it */
+  --n-region-top: 64px; /* where the words start, below the label */
+  --n-region-pad: 24px;
+  --n-region-edge: 38px; /* between the words and the disc's edge */
+  --n-region-r: 560px;
+  --n-region-corner: 100% 0;
+  --n-region-core-x: calc(100% + var(--n-region-pad));
+  --n-region-arc-x: calc(100% + var(--n-region-f) + var(--n-region-gap));
+  position: relative;
+  /* The header's wave hangs over the first of the page; under the far corner
+     it is a straight band three tenths of its height, and the badge hangs
+     from that. */
+  top: calc(clamp(18px, 2.6vw, 32px) * 0.3 - 1px);
+  z-index: 30;
+  height: 0;
+  pointer-events: none;
+}
+
+[dir="rtl"] .n-region {
+  --n-region-corner: 0 0;
+  --n-region-core-x: calc(-1 * var(--n-region-pad));
+  --n-region-arc-x: calc(-1 * (var(--n-region-f) + var(--n-region-gap)));
+}
+
+@media (max-width: 600px) {
+  .n-region {
+    --n-region-f: 62px;
+    --n-region-rim: 5px;
+    --n-region-top: 52px;
+    --n-region-pad: 20px;
+    --n-region-edge: 30px;
+  }
+}
+
+/* ------------------------------------------------------------ the badge -- */
+
+.n-region-trigger {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  /* Over the disc it comes before. */
+  z-index: 1;
+  width: var(--n-region-f);
+  height: var(--n-region-f);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  /* Its square is not its shape: only the flag and the label take the pointer. */
+  pointer-events: none;
+  isolation: isolate;
+  animation: n-region-arrive 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.n-region-flag,
+.n-region-label {
+  pointer-events: auto;
+}
+
+.n-region-flag {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-end-start-radius: 100%;
+  transform-origin: var(--n-region-corner);
+  transition: scale 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.n-region-flag svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.n-region-trigger:hover .n-region-flag,
+.n-region-open .n-region-flag {
+  scale: 1.07;
+}
+
+/* The line beside the flag, on a tab of the disc's own colour that the disc
+   swallows as it opens. */
+.n-region-label {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: calc(100% - 14px);
+  z-index: -1;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  height: 34px;
+  padding-inline: 16px 26px;
+  border-start-start-radius: 999px;
+  border-end-start-radius: 999px;
+  background: var(--n-ink);
+  box-shadow: 0 8px 22px rgba(11, 23, 42, 0.22);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: box-shadow 260ms ease;
+}
+
+.n-region-open .n-region-label {
+  box-shadow: none;
+}
+
+.n-region-trigger:focus-visible {
+  outline: none;
+}
+
+.n-region-trigger:focus-visible .n-region-label {
+  outline: 2px solid var(--n-teal);
+  outline-offset: 2px;
+}
+
+/* The way out, for a reader with nothing to hover away with. */
+.n-region-close {
+  display: none;
+  width: 11px;
+  opacity: 0.7;
+}
+
+@media (hover: none) {
+  .n-region-open .n-region-close {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 600px) {
+  .n-region-label {
+    top: 10px;
+    inset-inline-end: calc(100% - 12px);
+    height: 30px;
+    padding-inline: 13px 22px;
+    font-size: 12.5px;
+  }
+}
+
+/* ------------------------------------------------------------- the disc -- */
+
+.n-region-panel {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: var(--n-region-r);
+  contain: layout style;
+  background: radial-gradient(circle at var(--n-region-corner), #1c3157 0%, var(--n-ink) 62%);
+  color: #fff;
+  clip-path: circle(calc(var(--n-region-f) + var(--n-region-rim)) at var(--n-region-corner));
+  transition: clip-path 380ms cubic-bezier(0.5, 0, 0.75, 0);
+  animation: n-region-arrive 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.n-region-open .n-region-panel {
+  clip-path: circle(var(--n-region-r) at var(--n-region-corner));
+  pointer-events: auto;
+  transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Two rings inside the edge, the way water answers something dropped in it. */
+.n-region-panel::before,
+.n-region-panel::after {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: calc(var(--n-region-r) * 2);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+  content: "";
+  translate: 50% -50%;
+  scale: 0.94;
+  pointer-events: none;
+}
+
+.n-region-panel::after {
+  scale: 0.84;
+}
+
+[dir="rtl"] .n-region-panel::before,
+[dir="rtl"] .n-region-panel::after {
+  translate: -50% -50%;
+}
+
+/* The words. They are ordinary paragraphs; the two floats before them are
+   what bends their edges — one keeps them off the flag, the other holds
+   everything outside the disc, so each line starts where the circle lets it. */
+.n-region-text {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  box-sizing: border-box;
+  width: min(var(--n-region-r), 100%);
+  height: var(--n-region-r);
+  padding: var(--n-region-top) var(--n-region-pad) 0;
+  visibility: hidden;
+  transition: visibility 0s 380ms;
+}
+
+.n-region-open .n-region-text {
+  visibility: visible;
+  transition: visibility 0s;
+}
+
+.n-region-core {
+  float: inline-end;
+  width: calc(var(--n-region-f) + var(--n-region-gap) - var(--n-region-pad));
+  height: max(0px, calc(var(--n-region-f) + var(--n-region-gap) - var(--n-region-top)));
+  shape-outside: circle(
+    calc(var(--n-region-f) + var(--n-region-gap)) at var(--n-region-core-x) calc(-1 * var(--n-region-top))
+  );
+}
+
+.n-region-arc {
+  float: inline-start;
+  width: calc(100% - (var(--n-region-f) + var(--n-region-gap) - var(--n-region-pad)));
+  height: calc(var(--n-region-r) - var(--n-region-top));
+  shape-outside: radial-gradient(
+    circle at var(--n-region-arc-x) calc(-1 * var(--n-region-top)),
+    transparent calc(var(--n-region-r) - var(--n-region-edge)),
+    #000 calc(var(--n-region-r) - var(--n-region-edge))
+  );
+}
+
+.n-region-text > p {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 200ms ease, translate 200ms ease;
+}
+
+.n-region-open .n-region-text > p {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 420ms ease 180ms, translate 520ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+.n-region-open .n-region-text > .n-region-point {
+  transition-delay: 250ms;
+}
+
+.n-region-open .n-region-text > .n-region-more {
+  transition-delay: 320ms;
+}
+
+.n-region-title {
+  margin-bottom: 16px;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.n-region-point {
+  margin-bottom: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.n-region-point svg {
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  margin-inline-end: 9px;
+  padding: 4.5px;
+  border-radius: 50%;
+  background: rgba(63, 240, 178, 0.16);
+  color: var(--n-teal);
+  vertical-align: -4px;
+}
+
+.n-region-point strong {
+  color: #fff;
+  font-weight: 650;
+}
+
+.n-region-more {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.n-region-more a {
+  color: var(--n-teal);
+  text-decoration: none;
+}
+
+.n-region-more a:hover {
+  text-decoration: underline;
+}
+
+.n-region-more svg {
+  width: 12px;
+  margin-inline-start: 8px;
+}
+
+[dir="rtl"] .n-region-more svg {
+  scale: -1 1;
+}
+
+@keyframes n-region-arrive {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n-region-trigger,
+  .n-region-flag,
+  .n-region-label,
+  .n-region-panel,
+  .n-region-text,
+  .n-region-text > p {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -209,7 +209,7 @@ UI/catalog implying `browser.act`/`command.run` work.
   (DevTools target list — title/url/type, ≤64 KB, **no screenshot/DOM/input**),
   and `executor.coding.launch/observe` (a Codex/Claude CLI in a guest tmux pane).
 - **The actuation verbs are declared-only.** `browser.act` and `command.run`
-  exist in the op-key enum (`packages/schemas/src/executor.ts:96-113`) and the
+  exist in the op-key enum (`executor/packages/protocol/src/executor.ts:96-113`) and the
   logical-tool catalog (`packages/executor-manage/src/executor-logical-tools.ts:19,22`)
   but have **no model-facing schema** (`worker/src/run/executor-toolset.ts:46-116`
   `descriptorFor` returns `null` for them) and **no daemon dispatch**

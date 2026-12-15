@@ -1,10 +1,6 @@
 import {
   CHECK_BACK_IN_MINUTES,
   describeAgentTriggerTypes,
-  TICKET_TRIGGER_LIMIT_CEILINGS,
-  TICKET_QUIET_WAKE_MINUTES,
-  TICKET_TRIGGER_LIMIT_DEFAULTS,
-  TICKET_WAITING_MACHINE_HOURS,
 } from '@nessie/schemas'
 
 /**
@@ -13,10 +9,7 @@ import {
  * trigger config union (`AgentTriggerConfigInputSchema`) and its limit
  * constants, never written by hand — the same rule as the rest of
  * `global-agent-catalogue.ts`, of which this is a part split out for size.
- *
- * The ticket-work facts say only what ships (T1 and T3 of
- * docs/plans/2026-09-23-ticket-driven-agents): no machine does ticket work
- * yet, so none is promised.
+ * Ticket-work behaviour follows docs/standards/ticket-work.md.
  */
 
 const bullet = (line: string): string => `- ${line}`
@@ -36,71 +29,24 @@ export const triggerCatalogueSection = (): string[] => [
 ]
 
 export const ticketWorkFactsSection = (): string[] => [
-  'Ticket work (a ticket_changed trigger), as the platform runs it:',
-  bullet(
-    'Work on a ticket starts only when a person who can edit the board moves it into one of the '
-    + 'trigger\'s start-work columns, or creates it there. A move or a create by an agent, an API token '
-    + 'or a connected board never starts work.',
-  ),
-  bullet('At most one enabled trigger picks up from a column; a second one is refused, naming the first.'),
-  bullet(
-    'Each ticket gets one work thread in the trigger\'s channel, which is why that channel must be '
-    + 'public: everyone who can read the ticket can open it. Every later wake for the ticket lands there.',
-  ),
-  bullet(
-    'While the work is live, the follow kinds wake the agent again, but only for a change made by a '
-    + 'person who can edit the board — a connected board\'s own changes only with includeSourceEvents, '
-    + 'and marked untrusted. Every wake says why the agent woke, the ticket\'s state, and the '
-    + 'instructions: general first, then the section for that reason.',
-  ),
-  bullet(
-    'Entering an endOn column ends the work, whoever moved the ticket: the platform ends it, never '
-    + 'the agent, which is woken once more only to comment.',
-  ),
-  bullet(
-    `Limits: ${TICKET_TRIGGER_LIMIT_DEFAULTS.wakesPerTicket} model runs per ticket by default `
-    + `(wakesPerTicket, at most ${TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket}) and `
-    + `${TICKET_TRIGGER_LIMIT_DEFAULTS.startsPerDay} tickets started a day (startsPerDay, at most `
-    + `${TICKET_TRIGGER_LIMIT_CEILINGS.startsPerDay}). A ticket that used up its runs stops, and a `
-    + 'person restarts it by moving it out of and back into a start-work column.',
-  ),
-  bullet(
-    `The agent can set itself a reminder with check_back_in (${CHECK_BACK_IN_MINUTES.min} to `
-    + `${CHECK_BACK_IN_MINUTES.max} minutes and a short note) when it waits for something that will not `
-    + 'wake it, such as CI. It replaces the ticket\'s pending reminder, counts as one of the ticket\'s runs '
-    + 'when it fires, and people who can edit the board see it on the ticket and can cancel it.',
-  ),
-  bullet(
-    'A ticket comment the agent posts with awaitsAnswer asks the people on the ticket something: while '
-    + 'it waits for an answer the work is not woken for being quiet and its hours do not count, and a '
-    + 'comment from a person who can edit the board wakes it. It should also set check_back_in, in case '
-    + 'nobody answers.',
-  ),
-  bullet(
-    `Live work that has nothing scheduled — no reminder, no question waiting — is woken after `
-    + `${TICKET_QUIET_WAKE_MINUTES.default} quiet minutes (quietWakeMinutes, `
-    + `${TICKET_QUIET_WAKE_MINUTES.min} to ${TICKET_QUIET_WAKE_MINUTES.max}, or null for off), so a ticket `
-    + 'the agent forgot never sits in progress for ever. Each quiet wake counts as one of the ticket\'s runs.',
-  ),
-  bullet(
-    'A ticket-work run acts as the agent itself, never as the person who moved the ticket: it reads, '
-    + 'comments on and moves its project\'s tickets, and cannot read private documents, schedule tasks, '
-    + 'use a mailbox or set anything up. Its ticket comments are read by everyone on the project.',
-  ),
-  bullet(
-    'Ticket work runs on a machine only under the machine access its trigger\'s author confirmed, once, '
-    + 'with their password. Then the agent drives Claude Code sessions on those machines through the '
-    + 'coding_session_* tools and no other program there, within the ticket\'s hours and spend limits '
-    + '(ticketHours, ticketUsd, dailyUsd). Without it the agent triages, comments on and moves tickets, and '
-    + 'cannot run code or start a coding session.',
-  ),
-  bullet(
-    'Each machine works one ticket at a time; more tickets wait in a queue by priority, then age, and the '
-    + 'agent is woken when one gets a machine. Its coding session ending a turn, being interrupted, failing '
-    + 'or closing wakes it too. Work whose machine goes offline pauses until it reconnects, and after '
-    + `${TICKET_WAITING_MACHINE_HOURS.default} hours (waitingMachineHours, ${TICKET_WAITING_MACHINE_HOURS.min} to `
-    + `${TICKET_WAITING_MACHINE_HOURS.max}) is queued again for another machine of its pool.`,
-  ),
+  'Ticket workflows are configured conversationally by Project Manager from Configure Board Settings:',
+  bullet('Set onAssignment to start when a board editor assigns a ticket to the trigger agent. '
+    + 'Set pickup.columns to start when a board editor creates or moves a ticket there, including To Do. '
+    + 'assignOnPickup assigns an unassigned ticket to that agent. Automated events do not authorize new work.'),
+  bullet('typeIds selects ticket types, including epics; an empty list means all types. '
+    + 'Overlapping start rules are refused. A ticket has at most one live work record and one work thread.'),
+  bullet('The ticket is the task brief. instructions.general is one reusable workflow: describe what to do '
+    + 'at the start, after changes and session results, while waiting, and at completion. '
+    + 'Use an agent-owned document for a reusable skill and reference it in the agent instructions.'),
+  bullet('The destination is a public project channel the agent is bound to, so every ticket reader can '
+    + 'open its work thread. Followed ticket changes and coding-session results continue there. '
+    + 'Moving to endOn ends work and closes its sessions; Done is the default.'),
+  bullet('Computers is the machine-access authority. Every available assigned machine can be used; '
+    + 'an offline machine does not gate work. Choose another available machine, or set check_back_in '
+    + `(${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max} minutes) according to the workflow. `
+    + 'There is no per-ticket wake ceiling, daily start quota, machine pool or automatic quiet timer.'),
+  bullet('Ticket runs act as the agent, never as the person who assigned the ticket. Existing access, '
+    + 'session ownership, run budgets and disclosure checks still apply. A machine grant is not human identity.'),
 ]
 
 export const documentTriggerFactsSection = (): string[] => [

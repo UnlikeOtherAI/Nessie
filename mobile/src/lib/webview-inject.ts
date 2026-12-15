@@ -19,6 +19,8 @@ import { NATIVE_CREATION_LANE_CLEARANCE } from './native-creation-menu'
 // WebView matches during load/overscroll.
 export const INJECTED = `
 (function () {
+  if (window.__nessieMobileInjectedRoot === document.documentElement) return;
+  window.__nessieMobileInjectedRoot = document.documentElement;
   var vp = document.querySelector('meta[name=viewport]');
   if (vp && vp.content.indexOf('viewport-fit') === -1) { vp.content += ', viewport-fit=cover'; }
   else if (!vp) {
@@ -60,7 +62,7 @@ export const INJECTED = `
     var iosPhoneTabBarOverlayCss = isIosPhone
       ? [
           ':root { --nessie-native-phone-tabbar-clearance: ' +
-            (${IPHONE_TAB_BAR_HEIGHT} + nativeBottomInset) +
+            ((shell.sideTabs ? 0 : ${IPHONE_TAB_BAR_HEIGHT}) + nativeBottomInset) +
             'px; }',
           // Pages without a contextual list may need this outer scroll owner.
           // Its spacer covers horizontal layouts (such as the project board)
@@ -81,9 +83,10 @@ export const INJECTED = `
         ].join('')
       : '';
     var nativeTopbarOwnsSafeArea = shell && shell.platform === 'android';
+    var androidDockClearance = shell && shell.navigation === 'sidebar' ? 0 : ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE};
     var androidNativeFrameCss = nativeTopbarOwnsSafeArea
       ? [
-          ':root { --nessie-native-bottom-overlay: ${ANDROID_TABLET_TAB_BAR_CONTENT_CLEARANCE}px; }',
+          ':root { --nessie-native-bottom-overlay: ' + androidDockClearance + 'px; }',
           '[data-testid="channel-content-scroll"] { overflow-x: hidden; }',
           '.admin-message-markdown .admin-message-code-block { overflow-x: auto; overflow-y: hidden; }'
         ].join('')
@@ -240,74 +243,6 @@ export const INJECTED = `
   sync();
   bindFrameObserver();
 
-  function installBuildFreshnessCheck() {
-    if (window.__nessieBuildFreshnessInstalled) return;
-    if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-
-    var intervalMs = 5 * 60 * 1000;
-    var reloadMarker = 'nessie.buildFreshnessReloaded';
-    var selector = 'script[src], link[rel="stylesheet"][href]';
-    var currentSignature = assetSignature(document, window.location.href);
-    var checking = false;
-    if (!currentSignature) return;
-    window.__nessieBuildFreshnessInstalled = true;
-
-    function absolutePath(url, baseUrl) {
-      try {
-        var parsed = new URL(url, baseUrl);
-        return parsed.origin === window.location.origin ? parsed.pathname + parsed.search : null;
-      } catch (e) {
-        return null;
-      }
-    }
-    function assetSignature(documentRoot, baseUrl) {
-      var nodes = Array.prototype.slice.call(documentRoot.querySelectorAll(selector));
-      var seen = {};
-      return nodes
-        .map(function (element) {
-          return element.tagName === 'SCRIPT'
-            ? absolutePath(element.src, baseUrl)
-            : absolutePath(element.href, baseUrl);
-        })
-        .filter(function (asset) {
-          if (!asset || seen[asset]) return false;
-          seen[asset] = true;
-          return true;
-        })
-        .sort()
-        .join('|');
-    }
-    function checkForFreshBuild() {
-      if (checking) return;
-      checking = true;
-      fetch('/', { cache: 'no-store', headers: { Accept: 'text/html' } })
-        .then(function (response) { return response.ok ? response.text() : ''; })
-        .then(function (html) {
-          if (!html) return;
-          var parsed = new DOMParser().parseFromString(html, 'text/html');
-          var latestSignature = assetSignature(parsed, window.location.origin);
-          if (!latestSignature || latestSignature === currentSignature) {
-            sessionStorage.removeItem(reloadMarker);
-            return;
-          }
-          if (sessionStorage.getItem(reloadMarker) === latestSignature) return;
-          sessionStorage.setItem(reloadMarker, latestSignature);
-          window.location.reload();
-        })
-        .catch(function () {})
-        .then(function () { checking = false; });
-    }
-    function checkWhenVisible() {
-      if (document.visibilityState === 'visible') checkForFreshBuild();
-    }
-
-    window.addEventListener('focus', checkWhenVisible);
-    window.addEventListener('pageshow', checkWhenVisible);
-    document.addEventListener('visibilitychange', checkWhenVisible);
-    window.setInterval(checkWhenVisible, intervalMs);
-  }
-
-  installBuildFreshnessCheck();
   new MutationObserver(sync).observe(document.documentElement, {
     attributes: true, attributeFilter: ['data-theme', 'class', 'style'],
   });
@@ -331,30 +266,4 @@ export const INJECTED = `
 
 export const DEFAULT_BG = '#1a1d21'
 
-export const parseRgb = (c: string): [number, number, number, number] | null => {
-  const hex = c.trim().replace(/^#/, '')
-  if (/^[0-9a-f]{3,4}$/i.test(hex) || /^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) {
-    const expanded = hex.length <= 4
-      ? hex.split('').map((value) => `${value}${value}`).join('')
-      : hex
-    const alpha = expanded.length === 8 ? parseInt(expanded.slice(6, 8), 16) / 255 : 1
-    return [
-      parseInt(expanded.slice(0, 2), 16),
-      parseInt(expanded.slice(2, 4), 16),
-      parseInt(expanded.slice(4, 6), 16),
-      alpha,
-    ]
-  }
-  const m = c.match(/rgba?\(([^)]+)\)/)
-  if (!m) return null
-  const p = m[1].split(',').map((s) => parseFloat(s.trim()))
-  if (p.length < 3 || p.some((n) => Number.isNaN(n))) return null
-  return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]
-}
-
-export const isDark = (c: string): boolean => {
-  const rgb = parseRgb(c)
-  if (!rgb) return true
-  const [r, g, b] = rgb
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5
-}
+export { isDark, parseRgb } from './native-colour'

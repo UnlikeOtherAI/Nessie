@@ -7,7 +7,9 @@ import {
   isOpenExternalMessage,
 } from './call-external-url'
 import {
+  connectorAuthorizationResultScript,
   isConnectorAuthorizationMessage,
+  type ConnectorAuthorizationOpenResult,
 } from './connector-authorization'
 import { isHapticMessage } from './haptics'
 import { isAppIconMessage } from './native-app-icon'
@@ -26,8 +28,12 @@ import type { NativeVoiceCallProvisioning } from '../../modules/nessie-voice-cal
 import type { HapticKind, NativeShellMessage } from './native-shell-message'
 import { nativePushPathScript } from './native-shell'
 import { tabIndexForSection, TABS } from './tabs'
+import type { TabDef } from './tabs'
+import { navigationTabIndex, parseNavigationTabs } from './navigation-tabs'
 
 type Input = {
+  tabs?: TabDef[]
+  setTabs?: (tabs: TabDef[]) => void
   acknowledgePushPath: (path: string) => boolean
   acknowledgeExternalAuthDelivery: (id: number) => void
   currentPathRef: { current: string | null }
@@ -38,12 +44,14 @@ type Input = {
   flushExternalAuthDelivery: () => void
   lastKnownScreen: LastKnownScreen
   markBooted: () => void
+  noteEntryReady?: () => void
   noteBackState: (hasBackDepth: boolean) => void
-  openConnectorAuthorization: (url: string) => void
+  noteTransientMenu: (active: boolean) => void
+  openConnectorAuthorization: (url: string) => Promise<ConnectorAuthorizationOpenResult>
   openExternalUrl: (url: string) => void
   reconcileNativeAttention: (total: number) => Promise<void>
   replayPendingPushPath: () => string | null
-  runExternalAuth: (url: string, state?: string) => Promise<void>
+  runExternalAuth: (url: string, state?: string, callbackUrl?: unknown) => Promise<void>
   runScript: (script: string) => void
   setAppIcon: (icon: AppIconVariant) => void
   setNativeVoiceCallMuted: (muted: boolean) => void
@@ -60,6 +68,14 @@ type Input = {
 
 /** Owns typed WebView-to-native bridge messages so the shell stays a layout. */
 export const handleNativeShellMessage = (message: NativeShellMessage, input: Input): void => {
+  if (message.type === 'nessie:navigation-tabs') {
+    const tabs = parseNavigationTabs(message.tabs)
+    if (tabs && input.setTabs) {
+      input.setTabs(tabs)
+      input.setIndex(navigationTabIndex(tabs, input.lastKnownScreen.section, input.currentPathRef.current))
+    }
+    return
+  }
   if (isScreenTransitionMessage(message)) {
     input.startScreenBarTransition({
       direction: message.direction,
@@ -86,7 +102,8 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     // nessie:screen supersedes nessie:back-state for hardware Back
     // consumption once it starts arriving — see the back-state branch below.
     input.noteBackState(message.hasBack)
-    const next = tabIndexForSection(message.section)
+    const next = input.tabs ? navigationTabIndex(input.tabs, message.section, message.path)
+      : tabIndexForSection(message.section)
     input.setIndex((current) => (current === next ? current : next))
     return
   }
@@ -121,11 +138,23 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     return
   }
   if (isConnectorAuthorizationMessage(message)) {
-    input.openConnectorAuthorization(message.authorizationUrl)
+    void input.openConnectorAuthorization(message.authorizationUrl).then((outcome) => {
+      if (message.requestId) {
+        input.runScript(connectorAuthorizationResultScript(message.requestId, outcome))
+      }
+    }, () => {
+      if (message.requestId) {
+        input.runScript(connectorAuthorizationResultScript(message.requestId, 'failed'))
+      }
+    })
     return
   }
   if (message.type === 'nessie:external-auth' && typeof message.url === 'string') {
-    void input.runExternalAuth(message.url, typeof message.state === 'string' ? message.state : undefined)
+    void input.runExternalAuth(
+      message.url,
+      typeof message.state === 'string' ? message.state : undefined,
+      message.callbackUrl,
+    )
     return
   }
   if (message.type === 'nessie:external-auth-ready') {
@@ -144,15 +173,18 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
   }
   if (message.type === 'nessie:search-overlay') {
     if (message.active) {
-      const searchIndex = TABS.findIndex((tab) => tab.key === 'search')
+      const searchIndex = (input.tabs ?? TABS).findIndex((tab) => tab.key === 'search')
       if (searchIndex !== -1) input.setIndex(searchIndex)
     } else {
-      input.setIndex(tabIndexForSection(input.lastKnownScreen.section))
+      input.setIndex(input.tabs
+        ? navigationTabIndex(input.tabs, input.lastKnownScreen.section, input.currentPathRef.current)
+        : tabIndexForSection(input.lastKnownScreen.section))
     }
     return
   }
-  if (message.type === 'nessie:transient-menu' && message.active) {
-    input.dismissNativeMenus()
+  if (message.type === 'nessie:transient-menu') {
+    input.noteTransientMenu(Boolean(message.active))
+    if (message.active) input.dismissNativeMenus()
     return
   }
   if (message.type === 'nessie:back-state') {
@@ -162,6 +194,10 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     if (!input.screenActiveRef.current) input.noteBackState(Boolean(message.hasBackDepth))
     return
   }
+  if (message.type === 'nessie:entry-ready') {
+    input.noteEntryReady?.()
+    return
+  }
   if (isHapticMessage(message)) {
     input.triggerHaptic(message.haptic)
     return
@@ -169,9 +205,16 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
   if (message.type !== 'nessie:route' || typeof message.path !== 'string') return
 
   input.markBooted()
+  if (isAuthGateRoute(message.path)) {
+    input.setTabs?.(TABS)
+    input.setIndex(0)
+  }
   input.currentPathRef.current = message.path
   input.dismissNotifications()
   input.setCurrentPath(message.path)
+  if (isAuthGateRoute(message.path)) {
+    input.dispatchPresentation({ type: 'nessie:project-shortcuts', shortcuts: [] })
+  }
   if (input.acknowledgePushPath(message.path)) {
     input.runScript(nativePushPathScript(null))
   } else {

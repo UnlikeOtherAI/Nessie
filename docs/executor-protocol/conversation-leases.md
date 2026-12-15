@@ -106,7 +106,7 @@ How the code holds the conditions that are easy to get wrong:
 - **The person marker (4).** `createThreadMessage` writes
   `metadata.authorship = 'person'` (`PERSON_MESSAGE_AUTHORSHIP` in
   `@nessie/schemas`) only when its caller asks, and exactly two callers ask:
-  the composer route `POST /api/threads/:threadId/messages`, which accepts
+  the composer route `POST /api/v1/messaging/threads/:threadId/messages`, which accepts
   session tokens only, and an agent conversation's opening line. Web, desktop,
   iOS and Android all post through that route. A client cannot supply the
   marker — the request body drops unknown keys — and
@@ -120,7 +120,7 @@ How the code holds the conditions that are easy to get wrong:
   with the agent each batched message must also sit in the lease's reply
   thread: the holder's own top-level post elsewhere in the room would otherwise
   ride along into a carried run.
-- **The press (6).** `resumeSuspendedRun` (`api/src/services/run-resume-core.ts`)
+- **The press (6).** `resumeSuspendedRun` (`packages/team-admin/src/run-resume-core.ts`)
   takes a required `resumedByUserId` and stamps it on the continuation's job:
   the Continue presser, the card's respondent, the approval's resolver. Only a
   uuid is stamped; a continuation with none — the worker's own auto-continue,
@@ -163,7 +163,7 @@ transition that ends it.
 
 | what happens | `ended_reason` | where |
 |---|---|---|
-| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/executor-leases/:leaseId/end` |
+| The holder, or someone who manages the executor, presses End | `person` | `endExecutorConversationLease`, `POST /api/v1/executors/executor-leases/:leaseId/end` |
 | The executor is paused | `executor_paused` | `executor-lifecycle.ts` — resuming ends nothing and brings no lease back |
 | The executor is drained | `executor_drained` | `executor-lifecycle.ts` |
 | The executor is revoked | `executor_revoked` | `executor-lifecycle.ts` |
@@ -274,11 +274,19 @@ its server-authored prompt stays byte-identical. The fact is one of:
   apps again from the composer". A run whose bindings were made under a lease
   that has since ended is told the session ended, and one whose toolset dropped
   a carried pair is told the machine is unavailable.
+- **Another bundle is bound.** A run a person started with files, a command or
+  the browser is told its own tools, and those tools enter the model's tool
+  list already loaded (`launchedExecutorOperationIds`, so no catalogue walk
+  stands between the launch and the first call): "The person started this run
+  on the person's machine with `executor_file_read`, already loaded: use them
+  for anything on that computer, which no other tool here reaches." It says
+  nothing about local apps. Told nothing, a small local model read "folder",
+  spent eleven turns in the knowledge base and the sandbox file tools, and
+  only then found the machine; told this, it read the file on its first call.
 - **The agent is granted local apps and nothing binds them.** "You have no
   machine tools this turn. A person starts them from the composer: Run on
   executor → Local apps on this machine." Said only when the agent holds both
-  keys `allowed` on one executor that is not revoked; any other bundle bound to
-  the run says nothing about local apps.
+  keys `allowed` on one executor that is not revoked.
 
 **The executor's own name appears only in a DM that nobody but the person
 reads** — a `dm` channel with no other human member. Anywhere else the fact

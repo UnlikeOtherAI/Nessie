@@ -20,10 +20,12 @@ export type FinderToolbarInput = {
   isRootColumn: boolean
   isVirtualColumn: boolean
   needsReviewOnly: boolean
+  onSelectDocuments?: () => void
   onCreateDocument: (parentPageId: string | null) => void
   onCreateRootFolder?: () => void
+  onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
-  onImportSpreadsheet?: (parentPageId: string | null) => void
+  onCreateTable?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -32,6 +34,7 @@ export type FinderToolbarInput = {
   showViewAction: boolean
   sort: FinderSort
   spaceCanWrite: boolean
+  spaceReadPending?: boolean
   view: FinderView
 }
 
@@ -39,25 +42,23 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
   const [creatingFolderIn, setCreatingFolderIn] = useState<string | null>(null)
 
   const actions = buildFinderToolbarActions({
+    onSelectDocuments: input.onSelectDocuments,
     agentDraftCount: input.agentDraftCount,
     canManageSpace: input.canManageSpace,
     canWrite: input.spaceCanWrite && !input.isRootColumn,
+    spaceReadPending: input.spaceReadPending,
     isRootColumn: input.isRootColumn,
     isVirtualColumn: input.isVirtualColumn,
     needsReviewOnly: input.needsReviewOnly,
     onCreateDocument: () => input.onCreateDocument(input.activeParentPageId),
+    onCreateWireframe: input.onCreateWireframe ? () => input.onCreateWireframe?.(input.activeParentPageId) : undefined,
     onCreateSpreadsheet: input.onCreateSpreadsheet
       ? () => input.onCreateSpreadsheet?.(input.activeParentPageId)
       : undefined,
-    onImportSpreadsheet: input.onImportSpreadsheet
-      ? () => input.onImportSpreadsheet?.(input.activeParentPageId)
-      : undefined,
-    onCreateFolder: () => {
-      // The Knowledge root creates a space, which needs a visibility choice
-      // an inline folder-name field cannot carry, so it uses the space dialog.
-      if (input.isRootColumn) return input.onCreateRootFolder?.()
+    onCreateFolder: input.isRootColumn ? input.onCreateRootFolder : () => {
       setCreatingFolderIn(input.activeKey)
     },
+    onCreateTable: input.onCreateTable,
     onOpenSettings: input.onOpenSettings,
     onSelectSort: input.onSelectSort,
     onSelectView: input.onSelectView,

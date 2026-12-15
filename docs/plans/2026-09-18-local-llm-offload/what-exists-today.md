@@ -110,7 +110,7 @@ credential, no secret and no vendor account (§2.1).
   architecture, osMajorVersion }, sandboxBackend, supervisor }`, and there is
   **no daemon version field** on the server.
 - **Closed operation catalogue.** `ExecutorOperationKeySchema`
-  (`packages/schemas/src/executor.ts:118`) has 21 keys, 17 implemented
+  (`executor/packages/protocol/src/executor.ts:118`) has 21 keys, 17 implemented
   (`ImplementedExecutorOperationKeySchema`); each has its own Zod argument
   schema, its own `ExecutorAgentOperationGrant` per `(executor, agent,
   operationKey)` and its own local-policy entry. The signed descriptor
@@ -248,9 +248,9 @@ credential, no secret and no vendor account (§2.1).
   path** (§2.4).
 - **What is already cheap, and what is not LLM at all.** The utility-model
   callers (`runUtility` in `agent-loop.ts` for compaction and checkpoint notes,
-  `auto-review.ts`, `send-boundary-judge.ts`, `disclosure-share-judge.ts`,
-  `watch-status.ts`, `run-stop.ts`; and `memory-candidate-extraction.ts`
-  through `resolveUtilityModel`) are the server's
+  `auto-review.ts`, `send-boundary-judge.ts`, `watch-status.ts`,
+  `run-stop.ts`; and `memory-candidate-extraction.ts` through
+  `resolveUtilityModel`) are the server's
   cheap calls. Conversation titles (`deriveConversationTitle`), the DeepSignal
   digest (`deepsignal-digest.ts`) and inbound-mail classification
   (`packages/agent-mail/src/classification.ts`, "RFC header facts only") are

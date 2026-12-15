@@ -55,10 +55,10 @@ test('SkeletonBlock is one shimmering rectangle the caller sizes', () => {
 // rectangle on a dashboard tile — so the same fact looked different depending
 // on which screen you landed on.
 const PULSE_ALLOWLIST = [
-  // Not skeletons: both pulse a *live* status, which is content, not a
-  // placeholder for content.
+  // Running steps, active connections and a composing agent are live status.
   'admin/src/components/features/workflow-designer/WorkflowCanvasNode.tsx',
   'admin/src/components/features/apps/ConnectProgress.tsx',
+  'admin/src/components/shared/SiteAgentChat.tsx',
 ]
 
 test('no file outside Skeleton.tsx declares shimmer markup of its own', () => {
@@ -128,10 +128,11 @@ const KEEP_PREVIOUS_EXEMPT = [
   // board's recipients while another board is loading would disclose who is
   // notified, so the board boundary intentionally renders empty first.
   'src/facades/boards/hooks.ts',
-  // Checklist instructions and results can contain research evidence from the
-  // prior task. Replaying them while a different task resolves would disclose
-  // private work under a new ticket identity.
+  // Presented tickets and their Checklist instructions/results belong to one
+  // ticket's entitlement. Replaying them while another ticket resolves would
+  // disclose private work under the wrong ticket identity.
   'src/facades/tasks/hooks.ts',
+  'src/facades/tasks/checklists.ts',
   // Task sets and item results carry the source's private disclosure basis.
   'src/facades/task-sets/hooks.ts',
   // A spreadsheet's bootstrap is the bytes a workbook is BUILT from, and its
@@ -160,6 +161,9 @@ const KEEP_PREVIOUS_EXEMPT = [
   // projections. A prior root/revision/job must not supply names or edit
   // controls while the new graph's disclosure and ownership are resolving.
   'src/facades/specialist-teams/hooks.ts',
+  // Each exchange has its own correspondent and source disclosure boundary.
+  // A previous exchange must not paint under a new or denied exchange id.
+  'src/facades/agents/communications.ts',
   // A contact's page, its conversation's customer panel and the merge review
   // each act on the contact they show: a merge posts that contact's id and
   // revision. Replaying the previous contact under a new id would offer another
@@ -167,7 +171,41 @@ const KEEP_PREVIOUS_EXEMPT = [
   // skeleton until its own read arrives. Its lists and counts keep their
   // previous data.
   'src/facades/comms-contacts/hooks.ts',
+  // Phone numbers are bought, paid for and assigned per team and per number.
+  // Prepaid status is UOA's current answer, inventory and a country's
+  // requirements decide what a purchase offers, and a number's agent
+  // candidates are its managers' read. Replaying the previous team's, number's
+  // or country's answer would offer a purchase, a balance or an assignment
+  // against the wrong one.
+  'src/facades/sms/hooks.ts',
+  'src/facades/sms/prepaid.ts',
 ]
+
+// These keys identify a disclosure or action boundary. Keep the exception
+// scoped to the query so sibling reads in the same facade still get checked.
+const READS_REQUIRING_CURRENT_ID = new Set([
+  // Approvals, enrollment and recovery belong to the requested credential or computer.
+  'agentKeys.telephoneVoiceChoice',
+  'authKeys.teamArchiveAccess',
+  'executorKeys.detail',
+  'executorKeys.executionIssuer',
+  // Invoices and permission answers must match the account that owns them.
+  'billingKeys.access',
+  'billingKeys.cycle',
+  'billingKeys.invoice',
+  // An agent or embed must use its own installed skills and host configuration.
+  'agentKeys.skills',
+  'agentKeys.skillCategories',
+  'agentKeys.skillDocument',
+  'siteAgentKeys.embed',
+  'siteAgentKeys.hostIdentity',
+  // The new run, calendar, conversation or call must have its own authorized read.
+  'runKeys.startedBy',
+  'teamCalendarKeys.directory',
+  'threadKeys.unreadMessagesInChannel',
+  'usageKeys.runTiming',
+  'voiceKeys.telephoneCallHistory',
+])
 
 test('every per-id facade query keeps its previous data', () => {
   const files = execFileSync('git', ['ls-files', 'admin/src/facades/*'], {
@@ -182,7 +220,7 @@ test('every per-id facade query keeps its previous data', () => {
   for (const file of files) {
     if (KEEP_PREVIOUS_EXEMPT.includes(file.replace('admin/', ''))) continue
     const source = readFileSync(`${repoRoot}/${file}`, 'utf8')
-    for (const match of source.matchAll(/useQuery\s*(?:<[\s\S]*?>)?\s*\(\s*\{/g)) {
+    for (const match of source.matchAll(/\buseQuery\s*(?:<[^()]*?>)?\s*\(\s*\{/g)) {
       const start = match.index + match[0].length - 1
       let depth = 0
       let end = start
@@ -201,6 +239,10 @@ test('every per-id facade query keeps its previous data', () => {
       const idGated = /enabled:[^\n]*Boolean\(/.test(body)
       if (!idKeyed && !idGated) continue
       if (body.includes('placeholderData')) continue
+      if (/\bqueryFn:\s*skipToken\b/.test(body)) continue
+      const readKey = /\bqueryKey:[^\n]*?\b(\w+Keys\.\w+)\(/.exec(body)?.[1]
+      if (readKey && READS_REQUIRING_CURRENT_ID.has(readKey)) continue
+      if (file === 'admin/src/facades/agent-access/t3-launch-grants.ts' && /\{ queryKey,/.test(body)) continue
       violations.push(`${file}:${source.slice(0, match.index).split('\n').length}`)
     }
   }

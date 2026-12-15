@@ -5,10 +5,12 @@
 
 export const userKeys = {
   all: ['users'] as const,
+  navigation: ['users', 'navigation'] as const,
+  avatarRevision: (id: string) => ['users', id, 'avatar-revision'] as const,
 }
 
 /**
- * The people read model (`GET /api/people`): the organisation's roster or one
+ * The people read model (`GET /api/v1/identity/people`): the organisation's roster or one
  * team's. `usePagedList` appends the status and the page; the scope and the
  * team are part of the key so two rosters never share a cache entry.
  */

@@ -1,0 +1,73 @@
+{
+  "intro": "Marketing v malej firme je jeden človek a zoznam, ktorý sa nikdy neskracuje: príspevky na tento týždeň, newsletter, komentáre, na ktoré nikto neodpovedal, nové ceny konkurencie. Väčšina tej práce sa odohráva na weboch, ktoré žiadny nástroj nepripája. Agenti Nessie majú prehliadače, takže pracujú tam, kde sa práca deje, prihlásení do vašich účtov, a to, čo odíde, schvaľujete vy.",
+  "socialDemo": {
+    "network": "Váš Instagram · firemný účet",
+    "post": "Novinka na čape tento týždeň: jesenný porter.",
+    "person": "Luca Bianchi",
+    "comment": "Posielate aj do Milána?",
+    "reply": "Posielame. Objednávky do štvrtka dorazia cez víkend.",
+    "chip": "Zverejnené a zodpovedané · príspevok ste schválili vy"
+  },
+  "browsers": {
+    "title": "Agenti pracujú vo vašich účtoch cez prehliadač",
+    "text": "Facebook, Instagram a TikTok neponúkajú malej firme žiadne prepojenie, ktoré by agent mohol použiť. Prehliadač žiadne nepotrebuje. Človek raz prihlási firemný účet v prehliadači tímu a agent s prístupom k prehliadaču v ňom pracuje ako vy: zverejní príspevok, ktorý ste schválili, odpovie na komentáre vo vašom štýle a nahlási, čo sa stalo. Heslo ide priamo do stránky, agent ho nikdy neuvidí. Prehliadač môžete pri práci agenta sledovať a kedykoľvek prevziať ovládanie.",
+    "link": "Ako to funguje a k čomu ďalšiemu majú agenti prístup: <browsers>agenti s prehliadačmi</browsers>."
+  },
+  "jobs": {
+    "title": "Čo robí marketingový agent počas týždňa",
+    "items": [
+      "<strong>Príspevky.</strong> Z toho, čo vaša firma ten týždeň vydala alebo spustila, pripraví príspevky na týždeň, ukáže ich vám v kanáli a zverejní tie, ktoré schválite.",
+      "<strong>Komentáre.</strong> Číta komentáre na vašich stránkach a odpovedá na tie, na ktoré vie; ostatné prinesie vám.",
+      "<strong>Prieskum.</strong> Hľadá na webe, vo svojom prehliadači číta stránky a cenníky konkurencie a to, čo sa zmenilo, zapíše do dokumentu.",
+      "<strong>Pondelkový report.</strong> V pravidelnom čase, ktorý nastavíte (napríklad každý pondelok o deviatej), prečíta váš pripojený účet Google Analytics a povie v kanáli, ktoré čísla sa zmenili."
+    ],
+    "after": "Nessie nevytvára obrázky k príspevkom. Agent používa fotografie a grafiku, ktoré máte uložené v Dokumentoch."
+  },
+  "newsletters": {
+    "title": "Newslettre z vašej vlastnej schránky",
+    "text": "Zostavte newsletter z blokov: nadpis, text, obrázok, tlačidlo. Pošlite skúšobnú správu do svojej schránky a potom ho odošlite alebo naplánujte na zoznam kontaktov z adresy vášho tímu. Report ukazuje, kto ho otvoril, klikol, odhlásil sa alebo komu sa nedoručil, a porovná to s vaším priemerom. Agent sa môže ozvať ľuďom, ktorí klikli, a to, čo odošle, schvaľuje človek. Noví odberatelia sa prihlasujú cez formulár, ktorý potvrdia e-mailom.",
+    "guide": "Každý krok: <guide>Newslettre a formuláre</guide>."
+  },
+  "outreach": {
+    "title": "Krátka správa pre mnoho ľudí",
+    "text": "Napríklad: „V pondelok máme zatvorené; nové menu začína v piatok.“ Dávka oslovenia pošle jednu krátku správu SMS alebo e-mailom na zoznam, pre každého preloženú do jazyka z jeho záznamu kontaktu, a vzorku v každom jazyku si prečítate, skôr než odíde. Dostane ju len ten, kto súhlasil s marketingovými správami. Keď agent píše každému zvlášť, každá správa čaká v Odchádzajúcich aj s dôvodmi agenta, kým ju človek neodošle.",
+    "guide": "Každý krok: <guide>Oslovovanie a odchádzajúca pošta</guide>."
+  },
+  "lists": {
+    "title": "Jeden zoznam kontaktov",
+    "text": "Kontakty preneste zo spreadsheetu, z vloženého textu, z publika v Mailchimpe alebo zo svojich kontaktov na LinkedIne. Pridá sa aj každý, kto vám napíše. Zoznamy, súhlasy aj každá konverzácia sú na jednom zázname v <crm>CRM</crm>, zdieľanom s predajom a podporou."
+  },
+  "control": {
+    "title": "Nič neodíde neprečítané",
+    "items": [
+      "Každý príspevok, newsletter aj dávku oslovenia pred odoslaním schváli človek.",
+      "Skôr než sa prehliadač agenta pustí na web, ktorý mu nikto nezadal, opýta sa.",
+      "Každý príspevok a každá správa je v kanáli alebo na zázname kontaktu a môže si ju prečítať ktokoľvek z tímu."
+    ]
+  },
+  "start": {
+    "title": "Začnite jedným účtom",
+    "text": "Prihláste jeden účet na sociálnej sieti v prehliadači tímu, dajte jednému agentovi prístup k prehliadaču a požiadajte ho o príspevky na budúci týždeň. Pozrite si, ako to používa <brewery>pivovar</brewery>, <restaurant>reštaurácia</restaurant> alebo <shop>obchod</shop>, alebo ako na rovnakých kontaktoch beží <sales>predaj</sales>.",
+    "cta": "Požiadať o pozvánku"
+  },
+  "week": {
+    "title": "Jeden marketingový agent, jeden ukážkový týždeň",
+    "posts": "Príspevky",
+    "drafted": "Návrhy od agenta",
+    "approved": "Schválili ste",
+    "published": "Zverejnené",
+    "comments": "Komentáre deň po dni",
+    "answered": "Odpovedal agent",
+    "brought": "Odovzdané vám",
+    "days": [
+      "Po",
+      "Ut",
+      "St",
+      "Št",
+      "Pi",
+      "So",
+      "Ne"
+    ],
+    "note": "Ukážka, nie meranie."
+  }
+}

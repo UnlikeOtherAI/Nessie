@@ -18,7 +18,7 @@ const CANDIDATE_LIMIT = 100
 
 /**
  * Add to team on an install with no sign-in provider: somebody already in the
- * organisation joins one of its teams (`POST /api/teams/:teamId/members`, the
+ * organisation joins one of its teams (`POST /api/v1/identity/teams/:teamId/members`, the
  * owner's). Removing somebody from a team or changing a team role has no local
  * route, so this is the one team change a local roster offers.
  */
@@ -75,7 +75,7 @@ export const LocalAddToTeamDialog = ({
       open={open}
       title={t('people.addToTeam')}
     >
-      <div className="grid gap-3 p-4">
+      <div className="grid gap-3">
         <QueryState
           emptyLabel={t('people.everyoneAlreadyInTeam', { value: team.name })}
           errorLabel={t('people.peopleLoadFailed')}

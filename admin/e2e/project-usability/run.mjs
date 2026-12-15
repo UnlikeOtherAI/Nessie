@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
-import { ADMIN_PORT, API_URL, databaseUrl } from '../navigation/lib/config.mjs'
+import { ADMIN_URL, API_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { seedTeam, call } from '../navigation/lib/seed.mjs'
+import { waitForUrl } from '../navigation/lib/servers.mjs'
 import {
   exerciseBoardManagement,
   exerciseBoardManagementPhone,
@@ -22,18 +23,10 @@ import { exerciseProjectDirectory } from './project-directory.mjs'
 import { exerciseProjectLoadFailures } from './project-load-failures.mjs'
 import { exerciseTicketActivity, exerciseTicketActivityPhone } from './ticket-activity.mjs'
 
-const ADMIN_URL = `http://localhost:${ADMIN_PORT}`
 const SCREENSHOTS = fileURLToPath(new URL('../../../e2e/screenshots/project-usability/', import.meta.url))
 const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 const skip = (reason) => { console.log(`project-usability e2e: SKIPPED — ${reason}`); process.exit(0) }
-const reachable = async (url) => {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(3_000) })
-    await response.arrayBuffer()
-    return response.status < 500
-  } catch { return false }
-}
 const api = async (path, { body, method = 'GET', token } = {}) => {
   const response = await fetch(`${API_URL}${path}`, {
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -68,13 +61,14 @@ const editTask = async (page, title, editedTitle, column) => {
   const dialog = page.getByRole('dialog', { name: 'Task details' })
   if (editedTitle) await dialog.getByRole('textbox', { name: 'Title' }).fill(editedTitle)
   if (column) await dialog.getByLabel('Column').selectOption(column.id)
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  // Each field saves as it changes; Close sends a title that is still being typed.
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
 }
 const waitForBoardTask = async (token, projectId, boardId, title, expectedColumnId) => {
   const deadline = Date.now() + 20_000
   while (Date.now() < deadline) {
-    const task = (await api(`/api/projects/${projectId}/boards/${boardId}/tasks`, { token })).tasks.find((item) => item.title === title)
+    const task = (await api(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`, { token })).tasks.find((item) => item.title === title)
     if (task && (!expectedColumnId || task.columnId === expectedColumnId)) return task
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
@@ -167,20 +161,22 @@ const clearFixtureKnowledge = async (projectId) => {
 
 const main = async () => {
   if (!databaseUrl()) skip('DATABASE_URL is not set')
-  if (!(await reachable(`${API_URL}/api/health`))) skip(`API is not reachable at ${API_URL}`)
-  if (!(await reachable(ADMIN_URL))) skip(`admin is not reachable at ${ADMIN_URL}`)
+  try {
+    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: 20_000 })
+    await waitForUrl(ADMIN_URL, { label: 'admin', timeoutMs: 20_000 })
+  } catch (error) { skip(error.message) }
   const seed = await seedTeam({ output: () => '' })
   const cleanupFailures = []
   const createdTaskIds = new Set()
   let browser; let desktop; let phone; let tablet; let desktopPage; let phonePage; let tabletPage
   let project; let loadFailureProject; let redirectedProject; let sourceBoard; let boardAId; let boardBId
   try {
-    project = await api('/api/projects', {
+    project = await api('/api/v1/tasks/projects', {
       body: { name: `Project usability ${runId}`, teamId: seed.team.id },
       method: 'POST',
       token: seed.token,
     })
-    const boards = await call(`/api/projects/${project.id}/boards`, { token: seed.token })
+    const boards = await call(`/api/v1/tasks/projects/${project.id}/boards`, { token: seed.token })
     sourceBoard = boards.find((board) => board.isDefault) ?? boards[0]
     assert.ok(sourceBoard, 'the disposable project has a default board')
     // The seeded project is already present in the sidebar. Switching to it
@@ -209,8 +205,65 @@ const main = async () => {
     await exerciseRichBoardAssigneesPhone({
       adminUrl: ADMIN_URL, board: boardA, page: phonePage.page, projectId: project.id, shot, viewer,
     })
-    const boardB = await api(`/api/projects/${project.id}/boards`, { body: { copyColumnsFromBoardId: boardA.id, name: `Isolation proof ${runId}` }, method: 'POST', token: seed.token })
+    const boardB = await api(`/api/v1/tasks/projects/${project.id}/boards`, { body: { copyColumnsFromBoardId: boardA.id, name: `Isolation proof ${runId}` }, method: 'POST', token: seed.token })
     boardBId = boardB.id
+    const [firstColumn, secondColumn] = boardA.columns
+    const [boardBFirstColumn] = boardB.columns
+    assert.ok(firstColumn && secondColumn && boardBFirstColumn, 'the boards have lifecycle columns')
+
+    // The message stores ticket IDs. Opening a listed ticket must resolve its
+    // current placement and show the normal ticket dialog over this chat.
+    const chatTask = await api('/api/v1/tasks', {
+      body: { boardId: boardA.id, projectId: project.id, title: `Chat ticket ${runId}` },
+      method: 'POST',
+      token: seed.token,
+    })
+    createdTaskIds.add(chatTask.id)
+    const messagePrisma = new PrismaClient()
+    try {
+      await messagePrisma.message.create({
+        data: {
+          content: `Ticket update ${chatTask.title}`,
+          metadata: {
+            taskListPresentation: {
+              schemaVersion: 1,
+              taskIds: [chatTask.id],
+            },
+          },
+          role: 'assistant',
+          threadId: seed.channels[0].defaultThreadId,
+        },
+      })
+    } finally {
+      await messagePrisma.$disconnect()
+    }
+    const chatUrl = `${ADMIN_URL}/channels/${seed.channels[0].id}`
+    await desktopPage.page.goto(chatUrl, { waitUntil: 'domcontentloaded' })
+    const chatTicket = desktopPage.page.getByTestId('task-list-card')
+      .getByRole('button').filter({ hasText: chatTask.title })
+    await chatTicket.waitFor({ timeout: 60_000 })
+    // Move the ticket after the list loads to exercise the live detail read.
+    await api(`/api/v1/tasks/${chatTask.id}/move`, {
+      body: { columnId: boardBFirstColumn.id }, method: 'POST', token: seed.token,
+    })
+    const chatTaskDetail = await api(`/api/v1/tasks/${chatTask.id}`, { token: seed.token })
+    assert.equal(chatTaskDetail.boardPlacement?.boardId, boardB.id)
+    assert.equal(chatTaskDetail.boardPlacement?.columnId, boardBFirstColumn.id)
+    assert.equal(
+      typeof chatTaskDetail.boardPlacement?.position,
+      'number',
+      'the entitled detail endpoint returns the server placement pin for cold navigation',
+    )
+    await chatTicket.click()
+    const chatDialog = await waitForTaskDetail(desktopPage.page, chatTask)
+    assert.equal(await chatDialog.getByLabel('Column').inputValue(), boardBFirstColumn.id)
+    await shot(desktopPage.page, 'desktop-chat-ticket-detail')
+    await desktopPage.page.keyboard.press('Escape')
+    await desktopPage.page.getByRole('dialog', { name: 'Task details' }).waitFor({ state: 'hidden' })
+    await chatTicket.waitFor()
+    assert.equal(desktopPage.page.url(), chatUrl, 'Escape returns to the original channel and ticket card')
+    console.log('project-usability e2e: opened the moved ticket in its current column and returned to chat with Escape')
+
     const loadFailureTask = await exerciseProjectLoadFailures({
       adminUrl: ADMIN_URL,
       api,
@@ -229,11 +282,9 @@ const main = async () => {
     await exerciseProjectDirectory({
       adminUrl: ADMIN_URL, api, browser, project, runId, shot, token: seed.token,
     })
-    const [firstColumn, secondColumn, boardBFirstColumn] = [boardA.columns[0], boardA.columns[1], boardB.columns[0]]
-    assert.ok(firstColumn && secondColumn && boardBFirstColumn, 'the boards have lifecycle columns')
     const createdTitle = `QA flow ${runId}`; const editedTitle = `QA edited ${runId}`; const touchTitle = `QA touch ${runId}`; const boardBTitle = `QA board B ${runId}`
     const excerptTitle = `QA excerpt ${runId}`
-    const excerptTask = await api('/api/tasks', {
+    const excerptTask = await api('/api/v1/tasks', {
       body: {
         boardId: boardA.id,
         detail: 'Long implementation detail must not replace the explicit excerpt.',
@@ -299,77 +350,19 @@ const main = async () => {
     await secondDialog.waitFor({ state: 'hidden' })
     await waitForTaskLocation(desktopPage.page, project.id, boardB.id, boardBTask.id, false)
 
-    // The watcher message stores only a ticket pointer. Its old board value is
-    // deliberately wrong here: the click must resolve the live ticket and land
-    // on the board it occupies now, through the normal project detail route.
-    const chatTask = await api('/api/tasks', {
-      body: { boardId: boardA.id, projectId: project.id, title: `Chat ticket ${runId}` },
-      method: 'POST',
-      token: seed.token,
-    })
-    createdTaskIds.add(chatTask.id)
-    const messagePrisma = new PrismaClient()
-    try {
-      await messagePrisma.message.create({
-        data: {
-          content: `Ticket update ${chatTask.title}`,
-          metadata: {
-            taskPresentation: {
-              boardId: boardA.id,
-              changes: ['status'],
-              schemaVersion: 1,
-              taskId: chatTask.id,
-            },
-          },
-          role: 'assistant',
-          threadId: seed.channels[0].defaultThreadId,
-        },
-      })
-    } finally {
-      await messagePrisma.$disconnect()
-    }
-    await desktopPage.page.goto(`${ADMIN_URL}/channels/${seed.channels[0].id}`, { waitUntil: 'domcontentloaded' })
-    const chatTicket = desktopPage.page.locator('a').filter({ hasText: chatTask.title })
-    await chatTicket.waitFor({ timeout: 60_000 })
-    // The card is already mounted and has read the task on board A. Moving it
-    // now proves the project entry refreshes that shared id-keyed query rather
-    // than opening the card's minute-old cached placement.
-    await api(`/api/tasks/${chatTask.id}/move`, {
-      body: { columnId: boardBFirstColumn.id }, method: 'POST', token: seed.token,
-    })
-    const chatTaskDetail = await api(`/api/tasks/${chatTask.id}`, { token: seed.token })
-    assert.equal(chatTaskDetail.boardPlacement?.boardId, boardB.id)
-    assert.equal(chatTaskDetail.boardPlacement?.columnId, boardBFirstColumn.id)
-    assert.equal(
-      typeof chatTaskDetail.boardPlacement?.position,
-      'number',
-      'the entitled detail endpoint returns the server placement pin for cold navigation',
-    )
-    await chatTicket.click()
-    await waitForTaskLocation(desktopPage.page, project.id, boardB.id, chatTask.id, true)
-    await waitForTaskDetail(desktopPage.page, chatTask)
-    await shot(desktopPage.page, 'desktop-chat-ticket-detail')
-    await desktopPage.page.goBack()
-    await desktopPage.page.waitForURL(new RegExp(`/channels/${seed.channels[0].id}$`, 'u'))
-    assert.equal(
-      await desktopPage.page.getByRole('dialog', { name: 'Task details' }).count(),
-      0,
-      'Back closes the ticket detail once and returns to the chat card',
-    )
-
     // A cold ticket link must not depend on the board page's capped, filtered
     // list. An archived ticket behind a deliberately different board still
     // resolves through the entitled detail endpoint and opens the same dialog.
-    const archivedTask = await api('/api/tasks', {
+    const archivedTask = await api('/api/v1/tasks', {
       body: { boardId: boardB.id, projectId: project.id, title: `Archived ticket ${runId}` },
       method: 'POST',
       token: seed.token,
     })
-    await api(`/api/tasks/${archivedTask.id}/transition`, {
+    await api(`/api/v1/tasks/${archivedTask.id}/transition`, {
       body: { status: 'cancelled' }, method: 'POST', token: seed.token,
     })
     assert.deepEqual(
-      (await api(`/api/tasks/${archivedTask.id}`, { token: seed.token })).boardPlacement,
+      (await api(`/api/v1/tasks/${archivedTask.id}`, { token: seed.token })).boardPlacement,
       { boardId: boardB.id, columnId: null, position: null },
       'an archived ticket keeps its actual board while correctly resolving to no column',
     )
@@ -378,6 +371,10 @@ const main = async () => {
       { waitUntil: 'domcontentloaded' },
     )
     await waitForTaskLocation(desktopPage.page, project.id, boardB.id, archivedTask.id, true)
+    // URL replacement precedes the destination board's render on a cold link.
+    // Close the dialog on the board whose location the assertion below verifies.
+    await desktopPage.page.locator('[data-phone-navigation-layer="current"] [data-kanban-card]')
+      .filter({ hasText: boardBTitle }).waitFor()
     const archivedDialog = await waitForTaskDetail(desktopPage.page, archivedTask)
     await archivedDialog.getByRole('button', { name: 'Close', exact: true }).first().click()
     await archivedDialog.waitFor({ state: 'hidden' })
@@ -391,15 +388,15 @@ const main = async () => {
     await desktopPage.page.getByRole('button', { name: 'Close ticket' }).click()
     await desktopPage.page.getByText('That ticket is no longer available to you.').waitFor({ state: 'hidden' })
 
-    redirectedProject = await api('/api/projects', {
+    redirectedProject = await api('/api/v1/tasks/projects', {
       body: { name: `Task redirect ${runId}`, teamId: seed.team.id },
       method: 'POST',
       token: seed.token,
     })
-    const redirectBoards = await api(`/api/projects/${redirectedProject.id}/boards`, { token: seed.token })
+    const redirectBoards = await api(`/api/v1/tasks/projects/${redirectedProject.id}/boards`, { token: seed.token })
     const redirectBoard = redirectBoards.find((candidate) => candidate.isDefault) ?? redirectBoards[0]
     assert.ok(redirectBoard, 'the redirected project has a default board')
-    const redirectedTask = await api('/api/tasks', {
+    const redirectedTask = await api('/api/v1/tasks', {
       body: { projectId: redirectedProject.id, title: `Moved project ticket ${runId}` },
       method: 'POST',
       token: seed.token,
@@ -487,13 +484,20 @@ const main = async () => {
     await phone?.close().catch(() => {})
     await tablet?.close().catch(() => {})
     await browser?.close().catch(() => {})
-    for (const taskId of createdTaskIds) await api(`/api/tasks/${taskId}/transition`, { body: { status: 'cancelled' }, method: 'POST', token: seed.token }).catch((error) => cleanupFailures.push(`cancel task ${taskId}: ${error.message}`))
-    if (sourceBoard && boardAId) await api(`/api/projects/${project.id}/boards/${sourceBoard.id}`, { body: { isDefault: true }, method: 'PATCH', token: seed.token }).catch((error) => cleanupFailures.push(`restore default board: ${error.message}`))
-    for (const boardId of [boardBId, boardAId]) if (boardId) await api(`/api/projects/${project.id}/boards/${boardId}?newDefaultBoardId=${sourceBoard.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete board ${boardId}: ${error.message}`))
+    for (const taskId of createdTaskIds) await api(`/api/v1/tasks/${taskId}/transition`, { body: { status: 'cancelled' }, method: 'POST', token: seed.token }).catch((error) => cleanupFailures.push(`cancel task ${taskId}: ${error.message}`))
+    if (sourceBoard && boardAId) await api(`/api/v1/tasks/projects/${project.id}/boards/${sourceBoard.id}`, { body: { isDefault: true }, method: 'PATCH', token: seed.token }).catch((error) => cleanupFailures.push(`restore default board: ${error.message}`))
+    for (const boardId of [boardBId, boardAId]) {
+      if (!boardId) continue
+      await api(`/api/v1/tasks/projects/${project.id}/boards/${boardId}/remove`, {
+        body: { action: 'delete', confirmed: true, newDefaultBoardId: sourceBoard.id },
+        method: 'POST',
+        token: seed.token,
+      }).catch((error) => cleanupFailures.push(`delete board ${boardId}: ${error.message}`))
+    }
     if (redirectedProject) await clearFixtureKnowledge(redirectedProject.id).catch((error) => cleanupFailures.push(`delete redirect fixture knowledge: ${error.message}`))
     if (project) await clearFixtureKnowledge(project.id).catch((error) => cleanupFailures.push(`delete fixture knowledge: ${error.message}`))
-    if (redirectedProject) await api(`/api/projects/${redirectedProject.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete redirect project: ${error.message}`))
-    if (project) await api(`/api/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete disposable project: ${error.message}`))
+    if (redirectedProject) await api(`/api/v1/tasks/projects/${redirectedProject.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete redirect project: ${error.message}`))
+    if (project) await api(`/api/v1/tasks/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete disposable project: ${error.message}`))
   }
   if (cleanupFailures.length > 0) throw new Error(`project-usability cleanup failed:\n  ${cleanupFailures.join('\n  ')}`)
   console.log('project-usability e2e: passed (project load recovery, administration permissions, lifecycle, isolation, ticket activity, phone touch scroll)')

@@ -7,7 +7,7 @@ rule**. Plan: [`plans/2026-09-26-admin-ux-overhaul.md`](../plans/2026-09-26-admi
 accounts".
 
 - **One read model, six stores, no second table.** An account is a login a
-  person or the company holds at another service. `GET /api/accounts` projects
+  person or the company holds at another service. `GET /api/v1/identity/accounts` projects
   the stores that already hold them — comms connections (Google, Microsoft,
   Slack), connected mailboxes, ticket tool connections, personal AI plans,
   cloud browser accounts at every level, and a person's own app connections —
@@ -29,19 +29,23 @@ accounts".
   guesses which table an id belongs to; `computer:<id>` is accepted by the
   grant routes only. A person's own account opens at
   `/settings/accounts/<kind>:<id>`, a team's or the company's at
-  `/admin/connections/<kind>:<id>` — one page component either way. Google
+  `/admin/connections/<kind>:<id>`, and a team's mailbox opened from Admin ›
+  Email addresses at `/admin/email-addresses/mailbox:<id>`, whose Back returns
+  there — one page component either way (`AccountPage`'s `home`). Google
   accounts use `/settings/google/comms:<id>` under Personal → Google, with
   that same page component; old personal account links redirect there. Its
   list reuses `AccountsList` over the Google rows of the same entitled read.
-- **Scope is the address's, never the session's.** `?scope=me` is the
-  viewer's own accounts; `team:<id>` a team's shared mailboxes and cloud
-  browser account; `organisation` the company's cloud browser account. A team
+- **Scope is the read's own parameter.** `?scope=me` is the
+  viewer's own accounts; `team:<id>` the working team's shared mailboxes and
+  cloud browser account; `organisation` the company's cloud browser account.
+  Company connections reads the last two and lists them together, with no
+  choice of whose to show. A team
   or the organisation is read by an owner or admin (Company connections' own
   gate); a team from another organisation is not found, and a scope the
   address cannot name is an error. An account the viewer may not see answers
   exactly as one that does not exist.
 - **One grant write, into the table that already decides.**
-  `PUT /api/accounts/:id/agents/:agentId` fans out, through each store's own
+  `PUT /api/v1/identity/accounts/:id/agents/:agentId` fans out, through each store's own
   writer and under its own guard: a mailbox's access row
   (`setMailboxAgentAccess` under `loadManageableMailboxConnection`), a shared
   app connection's policy entry for every capability it provides
@@ -57,12 +61,12 @@ accounts".
   row. The agent's own mailbox tools are read and shown beside each row, never
   written by it ([connected mailboxes](connected-mailboxes.md)).
 - **`AllowAgents` is the one grant component.** Given an account it renders
-  "Agents with access"; given an agent (`GET /api/accounts/for-agent/:agentId`)
+  "Agents with access"; given an agent (`GET /api/v1/identity/accounts/for-agent/:agentId`)
   it renders the same decisions from the agent's side for its Access tab. Only
   agents the viewer may see are listed — `buildVisibleAgentWhere`, the agents
   list's own rule.
 - **Check access composes the runtime's evaluators; it never restates them.**
-  `GET /api/accounts/:id/access-check?agentId=&context=direct|unattended|channel:<id>`
+  `GET /api/v1/identity/accounts/:id/access-check?agentId=&context=direct|unattended|channel:<id>`
   answers six steps in order — signed in, what the provider permits, the
   agent's grant, its own tools, whether a run asked from there reaches this
   account, rules and approvals — each with a reason code, a sentence and at
@@ -81,7 +85,7 @@ accounts".
   a protected operation needs a current descriptor grant. A catalogue's
   default label reports sparse policy, while this read reports the effective
   requester, scope, grant and credential outcome.
-- **Used in names only what the viewer may see.** `GET /api/accounts/:id`
+- **Used in names only what the viewer may see.** `GET /api/v1/identity/accounts/:id`
   lists what depends on the account from each store's own relation — access
   rows, standing send permissions, automations whose filter names the
   account, projects syncing through it, agents pinned to a plan, agents'
@@ -104,7 +108,7 @@ accounts".
 - **Company connections' Locked apps read the locks, not the accounts.** At
   the organisation's scope the page also lists every app locked for the
   organisation — the instance administrator's locks and the organisation's own
-  — from `GET /api/apps?locked=true`, whole, which answers the page's own
+  — from `GET /api/v1/integrations/apps?locked=true`, whole, which answers the page's own
   audience (organisation owners and admins) and nobody wider. Each row names
   the app and links to its page, says how far its lock reaches, since when and
   who set it (the lock's user id named through the people directory, never a
@@ -117,3 +121,15 @@ Tests: `api/test/account-status.test.ts`, `api/test/accounts-routes.test.ts`,
 `admin/test/accounts-presentation.test.ts`, and the browser suite
 `pnpm --filter @nessie/admin test:e2e:accounts` (`admin/e2e/accounts/`), which walks every
 screen above at 1280 and 390 px against the real API and database.
+
+### AI funding assignments
+
+Team Connected accounts is AI-only and lists the viewer's own personal AI plans
+alongside model assignments for agents in the addressed team. No team-owned or
+organisation-owned credentials are introduced. Model assignment is a distinct
+owner-authorized decision exposed in both team Connected accounts and agent
+Settings; `PUT /api/v1/agents/:id/model-funding` calls the single funding service.
+Another person's current agent assignment discloses only its model and supplier
+attribution, never their private account label, catalogue or management controls.
+The precise grant and runtime pin contract lives in
+[personal model subscriptions](personal-model-subscriptions.md#personal-connections-funding-shared-agents).

@@ -1,4 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
+import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-participation.js'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
+import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -28,6 +32,8 @@ import {
   resolveDmUserId,
   setChannelArchived,
   updateChannel,
+  UoaRosterIdentityError,
+  type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
 // Channel creation, the manage check, and the writes it gates are shared with
@@ -44,37 +50,60 @@ export {
   updateChannel,
 }
 
+/**
+ * The rooms the sidebar lists for a person, as one `where`.
+ *
+ * `selectedTeamId` is the session's team and bounds the list: a public
+ * channel is public within its own team. `teamId` is the caller's optional
+ * `?teamId` narrowing inside that, never a replacement for it. The channel
+ * list and the unread direct-message inbox both read through this, so the
+ * inbox can never show a DM the list would not.
+ */
+export const buildChannelListWhere = (
+  userId: string,
+  organizationId: string,
+  scope: { selectedTeamId: string; teamId?: string },
+  includeArchived = false,
+): Prisma.ChannelWhereInput => {
+  const where: Prisma.ChannelWhereInput = {
+    organizationId,
+    // Soft-deleted channels never list, not even with `includeArchived`.
+    deletedAt: null,
+    dashboardId: null,
+    AND: [channelInTeamWhere(scope.selectedTeamId), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }],
+    OR: [
+      { visibility: 'public' },
+      { members: { some: { userId } } },
+    ],
+  }
+  if (scope.teamId) {
+    where.teamId = scope.teamId
+  }
+  if (!includeArchived) {
+    where.archivedAt = null
+  }
+  return where
+}
+
 export const listChannelsForUser = async (
   prisma: PrismaClient,
   userId: string,
   organizationId: string,
-  teamId?: string,
+  /** See `buildChannelListWhere`. */
+  scope: { selectedTeamId: string; teamId?: string },
   includeArchived = false,
   /**
    * The caller's verified organisation owner/admin standing
    * (`isAdminActor(actorContext)`). Omitted only by callers with no request
    * role, which fall back to the `OrganizationMember` row.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
+    personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
 ): Promise<ChannelRecord[]> => {
-  const where: Record<string, unknown> = {
-    organizationId,
-    // Soft-deleted channels never list, not even with `includeArchived`.
-    deletedAt: null,
-    OR: [
-      { visibility: 'public' },
-      { members: { some: { userId } } },
-    ],
-  }
-  if (teamId) {
-    where['teamId'] = teamId
-  }
-  if (!includeArchived) {
-    where['archivedAt'] = null
-  }
-
   const channels = await prisma.channel.findMany({
-    where,
+    where: buildChannelListWhere(userId, organizationId, scope, includeArchived),
     orderBy: { createdAt: 'asc' },
     include: {
       // The room's General thread, and every thread of it.
@@ -114,7 +143,7 @@ export const listChannelsForUser = async (
         },
       },
       project: {
-        select: { channelRoot: true, id: true, name: true },
+        select: { channelRoot: true, id: true, name: true, archivedAt: true },
       },
       team: {
         select: { name: true, externalTeamId: true },
@@ -160,8 +189,60 @@ export const listChannelsForUser = async (
     ]),
   )
   const allThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
-  const unreadCountsByThread = await loadUnreadCountsByThread(prisma, allThreadIds, userId)
-  const lastMessageAtByThread = await loadLastMessageAtByThread(prisma, allThreadIds)
+  const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
+  const principalUserIds = [...new Set(
+    channels.flatMap((channel) =>
+      (channel.agentBindings ?? []).flatMap((binding) =>
+        binding.principalUserId ? [binding.principalUserId] : [])),
+  )]
+  if (principalUserIds.length && !viewer.personDisplays) {
+    throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
+  }
+
+  // Every post-list enrichment read depends only on `channels` and the caller's
+  // verified claims, so they share a single round trip instead of five in series.
+  const [
+    unreadCountsByThread,
+    lastMessageAtByThread,
+    organization,
+    viewerOrgMember,
+    viewerTeamMembers,
+    principalPeople,
+    hierarchy,
+  ] = await Promise.all([
+    loadUnreadCountsByThread(prisma, allThreadIds, userId),
+    loadLastMessageAtByThread(prisma, allThreadIds),
+    prisma.organization.findUnique({
+      where: { id: organizationId }, select: { externalOrgId: true },
+    }),
+    viewer.isOrganizationAdmin !== undefined
+      ? Promise.resolve(null)
+      : prisma.organizationMember.findFirst({
+        where: { organizationId, userId },
+        select: { role: true },
+      }),
+    teamIds.length === 0
+      ? Promise.resolve([])
+      : prisma.teamMember.findMany({
+        where: { userId, teamId: { in: teamIds } },
+        select: { role: true, teamId: true },
+      }),
+    principalUserIds.length > 0 && viewer.personDisplays
+      ? viewer.personDisplays.resolve(prisma, {
+        organizationId,
+        teamId: scope.selectedTeamId,
+        userIds: principalUserIds,
+        identity: viewer.actorContext?.actionContext.uoaIdentity,
+      })
+      : Promise.resolve([]),
+    viewer.actorContext?.actionContext.uoaIdentity
+      ? readCurrentUoaTeamDirectory(
+        viewer.actorContext.actionContext.uoaIdentity,
+        { assuranceResolver: viewer.uoaAssuranceResolver },
+      )
+      : Promise.resolve(null),
+  ])
+
   // A room's recency is its newest message in any thread, as its unread badge
   // is every thread's: an agent DM whose talk is all in conversations would
   // otherwise read as never used and drop out of Direct messages the moment
@@ -179,24 +260,6 @@ export const listChannelsForUser = async (
   // — for the direct messages on this page, which keep their own rule — the
   // team roles across their distinct teams are fetched, once each, instead of
   // once per channel.
-  const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [organization, viewerOrgMember, viewerTeamMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
-    viewer.isOrganizationAdmin !== undefined
-      ? Promise.resolve(null)
-      : prisma.organizationMember.findFirst({
-        where: { organizationId, userId },
-        select: { role: true },
-      }),
-    teamIds.length === 0
-      ? Promise.resolve([])
-      : prisma.teamMember.findMany({
-        where: { userId, teamId: { in: teamIds } },
-        select: { role: true, teamId: true },
-      }),
-  ])
   const viewerIsOrgAdmin = viewer.isOrganizationAdmin ?? (
     !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
   )
@@ -232,21 +295,13 @@ export const listChannelsForUser = async (
       localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
-  const principalUserIds = [...new Set(
-    channels.flatMap((channel) =>
-      (channel.agentBindings ?? []).flatMap((binding) =>
-        binding.principalUserId ? [binding.principalUserId] : [])),
-  )]
-  const principalNames = new Map<string, string>()
-  if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
-    }
-  }
+  const principalNames = new Map<string, string | null>()
+  for (const person of principalPeople) principalNames.set(person.userId, person.displayName)
+  const teamNames = new Map(
+    (organization?.externalOrgId ? hierarchy?.entries : undefined)
+      ?.filter((entry) => entry.organizationId === organization?.externalOrgId)
+      .map((entry) => [entry.teamId, entry.label]) ?? [],
+  )
 
   return channels.map((channel) => {
     const personalAssistantPresences: PersonalAssistantPresenceParticipant[] =
@@ -280,11 +335,11 @@ export const listChannelsForUser = async (
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
     organizationId: parseOrganizationId(channel.organizationId),
-    scope: channel.project.channelRoot ? 'standalone' : 'project',
-    projectId: parseProjectId(channel.project.id),
-    projectName: channel.project.name,
+    scope: channel.project?.channelRoot ? 'standalone' : 'project',
+    projectId: channel.project ? parseProjectId(channel.project.id) : null,
+    projectName: channel.project?.name ?? null,
     teamId: parseTeamId(channel.teamId),
-    teamName: channel.team.name,
+    teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
     unreadCount: channel.threads.reduce(
@@ -300,9 +355,9 @@ export const listChannelsForUser = async (
     muted: channel.members[0]?.muted ?? false,
     startWithLatestConversation: channel.members[0]?.startWithLatestConversation ?? false,
     viewerIsMember: channel.members[0] !== undefined,
-    viewerCanManage: viewerMayModify(channel),
-    viewerCanConfigureAnnouncements: viewerMayConfigureAnnouncements(channel),
-    viewerCanPost: channel.members[0] !== undefined
+    viewerCanManage: !channel.project?.archivedAt && viewerMayModify(channel),
+    viewerCanConfigureAnnouncements: !channel.project?.archivedAt && viewerMayConfigureAnnouncements(channel),
+    viewerCanPost: !channel.project?.archivedAt && channel.members[0] !== undefined
       && (!channel.adminOnlyPosting || viewerMayConfigureAnnouncements(channel)),
     // The binding routes' pre-policy gate, in their order: a standard
     // non-system channel, and an organisation owner or admin. Membership is
@@ -312,7 +367,7 @@ export const listChannelsForUser = async (
     // `canManageChannelAgents` gives in `mapChannelRecord`: two producers of
     // one field that disagree draw a control the route then refuses.
     viewerCanManageAgents:
-      channel.type === 'standard'
+      !channel.project?.archivedAt && channel.type === 'standard'
       && !channel.systemChannelType
       && viewerIsOrgAdmin,
     personalAssistantPresences,
@@ -327,39 +382,31 @@ export const joinPublicChannel = async (
   input: {
     userId: string
     organizationId: string
+    /** The selected team: another team's public channel is not joinable from here. */
+    teamId: string
     channelId: string
+    actorContext?: AuthorizedActionContext
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
-  const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId },
-    select: { organizationId: true, visibility: true, archivedAt: true, deletedAt: true },
+  if (!await isCurrentTeamParticipant(prisma, input)) return null
+  const added = await prisma.$transaction(async tx => {
+    if (!await lockParticipationChannel(tx, input, 'public')) return false
+    await tx.channelMember.upsert({
+      where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
+      create: { channelId: input.channelId, userId: input.userId },
+      update: {},
+    })
+    return true
   })
-  if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
-    return null
-  }
-  if (channel.visibility !== 'public' || channel.archivedAt) {
-    return null
-  }
-
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: input.organizationId, userId: input.userId },
-  })
-  if (!isOrgMember) {
-    return null
-  }
-
-  await prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
-    create: { channelId: input.channelId, userId: input.userId },
-    update: {},
-  })
+  if (!added) return null
 
   const joined = await prisma.channel.findUniqueOrThrow({
     where: { id: input.channelId },
     include: channelTeamInclude,
   })
   return mapChannelRecord(prisma, joined, input.userId, {
+    actorContext: input.actorContext,
     isOrganizationAdmin: input.isOrganizationAdmin,
   })
 }

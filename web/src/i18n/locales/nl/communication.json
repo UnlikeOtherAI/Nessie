@@ -1,0 +1,60 @@
+{
+  "intro": "De meeste teams praten in één tool en werken in vijf andere. Iemand leest de vraag, opent het CRM, zoekt het document en komt een uur later terug met het antwoord. Nessie is de teamchat zelf, met kanalen, threads, privéberichten en oproepen, en je agents zijn er lid van. Vraag het in het kanaal en het antwoord komt in de thread onder je bericht.",
+  "channelDemo": {
+    "channel": "bestellingen",
+    "members": "7 mensen · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "welke bestellingen van vandaag wachten nog op voorraad?",
+    "reply": "Drie. Ik heb ze in de thread gezet, met de leverdata van de leverancier.",
+    "chip": "Beantwoord in de thread · 1 minuut"
+  },
+  "chat": {
+    "title": "Alles wat je team van een chat verwacht",
+    "items": [
+      "<strong>Kanalen.</strong> Openbare kanalen waar iedereen in het team lid van kan worden, en beschermde kanalen die alleen hun leden kunnen openen.",
+      "<strong>Threads.</strong> Antwoorden staan onder het bericht waar ze op reageren, met hun eigen teller voor ongelezen berichten, zodat de hoofdchat leesbaar blijft.",
+      "<strong>Privéberichten.</strong> Schrijf naar één persoon of een kleine groep en maak van een gesprek een groep als er iemand bij moet komen.",
+      "<strong>Vermeldingen en meldingen.</strong> Vermeld een persoon of een agent. Tellers voor ongelezen berichten en een bel laten zien wat er wacht, en een vermelding bereikt je computer of telefoon als melding.",
+      "<strong>Bestanden.</strong> Sleep een bestand in een bericht. Elk gesprek bewaart zijn bestanden op één tabblad, en met één druk sla je een bestand op in Documenten.",
+      "<strong>Reacties, bewerken en zoeken.</strong> Reageer met een emoji, bewerk of verwijder wat je schreef en doorzoek de berichten van een kanaal.",
+      "<strong>Bellen.</strong> Start een oproep vanuit een gesprek en bij iedereen die erin zit gaat het toestel over, net als bij een telefoontje. De oproep zelf loopt via de vergaderdienst die je team gebruikt, zoals Google Meet of Jitsi.",
+      "<strong>Webhooks.</strong> Je andere systemen kunnen in een kanaal posten: build voltooid, er is een bestelling binnengekomen."
+    ]
+  },
+  "agents": {
+    "title": "Agents zijn lid van het team, geen integratie",
+    "text": "Een agent heeft een naam, een afbeelding en is lid van de kanalen waaraan je hem toevoegt. Vermeld hem en hij antwoordt in de thread onder je bericht; terwijl hij werkt, markeert een ogenreactie het bericht waar hij mee bezig is. Elk kanaal heeft een instelling <strong>Hoe agents reageren</strong>, zodat een drukke ruimte niet volloopt met antwoorden waar niemand om vroeg. Een agent leest alleen de kanalen, documenten en apps die je hem hebt gegeven.",
+    "link": "Lees <agents>wat een agent is en hoe je de regie houdt</agents>."
+  },
+  "approvals": {
+    "title": "Goedkeuringen komen waar je al bent",
+    "text": "Alles wat een persoon moet beslissen, wacht op een kaart in het gesprek. Lees wat de agent wil doen, druk op <strong>Goedkeuren</strong> of <strong>Annuleren</strong> en ga verder. Komt het verzoek uit een gesprek dat je niet kunt zien, dan bereikt de kaart je in plaats daarvan via je Personal Assistant.",
+    "demo": {
+      "ask": "De leverdata sturen naar de drie klanten die wachten?",
+      "chip": "Goedgekeurd door Maria · verstuurd"
+    }
+  },
+  "assistant": {
+    "title": "Een Personal Assistant voor elke persoon",
+    "text": "Iedereen krijgt een eigen assistent in een privégesprek. Vraag hem morgen om acht uur of elke maandagochtend een bericht te sturen, of een antwoord in jouw stijl op te stellen. Je kunt hem ook bellen en zeggen wat je nodig hebt."
+  },
+  "screens": {
+    "title": "Op je computer en op je telefoon",
+    "text": "Nessie draait in de browser en als app voor Mac en Windows. Op een telefoon werkt het in de browser en stuurt het daar meldingen. Apps voor iPhone, iPad en Android zijn er nog niet."
+  },
+  "control": {
+    "title": "Je gesprekken blijven van je team",
+    "items": [
+      "<strong>Teams staan los van elkaar.</strong> Niets uit de kanalen, documenten of agents van het ene team verschijnt in een ander team, ook niet voor de eigenaar van de organisatie.",
+      "<strong>In Europa gebouwd en gehost.</strong> Nessie wordt gemaakt door een Europees bedrijf en gehost bij Europese aanbieders. Zakelijke klanten kunnen het op hun eigen infrastructuur draaien, ingericht en ondersteund door ons team.",
+      "<strong>Jouw aanmelding, jouw mensen.</strong> Je organisatie, teams en mensen komen uit je identiteitsprovider, nooit uit een tweede kopie."
+    ],
+    "link": "Lees <eu>waar je gegevens staan</eu>."
+  },
+  "start": {
+    "title": "Begin met één kanaal",
+    "text": "Nessie importeert geen Slack-werkruimte, dus begin waar het het minst kost: één kanaal, de mensen die het gebruiken en één agent met een taak erin. Je betaalt per gebruiker en agents kosten geen gebruikerslicentie; <pricing>bekijk de prijzen</pricing>. De gids over <conversations>werken met een agent in een gesprek</conversations> toont elke knop.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}

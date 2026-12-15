@@ -79,7 +79,7 @@ test('the reply panel hands its own root to the indicator, and the main composer
   const panel = readSource('../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx')
   assert.match(panel, /<ExecutorLeaseIndicator[^>]*rootMessageId=\{openRootMessageId\}/)
   assert.match(panel, /executorLeaseIndicator=\{executorLeaseIndicator\}/)
-  const launcher = readSource('../src/pages/channels/useExecutorRunLauncher.tsx')
+  const launcher = readSource('../src/components/features/channels/workspace/useExecutorRunLauncher.tsx')
   assert.match(launcher, /<ExecutorLeaseIndicator[^>]*rootMessageId=\{null\}/)
 })
 

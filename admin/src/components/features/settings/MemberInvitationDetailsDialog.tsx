@@ -8,6 +8,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useMemberInvitationAction, type MemberRosterScope } from '../../../facades/users/member-roster'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { useToasts } from '../../../providers/ToastProvider'
+import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
 import { invitationCancelledToast, invitationResentToast } from './member-roster-feedback'
 
 /** The pending invitation's actions share its exact team target at either scope. */
@@ -83,7 +84,9 @@ export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, 
             </p>
           ) : null}
         </div>
-        <FormError>{error}</FormError>
+        {error && isSeatBillingError(mutation.error)
+          ? <MemberSeatNotice error={mutation.error} onClose={onClose} />
+          : <FormError>{error}</FormError>}
         <div className="grid grid-cols-2 gap-2">
           <button
             className={`admin-button admin-button-secondary ${canManage && !awaitingApproval && !confirmCancel ? '' : 'col-span-2'}`}

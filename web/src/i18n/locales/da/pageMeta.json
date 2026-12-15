@@ -1,0 +1,291 @@
+{
+  "docs": {
+    "sidebar": "Dokumentation",
+    "categories": {
+      "agents": {
+        "label": "Agenter",
+        "summary": "Opret agenter, tal med dem, og sæt dem i arbejde med planer og begivenheder."
+      },
+      "projects": {
+        "label": "Projekter og tavler",
+        "summary": "Organisér arbejde i projekter, tavler og tickets, og følg det på dashboards."
+      },
+      "documents": {
+        "label": "Dokumenter",
+        "summary": "Skriv, del og synkronisér dokumenter og spreadsheets med personer og agenter."
+      },
+      "clients": {
+        "label": "Kunder og salg",
+        "summary": "Svar kunder på alle kanaler, hold CRM’et, og nå ud til lister."
+      },
+      "computers": {
+        "label": "Computere",
+        "summary": "Giv agenter en rigtig computer, og lad dem køre på AI-modeller, du allerede har."
+      },
+      "connect": {
+        "label": "Installér og forbind",
+        "summary": "Installér Nessie, brug dens API, og forbind ChatGPT, Claude og MCP-værktøjer."
+      }
+    },
+    "menu": {
+      "expand": "Vis siderne i {{category}}"
+    },
+    "search": {
+      "label": "Søg i dokumentationen",
+      "placeholder": "Søg i dokumenterne",
+      "noResults": "Intet i dokumentationen matcher “{{query}}”."
+    }
+  },
+  "pages": {
+    "newBusiness": {
+      "navLabel": "Nye kunder og ordrer",
+      "title": "Vi finder ordrerne. Dine sælgere lukker aftalen.",
+      "summary": "Vores AI-salgsagenter holder øje med alle udbud og alle købere på dit marked, tager kontakt, følger op og booker mødet. Din sælger kommer med et fuldt brief."
+    },
+    "sales": {
+      "navLabel": "Salgsafdeling",
+      "title": "Din salgsafdeling med agenter, der gør benarbejdet",
+      "summary": "Agenter finder leads, tager den første kontakt og følger op. Dine sælgere taler med de interesserede."
+    },
+    "crm": {
+      "navLabel": "CRM og kundekanaler",
+      "title": "Et CRM og alle kundekanaler, delt med dine agenter",
+      "summary": "Ét CRM til personer og agenter med websitechat, sms, Facebook, Instagram, fælles postkasser, nyhedsbreve og sociale medier."
+    },
+    "employees": {
+      "navLabel": "Digitale medarbejdere",
+      "title": "Digitale medarbejdere i din egen software",
+      "summary": "Med ét kodestykke placerer du en Nessie-agent i det webprogram eller administrationspanel, dit team allerede bruger."
+    },
+    "browsers": {
+      "navLabel": "Agenter med browsere",
+      "title": "Agenter, der bruger en browser som alle andre",
+      "summary": "Log ind på en konto én gang, så arbejder agenter på alle de websteder, din virksomhed bruger — også uden en connector."
+    },
+    "docs": {
+      "navLabel": "Oversigt",
+      "title": "Nessie-dokumentation",
+      "summary": "Sådan arbejder du med Nessie og dens agenter, konfigurerer dem og forbinder dem med de værktøjer, du allerede bruger."
+    },
+    "installation": {
+      "navLabel": "Kom godt i gang",
+      "title": "Kom godt i gang med Nessie",
+      "summary": "Log ind på Nessie Cloud, find dit team, eller implementér Nessie-platformen på din organisations infrastruktur som enterprisekunde."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-API'et bag alle Nessie-klienter, og sådan godkender du dig over for det."
+    },
+    "connect": {
+      "navLabel": "Forbind ChatGPT og Claude",
+      "title": "Forbind ChatGPT, Claude og andre AI-apps",
+      "summary": "Føj Nessie til ChatGPT, Claude, Claude Code eller en MCP-klient, og vælg, hvad den må gøre på dine vegne."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP og tilsluttede værktøjer",
+      "summary": "Forbind Nessie med MCP-servere, eller tilslut en ekstern agent, så den kan arbejde i Nessie på dine vegne."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Forbind Microsoft 365",
+      "summary": "Lad dine agenter arbejde med Outlook, Teams, OneDrive, SharePoint og Excel på dine vegne, og vælg, hvad de må."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Giv en agent en rigtig computer at arbejde på — med Linux, macOS eller Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installér Nessie Computer",
+      "title": "Konfigurér Nessie Computer",
+      "summary": "Installér, par, og administrér en computer, der arbejder sammen med Nessie-agenter."
+    },
+    "browsersGuide": {
+      "navLabel": "Browsere",
+      "title": "Arbejd sammen med en agents browser",
+      "summary": "Følg agentens browser fra samtalen, åbn den i sit eget vindue, og tag over, når du har brug for det."
+    },
+    "docsClients": {
+      "navLabel": "Kundeindbakke",
+      "title": "Besvar kunder i kundeindbakken",
+      "summary": "Besvar, tildel og afslut kundesamtaler fra alle kanaler med dine agenter ved din side."
+    },
+    "docsCrm": {
+      "navLabel": "Kontakter og CRM",
+      "title": "Kontakter og CRM",
+      "summary": "Tilføj og importér kontakter, lav lister, og arbejd med oplysninger om de personer og virksomheder, du betjener."
+    },
+    "docsChannels": {
+      "navLabel": "Kundekanaler",
+      "title": "Tilslut kundekanaler",
+      "summary": "Saml websitechat, Facebook, Instagram, fælles e-mail og sms i Clients, og vælg, hvem der svarer."
+    },
+    "docsNewsletters": {
+      "navLabel": "Nyhedsbreve og formularer",
+      "title": "Nyhedsbreve, tilmeldingsformularer og kontaktformularer",
+      "summary": "Start et nyhedsbrev fra et færdigt design, send det til en kontaktliste, se hvordan det gik, og indsaml tilmeldinger og beskeder på dit websted."
+    },
+    "docsOutreach": {
+      "navLabel": "Opsøgende kontakt og udbakke",
+      "title": "Opsøgende kontakt og udbakke",
+      "summary": "Send en sms eller e-mail til en hel liste, og gennemgå de beskeder, agenterne har skrevet, før de sendes."
+    },
+    "projectManagement": {
+      "navLabel": "Projektstyring",
+      "title": "Projektstyring med agenter på tavlen",
+      "summary": "Tavler og opgaver, hvor personer og agenter arbejder sammen, alle opgaver er synlige, og reglerne står klart."
+    },
+    "projectsGuide": {
+      "navLabel": "Projekter",
+      "title": "Projekter",
+      "summary": "Opret et projekt, vælg, hvem der kan se det, og saml arbejdet, dokumenterne og samtalerne ét sted."
+    },
+    "boardsGuide": {
+      "navLabel": "Tavler og opgaver",
+      "title": "Tavler og opgaver",
+      "summary": "Organisér projektarbejdet på tavler med kolonner og opgaver, og tildel opgaver til personer eller agenter."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Tilsluttede kilder",
+      "title": "Forbind GitHub, Jira, Linear eller Trello",
+      "summary": "Vis arbejde fra GitHub, Jira, Linear eller Trello på en projekttavle, og vælg, om Nessie må ændre det."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Dashboards",
+      "title": "Dashboards",
+      "summary": "Vis aktuelle tal fra et projekts tilsluttede tjenester og opgaver ved at beskrive, hvad du vil se."
+    },
+    "agents": {
+      "navLabel": "AI-agenter",
+      "title": "Agenter, der arbejder som kolleger og svarer til dig",
+      "summary": "Beskriv en agent i en samtale, giv den kun den nødvendige adgang, og følg med, mens den arbejder."
+    },
+    "agentsGuide": {
+      "navLabel": "Agenter",
+      "title": "Agenter",
+      "summary": "Opret en agent, fortæl den, hvad den skal gøre, og vælg, hvad den må bruge, og hvem der kan arbejde med den."
+    },
+    "agentConversations": {
+      "navLabel": "Arbejd med en agent",
+      "title": "Arbejd med en agent",
+      "summary": "Tal med agenter i samtaler og kanaler, styr eller stop deres arbejde, og besvar deres spørgsmål."
+    },
+    "agentAutomations": {
+      "navLabel": "Udløsere og automatiseringer",
+      "title": "Udløsere og automatiseringer",
+      "summary": "Planlæg, hvornår en agent skal arbejde, eller væk den, når der kommer en e-mail, en opgave flyttes eller et dokument gemmes."
+    },
+    "documents": {
+      "navLabel": "Dokumenter",
+      "title": "Dokumenter",
+      "summary": "Organisér, skriv, del og gennemgå dokumenter og filer sammen med dine kolleger og agenter."
+    },
+    "spreadsheets": {
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Opret, importér, redigér og eksportér spreadsheets, som personer og agenter kan arbejde i samtidig."
+    },
+    "tablesGuide": {
+      "navLabel": "Tabeller",
+      "title": "Tabeller",
+      "summary": "Hold dit teams lister i tabeller: importér dem, filtrér og tæl dem, stil spørgsmål med dine egne ord, og lad agenter holde dem opdaterede."
+    },
+    "folderSync": {
+      "navLabel": "Synkronisér dokumenter til din computer",
+      "title": "Synkronisér dokumenter til din computer",
+      "summary": "Hold teamets dokumenter opdateret i en mappe på din egen computer, begge veje."
+    },
+    "sharedDocuments": {
+      "navLabel": "Delte dokumenter",
+      "title": "Delte dokumenter, som dine agenter kan arbejde i",
+      "summary": "Saml teamets dokumenter, spreadsheets og filer ét sted, hvor agenter læser og skriver sammen med dig efter de samme adgangsregler."
+    },
+    "development": {
+      "navLabel": "Softwareudvikling",
+      "title": "Softwareudvikling med en CTO-agent og dine egne computere",
+      "summary": "En agent skriver tickets og udvikler dem på dine egne maskiner gennem T3 Code eller Nessie Computer, og Dev følger hvert ticket, med dem, der har brug for dig, øverst."
+    },
+    "developmentGuide": {
+      "navLabel": "Udvikling",
+      "title": "Udvikling",
+      "summary": "Konfigurér CTO-agenten, send tickets til dine computere, og følg og besvar arbejdet i Dev og T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, kodesessioner og maskiner",
+      "summary": "Følg de tickets, agenter udvikler, læs, hvad hver kodesession gjorde, og bestem, hvor arbejdet kører, og hvor meget hver maskine tager."
+    },
+    "localAi": {
+      "navLabel": "Dine egne AI-modeller",
+      "title": "Kør agenter på AI, du allerede har",
+      "summary": "Brug dit eget Codex- eller Claude Code-abonnement eller en model på din egen hardware til enhver agent, du ejer."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Salgsresearch-agent",
+      "title": "Konfigurér en agent til salgsresearch",
+      "summary": "Giv en agent en liste over virksomheder, lad den undersøge dem og gemme resultaterne i CRM'et, og gennemgå alle beskeder, før de sendes."
+    },
+    "localModelsGuide": {
+      "navLabel": "AI-modeller på dine computere",
+      "title": "AI-modeller på dine egne computere",
+      "summary": "Kør en agent på Codex eller Claude Code med dit eget abonnement eller på en model, du hoster med Ollama eller en anden OpenAI-kompatibel server."
+    },
+    "download": {
+      "navLabel": "Hent",
+      "title": "Hent Nessie",
+      "summary": "Nessie-appen til Mac og Windows, og Nessie Computer, som lader dine agenter arbejde på en computer, du selv vælger."
+    },
+    "dictation": {
+      "title": "Gratis diktering på engelsk",
+      "summary": "Diktér et udkast, kontrollér teksten, og send, når du er klar. Ingen pris pr. minut.",
+      "navLabel": "Gratis diktering på engelsk"
+    },
+    "billingGuide": {
+      "navLabel": "Kreditter og fakturering",
+      "title": "Kreditter og fakturering",
+      "summary": "Opsæt betalinger, inviter personer, og gendan adgang."
+    },
+    "peopleGuide": {
+      "navLabel": "Personer",
+      "title": "Personer i dit team",
+      "summary": "Se, hvem der er i dit team, inviter nogen nye og administrer alle i organisationen."
+    },
+    "usingNessie": {
+      "title": "Brug Nessie",
+      "summary": "Find dit arbejde, søg i dit team, indhent underretninger, og få hjælp i Nessie.",
+      "navLabel": "Brug Nessie"
+    },
+    "yourSettings": {
+      "navLabel": "Dine indstillinger",
+      "title": "Dine indstillinger",
+      "summary": "Vælg, hvordan du vises, og hvad dit team ser af din kalender, og pas på dine forbundne konti og adgangsnøgler."
+    },
+    "marketing": {
+      "navLabel": "Sociale medier og kampagner",
+      "title": "Markedsføring ved agenter med browsere",
+      "summary": "Agenter arbejder i dine konti på sociale medier og på alle websteder gennem en browser, du har logget ind i én gang, og sender dine nyhedsbreve og kampagner. Du godkender, hvad der går ud."
+    },
+    "communication": {
+      "navLabel": "Teamchat",
+      "title": "Teamchat, hvor dine agenter også arbejder",
+      "summary": "Kanaler, tråde, direkte beskeder og opkald til hele dit team, bygget og hostet i Europa, med agenter, der svarer i tråden og spørger, før de gør noget, der får konsekvenser."
+    },
+    "support": {
+      "navLabel": "Kundesupport",
+      "title": "Kundesupport, der svarer ud fra det, du ved",
+      "summary": "Alle kundekanaler i én indbakke. En agent svarer ud fra de dokumenter, du har valgt, på kundens sprog og giver samtalen videre til en person, når den er usikker."
+    },
+    "teamFinance": {
+      "navLabel": "Teamøkonomi",
+      "title": "Før teamets bøger med Nessie Økonomi",
+      "summary": "Se hvad en kunde stadig skylder, find kvitteringen bag en udgift, og afstem bøgerne med en kontoudskrift."
+    },
+    "inboxGuide": {
+      "navLabel": "Indbakke",
+      "title": "E-mail og ulæste samtaler i Indbakke",
+      "summary": "Forbind postkasser, sortér og besvar e-mail, indhent svar, og gør beskeder til arbejde."
+    }
+  }
+}

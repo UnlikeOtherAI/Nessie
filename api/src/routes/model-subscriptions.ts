@@ -1,7 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
+  subscriptionProviderDisplayName,
+  SERVER_CODEX_RETIRED_REASON,
   disconnectSubscription,
+  readSubscriptionModels,
+  resolveSubscriptionModels,
   linkSubscription,
   listSubscriptionAdapters,
   listUserSubscriptions,
@@ -19,7 +23,8 @@ import {
   pollDeviceAuthorization,
   startDeviceAuthorization,
 } from '../services/model-subscription-device.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -56,6 +61,7 @@ const HTTP_STATUS_BY_CODE: Record<string, number> = {
   [SUBSCRIPTION_ERROR_CODES.ADAPTER_UNKNOWN]: 400,
   [SUBSCRIPTION_ERROR_CODES.CREDENTIAL_MISSING]: 409,
   [SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE]: 409,
+  [SUBSCRIPTION_ERROR_CODES.PROVIDER_RETIRED]: 409,
   [SUBSCRIPTION_ERROR_CODES.NOT_FOUND]: 404,
   [SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE]: 403,
   [SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE]: 503,
@@ -91,16 +97,17 @@ const serializeSubscription = (row: {
   provider: string
   status: string
 }) => {
-  const adapter = requireSubscriptionAdapter(row.provider)
+  const retiredDisplayName = subscriptionProviderDisplayName(row.provider)
+  const displayName = retiredDisplayName ?? requireSubscriptionAdapter(row.provider).displayName
   return {
     accountLabel: row.accountLabel,
     createdAt: row.createdAt.toISOString(),
-    displayName: adapter.displayName,
+    displayName,
     healthDetail: row.healthDetail,
     healthReason: row.healthReason,
     id: row.id,
     lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
-    models: adapter.models,
+    models: [],
     provider: row.provider,
     status: row.status,
   }
@@ -118,7 +125,7 @@ export const registerModelSubscriptionRoutes = (
   })
 
   /** What this deployment can link, and whether linking works at all. */
-  app.get('/api/model-subscriptions/providers', async (request, reply) => {
+  app.get('/api/v1/inference/model-subscriptions/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     return createApiResponse({
@@ -130,13 +137,13 @@ export const registerModelSubscriptionRoutes = (
         authStrategy: adapter.authStrategy,
         displayName: adapter.displayName,
         key: adapter.key,
-        models: adapter.models,
+        models: [],
         termsNote: adapter.termsNote,
       })),
     })
   })
 
-  app.get('/api/model-subscriptions', async (request, reply) => {
+  app.get('/api/v1/inference/model-subscriptions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const rows = await listUserSubscriptions(coordinator(), {
@@ -144,10 +151,36 @@ export const registerModelSubscriptionRoutes = (
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse(rows.map(serializeSubscription))
+    return createApiResponse(await Promise.all(rows.map(async (row) => ({
+      ...serializeSubscription(row),
+      ...(row.status === 'active' && !subscriptionProviderDisplayName(row.provider) ? await readSubscriptionModels(coordinator(), {
+        organizationId: actorContext.tenant.organizationId, subscriptionId: row.id,
+        expectedOwnerUserId: actorContext.actor.actorId,
+      }) : { models: [], source: 'unavailable', checkedAt: null,
+        error: subscriptionProviderDisplayName(row.provider) ? SERVER_CODEX_RETIRED_REASON : 'Reconnect this account to check its models.' }),
+    }))))
   })
 
-  app.post('/api/model-subscriptions', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/:id/models/refresh', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(z.object({ id: z.string().uuid() }), request.params, reply)
+    if (!params) return reply
+    if (!await guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'subscriptionDeviceIp'), request, reply, {
+      account: rateLimitFor(deps.config, 'subscriptionDeviceAccount'), accountIdentity: actorContext.actor.actorId,
+    })) return reply
+    try {
+      return createApiResponse(await resolveSubscriptionModels(coordinator(), {
+        organizationId: actorContext.tenant.organizationId, subscriptionId: params.id,
+        expectedOwnerUserId: actorContext.actor.actorId, forceRefresh: true,
+      }))
+    } catch (error) {
+      if (sendSubscriptionError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/api/v1/inference/model-subscriptions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(LinkSubscriptionBodySchema, request.body, reply)
@@ -175,7 +208,10 @@ export const registerModelSubscriptionRoutes = (
         resourceType: 'model_subscription',
       })
       return reply.code(created ? 201 : 200).send(
-        createApiResponse(serializeSubscription(subscription)),
+        createApiResponse({ ...serializeSubscription(subscription), ...await readSubscriptionModels(coordinator(), {
+          organizationId: actorContext.tenant.organizationId, subscriptionId: subscription.id,
+          expectedOwnerUserId: actorContext.actor.actorId,
+        }) }),
       )
     } catch (error) {
       if (sendSubscriptionError(reply, error)) return reply
@@ -203,7 +239,7 @@ export const registerModelSubscriptionRoutes = (
       },
     )
 
-  app.post('/api/model-subscriptions/device/start', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStartBodySchema, request.body, reply)
@@ -224,7 +260,7 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/poll', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/poll', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -247,7 +283,7 @@ export const registerModelSubscriptionRoutes = (
   // The person has seen WHICH account signed in and says it is theirs. Until
   // this call the credential is parked and cannot be spent — which is what
   // stops a phished code attaching somebody else's account to this team.
-  app.post('/api/model-subscriptions/device/confirm', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -273,7 +309,7 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/cancel', async (request, reply) => {
+  app.post('/api/v1/inference/model-subscriptions/device/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(DeviceStateBodySchema, request.body, reply)
@@ -286,7 +322,7 @@ export const registerModelSubscriptionRoutes = (
     return reply.code(204).send()
   })
 
-  app.delete('/api/model-subscriptions/:id', async (request, reply) => {
+  app.delete('/api/v1/inference/model-subscriptions/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(

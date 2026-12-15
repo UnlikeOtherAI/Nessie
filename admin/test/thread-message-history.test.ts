@@ -73,7 +73,7 @@ test('the history fetch retains cursors and addresses a reply root safely', asyn
 
   assert.equal(await fetchThreadMessages(apiClient, 'thread/unsafe', 'cursor|1', 'root 1'), response)
   assert.deepEqual(calls, [
-    '/api/threads/thread%2Funsafe/messages?before=cursor%7C1&rootMessageId=root+1',
+    '/api/v1/messaging/threads/thread%2Funsafe/messages?before=cursor%7C1&rootMessageId=root+1',
   ])
 })
 
@@ -120,7 +120,7 @@ test('a streamed completion creates the first cache page when history has not ar
 
 test('every message scroller is wired to the shared older-history loader', async () => {
   const surfaces = [
-    ['../src/pages/ChannelsPage.tsx', 'fetchOlderThreadMessages({ cancelRefetch: false })'],
+    ['../src/components/features/channels/workspace/ChannelWorkspace.tsx', 'fetchOlderThreadMessages({ cancelRefetch: false })'],
     [
       '../src/components/features/channels/thread-panel/ThreadReplyPanel.tsx',
       'repliesQuery.fetchNextPage({ cancelRefetch: false })',

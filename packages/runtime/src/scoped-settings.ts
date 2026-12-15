@@ -1,7 +1,11 @@
 import { Prisma } from '@prisma/client'
+import {
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY, DocumentPublicLinksSettingSchema, LOCAL_INFERENCE_ENABLED_SETTING_KEY,
+  MEMBER_AGENT_RULES_SETTING_KEY, MEMBER_SUPERVISION_SETTING_KEY, personalOnlySettingRefusal,
+  SUPERVISED_INVITATIONS_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY,
+  THEME_CATALOG_KEY, timeZoneSettingRefusal,
+} from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-
-import { isAdminAuthoredScopedSettingKey } from './local-inference-policy.js'
 
 /**
  * Settings resolved across organisation → team → person, with locks.
@@ -236,6 +240,42 @@ export const writeScopedSetting = async (
   prisma: PrismaClient,
   input: WriteScopedSettingInput,
 ): Promise<ResolvedSetting> => {
+  if (input.key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
+    && (input.scope === 'user' || (input.value !== null && !DocumentPublicLinksSettingSchema.safeParse(input.value).success))) {
+    throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Set document links to allowed or off for the organisation or team.')
+  }
+  if (input.key === THEME_CATALOG_KEY) {
+    throw new ScopedSettingError('RESERVED_SETTING', 'Theme catalogs are written through /api/v1/identity/themes only.')
+  }
+  if (input.key === TEAM_INTERFACE_SETTING_KEY) {
+    // A team's interface is fixed when the team is created (`writeTeamInterface`).
+    throw new ScopedSettingError('RESERVED_SETTING', "A team's interface is set when the team is created.")
+  }
+  if (input.key === MEMBER_SUPERVISION_SETTING_KEY) {
+    // A member's supervision is written by a team admin through its own route
+    // (`writeMemberSupervision`), which checks who may change it and audits it.
+    throw new ScopedSettingError('RESERVED_SETTING', "A member's supervision is changed in People.")
+  }
+  if (input.key === SUPERVISED_INVITATIONS_SETTING_KEY) {
+    // Written when a team admin sends a supervised invitation and when the
+    // person joins (docs/standards/member-supervision.md).
+    throw new ScopedSettingError('RESERVED_SETTING', 'Supervised invitations are sent from People.')
+  }
+  if (input.key === MEMBER_AGENT_RULES_SETTING_KEY || input.key === SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY) {
+    // Guidance, agent hours and allowed agents are written by a team admin
+    // through their own routes, which check who may change them and audit it
+    // (docs/standards/member-agent-rules.md).
+    throw new ScopedSettingError('RESERVED_SETTING', "A member's agent rules are changed in People.")
+  }
+  // A personal-only setting (what teammates see of a person's calendar, their
+  // colour, what agents call them) is that person's alone: no organisation or
+  // team row may exist to override it, and no lock binds it. A time zone has
+  // every level but no lock (docs/standards/person-settings.md → "Time zone").
+  const personalRefusal = personalOnlySettingRefusal(input) ?? timeZoneSettingRefusal(input)
+  if (personalRefusal) {
+    throw new ScopedSettingError(
+      personalRefusal.reason === 'scope' ? 'PERSONAL_SETTING' : 'INVALID_SETTING_VALUE', personalRefusal.message)
+  }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null
   if ((input.scope === 'team' && !teamId) || (input.scope === 'user' && !userId)) {
@@ -249,7 +289,7 @@ export const writeScopedSetting = async (
     // Every protected local-inference setting write serializes with prepare,
     // Save activation and revocation on the organisation token.  The ordinary
     // setting-target lock below still owns its own upsert race.
-    if (isAdminAuthoredScopedSettingKey(input.key)) {
+    if (input.key === LOCAL_INFERENCE_ENABLED_SETTING_KEY) {
       await tx.$executeRaw`
         SELECT pg_advisory_xact_lock(
           hashtextextended(${`local-inference-policy:${input.organizationId}`}::text, 0)
@@ -286,10 +326,11 @@ export const writeScopedSetting = async (
       select: { id: true },
     })
 
+    const value = input.value
     const data = {
       locked: input.locked,
       updatedByUserId: input.updatedByUserId,
-      value: input.value === null ? Prisma.DbNull : input.value,
+      value: value === null ? Prisma.DbNull : value,
     }
 
     if (existing) {
@@ -307,7 +348,7 @@ export const writeScopedSetting = async (
       })
     }
 
-    if (isAdminAuthoredScopedSettingKey(input.key)) {
+    if (input.key === LOCAL_INFERENCE_ENABLED_SETTING_KEY) {
       // Deliberately raw rather than a second service-owned policy table API:
       // the version is a serialization token and must advance in THIS exact
       // transaction, even when the value is unchanged or only the lock moves.

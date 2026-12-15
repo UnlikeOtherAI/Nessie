@@ -111,7 +111,7 @@ export const readGoogleIdentity = (
   }
   // An unverified address must not become an account identity: it would let a
   // connection claim a mailbox its owner never proved.
-  if (claims.email_verified === false) {
+  if (claims.email_verified !== true) {
     throw new GoogleIdentityError('id_token email address is not verified')
   }
 

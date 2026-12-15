@@ -1,0 +1,131 @@
+{
+  "purpose": {
+    "title": "Milleks ühendatud allikad on",
+    "text": [
+      "Kui sinu töö juba elab GitHubis, Jira, Linearis või Trellos, ei pea seda kolima. Ühenda see tahvliga ja selle probleemid ilmuvad seal piletitena Nessie omade kõrval, nii et inimesed ja agendid töötavad ühelt tahvlilt. Sina otsustad, kas tahvel ainult loeb neid või saab neid ka muuta."
+    ]
+  },
+  "where": {
+    "title": "Kust neid leida",
+    "items": [
+      "Tahvlil: <strong>Seadista</strong> → <strong>Tahvli seaded…</strong> → <strong>Ühendatud allikad</strong>.",
+      "Tahvlil, kus on allikaid, loetleb <strong>Seadista</strong> ka iga allika koos nupuga <strong>Sünkrooni</strong> ja ütleb, millal see viimati uuendati."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Pead olema projekti liige või organisatsiooni omanik või administraator.",
+      "Vajad konto pakkujaga, mis näeb tööd. Sünkroonimine käib sinu nimel, seega tahvel näitab seda, mida sinu konto näha saab.",
+      "GitHubi puhul ava oma konto menüü → <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong> → <strong>Projektitööriistad</strong> ja seejärel ühenda oma konto. See vajab ligipääsu repositooriumile ja luba hallata selle veebikonkse elavate uuenduste jaoks. Võid kasutada ka klassikalist isiklikku juurdepääsutokenit koos <code>repo</code>, <code>read:project</code> ja <code>read:org</code>. Lisa <code>admin:repo_hook</code> elavate uuenduste jaoks; ilma selleta kontrollib Nessie muudatusi iga paari minuti järel."
+    ]
+  },
+  "connect": {
+    "title": "Ühenda allikas",
+    "steps": [
+      "Ava <strong>Tahvli seaded…</strong> → <strong>Ühendatud allikad</strong> ja vali <strong>Ühenda allikas</strong>.",
+      "Jaotises <strong>Konto</strong> vali konto, mille oled juba ühendanud, või ühenda uus: <strong>Logi pakkujasse sisse</strong>, kleebi võti või GitHubi puhul kleebi oma <strong>Isiklik juurdepääsutoken</strong>.",
+      "Jaotises <strong>Mida tuua</strong> vali repositoorium, projekt, tahvel või meeskond.",
+      "Vali <strong>Lisa allikas</strong>. Esimene sünkroonimine algab ja töö ilmub tahvlile."
+    ],
+    "after": [
+      "Tahvlil võib olla mitu allikat ja selle oma Nessie piletid jäävad sinna nende kõrvale."
+    ]
+  },
+  "mapping": {
+    "title": "Sobita olekud, väljad ja inimesed",
+    "text": [
+      "Pärast esimest sünkroonimist näitavad allika seaded, mida Nessie leidis, ja sina otsustad, kuhu iga osa läheb:"
+    ],
+    "items": [
+      "<strong>Olekud</strong>: millisesse veeru etappi kuulub pakkuja iga staatus. Vali iga veeru jaoks üks <strong>Vaikimisi</strong>, et kaardi liigutamisel Nessies teaks, millist staatust kasutada.",
+      "<strong>Väljad</strong>: kas pakkuja iga väli imporditakse, näiteks siltidena, või on see <strong>Ei imporditud</strong>.",
+      "<strong>Inimesed</strong>: kes ülesvoolu on kes Nessies. Inimesed on <strong>Sobitatud e-posti järgi</strong>, kui pakkuja jagab aadressi; ülejäänud vali ise. Kõik, kes jäävad <strong>Ei ole seotud</strong>, hoiavad kaardil oma nime pakkujalt.",
+      "<strong>Kirjutusrežiim</strong>: <strong>Ainult lugemine</strong> jätab juhtimise pakkujale, nii et liigutus, mis muudaks pileti etappi, keeldutakse. <strong>Lugemine ja kirjutamine</strong> lubab tahvlil tehtud liigutusel viia probleem pakkujas edasi, selle konto nimel, mis selle ühendas."
+    ]
+  },
+  "sync": {
+    "title": "Hoia see ajakohasena",
+    "text": [
+      "Iga allikas ütleb, kuidas see ajakohas püsib: <strong>Elavad uuendused</strong>, <strong>Kontrollib iga</strong> paari minuti järel või <strong>Ainult käsitsi sünkroonimine</strong>. <strong>Sünkrooni kohe</strong> toob muudatused kohe. Kui midagi läheb valesti, ütleb allikas, mis, ja pakub parandust kõrvale: <strong>Ühenda uuesti</strong>, <strong>Ühenda minu nimel</strong>, <strong>Muuda allpool olevat sobitust</strong> või <strong>Proovi kohe uuesti</strong>. <strong>Peata</strong> ja <strong>Jätka</strong> seiskavad ja taaskäivitavad sünkroonimise. Kui Jira või Trello piirab ajutiselt päringute arvu, proovib Nessie automaatselt uuesti. Katkenud Trello kaartide import jätkub viimaselt salvestatud lehelt."
+    ]
+  },
+  "watchers": {
+    "title": "Ütle inimestele, kui ühendatud töö muutub",
+    "text": [
+      "<strong>Tahvli seaded…</strong> → <strong>Jälgijad</strong> nimetab inimesed, kes saavad teate, kui ühendatud piletit pakkujas liigutatakse või määratakse pärast seda, kui see esimest korda imporditi. Nessies tehtud muudatused ja Nessie enda piletid neid ei teavita."
+    ]
+  },
+  "linear": {
+    "title": "Lineari meeskonnad mitme tahvli üle",
+    "text": [
+      "Kui Linear-konto on ühendatud, ava <strong>Connected sources</strong>, vali salvestatud Lineari allikas ja leia <strong>Linear boards</strong>. Seadistus kasutab juba ühendatud kontot."
+    ],
+    "steps": [
+      "Valikus <strong>What to import</strong> vali <strong>Whole Linear team</strong> või <strong>Selected Linear projects</strong>. Valitud projektide puhul märgi imporditavad Lineari projektid.",
+      "Vali iga marsruudi jaoks Nessie projekt ja tahvel. Vali sobiv olemasolev tahvel või <strong>Create a separate board</strong>.",
+      "Määra sihtkohad väljadele <strong>General</strong> ja <strong>All</strong>. Kogu meeskonna impordi korral sisaldab <strong>General</strong> aktiivse projektimarsruudita ülesandeid. <strong>All</strong> näitab ülesandeid, millele lugejal on marsruuditud tahvlitel juurdepääs.",
+      "Vali <strong>Create Linear boards</strong>. Kui naased sellesse seadistusse, salvestuvad salvestatud marsruutide muudatused nende tegemise ajal."
+    ],
+    "after": [
+      "Linear määrab veergude nimed ja järjekorra. Pileti liigutamiseks lohista seda või kasuta selle välja <strong>Column</strong>. Vali pileti Lineari töövoost praegune olek."
+    ]
+  },
+  "remove": {
+    "title": "Eemalda allikas",
+    "text": [
+      "Vali allika juures <strong>Eemalda</strong>. Selle piletid jäävad tahvlile tavaliste piletitena ja lakkavad uuenemast. Pakkujas ei kustutata midagi."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "items": [
+      "<strong>Valmis</strong>: sünkroonitakse tavapäraselt.",
+      "<strong>Peatatud</strong>: sünkroonimine on seisma jäänud, kuni keegi selle jätkab.",
+      "<strong>Pakkuja lõpetas selle ühenduse aktsepteerimise</strong>: logi uuesti sisse nupuga <strong>Ühenda uuesti</strong>.",
+      "<strong>Selle konto omanik ei ole enam aktiivne liige</strong>: keegi teine ühendab selle nupuga <strong>Ühenda minu nimel</strong>.",
+      "<strong>Selle sobituses on midagi, mis vajab otsust</strong>: uuel staatusel või väljal on vaja kohta.",
+      "<strong>Sünkroonimine ebaõnnestub pidevalt</strong>: proovi <strong>Proovi kohe uuesti</strong>; kui see ikka ebaõnnestub, kontrolli konto ligipääsu pakkujas."
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Ühendatud pilet näitab pakkuja võtit ja linki tagasi probleemi juurde.",
+      "Ainult lugemise režiimis omab pakkuja pileti staatust, määratud isikut ja pealkirja. Nessies kirjutatud kommentaarid jäävad Nessiesse.",
+      "Prioriteete ja kohandatud välju pakkujale tagasi ei kirjutata.",
+      "GitHubi Projects'i tahvlid on ainult lugemiseks.",
+      "Tahvli eemaldamisel pakutakse selle allikate teisaldamist teisele tahvlile koos piletitega; vaata <boards>Tahvlid ja piletid</boards>."
+    ]
+  },
+  "triage": {
+    "title": "Sorteeri uued GitHubi probleemid",
+    "text": [
+      "Palu oma CTO-l või Agendi kujundajal sorteerida uusi probleeme ühendatud GitHubi repositooriumist. Ütle, millist tahvlit kasutada, kuidas valida silte ja prioriteeti ning millal duplikaat võib sulgeda. Näiteks: „Uute Kelpie probleemide puhul märgi vead ja funktsioonisoovid, sea prioriteet, ning seo ja sulge päris duplikaadid. Jäta ebakindlad duplikaadid lahtiseks. Ainult sorteeri; ära realiseeri midagi.“ Agent lahendab projekti, repositooriumi ja oma enda identiteedi sinu eest; sisemisi ID-sid pole vaja anda."
+    ],
+    "steps": [
+      "Ühenda repositoorium jaotises <strong>Tahvli seaded…</strong> → <strong>Ühendatud allikad</strong> valikuga <strong>Lugemine ja kirjutamine</strong>. Nessie registreerib elavad uuendused, kui ühendatud GitHubi konto lubab veebikonkse.",
+      "Reegli peab taotlema organisatsiooni omanik või administraator. Otsevestluses saab CTO seadistada oma päästikuid, kui tema omanik on lubanud tema <strong>Projektioperaatori</strong> õiguse. Või palu Agendi kujundajal CTO seadistada. CTO peab juba kuuluma selle projekti avalikku kanalisse ja tal peavad olema vajalikud pileti tööriistad.",
+      "Agent vastab lingiga salvestatud päästikule. Ava see, et kontrollida repositooriumit, juhiseid ja sihtkohta. Sama reegel on jaotises <strong>Admin</strong> → <strong>Automaatika</strong> sündmusega <strong>Uus GitHubi probleem</strong>. Peata või muuda seda seal või palu agendil."
+    ],
+    "after": [
+      "Võid reegli ka ise seadistada: <strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Uus päästik</strong>. Vali agent, <strong>Sündmus</strong> ja seejärel <strong>Uus GitHubi probleem</strong>.",
+      "Ainult pärast reegli paigaldamist loodud probleemid kvalifitseeruvad. Vanemate probleemide, kommentaaride, muudatuste ja korduvate veebikonksu edastuste importimine ei käivita uut sorteerimist. Iga saabuv probleem saab oma vestluse valitud kanalis.",
+      "Agent saab võrrelda projekti pileteid ning muuta saabuva probleemi silte, prioriteeti, kommentaare ja suletud staatust. Sildid, kommentaarid ja sulgemine kirjutatakse GitHubi tagasi. Prioriteet jääb Nessiesse. Sorteerimine ei anna agendile ligipääsu arvutile ega alusta realiseerimistööd."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Liiguta GitHubi ülesandeid hoidla tahvlil",
+    "text": [
+      "Ühele GitHubi hoidlale pühendatud tahvel alustab olekutega <strong>Open</strong>, <strong>In Progress</strong> ja <strong>Closed</strong>. Kui tahvlil on juba kohalikke pileteid või muid allikaid, säilitab see oma paigutuse."
+    ],
+    "items": [
+      "Liiguta ülesanne olekusse <strong>In Progress</strong>, et lisada GitHubis silt <code>in-progress</code>.",
+      "Liiguta see olekusse <strong>Open</strong>, et silt eemaldada ja ülesanne uuesti avada, kui see oli suletud.",
+      "Liiguta see olekusse <strong>Closed</strong>, et silt eemaldada ja ülesanne GitHubis sulgeda."
+    ],
+    "after": [
+      "Need liigutused vajavad õigust <strong>Read & write</strong>. Kui keegi sulgeb ülesande GitHubis, ilmub see olekusse <strong>Closed</strong> olenemata sulgemisviisist või sellest, kas sellel on endiselt edenemissilt."
+    ]
+  }
+}

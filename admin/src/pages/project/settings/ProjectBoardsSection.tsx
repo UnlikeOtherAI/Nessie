@@ -1,9 +1,10 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { BoardCreateDialog } from '../../../components/features/projects/kanban/BoardCreateDialog'
-import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
-import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
+import { BoardIcon } from '../../../components/shared/BoardIcon'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import { DataTable } from '../../../components/shared/DataTable'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { Section } from '../../../components/shared/PageBody'
@@ -39,7 +40,7 @@ type ProjectBoardsSectionProps = {
  */
 export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSectionProps) => {
   const { t } = useTranslation('projects')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const [status, setStatus] = useTabParam('boardStatus', ['active', 'archived'] as const, 'active')
   const boardsQuery = useProjectBoards(projectId, status === 'archived')
@@ -101,7 +102,7 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
                       <span className="break-words">{projectBoardName(board, t)}</span>
                     </span>
                     <span className="text-xs text-[color:var(--tx3)]">
-                      {t(board.style === 'scrum' ? 'boardDirectory.iterations' : 'boardDirectory.kanban')} · {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}
+                      {board.isDefault ? t('boardDirectory.default') : t('boardDirectory.notDefault')} · {t('boardDirectory.columnCount', { count: board.columns.length })}
                     </span>
                   </span>
                 ),
@@ -141,7 +142,9 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
       <BoardCreateDialog
         boards={boards.filter((board) => !board.archivedAt)}
         onClose={() => setCreateOpen(false)}
-        onCreated={(board) => void navigate(boardSettingsPath(projectId, board.id))}
+        // A new board opens as a board, ready for its first ticket; its
+        // settings stay one press away in the Configure menu.
+        onCreated={(board) => void navigate(boardPath(projectId, board))}
         open={createOpen}
         projectId={projectId}
       />

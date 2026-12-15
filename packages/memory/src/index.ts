@@ -3,6 +3,10 @@ export { computeFingerprint } from './fingerprint.js'
 export { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 export { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 export {
+  type ConsolidationProgress,
+  type ObserveConsolidation,
+} from './consolidation-progress.js'
+export {
   captureThought,
   type CaptureThoughtInput,
   type CapturedThought,
@@ -28,6 +32,14 @@ export {
   type ConsolidationExtractionInput,
   type ConsolidationExtractionMessage,
 } from './consolidation-candidates.js'
+export {
+  DUPLICATE_SIMILARITY,
+  filingForKind,
+  mentionsPrivateSource,
+  privateSourceIdentifiers,
+  SUPERSEDE_SIMILARITY,
+  teamShareableText,
+} from './consolidation-filing.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
 export {
   deriveMemoryConsolidationInferenceOrigin,
@@ -52,13 +64,15 @@ export {
   type SearchConfig,
   type SearchExecutionConfig,
 } from './search.js'
+export { createMemorySearchGenerator, type MemorySearchReader } from './search-generator.js'
 export {
   constrainScopesToDestination,
   constrainScopesToProjectWrite,
   isWithinProjectWriteScopes,
-  loadThoughtAudiences,
   resolveAccessibleScopes,
   scopeForVisibility,
+  UNKNOWN_SOURCE_SCOPE_TYPE,
+  thoughtIdsInTeam,
   type AccessibleScopes,
   type DestinationScopeChain,
   type ScopedRecord,
@@ -67,6 +81,7 @@ export {
   type ResolveAccessibleScopesInput,
 } from './scopes.js'
 export {
+  isOwnedOrphanMemoryLineage,
   loadThoughtDisclosureLineage,
   type PrivateConversationSource,
   type ThoughtDisclosureLineage,
@@ -76,6 +91,17 @@ export {
   recordRecallSignal,
   markRecallsInjected,
   markRecallsReferenced,
+  markRecallApplied,
+  recordRecallOutcome,
+  recallLedgerDbOf,
+  RECALL_OUTCOMES,
+  RECALL_OUTCOME_SOURCES,
+  type MarkRecallAppliedInput,
+  type RecallLedgerDb,
+  type RecallOutcome,
+  type RecallOutcomeSource,
+  type RecordRecallOutcomeInput,
+  type RecordedRecallOutcome,
   type RecallLogEntry,
   type LoggedRecall,
   type RecordRecallSignalInput,
@@ -88,5 +114,12 @@ export {
   getExperienceStats,
   type ExperienceStats,
   forgetMessageThoughts,
+  forgetThoughtOfRecord,
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
+export * from './remember/index.js'
+export { isLearnedRole, learningMetadataOf, learningManifest,
+  type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
+export { applyLocalLearningEvent } from './learning-lifecycle.js'
+export { mirrorRememberLearningState } from './learning-mirror.js'
+export { retireMemoryDerivations } from './forget-derivations.js'

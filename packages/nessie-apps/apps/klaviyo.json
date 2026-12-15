@@ -1,0 +1,42 @@
+{
+  "catalogId": "3afe6dba-ac94-4b26-94fd-724dcd20184f",
+  "slug": "klaviyo",
+  "kind": "connector",
+  "name": "nessie-klaviyo",
+  "metadata": {
+    "name": "klaviyo",
+    "displayName": "Klaviyo",
+    "description": "Query and update Klaviyo account data such as profiles, lists, campaigns and flows.",
+    "vendor": "Klaviyo",
+    "websiteUrl": "https://www.klaviyo.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server",
+    "categories": [
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.klaviyo.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with a Klaviyo user who has the Owner, Admin or Manager role.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with a Klaviyo user who has the Owner, Admin or Manager role.",
+    "aliases": [
+      "klaviyo",
+      "email marketing",
+      "campaigns"
+    ]
+  }
+}

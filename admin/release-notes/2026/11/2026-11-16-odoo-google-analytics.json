@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Connect Odoo and Google Analytics from Apps",
+  "changes": [
+    "Find Odoo and Google Analytics under Verified by Nessie in Apps. Connect Odoo 19 or later with an API key, or sign in to Google for read-only Google Analytics 4 reports.",
+    "The connection guide explains setup, agent access, reconnecting and disconnecting both services."
+  ]
+}

@@ -1,3 +1,7 @@
+import { routeParams } from '../lib/request-input.js'
+import { createUoaCloudBrowserBilling } from '@nessie/team-admin/uoa-billing'
+import { createUoaAssuranceResolver } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
@@ -19,14 +23,12 @@ import {
 } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { AgentCardResponseError, respondToAgentCard } from '../services/agent-card-response.js'
-import {
-  findBrowserLoginCardForViewer,
-  findTemporaryBrowserLoginCardForViewer,
-} from '../services/browser-login-card-selection.js'
+import { findSignInCardsForSession } from '../services/browser-login-card-selection.js'
 import {
   agentHasBrowserOpenGrant,
   agentInThread,
   browserScopeFor,
+  browserTeamForThread,
   loadViewableSession,
   originOf,
 } from './browser-cloud-access.js'
@@ -48,43 +50,69 @@ export const registerBrowserCloudAgentSessionRoutes = (
   const { prisma, encryptionKeyRing, requireActorContext, requireUserActor } = deps
 
 /**
- * The tabs the agent's browser was last seen with — the chat's Browser column
- * when nothing is live. Readable by whoever can read the conversation the
- * agent is in, which is the audience its browser already belongs to.
+ * The tabs this agent left in its session — the chat's Browser column when
+ * nothing is live. Only the agent's own: in the team session another agent's
+ * tabs are never listed here. Readable by whoever can read the conversation
+ * the agent is in, which is the audience its browser already belongs to.
  */
-app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
+app.get('/api/v1/executors/threads/:threadId/agents/:agentId/browser/tabs', async (request, reply) => {
   const actorContext = requireActorContext(request, reply)
   if (!actorContext) return reply
 
-  const { threadId, agentId } = request.params as { threadId: string; agentId: string }
+  const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId')
   const organizationId = actorContext.tenant.organizationId
   const reach = await agentInThread(prisma, {
+    uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
     organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     threadId,
     agentId,
     userId: actorContext.actor.actorId,
   })
-  if (!reach || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
+  const teamId = reach && await browserTeamForThread(prisma, {
+    channelId: reach.channelId,
+    organizationId,
+    selectedTeamId: actorContext.tenant.teamId,
+  })
+  if (!reach || !teamId || !(await agentHasBrowserOpenGrant(prisma, { agentId, organizationId }))) {
     sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return reply
   }
+  const startPage = await operations.homepageFor({
+    uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
+    organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    threadId,
+    userId: actorContext.actor.actorId,
+  })
   const scope = await browserScopeFor(prisma, {
     organizationId,
     agentId,
     viewerId: actorContext.actor.actorId,
+    teamId,
+    channelId: reach.channelId,
+    threadId,
   })
   const browser = scope && await prisma.agentBrowser.findFirst({
-    where: { organizationId, agentId, status: 'active', ...scope },
+    where: { organizationId, status: 'active', ...scope.where },
     select: { id: true },
   })
   if (!browser) {
-    return createApiResponse(AgentBrowserTabsResponseSchema.parse({ hasBrowser: false, quarantined: false, tabs: [] }))
+    return createApiResponse(AgentBrowserTabsResponseSchema.parse({
+      hasBrowser: false, quarantined: false, startPage, tabs: [],
+    }))
   }
   const loginStatus = await loadAgentBrowserLoginStatus(prisma, browser.id)
   if (!loginStatus?.permitsSensitiveUse) {
-    return createApiResponse(AgentBrowserTabsResponseSchema.parse({ hasBrowser: true, quarantined: true, tabs: [] }))
+    return createApiResponse(AgentBrowserTabsResponseSchema.parse({
+      hasBrowser: true, quarantined: true, startPage, tabs: [],
+    }))
   }
-  const tabs = await listAgentBrowserTabs(prisma, { organizationId, agentBrowserId: browser.id })
+  const tabs = await listAgentBrowserTabs(prisma, {
+    organizationId,
+    agentBrowserId: browser.id,
+    owner: { agentId },
+  })
   // A picture of a signed-in page is that person's material, exactly as the
   // live view of it is. Someone outside the audience still learns where the
   // browser is — the site, not the page — and never what it showed.
@@ -100,7 +128,7 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
       screenshotDataUrl: null,
     }))
   return createApiResponse(AgentBrowserTabsResponseSchema.parse({
-    hasBrowser: true, quarantined: false, tabs: visible,
+    hasBrowser: true, quarantined: false, startPage, tabs: visible,
   }))
 })
 
@@ -113,24 +141,28 @@ app.get('/api/threads/:threadId/agents/:agentId/browser/tabs', async (request, r
  * another run", which is the one-live-session-per-browser rule doing its job.
  */
 app.post(
-  "/api/threads/:threadId/agents/:agentId/browser/resume",
+  "/api/v1/executors/threads/:threadId/agents/:agentId/browser/resume",
   async (request, reply) => {
     const actorContext = requireActorContext(request, reply);
     if (!actorContext) return reply;
     if (!requireUserActor(actorContext, reply)) return reply;
 
-    const { threadId, agentId } = request.params as {
-      threadId: string;
-      agentId: string;
-    };
+    const { threadId, agentId } = routeParams(request.params, 'threadId', 'agentId');
     const organizationId = actorContext.tenant.organizationId;
     const reach = await agentInThread(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
       organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       threadId,
       agentId,
       userId: actorContext.actor.actorId,
     });
-    if (!reach) {
+    const teamId = reach && await browserTeamForThread(prisma, {
+      channelId: reach.channelId,
+      organizationId,
+      selectedTeamId: actorContext.tenant.teamId,
+    });
+    if (!reach || !teamId) {
       sendApiError(reply, 404, "AGENT_NOT_FOUND", "Agent not found");
       return reply;
     }
@@ -153,11 +185,17 @@ app.post(
       organizationId,
       agentId,
       viewerId: actorContext.actor.actorId,
+      teamId,
+      channelId: reach.channelId,
+      threadId,
     });
+    if (!resumeScope) {
+      sendApiError(reply, 404, "AGENT_NOT_FOUND", "Agent not found");
+      return reply;
+    }
     const existing =
-      resumeScope &&
       (await prisma.agentBrowser.findFirst({
-        where: { organizationId, agentId, status: "active", ...resumeScope },
+        where: { organizationId, status: "active", ...resumeScope.where },
         select: { connection: { select: { scope: true, userId: true } }, id: true },
       }));
     if (existing) {
@@ -167,7 +205,7 @@ app.post(
           reply,
           409,
           'AGENT_BROWSER_QUARANTINED',
-          'This shared browser may contain a personal sign-in. Reset it before opening a browser for this agent.',
+          'This team browser has a sign-in nobody confirmed for the whole team. Reset it before opening it.',
         )
         return reply
       }
@@ -192,20 +230,26 @@ app.post(
           prisma,
           resolveSecret: (ref) => secretResolver.resolve(ref),
           encryptionSecret: encryptionKeyRing,
+          billing: createUoaCloudBrowserBilling(prisma, {
+            assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
+          }),
         },
         {
           organizationId,
+          billingPayer: actorContext.actionContext.uoaIdentity ? {
+            userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+          } : undefined,
           agentId,
-          agentVisibility:
-            agent.visibility === "private" ? "private" : "team",
-          agentOwnerUserId: agent.ownerUserId ?? null,
+          principalUserId: resumeScope.principalUserId,
           threadId,
-          teamId: reach.teamId,
+          teamId,
           // A browser with nothing to restore is one opening for the first
           // time; it lands on the home page in force for this person here
           // rather than on a blank page nobody can do anything with.
           homepage: await operations.homepageFor({
+            uoaIdentity: actorContext.actionContext.uoaIdentity, sourceActor: actorContext,
             organizationId,
+            teamId: selectedTeamIdOf(actorContext.tenant),
             threadId,
             userId: actorContext.actor.actorId,
           }),
@@ -226,7 +270,7 @@ app.post(
           reply,
           409,
           error.code,
-          "This agent is using its browser right now. Wait for it to finish, then try again.",
+          "This agent is already using this browser, or it is starting or stopping. Try again in a moment.",
         );
         return reply;
       }
@@ -235,29 +279,8 @@ app.post(
         (error.code === "CLOUD_BROWSER_NO_CONNECTION" ||
           error.code === "CLOUD_BROWSER_AUTH_FAILED")
       ) {
-        const owner = actorContext.actor.roles?.includes("owner") ?? false;
-        const recovery = existing?.connection.scope === 'user'
-          && existing.connection.userId === actorContext.actor.actorId
-          ? {
-              href: "/settings/accounts?tab=browsers",
-              label: "Connect Browserbase",
-            }
-          : existing?.connection.scope === 'organization' && owner
-            ? {
-                href: "/admin/connections",
-                label: "Reconnect Browserbase",
-              }
-            : !existing && (agent.visibility === 'private'
-              || (resumeScope !== null && resumeScope.principalUserId !== null))
-              ? { href: '/settings/accounts?tab=browsers', label: 'Connect Browserbase' }
-            : !existing && owner
-              ? { href: '/admin/connections', label: 'Connect Browserbase' }
-            : null;
         sendApiError(reply, 409, error.code, error.message, undefined, {
-          recovery: recovery ?? {
-            message:
-              "Ask an organisation owner to connect or reconnect Browserbase.",
-          },
+          recovery: { message: "Ask a Nessie system superuser to check the shared browser account." },
         });
         return reply;
       }
@@ -272,12 +295,12 @@ app.post(
  * browser stops billing now, rather than when the idle window closes it.
  * Only for a session a person opened — a run's session is its run's to end.
  */
-app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
+app.delete("/api/v1/executors/browser-sessions/:sessionId", async (request, reply) => {
   const actorContext = requireActorContext(request, reply);
   if (!actorContext) return reply;
   if (!requireUserActor(actorContext, reply)) return reply;
 
-  const { sessionId } = request.params as { sessionId: string };
+  const { sessionId } = routeParams(request.params, 'sessionId');
   const session = await loadViewableSession(prisma, { actorContext, sessionId });
   if (!session || session.runId !== null) {
     sendApiError(
@@ -289,52 +312,11 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
     return reply;
   }
 
-  // A matching login card owns its suspended run. Resolve it through the
-  // same conditional card press as the card button: one response message,
-  // one resolution and one resume, whichever door wins first.
-  if (session.agentBrowserId || session.personalAccess) {
-    const card = session.personalAccess
-      ? await findTemporaryBrowserLoginCardForViewer(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        sessionId,
-        threadId: session.threadId,
-        userId: actorContext.actor.actorId,
-      })
-      : await findBrowserLoginCardForViewer(prisma, {
-        agentBrowserId: session.agentBrowserId!,
-        organizationId: actorContext.tenant.organizationId,
-        threadId: session.threadId,
-        userId: actorContext.actor.actorId,
-      });
-    if (card) {
-      try {
-        await respondToAgentCard(deps, {
-          actionKey: "done",
-          actorContext,
-          card,
-          handoverSessionId: sessionId,
-        });
-        // The resumed worker owns its capture. Do not dial CDP after it can
-        // adopt this live session.
-        return reply.code(204).send();
-      } catch (error) {
-        // The other door won the card/session race. Its transaction already
-        // released control and resumed the parked run.
-        if (
-          error instanceof AgentCardResponseError
-          && error.code === "CARD_NOT_OPEN"
-        ) return reply.code(204).send();
-        throw error;
-      }
-    }
-  }
-
-  // A generic viewer Done has no parked login card. A stale control claim is
-  // not this user's page to capture or wake over.
+  // A stale control claim is not this user's page to capture or close.
   if (session.viewerMode !== 'controller')
     return reply.code(204).send();
-  // Capture while this user still owns the session, then close it. A generic
-  // viewer Done is never a login handover: waking the agent here leaked a
+  // Capture while this user still owns the session, then close it. An
+  // agent's session is never handed over here: waking the agent leaked a
   // billed browser and could resume it into a person's partial sign-in.
   await captureUndrivenSessionTabs(prisma, {
     sessionId,
@@ -351,6 +333,28 @@ app.delete("/api/browser-sessions/:sessionId", async (request, reply) => {
     // the capability; repeating it during release would race the close.
     skipCapture: true,
   });
+  // Done in the person's own browser also finishes the agent sign-in cards
+  // that named this session: the login is saved, the browser is closed, and
+  // each waiting run resumes through the same one-shot press as the card's
+  // own Done (`assertBrowserSignInDone` checks both facts again).
+  if (session.agentBrowserId) {
+    const cards = await findSignInCardsForSession(prisma, {
+      agentBrowserId: session.agentBrowserId,
+      agentId: session.agentId,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    });
+    for (const card of cards) {
+      try {
+        await respondToAgentCard(deps, { actionKey: "done", actorContext, card });
+      } catch (error) {
+        // The card's own Done won, or the person has not signed in yet; the
+        // card stays where it is and says so when pressed.
+        if (!(error instanceof AgentCardResponseError)) throw error;
+      }
+    }
+  }
   return reply.code(204).send();
 });
 

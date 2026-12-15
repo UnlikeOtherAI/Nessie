@@ -3,12 +3,13 @@ import type { PublishedBar } from '../../navigation/screen-bar'
 import type { PublishedShellItems } from '../../components/shared/screen-bar-actions'
 
 type ShellBarNavigation = {
+  showAccount: boolean
   canBack: boolean
   canForward: boolean
   labels: { back: string; forward: string; search: string; help: string }
   onBack: () => void
   onForward: () => void
-  onSearch: () => void
+  onSearch?: () => void
   onHelp: () => void
 }
 
@@ -34,9 +35,9 @@ export const buildShellBar = (
     button('back', navigation.labels.back, 'arrowLeft', 60, !navigation.canBack),
     button('forward', navigation.labels.forward, 'arrowRight', 55, !navigation.canForward),
     ...rootItems(['recents']),
-    button('search', navigation.labels.search, 'search', 50),
+    ...(navigation.onSearch ? [button('search', navigation.labels.search, 'search', 50)] : []),
     button('help', navigation.labels.help, 'circleHelp', 10),
-    ...rootItems(['alerts', 'focus', 'account']),
+    ...rootItems(['alerts', 'focus', ...(navigation.showAccount ? ['account'] : [])]),
   ]
   return {
     bar: { title: '', subtitle: null, leading: { kind: 'team', label: teamLabel }, items },
@@ -45,7 +46,7 @@ export const buildShellBar = (
       ...shellItems.handlers,
       back: navigation.onBack,
       forward: navigation.onForward,
-      search: navigation.onSearch,
+      ...(navigation.onSearch ? { search: navigation.onSearch } : {}),
       help: navigation.onHelp,
     },
   }

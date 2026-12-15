@@ -4,14 +4,17 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { buildNextScheduledRunAt, MAX_DELIVERY_RETRIES } from '@nessie/runtime'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import {
   recordDeliveryFailure,
   retryFailedTriggerDeliveries,
 } from '../../src/control/trigger-delivery-retry.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
+import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { assertGlobalQueuesQuiet } from './support.js'
+import { failFirstDispatchTransaction } from './trigger-dispatch-failure.js'
 
 // The delivery-retry poller used a plain `findMany`, so two worker replicas
 // selected the same due rows and re-attempted them concurrently. It now claims
@@ -47,7 +50,9 @@ const seedFailedDeliveries = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -111,7 +116,9 @@ const seedScheduledTrigger = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -129,25 +136,6 @@ const seedScheduledTrigger = async (
     organizationId: org.id,
     triggerId: trigger.id,
   }
-}
-
-const failFirstDispatchTransaction = (prisma: PrismaClient): PrismaClient => {
-  let shouldFail = true
-  return new Proxy(prisma, {
-    get(target, property) {
-      if (property === '$transaction') {
-        return async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> => {
-          if (shouldFail) {
-            shouldFail = false
-            throw new Error('transient dispatch failure')
-          }
-          return target.$transaction(callback as never)
-        }
-      }
-      const value = Reflect.get(target, property, target)
-      return typeof value === 'function' ? value.bind(target) : value
-    },
-  })
 }
 
 const failFirstDispatchBeforeDeliveryRecord = (prisma: PrismaClient): PrismaClient => {
@@ -213,6 +201,88 @@ runDatabaseTest('concurrent pollers never claim the same delivery twice', async 
       `a delivery was handed to two pollers: ${claimed.join(', ')}`,
     )
     assert.ok(claimed.length > 0, 'the seeded deliveries should have been claimed')
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('an expired retry cannot overwrite the replacement claim or its failure', async () => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const seed = await seedFailedDeliveries(prisma, 1)
+  let verified = false
+  try {
+    await retryFailedTriggerDeliveries(prisma, async (_db, oldAttempt) => {
+      assert.ok(oldAttempt.retryLeaseUntil)
+      const delivery = await prisma.agentTriggerDelivery.update({
+        where: { id: oldAttempt.reuseDeliveryId },
+        data: { nextRetryAt: new Date(0) },
+      })
+      const failure = {
+        existingDeliveryId: delivery.id,
+        launchRevision: delivery.launchRevision,
+        payload: {},
+        retryCount: delivery.retryCount,
+        source: 'webhook',
+        triggerId: seed.triggerId,
+      }
+      const recordOldFailure = () => recordDeliveryFailure(prisma, {
+        ...failure, retryLeaseUntil: oldAttempt.retryLeaseUntil, error: new Error('old failure'),
+      })
+
+      await retryFailedTriggerDeliveries(prisma, async (_replacementDb, replacement) => {
+        assert.ok(replacement.retryLeaseUntil)
+        assert.notEqual(replacement.retryLeaseUntil.getTime(), oldAttempt.retryLeaseUntil?.getTime())
+        await recordOldFailure()
+        const leased = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+        assert.equal(leased.nextRetryAt?.getTime(), replacement.retryLeaseUntil.getTime())
+        await recordDeliveryFailure(prisma, {
+          ...failure, retryLeaseUntil: replacement.retryLeaseUntil, error: new Error('replacement failure'),
+        })
+      })
+      await recordOldFailure()
+      const settled = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+      assert.equal(settled.errorMessage, 'replacement failure')
+      assert.equal(settled.retryCount, delivery.retryCount + 1)
+      verified = true
+    })
+    assert.ok(verified, 'the poller completed both retry attempts and the settlement checks')
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a deferral that lands on the lease timestamp still consumes the lease', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedFailedDeliveries(prisma, 1)
+  try {
+    const lease = new Date('2035-01-01T00:00:00Z')
+    const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+    await prisma.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { nextRetryAt: lease } })
+    const time = t.mock.method(Date, 'now', () => lease.getTime())
+    try {
+      const failure = {
+        existingDeliveryId: delivery.id,
+        launchRevision: delivery.launchRevision,
+        payload: {},
+        retryCount: delivery.retryCount,
+        retryLeaseUntil: lease,
+        preserveRetryBudget: true,
+        deferralMs: 0,
+        source: 'webhook',
+        triggerId: seed.triggerId,
+      }
+      await recordDeliveryFailure(prisma, { ...failure, error: new Error('first deferral') })
+      await recordDeliveryFailure(prisma, { ...failure, error: new Error('obsolete deferral') })
+    } finally {
+      time.mock.restore()
+    }
+    const settled = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
+    assert.equal(settled.errorMessage, 'first deferral')
+    assert.equal(settled.nextRetryAt?.getTime(), lease.getTime() + 1)
+    assert.equal(settled.retryCount, delivery.retryCount)
   } finally {
     await cleanup(prisma, seed)
     await prisma.$disconnect()
@@ -364,6 +434,22 @@ runDatabaseTest('a scheduled delivery retry owns its occurrence and preserves ca
           `${schedule.name} delivery retry created exactly one kickoff`,
         )
 
+        if (schedule.name === 'final interval') {
+          const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+          const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
+          const { actorContext } = RunExecuteJobPayloadSchema.parse(job.payload)
+          const context = {
+            agent: { id: run.agentId }, channel: { id: seed.channelId, organizationId: seed.organizationId }, run,
+          }
+          const admit = () => revalidateUnattendedTriggerRunAdmission(prisma, context, actorContext)
+          assert.equal(await admit(), 'admitted')
+          await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: false } })
+          assert.equal(await admit(), 'cancelled')
+          await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: true } })
+          await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId: run.agentId } })
+          assert.equal(await admit(), 'cancelled')
+        }
+
         // A later scheduler sweep must see the settled cadence, never a
         // synthetic retry occurrence one minute after the original fire.
         await sweepDueScheduledTriggers(prisma, {
@@ -482,7 +568,9 @@ runDatabaseTest('an internal event delivery is never re-attempted by the retry p
   const seed = await seedFailedDeliveries(prisma, 0)
   try {
     const thread = await prisma.thread.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { id: true } })
-    const agent = await prisma.agentBinding.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { agentId: true } })
+    const agent = await prisma.agentBinding.findFirstOrThrow({
+      where: { channelId: seed.channelId }, select: { agentId: true },
+    })
     const trigger = await prisma.agentTrigger.create({
       data: {
         agentId: agent.agentId,

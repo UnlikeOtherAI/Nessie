@@ -70,7 +70,7 @@ export const exerciseProjectAdministrationPermissions = async ({
 }) => {
   const password = `permissions-${runId}-password`
   const email = `project-permissions-${runId}@example.test`
-  const user = await api('/api/users', {
+  const user = await api('/api/v1/identity/users', {
     body: { displayName: `Project permissions ${runId}`, email, password, role: 'member' },
     method: 'POST',
     token,
@@ -107,12 +107,14 @@ export const exerciseProjectAdministrationPermissions = async ({
       await page.goto(`${adminUrl}/projects/${project.id}/backlog`, { waitUntil: 'domcontentloaded' })
       await page.getByRole('heading', { name: 'Sprints', exact: true }).waitFor()
       const backlogControls = permissionControls(page)
-      await backlogControls.addSprint.waitFor()
-      const sprintName = `Permission sprint ${runId}`
-      await page.getByLabel('Sprint name').fill(sprintName)
       await backlogControls.addSprint.click()
+      const sprintDialog = page.getByRole('dialog', { name: 'Add sprint' })
+      const sprintName = `Permission sprint ${runId}`
+      await sprintDialog.getByLabel('Sprint name').fill(sprintName)
+      await sprintDialog.getByRole('button', { name: 'Add sprint', exact: true }).click()
+      await sprintDialog.waitFor({ state: 'hidden' })
       await waitFor(
-        async () => (await api(`/api/projects/${project.id}/iterations`, { token: session.token }))
+        async () => (await api(`/api/v1/tasks/projects/${project.id}/iterations`, { token: session.token }))
           .some((iteration) => iteration.name === sprintName),
         'a plain project member could not create a sprint',
       )
@@ -129,7 +131,7 @@ export const exerciseProjectAdministrationPermissions = async ({
       }))
       const refusal = page.waitForResponse((response) =>
         response.request().method() === 'PATCH'
-        && /\/api\/iterations\//u.test(new URL(response.url()).pathname),
+        && /\/api\/v1\/tasks\/iterations\//u.test(new URL(response.url()).pathname),
       )
       await start.click()
       assert.equal((await refusal).status(), 404, 'a removed member reaches the server and is refused')

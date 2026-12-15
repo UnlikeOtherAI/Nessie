@@ -1,3 +1,6 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
+import { dispatchSentryWebhook } from './sentry-webhook.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type {
@@ -8,6 +11,8 @@ import type {
 import {
   normalizePayload,
   queueTriggerRun,
+  recordTriggerRunFailure,
+  type RetryContext,
   type TriggerFireSkipRecorder,
 } from './trigger-run.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
@@ -32,7 +37,7 @@ import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
  *
  * **A recheck that stops a fire says so on the delivery row.** Rechecking is
  * right; being silent about it is not. This receiver's 202 hands the sender a
- * `dedupeKey` and calls it the key `GET /api/triggers/:id/deliveries` reports
+ * `dedupeKey` and calls it the key `GET /api/v1/workflows/triggers/:id/deliveries` reports
  * for that fire, so a skip that wrote nothing left that handle resolving to
  * nothing, forever, and indistinguishable from a fire still in flight: an
  * operator would find a *succeeded* queue job and no trace of the delivery. So
@@ -45,7 +50,7 @@ import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
  * The one case that cannot leave a row is a trigger *deleted* between the ack
  * and the claim: `agent_trigger_deliveries.trigger_id` is `ON DELETE CASCADE`,
  * so its deliveries went with it and a new row would fail the foreign key. The
- * handle still resolves — `GET /api/triggers/:id/deliveries` 404s on the trigger
+ * handle still resolves — `GET /api/v1/workflows/triggers/:id/deliveries` 404s on the trigger
  * itself, which is an answer, not silence.
  *
  * **Replay-safe through the delivery key.** `dedupeKey` is the sender's delivery
@@ -80,13 +85,15 @@ const WEBHOOK_SOURCE = 'webhook'
  */
 const recordWebhookFireSkip = async (
   prisma: PrismaClient,
-  input: { dedupeKey: string; payload: unknown; triggerId: string },
+  input: TriggerWebhookDispatchJobPayload,
   reason: TriggerFireSkipReason,
 ): Promise<void> => {
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
         dedupeKey: input.dedupeKey,
+        visibilityRevision: input.visibilityRevision,
+        launchRevision: input.launchRevision,
         // Named on the row an operator reads, so "nothing ran" is diagnosable
         // without correlating a queue job that succeeded.
         errorMessage: reason,
@@ -110,6 +117,8 @@ const recordWebhookFireSkip = async (
 export const dispatchWebhookTrigger = async (
   prisma: PrismaClient,
   input: TriggerWebhookDispatchJobPayload,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
+  retry?: RetryContext,
 ): Promise<void> => {
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
@@ -125,6 +134,7 @@ export const dispatchWebhookTrigger = async (
       agentId: true,
       config: true,
       enabled: true,
+      launchRevision: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -149,7 +159,7 @@ export const dispatchWebhookTrigger = async (
   const skipped: TriggerFireSkipRecorder = (reason) =>
     recordWebhookFireSkip(
       prisma,
-      { dedupeKey, payload: input.payload, triggerId: input.triggerId },
+      { ...input, dedupeKey, payload: reason === 'trigger_authority_changed' ? {} : input.payload },
       reason,
     )
 
@@ -160,7 +170,15 @@ export const dispatchWebhookTrigger = async (
     return
   }
 
-  if (!trigger.enabled || trigger.status !== 'active') {
+  if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
+    // The new audience can see the delivery ledger. The body was accepted under the old authority.
+    await skipped('trigger_authority_changed')
+    return
+  }
+
+  if (!trigger.enabled || trigger.status !== 'active'
+    || (input.launchRevision && trigger.launchRevision !== input.launchRevision)
+    || (input.eventPosition && trigger.launchRevision > input.eventPosition)) {
     await skipped('trigger_paused')
     return
   }
@@ -173,6 +191,7 @@ export const dispatchWebhookTrigger = async (
       source: WEBHOOK_SOURCE,
       trigger: {
         id: input.triggerId,
+        launchRevision: trigger.launchRevision,
         type: trigger.type,
         workflowInstallation: trigger.workflowInstallation,
       },
@@ -185,7 +204,24 @@ export const dispatchWebhookTrigger = async (
     return
   }
 
-  await queueTriggerRun(prisma, {
+  if (readSentryWebhookSettings(trigger.config)) {
+    try {
+      const outcome = await dispatchSentryWebhook(prisma, input, { ...trigger, id: input.triggerId,
+        agentId: trigger.agentId, agent: trigger.agent, targetChannelId: trigger.targetChannelId,
+        targetThreadId: trigger.targetThreadId }, humanAuthorityAdmission, retry)
+      if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
+    } catch (error) {
+      await recordTriggerRunFailure(prisma, {
+        dedupeKey, error, config: trigger.config, payload: normalizePayload(input.payload),
+        retry, launchRevision: trigger.launchRevision, source: WEBHOOK_SOURCE, triggerId: input.triggerId,
+      })
+      throw error
+    }
+    return
+  }
+
+  const outcome = await queueTriggerRun(prisma, {
+    humanAuthorityAdmission,
     dedupeKey,
     onSkipped: skipped,
     payload: input.payload,
@@ -201,7 +237,9 @@ export const dispatchWebhookTrigger = async (
       id: input.triggerId,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
+      launchRevision: trigger.launchRevision,
       type: trigger.type,
     },
   })
+  if (outcome === 'scope_changed') await skipped('trigger_authority_changed')
 }

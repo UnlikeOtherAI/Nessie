@@ -76,7 +76,7 @@ const api = async (path, token, options = {}) => {
   return { data: await responseData(response, `${options.method ?? 'GET'} ${path}`), response }
 }
 
-const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
+const tokenFor = async (issueSessionToken, user, scope) => (await issueSessionToken({
   org: scope.organizationId,
   proj: scope.projectId,
   providerId: 'local',
@@ -85,7 +85,7 @@ const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
   sub: user.id,
   team: scope.teamId,
   tv: 0,
-}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId).token
+}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId)).token
 
 const main = async () => {
   process.env.DATABASE_URL ??= 'postgresql://nessie:nessie@127.0.0.1:55432/nessie_disclosure'
@@ -129,9 +129,9 @@ const main = async () => {
   // harness supplies the isolated fixture and terminal-state observation.
   const pipeline = await startMockPipeline({ workers: 1 })
   const fixture = await seedFixture(pipeline, seedScope, groupId)
-  const ownerToken = tokenFor(issueSessionToken, fixture.agentOwner, fixture.scope)
-  const sourceToken = tokenFor(issueSessionToken, fixture.sourceAuthor, fixture.scope)
-  const audienceToken = tokenFor(issueSessionToken, fixture.audience, fixture.scope)
+  const ownerToken = await tokenFor(issueSessionToken, fixture.agentOwner, fixture.scope)
+  const sourceToken = await tokenFor(issueSessionToken, fixture.sourceAuthor, fixture.scope)
+  const audienceToken = await tokenFor(issueSessionToken, fixture.audience, fixture.scope)
   const runIds = []
 
   let apiServer = null
@@ -193,7 +193,7 @@ const main = async () => {
       { agentId: fixture.scope.agentId, kind: 'agent' }]
     await setActivitySubscriptions(audiencePage.page, publicAgentScopes)
     await reloadWithRealtimeProbes(audiencePage.page, audienceToken, publicAgentScopes)
-    assert.ok((await api('/api/agents', audienceToken)).data.some((agent) => agent.id === fixture.scope.agentId),
+    assert.ok((await api('/api/v1/agents', audienceToken)).data.some((agent) => agent.id === fixture.scope.agentId),
       'the public-channel reader can select the shared agent through the normal directory')
 
     await assertKeyboardMentionSelection(
@@ -221,14 +221,14 @@ const main = async () => {
       'the private run task records the source canary before its read gate is exercised',
     )
     for (const [label, token] of [['group reader', audienceToken], ['agent owner', ownerToken]]) {
-      const taskList = await api('/api/tasks', token)
+      const taskList = await api('/api/v1/tasks', token)
       assertNoSecret(JSON.stringify(taskList.data), `${label} task list`)
       assert.equal(
         taskList.data.some((task) => task.id === privateTask.id),
         false,
         `${label} cannot enumerate the private run task`,
       )
-      const taskResponse = await fetch(`${API_URL}/api/tasks/${privateTask.id}`, {
+      const taskResponse = await fetch(`${API_URL}/api/v1/tasks/${privateTask.id}`, {
         headers: { authorization: `Bearer ${token}` },
       })
       const taskText = await taskResponse.text()
@@ -292,14 +292,14 @@ const main = async () => {
     await audiencePage.page.getByText('No matches.').waitFor({ timeout: 30_000 })
     await audiencePage.page.keyboard.press('Escape')
 
-    const denied = await fetch(`${API_URL}/api/messages/${forwarded.id}/disclosure-grants`, {
+    const denied = await fetch(`${API_URL}/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`, {
       body: JSON.stringify({ expectedContent: SHARED_SUMMARY, kind: 'message', duration: '10m' }),
       headers: { authorization: `Bearer ${audienceToken}`, 'content-type': 'application/json' },
       method: 'POST',
     })
     assert.equal(denied.status, 403, 'a target-group reader cannot approve the source author’s private information')
 
-    const ownerDenied = await fetch(`${API_URL}/api/messages/${forwarded.id}/disclosure-grants`, {
+    const ownerDenied = await fetch(`${API_URL}/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`, {
       body: JSON.stringify({ expectedContent: SHARED_SUMMARY, kind: 'message', duration: '10m' }),
       headers: { authorization: `Bearer ${ownerToken}`, 'content-type': 'application/json' },
       method: 'POST',
@@ -308,15 +308,15 @@ const main = async () => {
 
     for (const [label, token] of [['group reader', audienceToken], ['agent owner', ownerToken]]) {
       for (const path of [
-        `/api/agents/${fixture.scope.agentId}/messages`,
-        `/api/agents/${fixture.scope.agentId}/activity`,
+        `/api/v1/agents/${fixture.scope.agentId}/messages`,
+        `/api/v1/agents/${fixture.scope.agentId}/activity`,
       ]) {
         const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })
         assert.equal(response.status, 200, `${label} can reach the visible shared agent: ${path}`)
         assertWithheld(await response.text(), `${label} ${path}`)
       }
       const toolsResponse = await fetch(
-        `${API_URL}/api/agents/${fixture.scope.agentId}/runs/${firstRun.id}/tools`,
+        `${API_URL}/api/v1/agents/${fixture.scope.agentId}/runs/${firstRun.id}/tools`,
         { headers: { authorization: `Bearer ${token}` } },
       )
       assert.equal(toolsResponse.status, 200, `${label} receives a filtered private run-tool response`)
@@ -352,7 +352,7 @@ const main = async () => {
     await sourcePage.page.screenshot({ path: resolve(SCREENSHOTS, 'source-author-share-control.png'), fullPage: true })
     const shareResponse = sourcePage.page.waitForResponse((response) =>
       response.request().method() === 'POST'
-      && response.url().endsWith(`/api/messages/${forwarded.id}/disclosure-grants`),
+      && response.url().endsWith(`/api/v1/workflows/messages/${forwarded.id}/disclosure-grants`),
     )
     await sourceCard.getByRole('button', { name: 'Share this reply' }).click()
     assert.equal((await shareResponse).status(), 201, 'author share control creates the scoped grant')
@@ -376,7 +376,7 @@ const main = async () => {
     assert.ok(afterShare.includes(SHARED_SUMMARY), 'author’s one-reply share reaches the intended group')
     await audiencePage.page.screenshot({ path: resolve(SCREENSHOTS, 'after-source-author-share.png'), fullPage: true })
 
-    const sourceSearch = await api(`/api/channels/${fixture.group.id}/messages/search?query=Kestrel`, audienceToken)
+    const sourceSearch = await api(`/api/v1/messaging/channels/${fixture.group.id}/messages/search?query=Kestrel`, audienceToken)
     assertWithheld(JSON.stringify(sourceSearch.data), 'recipient search API after one-reply share')
     assert.equal(
       sourceSearch.data.some((result) => result.id === forwarded.id),

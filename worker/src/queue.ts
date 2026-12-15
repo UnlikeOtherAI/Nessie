@@ -73,7 +73,7 @@ export const boardSourceSyncClaimKey = (sourceId: string, claimedAt: Date): stri
 
 export const enqueueBoardSourceSync = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
-  payload: { sourceId: string },
+  payload: { sourceId: string; authorityEpochId?: string },
   claimedAt: Date,
 ): Promise<boolean> =>
   enqueueQueueJob(prisma, {

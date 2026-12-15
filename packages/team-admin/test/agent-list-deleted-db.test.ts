@@ -26,6 +26,7 @@ type Seed = {
   helperId: string
   liveId: string
   organizationId: string
+  teamId: string
   userId: string
 }
 
@@ -38,8 +39,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: user.id },
   })
+  // Agents are listed inside one selected team; `Agent.teamId` names it.
+  const teamId = randomUUID()
   const agent = (name: string, extra: Record<string, unknown> = {}) => prisma.agent.create({
-    data: { name: `${name} ${suffix}`, organizationId: organization.id, visibility: 'team', ...extra },
+    data: { name: `${name} ${suffix}`, organizationId: organization.id, teamId, visibility: 'team', ...extra },
   })
   const live = await agent('Live')
   const deleted = await agent('Deleted', { deletedAt: new Date() })
@@ -51,6 +54,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     helperId: helper.id,
     liveId: live.id,
     organizationId: organization.id,
+    teamId,
     userId: user.id,
   }
 }
@@ -67,7 +71,7 @@ runDatabaseTest('a deleted agent never comes back to an organisation owner', asy
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    const listed = await listAgentsForUser(prisma, seeded.userId, seeded.organizationId, true, true)
+    const listed = await listAgentsForUser(prisma, seeded.userId, seeded.organizationId, seeded.teamId, true, true)
     const ids = new Set(listed.map((agent) => agent.id))
     assert.equal(ids.has(seeded.liveId), true, 'a live agent is listed')
     assert.equal(ids.has(seeded.deletedId), false, 'a deleted agent is not')
@@ -78,6 +82,7 @@ runDatabaseTest('a deleted agent never comes back to an organisation owner', asy
     const scope = {
       includeSystemManaged: true,
       includeUnbound: true,
+      teamId: seeded.teamId,
       organizationId: seeded.organizationId,
       userId: seeded.userId,
     }

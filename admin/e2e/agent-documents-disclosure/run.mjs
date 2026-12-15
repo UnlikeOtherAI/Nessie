@@ -22,6 +22,7 @@ import {
   startApi,
   stopProcess,
 } from '../navigation/lib/servers.mjs'
+import { seedPublishedReview, publishedReviewFlow } from './published-review.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e', 'screenshots', 'agent-documents-disclosure')
 const screenshot = resolve(screenshots, 'restricted-title.png')
@@ -35,7 +36,8 @@ const main = async () => {
   let browser = null
   try {
     admin = await startAdmin({ reuseExisting: false })
-    const { token } = await seedTeam(api)
+    const seed = await seedTeam(api)
+    const { token } = seed
     const call = async (path, init = {}) => {
       const response = await fetch(`${API_URL}${path}`, {
         ...init,
@@ -47,20 +49,20 @@ const main = async () => {
     }
     const me = await call('/api/auth/me')
     const organizationId = me.context.organizationId
-    const agent = await call('/api/agents', {
+    const agent = await call('/api/v1/agents', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: `Disclosure browser ${Date.now()}`, role: 'assistant' }),
     })
     // The agent's documents home, provisioned by the read the Instructions
     // tab makes — the same door a person opens, not a second provisioning path.
-    const docs = await call(`/api/agents/${agent.id}/docs`)
+    const docs = await call(`/api/v1/agents/${agent.id}/docs`)
     const spaceId = docs.space?.id
     assert.ok(spaceId, 'the agent has a readable documents home')
     // Short enough that the documents list shows each name whole: it
     // shortens a long one in the middle, which no exact match can find.
     const controlTitle = `Visible ${randomUUID().slice(0, 8)}`
-    const control = await call(`/api/knowledge-base/spaces/${spaceId}/pages`, {
+    const control = await call(`/api/v1/knowledge/spaces/${spaceId}/pages`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ kind: 'document', title: controlTitle, body: '<p>visible</p>' }),
@@ -68,7 +70,7 @@ const main = async () => {
     assert.ok(control.id, 'the control document was created')
     const secretMark = randomUUID().slice(0, 8)
     const secretTitle = `Restricted ${secretMark}`
-    const restricted = await call(`/api/knowledge-base/spaces/${spaceId}/pages`, {
+    const restricted = await call(`/api/v1/knowledge/spaces/${spaceId}/pages`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ kind: 'document', title: secretTitle, body: '<p>restricted</p>' }),
@@ -84,12 +86,12 @@ const main = async () => {
       },
     })
 
-    const listed = await call(`/api/knowledge-base/spaces/${spaceId}/pages`)
+    const listed = await call(`/api/v1/knowledge/spaces/${spaceId}/pages`)
     assert.equal(listed.some((page) => page.id === control.id && page.title === controlTitle), true, 'page list retains an unrestricted control title')
     assert.equal(listed.some((page) => page.id === restricted.id || page.title === secretTitle), false, 'restricted version title is absent from the page list')
     for (const path of [
-      `/api/knowledge-base/pages/${restricted.id}`,
-      `/api/knowledge-base/pages/${restricted.id}/comments`,
+      `/api/v1/knowledge/pages/${restricted.id}`,
+      `/api/v1/knowledge/pages/${restricted.id}/comments`,
     ]) {
       const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })
       const text = await response.text()
@@ -100,8 +102,8 @@ const main = async () => {
     browser = await launchBrowser()
     const page = await browser.newPage()
     await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
-    // The agent's documents are the Instructions tab's Its documents section.
-    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=instructions`, { waitUntil: 'domcontentloaded' })
+    // The agent's documents are opened from the page's Advanced tab.
+    await page.goto(`${ADMIN_URL}/admin/agents/${agent.id}?tab=documents`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Documents can have narrower access than this agent. Don’t store secrets here.').waitFor()
     await page.getByText(controlTitle, { exact: true }).waitFor()
     // Nowhere in the page, whole or shortened, in text or in an attribute.
@@ -110,6 +112,9 @@ const main = async () => {
     await page.getByText(controlTitle, { exact: true }).scrollIntoViewIfNeeded()
     await mkdir(screenshots, { recursive: true })
     await page.screenshot({ path: screenshot, fullPage: true })
+    await page.close()
+    const publishedFixture = await seedPublishedReview({ prisma, token, seed, agentId: agent.id })
+    await publishedReviewFlow({ browser, fixture: publishedFixture, screenshots, prisma })
     console.log(`agent-documents-disclosure e2e: passed (${screenshot})`)
   } finally {
     await browser?.close()

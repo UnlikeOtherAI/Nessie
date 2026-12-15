@@ -1,0 +1,101 @@
+{
+  "mode": {
+    "ariaLabel": "Kolik z nastavení zobrazit",
+    "simple": "Jednoduché",
+    "advanced": "Pokročilé",
+    "simpleHelp": "Jen několik nejdůležitějších voleb. Vše ostatní si ponechá současné nastavení.",
+    "advancedHelp": "Všechna nastavení tohoto agenta."
+  },
+  "newAgent": {
+    "ariaLabel": "Jak agenta nastavit",
+    "simple": "Jednoduché",
+    "simpleTitle": "Odpovězte na několik otázek a zbytek vybere Nessie",
+    "advanced": "Pokročilé",
+    "advancedTitle": "Nastavte všechny možnosti agenta sami",
+    "assistant": "Asistent",
+    "assistantTitle": "Popište agenta v rozhovoru s návrhářem agentů",
+    "create": "Vytvořit",
+    "createTitle": "Popište agenta a Agent Designer ho nastaví"
+  },
+  "simple": {
+    "what": {
+      "title": "Co má dělat?",
+      "label": "Vlastními slovy",
+      "help": "Napište, k čemu agent slouží a jak má postupovat. Z toho vzniknou jeho pokyny, které můžete později upřesnit.",
+      "placeholder": "Například: odpovídej zákazníkům na dotazy k termínům doručení, a když se objednávka ztratí, předej to člověku."
+    },
+    "suggest": {
+      "action": "Navrhnout nastavení",
+      "running": "Probíhá nastavení…",
+      "stop": "Zastavit",
+      "help": "Návrhář agentů podle vašeho popisu doplní zbytek. Spotřebovává kredity."
+    },
+    "name": {
+      "title": "Jméno a role"
+    },
+    "audience": {
+      "title": "Kdo ho může používat?"
+    },
+    "more": "Úsilí uvažování, limity běhu, hlas, jednotlivé nástroje a úkoly si ponechají výchozí nastavení.",
+    "openAdvanced": "Otevřít Pokročilé"
+  },
+  "settings": {
+    "more": "Jeho pokyny najdete na kartě Pokyny a nástroje na kartě Přístup. Úsilí uvažování, limity běhu, hlas, úkoly, vlastnictví a smazání jsou v Pokročilém nastavení."
+  },
+  "capability": {
+    "title": "Jak výkonný má být?",
+    "description": "Výkonnější volba víc přemýšlí a za stejnou práci stojí víc.",
+    "loading": "Načítání voleb…",
+    "suggested": "Navrženo",
+    "custom": "Vlastní",
+    "customHelp": "Jeden z vašich vlastních modelů, vybraný v Pokročilém nastavení. Nahradíte ho výběrem úrovně zde.",
+    "openAdvanced": "Otevřít Pokročilé",
+    "estimate": {
+      "both": "{{credits}} kreditů ≈ {{replies}} nebo {{tasks}}",
+      "replies": "{{credits}} kreditů ≈ {{replies}}",
+      "tasks": "{{credits}} kreditů ≈ {{tasks}}",
+      "replyCount_one": "{{formatted}} odpověď",
+      "replyCount_few": "{{formatted}} odpovědi",
+      "replyCount_many": "{{formatted}} odpovědi",
+      "replyCount_other": "{{formatted}} odpovědí",
+      "taskCount_one": "{{formatted}} delší úloha",
+      "taskCount_few": "{{formatted}} delší úlohy",
+      "taskCount_many": "{{formatted}} delší úlohy",
+      "taskCount_other": "{{formatted}} delších úloh"
+    },
+    "estimateNote": "Odhady pro běžnou práci podle dnešních cen modelů. Skutečná spotřeba agenta závisí na práci.",
+    "noLevels": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model.",
+    "setDefaults": "Nastavit modely",
+    "setInModels": "Zvolit, kde modely běží"
+  },
+  "web": {
+    "title": "Potřebuje web?",
+    "label": "Vyhledávat a číst veřejné webové stránky",
+    "onHelp": "Může vyhledávat informace a otevírat stránky na veřejném webu.",
+    "offHelp": "Pracuje jen s tím, co dostane, a s tím, k čemu má v Nessie přístup.",
+    "mixed": "Některé webové nástroje jsou vypnuté. Každý z nich najdete na kartě Přístup.",
+    "saved": "Uloženo.",
+    "saveFailed": "Přístup k webu se nepodařilo změnit. Nic se neuložilo."
+  },
+  "draft": {
+    "startOver": "Začít znovu",
+    "title": "Návrh",
+    "empty": "Popište agenta a jeho návrh se vyplní tady.",
+    "edit": "Upravit podrobnosti",
+    "untitled": "Agent bez názvu",
+    "webOn": "Používá web",
+    "webOff": "Bez přístupu na web",
+    "shared": "Sdílený s týmem",
+    "private": "Jen vy"
+  },
+  "advancedForm": {
+    "identity": "Identita",
+    "behaviour": "Co dělá",
+    "model": "Model",
+    "access": "Přístup",
+    "more": "Další možnosti",
+    "shared": "Sdílený s týmem",
+    "sharedHelp": "Když je vypnuto, může ho používat jen vy.",
+    "tools": "Nástroje a aplikace"
+  }
+}

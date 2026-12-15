@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Gníomhaire",
+    "agentNames": {
+      "assistant": "Cúntóir",
+      "compliance": "Comhlíonadh",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Taighdeoir",
+      "sales": "Díolacháin",
+      "tester": "Tástálaí"
+    },
+    "handoff": "Thug {{from}} an obair seo do {{to}} · {{what}}",
+    "rail": {
+      "admin": "Riarachán",
+      "channels": "Cainéil",
+      "clients": "Custaiméirí",
+      "docs": "Doiciméid",
+      "projects": "Tionscadail"
+    },
+    "search": "Cuardaigh UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Tionscadail",
+      "starred": "Réaltaithe",
+      "threads": "Snáitheanna",
+      "unread": "Teachtaireachtaí neamhléite"
+    },
+    "tabs": {
+      "agent": "Gníomhaire",
+      "board": "Clár",
+      "docs": "Doiciméid",
+      "files": "Comhaid",
+      "messages": "Teachtaireachtaí",
+      "triggers": "Spreagthóirí"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Gníomhaire ag brabhsáil",
+    "approval": {
+      "approve": "Ceadaigh",
+      "approved": "Ceadaithe ag {{name}}",
+      "askForChanges": "Iarr athruithe",
+      "waiting": "Ag fanacht le {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Críochnaithe",
+        "progress": "Ar siúl",
+        "testing": "Tástáil",
+        "todo": "Le déanamh"
+      },
+      "name": "Príomhchlár",
+      "summary": "{{name}} · Ticéid: {{count}}",
+      "ticketPill": "Príomhchlár · Le déanamh"
+    },
+    "draft": {
+      "approveAndSend": "Ceadaigh agus seol",
+      "approveAndSendAll": "Ceadaigh agus seol uile",
+      "draft": "Dréacht",
+      "edit": "Cuir in eagar",
+      "sent": "Seolta"
+    },
+    "mailTo": "Chuig",
+    "research": {
+      "done": "Críochnaithe · Foinsí: {{sources}}",
+      "reading": "Foinsí léite: {{sources}}",
+      "title": "Taighde DeepWater"
+    },
+    "severity": {
+      "high": "Ard",
+      "low": "Íseal",
+      "medium": "Meán"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · réidh le hathbhreithniú",
+    "composer": "Scríobh chuig CTO",
+    "hint": "Iarr rud ar bith — oibríonn sé sa chúlra agus cuireann sé fógra chugat nuair a bheidh sé críochnaithe.",
+    "history": [
+      "Rith na tástálacha oíche ar an Mac san oifig",
+      "Athbhreithnigh na hiarratais tarraingthe Smart Gate",
+      "Cé na ticéid atá fágtha sa sprint seo?"
+    ],
+    "loadMore": "Luchtaigh níos mó",
+    "newConversation": "Comhrá nua",
+    "newConversationWith": "Comhrá nua le CTO",
+    "reply": "Déanta. Shlánaigh athchóiriú Dé Máirt CBL de réir líne in ionad de réir ordaithe. Cheartaigh mé é, chuir mé tástáil chúlchéimnithe leis agus d’oscail mé PR #128 le hathbhreithniú.",
+    "request": "Tá tástálacha an tseiceála ag teip ar main. An bhféadfá a fháil amach cén fáth, é a shocrú agus PR a oscailt?",
+    "status": "ag obair",
+    "toast": "Déanta — tá PR #128 réidh le haghaidh athbhreithnithe",
+    "toastTitle": "CTO · Fógra",
+    "work": [
+      "Léigh na 12 thiomantas is déanaí ar main",
+      "Rith sraith an tseiceála — 3 thástáil ag teip",
+      "Cheartaigh slánú CBL i gcart/total.ts",
+      "Phas na 214 tástáil go léir · d’oscail PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "An bhfuil muid comhlíontach le hAcht AI an AE? Seiceáil ár suíomh gréasáin, na doiciméid agus an cód.",
+    "composer": "Scríobh chuig Comhlíonadh",
+    "findings": [
+      "Abair go soiléir nuair a scríobh gníomhaire ríomhphost custaiméara",
+      "Taifead cén samhail agus cé na sonraí a úsáideann gach gníomhaire",
+      "Cuir fógra AI leis an gcomhrá ar an suíomh"
+    ],
+    "pageTitles": [
+      "Nessie — fostaithe intleachta shaorga do d’fhoireann",
+      "Príobháideachas agus nochtadh AI",
+      "Rialachán (AE) 2024/1689 — oibleagáidí trédhearcachta"
+    ],
+    "reading": [
+      "Léigh 23 leathanach ar unlikeotherai.com",
+      "Léigh rialacha trédhearcachta an Achta AI",
+      "Léigh 14 doiciméad sna Doiciméid",
+      "Scanadh 1,284 comhad i stóras nessie"
+    ],
+    "saved": "Sábháilte sna Doiciméid · Athbhreithniú Acht AI",
+    "status": "ag athbhreithniú",
+    "sub": "Beartais, conarthaí agus rialacháin",
+    "summary": "Go maith den chuid is mó. Trí rud le ceartú, an ceann is tábhachtaí ar dtús:",
+    "toast": "Athbhreithniú Acht AI déanta — 3 mholadh",
+    "toastTitle": "Comhlíonadh · Fógra"
+  },
+  "grants": {
+    "ack": "Ceart go leor — déanfaidh mé fiosrú air agus cuirfidh mé in iúl duit.",
+    "applications": [
+      "Tionscadal comhair ZIM · iarratas",
+      "Plean KMU-innovativ · Smart Gate",
+      "Gearriarratas EIC Accelerator",
+      "Litir rúin · comhpháirtí taighde",
+      "Iarratas ar dheimhniú comhmhaoinithe"
+    ],
+    "ask": "An bhfuil aon deontais sa Ghearmáin ar féidir linn tairbhe a bhaint astu?",
+    "clock": "Dé Máirt 08:30",
+    "composer": "Scríobh chuig Cúntóir",
+    "day": "Dé Máirt",
+    "found": [
+      "ZIM — Clár Lárnach Nuálaíochta do FBManna",
+      "KMU-innovativ: teicneolaíochtaí faisnéise agus cumarsáide",
+      "Clár luathaithe EIC — Horizon Europe"
+    ],
+    "no": "Ní anois",
+    "question": "An ndéanfaidh mé deontais nua a lorg gach dhá sheachtain?",
+    "ready": "Tá cúig iarratas réidh, scríofa ó dhoiciméid an tionscadail. Ceadaigh iad agus seolfaidh mé iad.",
+    "researchQuestion": "Deontais do chuideachta bogearraí AI sa Ghearmáin, agus conas na cinn is fearr a bhuachan",
+    "researching": "ag taighde",
+    "sub": "Do chúntóir pearsanta",
+    "toast": "5 iarratas seolta — féachfaidh mé arís i gceann dhá sheachtain",
+    "toastTitle": "Cúntóir · Fógra",
+    "trigger": "Spreagthóir cruthaithe · gach dara Luan, 08:00",
+    "writing": [
+      "Léigh rialacha maoinithe na dtrí cinn is fearr",
+      "Tharraing mé an mapa bealaigh agus an buiséad ó Dhoiciméid",
+      "Ag scríobh cúig iarratas"
+    ],
+    "writingStatus": "ag scríobh iarratas",
+    "yes": "Sea, gach dhá sheachtain"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Tá gach ceann de chúig thicéad críochnaithe. Ag tabhairt GATE-5 don Tástálaí.",
+      "machine": "Mac san oifig · imitheoir Android",
+      "released": "Scaoileadh 1.0.0 chuig Play Store",
+      "releaseDetail": "Pasáil Smart Gate 1.0.0 gach tástáil ar an Mac. An scaoilfear chuig an Play Store é?",
+      "releaseTitle": "Scaoileadh le ceadú",
+      "testLines": [
+        "Nasctha le Mac san oifig · macOS 15",
+        "Thosaigh an t-imitheoir Android Automotive",
+        "Suiteáladh Smart Gate 1.0.0 (tógáil 42)",
+        "Rith 18 thástáil UI · d’oscail an geata i 1.4 s"
+      ],
+      "testing": "ag tástáil",
+      "toast": "Tá Smart Gate 1.0.0 beo",
+      "toastTitle": "CTO · Fógra"
+    },
+    "composer": "Scríobh chuig #general",
+    "plan": {
+      "approvalDetail": "Cúig thicéad, thart ar dhá sheachtain. Tógann an CTO, seiceálann an Tástálaí ar Mhac fíor.",
+      "approvalTitle": "Plean le ceadú",
+      "ask": "@Researcher @PM tá gá lenár ngeataí tí a oscailt go huathoibríoch ó scáileán infotainment an chairr agus muid ag tiomáint isteach.",
+      "findings": [
+        "Is féidir rialaithe Came, Nice agus FAAC go léir a stiúradh thar mhodúl Wi-Fi",
+        "Ligeann Android Automotive gníomh aon-tapaithe nuair a thagann an carr isteach i ngeofence"
+      ],
+      "handoff": "scríobh na ticéid",
+      "researchQuestion": "Cé na córais geataí is coitianta, agus conas is féidir le carr iad a oscailt?",
+      "researching": "ag taighde",
+      "toast": "Plean ceadaithe — 5 thicéad i bPríomhchlár",
+      "toastTitle": "PM · Fógra",
+      "wroteOne": "Scríobhadh {{count}} ticéad i bPríomhchlár.",
+      "wroteOther": "Scríobhadh {{count}} ticéad i bPríomhchlár."
+    },
+    "sub": "Smart Gate · 3 bhall · 4 ghníomhaire",
+    "tickets": [
+      "Geofence an bhealaigh isteach",
+      "Droichead rialaithe geata",
+      "Scáileán geata sa charr",
+      "Péireáil an carr leis an ngeata",
+      "Tástáil an aonaid cheannais"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Oiriúnacht",
+      "fitValue": "Ard",
+      "need": "Riachtanas",
+      "needValue": "Ríomhphost iompróirí agus sceidealú seolta",
+      "next": "An chéad chéim eile",
+      "nextValue": "Glao taispeántais an tseachtain seo",
+      "plan": "Plean",
+      "planValue": "Nessie Cloud · 40 suíochán · €120 sa mhí"
+    },
+    "composer": "Scríobh chuig #sales",
+    "draftSubject": "Re: Gníomhairí AI d’fhoireann seolta? · dhá am taispeántais",
+    "lookups": [
+      "Cuardaíodh Nordlicht Logistics: 320 duine, trí dhépó, Hamburg",
+      "Léigh a leathanach poist: sé dhíspeálaí á bhfostú",
+      "Sheiceáil an CRM: níor tharla teagmháil roimhe seo"
+    ],
+    "mailSnippet": "Oibrímid le 40 dhíspeálaí thar trí dhépó, agus caitheann muid leath an lae ag freagairt ríomhphost den chineál chéanna ó iompróirí. An bhféadfadh do ghníomhairí cabhrú?",
+    "mailSubject": "Gníomhairí AI d’fhoireann seolta?",
+    "morning": "Píblíne na maidine: 12 mhargadh oscailte, 2 ag fanacht ar fhreagra uainn.",
+    "replied": "Freagraithe · custaiméir féideartha curtha leis an CRM",
+    "status": "ag anailísiú",
+    "sub": "4 bhall · aon ghníomhaire · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Gníomhairí AI d’fhoireann seolta?",
+      "ping": "D’fhreagair Nordlicht Logistics — tairgeadh amanna taispeántais",
+      "pingTitle": "Díolacháin · Fógra"
+    },
+    "verdict": "Custaiméir féideartha láidir. Seo an tuairisc agus freagra le do cheadú."
+  }
+}

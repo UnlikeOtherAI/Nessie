@@ -76,20 +76,21 @@ test('no section in the body draws a bordered box inside the dialog', () => {
 test('Labels are a tab of Board → Settings, and never a section of the project’s', () => {
   // A label belongs to a board (board-labels-and-attachment-removal.md §8.9).
   const board = read('pages/project/BoardSettingsPage.tsx')
-  assert.match(board, /const TABS = \['general', 'columns', 'watchers', 'labels', 'types'\] as const/)
+  assert.match(board, /const TABS = \[[^\]]*'labels'[^\]]*\] as const/)
   assert.match(board, /\{ label: t\('taskLabels\.title'\), value: 'labels' \}/)
   assert.match(board, /<LabelsSettingsSection\s+boardId=\{board\.id\}/)
   // The project's Settings has no Labels section and no redirect to one: the
   // retired `?section=labels` degrades to General like any unknown section.
   const project = read('pages/project/ProjectSettingsPage.tsx')
-  assert.match(project, /useTabParam\('section', PROJECT_SETTINGS_SECTIONS, 'general'/)
+  assert.match(project, /useTabParam\('section', .*PROJECT_SETTINGS_SECTIONS.*'general'/)
   assert.doesNotMatch(project, /<LabelsSettingsSection/)
-  assert.doesNotMatch(project, /Legacy/)
+  assert.doesNotMatch(project, /LegacyLabels|section === 'labels'/)
   const field = read('components/features/projects/kanban/TaskLabelsField.tsx')
   assert.match(field, /\/boards\/\$\{boardId\}\/settings\?tab=labels/)
   assert.doesNotMatch(field, /section=labels/)
   // The field reads and creates on the board, never on the project.
-  assert.match(field, /useBoardLabels\(projectId, boardId\)/)
+  // Read the list on entry or when a restored draft contains a label the ticket cannot name.
+  assert.match(field, /useBoardLabels\(projectId, boardId, \{ enabled: entered \|\| hasUnresolvedLabel \}\)/)
   assert.match(meta, /boardId=\{labelsBoardId\}/)
 })
 

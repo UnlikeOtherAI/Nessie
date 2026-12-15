@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Waarvoor het dient",
+    "text": "Softwarewerk in Nessie draait op computers die je verbindt. Een agent die je de CTO-rol geeft, kan tickets op een projectbord organiseren, toegewezen werk oppakken en op een computer die hij mag gebruiken een codeerassistent starten. Open een gemelde sessie vanuit je browser of telefoon om het werk te volgen en vragen te beantwoorden waarvoor je toestemming hebt."
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>De CTO-agent:</strong> open hem via <strong>Agents</strong>, of praat met hem in een projectkanaal waar hij in zit.",
+      "<strong>Ticketworkflows:</strong> open het bord van het project en kies daarna <strong>Configureren → Bordinstellingen… → Instellen met Project Manager</strong>.",
+      "<strong>Tickets in ontwikkeling:</strong> open <strong>Dev</strong> in de hoofdzijbalk. <strong>Work</strong> (Werk) toont ze, en de pagina van elk ticket toont zijn codesessies. <dev>Dev</dev> legt het uit.",
+      "<strong>Zelf een codesessie starten:</strong> open <strong>Dev → Machines</strong>, kies je computer en druk op <strong>New session</strong> (Nieuwe sessie). Deze actie is voor degene die de computer heeft verbonden.",
+      "<strong>Wie een computer mag gebruiken:</strong> <strong>Admin › Computers</strong> → de computer → <strong>Agents</strong> en <strong>Personen</strong>. Een project toont zijn computers onder <strong>Instellingen › Computers</strong>."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Installeer <strong>Nessie Computer</strong> op de Mac-, pc- of Linux-machine waarop het werk moet draaien, en koppel die aan je team. De <setup>installatiegids</setup> loopt het door.",
+      "Installeer en meld je aan bij de codeerassistenten die agents mogen gebruiken — Claude Code, Codex of een ander opdrachtregelhulpmiddel — op die computer, onder hetzelfde account waarmee Nessie Computer draait. Op macOS en Linux hebben terminalsessies ook tmux nodig.",
+      "Open in Nessie Computer op die computer <strong>Toegang</strong> en voeg de map van het project toe onder <strong>Mappen</strong>. Claude Code, Codex en T3 Code mogen meteen aan de slag; elk ander programma vraagt je eerst op de computer.",
+      "Zorg voor een project met een bord voor het werk. Elk lid van het project kan de bordinstellingen wijzigen.",
+      "Laat bij het instellen van programmeersessies het aantal sessies weg als je dat niet wilt beperken. Eerdere configuraties behouden het goedgekeurde aantal totdat je ze opnieuw toepast. Een programmeerbeurt wordt nooit gestopt vanwege de duur of de kosten."
+    ]
+  },
+  "repositories": {
+    "title": "Een Git-repository gebruiken",
+    "checkout": "Kloon de repository op de computer waarop de codeerassistent draait. Open in Nessie Computer <strong>Toegang → Mappen</strong> en voeg de checkout of een map die deze bevat toe. Gaat de taak over het pushen van een branch of openen van een pull request, controleer dan of het computeraccount de Git-remote kan gebruiken en of het GitHub-account de vereiste toegang tot de repository heeft.",
+    "issues": "Wil je GitHub-issues naar een Nessie-bord halen, verbind de repository dan via <strong>Bordinstellingen… → Verbonden bronnen</strong>. Kies <strong>Alleen lezen</strong> om issues te volgen of <strong>Lezen en schrijven</strong> om ondersteunde wijzigingen terug te sturen. <boardSources>GitHub met een bord verbinden</boardSources> legt de accountconfiguratie en machtigingen uit."
+  },
+  "cto": {
+    "title": "De CTO-agent instellen",
+    "intro": "De CTO is een gewone Nessie-agent die jij maakt en benoemt; Nessie installeert er niet een voor je. Geef hem de klus in gewone woorden, en hij plant met je, schrijft tickets en doet het codeerwerk.",
+    "steps": [
+      "Open <strong>Agents</strong>, kies <strong>Nieuwe agent</strong> en beschrijf de klus aan de <strong>Agent Designer</strong> — bijvoorbeeld: „Een CTO die onze plannen omzet in tickets op het Website-bord en ze bouwt op onze build-Mac.”",
+      "Voeg de agent toe aan het kanaal van het project, zodat hij het bord kan lezen en met het team kan praten.",
+      "Open op de pagina van de computer <strong>Agents</strong> en zet de CTO aan. Mag hij op die computer ook al het werk pauzeren en hervatten, zet dan ernaast <strong>May pause all work</strong> (Mag al het werk pauzeren) aan. Wijzigingen worden meteen opgeslagen.",
+      "Vraag hem om een plan in zijn gesprek of het projectkanaal. Hij kan tickets maken, hun beschrijvingen en checklists schrijven, ze labelen en in de juiste kolom zetten."
+    ],
+    "operator": "Om de CTO ook projecten, borden, kolommen, labels en ticketworkflows voor jou te laten instellen, kan een eigenaar of beheerder van de organisatie hem het recht <strong>projectoperator</strong> geven — vraag het aan de Agent Designer of je Personal Assistant. Hij handelt dan met precies de rechten van de persoon die met hem praat, alleen in een projectkanaal waar hij in zit, en nooit op eigen schema of bij het werk aan tickets. Hij kan niet wijzigen wie in een project zit of wie een computer mag gebruiken."
+  },
+  "tickets": {
+    "title": "Tickets naar een computer sturen",
+    "intro": "Een ticketworkflow vertelt de agent welke tickets hij moet oppakken, hoe hij ze aanpakt en wanneer hij moet stoppen. Project Manager zet hem samen met jou op.",
+    "steps": [
+      "Open het bord, dan <strong>Configureren → Bordinstellingen…</strong>, en druk op <strong>Instellen met Project Manager</strong>.",
+      "Vertel Project Manager wat er moet gebeuren — bijvoorbeeld: „Wanneer een ticket aan de CTO wordt toegewezen, bouw het op een computer, open een pull request en zet het ticket op Controleren.” Hij zet de workflow op en leest hem terug aan jou.",
+      "Wijs een ticket toe aan de CTO, of zet het in een kolom waaruit de workflow oppakt. Het werk begint dan: de kolom toont <strong>Agentworkflow: CTO</strong>, en het ticket toont de agent, zijn status en wanneer hij is begonnen.",
+      "Volg het ticket in <strong>Dev → Work</strong>. Zijn pagina toont elke codesessie die eraan werkt en waar het mag draaien."
+    ],
+    "rules": "Nieuw werk begint alleen wanneer een persoon een ticket toewijst of het naar een oppakkolom verplaatst. Tickets die een agent zelf aanmaakt of verplaatst, starten geen werk, dus een plan dat de CTO schrijft, wacht op jou. Het ticket naar Klaar verplaatsen — of de eindkolom die de workflow noemt — beëindigt het werk. Je kunt een workflow ook instellen vanaf de pagina van de agent: <strong>Planning → Nieuwe trigger → Ticketwijziging</strong>.",
+    "computers": "Moet een ticket op één machine draaien, kies die dan onder <strong>Where it runs</strong> (Waar het draait) op de pagina van het ticket in Dev, of eis daar een platform; <dev>Dev</dev> legt het uit. Noem de checkout in het ticket of in je gesprek met de CTO en zorg dat die machine hem in de toegestane mappen heeft. De agent start alleen werk op een machine die het nu aankan. Is de gekozen machine offline of vol, dan wacht het ticket erop.",
+    "choice": "De agent kiest zelf de programmeeragent: Claude Code of Codex, uit de agents die de computer aanbiedt, wat het beste bij het werk past. Als een daarvan is uitgelogd, faalt of vastloopt, schakelt hij zonder te vragen over naar de andere. Ook kiest hij het model en de denkinspanning uit wat de eigenaar van de computer toestaat. Die keuze vereist de nieuwste Nessie Computer; oudere versies gebruiken het model dat op de computer is ingesteld.",
+    "review": "Zodra de pull request open is, kan de agent een tweede sessie starten om die te beoordelen, bij voorkeur met de andere programmeeragent of een ander model. Echte bevindingen gaan terug naar de eerste sessie. Verbind de GitHub-repository met het project en zet de exacte ticketlink in de beschrijving van de pull request. De agent geeft toestemming om de beoordeelde revisie samen te voegen met main. Zodra GitHub de samenvoeging bevestigt, bepaalt de agent wanneer het ticket klaar is en de aanvrager bericht krijgt. Bij een verzoek om te wachten of openstaande bevindingen blijft het ticket in beoordeling. Leg de reviewer vast in AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Plaats de reactie ‘Hold merge’ op het ticket om de oplevering te pauzeren. Eenmaal ingeschakeld voor een ticket blijven deze controles van kracht als AGENTS.md verandert. Bij andere tickets kan de aanvrager de eigen blokkering opheffen met de reactie ‘Release merge hold’.",
+    "missing": "Als geen van de computers die de agent mag gebruiken online is en door de eigenaar is bevestigd, of de computer van het ticket er geen programmeersessies voor aanbiedt, zet de agent bij het ticket wat ontbreekt en probeert het binnen het uur opnieuw."
+  },
+  "dev": {
+    "title": "Een sessie vinden en de resultaten bekijken",
+    "intro": "Open in <strong>Admin → Computers</strong> <strong>Computersessies</strong> om op computers te zoeken, of kies een computer en open het tabblad <strong>Sessies</strong>. Open je eigen sessie of een met jou gedeelde sessie om de berichten en gemelde toolresultaten te lezen, of bekijk het live scherm van een terminalsessie.",
+    "first": "In <strong>Dev</strong> toont <strong>Work</strong> de tickets die agents ontwikkelen; open er een om zijn sessies te zien. Sessies die zonder ticket zijn gestart staan onder <strong>All coding sessions</strong> (Alle codesessies) op Work, en de sessies van één machine staan op haar tabblad <strong>Computer sessions</strong> (Computersessies) onder <strong>Machines</strong>. <dev>Dev</dev> beschrijft elke pagina.",
+    "grouping": "In het menu van Dev toont <strong>Needs you</strong> (Wacht op jou) de tickets die op je antwoord wachten. Daarna volgen de codesessies op je computers; <strong>Working</strong> (Actief) toont sessies die draaien of op invoer wachten. Open <strong>Settled</strong> (Afgerond) om terug te keren naar een eerdere sessie.",
+    "sections": "Gebruik <strong>Alles</strong> om gemelde sessies per bron te zien, of selecteer <strong>Codex</strong> of <strong>Claude</strong> om de lijst te beperken. Gebruik <strong>Meer sessies laden</strong> als die optie verschijnt. Oudere gesprekken ontbreken mogelijk als de computer ze nog niet heeft gemeld.",
+    "rollout": "Zegt <strong>T3</strong> dat de geschiedenis niet beschikbaar is, dan heeft Nessie daar geen geautoriseerde T3-geschiedenis om te tonen. Schakel over naar <strong>Alles</strong> om andere gemelde sessies te zien.",
+    "transcript": "Open een Nessie Computer-sessie in <strong>Dev</strong> op het web of op je iPhone. Bijgewerkte computers tonen berichten, toolactiviteit en bestandswijzigingen live. Nessie bewaart gerapporteerde gebeurtenissen 30 dagen. Wie de computer heeft verbonden, kan een vervolgbericht sturen of de beurt onderbreken. Mensen met gedeelde toegang kunnen meelezen. Een T3 Code-sessie is in Dev alleen-lezen; antwoord in T3 Code."
+  },
+  "start": {
+    "title": "Zelf een Codex-sessie starten",
+    "intro": "Je kunt een codesessie starten op een computer die je hebt verbonden. Je Personal Assistant stuurt de startaanvraag naar die computer.",
+    "steps": [
+      "Open <strong>Dev → Machines</strong> en kies de machine met de checkout.",
+      "Druk bovenaan de pagina op <strong>Nieuwe sessie</strong>.",
+      "Als de computer modellen toont, kies je in het venster voor een nieuwe sessie een model en redeneerniveau. De keuzes hangen af van het aangemelde account en de toegangsinstellingen.",
+      "Kies een <strong>Map</strong> — de mappen die je in de <strong>Toegang</strong> van Nessie Computer hebt toegevoegd — en, als het werk dieper in die map zit, een <strong>Submap</strong> zoals <code>apps/web</code>.",
+      "Beschrijf de taak onder <strong>Wat moet Codex doen?</strong> en druk op <strong>Starten</strong>.",
+      "Het venster toont <strong>Codex starten op …</strong> en opent daarna de sessie. Stuur vervolgberichten, druk op <strong>Onderbreken</strong> om een beurt te stoppen, en op <strong>Sluiten</strong> om de sessie te beëindigen, zoals bij elke sessie."
+    ],
+    "assistant": "Kies het model van de Personal Assistant onder <strong>Instellingen → Model</strong>. Draait dat model op een lokale host, controleer dan of die online is. Het startvenster gebruikt Codex op de geselecteerde computer. Als voor de start goedkeuring nodig is of Nessie niet kan zien of Codex is gestart, selecteer dan <strong>Gesprek openen</strong> en controleer het antwoord van de assistent voordat je opnieuw start.",
+    "before": "Sta je Personal Assistant op de computer toe onder <strong>Agents</strong>. Is <strong>Nieuwe sessie</strong> niet beschikbaar, volg dan het bericht op de computerpagina. Breng een offline computer weer online, hervat een gepauzeerde computer in Nessie Computer of voeg een toegestane map toe als die ontbreekt. Mislukte de startaanvraag om Nessie te bereiken en biedt het dialoogvenster <strong>Opnieuw proberen</strong>, gebruik dat dan om dezelfde aanvraag opnieuw te proberen. Als de computer de map niet kan openen, corrigeer dan de submap of kies een andere map en start de sessie opnieuw."
+  },
+  "answer": {
+    "title": "Beantwoord wat een sessie vraagt",
+    "intro": "Codeerassistenten stoppen om toestemming te vragen voordat ze een opdracht uitvoeren, bestanden wijzigen, een tool gebruiken, een antwoord nodig hebben of een sleutel nodig hebben. Elke vraag is een kaart aan het eind van het gesprek van de sessie. Als de eigenaar van de computer ticketQuestions inschakelt, kan de ticketagent technische vragen in zijn eigen programmeersessie beantwoorden. Verzoeken om toestemming en geheime gegevens gaan nog steeds naar de eigenaar.",
+    "steps": [
+      "Open de sessie met de markering <strong>Goedkeuring nodig</strong>, <strong>Heeft een vraag</strong> of <strong>Vraagt om een geheim</strong>.",
+      "Lees de kaart: de exacte opdracht en map, de bestanden met <strong>Wijzigingen tonen</strong>, of de vraag.",
+      "Druk op een van de knoppen die de assistent aanbiedt. De kaart zegt wanneer de computer je antwoord heeft geaccepteerd.",
+      "Wil je bijsturen, typ dan in het berichtveld en druk op <strong>Verzenden</strong>. Zolang een goedkeuring wacht, staat op de knop <strong>Afwijzen en verzenden</strong>: het wijst het verzoek af en geeft de assistent je bericht als zijn volgende instructie."
+    ],
+    "headers": {
+      "asks": "Wanneer het vraagt om",
+      "answer": "Je kunt"
+    },
+    "rows": [
+      {
+        "asks": "Een opdracht uitvoeren",
+        "answer": "<strong>Goedkeuren</strong>, <strong>Goedkeuren voor deze sessie</strong>, <strong>Afwijzen</strong> of <strong>De beurt stoppen</strong>"
+      },
+      {
+        "asks": "Bestanden wijzigen",
+        "answer": "Controleer ze met <strong>Wijzigingen tonen</strong>, en antwoord daarna zoals bij een opdracht"
+      },
+      {
+        "asks": "Een tool gebruiken",
+        "answer": "<strong>Toestaan</strong>, <strong>Toestaan voor deze sessie</strong> of <strong>Afwijzen</strong>"
+      },
+      {
+        "asks": "Vragen beantwoorden",
+        "answer": "Kies of typ een antwoord, navigeer met <strong>Vorige</strong> en <strong>Volgende</strong>, en verstuur daarna met <strong>Verzenden</strong>"
+      },
+      {
+        "asks": "Een geheim hebben, zoals een API-sleutel",
+        "answer": "Plak die in het eigen veld en sla hem op. Hij gaat rechtstreeks naar de computer, verschijnt nooit in het gesprek, en Nessie bewaart hem niet"
+      }
+    ],
+    "alerts": "Je hoort ervan wanneer je ergens anders bent: een melding met <strong>Sessie openen</strong> terwijl Nessie open is, en een item in je bel wanneer een sessie op je computer op jou wacht, haar beurt afrondt, mislukt of sluit. Met <strong>Instellingen › Meldingen › Codesessies</strong> zet je de pushmeldingen op je apparaten aan of uit."
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "headers": {
+      "word": "Op het scherm",
+      "meaning": "Wat het betekent"
+    },
+    "rows": [
+      {
+        "word": "Heeft jou nodig",
+        "meaning": "De sessie wacht op jouw antwoord of je volgende bericht."
+      },
+      {
+        "word": "Bezig",
+        "meaning": "Aan het starten of aan het werk. Niets te doen."
+      },
+      {
+        "word": "Inactief",
+        "meaning": "Een bewaard gesprek waarvan de computer de live status niet kan zien, vaak een gesprek dat buiten Nessie is gestart."
+      },
+      {
+        "word": "Afgerond",
+        "meaning": "Onderbroken, mislukt of gesloten."
+      },
+      {
+        "word": "Wacht op goedkeuring in Codex",
+        "meaning": "De vraag hoort bij het eigen venster van het programma op die computer. Beantwoord haar daar."
+      },
+      {
+        "word": "buiten Nessie gestart",
+        "meaning": "Jij of iemand anders is deze sessie op de computer zelf begonnen."
+      },
+      {
+        "word": "Alleen lezen",
+        "meaning": "De sessie is met jou gedeeld. Alleen de persoon die de computer heeft gekoppeld, kan antwoorden of invoer sturen."
+      },
+      {
+        "word": "Gepauzeerd op de computer",
+        "meaning": "De eigenaar heeft hem gepauzeerd in Nessie Computer. Het werk wacht tot die het daar hervat."
+      },
+      {
+        "word": "Uitgeschakeld",
+        "meaning": "Gepauzeerd in Nessie. Agents kunnen hem niet gebruiken tot iemand hem weer aanzet."
+      },
+      {
+        "word": "Reageert niet",
+        "meaning": "De computer slaapt of Nessie Computer draait niet. Antwoorden wachten tot hij weer verbinding maakt."
+      }
+    ]
+  },
+  "existing": {
+    "title": "Claude Code- en Codex-sessies die al op je computer staan",
+    "text": "Wanneer een verbonden computer een Claude Code- of Codex-gesprek meldt dat je daar bent gestart, zoek je het onder <strong>Sessies</strong> van die computer. Nessie markeert het als <strong>buiten Nessie gestart</strong>. Het kan als inactief worden getoond wanneer de computer niet kan zien of de assistent werkt.",
+    "switch": "De schakelaar staat op de computer: in Nessie Computer, <strong>Toegang → Codeerassistenten → Agents laten je Claude Code- en Codex-gesprekken lezen en er berichten naartoe sturen</strong>. Uitzetten laat de gesprekken gewoon doorlopen.",
+    "send": "Berichten naar die gesprekken sturen is experimenteel: <strong>Wachtrij voor Codex</strong> voegt je bericht toe aan de Codex-wachtrij, en <strong>Naar Claude sturen</strong> bereikt een Claude Code-sessie die is ingesteld om berichten van Nessie te ontvangen. Nessie kan niet bevestigen wanneer een van beide het leest. Een verzoek dat in zo’n programma wacht, wordt in dat programma beantwoord."
+  },
+  "sharing": {
+    "title": "Een computer delen",
+    "intro": "Een computer is eerst alleen van jou. Deel hem vanaf zijn pagina in <strong>Admin › Computers</strong>, of via het menu <strong>Toegang</strong> ernaast in de lijst.",
+    "steps": [
+      "Zet onder <strong>Personen</strong> <strong>Iedereen in</strong> je team aan, of kies <strong>Personen toevoegen</strong> en geef elke persoon <strong>Kan gebruiken</strong> of <strong>Beheerder</strong>.",
+      "Kies onder <strong>Projecten</strong> <strong>Een project toevoegen</strong> om de leden van dat project de computer te laten gebruiken voor het werk van dat project.",
+      "Zet onder <strong>Agents</strong> elke agent aan die de computer mag gebruiken."
+    ],
+    "who": "Personen die een computer kunnen gebruiken, kunnen elke agent starten die erop is toegestaan, voor hun eigen werk. Een <strong>Beheerder</strong> beheert ook de agents, het delen en de levenscyclus ervan. Delen met het team of een project laat ook de beheerders van het team hem beheren. Een computer gebruiken opent geen gesprekken van anderen erop.",
+    "drive": "Biedt de sessiekop <strong>Delen</strong>, open die dan, voer het e-mailadres van de kijker in en kies <strong>Kijker toevoegen</strong>. De kijker kan de sessie openen vanuit <strong>Computersessies</strong> of via de link. Kijkers kunnen de uitvoer en vragen volgen. Degene die de sessie beheert, stuurt invoer en beantwoordt vragen."
+  },
+  "pause": {
+    "title": "Een computer pauzeren of uitzetten",
+    "headers": {
+      "action": "Actie",
+      "where": "Waar",
+      "effect": "Wat het doet"
+    },
+    "rows": [
+      {
+        "action": "<strong>Pauzeren</strong> / <strong>Hervatten</strong>",
+        "where": "Nessie Computer, in de menubalk of het meldingsgebied",
+        "effect": "Agents starten niets nieuws op deze computer. Werk dat al is gestart, wordt afgerond. Nessie toont <strong>Gepauzeerd op de computer</strong>. Je kunt één team pauzeren of alle teams."
+      },
+      {
+        "action": "<strong>Pause all work</strong> (Al het werk pauzeren) / <strong>Resume work</strong> (Werk hervatten)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → de computer",
+        "effect": "Lopende stappen stoppen meteen en er start niets nieuws, voor een uur, tot morgen 08:00 of tot iemand hervat. Sessies en hun mappen blijven bewaard. Nessie toont <strong>All work paused</strong> (Al het werk gepauzeerd). Zie <dev>Dev</dev>."
+      },
+      {
+        "action": "<strong>Voorlopig uitzetten</strong> / <strong>Aanzetten</strong>",
+        "where": "Nessie, het menu <strong>Uitzetten of verwijderen</strong> van de computer",
+        "effect": "Nessie stuurt de computer geen werk totdat hij weer wordt aangezet."
+      },
+      {
+        "action": "<strong>Verbinding verbreken</strong> of <strong>Verwijderen uit Nessie</strong>",
+        "where": "Nessie, hetzelfde menu",
+        "effect": "Beëindigt de verbinding voorgoed. Koppel de computer opnieuw om hem te gebruiken."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "<strong>Programma’s draaien als jij.</strong> Een codeerassistent die een agent start, draait onder het account van de eigenaar van de computer, met de bestanden en aanmeldingen van dat account. De programmaregels in Nessie Computer bepalen welke programma’s mogen starten; ze beperken niet wat een programma daarna doet.",
+      "<strong>De regels staan op de computer.</strong> Mappen, programma’s, websites en lokale apps worden in Nessie Computer ingesteld en nergens anders. Nessie bepaalt welke personen en agents in het team de computer mogen gebruiken.",
+      "<strong>Terminals worden bekeken, er wordt niet in getypt.</strong> Een gewoon opdrachtvenster toont zijn live scherm in Nessie; niemand kan er vanuit Nessie in typen.",
+      "<strong>Elk team staat op zichzelf.</strong> Een computer die aan één team is gekoppeld, verschijnt nooit in een ander, zelfs niet voor dezelfde persoon.",
+      "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen."
+    ],
+    "more": "Voor het volgen van tickets, machines en T3 Code, zie <dev>Dev</dev>. Voor hoe Nessie Computer een machine veilig houdt, zie <computers>Nessie Computer</computers>. Voor de installatie, zie <setup>Nessie Computer instellen</setup>. Voor het grotere plaatje, lees <article>Softwareontwikkeling met Nessie</article>."
+  },
+  "figures": {
+    "session": {
+      "alt": "Een codesessie in Dev: links de lijst met sessies, en rechts Claude Code dat vraagt om de tests van het project te draaien, met Goedkeuren, Goedkeuren voor deze sessie, Afwijzen en De beurt stoppen.",
+      "caption": "Een sessie die op goedkeuring wacht. De kaart toont de exacte opdracht en de map waarin die draait."
+    },
+    "phone": {
+      "alt": "Dezelfde goedkeuringskaart op een telefoon, met de opdracht en de vier knoppen.",
+      "caption": "Hetzelfde antwoord vanaf een telefoon."
+    },
+    "people": {
+      "alt": "Het tabblad Personen van een computer in Nessie: een schakelaar voor iedereen in het team, de eigenaar en een persoon met Kan gebruiken, en een project.",
+      "caption": "Personen bepaalt wie de computer mag gebruiken; Agents bepaalt welke agents dat mogen."
+    }
+  }
+}

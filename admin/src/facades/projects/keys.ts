@@ -10,7 +10,7 @@ export const projectKeys = {
   directory: ['projects', 'directory'] as const,
   // Nested so the family rule holds. The cost is that create/rename/delete
   // project and add/remove member, which already invalidate `projects`, now
-  // also refetch a mounted board — one cheap `GET /api/projects/:id/boards`
+  // also refetch a mounted board — one cheap `GET /api/v1/tasks/projects/:id/boards`
   // read. The payload is the boards with their columns and carries no project
   // name, so this is about reachability, not about a rename showing through.
   boards: (projectId: string) => ['projects', projectId, 'boards'] as const,
@@ -48,6 +48,8 @@ export const projectKeys = {
   // list so attaching or removing one reaches the detail too.
   source: (projectId: string, sourceId?: string) =>
     ['projects', projectId, 'sources', sourceId ?? 'none'] as const,
+  linearBoardSetup: (projectId: string, sourceId: string) =>
+    ['projects', projectId, 'sources', sourceId, 'linear-boards'] as const,
   // Deliberately NOT nested (see the header). Insights is a velocity/burndown
   // report built from one query per completed iteration plus a task-event scan,
   // and nothing that invalidates `projects` — rename, delete, membership, board

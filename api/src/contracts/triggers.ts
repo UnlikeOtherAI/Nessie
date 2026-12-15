@@ -1,6 +1,8 @@
 import {
   AgentTriggerStatusSchema,
   AgentTriggerTypeSchema,
+  AgentTriggerVisibilitySchema,
+  CreateAgentTriggerBodySchema as BaseCreateAgentTriggerBodySchema,
   ChannelIdSchema,
   RunIdSchema,
   ThreadIdSchema,
@@ -16,12 +18,19 @@ export {
   AgentTriggerActivityRecordSchema,
   AgentTriggerRecordSchema,
   AgentTriggerStatusSchema,
-  CreateAgentTriggerBodySchema,
   type AgentTriggerActivityRecord,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
   type AgentTriggerType,
 } from '@nessie/schemas'
+
+export const CreateAgentTriggerBodySchema = BaseCreateAgentTriggerBodySchema.extend({
+  webhookSigningSecret: z.string().trim().min(16).max(2048).optional(),
+})
+
+export const IssuedWebhookSecretSchema = z.object({
+  secret: z.string().regex(/^ntk_[a-f0-9]{32}$/),
+})
 
 export const AgentTriggerDeliveryStatusSchema = z.enum([
   'pending',
@@ -44,10 +53,14 @@ export const CreateWorkflowTriggerBodySchema = z.object({
 })
 
 export const UpdateAgentTriggerBodySchema = z.object({
+  webhookSigningSecret: z.string().trim().min(16).max(2048).optional(),
   name: z.string().min(1).nullable().optional(),
   description: z.string().min(1).nullable().optional(),
   enabled: z.boolean().optional(),
   status: AgentTriggerStatusSchema.optional(),
+  // Changes whose the trigger is, and so whose access its runs have: the
+  // person saving it becomes its owner (private) or its payer (team).
+  visibility: AgentTriggerVisibilitySchema.optional(),
   config: z.record(z.unknown()).optional(),
   nextRunAt: TimestampSchema.nullable().optional(),
   targetChannelId: ChannelIdSchema.nullable().optional(),

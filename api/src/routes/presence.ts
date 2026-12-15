@@ -7,7 +7,7 @@ import {
   PushSurfaceHeartbeatBodySchema,
   SetManualPresenceBodySchema,
 } from '../contracts/users-presence.js'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput } from '../lib/api.js'
 import {
   getPresenceEntry,
   listOrganizationPresence,
@@ -33,7 +33,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
   // Org-wide live state + active custom status, polled by the admin to badge
   // every human avatar.
-  app.get('/api/presence', async (request, reply) => {
+  app.get('/api/v1/identity/presence', async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -42,7 +42,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   // Manual override for the signed-in user (`null` reverts to auto-detection).
-  app.put('/api/presence/me', async (request, reply) => {
+  app.put('/api/v1/identity/presence/me', async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -55,7 +55,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   // Liveness + activity heartbeat from the signed-in client.
-  app.post('/api/presence/heartbeat', async (request, reply) => {
+  app.post('/api/v1/identity/presence/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -63,12 +63,12 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!body) return reply
 
     await recordHeartbeat(prisma, actor.userId, actor.organizationId, body.active)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
   // A short-lived per-session page signal for push suppression. The payload is
   // structured (channel or ops page), never a caller-controlled URL.
-  app.post('/api/push-surfaces/heartbeat', async (request, reply) => {
+  app.post('/api/v1/identity/push-surfaces/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -86,6 +86,6 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
       surface: body.surface as PushSurface | null,
       userId: actor.userId,
     })
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

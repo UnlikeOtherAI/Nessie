@@ -26,6 +26,17 @@ export type CommsMetaHistoryJobPayload = z.infer<typeof CommsMetaHistoryJobPaylo
 export const CommsMetaVerifyJobPayloadSchema = z.object({ connectionId: z.string().uuid() })
 export type CommsMetaVerifyJobPayload = z.infer<typeof CommsMetaVerifyJobPayloadSchema>
 
+/**
+ * A conversation alert that does not pause automatic replies.
+ * `customer_screening_limit` is no longer raised (screening has no daily cap);
+ * it stays so the alerts already sent still read.
+ */
+export const COMMS_CUSTOMER_ATTENTION_REASONS = [
+  'customer_hot_lead', 'customer_complaint', 'customer_needs_review', 'customer_message_flagged',
+  'customer_screening_limit',
+] as const
+export type CommsCustomerAttentionReason = (typeof COMMS_CUSTOMER_ATTENTION_REASONS)[number]
+
 /** One alert per transition; the handler derives the recipients. */
 export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason', [
   z.object({
@@ -38,6 +49,31 @@ export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason'
     conversationId: z.string().uuid(),
     /** The conversation's revision after the pause was written. */
     revision: z.number().int().positive(),
+    agentId: z.string().uuid().nullable(),
+  }),
+  z.object({
+    /** A customer service paused itself (docs/standards/clients-services.md): a manager saves it again. */
+    reason: z.literal('service_paused'),
+    serviceId: z.string().uuid(),
+    /** The pause's own timestamp: each self-pause is one transition. */
+    pausedAt: z.string().datetime(),
+  }),
+  z.object({
+    /** A website chat's automatic replies reached its managers' number for the day. Replies go on. */
+    reason: z.literal('website_chat_busy'),
+    endpointId: z.string().uuid(),
+    /** The UTC day, `YYYY-MM-DD`: one alert per widget and day. */
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
+    /**
+     * A customer run's `notify` entry, or a customer message its screening
+     * flagged (docs/standards/clients-records.md). Automatic replies go on.
+     */
+    reason: z.enum(COMMS_CUSTOMER_ATTENTION_REASONS),
+    conversationId: z.string().uuid(),
+    /** The entry, or the conversation and day of a flagged message: one alert each. */
+    eventKey: z.string().min(1).max(200),
     agentId: z.string().uuid().nullable(),
   }),
 ])
@@ -110,7 +146,22 @@ export const CommsMetaConnectCompleteResponseSchema = z.object({
 export type CommsMetaConnectCompleteResponse = z.infer<typeof CommsMetaConnectCompleteResponseSchema>
 
 export const CommsEndpointRepliesInputSchema = z.object({ enabled: z.boolean() }).strict()
+
+/** A channel's name, as its managers read it in Clients. Its address is its identity and is not a field. */
+export const CommsEndpointRenameInputSchema = z.object({ label: z.string().trim().min(1).max(120) }).strict()
+export type CommsEndpointRenameInput = z.infer<typeof CommsEndpointRenameInputSchema>
 export type CommsEndpointRepliesInput = z.infer<typeof CommsEndpointRepliesInputSchema>
 
 export const CommsEndpointDisconnectInputSchema = z.object({ confirm: z.literal(true) }).strict()
 export type CommsEndpointDisconnectInput = z.infer<typeof CommsEndpointDisconnectInputSchema>
+
+/**
+ * The typing bubble a Facebook or Instagram customer sees while the person
+ * holding the conversation writes to them on one stream. `typing: false`
+ * takes it down when the draft is sent or cleared.
+ */
+export const CommsTypingInputSchema = z.object({
+  streamId: z.string().uuid(),
+  typing: z.boolean(),
+}).strict()
+export type CommsTypingInput = z.infer<typeof CommsTypingInputSchema>

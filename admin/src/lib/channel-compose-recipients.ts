@@ -1,6 +1,12 @@
+import { userDisplayLabel } from './user-display-label'
 import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
+
+/** A person from either Nessie's user list or the live UOA team roster. */
+export type RecipientUser = Pick<UserRecord, 'id' | 'displayName'>
+  & Partial<Pick<UserRecord, 'email' | 'avatarUrl' | 'avatarAttachmentId'>>
+  & { uoaSub?: string }
 
 /**
  * The "New message" address book.
@@ -15,7 +21,7 @@ import type { AgentRecord, UserRecord } from './api-client'
  * Selection is structural, never a name or a hand-written slug:
  * `AgentRecord.dmAddressable` is the server's own answer to "does addressing
  * this agent resolve to a home DM", the same predicate
- * `POST /api/channels/conversations` branches on. So the picker offers exactly
+ * `POST /api/v1/messaging/channels/conversations` branches on. So the picker offers exactly
  * what the route accepts.
  */
 
@@ -29,9 +35,9 @@ export type Recipient = {
 export type RecipientOption = Recipient & {
   agentVisibility?: AgentVisibility
   category: 'person' | 'private agent' | 'shared agent'
-  detail: string
+  detail?: string
   label: string
-  user?: UserRecord
+  user?: RecipientUser
 }
 
 export const recipientKey = (recipient: Recipient): string =>
@@ -45,7 +51,7 @@ export const matchesRecipientQuery = (
   if (!term) {
     return true
   }
-  return `${option.label} ${option.detail} ${option.category}`.toLowerCase().includes(term)
+  return `${option.label} ${option.detail ?? ''} ${option.category}`.toLowerCase().includes(term)
 }
 
 /**
@@ -55,7 +61,7 @@ export const matchesRecipientQuery = (
  * its owner — the only person the server lists it to: opening your own home DM
  * is not placement, so neither carries an admin gate on the server. Ordinary
  * agents keep the gate this picker has always applied — `POST
- * /api/channels/conversations` refuses to bind one for a caller without
+ * /api/v1/messaging/channels/conversations` refuses to bind one for a caller without
  * organisation admin standing, and offering an option that always fails would
  * be worse than omitting it.
  *
@@ -79,14 +85,16 @@ export const buildRecipientOptions = (input: {
   limit: number
   query: string
   selectedKeys: Set<string>
-  users: UserRecord[]
+  /** The reader, when they are offered too, and the label that marks them. */
+  self?: { label: string; userId: string } | null
+  users: RecipientUser[]
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
     category: 'person',
-    detail: user.email,
+    detail: user.email ?? undefined,
     id: user.id,
     kind: 'user',
-    label: user.displayName,
+    label: input.self?.userId === user.id ? input.self.label : userDisplayLabel(user.displayName),
     user,
   }))
   const agentOptions: RecipientOption[] = input.agents.map((agent) => ({

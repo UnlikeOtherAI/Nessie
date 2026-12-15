@@ -1,3 +1,4 @@
+import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
 import {
@@ -152,6 +153,8 @@ export const executeKnowledgeEmbedJob = async (
   // Validate before touching storage or the model seam so a legacy/malformed
   // queue payload can never escape as an unattributed Ledger request.
   const origin = KnowledgeInferenceOriginSchema.parse(payload.origin)
+  const admitted = await deps.prisma.$transaction(tx => admitKnowledgeEmbeddingSourceInTransaction(tx, payload))
+  if (!admitted) return
   const page = await deps.prisma.knowledgePage.findFirst({
     where: {
       id: payload.pageId,
@@ -170,6 +173,9 @@ export const executeKnowledgeEmbedJob = async (
   // The page was deleted after the job was enqueued — nothing to embed.
   if (!page) {
     return
+  }
+  if (page.teamId !== origin.teamId) {
+    throw new Error('Knowledge embedding origin does not match the saved page team')
   }
 
   await copySameHashEmbeddings(

@@ -30,9 +30,10 @@ type Tx = Prisma.TransactionClient
 export const lockCommsConversation = async (
   tx: Tx,
   conversationId: string,
+  streamId?: string,
 ): Promise<{ endpointId: string; streamId: string } | null> => {
   const link = await tx.commsConversationStream.findFirst({
-    where: { conversationId },
+    where: { conversationId, ...(streamId ? { streamId } : {}) },
     orderBy: { streamId: 'asc' },
     select: { streamId: true, stream: { select: { endpointId: true } } },
   })
@@ -48,8 +49,11 @@ export const lockCommsConversation = async (
  * and under its locks: the pause, its reason and detail, the revision and send
  * fence advanced, `automation_paused` recorded with the agent as its actor
  * (nobody else caused it), and one attention alert queued, keyed by the
- * revision the pause wrote so a retry queues nothing. Null, with nothing
- * written, when a person already owns the conversation or it is already paused.
+ * revision the pause wrote so a retry queues nothing. A cause many
+ * conversations share — a website chat's automatic replies for the day — names
+ * its own `alertKey`, so the people told hear it once, not once per
+ * conversation. Null, with nothing written, when a person already owns the
+ * conversation or it is already paused.
  */
 export const pauseCommsConversationForAgent = async (
   tx: Tx,
@@ -61,6 +65,8 @@ export const pauseCommsConversationForAgent = async (
     reason: CommsAgentPauseReason
     detail?: string | null
     now?: Date
+    /** The alert's dedupe key, when the cause is wider than this conversation. */
+    alertKey?: string
   },
 ): Promise<{ revision: number } | null> => {
   const paused = await tx.commsConversation.updateMany({
@@ -99,7 +105,7 @@ export const pauseCommsConversationForAgent = async (
   await enqueueQueueJob(tx, {
     topic: COMMS_ATTENTION_ALERT_TOPIC,
     payload,
-    idempotencyKey: `clients-attention:conversation:${input.conversationId}:${revision}`,
+    idempotencyKey: input.alertKey ?? `clients-attention:conversation:${input.conversationId}:${revision}`,
   })
   return { revision }
 }
@@ -118,6 +124,22 @@ export type CommsHandoverOutcome =
   | { handedOver: true; revision: number }
   | { handedOver: false }
 
+/** A customer's wake named a conversation other than its own. */
+export class CommsHandoverRefusedError extends Error {
+  constructor() {
+    super('A customer’s run may hand over only its own conversation.')
+  }
+}
+
+const handOverInTransaction = (
+  prisma: PrismaClient,
+  input: { organizationId: string; conversationId: string; agentId: string; reason: string; now?: Date },
+): Promise<CommsHandoverOutcome> => prisma.$transaction(async (tx) => {
+  const locked = await lockCommsConversation(tx, input.conversationId)
+  if (!locked) return { handedOver: false }
+  return handOverCommsConversationInTransaction(tx, { ...input, endpointId: locked.endpointId })
+})
+
 /**
  * An agent hands a conversation to a person: the pause with its reason as the
  * detail, an internal note authored by the agent carrying the same words, and
@@ -125,19 +147,38 @@ export type CommsHandoverOutcome =
  * a customer's unanswered message stays owed. The one state change an agent
  * may make to a conversation; refused, writing nothing, when a person already
  * owns it or it is already paused.
+ *
+ * `onlyConversationId` is a customer's wake's own conversation: any other is
+ * refused before a lock is taken or a row read, whatever its caller checked.
  */
 export const handOverCommsConversation = (
   prisma: PrismaClient,
-  input: { organizationId: string; conversationId: string; agentId: string; reason: string; now?: Date },
-): Promise<CommsHandoverOutcome> => prisma.$transaction(async (tx) => {
-  const locked = await lockCommsConversation(tx, input.conversationId)
-  if (!locked) return { handedOver: false }
+  input: { organizationId: string; conversationId: string; agentId: string; reason: string; now?: Date
+    onlyConversationId?: string },
+): Promise<CommsHandoverOutcome> => {
+  if (input.onlyConversationId !== undefined && input.onlyConversationId !== input.conversationId) {
+    return Promise.reject(new CommsHandoverRefusedError())
+  }
+  return handOverInTransaction(prisma, input)
+}
+
+/**
+ * The same hand-over inside the caller's transaction, which already holds the
+ * conversation's locks (`lockCommsConversation`): a customer service request
+ * that ends without a result hands its conversation over this way.
+ */
+export const handOverCommsConversationInTransaction = async (
+  tx: Tx,
+  input: {
+    organizationId: string; conversationId: string; endpointId: string; agentId: string; reason: string; now?: Date
+  },
+): Promise<CommsHandoverOutcome> => {
   const reason = input.reason.trim().slice(0, COMMS_HANDOVER_REASON_MAX)
   const now = input.now ?? new Date()
   const paused = await pauseCommsConversationForAgent(tx, {
     organizationId: input.organizationId,
     conversationId: input.conversationId,
-    endpointId: locked.endpointId,
+    endpointId: input.endpointId,
     agentId: input.agentId,
     reason: 'agent',
     detail: reason,
@@ -152,4 +193,4 @@ export const handOverCommsConversation = (
     occurredAt: now,
   } })
   return { handedOver: true, revision: paused.revision }
-})
+}

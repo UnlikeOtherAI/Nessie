@@ -1,10 +1,13 @@
+import { MemoryRouter } from 'react-router-dom'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire, register } from 'node:module'
 import { resolve as resolvePath } from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import { makeMe } from '../e2e/live-entitlements/data.js'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 // Vite's asset handling, as node hooks: `SpreadsheetPane` pulls in two
 // stylesheets and `@ironcalc/wasm/wasm_bg.wasm?url`, none of which node can
@@ -429,7 +432,6 @@ const toolbar = (canWrite: boolean, mounted = true) => buildFinderToolbarActions
   onCreateDocument: () => undefined,
   onCreateFolder: () => undefined,
   onCreateSpreadsheet: mounted ? () => undefined : undefined,
-  onImportSpreadsheet: mounted ? () => undefined : undefined,
   onOpenAgent: () => undefined,
   onOpenSettings: () => undefined,
   onSelectSort: () => undefined,
@@ -456,7 +458,7 @@ test('the Finder’s New menu offers a spreadsheet beside a document', () => {
   )
   assert.deepEqual(
     ids,
-    ['new-folder', 'new-document', 'new-spreadsheet', 'new-spreadsheet-import', 'new-upload'],
+    ['new-folder', 'new-document', 'new-spreadsheet', 'new-upload'],
   )
 })
 
@@ -488,46 +490,64 @@ test('"Open as spreadsheet" is offered for the formats the engine can read', () 
 
 // ── the pane's chrome, rendered ──────────────────────────────────────────────
 
-const renderInto = async (element: React.ReactElement): Promise<HTMLElement> => {
+const renderInto = async (element: React.ReactElement, t: TestContext): Promise<HTMLElement> => {
   const host = window.document.createElement('div')
   window.document.body.append(host)
   const root = createRoot(host)
-  await act(async () => { root.render(element) })
+  t.after(async () => {
+    await act(async () => root.unmount())
+    host.remove()
+  })
+  await act(async () => {
+    root.render(React.createElement(
+      AuthSessionContext.Provider,
+      { value: { me: makeMe() } as AuthSessionContextValue },
+      React.createElement(MemoryRouter, null, element),
+    ))
+  })
   return host as unknown as HTMLElement
 }
 
-test('the action bar carries what IronCalc lacks, and nothing it has', async () => {
+test('the action bar carries what IronCalc lacks, and nothing it has', async (t) => {
   const chosen: string[] = []
+  const findButtonRef = React.createRef<HTMLButtonElement>()
   const host = await renderInto(
     React.createElement(SpreadsheetActionBar, {
       canWrite: true,
+      findButtonRef,
       onSelect: (id: string) => chosen.push(id),
       showFormatToggle: true,
     }),
+    t,
   )
 
-  const labels = [...host.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'))
+  const labels = [...host.querySelectorAll('[role=toolbar] > .relative button[data-page-header-action]')].map((button) => button.getAttribute('aria-label') ?? button.textContent ?? button.textContent)
   assert.deepEqual(labels, [
-    'Sort…', 'Filter', 'Find & replace', 'Save version', 'History', 'Export', 'Hide Format', 'Fullscreen',
+    'Sort a range', 'Filter rows by a column', 'Find and replace (⌘F)', 'Save a named version you can restore to',
+    'Versions, and restore', 'Download as xlsx or CSV', 'Show or hide the formatting toolbar', 'Fill the window with the grid',
   ])
   // Formatting, the formula bar, the name box and the sheet tabs are IronCalc's;
   // the pane must never grow a second copy of one.
   assert.ok(!labels.some((label) => /bold|italic|font|formula|sheet tab/i.test(label ?? '')))
 
-  const sort = host.querySelector('[data-testid="spreadsheet-action-sort"]') as HTMLButtonElement
+  assert.equal(findButtonRef.current?.getAttribute('data-page-header-action'), 'find')
+  assert.equal(findButtonRef.current?.closest('[aria-hidden=true]'), null, 'anchor is the live button')
+
+  const sort = host.querySelector('[data-page-header-action="sort"]') as HTMLButtonElement
   sort.click()
   assert.deepEqual(chosen, ['sort'])
 })
 
-test('a read-only viewer keeps the readable actions and loses the writing ones', async () => {
+test('a read-only viewer keeps the readable actions and loses the writing ones', async (t) => {
   const host = await renderInto(
     React.createElement(SpreadsheetActionBar, { canWrite: false, onSelect: () => undefined }),
+    t,
   )
-  const ids = [...host.querySelectorAll('button')].map((button) => button.getAttribute('data-testid'))
+  const ids = [...host.querySelectorAll('[role=toolbar] > .relative button[data-page-header-action]')].map((button) => button.getAttribute('data-page-header-action'))
 
-  assert.ok(!ids.includes('spreadsheet-action-sort'))
-  assert.ok(!ids.includes('spreadsheet-action-save-version'))
-  assert.ok(ids.includes('spreadsheet-action-history'), 'reading history is not writing')
-  assert.ok(ids.includes('spreadsheet-action-export'))
-  assert.ok(ids.includes('spreadsheet-action-find'))
+  assert.ok(!ids.includes('sort'))
+  assert.ok(!ids.includes('save-version'))
+  assert.ok(ids.includes('history'), 'reading history is not writing')
+  assert.ok(ids.includes('export'))
+  assert.ok(ids.includes('find'))
 })

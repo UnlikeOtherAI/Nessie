@@ -17,7 +17,7 @@ const fixture = () => {
   let archived = false
   let removed = false
   const board = (id, name, isDefault) => ({
-    id, projectId: ids.project, name, isDefault, style: 'kanban', systemNameKey: null,
+    id, projectId: ids.project, name, isDefault, systemNameKey: null,
     iconEmoji: null, position: isDefault ? 0 : 1, filter: { sources: 'all' },
     archivedAt: !isDefault && archived ? '2026-09-27T12:00:00Z' : null,
     columns: [{ id: ids.column, boardId: id, category: 'todo', name: 'To do', systemNameKey: null, position: 0, stateBindings: [] }],
@@ -39,7 +39,7 @@ const fixture = () => {
         title: 'Preserved checklist', steps: [{ id: 'step', key: 'review', title: 'Review ticket',
           instructions: 'Review the ticket', completedAt: null, result: 'Review evidence retained' }],
       })
-      if (url.pathname === `/api/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({
+      if (url.pathname === `/api/v1/tasks/projects/${ids.project}/boards/${ids.localBoard}/tasks`) return json({
         tasks: [{
           ...Object.fromEntries(['agentId', 'parentTaskId', 'type', 'runId', 'dueDate', 'archivedAt', 'purpose',
             'assigneeUserId', 'assigneeAgentId', 'assigneeName', 'ownerUserId', 'ownerName', 'createdByUserId',
@@ -51,18 +51,18 @@ const fixture = () => {
           createdAt: '2026-09-27T12:00:00Z', updatedAt: '2026-09-27T12:00:00Z',
         }], truncated: false, epics: [],
       })
-      if (url.pathname === '/api/board-sources/providers') return json([{ provider: 'linear', methods: ['oauth'] }])
-      if (url.pathname === '/api/board-sources/connections') return json([{
+      if (url.pathname === '/api/v1/tasks/board-sources/providers') return json([{ provider: 'linear', methods: ['oauth'] }])
+      if (url.pathname === '/api/v1/tasks/board-sources/connections') return json([{
         id: ids.connection, provider: 'linear', status: 'active', isOwnedByViewer: true, externalAccountId: 'QA Linear',
       }])
-      if (url.pathname === `/api/board-sources/connections/${ids.connection}/containers`) return json([
+      if (url.pathname === `/api/v1/tasks/board-sources/connections/${ids.connection}/containers`) return json([
         { key: 'qa', label: 'QA team', container: { teamId: 'qa' } },
       ])
-      if (url.pathname === `/api/projects/${ids.project}/sources` && request.method() === 'POST') {
+      if (url.pathname === `/api/v1/tasks/projects/${ids.project}/sources` && request.method() === 'POST') {
         sourceCalls.push(request.postDataJSON())
         return json({ id: ids.source })
       }
-      if (url.pathname === `/api/projects/${ids.project}/boards`) {
+      if (url.pathname === `/api/v1/tasks/projects/${ids.project}/boards`) {
         const local = board(ids.localBoard, 'Imported work', false)
         return json(url.searchParams.get('archived') === 'true'
           ? archived && !removed ? [local] : []

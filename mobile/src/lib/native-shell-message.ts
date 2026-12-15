@@ -1,10 +1,14 @@
 import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
 
+import { SCREEN_SECTIONS as SCREEN_SECTION_LIST } from './navigation-tabs'
+import type { FamilyTabKey } from './tabs'
+
 /** The `nessie:haptic` bridge message's coarse feedback kinds. */
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
 
-/** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts). */
-export type ScreenSection = 'channels' | 'comms' | 'projects' | 'knowledge' | 'admin' | 'search'
+/** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts), family sections included. */
+export type ScreenSection = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin'
+  | 'search' | FamilyTabKey
 
 /**
  * The `nessie:list-column` bridge message's section — the five shell sections
@@ -19,6 +23,8 @@ export type ScreenType = 'root' | 'detail' | 'nested' | 'tabHost' | 'flow'
 
 /** Messages emitted by the hosted admin across the persistent WebView bridge. */
 export type NativeShellMessage = {
+  shortcuts?: unknown
+  tabs?: unknown
   accent?: string
   direction?: string
   durationMs?: number
@@ -29,6 +35,8 @@ export type NativeShellMessage = {
   accentStrong?: string
   active?: boolean
   authorizationUrl?: string
+  /** `nessie:external-auth`: the return the page asked the provider for; absent from older pages. */
+  callbackUrl?: unknown
   badges?: Record<string, number>
   depth?: number
   hasBack?: boolean
@@ -47,10 +55,13 @@ export type NativeShellMessage = {
   id?: number
   left?: number
   /** `theme`: the navigation list the creation control floats over. */
+  chatColors?: Record<string, string>
   listSurface?: string
   listText?: string
   listTextMuted?: string
   right?: number
+  /** Correlates an awaited connector authorization open with its admin caller. */
+  requestId?: string
   name?: string
   path?: string
   screenType?: string
@@ -69,27 +80,25 @@ export type NativeShellMessage = {
   onAccent?: string
   type?: string
   url?: string
+  userId?: string
   userAvatarUrl?: string
   userFocusMode?: boolean
   userName?: string
   userPresence?: 'away' | 'offline' | 'online'
   userStatusEmoji?: string
   /** `nessie:voice-call-start`'s provisioning payload — see native-voice-call.ts. */
+  ownerKey?: string
+  generation?: string
   voiceCall?: unknown
   muted?: boolean
+  nativePicker?: boolean
+  teamContextId?: string
   teamAvatarUrl?: string
   /** `nessie:team`: the admin's avatar revision, bumped by an upload or removal. */
   teamAvatarRevision?: number
 }
 
-const SCREEN_SECTIONS: ReadonlySet<string> = new Set<ScreenSection>([
-  'channels',
-  'comms',
-  'projects',
-  'knowledge',
-  'admin',
-  'search',
-])
+const SCREEN_SECTIONS: ReadonlySet<string> = new Set<string>(SCREEN_SECTION_LIST)
 
 const SCREEN_TYPES: ReadonlySet<string> = new Set<ScreenType>([
   'root',

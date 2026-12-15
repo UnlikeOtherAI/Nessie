@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Project creation keeps working for existing members",
+  "changes": ["People whose organisation membership was recorded before UnlikeOtherAI took over membership can create projects as before."]
+}

@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   applyDeepWaterScopeResult,
@@ -7,6 +8,7 @@ import {
   holdDeepWaterScopeStartReplay,
   isDeepWaterActionJobLive,
   readDeepWaterBriefRun,
+  needsDeepWaterSummary,
   retryDeepWaterWatchSoon,
   settleStaleDeepWaterAction,
   type DeepWaterBriefRun,
@@ -36,6 +38,7 @@ import {
 import { deliverDeepWaterResearch, type DeepWaterDeliveryDeps } from './deepwater-delivery.js'
 import { deepWaterTopicPreview, ensureDeepWaterResearchCard, postDeepWaterNotice } from './deepwater-messages.js'
 import { handleDeepWaterTurnWake } from './deepwater-turn-wake.js'
+import { saveDeepWaterSummary } from './deepwater-summary.js'
 import { wakeDeepWaterAgent } from './deepwater-wake.js'
 
 /**
@@ -141,7 +144,8 @@ const applyRead = (
 const followUp = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun, applied: DeepWaterProjectionOutcome) => {
   if (!applied.applied) return
   const next = applied.run
-  await runDeepWaterTransaction(deps, (tx, announce) => handleDeepWaterTurnWake(tx, announce, next))
+  await runDeepWaterTransaction(deps, (tx, announce) =>
+    handleDeepWaterTurnWake(tx, announce, next, deps.sourceAuthority?.prepared))
   if (applied.launched || next.status === 'running') {
     await runDeepWaterTransaction(deps, (tx, announce) => ensureDeepWaterResearchCard(tx, announce, {
       organizationId: next.organizationId,
@@ -223,7 +227,7 @@ const readBrief = async (
   const withTranscript = transcriptStale(run) && !turnOpen(run)
   const applied = await read(withTranscript, '')
   if (!applied) return
-  await followUp(deps, run, applied)
+  await finishDeepWaterScopeProjection(deps, run, applied)
   // A read that found the planner's answer without its transcript fetches the
   // transcript at once, so the conversation never lags the brief.
   if (
@@ -234,7 +238,7 @@ const readBrief = async (
     && !turnOpen(applied.run)
   ) {
     const filled = await read(true, ':transcript')
-    if (filled) await followUp(deps, run, filled)
+    if (filled) await finishDeepWaterScopeProjection(deps, run, filled)
   }
 }
 
@@ -261,6 +265,45 @@ const readResearch = async (
     runId: run.id,
     status: parsed.data,
   }))
+  await finishDeepWaterStatusProjection(deps, run, applied)
+}
+
+/** Scope answers omit execution stages; recover those before delivering a launched research. */
+export const finishDeepWaterScopeProjection = async (
+  deps: DeepWaterWatchDeps,
+  run: DeepWaterBriefRun,
+  applied: DeepWaterProjectionOutcome,
+): Promise<void> => {
+  if (applied.applied && (applied.run.cancelledStatusPending
+    || (applied.ledgerTerminal && applied.run.launchedAt !== null))) {
+    const next = applied.run
+    if (next.uoaIdentity && next.connectorId) {
+      await readResearch(deps, next, next.uoaIdentity, next.connectorId)
+    }
+    return
+  }
+  await followUp(deps, run, applied)
+}
+
+/** A status answer owes the same verified summary and terminal delivery whether read by a watch or an action. */
+export const finishDeepWaterStatusProjection = async (
+  deps: DeepWaterWatchDeps,
+  run: DeepWaterBriefRun,
+  applied: DeepWaterProjectionOutcome,
+): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return
+  deps = scoped
+  // The persisted stage register rejects older reads. A stale summary_ready
+  // flag must not bypass a verified summary that still owes its document.
+  if (applied.applied && needsDeepWaterSummary(applied.run)) {
+    const summary = await saveDeepWaterSummary(deps, applied.run)
+    if (summary === 'identity') return blockOnIdentity(deps, applied.run)
+    if (summary === 'blocked') return
+    if (summary === 'retry' && needsDeepWaterSummary(applied.run)) {
+      return retryLater(deps, applied.run, { outcome: 'unavailable', reason: 'Verified summary is not saved yet' })
+    }
+  }
   await followUp(deps, run, applied)
 }
 
@@ -332,7 +375,7 @@ const replayAgentScopeStart = async (
         kind: 'failed',
         turnId: null,
         content: failedKickoff({ topic, failureCode }),
-      })
+      }, deps.sourceAuthority?.prepared)
       if (wake.kind === 'unreachable') {
         await postDeepWaterNotice(tx, announce, run, { kind: 'failed', content: failedNotice({ topic, failureCode }) })
       }
@@ -359,7 +402,7 @@ const replayAgentScopeStart = async (
     }
     return outcome
   })
-  await followUp(deps, run, applied)
+  await finishDeepWaterScopeProjection(deps, run, applied)
 }
 
 /**
@@ -368,6 +411,9 @@ const replayAgentScopeStart = async (
  * alone.
  */
 export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWaterBriefRun): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run)
+  if (!scoped) return
+  deps = scoped
   if (!run.uoaIdentity || run.deliveryBlockedReason) return
   if (!run.connectorId) {
     // A brief is bound to its connector at creation and a disable waits for
@@ -379,6 +425,15 @@ export const watchDeepWaterRun = async (deps: DeepWaterWatchDeps, run: DeepWater
     if (run.status === 'queued' && run.originKind === 'agent') {
       await replayAgentScopeStart(deps, run, run.uoaIdentity, run.connectorId)
     }
+    return
+  }
+  if (run.status === 'cancelled' && run.deliveredAt === null && run.cancelledStatusPending) {
+    return readResearch(deps, run, run.uoaIdentity, run.connectorId)
+  }
+  if (run.status === 'cancelled' && run.deliveredAt === null && needsDeepWaterSummary(run)) {
+    const summary = await saveDeepWaterSummary(deps, run)
+    if (summary === 'identity') return blockOnIdentity(deps, run)
+    if (summary === 'retry') return retryLater(deps, run, { outcome: 'unavailable', reason: 'Verified summary is not saved yet' })
     return
   }
   if (run.status === 'drafting') return readBrief(deps, run, run.uoaIdentity, run.connectorId)

@@ -10,15 +10,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
-import { visibleCommsTeamIds } from '../../services/comms/access.js'
-import { combinedStanding, sendContactForbidden } from '../../services/comms/contacts/access.js'
-import { suggestionNotFound } from '../../services/comms/contacts/errors.js'
-import {
-  loadVisibleSuggestions,
-  resolveSuggestion,
-  suggestionContactIds,
-  suggestionViews,
-} from '../../services/comms/contacts/suggestion-rows.js'
+import { changeContactSuggestion, listContactSuggestions } from '../../services/comms/contacts/suggestion-actions.js'
 import type { RouteDeps } from '../types.js'
 import type { ContactRouteHelpers } from './contacts.js'
 
@@ -39,25 +31,17 @@ export const registerCommsContactSuggestionRoutes = (
   const { prisma } = deps
   const { contacts } = helpers
 
-  app.get('/api/comms/contact-suggestions', async (request, reply) => {
+  app.get('/api/v1/comms/contact-suggestions', async (request, reply) => {
     const actor = helpers.actorFor(request, reply)
     const query = actor && parseInput(CommsContactSuggestionListQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
     const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
     if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-    // parseInput types the schema's input side; the defaults have applied.
-    const limit = query.limit ?? 25
-    const visible = await loadVisibleSuggestions(contacts, actor, {
-      teamIds: query.teamId ? [query.teamId] : scope.teamIds,
-      status: query.status ?? 'open',
-    })
-    const pageCount = Math.max(1, Math.ceil(visible.length / limit))
-    const page = Math.min(query.page ?? 1, pageCount)
-    const rows = await suggestionViews(contacts, actor, scope,
-      visible.slice((page - 1) * limit, page * limit))
-    return createApiResponse(CommsContactSuggestionListResponseSchema.parse({
-      rows, page, pageCount, total: visible.length,
-    }))
+    return createApiResponse(CommsContactSuggestionListResponseSchema.parse(
+      await listContactSuggestions(contacts, actor, scope, {
+        ...query, status: query.status ?? 'open', page: query.page ?? 1, limit: query.limit ?? 25,
+      }),
+    ))
   })
 
   const answer = (to: 'dismissed' | 'open') => async (
@@ -70,37 +54,15 @@ export const registerCommsContactSuggestionRoutes = (
       ? parseInput(CommsContactDismissInputSchema, request.body, reply)
       : parseInput(CommsContactReopenInputSchema, request.body, reply))
     if (!actor || !params || !body) return reply
-    const teamIds = await visibleCommsTeamIds(prisma, actor)
-    const from = to === 'dismissed' ? 'open' : 'dismissed'
-    const row = teamIds.length === 0 ? null : await prisma.commsContactSuggestion.findFirst({
-      where: { id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds }, status: from },
-    })
-    // A link claim the caller cannot read is withheld here as in the list.
-    const shown = row && (await loadVisibleSuggestions(contacts, actor, {
-      teamIds: [row.teamId], status: from, contactId: row.contactId,
-    })).find((visible) => visible.row.id === row.id)
-    if (!row || !shown) {
-      helpers.sendKnownError(reply, suggestionNotFound())
-      return reply
+    try {
+      const view = await changeContactSuggestion(contacts, actor, params.id, to, helpers.publishChange)
+      return createApiResponse(CommsContactSuggestionSchema.parse(view))
+    } catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
     }
-    const standing = await combinedStanding(prisma, actor, suggestionContactIds(row))
-    if (!standing.canAct) return sendContactForbidden(reply, standing)
-    const changed = await prisma.$transaction((tx) =>
-      resolveSuggestion(tx, { row, actorUserId: actor.actor.actorId, to }))
-    if (!changed) {
-      helpers.sendKnownError(reply, suggestionNotFound())
-      return reply
-    }
-    const scope = await resolveCommsConversationScope(prisma, actor)
-    const updated = await prisma.commsContactSuggestion.findUniqueOrThrow({ where: { id: row.id } })
-    const [view] = await suggestionViews(contacts, actor, scope!, [{ row: updated, record: shown.record }])
-    if (!view) {
-      helpers.sendKnownError(reply, suggestionNotFound())
-      return reply
-    }
-    return createApiResponse(CommsContactSuggestionSchema.parse(view))
   }
 
-  app.post('/api/comms/contact-suggestions/:id/dismiss', answer('dismissed'))
-  app.post('/api/comms/contact-suggestions/:id/reopen', answer('open'))
+  app.post('/api/v1/comms/contact-suggestions/:id/dismiss', answer('dismissed'))
+  app.post('/api/v1/comms/contact-suggestions/:id/reopen', answer('open'))
 }

@@ -10,6 +10,7 @@ import type { FileService } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { runKbDocumentComposeTool } from './knowledge-compose.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 
 const agentSpace = (ownerAgentId: string | null): KnowledgeSpaceRecord => ({
   channelId: null,
@@ -114,15 +115,20 @@ const makeHarness = (
         ? { actorId: 'agent-1', actorType: 'agent', roles: [] }
         : { actorId: 'user-1', actorType: 'user', roles: [] },
       actionContext: {},
-      tenant: { organizationId: 'org-1' },
+      tenant: { organizationId: 'org-1', teamId: 'team-1' },
     },
     agentId: 'agent-1',
     agentKind: 'shared',
-    channel: { id: 'channel-1', organizationId: 'org-1' as never },
+    channel: { id: 'channel-1', organizationId: 'org-1' as never, owningTeamId: 'team-1' },
     consumedSources,
     prisma: {
+      // The run's team: its one project and the test agent's home.
+      project: { findMany: async () => [{ id: 'project-1' }] },
       agent: {
-        findMany: async () => [],
+        findUnique: async () => ({ visibility: 'shared' }),
+        findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
+          args?.where?.teamId !== undefined && !args.where.AND ? [{ id: 'agent-1' }] : []
+        ),
         findFirst: async () => ({
           bindings: [],
           knowledgeSpaceMemberships: [],
@@ -133,8 +139,11 @@ const makeHarness = (
       // unbound local organisation with an active membership row.
       channelMember: { findMany: async () => [] },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
       projectMember: { findMany: async () => [] },
+      knowledgeSpace: { findMany: async () => [] },
       task: { findFirst: async () => task },
       teamMember: { findMany: async () => [] },
     },
@@ -144,23 +153,30 @@ const makeHarness = (
   return { consumedSources, context, createCalls, files, provider, publishCalls, storeCalls }
 }
 
-const compose = (
+const compose = async (
   harness: ReturnType<typeof makeHarness>,
   input: Partial<{ taskId: string }> = {},
-) =>
-  runKbDocumentComposeTool(
+) => {
+  if (harness.context.actorContext.actor.actorType === 'user') {
+    harness.context.actorContext = await prepareLocalFixtureActor(harness.context.prisma, harness.context.actorContext)
+  }
+  return runKbDocumentComposeTool(
     harness.context,
     { markdown: 'Hello', spaceId: 'space-1', title: 'Notes', ...input },
     { files: harness.files, provider: harness.provider },
   )
+}
 
 test('compose auto-publishes an agent-owned document when nothing was consumed', async () => {
   const harness = makeHarness(agentSpace('agent-1'))
 
   const result = await compose(harness)
 
+  assert.match(result.outputPreview, /\[Notes\.md\]\(\/knowledge-base\/spaces\/space-1\?pageId=page-1\)/)
+  assert.doesNotMatch(result.outputPreview, /link=/)
   assert.equal(harness.createCalls.length, 1)
   assert.equal(harness.publishCalls.length, 1)
+  assert.deepEqual(result.knowledgeDiscovery, { kind: 'write' })
   assert.match(result.outputPreview, /published in that private space/)
 })
 

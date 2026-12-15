@@ -1,10 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
-  buildPageLabel,
-  resolvePageSize,
   type PaginationMeta,
 } from '@nessie/schemas'
 import type { ApiResponseDataSchema } from '@nessie/client-core'
@@ -15,8 +14,9 @@ import {
   pagedListParamNames,
   trailBackwardParams,
   trailForwardParams,
-  trailPageLabel,
 } from './cursor-trail'
+import { usePageSizePreference } from './usePageSizePreference'
+import { validPageSize } from './page-size-preference'
 
 /**
  * One way to read a paged list, for every list in the admin.
@@ -39,7 +39,7 @@ import {
  * or one array and silently wrong here — the cursors and the total live in
  * `meta`, and a list that lost them rendered empty with no next page.
  */
-type PagedResponse<T> = {
+export type PagedResponse<T> = {
   data: T
   meta?: PaginationMeta
 }
@@ -59,7 +59,7 @@ type UsePagedListOptions<TData, TItem> = {
   items?: (data: TData) => TItem[]
   /**
    * Read the cursors from inside `data`, for a list whose contract carries
-   * `{items, meta}` as its data (the DeepWater research list) rather than
+   * `{items, meta}` as its data (a provider-specific page) rather than
    * `meta` beside it. Absent, `meta` is read from the envelope.
    */
   meta?: (data: TData) => PaginationMeta
@@ -69,8 +69,14 @@ type UsePagedListOptions<TData, TItem> = {
    * it is going to decline.
    */
   enabled?: boolean
+  /** Retention after unmount; private inventories can opt out of inactive caching. */
+  gcTime?: number
   /** Fallback before the URL chooses a page size. */
   limit?: number
+  /** A narrower server contract also bounds restored URL page sizes. */
+  maxPageSize?: number
+  /** Stable owning list name; separate lists never inherit one another's display choice. */
+  preferenceKey: string
   /**
    * Filters, search and sort, already resolved by the caller. Changing any of
    * them returns to the first page — a cursor names a row in the previous
@@ -86,10 +92,11 @@ type UsePagedListOptions<TData, TItem> = {
    * Re-reads the page on an interval while it is mounted, for a list other
    * people change under the reader (the Clients lists poll as the Inbox does).
    */
+  structuralSharing?: (previous: unknown, next: PagedResponse<TData>) => PagedResponse<TData>
   refetchInterval?: number
   /** Identifies the record a prefixed cursor belongs to, when one screen switches records. */
   scope?: string
-  /** Path without a query string, e.g. `/api/audit`. */
+  /** Path without a query string, e.g. `/api/v1/workflows/audit-log`. */
   path: string
   /**
    * The page's `data` contract. A body that does not match fails as the
@@ -135,18 +142,23 @@ const buildSearch = (
 export const usePagedList = <TItem, TData = TItem[]>({
   backward = 'server',
   enabled = true,
+  gcTime,
   items: selectItems,
   limit: configuredLimit = DEFAULT_PAGE_LIMIT,
+  maxPageSize,
+  preferenceKey,
   meta: selectMeta,
   params = {},
   paramPrefix = '',
   refetchInterval,
+  structuralSharing,
   scope,
   path,
   queryKey,
   schema,
 }: UsePagedListOptions<TData, TItem>): PagedList<TItem, TData> => {
   const api = useApiClient()
+  const { t } = useTranslation('common')
   const [searchParams, setSearchParams] = useSearchParams()
 
   const paramNames = useMemo(() => pagedListParamNames(paramPrefix), [paramPrefix])
@@ -157,7 +169,9 @@ export const usePagedList = <TItem, TData = TItem[]>({
   // An absent parameter is `Number(null)`, i.e. 0, which is finite: reading it
   // as a saved size silently replaced every caller's configured limit with 25.
   const savedLimit = searchParams.get(limitKey)
-  const limit = resolvePageSize(savedLimit === null ? configuredLimit : Number(savedLimit))
+  const [preferredLimit, saveLimit] = usePageSizePreference(preferenceKey,
+    { defaultSize: configuredLimit, maxPageSize })
+  const limit = validPageSize(savedLimit, maxPageSize) ?? preferredLimit
   const trailed = backward === 'trail'
   const direction = !trailed && scopeMatches && searchParams.get(directionKey) === 'backward' ? 'backward' : 'forward'
   const page = scopeMatches ? Number(searchParams.get(pageKey) ?? '0') || 0 : 0
@@ -166,11 +180,14 @@ export const usePagedList = <TItem, TData = TItem[]>({
   // objects with the same filters are the same page of the same list.
   const paramsKey = JSON.stringify(params)
 
-  const query = useQuery({
+  const query = useQuery<PagedResponse<TData>>({
     enabled,
+    ...(gcTime === undefined ? {} : { gcTime }),
     queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
     queryKey: paginationKeys.page(queryKey, paramsKey, cursor, direction, limit),
     ...(refetchInterval ? { refetchInterval } : {}),
+    ...(structuralSharing ? { structuralSharing: (previous: unknown, next: unknown) =>
+      structuralSharing(previous, next as PagedResponse<TData>) } : {}),
   })
 
   const meta = query.data
@@ -248,7 +265,9 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   const onPageSizeChange = useCallback(
     (nextPageSize: number) => {
-      const next = resolvePageSize(nextPageSize)
+      const next = validPageSize(nextPageSize, maxPageSize)
+      if (next === undefined) return
+      saveLimit(next)
       if (next === limit) return
 
       setSearchParams(
@@ -261,7 +280,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
         { replace: false },
       )
     },
-    [paramNames, limit, limitKey, scope, scopeKey, setSearchParams],
+    [paramNames, limit, limitKey, maxPageSize, saveLimit, scope, scopeKey, setSearchParams],
   )
 
   const total = meta?.total
@@ -279,7 +298,11 @@ export const usePagedList = <TItem, TData = TItem[]>({
     items,
     // A forward-only list's pages vary in length, so `page * limit` is not
     // where this page starts: it says only how many rows it holds.
-    label: trailed ? trailPageLabel(items.length) : buildPageLabel(meta ?? {}, page * limit, items.length),
+    label: trailed ? t('pagination.onPage', { count: items.length }) : items.length === 0
+      ? total === undefined ? t('pagination.empty') : t('pagination.emptyOf', { total })
+      : t(total === undefined ? 'pagination.range' : 'pagination.rangeOf', {
+          start: page * limit + 1, end: page * limit + items.length, total,
+        }),
     meta,
     onPageChange,
     onPageSizeChange,

@@ -1,5 +1,11 @@
 # Local Ollama agents with device presence
 
+> **Superseded on 2026-10-12:** there is no machine-side approval any more. The host's
+> custodian picks a model on their own computer and Save pins it; owner-host-only is
+> enforced on the server. Where this plan describes native or executor consent, a
+> challenge, `consented_pending_activation` or a confirmation command, read
+> [the standard](../../standards/local-ollama-agents.md#selection-and-save) instead.
+
 Status: implementation-ready proposal, reconciled after adversarial review on
 2026-09-20. No runtime behaviour is implemented by this documentation change.
 Code inspected at `5ce41f8a0`; the review applies to design commit `6c6c9632f`.
@@ -126,7 +132,7 @@ describes a frontier agent delegating a small host-bound task through
 model selection**. Its rejection of an agent lane is superseded only for that
 new opt-in mode; its bounded delegation mode and privacy guarantees remain.
 
-Two primitives have already landed: `packages/schemas/src/local-inference.ts`
+Two primitives have already landed: `executor/packages/protocol/src/local-inference.ts`
 contains a curated, digest-pinned Gemma catalogue, and
 `executor/src/ollama-client.ts` detects Ollama and imports verified blobs.
 There is no full-agent local binding, daemon inference delivery, or agent

@@ -43,8 +43,9 @@ const undiscoverable = (email) => ({
   },
 })
 
-export const createOnboardingFixtures = () => {
+export const createOnboardingFixtures = ({ google = false, failGoogleStart = false } = {}) => {
   const connectAttempts = []
+  const oauthAttempts = []
   const unhandled = []
   /** Verdicts to serve, in order; the last one is reused if attempts run on. */
   let script = []
@@ -63,22 +64,28 @@ export const createOnboardingFixtures = () => {
   }
 
   const empty = (pathname, method) => {
-    if (pathname === '/api/agents' || pathname === '/api/agents/all') return []
-    if (pathname === '/api/channels' || pathname === '/api/projects') return []
-    if (pathname === '/api/teams' || pathname === '/api/users' || pathname === '/api/favorites') return []
-    if (pathname === '/api/alerts') return []
-    if (pathname === '/api/workflow-runs') return []
-    if (pathname === '/api/alerts/summary') {
+    if (pathname === '/api/v1/identity/themes') return { themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }
+    if (pathname === '/api/v1/agents' || pathname === '/api/v1/agents/all') return []
+    if (pathname === '/api/v1/messaging/channels' || pathname === '/api/v1/tasks/projects') return []
+    if (pathname === '/api/v1/identity/teams' || pathname === '/api/v1/identity/users' || pathname === '/api/v1/messaging/favorites') return []
+    if (pathname === '/api/v1/messaging/alerts') return []
+    if (pathname === '/api/v1/workflows/workflow-runs') return []
+    if (pathname === '/api/v1/messaging/alerts/summary') {
       return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     }
-    if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
-    if (pathname === '/api/direct-messages/unread') return { items: [] }
-    if (pathname === '/api/approvals/pending/count') return { count: 0 }
-    if (pathname === '/api/personal-assistant') return null
+    if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
+    if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
+    if (pathname === '/api/v1/workflows/approvals/pending/count') return { count: 0 }
+    if (pathname === '/api/v1/messaging/personal-assistant') return null
     // The shell reads the announcement banner and the News feed on every page;
     // News is an object, and an empty list in its place stops the whole shell.
-    if (pathname === '/api/announcements/banner') return null
-    if (pathname === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    if (pathname === '/api/v1/billing-platform/announcements/banner') return null
+    if (pathname === '/api/v1/billing-platform/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
+    // Scoped settings answer an object too. The mail pages read the person's
+    // calendar choice from it, and a list in its place stops the whole screen:
+    // every journey that opens Connected accounts or a mailbox's own page.
+    if (pathname === '/api/v1/workflows/settings/scoped') return { settings: [] }
     // The Connections page renders several panels beside the mailbox one. They
     // are outside this suite's assertion boundary but not outside the page, and
     // a panel that crashes on a null list takes the dialog down with it — so
@@ -99,30 +106,46 @@ export const createOnboardingFixtures = () => {
 
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
-    if (pathname === '/api/organizations/current') return json(null)
-    if (pathname === '/api/presence') return json([])
-    if (pathname === '/api/presence/heartbeat' || pathname === '/api/push-surfaces/heartbeat') return json({})
-    if (pathname === '/api/voice/capability') return json({ available: false })
-    if (pathname === '/api/comms/connections') return json({ connections: [] })
-    if (pathname === '/api/comms/providers') {
-      // Neither OAuth route is registered on this server, so the address is the
-      // only way through — which is the path this suite is about.
+    if (pathname === '/api/v1/identity/organizations/current') return json(null)
+    if (pathname === '/api/v1/identity/presence') return json([])
+    if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
+    if (pathname === '/api/v1/messaging/voice/capability') return json({ available: false })
+    if (pathname === '/api/v1/comms/connections') return json({ connections: [] })
+    if (pathname === '/api/v1/comms/providers') {
+      // Password journeys have no OAuth registration; Google journeys opt in.
       return json({ providers: [
-        { available: false, provider: 'google' },
+        { available: google, provider: 'google' },
         { available: false, provider: 'microsoft' },
       ] })
     }
-    if (pathname === '/api/browser-cloud/connections') return json({ connections: [] })
+    if (pathname === '/api/v1/executors/browser-cloud/connections') return json({ connections: [] })
     // Connected accounts lists every tab from the one accounts read.
-    if (pathname === '/api/accounts') return json({ accounts: [] })
-    if (pathname === '/api/mailbox-connections' && method === 'GET') return json({ connections: [] })
+    if (pathname === '/api/v1/identity/accounts') return json({ accounts: [] })
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'GET') return json({ connections: [] })
 
-    if (pathname === '/api/mailbox-connections/discover') {
+    if (pathname === '/api/v1/comms/mailbox-connections/discover') {
       const body = JSON.parse(request.postData() ?? '{}')
+      if (google) return json({
+        ...undiscoverable(body.email),
+        authentication: { available: true, strategy: 'oauth2', unavailableReason: null },
+        preferredConnector: { available: true, type: 'gmail_api', unavailableReason: null },
+        provider: 'google',
+        ui: { providerIcon: 'google', providerName: 'Google', requiresAdvancedSettings: false,
+          requiresManualSettings: false, requiresProviderConfirmation: false },
+      })
       return json(undiscoverable(body.email ?? 'person@example.com'))
     }
 
-    if (pathname === '/api/mailbox-connections' && method === 'POST') {
+    if (pathname === '/api/v1/comms/connections/google/start') {
+      oauthAttempts.push(JSON.parse(request.postData() ?? '{}'))
+      if (failGoogleStart && oauthAttempts.length === 1) return route.fulfill({
+        status: 503, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'SERVICE_UNAVAILABLE', message: 'Try again.' } }),
+      })
+      return json({ authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=mailbox' })
+    }
+
+    if (pathname === '/api/v1/comms/mailbox-connections' && method === 'POST') {
       const body = JSON.parse(request.postData() ?? '{}')
       connectAttempts.push(body)
       const verdict = script[connectAttempts.length - 1] ?? script.at(-1)
@@ -161,14 +184,14 @@ export const createOnboardingFixtures = () => {
       })
     }
 
-    if (pathname.startsWith('/api/users/') && pathname.endsWith('/avatar')) {
+    if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) {
       return route.fulfill({ status: 204 })
     }
     if (pathname === '/api/auth/me/preferences' && method === 'PATCH') return json(me)
 
     const fallback = empty(pathname, method)
     if (fallback !== undefined) return json(fallback)
-    if (pathname === '/api/events/stream') {
+    if (pathname === '/api/v1/messaging/events/stream') {
       return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
     }
 
@@ -178,6 +201,7 @@ export const createOnboardingFixtures = () => {
 
   return {
     connectAttempts,
+    oauthAttempts,
     ids,
     respond,
     /** Queue the verdicts each successive connect attempt should receive. */

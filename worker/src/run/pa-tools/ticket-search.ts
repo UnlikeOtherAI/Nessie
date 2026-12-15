@@ -1,6 +1,7 @@
+import { ticketLinesFor } from './ticket-display.js'
 import {
   listAccessibleProjectIds,
-  listAssignableProjectTaskUsers,
+  listTicketRecipients,
   listUnmappedTicketPeople,
   searchProjectTasks,
   searchRemoteTickets,
@@ -17,7 +18,6 @@ import {
   projectFor,
   recordProjectRead,
   result,
-  ticketLine,
 } from './ticket-context.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
 
@@ -53,13 +53,9 @@ const searchableProjectIds = async (
     await projectFor(context, member, projectId)
     return [projectId]
   }
-  const accessible = await listAccessibleProjectIds(context.prisma, member)
-  if (accessible !== 'all') return accessible
-  const projects = await context.prisma.project.findMany({
-    where: { organizationId: member.organizationId, deletedAt: null },
-    select: { id: true },
-  })
-  return projects.map((project) => project.id)
+  // Every project of the run's team for an organisation owner or admin, their
+  // own projects of it for anybody else.
+  return listAccessibleProjectIds(context.prisma, member)
 }
 
 const SearchInput = z.object({
@@ -81,6 +77,12 @@ const SearchInput = z.object({
   present: z.boolean().optional(),
 })
 
+/**
+ * The person's ticket list as the run's member reads it. `text` is the shared
+ * ticket matcher's (`listTicketTextMatches`, the words the shared search
+ * ranks), admitted inside its own query; the filters, the keyset order, the
+ * shared agent's own-project confinement and the lines below are this tool's.
+ */
 export const runTicketSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
@@ -95,8 +97,12 @@ export const runTicketSearchTool = async (
     { ...filters, ...(parentTicketId ? { parentTaskId: parentTicketId } : {}) },
     {
       projectIds: await searchableProjectIds(context, member, args.projectId),
+      teamId: member.teamId,
+      textMode: 'any',
       isReadable: async (task) => (
-        await runIsSearchSafe(context.prisma, task.runId)
+        await runIsSearchSafe(context.prisma, {
+          runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,
+        })
         && canUserReadRunDerivedRecord(context.prisma, {
           organizationId: member.organizationId,
           runId: task.runId,
@@ -118,7 +124,7 @@ export const runTicketSearchTool = async (
     .map(([key, value]) => `${key}=${String(value)}`)
     .join(' ') || 'everything'
   const output = tickets.length
-    ? `Tickets (${tickets.length})\n${tickets.map(ticketLine).join('\n')}`
+    ? `Tickets (${tickets.length})\n${(await ticketLinesFor(context, member, tickets)).join('\n')}`
     : 'No tickets matched.'
   const completeOutput = page.meta.hasMore
     ? `${output}\n\nThe search needs a narrower query before it can finish.`
@@ -145,7 +151,9 @@ export const runTicketPeopleReadTool = async (
   }
 
   const [people, unmapped] = await Promise.all([
-    listAssignableProjectTaskUsers(context.prisma, member.organizationId),
+    listTicketRecipients(context.prisma, { organizationId: member.organizationId, teamId: member.teamId,
+      uoaIdentity: member.actorContext.actionContext.uoaIdentity },
+    { assuranceResolver: context.uoaAssuranceResolver }),
     listUnmappedTicketPeople(context.prisma, member.organizationId, {
       projectId: args.projectId,
     }),
@@ -212,6 +220,7 @@ export const runTicketSearchRemoteTool = async (
   }
 
   const outcome = await searchRemoteTickets(context.prisma, {
+    humanAuthority: context.humanAuthorityAdmission,
     organizationId: member.organizationId,
     projectIds,
     text: args.text,

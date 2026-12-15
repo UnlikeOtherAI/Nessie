@@ -1,209 +1,124 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AgentMailboxSendPolicy } from '@nessie/schemas'
-
+import { AGENT_MAIL_INSTRUCTIONS_MAX_LENGTH, DEFAULT_MAILBOX_SIGNATURE_SETTINGS } from '@nessie/schemas'
 import { Notice } from '../../primitives/Notice'
+import { Textarea } from '../../shared/FormControls'
+import { QueryState } from '../../shared/QueryState'
+import { SwitchRow } from '../../shared/SwitchRow'
 import {
-  useAgentEmailConfig,
-  useAgentMailbox,
-  useCreateMailbox,
-  useDeleteMailbox,
-  useUpdateMailbox,
+  useAgentEmailConfig, useAgentMailbox, useMailboxSenderChange, useMailboxSenders, useUpdateMailbox,
 } from '../../../facades/agent-mailbox/hooks'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { useSignatureOverview } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { MailboxSignatureSection } from '../email-signatures/MailboxSignatureSection'
+import { AgentEmailSubscriptionRow } from './AgentEmailSubscriptionRow'
+import { MailboxSenderList } from './MailboxSenderList'
 
 /**
- * The agent's Email section: claim an address, see its state, set how much the
- * agent may send on its own, and get into the mailbox.
- *
- * This is the doorway Rule zero asks for — the mailbox has its own page, but
- * this is the screen a person is standing on when the question "can this agent
- * have an email address" arises.
+ * The same email doorway for team, private, built-in and personal agents.
+ * Every agent has an address; the people who manage it decide whether mail
+ * reaches it, who may send it, what it does with what arrives and whether it
+ * may write emails for a person to send. Everyone who can open the agent also
+ * has their own switch for the emails it sends the people who ask for them.
  */
-
-const SEND_POLICIES: AgentMailboxSendPolicy[] = ['approval', 'auto_reply', 'auto']
-
-export const AgentEmailSection = ({
-  agentId,
-  canManage,
-}: {
-  agentId: string
-  canManage: boolean
-}) => {
+export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agents')
-  const configQuery = useAgentEmailConfig()
+  const config = useAgentEmailConfig()
   const mailboxQuery = useAgentMailbox(agentId)
-  const createMailbox = useCreateMailbox(agentId)
   const updateMailbox = useUpdateMailbox(agentId)
-  const deleteMailbox = useDeleteMailbox(agentId)
-
-  const [localPart, setLocalPart] = useState('')
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [suggestions, setSuggestions] = useState<string[]>([])
-
-  const config = configQuery.data
   const mailbox = mailboxQuery.data
-
-  if (configQuery.isLoading || mailboxQuery.isLoading) {
-    return <p className="text-sm text-[color:var(--tx3)]">{t('email.loading')}</p>
+  const canManage = mailbox?.canManage ?? false
+  const senders = useMailboxSenders(agentId, Boolean(mailbox?.canManage))
+  const changeSender = useMailboxSenderChange(agentId)
+  const signatureOverview = useSignatureOverview(Boolean(mailbox))
+  const [instructions, setInstructions] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const pending = updateMailbox.isPending
+  const reportError = (failure: unknown) => setError(formErrorMessage(failure, t('email.updateFailed')))
+  const update = (body: Parameters<typeof updateMailbox.mutate>[0], onSuccess?: () => void) => {
+    setError(null)
+    updateMailbox.mutate(body, { onError: reportError, onSuccess })
   }
-
-  // Unconfigured deployment. An owner is told exactly which variables are
-  // missing; a member is told only that it is unavailable.
-  if (config && !config.available) {
-    return (
-      <Notice tone="info">
-        <p>{t('email.unavailable')}</p>
-        {config.reason && (
-          <p className="mt-1 text-xs">
-            {config.reason}
-            {config.missing && config.missing.length > 0 && (
-              // One `<code>` per name: joining markup into a string printed
-              // the tags themselves.
-              <> {t('email.missingPrefix')} {config.missing.map((name, index) => (
-                <Fragment key={name}>{index > 0 ? ', ' : null}<code>{name}</code></Fragment>
-              ))}.</>
-            )}
-          </p>
-        )}
-      </Notice>
-    )
-  }
-
-  if (!mailbox) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-[color:var(--tx2)]">
-          {t('email.createIntro')}
-        </p>
-        {!canManage ? (
-          <Notice tone="info">
-            {t('email.ownerCanCreate')}
-          </Notice>
-        ) : (
-          <form
-            className="flex flex-col gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              setError(null)
-              setSuggestions([])
-              createMailbox.mutate(
-                { localPart: localPart.trim().toLowerCase() },
-                {
-                  onError: (mutationError) => {
-                    const details = mutationError as {
-                      message?: string
-                      details?: { suggestions?: string[] }
-                    }
-                    setError(formErrorMessage(mutationError, t('email.claimFailed')))
-                    setSuggestions(details.details?.suggestions ?? [])
-                  },
-                },
-              )
-            }}
-          >
-            <label className="flex items-center gap-2 text-sm" htmlFor="mailbox-local-part">
-              <input
-                autoComplete="off"
-                className="w-48 rounded-md border border-[var(--border)] bg-[var(--surface-1)] px-2 py-1.5 text-sm"
-                id="mailbox-local-part"
-                onChange={(event) => setLocalPart(event.target.value)}
-                placeholder={t('email.addressPlaceholder')}
-                value={localPart}
-              />
-              <span className="text-[color:var(--tx3)]">@{config?.domain}</span>
-            </label>
-            <div>
-              <button
-                className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm text-[color:var(--accent-fg)] disabled:opacity-50"
-                disabled={localPart.trim().length < 3 || createMailbox.isPending}
-                type="submit"
-              >
-                {createMailbox.isPending ? t('email.claiming') : t('email.claimAddress')}
-              </button>
-            </div>
-            {error && (
-              <Notice tone="danger">
-                <p>{error}</p>
-                {suggestions.length > 0 && (
-                  <p className="mt-1 text-xs">{t('email.availableSuggestions', { suggestions: suggestions.join(', ') })}</p>
-                )}
-              </Notice>
-            )}
-          </form>
-        )}
-      </div>
-    )
-  }
-
+  const sender = (list: 'allowed' | 'blocked') => ({
+    onAdd: (rule: string, done: () => void) => {
+      setError(null)
+      changeSender.mutate({ list, rule }, { onSuccess: done, onError: (failure) =>
+        failure instanceof ApiClientError && failure.code === 'INVALID_SENDER'
+          ? setError(t('email.senders.invalid')) : reportError(failure) })
+    },
+    onRemove: (rule: string) => {
+      setError(null)
+      changeSender.mutate({ list, rule, remove: true }, { onError: reportError })
+    },
+    pending: changeSender.isPending,
+    rules: senders.data?.[list] ?? [],
+  })
+  const savedInstructions = mailbox?.incomingInstructions ?? ''
+  const typedInstructions = instructions ?? savedInstructions
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <p className="text-sm font-medium text-[color:var(--tx1)]">{mailbox.address}</p>
-        {mailbox.status === 'suspended' && mailbox.statusReason && (
-          <Notice tone="danger">{mailbox.statusReason}</Notice>
-        )}
-        <Link
-          className="mt-1 inline-flex text-sm text-[color:var(--lnk)] hover:underline"
-          to={`/admin/agents/${agentId}/mailbox`}
-        >
-          {t('email.openMailbox')}
-        </Link>
-      </div>
-
-      <fieldset className="flex flex-col gap-2" disabled={!canManage}>
-        <legend className="text-sm font-medium text-[color:var(--tx1)]">{t('email.sending')}</legend>
-        {SEND_POLICIES.map((policy) => (
-          <label className="flex items-start gap-2 text-sm" key={policy}>
-            <input
-              checked={mailbox.sendPolicy === policy}
-              className="mt-1"
-              name="send-policy"
-              onChange={() => updateMailbox.mutate({ sendPolicy: policy })}
-              type="radio"
-              value={policy}
-            />
-            <span>
-              <span className="text-[color:var(--tx1)]">{t(`email.policy.${policy}.label`)}</span>
-              <span className="block text-xs text-[color:var(--tx3)]">
-                {t(`email.policy.${policy}.detail`)}
-              </span>
-            </span>
-          </label>
-        ))}
-        <p className="text-xs text-[color:var(--tx3)]">
-          {t('email.sendPolicyHelp', { tool: 'email_send' })}
-        </p>
-      </fieldset>
-
-      {canManage && (
-        <div>
-          <button
-            className="text-sm text-[color:var(--danger-text)] hover:underline"
-            onClick={() => setConfirmingDelete(true)}
-            type="button"
-          >
-            {t('email.deleteMailbox')}
-          </button>
-          <ConfirmDialog
-            body={
-              t('email.deleteBodyRetired', { address: mailbox.address })
-            }
-            confirmLabel={t('email.deleteMailbox')}
-            destructive
-            onCancel={() => setConfirmingDelete(false)}
-            onConfirm={() => {
-              deleteMailbox.mutate(undefined, { onSuccess: () => setConfirmingDelete(false) })
-            }}
-            open={confirmingDelete}
-            pending={deleteMailbox.isPending}
-            title={t('email.deleteTitle')}
-          />
+    <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={config}>
+      {() => !config.data?.available ? <Notice tone="info">{t('email.unavailable')}</Notice> : (
+        <div className="grid min-w-0 gap-4">
+        <AgentEmailSubscriptionRow agentId={agentId} />
+        <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={mailboxQuery}>
+          {() => !mailbox ? <p className="text-sm text-[color:var(--tx3)]">{t('email.noAccess')}</p> : (
+            <div className="grid min-w-0 gap-4" data-testid="agent-email-controls">
+              <div className="min-w-0">
+                <p className="break-all text-sm text-[color:var(--tx)]" data-testid="agent-email-address">{mailbox.address}</p>
+                {mailbox.senderName ? (
+                  <p className="text-xs text-[color:var(--tx3)]">{t('email.sendsAs', { name: mailbox.senderName })}</p>
+                ) : null}
+                <Link className="inline-flex min-h-11 items-center text-sm text-[color:var(--lnk)] hover:underline"
+                  to={`/admin/agents/${agentId}/mailbox`}>{t('email.openMailbox')}</Link>
+              </div>
+              <SwitchRow checked={mailbox.enabled} description={t('email.receiveHelp')}
+                disabled={!canManage || pending} label={t('email.receive')}
+                onChange={(enabled) => update({ enabled })} />
+              <SwitchRow checked={mailbox.canSend} description={t('email.canSendHelp')}
+                disabled={!canManage || !mailbox.enabled || pending} label={t('email.canSend')}
+                onChange={(canSend) => update({ canSend })} />
+              {!canManage ? <p className="text-xs text-[color:var(--tx3)]">{t('email.readOnly')}</p> : null}
+              {mailbox.status === 'suspended' ? <Notice tone="warning">{t('email.suspended')}</Notice> : null}
+              {error ? <Notice tone="danger">{error}</Notice> : null}
+              {canManage ? (
+                <>
+                  <div className="grid min-w-0 gap-2">
+                    <label className="text-sm font-medium text-[color:var(--tx)]" htmlFor={`mail-instructions-${agentId}`}>
+                      {t('email.instructions')}
+                    </label>
+                    <p className="text-xs text-[color:var(--tx3)]">{t('email.instructionsHelp')}</p>
+                    <Textarea id={`mail-instructions-${agentId}`} maxLength={AGENT_MAIL_INSTRUCTIONS_MAX_LENGTH}
+                      onChange={(event) => setInstructions(event.target.value)}
+                      placeholder={t('email.instructionsPlaceholder')} rows={4} value={typedInstructions} />
+                    {typedInstructions !== savedInstructions ? (
+                      <div>
+                        <button className="admin-button admin-button-primary" disabled={pending} type="button"
+                          onClick={() => update({ incomingInstructions: typedInstructions.trim() || null },
+                            () => setInstructions(null))}>{t('email.saveInstructions')}</button>
+                      </div>
+                    ) : null}
+                  </div>
+                  <MailboxSenderList description={t('email.senders.allowedHelp')} label={t('email.senders.allowed')}
+                    testId="agent-email-allowed-senders" {...sender('allowed')} />
+                  <MailboxSenderList description={t('email.senders.blockedHelp')} label={t('email.senders.blocked')}
+                    testId="agent-email-blocked-senders" {...sender('blocked')} />
+                  <MailboxSignatureSection
+                    address={mailbox.address}
+                    agentName={mailbox.displayName}
+                    onSave={(change) => update({ signature: change })}
+                    overview={signatureOverview.data ?? null}
+                    saving={pending}
+                    settings={mailbox.signature ?? DEFAULT_MAILBOX_SIGNATURE_SETTINGS}
+                  />
+                </>
+              ) : null}
+            </div>
+          )}
+        </QueryState>
         </div>
       )}
-    </div>
+    </QueryState>
   )
 }

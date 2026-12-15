@@ -1,4 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   PushApnsEnvironment,
   PushCredentialResult,
@@ -7,20 +6,17 @@ import type {
   PushTestResult,
   UiLanguage,
 } from '@nessie/schemas'
-import { putMultipart } from '../../lib/multipart'
-import { platformPushKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { putMultipart } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { platformPushKeys } from './keys'
 
-export const usePushStatus = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<PushStatusResponse>({
+export const usePushStatus = (enabled = true) =>
+  useApiQuery<PushStatusResponse>({
     enabled,
+    path: '/api/v1/billing-platform/platform/push/status',
     queryKey: platformPushKeys.status,
-    queryFn: () => apiClient.get('/api/platform/push/status'),
   })
-}
 
 export type UploadApnsInput = {
   file: File
@@ -32,50 +28,33 @@ export type UploadApnsInput = {
 
 export const useUploadApns = () => {
   const { token } = useAuthSession()
-  const queryClient = useQueryClient()
-
-  return useMutation<PushCredentialResult, Error, UploadApnsInput>({
-    mutationFn: ({ file, keyId, teamId, topic, environment }) => {
-      const fields: Record<string, string> = { teamId, topic }
-      if (keyId) fields.keyId = keyId
-      if (environment) fields.environment = environment
-      return putMultipart('/api/platform/push/apns', file, fields, token)
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: platformPushKeys.status })
-    },
+  return useApiMutation<PushCredentialResult, UploadApnsInput>({
+    invalidate: [platformPushKeys.status],
+    mutationFn: (_api, { file, keyId, teamId, topic, environment }) =>
+      putMultipart(
+        '/api/v1/billing-platform/platform/push/apns',
+        file,
+        { teamId, topic, ...(keyId ? { keyId } : {}), ...(environment ? { environment } : {}) },
+        token,
+      ),
   })
 }
 
 export const useUploadFcm = () => {
   const { token } = useAuthSession()
-  const queryClient = useQueryClient()
-
-  return useMutation<PushCredentialResult, Error, { file: File }>({
-    mutationFn: ({ file }) =>
-      putMultipart('/api/platform/push/fcm', file, {}, token),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: platformPushKeys.status })
-    },
+  return useApiMutation<PushCredentialResult, { file: File }>({
+    invalidate: [platformPushKeys.status],
+    mutationFn: (_api, { file }) => putMultipart('/api/v1/billing-platform/platform/push/fcm', file, {}, token),
   })
 }
 
-export const useTestPush = () => {
-  const apiClient = useApiClient()
-
-  return useMutation<PushTestResult, Error, { provider: PushProvider; locale: UiLanguage; deviceToken?: string }>({
-    mutationFn: (input) => apiClient.post('/api/platform/push/test', input),
+export const useTestPush = () =>
+  useApiMutation<PushTestResult, { provider: PushProvider; locale: UiLanguage; deviceToken?: string }>({
+    mutationFn: (apiClient, input) => apiClient.post('/api/v1/billing-platform/platform/push/test', input),
   })
-}
 
-export const useDeletePushCredential = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation<PushCredentialResult, Error, PushProvider>({
-    mutationFn: (provider) => apiClient.delete(`/api/platform/push/${provider}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: platformPushKeys.status })
-    },
+export const useDeletePushCredential = () =>
+  useApiMutation<PushCredentialResult, PushProvider>({
+    invalidate: [platformPushKeys.status],
+    mutationFn: (apiClient, provider) => apiClient.delete(`/api/v1/billing-platform/platform/push/${provider}`),
   })
-}

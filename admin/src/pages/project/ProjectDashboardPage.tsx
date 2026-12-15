@@ -1,3 +1,6 @@
+import { useProjects } from '../../facades/projects/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useRedirect } from '../../navigation/redirect'
 /**
  * `/projects/:projectId/dashboards/:dashboardId` — one dashboard, full screen.
  *
@@ -6,38 +9,53 @@
  * came from (`parent: 'origin'` in the surface registry), and falls back to
  * the project's Dashboards list on a cold deep link.
  *
- * View is the default and is chrome-free. Edit adds the grid affordances and
- * saves the layout explicitly, which also appends a version — so every
- * rearrangement is recoverable and attributable. Deliberately NOT a debounced
- * server auto-save: each save appends a `DashboardVersion`, and one row per
- * drag would bury the history the versions panel exists for. The arrangement
- * is still never lost — it is buffered as a local draft under
- * `draft:dashboard-layout:<id>` — and Done carries `If-Match`, so a save that
- * lost a race is refused and the choice is offered in place
- * (docs/navigation/overview.md → "Drafts").
+ * View is the default and is chrome-free. Edit adds the grid affordances,
+ * and the arrangement saves at the end of each drag or resize with `If-Match`
+ * (`useDashboardLayoutAutosave`): the server keeps one `DashboardVersion` per
+ * sitting, so every rearrangement stays recoverable and attributable without
+ * a row per drag. Done only leaves edit mode, which seals that version; a
+ * save somebody else beat reloads the dashboard and the status line says so
+ * (docs/dashboard-designer.md → "Live edits").
  */
 
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { ApiClientError } from '@nessie/client-core'
-import type { DashboardLayout, DashboardWidgetKind } from '@nessie/schemas'
+import type { DashboardWidgetKind } from '@nessie/schemas'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { DashboardCanvas } from '../../components/features/dashboards/DashboardCanvas'
-import { DashboardVersionsPanel } from '../../components/features/dashboards/DashboardVersionsPanel'
-import { AddWidgetPanel } from '../../components/features/dashboards/AddWidgetPanel'
-import { useDashboard, useSaveLayout } from '../../facades/dashboards/hooks'
+import { useDashboard, useDeleteDashboard } from '../../facades/dashboards/hooks'
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { LOCAL_BACK_PRIORITY } from '../../navigation/LocalBackContext'
 import { dashboardKeys } from '../../facades/dashboards/keys'
-import { draftKey, useDraft } from '../../navigation/useDraft'
 import { NestedStage } from '../../navigation/NestedStage'
 import { runExpandTransition, type ExpandRect } from '../../navigation/motion'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useReducedMotion } from '../../navigation/reduced-motion'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { WorkspaceDrawer } from '../../components/shared/WorkspaceDrawer'
+import { useDashboardRealtime } from '../../providers/DashboardRealtimeProvider'
+import { useDashboardChanges } from '../../components/features/dashboards/useDashboardChanges'
+import { useDashboardLayoutAutosave } from '../../components/features/dashboards/useDashboardLayoutAutosave'
+import { SaveStatus } from '../../components/shared/SaveStatus'
+
+const DashboardVersionsPanel = lazyDoorway(
+  () => import('../../components/features/dashboards/DashboardVersionsPanel')
+    .then((module) => module.DashboardVersionsPanel),
+)
+const AddWidgetPanel = lazyDoorway(
+  () => import('../../components/features/dashboards/AddWidgetPanel')
+    .then((module) => module.AddWidgetPanel),
+)
+const DashboardConversation = lazyDoorway(
+  () => import('../../components/features/dashboards/DashboardConversation')
+    .then((module) => module.DashboardConversation),
+)
 
 /**
  * The tile a person tapped on the project's Overview, in viewport
@@ -60,9 +78,18 @@ const expandRectFrom = (state: unknown): ExpandRect | null => {
 
 export const ProjectDashboardPage = () => {
   const { t } = useTranslation('projects')
-  const { dashboardId } = useParams<{ dashboardId: string }>()
+  const { t: dashboardText } = useTranslation('dashboards')
+  const { t: common } = useTranslation('common')
+  const { projectId, dashboardId } = useParams<{ projectId: string; dashboardId: string }>()
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
+  const redirect = useRedirect()
+  const navigation = usePhoneNavigation()
+  const dashboardPath = `/projects/${projectId}/dashboards/${dashboardId}`
+  const { data: projects = [] } = useProjects()
+  const archived = Boolean(projects.find((project) => project.id === projectId)?.archivedAt)
+  const designerOpen = !archived && location.pathname.startsWith(`${dashboardPath}/designer`)
+  const closeDesigner = () => navigation ? navigation.performRouteBack() : navigate(dashboardPath, { replace: true })
   const navigationLayout = useNavigationLayout()
   const reducedMotion = useReducedMotion()
   const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -73,9 +100,19 @@ export const ProjectDashboardPage = () => {
   // the "second way to move a screen" the navigation rulebook forbids.
   // `useLayoutEffect` so the first painted frame is already the small pose —
   // in a passive effect the page flashes at full size first.
-  const shouldExpand = navigationLayout === 'split' && expandFrom !== null
   useLayoutEffect(() => {
-    if (!shouldExpand || !expandFrom) return undefined
+    if (!expandFrom) return undefined
+    const consumeRectangle = () => {
+      const nextState = { ...location.state }
+      delete nextState.expandFrom
+      redirect(`${location.pathname}${location.search}${location.hash}`, { state: nextState })
+    }
+    if (navigationLayout !== 'split') {
+      // The stack owns phone motion. Spend the unused tile rectangle after
+      // settlement so reload or rotation cannot replay it as a desktop zoom.
+      consumeRectangle()
+      return undefined
+    }
     const run = runExpandTransition({
       element: surfaceRef.current,
       from: expandFrom,
@@ -90,7 +127,7 @@ export const ProjectDashboardPage = () => {
     // after starting it.
     let alive = true
     void run.finished.then(() => {
-      if (alive) navigate(`${location.pathname}${location.search}`, { replace: true })
+      if (alive) consumeRectangle()
     })
     return () => {
       alive = false
@@ -101,40 +138,18 @@ export const ProjectDashboardPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key])
   const dashboardQuery = useDashboard(dashboardId)
+  useDashboardRealtime(dashboardId)
   const { data: dashboard, isLoading } = dashboardQuery
-  const saveLayout = useSaveLayout(dashboardId ?? '')
+  const arrangement = useDashboardLayoutAutosave(dashboard)
+  const editing = arrangement.editing && !archived
+  const deletion = useDeleteDashboard()
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const queryClient = useQueryClient()
 
-  const [editing, setEditing] = useState(false)
+  const [followChanges, setFollowChanges] = useState(true)
+  const changes = useDashboardChanges(dashboardQuery.data, followChanges && !editing)
   const [showVersions, setShowVersions] = useState(false)
   const [showAddWidget, setShowAddWidget] = useState(false)
-  // The revision the current edit started from; `If-Match` on the save.
-  const baseRevisionRef = useRef<number | null>(null)
-  const [conflictRevision, setConflictRevision] = useState<number | null>(null)
-
-  const layoutDraft = useDraft<DashboardLayout | null>(
-    draftKey('dashboard-layout', dashboardId),
-    {
-      initial: null,
-      // An arrangement identical to the server's is not a draft, so opening a
-      // dashboard and leaving stores nothing.
-      isEmpty: (value) =>
-        value === null
-        || JSON.stringify(value) === JSON.stringify(dashboard?.layout ?? null),
-    },
-  )
-  const draftLayout = layoutDraft.draft
-  const setDraftLayout = layoutDraft.setDraft
-
-  // Guarded by id, not merely by presence: the query keeps the previous
-  // dashboard on screen during a sibling swap (docs/navigation/overview.md §"Arriving
-  // with content"), and seeding the draft from it would let a Save write one
-  // dashboard's layout onto another.
-  useEffect(() => {
-    if (dashboard && dashboard.id === dashboardId && draftLayout === null) {
-      setDraftLayout(dashboard.layout)
-    }
-  }, [dashboard, dashboardId, draftLayout, setDraftLayout])
 
   const widgetKinds = useMemo(() => {
     const map = new Map<string, DashboardWidgetKind>()
@@ -144,42 +159,12 @@ export const ProjectDashboardPage = () => {
     return map
   }, [dashboard])
 
-  const layout = draftLayout ?? { lg: [], md: [], sm: [] }
-
-  // Never a blocking dialog: a refused save renders the choice as a bar over the
-  // grid, and the arrangement stays in the draft either way.
-  const saveArrangement = (revision?: number) => {
-    saveLayout.mutate(
-      { layout, ...(revision === undefined ? {} : { revision }) },
-      {
-        onError: (error) => {
-          const details = error instanceof ApiClientError
-            ? (error.details as { currentRevision?: number } | undefined)
-            : undefined
-          setConflictRevision(
-            typeof details?.currentRevision === 'number' ? details.currentRevision : null,
-          )
-        },
-        onSuccess: () => {
-          layoutDraft.clear()
-          setConflictRevision(null)
-          setEditing(false)
-        },
-      },
-    )
-  }
-
-  const takeTheirs = () => {
-    layoutDraft.clear()
-    setConflictRevision(null)
-    setEditing(false)
-    void queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId ?? '') })
-  }
+  const layout = arrangement.layout ?? { lg: [], md: [], sm: [] }
 
   // Both waiting states render under the same header, so a phone keeps its
   // Back while a dashboard loads or turns out not to exist. A dashboard is a
   // grid of cards, so its first load shows one rather than the word Loading.
-  if (isLoading || !dashboard) {
+  if (isLoading || dashboardQuery.isError || !dashboard || dashboard.id !== dashboardId) {
     return (
       <div
         className="flex h-full min-h-0 flex-col"
@@ -206,11 +191,29 @@ export const ProjectDashboardPage = () => {
 
   return (
     <div className="flex h-full min-h-0" data-testid="dashboard-detail" ref={surfaceRef}>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <WorkspaceDrawer open={designerOpen} onClose={closeDesigner} title={dashboardText('designer.title')}
+        drawer={designerOpen ? <DashboardConversation dashboardId={dashboard.id} onClose={closeDesigner} /> : null}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* The description line is the header's subtitle slot; History,
             Add widget and Edit/Done are its measured actions. */}
         <ScreenHeader
           actions={[
+            {
+              disabled: archived,
+              id: 'dashboard-designer',
+              label: dashboardText('designer.title'),
+              selected: designerOpen,
+              onSelect: () => designerOpen ? closeDesigner() : navigate(`${dashboardPath}/designer`),
+              primary: !editing,
+              priority: 110,
+            },
+            {
+              id: 'dashboard-follow-changes',
+              label: dashboardText('designer.follow'),
+              selected: followChanges,
+              onSelect: () => setFollowChanges((follow) => !follow),
+              priority: 20,
+            },
             {
               id: 'dashboard-history',
               label: t('dashboardDetail.history'),
@@ -226,64 +229,50 @@ export const ProjectDashboardPage = () => {
               onSelect: () => setShowAddWidget(true),
               priority: 60,
             }] : []),
+            ...(editing && dashboard.viewerCanDelete ? [{
+              id: 'dashboard-delete', label: dashboardText('delete.action'), tone: 'danger' as const,
+              onSelect: () => { deletion.reset(); setDeleteOpen(true) }, priority: 10,
+            }] : []),
             editing
               ? {
-                disabled: saveLayout.isPending,
                 id: 'dashboard-done',
-                label: saveLayout.isPending ? t('dashboardDetail.saving') : t('dashboardDetail.done'),
-                onSelect: () => saveArrangement(baseRevisionRef.current ?? undefined),
+                label: t('dashboardDetail.done'),
+                onSelect: arrangement.finish,
                 primary: true,
                 priority: 100,
               }
               : {
+                disabled: archived,
                 id: 'dashboard-edit',
                 label: t('dashboardDetail.edit'),
-                onSelect: () => {
-                  baseRevisionRef.current = dashboard.revision
-                  setConflictRevision(null)
-                  setEditing(true)
-                },
+                onSelect: arrangement.begin,
                 priority: 100,
               },
           ]}
-          subtitleContent={dashboard.description ? (
-            <p className="truncate text-xs" style={{ color: 'var(--tx3)' }}>
-              {dashboard.description}
-            </p>
+          subtitleContent={dashboard.description || editing ? (
+            <div className="flex min-w-0 items-center gap-3">
+              {dashboard.description ? (
+                <p className="truncate text-xs" style={{ color: 'var(--tx3)' }}>
+                  {dashboard.description}
+                </p>
+              ) : null}
+              {editing ? (
+                <SaveStatus
+                  className="shrink-0"
+                  error={arrangement.conflict ? common('autosave.conflict') : null}
+                  onRetry={arrangement.conflict ? undefined : arrangement.retry}
+                  state={arrangement.conflict ? 'failed' : arrangement.state}
+                />
+              ) : null}
+            </div>
           ) : null}
           title={dashboard.title}
         />
 
-        {conflictRevision !== null || saveLayout.isError ? (
-          <div
-            className="flex flex-wrap items-center gap-3 border-b px-6 py-2 text-xs"
-            role="status"
-            style={{ borderColor: 'var(--sep)', background: 'var(--overlay-weak)' }}
-          >
-            <span style={{ color: 'var(--tx2)' }}>
-              {t('dashboardDetail.conflict')}
-            </span>
-            <button
-              className="rounded px-2.5 py-1 font-medium"
-              onClick={() => saveArrangement()}
-              style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}
-              type="button"
-            >
-              {t('dashboardDetail.keepMine')}
-            </button>
-            <button
-              className="rounded px-2.5 py-1"
-              onClick={takeTheirs}
-              style={{ background: 'var(--overlay-weak)', color: 'var(--tx2)' }}
-              type="button"
-            >
-              {t('dashboardDetail.takeTheirs')}
-            </button>
-          </div>
-        ) : null}
-
         <div
           className="min-h-0 flex-1 overflow-auto p-4"
+          ref={changes.containerRef}
+          data-testid="dashboard-scroll"
           style={
             editing
               ? {
@@ -300,9 +289,17 @@ export const ProjectDashboardPage = () => {
                 {t('dashboardDetail.emptyBody')}
               </p>
               <button
+                className="admin-button admin-button-primary mt-4 mr-2"
+                disabled={archived}
+                onClick={() => navigate(`${dashboardPath}/designer`)} type="button"
+              >
+                {dashboardText('designer.title')}
+              </button>
+              <button
                 className="admin-button admin-button-secondary mt-4"
+                disabled={archived}
                 onClick={() => {
-                  setEditing(true)
+                  arrangement.begin()
                   setShowAddWidget(true)
                 }}
                 type="button"
@@ -313,9 +310,11 @@ export const ProjectDashboardPage = () => {
           ) : (
             <DashboardCanvas
               dashboard={dashboard}
+              changedWidgetIds={changes.changedWidgetIds}
               editable={editing}
               layout={layout}
-              onLayoutChange={setDraftLayout}
+              onLayoutChange={arrangement.change}
+              onLayoutCommit={arrangement.commit}
               widgetKinds={widgetKinds}
             />
           )}
@@ -330,11 +329,13 @@ export const ProjectDashboardPage = () => {
         priority={LOCAL_BACK_PRIORITY.dashboardPanel}
         title={t('dashboardDetail.addWidget')}
       >
-        <AddWidgetPanel
-          dashboardId={dashboard.id}
-          onAdded={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboard.id) })}
-          onClose={() => setShowAddWidget(false)}
-        />
+        {showAddWidget ? (
+          <AddWidgetPanel
+            dashboardId={dashboard.id}
+            onAdded={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboard.id) })}
+            onClose={() => setShowAddWidget(false)}
+          />
+        ) : null}
       </NestedStage>
 
       <NestedStage
@@ -345,11 +346,27 @@ export const ProjectDashboardPage = () => {
         priority={LOCAL_BACK_PRIORITY.dashboardVersions}
         title={t('dashboardDetail.versions')}
       >
-        <DashboardVersionsPanel
-          dashboardId={dashboard.id}
-          onClose={() => setShowVersions(false)}
-        />
+        {showVersions ? (
+          <DashboardVersionsPanel
+            dashboardId={dashboard.id}
+            onClose={() => setShowVersions(false)}
+          />
+        ) : null}
       </NestedStage>
+      </WorkspaceDrawer>
+      <ConfirmDialog
+        open={deleteOpen} destructive pending={deletion.isPending}
+        title={dashboardText('delete.title', { title: dashboard.title })}
+        confirmLabel={dashboardText('delete.action')} cancelLabel={dashboardText('delete.cancel')}
+        body={<>
+          <p>{dashboardText('delete.body')}</p>
+          {deletion.isError ? <p className="mt-2 text-[var(--danger-text)]" role="alert">{dashboardText('delete.failed')}</p> : null}
+        </>}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={() => deletion.mutate(dashboard.id, { onSuccess: () => {
+          navigate(`/projects/${projectId}/dashboards`, { replace: true })
+        } })}
+      />
     </div>
   )
 }

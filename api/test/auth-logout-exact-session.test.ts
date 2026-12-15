@@ -18,7 +18,7 @@ const USER_ID = randomUUID()
 const SESSION_A = randomUUID()
 const SESSION_B = randomUUID()
 
-const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSessionToken({
+const bearerFor = async (sessionId: string, ttlSeconds = 3600): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -27,7 +27,7 @@ const bearerFor = (sessionId: string, ttlSeconds = 3600): string => issueSession
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, ttlSeconds, sessionId).token
+}, AUTH_SECRET, ttlSeconds, sessionId)).token
 
 const buildLogoutApp = async (operations: {
   clearPresence: (prisma: unknown, userId: string) => Promise<void>
@@ -70,7 +70,7 @@ test('logout accepts expired signed A and revokes only A', async () => {
     method: 'DELETE',
     url: '/api/auth/session',
     headers: {
-      authorization: `Bearer ${bearerFor(SESSION_A, -1)}`,
+      authorization: `Bearer ${(await bearerFor(SESSION_A, -1))}`,
       cookie: `nessie_refresh=${SESSION_B}`,
     },
   })
@@ -201,4 +201,23 @@ test('revoking A immediately denies A while the newer session B stays active', a
   // The AuthSession row for the targeted sid is revoked in the same transaction,
   // so its access JWT dies immediately rather than at TTL expiry (S9/SB-04).
   assert.deepEqual(revokedAuthSessions, [{ sessionId: SESSION_A, userId: USER_ID }])
+})
+
+test('failed upstream family logout leaves local session and refresh rows untouched', async () => {
+  let localWrites = 0
+  let upstreamAttempts = 0
+  const tx = { $queryRaw: async () => [],
+    refreshToken: { findMany: async () => [{ familyId: 'source-family' }], count: async () => 1,
+      updateMany: async () => { localWrites += 1; return { count: 1 } } },
+    uoaSessionCredential: { deleteMany: async () => { localWrites += 1; return { count: 1 } } },
+    authSession: { updateMany: async () => { localWrites += 1; return { count: 1 } } },
+  }
+  const prisma = { $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx) } as unknown as PrismaClient
+  await assert.rejects(revokeUserSession(prisma, USER_ID, SESSION_A, async (_locked, familyId) => {
+    assert.equal(familyId, 'source-family')
+    upstreamAttempts += 1
+    throw new Error('temporary upstream outage')
+  }))
+  assert.equal(upstreamAttempts, 1)
+  assert.equal(localWrites, 0)
 })

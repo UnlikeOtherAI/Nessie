@@ -1,14 +1,31 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmailConversationRecord } from '@nessie/schemas'
 
 import type { NavigationLayout } from '../../../navigation/layout'
+import { useOptionalColumnFit } from '../../../navigation/useOptionalColumnFit'
+import { getStoredJson, setStoredJson } from '../../../lib/storage'
+import { Icon } from '../../primitives/icons'
+import { ColumnEdgeResizer } from '../../shared/ColumnEdgeResizer'
+import { fullDateLabel, queueDateLabel } from '../comms/inbox-format'
+import { splitMailSender } from './mail-sender'
 
 type MailboxWorkspaceProps = {
   conversation: ReactNode
   conversationList: ReactNode
   /** The shell owns this decision; the workspace never reads breakpoints itself. */
   layout: NavigationLayout
+  /** Paging controls need room for a readable thread row on a phone. */
+  hasListPagination?: boolean
+}
+
+const LIST_WIDTH_KEY = 'nessie.mail.listWidth'
+const MIN_LIST_WIDTH = 128
+const MIN_READER_WIDTH = 240
+
+const readListWidth = (): number | null => {
+  const value = getStoredJson(LIST_WIDTH_KEY)
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 }
 
 export type MailboxThreadSummary = Pick<
@@ -22,59 +39,111 @@ export type MailboxThreadSummary = Pick<
   | 'snippet'
   | 'subject'
 > & {
+  /** Account pill when merging multiple accounts in All Inboxes. */
+  accountBadge?: string
+  accountScope?: 'personal' | 'shared'
+  flagged?: boolean
+  forwarded?: boolean
   /** Connected providers can expose this without changing the row renderer. */
   hasAttachments?: boolean
-  /** A word as well as emphasis makes the state survive forced colours. */
+  replied?: boolean
+  /** Weight and a dot show it; a word says it to assistive tech and forced colours. */
   unread?: boolean
 }
 
+export type MailboxQuickAction =
+  | 'archive'
+  | 'flag'
+  | 'mark_read'
+  | 'mark_unread'
+  | 'trash'
+  | 'unflag'
+
 type MailboxThreadListProps = {
   ariaLabel?: string
+  onQuickAction?: (threadId: string, action: MailboxQuickAction) => void
   onSelect: (threadId: string) => void
+  onToggleSelect?: (threadId: string) => void
   selectedId?: string
+  selectedIds?: ReadonlySet<string>
   threads: readonly MailboxThreadSummary[]
 }
 
-const dateLabel = (value: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale).format(new Date(value))
-
 /**
- * A fixed-height mail surface with exactly two scroll owners. It deliberately
- * receives slots rather than fetching: hosted and connected mail use the same
- * renderer while retaining their own entitlement-scoped facades.
+ * A fixed-height mail surface with exactly two scroll owners, edge to edge
+ * like a mail client: the list, a rule, the reader. It deliberately receives
+ * slots rather than fetching: hosted and connected mail use the same renderer
+ * while retaining their own entitlement-scoped facades.
  */
 export const MailboxWorkspace = ({
   conversation,
   conversationList,
   layout,
-}: MailboxWorkspaceProps) => (
-  <div
-    className={[
-      'grid min-h-0 min-w-0 flex-1 gap-4 px-[var(--page-gutter)] pb-6',
-      layout === 'single'
-        ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)]'
-        // The reader owns the majority of a split viewport. The navigation rail
-        // leaves roughly 400px at the narrowest split layout, so an 8rem list
-        // floor preserves a useful 240px+ reader there while still giving the
-        // list 30% on wider screens. Both mail homes share this decision.
-        : 'grid-cols-[minmax(8rem,30%)_minmax(0,1fr)]',
-    ].join(' ')}
-    data-layout={layout}
-    data-testid="mailbox-workspace"
-  >
-    {conversationList}
-    {conversation}
-  </div>
-)
+  hasListPagination = false,
+}: MailboxWorkspaceProps) => {
+  const { t } = useTranslation('mailConnections')
+  const allocation = useOptionalColumnFit(0)
+  const [preferredWidth, setPreferredWidth] = useState(readListWidth)
+  const available = allocation.width ?? 0
+  const max = Math.max(MIN_LIST_WIDTH, Math.min(560, available - MIN_READER_WIDTH))
+  // A narrow allocation clamps the drawing only; the saved preference survives
+  // a phone visit, rotation or a temporarily wider navigation sidebar.
+  const width = Math.round(Math.min(max, Math.max(MIN_LIST_WIDTH,
+    preferredWidth ?? Math.min(340, available * 0.36))))
+  const resizable = layout === 'split' && available > MIN_LIST_WIDTH + MIN_READER_WIDTH
+
+  return (
+    <div
+      className={[
+        'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
+        layout === 'single'
+          ? hasListPagination
+            ? 'grid-rows-[minmax(11rem,1fr)_minmax(0,1fr)] [&>:first-child]:border-b'
+            : 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
+          // The reader owns the majority of a split viewport. The navigation rail
+          // leaves roughly 400px at the narrowest split layout, so an 8rem list
+          // floor preserves a useful 240px+ reader there; on a wide screen the
+          // list stops at the Inbox queue's width rather than growing with it.
+          : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
+      ].join(' ')}
+      data-layout={layout}
+      data-testid="mailbox-workspace"
+      ref={allocation.ref}
+      style={layout === 'split' && available > 0 ? { gridTemplateColumns: `${width}px minmax(0, 1fr)` } : undefined}
+    >
+      <div className="relative flex min-h-0 min-w-0 flex-col">
+        {conversationList}
+        {resizable ? (
+          <ColumnEdgeResizer
+            edge="end"
+            label={t('mail.resizeList')}
+            max={max}
+            min={MIN_LIST_WIDTH}
+            onResize={(next, commit) => {
+              setPreferredWidth(next)
+              if (commit) setStoredJson(LIST_WIDTH_KEY, next)
+            }}
+            width={width}
+          />
+        ) : null}
+      </div>
+      {conversation}
+    </div>
+  )
+}
 
 /**
  * The listbox is one selectable mailbox thread list, not a row of lookalike
  * buttons. Roving tab stops and arrows make selection usable without a mouse.
+ * A row reads as an Inbox row: who, when, what about, and the first line.
  */
 export const MailboxThreadList = ({
   ariaLabel,
+  onQuickAction,
   onSelect,
+  onToggleSelect,
   selectedId,
+  selectedIds,
   threads,
 }: MailboxThreadListProps) => {
   const { t, i18n } = useTranslation('mailConnections')
@@ -94,15 +163,21 @@ export const MailboxThreadList = ({
         // A listbox has one roving tab stop even before a route selects a
         // thread. Otherwise keyboard users cannot enter a fresh mailbox.
         const tabStop = selected || (!selectedId && index === 0)
-        return (
+        const unread = Boolean(thread.unread)
+        const checked = Boolean(selectedIds?.has(thread.id))
+        const rowButton = (
           <button
             aria-selected={selected}
             className={[
-              'w-full border-b border-[var(--sep)] px-3 py-3 text-left',
-              selected ? 'bg-[var(--panel-soft)]' : 'hover:bg-[var(--panel-soft)]',
+              'flex min-w-0 flex-1 gap-2 py-2.5 pl-2 pr-3 text-left',
+              !onToggleSelect && !onQuickAction ? 'w-full border-b border-[color:var(--sep)]' : '',
+              // The Inbox's selected row: the hover surface and an accent edge.
+              selected
+                ? 'bg-[color:var(--overlay)] shadow-[inset_2px_0_0_var(--accent)]'
+                : 'hover:bg-[color:var(--overlay)]',
             ].join(' ')}
             id={`mailbox-thread-${thread.id}`}
-            key={thread.id}
+            key={onToggleSelect || onQuickAction ? undefined : thread.id}
             onClick={() => onSelect(thread.id)}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown') {
@@ -117,28 +192,128 @@ export const MailboxThreadList = ({
             tabIndex={tabStop ? 0 : -1}
             type="button"
           >
-            <span className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-                {thread.subject || t('mail.noSubject')}
+            <span
+              aria-hidden="true"
+              className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${unread ? 'bg-[color:var(--accent)]' : ''}`}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline gap-1.5 leading-5">
+                <span
+                  className={`min-w-0 truncate text-sm text-[color:var(--tx)] ${unread ? 'font-semibold' : 'font-medium'}`}
+                  title={thread.participants.join(', ')}
+                >
+                  {thread.participants.map((participant) => splitMailSender(participant).name).join(', ')}
+                </span>
+                {thread.messageCount > 1 ? (
+                  <span className="shrink-0 text-xs text-[color:var(--tx3)]">
+                    <span aria-hidden="true">({thread.messageCount})</span>
+                    <span className="sr-only">{t('mail.messageCount', { count: thread.messageCount })}</span>
+                  </span>
+                ) : null}
+                {thread.flagged ? (
+                  <span className="shrink-0 text-[color:var(--warning)]" title={t('mail.actions.flagged')}>
+                    <Icon name="star" size="xs" />
+                  </span>
+                ) : null}
+                {thread.replied ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" title={t('mail.actions.replied')}>
+                    <Icon name="reply" size="xs" />
+                  </span>
+                ) : null}
+                {thread.forwarded ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" title={t('mail.actions.forwarded')}>
+                    <Icon name="arrowRight" size="xs" />
+                  </span>
+                ) : null}
+                <time
+                  className="ml-auto shrink-0 text-xs text-[color:var(--tx3)]"
+                  dateTime={thread.lastMessageAt}
+                  title={fullDateLabel(thread.lastMessageAt, locale)}
+                >
+                  {queueDateLabel(thread.lastMessageAt, locale)}
+                </time>
               </span>
-              <span className="shrink-0 text-xs text-[color:var(--tx3)]">
-                {dateLabel(thread.lastMessageAt, locale)}
+              <span className="flex min-w-0 items-center gap-1 leading-5">
+                <span
+                  className={[
+                    'min-w-0 flex-1 truncate text-[13px]',
+                    unread ? 'font-semibold text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
+                  ].join(' ')}
+                >
+                  {thread.subject || t('mail.noSubject')}
+                </span>
+                {thread.accountBadge ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[color:var(--surface)] px-1.5 py-0.5 text-[10px] text-[color:var(--tx3)]">
+                    {thread.accountScope === 'personal' ? <Icon name="lock" size="xs" /> : null}
+                    <span className="max-w-[7rem] truncate">{thread.accountBadge}</span>
+                  </span>
+                ) : null}
+                {thread.hasAttachments
+                  ? <Icon className="text-[color:var(--tx3)]" name="paperclip" size="sm" title={t('mail.hasAttachments')} />
+                  : null}
               </span>
-            </span>
-            <span className="mt-0.5 block truncate text-xs text-[color:var(--tx3)]">
-              {thread.participants.join(', ')}
-            </span>
-            <span className="mt-1 block truncate text-xs text-[color:var(--tx2)]">
-              {thread.snippet}
-            </span>
-            <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)]">
-              {thread.unread ? <span className="font-semibold text-[color:var(--tx)]">{t('mail.unreadStatus')}</span> : null}
-              {thread.messageCount > 0 ? <span>{t('mail.messageCount', { count: thread.messageCount })}</span> : null}
-              {thread.hasAttachments ? <span>{t('mail.hasAttachments')}</span> : null}
-              {thread.awaitingApproval ? <MailboxThreadStatus tone="warning">{t('mail.awaitingApproval')}</MailboxThreadStatus> : null}
-              {thread.hasBounce ? <MailboxThreadStatus tone="danger">{t('mail.deliveryProblem')}</MailboxThreadStatus> : null}
+              {thread.snippet ? (
+                <span className="block truncate text-[13px] leading-5 text-[color:var(--tx3)]">{thread.snippet}</span>
+              ) : null}
+              {unread ? <span className="sr-only">{t('mail.unreadStatus')}</span> : null}
+              {thread.awaitingApproval || thread.hasBounce ? (
+                <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1">
+                  {thread.awaitingApproval
+                    ? <MailboxThreadStatus tone="warning">{t('mail.awaitingApproval')}</MailboxThreadStatus>
+                    : null}
+                  {thread.hasBounce
+                    ? <MailboxThreadStatus tone="danger">{t('mail.deliveryProblem')}</MailboxThreadStatus>
+                    : null}
+                </span>
+              ) : null}
             </span>
           </button>
+        )
+
+        if (!onToggleSelect && !onQuickAction) return rowButton
+
+        return (
+          <div
+            className={[
+              'group relative flex items-stretch border-b border-[color:var(--sep)]',
+              checked ? 'bg-[color:var(--overlay-weak)]' : '',
+            ].join(' ')}
+            key={thread.id}
+          >
+            {onToggleSelect ? (
+              <label className="flex shrink-0 cursor-pointer items-start pl-2.5 pt-3">
+                <input
+                  aria-label={t('mail.selectThread', { subject: thread.subject || t('mail.noSubject') })}
+                  checked={checked}
+                  className="h-4 w-4 cursor-pointer rounded accent-[var(--accent)]"
+                  onChange={() => onToggleSelect(thread.id)}
+                  type="checkbox"
+                />
+              </label>
+            ) : null}
+            {rowButton}
+            {onQuickAction ? (
+              <div className="hidden shrink-0 items-center gap-0.5 pr-1.5 group-focus-within:flex group-hover:flex">
+                {([
+                  [thread.flagged ? 'unflag' : 'flag', 'star', t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')],
+                  [unread ? 'mark_read' : 'mark_unread', unread ? 'check' : 'mail', t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')],
+                  ['archive', 'archive', t('mail.actions.archive')],
+                  ['trash', 'trash', t('mail.actions.trash')],
+                ] as const).map(([action, icon, label]) => (
+                  <button
+                    aria-label={label}
+                    className="comms-icon-button"
+                    key={action}
+                    onClick={() => onQuickAction(thread.id, action)}
+                    title={label}
+                    type="button"
+                  >
+                    <Icon name={icon} size="xs" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
         )
       })}
     </div>

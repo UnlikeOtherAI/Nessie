@@ -1,3 +1,5 @@
+import { isNativeShell } from './tenant-navigation'
+
 const BUILD_CHECK_INTERVAL_MS = 5 * 60 * 1000
 const RELOAD_MARKER = 'nessie.buildFreshnessReloaded'
 const STALE_CHUNK_RELOAD_MARKER = 'nessie.staleChunkReloadedAt'
@@ -5,7 +7,7 @@ const STALE_CHUNK_RELOAD_WINDOW_MS = 60 * 1000
 
 /**
  * What each engine says when a lazily loaded screen's file is gone. A deploy
- * serves only the new build's `/assets/`, so a tab still running the previous
+ * serves only the new build's `/admin-assets/`, so a tab still running the previous
  * build gets a 404 page back for the first screen it has not opened yet —
  * before the interval or focus check below has noticed the new build. Safari
  * showed React Router's developer error page for it.
@@ -15,6 +17,7 @@ const STALE_CHUNK_MESSAGES = [
   'Failed to fetch dynamically imported module', // Chromium
   'error loading dynamically imported module', // Firefox
   'Unable to preload CSS', // Vite's stylesheet preload
+  'Unable to preload locale catalog', // Static locale JSON fetch
 ]
 
 export const isStaleBuildError = (error: unknown): boolean => {
@@ -44,6 +47,7 @@ const browserPage: StaleBuildPage = {
  * would only loop. Returns whether it reloaded.
  */
 export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = browserPage): boolean => {
+  if (typeof window !== 'undefined' && isNativeShell()) return false
   if (staleBuildReloadPending) return true
   try {
     const storage = page.storage()
@@ -57,6 +61,27 @@ export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = bro
   staleBuildReloadPending = true
   page.reload()
   return true
+}
+
+/**
+ * A background load that fails reads the same whether a deploy removed the
+ * file or the connection dropped for a moment, and code is now fetched ahead
+ * of a press on every screen. Only a new build is cured by a reload, so ask
+ * the server which build is current first. A screen that needed the code and
+ * could not render reloads through its error page instead.
+ */
+export const reloadIfBuildChanged = async (
+  current: string,
+  latest: () => Promise<string | null>,
+  reload: () => boolean = reloadForStaleBuild,
+): Promise<boolean> => {
+  try {
+    const signature = await latest()
+    return signature !== null && signature !== current ? reload() : false
+  } catch {
+    // No answer is a connection problem, which a reload would not cure.
+    return false
+  }
 }
 
 const assetSelector = 'script[src], link[rel="stylesheet"][href]'
@@ -89,7 +114,7 @@ const assetSignatureFromDocument = (documentRoot: Document, baseUrl: string): st
 }
 
 const fetchLatestAssetSignature = async (): Promise<string | null> => {
-  const response = await fetch('/', {
+  const response = await fetch(window.location.pathname, {
     cache: 'no-store',
     headers: { Accept: 'text/html' },
   })
@@ -105,6 +130,7 @@ export const installBuildFreshnessCheck = () => {
   if (!import.meta.env.PROD || typeof window === 'undefined' || typeof document === 'undefined') {
     return
   }
+  if (isNativeShell()) return
 
   const freshnessWindow = window as FreshnessWindow
   if (freshnessWindow.__nessieBuildFreshnessInstalled) return
@@ -114,11 +140,12 @@ export const installBuildFreshnessCheck = () => {
   freshnessWindow.__nessieBuildFreshnessInstalled = true
 
   // Vite's preload helper raises this for every lazy import that fails,
-  // including the import itself. The event is left uncancelled so the error
-  // still reaches the route's error screen, which says what is happening
-  // while the page reloads — or offers Reload if the guard held it back.
+  // including the import itself and every load started ahead of a press. The
+  // event is left uncancelled so the error still reaches the route's error
+  // screen, which reloads for the screen that could not render.
   window.addEventListener('vite:preloadError', (event) => {
-    if (isStaleBuildError((event as Event & { payload?: unknown }).payload)) reloadForStaleBuild()
+    if (!isStaleBuildError((event as Event & { payload?: unknown }).payload)) return
+    void reloadIfBuildChanged(currentSignature, fetchLatestAssetSignature)
   })
 
   let checking = false

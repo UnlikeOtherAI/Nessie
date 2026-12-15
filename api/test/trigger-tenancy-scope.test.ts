@@ -1,3 +1,4 @@
+import { listTriggerDeliveryHistory } from '../src/services/trigger-history.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -211,5 +212,34 @@ runDatabaseTest('delivery history is read through the same scope', async () => {
       ),
       [],
     )
+  })
+})
+
+runDatabaseTest('delivery history keysets cross tied times, reverse and count only the admitted trigger', async () => {
+  await withSeed(async (prisma, sown) => {
+    const createdAt = new Date('2026-10-13T09:00:00Z')
+    await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: sown.withDeliveriesId } })
+    const ids = Array.from({ length: 23 }, () => randomUUID()).sort().reverse()
+    await prisma.agentTriggerDelivery.createMany({ data: ids.map((id) => ({
+      id, triggerId: sown.withDeliveriesId, payload: {}, source: 'manual', createdAt,
+    })) })
+    const scope = { organizationId: sown.organizationId, triggerId: sown.withDeliveriesId }
+    const first = await listTriggerDeliveryHistory(prisma, scope, { limit: 10 })
+    assert.equal(first.meta.total, 23)
+    assert.deepEqual(first.data.map(row => row.id), ids.slice(0, 10))
+    const second = await listTriggerDeliveryHistory(prisma, scope, { limit: 10, cursor: first.meta.nextCursor! })
+    assert.deepEqual(second.data.map(row => row.id), ids.slice(10, 20))
+    const previous = await listTriggerDeliveryHistory(prisma, scope, {
+      limit: 10, cursor: second.meta.prevCursor!, direction: 'backward',
+    })
+    assert.deepEqual(previous.data, first.data)
+    const last = await listTriggerDeliveryHistory(prisma, scope, { limit: 10, cursor: second.meta.nextCursor! })
+    assert.deepEqual(last.data.map(row => row.id), ids.slice(20))
+    assert.equal(last.meta.hasMore, false)
+    const denied = await listTriggerDeliveryHistory(prisma, {
+      ...scope, organizationId: sown.foreignOrganizationId,
+    }, { limit: 10, cursor: first.meta.nextCursor! })
+    assert.equal(denied.meta.total, 0)
+    assert.deepEqual(denied.data, [])
   })
 })

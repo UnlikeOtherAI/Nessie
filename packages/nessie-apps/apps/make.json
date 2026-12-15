@@ -1,0 +1,43 @@
+{
+  "catalogId": "59251c8e-8cfe-4f62-a5b7-591540eb1bc6",
+  "slug": "make",
+  "kind": "connector",
+  "name": "nessie-make",
+  "metadata": {
+    "name": "make",
+    "displayName": "Make",
+    "description": "Build, run and debug Make automation scenarios.",
+    "vendor": "Make",
+    "websiteUrl": "https://www.make.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.make.com/mcp-server/connect-using-oauth",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.make.com/v2",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Make account and choose the organization and scopes.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Make account and choose the organization and scopes.",
+    "aliases": [
+      "make",
+      "make.com",
+      "integromat",
+      "automation"
+    ]
+  }
+}

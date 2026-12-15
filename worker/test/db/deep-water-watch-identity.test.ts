@@ -96,7 +96,7 @@ withFixture('a research drawn on a private conversation is never called one wait
   })
   const push = PushDispatchJobPayloadSchema.parse(job?.payload)
   assert.equal(push.contentVisibility, 'generic')
-  assert.equal(push.genericBody, 'Sign in again so your DeepWater research can carry on.')
+  assert.equal(push.genericBody, 'Start a new research brief to continue.')
   assert.deepEqual(push.mentionUserIds, [fixture.ids.requester])
 })
 
@@ -162,11 +162,11 @@ const blockedAgentStart = async (fixture: WatchFixture) => {
   assert.deepEqual(await noticeKinds(fixture, brief.id), ['identity_changed'], 'told once')
   const [notice] = await fixture.prisma.message.findMany({ where: { threadId: fixture.ids.thread, role: 'assistant' } })
   assert.match(notice?.content ?? '', /agent working on your DeepWater research brief/)
-  assert.match(notice?.content ?? '', /Sign in again, then choose Retry/)
+  assert.match(notice?.content ?? '', /Start a new research brief to continue/)
   return blocked
 }
 
-withFixture('a lost agent scope start UOA refuses to replay is blocked and told, and their Retry replays it', async (fixture) => {
+withFixture('a lost agent scope start refuses adoption by a later sign-in', async (fixture) => {
   const brief = await blockedAgentStart(fixture)
 
   // Inside the confirm window it is still the requester's to renew, not DeepWater's failure.
@@ -188,9 +188,10 @@ withFixture('a lost agent scope start UOA refuses to replay is blocked and told,
     identity: { ...fixture.identity, tokenVersion: fixture.identity.tokenVersion + 1 },
   })
   const resumed = await fixture.read(brief.id)
-  assert.equal(resumed.deliveryBlockedReason, null)
-  assert.equal(resumed.externalRunId, rs)
-  assert.equal(resumed.status, 'drafting')
+  assert.equal(resumed.deliveryBlockedReason, 'requester_identity_changed')
+  assert.equal(resumed.externalRunId, null)
+  assert.equal(resumed.status, 'queued')
+  assert.equal(fixture.ledger.calls.length, 0, 'a later sign-in cannot adopt the original research')
 })
 
 /** The open runs the team's DeepWater disable waits for (`removeDeepWaterTeamInstanceInTransaction`). */

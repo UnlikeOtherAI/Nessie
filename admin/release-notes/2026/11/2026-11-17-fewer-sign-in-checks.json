@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pages ask UnlikeOtherAI far less often",
+  "changes": [
+    "Checking that you are still signed in now takes one request to UnlikeOtherAI instead of two.",
+    "A page that loads many things at once reuses the answer its first request received for up to a minute, instead of asking again for each one. Saving, sending and every other change still check afresh.",
+    "Slow requests are now recorded with which UnlikeOtherAI calls and database operations took the time, so slow sign-ins and team switches can be traced. Nothing about the person or the content is recorded."
+  ]
+}

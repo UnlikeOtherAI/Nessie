@@ -45,6 +45,13 @@
   -webkit-line-clamp: 2;
 }
 
+.notification-toast-action {
+  margin-top: 4px;
+  color: var(--lnk);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .notification-toast-dismiss {
   border: 0;
   border-left: 1px solid var(--sep);

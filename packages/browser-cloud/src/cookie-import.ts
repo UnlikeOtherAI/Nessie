@@ -1,3 +1,4 @@
+import type { CloudBrowserPayer } from './billing.js'
 import { connectCdp, type CdpClient } from './cdp-client.js'
 import { ensureAgentBrowser } from './agent-browser.js'
 import { recordAgentBrowserLogin } from './agent-browser-access.js'
@@ -6,11 +7,65 @@ import {
   CloudBrowserError,
   CloudBrowserUnknownOutcomeError,
 } from './errors.js'
+import type { BrowserViewport } from '@nessie/schemas'
+
 import {
-  openPersonalBrowserAccessSession,
-  type PersonalBrowser,
-} from './personal-access-grant.js'
-import { releaseCloudBrowserSession, type CloudBrowserDeps } from './session-lifecycle.js'
+  openCloudBrowserSession,
+  releaseCloudBrowserSession,
+  type CloudBrowserDeps,
+  type ResolvedConnection,
+} from './session-lifecycle.js'
+
+/** A person's personal session, as the import writes into it. */
+export type PersonalBrowser = {
+  browserbaseContextId: string
+  connection: ResolvedConnection
+  id: string
+  principalUserId: string | null
+  viewport: BrowserViewport
+}
+
+/**
+ * A browser on the person's personal session for the import alone: no run,
+ * only that person, closed again as soon as the cookies are written.
+ */
+const openImportSession = async (
+  deps: CloudBrowserDeps,
+  input: {
+    agentBrowser: PersonalBrowser
+    agentId: string
+    expiresAt: Date
+    organizationId: string
+    threadId: string
+    userId: string
+    teamId: string
+    billingPayer?: CloudBrowserPayer
+  },
+): Promise<{ agentBrowserId: string; connectUrl: string; expiresAt: Date; sessionId: string }> => {
+  if (input.agentBrowser.principalUserId !== input.userId) {
+    throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.NO_CONNECTION, 'This private browser belongs to another person.')
+  }
+  const opened = await openCloudBrowserSession(deps, {
+    agentBrowser: {
+      browserbaseContextId: input.agentBrowser.browserbaseContextId,
+      connectionId: input.agentBrowser.connection.id,
+      hasLogins: true,
+      id: input.agentBrowser.id,
+      viewport: input.agentBrowser.viewport,
+    },
+    encryptionSecret: deps.encryptionSecret ?? '',
+    expiresAt: input.expiresAt,
+    originGate: { authenticatedOrigins: [], currentUrl: null, touchedAuthenticated: false },
+    organizationId: input.organizationId,
+    requestedByUserId: input.userId,
+    runId: null,
+    teamId: input.teamId,
+    billingPayer: input.billingPayer,
+    threadId: input.threadId,
+    agentId: input.agentId,
+  })
+  return { agentBrowserId: input.agentBrowser.id, ...opened }
+}
 
 export type ImportedBrowserCookie = {
   domain: string
@@ -94,24 +149,22 @@ export const prepareImportedCookies = (
 
 const personalBrowserForImport = async (
   deps: CloudBrowserDeps,
-  input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; userId: string },
+  input: { agentId: string; agentOwnerUserId: string | null; organizationId: string; teamId: string; userId: string },
 ): Promise<PersonalBrowser> => {
+  // The person's own personal session in this team.
   const agentBrowser = await ensureAgentBrowser(deps, {
-    // Imported personal sign-ins must never select a team account.
-    teamId: null,
-    agentId: input.agentId,
-    agentOwnerUserId: input.agentOwnerUserId,
-    agentVisibility: 'private',
+    teamId: input.teamId,
+    // Personal sign-ins remain in this person's separate context.
+    connectionTeamId: null,
     organizationId: input.organizationId,
     principalUserId: input.userId,
   })
   const connection = await deps.prisma.cloudBrowserConnection.findFirst({
     where: {
       id: agentBrowser.connectionId,
-      organizationId: input.organizationId,
-      scope: 'user',
+      organizationId: null,
+      scope: 'platform',
       status: 'active',
-      userId: input.userId,
     },
     select: { apiKeyRef: true, id: true, projectId: true, scope: true },
   })
@@ -138,8 +191,11 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
   cookies: Array<{ cookies: ImportedBrowserCookie[]; origin: string }>
   expiresAt: Date
   organizationId: string
+  /** The team whose personal store receives the cookies, recorded when the import was offered. */
+  teamId: string
   threadId: string
   userId: string
+  billingPayer?: CloudBrowserPayer
 }): Promise<void> => {
   if (input.cookies.length === 0) {
     throw new CloudBrowserError(CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED, 'Choose at least one site to import.')
@@ -156,17 +212,19 @@ export const importBrowserCookies = async (deps: CloudBrowserDeps, input: {
     userId: input.userId,
   })
 
-  let session: Awaited<ReturnType<typeof openPersonalBrowserAccessSession>> | null = null
+  let session: Awaited<ReturnType<typeof openImportSession>> | null = null
   let cdp: CdpClient | null = null
   let writeAttempted = false
   try {
-    session = await openPersonalBrowserAccessSession(deps, {
+    session = await openImportSession(deps, {
       agentBrowser: browser,
       agentId: input.agentId,
       expiresAt: input.expiresAt,
       organizationId: input.organizationId,
       threadId: input.threadId,
       userId: input.userId,
+      teamId: input.teamId,
+      billingPayer: input.billingPayer,
     })
     cdp = await (deps.connect ?? connectCdp)(session.connectUrl)
     writeAttempted = true

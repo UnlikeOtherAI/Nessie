@@ -1,9 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
-import type { AgentTriggerType, AuthorizedActionContext } from '@nessie/schemas'
+import { parseSystemHomeKey, type AgentTriggerType, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { personalAssistantDmKey } from './approval-card.js'
 import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger, readMailRoutingViewer }
+  from './mail-routing-trigger-access.js'
+import { visibleTriggerWhere } from './trigger-visibility.js'
 
 /**
  * The Personal Assistant's own triggers
@@ -17,7 +20,9 @@ import { WORKFLOW_TRIGGER_TYPES } from './trigger-type-availability.js'
  * person's, not the agent's: only they read or change it, it posts only into
  * their own PA conversation, and the organisation's trigger lists show it to
  * nobody else. Anyone else changing one would steer somebody's assistant as
- * them.
+ * them. A person has a PA conversation in each team they work in, and a
+ * trigger belongs to the team of the one it posts into: a session in another
+ * team neither lists nor reaches it (docs/standards/team-model.md).
  */
 
 /**
@@ -35,9 +40,19 @@ export const personalAssistantTriggerTypeRefusal = (type: AgentTriggerType): str
 export const PERSONAL_ASSISTANT_TRIGGER_TARGET_REFUSAL =
   'A Personal Assistant trigger posts into your own Personal Assistant conversation.'
 
-/** The PA triggers this person set up: the one identity every fire of each acts as. */
-export const personalAssistantTriggerAuthorWhere = (userId: string): Prisma.AgentTriggerWhereInput => ({
+/**
+ * The PA triggers this person set up — the one identity every fire of each
+ * acts as — that post into their PA conversation in this team.
+ */
+export const personalAssistantTriggerAuthorWhere = (
+  userId: string,
+  teamId: string,
+): Prisma.AgentTriggerWhereInput => ({
   config: { path: ['createdByUserId'], equals: userId },
+  OR: [
+    { targetChannel: { is: channelInTeamWhere(teamId) } },
+    { targetThread: { is: { channel: channelInTeamWhere(teamId) } } },
+  ],
 })
 
 export const isPersonalAssistantAgent = async (
@@ -53,31 +68,47 @@ export const isPersonalAssistantAgent = async (
     },
   })) > 0
 
-/** This person's own PA conversation, and nobody else's. */
+/** This person's own PA conversation in this team, and nobody else's. */
 export const isOwnPersonalAssistantChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { channelId: string; organizationId: string; userId: string },
-): Promise<boolean> =>
-  (await prisma.channel.count({
+  input: { channelId: string; organizationId: string; teamId: string; userId: string },
+): Promise<boolean> => {
+  const channel = await prisma.channel.findFirst({
     where: {
       deletedAt: null,
-      dmKey: personalAssistantDmKey(input),
       id: input.channelId,
       members: { some: { userId: input.userId } },
       organizationId: input.organizationId,
       systemChannelType: 'personal_assistant',
     },
-  })) > 0
+    select: { dmKey: true },
+  })
+  const home = parseSystemHomeKey(channel?.dmKey)
+  return home?.kind === 'personal_assistant'
+    && home.organizationId === input.organizationId
+    && home.userId === input.userId
+    && home.teamId === input.teamId
+}
 
 /**
- * Whose triggers on this agent the caller may manage: every one on an agent
- * they can reach (`authorUserId: null`), or on the Personal Assistant only the
- * ones they set up. `null` is no agent of theirs, answered as not found.
+ * Whose triggers on this agent the caller may manage: on an agent they can
+ * reach (`authorUserId: null`), every team-wide one and the private ones that
+ * are their own; on the Personal Assistant only the ones they set up. `null`
+ * is no agent of theirs, answered as not found.
  *
  * The PA arm is decided first and never falls through to the other: it is
- * the one agent whose triggers belong to different people.
+ * the one agent every trigger of which belongs to one person.
  */
-export type AgentTriggerHolder = { authorUserId: string | null }
+export type AgentTriggerHolder = (
+  /**
+   * `viewerUserId` is whose private triggers are read with the team-wide ones
+   * (docs/standards/trigger-visibility.md). Left out or null it is nobody's:
+   * a token, an agent, or a caller that forgot reads the team's alone.
+   */
+  | { authorUserId: null; viewerUserId?: string | null }
+  /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
+  | { authorUserId: string; teamId: string }
+) & { mailboxRules?: Prisma.AgentTriggerWhereInput }
 
 export const resolveAgentTriggerHolder = async (
   prisma: PrismaClient,
@@ -86,9 +117,13 @@ export const resolveAgentTriggerHolder = async (
 ): Promise<AgentTriggerHolder | null> => {
   const organizationId = actorContext.tenant.organizationId
   if (await isPersonalAssistantAgent(prisma, { agentId, organizationId })) {
-    return actorContext.actor.actorType === 'user' ? { authorUserId: actorContext.actor.actorId } : null
+    return actorContext.actor.actorType === 'user'
+      ? { authorUserId: actorContext.actor.actorId, teamId: selectedTeamIdOf(actorContext.tenant) }
+      : null
   }
-  return (await isAgentAccessibleToActor(prisma, actorContext, agentId)) ? { authorUserId: null } : null
+  return (await isAgentAccessibleToActor(prisma, actorContext, agentId))
+    ? { authorUserId: null, viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }
+    : null
 }
 
 /**
@@ -101,6 +136,8 @@ export const personalAssistantTriggerCreateRefusal = async (
     organizationId: string
     targetChannelId?: string | undefined
     targetThreadId?: string | undefined
+    /** The selected team: the trigger posts into the author's PA conversation there. */
+    teamId: string
     type: AgentTriggerType
     userId: string
   },
@@ -111,7 +148,7 @@ export const personalAssistantTriggerCreateRefusal = async (
     ? (await prisma.thread.findUnique({ where: { id: input.targetThreadId }, select: { channelId: true } }))?.channelId
     : undefined)
   const own = channelId !== undefined && await isOwnPersonalAssistantChannel(prisma, {
-    channelId, organizationId: input.organizationId, userId: input.userId,
+    channelId, organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
   })
   return own
     ? null
@@ -126,10 +163,25 @@ export const isAgentTriggerAccessibleToActor = async (
 ): Promise<boolean> => {
   const holder = await resolveAgentTriggerHolder(prisma, actorContext, trigger.agentId)
   if (!holder) return false
-  if (holder.authorUserId === null) return true
+  const row = await prisma.agentTrigger.findFirst({ where: { id: trigger.id, agentId: trigger.agentId },
+    select: { id: true, agentId: true, config: true } })
+  if (!row) return false
+  if (hasMailRoutingTrigger(row.config)) {
+    if (actorContext.actor.actorType !== 'user') return false
+    const viewer = await readMailRoutingViewer(prisma, { organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, actorContext)
+    if (!viewer || !await canReadMailRoutingTrigger(prisma, viewer, row)) return false
+    if (holder.authorUserId === null) return true
+  }
   return (await prisma.agentTrigger.count({
     where: {
-      AND: [{ agentId: trigger.agentId, id: trigger.id }, personalAssistantTriggerAuthorWhere(holder.authorUserId)],
+      AND: [
+        { agentId: trigger.agentId, id: trigger.id },
+        // Reaching the agent reaches its team-wide triggers; a private one is its owner's alone.
+        holder.authorUserId === null
+          ? visibleTriggerWhere(holder.viewerUserId ?? null)
+          : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId),
+      ],
     },
   })) > 0
 }

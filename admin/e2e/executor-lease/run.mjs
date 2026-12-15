@@ -29,8 +29,8 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
  *    its own reply thread: the room's composer shows nothing, that reply
  *    thread's composer shows the chip — at a phone's width too, since it has
  *    no Run on a computer to fold into — and any other reply thread nothing.
- * 6. The computer's detail page lists its live leases (agent, conversation,
- *    person, last used) with End, and says so where it may not name one.
+ * 6. The computer's own page lists its live leases under Apps in use (agent,
+ *    conversation, person, until) with End, and says so where it may not name one.
  *
  * Every API answer is the runner's, so this pins what is drawn for each
  * answer; which answer a person gets is the API route tests' job.
@@ -107,26 +107,33 @@ const openContext = async (browser, { leases, width }) => {
     // The session provider asks who is signed in; the fixture is nobody,
     // which also keeps the shared event stream closed.
     if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'fixture' } } })
-    if (path === '/api/executor-leases' && method === 'GET') {
+    if (path === '/api/v1/executors/executor-leases' && method === 'GET') {
       state.leaseReads.push(url.searchParams.get('threadId'))
       return respond(state.leases)
     }
-    const ending = path.match(/^\/api\/executor-leases\/([^/]+)\/end$/)
+    const ending = path.match(/^\/api\/v1\/executors\/executor-leases\/([^/]+)\/end$/)
     if (ending && method === 'POST') {
       state.ended.push(ending[1])
       state.leases = state.leases.filter((lease) => lease.id !== ending[1])
       state.machine = state.machine.filter((lease) => lease.id !== ending[1])
       return respond({ ended: true, leaseId: ending[1] })
     }
-    if (path === '/api/executor-availability') return respond({ candidates: [], explanations: [] })
-    if (path === '/api/executors') return respond([executor])
-    if (path === `/api/executors/${executorId}/access`) return respond(access)
-    if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
-    if (path === '/api/users') return respond(users)
-    if (path === '/api/agents') return respond([])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    if (path === '/api/v1/executors/executor-availability') return respond({ candidates: [], explanations: [] })
+    if (path === '/api/v1/executors') return respond([{ ...executor, viewerAccess: { kind: 'team' } }])
+    if (path === `/api/v1/executors/${executorId}/access`) return respond(access)
+    if (path === `/api/v1/executors/${executorId}/leases`) return respond(state.machine)
+    if (decodeURIComponent(path) === `/api/v1/identity/accounts/computer:${executorId}/agents`) {
+      return respond({ agents: [], canManage: true, manageReason: null, rule: 'listed',
+        subjectId: `computer:${executorId}`, toolsLabel: null })
+    }
+    if (path === `/api/v1/executors/${executorId}/coding-sessions`) return respond({ canClose: true, sessions: [] })
+    if (path === '/api/v1/executors/executor-sessions') return route.fulfill({ json: { data: [],
+      meta: { total: 0, hasMore: false, prevCursor: null, nextCursor: null } } })
+    if (path === '/api/v1/identity/users') return respond(users)
+    if (path === '/api/v1/agents') return respond([])
+    if (path === '/api/v1/inference/local/hosts') return respond({ hosts: [] })
     // Activity lists this person's own changes to review from the machine; none here.
-    if (path === '/api/executor-workspace-reviews/mine') return respond([])
+    if (path === '/api/v1/executors/executor-workspace-reviews/mine') return respond([])
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })
@@ -285,28 +292,20 @@ try {
   for (const width of [1280, 390]) {
     const machine = await openContext(browser, { leases: [], width })
     await machine.page.goto(`${ADMIN_URL}/e2e/executor-lease/index.html?view=executor`)
-    await machine.page.getByRole('heading', { name: 'Minis' }).waitFor()
-    const table = machine.page.getByRole('table', { name: 'Local apps in use' })
-    await table.waitFor()
-    // Below sm the conversation and the person fold into the agent cell, so
-    // each is asserted where it is actually drawn at this width.
-    const shown = (text) => table.getByText(text, { exact: true }).filter({ visible: true })
-    await shown('CTO').waitFor()
-    await table.getByRole('link', { name: 'launch' }).waitFor()
-    await shown('An agent you cannot see').waitFor()
-    await shown('A conversation you are not in').waitFor()
-    assert.equal(await shown('A conversation you are not in').count(), 1)
-    const endButton = table.getByRole('button', { name: 'End local apps for Ondrej' })
+    await machine.page.getByRole('heading', { name: 'Minis', exact: true }).waitFor()
+    const list = machine.page.getByRole('list', { name: 'Apps in use' })
+    await list.waitFor()
+    const ours = list.getByRole('listitem').filter({ hasText: 'launch' })
+    assert.match(await ours.innerText(), /CTO[\s\S]*for Ondrej · until/)
+    await list.getByRole('link', { name: 'launch' }).waitFor()
+    const theirs = list.getByRole('listitem').filter({ hasText: 'An agent you cannot see' })
+    assert.match(await theirs.innerText(), /for Katerina · until[\s\S]*In a conversation you cannot open/)
+    const endButton = list.getByRole('button', { name: 'End this use for Ondrej' })
     const endBox = await endButton.boundingBox()
-    assert.ok(endBox && endBox.x + endBox.width <= width, 'End is on screen without scrolling the table')
-    if (width >= 768) {
-      // The Person column; below sm the name folds into the agent cell instead.
-      assert.equal(await table.getByTitle(holderId).innerText(), 'Ondrej')
-      assert.equal(await table.getByTitle(otherHolderId).innerText(), 'Katerina')
-    }
+    assert.ok(endBox && endBox.x + endBox.width <= width, 'End is on screen without scrolling')
     await machine.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `machine-leases-${width}.png`) })
     await endButton.click()
-    await table.getByRole('link', { name: 'launch' }).waitFor({ state: 'detached' })
+    await list.getByRole('link', { name: 'launch' }).waitFor({ state: 'detached' })
     assert.deepEqual(machine.state.ended, [ownLease.id])
     assert.ok(await machine.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'No page overflow')
     await machine.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `machine-lease-ended-${width}.png`) })

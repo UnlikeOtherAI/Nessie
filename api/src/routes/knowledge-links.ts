@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { listBacklinks } from '@nessie/knowledge'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -29,12 +30,12 @@ export const registerKnowledgeLinkRoutes = (
     return rows.filter((row) => ids.has(row.pageId))
   }
 
-  app.get('/api/knowledge-base/pages/:pageId/backlinks', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/backlinks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const { pageId } = request.params as { pageId: string }
+    const { pageId } = routeParams(request.params, 'pageId')
     const organizationId = actorContext.tenant.organizationId
     const page = await provider.getPage(organizationId, pageId)
     if (!page) {

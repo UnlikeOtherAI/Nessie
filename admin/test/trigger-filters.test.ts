@@ -11,7 +11,7 @@ import {
 } from '../src/components/features/triggers/trigger-filters.js'
 
 // Automations › Schedules and triggers narrows by agent and by project
-// (`?agent=`, `?project=`); an agent's Schedule tab links to its own.
+// (`?agent=`, `?project=`); an agent's Triggers tab links to its own.
 
 const channels = new Map([
   ['room-web', { projectId: 'project-web' }],
@@ -64,7 +64,7 @@ test('the filters are page state the registry declares and a tab change clears',
   const surfaces = read('../src/navigation/admin-surfaces.ts')
   assert.match(surfaces, /'tab', 'status', 'search', 'type', 'agent', 'project', 'trigger'/)
   // Nothing opens the editor from the address any more: the agent's own
-  // Schedule tab opens it in place.
+  // Triggers tab opens it in place.
   assert.doesNotMatch(surfaces, /consume: \['create'\],\n\s+state: \[\n\s+'tab', 'status'/)
   assert.match(read('../src/pages/admin/AutomationsPage.tsx'), /'search', 'status', 'type', 'agent', 'project', 'trigger'/)
   assert.match(

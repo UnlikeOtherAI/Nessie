@@ -13,17 +13,16 @@ import {
   type AuthorizedActionContext,
   type WsScope,
 } from '@nessie/schemas'
-import { enqueueOrchestrateDecide } from '@nessie/db'
 
+import { announceClosedAgentCards } from './agent-card-closed-announce.js'
 import type { CreateThreadMessageResult } from './message-create.js'
 
 /**
- * Everything that makes a created user message *real*.
+ * Post-commit announcements and memory capture for a created user message.
  *
- * `createThreadMessage` writes the rows; on its own that message exists and
- * does nothing. It becomes a message people and agents experience here: it is
- * announced to open feeds, it alerts whoever it named, it is pushed to phones,
- * it is remembered, and it wakes the agents bound to its channel.
+ * `createThreadMessage` commits the message, attachments, alerts, push jobs
+ * and agent wake together. This service announces that durable result to open
+ * feeds and captures memory; neither step decides whether the send committed.
  *
  * This is one service rather than one route's tail because more than one
  * surface creates a message as the person. The voice call's `pa_send` is the
@@ -33,7 +32,7 @@ import type { CreateThreadMessageResult } from './message-create.js'
  * or orchestrates but never announces itself.
  *
  * What stays with the caller is the HTTP shape of a request: the oversized-body
- * refusal, the secret scan, which pre-uploaded attachments to link, and the
+ * refusal, the secret scan, attachment ids to link, and the
  * response body. What lives here is what is true of the message regardless of
  * who posted it.
  *
@@ -165,8 +164,6 @@ export const publishMessageReply = async (
 
 export type DeliverCreatedMessageInput = {
   actorContext: AuthorizedActionContext
-  /** The inbound text, which is what orchestration is asked to decide on. */
-  content: string
   log: DeliveryLog
   result: CreatedThreadMessage
   thread: DeliveredMessageThread
@@ -182,13 +179,20 @@ export const deliverCreatedMessage = async (
   deps: MessageDeliveryDeps,
   input: DeliverCreatedMessageInput,
 ): Promise<void> => {
-  const { actorContext, content, log, result, thread } = input
-  const { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub } = deps
+  const { actorContext, log, result, thread } = input
+  const { buildChannelRealtimeScopes, realtimeHub } = deps
   const sourceAuthorUserId = thread.channel.visibility && thread.channel.visibility !== 'public'
     ? originalHumanAuthorId(result.message)
     : null
 
-  if (messageMemoryCaptureConfig) {
+  // A memory is filed in the team it was written from; with no selected team
+  // there is nothing to file it under.
+  const memoryTeamId = actorContext.tenant.teamId
+  // Automatic capture has deployment-only extraction and embedding clients.
+  // Use the send's immutable source decision before reading those dependencies.
+  const messageMemoryCaptureConfig = result.message.embeddingSource === 'deployment' && memoryTeamId
+    ? deps.messageMemoryCaptureConfig : null
+  if (messageMemoryCaptureConfig && memoryTeamId) {
     // Fire-and-forget: memory capture must never delay message posting.
     void captureUserMessageMemory(
       {
@@ -201,9 +205,7 @@ export const deliverCreatedMessage = async (
         messageId: result.message.id,
         organizationId: actorContext.tenant.organizationId,
         projectId: actorContext.tenant.projectId,
-        teamId:
-          actorContext.tenant.teamId
-          ?? actorContext.actionContext.teamId,
+        teamId: memoryTeamId,
         sourceAudience: thread.channel.type === 'dm' ? 'dm' : 'channel',
         threadId: thread.id,
         userId: actorContext.actor.actorId,
@@ -235,17 +237,26 @@ export const deliverCreatedMessage = async (
     visibility: thread.channel.visibility,
   }
 
-  if (result.replyRoot) {
+  const announce = async (publish: () => Promise<unknown>): Promise<void> => {
+    try {
+      await publish()
+    } catch (error) {
+      log.error({ err: error, messageId: result.message.id }, '[messages] publication failed after commit')
+    }
+  }
+
+  const replyRoot = result.replyRoot
+  if (replyRoot) {
     // Reply threads (#233): a reply announces itself as `message.reply` (so
     // clients can update the reply panel without touching the top-level
     // feed), followed by the root's fresh materialized metadata.
-    await publishMessageReply(envelopeDeps, {
+    await announce(() => publishMessageReply(envelopeDeps, {
       channel,
       message: result.message,
-      rootMessageId: result.replyRoot.rootMessageId,
+      rootMessageId: replyRoot.rootMessageId,
       threadId: thread.id,
-    })
-    await realtimeHub.publishWs(
+    }))
+    await announce(() => realtimeHub.publishWs(
       buildChannelRealtimeScopes({
         channelId: channel.id,
         organizationId: channel.organizationId,
@@ -256,30 +267,31 @@ export const deliverCreatedMessage = async (
         data: {
           channelId: parseChannelId(thread.channel.id),
           threadId: parseThreadId(thread.id),
-          rootMessageId: result.replyRoot.rootMessageId,
-          replyCount: result.replyRoot.metadata.replyCount,
-          lastReplyAt: result.replyRoot.metadata.lastReplyAt?.toISOString(),
-          replyParticipantIds: result.replyRoot.metadata.replyParticipantIds,
+          rootMessageId: replyRoot.rootMessageId,
+          replyCount: replyRoot.metadata.replyCount,
+          lastReplyAt: replyRoot.metadata.lastReplyAt?.toISOString(),
+          replyParticipantIds: replyRoot.metadata.replyParticipantIds,
         },
         event: 'message.reply.meta',
       },
-    )
+    ))
   } else {
-    await publishMessageNew(envelopeDeps, {
+    await announce(() => publishMessageNew(envelopeDeps, {
       channel,
       message: result.message,
       threadId: thread.id,
-    })
+    }))
   }
 
   // "Also send to #channel" copy: a normal top-level `message.new` under the
   // copy's own id. It is informational only — no push/orchestration below.
-  if (result.broadcastMessage) {
-    await publishMessageNew(envelopeDeps, {
+  const broadcastMessage = result.broadcastMessage
+  if (broadcastMessage) {
+    await announce(() => publishMessageNew(envelopeDeps, {
       channel,
-      message: result.broadcastMessage,
+      message: broadcastMessage,
       threadId: thread.id,
-    })
+    }))
   }
 
   // Durable mention alerts were written in the create transaction; fan out
@@ -320,32 +332,9 @@ export const deliverCreatedMessage = async (
   // (`createThreadMessage`'s `ticketWorkSteer`); nothing else wakes an agent here.
   if (input.ticketWorkThread) return
 
-  if (result.channelAgents.length > 0) {
-    // A single-member system DM — the Personal Assistant's, or a global
-    // agent's home — is the one place an agent may act as the person it is
-    // talking to, and `enqueueOrchestrateDecide` stamps that identity for
-    // every wake path from the destination itself. This route used to do it
-    // inline, which is precisely why the agent-card press did not.
-    try {
-      await enqueueOrchestrateDecide(
-        prisma,
-        {
-          actorContext,
-          agentMentions: result.agentMentions,
-          channelAgents: result.channelAgents,
-          channelId: parseChannelId(thread.channel.id),
-          content,
-          messageId: result.message.id,
-          role: result.message.role,
-          threadId: parseThreadId(thread.id),
-        },
-        `orchestrate:${result.message.id}`,
-      )
-    } catch (error) {
-      log.error(
-        { err: error, messageId: result.message.id },
-        '[orchestrate] failed to enqueue decide job — agent will not respond',
-      )
-    }
+  // The card owns this answer, including when the worker is still writing its checkpoint.
+  if (result.answeredCard) {
+    await announceClosedAgentCards(deps, [result.answeredCard])
+    return
   }
 }

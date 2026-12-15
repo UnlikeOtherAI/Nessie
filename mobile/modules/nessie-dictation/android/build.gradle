@@ -1,0 +1,31 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'works.nessie'
+version = '1.0.0'
+
+// The keyboard and the app share sherpa-onnx's Kotlin API and native library
+// from react-native-sherpa-onnx, which packages both into the APK. Compiling
+// against its extracted classes keeps a single copy at runtime.
+def sherpa = rootProject.findProject(':react-native-sherpa-onnx')
+if (sherpa == null) {
+  throw new GradleException('nessie-dictation requires react-native-sherpa-onnx in the app')
+}
+evaluationDependsOn(sherpa.path)
+
+android {
+  namespace 'expo.modules.nessiedictation'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    externalNativeBuild { cmake { cppFlags '-std=c++17' } }
+  }
+  externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
+}
+
+dependencies {
+  compileOnly fileTree(dir: "${sherpa.buildDir}/sherpa-onnx-classes", include: '*.jar')
+    .builtBy(sherpa.tasks.named('extractSherpaOnnxClasses'))
+  testImplementation 'junit:junit:4.13.2'
+}

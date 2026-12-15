@@ -1,0 +1,33 @@
+import { z } from 'zod'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { APPS_QUERY_KEY } from './hooks'
+import { appKeys } from './keys'
+
+const CatalogTransportSchema = z.object({
+  protocol: z.enum(['http', 'sse']),
+  defaultTransportConfig: z.object({
+    transport: z.enum(['http', 'sse']),
+    url: z.string().url(),
+  }),
+})
+
+/** Owner-only editor reads just the saved destination and transport. */
+export const useCustomAppTransport = (appId: string, enabled: boolean) =>
+  useApiQuery({
+    enabled,
+    placeholderData: undefined,
+    queryFn: async (api) => {
+      const entry = CatalogTransportSchema.parse(
+        await api.get<unknown>(`/api/v1/integrations/mcp/catalog/${encodeURIComponent(appId)}`),
+      )
+      return { transport: entry.defaultTransportConfig.transport, url: entry.defaultTransportConfig.url }
+    },
+    queryKey: appKeys.transport(appId),
+  })
+
+export const useCorrectCustomAppTransport = () =>
+  useApiMutation({
+    invalidate: [APPS_QUERY_KEY],
+    mutationFn: (api, { appId, transport }: { appId: string; transport: 'http' | 'sse' }) =>
+      api.patch<unknown>(`/api/v1/integrations/mcp/catalog/${encodeURIComponent(appId)}/transport`, { transport }),
+  })

@@ -1,0 +1,34 @@
+Nessie — iOS App Store screenshots, 27 October 2026
+
+Uploaded to the 0.1.3 en-GB version in App Store Connect. The PNGs are not in
+Git (*.png is ignored); the hashes below identify them.
+
+Source: the real iOS app in the Xcode 27.1 Simulator, built from commit
+08322b7a97 for the simulator with three local, uncommitted screenshot-only
+changes: the admin URL points at http://localhost:15455, a launch argument
+supplies a session token and the screen to open, and the notification prompt
+is skipped. The TestFlight build 25 was archived before those changes and
+contains none of them. localhost:15455 was an SSH tunnel to this worktree's
+admin and API with the Northwind fixture (admin/e2e/marketing-shots/fixture.mjs)
+on its own database. The people, the company and the mail are invented.
+Status bar overridden to 9:41, full battery and signal; light appearance.
+
+iPhone 6.9" — iPhone 17 Pro Max simulator, 1320×2868 (APP_IPHONE_67)
+  01-channel.png    #Customers: a person briefs Mia, Mia answers, a colleague replies
+                    ad6562c7c1fec8ea2cc951e77b1cbd818b6c0b76d64775d34821b0587b67a15c
+  02-handoff.png    #Month end: Ada hands a check to Leo and takes it back
+                    a155d20df61bc13d9d3d90ecf8da8a5839cd9bc09e6e4b6190bd25f927349387
+  03-document.png   Docs: the renewal brief Leo prepared
+                    e24e002c7c0ccbe78798316aff9bc4d7e2c2e2362b9d778cd508eaf1a639ac93
+  04-channels.png   Channels list with projects, shared channels and the Personal Assistant
+                    8c6ff57f799054e1be99783d60acfd3b3faab48e7c1b0a3d0a7892b2929b7f31
+
+iPad 13" — iPad Pro 13-inch (M5) simulator, 2064×2752 (APP_IPAD_PRO_3GEN_129)
+  01-channel.png    34804a8afe8d87e3471ec56ff6b990b89f3779bbe52c1ce17d52f6329dbf0826
+  02-handoff.png    a375a858e84a0c237753ac6cb946a1fa00b6aff8ded4f1400bc10566dde4a255
+  03-document.png   17c06da29f155c8b920755a554dfc6899595b27d12e95e6fc9ea95dae38290df
+  04-assistant.png  The Personal Assistant's start page
+                    1c0f062dcec7684ab1716f7374f9c942748b7b9f17e6bbb73bc36a5ae5130635
+
+Not covered: dark appearance, landscape, other locales, and the signed-out
+sign-in screen. Apple scales these sizes down for smaller devices.

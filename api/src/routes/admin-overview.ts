@@ -1,14 +1,16 @@
-import type { FastifyInstance } from 'fastify'
 import { isAdminActor } from '@nessie/schemas'
+import type { FastifyInstance } from 'fastify'
+
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { readRequestTeamName } from '../services/request-team-name.js'
 import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/admin/overview` — what an organisation administrator has to
+ * `GET /api/v1/billing-platform/admin/overview` — what an organisation administrator has to
  * decide, counted (`services/admin-overview.ts` has what and for whom). The
  * route answers the organisation's owners and admins, and on a bound
  * organisation anybody the sign-in provider says administers it; each item
@@ -16,12 +18,13 @@ import type { RouteDeps } from './types.js'
  */
 export const registerAdminOverviewRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
+  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/admin/overview', async (request, reply) => {
+  app.get('/api/v1/billing-platform/admin/overview', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -71,9 +74,11 @@ export const registerAdminOverviewRoutes = (
         automaticMembershipEnabled: deps.config.automaticMembership.enabled === true,
         bound: externalOrgId !== null,
         isAdmin,
-        isOwner: actorContext.actor.roles?.includes('owner') === true,
+        isOrganizationAdmin: isAdminActor(actorContext),
         organizationId,
+        teamId: actorContext.tenant.teamId ?? null,
         userId: actorContext.actor.actorId,
+        readTeamName: teamId => readRequestTeamName(prisma, actorContext, teamId, rosterDeps),
       },
       externalOrgId
         ? () => readPendingInvitations(externalOrgId, actorContext.actionContext.uoaIdentity, rosterDeps)

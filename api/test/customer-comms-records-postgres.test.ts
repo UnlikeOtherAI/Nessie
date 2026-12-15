@@ -1,9 +1,12 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { importCommsMetaEvents } from '@nessie/team-admin'
 
+import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
+import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
 import { registerCustomerCommsMessageRoutes } from '../src/routes/customer-comms-messages.js'
@@ -36,7 +39,7 @@ const withApp = async (
   run: (get: (url: string) => Promise<Json>) => Promise<void>,
 ) => {
   const app = Fastify()
-  const deps = commsRouteDeps(fixture, fixture.memberId)
+  const deps = { ...commsRouteDeps(fixture, fixture.memberId), personDisplays: createLivePersonDisplayResolver() }
   for (const route of register) route(app, deps)
   try {
     await run(async (url) => {
@@ -61,17 +64,21 @@ const sent = (record: unknown, keys: string[]): Json => {
 const ENDPOINT_FIELDS = [
   'provider', 'repliesEnabled', 'canDisconnect', 'canManageAgents', 'connection', 'roomChannelId',
 ]
-const SUMMARY_FIELDS = ['provider', 'customerLabel', 'automation']
+const SUMMARY_FIELDS = ['provider', 'customerLabel', 'pictureUrl', 'automation']
 const STREAM_FIELDS = ['provider', 'customerDisplayName', 'replyWindow', 'replyLimit']
 const MESSAGE_FIELDS = ['authorKind', 'attachments', 'deletedByCustomer', 'deliveryErrorCode']
+const labelOnly = (kind: string) => ({
+  kind, id: null, name: null, contentType: null, sizeBytes: null, downloadUrl: null,
+  thumbnailUrl: null, width: null, height: null, fetch: null,
+})
 const AUTOMATION_OFF = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
 }
 
-databaseTest('GET /api/comms/endpoints sends every new endpoint field for email', async () => {
+databaseTest('GET /api/v1/comms/endpoints sends every new endpoint field for email', async () => {
   await withFixture(async (fixture) => {
     await withApp(fixture, [registerCustomerCommsEndpointRoutes], async (get) => {
-      const readOnly = (await get('/api/comms/endpoints')).endpoints as Json[]
+      const readOnly = (await get('/api/v1/comms/endpoints')).endpoints as Json[]
       assert.deepEqual(sent(readOnly[0], ENDPOINT_FIELDS), {
         provider: 'email',
         repliesEnabled: false,
@@ -83,7 +90,7 @@ databaseTest('GET /api/comms/endpoints sends every new endpoint field for email'
       await fixture.prisma.commsEndpoint.update({
         where: { id: fixture.endpointId }, data: { status: 'active' },
       })
-      const active = (await get('/api/comms/endpoints')).endpoints as Json[]
+      const active = (await get('/api/v1/comms/endpoints')).endpoints as Json[]
       assert.equal(sent(active[0], ENDPOINT_FIELDS).repliesEnabled, true, 'replies follow the status')
     })
   })
@@ -93,21 +100,23 @@ databaseTest('conversation routes send every new summary and stream field for em
   await withFixture(async (fixture) => {
     const routes = [registerCustomerCommsConversationRoutes]
     await withApp(fixture, routes, async (get) => {
-      const list = (await get('/api/comms/conversations')).conversations as Json[]
+      const list = (await get('/api/v1/comms/conversations')).conversations as Json[]
       assert.deepEqual(sent(list[0], SUMMARY_FIELDS), {
         provider: 'email',
         customerLabel: 'customer@example.test',
+        pictureUrl: null,
         automation: AUTOMATION_OFF,
       })
 
       await fixture.prisma.commsStream.update({
         where: { id: fixture.streamId }, data: { customerDisplayName: 'Dana Whitfield' },
       })
-      const detail = (await get(`/api/comms/conversations/${fixture.conversationId}`))
+      const detail = (await get(`/api/v1/comms/conversations/${fixture.conversationId}`))
         .conversation as Json
       assert.deepEqual(sent(detail, SUMMARY_FIELDS), {
         provider: 'email',
         customerLabel: 'Dana Whitfield',
+        pictureUrl: null,
         automation: AUTOMATION_OFF,
       }, 'the customer label is the display name once it is known')
       assert.deepEqual(sent((detail.streams as Json[])[0], STREAM_FIELDS), {
@@ -116,6 +125,42 @@ databaseTest('conversation routes send every new summary and stream field for em
         replyWindow: { state: 'none', closesAt: null, extended: false },
         replyLimit: null,
       })
+    })
+  })
+})
+
+databaseTest('a stored customer picture is sent as its thumbnail on the row, the detail, the queue and the contact', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, teamId } = fixture
+    const picture = await prisma.attachment.create({ data: {
+      organizationId, kind: 'image', mime: 'image/jpeg', filename: 'customer-picture.jpg',
+      sizeBytes: 2048n, storageKey: `${organizationId}/customer-picture`,
+    } })
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const seenAt = new Date()
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'customer@example.test',
+      firstSeenAt: seenAt, lastSeenAt: seenAt,
+    } })
+    await prisma.commsStream.update({
+      where: { id: fixture.streamId },
+      data: { identityId: identity.id, customerPictureAttachmentId: picture.id },
+    })
+    await prisma.commsConversation.update({
+      where: { id: fixture.conversationId }, data: { state: 'needs_reply', oldestNeedsReplyAt: seenAt },
+    })
+    const thumbnail = `/api/attachments/${picture.id}/thumbnail`
+    const routes = [registerCustomerCommsConversationRoutes, registerCommsOverviewRoutes, registerCommsContactRoutes]
+    await withApp(fixture, routes, async (get) => {
+      const list = (await get('/api/v1/comms/conversations')).conversations as Json[]
+      assert.equal(sent(list[0], ['pictureUrl']).pictureUrl, thumbnail)
+      const detail = (await get(`/api/v1/comms/conversations/${fixture.conversationId}`)).conversation as Json
+      assert.equal(sent(detail, ['pictureUrl']).pictureUrl, thumbnail)
+      assert.equal(sent(detail.contact, ['pictureUrl']).pictureUrl, thumbnail, 'the customer panel')
+      const queue = (await get('/api/v1/comms/overview/queue?tab=open')).rows as Json[]
+      assert.equal(sent(queue[0], ['pictureUrl']).pictureUrl, thumbnail)
+      const contacts = (await get('/api/v1/comms/contacts')).rows as Json[]
+      assert.equal(sent(contacts[0], ['pictureUrl']).pictureUrl, thumbnail)
     })
   })
 })
@@ -151,7 +196,8 @@ databaseTest('message records say who wrote them, what came with them and how th
     const expected = new Map<string, Json>([
       [inbound.id, {
         authorKind: 'customer',
-        attachments: [{ kind: 'image' }, { kind: 'audio' }],
+        // A row from before files were kept: its kinds, with no file behind them.
+        attachments: [labelOnly('image'), labelOnly('audio')],
         deletedByCustomer: false,
         deliveryErrorCode: null,
       }],
@@ -180,8 +226,8 @@ databaseTest('message records say who wrote them, what came with them and how th
     }
     const routes = [registerCustomerCommsConversationRoutes, registerCustomerCommsMessageRoutes]
     await withApp(fixture, routes, async (get) => {
-      check((await get(`/api/comms/conversations/${conversationId}`)).messages as Json[])
-      check((await get(`/api/comms/conversations/${conversationId}/messages`)).messages as Json[])
+      check((await get(`/api/v1/comms/conversations/${conversationId}`)).messages as Json[])
+      check((await get(`/api/v1/comms/conversations/${conversationId}/messages`)).messages as Json[])
     })
   })
 })
@@ -204,13 +250,13 @@ const withMetaApp = async (
   }
 }
 
-databaseTest('GET /api/comms/endpoints sends every Meta endpoint field with its real value', async () => {
+databaseTest('GET /api/v1/comms/endpoints sends every Meta endpoint field with its real value', async () => {
   await withMetaFixture(async (fixture) => {
     await fixture.prisma.commsEndpoint.update({
       where: { id: fixture.instagramEndpointId }, data: { status: 'read_only' },
     })
     await withMetaApp(fixture, registerCustomerCommsEndpointRoutes, async (get) => {
-      const endpoints = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+      const endpoints = new Map(((await get('/api/v1/comms/endpoints')).endpoints as Json[])
         .map((endpoint) => [endpoint.id, endpoint]))
       const connection = { status: 'active', lastVerifiedAt: '2026-09-28T09:00:00.000Z' }
       assert.deepEqual(sent(endpoints.get(fixture.facebookEndpointId), ENDPOINT_FIELDS), {
@@ -229,7 +275,7 @@ databaseTest('GET /api/comms/endpoints sends every Meta endpoint field with its 
       await fixture.prisma.commsEndpoint.update({
         where: { id: fixture.facebookEndpointId }, data: { status: 'disconnected' },
       })
-      const refused = new Map(((await get('/api/comms/endpoints')).endpoints as Json[])
+      const refused = new Map(((await get('/api/v1/comms/endpoints')).endpoints as Json[])
         .map((endpoint) => [endpoint.id, endpoint]))
       const after = refused.get(fixture.facebookEndpointId)!
       assert.deepEqual([after.canReply, after.canManageAgents, (after.connection as Json).status],
@@ -260,9 +306,9 @@ databaseTest('a Meta conversation sends its reply window and limit, open and clo
     const register = (app: FastifyInstance, deps: RouteDeps) =>
       registerCustomerCommsConversationRoutes(app, deps, fakeMetaRuntime())
     await withMetaApp(fixture, register, async (get) => {
-      const detail = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      const detail = (await get(`/api/v1/comms/conversations/${conversationId}`)).conversation as Json
       assert.deepEqual(sent(detail, SUMMARY_FIELDS), {
-        provider: 'instagram', customerLabel: 'Giulia Rossi', automation: AUTOMATION_OFF,
+        provider: 'instagram', customerLabel: 'Giulia Rossi', pictureUrl: null, automation: AUTOMATION_OFF,
       })
       assert.deepEqual(sent((detail.streams as Json[])[0], STREAM_FIELDS), {
         provider: 'instagram',
@@ -274,14 +320,14 @@ databaseTest('a Meta conversation sends its reply window and limit, open and clo
         },
         replyLimit: { unit: 'utf8_bytes', max: 1000 },
       })
-      const found = (await get('/api/comms/conversations?search=giulia')).conversations as Json[]
+      const found = (await get('/api/v1/comms/conversations?search=giulia')).conversations as Json[]
       assert.deepEqual(found.map((row) => row.id), [conversationId], 'the customer is found by name')
 
       const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000)
       await fixture.prisma.commsMessage.updateMany({
         where: { streamId: stream.id }, data: { occurredAt: longAgo },
       })
-      const closed = (await get(`/api/comms/conversations/${conversationId}`)).conversation as Json
+      const closed = (await get(`/api/v1/comms/conversations/${conversationId}`)).conversation as Json
       assert.deepEqual((closed.streams as Json[])[0]!.replyWindow, {
         state: 'closed',
         closesAt: new Date(longAgo.getTime() + 24 * 60 * 60 * 1000).toISOString(),

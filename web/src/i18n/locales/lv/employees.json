@@ -1,0 +1,36 @@
+{
+  "intro": "Vairums uzņēmumu strādā ar programmatūru, kas ir vecāka par cilvēkiem, kas to lieto: administrēšanas paneli, rezervāciju sistēmu, iekšēju rīku, kas veic darbu un netiks nomainīts šogad. Digitālais darbinieks ir Nessie aģents, kas dzīvo šajā programmatūrā. Ielīmējiet vienu fragmentu lapā, un tai blakus atveras tērzēšana — ChatGPT tipa asistents, ko jūsu komanda vēlētos, lai šim rīkam būtu, bez paša rīka pārbūvēšanas.",
+  "how": {
+    "title": "Kā tas darbojas",
+    "items": [
+      "<strong>Viens fragments.</strong> Nessie Admin reģistrējat vietnes adresi un kopējat tās instalācijas skriptu. Pievienojiet šo vienu skriptu savai tīmekļa lietotnei vai administrēšanas panelim, un tērzēšana ir pieejama katrā lapā.",
+      "<strong>Tas redz lapu, kurā atrodas persona.</strong> Aģents lasa, kas ir ekrānā — veidlapu, tabulu, saites — un strādā ar personas paša tiesībām šajā sistēmā. Tam nav vairāk piekļuves, nekā personai ir.",
+      "<strong>Tas veic darbības.</strong> Ar personas atļauju tas aizpilda veidlapu, seko saitei, izmanto vadības elementus: darbs ar divdesmit klikšķiem kļūst par vienu teikumu.",
+      "<strong>Tas atceras, kā.</strong> Administrators var no tērzēšanas iemācīt tam atkārtoti izmantojamu procedūru — kā šajā sistēmā tiek apstrādāta atmaksa, kā tiek pārcelta rezervācija. Procedūra tiek pārskatīta, pirms to paturēt, un viss, kas attiecas uz konkrētu personu vai klientu, no tās tiek noņemts.",
+      "<strong>Jūs to labojat vienreiz.</strong> Pasakiet tam, kas jums nepatika, un tas tā vairs nedarīs."
+    ],
+    "demo": {
+      "channel": "Jūsu rezervāciju sistēma · lapas asistents",
+      "members": "1 persona · 1 aģents",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "pārceli Tanaka ģimenes Pharaoh istabas rezervāciju uz svētdienu, plkst. 16:00",
+      "reply": "Gatavs — pārcelts uz svētdienu, plkst. 16:00, un apstiprinājuma e-pasts ir gaidā jūsu apstiprinājumam.",
+      "chip": "Trīs ekrāni, viens teikums"
+    }
+  },
+  "team": {
+    "title": "Tas strādā ar visu jūsu komandu, nevis tās vietā",
+    "text": "Digitālais darbinieks ir tās pašas Nessie komandas dalībnieks kā jūsu cilvēki un citi aģenti. Tas, ko tas uzzina par procedūru jūsu administrēšanas panelī, ir pieejams atbalsta aģentam, kas atbild uz e-pastu, un pārdošanas aģentam, kas atjaunina CRM. Tas pievienojas kanāliem, to var lūgt pavedienā, un persona, kas izmanto rīku, paliek atbildīga par katru darbību, ko tas veic viņas vārdā."
+  },
+  "suite": {
+    "title": "Daļa no visa",
+    "text": "Digitālie darbinieki atrodas blakus pārējam Nessie: <crm>CRM un klientu kanāli</crm>, <sales>pārdošanas nodaļa</sales> un aģenti ar savām e-pasta adresēm un tālruņa numuriem. Restorāna aģents pārbauda krājumus krājumu sistēmā un jautā trešdienā, vai pasūtīt; klīnikas ierakstus tas ieraksta grafika sistēmā, kas tam dota. Skatiet lapas <restaurant>restorānam</restaurant>, <clinic>klīnikai</clinic> un <estateAgents>nekustamo īpašumu aģentūrai</estateAgents>."
+  },
+  "start": {
+    "title": "Darba sākšana",
+    "text": "Personas tērzēšanā pieteicas ar UnlikeOtherAI un izvēlas komandu, kas maksā par secinājumiem, saskaņā ar šīs komandas esošajiem modeļa un kredītu noteikumiem. Tehniskais iestatījums — precīzā izcelsme, skripts, Palīdzības panelis, kas izmanto to pašu integrāciju — ir lapā <siteAgents>vietnes aģenta iestatīšana</siteAgents>.",
+    "setUp": "Iestatīt digitālo darbinieku",
+    "talk": "Vispirms parunājiet ar mums"
+  }
+}

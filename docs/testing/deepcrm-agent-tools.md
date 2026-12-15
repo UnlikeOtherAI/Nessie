@@ -71,7 +71,8 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   `ready` line after it; the Agents tab's row per agent with **Choose tools**,
   which pushes that agent's Access tab at `#agent-tool-deep-crm`;
 - **44** Clients › CRM settings under a saved DeepCRM choice (`ready`,
-  `not_synced` with Sync as me) and the line after a save;
+  `not_synced` with Sync as me), no Save button, and a field name that
+  saves when it is left;
 - **45** every approval card: may press, the person who asked, a member,
   signed out, the owner-only erase, the confirmation (Confirm / Don't, no
   note), every decided line (approved, rejected with its note, expired after
@@ -112,7 +113,7 @@ the pinned UOA exchange refuse a loopback address, and a probe needs a
 person's UOA sign-in the local stack does not have. So the Clients save's probe
 is played by its result — the owner signs in through the browser (the dev
 sign-in, then a switch into the team), the team is bound to a UOA team, the
-product seeds run (`seedPublicConnectors`, `seedAppStoreListings`), and
+the deploy's app sync runs (`syncNessieApps` over Nessie's manifest), and
 `projectDeepCrmTeamTools` projects DeepCRM's 75 tools with the owner as the
 sync identity, exactly as `enableDeepCrmForTeam` does after its probe.
 

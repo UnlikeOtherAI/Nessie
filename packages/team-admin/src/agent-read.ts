@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AgentConfigProjectionRecord, AgentRecord } from '@nessie/schemas'
+import type { AgentConfigProjectionRecord, AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import { findEntitledAgent, type AgentEntitlementScope } from './agent-list.js'
 
@@ -50,14 +50,17 @@ export const toAgentConfigProjection = (
   ...(record.agentKind ? { agentKind: record.agentKind } : {}),
   ...(record.effort ? { effort: record.effort } : {}),
   id: record.id,
+  contextStrategy: record.contextStrategy ?? 'standard',
   ...(record.model ? { model: record.model } : {}),
+  ...(record.modelTier ? { modelTier: record.modelTier } : {}),
+  ...(record.thinking === undefined ? {} : { thinking: record.thinking }),
   ...(record.modelSubscriptionId ? { modelSubscriptionId: record.modelSubscriptionId } : {}),
   ...(record.localInferenceBindingId ? { localInferenceBindingId: record.localInferenceBindingId } : {}),
   name: record.name,
   owner: record.owner ?? null,
   ...(record.provider ? { provider: record.provider } : {}),
   role: record.role,
-  ...(record.runLimits ? { runLimits: record.runLimits } : {}),
+  defaultRunCreditCap: record.defaultRunCreditCap ?? null,
   systemManaged: record.systemManaged === true,
   ...(record.systemPrompt ? { systemPrompt: record.systemPrompt } : {}),
   todosEnabled: record.todosEnabled,
@@ -70,17 +73,21 @@ export const readAgentRecordForActor = async (
   prisma: PrismaClient,
   input: {
     agentId: string
-    /** The organization owner role, re-read live by the caller. */
-    isOwner: boolean
+    sourceActor?: AuthorizedActionContext
+    /** Organisation owner or admin standing, re-read live by the caller. */
+    isOrganizationAdmin: boolean
     organizationId: string
+    /** The selected team: the channels the record lists are that team's. */
+    teamId: string
     userId: string
   },
 ): Promise<AgentReadResult | null> => {
   const scope: AgentEntitlementScope = {
     // A global agent is reachable to read, and answers config-only below.
-    includeSystemManaged: true,
-    includeUnbound: input.isOwner,
+    sourceActor: input.sourceActor, includeSystemManaged: true,
+    includeUnbound: input.isOrganizationAdmin,
     organizationId: input.organizationId,
+    teamId: input.teamId,
     userId: input.userId,
   }
   const record = await findEntitledAgent(prisma, input.agentId, scope)

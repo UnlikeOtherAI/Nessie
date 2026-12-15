@@ -1,0 +1,45 @@
+{
+  "catalogId": "4da16ea5-23fb-4623-bd56-0d4e04ca480a",
+  "slug": "google-bigquery",
+  "kind": "connector",
+  "name": "nessie-google-bigquery",
+  "metadata": {
+    "name": "google-bigquery",
+    "displayName": "Google BigQuery",
+    "description": "List BigQuery datasets and tables, read their metadata and run SQL queries.",
+    "vendor": "Google",
+    "websiteUrl": "https://cloud.google.com/bigquery",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.cloud.google.com/bigquery/docs/use-bigquery-mcp",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://bigquery.googleapis.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with a Google Cloud identity that has MCP Tool User and BigQuery roles. This needs a Google OAuth client registered by the Nessie operator.",
+        "scopes": [
+          "https://www.googleapis.com/auth/bigquery"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with a Google Cloud identity that has MCP Tool User and BigQuery roles. This needs a Google OAuth client registered by the Nessie operator.",
+    "aliases": [
+      "bigquery",
+      "google bigquery",
+      "data warehouse",
+      "sql"
+    ]
+  }
+}

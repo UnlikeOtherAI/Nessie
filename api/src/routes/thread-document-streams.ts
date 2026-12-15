@@ -1,4 +1,6 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   DocumentStreamDetailResponseSchema,
@@ -27,28 +29,32 @@ export const registerThreadDocumentStreamRoutes = (
   const { prisma, realtimeHub, requireActorContext } = deps
   const knowledge = createKnowledgeAccess(deps)
 
-  app.get('/api/threads/:threadId/document-streams', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/document-streams', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId } = request.params as { threadId: string }
+    const { threadId } = routeParams(request.params, 'threadId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
 
-    const { active } = request.query as { active?: string }
+    const { active } = scalarQuery.parse(request.query)
     const sessions = await listThreadDocumentStreams(prisma, {
       activeOnly: active === '1' || active === 'true',
-      authority: { uoaIdentity: actorContext.actionContext.uoaIdentity },
+      authority: { teamId: actorContext.tenant.teamId ?? null, uoaIdentity: actorContext.actionContext.uoaIdentity },
       organizationId: actorContext.tenant.organizationId,
       threadId: thread.id,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -58,18 +64,22 @@ export const registerThreadDocumentStreamRoutes = (
     return createApiResponse(DocumentStreamListResponseSchema.parse({ sessions }))
   })
 
-  app.get('/api/threads/:threadId/document-streams/:sessionId', async (request, reply) => {
+  app.get('/api/v1/messaging/threads/:threadId/document-streams/:sessionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, sessionId } = request.params as { threadId: string; sessionId: string }
+    const { threadId, sessionId } = routeParams(request.params, 'threadId', 'sessionId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -77,7 +87,7 @@ export const registerThreadDocumentStreamRoutes = (
     }
 
     const detail = await getThreadDocumentStream(prisma, {
-      authority: { uoaIdentity: actorContext.actionContext.uoaIdentity },
+      authority: { teamId: actorContext.tenant.teamId ?? null, uoaIdentity: actorContext.actionContext.uoaIdentity },
       organizationId: actorContext.tenant.organizationId,
       sessionId,
       threadId: thread.id,
@@ -92,18 +102,22 @@ export const registerThreadDocumentStreamRoutes = (
     return createApiResponse(DocumentStreamDetailResponseSchema.parse(detail))
   })
 
-  app.post('/api/threads/:threadId/document-streams/:sessionId/target', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/document-streams/:sessionId/target', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, sessionId } = request.params as { threadId: string; sessionId: string }
+    const { threadId, sessionId } = routeParams(request.params, 'threadId', 'sessionId')
     const thread = await findThreadForUser(
       prisma,
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
+      actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

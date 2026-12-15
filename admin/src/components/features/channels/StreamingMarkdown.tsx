@@ -6,7 +6,7 @@ import {
   splitMarkdownBlockSpans,
   withCursorMarker,
 } from '../../../facades/threads/document-markdown'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
 type StreamingMarkdownProps = {
   /** Where the agent is writing, as a UTF-16 offset into `markdown`. */

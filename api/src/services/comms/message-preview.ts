@@ -1,5 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { COMMS_MESSAGE_PREVIEW_LENGTH, type CommsLatestMessage } from '@nessie/schemas'
+import {
+  COMMS_MESSAGE_PREVIEW_LENGTH,
+  CommsAttachmentKindSchema,
+  type CommsAttachmentKind,
+  type CommsLatestMessage,
+} from '@nessie/schemas'
+import { emailPlainText } from '@nessie/agent-mail'
+import { COMMS_ATTACHMENT_LABELS } from '@nessie/team-admin'
 
 /**
  * The one message preview Clients draws: the Inbox list, the open
@@ -13,7 +20,7 @@ import { COMMS_MESSAGE_PREVIEW_LENGTH, type CommsLatestMessage } from '@nessie/s
  * preview limit on a whole character, so a row can never carry a message body.
  */
 export const commsMessagePreview = (body: string): string => {
-  const text = body.replace(/\s+/gu, ' ').trim()
+  const text = emailPlainText(body).replace(/\s+/gu, ' ').trim()
   if (text.length <= COMMS_MESSAGE_PREVIEW_LENGTH) return text
   let preview = ''
   for (const character of text) {
@@ -24,13 +31,23 @@ export const commsMessagePreview = (body: string): string => {
 }
 
 /**
- * How much of a body the preview query reads. A preview shows 120 characters
- * of collapsed text; an email body can run to tens of kilobytes, and a list
- * of fifty rows polls every fifteen seconds.
+ * How much of a body the preview query reads after stripping `<style>` blocks.
+ * A stored email starts with `<style type="text/x-nessie-email">...` which can
+ * exceed 2,000 characters on styled newsletters before reaching the first readable word.
  */
-const PREVIEW_SOURCE_CHARACTERS = 2_000
+const PREVIEW_SOURCE_CHARACTERS = 16_000
 
-type LatestRow = { conversation_id: string; kind: 'inbound' | 'outbound'; body: string; occurred_at: Date }
+type LatestRow = {
+  conversation_id: string; kind: 'inbound' | 'outbound'; body: string; occurred_at: Date
+  first_attachment: string | null
+}
+
+/** A row with no words is previewed by what it carried; the kind is read, never trusted. */
+const attachmentOf = (row: LatestRow, preview: string): CommsAttachmentKind | null => {
+  if (preview || row.first_attachment === null) return null
+  const kind = CommsAttachmentKindSchema.safeParse(row.first_attachment)
+  return kind.success ? kind.data : null
+}
 
 /**
  * The latest customer or staff message of each conversation, previewed.
@@ -47,16 +64,24 @@ export const loadCommsLatestMessages = async (
     SELECT DISTINCT ON (conversation_id)
       conversation_id::text AS conversation_id,
       kind::text AS kind,
-      left(body, ${PREVIEW_SOURCE_CHARACTERS}::int) AS body,
-      occurred_at
+      left(regexp_replace(body, '<style\\b[^>]*>.*?(</style>|$)', ' ', 'gi'), ${PREVIEW_SOURCE_CHARACTERS}::int) AS body,
+      occurred_at,
+      attachment_summary -> 0 ->> 'kind' AS first_attachment
     FROM comms_messages
     WHERE conversation_id = ANY(${[...conversationIds]}::uuid[])
       AND kind IN ('inbound', 'outbound')
     ORDER BY conversation_id, occurred_at DESC, id DESC
   `)
-  return new Map(rows.map((row) => [row.conversation_id, {
-    kind: row.kind,
-    preview: commsMessagePreview(row.body),
-    occurredAt: row.occurred_at.toISOString(),
-  }]))
+  return new Map(rows.map((row) => {
+    const words = commsMessagePreview(row.body)
+    const attachment = attachmentOf(row, words)
+    return [row.conversation_id, {
+      kind: row.kind,
+      // A message with no words reads as what it carried, "(Photo)"; the
+      // kind travels beside it so a row can say it in the reader's language.
+      preview: attachment ? `(${COMMS_ATTACHMENT_LABELS[attachment]})` : words,
+      occurredAt: row.occurred_at.toISOString(),
+      attachment,
+    }]
+  }))
 }

@@ -1,10 +1,14 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   ChannelDirectoryEntrySchema,
+  LockedChannelDoorSchema,
   ProjectDirectoryMemberSchema,
   isAdminActor,
 } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/team-admin'
+import { channelInTeamWhere } from '@nessie/db'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -18,7 +22,7 @@ import type { RouteDeps } from './types.js'
  * Reading one channel, and its roster.
  *
  * These are the doorways a protected room is reached through. It is
- * deliberately absent from `GET /api/channels`, so without a direct read there
+ * deliberately absent from `GET /api/v1/messaging/channels`, so without a direct read there
  * would be no way to open one at all — a lock nobody can knock on, which is the
  * unreachable capability Rule zero names.
  *
@@ -35,7 +39,22 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
 
   const CHANNEL_NOT_FOUND = 'Channel not found'
 
-  app.get('/api/channels/search', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/locked', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const rooms = await prisma.channel.findMany({ where: {
+      organizationId: actor.tenant.organizationId, AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant))],
+      dashboardId: null, systemChannelType: null, type: 'standard', visibility: 'protected',
+      deletedAt: null, archivedAt: null, project: { archivedAt: null },
+      members: { none: { userId: actor.actor.actorId } },
+    }, select: { id: true, label: true, projectId: true, project: { select: { channelRoot: true } } },
+    orderBy: [{ label: 'asc' }, { id: 'asc' }] })
+    return createApiResponse(LockedChannelDoorSchema.array().parse(rooms.map(room => ({
+      id: room.id, label: room.label, projectId: room.project?.channelRoot ? null : room.projectId,
+    }))))
+  })
+
+  app.get('/api/v1/messaging/channels/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -48,8 +67,12 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     const entries = await searchChannelsForViewer(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       query,
@@ -57,19 +80,22 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     return createApiResponse(ChannelDirectoryEntrySchema.array().parse(entries))
   })
 
-  app.get('/api/channels/:channelId', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const entry = await readChannelForViewer(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
-        actorContext,
       },
       channelId,
     )
@@ -84,22 +110,26 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
   /**
    * The channel's own roster.
    *
-   * The members popup used to derive this from `GET /api/users`, which is why
+   * The members popup used to derive this from `GET /api/v1/identity/users`, which is why
    * an admin appeared to need the owner-shaped person list. That list is not
    * widened for them (`api/src/services/users.ts` explains what the full list
    * discloses); the room answers for itself instead.
    */
-  app.get('/api/channels/:channelId/members', async (request, reply) => {
+  app.get('/api/v1/messaging/channels/:channelId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const members = await readChannelRoster(
       prisma,
       {
+        personDisplays:deps.personDisplays,
+        uoaAssuranceResolver:deps.uoaAssuranceResolver,
+        actorContext,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       channelId,

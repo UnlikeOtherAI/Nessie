@@ -1,3 +1,4 @@
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -8,7 +9,7 @@ import {
   ProjectInsightsRecordSchema,
   UpdateIterationBodySchema,
 } from '../contracts/tasks-board.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   createIteration,
   deleteIteration,
@@ -39,11 +40,11 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
       select: { id: true, projectId: true },
     })
 
-  app.get('/api/projects/:projectId/iterations', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/iterations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -54,11 +55,11 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(IterationRecordSchema.array().parse(iterations))
   })
 
-  app.get('/api/projects/:projectId/insights', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/insights', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -74,11 +75,11 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
   // an organisation owner or admin), not organisation ownership — otherwise a
   // member who can create the board an iteration filters could not create the
   // iteration itself.
-  app.post('/api/projects/:projectId/iterations', async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/iterations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const { projectId } = routeParams(request.params, 'projectId')
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -92,11 +93,11 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return reply.code(201).send(createApiResponse(IterationRecordSchema.parse(iteration)))
   })
 
-  app.patch('/api/iterations/:iterationId', async (request, reply) => {
+  app.patch('/api/v1/tasks/iterations/:iterationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { iterationId } = request.params as { iterationId: string }
+    const { iterationId } = routeParams(request.params, 'iterationId')
     const iteration = await loadIterationProject(iterationId, actorContext.tenant.organizationId)
     if (!iteration) {
       sendApiError(reply, 404, 'ITERATION_NOT_FOUND', 'Iteration not found')
@@ -118,11 +119,11 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(IterationRecordSchema.parse(result))
   })
 
-  app.delete('/api/iterations/:iterationId', async (request, reply) => {
+  app.delete('/api/v1/tasks/iterations/:iterationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { iterationId } = request.params as { iterationId: string }
+    const { iterationId } = routeParams(request.params, 'iterationId')
     const iteration = await loadIterationProject(iterationId, actorContext.tenant.organizationId)
     if (!iteration) {
       sendApiError(reply, 404, 'ITERATION_NOT_FOUND', 'Iteration not found')
@@ -131,6 +132,6 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!(await requireProjectModifier(actorContext, iteration.projectId, reply))) return reply
 
     await deleteIteration(prisma, iteration.projectId, iterationId)
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 }

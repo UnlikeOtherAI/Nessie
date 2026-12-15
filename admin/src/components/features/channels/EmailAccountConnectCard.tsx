@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
+import { ConnectCardShell } from './QueryChatCard'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -34,19 +35,12 @@ export const EmailAccountConnectCard = ({
   const shared = scope === 'team'
 
   return (
-    <div className="mt-2 max-w-2xl rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3">
-      <span className="text-[11px] font-semibold uppercase text-[var(--tx3)]">
-        {t('emailConnect.heading')}
-      </span>
-      <div className="mt-1 text-sm font-semibold text-[var(--tx)]">
-        {shared ? t('emailConnect.sharedTitle') : t('emailConnect.personalTitle')}
-      </div>
-      <p className="mt-1 text-sm leading-6 text-[var(--tx2)]">
-        {t('emailConnect.description')}
-      </p>
-      <div className="mt-3">
-        <MailboxConnectionForm scope={scope} />
-      </div>
-    </div>
+    <ConnectCardShell
+      description={t('emailConnect.description')}
+      eyebrow={t('emailConnect.heading')}
+      title={shared ? t('emailConnect.sharedTitle') : t('emailConnect.personalTitle')}
+    >
+      <MailboxConnectionForm scope={scope} />
+    </ConnectCardShell>
   )
 }

@@ -1,0 +1,2291 @@
+[
+  {
+    "device": "desktop",
+    "state": "documents-spaces",
+    "recovered": false,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery pla…operations",
+        "width": 154.73
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company …d handbook",
+        "width": 152.42
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delive…operations",
+        "width": 118.63
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Com…d handbook",
+        "width": 117.7
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delive…operations",
+        "width": 118.63
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Com…d handbook",
+        "width": 117.7
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "documents-nested",
+    "recovered": false,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplie…agreements",
+        "width": 133.59
+      },
+      {
+        "full": "Signed agreements for 2026",
+        "text": "Signe…s for 2026",
+        "width": 109.95
+      },
+      {
+        "full": "Rates",
+        "text": "Rates",
+        "width": 33.52
+      },
+      {
+        "full": "Supplier_contract_2026_final.pdf",
+        "text": "Su…2026_final.pdf",
+        "width": 111.73
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 78.48
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 36.69
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery pla…operations",
+        "width": 154.73
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company …d handbook",
+        "width": 152.42
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "S…agreements",
+        "width": 93.8
+      },
+      {
+        "full": "Signed agreements for 2026",
+        "text": "… for 2026",
+        "width": 68.59
+      },
+      {
+        "full": "Rates",
+        "text": "Rates",
+        "width": 33.52
+      },
+      {
+        "full": "Supplier_contract_2026_final.pdf",
+        "text": "…6_final.pdf",
+        "width": 73.72
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 78.48
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 36.69
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delive…operations",
+        "width": 118.63
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Com…d handbook",
+        "width": 117.7
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 37.67
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 99
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 96.17
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "S…agreements",
+        "width": 93.8
+      },
+      {
+        "full": "Signed agreements for 2026",
+        "text": "… for 2026",
+        "width": 68.59
+      },
+      {
+        "full": "Rates",
+        "text": "Rates",
+        "width": 33.52
+      },
+      {
+        "full": "Supplier_contract_2026_final.pdf",
+        "text": "…6_final.pdf",
+        "width": 73.72
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 78.48
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 36.69
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delive…operations",
+        "width": 118.63
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 44.55
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Com…d handbook",
+        "width": 117.7
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "project-documents",
+    "recovered": false,
+    "wide": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "Overview",
+        "text": "Overview",
+        "width": 56.98
+      },
+      {
+        "full": "Boards (4)",
+        "text": "Boards (4)",
+        "width": 62.23
+      },
+      {
+        "full": "Delivery board",
+        "text": "Delivery board",
+        "width": 90.09
+      },
+      {
+        "full": "Sprint board",
+        "text": "Sprint board",
+        "width": 77.11
+      },
+      {
+        "full": "Backlog",
+        "text": "Backlog",
+        "width": 48.42
+      },
+      {
+        "full": "Insights",
+        "text": "Insights",
+        "width": 47.84
+      },
+      {
+        "full": "Docs (1)",
+        "text": "Docs (1)",
+        "width": 50.27
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Deliv…operations",
+        "width": 110.5
+      },
+      {
+        "full": "Technical specifications and plans",
+        "text": "…nd plans",
+        "width": 65.45
+      },
+      {
+        "full": "API_specification_2026_final.pdf",
+        "text": "…f",
+        "width": 14.66
+      },
+      {
+        "full": "Runbook",
+        "text": "Runbook",
+        "width": 55.83
+      },
+      {
+        "full": "",
+        "width": 0
+      },
+      {
+        "full": "Dashboards",
+        "text": "Dashboards",
+        "width": 73.42
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 55
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 55
+      },
+      {
+        "full": "Overview",
+        "text": "Overview",
+        "width": 56.98
+      },
+      {
+        "full": "Boards (4)",
+        "text": "Boards (4)",
+        "width": 55
+      },
+      {
+        "full": "Delivery board",
+        "text": "Delivery board",
+        "width": 83
+      },
+      {
+        "full": "Sprint board",
+        "text": "Sprint board",
+        "width": 77.11
+      },
+      {
+        "full": "Backlog",
+        "text": "Backlog",
+        "width": 48.42
+      },
+      {
+        "full": "Insights",
+        "text": "Insights",
+        "width": 47.84
+      },
+      {
+        "full": "Docs (1)",
+        "text": "Docs (1)",
+        "width": 50.27
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "…ations",
+        "width": 49.98
+      },
+      {
+        "full": "Technical specifications and plans",
+        "text": "…s",
+        "width": 7
+      },
+      {
+        "full": "API_specification_2026_final.pdf",
+        "text": "…f",
+        "width": 0
+      },
+      {
+        "full": "Runbook",
+        "text": "…ook",
+        "width": 33.64
+      },
+      {
+        "full": "",
+        "width": 0
+      },
+      {
+        "full": "Dashboards",
+        "text": "Dashboards",
+        "width": 73.42
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ],
+    "restored": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "Overview",
+        "text": "Overview",
+        "width": 56.98
+      },
+      {
+        "full": "Boards (4)",
+        "text": "Boards (4)",
+        "width": 62.23
+      },
+      {
+        "full": "Delivery board",
+        "text": "Delivery board",
+        "width": 90.09
+      },
+      {
+        "full": "Sprint board",
+        "text": "Sprint board",
+        "width": 77.11
+      },
+      {
+        "full": "Backlog",
+        "text": "Backlog",
+        "width": 48.42
+      },
+      {
+        "full": "Insights",
+        "text": "Insights",
+        "width": 47.84
+      },
+      {
+        "full": "Docs (1)",
+        "text": "Docs (1)",
+        "width": 50.27
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "…ations",
+        "width": 49.98
+      },
+      {
+        "full": "Technical specifications and plans",
+        "text": "…s",
+        "width": 17.44
+      },
+      {
+        "full": "API_specification_2026_final.pdf",
+        "text": "…f",
+        "width": 14.66
+      },
+      {
+        "full": "Runbook",
+        "text": "…ook",
+        "width": 33.64
+      },
+      {
+        "full": "",
+        "width": 0
+      },
+      {
+        "full": "Dashboards",
+        "text": "Dashboards",
+        "width": 73.42
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "channels",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Threads",
+        "text": "Threads",
+        "width": 52.09
+      },
+      {
+        "full": "Unread messages",
+        "text": "Unread messages",
+        "width": 108.83
+      },
+      {
+        "full": "Watercooler",
+        "text": "Watercooler",
+        "width": 355
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Findings",
+        "text": "Findings",
+        "width": 331
+      },
+      {
+        "full": "Jakub Rafaj",
+        "text": "Jakub Rafaj",
+        "width": 69.47
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "General",
+        "text": "General",
+        "width": 331
+      },
+      {
+        "full": "Design review",
+        "text": "Design review",
+        "width": 307
+      },
+      {
+        "full": "Leadership",
+        "text": "Leadership",
+        "width": 331
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Announcements for the delivery team",
+        "text": "Announcements for the delivery team",
+        "width": 355
+      },
+      {
+        "full": "Exec",
+        "text": "Exec",
+        "width": 331
+      },
+      {
+        "full": "Personal Assistant",
+        "text": "Personal Assistant",
+        "width": 110.7
+      },
+      {
+        "full": "Alex Example",
+        "text": "Alex Example",
+        "width": 81.64
+      },
+      {
+        "full": "CTO",
+        "text": "CTO",
+        "width": 25.92
+      },
+      {
+        "full": "Designer",
+        "text": "Designer",
+        "width": 58.33
+      },
+      {
+        "full": "Jakub Rafaj, Maya Chen, Tom Baker",
+        "text": "Jakub Rafaj, Maya Chen, Tom Baker",
+        "width": 379
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Threads",
+        "text": "Threads",
+        "width": 52.09
+      },
+      {
+        "full": "Unread messages",
+        "text": "Unread messages",
+        "width": 108.83
+      },
+      {
+        "full": "Watercooler",
+        "text": "Watercooler",
+        "width": 107
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Findings",
+        "text": "Findings",
+        "width": 83
+      },
+      {
+        "full": "Jakub Rafaj",
+        "text": "Jakub Rafaj",
+        "width": 69.47
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 55
+      },
+      {
+        "full": "General",
+        "text": "General",
+        "width": 83
+      },
+      {
+        "full": "Design review",
+        "text": "Design review",
+        "width": 59
+      },
+      {
+        "full": "Leadership",
+        "text": "Leadership",
+        "width": 83
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Announcements for the delivery team",
+        "text": "Announcements for the delivery team",
+        "width": 107
+      },
+      {
+        "full": "Exec",
+        "text": "Exec",
+        "width": 83
+      },
+      {
+        "full": "Personal Assistant",
+        "text": "Personal Assistant",
+        "width": 79
+      },
+      {
+        "full": "Alex Example",
+        "text": "Alex Example",
+        "width": 80.09
+      },
+      {
+        "full": "CTO",
+        "text": "CTO",
+        "width": 25.92
+      },
+      {
+        "full": "Designer",
+        "text": "Designer",
+        "width": 58.33
+      },
+      {
+        "full": "Jakub Rafaj, Maya Chen, Tom Baker",
+        "text": "Jakub R. … +2",
+        "width": 131
+      }
+    ],
+    "restored": [
+      {
+        "full": "Threads",
+        "text": "Threads",
+        "width": 52.09
+      },
+      {
+        "full": "Unread messages",
+        "text": "Unread messages",
+        "width": 108.83
+      },
+      {
+        "full": "Watercooler",
+        "text": "Watercooler",
+        "width": 355
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Findings",
+        "text": "Findings",
+        "width": 331
+      },
+      {
+        "full": "Jakub Rafaj",
+        "text": "Jakub Rafaj",
+        "width": 69.47
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "General",
+        "text": "General",
+        "width": 331
+      },
+      {
+        "full": "Design review",
+        "text": "Design review",
+        "width": 307
+      },
+      {
+        "full": "Leadership",
+        "text": "Leadership",
+        "width": 331
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Announcements for the delivery team",
+        "text": "Announcements for the delivery team",
+        "width": 355
+      },
+      {
+        "full": "Exec",
+        "text": "Exec",
+        "width": 331
+      },
+      {
+        "full": "Personal Assistant",
+        "text": "Personal Assistant",
+        "width": 110.7
+      },
+      {
+        "full": "Alex Example",
+        "text": "Alex Example",
+        "width": 81.64
+      },
+      {
+        "full": "CTO",
+        "text": "CTO",
+        "width": 25.92
+      },
+      {
+        "full": "Designer",
+        "text": "Designer",
+        "width": 58.33
+      },
+      {
+        "full": "Jakub Rafaj, Maya Chen, Tom Baker",
+        "text": "Jakub Rafaj, Maya Chen, Tom Baker",
+        "width": 379
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "projects",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 55
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 55
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ],
+    "restored": [
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 56.36
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 211.55
+      },
+      {
+        "full": "Website",
+        "text": "Website",
+        "width": 51.16
+      },
+      {
+        "full": "Browse all projects",
+        "text": "Browse all projects",
+        "width": 115.22
+      },
+      {
+        "full": "New project",
+        "text": "New project",
+        "width": 74.98
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "clients",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Dashboard",
+        "text": "Dashboard",
+        "width": 67.48
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Mine",
+        "text": "Mine",
+        "width": 31.22
+      },
+      {
+        "full": "Unassigned",
+        "text": "Unassigned",
+        "width": 71.67
+      },
+      {
+        "full": "Billing",
+        "text": "Billing",
+        "width": 37.77
+      },
+      {
+        "full": "Product",
+        "text": "Product",
+        "width": 48.3
+      },
+      {
+        "full": "Accounts",
+        "text": "Accounts",
+        "width": 48.61
+      },
+      {
+        "full": "Sales line",
+        "text": "Sales line",
+        "width": 57.08
+      },
+      {
+        "full": "Support",
+        "text": "Support",
+        "width": 49.64
+      },
+      {
+        "full": "Lifecycle",
+        "text": "Lifecycle",
+        "width": 44.67
+      },
+      {
+        "full": "Campaigns",
+        "text": "Campaigns",
+        "width": 68.7
+      },
+      {
+        "full": "Performance",
+        "text": "Performance",
+        "width": 77.86
+      },
+      {
+        "full": "Signup forms",
+        "text": "Signup forms",
+        "width": 82.44
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "Contact forms",
+        "text": "Contact forms",
+        "width": 87.17
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Locations",
+        "text": "Locations",
+        "width": 58.59
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Dashboard",
+        "text": "Dashboard",
+        "width": 67.48
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Mine",
+        "text": "Mine",
+        "width": 31.22
+      },
+      {
+        "full": "Unassigned",
+        "text": "Unassigned",
+        "width": 71.67
+      },
+      {
+        "full": "Billing",
+        "text": "Billing",
+        "width": 37.77
+      },
+      {
+        "full": "Product",
+        "text": "Product",
+        "width": 48.3
+      },
+      {
+        "full": "Accounts",
+        "text": "Accounts",
+        "width": 48.61
+      },
+      {
+        "full": "Sales line",
+        "text": "Sales line",
+        "width": 57.08
+      },
+      {
+        "full": "Support",
+        "text": "Support",
+        "width": 49.64
+      },
+      {
+        "full": "Lifecycle",
+        "text": "Lifecycle",
+        "width": 44.67
+      },
+      {
+        "full": "Campaigns",
+        "text": "Campaigns",
+        "width": 68.7
+      },
+      {
+        "full": "Performance",
+        "text": "Performance",
+        "width": 77.86
+      },
+      {
+        "full": "Signup forms",
+        "text": "Signup forms",
+        "width": 82.44
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "Contact forms",
+        "text": "Contact forms",
+        "width": 87.17
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Locations",
+        "text": "Locations",
+        "width": 58.59
+      }
+    ],
+    "restored": [
+      {
+        "full": "Dashboard",
+        "text": "Dashboard",
+        "width": 67.48
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Mine",
+        "text": "Mine",
+        "width": 31.22
+      },
+      {
+        "full": "Unassigned",
+        "text": "Unassigned",
+        "width": 71.67
+      },
+      {
+        "full": "Billing",
+        "text": "Billing",
+        "width": 37.77
+      },
+      {
+        "full": "Product",
+        "text": "Product",
+        "width": 48.3
+      },
+      {
+        "full": "Accounts",
+        "text": "Accounts",
+        "width": 48.61
+      },
+      {
+        "full": "Sales line",
+        "text": "Sales line",
+        "width": 57.08
+      },
+      {
+        "full": "Support",
+        "text": "Support",
+        "width": 49.64
+      },
+      {
+        "full": "Lifecycle",
+        "text": "Lifecycle",
+        "width": 44.67
+      },
+      {
+        "full": "Campaigns",
+        "text": "Campaigns",
+        "width": 68.7
+      },
+      {
+        "full": "Performance",
+        "text": "Performance",
+        "width": 77.86
+      },
+      {
+        "full": "Signup forms",
+        "text": "Signup forms",
+        "width": 82.44
+      },
+      {
+        "full": "Settings",
+        "text": "Settings",
+        "width": 49.75
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "Contact forms",
+        "text": "Contact forms",
+        "width": 87.17
+      },
+      {
+        "full": "All",
+        "text": "All",
+        "width": 15.81
+      },
+      {
+        "full": "Locations",
+        "text": "Locations",
+        "width": 58.59
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "admin",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 43.2
+      },
+      {
+        "full": "Computers",
+        "text": "Computers",
+        "width": 67.97
+      },
+      {
+        "full": "Usage + Billing",
+        "text": "Usage + Billing",
+        "width": 93.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      },
+      {
+        "full": "Access keys",
+        "text": "Access keys",
+        "width": 72
+      },
+      {
+        "full": "Apps and connections",
+        "text": "Apps and connections",
+        "width": 136.91
+      },
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "AI models",
+        "text": "AI models",
+        "width": 61.75
+      },
+      {
+        "full": "Clients",
+        "text": "Clients",
+        "width": 41.39
+      },
+      {
+        "full": "Phone numbers",
+        "text": "Phone numbers",
+        "width": 97.31
+      },
+      {
+        "full": "Email addresses",
+        "text": "Email addresses",
+        "width": 97.83
+      },
+      {
+        "full": "Advanced",
+        "text": "Advanced",
+        "width": 61.06
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 43.2
+      },
+      {
+        "full": "Computers",
+        "text": "Computers",
+        "width": 67.97
+      },
+      {
+        "full": "Usage + Billing",
+        "text": "Usage + Billing",
+        "width": 93.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      },
+      {
+        "full": "Access keys",
+        "text": "Access keys",
+        "width": 72
+      },
+      {
+        "full": "Apps and connections",
+        "text": "Apps and connections",
+        "width": 131
+      },
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "AI models",
+        "text": "AI models",
+        "width": 61.75
+      },
+      {
+        "full": "Clients",
+        "text": "Clients",
+        "width": 41.39
+      },
+      {
+        "full": "Phone numbers",
+        "text": "Phone numbers",
+        "width": 97.31
+      },
+      {
+        "full": "Email addresses",
+        "text": "Email addresses",
+        "width": 97.83
+      },
+      {
+        "full": "Advanced",
+        "text": "Advanced",
+        "width": 61.06
+      }
+    ],
+    "restored": [
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 43.2
+      },
+      {
+        "full": "Computers",
+        "text": "Computers",
+        "width": 67.97
+      },
+      {
+        "full": "Usage + Billing",
+        "text": "Usage + Billing",
+        "width": 93.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      },
+      {
+        "full": "Access keys",
+        "text": "Access keys",
+        "width": 72
+      },
+      {
+        "full": "Apps and connections",
+        "text": "Apps and connections",
+        "width": 136.91
+      },
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "People",
+        "text": "People",
+        "width": 41.8
+      },
+      {
+        "full": "AI models",
+        "text": "AI models",
+        "width": 61.75
+      },
+      {
+        "full": "Clients",
+        "text": "Clients",
+        "width": 41.39
+      },
+      {
+        "full": "Phone numbers",
+        "text": "Phone numbers",
+        "width": 97.31
+      },
+      {
+        "full": "Email addresses",
+        "text": "Email addresses",
+        "width": 97.83
+      },
+      {
+        "full": "Advanced",
+        "text": "Advanced",
+        "width": 61.06
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "settings",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Notifications",
+        "text": "Notifications",
+        "width": 78.38
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "Status",
+        "text": "Status",
+        "width": 37.47
+      },
+      {
+        "full": "Google",
+        "text": "Google",
+        "width": 44.97
+      },
+      {
+        "full": "Connected accounts",
+        "text": "Connected accounts",
+        "width": 125.45
+      },
+      {
+        "full": "Your computers",
+        "text": "Your computers",
+        "width": 97.09
+      },
+      {
+        "full": "Saved keys",
+        "text": "Saved keys",
+        "width": 67.67
+      },
+      {
+        "full": "Usage",
+        "text": "Usage",
+        "width": 38.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Notifications",
+        "text": "Notifications",
+        "width": 78.38
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "Status",
+        "text": "Status",
+        "width": 37.47
+      },
+      {
+        "full": "Google",
+        "text": "Google",
+        "width": 44.97
+      },
+      {
+        "full": "Connected accounts",
+        "text": "Connected accounts",
+        "width": 125.45
+      },
+      {
+        "full": "Your computers",
+        "text": "Your computers",
+        "width": 97.09
+      },
+      {
+        "full": "Saved keys",
+        "text": "Saved keys",
+        "width": 67.67
+      },
+      {
+        "full": "Usage",
+        "text": "Usage",
+        "width": 38.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      }
+    ],
+    "restored": [
+      {
+        "full": "Profile",
+        "text": "Profile",
+        "width": 39.41
+      },
+      {
+        "full": "Notifications",
+        "text": "Notifications",
+        "width": 78.38
+      },
+      {
+        "full": "Appearance",
+        "text": "Appearance",
+        "width": 73.64
+      },
+      {
+        "full": "Status",
+        "text": "Status",
+        "width": 37.47
+      },
+      {
+        "full": "Google",
+        "text": "Google",
+        "width": 44.97
+      },
+      {
+        "full": "Connected accounts",
+        "text": "Connected accounts",
+        "width": 125.45
+      },
+      {
+        "full": "Your computers",
+        "text": "Your computers",
+        "width": 97.09
+      },
+      {
+        "full": "Saved keys",
+        "text": "Saved keys",
+        "width": 67.67
+      },
+      {
+        "full": "Usage",
+        "text": "Usage",
+        "width": 38.25
+      },
+      {
+        "full": "Security",
+        "text": "Security",
+        "width": 48.94
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "documents-list",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 355
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 355
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 305.31
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 200
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 200
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 150.31
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 355
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 355
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 305.31
+      }
+    ]
+  },
+  {
+    "device": "desktop",
+    "state": "documents-columns",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 251
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 263
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 221.31
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 251
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 263
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 221.31
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 251
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 263
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 221.31
+      }
+    ]
+  },
+  {
+    "device": "phone",
+    "state": "documents-list",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 321
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 290.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 321
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 317
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 317
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 321
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 321
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 321
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 333
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 291.31
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 251
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 263
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 221.31
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 321
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 290.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 321
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 317
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 317
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 321
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 321
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 321
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 333
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 291.31
+      }
+    ]
+  },
+  {
+    "device": "phone",
+    "state": "documents-columns",
+    "recovered": true,
+    "wide": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 321
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 290.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 321
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 317
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 317
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 321
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 321
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 321
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 333
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 291.31
+      }
+    ],
+    "narrow": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 251
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 220.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 251
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 247
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 247
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 251
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 251
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 251
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 263
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 221.31
+      }
+    ],
+    "restored": [
+      {
+        "full": "Latest",
+        "text": "Latest",
+        "width": 321
+      },
+      {
+        "full": "Shared with me",
+        "text": "Shared with me",
+        "width": 290.44
+      },
+      {
+        "full": "My Documents",
+        "text": "My Documents",
+        "width": 321
+      },
+      {
+        "full": "Delivery planning and operations",
+        "text": "Delivery planning and operations",
+        "width": 317
+      },
+      {
+        "full": "Research",
+        "text": "Research",
+        "width": 317
+      },
+      {
+        "full": "Agents",
+        "text": "Agents",
+        "width": 321
+      },
+      {
+        "full": "Company policies and handbook",
+        "text": "Company policies and handbook",
+        "width": 321
+      },
+      {
+        "full": "Supplier contracts and agreements",
+        "text": "Supplier contracts and agreements",
+        "width": 321
+      },
+      {
+        "full": "diagram.png",
+        "text": "diagram.png",
+        "width": 333
+      },
+      {
+        "full": "Notes",
+        "text": "Notes",
+        "width": 291.31
+      }
+    ]
+  }
+]

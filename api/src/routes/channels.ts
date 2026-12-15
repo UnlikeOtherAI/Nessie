@@ -1,4 +1,6 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
 
 import {
@@ -8,6 +10,7 @@ import {
   UpdateChannelBodySchema,
 } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import {
   findOrCreatePrivateConversationChannel,
   findOrCreateDmChannel,
@@ -27,7 +30,9 @@ import { emitAuditEvent } from '../services/audit.js'
 import { ChannelDecisionPolicyError, ChannelTeamAccessError } from '@nessie/team-admin'
 import { resolveHomeAgentConversation } from '../services/private-agent-conversations.js'
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
+import { registerChannelFileRoutes } from './channel-files.js'
 import { registerChannelMemberRoutes } from './channel-members.js'
+import { registerChannelWebhookRoutes } from './channel-webhooks.js'
 import { registerGlobalAgentRoutes } from './global-agents.js'
 import { registerPersonalAssistantRoutes } from './personal-assistant.js'
 import type { RouteDeps } from './types.js'
@@ -50,22 +55,26 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   registerGlobalAgentRoutes(app, deps)
   registerChannelMemberRoutes(app, deps)
   registerChannelDirectoryRoutes(app, deps)
+  registerChannelFileRoutes(app, deps)
+  registerChannelWebhookRoutes(app, deps)
 
-  app.get('/api/channels', async (request, reply) => {
+  app.get('/api/v1/messaging/channels', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const query = request.query as { teamId?: string; includeArchived?: string }
+    const query = scalarQuery.parse(request.query)
     const channels = await listChannelsForUser(
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      query.teamId,
+      // `?teamId` narrows inside the session's team; it never replaces it.
+      { selectedTeamId: selectedTeamIdOf(actorContext.tenant), ...(query.teamId ? { teamId: query.teamId } : {}) },
       // sp-channels: archived channels are excluded unless explicitly requested
       query.includeArchived === 'true',
       {
+        personDisplays:deps.personDisplays,uoaAssuranceResolver:deps.uoaAssuranceResolver,
         isOrganizationAdmin: isAdminActor(actorContext),
         actorContext,
       },
@@ -74,7 +83,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.array().parse(channels))
   })
 
-  app.post('/api/channels', async (request, reply) => {
+  app.post('/api/v1/messaging/channels', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -105,6 +114,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         visibility: body.visibility ?? 'public',
         organizationId: actorContext.tenant.organizationId,
         ...placement,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
@@ -143,7 +153,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
   // ─── sp-channels: channel lifecycle ───────────────────────────────────────
 
-  app.patch('/api/channels/:channelId/notifications', async (request, reply) => {
+  app.patch('/api/v1/messaging/channels/:channelId/notifications', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -152,7 +162,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const body = parseInput(SetChannelMuteRequestSchema, request.body, reply)
     if (!body) {
       return reply
@@ -193,13 +203,13 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse({ muted: updated.muted })
   })
 
-  app.patch('/api/channels/:channelId', async (request, reply) => {
+  app.patch('/api/v1/messaging/channels/:channelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const body = parseInput(UpdateChannelBodySchema, request.body, reply)
     if (!body) {
       return reply
@@ -212,6 +222,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         ...(body.label !== undefined ? { label: body.label } : {}),
         ...(body.topic !== undefined ? { topic: body.topic } : {}),
@@ -250,18 +261,19 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
-  app.post('/api/channels/:channelId/archive', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/archive', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const channel = await setChannelArchived(prisma, {
       archived: true,
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {
@@ -279,13 +291,13 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
-  app.post('/api/channels/:channelId/unarchive', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/unarchive', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     let channel
     try {
       channel = await setChannelArchived(prisma, {
@@ -293,6 +305,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId,
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
@@ -322,17 +335,18 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   // Soft delete: `deletedAt` (with `archivedAt`) is stamped and every read hides
   // the channel; its history, members and bindings are kept for a future
   // restore. Equal rights: the same gate rename and archive take.
-  app.delete('/api/channels/:channelId', async (request, reply) => {
+  app.delete('/api/v1/messaging/channels/:channelId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
     const channel = await deleteChannel(prisma, {
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {
@@ -350,17 +364,20 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(204).send()
   })
 
-  app.post('/api/channels/:channelId/join', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/join', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { channelId } = request.params as { channelId: string }
+    const { channelId } = routeParams(request.params, 'channelId')
+    if (!requireUserActor(actorContext, reply)) return reply
     const channel = await joinPublicChannel(prisma, {
+      actorContext,
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {
@@ -370,13 +387,13 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
-  app.post('/api/dm/:userId', async (request, reply) => {
+  app.post('/api/v1/messaging/dm/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { userId } = request.params as { userId: string }
+    const { userId } = routeParams(request.params, 'userId')
     const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
     if (!teamId) {
       sendApiError(reply, 400, 'CHANNEL_TEAM_CONTEXT_REQUIRED', TEAM_CONTEXT_REQUIRED)
@@ -384,6 +401,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreateDmChannel(prisma, {
+      actorContext,identityDirectory:deps.uoaIdentityDirectory,
       organizationId: actorContext.tenant.organizationId,
       teamId,
       currentUserId: actorContext.actor.actorId,
@@ -398,7 +416,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
-  app.post('/api/channels/conversations', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/conversations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -416,6 +434,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       sendApiError(reply, 400, 'CHANNEL_TEAM_CONTEXT_REQUIRED', TEAM_CONTEXT_REQUIRED)
       return reply
     }
+    if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, agentIds)) return reply
 
     // Addressing an agent that already has a home DM with this person — the
     // Personal Assistant, a global agent such as the Agent Designer, or their
@@ -425,6 +444,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // is not placement, it is the conversation they already have.
     const outcome = agentIds.length > 0 && actorContext.actor.actorType === 'user'
       ? await resolveHomeAgentConversation(prisma, {
+        sourceActor: actorContext,
         agentIds,
         organizationId: actorContext.tenant.organizationId,
         teamId,
@@ -459,6 +479,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreatePrivateConversationChannel(prisma, {
+      actorContext,identityDirectory:deps.uoaIdentityDirectory,
       agentIds,
       currentUserId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,

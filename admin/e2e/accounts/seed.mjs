@@ -11,19 +11,20 @@ import { call } from '../navigation/lib/seed.mjs'
  * make without a provider on the wire are written directly; the agent is made
  * through the product's own route. Everything is removed again by `cleanup`.
  */
-export const seedAccounts = async (seed) => {
+export const seedAccounts = async (seed, { includeRecipient = false } = {}) => {
   const suffix = Date.now().toString(36)
   const me = await call('/api/auth/me', { token: seed.token })
   const userId = me.user.id
   const organizationId = me.context.organizationId
   const teamId = seed.team.id
-  const agent = await call('/api/agents', {
+  const agent = await call('/api/v1/agents', {
     body: { name: `Inbox Helper ${suffix}`, systemPrompt: 'Answers from the shared inbox.' },
     method: 'POST',
     token: seed.token,
   })
 
   const prisma = new PrismaClient()
+  let recipient
   const created = { browsers: [], comms: [], mailboxes: [], plans: [], tickets: [] }
   const mailbox = {
     imapHost: 'imap.example.test',
@@ -33,8 +34,16 @@ export const seedAccounts = async (seed) => {
     smtpPort: 587,
   }
   try {
+    if (includeRecipient) {
+      const org = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } })
+      if (org.externalOrgId) throw new Error('Account fixtures require an unbound test organisation.')
+      recipient = await prisma.user.create({ data: { displayName: `Mailbox recipient ${suffix}`,
+        email: `mailbox-recipient-${suffix}@example.test`, organizationMembers: { create: { organizationId, role: 'member' } },
+        teamMembers: { create: { teamId } } } })
+    }
     const google = await prisma.commsConnection.create({
       data: {
+        providerAccountId: `google-account-${suffix}`,
         externalTenantId: 'example.com',
         externalUserId: `alex+${suffix}@example.com`,
         grantedScopes: [
@@ -44,6 +53,7 @@ export const seedAccounts = async (seed) => {
         initialSyncCompletedAt: new Date(),
         lastSuccessfulSyncAt: new Date(),
         organizationId,
+        teamId,
         ownerUserId: userId,
         provider: 'google',
       },
@@ -53,6 +63,7 @@ export const seedAccounts = async (seed) => {
         externalTenantId: 'T0ACME',
         externalUserId: `U0ALEX${suffix.toUpperCase()}`,
         organizationId,
+        teamId,
         ownerUserId: userId,
         provider: 'slack',
         status: 'needs_reauthorization',
@@ -131,6 +142,7 @@ export const seedAccounts = async (seed) => {
     })
     return {
       agent,
+      recipient,
       cleanup: async () => {
         await prisma.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: { in: created.mailboxes } } })
         await prisma.mailboxConnection.deleteMany({ where: { id: { in: created.mailboxes } } })
@@ -138,9 +150,10 @@ export const seedAccounts = async (seed) => {
         await prisma.boardSourceConnection.deleteMany({ where: { id: { in: created.tickets } } })
         await prisma.modelSubscription.deleteMany({ where: { id: { in: created.plans } } })
         await prisma.cloudBrowserConnection.deleteMany({ where: { id: { in: created.browsers } } })
+        if (recipient) await prisma.user.delete({ where: { id: recipient.id } })
         await prisma.$disconnect()
         // Made through the product's route, so removed through it too.
-        await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token })
+        await call(`/api/v1/agents/${agent.id}?deleteDocuments=true`, { method: 'DELETE', token: seed.token })
       },
       ids: {
         companyBrowser: companyBrowser.id,
@@ -162,8 +175,9 @@ export const seedAccounts = async (seed) => {
       teamId,
     }
   } catch (error) {
+    if (recipient) await prisma.user.delete({ where: { id: recipient.id } })
     await prisma.$disconnect()
-    await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
+    await call(`/api/v1/agents/${agent.id}?deleteDocuments=true`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
     throw error
   }
 }

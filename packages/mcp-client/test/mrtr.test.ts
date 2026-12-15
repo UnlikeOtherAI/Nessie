@@ -108,7 +108,8 @@ test('listTools copies Tool._meta to meta, and the list carries its own _meta', 
 test('a stateless connection declares elicitation and carries the stateless _meta, Mcp-Method and Mcp-Name', async () => {
   await withFake(async (fake, mgr, id) => {
     await mgr.listToolsWithMeta(id)
-    await mgr.callTool(id, 'crm_record_get', { id: 'rec_1' })
+    const profile = { version: '1.0', messages: ['createSurface'] }
+    await mgr.callTool(id, 'crm_record_get', { id: 'rec_1' }, { meta: { 'nessie.works/a2ui': profile } })
     await mgr.readResource(id, 'crm://help/filtering')
     await mgr.getPrompt(id, 'qualify-lead')
 
@@ -137,6 +138,8 @@ test('a stateless connection declares elicitation and carries the stateless _met
     // The arguments stay the tool's own: nothing is stamped inside them.
     const [call] = requestsFor(fake, 'tools/call')
     assert.deepEqual(call?.body.params?.arguments, { id: 'rec_1' })
+    const meta = call?.body.params?._meta as Record<string, unknown>
+    assert.deepEqual(meta['nessie.works/a2ui'], profile)
 
     const [initialized] = requestsFor(fake, 'notifications/initialized')
     assert.equal(initialized?.headers['mcp-method'], 'notifications/initialized')

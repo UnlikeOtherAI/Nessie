@@ -1,9 +1,8 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { faFaceSmile } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { Popover } from '../../overlays/Popover'
+import { Icon } from '../../primitives/icons'
 import { EmojiPickerPanel } from '../../shared/EmojiPickerPanel'
 import { toolbarButtonClass } from './channel-presentation'
 
@@ -29,25 +28,27 @@ export const ComposerEmojiButton = ({ onSelect }: { onSelect: (emoji: string) =>
         title={t('composer.insertEmoji')}
         type="button"
       >
-        <FontAwesomeIcon className="admin-compose-action-icon h-4 w-4" icon={faFaceSmile} />
+        <Icon className="admin-compose-action-icon" name="smile" size="md" />
       </button>
-      <Popover
-        anchorRef={triggerRef}
-        className="admin-compose-emoji-menu"
-        id={pickerId}
-        label={t('composer.insertEmoji')}
-        onClose={() => setOpen(false)}
-        open={open}
-        placement="top-start"
-      >
-        <EmojiPickerPanel
-          autoFocusSearch={!phoneLayout}
-          onSelect={(emoji) => {
-            onSelect(emoji)
-            setOpen(false)
-          }}
-        />
-      </Popover>
+      {open ? (
+        <Popover
+          anchorRef={triggerRef}
+          className="admin-compose-emoji-menu"
+          id={pickerId}
+          label={t('composer.insertEmoji')}
+          onClose={() => setOpen(false)}
+          open
+          placement="top-start"
+        >
+          <EmojiPickerPanel
+            autoFocusSearch={!phoneLayout}
+            onSelect={(emoji) => {
+              onSelect(emoji)
+              setOpen(false)
+            }}
+          />
+        </Popover>
+      ) : null}
     </div>
   )
 }

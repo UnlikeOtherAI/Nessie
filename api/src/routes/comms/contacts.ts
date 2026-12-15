@@ -1,6 +1,10 @@
 import {
   CommsContactCountsQuerySchema,
   CommsContactCountsSchema,
+  CommsContactAssignInputSchema,
+  CommsContactAssignResultSchema,
+  CommsContactAssignmentsQuerySchema,
+  CommsContactAssignmentsResponseSchema,
   CommsContactDetailSchema,
   CommsContactLinkInputSchema,
   CommsContactListQuerySchema,
@@ -21,27 +25,30 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
-import {
-  contactStandings,
-  loadVisibleContact,
-  sendContactForbidden,
-} from '../../services/comms/contacts/access.js'
+import type { resolveCrmRecordProvider } from '../../services/comms/crm-records/resolution.js'
+import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
+import { assignContactIdentity } from '../../services/comms/contacts/assignment.js'
+import { listIdentitiesForTarget } from '../../services/comms/contacts/assignment-read.js'
+import { loadActionableContact, loadVisibleContact } from '../../services/comms/contacts/access.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { loadContactDetail } from '../../services/comms/contacts/detail.js'
-import { contactNotFound, sendContactActionError } from '../../services/comms/contacts/errors.js'
-import { countContacts, listContacts, searchContacts } from '../../services/comms/contacts/list.js'
+import { contactNotFound } from '../../services/comms/contacts/errors.js'
+import { sendContactActionError } from './contact-errors.js'
+import { countContacts, listContacts, searchContacts, validateContactListFilters } from '../../services/comms/contacts/list.js'
 import { mergeContacts } from '../../services/comms/contacts/merge.js'
 import { linkContactRecord, unlinkContactRecord } from '../../services/comms/contacts/record-links.js'
 import { splitContactIdentity } from '../../services/comms/contacts/unmerge.js'
+import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { requireMailMutationRequest } from '../connected-mail-route-context.js'
+import { registerCommsContactListRoutes } from './contact-lists.js'
 import { registerCommsContactMergeRoutes } from './contact-merges.js'
 import { registerCommsContactSuggestionRoutes } from './contact-suggestions.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md). Reading
- * follows the Clients teams the caller may see, never the session's team;
+ * follows the caller's selected Clients team;
  * every change is a person's, from a permitted browser origin, and needs
  * `manager` on every endpoint the contact was reached through.
  */
@@ -57,19 +64,24 @@ export type ContactRouteHelpers = {
   mutatorFor: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   /** Answer a named refusal or a CRM failure; false when the error is neither. */
   sendKnownError: (reply: FastifyReply, error: unknown) => boolean
+  publishChange: (organizationId: string, teamId: string) => Promise<void>
 }
 
 export const registerCommsContactRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  options: { resolveProvider?: typeof resolveCustomerProvider } = {},
+  options: { resolveProvider?: typeof resolveCustomerProvider;
+    resolveRecordProvider?: typeof resolveCrmRecordProvider } = {},
 ): void => {
   const contacts = createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays:deps.personDisplays,
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
     ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
+    ...(options.resolveRecordProvider ? { resolveRecordProvider: options.resolveRecordProvider } : {}),
   })
   const actorFor: ContactRouteHelpers['actorFor'] = (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -82,7 +94,18 @@ export const registerCommsContactRoutes = (
       const actor = actorFor(request, reply)
       return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
     },
-    sendKnownError: (reply, error) => sendContactActionError(reply, error) || sendCustomerProviderError(reply, error),
+    sendKnownError: (reply, error) => {
+      if (sendContactActionError(reply, error) || sendCustomerProviderError(reply, error)) return true
+      if (error instanceof CrmRecordError) {
+        sendApiError(reply, error.status, error.code, error.code)
+        return true
+      }
+      return false
+    },
+    publishChange: async (organizationId, teamId) => {
+      try { await publishContactChange(deps.realtimeHub, organizationId, teamId) }
+      catch (error) { app.log.warn({ error }, 'Contact update broadcast failed') }
+    },
   }
   const { prisma } = deps
 
@@ -93,16 +116,12 @@ export const registerCommsContactRoutes = (
     return scope
   }
 
-  app.get('/api/comms/contacts', async (request, reply) => {
+  app.get('/api/v1/comms/contacts', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactListQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
-    if (query.view === 'suggestions') {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Merge suggestions are listed by /api/comms/contact-suggestions')
-    }
-    if (query.stage && !query.teamId) {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A lifecycle stage needs a team')
-    }
+    const invalid = validateContactListFilters(query)
+    if (invalid) return sendApiError(reply, invalid.status, invalid.code, invalid.message)
     const scope = await scopeFor(actor, reply, query.teamId)
     if (!scope) return reply
     if (query.endpointId && !scope.endpoints.some((endpoint) => endpoint.id === query.endpointId)) {
@@ -111,7 +130,10 @@ export const registerCommsContactRoutes = (
     try {
       return createApiResponse(CommsContactListResponseSchema.parse(
         // parseInput types the schema's input side; the defaults have applied.
-        await listContacts(contacts, actor, scope, { ...query, view: 'all', sort: query.sort ?? 'lastSeen' }),
+        // `all` is the People list's older name, kept for saved links.
+        await listContacts(contacts, actor, scope, {
+          ...query, view: query.view === 'unlinked' ? 'unlinked' : 'people', sort: query.sort ?? 'lastSeen',
+        }),
       ))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -119,7 +141,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.get('/api/comms/contacts/counts', async (request, reply) => {
+  app.get('/api/v1/comms/contacts/counts', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactCountsQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -129,7 +151,7 @@ export const registerCommsContactRoutes = (
     ))
   })
 
-  app.get('/api/comms/contacts/search', async (request, reply) => {
+  app.get('/api/v1/comms/contacts/search', async (request, reply) => {
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactSearchQuerySchema, request.query, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
@@ -139,7 +161,21 @@ export const registerCommsContactRoutes = (
     }))
   })
 
-  app.get('/api/comms/contacts/:id', async (request, reply) => {
+  app.get('/api/v1/comms/contact-assignments', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsContactAssignmentsQuerySchema, request.query, reply, 'query')
+    if (!actor || !query) return reply
+    try {
+      return createApiResponse(CommsContactAssignmentsResponseSchema.parse(
+        await listIdentitiesForTarget(contacts, actor, query.teamId, query),
+      ))
+    } catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.get('/api/v1/comms/contacts/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const scope = actor && params && await scopeFor(actor, reply)
@@ -152,30 +188,15 @@ export const registerCommsContactRoutes = (
     return createApiResponse(CommsContactDetailSchema.parse(detail))
   })
 
-  /** A visible contact the caller may act on, or null with the reply sent. */
-  const actionable = async (actor: AuthorizedActionContext, reply: FastifyReply, contactId: string) => {
-    const contact = await loadVisibleContact(prisma, actor, contactId)
-    if (!contact) {
-      helpers.sendKnownError(reply, contactNotFound())
-      return null
-    }
-    const standing = (await contactStandings(prisma, actor, [contact.id])).get(contact.id)!
-    if (!standing.canAct) {
-      sendContactForbidden(reply, standing)
-      return null
-    }
-    return contact
-  }
-
-  app.put('/api/comms/contacts/:id/record-link', async (request, reply) => {
+  app.put('/api/v1/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactLinkInputSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    const contact = await actionable(actor, reply, params.id)
-    if (!contact) return reply
     try {
+      const contact = await loadActionableContact(prisma, actor, params.id)
       const link = await linkContactRecord(contacts, actor, contact, body)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(201).send(createApiResponse(CommsContactRecordLinkSchema.parse(link)))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -183,15 +204,30 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.delete('/api/comms/contacts/:id/record-link', async (request, reply) => {
+  app.put('/api/v1/comms/contacts/:id/identities/:identityId/assignment', async (request, reply) => {
+    const actor = helpers.mutatorFor(request, reply)
+    const params = actor && parseInput(SplitParams, request.params, reply, 'params')
+    const body = params && parseInput(CommsContactAssignInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    try {
+      const result = await assignContactIdentity(contacts, actor, params.id, params.identityId, body)
+      if (actor.tenant.teamId) await helpers.publishChange(actor.tenant.organizationId, actor.tenant.teamId)
+      return createApiResponse(CommsContactAssignResultSchema.parse(result))
+    } catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.delete('/api/v1/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactUnlinkInputSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    const contact = await actionable(actor, reply, params.id)
-    if (!contact) return reply
     try {
+      const contact = await loadActionableContact(prisma, actor, params.id)
       await unlinkContactRecord(contacts, actor, contact)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(204).send()
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -199,7 +235,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.post('/api/comms/contacts/:id/merge', async (request, reply) => {
+  app.post('/api/v1/comms/contacts/:id/merge', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactMergeInputSchema, request.body, reply)
@@ -211,6 +247,7 @@ export const registerCommsContactRoutes = (
     }
     try {
       const { result } = await mergeContacts(contacts, actor, survivor, body)
+      await helpers.publishChange(survivor.organizationId, survivor.teamId)
       if (result.crm.state === 'approval_required') {
         // The local merge stands; the CRM step waits for DeepCRM's approval.
         return sendApiError(reply, 409, 'CRM_APPROVAL_REQUIRED',
@@ -224,7 +261,7 @@ export const registerCommsContactRoutes = (
     }
   })
 
-  app.post('/api/comms/contacts/:id/identities/:identityId/split', async (request, reply) => {
+  app.post('/api/v1/comms/contacts/:id/identities/:identityId/split', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(SplitParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactSplitInputSchema, request.body, reply)
@@ -236,6 +273,7 @@ export const registerCommsContactRoutes = (
     }
     try {
       const created = await splitContactIdentity(contacts, actor, contact, params.identityId)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(201).send(createApiResponse(CommsContactSplitResultSchema.parse(created)))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -245,4 +283,5 @@ export const registerCommsContactRoutes = (
 
   registerCommsContactSuggestionRoutes(app, deps, helpers)
   registerCommsContactMergeRoutes(app, deps, helpers)
+  registerCommsContactListRoutes(app, deps, helpers)
 }

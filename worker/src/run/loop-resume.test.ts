@@ -110,7 +110,7 @@ test('a suspended call is not recorded and does not persist', async () => {
     executeTool: async () => ({
       inputSummary: 'send',
       output: 'Tool execution is waiting for human approval.',
-      pendingApproval: { approvalId: 'a-1', notice: 'needs a person', toolName: 'mail_send' },
+      pendingApproval: { approvalId: 'a-1', notice: { version: 1, key: 'approval_tool', partial: false, toolName: 'mail_send' }, toolName: 'mail_send' },
       success: false,
     }),
     onRecorded: async () => {

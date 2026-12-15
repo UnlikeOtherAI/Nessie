@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { withOpacity, type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
+import { type IpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { identityTileRadius } from '../lib/identity-shape'
 import { NativeIdentityAvatar } from './NativeTeamAvatar'
 import { useNativeCopy } from '../i18n/native'
@@ -15,6 +15,7 @@ export type IpadNativeAccount = {
 
 type IpadNativeAccountButtonProps = IpadNativeAccount & {
   accessibilityLabel?: string
+  avatarForeground?: string
   disabled?: boolean
   selected?: boolean
   onPress: () => void
@@ -50,6 +51,7 @@ const PresenceBadge = ({
 // delegates to the WebView, which keeps the same account menu and actions.
 export const IpadNativeAccountButton = ({
   accessibilityLabel,
+  avatarForeground,
   disabled = false,
   selected = false,
   avatarUrl,
@@ -76,12 +78,15 @@ export const IpadNativeAccountButton = ({
     ]}
   >
     <NativeIdentityAvatar
-      backgroundColor={focusModeEnabled ? withOpacity(theme.activeForegroundColor, 0.22) : theme.activeTintColor}
+      backgroundColor={focusModeEnabled
+        ? withOpacity(avatarForeground ?? theme.activeForegroundColor, 0.22)
+        : theme.activeTintColor}
       imageUrl={avatarUrl}
       initialsFallback="U"
       label={name ?? ''}
+      purpose="person"
       size={ACCOUNT_AVATAR_SIZE}
-      textColor={focusModeEnabled ? theme.activeForegroundColor : '#ffffff'}
+      textColor={focusModeEnabled ? (avatarForeground ?? theme.activeForegroundColor) : '#ffffff'}
     />
     {statusEmoji ? (
       <View style={[styles.statusBadge, { backgroundColor: theme.surfaceColor }]}>

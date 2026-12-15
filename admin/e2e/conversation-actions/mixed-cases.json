@@ -1,0 +1,330 @@
+{
+  "budget_iteration_limit_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "iteration_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_iteration_limit_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "iteration_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_tool_call_limit_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "tool_call_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_tool_call_limit_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "tool_call_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_time_limit_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "time_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_time_limit_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "time_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_token_limit_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "token_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_token_limit_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "token_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_cost_limit_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "cost_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_cost_limit_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "cost_limit",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_org_budget_blocked_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "org_budget_blocked",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_org_budget_blocked_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "org_budget_blocked",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_repeated_tool_calls_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "repeated_tool_calls",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_repeated_tool_calls_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "repeated_tool_calls",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "budget_root_allowance_False": {
+    "version": 1,
+    "key": "budget",
+    "partial": false,
+    "reason": "root_allowance",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "reply",
+    "part": 3
+  },
+  "budget_root_allowance_True": {
+    "version": 1,
+    "key": "budget",
+    "partial": true,
+    "reason": "root_allowance",
+    "iterations": 1234,
+    "toolCalls": 2345,
+    "seconds": 90,
+    "tokens": 507825,
+    "rootInputAllowanceDenied": false,
+    "continuation": "auto",
+    "part": 3
+  },
+  "paused_False_False": {
+    "version": 1,
+    "key": "paused",
+    "partial": false,
+    "continuable": false
+  },
+  "paused_False_True": {
+    "version": 1,
+    "key": "paused",
+    "partial": false,
+    "continuable": true
+  },
+  "cancelled_False": {
+    "version": 1,
+    "key": "cancelled",
+    "partial": false
+  },
+  "approval_tool_False": {
+    "version": 1,
+    "key": "approval_tool",
+    "partial": false,
+    "toolName": "mail_send"
+  },
+  "approval_review_False": {
+    "version": 1,
+    "key": "approval_review",
+    "partial": false,
+    "toolName": "mail_send",
+    "reason": "Přesný původní důvod."
+  },
+  "approval_ticket_False": {
+    "version": 1,
+    "key": "approval_ticket",
+    "partial": false
+  },
+  "access_False": {
+    "version": 1,
+    "key": "access",
+    "partial": false,
+    "resourceRef": "document:example",
+    "operation": "read"
+  },
+  "deepcrm_approval_False": {
+    "version": 1,
+    "key": "deepcrm_approval",
+    "partial": false,
+    "toolName": "crm.update"
+  },
+  "deepcrm_confirm_False": {
+    "version": 1,
+    "key": "deepcrm_confirm",
+    "partial": false,
+    "toolName": "crm.update"
+  },
+  "paused_True_False": {
+    "version": 1,
+    "key": "paused",
+    "partial": true,
+    "continuable": false
+  },
+  "paused_True_True": {
+    "version": 1,
+    "key": "paused",
+    "partial": true,
+    "continuable": true
+  },
+  "cancelled_True": {
+    "version": 1,
+    "key": "cancelled",
+    "partial": true
+  },
+  "approval_tool_True": {
+    "version": 1,
+    "key": "approval_tool",
+    "partial": true,
+    "toolName": "mail_send"
+  },
+  "approval_review_True": {
+    "version": 1,
+    "key": "approval_review",
+    "partial": true,
+    "toolName": "mail_send",
+    "reason": "Přesný původní důvod."
+  },
+  "approval_ticket_True": {
+    "version": 1,
+    "key": "approval_ticket",
+    "partial": true
+  },
+  "access_True": {
+    "version": 1,
+    "key": "access",
+    "partial": true,
+    "resourceRef": "document:example",
+    "operation": "read"
+  },
+  "deepcrm_approval_True": {
+    "version": 1,
+    "key": "deepcrm_approval",
+    "partial": true,
+    "toolName": "crm.update"
+  },
+  "deepcrm_confirm_True": {
+    "version": 1,
+    "key": "deepcrm_confirm",
+    "partial": true,
+    "toolName": "crm.update"
+  },
+  "approval_review_unavailable": {
+    "version": 1,
+    "key": "approval_review_unavailable",
+    "partial": false,
+    "toolName": "mcp_publish"
+  },
+  "approval_review_unreliable": {
+    "version": 1,
+    "key": "approval_review_unreliable",
+    "partial": false,
+    "toolName": "mcp_publish"
+  }
+}

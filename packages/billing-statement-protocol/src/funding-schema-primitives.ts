@@ -4,16 +4,16 @@ export const signedDecimalPattern = '^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$';
 export const unsignedMinorPattern = '^(0|[1-9][0-9]*)$';
 export const positiveMinorPattern = '^[1-9][0-9]*$';
 export const signedMinorPattern = '^-?(0|[1-9][0-9]*)$';
-const unsignedCreditPattern = unsignedMinorPattern;
-const signedCreditPattern = signedMinorPattern;
-const positiveCreditPattern = positiveMinorPattern;
-const unsignedUsdEquivalentPattern = '^(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$';
-const signedUsdEquivalentPattern = '^-?(0|[1-9][0-9]*)(\\.[0-9]{1,8})?$';
+const unsignedCreditPattern = '^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$';
+const signedCreditPattern = '^-?(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$';
+const positiveCreditPattern = '^(?:[1-9][0-9]*(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$';
+const unsignedUsdEquivalentPattern = '^(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$';
+const signedUsdEquivalentPattern = '^-?(0|[1-9][0-9]*)(\\.[0-9]{1,9})?$';
 const positiveUsdEquivalentPattern =
-  '^(?:[1-9][0-9]*(?:\\.[0-9]{1,8})?|0\\.(?=[0-9]{1,8}$)[0-9]*[1-9][0-9]*)$';
+  '^(?:[1-9][0-9]*(?:\\.[0-9]{1,9})?|0\\.(?=[0-9]{1,9}$)[0-9]*[1-9][0-9]*)$';
 
 export function moneySchema(
-  options: { signed?: boolean; positive?: boolean; usdOnly?: boolean } = {},
+  options: { signed?: boolean; positive?: boolean; usdOnly?: boolean; currencies?: readonly string[] } = {},
 ) {
   const amountPattern = options.signed
     ? signedDecimalPattern
@@ -32,7 +32,11 @@ export function moneySchema(
     properties: {
       amount: { type: 'string', pattern: amountPattern },
       amount_minor: { type: 'string', pattern: minorPattern },
-      currency: options.usdOnly ? { const: 'USD' } : { type: 'string', pattern: '^[A-Z]{3}$' },
+      currency: options.usdOnly
+        ? { const: 'USD' }
+        : options.currencies
+          ? { enum: [...options.currencies] }
+          : { type: 'string', pattern: '^[A-Z]{3}$' },
       display: { type: 'string' },
     },
   } as const;

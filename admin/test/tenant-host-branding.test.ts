@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 import { fileURLToPath } from 'node:url'
 
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { adminQueryClient, QueryProvider } from '../src/providers/QueryProvider'
+import { authKeys } from '../src/facades/auth/keys'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
+import { ApiClientProvider } from '../src/providers/ApiClientProvider'
+import { ThemeProvider } from '../src/providers/ThemeProvider'
+import { installTestGlobals } from './support/install-test-globals'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
-
-// The tenant frame prints the address the visitor typed, which it reads off
-// `window`. There is no DOM here, so give it just that.
-;(globalThis as typeof globalThis & { window: unknown }).window = {
-  location: { hostname: 'design.acme.nessie.works', href: 'https://design.acme.nessie.works/' },
-}
 
 const { TeamHostSignIn } = await import('../src/layouts/tenant/TeamHostSignIn.js')
 
@@ -29,17 +30,48 @@ const ORGANISATION = {
   slug: 'acme',
 }
 
+const renderSignedOut = (organisation: React.ComponentProps<typeof TeamHostSignIn>['organisation']) => {
+  adminQueryClient.setQueryData(authKeys.signedInAccounts, [])
+  const session = {
+    me: null, token: null, sessionState: 'unauthenticated', startupSettled: true,
+    listSignedInAccounts: async () => [],
+  } as AuthSessionContextValue
+  const entry = createElement(TeamHostSignIn, { organisation, signInOrigin: 'https://app.nessie.works' })
+  const restore = installTestGlobals({ window: { location: new URL('https://design.acme.nessie.works/') } })
+  // Static rendering cannot run the effect that paints the theme. Render the entry in its themed slot.
+  try {
+    return renderToStaticMarkup(createElement(QueryProvider, null,
+      createElement(AuthSessionContext.Provider, { value: session }, createElement(ApiClientProvider, null,
+        createElement(ThemeProvider, { renderPending: () => entry }, entry)))))
+  } finally {
+    adminQueryClient.clear()
+    restore()
+  }
+}
+
 test("a team address signed out shows the tenant's brand and a way in", () => {
-  const html = renderToStaticMarkup(
-    createElement(TeamHostSignIn, { organisation: ORGANISATION, signInOrigin: 'https://app.nessie.works' }),
-  )
+  const html = renderSignedOut(ORGANISATION)
 
   assert.match(html, /Acme Industries/)
   assert.match(html, /design\.acme\.nessie\.works/)
   assert.match(html, /Sign in/)
-  // Fallback mark when the organisation has no icon: its initials, not the
-  // product's own logo.
-  assert.match(html, /AI/)
+  assert.match(html, /class="signin-page"/)
+  const copy = JSON.parse(readSource('../src/i18n/locales/en-GB/auth.json'))
+  assert.ok(Object.values(copy.surface.headlines).some(text => html.includes(
+    renderToStaticMarkup(createElement('h1', { className: 'signin-title' }, String(text))),
+  )))
+  assert.ok(html.includes('src="/icon-1024.png"'))
+})
+
+test('an organisation logo takes precedence over the Nessie fallback', () => {
+  const html = renderSignedOut({ ...ORGANISATION, iconUrl: 'https://images.example/acme.png' })
+  const mark = JSDOM.fragment(html).querySelector('img[alt="Acme Industries"]')
+  assert.ok(mark)
+  assert.equal(mark.getAttribute('src'), 'https://images.example/acme.png')
+  const fallback = mark.nextElementSibling
+  assert.ok(fallback)
+  assert.ok(fallback.classList.contains('peer-data-[loaded]:invisible'))
+  assert.equal(fallback.querySelector('img')?.getAttribute('src'), '/icon-1024.png')
 })
 
 test('it never names the team behind the address', () => {
@@ -111,25 +143,24 @@ test('the shape check is not the only gate — the host must really be a tenant'
   // An attacker-supplied host passes the shape check as easily as a real one;
   // what it cannot pass is resolution against this deployment.
   assert.match(source, /\/api\/hosts\/resolve\?host=/)
-  assert.match(source, /if \(abandoned \|\| !answer\?\.kind\) return/)
+  assert.match(source, /if \(abandoned\) return\s+if \(!answer\?\.kind\) \{[\s\S]*?return\s+\}/)
   // Storing must happen only inside that answer, never straight from the URL.
-  const stored = source.indexOf('rememberTenantReturn(candidate.href)')
+  const stored = source.indexOf('rememberTenantReturn(address.href)')
   const resolved = source.indexOf('/api/hosts/resolve')
   assert.ok(resolved !== -1 && stored > resolved, 'the return is stored before it is vouched for')
 })
 
-test('the handoff sits above the router so every sign-in path is under it', () => {
-  const source = readSource('../src/providers/AppProvider.tsx')
-  assert.match(source, /<TenantReturnHandoff \/>/)
-  // Above the router means it cannot write the address bar: the router owns
-  // that, and a bare replaceState leaves the ledger holding a location it
-  // never saw. The parameter is left where it is instead.
+test('the root route observes every sign-in path and completed callback', () => {
+  const source = readSource('../src/layouts/RootLayout.tsx')
+  assert.match(source, /<TenantReturnHandoff>/)
+  // The router owns the address; callback completion must be observed without
+  // bypassing its location ledger.
   assert.doesNotMatch(
     readSource('../src/layouts/tenant/TenantReturnHandoff.tsx'),
     /history\.(?:replaceState|pushState)\(/,
   )
-  // Sign-in finishes on more than one screen — /login, /login/completing, and
-  // a desktop or mobile session import — so it must not live on any of them.
+  // Sign-in finishes on more than one path — the /login callback, a desktop
+  // or mobile deep link, and a session import — so it must not live on any of them.
   assert.doesNotMatch(readSource('../src/pages/LoginPage.tsx'), /TenantReturnHandoff/)
 })
 
@@ -144,7 +175,7 @@ test('a kept address is re-checked at the moment it is used', () => {
 test('a kept address is consumed once', () => {
   const source = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   const forgot = source.indexOf('forgetTenantReturn()')
-  const went = source.indexOf('window.location.assign(target)')
+  const went = source.indexOf('depart(target)')
   assert.ok(forgot !== -1 && went !== -1 && forgot < went, 'clear before navigating, not after')
 })
 
@@ -157,13 +188,13 @@ test("a tenant address paints in the organisation's colours before anyone signs 
   assert.match(provider, /const tenantTheme = tenantHost\?\.kind \? tenantHost\.organisation\.theme : null/)
   // The session's own organisation still wins: somebody signed in is looking
   // at the tenant they are actually in, which a hostname can only suggest.
-  assert.match(provider, /const savedTheme = organization\?\.theme \?\? tenantTheme/)
+  assert.match(provider, /const savedTheme = \(teamAppearance \? organization\?\.theme : null\) \?\? tenantTheme/)
   // And the first paint waits for it rather than flashing the default.
   assert.match(provider, /\|\| tenantHostLoading/)
 })
 
 test('the palette travels on the public resolver, checked before it is trusted', () => {
-  const route = readSource('../../api/src/routes/team-provisioning.ts')
+  const route = readSource('../../api/src/routes/tenant-hosts.ts')
 
   // Keyed by the id UOA just vouched for — a name UOA does not resolve can
   // never reach a local row.

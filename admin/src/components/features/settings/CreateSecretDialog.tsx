@@ -1,50 +1,37 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SecretScopeType } from '@nessie/schemas'
-
+import { SECRET_FIELD_LIMITS, isHttpUrl, normalizeWebAddress, type SecretScopeType } from '@nessie/schemas'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { secretScopeWritable } from '../../../lib/secret-scopes'
 import type { CreateSecretInput } from '../../../facades/secrets/hooks'
-import { secretScopeLabel, type SecretPageScope } from './SecretMetadataTable'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { Dialog } from '../../shared/Dialog'
-import { FormActions, FormError } from '../../shared/FormActions'
-import { FormField } from '../../shared/FormField'
-import { Input, Select } from '../../shared/FormControls'
 import { Switch } from '../../primitives/Switch'
+import { ChoiceGroup } from '../../shared/ChoiceGroup'
+import { Input, Select, Textarea } from '../../shared/FormControls'
+import { FormDialog } from '../../shared/FormDialog'
+import { FormField } from '../../shared/FormField'
 
 type CreateSecretDialogProps = {
   onClose: () => void
   onCreate: (input: CreateSecretInput) => Promise<unknown>
   onSaved: () => void
   open: boolean
-  /** The page's level; it decides which scopes this form may write into. */
-  pageScope: SecretPageScope
   pending: boolean
   projects: ProjectRecord[]
-  /** The organisation or team the page is standing in. Unused at personal scope. */
-  scopeId: string
-  /** From `useIsOwner`: every scope above personal is an organisation owner's alone. */
-  viewerIsOwner: boolean
+  scopeIds: { organization: string; team: string }
+  viewerIsOrganizationAdmin: boolean
 }
 
-/** The scopes each page may create into. A page never writes above its own level. */
-export const SECRET_CREATION_SCOPES: Record<SecretPageScope, readonly SecretScopeType[]> = {
-  organization: ['organization'],
-  personal: ['personal', 'project'],
-  team: ['team'],
-}
+export const SECRET_CREATION_SCOPES: readonly SecretScopeType[] = ['personal', 'project', 'team', 'organization']
 
-/**
- * The scopes this viewer may create into from `pageScope`: the page's own,
- * less any their role may not write. Empty means the page has nothing for them
- * to create, so it offers no "New secret" at all.
- */
 export const secretCreationScopes = (
-  pageScope: SecretPageScope,
-  viewer: { viewerIsOwner: boolean },
+  viewer: { viewerIsOrganizationAdmin: boolean },
 ): readonly SecretScopeType[] =>
-  SECRET_CREATION_SCOPES[pageScope].filter((scope) => secretScopeWritable(scope, viewer))
+  SECRET_CREATION_SCOPES.filter((scope) => secretScopeWritable(scope, viewer))
+
+export const secretNameIsValid = (name: string): boolean => /^[A-Z][A-Z0-9_]*$/.test(name)
+
+export const scopeCanLock = (scopeType: SecretScopeType): boolean => scopeType !== 'personal'
 
 type SecretFormValues = {
   locked: boolean
@@ -52,99 +39,137 @@ type SecretFormValues = {
   scopeId: string
   scopeType: SecretScopeType
   value: string
+  note?: string
+  userName?: string
+  webAddress?: string
 }
-
-const secretNameIsValid = (name: string): boolean => /^[A-Z][A-Z0-9_]*$/.test(name)
-
-/**
- * A lock is only meaningful where something sits below. `personal` is the
- * bottom of the chain, so the switch is absent there rather than present and
- * ignored — the API refuses `locked` on a personal secret outright.
- */
-export const scopeCanLock = (scopeType: SecretScopeType): boolean => scopeType !== 'personal'
+type SecretFieldErrors = Partial<Record<'name' | 'project' | 'value' | 'webAddress', string>>
 
 export const buildSecretCreateInput = ({
   locked,
   name,
+  note = '',
   scopeId,
   scopeType,
+  userName = '',
   value,
+  webAddress = '',
 }: SecretFormValues): CreateSecretInput | null => {
   const normalizedName = name.trim().toUpperCase()
   const scopeIdRequired = scopeType !== 'personal'
-  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId)) {
+  const address = normalizeWebAddress(webAddress)
+  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId)
+    || (address && !isHttpUrl(address))) {
     return null
   }
   return {
     name: normalizedName,
-    value,
     scopeType,
+    value,
     ...(scopeIdRequired ? { scopeId } : {}),
     ...(locked && scopeCanLock(scopeType) ? { locked: true } : {}),
+    ...(userName.trim() ? { userName: userName.trim() } : {}),
+    ...(address ? { webAddress: address } : {}),
+    ...(note.trim() ? { note: note.trim() } : {}),
   }
 }
 
-/**
- * The settings entry point for a new vault secret, used at every level of the
- * secrets panel. The mutation remains owned by the secrets facade at the page
- * boundary; this dialog owns only the temporary form state, including the
- * secret value until it is submitted.
- *
- * A level never offers a scope above its own: Keys at the organisation's scope
- * writes organisation secrets, at a team's scope that team's, and Saved keys a
- * person's own (or, for an organisation owner, a project's). That is why there
- * is no scope picker on Keys — the scope switch *is* the scope, which is also
- * why the organisation's table dropped the Scope column. Nor does it offer a
- * scope the viewer's role may not write (`secretCreationScopes`); the page
- * renders this dialog only when at least one is left.
- */
+export const SecretLoginDetailFields = ({
+  note,
+  noteRows = 2,
+  onNoteChange,
+  onUserNameChange,
+  onWebAddressChange,
+  userName,
+  webAddress,
+  webAddressError,
+}: {
+  note: string
+  noteRows?: number
+  onNoteChange: (value: string) => void
+  onUserNameChange: (value: string) => void
+  onWebAddressChange: (value: string) => void
+  userName: string
+  webAddress: string
+  webAddressError?: string
+}) => {
+  const { t } = useTranslation('settings')
+  return (
+    <>
+      <FormField label={t('secrets.userName')}>
+        <Input autoComplete="off" maxLength={SECRET_FIELD_LIMITS.userName} onChange={(e) => onUserNameChange(e.target.value)} value={userName} />
+      </FormField>
+      <FormField error={webAddressError} label={t('secrets.webAddress')}>
+        <Input inputMode="url" maxLength={SECRET_FIELD_LIMITS.webAddress} onChange={(e) => onWebAddressChange(e.target.value)} placeholder="example.com" value={webAddress} />
+      </FormField>
+      <FormField label={t('secrets.note')}>
+        <Textarea
+          maxLength={SECRET_FIELD_LIMITS.note}
+          onChange={(e) => onNoteChange(e.target.value)}
+          rows={noteRows}
+          value={note} />
+      </FormField>
+    </>
+  )
+}
+
 export const CreateSecretDialog = ({
   onClose,
   onCreate,
   onSaved,
   open,
-  pageScope,
   pending,
   projects,
-  scopeId: pageScopeId,
-  viewerIsOwner,
+  scopeIds,
+  viewerIsOrganizationAdmin,
 }: CreateSecretDialogProps) => {
   const { t } = useTranslation('settings')
-  const scopes = secretCreationScopes(pageScope, { viewerIsOwner })
-  // What this page writes but the viewer may not, said where the choice would be.
-  const withheld = SECRET_CREATION_SCOPES[pageScope].filter((scope) => !scopes.includes(scope))
+  const permitted = secretCreationScopes({ viewerIsOrganizationAdmin })
+  const scopes = permitted.filter((scope) => scope !== 'team' || scopeIds.team !== '')
+  const withheld = SECRET_CREATION_SCOPES.filter((scope) => !permitted.includes(scope))
   const defaultScope = scopes[0] as SecretScopeType
   const [name, setName] = useState('')
   const [value, setValue] = useState('')
   const [scopeType, setScopeType] = useState<SecretScopeType>(defaultScope)
   const [projectId, setProjectId] = useState('')
   const [locked, setLocked] = useState(false)
+  const [userName, setUserName] = useState('')
+  const [webAddress, setWebAddress] = useState('')
+  const [note, setNote] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<SecretFieldErrors>({})
+  const nameRef = useRef<HTMLInputElement>(null)
 
-  // A project secret names a project the person picks; every other non-personal
-  // scope is the page's own level and is not a choice.
-  const scopeId = scopeType === 'project' ? projectId : pageScopeId
+  const scopeId = scopeType === 'project'
+    ? projectId
+    : scopeType === 'team' ? scopeIds.team : scopeType === 'organization' ? scopeIds.organization : ''
+
+  const clearError = (key: keyof SecretFieldErrors) =>
+    setFieldErrors((current) => ({ ...current, [key]: undefined }))
 
   const resetForm = () => {
-    setName('')
-    setValue('')
-    setScopeType(defaultScope)
-    setProjectId('')
-    setLocked(false)
-    setFormError(null)
+    setName(''); setValue(''); setScopeType(defaultScope); setProjectId(''); setLocked(false)
+    setUserName(''); setWebAddress(''); setNote(''); setFormError(null); setFieldErrors({})
   }
 
-  const handleClose = () => {
-    resetForm()
-    onClose()
-  }
+  const handleClose = () => { resetForm(); onClose() }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const input = buildSecretCreateInput({ locked, name, scopeId, scopeType, value })
+  const handleSubmit = async () => {
+    const errors: SecretFieldErrors = {}
+    const normalizedName = name.trim().toUpperCase()
+    if (!normalizedName) errors.name = t('secrets.keyRequired')
+    else if (!secretNameIsValid(normalizedName)) errors.name = t('secrets.keyInvalid')
+    if (!value) errors.value = t('secrets.valueRequired')
+    if (scopeType === 'project' && !projectId) errors.project = t('secrets.projectRequired')
+    const address = normalizeWebAddress(webAddress)
+    if (address && !isHttpUrl(address)) errors.webAddress = t('secrets.webAddressInvalid')
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
+    const input = buildSecretCreateInput({ locked, name, note, scopeId, scopeType, userName, value, webAddress })
     if (!input) return
 
     setFormError(null)
+    setFieldErrors({})
     try {
       await onCreate(input)
       resetForm()
@@ -154,109 +179,76 @@ export const CreateSecretDialog = ({
     }
   }
 
-  const canSave = Boolean(buildSecretCreateInput({ locked, name, scopeId, scopeType, value }))
-
-  /**
-   * Opens the dialog on the first field rather than on whatever the shell
-   * finds first — which is the close cross, since it precedes the form in the
-   * DOM. The dialog carried this before the form moved to `FormField`; it was
-   * dropped because the field no longer had a fixed id to target, and a person
-   * opening "Add a key" then had to tab out of Close to start typing.
-   */
-  const nameRef = useRef<HTMLInputElement>(null)
-
   return (
-    <Dialog
+    <FormDialog
+      cancelLabel={t('common.cancel')}
       description={t('secrets.createDescription')}
-      dismissDisabled={pending}
+      error={formError}
       initialFocusRef={nameRef}
+      noValidate
       onClose={handleClose}
+      onSubmit={(event) => { event.preventDefault(); void handleSubmit() }}
       open={open}
+      pending={pending}
+      pendingLabel={t('common.saving')}
+      submitLabel={t('secrets.saveSecurely')}
       title={t('secrets.addKey')}
     >
-      <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)}>
-        <FormField help={t('secrets.keyHelp')} label={t('secrets.secretKey')}>
-          <Input
-            autoComplete="off"
-            onChange={(event) => setName(event.target.value.toUpperCase())}
-            placeholder={t('secrets.keyPlaceholder')}
-            ref={nameRef}
-            value={name}
-          />
+      <FormField error={fieldErrors.name} help={t('secrets.keyHelp')} label={t('secrets.secretKey')} required>
+        <Input
+          autoComplete="off"
+          onChange={(e) => { setName(e.target.value.toUpperCase()); clearError('name') }}
+          placeholder={t('secrets.keyPlaceholder')}
+          ref={nameRef}
+          value={name}
+        />
+      </FormField>
+      <FormField error={fieldErrors.value} label={t('secrets.value')} required>
+        <Input
+          autoComplete="off"
+          onChange={(e) => { setValue(e.target.value); clearError('value') }}
+          type="password"
+          value={value}
+        />
+      </FormField>
+      <SecretLoginDetailFields
+        note={note}
+        onNoteChange={setNote}
+        onUserNameChange={setUserName}
+        onWebAddressChange={(next) => { setWebAddress(next); clearError('webAddress') }}
+        userName={userName}
+        webAddress={webAddress}
+        webAddressError={fieldErrors.webAddress}
+      />
+      {scopes.length > 1 ? (
+        <ChoiceGroup
+          label={t('secrets.availableTo')}
+          onChange={(next) => { setScopeType(next); clearError('project') }}
+          options={scopes.map((scope) => ({ label: t(`secrets.audience.${scope}`), value: scope }))}
+          value={scopeType}
+        />
+      ) : withheld.length > 0 ? (
+        <p className="text-sm text-[color:var(--tx3)]">
+          {t('secrets.withheldScope', { scopes: withheld.map((scope) => t(`secrets.scopes.${scope}`)).join(', ') })}
+        </p>
+      ) : null}
+      {scopeType === 'project' ? (
+        <FormField error={fieldErrors.project} label={t('secrets.project')} required>
+          <Select onChange={(e) => { setProjectId(e.target.value); clearError('project') }} value={projectId}>
+            <option value="">{t('secrets.chooseProject')}</option>
+            {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+          </Select>
         </FormField>
-
-        <FormField label={t('secrets.value')}>
-          <Input
-            autoComplete="off"
-            onChange={(event) => setValue(event.target.value)}
-            type="password"
-            value={value}
-          />
-        </FormField>
-
-        {scopes.length > 1 ? (
-          <FormField label={t('secrets.scope')}>
-            <Select
-              onChange={(event) => setScopeType(event.target.value as SecretScopeType)}
-              value={scopeType}
-            >
-              {scopes.map((scope) => (
-                <option key={scope} value={scope}>{secretScopeLabel(scope, t)}</option>
-              ))}
-            </Select>
-          </FormField>
-        ) : withheld.length > 0 ? (
-          // Where Project would have been: this one is theirs alone, and a
-          // project's is someone else's to save, so they know whom to ask.
-          <p className="text-sm text-[color:var(--tx3)]">
-            {t('secrets.withheldScope', { scopes: withheld.map((scope) => t(`secrets.scopes.${scope}`)).join(', ') })}
-          </p>
-        ) : null}
-
-        {scopeType === 'project' ? (
-          <FormField label={t('secrets.project')} required>
-            <Select
-              onChange={(event) => setProjectId(event.target.value)}
-              required
-              value={projectId}
-            >
-              <option value="">{t('secrets.chooseProject')}</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>{project.name}</option>
-              ))}
-            </Select>
-          </FormField>
-        ) : null}
-
-        {scopeCanLock(scopeType) ? (
-          <div className="flex items-start gap-3">
-            <Switch
-              checked={locked}
-              label={t(`secrets.lockLabel.${scopeType}`)}
-              onChange={setLocked}
-            />
-            <div className="grid gap-0.5 text-sm">
-              <span className="text-[color:var(--tx2)]">{t(`secrets.lockLabel.${scopeType}`)}</span>
-              <span className="text-[color:var(--tx3)]">{t(`secrets.lockCopy.${scopeType}`)}</span>
-            </div>
+      ) : null}
+      {scopeCanLock(scopeType) ? (
+        <div className="flex items-start gap-3">
+          <Switch checked={locked} label={t('secrets.lockLabel')} onChange={setLocked} />
+          <div className="grid gap-0.5 text-sm">
+            <span className="text-[color:var(--tx2)]">{t('secrets.lockLabel')}</span>
+            <span className="text-[color:var(--tx3)]">{t('secrets.lockCopy')}</span>
           </div>
-        ) : null}
-
-        <FormError>{formError}</FormError>
-
-        <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
-            {t('common.cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={pending || !canSave}
-            type="submit"
-          >
-            {pending ? t('common.saving') : t('secrets.saveSecurely')}
-          </button>
-        </FormActions>
-      </form>
-    </Dialog>
+        </div>
+      ) : null}
+    </FormDialog>
   )
 }

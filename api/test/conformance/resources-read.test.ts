@@ -24,11 +24,11 @@ test('projects: list is empty and by-id 404s for a foreign org', async () => {
   store.seed('project', [{ id: IDS.projectA, organizationId: IDS.orgA, name: 'orgA', slug: 'orga' }])
   const app = makeApp(registerProjectRoutes, store, foreignOwner())
 
-  const list = await app.inject({ method: 'GET', url: '/api/projects' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/tasks/projects' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: unknown[] }).data, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/projects/${IDS.projectA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${IDS.projectA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })
@@ -49,15 +49,15 @@ test('tasks: list is empty and by-id 404s for a foreign org', async () => {
   ])
   const app = makeApp(registerTaskRoutes, store, foreignOwner())
 
-  const list = await app.inject({ method: 'GET', url: '/api/tasks' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/tasks' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: unknown[] }).data, [])
 
-  const search = await app.inject({ method: 'GET', url: '/api/tasks/search?query=orgA' })
+  const search = await app.inject({ method: 'GET', url: '/api/v1/tasks/search?query=orgA' })
   assert.equal(search.statusCode, 200)
   assert.deepEqual((search.json() as { data: unknown[] }).data, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/tasks/${IDS.taskA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/tasks/${IDS.taskA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })
@@ -69,7 +69,7 @@ test('iterations: a foreign org cannot list another org project\'s iterations', 
   store.seed('iteration', [{ id: IDS.iterationA, organizationId: IDS.orgA, projectId: IDS.projectA }])
   const app = makeApp(registerIterationRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/projects/${IDS.projectA}/iterations` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${IDS.projectA}/iterations` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })
@@ -83,7 +83,7 @@ test('threads: a foreign org cannot read another org channel\'s messages', async
   store.seed('thread', [{ id: IDS.threadA, channelId: IDS.channelA, title: 'General' }])
   const app = makeApp(registerThreadRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: `/api/threads/${IDS.threadA}/messages` })
+  const res = await app.inject({ method: 'GET', url: `/api/v1/messaging/threads/${IDS.threadA}/messages` })
   assert.equal(res.statusCode, 404)
   await app.close()
 })
@@ -104,26 +104,26 @@ test('threads: a foreign org cannot read or follow another org\'s reply threads'
 
   const listReplies = await app.inject({
     method: 'GET',
-    url: `/api/threads/${IDS.threadA}/messages?rootMessageId=${IDS.messageA}`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages?rootMessageId=${IDS.messageA}`,
   })
   assert.equal(listReplies.statusCode, 404)
 
   const single = await app.inject({
     method: 'GET',
-    url: `/api/threads/${IDS.threadA}/messages/${IDS.messageA}`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages/${IDS.messageA}`,
   })
   assert.equal(single.statusCode, 404)
 
   const follow = await app.inject({
     method: 'PUT',
-    url: `/api/threads/${IDS.threadA}/messages/${IDS.messageA}/follow`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages/${IDS.messageA}/follow`,
     payload: { following: true },
   })
   assert.equal(follow.statusCode, 404)
 
   const reply = await app.inject({
     method: 'POST',
-    url: `/api/threads/${IDS.threadA}/messages`,
+    url: `/api/v1/messaging/threads/${IDS.threadA}/messages`,
     payload: { content: 'cross-tenant reply attempt', rootMessageId: IDS.messageA },
   })
   assert.equal(reply.statusCode, 404)
@@ -145,11 +145,11 @@ test('comms connections: list is scoped to the caller\'s org + user', async () =
   ])
   const app = makeApp(registerCommsConnectionRoutes, store, foreignOwner())
 
-  const list = await app.inject({ method: 'GET', url: '/api/comms/connections' })
+  const list = await app.inject({ method: 'GET', url: '/api/v1/comms/connections' })
   assert.equal(list.statusCode, 200)
   assert.deepEqual((list.json() as { data: { connections: unknown[] } }).data.connections, [])
 
-  const byId = await app.inject({ method: 'GET', url: `/api/comms/connections/${IDS.connectionA}` })
+  const byId = await app.inject({ method: 'GET', url: `/api/v1/comms/connections/${IDS.connectionA}` })
   assert.equal(byId.statusCode, 404)
   await app.close()
 })
@@ -162,7 +162,7 @@ test('workflow installations: list is empty for a foreign org', async () => {
   ])
   const app = makeApp(registerWorkflowRoutes, store, foreignOwner())
 
-  const res = await app.inject({ method: 'GET', url: '/api/workflow-installations' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/workflows/workflow-installations' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()
@@ -187,13 +187,13 @@ test('mcp instances: list is empty for a foreign org', async () => {
       registerMcpRoutes(instance, {
         prisma: deps.prisma,
         requireActorContext: deps.requireActorContext,
-        requireOwner: deps.requireOwner,
+        requireOrgAdmin: deps.requireOrgAdmin,
       } as unknown as Parameters<typeof registerMcpRoutes>[1]),
     store,
     foreignOwner(),
   )
 
-  const res = await app.inject({ method: 'GET', url: '/api/mcp/instances' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/instances' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()

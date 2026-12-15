@@ -30,17 +30,67 @@ export type ResolveAccessibleScopesInput = {
   mode: ScopeResolutionMode
   /** Fresh runtime authority bound to this exact user and organization. */
   entitlements?: LiveEntitlements
+  /**
+   * The team the run works in (docs/standards/team-model.md). Every channel,
+   * team and project scope is taken inside it, so a person in two teams never
+   * recalls the other team's memory; null leaves none of them.
+   */
+  teamId: string | null
 }
+
+/**
+ * `projectInTeamWhere` (@nessie/db) in SQL, over a `projects p` row and the
+ * team in parameter `$<index>`: the project's own team, or the team it anchors
+ * until the backfill. A team's channel root (its homes and direct messages) is
+ * its team's like any project.
+ */
+const projectInTeamSql = (index: number): string =>
+  `(p.team_id = $${index}::uuid
+    OR (p.team_id IS NULL AND EXISTS (SELECT 1 FROM teams t WHERE t.project_id = p.id AND t.id = $${index}::uuid)))`
 
 type IdRow = { id: string }
 
 const collectIds = (rows: unknown[]): string[] =>
   (rows as IdRow[]).map((row) => row.id)
 
+/** The join `thoughtInTeamSql` reads, for a thought aliased `th`. */
+export const THOUGHT_TEAM_JOINS_SQL = 'LEFT JOIN projects p ON p.id = th.project_id'
+
+/**
+ * Whether thought `th` is the team bound to parameter `$index`. A thought is
+ * the team it was stamped with, exactly: every write stamps the team it was
+ * made in (`captureThought` callers, consolidation, the API), so a memory made
+ * in Team A — in a project room, a direct message or an assistant's home, for
+ * any audience — is never Team B's, nor any real team's when it was stamped
+ * with a home's hidden system team. An unstamped (older) thought is its
+ * project's team's, a channel root's included.
+ */
+export const thoughtInTeamSql = (index: number): string =>
+  `(th.team_id = $${index}::uuid
+         OR (th.team_id IS NULL AND th.project_id IS NOT NULL
+           AND ${projectInTeamSql(index)}))`
+
+/** The thoughts among `thoughtIds` that are the team's (`thoughtInTeamSql`). */
+export const thoughtIdsInTeam = async (
+  db: Queryable,
+  thoughtIds: readonly string[],
+  teamId: string | null,
+): Promise<Set<string>> => {
+  if (!teamId || thoughtIds.length === 0) return new Set()
+  const result = await db.query(
+    `SELECT th.id FROM thoughts th
+     ${THOUGHT_TEAM_JOINS_SQL}
+     WHERE th.id = ANY($1::uuid[])
+       AND ${thoughtInTeamSql(2)}`,
+    [[...thoughtIds], teamId],
+  )
+  return new Set(collectIds(result.rows))
+}
+
 const filterTeamsByMembership = async (
   db: Queryable,
   userId: string,
-  candidateTeamIds: string[],
+  candidateTeamIds: readonly string[],
 ): Promise<string[]> => {
   if (candidateTeamIds.length === 0) {
     return []
@@ -65,6 +115,23 @@ const filterProjectsByMembership = async (
     `SELECT project_id AS id FROM project_members
      WHERE user_id = $1 AND project_id = ANY($2::uuid[])`,
     [userId, candidateProjectIds],
+  )
+  return collectIds(result.rows)
+}
+
+/** The candidates that are projects of the team. */
+const filterProjectsInTeam = async (
+  db: Queryable,
+  teamId: string,
+  candidateProjectIds: string[],
+): Promise<string[]> => {
+  if (candidateProjectIds.length === 0) {
+    return []
+  }
+  const result = await db.query(
+    `SELECT p.id FROM projects p
+     WHERE p.id = ANY($1::uuid[]) AND ${projectInTeamSql(2)}`,
+    [candidateProjectIds, teamId],
   )
   return collectIds(result.rows)
 }
@@ -95,25 +162,29 @@ const loadAgentBoundChannels = async (
   agentId: string,
   organizationId: string,
   userId: string | null,
+  teamId: string,
 ): Promise<BoundChannelRow[]> => {
   // When a user is present, restrict to channels that user can also access
   // (public, or a member of). When autonomous, every bound channel counts.
+  // Either way only the channels of the run's team.
   const accessClause = userId
     ? `AND (c.visibility = 'public'
             OR EXISTS (SELECT 1 FROM channel_members cm
-                       WHERE cm.channel_id = c.id AND cm.user_id = $3))`
+                       WHERE cm.channel_id = c.id AND cm.user_id = $4))`
     : ''
   const params = userId
-    ? [agentId, organizationId, userId]
-    : [agentId, organizationId]
+    ? [agentId, organizationId, teamId, userId]
+    : [agentId, organizationId, teamId]
 
   const result = await db.query(
     `SELECT c.id AS id, c.team_id AS "teamId", t.project_id AS "projectId"
      FROM channels c
      JOIN agent_bindings ab ON ab.channel_id = c.id
+     JOIN projects p ON p.id = c.project_id
      LEFT JOIN teams t ON t.id = c.team_id
      WHERE ab.agent_id = $1
        AND c.organization_id = $2
+       AND ${projectInTeamSql(3)}
        ${accessClause}`,
     params,
   )
@@ -124,6 +195,7 @@ const resolvePersonalAssistantScopes = async (
   db: Queryable,
   organizationId: string,
   userId: string,
+  teamId: string,
   uoaTeamIds?: readonly string[],
 ): Promise<{ channelIds: string[]; teamIds: string[]; projectIds: string[] }> => {
   const [channels, teams, projects] = await Promise.all([
@@ -131,31 +203,28 @@ const resolvePersonalAssistantScopes = async (
     // the owner can access — public ones plus the private ones the owner is a
     // member of — but never a private channel the owner was not admitted to.
     // Unlike a shared agent it is not limited to channels the bot is bound to;
-    // the boundary is the owner's own visibility, not the bot's bindings.
+    // the boundary is the owner's own visibility, not the bot's bindings —
+    // inside the one team the run works in, never the union of their teams.
     db.query(
       `SELECT c.id FROM channels c
+       JOIN projects p ON p.id = c.project_id
        WHERE c.organization_id = $1
+         AND ${projectInTeamSql(3)}
          AND (c.visibility = 'public'
               OR EXISTS (SELECT 1 FROM channel_members cm
                          WHERE cm.channel_id = c.id AND cm.user_id = $2))`,
-      [organizationId, userId],
+      [organizationId, userId, teamId],
     ),
     uoaTeamIds
-      ? Promise.resolve({ rows: uoaTeamIds.map((id) => ({ id })) })
-      : db.query(
-      `SELECT t.id FROM teams t
-       JOIN projects p ON p.id = t.project_id
-       WHERE p.organization_id = $1
-         AND EXISTS (SELECT 1 FROM team_members tm
-                     WHERE tm.team_id = t.id AND tm.user_id = $2)`,
-      [organizationId, userId],
-    ),
+      ? Promise.resolve({ rows: uoaTeamIds.filter((id) => id === teamId).map((id) => ({ id })) })
+      : filterTeamsByMembership(db, userId, [teamId]).then((ids) => ({ rows: ids.map((id) => ({ id })) })),
     db.query(
       `SELECT p.id FROM projects p
        WHERE p.organization_id = $1
+         AND ${projectInTeamSql(3)}
          AND EXISTS (SELECT 1 FROM project_members pm
                      WHERE pm.project_id = p.id AND pm.user_id = $2)`,
-      [organizationId, userId],
+      [organizationId, userId, teamId],
     ),
   ])
   return {
@@ -208,11 +277,12 @@ export const resolveAccessibleScopes = async (
   input: ResolveAccessibleScopesInput,
   db: Queryable,
 ): Promise<AccessibleScopes> => {
-  const { organizationId, agentId, mode } = input
+  const { organizationId, agentId, mode, teamId } = input
   const userId = input.userId ?? null
   const entitlements = input.entitlements
   if (
-    (mode !== 'autonomous' && !entitlements)
+    !teamId
+    || (mode !== 'autonomous' && !entitlements)
     || entitlements?.kind === 'denied'
     || (entitlements && (
       entitlements.organizationId !== organizationId || entitlements.userId !== userId
@@ -228,7 +298,7 @@ export const resolveAccessibleScopes = async (
       throw new Error('personal_assistant scope resolution requires a userId')
     }
     const { channelIds, teamIds, projectIds } =
-      await resolvePersonalAssistantScopes(db, organizationId, userId, uoaTeamIds)
+      await resolvePersonalAssistantScopes(db, organizationId, userId, teamId, uoaTeamIds)
     return assembleScopes({
       channelIds,
       teamIds,
@@ -240,18 +310,21 @@ export const resolveAccessibleScopes = async (
   }
 
   const [bound, agentScope] = await Promise.all([
-    loadAgentBoundChannels(db, agentId, organizationId, userId),
+    loadAgentBoundChannels(db, agentId, organizationId, userId, teamId),
     loadAgentScope(db, agentId),
   ])
   const channelIds = dedupe(bound.map((row) => row.id))
+  // The run's team is the only team scope; another team the agent once
+  // recorded, or a system team a bound room hangs from, is never one.
   const candidateTeamIds = dedupe([
     ...bound.map((row) => row.teamId),
     agentScope.teamId,
-  ])
-  const candidateProjectIds = dedupe([
+  ]).filter((id) => id === teamId)
+  const candidateProjectIds = await filterProjectsInTeam(db, teamId, dedupe([
     ...bound.map((row) => row.projectId),
     agentScope.projectId,
-  ])
+  ]))
+
 
   if (mode === 'autonomous') {
     // No requesting user: bound by the agent's own configured scope only.
@@ -288,12 +361,12 @@ export const resolveAccessibleScopes = async (
 
 /**
  * The scope chain a destination surface itself sits on. Every `Channel` carries
- * a complete, non-nullable chain (organization → project → team → channel), so
- * this is always fully populated for a real destination.
+ * an organization → optional project → team → channel chain. Clients activity
+ * rooms have no project and imply no project memory audience.
  */
 export type DestinationScopeChain = {
   organizationId: string
-  projectId: string
+  projectId: string | null
   teamId: string
   channelId: string
 }
@@ -326,7 +399,7 @@ export const constrainScopesToDestination = (
 ): AccessibleScopes => ({
   ...keepAudiences(scopes, new Set<string>([
     `organization:${destination.organizationId}`,
-    `project:${destination.projectId}`,
+    ...(destination.projectId ? [`project:${destination.projectId}`] : []),
     `team:${destination.teamId}`,
     `channel:${destination.channelId}`,
   ])),
@@ -340,15 +413,16 @@ export const constrainScopesToDestination = (
  *
  * A ticket, checklist, label or board is readable by every project reader, so
  * the write gate (`assertProjectWriteDestination`,
- * `worker/src/run/pa-tools/ticket-context.ts`) refuses a run holding any
- * consumed source outside these two — a team or channel audience included,
- * the destination's own channel among them.
+ * `worker/src/run/pa-tools/ticket-context.ts`) takes a restricted consumed
+ * source — a closed room, the destination's own protected channel among them —
+ * only from a live person asking who can read it, and never on a run with
+ * nobody asking.
  */
 const projectWriteScopeKeys = (
   destination: Pick<DestinationScopeChain, 'organizationId' | 'projectId'>,
 ): Set<string> => new Set([
   `organization:${destination.organizationId}`,
-  `project:${destination.projectId}`,
+  ...(destination.projectId ? [`project:${destination.projectId}`] : []),
 ])
 
 /**
@@ -357,9 +431,9 @@ const projectWriteScopeKeys = (
  *
  * Destination containment admits the room's team and channel audiences, which
  * is right for a reply — everyone in the room already has them — and wrong for
- * a run that can write tickets, because the project write gate refuses every
- * one of them. Recalling such a memory silently shut every ticket write for the
- * rest of the run. So a run that can write into its project recalls only what
+ * a run that can write tickets, because the project write gate refuses a
+ * closed one unless the person asking can read it. Recalling such a memory
+ * silently shut every ticket write for the rest of the run. So a run that can write into its project recalls only what
  * every project reader already has, and the gate itself is unchanged. The
  * trade-off is in `docs/standards/disclosure-boundaries.md`.
  *
@@ -427,18 +501,14 @@ export type ScopedRecord = {
 }
 
 /**
- * The single scope a scoped record lives at, in disclosure-basis vocabulary.
- *
- * A thought stores its audience as an explicit `(audience_type, audience_id)`
- * pair, but a knowledge space stores `visibility` plus the chain — the same fact
- * in a different shape. Resolving it here keeps one mapping from visibility to
- * audience type instead of a second copy beside every reader.
- *
- * Returns null when the record names no id at its own visibility level (a
- * `private` space with no `userId`, say): there is no scope to be outside of, so
- * it cannot make a reply privileged.
+ * The scope of a source nobody can place: a record that names no id at its own
+ * visibility level and no person to fall back to. No viewer holds it, so a
+ * reply built from such a source is withheld from every reader rather than
+ * published to all of them.
  */
-export const scopeForVisibility = (record: ScopedRecord): ScopeRef | null => {
+export const UNKNOWN_SOURCE_SCOPE_TYPE = 'unknown_source'
+
+const scopeAtVisibility = (record: ScopedRecord): ScopeRef | null => {
   switch (record.visibility) {
     case 'private':
       return record.userId ? { scopeId: record.userId, scopeType: 'user' } : null
@@ -455,46 +525,25 @@ export const scopeForVisibility = (record: ScopedRecord): ScopeRef | null => {
   }
 }
 
-export type ScopeRef = { scopeType: string; scopeId: string }
-
-type ThoughtAudienceRow = {
-  audienceType: string | null
-  audienceId: string | null
-}
-
 /**
- * The audiences a set of recalled thoughts belong to.
+ * The single scope a scoped record lives at, in disclosure-basis vocabulary.
  *
- * `SearchResult` carries `visibility` but not the audience *id*, and the id is
- * what a disclosure basis needs — "a project memory" is not privileged, "a
- * memory scoped to project X" is. Rather than widen the `match_thoughts_*`
- * function contract, this resolves the audience for the handful of ids a recall
- * actually returned (at most a page of results).
+ * A thought stores its audience as an explicit `(audience_type, audience_id)`
+ * pair, but a knowledge space stores `visibility` plus the chain — the same fact
+ * in a different shape. Resolving it here keeps one mapping from visibility to
+ * audience type instead of a second copy beside every reader.
  *
- * Rows with a null audience are skipped: a thought with no audience cannot make
- * a reply privileged, because there is no scope to be outside of.
+ * Unknown means private (docs/standards/disclosure-boundaries.md, rule 5): a
+ * record that names no id at its own visibility level, or a visibility this
+ * mapping does not know, belongs to its person (`user:<userId>`), and with no
+ * person to nobody (`UNKNOWN_SOURCE_SCOPE_TYPE`). It used to return null here,
+ * which a reader takes as "no scope to be outside of" — so the source nobody
+ * could place was the one that published a reply to everyone.
  */
-export const loadThoughtAudiences = async (
-  db: Queryable,
-  thoughtIds: readonly string[],
-): Promise<Array<{ scopeType: string; scopeId: string }>> => {
-  if (thoughtIds.length === 0) {
-    return []
-  }
+export const scopeForVisibility = (record: ScopedRecord): ScopeRef =>
+  scopeAtVisibility(record)
+  ?? (record.userId
+    ? { scopeId: record.userId, scopeType: 'user' }
+    : { scopeId: record.organizationId, scopeType: UNKNOWN_SOURCE_SCOPE_TYPE })
 
-  const result = await db.query(
-    `SELECT audience_type AS "audienceType", audience_id AS "audienceId"
-     FROM thoughts
-     WHERE id = ANY($1::uuid[])`,
-    [[...thoughtIds]],
-  )
-
-  const scopes: Array<{ scopeType: string; scopeId: string }> = []
-  for (const row of result.rows as ThoughtAudienceRow[]) {
-    if (!row.audienceType || !row.audienceId) {
-      continue
-    }
-    scopes.push({ scopeId: row.audienceId, scopeType: row.audienceType })
-  }
-  return scopes
-}
+export type ScopeRef = { scopeType: string; scopeId: string }

@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
 import {
-  collectRouterPaths,
+  collectDeclaredRouterPaths,
   findDeadPatterns,
   findShadowedPaths,
   SHADOWED_PATHS,
   toSamplePathname,
 } from '../../scripts/lint-navigation-surfaces.mjs'
 import { surfaceParent, surfaceScreen } from '../src/navigation/surface-lookup'
+import { FAMILY_SECTION_IDS } from '../src/navigation/family-sections'
 import {
   OUTSIDE_STACK_PATHS,
   SURFACES,
@@ -19,19 +18,23 @@ import {
 // The registry is total: this reads the real router and runs the real
 // classifier over it. `scripts/lint-navigation-surfaces.mjs` asserts the same
 // thing textually so the gate also runs in `pnpm lint`, without a TS loader.
-const routerSource = readFileSync(
-  fileURLToPath(new URL('../src/router.tsx', import.meta.url)),
-  'utf8',
-)
-const routerPaths: string[] = collectRouterPaths(routerSource)
+const routerPaths: string[] = collectDeclaredRouterPaths()
 const classifiedPaths = routerPaths.filter((routerPath) => !OUTSIDE_STACK_PATHS.includes(routerPath))
 
-test('every route in router.tsx resolves to a surface row', () => {
+test('every declared route resolves to a surface row', () => {
   assert.ok(routerPaths.length > 50, 'router paths were not extracted')
   const unclassified = classifiedPaths.filter(
     (routerPath) => matchSurface(toSamplePathname(routerPath)) === null,
   )
   assert.deepEqual(unclassified, [])
+})
+
+test('Clients account activity and replies are included from the owning route composition', () => {
+  for (const path of ['/comms/dashboard', '/comms/inbox', '/comms/accounts/:id/activity',
+    '/comms/accounts/:id/activity/threads/:threadId',
+    '/comms/accounts/:id/activity/threads/:threadId/replies/:rootMessageId']) {
+    assert.ok(routerPaths.includes(path), `${path} is missing from declared navigation routes`)
+  }
 })
 
 test('every surface row matches at least one router path (no dead rows)', () => {
@@ -53,12 +56,19 @@ test('a router path matched by more than one surface row is a seeded shadow', ()
 
 // A closed list on purpose: "outside the stack" is where an unclassified route
 // would land silently, so each member is named here as well as in the registry.
-// The document window is the one authenticated screen among them — a whole OS
-// window holding one document, with no section to light, no depth and no Back.
-test('the routes outside the stack are the unauthenticated ones, not-found, and the document window', () => {
+// Standalone document and embedded-agent windows own no admin stack. Their
+// authenticated contents still require the ordinary admitted session.
+test('only sign-in, recipient pages, not-found and standalone windows live outside the stack', () => {
   assert.deepEqual(
     routerPaths.filter((routerPath) => OUTSIDE_STACK_PATHS.includes(routerPath)).sort(),
-    ['*', '/bootstrap', '/documents/:spaceId/:pageId', '/login', '/login/completing'],
+    // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too. So
+    // is a signup form's hosted page and its outcomes: a visitor reaches them from a link or a QR code.
+    [
+      '*', '/bootstrap', '/browser-window/:sessionId', '/contact/:formId', '/contact/:formId/:outcome',
+      '/documents/:spaceId/:pageId', '/login',
+      '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
+      '/shared/:token', '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId', '/team-archived',
+    ],
   )
   // They are outside deliberately: no section, no depth, no Back.
   for (const outside of OUTSIDE_STACK_PATHS) {
@@ -68,18 +78,20 @@ test('the routes outside the stack are the unauthenticated ones, not-found, and 
 })
 
 test('a redirect route is listed but never classifies a screen', () => {
-  // The landing route is the only one left: retired addresses are deleted,
-  // never forwarded, so they match nothing at all.
-  assert.equal(matchSurface('/')?.surface.type, 'redirect')
-  assert.equal(surfaceScreen('/'), null)
-  assert.equal(surfaceParent('/'), null)
+  // Landing and previously generated document bookmarks resolve to an owning
+  // surface. Retired screens remain deleted rather than forwarded.
+  for (const redirect of ['/', '/knowledge-base/pages/page-id']) {
+    assert.equal(matchSurface(redirect)?.surface.type, 'redirect')
+    assert.equal(surfaceScreen(redirect), null)
+    assert.equal(surfaceParent(redirect), null)
+  }
   assert.deepEqual(
     SURFACES.filter((surface) => surface.type === 'redirect').map((surface) => surface.pattern.source),
-    ['^\\/$'],
+    ['^\\/$', '^\\/knowledge-base\\/pages\\/[^/]+$'],
   )
   for (const retired of [
     '/work', '/chats', '/workflows', '/settings/tools', '/settings/account', '/agents', '/agents/a1',
-    '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
+    '/admin/advanced/danger', '/apps', '/tokens', '/audit', '/policy', '/ops', '/ops/usage', '/settings/members',
   ]) {
     assert.equal(matchSurface(retired), null, retired)
   }
@@ -116,7 +128,8 @@ test('one section owns each row, and a root exists for every section in use', ()
   }
   assert.deepEqual(
     [...roots.keys()].sort(),
-    ['admin', 'channels', 'comms', 'knowledge', 'projects', 'search'],
+    ['admin', 'channels', 'comms', 'dev', 'finance', 'knowledge', 'projects', 'search',
+      ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)].sort(),
   )
   for (const surface of SURFACES) {
     assert.ok(roots.get(surface.section)?.has(surface.root), String(surface.pattern))
@@ -125,7 +138,8 @@ test('one section owns each row, and a root exists for every section in use', ()
   // too: the section ids are a wire contract with the native shells, so the
   // avatar menu's pages keep the Admin id under a root of their own.
   assert.deepEqual([...roots.get('admin') ?? []].sort(), ['/admin', '/settings'])
-  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search']) {
+  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search',
+    ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)]) {
     assert.equal(roots.get(section)?.size, 1, section)
   }
   for (const surface of SURFACES) {

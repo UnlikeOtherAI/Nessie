@@ -1,0 +1,35 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000105",
+  "slug": "outlook-calendar",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-outlook-calendar",
+    "displayName": "Outlook Calendar",
+    "vendor": "Microsoft",
+    "integration": "microsoft-365",
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read your Outlook calendar, see when you are busy and manage events for you.",
+    "longDescription": "Sign in with Microsoft on the Microsoft 365 page and allow the calendar. The agents you talk to can then list your calendars, read your events and see when you are busy, using the same calendar tools as a Google calendar. Allow changes too and they create, update and cancel events and answer invitations, asking you first unless you have let them act on your calendar.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://outlook.office.com/calendar",
+    "primaryCategory": "productivity",
+    "secondaryCategories": [
+      "communication"
+    ],
+    "tags": [
+      "calendar",
+      "events",
+      "meetings",
+      "availability",
+      "microsoft 365"
+    ],
+    "aliases": [
+      "outlook calendar",
+      "outlook",
+      "calendar",
+      "schedule",
+      "availability",
+      "office 365",
+      "microsoft 365"
+    ]
+  }
+}

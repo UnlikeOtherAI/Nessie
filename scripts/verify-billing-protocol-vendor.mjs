@@ -84,6 +84,7 @@ if (failures.length > 0) {
   );
 }
 
-console.log(
-  "Verified @unlikeotherai/billing-statement-protocol against UOA commit 698765f.",
-);
+// The commit the manifest was recorded from, as its own header states it.
+const source = /^# Source: .* commit ([0-9a-f]{40})$/m.exec(await readFile(manifestPath, "utf8"))?.[1];
+if (!source) throw new Error("The billing protocol manifest does not name its UOA source commit");
+console.log(`Verified @unlikeotherai/billing-statement-protocol against UOA commit ${source}.`);

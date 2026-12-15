@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { SocialCommentModeSchema, type SocialCommentMode } from '@nessie/schemas'
+import { SocialCommentProviderSchema, SocialCommentModeSchema, type SocialCommentMode } from '@nessie/schemas'
 
 import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { fieldLabelClass } from '../trigger-config'
-import { TriggerFieldError } from '../TriggerFieldParts'
+import { TriggerFieldError, triggerFieldErrorAria } from '../TriggerFieldParts'
 import type { InternalEventFormProps } from './index'
 import { InternalEventInstructionsField, instructionsOf, withInstructions } from './InternalEventInstructionsField'
 
@@ -26,7 +26,8 @@ const modeOf = (values: Record<string, unknown>): SocialCommentMode => {
 export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEventFormProps) => {
   const { t } = useTranslation('triggers')
   const endpoints = useCommsEndpoints()
-  const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManageAgents)
+  const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManageAgents
+    && SocialCommentProviderSchema.safeParse(endpoint.provider).success)
   const endpointId = typeof values['endpointId'] === 'string' ? values['endpointId'] : ''
   const mode = modeOf(values)
   // The mode is always posted: what the person sees chosen is what the trigger holds.
@@ -37,6 +38,7 @@ export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEven
         <label className={fieldLabelClass} htmlFor="social-comment-channel">{t('fields.channel')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('endpointId', errors['endpointId'])}
           disabled={endpoints.isLoading}
           id="social-comment-channel"
           onChange={(nextEvent) => change({ endpointId: nextEvent.target.value })}
@@ -64,6 +66,7 @@ export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEven
         <label className={fieldLabelClass} htmlFor="social-comment-mode">{t('fields.mode')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('mode', errors['mode'])}
           id="social-comment-mode"
           onChange={(nextEvent) => change({ mode: SocialCommentModeSchema.parse(nextEvent.target.value) })}
           value={mode}

@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 
 import { formatA1Range, rectangleOf, tooLarge } from './a1.js'
-import { SpreadsheetEngineError, type SpreadsheetEngineModel } from './engine.js'
+import { assertSupportedNumberFormatLiterals, SpreadsheetEngineError, type SpreadsheetEngineModel } from './engine.js'
 
 // Writes. Every function here follows the same three rules:
 //
@@ -152,6 +152,9 @@ export interface FormatRangeInput {
 
 export function formatRange(model: SpreadsheetEngineModel, input: FormatRangeInput): SpreadsheetBatchSummary {
   if (input.styles.length === 0) throw rejected('formatRange needs at least one style edit')
+  for (const style of input.styles) {
+    if (style.path === 'num_fmt') assertSupportedNumberFormatLiterals(style.value)
+  }
   const count = selectionCellCount(input.range)
   if (count > SPREADSHEET_LIMITS.maxCellsPerWrite) {
     throw tooLarge(`${formatA1Range(input.range)} is ${count} cells, over the write limit`)

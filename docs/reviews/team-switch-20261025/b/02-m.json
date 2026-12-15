@@ -1,0 +1,41 @@
+{
+  "scenario": "tenant-switch-cancel",
+  "width": 390,
+  "before": true,
+  "passed": true,
+  "documents": [
+    "https://rafiki.nessie.test/rafiki/channels",
+    "https://nessie.test/login",
+    "https://identity.nessie.test/signin",
+    "https://nessie.test/login"
+  ],
+  "counters": {
+    "sourceSwitches": 1,
+    "canonicalSwitches": 1,
+    "sourceHandoffs": 1,
+    "targetHandoffs": 0,
+    "sourceRedemptions": 1,
+    "targetRedemptions": 0,
+    "authorizations": 1,
+    "exchanges": 0,
+    "unrelatedReads": 0,
+    "revocations": 0,
+    "wrongTeamReads": 0,
+    "prematureTargetHandoffs": 0
+  },
+  "screenshots": [
+    "tenant-switch-cancel-before-source-app-390.png",
+    "tenant-switch-cancel-before-source-picker-390.png",
+    "tenant-switch-cancel-before-source-opening-390.png",
+    "tenant-switch-cancel-before-source-handoff-opening-390.png",
+    "tenant-switch-cancel-before-canonical-restoring-source-390.png",
+    "tenant-switch-cancel-before-canonical-opening-team-390.png",
+    "tenant-switch-cancel-before-provider-390.png",
+    "tenant-switch-cancel-before-cancelled-source-retained-390.png"
+  ],
+  "pendingResources": [],
+  "failedResources": [
+    "403 https://api.nessie.test/api/auth/uoa/team",
+    "403 https://api.nessie.test/api/auth/uoa/team"
+  ]
+}

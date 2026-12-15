@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 
+import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
 import {
-  decideDeviceAuthorization,
   loadPendingAuthorization,
   normalizeUserCode,
   redeemDeviceAuthorization,
@@ -39,6 +39,44 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
   await prisma.agentAuthorizationRequest.deleteMany({ where: { approvedByUserId: s.userId } })
   await prisma.organization.delete({ where: { id: s.organizationId } })
   await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
+}
+
+const codingGrants: { requested: AgentAccessScope[]; approved: AgentAccessScope[]; expected: AgentAccessScope[] }[] = [
+  { requested: ['coding_sessions_read', 'coding_sessions_execute'], approved: [], expected: [] },
+  { requested: ['coding_sessions_read'], approved: ['coding_sessions_read', 'coding_sessions_execute'],
+    expected: ['coding_sessions_read'] },
+  { requested: ['coding_sessions_execute'], approved: ['coding_sessions_execute'], expected: ['coding_sessions_execute'] },
+  { requested: ['boards_read'], approved: ['boards_read', 'coding_sessions_read', 'coding_sessions_execute'],
+    expected: ['boards_read'] },
+]
+
+for (const [index, grant] of codingGrants.entries()) {
+  runDatabaseTest(`device coding consent ${index}: issues only requested and selected scopes`, async () => {
+    const prisma = new PrismaClient()
+    const s = await seed(prisma)
+    const clientName = `coding-consent-${randomUUID()}`
+    try {
+      const started = await startDeviceAuthorization(prisma, { clientName, scopes: grant.requested })
+      const pending = await loadPendingAuthorization(prisma, started.userCode)
+      assert.ok(pending)
+      await decideAgentAuthorization(prisma, {
+        grant: 'device_code', approve: true, approvedScopes: grant.approved,
+        organizationId: s.organizationId, projectId: s.projectId, requestId: pending.id,
+        teamId: null, userId: s.userId,
+      })
+      const issued = await redeemDeviceAuthorization(prisma, { deviceCode: started.deviceCode })
+      assert.equal(issued.kind, 'issued')
+      if (issued.kind !== 'issued') return
+      assert.deepEqual(issued.credential.credential.scopes, grant.expected)
+      const verified = await verifyAgentAccessCredential(prisma, issued.credential.token)
+      assert.equal(verified.ok, true)
+      if (verified.ok) assert.deepEqual(verified.scopes, grant.expected)
+    } finally {
+      await prisma.agentAuthorizationRequest.deleteMany({ where: { clientName } })
+      await cleanup(prisma, s)
+      await prisma.$disconnect()
+    }
+  })
 }
 
 test('a typed pairing code is read the way people type it', () => {
@@ -82,7 +120,8 @@ runDatabaseTest('approval mints exactly one credential, and the code cannot be r
     const pending = await loadPendingAuthorization(prisma, started.userCode)
     assert.notEqual(pending, null)
 
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read', 'documents_read'],
       organizationId: s.organizationId,
@@ -124,7 +163,8 @@ runDatabaseTest('an approval cannot grant a scope the agent never asked for', as
 
     // A screen that offered more boxes than the request asked for — or a
     // crafted call to the decide endpoint — must not widen the grant.
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read', 'boards_write', 'documents_write'],
       organizationId: s.organizationId,
@@ -158,7 +198,8 @@ runDatabaseTest('a refused pairing tells the agent to stop, not to retry', async
     })
     const pending = await loadPendingAuthorization(prisma, started.userCode)
 
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: false,
       approvedScopes: [],
       organizationId: s.organizationId,
@@ -187,7 +228,8 @@ runDatabaseTest('a decided pairing is no longer offered for approval', async () 
       scopes: ['boards_read'],
     })
     const pending = await loadPendingAuthorization(prisma, started.userCode)
-    await decideDeviceAuthorization(prisma, {
+    await decideAgentAuthorization(prisma, {
+      grant: 'device_code',
       approve: true,
       approvedScopes: ['boards_read'],
       organizationId: s.organizationId,

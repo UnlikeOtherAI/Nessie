@@ -1,9 +1,11 @@
+import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   APP_CONNECT_ERROR_CODES,
   AppConnectError,
   catalogOpenForOrganizationWhere,
   connectApp,
+  reconnectAppConnection,
   storeCatalogWhere,
   type AppConnectContext,
 } from '@nessie/mcp-manage'
@@ -13,7 +15,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
 export const APP_CONNECTION_REQUEST_ACTION_ERROR_CODES = {
   NOT_READY: 'APP_CONNECTION_REQUEST_NOT_READY',
@@ -61,8 +63,7 @@ export const beginAppConnectionRequest = async (
     )
   }
   if (
-    presenter.status !== 'offered'
-    || presenter.action !== 'begin'
+    !['begin', 'reconnect'].includes(presenter.action)
     || !presenter.candidates.some((candidate) => candidate.catalogEntryId === catalogEntryId)
   ) {
     throw new AppConnectionRequestActionError(
@@ -71,6 +72,7 @@ export const beginAppConnectionRequest = async (
     )
   }
 
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, actorContext, requestId)
   const claimed = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
@@ -83,14 +85,14 @@ export const beginAppConnectionRequest = async (
       tx as unknown as PrismaClient,
       actorContext,
       requestId,
+      presenterRead,
     )
     if (
       !current
-      || current.status !== 'offered'
-      || current.action !== 'begin'
+      || !['begin', 'reconnect'].includes(current.action)
       || !current.candidates.some((candidate) => candidate.catalogEntryId === catalogEntryId)
     ) {
-      return false
+      return null
     }
     // The stored snapshot proves the person saw and selected this app; it is
     // not a continuing entitlement. Re-check current store visibility and the
@@ -100,7 +102,7 @@ export const beginAppConnectionRequest = async (
         AND: [
           storeCatalogWhere(actorContext),
           // Not locked for this organisation: no flag, and no lock of its own.
-          catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
+          ...(current.recovery ? [] : [catalogOpenForOrganizationWhere(actorContext.tenant.organizationId)]),
           {
             id: catalogEntryId,
             status: { not: 'deprecated' },
@@ -109,26 +111,31 @@ export const beginAppConnectionRequest = async (
       },
       select: { id: true },
     })
-    if (!liveEntry) return false
+    if (!liveEntry) return null
     const updated = await tx.agentAppConnectionRequest.updateMany({
       where: {
-        expiresAt: { gt: new Date() },
+        ...(current.recovery ? {} : { expiresAt: { gt: new Date() } }),
         id: requestId,
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
-        selectedCatalogEntryId: null,
-        status: 'offered',
+        ...(current.action === 'begin' ? { selectedCatalogEntryId: null, status: 'offered' }
+          : { status: { in: ['offered', 'failed', 'expired', 'ready'] } }),
       },
       data: {
         scopeId: actorContext.actor.actorId,
         scopeType: 'user',
         selectedCatalogEntryId: catalogEntryId,
         status: 'connecting',
+        connectAttemptRevision: { increment: 1 },
       },
     })
-    return updated.count === 1
+    if (updated.count !== 1) return null
+    const attempt = await tx.agentAppConnectionRequest.findUniqueOrThrow({
+      where: { id: requestId }, select: { connectAttemptRevision: true },
+    })
+    return attempt.connectAttemptRevision
   })
-  if (!claimed) {
+  if (claimed === null) {
     throw new AppConnectionRequestActionError(
       APP_CONNECTION_REQUEST_ACTION_ERROR_CODES.NOT_READY,
       'This app connection request is already being handled.',
@@ -136,22 +143,32 @@ export const beginAppConnectionRequest = async (
   }
 
   try {
-    const { outcome } = await runConnect(context, {
-      identifier: catalogEntryId,
-      scopeId: actorContext.actor.actorId,
-      scopeType: 'user',
-    })
+    const boundContext: AppConnectContext = {
+      ...context,
+      oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: claimed } },
+    }
+    const recovery = presenter.recovery ? await prisma.agentAppConnectionRequest.findUnique({
+      where: { id: requestId }, select: { mcpInstanceId: true, recoveryCredentialRef: true },
+    }) : null
+    const saved = presenter.action === 'reconnect' ? await prisma.agentAppConnectionRequest.findUnique({
+      where: { id: requestId }, select: { mcpInstanceId: true },
+    }) : recovery
+    const outcome = (recovery?.recoveryCredentialRef || presenter.action === 'reconnect') && saved?.mcpInstanceId
+      ? await reconnectAppConnection(boundContext, saved.mcpInstanceId)
+      : (await runConnect(boundContext, { identifier: catalogEntryId,
+          scopeId: actorContext.actor.actorId, scopeType: 'user' })).outcome
     const status = outcome.status === 'connected'
       ? 'awaiting_grant'
       : outcome.status === 'needs_secret'
         ? 'needs_secret'
-        : 'connecting'
+        : outcome.status === 'needs_client' ? 'needs_client' : 'connecting'
     await prisma.agentAppConnectionRequest.updateMany({
       where: {
         id: requestId,
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
         selectedCatalogEntryId: catalogEntryId,
+        connectAttemptRevision: claimed,
         status: 'connecting',
       },
       // The database constraint binds a populated instance id to its backend;
@@ -162,6 +179,7 @@ export const beginAppConnectionRequest = async (
         status,
       },
     })
+    if (outcome.status === 'connected') await settleAppConnectionRequest(prisma, requestId, undefined, undefined, actorContext)
     return BeginAppConnectionRequestResponseSchema.parse(
       outcome.status === 'authorize'
         ? { authorizationUrl: outcome.authorizationUrl, status: outcome.status }
@@ -174,6 +192,7 @@ export const beginAppConnectionRequest = async (
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
         selectedCatalogEntryId: catalogEntryId,
+        connectAttemptRevision: claimed,
         status: 'connecting',
       },
       data: { failureCode: failureCodeFor(error), status: 'failed' },

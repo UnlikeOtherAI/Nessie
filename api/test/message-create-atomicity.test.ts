@@ -2,8 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { parseAgentId } from '@nessie/schemas'
 
 import { createThreadMessage } from '../src/services/message-create.js'
+import {
+  MESSAGE_CHANNEL_AUTHORITY, MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT, MESSAGE_TEAM_MEMBER,
+} from './message-send-authority-fixture.js'
+
+const BOUND_AGENT_ID = parseAgentId('00000000-0000-4000-8000-000000000031')
 
 /**
  * Everything a send writes commits together.
@@ -31,6 +37,10 @@ const makePrisma = () => {
     agent: null,
   })
   const tx = {
+    channel: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, MESSAGE_CHANNEL_ID)
+      return { systemChannelType: null }
+    } },
     message: {
       create: async (input: { data: { metadata?: unknown } }) => {
         inTransaction.push(input)
@@ -40,7 +50,7 @@ const makePrisma = () => {
         deletedAt: null,
         id: 'root-1',
         rootMessageId: null,
-        threadId: 'thread-1',
+        threadId: MESSAGE_THREAD_ID,
       }),
     },
     // A first message names its conversation inside this same transaction. The
@@ -66,20 +76,22 @@ const makePrisma = () => {
     $executeRaw: async () => 1,
   }
   const prisma = {
+    teamMember: MESSAGE_TEAM_MEMBER,
     thread: {
       findUnique: async () => ({
         channel: {
+          ...MESSAGE_CHANNEL_AUTHORITY,
           agentBindings: [{
             agent: {
               agentKind: 'shared',
-              id: 'agent-bound',
+              id: BOUND_AGENT_ID,
               name: 'Bound',
               role: 'assistant',
               systemPrompt: null,
             },
             principalUserId: null,
           }],
-          id: 'channel-1',
+          id: MESSAGE_CHANNEL_ID,
           adminOnlyPosting: false,
           mandatoryAnnouncements: false,
           members: [{ user: { id: 'user-1', displayName: 'User One' } }],
@@ -108,10 +120,12 @@ test('a reply, its agent mentions and its channel copy are written in one transa
   const { inTransaction, prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
+    agentMentions: [{ type: 'agent', agentId: BOUND_AGENT_ID }],
     alsoSendToChannel: true,
     content: '@Bound please take this',
     rootMessageId: 'root-1',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -127,18 +141,19 @@ test('a reply, its agent mentions and its channel copy are written in one transa
 
   // The mention merge is part of the row the transaction commits, not a
   // follow-up update.
-  assert.deepEqual(reply?.data.metadata.mentions.agentIds, ['agent-bound'])
+  assert.deepEqual(reply?.data.metadata.mentions.agentIds, [BOUND_AGENT_ID])
   assert.equal(reply?.data.metadata.replyBroadcast, undefined)
   assert.deepEqual(copy?.data.metadata.replyBroadcast, { rootMessageId: 'root-1' })
-  assert.deepEqual(copy?.data.metadata.mentions.agentIds, ['agent-bound'])
+  assert.deepEqual(copy?.data.metadata.mentions.agentIds, [BOUND_AGENT_ID])
 })
 
 test('a top-level post with no agent mention still writes its mentions once', async () => {
   const { inTransaction, prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     content: 'nothing to see here',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 

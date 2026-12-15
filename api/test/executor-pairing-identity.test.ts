@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { PinnedFetch, UoaDelegatedIdentitySettings } from '@nessie/runtime'
+import { UoaOrgRequestRejectedError, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import { executorPairingAuthority } from '../src/services/executor-pairing-identity.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -21,7 +22,7 @@ const input = {
 }
 const fake = () => ({
   organization: { findUnique: async () => ({ id: organizationId, externalOrgId: 'org-live', name: 'Stale name' }) },
-  productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject-live', uoaTokenVersion: 3 }) },
+  user: { findUnique: async () => ({ uoaSub: 'subject-live' }) },
   team: { findMany: async () => [{ id: localTeamId, externalTeamId: 'team-live' }] },
   project: { findMany: async () => [{ id: projectId, teamId: localTeamId }] },
 } as unknown as PrismaClient)
@@ -33,37 +34,44 @@ const payload = (role = 'member', teams = ['team-live']) => ({ org: {
     { orgId: 'org-other', teamId: 'team-other', name: 'Other organisation', orgName: 'Other organisation' },
   ],
 } })
-const deps = (body: unknown) => ({ settings, resolveHost: async () => ['93.184.216.34'],
-  fetchImpl: (async () => new Response(JSON.stringify(body), {
-    status: 200, headers: { 'content-type': 'application/json' },
-  })) as PinnedFetch,
-})
+const fixture = async (t: test.TestContext) => {
+  const custody = await createUoaAssuranceFixture(input.identity, settings)
+  t.after(custody.close)
+  return { input: { ...input, identity: custody.identity }, deps: custody.depsFor }
+}
+const denied = (error: unknown) => error instanceof UoaOrgRequestRejectedError
+  ? error.statusCode === 401 || error.statusCode === 403
+  : error instanceof Error && 'code' in error
+    && ['EXECUTOR_SCOPE_ENTITLEMENT_DENIED', 'SCOPE_ENTITLEMENT_DENIED', 'UOA_AUTHORIZATION_DENIED'].includes(String(error.code))
 
-test('pairing uses live UOA names, membership and role, and explicit product team links', async () => {
-  const result = await executorPairingAuthority(fake(), input, deps(payload()))
+test('pairing uses live UOA names, membership and role, and explicit product team links', async t => {
+  const f = await fixture(t)
+  const result = await executorPairingAuthority(fake(), f.input, f.deps(payload()))
   assert.deepEqual(result.options.organization, { id: organizationId, name: 'Live organisation' })
   assert.deepEqual(result.options.teams, [{ id: 'team-live', name: 'Live team', projectIds: [projectId] }])
   assert.equal(result.options.scopes.includes('organization'), false)
-  const manager = await executorPairingAuthority(fake(), input, deps(payload('owner')))
+  const manager = await executorPairingAuthority(fake(), f.input, f.deps(payload('owner')))
   assert.equal(manager.options.scopes.includes('organization'), true)
 })
 
-test('pairing refuses missing identity, epoch mismatch, foreign org and withdrawn team membership', async () => {
-  await assert.rejects(executorPairingAuthority(fake(), { organizationId, userId }, deps(payload())), /unavailable/)
+test('pairing refuses missing identity, epoch mismatch, foreign org and withdrawn team membership', async t => {
+  const f = await fixture(t)
+  await assert.rejects(executorPairingAuthority(fake(), { organizationId, userId }, f.deps(payload())), denied)
   await assert.rejects(executorPairingAuthority(fake(), {
-    ...input, identity: { ...input.identity, tokenVersion: 2 },
-  }, deps(payload())), /unavailable/)
-  await assert.rejects(executorPairingAuthority(fake(), input, deps({ org: {
+    ...f.input, identity: { ...f.input.identity, tokenVersion: 2 },
+  }, f.deps(payload())), denied)
+  await assert.rejects(executorPairingAuthority(fake(), f.input, f.deps({ org: {
     ...payload().org, org_id: 'foreign',
-  } })), /unavailable/)
-  await assert.rejects(executorPairingAuthority(fake(), input, deps(payload('member', []))), /unavailable/)
+  } })), denied)
+  await assert.rejects(executorPairingAuthority(fake(), f.input, f.deps(payload('member', []))), denied)
 })
 
-test('pairing team options omit projects the person cannot administer', async () => {
+test('pairing team options omit projects the person cannot administer', async t => {
+  const f = await fixture(t)
   const prisma = fake()
   prisma.project.findMany = (async (args: { where: { members?: unknown } }) =>
     args.where.members ? [] : [{ id: projectId, teamId: localTeamId }]) as typeof prisma.project.findMany
-  const result = await executorPairingAuthority(prisma, input, deps(payload()))
+  const result = await executorPairingAuthority(prisma, f.input, f.deps(payload()))
   assert.deepEqual(result.options.teams, [{ id: 'team-live', name: 'Live team', projectIds: [] }])
   assert.deepEqual(result.options.scopes, ['private'])
 })

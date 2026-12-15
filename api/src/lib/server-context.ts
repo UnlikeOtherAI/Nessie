@@ -1,9 +1,14 @@
+import { loadRootEnvFile } from './api-environment.js'
+import { requireSuperAdmin as requirePlatformSuperAdmin } from './super-admin.js'
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
+import type { PrismaClient } from '@prisma/client'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import {
-  isAdminActor,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
@@ -18,17 +23,22 @@ import { createRequestHelpers } from './request-helpers.js'
 import { createRateLimiter } from '../services/rate-limit.js'
 import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
+import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
+import { assertFamilyOriginConfigured, readFamilyOrigin } from './family-origin.js'
+import { readTeamHostBaseDomain } from './team-host-base-domain.js'
 import {
   createRequestAdmission,
   getAuthorizationToken,
 } from '../services/request-admission.js'
+import { selectSecretVault } from '../services/secret-vault.js'
 
 export type { AuthenticatedRequestState } from '../services/request-admission.js'
 
 export { createFastifyTrustProxyConfig } from './rate-limit.js'
 export {
   buildStreamCorsHeaders,
+  createApiCorsOptions,
   createCorsOriginChecker,
   isOriginAllowed,
 } from './server-origin-policy.js'
@@ -58,15 +68,9 @@ export class ServerConfigurationError extends Error {
 
 const DEFAULT_LOCAL_PROVIDER_TYPE = 'local-bootstrap'
 
-export const DEFAULT_ADMIN_PORT = 5455
+export { DEFAULT_ADMIN_PORT, resolveAdminPort } from './local-admin.js'
 
-export const resolveAdminPort = (): number => {
-  const raw = process.env.NESSIE_ADMIN_PORT?.trim()
-  const parsed = raw ? Number(raw) : NaN
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_ADMIN_PORT
-}
-
-export const buildAdminBootstrapUrl = (token: string): string => `http://localhost:${resolveAdminPort()}/bootstrap?token=${token}`
+export const buildAdminBootstrapUrl = (token: string): string => `${localAdminOrigin()}/bootstrap?token=${token}`
 
 const MEMBERSHIP_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
 type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
@@ -81,25 +85,34 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  * stays focused on wiring and every file stays under the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createServerContext = () => {
+export const createServerContext = (options: { prisma?: PrismaClient } = {}) => {
   const config = loadConfig()
+  const authSecret = (() => {
+    if (config.auth.secret) return config.auth.secret
+    if (config.mode === 'local') {
+      // Local dev: generate a stable per-process secret with a warning
+      console.warn('[auth] NESSIE_AUTH_SECRET not set — using ephemeral secret (tokens will not survive restarts)')
+      return randomUUID()
+    }
+    throw new ServerConfigurationError(
+      'NESSIE_AUTH_SECRET is required for hosted/selfHosted modes.'
+        + ' Multi-instance deployments WILL fail without a shared persistent secret.',
+    )
+  })()
+
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
   }
   const databaseUrl = process.env.DATABASE_URL
-  const prisma = getPrismaClient({
+  const prisma = options.prisma ?? getPrismaClient({
     connectionLimit: config.database.poolMax,
     log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+    onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
   })
 
-  /**
-   * Base domain for team hostnames, e.g. `nessie.works`, so a team lives at
-   * `<team>.<org>.nessie.works`. Unset means this deployment does not route
-   * teams by hostname at all — every existing install, until it opts in.
-   */
-  const teamHostBaseDomain = process.env.NESSIE_TEAM_HOST_BASE_DOMAIN?.trim()
-    .toLowerCase()
-    .replace(/^\.+|\.+$/g, '') || undefined
+  // Unset means this deployment does not route teams by address at all:
+  // every existing install, until it opts in (lib/team-host-base-domain.ts).
+  const teamHostBaseDomain = readTeamHostBaseDomain()
 
   /**
    * The public landing's exact origins, e.g. `https://nessie.works` and
@@ -129,7 +142,11 @@ export const createServerContext = () => {
    */
   const tlsCheckKey = process.env.NESSIE_TLS_CHECK_KEY?.trim() || undefined
 
+  // The family address is admitted by exact comparison, like every other
+  // configured origin; it is never inferred from a hostname's shape.
+  assertFamilyOriginConfigured()
   const allowedCorsOrigins = parseOriginList(
+    readFamilyOrigin(),
     process.env.NESSIE_CORS_ORIGINS,
     process.env.NESSIE_ALLOWED_ORIGINS,
     process.env.NESSIE_ADMIN_ORIGIN,
@@ -138,19 +155,15 @@ export const createServerContext = () => {
     process.env.WEB_ORIGIN,
   )
 
-  const authSecret = (() => {
-    if (config.auth.secret) return config.auth.secret
-    if (config.mode === 'local') {
-      // Local dev: generate a stable per-process secret with a warning
-      console.warn('[auth] NESSIE_AUTH_SECRET not set — using ephemeral secret (tokens will not survive restarts)')
-      return randomUUID()
-    }
-    throw new ServerConfigurationError(
-      'NESSIE_AUTH_SECRET is required for hosted/selfHosted modes.'
-        + ' Multi-instance deployments WILL fail without a shared persistent secret.',
-    )
-  })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const uoaReadDeps = { assuranceResolver: uoaAssuranceResolver }
+  const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  // The one vault this process writes secrets to (docs/secret-management-spec.md).
+  const secretVault = selectSecretVault(config.mode)
+  const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
+    deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
+    { ...deps, assuranceResolver: uoaAssuranceResolver })
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica
@@ -188,9 +201,8 @@ export const createServerContext = () => {
   }
 
   const logBootstrapUrl = (state: BootstrapTokenState): void => {
-    const adminPort = resolveAdminPort()
     console.log('First-time setup. Open this URL to create your owner account:')
-    console.log(`http://localhost:${adminPort}/bootstrap?token=${state.token}`)
+    console.log(buildAdminBootstrapUrl(state.token))
   }
 
   const requireActorContext = (
@@ -205,31 +217,7 @@ export const createServerContext = () => {
     return null
   }
 
-  const requireOwner = (
-    actorContext: AuthorizedActionContext,
-    reply: FastifyReply,
-  ): boolean => {
-    if (actorContext.actor.roles?.includes('owner')) {
-      return true
-    }
-
-    sendApiError(reply, 403, 'FORBIDDEN', 'Owner access required')
-    return false
-  }
-
-  /**
-   * Owner **or** organisation admin, the pair `ORGANIZATION_ADMIN_ROLES`
-   * defines. It sits beside `requireOwner` rather than replacing it: several
-   * decisions are still deliberately owner-only, and this is not a substitute
-   * for those.
-   *
-   * It exists because the same predicate was spelled inline in three route
-   * modules while the contract that owns it lived in `@nessie/schemas`
-   * (2026-09-05 review, FO1-3), so each new route re-decided which spelling
-   * applied. `actor.roles` is re-resolved from the live `OrganizationMember`
-   * row on every request (`authenticateRequest`), so a demotion lands here on
-   * the next call.
-   */
+  /** Organisation management uses the live owner-or-admin membership on every request. */
   const requireOrgAdmin = (
     actorContext: AuthorizedActionContext,
     reply: FastifyReply,
@@ -250,27 +238,8 @@ export const createServerContext = () => {
    * human actor whose `users.super_admin` is set; otherwise sends 403/401 and
    * returns false.
    */
-  const requireSuperAdmin = async (
-    actorContext: AuthorizedActionContext,
-    reply: FastifyReply,
-  ): Promise<boolean> => {
-    if (actorContext.actor.actorType !== 'user') {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Super-admin access required')
-      return false
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: actorContext.actor.actorId },
-      select: { superAdmin: true },
-    })
-
-    if (user?.superAdmin) {
-      return true
-    }
-
-    sendApiError(reply, 403, 'FORBIDDEN', 'Super-admin access required')
-    return false
-  }
+  const requireSuperAdmin = (actorContext: AuthorizedActionContext, reply: FastifyReply): Promise<boolean> =>
+    requirePlatformSuperAdmin(prisma, actorContext, reply)
 
   // Validate a client-supplied membership role against the allowed vocabulary,
   // defaulting to 'member' when omitted. Returns null for an unknown role so the
@@ -366,9 +335,10 @@ export const createServerContext = () => {
   const isSessionRevokedById = createAuthSessionRevocationChecker(prisma)
   const authenticateRequest = createRequestAdmission({
     authSecret,
-    config,
     getAuthorizationToken,
     isSessionRevokedById,
+    authorizeUoaRequest: authorizeUoa,
+    humanAuthority,
     prisma,
   })
 
@@ -377,6 +347,7 @@ export const createServerContext = () => {
     defaultProviderType: DEFAULT_LOCAL_PROVIDER_TYPE,
     prisma,
     tokenTtlSeconds: config.auth.tokenTtlSeconds,
+    authorizeUoaRequest: authorizeUoa,
   })
   // One limiter, one store, one IP canonicalisation: the in-process `Map` that
   // used to sit beside this one with its own hard-coded thresholds is gone
@@ -385,7 +356,7 @@ export const createServerContext = () => {
   // carries the limiter rather than a second, pre-bound closure over it.
   const rateLimiter = createRateLimiter(prisma)
 
-  const requestHelpers = createRequestHelpers(prisma)
+  const requestHelpers = createRequestHelpers(prisma, humanAuthority)
 
   /**
    * Guard for changing a project — its name and avatar, its members, its
@@ -416,6 +387,11 @@ export const createServerContext = () => {
     databaseUrl,
     authSecret,
     encryptionKeyRing,
+    uoaAssuranceResolver,
+    secretVault,
+    authorizeUoa,
+    uoaReadDeps,
+    humanAuthority,
     allowedCorsOrigins,
     landingOrigins,
     teamHostBaseDomain,
@@ -427,7 +403,6 @@ export const createServerContext = () => {
     getAuthorizationToken,
     authenticateRequest,
     requireActorContext,
-    requireOwner,
     requireOrgAdmin,
     requireSuperAdmin,
     resolveMembershipRole,
@@ -444,10 +419,21 @@ export const createServerContext = () => {
     // rest of the TTL on the very replica that performed the revocation.
     invalidateSessionRevocationCache: isSessionRevokedById.invalidate,
     rateLimiter,
-    disconnectPrismaClient,
+    // The caller owns any Prisma client it supplies.
+    disconnectPrismaClient: options.prisma ? async () => {} : disconnectPrismaClient,
     ...requestHelpers,
     requireProjectModifier,
   }
 }
 
 export type ServerContext = ReturnType<typeof createServerContext>
+
+/**
+ * The composition root: `.env`, then config, then the Prisma pool and every
+ * auth helper built over it. Nothing here happens at import time — an importer
+ * of this module gets functions, not a database connection.
+ */
+export const createDefaultServerContext = (): ServerContext => {
+  loadRootEnvFile()
+  return createServerContext()
+}

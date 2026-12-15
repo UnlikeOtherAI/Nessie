@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { CUSTOM_SCHEDULE_WORDS, describeRepeatingSchedule } from '../src/lib/schedule-words.js'
+import { customScheduleWords, describeRepeatingSchedule } from '../src/lib/schedule-words.js'
 
 // A repeating schedule is said in words wherever it is listed; the timing
 // expression is an Advanced detail of the editor, never the description.
@@ -34,6 +34,6 @@ test('the time zone follows the words', () => {
 
 test('a shape the words do not cover never prints the expression', () => {
   for (const expression of ['0 9 * 1 *', '0 9 1 * 1', '5-10 9 * * *', '0 9', '@daily', '0 25 * * *', '']) {
-    assert.equal(describeRepeatingSchedule(expression), CUSTOM_SCHEDULE_WORDS, expression)
+    assert.equal(describeRepeatingSchedule(expression), customScheduleWords(), expression)
   }
 })

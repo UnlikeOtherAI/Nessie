@@ -1,25 +1,11 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
-
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { accountKeys } from '../accounts/keys'
 import { gmailKeys } from './keys'
-
-/**
- * React-Query facade for the owner-gated Gmail draft surface. Every route is
- * scoped server-side to the session user and answers an indistinguishable 404
- * otherwise, so the client passes no owner id and a non-owner simply gets an
- * error it renders as nothing.
- */
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
 export type GmailDraftView = {
   connectionId: string
   id: string
   state: 'draft' | 'updating' | 'update_unknown' | 'sending' | 'dispatching' | 'delivery_unknown' | 'sent' | 'discarded'
-  /** Present only while the owner can still undo a held send. */
   sendAfter?: string | null
   revision: number
   contentFingerprint: string
@@ -28,7 +14,7 @@ export type GmailDraftView = {
   bcc: string[]
   subject: string
   body: string
-  attachments: { filename: string; mimeType: string; sizeBytes: number }[]
+  attachments: { filename: string; mimeType: string; sizeBytes: number; fingerprint?: string }[]
   editable: boolean
   unsupportedReason: 'attachments' | 'non_plain_content' | null
 }
@@ -39,81 +25,53 @@ export type GmailDraftActionStatus = {
   state: GmailDraftView['state']
 }
 
-export const useGmailDraft = (id: string | null) => {
-  const apiClient = useApiClient()
-  return useQuery<GmailDraftView>({
-    queryKey: gmailKeys.draft(id ?? 'none'),
-    queryFn: () => apiClient.get(`/api/gmail/drafts/${id}`),
+export const useGmailDraft = (id: string | null) =>
+  useApiQuery<GmailDraftView>({
     enabled: id !== null,
-    // A non-owner gets an indistinguishable 404; retrying it would just burn
-    // requests to reach the same answer.
+    path: `/api/v1/comms/gmail/drafts/${id}`,
+    queryKey: gmailKeys.draft(id ?? 'none'),
     retry: false,
   })
-}
 
-/** Content-free owner action state for held-send recovery after a reload. */
-export const useGmailDraftStatus = (id: string | null) => {
-  const apiClient = useApiClient()
-  return useQuery<GmailDraftActionStatus>({
-    queryKey: gmailKeys.draftStatus(id ?? 'none'),
-    queryFn: () => apiClient.get(`/api/gmail/drafts/${id}/status`),
+export const useGmailDraftStatus = (id: string | null) =>
+  useApiQuery<GmailDraftActionStatus>({
     enabled: id !== null,
-    // Only transient action states poll. A terminal answer stays explicit; it
-    // never triggers an automatic resend. Updating returns to draft after the
-    // provider restores it, so leaving it unpolled would strand the composer.
-    refetchInterval: (query) => ['sending', 'dispatching', 'updating'].includes(query.state.data?.state ?? '') ? 1_000 : false,
+    path: `/api/v1/comms/gmail/drafts/${id}/status`,
+    queryKey: gmailKeys.draftStatus(id ?? 'none'),
+    refetchInterval: (query) => (
+      ['sending', 'dispatching', 'updating'].includes(query.state.data?.state ?? '') ? 1_000 : false
+    ),
     retry: false,
     staleTime: 0,
   })
-}
 
-export const useSendGmailDraft = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string; expectedFingerprint?: string }) =>
-      apiClient.post<{ status: string; sendAfter?: string }>(
-        `/api/gmail/drafts/${input.id}/send`,
-        input.expectedFingerprint
-          ? { expectedFingerprint: input.expectedFingerprint }
-          : {},
+export const useSendGmailDraft = () =>
+  useApiMutation<{ status: string; sendAfter?: string }, { id: string; expectedFingerprint?: string }>({
+    invalidate: (_data, input) => [gmailKeys.draft(input.id)],
+    mutationFn: (api, input) =>
+      api.post(
+        `/api/v1/comms/gmail/drafts/${input.id}/send`,
+        input.expectedFingerprint ? { expectedFingerprint: input.expectedFingerprint } : {},
       ),
-    onSuccess: (_data, input) => {
-      void queryClient.invalidateQueries({ queryKey: gmailKeys.draft(input.id) })
-    },
   })
-}
 
-export const useUndoGmailSend = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) =>
-      apiClient.post<{ state: string }>(`/api/gmail/drafts/${id}/undo`),
-    onSuccess: (_data, id) => {
-      void queryClient.invalidateQueries({ queryKey: gmailKeys.draft(id) })
-    },
+export const useUndoGmailSend = () =>
+  useApiMutation<{ state: string }, string>({
+    invalidate: (_data, id) => [gmailKeys.draft(id)],
+    mutationFn: (api, id) => api.post(`/api/v1/comms/gmail/drafts/${id}/undo`),
   })
-}
 
-export const useDiscardGmailDraft = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) =>
-      apiClient.delete<{ state: string }>(`/api/gmail/drafts/${id}`),
-    onSuccess: (_data, id) => {
-      void queryClient.invalidateQueries({ queryKey: gmailKeys.draft(id) })
-    },
+export const useDiscardGmailDraft = () =>
+  useApiMutation<{ state: string }, string>({
+    invalidate: (_data, id) => [gmailKeys.draft(id)],
+    mutationFn: (api, id) => api.delete(`/api/v1/comms/gmail/drafts/${id}`),
   })
-}
 
 export type SendGrant = {
   id: string
   agentId: string
   agentName: string
   connectionId: string
-  /** Which mailbox — ambiguous without it once two accounts are connected. */
   accountEmail: string
   mode: 'always' | 'judged'
   boundary: string | null
@@ -131,41 +89,20 @@ export type GrantSendInput = {
   boundary?: string
 }
 
-export const useGrantSendAuthorization = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: GrantSendInput) =>
-      apiClient.post<{ id: string; expiresAt: string | null }>(
-        '/api/gmail/send-grants',
-        input,
-      ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: gmailKeys.sendGrants })
-      // An account page's Used in names the agents allowed to send without asking.
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
+export const useGrantSendAuthorization = () =>
+  useApiMutation<{ id: string; expiresAt: string | null }, GrantSendInput>({
+    invalidate: [gmailKeys.sendGrants, accountKeys.all],
+    mutationFn: (api, input) => api.post('/api/v1/comms/gmail/send-grants', input),
   })
-}
 
-export const useSendGrants = () => {
-  const apiClient = useApiClient()
-  return useQuery<{ grants: SendGrant[] }>({
+export const useSendGrants = () =>
+  useApiQuery<{ grants: SendGrant[] }>({
+    path: '/api/v1/comms/gmail/send-grants',
     queryKey: gmailKeys.sendGrants,
-    queryFn: () => apiClient.get('/api/gmail/send-grants'),
   })
-}
 
-export const useRevokeSendGrant = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) =>
-      apiClient.delete<{ revoked: boolean }>(`/api/gmail/send-grants/${id}`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: gmailKeys.sendGrants })
-      // An account page's Used in names the agents allowed to send without asking.
-      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
-    },
+export const useRevokeSendGrant = () =>
+  useApiMutation<{ revoked: boolean }, string>({
+    invalidate: [gmailKeys.sendGrants, accountKeys.all],
+    mutationFn: (api, id) => api.delete(`/api/v1/comms/gmail/send-grants/${id}`),
   })
-}

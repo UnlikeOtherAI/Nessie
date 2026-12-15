@@ -1,15 +1,19 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import Fastify, { type FastifyInstance } from 'fastify'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 import {
   canModifyProject,
   isProjectAccessibleToUser,
   listAccessibleProjectIds,
+  projectTaskVisibilityFor,
+  createLivePersonDisplayResolver,
 } from '@nessie/team-admin'
 
 import { sendApiError } from '../src/lib/api.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 /**
  * The route suites for ticket labels, comments and attachments: a real
@@ -41,6 +45,7 @@ export type RouteHarness = {
 export const createRouteHarness = async (
   prisma: PrismaClient,
   register: ((app: FastifyInstance, deps: RouteDeps) => void)[],
+  options: { session?: boolean } = {},
 ): Promise<RouteHarness> => {
   const suffix = randomUUID()
   const users = await Promise.all(['member', 'second', 'outsider'].map((name) =>
@@ -51,6 +56,12 @@ export const createRouteHarness = async (
     data: users.map((user) => ({ organizationId: organization.id, role: 'member', userId: user.id })),
   })
   const project = await prisma.project.create({ data: { name: `route-${suffix}`, organizationId: organization.id } })
+  // The team the project is in, which the session below has selected.
+  const team = await prisma.team.create({ data: { name: `route-team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: users.map((user) => ({
+    teamId: team.id, userId: user.id, role: 'member',
+  })) })
   await prisma.projectMember.createMany({
     data: [member, second].map((user) => ({ projectId: project.id, userId: user.id })),
   })
@@ -70,18 +81,24 @@ export const createRouteHarness = async (
   const actorContext = () => ({
     actionContext: { requestId: randomUUID(), uoaIdentity: undefined },
     actor: { actorId: currentUserId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
-  const viewer = () => ({ isOrganizationAdmin: false, organizationId: organization.id, userId: currentUserId })
+  const viewer = () => ({
+    isOrganizationAdmin: false, organizationId: organization.id, teamId: team.id, userId: currentUserId,
+  })
   const published: { event: string; data: unknown }[] = []
   const deletedFiles: string[] = []
+  const { prepare } = createLocalHumanAuthorityFixture(prisma)
 
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     encryptionKeyRing: {},
-    requireActorContext: () => actorContext(),
+    requireActorContext: (request: FastifyRequest) =>
+      (request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext ?? null,
     requireUserActor: () => true,
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, viewer()),
+    taskVisibilityFor: async () => projectTaskVisibilityFor(prisma, viewer()),
     isProjectAccessibleToActor: async (_: unknown, projectId: string) =>
       isProjectAccessibleToUser(prisma, viewer(), projectId),
     requireProjectModifier: async (_: unknown, projectId: string, reply: Parameters<typeof sendApiError>[0]) => {
@@ -105,6 +122,11 @@ export const createRouteHarness = async (
   } as unknown as RouteDeps
 
   const app = Fastify()
+  app.addHook('preHandler', async (request) => {
+    if (options.session) request.authenticatedWith = 'session'
+    ;(request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext =
+      await prepare(actorContext() as AuthorizedActionContext)
+  })
   for (const registerRoutes of register) registerRoutes(app, deps)
   await app.ready()
 

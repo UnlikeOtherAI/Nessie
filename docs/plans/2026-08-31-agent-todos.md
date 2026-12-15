@@ -259,15 +259,24 @@ Decisions folded into that shape:
   in words ("this to-do was cancelled") because the ownership check below
   reads live state, and
   `activeRunId` liveness is derived (§3), so nothing dangles.
-- **System-managed agents are out of scope in v1.** The API-side exclusion
-  is `isAgentAccessibleToActor`'s hard-coded `systemManaged: false` (the PA
-  update refusal fires only on reserved identity/surface inputs, so it is
-  *not* the guard here); `updateAgentRecord`'s system-managed preservation
-  branch must therefore cover `todosEnabled` explicitly, the same way it
-  pins `name`/`ownerUserId` for system rows. Every to-do route and card
-  then fails closed for system agents by construction. If the PA ever wants
-  to-dos, that is a bootstrap decision plus a read-path decision, taken
-  deliberately then.
+- **Built-in private-home agents have personal scope (2026-09-30).**
+  `principalUserId` on templates and instances names the trusted home owner.
+  API reads and mutations require that exact principal, including direct-ID
+  cards; administrators cannot read another person's inventory. Worker facts,
+  claims, step updates and scheduled kickoff use the verified actor context,
+  never a model-supplied user ID or PA-presence `Run.principalUserId`.
+  Scope is immutable and enforced in PostgreSQL. Shared-room presence has no
+  checklist tools; legacy unscoped built-in records remain inaccessible.
+  Personal templates save active without organisation publication, while the
+  restricted-source refusal and shared-agent publication approval remain.
+  Personal events target only the user; private templates cannot become shared
+  ticket snapshots. PA schedule template validation uses the validated personal
+  launch origin; global agents retain their no-schedules rule.
+  Private facts and receipts stamp the owner user scope. Personal templates
+  accept only that owner and exact home with known owner-authored lineage; other
+  scoped material is refused. Shared template proposals still refuse all scoped
+  reads.
+  See [implementation and verification](2026-09-30-personal-todos-and-tool-discovery.md).
 
 ### 2.3 Determinism guarantees, stated as invariants
 
@@ -637,7 +646,19 @@ is an `AgentTrigger` whose config carries `todoTemplateId`:
 | Execution | `todo_start`, `todo_step_update` builtins; shared to-do fire preparation in `@nessie/workspace-admin` (both trigger fire paths + Run now); `activeRunId` claim + derived liveness | agentic run loop, `claimThreadRunOrPend` + pending-message provenance, `trigger-run.ts` fire shape, run terminal-status fusion (👀-marker precedent), toolset structural gating |
 | Agent proposals | `todo_template_propose` builtin; one `runApprovalEffect` case | `ApprovalRequest` + resolve semantics, version-pin staleness guard, dedupe, `/approvals` page, audit |
 | Scheduling | `config.todoTemplateId` branch in the fire path; 409 in-use guards | the whole trigger system: sweep, launchOrigin/UOA identity, health + alerts, reauthorize |
-| Designer UI | To-dos tab + step editor + progress card + `metadata.todoRef` | `AgentDetailTabs`, `TabBar`, `Switch`, Tools-tab edit/read-only split, `ChannelMessageRow` card mount, id-only realtime + gated refetch |
+| Designer UI | To-dos tab's cursor-paginated table combines checklist instances and templates; one dialog creates either kind, and depth-3 routes administer each record individually | `DataTable`, `PaginationFooter`, `usePagedList`, shared `TodoItemEditor`, existing step controls/scheduling, `ChannelMessageRow` progress card, id-only realtime + gated refetch |
+
+The admin To-dos tab uses one paginated catalogue ordered by the API, with a
+Template pill distinguishing reusable templates. Opening a row reaches
+`/admin/agents/:agentId/todos/:todoId` or
+`/admin/agents/:agentId/todo-templates/:templateId`. Both detail routes return
+through the shared navigation ledger to the agent's To-dos tab, carrying its
+cursor and page size. New instances and templates share a dialog; its
+“Save as template” switch starts off for a new to-do. Making a template from
+an instance opens that same editor with only the title and step instructions
+copied. Creating an instance from a template also starts in the shared editor;
+an unchanged draft retains template provenance, while edited steps create a
+standalone instance.
 
 **Deliberately not built:** a second step *engine* (typed steps, guards,
 branching stay in Playbooks), per-step tool bindings, step dependencies or

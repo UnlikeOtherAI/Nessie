@@ -1,0 +1,91 @@
+import type { ModelSubscriptionAgentGrant, PrismaClient } from '@prisma/client'
+import { localInferenceOwnerUserId } from '@nessie/schemas'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+/**
+ * The grant row this run answers to: an agent's agent-wide funding grant, or —
+ * on a built-in, which is one shared row — the private choice of the one
+ * person reading this conversation. A built-in with no sole reader has none.
+ */
+export const readRunModelGrant = async (
+  deps: Pick<ExecutionDependencies, 'prisma'>,
+  context: RunContext,
+): Promise<ModelSubscriptionAgentGrant | null> => {
+  const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
+  if (scopeUserId == null) return null
+  return deps.prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
+    organizationId: context.channel.organizationId, agentId: context.agent.id, scopeUserId,
+  } } })
+}
+
+/**
+ * Put a built-in's private model choice on this run's agent, in place, before
+ * any lane is resolved: a personal plan or a model on the person's own
+ * computer, which keeps its pair, or a tier of the organisation's models,
+ * which replaces the shared row's tier and is resolved like any agent's
+ * (`admitRunOrganisationModel`). Idempotent, because the local and
+ * subscription lanes both resolve through it.
+ */
+export const applyPrivateBuiltInModelChoice = (
+  context: RunContext,
+  grant: ModelSubscriptionAgentGrant | null,
+): void => {
+  // A run pinned to the organisation's models stays on that lane across a resume.
+  if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider
+    || context.run.organisationModelPin) return
+  if (grant.modelTier) {
+    Object.assign(context.agent, {
+      localInferenceBindingId: null, model: null, modelSubscriptionId: null, modelTier: grant.modelTier, provider: null,
+      thinking: null,
+    })
+    return
+  }
+  if (!grant.provider || !grant.model) return
+  context.agent.provider = grant.provider
+  context.agent.model = grant.model
+  context.agent.modelSubscriptionId = grant.subscriptionId
+  context.agent.localInferenceBindingId = grant.localInferenceBindingId
+}
+
+/** The same, reading the grant only for a built-in: any other agent's lane is its own row. */
+export const overlayPrivateBuiltInModelChoice = async (
+  deps: Pick<ExecutionDependencies, 'prisma'>,
+  context: RunContext,
+): Promise<void> => {
+  if (!context.agent.systemManaged) return
+  applyPrivateBuiltInModelChoice(context, await readRunModelGrant(deps, context))
+}
+
+/** Whose computer this run's local lane may use, and whose private binding it is. */
+export const runLocalInferenceScope = (context: RunContext): { ownerUserId: string | null; scopeUserId: string } => {
+  const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId ?? '' : ''
+  return { ownerUserId: localInferenceOwnerUserId(context.agent, scopeUserId), scopeUserId }
+}
+
+/**
+ * Whether this agent answers `readerUserId` on a model on somebody's own
+ * computer: its own pin or, on a built-in, that person's private choice. Work
+ * around such a conversation never goes to a cloud model — the conversation is
+ * meant to keep its admitted source and funding. Personal ChatGPT still processes
+ * at OpenAI; optional deployment decoration must not spend a different source.
+ */
+export const agentAnswersOnLocalModel = async (
+  prisma: Pick<PrismaClient, 'modelSubscriptionAgentGrant'>,
+  input: {
+    agent: { id: string; localInferenceBindingId: string | null; provider: string | null; systemManaged: boolean }
+    organizationId: string
+    readerUserId: string | null
+  },
+): Promise<boolean> => {
+  const { agent } = input
+  if (agent.provider === 'local/ollama' || agent.provider === 'executor/chatgpt'
+    || agent.localInferenceBindingId) return true
+  if (!agent.systemManaged || !input.readerUserId) return false
+  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
+    select: { localInferenceBindingId: true },
+    where: { organizationId_agentId_scopeUserId: {
+      organizationId: input.organizationId, agentId: agent.id, scopeUserId: input.readerUserId,
+    } },
+  })
+  return Boolean(grant?.localInferenceBindingId)
+}

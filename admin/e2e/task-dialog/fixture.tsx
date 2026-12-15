@@ -1,51 +1,42 @@
+import { createDocumentLinksFixture } from './document-links-fixture'
+import { DocumentLinksNavigation, TaskDialogRouter } from './document-links-navigation'
+import { BackProbe } from './back-fixture'
+import { createFixtureComment, createFixtureComments } from './comments-fixture'
+import { applyDelegatedFixture } from './delegated-fixture'
+import { applyOverflowFixture } from './overflow-fixture'
+import { AgentDocumentFixture } from './document-fixture'
+import { createChecklistFixture } from './checklist-fixture'
+import { createEvalsFixture } from './evals-fixture'
+import { createTaskDocumentsFixture } from './documents-fixture'
+import { createColumnsFixture, createFixtureBoard } from './columns-fixture'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import type {
-  TaskAttachmentRecord,
-  TaskCommentRecord,
-  TaskLabelRecord,
-  TaskRecord,
-} from '@nessie/schemas'
+import { Route, Routes } from 'react-router-dom'
+import { BoardColumnRecordSchema, type TaskAttachmentRecord, type TaskLabelRecord, type TaskRecord } from '@nessie/schemas'
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
-import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
-import { ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
+import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
+import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
+import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
 
 /**
- * The ticket dialog over a stubbed API (docs/plans/2026-09-21-ticket-comments-
- * attachments-labels/delivery.md §6.5).
- *
- * The real `TaskDialog`, `KanbanCard` and `BoardSettingsPage` render; only
- * the transport is fake, so what a screenshot shows is what a person gets. The
- * scenario is chosen with `?scenario=`: `details` (a Linear-mirrored ticket,
- * read & write, with every kind of comment and file, one of them removed),
- * `mirrored-readonly`, `viewer` (`viewerCanEdit: false`), `create`, `settings`
- * (Board → Settings → Labels), `types` (Board → Settings → Types), `type-field`
- * (the dialog's Type field, on a Bug: `task-types.ts`), `card` and `ticket` (the Create menu's Ticket:
- * no project given, so the dialog asks for project and board; `&keep=1`
- * reopens it with this device's storage, to prove the choice is remembered). `&work=` gives the ticket an agent's
- * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
- * each state T1 can reach, T3's reminder and question, and T4's machine
- * states. Bytes (`/api/attachments/…`,
- * `/api/uploads`) and the session (`/api/auth/me`) are answered by the
- * runner's `page.route`, because they leave through `fetch`/XHR, not the
- * ApiClient.
- *
- * Labels belong to a board: the ticket's board (the project's default) has
- * seven, a second board has two of its own, and only the first seven may ever
- * reach the ticket's field.
+ * The real ticket dialog/card/settings render over a synthetic API transport.
+ * `scenario` selects editable/read-only/creation/settings/card/document flows;
+ * `work` selects worker states and `delegated=1` exercises the minimal public
+ * owner projection. Comments and files come from the shared scenario factories.
+ * Fetch-only session/upload bytes are intercepted by the browser runner.
+ * Labels/types/columns keep their own board, including the second-board fixtures.
  */
 
 const params = new URLSearchParams(location.search)
@@ -60,11 +51,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-// A remembered ticket destination belongs to a person, so Ticket signs in too.
-if (scenario === 'settings' || scenario === 'types' || scenario === 'ticket') {
-  // Board settings gates its controls on the session: a stored token makes
-  // the provider restore one, and the runner answers `/api/auth/me` as an
-  // organisation owner.
+if (scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -235,6 +222,7 @@ let attachments: TaskAttachmentRecord[] = [
   }),
 ]
 if (!mirrored) attachments = [attachments[0]!, attachment(PDF_ID, 'requirements.pdf', 'application/pdf')]
+applyOverflowFixture(task, attachments, params.get('overflow') === '1', params.get('unsafeIssue'))
 // A file a colleague marked removed two hours ago, with a reason: still here,
 // still downloadable, and not counted on the card.
 attachments = [
@@ -251,63 +239,28 @@ attachments = [
   }),
 ]
 
-const comment = (n: number, author: TaskCommentRecord['author'], body: string, extra: Partial<TaskCommentRecord> = {}) =>
-  ({
-    attachments: [],
-    author,
-    body,
-    createdAt: `2026-09-20T1${n}:00:00.000Z`,
-    editedAt: null,
-    external: null,
-    id: `60000000-0000-4000-8000-00000000000${n}`,
-    taskId: TASK,
-    updatedAt: T0,
-    viewerCanDelete: false,
-    viewerCanEdit: false,
-    ...extra,
-  }) as TaskCommentRecord
-
-let comments: TaskCommentRecord[] = [
-  comment(1, { displayName: 'Petr Linear', externalUserId: 'lin-user-1', kind: 'external', provider: 'linear' },
-    'Reproduced on staging. The cart API returns in 200 ms, so it is the render.', {
-      external: { externalId: 'c-1', provider: 'linear', sourceId: SOURCE, url: 'https://linear.app/acme/issue/ENG-142#comment-1' },
-    }),
-  comment(2, { kind: 'agent', agentId: AGENT },
-    'I profiled the checkout: `CartLine` re-renders **60×** per keystroke. Memoising it should fix most of it.'),
-  comment(3, { kind: 'user', userId: PERSON }, 'Thanks — I will take the memoisation.', {
-    editedAt: '2026-09-20T13:05:00.000Z',
-    external: mirrored ? { externalId: 'c-3', provider: 'linear', sourceId: SOURCE, url: null } : null,
-    viewerCanDelete: scenario !== 'viewer',
-    viewerCanEdit: scenario !== 'viewer',
-  }),
-]
-if (scenario === 'details') {
-  // One comment of the viewer's own that stays in Nessie.
-  comments[2] = { ...comments[2]!, external: null }
-}
-if (scenario === 'viewer-back') {
-  // A comment that carries a picture, so the viewer can be opened from both of
-  // the dialog's owners of it: the Attachments list and a comment's files.
-  comments[1] = {
-    ...comments[1]!,
-    attachments: [attachment(COMMENT_IMAGE_ID, 'render-trace.png', 'image/png', {
-      commentId: comments[1]!.id, hasThumbnail: true, height: 180, sizeBytes: '65536',
-      thumbnailPath: `/api/attachments/${COMMENT_IMAGE_ID}/thumbnail`, width: 320,
-    })],
-  }
-}
+let comments = createFixtureComments({ taskId: TASK, sourceId: SOURCE, agentId: AGENT, userId: PERSON,
+  at: T0, imageId: COMMENT_IMAGE_ID, scenario, mirrored, attachment })
 
 // An agent's work on the ticket in the state `&work=` names (`ticket-work.ts`).
+const delegatedFixture = params.get('delegated') === '1' ? applyDelegatedFixture(task, comments, PERSON) : null
 const WORK_STATE = params.get('work')
+const inactiveRule = inactiveAssignmentRule(WORK_STATE)
+if (inactiveRule) {
+  task.assigneeAgentId = AGENT
+  task.assigneeName = 'Perf agent'
+  task.assigneeUserId = null
+}
 // A board editor's Cancel takes the reminder away, as the route does.
 let reminderCancelled = false
-const ticketWorkFor = (state: string | null) => ticketWorkForState(state, AGENT, { reminderCancelled })
-const cardWork = WORK_STATE && WORK_STATE !== 'skipped'
-  ? (() => {
-      const record = ticketWorkFor(WORK_STATE).records[0]!
-      return { agentId: AGENT, agentName: 'Perf agent', stateReason: record.stateReason, status: record.status, taskId: TASK }
-    })()
-  : null
+const ticketWorkFor = (state: string | null) => delegatedFixture?.work
+  ?? ticketWorkForState(state, AGENT, { reminderCancelled })
+const cardRecord = WORK_STATE && WORK_STATE !== 'skipped' && !inactiveRule
+  ? ticketWorkFor(WORK_STATE).records[0]
+  : undefined
+const cardWork = delegatedFixture?.card ?? (cardRecord
+  ? { agentId: AGENT, agentName: 'Perf agent', stateReason: cardRecord.stateReason, status: cardRecord.status, taskId: TASK }
+  : null)
 
 const calls: { body?: unknown; method: string; path: string }[] = []
 Object.assign(window, { taskDialogCalls: calls })
@@ -317,17 +270,11 @@ const users = [
   { displayName: 'Jana Nováková', email: 'jana@example.test', id: COLLEAGUE },
 ]
 const agents = [{
-  id: AGENT, lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
+  id: AGENT, channelIds: [], lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
   status: 'idle', systemManaged: false, visibility: 'team',
 }]
-const board = {
-  columns: [
-    { color: null, id: COLUMN_TODO, name: 'To do', position: 0, statuses: ['inbox'] },
-    { color: null, id: COLUMN_DOING, name: 'In progress', position: 1, statuses: ['in_progress'] },
-  ],
-  filter: {}, iconEmoji: null, id: BOARD, isDefault: true, name: 'Engineering', position: 0,
-  projectId: PROJECT, style: 'cards',
-}
+const board = createFixtureBoard(BOARD, PROJECT, COLUMN_TODO, COLUMN_DOING)
+const columnsFixture = createColumnsFixture(PROJECT, BOARD, board)
 const otherBoard = {
   ...board, columns: [], id: OTHER_BOARD, isDefault: false, name: 'Research', position: 1,
 }
@@ -337,38 +284,43 @@ const projects = [
   ...(scenario === 'ticket' ? [{ id: OTHER_PROJECT, memberCount: 1, name: 'Research lab', organizationId: ORG }] : []),
 ]
 
+const checklistFixture = createChecklistFixture(TASK)
+const evalsFixture = createEvalsFixture(TASK)
+const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
+  params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')
+const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
+Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
+let commentPostFailed = false
+
 const get = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
   const route = url.pathname
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
+  if (checklistFixture.handles(route)) return checklistFixture.get()
+  if (evalsFixture.handles(route)) return evalsFixture.get()
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
-  if (route === '/api/users' || route === '/api/tasks/assignees') return users
-  if (route === '/api/agents') return agents
-  if (route === '/api/personal-assistant') return null
-  if (route === '/api/projects') return projects
-  if (route === `/api/projects/${OTHER_PROJECT}/fields`) return []
-  if (route === `/api/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
-  if (route === `/api/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
-  if (route === `/api/projects/${PROJECT}/fields`) return []
-  if (route === `/api/projects/${PROJECT}/boards`) return [board, otherBoard]
-  if (route === `/api/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
-  if (route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
-  if (route === `/api/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
-  if (route === `/api/projects/${PROJECT}/sources`) return []
-  if (route === `/api/projects/${PROJECT}/sources/${SOURCE}`) {
+  if (route === '/api/v1/identity/users' || route === '/api/v1/tasks/assignees') return users
+  if (route === '/api/v1/agents') return agents
+  if (route === '/api/v1/messaging/personal-assistant') return null
+  if (route === '/api/v1/tasks/projects') return projects
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards`) return [soloBoard]
+  if (route === `/api/v1/tasks/projects/${OTHER_PROJECT}/boards/${SOLO_BOARD}/labels`) return { labels: [] }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return structuredClone([board, otherBoard])
+  if (route === `/api/v1/tasks/projects/${PROJECT}/labels`) return { labels: [...labels, ...otherBoardLabels] }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) return { labels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
+  if (route === `/api/v1/tasks/projects/${PROJECT}/sources`) return []
+  if (route === `/api/v1/tasks/projects/${PROJECT}/sources/${SOURCE}`) {
     return { connectionOwnerDisplayName: 'Ondřej Rafaj', id: SOURCE, provider: 'linear', writeMode }
   }
-  if (route === `/api/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
-  if (route === `/api/tasks/${TASK}/attachments`) return { attachments }
-  if (route === `/api/knowledge-base/tasks/${TASK}/pages`) {
-    return [
-      { id: '70000000-0000-4000-8000-000000000001', kind: 'note', spaceId: '70000000-0000-4000-8000-000000000009',
-        status: 'draft', title: 'Profiling notes' },
-    ]
-  }
-  if (route === `/api/tasks/${TASK}/checklist`) return { steps: [] }
-  if (route === `/api/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
+  if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
+  if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
+  if (route === `/api/v1/knowledge/tasks/${TASK}/pages`) return documentsFixture.get()
+  if (route === `/api/v1/tasks/${TASK}/work`) return ticketWorkFor(WORK_STATE)
   return []
 }
 
@@ -376,8 +328,16 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
+    params.delete('assignFailOnce')
+    throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)
+  }
+  if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
+  if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
+  if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
+  if (evalsFixture.handles(route)) return evalsFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
-  if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
+  if (method === 'POST' && route === `/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels`) {
     const name = String(body?.name)
     const existing = labels.find((entry) => entry.name.toLowerCase() === name.toLowerCase())
     if (existing) {
@@ -391,7 +351,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     labels = [...labels, created]
     return created
   }
-  const labelMatch = new RegExp(`^/api/projects/${PROJECT}/boards/${BOARD}/labels/([^/]+)$`).exec(route)
+  const labelMatch = new RegExp(`^/api/v1/tasks/projects/${PROJECT}/boards/${BOARD}/labels/([^/]+)$`).exec(route)
   if (labelMatch) {
     if (method === 'DELETE') {
       labels = labels.filter((entry) => entry.id !== labelMatch[1])
@@ -400,14 +360,19 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     labels = labels.map((entry) => (entry.id === labelMatch[1] ? { ...entry, ...body, updatedAt: now() } : entry))
     return labels.find((entry) => entry.id === labelMatch[1])
   }
-  if (method === 'POST' && route === `/api/tasks/${TASK}/comments`) {
-    const created = comment(9, { kind: 'user', userId: PERSON }, String(body?.body), {
+  if (columnsFixture.handles(route)) return columnsFixture.mutate(method, route, body)
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/comments`) {
+    if (params.has('postFail') && !commentPostFailed) {
+      commentPostFailed = true
+      throw new ApiClientError('Could not post the comment', 'INTERNAL', 500)
+    }
+    const created = createFixtureComment(TASK, now(), 9, { kind: 'user', userId: PERSON }, String(body?.body), {
       createdAt: now(), viewerCanDelete: true, viewerCanEdit: true,
     })
     comments = [...comments, created]
     return created
   }
-  const commentMatch = /^\/api\/tasks\/[^/]+\/comments\/([^/]+)$/.exec(route)
+  const commentMatch = /^\/api\/v1\/tasks\/[^/]+\/comments\/([^/]+)$/.exec(route)
   if (commentMatch) {
     if (method === 'DELETE') {
       comments = comments.filter((entry) => entry.id !== commentMatch[1])
@@ -417,7 +382,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
       entry.id === commentMatch[1] ? { ...entry, body: String(body?.body), editedAt: now() } : entry)
     return comments.find((entry) => entry.id === commentMatch[1])
   }
-  if (method === 'POST' && route === `/api/tasks/${TASK}/attachments`) {
+  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/attachments`) {
     const ids = (body?.attachmentIds as string[] | undefined) ?? []
     attachments = [
       ...ids.map((id) => attachment(id, `upload-${id.slice(-4)}.txt`, 'text/plain', { createdAt: now() })),
@@ -425,7 +390,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     ]
     return { attachments }
   }
-  const attachmentMatch = /^\/api\/tasks\/[^/]+\/attachments\/([^/]+)$/.exec(route)
+  const attachmentMatch = /^\/api\/v1\/tasks\/[^/]+\/attachments\/([^/]+)$/.exec(route)
   if (attachmentMatch && method === 'DELETE') {
     // A mark, not a delete: the row stays and answers who removed it and why.
     const target = attachments.find((entry) => entry.id === attachmentMatch[1])
@@ -441,19 +406,21 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
     attachments = attachments.map((entry) => (entry.id === target.id ? removed : entry))
     return removed
   }
-  if (method === 'DELETE' && route === `/api/tasks/${TASK}/work/reminders/${WORK_REMINDER}`) {
+  if (method === 'DELETE' && route === `/api/v1/tasks/${TASK}/work/reminders/${WORK_REMINDER}`) {
     if (reminderCancelled) throw new ApiClientError('This reminder already fired or was cancelled.', 'REMINDER_NOT_FOUND', 404)
     reminderCancelled = true
     return { cancelled: true }
   }
-  if (route === `/api/tasks/${TASK}` || route === '/api/tasks') return { ...task, ...body }
+  if (route === `/api/v1/tasks/${TASK}` || route === '/api/v1/tasks') return { ...task, ...body }
   return { ok: true }
 }
 
 const client = {
   delete: mutate('DELETE'),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => ({
+    data: await get(path), meta: { hasMore: false, nextCursor: null, prevCursor: null },
+  }),
   patch: mutate('PATCH'),
   post: mutate('POST'),
   put: mutate('PUT'),
@@ -461,38 +428,34 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-/**
- * What the phone header Back does: read the one local Back registry and invoke
- * its active owner. Every overlay registers there with its kind's priority, so
- * the runner can ask who owns Back and press it without a shell around the
- * dialog.
- */
-const BackProbe = () => {
-  const snapshot = useLocalBackSnapshot()
-  const latest = useRef(snapshot)
-  latest.current = snapshot
-  useEffect(() => {
-    Object.assign(window, {
-      taskDialogBack: {
-        active: () => latest.current?.active?.id ?? null,
-        press: () => {
-          const owner = latest.current?.active
-          owner?.onBack()
-          return owner?.id ?? null
-        },
-      },
-    })
-  }, [])
-  return null
-}
-
 const Scenario = () => {
-  if (scenario === 'settings' || scenario === 'types') {
+  if (scenario === 'documents') return <AgentDocumentFixture />
+  if (scenario === 'settings' || scenario === 'columns' || scenario === 'types') {
     return (
       <Routes>
         <Route element={<BoardSettingsPage />} path="/projects/:projectId/boards/:boardId/settings" />
       </Routes>
     )
+  }
+  if (inactiveRule && (scenario === 'card' || scenario === 'list')) {
+    const columns = board.columns.map((column) => BoardColumnRecordSchema.parse(column))
+    const placed = { ...task, columnId: COLUMN_DOING, position: 0 }
+    const sibling = { ...placed, id: '20000000-0000-4000-8000-000000000099' as typeof TASK,
+      title: 'Sibling without an assignment rule', position: 1 }
+    const tasks = [placed, sibling]
+    const ticketWork = {
+      pickups: inactiveRule.status ? [{
+        agentId: AGENT, agentName: 'Perf agent', columnId: COLUMN_TODO, inactive: true,
+        status: inactiveRule.status, triggerId: inactiveRule.id, triggerName: 'Review checkout in To do',
+      }] : [],
+      cards: [], viewerCanCreateTriggers: true,
+      inactiveAssignments: [{ taskId: TASK, rules: [inactiveRule] }],
+    }
+    return scenario === 'list'
+      ? <BoardListView board={{ id: BOARD, columns }} epics={[]} filterKey={null} onOpenTask={() => {}}
+          showArchived={false} tasks={tasks} ticketWork={ticketWork} />
+      : <KanbanBoard boardId={BOARD} columns={columns} onMoveTask={async () => {}} onOpenTask={() => {}}
+          projectNameById={{}} showProject={false} tasks={tasks} ticketWork={ticketWork} />
   }
   if (scenario === 'card') {
     // Three stored files, one removed: the server's count is of live files.
@@ -553,19 +516,19 @@ createRoot(document.getElementById('root')!).render(
     <AuthSessionProvider>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
-          <MemoryRouter
-            initialEntries={[scenario === 'settings' || scenario === 'types'
-              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : 'labels'}`
+          <TaskDialogRouter
+            initialEntries={[scenario === 'settings' || scenario === 'columns' || scenario === 'types'
+              ? `/projects/${PROJECT}/boards/${BOARD}/settings?tab=${scenario === 'types' ? 'types' : scenario === 'columns' ? 'columns' : 'labels'}`
               : `/projects/${PROJECT}/board`]}
           >
             {/* The shell's one Back registry, which every overlay registers with. */}
             <LocalBackProvider>
               <BackProbe />
               <div data-ready="true" style={{ background: 'var(--main)', minHeight: '100vh' }}>
-                <Scenario />
+                <DocumentLinksNavigation><Scenario /></DocumentLinksNavigation>
               </div>
             </LocalBackProvider>
-          </MemoryRouter>
+          </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
     </AuthSessionProvider>

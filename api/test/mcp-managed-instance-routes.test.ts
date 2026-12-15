@@ -29,6 +29,12 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     update: 0,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => ({
         integratedProducts: [{ slug: 'deep-water' }],
@@ -65,22 +71,22 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     oauthSecretStore: {} as never,
     prisma,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {} as never,
   })
   await app.ready()
 
   try {
     const requests = [
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/test` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/refresh` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/healthcheck` },
-      { method: 'DELETE' as const, url: `/api/mcp/instances/${INSTANCE_ID}` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/test` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/refresh` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/healthcheck` },
+      { method: 'DELETE' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}` },
     ]
 
     for (const request of requests) {
       const response = await app.inject(request)
-      assert.equal(response.statusCode, 409, response.body)
+      assert.equal(response.statusCode, 409, `${request.url}: ${response.body}`)
       assert.equal(
         response.json().error.code,
         'MCP_INSTANCE_MANAGED_BY_INTEGRATION',
@@ -110,7 +116,7 @@ test('public instance creation rejects every caller-supplied credential ref befo
     oauthSecretStore: {} as never,
     prisma: {} as PrismaClient,
     requireActorContext: () => actorContext,
-    requireOwner: () => true,
+    requireOrgAdmin: () => true,
     secretResolver: {
       resolve: async () => {
         resolverCalls += 1
@@ -128,7 +134,7 @@ test('public instance creation rejects every caller-supplied credential ref befo
     ]) {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/mcp/instances',
+        url: '/api/v1/integrations/mcp/instances',
         payload: {
           catalogEntryId: CATALOG_ID,
           credentialRef,

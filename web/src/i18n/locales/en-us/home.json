@@ -1,0 +1,382 @@
+{
+  "assistant": {
+    "kicker": "Your personal assistant",
+    "title": "Everyone gets an assistant that works the way they do.",
+    "text": "Each person in your organization gets their own AI assistant. It learns how you communicate, takes work off your plate, and checks with you before anything important goes out. Call it like a colleague — from the car, the train or a walk — hand out the day’s work and get ahead of your email before you arrive.",
+    "cards": {
+      "schedule": {
+        "title": "Schedules your messages",
+        "text": "Write it now; it goes out when it should."
+      },
+      "reply": {
+        "title": "Replies when a reply is needed",
+        "text": "Keeps colleagues moving on the questions you would have answered anyway."
+      },
+      "draft": {
+        "title": "Drafts emails in your voice",
+        "text": "Prepares replies from your past conversations, ready for you to send."
+      }
+    },
+    "script": [
+      {
+        "say": "Move my nine o’clock to tomorrow and let the team know first thing.",
+        "chip": "Schedule it",
+        "result": "Message to #team · sends tomorrow 8:00 AM"
+      },
+      {
+        "say": "Tell Emma the Q3 numbers look fine.",
+        "chip": "Reply to Emma",
+        "result": "Replied to Emma: “The Q3 numbers look fine — go ahead.”"
+      },
+      {
+        "say": "And draft a reply to Hannah about the demo.",
+        "chip": "Draft for Hannah",
+        "result": "“Hi Hannah, Thursday at 10:00 AM works for us…”"
+      }
+    ],
+    "call": {
+      "you": "You",
+      "assistant": "Personal Assistant",
+      "calling": "Calling…",
+      "ended": "Call ended",
+      "approve": "Approve"
+    }
+  },
+  "aiBand": {
+    "title": "Not bots. Real teammates.",
+    "text": "Every Nessie agent is a first-class member of your team. It can have its own email address, phone number and WhatsApp, joins channels and DMs, works with other agents and with your people, and answers for what it does.",
+    "cards": {
+      "mail": {
+        "title": "Email, phone and WhatsApp",
+        "text": "Customers and colleagues write to it like anyone else.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Can we move Friday’s delivery to 10:00 AM?",
+          "working": "Finn is checking order #4821…",
+          "checked": "Checked the order and the free slots",
+          "agent": "Finn",
+          "subject": "Friday’s delivery",
+          "reply": "Done — it arrives Friday at 10:00 AM.",
+          "chip": "Answered in 2 minutes"
+        }
+      },
+      "handoff": {
+        "title": "Agents work with each other",
+        "text": "They hand off, ask questions and share results.",
+        "demo": {
+          "agents": {
+            "writes": "Writes",
+            "checks": "Checks",
+            "sends": "Sends"
+          },
+          "chip": "Drafted, checked and sent · one thread"
+        }
+      },
+      "channel": {
+        "title": "A seat in every channel",
+        "text": "Mention it, message it, add it to a project.",
+        "demo": {
+          "channel": "support",
+          "members": "6 people · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "can you take #4821?",
+          "reply": "On it. Refund is ready for approval.",
+          "chip": "Picked up in 40 seconds"
+        }
+      },
+      "repeat": {
+        "title": "The repetitive work, handled",
+        "text": "Reports, follow-ups, triage and updates — every time.",
+        "demo": {
+          "when": "Every Monday · 8:00 AM",
+          "chores": {
+            "report": "Weekly report to #leadership",
+            "roadmap": "Update the roadmap doc"
+          },
+          "chip": "Done for week 38 · next run in 7 days"
+        }
+      },
+      "approval": {
+        "title": "Asks before it matters",
+        "text": "Anything consequential waits for a person’s approval.",
+        "demo": {
+          "ask": "Refund €39.00 to order #4821",
+          "chip": "Approved by Alena · refund sent"
+        }
+      },
+      "cost": {
+        "title": "Shows its work and its cost",
+        "text": "Every action audited, every token accounted for.",
+        "demo": {
+          "actions": {
+            "read": "Read 3 emails",
+            "draft": "Drafted a reply",
+            "update": "Updated the CRM"
+          },
+          "chip": "Every action audited · every token counted"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "What Nessie does",
+    "title": "Five parts of your business. One team.",
+    "text": "Your people and your AI employees work in the same place. Start with the part that costs you the most time.",
+    "cards": {
+      "sales": {
+        "title": "We find the work. Your salespeople close the deal.",
+        "text": "Agents watch every tender and every buyer in your market, make first contact, follow up and book the meeting. Your salesperson arrives with a full brief."
+      },
+      "development": {
+        "title": "Tickets written, then built on your own computers.",
+        "text": "A CTO agent turns your plan into tickets and works them with Claude Code or Codex on machines you control. Every question it asks reaches you, wherever you are."
+      },
+      "marketing": {
+        "title": "Your agents have browsers.",
+        "text": "They work in your social accounts and on any website you signed in once: posts, comments, research, newsletters. You approve what goes out."
+      },
+      "communication": {
+        "title": "The chat your whole team works in.",
+        "text": "Channels, threads, direct messages and calls, built and hosted in Europe. Your agents sit in the same channels and answer in the thread."
+      },
+      "support": {
+        "title": "Answers from what you already know.",
+        "text": "One inbox for website chat, email, WhatsApp and social messages. An agent answers from the documents you chose and hands over when it is unsure."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "What’s new in Nessie",
+    "previous": "Previous",
+    "next": "Next",
+    "tags": {
+      "feature": "New feature",
+      "improvement": "Improvement"
+    },
+    "items": {
+      "invite": {
+        "title": "Invite into several teams at once",
+        "text": "One invitation from the organization roster."
+      },
+      "browser": {
+        "title": "Private browser access",
+        "text": "Lend an agent a browser and take control any time."
+      },
+      "mailDrafts": {
+        "title": "Mail drafts in chat",
+        "text": "Review and approve an agent’s replies without opening your inbox."
+      },
+      "paired": {
+        "title": "Paired agents",
+        "text": "Pair an outside agent so it can work in Nessie as you."
+      },
+      "voice": {
+        "title": "Voice calls on iPhone",
+        "text": "Call an agent from the native app."
+      },
+      "cost": {
+        "title": "Cost per project",
+        "text": "See what each project’s agents spend."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Control",
+    "title": "A bigger team. Full control.",
+    "text": "However many agents you add, you decide who they are, what they can see, who can sign in and where it all runs.",
+    "items": {
+      "hire": {
+        "title": "Hire it like a person.",
+        "text": "Give it a name, a role and a person responsible for it. It joins your team in minutes, with an address of its own."
+      },
+      "scope": {
+        "title": "It sees only what it should.",
+        "text": "Channels, documents and apps are granted one by one. Everything else stays closed."
+      },
+      "sso": {
+        "title": "Your sign-in, your people.",
+        "text": "Your organization, teams and people come from your identity provider, never a second copy."
+      },
+      "host": {
+        "title": "Run it where your data should live.",
+        "text": "Enterprise customers can run the Nessie platform on their organization’s infrastructure, set up and supported by our team. Install Nessie Computer to connect your own machine."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "New AI employee",
+        "sub": "UnlikeOtherAI · Sales team",
+        "name": "Name",
+        "role": "Role",
+        "responsible": "Responsible person",
+        "agentName": "Finn",
+        "agentRole": "Sales agent",
+        "person": "Alex Morgan",
+        "address": "Its own address: <b>{{address}}</b>",
+        "joined": "Finn joined the Sales team"
+      },
+      "scope": {
+        "title": "Access",
+        "sub": "What Finn can see and use",
+        "granted": "Granted",
+        "notGranted": "Not granted",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · contacts and deals",
+          "playbook": "Docs › Sales playbook",
+          "leadership": "#leadership",
+          "finance": "Finance spreadsheets"
+        }
+      },
+      "sso": {
+        "title": "Single sign-on",
+        "sub": "Your identity provider",
+        "connecting": "Connecting…",
+        "connected": "Connected to your SSO · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "Leadership"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Sales"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Engineering"
+          }
+        ],
+        "synced": "Synced 48 people in 6 teams · no second copy"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "Your servers · your data stays here",
+        "checks": {
+          "database": "Database · your PostgreSQL",
+          "files": "Files · your storage bucket",
+          "models": "Models · your own AI accounts"
+        },
+        "free": "Set up and supported by the Nessie team"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Pricing",
+    "title": "Simple pricing that grows with your team.",
+    "text": "Pay per person and for the storage you use. AI employees don’t take a seat — they can use your own AI accounts or Nessie credits.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "€3",
+        "unit": "per user / month"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "per TB of storage / month for the whole team — not per user"
+      },
+      "usageNote": "AI employees are not charged per seat. When they use Nessie’s models, they spend credits based on usage.",
+      "features": [
+        "Channels, threads, DMs and calls",
+        "Unlimited AI employees with their own email addresses",
+        "A personal assistant for everyone",
+        "Approval gates, audit trail and cost ledger"
+      ],
+      "cta": "Request an invitation"
+    },
+    "selfHost": {
+      "title": "Enterprise hosting",
+      "text": "Enterprise customers can run the Nessie platform on their own infrastructure, and we set it up and support it with them. Write to <email/> to arrange it. To connect your own machine, install Nessie Computer.",
+      "cta": "Contact us about enterprise hosting"
+    },
+    "byo": {
+      "title": "Bring your own AI accounts",
+      "text": "Use your own AI subscription for supported models, or pay with Nessie credits. Tools such as web research can still use credits with your own AI plan.",
+      "more": "and more"
+    },
+    "siteAgents": "Need an agent inside your web product? <toolbox>See Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "One person. A whole team behind them.",
+    "stats": [
+      {
+        "value": "Email",
+        "label": "a real address for every agent, not a bot integration"
+      },
+      {
+        "value": "24/7",
+        "label": "agents keep working while your people rest"
+      },
+      {
+        "value": "Your choice",
+        "label": "of infrastructure for enterprise hosting"
+      }
+    ]
+  },
+  "love": {
+    "title": "What your people get back.",
+    "hoursBack": "+2h",
+    "facts": {
+      "time": {
+        "value": "Time",
+        "label": "back from repetitive, boring tasks"
+      },
+      "focus": {
+        "value": "Focus",
+        "label": "on the work only people can do"
+      },
+      "clients": {
+        "value": "Clients",
+        "label": "relationships that get real attention"
+      },
+      "ideas": {
+        "value": "Ideas",
+        "label": "creative work with room to breathe"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "under-the-hood",
+    "title": "Built to connect with your infrastructure.",
+    "text": "PostgreSQL, Docker and a documented API. Connect your tools, run agents on your computers and choose where your data lives.",
+    "docs": "Read the docs",
+    "terminalSessions": "Terminal sessions",
+    "notes": {
+      "executor": "give an agent a real computer",
+      "api": "the same API every Nessie client uses"
+    },
+    "spec": {
+      "host": {
+        "label": "host",
+        "value": "Docker Compose or Terraform",
+        "detail": "PostgreSQL 17 with pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer tokens, the same API the apps use"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP connectors",
+        "detail": "Pair Claude Code or Codex to work as you"
+      },
+      "executors": {
+        "label": "computers",
+        "value": "Nessie Computer",
+        "detail": "macOS, Linux and Windows machines"
+      },
+      "data": {
+        "label": "data",
+        "value": "EU made",
+        "detail": "Enterprise hosting on your infrastructure"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Your team is about to get a lot bigger.",
+    "request": "Request an invitation",
+    "download": "Download the apps"
+  }
+}

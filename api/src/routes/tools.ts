@@ -12,9 +12,9 @@ import {
 import type { RouteDeps } from './types.js'
 
 export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireOwner } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
-  app.get('/api/tools', async (request, reply) => {
+  app.get('/api/v1/integrations/tools', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -24,13 +24,13 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(ToolDescriptorSchema.array().parse(tools))
   })
 
-  app.get('/api/tools/registry', async (request, reply) => {
+  app.get('/api/v1/integrations/tools/registry', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 
@@ -38,13 +38,13 @@ export const registerToolRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     return createApiResponse(ToolRegistryEntrySchema.array().parse(entries))
   })
 
-  app.post('/api/tools/registry', async (request, reply) => {
+  app.post('/api/v1/integrations/tools/registry', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    if (!requireOwner(actorContext, reply)) {
+    if (!requireOrgAdmin(actorContext, reply)) {
       return reply
     }
 

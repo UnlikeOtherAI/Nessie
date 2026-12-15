@@ -22,7 +22,7 @@ export const INTERNAL_EVENT_NAME_PATTERN = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]+)+
  * A new kind is a new migration and a new resolver
  * (`INTERNAL_EVENT_SCOPE_RESOLVERS`).
  */
-export const InternalEventScopeKindSchema = z.enum(['organization', 'comms_endpoint'])
+export const InternalEventScopeKindSchema = z.enum(['organization', 'comms_endpoint', 'board_source'])
 export type InternalEventScopeKind = z.infer<typeof InternalEventScopeKindSchema>
 
 export const InternalEventTrustSchema = z.enum(['trusted', 'untrusted'])
@@ -91,8 +91,9 @@ export type InternalEventDefinition<
    * At most this many wakes per subject, per trigger, in any hour and any 24
    * hours; a fire past either is skipped as `wake_limit`, and a fold into a
    * kickoff still waiting is never limited. `per_subject` events only, and
-   * required when untrusted: a stranger who writes again and again otherwise
-   * keeps the agent running for as long as they write.
+   * untrusted ones only, where it is required: a stranger who writes again and
+   * again otherwise keeps the agent running for as long as they write. A
+   * trusted event's wakes are the agent's own work and are never limited.
    */
   readonly subjectWakeLimits?: InternalEventSubjectWakeLimits
   /** What the subject is called on the trigger page: "conversation", "post", "request". */
@@ -106,6 +107,8 @@ export type InternalEventDefinition<
    * own documentation) could reach a stranger unseen.
    */
   readonly excludedTools?: string[]
+  /** Optional narrower set inside the admitted categories. */
+  readonly allowedTools?: string[]
   readonly targetChannel: InternalEventTargetChannel
   /** The typed config arm's fields; `event` is added by the union. Every field described. */
   readonly config: Config

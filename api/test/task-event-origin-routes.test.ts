@@ -10,7 +10,7 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
 } from '@nessie/schemas'
-import { listAccessibleProjectIds } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
@@ -58,6 +58,9 @@ const seed = async (prisma: PrismaClient) => {
     data: { organizationId: organization.id, userId: user.id, role: 'member' },
   })
   const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
+  // The team the project is in, which the session below has selected.
+  const team = await prisma.team.create({ data: { name: `t-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Board', isDefault: true, position: 0 },
@@ -75,11 +78,12 @@ const seed = async (prisma: PrismaClient) => {
   const actorContext = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: randomUUID() },
     actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: organization.id, projectId: project.id },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   })
   return {
     organizationId: organization.id,
     projectId: project.id,
+    teamId: team.id,
     userId: user.id,
     columns: { todo: todo.id, inProgress: inProgress.id },
     actorContext,
@@ -123,6 +127,14 @@ const buildApp = async (prisma: PrismaClient, s: Seed) => {
       listAccessibleProjectIds(prisma, {
         isOrganizationAdmin: false,
         organizationId: s.organizationId,
+        teamId: s.teamId,
+        userId: s.userId,
+      }),
+    taskVisibilityFor: async () =>
+      projectTaskVisibilityFor(prisma, {
+        isOrganizationAdmin: false,
+        organizationId: s.organizationId,
+        teamId: s.teamId,
         userId: s.userId,
       }),
     realtimeHub: { publishWs: async () => undefined },
@@ -163,7 +175,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   const headers = { authorization: 'Bearer session' }
 
   const created = await app.inject({
-    method: 'POST', url: '/api/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
+    method: 'POST', url: '/api/v1/tasks', headers, payload: { projectId: s.projectId, title: 'Fix login redirect' },
   })
   assert.equal(created.statusCode, 201, created.body)
   const taskId = (created.json() as { data: { id: string } }).data.id
@@ -171,7 +183,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload).origin, { kind: 'session' })
 
   const moved = await app.inject({
-    method: 'POST', url: `/api/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
+    method: 'POST', url: `/api/v1/tasks/${taskId}/move`, headers, payload: { columnId: s.columns.inProgress },
   })
   assert.equal(moved.statusCode, 200, moved.body)
   const [entered] = await eventsOf(prisma, taskId, 'column_entered')
@@ -180,7 +192,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   })
 
   const edited = await app.inject({
-    method: 'PATCH', url: `/api/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
+    method: 'PATCH', url: `/api/v1/tasks/${taskId}`, headers, payload: { priority: 'urgent' },
   })
   assert.equal(edited.statusCode, 200, edited.body)
   const [priority] = await eventsOf(prisma, taskId, 'priority_changed')
@@ -196,7 +208,8 @@ runDatabaseTest('the MCP surface stamps its credential as a token on create, mov
     actorContext: s.actorContext,
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-origin-encryption-root' } },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined) as never,
+    getTask: async (taskId) => getTask(prisma, taskId, s.organizationId, undefined, s.userId, undefined,
+      createLivePersonDisplayResolver()) as never,
     isProjectAccessibleToActor: async () => true,
     knowledge: null,
     prisma,

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Harden ontology visibility, ticket update validation, MCP skill resources, and assignee picker reliability",
+  "changes": [
+    "Applied run-derived disclosure checks before paging and counting across linked document tickets, customer tickets, and Related panels so withheld tickets are never surfaced or counted.",
+    "Included ticket owners in publication audience checks during agent ticket creation, enforced strict per-surface ticket update parsers, and switched custom person fields to validate UUIDs against the live selected-team roster.",
+    "Updated the Projects MCP skill limits and tool hash for ticket evals, hardened skill:// MCP resources to return MCP -32002 ResourceNotFound and quoted YAML frontmatter, bound room/limit filters into search cursors, and fixed rapid assignee changes and keyboard selection in the ticket dialog."
+  ]
+}

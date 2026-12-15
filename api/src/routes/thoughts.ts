@@ -1,14 +1,17 @@
+import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   CaptureThoughtBodySchema,
   LinkThoughtsBodySchema,
   RecordOutcomeBodySchema,
+  RecordThoughtRecallOutcomeBodySchema,
   RecordThoughtRecallSignalBodySchema,
   SearchThoughtsBodySchema,
 } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { checkThoughtAudienceAccess } from '../services/thought-audience-access.js'
 import {
   resolveThoughtCaptureAudience,
@@ -18,7 +21,7 @@ import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
 
 export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireUserActor, thoughtService } = deps
+  const { prisma, requireActorContext, requireSuperAdmin, requireUserActor, thoughtService } = deps
 
   const requireThoughtService = (reply: FastifyReply) => {
     if (!thoughtService) {
@@ -28,7 +31,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return thoughtService
   }
 
-  app.post('/api/thoughts', async (request, reply) => {
+  app.post('/api/v1/agents/thoughts', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -43,9 +46,9 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!ts) return reply
 
     const projectId = body.projectId ?? actorContext.tenant.projectId
-    const teamId = body.teamId
-      ?? actorContext.actionContext.teamId
-      ?? actorContext.tenant.teamId
+    // The selected team, never a team the body names: a memory is filed in
+    // the team it was written from (docs/standards/team-model.md).
+    const teamId = actorContext.tenant.teamId
     const channelId = body.channelId
       ?? actorContext.actionContext.channelId
       ?? actorContext.tenant.channelId
@@ -66,6 +69,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       prisma,
       actorContext,
       captureAudience.audience,
+      { projectId },
     )
     if (audienceDenied) {
       return sendApiError(
@@ -107,7 +111,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(201).send(createApiResponse(result))
   })
 
-  app.post('/api/thoughts/search', async (request, reply) => {
+  app.post('/api/v1/agents/thoughts/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -155,10 +159,10 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId:
           actorContext.actionContext.channelId ?? actorContext.tenant.channelId,
         projectId: actorContext.tenant.projectId ?? null,
-        teamId:
-          actorContext.tenant.teamId
-          ?? actorContext.actionContext.teamId
-          ?? null,
+        // Only the selected team's memories, whatever their audience: the
+        // team is admitted inside the search query, before the limit, so a
+        // memory of another team is never ranked, marked accessed or logged.
+        teamId: actorContext.tenant.teamId ?? null,
         threadId: actorContext.actionContext.threadId ?? null,
         taskId: actorContext.actionContext.taskId ?? null,
         agentId: actorContext.actionContext.agentId ?? null,
@@ -175,7 +179,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
   })
 
-  app.put('/api/thoughts/:id/outcome', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/:id/outcome', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -193,7 +197,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const outputAudience = resolveThoughtOutputAudience(actorContext)
     if (!outputAudience.audience) {
       return sendApiError(reply, 400, 'INVALID_MEMORY_AUDIENCE', outputAudience.error)
@@ -205,6 +209,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       requesterUserId: actorContext.actor.actorId,
       outputAudienceType: outputAudience.audience.audienceType,
       outputAudienceId: outputAudience.audience.audienceId,
+      teamId: actorContext.tenant.teamId ?? null,
     })
     if (!hasAccess) {
       return sendApiError(reply, 404, 'THOUGHT_NOT_FOUND', 'Thought not found')
@@ -219,10 +224,10 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       actorId: actorContext.actor.actorId,
     })
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.put('/api/thoughts/recalls/:id/signal', async (request, reply) => {
+  app.put('/api/v1/agents/thoughts/recalls/:id/signal', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -240,7 +245,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const updated = await ts.recordRecallSignal({
       recallId: id,
       organizationId: actorContext.tenant.organizationId,
@@ -252,10 +257,39 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return sendApiError(reply, 404, 'THOUGHT_RECALL_NOT_FOUND', 'Thought recall not found')
     }
 
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.post('/api/thoughts/:id/link', async (request, reply) => {
+  // A verifier's verdict on one memory a run applied (docs/standards/agent-memories.md
+  // → "Use"). Platform super-admin only: the learning evaluation harness signs in
+  // as one; an ordinary member's evidence is their next turn or a reaction.
+  app.put('/api/v1/agents/thoughts/recalls/:id/outcome', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
+    const body = parseInput(RecordThoughtRecallOutcomeBodySchema, request.body, reply)
+    if (!body) return reply
+    const ts = requireThoughtService(reply)
+    if (!ts) return reply
+
+    const { id } = routeParams(request.params, 'id')
+    const decided = await ts.recordRecallOutcome({
+      reportAs: actorContext,
+      organizationId: actorContext.tenant.organizationId,
+      outcome: body.outcome,
+      source: 'verifier',
+      target: { recallId: id },
+    })
+    // Nothing decided: no such applied row in this organisation, or it
+    // already has a verdict (first source wins).
+    if (decided.length === 0) {
+      return sendApiError(reply, 409, 'THOUGHT_RECALL_NOT_DECIDABLE',
+        'No applied memory without an outcome has this recall id')
+    }
+    return acknowledge()
+  })
+
+  app.post('/api/v1/agents/thoughts/:id/link', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -273,7 +307,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const outputAudience = resolveThoughtOutputAudience(actorContext)
     if (!outputAudience.audience) {
       return sendApiError(reply, 400, 'INVALID_MEMORY_AUDIENCE', outputAudience.error)
@@ -287,6 +321,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         requesterUserId: actorContext.actor.actorId,
         outputAudienceType: outputAudience.audience.audienceType,
         outputAudienceId: outputAudience.audience.audienceId,
+        teamId: actorContext.tenant.teamId ?? null,
       }),
       ts.verifyAccess({
         thoughtId: body.targetId,
@@ -294,6 +329,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         requesterUserId: actorContext.actor.actorId,
         outputAudienceType: outputAudience.audience.audienceType,
         outputAudienceId: outputAudience.audience.audienceId,
+        teamId: actorContext.tenant.teamId ?? null,
       }),
     ])
     if (!sourceOk || !targetOk) {
@@ -317,7 +353,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(201).send(createApiResponse({ linkId }))
   })
 
-  app.get('/api/experience/stats', async (request, reply) => {
+  app.get('/api/v1/agents/experience/stats', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -326,11 +362,12 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const ts = requireThoughtService(reply)
     if (!ts) return reply
 
-    const actorId = (request.query as { actorId?: string }).actorId ?? null
+    const actorId = scalarQuery.parse(request.query).actorId ?? null
 
     const stats = await ts.experienceStats(
       actorContext.tenant.organizationId,
       actorId,
+      selectedTeamIdOf(actorContext.tenant),
     )
 
     return createApiResponse(stats)

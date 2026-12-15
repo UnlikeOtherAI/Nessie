@@ -88,7 +88,7 @@ fn assert_local_inference_caller(
     }
 }
 
-pub(super) fn require_local_inference_caller(webview: &WebviewWindow) -> Result<(), String> {
+pub(crate) fn require_local_inference_caller(webview: &WebviewWindow) -> Result<(), String> {
     let url = webview
         .url()
         .map_err(|_| "Nessie Desktop could not verify the caller origin.".to_owned())?;

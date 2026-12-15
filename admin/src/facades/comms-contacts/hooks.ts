@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
   CommsContactCountsSchema,
@@ -20,14 +20,17 @@ import {
   type CommsContactMergeInput,
   type CommsContactMergeResult,
   type CommsContactSuggestionListResponse,
+  type CommsContactSummary,
   type CommsCustomerKey,
+  type CommsCustomerSummary,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { commsCrmKeys } from '../comms-crm/keys'
 import { useCommsEndpoints } from '../comms/hooks'
 import { customerCommsKeys } from '../comms/keys'
 import { usePagedList } from '../pagination/usePagedList'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsContactKeys } from './keys'
 
 export type {
@@ -37,164 +40,172 @@ export type {
   CommsContactSuggestionListResponse,
 }
 
-/**
- * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md §5). Lists,
- * counts and suggestions poll every 15 s while mounted and a contact every
- * 10 s, as the Inbox does; every change refreshes contacts, the CRM reads and
- * the Inbox together, because a merge renames Inbox rows too. Nothing here
- * narrows by the session's team: the server answers the teams the reader may
- * see, and a team is only ever a filter the reader chose.
- */
-
 const LIST_POLL_MS = 15_000
 const DETAIL_POLL_MS = 10_000
-
+const LINK_SUGGESTION_READ = 100
 const path = (id: string) => encodeURIComponent(id)
 const listRows = (data: CommsContactListResponse): CommsContactListRow[] => data.rows
 const listMeta = (data: CommsContactListResponse) => data.meta
+const quiet = () => undefined
+
+const settleContacts = async (
+  _d: unknown, _e: Error | null,
+  _v: unknown, { queryClient }: { queryClient: QueryClient }
+) => {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
+    queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
+    queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
+  ])
+}
 
 export type ContactListFilters = {
   endpointId: string
+  listId?: string
   q: string
   sort: 'lastSeen' | 'name'
   stage: string
   teamId: string
+  view: 'people' | 'unlinked'
 }
 
-/** The Contacts list, or a lifecycle stage's records when `stage` names one. */
-export const useContactList = (filters: ContactListFilters, enabled = true) => usePagedList<
-  CommsContactListRow, CommsContactListResponse
->({
-  // A provider cursor pages forwards only, so a stage keeps its walk in the URL.
-  backward: filters.stage ? 'trail' : 'server',
-  enabled,
-  items: listRows,
-  meta: listMeta,
-  params: {
-    endpointId: filters.endpointId || undefined,
-    q: filters.q || undefined,
-    sort: filters.sort === 'lastSeen' ? undefined : filters.sort,
-    stage: filters.stage || undefined,
-    teamId: filters.teamId || undefined,
-  },
-  path: '/api/comms/contacts',
-  queryKey: commsContactKeys.list(filters.stage ? 'stage' : 'all'),
-  refetchInterval: LIST_POLL_MS,
-  schema: CommsContactListResponseSchema,
+export const useContactList = (filters: ContactListFilters, enabled = true) =>
+  usePagedList<CommsContactListRow, CommsContactListResponse>({
+    preferenceKey: `contacts:${filters.listId ? 'list' : filters.view === 'unlinked' ? 'unlinked' : filters.stage || 'all'}`,
+    backward: !filters.listId && filters.view === 'people' ? 'trail' : 'server',
+    enabled,
+    items: listRows,
+    meta: listMeta,
+    params: {
+      endpointId: filters.endpointId || undefined,
+      listId: filters.listId || undefined,
+      q: filters.q || undefined,
+      sort: filters.sort === 'lastSeen' ? undefined : filters.sort,
+      stage: filters.stage || undefined,
+      teamId: filters.teamId || undefined,
+      view: filters.listId ? undefined : filters.view,
+    },
+    path: '/api/v1/comms/contacts',
+    queryKey: commsContactKeys.list(filters.listId ? 'list' : filters.view),
+    refetchInterval: LIST_POLL_MS,
+    schema: CommsContactListResponseSchema,
+  })
+
+export const UNLINKED_PREVIEW_LIMIT = 5
+export type UnlinkedPreviewFilters = { endpointId: string; q: string; teamId: string }
+
+export const useUnlinkedContactsPreview = ({ endpointId, q, teamId }: UnlinkedPreviewFilters, enabled: boolean) =>
+  useApiQuery<CommsContactListResponse>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsContactListResponseSchema.parse(
+        await api.get(
+          withQueryParams('/api/v1/comms/contacts', {
+            view: 'unlinked',
+            limit: UNLINKED_PREVIEW_LIMIT,
+            teamId,
+            q,
+            endpointId,
+          }),
+        ),
+      ),
+    queryKey: commsContactKeys.unlinkedPreview(teamId, q, endpointId),
+    refetchInterval: LIST_POLL_MS,
+  })
+
+export const useContactCounts = (teamId = '', enabled = true) =>
+  useApiQuery<CommsContactCounts>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsContactCountsSchema.parse(await api.get(withQueryParams('/api/v1/comms/contacts/counts', { teamId }))),
+    queryKey: commsContactKeys.counts(teamId),
+    refetchInterval: LIST_POLL_MS,
+  })
+
+export const contactDetailQuery = (api: ReturnType<typeof useApiClient>, contactId: string | null) => ({
+  enabled: Boolean(contactId),
+  queryKey: commsContactKeys.detail(contactId ?? ''),
+  refetchInterval: DETAIL_POLL_MS,
+  queryFn: async (): Promise<CommsContactDetail> =>
+    CommsContactDetailSchema.parse(await api.get(`/api/v1/comms/contacts/${path(contactId ?? '')}`)),
 })
 
-/** How many contacts and open merge suggestions the Contacts submenu counts. */
-export const useContactCounts = (teamId = '', enabled = true) => {
-  const api = useApiClient()
-  return useQuery<CommsContactCounts>({
-    enabled,
-    queryKey: commsContactKeys.counts(teamId),
-    placeholderData: keepPreviousData,
-    refetchInterval: LIST_POLL_MS,
-    queryFn: async () => CommsContactCountsSchema.parse(await api.get(
-      `/api/comms/contacts/counts${teamId ? `?teamId=${path(teamId)}` : ''}`,
-    )),
-  })
-}
-
-/** One contact; a merged one answers with its survivor. */
 export const useContact = (contactId: string | null) => {
   const api = useApiClient()
-  return useQuery<CommsContactDetail>({
-    enabled: Boolean(contactId),
-    queryKey: commsContactKeys.detail(contactId ?? ''),
-    refetchInterval: DETAIL_POLL_MS,
-    queryFn: async () => CommsContactDetailSchema.parse(await api.get(
-      `/api/comms/contacts/${path(contactId ?? '')}`,
-    )),
-  })
+  return useQuery<CommsContactDetail>(contactDetailQuery(api, contactId))
 }
 
-/** Up to ten contacts of one team, for the Merge into… picker. */
 export const useContactSearch = (teamId: string, query: string) => {
-  const api = useApiClient()
   const q = query.trim()
-  return useQuery({
+  return useApiQuery({
     enabled: Boolean(teamId && q),
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsContactSearchResponseSchema.parse(await api.get(withQueryParams('/api/v1/comms/contacts/search', { teamId, q }))),
     queryKey: commsContactKeys.search(teamId, q),
-    placeholderData: keepPreviousData,
-    queryFn: async () => CommsContactSearchResponseSchema.parse(await api.get(
-      `/api/comms/contacts/search?${new URLSearchParams({ teamId, q }).toString()}`,
-    )),
   })
 }
 
 export type SuggestionPage = {
-  /** Zero-based, as `PaginationFooter` speaks it; the API's pages are one-based. */
   page: number
   limit: number
   status: 'open' | 'dismissed'
   teamId: string
 }
 
-export const useContactSuggestions = ({ limit, page, status, teamId }: SuggestionPage) => {
-  const api = useApiClient()
-  return useQuery<CommsContactSuggestionListResponse>({
+export const useContactSuggestions = ({ limit, page, status, teamId }: SuggestionPage, enabled = true) =>
+  useApiQuery<CommsContactSuggestionListResponse>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) =>
+      CommsContactSuggestionListResponseSchema.parse(
+        await api.get(withQueryParams('/api/v1/comms/contact-suggestions', { status, page: page + 1, limit, teamId })),
+      ),
     queryKey: commsContactKeys.suggestions(teamId, status, page, limit),
-    placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
-    queryFn: async () => CommsContactSuggestionListResponseSchema.parse(await api.get(
-      `/api/comms/contact-suggestions?${new URLSearchParams({
-        status, page: String(page + 1), limit: String(limit), ...(teamId ? { teamId } : {}),
-      }).toString()}`,
-    )),
   })
+
+export const useOpenLinkSuggestions = (
+  contacts: ReadonlyArray<Pick<CommsContactSummary, 'hasOpenSuggestion' | 'id'>>,
+  teamId: string,
+): ReadonlyMap<string, CommsCustomerSummary> => {
+  const wanted = contacts.some((contact) => contact.hasOpenSuggestion)
+  const suggestions = useContactSuggestions({ limit: LINK_SUGGESTION_READ, page: 0, status: 'open', teamId }, wanted)
+  return useMemo(() => {
+    const records = new Map<string, CommsCustomerSummary>()
+    for (const suggestion of suggestions.data?.rows ?? []) {
+      if (suggestion.kind === 'link' && suggestion.record && !records.has(suggestion.contact.id)) {
+        records.set(suggestion.contact.id, suggestion.record)
+      }
+    }
+    return records
+  }, [suggestions.data])
 }
 
-/** Every contact change invalidates the three families it can move. */
-const useRefreshContacts = () => {
-  const client = useQueryClient()
-  return async () => {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: commsContactKeys.all }),
-      client.invalidateQueries({ queryKey: commsCrmKeys.all }),
-      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-    ])
-  }
-}
-
-// The screens that call these name each refusal in place, so the app-wide
-// "Something went wrong" toast is kept off them by declaring a handler here.
-const quiet = () => undefined
-
-export const useLinkContactRecord = (contactId: string) => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async (input: { key: CommsCustomerKey; suggestionId?: string }) =>
-      CommsContactRecordLinkSchema.parse(await api.put(`/api/comms/contacts/${path(contactId)}/record-link`, input)),
+export const useLinkContactRecord = (contactId: string) =>
+  useApiMutation({
+    mutationFn: async (api, input: { key: CommsCustomerKey; suggestionId?: string }) =>
+      CommsContactRecordLinkSchema.parse(await api.put(`/api/v1/comms/contacts/${path(contactId)}/record-link`, input)),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-export const useUnlinkContactRecord = (contactId: string) => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: () => api.delete(`/api/comms/contacts/${path(contactId)}/record-link`, { unlink: true }),
+export const useUnlinkContactRecord = (contactId: string) =>
+  useApiMutation({
+    mutationFn: (api) => api.delete(`/api/v1/comms/contacts/${path(contactId)}/record-link`, { unlink: true }),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-/**
- * Merge `mergedContactId` into `survivorId`. DeepCRM asking for an approval
- * answers 409, but the local merge stands (merge.md §4 As built): that is a
- * merge done, whose CRM step the survivor's page offers to retry.
- */
-export const useMergeContacts = () => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async ({ input, survivorId }: { input: CommsContactMergeInput; survivorId: string }) => {
+export const useMergeContacts = () =>
+  useApiMutation({
+    mutationFn: async (api, { input, survivorId }: { input: CommsContactMergeInput; survivorId: string }) => {
       try {
-        return CommsContactMergeResultSchema.parse(await api.post(`/api/comms/contacts/${path(survivorId)}/merge`, input))
+        return CommsContactMergeResultSchema.parse(
+          await api.post(`/api/v1/comms/contacts/${path(survivorId)}/merge`, input),
+        )
       } catch (error) {
         if (error instanceof ApiClientError && error.code === 'CRM_APPROVAL_REQUIRED') {
           const result = CommsContactMergeResultSchema.safeParse(error.details)
@@ -204,71 +215,58 @@ export const useMergeContacts = () => {
       }
     },
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-export const useSplitIdentity = (contactId: string) => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async (identityId: string) => CommsContactSplitResultSchema.parse(await api.post(
-      `/api/comms/contacts/${path(contactId)}/identities/${path(identityId)}/split`, { split: true },
-    )),
+export const useSplitIdentity = (contactId: string) =>
+  useApiMutation({
+    mutationFn: async (api, identityId: string) =>
+      CommsContactSplitResultSchema.parse(
+        await api.post(`/api/v1/comms/contacts/${path(contactId)}/identities/${path(identityId)}/split`, { split: true }),
+      ),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-/** Dismiss or reopen a suggestion; a dismissal is durable until reopened. */
-export const useAnswerSuggestion = () => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async ({ id, to }: { id: string; to: 'dismissed' | 'open' }) =>
-      CommsContactSuggestionSchema.parse(await api.post(
-        `/api/comms/contact-suggestions/${path(id)}/${to === 'dismissed' ? 'dismiss' : 'reopen'}`,
-        to === 'dismissed' ? { dismiss: true } : { reopen: true },
-      )),
+export const useAnswerSuggestion = () =>
+  useApiMutation({
+    mutationFn: async (api, { id, to }: { id: string; to: 'dismissed' | 'open' }) =>
+      CommsContactSuggestionSchema.parse(
+        await api.post(
+          `/api/v1/comms/contact-suggestions/${path(id)}/${to === 'dismissed' ? 'dismiss' : 'reopen'}`,
+          to === 'dismissed' ? { dismiss: true } : { reopen: true },
+        ),
+      ),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-export const useUnmergeContact = () => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async (mergeId: string) => CommsContactUnmergeResultSchema.parse(await api.post(
-      `/api/comms/contact-merges/${path(mergeId)}/unmerge`, { unmerge: true },
-    )),
+export const useUnmergeContact = () =>
+  useApiMutation({
+    mutationFn: async (api, mergeId: string) =>
+      CommsContactUnmergeResultSchema.parse(
+        await api.post(`/api/v1/comms/contact-merges/${path(mergeId)}/unmerge`, { unmerge: true }),
+      ),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-export const useRetryCrmMerge = () => {
-  const api = useApiClient()
-  const refresh = useRefreshContacts()
-  return useMutation({
-    mutationFn: async (mergeId: string) => CommsContactMergeCrmSchema.parse((await api.post<{ crm: unknown }>(
-      `/api/comms/contact-merges/${path(mergeId)}/retry-crm`, { retry: true },
-    )).crm),
+export const useRetryCrmMerge = () =>
+  useApiMutation({
+    mutationFn: async (api, mergeId: string) =>
+      CommsContactMergeCrmSchema.parse(
+        (await api.post<{ crm: unknown }>(`/api/v1/comms/contact-merges/${path(mergeId)}/retry-crm`, { retry: true })).crm,
+      ),
     onError: quiet,
-    onSettled: refresh,
+    onSettled: settleContacts,
   })
-}
 
-/**
- * Whether the reader manages an account: acting on a contact needs `manager`
- * on every account its identities came through (api.md §4), and a disabled
- * control names the first one they do not.
- */
 export const useManagesEndpoint = (): ((endpointId: string) => boolean) => {
   const endpoints = useCommsEndpoints()
   return useMemo(() => {
-    const managed = new Set((endpoints.data?.endpoints ?? [])
-      .filter((endpoint) => endpoint.canManage).map((endpoint) => endpoint.id))
+    const managed = new Set(
+      (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManage).map((endpoint) => endpoint.id),
+    )
     return (endpointId: string) => managed.has(endpointId)
   }, [endpoints.data])
 }

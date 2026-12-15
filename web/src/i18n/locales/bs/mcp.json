@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "Šta je MCP",
+    "body": "Model Context Protocol je mala, otvorena konvencija za opisivanje alata jezičkom modelu i njihovo pozivanje. Server objavljuje šta može da uradi — spisak imenovanih alata, s JSON šemom za svoje argumente — a klijent otkriva taj spisak i poziva ih u ime modela. Namjerno je prizemljen: vrijednost je u tome što jedna integracija napisana jednom radi sa svakim modelom i svakim proizvodom koji ga govori."
+  },
+  "bothSides": {
+    "heading": "Nessie je s obje strane",
+    "intro": "Vrijedi biti precizan oko toga, jer se dvije polovine lako mešaju, a žive na namjerno različitim putanjama.",
+    "items": [
+      "<strong>Odlazno.</strong> Nessie je MCP <em>klijent</em>. Povezujete servere koje pokreće neko drugi, a alati koje oni izlažu postaju alati koje vaši agenti mogu koristiti. Površina za upravljanje je <code>/api/v1/integrations/mcp/*</code>.",
+      "<strong>Dolazno.</strong> Nessie je takođe MCP <em>server</em>. Agent koji radi negdje drugdje — Claude Code ili Codex na mašini programera — može pristupiti vašim tablama i dokumentima. Taj endpoint je <code>POST /mcp</code>, van <code>/api</code> namjerno, da dva suprotna značenja nisu jedan segment putanje jedan od drugog."
+    ]
+  },
+  "connectService": {
+    "title": "Povežite uslugu u Aplikacijama",
+    "steps": [
+      "Pretražujte na vrhu stranice s aplikacijama. Otvorite <strong>Aplikacije › Javna prodavnica</strong> i pretražite uslugu. Ako vam provajder kojem vjerujete da udaljenu MCP adresu, izaberite <strong>Dodaj prilagođenu aplikaciju</strong>, zalijepite HTTPS URL u <strong>Adresa aplikacije</strong> i izaberite <strong>Dodaj aplikaciju</strong>.",
+      "Na listi aplikacije izaberite <strong>Poveži za sebe</strong> da je koristite u vlastitim razgovorima. Ako aplikacija nudi <strong>Poveži za projekat ili kanal</strong>, izaberite to da postavite vezu za taj projekat ili kanal.",
+      "Pregledajte vezu i dovršite prijavu kod provajdera. Ako aplikacija traži ključ, izaberite <strong>Dodaj ključ</strong> i unesite ga u <strong>API ključ ili token</strong>. Nessie ga čuva šifriranog i više ga ne prikazuje.",
+      "Za vezu s projektom ili kanalom koristite <strong>Agenti s pristupom</strong> da izaberete koji je agenti mogu koristiti."
+    ]
+  },
+  "reconnectService": {
+    "title": "Popravite ili prekinite vezu s uslugom",
+    "items": [
+      "Ako je prozor provajdera bio blokiran, izaberite <strong>Otvori prijavu ↗</strong> u dijalogu veze. Prijavite se nalogom koji ste namjeravali povezati.",
+      "Ako veza kaže <strong>Potrebno je ponovno povezivanje</strong>, otvorite je na stranici aplikacije i izaberite <strong>Ponovo poveži</strong>. Dovršite prijavu provajdera ili unesite novi ključ ako se zatraži.",
+      "Da zaustavite buduću upotrebu naloga kroz aplikaciju, otvorite vezu i izaberite <strong>Prekini vezu</strong>."
+    ]
+  },
+  "outbound": {
+    "heading": "Povezivanje MCP servera s Nessiejem",
+    "objects": {
+      "heading": "Stavke kataloga i instance",
+      "intro": "Postoje dva objekta, i razlika je bitna:",
+      "items": [
+        "<strong>Stavka kataloga</strong> je definicija servera — njegov naziv, njegov transport, kako se autentifikuje. Piše se jednom i može se dijeliti.",
+        "<strong>Instanca</strong> je ta stavka instalirana na jednom obimu, s vjerodajnicama koje do nje dopiru. Za svaku aplikaciju možete povezati onoliko instanci koliko vam treba — u različitim timovima ili unutar iste publike."
+      ],
+      "appStore": "Otvorite <strong>Aplikacije</strong> da pronađete stavku i upravljate njenim vezama. Operateri mogu pročitati osnovne unose i instance na <code>/api/v1/integrations/mcp/catalog</code> i <code>/api/v1/integrations/mcp/instances</code>.",
+      "discovery": "Ako server još nije u katalogu, <code>POST /api/v1/integrations/mcp/discover</code> prima URL i čita šta server kaže o sebi, a <code>POST /api/v1/integrations/mcp/library/import</code> preuzima stavku iz javne biblioteke servera. Veza pri prvom pokretanju može se takođe kreirati direktno iz URL-a pomoću <code>POST /api/v1/integrations/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transporti",
+      "http": "Nessie se povezuje na udaljene servere preko HTTP-a. Rade dva transporta: streamable HTTP (trenutni MCP transport) i stariji HTTP+SSE transport. Izaberite <code>http</code> osim ako server nudi samo <code>sse</code>.",
+      "stdio": "<strong>Transport <code>stdio</code> se odbija za konektore koje sami pišete.</strong> stdio znači da je MCP server lokalni proces koji pokreće host, a pokretanje proizvoljnih programa unutar Nessie servera nije nešto što operater može smisleno pregledati. Servere objavljene samo kao paket za lokalno pokretanje izbacujemo iz uvoza biblioteke iz istog razloga. Vrijednost <code>ws</code> postoji u polju protokola i nije implementirana — veza koja je koristi ne uspijeva kad Nessie pokuša da je otvori."
+    },
+    "authentication": {
+      "heading": "Kako se Nessie autentifikuje na server",
+      "methods": "Stavka kataloga deklariše jednu od pet metoda: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ili <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> je umetanje zaglavlja, a stavka kaže koje zaglavlje i koji prefiks — tako su <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> sve ista metoda podešena drugačije. Sam ključ se jednom nalijepi preko <code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code> i nikad se ne može ponovo pročitati; nijedan odgovor iz ruta instanci ne nosi referencu na vjerodajnicu.",
+      "oauth": "<code>oauth2</code> dolazi u dva oblika. Server s fiksnim endpointima ih ima u svojoj stavci kataloga. Server koji objavljuje standardne metapodatke ne treba ništa podešavati: Nessie čita dokumente zaštićenog resursa i servera za autorizaciju, i sam sebi napravi klijenta kroz dinamičku registraciju klijenta ili kroz dokument metapodataka ID-a klijenta koji objavljuje na sopstvenoj well-known putanji. Ruku u ruku ide <code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>, zatim preusmjeravanje pružaoca nazad na <code>GET /api/mcp/oauth/callback</code>. Token stanja se koristi jednom, čuva se u bazi i važi deset minuta, a PKCE se uvijek koristi.",
+      "personal": "Jedno pravilo iznenađuje ljude: čak ni vlasnik organizacije ne može vezati lični ili OAuth token za nekoga drugog. Zajednička vjerodajnica moguća je samo za stavku s API ključem koja je potvrđena kao takva; sve drugo se odbija. Vjerodajnica koja pripada osobi ostaje vjerodajnica te osobe."
+    },
+    "credentials": {
+      "heading": "Gdje žive vjerodajnice",
+      "body": "Tajne konektora i paketi OAuth tokena čuvaju se u vašoj vlastitoj Postgres bazi, u AES-256-GCM omotačima vezanim za namjenu, pod nezavisno verzionisanim lancem šifrovanih ključeva instalacije, i adresiraju se samo neprozirnim referencama <code>secret_*</code>. Namjerno <em>nisu</em> u vanjskom trezoru tajni koji čuva ostale Nessieove tajne. Produkciona instalacija koja nije podesila šifrovano skladište odbija da se pokrene, umjesto da dovrši OAuth veze koju bi zatim izgubila."
+    },
+    "reach": {
+      "heading": "Dokle veza dopire",
+      "scopes": "Instanca se instalira na jednom od šest obima: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ili <code>user</code>. Taj obim je tvrda granica koja pokretanja ju mogu koristiti, a dodjele je mogu samo dodatno suziti, nikad proširiti — pa konektor koji ste instalirali s vlastitim nalogom ne može tiho postati konektor za cijelu organizaciju.",
+      "who": "Ko smije instalirati gdje prati isti obrazac: vlasnici i administratori organizacije upravljaju instalacijama na bilo kom obimu; svi ostali instaliraju konektore na svom vlastitom obimu <code>user</code>, i mogu vidjeti zajedničke instalacije kojima smiju pristupiti."
+    },
+    "tools": {
+      "heading": "Davanje alata agentu",
+      "projection": "Povezivanje servera ne predaje njegove alate nikome. Kad se instanca instalira, Nessie je provjerava i projektuje svaki alat koji oglasi u registar alata, što administrator prikazuje na <code>/admin/advanced/tools</code> — ugrađeni alati, MCP alati, paketni alati i alati računara na jednom spisku, svaki sa svojim izvorom i statusom.",
+      "status": "Projektovani alat ima jedan od tri statusa: <code>active</code>, <code>pending_review</code> ili <code>disabled</code>. Alati iz zajedničke instalacije stižu kao <code>pending_review</code> i moraju se odobriti na toj stranici prije nego što ih agent vidi; alati iz vaše instalacije s obimom <code>user</code> aktivni su odmah, jer ste jedina izložena osoba. Pregled se ponavlja, nije jednokratna ceremonija: ako kasnija provjera utvrdi da je opis ili šema alata odstupila, alat se vraća na <code>pending_review</code> i prestaje da se nudi dok neko ne pogleda promjenu.",
+      "whoMayCall": "Koji agenti onda smiju pozvati aktivan alat odlučuje se na jedan od dva načina:",
+      "callItems": [
+        "Veza kreirana kroz prodavnicu aplikacija <strong>zahtijeva eksplicitnu dodjelu</strong>. Agent dobija alat samo kad ga dodjela imenuje, a dodjela se provjerava prema trenutnom otisku alata, pa promijenjen alat traži novu odluku.",
+        "Inače je alat uključen podrazumijevano za agente u dometu njegovog obima, a pojedinačni agenti se isključuju na panelu s detaljima alata."
+      ],
+      "grants": "Dodjela imenuje tačno jedan subjekt — ulogu ili agenta, nikad oboje — i zabrana pobjeđuje dozvolu. Za vezu s obimom <code>user</code> pitanje se ne postavlja: svaki agent s kojim ta osoba razgovara može je koristiti, a eksplicitno isključivanje je jedina stvar koja je zadržava.",
+      "wrongPlace": "Jedna stvar koju je lako tražiti na pogrešnom mjestu: <code>/settings/accounts</code> u administraciji su <em>povezani nalozi</em> — Slack, sandučad, pretplate na modele i OAuth veze s Linearom, Jirom, GitHubom i Trellom koje stoje iza eksternih tabli. MCP konektori su na <code>/admin/apps</code>, a alati koje proizvode su na <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Kapije odobrenja na pozivima alata",
+      "body": "Neki pozivi alata zaustavljaju se i čekaju osobu. Kad se to desi, pokretanje ne propada: poziv se zamrzava — ime alata, heš njegovih argumenata i dovoljno stanja da se nastavi — a zahtjev za odobrenje se pojavljuje na <code>/api/v1/workflows/approvals</code> da ga neko odgovori. Nastavljanje je idempotentno, pa dupliran zahtjev za odobrenje ne može pokrenuti poziv dvaput. Osoba koja odlučuje vidi ograničen sažetak onoga što se traži; tačni argumenti i pokretanje porijekla ostaju na serveru.",
+      "intro": "Postoje dvije različite kapije, i konfigurišu se različito.",
+      "items": [
+        "<strong>Strukturalne kapije</strong> su svojstvo određenih ugrađenih alata i nisu podesive. Slanje pošte iz vlastitog sandučeta agenta ili povezanog sandučeta, slanje Gmail nacrta, odvezivanje poštanskog naloga, kreiranje, promjena ili otkazivanje kalendarskog događaja, i radnja pregledača koja bi pisala na sajt na koji pregledač nije prijavljen, svi su kapijom ovako zaštićeni. Dobijaju prozor od 24 sata za odgovor, umjesto uobičajenih 30 minuta.",
+        "<strong>Kapije politike</strong> dolaze iz pravila politike na paru <code>tool</code>/<code>invoke</code>. Pravilo koje dozvoljava poziv može nositi <code>requiresApproval</code>, a bez provjerenog odobrenja evaluacija vraća <code>APPROVAL_REQUIRED</code> umjesto da pokrene. Pravila se evaluiraju prvo zabranom i sortirana su po obimu."
+      ],
+      "gap": "Koji ekran administracije piše pravilo politike <code>requiresApproval</code> za alat — model podataka i provođenje su oba na mjestu, ali nismo mogli potvrditi koji ekran piše takvo pravilo."
+    }
+  },
+  "officialConnectors": {
+    "heading": "Zvanični konektori",
+    "intro": "Nessie nudi zvanične konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvataju Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
+    "supported": {
+      "heading": "Svaka aplikacija koju Nessie podržava",
+      "body": "Otvorite <strong>Apps</strong> i odaberite <strong>Verified by Nessie</strong>. U dijelu <strong>Every app Nessie supports</strong> možete pretražiti svaku uslugu s kojom se Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih vlastitih konektora, a <strong>Reviewed by Nessie</strong> vlastiti konektor dobavljača: Nessie je provjerio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa stvarnim računom.",
+      "audience": "Pri povezivanju aplikacije odaberite ko može koristiti račun. Prilagođeni odabir omogućuje dodavanje osoba, projekata ili svih projekata. Pristup kasnije možete promijeniti na kartici računa aplikacije.",
+      "accounts": "Svaka aplikacija može imati onoliko povezanih računa koliko vam treba, čak i unutar iste publike. Prilikom povezivanja unesite opcionalnu oznaku računa — na primjer Testni ili Produkcijski — ili je kasnije izmijenite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea svaki račun također ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> u odjeljku <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju servis dokumentira.",
+      "required": "Svaki član povezuje vlastiti račun sa svakom obaveznom aplikacijom. Administratori tima mogu zahtijevati aplikaciju za tim, a administratori organizacije i za organizaciju ili projekt. Pri prijavi ili nakon osvježavanja odaberite „Poveži“ uz svaku obaveznu aplikaciju. Manji brojevi prioriteta prikazuju se prvi."
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "Agenti mogu čitati, kreirati, mijenjati i brisati Odoo zapise prema dozvolama vašeg naloga. Vi odobravate svaku promjenu.",
+      "where": "Otvorite <strong>Apps</strong>, pronađite odjeljak <strong>Verified by Nessie</strong> i izaberite <strong>Odoo</strong>. Pregledajte detalje, izaberite ko može koristiti vezu i potvrdite <strong>Connect Odoo</strong>.",
+      "before": "Koristite Odoo 19 ili noviji uz pristup vanjskom API-ju. Za Odoo Online potreban je Custom plan. Napravite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za vanjski JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo stranice. Naziv baze podataka unesite samo ako ga vaš server traži.",
+      "steps": [
+        "Izaberite <strong>Add the key</strong>.",
+        "Za vezu projekta ili kanala izaberite <strong>Shared key</strong> kako bi je mogli koristiti agenti kojima je dodijeljen pristup. <strong>Personal key</strong> radi samo u pokretanjima u vaše ime. Unesite HTTPS adresu Odoo stranice, opcioni naziv baze podataka i API ključ, pa izaberite <strong>Save key</strong>.",
+        "Kada Nessie provjeri vezu, ona je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. U <strong>Accounts</strong> možete ponovo povezati, osvježiti ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>."
+    },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
+      "purpose": "Povežite svoj Google račun kako bi agenti s kojima razgovarate mogli raditi s vašim Gmailom, Google Calendarom, Meetom, kontaktima, Driveom, Docsom, Sheetsom i Slidesom. Svaku dozvolu birate sami, a agenti vaš račun koriste samo u vašim vlastitim razgovorima.",
+      "where": "U postavkama odaberite <strong>Google</strong>. U <strong>Apps</strong> tamo vode i Gmail, Google Drive, Google Docs, Google Sheets i Google Slides: odaberite <strong>Connect</strong>, zatim <strong>Manage Google services</strong>.",
+      "before": "Koristite vlastiti Google račun. U Google Workspace organizaciji administrator odlučuje koje dozvole ljudi smiju dati.",
+      "steps": [
+        "Pod <strong>Permissions</strong> uključite šta agenti smiju raditi, npr. <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ili <strong>Add and change rows in your Google Sheets</strong>.",
+        "Odaberite <strong>Grant selected permissions</strong> ili <strong>Grant all permissions</strong> za cijelu listu.",
+        "Odobrite dozvole na Googleovom ekranu za saglasnost. Vraćate se u Nessie, gdje je vaš račun naveden.",
+        "Da kasnije dodate dozvolu, otvorite račun i odaberite <strong>Grant</strong> pored nje. Da zaustavite jednu bez prekidanja veze, odaberite <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenti rade u vaše ime i vide samo ono što vaš Google račun može otvoriti. Prije nego što agent napravi Google dokument, doda tekst u njega ili promijeni Google tabelu, Nessie vam pokaže tačan tekst ili svaku ćeliju i čeka vaše odobrenje. Agenti ne mijenjaju, ne premještaju, ne dijele i ne brišu datoteke u Driveu. Ako agentu treba dozvola koju niste dali, stavi dugme prema vašim Google postavkama u vaš razgovor s ličnim asistentom. Dozvola označena s <strong>Not available yet</strong> još nije uključena u vašoj Nessie instalaciji; onaj ko je vodi može je omogućiti."
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "Čitajte GA4 izvještaje i upravljajte entitetima, tokovima podataka, ključnim događajima i prilagođenim definicijama.",
+      "where": "Otvorite <strong>Apps</strong>, pronađite odjeljak <strong>Verified by Nessie</strong> i izaberite <strong>Google Analytics</strong>. Pregledajte detalje, izaberite ko može koristiti vezu i potvrdite <strong>Connect Google Analytics</strong>.",
+      "before": "Prijavite se Google nalogom koji može čitati GA4 svojstva koja su vam potrebna. Ako prijava nije dostupna, zamolite Nessie administratora da podesi Google Analytics vezu.",
+      "steps": [
+        "Prijavite se na Google i pregledajte dozvole. Ponovo povežite nalog koji ima samo pravo čitanja da omogućite izmjene.",
+        "Kada Nessie provjeri vezu, ona je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "U <strong>Accounts</strong> možete osvježiti pristup ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako je pristup odbijen. Za vezu projekta ili kanala dodijelite pristup svakom agentu u <strong>Agents with access</strong>. Veza projekta ili kanala ne dijeli vašu Google prijavu; svaka osoba čija pokretanja koriste vezu mora povezati vlastiti Google nalog."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Povežite Brave Search API ključ kako bi agent mogao pretraživati web, vijesti i slike. Veza samo čita rezultate pretrage.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Brave Search. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Napravite API ključ na kontrolnoj tabli Brave Search API. Svaka pretraga, uključujući provjeru veze, računa se u vaš Brave plan.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Za vezu projekta ili kanala odaberite <strong>Shared key</strong> kako bi ga agenti s pristupom mogli koristiti. <strong>Personal key</strong> radi samo u izvršavanjima u vaše ime. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Brave Search. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Ključ unosite samo u maskirani obrazac, nikada u razgovor. Ličnu vezu mogu koristiti agenti s kojima razgovarate, u vašim razgovorima, osim ako im pristup nije odbijen. Vezu projekta ili kanala mogu koristiti samo agenti koji tamo rade, nakon što dobiju pristup u <strong>Agents with access</strong>. U <strong>Accounts</strong> možete ponovo povezati, osvježiti ili prekinuti vezu s računom."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Povežite Discord bota kako bi agent mogao prikazati servere i kanale koje bot vidi, čitati nedavne poruke i objavljivati poruke kao bot.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Discord. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Discord Developer Portal napravite aplikaciju s botom i kopirajte token bota. Pozovite bota na svoj server s dozvolom da vidi kanale, čita historiju poruka i šalje poruke. Da bi bot čitao tekst poruka, uključite njegov Message Content intent.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Za vezu projekta ili kanala odaberite <strong>Shared key</strong> kako bi ga agenti s pristupom mogli koristiti. <strong>Personal key</strong> radi samo u izvršavanjima u vaše ime. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Discord. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što objavi poruku, agent vas pita u razgovoru, a poruka se objavljuje tek nakon vašeg odobrenja. To vrijedi bez obzira na postavke odobravanja samog agenta. Ključ unosite samo u maskirani obrazac, nikada u razgovor. Ličnu vezu mogu koristiti agenti s kojima razgovarate, u vašim razgovorima, osim ako im pristup nije odbijen. Vezu projekta ili kanala mogu koristiti samo agenti koji tamo rade, nakon što dobiju pristup u <strong>Agents with access</strong>. U <strong>Accounts</strong> možete ponovo povezati, osvježiti ili prekinuti vezu s računom."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Povežite Freshdesk račun kako bi agent mogao čitati tikete, njihove razgovore i kontakte, odgovarati klijentima i dodavati privatne bilješke.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Freshdesk. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite svoj Freshdesk poddomen: prvi dio vaše adrese, naprimjer yourcompany u yourcompany.freshdesk.com. Kopirajte API ključ iz postavki svog Freshdesk profila. Agent radi s dozvolama Freshdesk korisnika čiji ključ koristite.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite <strong>Freshdesk subdomain</strong>. Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Freshdesk. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što odgovori klijentu ili doda bilješku, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Freshdesk ključ je lični: kod veze za projekat ili kanal svako dodaje svoj. Ključ unosite samo u maskirani obrazac, nikada u razgovor."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Povežite Zendesk račun kako bi agent mogao čitati i pretraživati tikete, njihove komentare i korisnike te tiketu dodati javni odgovor ili internu bilješku.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Zendesk. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite svoj Zendesk poddomen: prvi dio vaše adrese, naprimjer yourcompany u yourcompany.zendesk.com. Zendesk vas prijavljuje putem OAuth-a. Ako Nessie zatraži vaš vlastiti OAuth klijent, Zendesk administrator ga kreira u Admin Center pod Apps and integrations → APIs → OAuth clients, s adresom preusmjeravanja koju Nessie prikazuje.",
+      "steps": [
+        "Unesite <strong>Zendesk subdomain</strong> i odaberite <strong>Connect Zendesk</strong>.",
+        "Prijavite se u Zendesk u prozoru koji se otvori i dozvolite pristup. Kada vas Zendesk vrati nazad, veza je spremna.",
+        "Ako Nessie treba vaš vlastiti OAuth klijent, povežite se iz razgovora: kada agent ponudi Zendesk, odaberite <strong>Connect Zendesk</strong>, unesite poddomen, odaberite <strong>Continue to Zendesk sign-in</strong>, zatim unesite identifikator i tajnu klijenta."
+      ],
+      "goodToKnow": "Prije nego što doda komentar, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Agent radi s dozvolama Zendesk korisnika koji se prijavio. U <strong>Accounts</strong> možete ponovo povezati ili odspojiti račun."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Povežite Telegram bota kako bi agent mogao čitati poruke koje ljudi šalju botu, pogledati razgovor i slati poruke kao bot.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Telegram. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Telegramu otvorite @BotFather, kreirajte bota naredbom /newbot i kopirajte token koji dobijete. Dodajte bota u grupe ili kanale u kojima treba raditi. Nessie čita ažuriranja koja čekaju bota, pa bot ne smije imati postavljen webhook.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Telegram. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje poruku, agent vas pita u razgovoru i ništa se ne šalje dok ne odobrite. Telegram čuva ažuriranja bota 24 sata, a čitanje ih ne označava kao obrađena. Token bota je lični: kod veze za projekat ili kanal svako dodaje svoj. Token unosite samo u maskirani obrazac, nikada u razgovor."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Povežite WordPress.com da agent može čitati objave i stranice vaših web-stranica, pisati nove nacrte i objaviti nacrt.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite WordPress.com. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se WordPress.com računom koji upravlja stranicom. Stranice povezane s WordPress.com putem Jetpacka također rade; stranica na vlastitom hostingu bez Jetpacka ne radi.",
+      "steps": [
+        "Odaberite <strong>Connect WordPress.com</strong>.",
+        "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "Agent može sačuvati nacrt bez pitanja jer nacrt niko ne vidi dok se ne objavi. Prije objave vas pita u razgovoru i ništa se ne objavljuje dok ne odobrite."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Povežite WooCommerce trgovinu da agent može čitati narudžbe, njihove bilješke, proizvode i kupce i dodati bilješku narudžbi.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite WooCommerce. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U WordPressu otvorite svoj korisnički profil i napravite lozinku aplikacije. Pripremite domenu trgovine, naprimjer shop.example.com, i svoje korisničko ime u WordPressu. Agent radi s dozvolama tog korisnika.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite <strong>Store domain</strong> i <strong>WooCommerce user name</strong>. Zalijepite lozinku aplikacije u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema WooCommerce. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što doda bilješku, agent vas pita u razgovoru i ništa se ne dodaje dok ne odobrite. Bilješku za kupca WooCommerce mu šalje e-poštom. Lozinka je lična: kod veze za projekat ili kanal svako dodaje svoju."
+    },
+    "shopifyAdmin": "U aplikacijama otvorite Shopify Admin i odaberite povezivanje za sebe. U Shopify Dev Dashboard objavite aplikaciju svoje organizacije s potrebnim dozvolama i instalirajte je u prodavnicu. U Nessie unesite poddomenu prodavnice, ID klijenta i tajni ključ klijenta. Agent može provjeriti dozvole i čitati podatke prodavnice. Svaku promjenu odobravate u razgovoru.",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Povežite Shopify trgovinu da agent može čitati narudžbe, proizvode i kupce i zamijeniti bilješku narudžbe.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Shopify. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite poddomenu trgovine: dio ispred .myshopify.com. Dok Nessie nema vlastitu Shopify aplikaciju, vlasnik trgovine pravi aplikaciju u Shopify Dev Dashboardu s adresom preusmjeravanja koju Nessie prikazuje i unosi njen ID klijenta i tajnu kada agent ponudi Shopify u razgovoru.",
+      "steps": [
+        "Unesite <strong>Shopify subdomain</strong> i odaberite <strong>Connect Shopify</strong>.",
+        "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "Prije nego što promijeni bilješku narudžbe, agent vas pita u razgovoru i ništa se ne mijenja dok ne odobrite. Nova bilješka zamjenjuje staru."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Povežite Square da agent može čitati vaše lokacije, plaćanja, narudžbe, kupce i fakture, napraviti narudžbu i pripremiti nacrt fakture za nju.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Square. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Square Developer Consoleu otvorite svoju aplikaciju, odaberite Production i kopirajte njen token za pristup. Token daje pristup cijelom vašem Square računu.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Square. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što napravi narudžbu, agent vas pita u razgovoru. Nacrt fakture može pripremiti bez pitanja jer Square kupcu ništa ne šalje dok ne objavite fakturu u Squareu. Token je lični: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Povežite QuickBooks Online da agent može tražiti kupce, fakture, račune dobavljača i druge zapise, pokrenuti bilans uspjeha, bilans stanja i novčani tok te napraviti fakturu.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite QuickBooks Online. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite ID firme u QuickBooksu; QuickBooks ga prikazuje u postavkama računa vaše firme. Dok Nessie nema vlastitu Intuit aplikaciju, koristite aplikaciju s portala Intuit Developer s adresom preusmjeravanja koju Nessie prikazuje.",
+      "steps": [
+        "Unesite <strong>QuickBooks Online company ID</strong> i odaberite <strong>Connect QuickBooks Online</strong>.",
+        "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "QuickBooks nema nacrte faktura, pa odobrena faktura odmah ulazi u knjigovodstvo. Prije nego što je napravi, agent vas pita u razgovoru, a Nessie je nikada ne šalje e-poštom."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Povežite Mailchimp da agent može čitati vašu publiku, kontakte i rezultate kampanja i dodati kontakt u publiku.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Mailchimp. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Napravite API ključ u odjeljku API Keys svog Mailchimp računa. Ključ daje pristup cijelom vašem Mailchimp računu.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Mailchimp. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što doda kontakt, agent vas pita u razgovoru i ništa se ne dodaje dok ne odobrite. Kontakt dodan kao pending dobija e-poruku od Mailchimpa da potvrdi. Ključ je lični: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Povežite Vercel da agent može čitati vaše timove, projekte, postavljanja i zapise izgradnje i ponovo postaviti postojeće postavljanje.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Vercel. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Napravite token za pristup u postavkama svog Vercel računa, s pristupom timovima koje agent treba vidjeti.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Vercel. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije ponovnog postavljanja agent vas pita u razgovoru i ništa se ne gradi dok ne odobrite. Ponovno postavljanje u produkciju mijenja ono što vide vaši posjetioci. Token je lični: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Povežite BambooHR da agent može čitati imenik firme, podatke zaposlenika, zahtjeve za odsustvo i ko je odsutan.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite BambooHR. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Pripremite domenu firme: dio ispred .bamboohr.com u vašoj BambooHR adresi. Da napravite API ključ, odaberite svoje ime u BambooHR-u, a zatim API Keys. Agent vidi samo ono što taj korisnik smije vidjeti.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite <strong>BambooHR subdomain</strong>. Zalijepite ključ u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema BambooHR. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Veza samo čita: agenti ne mogu ništa promijeniti u BambooHR-u. Ključ je lični: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Povežite LinkedIn da agent može čitati stranice firmi kojima upravljate i njihove objave i objaviti objavu.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite LinkedIn. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se LinkedIn računom koji upravlja stranicama. LinkedIn mora odobriti aplikaciju kojom se Nessie prijavljuje prije nego što dozvoli pristup stranicama; do tada LinkedIn odbija prijavu.",
+      "steps": [
+        "Odaberite <strong>Connect LinkedIn</strong>.",
+        "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "Prije objave agent vas pita u razgovoru i ništa se ne objavljuje dok ne odobrite. LinkedIn nema nacrte, pa je odobrena objava odmah javna."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Povežite svoj Slack račun kako bi agenti s kojima razgovarate mogli pretraživati Slack poruke koje Nessie uvozi za vas, čitati cijele niti i objavljivati u vaše ime nakon vašeg odobrenja.",
+      "where": "Otvorite <strong>Apps</strong>, izaberite <strong>Public store</strong> i potražite Slack. Njegovo dugme Connect otvara stranicu Slacka, gdje se prijavljujete.",
+      "before": "Svako povezuje svoj Slack račun. Možda će administrator Slack radnog prostora prvo morati dozvoliti Nessiejevu Slack aplikaciju.",
+      "steps": [
+        "Izaberite <strong>Connect Slack</strong>, prijavite se u Slack u prozoru koji se otvori i dozvolite pristup.",
+        "U <strong>Accounts</strong> otvorite Slack račun i uključite svaki kanal ili direktnu poruku koju Nessie treba uvoziti. Kanali su na početku uključeni, direktne poruke isključene."
+      ],
+      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i to samo kad pitate ili po rasporedu koji ste postavili. Vaš lični asistent to može odmah koristiti; drugi agent mora imati uključene Slack alate. Prije nego što objavi u vaše ime, agent vam pokaže tačan tekst i ništa se ne objavljuje dok ne odobrite. Račun povezan prije nego što je dodano objavljivanje mora se prvo ponovo povezati. Agenti u Slacku ne mogu reagovati, uređivati ni brisati ništa. Objavljivanje prvo mora uključiti operater Nessieja; do tada stranica Slack navodi da još nije dostupno."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Povežite svoj Twilio račun kako bi agent mogao čitati njegove poruke, pozive i brojeve telefona, poslati SMS i uputiti poziv.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Twilio. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Twilio Consoleu kopirajte Account SID i Auth Token s nadzorne ploče računa. Token ima pristup cijelom vašem Twilio računu.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite Account SID, koji počinje s AC, u <strong>Twilio account ID</strong>. Zalijepite Auth Token u <strong>API key or token</strong>. Izaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Twilio. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje SMS ili uputi poziv, agent vas pita u razgovoru i ništa ne ide dok ne odobrite. Twilio svaki naplaćuje vašem računu. Poziv prati TwiML upute na adresi koju agent navede. Nessiejevi vlastiti brojevi telefona za agente ne koriste ovaj račun. Token je ličan: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Povežite WhatsApp Business broj preko Metinog Cloud API-ja kako bi agent mogao čitati podatke o broju i vaše šablone poruka te slati WhatsApp poruke.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite WhatsApp Business. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Meta Business Settings napravite sistemskog korisnika za svoj WhatsApp Business račun i generišite mu token s dozvolama whatsapp_business_messaging i whatsapp_business_management. Kopirajte ID broja telefona i ID WhatsApp Business računa sa stranice WhatsApp API Setup vaše aplikacije.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite oba ID-a u <strong>WhatsApp Business phone number ID</strong> i <strong>WhatsApp Business account ID</strong>. Zalijepite token u <strong>API key or token</strong>. Izaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Meta. Kada provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje poruku, agent vas pita u razgovoru i ništa ne ide dok ne odobrite. Odobreni šablon može se poslati bilo kad; slobodan tekst stiže do osobe samo u roku od 24 sata od njene posljednje poruke vama. Meta naplaćuje poruke vašem računu. Ovo ne dodaje WhatsApp u <strong>Clients</strong>, gdje još nije dostupan. Token je ličan: kod veze za projekat ili kanal svako dodaje svoj."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Povežite Google Ads kako bi agent mogao navesti oglasne račune kojima pristupate i izvještavati o kampanjama, ključnim riječima, budžetima i njihovim rezultatima. Veza samo čita.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Google Ads. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se Google računom koji upravlja vašim oglasima. Ako računu pristupate preko menadžerskog računa, prvo unesite njegov desetocifreni ID u <strong>Google Ads manager account ID</strong>. Google odgovara za stvarne oglasne račune samo ako Google projekat iza Nessiejeve prijave ima pristup Explorer ili viši za Google Ads API.",
+      "steps": [
+        "Odaberite <strong>Connect Google Ads</strong>.",
+        "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "Agenti ne mogu promijeniti kampanju, ponudu ni budžet, a Google primjenjuje dozvole računa koji se prijavio. Navedite datume i kampanje koje mislite, npr. klikove i trošak po kampanji u posljednjih 30 dana."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "U aplikacijama otvorite Stripe i dodajte ograničeni ključ. Da ga napravite u servisu Stripe, otvorite <strong>Developers → API keys → Create secret key</strong>, odaberite <strong>Sharing with a third-party service</strong> i postavite njegove dozvole. Nessie traži odobrenje za svaku promjenu, uključujući povrat novca. S ključem za produkciju Nessie samo čita, pa za izmjene koristite ključ testnog okruženja."
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "Zamijenite avatar tima",
+      "consent": "Otvorite tim i povežite ili ponovo povežite program. Na ekranu za odobrenje u Nessieju odaberite trenutni tim i dozvolite zamjenu avatara. Za povlačenje dozvole opozovite vezu programa u sigurnosnim postavkama.",
+      "upload": "Zatražite od programa da zamijeni avatar. Alat <code>nessie_team_avatar_upload</code> prima PNG, JPEG ili WebP do 1 MiB kodiran kao Base64 u polju <code>contentBase64</code>."
+    },
+    "heading": "Povezivanje spoljnog agenta s Nessiejem",
+    "intro": "Drugi smjer. Nessie pokreće sopstveni MCP server na <code>POST /mcp</code>, preko streamable HTTP-a, i on je bez stanja: svaki poziv nosi vlastitu vjerodajnicu i sam razrješava svog aktera, pa nema sesije za koju bi se klijent vezao za jednu repliku. ChatGPT, Claude, Claude Code, Codex ili agent na nečijem laptopu mogu raditi s vašim tablama, dokumentima i klijentima iz bilo kojeg alata koji ta osoba već koristi. Korak po korak za svaku aplikaciju je <connect>Povežite ChatGPT, Claude i druge AI aplikacije</connect>.",
+    "credential": {
+      "heading": "Šta je zaista uparena vjerodajnica",
+      "intro": "Ovo treba dobro razumjeti, jer je očigledan mentalni model — API ključ s pridruženim dozvolama — pogrešan.",
+      "notIdentity": "Upareni credential identificira osobu koja ga je odobrila. Svaki poziv provjerava odobrene opsege i trenutni pristup te osobe. Neke radnje također zahtijevaju odobrenje osobe.",
+      "liveness": "Živost se provjerava pri svakom pozivu, nikad se ne preuzima iz tokena: opoziv, istek, verzija tokena korisnika, njegovo članstvo u organizaciji i njegova trenutna uloga. Degradacija, deaktivacija ili „odjavi me svuda“ stižu na sljedeći poziv agenta, a ne tek na istek vjerodajnice.",
+      "token": "Token je neproziran, s prefiksom <code>nag1_</code>, čuva se samo kao SHA-256 heš. Veza koja se obnavlja traje dok se ne opozove ili dok aplikacija ne ostane 90 dana bez korištenja; ona koja se ne obnavlja traje dok ne završi prijava odobravatelja. Odbija se s posebnim <code>403</code> na svakoj ruti osim MCP endpointa — predstavljanje na drugom mjestu nije djelimičan uspjeh koji se ponavlja, a upravo to sprječava da „posudio sam agentu svoje table“ znači „posudio sam mu svoj nalog“."
+    },
+    "connect": {
+      "heading": "Dva načina povezivanja",
+      "browser": "Aplikacija koja može otvoriti pregledač — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, tokene za obnavljanje i indikatore resursa. Aplikacija šalje osobu na <code>/settings/security</code>, ona izabere šta smije raditi i kojim svojim timovima pristupa, i pregledač se vraća aplikaciji s kodom. Pristupni token traje sat vremena, a svaki token za obnavljanje vrijedi samo jednom; veza traje dok se ne opozove ili dok ne prođe 90 dana bez korištenja.",
+      "device": "Agent komandne linije ne kontroliše pregledač i ne može hostovati URL za povratni poziv, pa se umjesto toga uparuje preko grant-a za uređaj (RFC 8628).",
+      "steps": [
+        "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobija nazad <code>device_code</code>, kratak <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, plus <code>interval</code> za anketiranje i <code>expires_in</code>. Ispisuje URI.",
+        "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži, čiji nalog bi koristio, dokle, i tačno šta bi mogao uraditi — i bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
+        "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po uspjehu dobija <code>{ access_token, token_type, scope, expires_at }</code>. Agent koji je počeo s <code>\"refresh\": true</code> dobija i <code>refresh_token</code> i <code>expires_in</code>, obnavlja na istoj ruti i zadržava vezu dok se koristi."
+      ],
+      "humanStep": "U početku su označene sve tražene dozvole. Uklonite kvačicu da ih odaberete pojedinačno ili označite sve pa uklonite one koje ne želite dati. Pri pojedinačnom odabiru nijedna dozvola nije označena na početku. Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
+    },
+    "discovery": {
+      "heading": "Otkrivanje",
+      "chain": "Neautentifikovani <code>POST /mcp</code> odgovara <code>401</code> sa zaglavljem <code>WWW-Authenticate</code> koje pokazuje na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), koji imenuje ovaj izvor kao server za autorizaciju; njegovi metapodaci na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) imenuju endpointe za registraciju, autorizaciju, token i opoziv. Taj lanac je sve što klijentu treba kad ima adresu. Da iz domena pronađe adresu, agent čita <code>/.well-known/ai-catalog.json</code>, koji imenuje Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpointi grant-a za uređaj navedeni su u dokumentu zaštićenog resursa pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Instalacija može odgovarati i na drugoj, kraćoj adresi: <code>https://nessie.works/mcp</code> Nessie Clouda prosljeđuje se API-ju, a klijent koji je tako došao dobija tu adresu nazad kao resurs, dok prijava ostaje na API-ju. Preusmjeravanje ne bi pomoglo, jer klijent odbija metapodatke koji imenuju bilo koju adresu osim one koju je dobio. Operater navodi te izvore u <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "outboxSender": "U Clients › Odlazno › Za pregled, uparena aplikacija s dozvolom za izmjene u Clients može odabrati vašu povezanu privatnu adresu u polju Od. Skicu sami pošaljite iz odlazne pošte.",
+      "heading": "Obimi i alati",
+      "intro": "Koristite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> da pregledate pristup programa i dodate trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se kasnije pridružite. Koristite <code>nessie_team_list</code> da vidite povezane timove, a <code>nessie_team_target</code> da pronađete tim.",
+      "scopeHeader": "Obim",
+      "reachesHeader": "Dopire do",
+      "htmlEdit": "Za izmjenu HTML datoteke u Dokumentima dajte asistentu izraz koji se u datoteci pojavljuje samo jednom i tekst kojim ga treba zamijeniti.",
+      "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može sačuvati arhivu, raspakovati je u fasciklu ili uvesti <code>.wf.zip</code> kao skicu sučelja koju možete uređivati.",
+      "rows": {
+        "boardsRead": "Projekti, table i tiketi, s njihovim komentarima, datotekama, oznakama, tipovima i spiskovima zadataka",
+        "boardsWrite": "Kreirajte, uređujte i premještajte karte. Trajno brišite Nessie karte te uklanjajte stavke s kontrolnih lista ili cijele kontrolne liste.",
+        "documentsRead": "Čitajte pristupne prostote znanja, dokumente, proračunske tablice i tabele.",
+        "documentsWrite": "Kreirajte teamske dokumentne prostore te uređujte dokumente i proračunske tablice. Mijenjajte tabele te brišite redove, kolone ili tabele. Upravljajte politikom dijeljenja i opozivite javne linkove gdje je to dopušteno.",
+        "clientsRead": "Čitajte razgovore, kontakte, biltene, izvještaje o dostavi i postavke kanala kojima možete pristupiti.",
+        "clientsWrite": "Upravljajte razgovorima, kontaktima, spremljenim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Pripremajte uvoze i biltene, brišite skice i otkažite zakazano slanje. Pripremite nacrte za ponovno slanje biltena.",
+        "clientsSend": "Šaljite poruke i pregledane outreach poruke. Šaljite, zakazujte, testirajte ili nastavite biltene. Odredite publiku prije slanja ili zakazivanja.",
+        "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati.",
+        "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
+        "agentsWrite": "Kreirajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Uredite <code>AGENTS.md</code> i <code>personality.md</code> agenata koje trenutno smijete uređivati. Objavljivanje zahtijeva odobrenje.",
+        "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
+        "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste te kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju.",
+        "codingSessionsRead": "Čitajte coding razgovore i dopuštene datoteke na povezanim računalima, uz uvjet pristupa svakom pojedinom razgovoru.",
+        "codingSessionsExecute": "Pokrenite i kontrolirajte coding rad, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz gdje je to dopušteno. Coding rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
+        "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljene izvještaje.",
+        "financeWrite": "Pripremajte finansijske evidencije te spremajte postavke izvještavanja, izvoze i nacrtе faktura. Osoba i dalje uvozi izvatke i odobrava finansijske radnje.",
+        "mailRead": "Pretražujte i čitajte aktivnu poštu u sanditima koje odobrite ili koje podešavanje pristupa računu učini dostupnim.",
+        "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
+        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
+        "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
+        "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime"
+      },
+      "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
+      "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."
+    },
+    "inheritance": {
+      "heading": "Pristup uparenih aplikacija (Let paired apps use my access)",
+      "body": "Omotogajte ovo u Your settings › Security › Nessie MCP. Postojeće i buduće aplikacije uparene s uređajima, bez ograničenja žetona ili resursa, mogu koristiti vaše trenutne dozvole u timovima kojima su ovlašćene da pristupe. OAuth aplikacije zadržavaju opsege na svom trenutnom žetonu i endpointu za koji je izdat. Aplikacije uparene s određenim timskim endpointom zadržavaju svoja izvorna odobrenja.",
+      "limits": "Članstvo u timu i pristup svakom resursu i dalje se primjenjuju. Uz <code>mail_read</code>, aplikacije koje ispunjavaju uvjete mogu čitati vaš vlastiti povezani sandište i sva zajednička sandita koja možete čitati u odobrenom timu. Isključite ovo podešavanje ovdje da biste vratili izvorne opsege i izbore sandita za svaku aplikaciju, ili opozovite pojedinu aplikaciju."
+    },
+    "publishing": {
+      "heading": "Objavljivanje dokumenta je odobrenje, nikad obim",
+      "rule": "Osoba odobrava dokument i verziju prije nego što se objavi.",
+      "approval": "<code>nessie_doc_publish</code> otvara odobrenje i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Ponovljeni zahtjev za isti nacrt vraća postojeće odobrenje.",
+      "noScope": "<code>nessie_doc_publish</code> zahtijeva <code>documents_write</code> da bi zatražio odobrenje.",
+      "identities": "Dva identiteta se bilježe na zahtjevu, i razlika je nosiva. <strong>Podnosilac je vjerodajnica</strong>, nikad čovjek u čije ime djeluje. <strong>Potrebni odobravatelj je taj čovjek</strong>, i samo on smije odgovoriti. Da je osoba navedena kao podnosilac, pravilo koje sprječava da bilo ko odobri vlastiti zahtjev diskvalifikovalo bi jedinu osobu koja ima pravo da odlučuje."
+    },
+    "revoking": {
+      "heading": "Pregled i opoziv onoga što je upareno",
+      "list": "Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> da vidite i opozovete vlastite veze. Vlasnici i administratori organizacije mogu vidjeti i opozvati organizacijske veze pod <strong>Admin › Sigurnost › Nessie MCP</strong>.",
+      "audit": "Izmjene napravljene preko vjerodajnice pripisuju se osobi koja ju je posudila i nose ID vjerodajnice u metapodacima revizije, pa dnevnik može razlikovati izmjenu koju je osoba sama napravila od one koju je za nju napravio njen agent."
+    },
+    "gaps": {
+      "heading": "Dopuštenja i odobrenja",
+      "intro": "Neke radnje imaju posebne uvjete.",
+      "items": [
+        "Privatni okidači vidljivi su samo svom vlasniku i uobičajeno se izvode kao ta osoba. Okidači na nivou tima uobičajeno se izvode kao agent. Sentry webhooks i okidači tokova imaju svoju vlastitu ovlast. Promjene MCP okidača također zahtijevaju pristup vlasnika ili administratora organizacije.",
+        "Izvještaji biltena su samo za čitanje. Riješite novu publiku prije isporuke.",
+        "Odobravajte objavljivanje dokumenata u Nessieju. Radnje odjela Finance, kao što su knjiženje novca, potvrđivanje iskaza te izdavanje ili slanje računa, i dalje zahtijevaju osobu."
+      ]
+    }
+  }
+}

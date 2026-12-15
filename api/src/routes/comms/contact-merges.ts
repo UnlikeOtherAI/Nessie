@@ -35,7 +35,7 @@ export const registerCommsContactMergeRoutes = (
     id: string,
   ) => loadVisibleMerge(contacts, actor, id, await visibleCommsTeamIds(prisma, actor))
 
-  app.post('/api/comms/contact-merges/:id/unmerge', async (request, reply) => {
+  app.post('/api/v1/comms/contact-merges/:id/unmerge', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactUnmergeInputSchema, request.body, reply)
@@ -43,14 +43,16 @@ export const registerCommsContactMergeRoutes = (
     const merge = await visibleMerge(actor, params.id)
     if (!merge) return sendApiError(reply, 404, 'MERGE_NOT_FOUND', 'Merge not found')
     try {
-      return createApiResponse(CommsContactUnmergeResultSchema.parse(await unmergeContacts(contacts, actor, merge)))
+      const result = await unmergeContacts(contacts, actor, merge)
+      await helpers.publishChange(merge.organizationId, merge.teamId)
+      return createApiResponse(CommsContactUnmergeResultSchema.parse(result))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error
     }
   })
 
-  app.post('/api/comms/contact-merges/:id/retry-crm', async (request, reply) => {
+  app.post('/api/v1/comms/contact-merges/:id/retry-crm', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactRetryCrmInputSchema, request.body, reply)

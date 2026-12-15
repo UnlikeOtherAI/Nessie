@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents tell you when they start work on your ticket",
+  "changes": [
+    "When you assign a ticket to an agent, or move it into a column that starts its work, the agent posts a short Started work card in your conversation with it. The card shows the ticket, where the work stands and a link to its work thread.",
+    "The agent remembers the message, so you can ask it about the work in the same conversation.",
+    "A private agent tells only its owner. Work started by a board research handoff sends no message."
+  ]
+}

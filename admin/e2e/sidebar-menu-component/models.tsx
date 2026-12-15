@@ -4,12 +4,10 @@
 // drawing can be set beside the real menu's.
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { faGoogle } from '@fortawesome/free-brands-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-
+import { GoogleGMark } from '../../src/components/shared/GoogleProductIcon'
 import { IdentityTile } from '../../src/components/primitives/IdentityTile'
 import { Pill } from '../../src/components/primitives/Pill'
-import { ProjectAvatar } from '../../src/components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../src/components/shared/ProjectAvatar'
 import type { IconName } from '../../src/components/primitives/icons'
 import {
   sidebarBranch,
@@ -125,10 +123,11 @@ const channels = ({ picture }: MenuSizes): SidebarMenuModel => ({
       domId: 'sidebar-nav-starred',
       header: { icon: 'star', label: 'Starred' },
       id: 'starred',
+      starActions: 'menu' as const,
       items: ready([
         channel('watercooler', 'Watercooler', { star: star(true) }),
         row('starred-research', 'Research', {
-          children: ready([channel('findings', 'Findings', { star: star(true) })]),
+          children: ready([channel('findings', 'Findings')]),
           emphasis: 'strong', expansion: { mode: 'open' }, leading: project('🔬', picture), star: star(true),
         }),
         row('jakub', 'Jakub Rafaj', { leading: person('Jakub Rafaj', 'JR', picture), star: star(true) }),
@@ -210,6 +209,7 @@ const projects = ({ picture }: MenuSizes): SidebarMenuModel => ({
     {
       header: { icon: 'star', label: 'Starred' },
       id: 'starred',
+      starActions: 'menu' as const,
       items: ready([row('starred-research', 'Research', {
         children: ready([]), emphasis: 'strong', expansion: toggle('Research'),
         leading: project('🔬', picture),
@@ -274,7 +274,7 @@ const PERSONAL: Page[] = [
 
 // A provider's own mark says whose something is, so it is a picture and not
 // one of the library's marks.
-const google = <FontAwesomeIcon icon={faGoogle} />
+const google = <GoogleGMark size={14} />
 
 const pages = (prefix: string, entries: Page[], current?: string): SidebarMenuItem[] =>
   entries.map(([label, path, icon]) => row(`${prefix}/${path}`, label, {

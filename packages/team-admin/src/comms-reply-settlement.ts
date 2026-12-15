@@ -1,4 +1,7 @@
 import type { Prisma } from '@prisma/client'
+import { ClientsEmailReplyCoverageSchema } from '@nessie/schemas'
+import { settleCommsReplySource } from './comms-reply-source-settlement.js'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 type Resolution = 'sent' | 'dispatching' | 'delivery_unknown' | 'failed'
 
@@ -17,25 +20,35 @@ export const settleCommsReply = async (
     providerMessageId?: string | null
     /** Why a Meta send failed (a `MetaErrorCode`); written with `failed` only. */
     deliveryErrorCode?: string | null
+    /** A correlated provider receipt can report final failure after transport accepted a send. */
+    confirmedDeliveryFailure?: boolean
   },
 ): Promise<void> => {
   const outbound = await tx.commsMessage.findUnique({
     where: { clientRequestId: input.clientRequestId },
     select: {
-      id: true, conversationId: true, streamId: true,
+      id: true, conversationId: true, streamId: true, replyCoverage: true,
       deliveryState: true,
-      stream: { select: { endpointId: true } },
+      stream: { select: { endpointId: true, endpoint: { select: { grantRequired: true } } } },
     },
   })
   if (!outbound?.streamId || !outbound.stream) return
   // Intake, dispatch admission and recovery all acquire endpoint then stream.
   // Recheck after locking: a concurrent settlement may already be terminal.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.stream.endpointId}))`
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${outbound.streamId}))`
+  const parsed = ClientsEmailReplyCoverageSchema.safeParse(outbound.replyCoverage)
+  if (outbound.replyCoverage != null && !parsed.success) throw new Error('INVALID_REPLY_COVERAGE')
+  const sources = parsed.success ? parsed.data.sources
+    : [{ c: outbound.conversationId, s: outbound.streamId, f: undefined }]
+  for (const id of [...new Set(sources.map((source) => source.s))].sort()) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${id}))`
+  }
   // UI disposition/state mutations lock this row before changing a message.
   // Read their final state only after taking the same row lock, and keep that
   // order before touching inbound rows to avoid an inverse-lock deadlock.
-  await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${outbound.conversationId}::uuid FOR UPDATE`
+  for (const id of [...new Set(sources.map((source) => source.c))].sort()) {
+    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
+  }
   const current = await tx.commsMessage.findUniqueOrThrow({
     where: { id: outbound.id }, select: { deliveryState: true },
   })
@@ -46,6 +59,24 @@ export const settleCommsReply = async (
       ? {} : { providerMessageId: input.providerMessageId }),
   }
   if (current.deliveryState === 'sent') {
+    if (input.deliveryState === 'failed' && input.confirmedDeliveryFailure) {
+      await tx.commsMessage.update({ where: { id: outbound.id }, data: {
+        deliveryState: 'failed', ...metadata, deliveryErrorCode: input.deliveryErrorCode,
+      } })
+      await tx.commsMessage.updateMany({ where: { replySettlementId: input.clientRequestId,
+        noReplyNeededAt: null, importedAt: null }, data: { repliedAt: null, replySettlementId: null } })
+      for (const id of [...new Set(sources.map((source) => source.c))]) {
+        const oldest = await tx.commsMessage.findFirst({ where: { conversationId: id,
+          kind: 'inbound', repliedAt: null, noReplyNeededAt: null, importedAt: null },
+        orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }], select: { occurredAt: true } })
+        await tx.commsConversation.updateMany({ where: { id,
+          state: { in: ['waiting_on_customer', 'needs_reply'] } }, data: {
+          revision: { increment: 1 }, oldestNeedsReplyAt: oldest?.occurredAt ?? null,
+          ...(oldest ? { state: 'needs_reply' } : {}),
+        } })
+      }
+      return
+    }
     if (input.deliveryState === 'sent' && Object.keys(metadata).length > 0) {
       await tx.commsMessage.update({
         where: { id: outbound.id },
@@ -68,68 +99,26 @@ export const settleCommsReply = async (
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 
   if (input.deliveryState === 'sent') {
+    if (!outbound.stream.endpoint.grantRequired) await queueCommsCrmSuggestionReview(tx, outbound.id)
     await tx.commsMessage.updateMany({
       where: {
-        conversationId: outbound.conversationId,
-        streamId: outbound.streamId,
         kind: 'inbound',
         replyClaimId: input.clientRequestId,
         repliedAt: null,
         noReplyNeededAt: null,
       },
-      data: { repliedAt: new Date() },
+      data: { repliedAt: new Date(), replySettlementId: input.clientRequestId },
     })
   }
   await tx.commsMessage.updateMany({
     where: { replyClaimId: input.clientRequestId },
     data: { replyClaimId: null },
   })
-  const [oldest, newest, conversation, stream] = await Promise.all([
-    tx.commsMessage.findFirst({
-      where: {
-        conversationId: outbound.conversationId,
-        kind: 'inbound', importedAt: null,
-        repliedAt: null, noReplyNeededAt: null,
-      },
-      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
-      select: { occurredAt: true },
-    }),
-    tx.commsMessage.findFirst({
-      where: { conversationId: outbound.conversationId },
-      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { occurredAt: true },
-    }),
-    tx.commsConversation.findUniqueOrThrow({
-      where: { id: outbound.conversationId },
-      select: { state: true, sendFenceRevision: true },
-    }),
-    tx.commsStream.findUniqueOrThrow({
-      where: { id: outbound.streamId },
-      select: { sendClaimId: true, sendClaimFenceRevision: true },
-    }),
-  ])
-  const fenceUnchanged = stream.sendClaimId === input.clientRequestId
-    && stream.sendClaimFenceRevision === conversation.sendFenceRevision
-  const newerExplicitState = !fenceUnchanged
-    && (conversation.state === 'resolved' || conversation.state === 'snoozed'
-      || conversation.state === 'closed_inactivity')
-  const nextState = conversation.state === 'needs_routing' || newerExplicitState
-    ? null : oldest ? 'needs_reply'
-      : input.deliveryState === 'sent'
-        && (fenceUnchanged || conversation.state === 'needs_reply'
-          || conversation.state === 'waiting_on_customer')
-        ? 'waiting_on_customer' : null
-  await tx.commsStream.updateMany({
-    where: { id: outbound.streamId, sendClaimId: input.clientRequestId },
-    data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null },
-  })
-  await tx.commsConversation.update({
-    where: { id: outbound.conversationId },
-    data: {
-      revision: { increment: 1 },
-      oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-      latestMessageAt: newest?.occurredAt ?? null,
-      ...(nextState ? { state: nextState, resolutionOutcome: null } : {}),
-    },
-  })
+  for (const source of [...new Map(sources.map((source) => [source.c, source])).values()]) {
+    await settleCommsReplySource(tx, { conversationId: source.c, streamId: source.s,
+      clientRequestId: input.clientRequestId, sent: input.deliveryState === 'sent',
+      ...(source.f === undefined ? {} : { expectedFence: source.f }) })
+  }
+  await tx.commsStream.updateMany({ where: { sendClaimId: input.clientRequestId },
+    data: { sendClaimId: null, sendClaimedAt: null, sendClaimFenceRevision: null } })
 }

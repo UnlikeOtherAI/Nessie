@@ -368,13 +368,9 @@ person (or a service actor) with `actorType` set to `user` or `system`.
 | --- | --- |
 | Shortlist | `NAME_SHORTLIST_LIMIT` = 5 candidates per newly embedded identity, within `NAME_SHORTLIST_MAX_DISTANCE` |
 | Once per pair | A pair with a suggestion row in any status, or a judgement row for the current `inputHash`, is skipped. `not_same` therefore stands until a label on either side changes the hash. |
-| Per team | `NAME_JUDGE_TEAM_HOURLY_LIMIT` = 200 judgements per team per rolling hour, counted from `comms_contact_judgements.judged_at`; a job over the limit re-enqueues itself with `delayMs` to the next hour |
+| Per team | None. The former `NAME_JUDGE_TEAM_HOURLY_LIMIT` (200 judgements per team per rolling hour, which delayed a job to the next hour) was removed on 8 December 2026: a count never delays work |
 | Per call | `maxOutputTokens` 200; one attempt per queue attempt; the queue's own `maxAttempts` |
 | Marker | `CommsContactIdentity.judgedAt` is set when the identity's shortlist has been walked, so a viewer read enqueues nothing twice |
-
-**As built:** a job over the cap re-enqueues itself with a delay to the moment
-the oldest judgement in the team's rolling hour ages out, under a key suffixed
-`:cap:<that moment>`.
 
 ### 6.5 Labelling and ranking
 

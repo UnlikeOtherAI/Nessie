@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 
 import { findThreadForUser } from '../../services/message-read-state.js'
+import { channelRoomTeamId, selectedTeamIdOf } from '@nessie/db'
 import { ensurePersonalAssistantBootstrap } from '../../services/personal-assistant.js'
 import type { RouteDeps } from '../types.js'
 import { DeepWaterBriefRefusal } from './research-run-support.js'
@@ -42,7 +43,7 @@ export const resolveBriefOrigin = async (
   const userId = actorContext.actor.actorId
 
   if (origin.kind === 'personal') {
-    await ensurePersonalAssistantBootstrap(prisma, { organizationId, userId })
+    await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId, userId })
     const assistant = await deps.loadPersonalAssistantState(actorContext)
     if (!assistant?.channel || !assistant.thread) throw threadNotFound()
     return { channelId: assistant.channel.id, threadId: assistant.thread.id, rootMessageId: null }
@@ -50,11 +51,16 @@ export const resolveBriefOrigin = async (
 
   // The thread predicate the composer posts through: a person who cannot open
   // the room is told it does not exist.
-  const thread = await findThreadForUser(prisma, origin.threadId, userId, organizationId)
+  const thread = await findThreadForUser(
+    prisma, origin.threadId, userId, organizationId, selectedTeamIdOf(actorContext.tenant),
+    actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
+  )
   if (!thread || thread.channelId !== origin.channelId) throw threadNotFound()
   const channel = await prisma.channel.findUnique({
     where: { id: thread.channelId },
-    select: { teamId: true, archivedAt: true },
+    select: { teamId: true, archivedAt: true, project: { select: { teamId: true } } },
   })
   if (!channel) throw threadNotFound()
   if (channel.archivedAt !== null) {
@@ -64,7 +70,7 @@ export const resolveBriefOrigin = async (
       'This conversation is archived, so research cannot be started from it.',
     )
   }
-  if (channel.teamId !== teamId) {
+  if (channelRoomTeamId(channel) !== teamId) {
     throw new DeepWaterBriefRefusal(
       409,
       DEEP_WATER_BRIEF_ERROR_CODES.TEAM_MISMATCH,

@@ -67,7 +67,7 @@ const createActiveTemplate = async (
   const response = await app.inject({
     method: 'POST',
     payload,
-    url: `/api/agents/${agentId}/todo-templates`,
+    url: `/api/v1/agents/${agentId}/todo-templates`,
   })
   assert.equal(response.statusCode, 201)
   return responseData<AgentTodoTemplateRecord>(response)
@@ -97,7 +97,7 @@ dbTest('template instantiation pins and copies the edited version without mutati
       const created = await memberApp.inject({
         method: 'POST',
         payload: { templateId: template.id },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(created.statusCode, 201)
       const original = responseData<AgentTodoRecord>(created)
@@ -119,7 +119,7 @@ dbTest('template instantiation pins and copies the edited version without mutati
           ],
           version: template.version,
         },
-        url: `/api/agents/${seed.agentId}/todo-templates/${template.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates/${template.id}`,
       })
       assert.equal(editedResponse.statusCode, 200)
       const edited = responseData<AgentTodoTemplateRecord>(editedResponse)
@@ -130,7 +130,7 @@ dbTest('template instantiation pins and copies the edited version without mutati
 
       const currentResponse = await memberApp.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos/${original.id}`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${original.id}`,
       })
       assert.equal(currentResponse.statusCode, 200)
       const current = responseData<AgentTodoRecord>(currentResponse)
@@ -165,7 +165,7 @@ dbTest('an instance refuses a template belonging to another agent', async () => 
       const response = await memberApp.inject({
         method: 'POST',
         payload: { templateId: foreignTemplate.id },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
 
       assert.equal(response.statusCode, 409)
@@ -197,7 +197,7 @@ dbTest('an instance refuses a draft template belonging to the same agent', async
       const response = await memberApp.inject({
         method: 'POST',
         payload: { templateId: draftTemplate.id },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
 
       assert.equal(response.statusCode, 409)
@@ -221,7 +221,7 @@ dbTest('a step update refuses a note beyond the shared maximum', async () => {
           steps: [{ instructions: 'Keep working.', key: 'work', title: 'Work' }],
           title: 'Bounded note checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       assert.equal(created.statusCode, 201)
       const todo = responseData<AgentTodoRecord>(created)
@@ -232,7 +232,7 @@ dbTest('a step update refuses a note beyond the shared maximum', async () => {
           note: 'x'.repeat(AGENT_TODO_STEP_NOTE_MAX + 1),
           status: 'completed',
         },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/work`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/work`,
       })
 
       assert.equal(response.statusCode, 400)
@@ -255,14 +255,14 @@ dbTest('the last terminal step completes a todo even when another step failed', 
           ],
           title: 'Failure-visible checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       const todo = responseData<AgentTodoRecord>(created)
 
       const failed = await app.inject({
         method: 'POST',
         payload: { note: 'The action failed.', status: 'failed' },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/attempt`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/attempt`,
       })
       assert.equal(failed.statusCode, 200)
       assert.equal(responseData<AgentTodoRecord>(failed).status, 'open')
@@ -274,7 +274,7 @@ dbTest('the last terminal step completes a todo even when another step failed', 
       const completed = await app.inject({
         method: 'POST',
         payload: { status: 'completed' },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/report`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/report`,
       })
       assert.equal(completed.statusCode, 200)
       const current = responseData<AgentTodoRecord>(completed)
@@ -297,13 +297,13 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
           steps: [{ key: 'sign-off', title: 'Sign off', instructions: 'Confirm it.' }],
           title: 'Human sign-off checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       const todo = responseData<AgentTodoRecord>(created)
       const humanTerminal = await app.inject({
         method: 'POST',
         payload: { status: 'completed' },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/sign-off`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/sign-off`,
       })
       assert.equal(humanTerminal.statusCode, 200)
 
@@ -313,6 +313,7 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
           agentId: seed.agentId,
           key: 'sign-off',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'running',
           todoId: todo.id,
         }),
@@ -325,7 +326,7 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
       const corrected = await app.inject({
         method: 'POST',
         payload: { note: 'Correction by the person.', status: 'skipped' },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/steps/sign-off`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/steps/sign-off`,
       })
       assert.equal(corrected.statusCode, 200)
       const current = responseData<AgentTodoRecord>(corrected)
@@ -337,6 +338,7 @@ dbTest('agent writes cannot overwrite a human terminal step but a human can corr
         actor: { id: seed.memberId, type: 'user' },
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         status: 'completed',
         stepId: current.steps[0]?.id ?? assert.fail('missing step'),
         todoId: todo.id,
@@ -361,7 +363,7 @@ dbTest('cancel moves open to cancelled without changing activeRunId or the run',
           steps: [{ key: 'work', title: 'Work', instructions: 'Do the work.' }],
           title: 'Running checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       const todo = responseData<AgentTodoRecord>(created)
       await prisma.agentTodo.update({
@@ -372,7 +374,7 @@ dbTest('cancel moves open to cancelled without changing activeRunId or the run',
       const response = await app.inject({
         method: 'POST',
         payload: {},
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/cancel`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/cancel`,
       })
       assert.equal(response.statusCode, 200)
       const cancelled = responseData<AgentTodoRecord>(response)
@@ -385,11 +387,11 @@ dbTest('cancel moves open to cancelled without changing activeRunId or the run',
 
       const cancelledList = await app.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos?status=cancelled`,
+        url: `/api/v1/agents/${seed.agentId}/todos?status=cancelled`,
       })
       const openList = await app.inject({
         method: 'GET',
-        url: `/api/agents/${seed.agentId}/todos?status=open`,
+        url: `/api/v1/agents/${seed.agentId}/todos?status=open`,
       })
       assert.deepEqual(
         responseData<AgentTodoRecord[]>(cancelledList).map((item) => item.id),
@@ -413,29 +415,45 @@ dbTest('Run now requires target membership and a binding, then creates an intern
           steps: [{ instructions: 'Run this exact step.', key: 'run', title: 'Run' }],
           title: 'Run-now checklist',
         },
-        url: `/api/agents/${seed.agentId}/todos`,
+        url: `/api/v1/agents/${seed.agentId}/todos`,
       })
       const todo = responseData<AgentTodoRecord>(created)
 
       const noMembership = await outsiderApp.inject({
         method: 'POST',
         payload: { channelId: seed.channelId },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/run`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/run`,
       })
       assert.equal(noMembership.statusCode, 404)
 
       const unbound = await memberApp.inject({
         method: 'POST',
         payload: { channelId: seed.unboundChannelId },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/run`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/run`,
       })
       assert.equal(unbound.statusCode, 409)
       assert.equal(responseErrorCode(unbound), 'AGENT_NOT_BOUND')
 
+      const siblingProject = await prisma.project.create({
+        data: { organizationId: seed.organizationId, name: 'Sibling project' },
+      })
+      const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling team' } })
+      const otherRoom = await prisma.channel.create({ data: {
+        organizationId: seed.organizationId, projectId: siblingProject.id, teamId: sibling.id,
+        label: 'Sibling room', slug: `sibling-${sibling.id}`, visibility: 'protected',
+        members: { create: { userId: seed.memberId } }, agentBindings: { create: { agentId: seed.agentId } },
+      } })
+      const wrongTeam = await memberApp.inject({
+        method: 'POST', payload: { channelId: otherRoom.id },
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/run`,
+      })
+      assert.equal(wrongTeam.statusCode, 404)
+      assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.agentId } } }), 0)
+
       const started = await memberApp.inject({
         method: 'POST',
         payload: { channelId: seed.channelId },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/run`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/run`,
       })
       assert.equal(started.statusCode, 202)
       const run = await prisma.run.findFirst({
@@ -462,6 +480,7 @@ dbTest('Run now refuses a to-do claimed by a live run', async () => {
         agentId: seed.agentId,
         createdByUserId: seed.memberId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         steps: [{ instructions: 'Already running.', key: 'run', title: 'Run' }],
         title: 'Claimed checklist',
       })
@@ -472,7 +491,7 @@ dbTest('Run now refuses a to-do claimed by a live run', async () => {
       const response = await app.inject({
         method: 'POST',
         payload: { channelId: seed.channelId },
-        url: `/api/agents/${seed.agentId}/todos/${todo.id}/run`,
+        url: `/api/v1/agents/${seed.agentId}/todos/${todo.id}/run`,
       })
       assert.equal(response.statusCode, 409)
       assert.equal(responseErrorCode(response), AGENT_TODO_ERROR_CODES.TODO_UNAVAILABLE)
@@ -488,6 +507,7 @@ dbTest('an API-side queued cancellation leaves a stale pointer harmless and recl
       agentId: seed.agentId,
       createdByUserId: seed.memberId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       steps: [{ instructions: 'Claim me after cancellation.', key: 'claim', title: 'Claim' }],
       title: 'Cancelled-run checklist',
     })
@@ -512,12 +532,14 @@ dbTest('an API-side queued cancellation leaves a stale pointer harmless and recl
     const read = await getAgentTodo(prisma, {
       agentId: seed.agentId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       todoId: todo.id,
     })
     assert.equal(read?.activeRunId, null)
     const claimed = await claimAgentTodoForRun(prisma, {
       agentId: seed.agentId,
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       runId: (await prisma.run.create({
         data: { agentId: seed.agentId, status: 'running', threadId: seed.threadId },
       })).id,
@@ -537,6 +559,7 @@ dbTest('an approved template proposal activates only the reviewed draft version'
       createdByUserId: null,
       name: 'Proposed template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'draft',
       steps: [{ instructions: 'Review the result.', title: 'Review' }],
@@ -568,6 +591,7 @@ dbTest('an approved template proposal activates only the reviewed draft version'
       createdByUserId: null,
       name: 'Edited before review',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'draft',
       steps: [{ instructions: 'Original.', title: 'Original' }],
@@ -596,12 +620,13 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
       const draftResponse = await app.inject({
         method: 'POST',
         payload: { ...activeTemplatePayload, status: 'draft' },
-        url: `/api/agents/${seed.agentId}/todo-templates`,
+        url: `/api/v1/agents/${seed.agentId}/todo-templates`,
       })
       const draft = responseData<AgentTodoTemplateRecord>(draftResponse)
       const stale = await activateAgentTodoTemplate(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         templateId: draft.id,
         version: draft.version + 1,
       })
@@ -614,6 +639,7 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
       const active = await activateAgentTodoTemplate(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         templateId: draft.id,
         version: draft.version,
       })
@@ -628,6 +654,7 @@ dbTest('template activation is a version-pinned draft compare-and-set', async ()
         createdByUserId: null,
         name: 'Agent-proposed checklist',
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         proposedByRunId: proposalRun.id,
         status: 'draft',
         steps: [{ instructions: 'Propose this.', key: 'proposal', title: 'Proposal' }],
@@ -649,6 +676,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
         agentId: seed.agentId,
         createdByUserId: seed.memberId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         steps: [
           { key: 'left', title: 'Left', instructions: 'Finish left.' },
           { key: 'right', title: 'Right', instructions: 'Finish right.' },
@@ -661,6 +689,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
           agentId: seed.agentId,
           key: 'left',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'completed',
           todoId: todo.id,
         }),
@@ -669,6 +698,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
           agentId: seed.agentId,
           key: 'right',
           organizationId: seed.organizationId,
+          teamId: seed.teamId,
           status: 'completed',
           todoId: todo.id,
         }),
@@ -676,6 +706,7 @@ dbTest('concurrent final step writes serialize and derive completion', async () 
       const current = await getAgentTodo(prisma, {
         agentId: seed.agentId,
         organizationId: seed.organizationId,
+        teamId: seed.teamId,
         todoId: todo.id,
       })
       assert.equal(current?.status, 'completed', `iteration ${iteration}`)
@@ -691,6 +722,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Schedulable template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'active',
       steps: [{ instructions: 'Run it.', key: 'run', title: 'Run' }],
@@ -701,6 +733,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Foreign template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'active',
       steps: [{ instructions: 'Not for this agent.', key: 'foreign', title: 'Foreign' }],
@@ -711,6 +744,7 @@ dbTest('trigger create and update refuse inactive, foreign, and disabled to-do t
       createdByUserId: seed.ownerId,
       name: 'Archived template',
       organizationId: seed.organizationId,
+      teamId: seed.teamId,
       proposedByRunId: null,
       status: 'archived',
       steps: [{ instructions: 'Never schedule this.', key: 'archived', title: 'Archived' }],

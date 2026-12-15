@@ -55,13 +55,16 @@ const encrypt = (plaintext: string): Omit<SecretRow, 'ref'> =>
   encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext)
 
 type FakeMessage = {
+  metadata?: unknown
+  role?: string
   content?: string
   isAnnouncement?: boolean
   deletedAt?: Date | null
+  editedAt?: Date | null
   agent: { name: string } | null
   agentId: string | null
   basisScopes: { scopeId: string; scopeType: string }[]
-  user: { displayName: string } | null
+  user: { id?: string; displayName: string } | null
 }
 
 type FakeState = {
@@ -119,12 +122,17 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
     },
     deviceToken: {
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        const token = state.tokens.find(row => row.id === where.id)
+        return token ? { organizationId: 'org-1', uoaIdentity: null, inactiveAt: null, ...token } : null
+      },
       findMany: async ({
         where,
       }: {
         where: { organizationId: string; userId: { in: string[] } }
       }) =>
-        state.tokens.filter((token) => where.userId.in.includes(token.userId)),
+        state.tokens.filter((token) => where.userId.in.includes(token.userId))
+          .map(token => ({ organizationId: 'org-1', uoaIdentity: null, inactiveAt: null, ...token })),
       deleteMany: async ({ where }: { where: { id: { in: string[] } } }) => {
         state.deleted.push(...where.id.in)
         state.tokens = state.tokens.filter((t) => !where.id.in.includes(t.id))
@@ -132,35 +140,46 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
     },
     channel: {
+      // The room's own team, inside which a recipient's reach is judged.
+      findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false },
+        visibility: 'public', type: 'standard', members: state.members.map(member => ({ id: member.userId })),
+        ...state.channel }),
       findUnique: async () => state.channel
         ? { teamId: 'team-1', project: { channelRoot: true }, ...state.channel }
         : null,
     },
+    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
     announcementDelivery: {
       findMany: async () => state.announcementDeliveries ?? [],
     },
     message: {
+      findFirst: async ({ where }: { where: { id: string } }) => ({ id: where.id,
+        thread: { channelId: 'channel-1' }, deletedAt: null, agentId: state.message?.agentId ?? null,
+        basisScopes: state.message?.basisScopes ?? [], disclosureSources: [],
+      }),
       findUnique: async () => ({
+        metadata: state.message?.metadata ?? null,
+        role: state.message?.role ?? (state.message?.agentId ? 'assistant' : 'user'),
         content: 'hello world',
         deletedAt: null,
+        editedAt: null,
         ...(state.message ?? {
           agent: null,
           agentId: null,
           basisScopes: [],
-          user: (() => {
-            const author = (state.users ?? []).find((entry) => entry.id === 'author-1')
-            return author ? { displayName: author.displayName ?? author.id } : null
-          })(),
+          user: (state.users ?? []).some(entry => entry.id === 'author-1') ? { id: 'author-1' } : null,
         }),
+        ...(state.message?.user ? { user: { ...state.message.user, id: state.message.user.id ?? 'author-1' } } : {}),
       }),
     },
-    teamMember: { findMany: async () => [], count: async () => 1 },
+    teamMember: { findFirst: async () => ({ id: 'team-member' }),
+      findMany: async () => [], count: async () => 1 },
     projectMember: { findMany: async () => [] },
     organizationMember: {
       findFirst: async ({ where }: { where: { userId: string } }) =>
         state.activeOrganizationMemberIds === undefined
         || state.activeOrganizationMemberIds.includes(where.userId)
-          ? { id: 'active-membership' }
+          ? { id: 'active-membership', role: 'member' }
           : null,
     },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -172,6 +191,10 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         state.secrets.find((s) => s.ref === where.ref) ?? null,
     },
     user: {
+      findFirst: async ({ where }: { where: { id: string } }) => {
+        const person = (state.users ?? []).find(entry => entry.id === where.id)
+        return person ? { displayName: person.displayName ?? null } : null
+      },
       findMany: async ({ where }: { where: { id?: { in: string[] }; uoaSub?: { in: string[] } } }) => {
         const users = state.users ?? state.members.map((m) => ({ id: m.userId, preferences: null }))
         return users.filter((user) => where.id?.in.includes(user.id)
@@ -180,7 +203,8 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
       },
       findUnique: async ({ where }: { where: { id: string } }) => {
         const user = (state.users ?? []).find((entry) => entry.id === where.id)
-        return user ? { displayName: user.displayName ?? user.id } : null
+        return user ? { id: user.id, uoaSub: null, displayName: user.displayName ?? user.id }
+          : { id: where.id, uoaSub: null }
       },
     },
     pushDelivery: {
@@ -293,4 +317,5 @@ export {
   member,
   payload,
   recordingSenders,
+  type FakeState,
 }

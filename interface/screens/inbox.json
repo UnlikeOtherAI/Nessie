@@ -1,0 +1,4 @@
+{
+  "component": "ActivityList",
+  "slots": ["filter", "list", "pagination"]
+}

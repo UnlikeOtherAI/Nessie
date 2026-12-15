@@ -86,9 +86,8 @@ test('compaction prices the pictures still shown into the tail it keeps', async 
 
 test('a compacted tail never opens with a tool-images turn whose calls went into the note', async () => {
   const messages = screenshotRun()
-  // Wide enough, after the pictures, for the answer and the second images
-  // turn's text, and not for the batch before it: the shared slice would keep
-  // that turn with nothing above it.
+  // A boundary near the second picture must preserve or omit its whole closed
+  // exchange. Exact note size may let the whole batch fit; an orphan never may.
   const targetTokens = estimateShownToolImageTokens(messages) + NOTE_RESERVE_TOKENS + 80
   const compacted = await compact(messages, targetTokens)
   assert.ok(compacted)
@@ -97,7 +96,12 @@ test('a compacted tail never opens with a tool-images turn whose calls went into
       assert.equal(compacted[index - 1]?.role, 'tool', 'a tool-images turn follows the results it carries')
     }
   }
-  assert.equal(compacted.some((message) => isToolImagesMessage(message)), false)
+  for (const group of groupMessages(compacted).filter(messages => messages.some(isToolImagesMessage))) {
+    const ids = group[0]?.role === 'assistant' ? group[0].toolCalls?.map(call => call.toolCallId) : undefined
+    assert(ids?.length, 'an image group retains its original assistant tool-call batch')
+    assert.deepEqual(group.filter(message => message.role === 'tool').map(message => message.toolCallId), ids)
+  }
+  assert(estimateMessagesTokens(compacted) <= targetTokens, 'retained image batches fit their admitted allowance')
   assert.equal(compacted.at(-1)?.content, 'Both pages are loaded.')
 })
 

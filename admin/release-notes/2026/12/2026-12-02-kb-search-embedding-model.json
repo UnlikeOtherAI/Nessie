@@ -1,0 +1,1 @@
+{"schema":1,"title":"Restore semantic document search for agents","changes":["Agent document searches now use the query's embedding model to find related passages without matching keywords. Searches retain lexical fallback when embeddings are unavailable."]}

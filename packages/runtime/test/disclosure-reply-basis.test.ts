@@ -13,7 +13,7 @@ const OWNER = '00000000-0000-4000-8000-0000000000aa'
 const OTHER = '00000000-0000-4000-8000-0000000000bb'
 
 const paDm = (overrides: Partial<Parameters<typeof soleReaderOfChannel>[0]> = {}) => ({
-  dmKey: `pa:${ORG}:${OWNER}`,
+  dmKey: `pa:${ORG}:${OWNER}:team-1`,
   members: [{ userId: OWNER }],
   organizationId: ORG,
   systemChannelType: 'personal_assistant',
@@ -28,7 +28,7 @@ test('a person\'s own Personal Assistant DM has that person as its sole reader',
 
 test('a global agent\'s home DM has its owner as its sole reader', () => {
   assert.equal(soleReaderOfChannel({
-    dmKey: `gagent:agent-designer:${ORG}:${OWNER}`,
+    dmKey: `gagent:agent-designer:${ORG}:${OWNER}:team-1`,
     members: [{ userId: OWNER }],
     organizationId: ORG,
     systemChannelType: 'system_agent',
@@ -57,13 +57,30 @@ test('only a room nobody can join has a sole reader', () => {
   for (const systemChannelType of [null, 'external_agent', 'agent_email']) {
     assert.equal(soleReaderOfChannel(paDm({ systemChannelType })), null, String(systemChannelType))
   }
-  // A person's DM with a shared agent: membership is fixed by the API only.
+  // A person-to-person DM with one member today proves nothing either.
   assert.equal(soleReaderOfChannel({
-    dmKey: `${ORG}:team-1:${OWNER}:agent:agent-1`,
+    dmKey: `${ORG}:team-1:${OWNER}:${OTHER}`,
     members: [{ userId: OWNER }],
     organizationId: ORG,
     systemChannelType: null,
   }), null)
+})
+
+test('a person\'s DM with a shared agent has that person as its sole reader', () => {
+  // The database holds a shared-agent DM to exactly the person its key names.
+  const dm = {
+    dmKey: `${ORG}:team-1:${OWNER}:agent:agent-1`,
+    members: [{ userId: OWNER }],
+    organizationId: ORG,
+    systemChannelType: null,
+  }
+  assert.equal(soleReaderCandidateOf(dm), OWNER)
+  assert.equal(soleReaderOfChannel(dm), OWNER)
+  assert.equal(soleReaderOfChannel({ ...dm, members: [{ userId: OWNER }, { userId: OTHER }] }), null)
+  assert.equal(soleReaderOfChannel({ ...dm, members: [{ userId: OTHER }] }), null)
+  assert.equal(soleReaderOfChannel({ ...dm, dmKey: `other-org:team-1:${OWNER}:agent:agent-1` }), null)
+  assert.equal(soleReaderOfChannel({ ...dm, dmKey: `${ORG}:team-1:${OWNER}:agent:agent-1:extra` }), null)
+  assert.equal(soleReaderOfChannel({ ...dm, systemChannelType: 'external_agent' }), null)
 })
 
 test('a private agent\'s home has its owner as its sole reader', () => {
@@ -144,4 +161,12 @@ test('a destination without a sole reader keeps the user scope', () => {
     computeReplyBasis([user(OWNER)], { ...shared, soleReaderUserId: null }, []),
     [user(OWNER)],
   )
+})
+
+test('a Clients destination does not imply a retained project source', () => {
+  const destination = disclosureDestinationOf({ id: 'clients-room', organizationId: ORG,
+    projectId: null, teamId: 'clients-team', systemChannelType: 'client_channel', members: [] })
+  const source = { scopeId: 'former-project', scopeType: 'project' }
+  assert.deepEqual(computeReplyBasis([source, { scopeId: 'clients-team', scopeType: 'team' }], destination, []),
+    [source], 'team containment does not remove historical project disclosure fences')
 })

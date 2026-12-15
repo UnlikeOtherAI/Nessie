@@ -4,6 +4,9 @@ import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
+import { clearStoredToken, storeToken } from '../src/lib/storage.js'
+import { retireTeamContent } from '../src/lib/team-content-context.js'
+import { retireAppQueryClient } from './support/app-query-client.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -16,16 +19,21 @@ const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
 const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
-const { MemoryRouter, useLocation } = await import('react-router-dom')
+const { createMemoryRouter, RouterProvider, useLocation } = await import('react-router-dom')
 const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
 const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
 const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
 const { TransientMenuProvider } = await import(
   '../src/layouts/admin-shell/TransientMenuContext.js'
 )
+const { TeamOpeningProvider } = await import('../src/layouts/admin-shell/TeamOpeningProvider.js')
 const { TeamSwitcher } = await import('../src/layouts/admin-shell/TeamSwitcher.js')
+const { initializeTestLocalization } = await import('./support/localization-assertions.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The switcher is found by its label, so this file loads the app's words itself
+// rather than relying on whichever file ran before it.
+await initializeTestLocalization()
 
 const currentMe: MeResponse = {
   auth: {
@@ -44,6 +52,7 @@ const currentMe: MeResponse = {
     sessionId: 'session-1',
   },
   uoaPendingInvites: [{
+    interface: 'work',
     inviteId: 'invite-1',
     invitedBy: 'Alice',
     organizationId: 'uoa-org-2',
@@ -52,6 +61,7 @@ const currentMe: MeResponse = {
   }],
   uoaTeams: [{
     active: true,
+    interface: 'work',
     label: 'Home',
     organizationId: 'uoa-org-1',
     teamId: 'uoa-team-1',
@@ -60,6 +70,7 @@ const currentMe: MeResponse = {
     displayName: 'Invited Person',
     email: 'invited@example.test',
     id: '44444444-4444-4444-4444-444444444444',
+    preferences: { theme: 'nessie' },
     roleIds: ['member'],
     superAdmin: false,
   },
@@ -75,6 +86,7 @@ const switchedMe: MeResponse = {
   uoaPendingInvites: [],
   uoaTeams: [{
     active: true,
+    interface: 'work',
     label: 'Launch Crew',
     organizationId: 'uoa-org-2',
     teamId: 'uoa-team-2',
@@ -132,19 +144,18 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
   const calls: FetchCall[] = []
-  dom.window.localStorage.setItem('nessie.admin.token', 'current-token')
-  dom.window.localStorage.setItem(
-    'nessie.admin.token-mode',
-    JSON.stringify({ mode: 'renewable', token: 'current-token' }),
-  )
+  clearStoredToken()
+  storeToken('current-token')
   globalThis.fetch = async (input, init) => {
-    const path = typeof input === 'string' ? input : input.url
+    const url = input instanceof Request ? input.url : String(input)
+    const path = new URL(url, dom.window.location.origin).pathname
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : null
     calls.push({ body, method, path })
     if (path === '/api/auth/me') return jsonResponse(currentMe)
     if (path === '/api/auth/providers') return jsonResponse([])
-    if (path === '/api/team/invitations/invite-1/accept') {
+    if (path === '/api/hosts/address') return jsonResponse({ url: null })
+    if (path === '/api/v1/identity/team/invitations/invite-1/accept') {
       return jsonResponse({ ok: true, organizationId: 'uoa-org-2', teamId: 'uoa-team-2' })
     }
     if (path === '/api/auth/uoa/team') {
@@ -159,6 +170,11 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
+  // The application keeps its router when a switched session repaints its theme.
+  const router = createMemoryRouter([{
+    path: '*',
+    element: h(TransientMenuProvider, null, h(TeamSwitcher), h(LocationProbe)),
+  }], { initialEntries: ['/settings'] })
 
   try {
     await act(async () => {
@@ -173,17 +189,12 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
               ApiClientProvider,
               null,
               h(
-                ThemeProvider,
+                TeamOpeningProvider,
                 null,
                 h(
-                  MemoryRouter,
-                  { initialEntries: ['/settings'] },
-                  h(
-                    TransientMenuProvider,
-                    null,
-                    h(TeamSwitcher),
-                    h(LocationProbe),
-                  ),
+                  ThemeProvider,
+                  null,
+                  h(RouterProvider, { router }),
                 ),
               ),
             ),
@@ -213,15 +224,16 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     )
     assert.ok(acceptButton)
     await act(async () => acceptButton.click())
-    await settle()
-    await settle()
+    for (let turn = 0; turn < 100 && router.state.location.pathname !== '/channels'; turn += 1) {
+      await settle()
+    }
 
     assert.deepEqual(
       calls.find((call) => call.path.endsWith('/invite-1/accept')),
       {
         body: { organizationId: 'uoa-org-2', teamId: 'uoa-team-2' },
         method: 'POST',
-        path: '/api/team/invitations/invite-1/accept',
+        path: '/api/v1/identity/team/invitations/invite-1/accept',
       },
     )
     assert.deepEqual(
@@ -236,8 +248,12 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     assert.equal(dom.window.localStorage.getItem('nessie.admin.token'), 'switched-token')
   } finally {
     await act(async () => root.unmount())
+    router.dispose()
     container.remove()
     queryClient.clear()
+    await retireAppQueryClient()
+    retireTeamContent()
+    clearStoredToken()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch
     restoreDom()

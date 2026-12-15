@@ -1,0 +1,74 @@
+{
+  "intro": "Tarkvarameeskonnad kaotavad terveid päevi plaani ja töötava koodi vahel: plaani piletiteks muutmisele, iga ülesande seadistamisele ja koodiassistendi ootamisele, mis peatus kaks tundi tagasi küsimusega, mida keegi ei näinud. Nessies kirjutab agent, keda kutsud CTO-ks, piletid ja arendab neid sinu enda masinates ning Dev näitab iga arendatavat piletit, sind vajavad eespool.",
+  "plan": {
+    "title": "CTO muudab plaani piletiteks",
+    "text": "Ütle CTO-le, mida tahad ehitada, tema vestluses või projekti kanalis. Ta küsib, mida ta peab teadma, ja kirjutab seejärel sinu projektitahvlile piletid — kirjeldused, kontrollnimekirjad, sildid ja õige veeru — et sina neid enne töö algust loeksid. Kui tal on projektijuhi volitus, seadistab ta koos sinuga ka uusi tahvleid, veerge ja pileti töövooge, täpselt sinu õiguste piires ja mitte ühtegi rohkem."
+  },
+  "machines": {
+    "title": "Piletid lähevad sinu enda masinatesse",
+    "text": "Töö algab siis, kui sina ütled. Määra pilet CTO-le või liiguta see veergu, millest tema töövoog võtab, ja ta alustab selle pileti jaoks kodeerimisseansi ühes sinu masinatest: kontori ehitus-Macis, Linuxi masinas või sinu sülearvutis. Seanss töötab T3 Code'is, avatud lähtekoodiga rakenduses, mille iga arendaja ise paigaldab ja millesse ise sisse logib, või Nessie Computeris, ning töötab sinu repositooriumis selle masina tööriistade ja sisselogimistega. Piletil võib olla mitu seanssi, üks kirjutab koodi ja teine vaatab selle üle, ja CTO järgib töövoogu, mille Projektijuht koos sinuga kirjutas.",
+    "steps": [
+      "<strong>Plaan.</strong> Sina kirjeldad töö; CTO kirjutab piletid.",
+      "<strong>Määra.</strong> Sina määrad pileti või lohistad selle võtuveergu.",
+      "<strong>Ehita.</strong> CTO alustab pileti jaoks kodeerimisseansi masinas, mis saab selle võtta.",
+      "<strong>Vasta.</strong> Kui seanss vajab kinnitust või tal on küsimus, vastad T3 Code'is või Nessie Computeri seansi puhul Devis.",
+      "<strong>Ülevaatus.</strong> Pilet liigub ülevaatusse ja sina kontrollid tulemuse."
+    ]
+  },
+  "dev": {
+    "title": "Iga arendatav pilet ja need, mis vajavad sind",
+    "text": "Dev alustab piletist, mitte seansist. Leht Work (Töö) loetleb iga arendatava pileti koos etapi, selle kallal töötavate seansside, masina ja pull requestiga; sinu vastust ootavad on eespool. Iga pilet ütleb, miks see seal on, kus ta on: masinas pole vaba kohta, seanss ebaõnnestus või kontrollid ei lähe läbi. Ava pilet ja loe samm-sammult, mida iga seanss tegi. T3 Code'i seanss avaneb T3 Code'is ühe nupuga ning seal vastad sellele ja juhid seda, arvutis, veebis või telefonis. Nessie Computeri enda käitatavatele seanssidele vastatakse Devis ja kui mõni vajab sind, lõpeb või ebaõnnestub, saad teavituse arvutisse või telefoni."
+  },
+  "computers": {
+    "title": "Sinu masinad, sinu reeglid",
+    "text": "Devi leht Machines (Masinad) näitab, kuhu töö praegu mahub: meeskonna tööks hoitud meeskonna masinad, sinu enda arvutid ja sinuga jagatud arvutid, igaühel kasutuses seansid, koormus ja põhjus, miks see tööd ei võta. Nessie Computer, väike rakendus, mis ühendab Maci, PC või Linuxi masina Nessiega, ühendub väljapoole, nii et miski ei pääse sinu võrku.",
+    "items": [
+      "<strong>Range piir igas masinas.</strong> Sina määrad, mitu kodeerimisseanssi masin korraga käitab. Sellest üle käivitus lükatakse tagasi, mida iganes agent ka otsustaks, nii et masinat ei saa üle koormata.",
+      "<strong>Ajad ja laenamine isiklikele arvutitele.</strong> Ütle, millal masin tööd võtab, näiteks ainult öösel ja nädalavahetusel. Isiklik arvuti võtab meeskonna pileteid ainult siis, kui omanik selle laenab, ja omaniku töö on alati esikohal.",
+      "<strong>Sina valid, kus pilet töötab.</strong> Nõua platvormi või vali pileti lehel üks masin. Agendid alustavad tööd ainult masinas, mis saab selle võtta; kui valitu on hõivatud, ootab pilet seda.",
+      "<strong>Pause all work (Peata kogu töö).</strong> Üks nupp peatab masinas käimasolevad sammud tunniks, järgmise hommikuni või kuni keegi jätkab. Seansid ja nende kaustad jäävad alles ning masin ütleb, kes selle peatas ja kui kauaks.",
+      "<strong>Sina valid, mida see tohib puudutada ja kes.</strong> Kaustad, programmid ja veebilehed määratakse arvutis endas. Sina valid, millised inimesed ja agendid seda kasutada tohivad ja millised agendid tohivad seal kogu töö peatada."
+    ]
+  },
+  "today": {
+    "title": "Mis töötab täna ja mis veel mitte",
+    "now": "<strong>Täna:</strong> CTO kirjutab pileteid ja töötab nendega, pileti töövood seadistatakse Projektijuhiga, Devi lehed Work, pilet ja Machines, kodeerimisseansid T3 Code'i ja Nessie Computeri kaudu Macis, Windowsis ja Linuxis, seansipiirid, ajad, laenamine, pileti töökoha valik ja Pause all work.",
+    "coming": "<strong>Veel mitte:</strong> koha vabastanud masin ei võta ise järgmist ootavat piletit; CTO alustab tööd, kui ta piletit järgmine kord vaatab. Nessie ei näita T3 Code'i kasutust ega kulusid. CTO on agent, kelle lood ja kirjeldad ise; valmis agenti veel pole."
+  },
+  "start": {
+    "title": "Alusta",
+    "text": "Paigalda Nessie Computer masinasse, kus töö peab käima, ühenda T3 Code, kui sinu arendajad seda kasutavad, loo oma CTO ja seadista tahvli töövoog. <guide>Arendusjuhend</guide> kirjeldab iga sammu, <dev>Dev</dev> selgitab lehti Work ja Machines ning T3 Code'i ja <setup>Nessie Computeri seadistamine</setup> hõlmab paigaldust.",
+    "cta": "Taotle kutset"
+  },
+  "figure": {
+    "alt": "Devi leht Work: piletite loend koos etapi, nende kallal töötava agendi ja seansside, masina ja pull requestiga. Kaks ülemist piletit vajavad sind.",
+    "caption": "Work (Töö) loetleb arendatavad piletid, sind vajavad eespool."
+  },
+  "flow": {
+    "label": "Plaanist üle vaadatud koodini",
+    "you": "Sina",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plaan",
+        "text": "Sa kirjeldad töö."
+      },
+      {
+        "title": "Piletid",
+        "text": "CTO kirjutab need tahvlile."
+      },
+      {
+        "title": "Seanss",
+        "text": "Claude Code või Codex töötab sinu arvutis."
+      },
+      {
+        "title": "Kinnitus",
+        "text": "Vastad tema küsimustele T3 Code'is või Devis."
+      },
+      {
+        "title": "Ülevaatus",
+        "text": "Sa kontrollid tulemust."
+      }
+    ]
+  }
+}

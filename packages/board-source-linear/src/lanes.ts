@@ -1,3 +1,4 @@
+import { withLinearAuthority } from './graphql.js'
 import type { ConnectionContext, SyncCheckpoint, SyncPage } from '@nessie/board-sources'
 
 import { type LinearComment, type LinearIssue, normaliseLinearComment, normaliseLinearIssue } from './normalise.js'
@@ -13,6 +14,7 @@ export type LinearGraphQl = <T>(
   accessToken: string,
   query: string,
   variables?: Record<string, unknown>,
+  options?: { signal?: AbortSignal; assertCurrent?: () => Promise<void> },
 ) => Promise<T>
 
 /** Where the initial comment walk starts when the lane has no clock of its own yet. */
@@ -36,25 +38,32 @@ export const fetchIssuesLane = async (
   options: { syncWindowDays: number },
 ): Promise<SyncPage> => {
   const teamId = String(container.teamId ?? '')
-  // The first sync is bounded by the window; every later one resumes from the
+  // Terminal history is bounded by the window. The first walk also rescues
+  // every old, nonarchived open issue, including for pre-existing checkpoints.
+  // Every later one resumes from the
   // last item's `updatedAt`, minus an overlap so an item updated during the
   // page boundary is not skipped.
   const since =
     checkpoint.since ??
     new Date(Date.now() - options.syncWindowDays * 24 * 60 * 60 * 1000).toISOString()
 
-  const data = await gql<{
+  const data = await withLinearAuthority(gql, ctx)<{
     issues: {
       nodes: LinearIssue[]
       pageInfo: { hasNextPage: boolean; endCursor: string | null }
     }
   }>(ctx.credential.accessToken, ISSUES_PAGE_QUERY, {
-    teamId,
-    updatedAfter: since,
+    filter: { team: { id: { eq: teamId } }, ...(checkpoint.openIssuesBackfilled ? {
+      updatedAt: { gt: since },
+    } : { or: [
+      { archivedAt: { null: true }, state: { type: { nin: ['completed', 'canceled', 'duplicate'] } } },
+      { updatedAt: { gt: since } },
+    ] }) },
     ...(checkpoint.cursor ? { after: checkpoint.cursor } : {}),
   })
 
   const items = data.issues.nodes.map(normaliseLinearIssue)
+  const newest = newestUpdatedAt(items)
   const commentClock = checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}
   if (data.issues.pageInfo.hasNextPage) {
     return {
@@ -65,6 +74,7 @@ export const fetchIssuesLane = async (
         since,
         lane: 'items',
         ...commentClock,
+        ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
         ...(data.issues.pageInfo.endCursor ? { cursor: data.issues.pageInfo.endCursor } : {}),
       },
     }
@@ -77,9 +87,11 @@ export const fetchIssuesLane = async (
     hasMore: true,
     checkpoint: {
       phase: 'incremental',
-      since: overlapFrom(newestUpdatedAt(items), since),
+      // Rescuing an old open item must not rewind terminal history to its age.
+      since: overlapFrom(newest && newest > since ? newest : null, since),
       lane: 'comments',
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
+      openIssuesBackfilled: true,
     },
   }
 }
@@ -92,7 +104,7 @@ export const fetchCommentsLane = async (
 ): Promise<SyncPage> => {
   const teamId = String(container.teamId ?? '')
   const commentsSince = checkpoint.commentsSince ?? COMMENTS_EPOCH
-  const data = await gql<{
+  const data = await withLinearAuthority(gql, ctx)<{
     comments: {
       nodes: LinearComment[]
       pageInfo: { hasNextPage: boolean; endCursor: string | null }
@@ -105,6 +117,7 @@ export const fetchCommentsLane = async (
   const comments = data.comments.nodes.map((comment) => normaliseLinearComment(comment))
   const base = {
     phase: checkpoint.phase,
+    ...(checkpoint.openIssuesBackfilled ? { openIssuesBackfilled: true } : {}),
     ...(checkpoint.since ? { since: checkpoint.since } : {}),
   }
   if (data.comments.pageInfo.hasNextPage) {
@@ -135,4 +148,3 @@ export const fetchCommentsLane = async (
     },
   }
 }
-

@@ -1,4 +1,7 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
+import { projectCreatedMessageTicketLinks, replaceMessageTicketLinks } from '@nessie/db'
+import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
 import { computeReplyBasis, type BasisScope } from './disclosure-basis.js'
 import { persistablePrivateConversationSources } from './private-conversation-source-storage.js'
 import type { RunContext } from './types.js'
@@ -13,13 +16,13 @@ import type { RunContext } from './types.js'
  *
  * **Routes through here** — the normal reply and its delegated-PA branch
  * (`completion.ts`), cancellation partial text (`cancel-stop.ts`), failure
- * notices (`failure.ts`), budget notices (`budget-gate.ts`), and the rolling
+ * notices (`failure.ts`), could-not-start notices (`unstarted-run.ts`), and the rolling
  * watch status (`watch-status.ts`, both its create and its in-place edit).
  * These are the paths where the model's words leave a run.
  *
  * **Deliberately outside, because there is nothing to stamp** — server-authored
- * fixed copy that no model produced and no context informed: the pre-run budget
- * block notice (`orchestrate.ts`), the comms connect card (`comms-card.ts`), the
+ * fixed copy that no model produced and no context informed: orchestration
+ * notices (`orchestrate.ts`), the comms connect card (`comms-card.ts`), the
  * trigger kickoff directive (`trigger-run.ts`, a `system` row excluded from the
  * feed), and workflow run-status cards (`workflow-run-events.ts`, template copy
  * keyed by status). An empty basis is the correct answer for these, not a
@@ -97,8 +100,8 @@ type ReplyDestinationContext = Pick<
  * everything after the flip is withheld until the finished message is read
  * through the disclosure predicate.
  */
-export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
-  computeReplyBasis(
+export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] => {
+  const basis = computeReplyBasis(
     context.consumedSources.list(),
     destinationFor(context),
     context.boundAgentIds,
@@ -106,40 +109,101 @@ export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
     // conversation is not privileged here — the rest of its mailbox still is.
     context.emailConversationId ?? null,
   )
+  // A supervisor may read the conversation later. Keep the existing owner predicate on private material.
+  const owner = context.soleReaderUserId
+  if (owner && context.consumedSources.retainsOwnerScope(owner)) basis.push({ scopeType: 'user', scopeId: owner })
+  return basis
+}
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
 
 /**
- * How the run's reply stands in its own room, where a post shared into that
- * room is the room's to read (docs/standards/disclosure-boundaries.md → "A post
- * shared into a room is the room's").
+ * The person who shared this reply's sources with its room by asking for them
+ * (docs/standards/disclosure-boundaries.md, rule 4), or null.
  *
- * When everything that restricts the reply there entered only through turns
- * shared into this room, one person who shared all of it — and who is the only
- * author of any private conversation behind it — shares the reply too:
- * `sharedBy` names them and `restriction` is empty. The reply is still stamped
- * with its whole basis (`runReplyBasis`), so it stays withheld everywhere else
- * and out of search, exactly like the post it was built on. Anything read
- * directly — the locked document itself, a new private source — leaves the
- * whole basis restricting, and sharing it takes a new approval.
+ * It is that person when, in their own live turn, everything that would
+ * restrict the reply entered through reads the run chose after setup
+ * (`requestedScopes` — never the window, recall or a checkpoint), they may
+ * open every scope of it, and they read every private conversation behind it
+ * outside this room, whoever wrote there (requester authority,
+ * docs/standards/disclosure-boundaries/requester-authority.md). By rule 3
+ * that is the only content in the run beyond what the room may see, so
+ * nothing records what was "meant".
+ *
+ * The asker's own estate is theirs to share the same way: their mail, their
+ * calendar, their personal memories (`user:<asker>`, which their viewer
+ * holds). Another person's `user:` scope is never in the asker's reach, so it
+ * always restricts. A connect or permission card is never shared this way: it
+ * goes to its person's own conversation instead (`requestGoogleCapability`).
  */
-export const roomShareOf = (
-  context: ReplyDestinationContext,
-): { restriction: BasisScope[]; sharedBy: string | null } => {
+const requestedShareOf = (context: ReplyDestinationContext, basis: readonly BasisScope[]): string | null => {
+  const asker = context.consumedSources.requester()
+  if (!asker) return null
+  const requested = new Set(context.consumedSources.requestedScopes().map(scopeKey))
+  const ownedMemory = new Set(context.consumedSources.ownedRequestedMemoryScopes().map(scopeKey))
+  const opens = (key: string) => asker.scopeKeys.has(key) || ownedMemory.has(key)
+  if (!basis.every(scope => requested.has(scopeKey(scope)) && opens(scopeKey(scope)))) return null
+  const readsEveryConversation = context.consumedSources.privateConversationSources()
+    .filter((source) => source.sourceChannelId !== context.channel.id)
+    .every((source) => opens(`channel:${source.sourceChannelId}`))
+  return readsEveryConversation ? asker.userId : null
+}
+
+export type RoomShare = {
+  /** What restricts the reply in its room; empty when it is the room's to read. */
+  restriction: BasisScope[]
+  /** Who shared the posts it was built on into the room (a grant), or null. */
+  sharedBy: string | null
+  /** Who asked for its sources in their own turn, making it the room's own content, or null. */
+  requestedBy: string | null
+}
+
+/**
+ * How the run's reply stands in its own room.
+ *
+ * A **requested share** (rule 4) comes first: when the person asking fetched
+ * everything that restricts the reply in their own turn and may open all of
+ * it (`requestedShareOf`), `requestedBy` names them and the reply is the
+ * room's own content — written with no basis and no link back to its source,
+ * so it streams live, has no placeholder, and anything later built from it
+ * treats the room as its source.
+ *
+ * Otherwise a post shared into the room is the room's to read
+ * (docs/standards/disclosure-boundaries.md → "A post shared into a room is the
+ * room's"): when everything that restricts the reply there entered only
+ * through turns shared into this room, one person who shared all of it
+ * (each share already re-checked that its granter reads every private
+ * conversation behind it) shares the reply too: `sharedBy` names them and
+ * `restriction` is empty. The reply is
+ * still stamped with its whole basis (`runReplyBasis`), so it stays withheld
+ * everywhere else and out of search, exactly like the post it was built on.
+ *
+ * Anything else — the window, recall, a checkpoint, a read the asker may not
+ * open, a private conversation they do not read, a run nobody is live in —
+ * leaves the whole basis restricting (`computeReplyBasis`).
+ */
+export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
-  if (basis.length === 0) return { restriction: [], sharedBy: null }
+  if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
+  // Exact space membership remains a reader check, including in the source room.
+  if (basis.some(requiresDirectKnowledgeAccess)) {
+    return { requestedBy: null, restriction: basis, sharedBy: null }
+  }
+  const requestedBy = requestedShareOf(context, basis)
+  if (requestedBy) return { requestedBy, restriction: [], sharedBy: null }
   const sharers = new Map(context.consumedSources.roomSharedScopes()
     .map((entry) => [scopeKey(entry.scope), entry.sharedBy] as const))
-  if (!basis.every((scope) => sharers.has(scopeKey(scope)))) return { restriction: basis, sharedBy: null }
-  const authors = new Set(context.consumedSources.privateConversationSources()
-    .map((source) => source.sourceAuthorUserId))
+  if (!basis.every((scope) => sharers.has(scopeKey(scope)))) {
+    return { requestedBy: null, restriction: basis, sharedBy: null }
+  }
   const sharerLists = basis.map((scope) => sharers.get(scopeKey(scope)) ?? [])
   const candidates = [...new Set(sharerLists.flat())]
     .filter((userId) => sharerLists.every((list) => list.includes(userId)))
-    .filter((userId) => [...authors].every((author) => author === userId))
     .sort()
   const sharedBy = candidates[0] ?? null
-  return sharedBy ? { restriction: [], sharedBy } : { restriction: basis, sharedBy: null }
+  return sharedBy
+    ? { requestedBy: null, restriction: [], sharedBy }
+    : { requestedBy: null, restriction: basis, sharedBy: null }
 }
 
 /** What restricts the run's reply in its own room (`roomShareOf`). */
@@ -147,40 +211,59 @@ export const runReplyRestriction = (context: ReplyDestinationContext): BasisScop
   roomShareOf(context).restriction
 
 export const runReplyIsRestricted = (context: RunContext): boolean =>
-  Boolean(context.run.delegationInvocationId || context.run.delegationAwaitingResults)
+  Boolean(context.authorizePresencePost || context.run.delegationInvocationId || context.run.delegationAwaitingResults)
   || runReplyRestriction(context).length > 0
+
+/**
+ * What these scopes would restrict a reply in this room: the destination's own
+ * subtraction and nothing else. Empty means everyone who reads the room may
+ * read the source.
+ *
+ * Automatic recall asks it of every item it would take, whatever the run
+ * already holds: what an agent brings to mind unprompted is common to the room
+ * (docs/standards/disclosure-boundaries.md, rule 3). Recall used to take more
+ * of a private source once the run held some of it — a live requester's
+ * restricted post in the window was enough — so an unrequested memory could
+ * ride along with one the person had asked for.
+ */
+export const roomRestrictionOf = (
+  context: ReplyDestinationContext,
+  scopes: readonly BasisScope[],
+): BasisScope[] =>
+  computeReplyBasis(
+    scopes,
+    destinationFor(context),
+    context.boundAgentIds,
+    context.emailConversationId ?? null,
+  )
 
 /**
  * What consuming these scopes would add to this run's reply basis: the
  * destination's own subtraction, less what the run already holds.
  *
- * Asked of a source *before* it is consumed, by context the platform assembles
- * on the run's behalf rather than one the run chose to read — recall, and the
- * transcript of a run no person is live in. That context must never be what
- * restricts a reply in its own room: a scheduled joke recalled its owner's DM
- * with the agent and was withheld from everyone else in the channel, and every
- * later joke inherited the stamp from the one before it through the room's
- * history (docs/standards/disclosure-boundaries.md → "Assembled context never
- * restricts a reply"). Empty means admitting the source changes no one's access
- * to the reply.
+ * Asked of a transcript turn *before* it is consumed by a run no person is
+ * live in. That context must never be what restricts a reply in its own room:
+ * a scheduled joke recalled its owner's DM with the agent and was withheld
+ * from everyone else in the channel, and every later joke inherited the stamp
+ * from the one before it through the room's history
+ * (docs/standards/disclosure-boundaries.md → "Assembled context never
+ * restricts a reply"). A turn whose lineage the run already carries — a
+ * DeepWater wake's research card — changes no one's access and is admitted.
+ * Recall asks the stricter `roomRestrictionOf`.
  */
 export const addedReplyRestriction = (
   context: ReplyDestinationContext,
   scopes: readonly BasisScope[],
 ): BasisScope[] => {
   // What already restricts the reply in its room. A post shared into the room
-  // is not held against it, so recall bringing in more of that post's source
-  // counts as adding a restriction and is not recalled.
+  // is not held against it.
   const held = new Set(runReplyRestriction(context).map(scopeKey))
-  return computeReplyBasis(
-    scopes,
-    destinationFor(context),
-    context.boundAgentIds,
-    context.emailConversationId ?? null,
-  ).filter((scope) => !held.has(scopeKey(scope)))
+  return roomRestrictionOf(context, scopes).filter((scope) => !held.has(scopeKey(scope)))
 }
 
 export type AgentMessageDraft = {
+  /** A durable operation key for tool-authored messages that may be retried. */
+  clientMessageId?: string
   content: string
   threadId: string
   /** Assistant-authored (the usual case) or authored as the delegating user. */
@@ -322,7 +405,24 @@ export const persistCurrentRunBasis = async (
 }
 
 /**
- * Create an agent-originated message, stamped with the run's disclosure basis.
+ * The run whose words a message in `threadId` holds, as message metadata, so
+ * the run's thought process stays reachable from the message once the run has
+ * ended — for the run's own thread only. The thought log is read through that
+ * thread, behind its visibility and the run's basis; a post into another
+ * conversation (an opener, a hand-off, a message to somebody else) would lead
+ * its readers to a record that conversation does not hold.
+ */
+export const postedByRunStamp = (
+  context: Pick<RunContext, 'run'>,
+  threadId: string,
+): Prisma.InputJsonObject =>
+  threadId === context.run.threadId ? { [POSTED_BY_RUN_METADATA_KEY]: context.run.id } : {}
+
+/**
+ * Create an agent-originated message, stamped with the run's disclosure basis
+ * and, when it lands in the run's own thread, with the run that posted it
+ * (`postedByRunStamp`) — the reply, a stop, pause, failure or waiting notice,
+ * and every card the run posts there.
  *
  * `tx` lets a caller that already owns a transaction (mailbox delivery, subtask
  * spawn) join it rather than nesting. Callers keep their own post-commit
@@ -335,14 +435,35 @@ export const createAgentMessage = async (
   context: RunContext,
   draft: AgentMessageDraft,
 ): Promise<StampedMessage> => {
-  const basis = draft.basis ?? runReplyBasis(context)
+  const runBasis = draft.basis ?? runReplyBasis(context)
   // Only a reply into the run's own room can be the room's; a post handed its
   // own basis lands somewhere else.
-  const sharedBy = draft.basis === undefined && basis.length > 0 ? roomShareOf(context).sharedBy : null
+  const share = draft.basis === undefined && runBasis.length > 0 ? roomShareOf(context) : null
+  const sharedBy = share?.sharedBy ?? null
+  // A requested share (rule 4) is the room's own content: no basis, and no
+  // private source outside this room, so nothing links it back to where it
+  // came from. The run's own ledger below still records all of it.
+  const requestedBy = share?.requestedBy ?? null
+  const basis = requestedBy ? [] : runBasis
+  const sources = context.consumedSources.privateConversationSources()
+  const asker = requestedBy ? context.consumedSources.requester() : null
+  const stamps: Prisma.InputJsonObject = {
+    ...postedByRunStamp(context, draft.threadId),
+    ...(asker ? { requestedShare: { byUserId: asker.userId, messageId: asker.messageId } } : {}),
+  }
+  const metadata = Object.keys(stamps).length === 0
+    ? draft.metadata
+    : {
+      ...(typeof draft.metadata === 'object' && draft.metadata !== null && !Array.isArray(draft.metadata)
+        ? draft.metadata as Prisma.InputJsonObject
+        : {}),
+      ...stamps,
+    }
 
   return inTransaction(tx, async (inner) => {
     const message = await inner.message.create({
       data: {
+        ...(draft.clientMessageId ? { clientMessageId: draft.clientMessageId } : {}),
         content: draft.content,
         role: draft.role,
         threadId: draft.threadId,
@@ -352,11 +473,14 @@ export const createAgentMessage = async (
           : {}),
         ...(draft.userId ? { userId: draft.userId } : {}),
         ...(draft.rootMessageId ? { rootMessageId: draft.rootMessageId } : {}),
-        ...(draft.metadata === undefined ? {} : { metadata: draft.metadata }),
+        ...(metadata === undefined ? {} : { metadata }),
       },
       select: { id: true, createdAt: true, threadId: true, content: true, role: true },
     })
 
+    // Tickets the message presents are projected in the same transaction, so
+    // a reader can never see the message and miss where it was presented.
+    await projectCreatedMessageTicketLinks(inner, { id: message.id, metadata })
     await insertBasisScopes(inner, {
       basis,
       messageId: message.id,
@@ -365,7 +489,9 @@ export const createAgentMessage = async (
     await insertPrivateConversationSources(inner, {
       messageId: message.id,
       organizationId: context.channel.organizationId,
-      sources: context.consumedSources.privateConversationSources(),
+      sources: requestedBy
+        ? sources.filter((source) => source.sourceChannelId === context.channel.id)
+        : sources,
     })
     await persistRunBasis(inner, {
       // The RUN's basis, not the message's: a post into another surface may be
@@ -421,6 +547,10 @@ export const replaceAgentMessageContent = async (
       where: { id: input.messageId },
     })
 
+    // A replaced metadata is a new version of the source: its projected rows follow it.
+    if (input.metadata !== undefined) {
+      await replaceMessageTicketLinks(inner, { id: input.messageId, metadata: input.metadata })
+    }
     await insertBasisScopes(inner, {
       basis,
       messageId: input.messageId,

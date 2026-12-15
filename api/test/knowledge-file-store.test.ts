@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Readable } from 'node:stream'
 
-import type { FileService } from '@nessie/runtime'
+import { ReferencedAttachmentError, type FileService } from '@nessie/runtime'
 
 import {
   KnowledgeFileRowError,
@@ -120,4 +120,22 @@ test('a successful createRow keeps the blob and returns its row', async () => {
     row: { id: 'page-1', attachmentId: 'att-4' },
   })
   assert.deepEqual(deletedIds, [], 'a successful row must not roll back its own blob')
+})
+
+test('lost row acknowledgement cannot remove a source the committed version still owns', async () => {
+  let referenced = false
+  const fileService = {
+    store: async () => ({ attachment: { id: 'committed-source' }, bytesWritten: 10 }),
+    delete: async (_id: string, _org: string, _actor: unknown, _scope: unknown,
+      options: { onlyUnreferenced: boolean }) => {
+      assert.equal(options.onlyUnreferenced, true)
+      if (referenced) throw new ReferencedAttachmentError()
+      return true
+    },
+  } as unknown as FileService
+  await assert.rejects(storeFileWithRollback(fileService, fakeStoreInput(fakeBody(false)), async () => {
+    referenced = true
+    throw new Error('Publication acknowledgement was lost')
+  }), /Knowledge file row could not be created/)
+  assert.equal(referenced, true)
 })

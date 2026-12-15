@@ -1,19 +1,23 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
+import { compactNativeTabNavigationState, NATIVE_MORE_TAB_INDEX } from '../lib/compact-native-tab-navigation'
+import type { NativeTabNavigationState } from '../lib/native-shell-layout'
 import { androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
-import { nativeTabTitles } from '../lib/tabs'
+import { nativeTabTitles, TABS, type TabDef } from '../lib/tabs'
 import { useNativeCopy } from '../i18n/native'
 
 type AndroidTabletTabBarProps = {
+  tabs?: TabDef[]
+  navigationState?: NativeTabNavigationState
+  onMore?: () => void
   activeIndex: number
   badgeCounts: NativeAttentionBadges
   blurTarget: RefObject<View | null>
-  activeIndicatorColor: string
   activeTintColor: string
   bottom: number
   dark: boolean
@@ -29,10 +33,9 @@ type AndroidTabletTabBarProps = {
 }
 
 export const AndroidTabletTabBar = ({
-  activeIndex,
+  activeIndex, navigationState, onMore,
   badgeCounts,
   blurTarget,
-  activeIndicatorColor,
   activeTintColor,
   bottom,
   dark,
@@ -42,6 +45,7 @@ export const AndroidTabletTabBar = ({
   onIndexChange,
   rippleColor,
   surfaceColor,
+  tabs: destinations = TABS,
 }: AndroidTabletTabBarProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const { width, fontScale } = useWindowDimensions()
@@ -50,7 +54,16 @@ export const AndroidTabletTabBar = ({
   // the type or clipping destinations. Larger text reaches this layout sooner.
   const dockWidth = Math.min(width * 0.96, 700)
   const iconsOnly = dockWidth < (landscape ? 700 : 600) * fontScale
-  const tabs = nativeTabTitles(copy.tabs)
+  const baseTabs = nativeTabTitles(copy.tabs, destinations)
+  const compact = navigationState && navigationState.routes.length > 6
+    ? compactNativeTabNavigationState(navigationState, copy.tabs.more) : null
+  const tabs = compact ? compact.routes.map(route => ({ ...route,
+    materialIcon: baseTabs.find(tab => tab.key === route.key)?.materialIcon ?? (route.key === 'more' ? 'more-horiz' : 'folder-open'),
+  })) : baseTabs
+  const select = (index: number) => {
+    if (compact && index === NATIVE_MORE_TAB_INDEX) onMore?.()
+    else onIndexChange(index)
+  }
   return (
   <View pointerEvents="box-none" style={[styles.layer, { bottom }]}>
     <View
@@ -68,7 +81,7 @@ export const AndroidTabletTabBar = ({
         landscape ? styles.glassLandscape : null,
         {
           borderColor: withOpacity(inactiveTintColor, dark ? 0.32 : 0.24),
-          borderTopColor: withOpacity('#ffffff', dark ? 0.38 : 0.86),
+          borderTopColor: withOpacity(inactiveTintColor, dark ? 0.42 : 0.34),
         },
       ]}>
         <BlurView
@@ -79,19 +92,20 @@ export const AndroidTabletTabBar = ({
           style={StyleSheet.absoluteFill}
           tint={dark ? 'dark' : 'light'}
         />
-        {/* Older Android versions keep an opaque-enough tint for legibility;
-            current devices sample the live WebView through the blur target. */}
+        {/* Preserve the palette above work surfaces of either appearance. */}
         <View
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: withOpacity(surfaceColor, Number(Platform.Version) < 31 ? 0.92 : 0.5) },
+            { backgroundColor: withOpacity(surfaceColor, Number(Platform.Version) < 31 ? 1 : 0.94) },
           ]}
         />
         {tabs.map((tab, index) => {
-          const active = index === activeIndex
-          const color = active ? activeTintColor : inactiveTintColor
-          const badge = badgeCounts[tab.key] ?? 0
+          const active = index === (compact?.index ?? activeIndex)
+          const color = active ? onAccentColor : inactiveTintColor
+          const image = navigationState?.routes.find(route => route.key === tab.key)?.image
+          const badge = compact ? Number(compact.routes[index]?.badge ?? 0)
+            : badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
 
           return (
             <Pressable
@@ -102,24 +116,23 @@ export const AndroidTabletTabBar = ({
               android_ripple={{ borderless: false, color: rippleColor }}
               hitSlop={2}
               key={tab.key}
-              onAccessibilityTap={() => onIndexChange(index)}
-              onPress={() => onIndexChange(index)}
+              onAccessibilityTap={() => select(index)}
+              onPress={() => select(index)}
               style={({ pressed }) => [
                 styles.tab,
                 landscape ? styles.tabLandscape : null,
-                active ? {
-                  backgroundColor: activeIndicatorColor,
-                  borderColor: withOpacity(activeTintColor, 0.24),
-                } : null,
+                active ? { backgroundColor: activeTintColor } : null,
                 pressed ? styles.tabPressed : null,
               ]}
               testID={`android-tab-${tab.key}`}
             >
-              <MaterialIcons
+              {image ? <Image accessible={false}
+                resizeMode="contain" source={{ uri: image }}
+                style={{ width: landscape ? 20 : 24, height: landscape ? 20 : 24 }} /> : <MaterialIcons
                 color={color}
                 name={tab.materialIcon}
                 size={landscape ? 20 : 24}
-              />
+              />}
               {!iconsOnly ? (
                 <Text
                   numberOfLines={1}
@@ -129,7 +142,10 @@ export const AndroidTabletTabBar = ({
                 </Text>
               ) : null}
               {badge > 0 ? (
-                <Text style={[styles.badge, { backgroundColor: activeTintColor, color: onAccentColor }]}>
+                <Text style={[styles.badge, {
+                  backgroundColor: active ? onAccentColor : activeTintColor,
+                  color: active ? activeTintColor : onAccentColor,
+                }]}>
                   {badge > 99 ? '99+' : badge}
                 </Text>
               ) : null}

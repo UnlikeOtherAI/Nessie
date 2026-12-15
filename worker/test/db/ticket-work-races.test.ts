@@ -86,7 +86,7 @@ runDatabaseTest('a parked ticket moved back and straight out again stays parked,
   await move(prisma, s, task.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
   await finishRuns(prisma, work.threadId)
-  assert.equal((await workOf(prisma, s, task.id))!.status, 'parked')
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
 
   await move(prisma, s, task.id, s.columns.inProgress)
   await move(prisma, s, task.id, s.columns.review)
@@ -96,10 +96,10 @@ runDatabaseTest('a parked ticket moved back and straight out again stays parked,
   const reentry = await deliveryFor(prisma, s, events.at(-2)!.id)
   assert.deepEqual([reentry?.status, reentry?.errorMessage], ['skipped', 'left_pickup_column'])
   assert.equal((await workOf(prisma, s, task.id))!.status, 'parked', 'nothing resumed it while it sat in Review')
-  assert.deepEqual(await activity(prisma, task.id), [['work_started', 'machine_access_not_set_up'], ['work_paused', null]])
+  assert.deepEqual(await activity(prisma, task.id), [['work_started', null]])
 })
 
-runDatabaseTest('parking and a person\'s resume are both on the ticket\'s history', async (t) => {
+runDatabaseTest('moving through Review keeps work active without an automatic pause or resume', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -110,13 +110,8 @@ runDatabaseTest('parking and a person\'s resume are both on the ticket\'s histor
   await finishRuns(prisma, work.threadId)
   await move(prisma, s, task.id, s.columns.inProgress)
   await drainTicketJobs(prisma, s, seen)
-  // Resumed onto its trigger's machines, of which there are none yet: it waits for machine access again.
-  assert.equal((await workOf(prisma, s, task.id))!.status, 'waiting_machine')
-  assert.deepEqual(await activity(prisma, task.id), [
-    ['work_started', 'machine_access_not_set_up'], ['work_paused', null], ['work_resumed', 'machine_access_not_set_up'],
-  ])
-  const resumed = await prisma.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'work_resumed' } })
-  assert.equal(TicketWorkActivityPayloadSchema.parse(resumed.payload).by, s.editorId)
+  assert.equal((await workOf(prisma, s, task.id))!.status, 'active')
+  assert.deepEqual(await activity(prisma, task.id), [['work_started', null]])
 })
 
 runDatabaseTest('a second move into an end column after the work ended wakes nobody again', async (t) => {
@@ -167,7 +162,7 @@ runDatabaseTest('a status transition or a create into a start-work column hands 
   assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: transitioned.id } })).assigneeAgentId, s.agentId)
   assert.deepEqual(await assignedBy(transitioned.id), {
     origin: { kind: 'system' }, assigneeUserId: null, assigneeAgentId: s.agentId,
-    reason: 'assign_on_pickup', triggerId: s.triggerId,
+    reason: 'assign_on_pickup', triggerId: s.triggerId, assignmentRevision: 1, assignmentTriggerIds: [],
   })
 
   // A board whose first to-do column starts work: a ticket created there.
@@ -187,7 +182,7 @@ runDatabaseTest('a status transition or a create into a start-work column hands 
   assert.deepEqual([row.assigneeAgentId, row.status], [s.agentId, 'assigned'])
   assert.equal((await assignedBy(created.id)).reason, 'assign_on_pickup')
   await drainTicketJobs(prisma, s, new Set())
-  assert.equal((await workOf(prisma, s, created.id))?.status, 'waiting_machine', 'and the create started its work')
+  assert.equal((await workOf(prisma, s, created.id))?.status, 'active', 'and the create started its work')
 
   // A token's transition keeps the ticket unassigned, as ever.
   await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { config: trigger.config as object } })
@@ -226,7 +221,9 @@ runDatabaseTest('a kickoff that pended while the work ended is told so when its 
   // The pickup's run is still going: a comment pends its own kickoff…
   await createTaskComment(
     prisma,
-    { organizationId: s.organizationId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION },
+    {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin: SESSION,
+    },
     { taskId: task.id, body: 'Also check the logout path.' },
   )
   await drainTicketJobs(prisma, s, seen)

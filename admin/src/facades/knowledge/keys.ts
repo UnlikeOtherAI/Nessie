@@ -3,7 +3,34 @@
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
 
+export const documentPublicLinkKeys = {
+  all: ['document-public-links'] as const,
+  detail: (pageId?: string) => ['document-public-links', 'detail', pageId ?? 'none'] as const,
+  list: () => ['document-public-links', 'list'] as const,
+}
+
+export const sharedDocumentKeys = {
+  all: ['shared-document'] as const,
+  view: (token: string) => ['shared-document', token, 'view'] as const,
+  content: (token: string, viewer: string) => ['shared-document', token, 'content', viewer] as const,
+}
+
 export const knowledgeKeys = {
+  rootNavigation: ['knowledge-root', 'navigation'] as const,
+  spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,
+  projectDocumentsNavigation: (id?: string) => ['knowledge-spaces', 'project-documents', id ?? 'none', 'navigation'] as const,
+  pageNavigation: (spaceId?: string, rootId?: string) => rootId
+    ? ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId, 'navigation'] as const
+    : ['knowledge-pages', spaceId ?? 'none', 'summaries', 'navigation'] as const,
+  latestNavigation: (projectId?: string) => ['knowledge-latest', projectId ?? 'organization', 'navigation'] as const,
+  sharedNavigation: ['knowledge-shared-with-me', 'navigation'] as const,
+  sharedPageSummaries: (spaceId: string | undefined, rootId: string) =>
+    ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId] as const,
+  designConversation: (pageId: string) => ['knowledge-page', pageId, 'design-conversation'] as const,
+  pageAll: ['knowledge-page'] as const,
+  pagesAll: ['knowledge-pages'] as const,
+  latestAll: ['knowledge-latest'] as const,
+  recentPagesAll: ['knowledge-recent-pages'] as const,
   annotations: (pageId?: string) =>
     ['knowledge-annotations', pageId ?? 'none'] as const,
   annotationsByKind: (pageId?: string, kind?: string) =>
@@ -14,18 +41,31 @@ export const knowledgeKeys = {
   // that page: editing a page invalidates them along with its body.
   backlinks: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'backlinks'] as const,
+  // What changed on a page, so it refreshes with the page like its backlinks.
+  history: (pageId?: string) =>
+    ['knowledge-page', pageId ?? 'none', 'history'] as const,
+  bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
+  projectDocuments: (projectId?: string) =>
+    ['knowledge-spaces', 'project-documents', projectId ?? 'none'] as const,
   // The Finder's virtual folders. Each is its own corpus computed by the
   // server across every readable space, so neither nests under a space's
   // pages: there is no space id to nest them by.
   latest: (projectId?: string) =>
     ['knowledge-latest', projectId ?? 'organization'] as const,
   page: (pageId?: string) => ['knowledge-page', pageId ?? 'none'] as const,
+  packageRoutes: (pageId: string) => ['knowledge-page', pageId, 'package-routes'] as const,
+  documentContents: (pageId: string, generation: string, versionId: string | undefined,
+    section: number, query: string, searchPage: number) =>
+    ['knowledge-page', pageId, 'document-contents', generation, versionId ?? 'none', section, query, searchPage] as const,
   // Get Info and the share list are views of one page, so they nest under it:
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
+  pageDirectory: (pageId: string) => ['knowledge-page', pageId, 'directory'] as const,
+  itemAccess: (id?: string) => ['knowledge-page', id ?? 'none', 'access'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
+  pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,
   // A listed folder's review badges and whether the viewer may set up a
   // document trigger: views of the space's pages, so a page write (a save, a
   // move) that invalidates the listing re-reads its badges with it.
@@ -60,13 +100,16 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
+  workbookPreview: (pageId: string | undefined, versionId: string | undefined, sheet: string | undefined,
+    firstRow: number, limit: number) =>
+    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', sheet ?? 'first', firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
-  zip: (pageId?: string, versionId?: string) =>
-    ['knowledge-zip', pageId ?? 'none', versionId ?? 'none'] as const,
-  zipEntry: (pageId?: string, versionId?: string, path?: string | null) =>
-    ['knowledge-zip-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
+  archive: (pageId?: string, versionId?: string) =>
+    ['knowledge-archive', pageId ?? 'none', versionId ?? 'none'] as const,
+  archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>
+    ['knowledge-archive-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
 }

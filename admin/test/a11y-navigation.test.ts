@@ -77,6 +77,7 @@ test('no bare vh unit remains in the nine overlay panels', () => {
   const overlayFiles = [
     '../src/components/shared/Dialog.tsx',
     '../src/components/shared/AttachmentViewer.tsx',
+    '../src/components/shared/ImagePdfPreview.tsx',
     '../src/components/features/channels/ThoughtProcessDialog.tsx',
     '../src/components/features/billing/UoaBillingCancellationDialog.tsx',
     '../src/components/features/triggers/TriggerEditorDialog.tsx',
@@ -89,7 +90,7 @@ test('no bare vh unit remains in the nine overlay panels', () => {
     const matches = text.match(/(?<!d)\bvh\b/g) ?? []
     assert.equal(matches.length, 0, `${file} still has a bare vh unit`)
   }
-  // Dialog.tsx and AttachmentViewer.tsx each account for more than one of
+  // Dialog.tsx and the attachment viewer with its image/PDF body account for more than one of
   // the plan's nine — assert the total lands on at least nine dvh conversions
   // across the group (Dialog xl, AttachmentViewer x3, ThoughtProcessDialog,
   // UoaBillingCancellationDialog, TriggerEditorDialog). The DeepWater launcher
@@ -150,7 +151,9 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
   const menu = source('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   assert.match(channelsMenu, /scrollKey: 'sidebar:channel-list'/)
   assert.match(menu, /const scroll = useScrollMemory\(model\.scrollKey\)/)
-  assert.match(menu, /ref=\{scroll\.ref\}/)
+  assert.match(menu, /const scrollRef = scroll\.ref/)
+  assert.match(menu, /const attach = useCallback[\s\S]*?scrollRef\(element\)/)
+  assert.match(menu, /ref=\{attach\}/)
 
   // Knowledge's scroll memory moved with its sidebar: each Finder column is a
   // scroll region of its own, keyed by which folder it is showing, so
@@ -159,11 +162,11 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
     '../src/components/features/knowledge/finder/FinderRootBrowserColumn.tsx',
   )
   assert.match(finderRoot, /scrollKey="finder:root"/)
-  const finder = source('../src/components/features/knowledge/finder/DocumentsFinder.tsx')
+  const finder = source('../src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx')
   assert.match(finder, /scrollKey=\{`finder:\$\{level\.key\}`\}/)
 })
 
 test('the agents list already remembers its scroll position per tab', () => {
   const agentsList = source('../src/components/features/agents/AgentsList.tsx')
-  assert.match(agentsList, /useScrollMemory\(`agents:list:\$\{activeTab\}`\)/)
+  assert.match(agentsList, /useScrollMemory\(`agents:list:\$\{scope\}`\)/)
 })

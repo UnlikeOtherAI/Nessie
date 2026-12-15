@@ -23,7 +23,7 @@ export const registerMeetingLinkRoutes = (
 
   // Deliberately machine-only in Slice 1. The in-product call flow and the
   // mirrored personal-assistant tool are the planned doorways in later slices.
-  app.post('/api/meetings/links', async (request, reply) => {
+  app.post('/api/v1/messaging/meetings/links', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -31,6 +31,10 @@ export const registerMeetingLinkRoutes = (
     if (!body) return reply
 
     try {
+      // A link is minted in the selected team only: a body naming another
+      // team of the person's is refused like a team that does not exist
+      // (docs/standards/team-model.md).
+      if (body.teamId !== actorContext.tenant.teamId) throw new CallLinkError('TEAM_NOT_FOUND')
       const result = await createCallLinkForTeamUser(
         prisma,
         {
@@ -39,6 +43,7 @@ export const registerMeetingLinkRoutes = (
           // team id they name. The team is named in the body, so being in it is
           // the entitlement.
           entitlement: 'team_member',
+          sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           teamId: body.teamId,
           userId: actorContext.actor.actorId,

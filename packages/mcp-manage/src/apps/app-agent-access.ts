@@ -1,3 +1,5 @@
+import { isAdminActor } from '@nessie/schemas'
+
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AppAgentAccessRecord,
@@ -6,15 +8,13 @@ import type {
 } from '@nessie/schemas'
 import {
   buildAccessibleChannelWhere,
+  selectedTeamIdOf,
   buildAgentVisibilityWhere,
+  agentWorkingInTeamWhere,
 } from '@nessie/team-admin'
-import {
-  fingerprintMcpToolDescriptor,
-} from '../mcp-tool-grant-fingerprint.js'
+import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from '../mcp-registry-descriptor.js'
 import { isMcpOperationAllowed } from '../mcp-tool-access.js'
-import { mcpToolDescriptorAnnotationsFromMetadata } from '../mcp-tool-registry-projection.js'
 
-import { isOwnerRole } from '../mcp-catalog.js'
 
 /**
  * "Which of my agents can actually use this app" — the question the detail
@@ -35,6 +35,8 @@ export type AppAccessInstance = {
   id: string
   scopeType: McpServerScopeType
   scopeId: string
+  /** True only when the requesting person currently belongs to the custom audience. */
+  customAudienceAdmitted?: boolean
 }
 
 export type AppAccessRegistryRow = {
@@ -56,7 +58,7 @@ type AccessAgent = {
   role: string
   agentKind: string
   toolPolicy: unknown
-  bindings: Array<{ channel: { id: string; teamId: string; projectId: string } }>
+  bindings: Array<{ channel: { id: string; teamId: string; projectId: string | null } }>
 }
 
 const jsonRecord = (value: unknown): Record<string, unknown> =>
@@ -67,27 +69,10 @@ const jsonRecord = (value: unknown): Record<string, unknown> =>
 const requiresExplicitGrant = (metadata: unknown): boolean =>
   jsonRecord(metadata).requiresExplicitGrant === true
 
-const mcpDescriptorName = (row: AppAccessRegistryRow): string | null => {
-  const configuredName = jsonRecord(row.transportConfig).toolName
-  if (typeof configuredName === 'string' && configuredName.length > 0) {
-    return configuredName
-  }
-  const separator = row.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < row.toolId.length - 1
-    ? row.toolId.slice(separator + 1)
-    : null
-}
-
 const descriptorFingerprint = (row: AppAccessRegistryRow): string | null => {
-  const name = mcpDescriptorName(row)
+  const name = mcpRegistryDescriptorName(row)
   return name
-    ? fingerprintMcpToolDescriptor({
-        annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-        description: row.description,
-        inputSchema: row.inputSchema,
-        name,
-        outputSchema: row.outputSchema,
-      })
+    ? mcpRegistryDescriptorFingerprint(row, name)
     : null
 }
 
@@ -97,6 +82,8 @@ const scopeReachesAgent = (
   effectiveUserId: string,
 ): boolean => {
   switch (instance.scopeType) {
+    case 'custom':
+      return instance.customAudienceAdmitted === true
     case 'system':
     case 'organization':
       return true
@@ -152,9 +139,9 @@ const callableRowsByInstance = (
 
 /**
  * The channels this caller may see an agent working in, from the one predicate
- * that decides it for `GET /api/agents` and the Agents page.
+ * that decides it for `GET /api/v1/agents` and the Agents page.
  *
- * Imported rather than restated on purpose: `/api/apps/:slug` is
+ * Imported rather than restated on purpose: `/api/v1/integrations/apps/:slug` is
  * member-readable and must not name an agent the agents list would withhold,
  * so if that rule ever changes this surface has to change with it. A copy here
  * would drift silently and leak exactly the agents the original started hiding.
@@ -163,8 +150,9 @@ const visibleChannelWhere = (
   actorContext: AuthorizedActionContext,
 ): Prisma.ChannelWhereInput =>
   buildAccessibleChannelWhere({
-    includeAllOrgChannels: isOwnerRole(actorContext),
+    includeAllOrgChannels: isAdminActor(actorContext),
     organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
   })
 
@@ -173,10 +161,10 @@ const visibleChannelWhere = (
  * grants app access to: shared agents plus the one system-managed personal
  * assistant (sub-agents and other system-managed records are not).
  *
- * Entitlement is `GET /api/agents`' rule, not the owner-only tool-policy
+ * Entitlement is `GET /api/v1/agents`' rule, not the owner-only tool-policy
  * target list: an agent is reachable through a channel the caller can see it
  * working in, and an owner additionally reaches unbound agents. Nothing
- * narrows by the session's project or team.
+ * narrows by the session's project; every ordinary agent stays in the selected team.
  */
 const accessCandidateWhere = (
   actorContext: AuthorizedActionContext,
@@ -185,12 +173,13 @@ const accessCandidateWhere = (
   const reachable: Prisma.AgentWhereInput[] = [
     { bindings: { some: { channel: channelWhere } } },
   ]
-  if (isOwnerRole(actorContext)) reachable.push({ bindings: { none: {} } })
+  if (isAdminActor(actorContext)) reachable.push({ bindings: { none: {} } })
   return {
     organizationId: actorContext.tenant.organizationId,
     AND: [
+      agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
       // The app detail is member-readable, so it must compose the same private
-      // visibility fence as GET /api/agents. In particular, an org owner can
+      // visibility fence as GET /api/v1/agents. In particular, an org owner can
       // reach every channel but never another member's private agent.
       buildAgentVisibilityWhere({
         organizationId: actorContext.tenant.organizationId,

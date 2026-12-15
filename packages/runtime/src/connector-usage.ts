@@ -79,6 +79,18 @@ export const recordConnectorUsage = async (
   input: { attribution: LedgerAttribution; event: ConnectorUsage },
 ): Promise<void> => {
   const { attribution, event } = input
+  const metadata = ConnectorUsageMetadataSchema.parse({
+    ...(event.metadata ?? {}),
+    ...(attribution.systemComponent ? { systemComponent: attribution.systemComponent } : {}),
+  })
+  if (metadata.productSlug === 'deep-water' || event.target === 'deep-water') {
+    // Enforce the same commercial boundary as the database before any write.
+    if (event.costAmount != null || event.costCurrency != null) {
+      throw new Error('DeepWater connector cost persistence is forbidden; UOA is authoritative')
+    }
+    metadata.productSlug = 'deep-water'
+    metadata.metering = 'operational_only'
+  }
   await prisma.connectorUsageEvent.create({
     data: {
       organizationId: attribution.organizationId,
@@ -106,12 +118,7 @@ export const recordConnectorUsage = async (
       success: event.success ?? null,
       latencyMs: event.latencyMs ?? null,
       occurredAt: new Date(),
-      metadata: ConnectorUsageMetadataSchema.parse({
-        ...(event.metadata ?? {}),
-        ...(attribution.systemComponent
-          ? { systemComponent: attribution.systemComponent }
-          : {}),
-      }) as Prisma.InputJsonValue,
+      metadata: metadata as Prisma.InputJsonValue,
     },
   })
 }

@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ChatAssistantSurface } from '@nessie/schemas'
 import type {
   ChannelRecord,
@@ -7,9 +6,10 @@ import type {
   IntegratedProductResponse,
   IntegrationPluginManifest,
 } from '../../lib/api-client'
-import { useIsOwner } from '../auth/hooks'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useIsOrganizationAdmin } from '../auth/hooks'
+import { isExternalAgentChannel } from '../personal-assistant/hooks'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { threadKeys } from '../threads/keys'
 import {
   deepWaterAgentAccessKey,
@@ -19,14 +19,13 @@ import {
   integrationManifestKey,
   type IntegrationQueryScope,
 } from './keys'
-import { isExternalAgentChannel } from '../personal-assistant/hooks'
 
 const useIntegrationQueryScope = (): IntegrationQueryScope | null => {
   const { me } = useAuthSession()
-  const isOwner = useIsOwner()
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   return me
     ? {
-        isOwner,
+        isOrganizationAdmin,
         organizationId: me.context.organizationId,
         teamId: me.context.teamId,
         userId: me.user.id,
@@ -35,34 +34,22 @@ const useIntegrationQueryScope = (): IntegrationQueryScope | null => {
 }
 
 export const useIntegratedProducts = () => {
-  const apiClient = useApiClient()
   const scope = useIntegrationQueryScope()
-
-  return useQuery<IntegratedProductResponse[]>({
-    queryKey: scope
-      ? integratedProductsKey(scope)
-      : [...integratedProductsKeyPrefix, 'signed-out'],
-    queryFn: () => apiClient.get('/api/integrations/products'),
+  return useApiQuery<IntegratedProductResponse[]>({
     enabled: scope !== null,
+    path: '/api/v1/integrations/products',
+    queryKey: scope ? integratedProductsKey(scope) : [...integratedProductsKeyPrefix, 'signed-out'],
   })
 }
 
-export const useIntegrationPluginManifest = (productSlug?: string) => {
-  const apiClient = useApiClient()
-
-  return useQuery<IntegrationPluginManifest>({
-    placeholderData: keepPreviousData,
-    queryKey: integrationManifestKey(productSlug),
-    queryFn: () => apiClient.get(`/api/integrations/products/${productSlug}/manifest`),
+export const useIntegrationPluginManifest = (productSlug?: string) =>
+  useApiQuery<IntegrationPluginManifest>({
     enabled: Boolean(productSlug),
+    keepPrevious: true,
+    path: `/api/v1/integrations/products/${productSlug}/manifest`,
+    queryKey: integrationManifestKey(productSlug),
   })
-}
 
-// Function-first identity + conversation starters for an external-agent DM,
-// sourced entirely from the product's plugin manifest so a second external agent
-// needs no code change here. The external-agent channel carries no product slug,
-// but its label is the product name, so we resolve the product (and thus its
-// manifest) by matching on that — the same join the sidebar uses.
 export type ExternalAgentIdentity = {
   productSlug: string
   name: string
@@ -82,9 +69,7 @@ export const useExternalAgentIdentity = (
   const manifestQuery = useIntegrationPluginManifest(product?.slug)
 
   return useMemo(() => {
-    if (!isExternal || !product || !manifestQuery.data) {
-      return null
-    }
+    if (!isExternal || !product || !manifestQuery.data) return null
     const manifest = manifestQuery.data
     const chat = manifest.surfaces.find(
       (surface): surface is ChatAssistantSurface => surface.type === 'chat_assistant',
@@ -100,41 +85,20 @@ export const useExternalAgentIdentity = (
 }
 
 export const useDeepWaterAgentAccess = (enabled = true) => {
-  const apiClient = useApiClient()
   const scope = useIntegrationQueryScope()
-
-  return useQuery<DeepWaterAgentAccessResponse>({
-    queryKey: scope
-      ? deepWaterAgentAccessKey(scope)
-      : [...deepWaterAgentAccessKeyPrefix, 'signed-out'],
-    queryFn: () =>
-      apiClient.get('/api/integrations/products/deep-water/agent-access'),
+  return useApiQuery<DeepWaterAgentAccessResponse>({
     enabled: enabled && scope !== null,
+    path: '/api/v1/integrations/products/deep-water/agent-access',
+    queryKey: scope ? deepWaterAgentAccessKey(scope) : [...deepWaterAgentAccessKeyPrefix, 'signed-out'],
   })
 }
 
 export type ExternalAgentSyncResponse = { imported: number; total: number }
 
-// History hydration for an external-agent channel (DeepSignal §6). Called on
-// channel open: pulls turns made on the product's own surfaces into the Nessie
-// channel. Idempotent server-side (turnId dedupe), so a repeat open is cheap and
-// only invalidates the message list when something new actually landed.
-export const useSyncExternalAgentChannel = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { channelId: string; threadId?: string }) =>
-      apiClient.post<ExternalAgentSyncResponse>(
-        `/api/channels/${input.channelId}/external-sync`,
-      ),
-    onSuccess: (result, input) => {
-      if (result.imported > 0 && input.threadId) {
-        void queryClient.invalidateQueries({
-          queryKey: threadKeys.messages(input.threadId),
-        })
-      }
-    },
+export const useSyncExternalAgentChannel = () =>
+  useApiMutation<ExternalAgentSyncResponse, { channelId: string; threadId?: string }>({
+    invalidate: (result, input) =>
+      result.imported > 0 && input.threadId ? [threadKeys.messages(input.threadId)] : [],
+    mutationFn: (apiClient, input) =>
+      apiClient.post<ExternalAgentSyncResponse>(`/api/v1/integrations/channels/${input.channelId}/external-sync`),
   })
-}
-

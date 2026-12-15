@@ -196,6 +196,13 @@ test('the desktop window is handed the same chrome palette, with its scheme', as
     assert.ok(chrome.length > 0, 'the desktop shell was never told what colour it is')
     assert.equal(chrome.at(-1)?.args.background, '#0b172a')
     assert.equal(chrome.at(-1)?.args.scheme, 'dark')
+    assert.deepEqual(
+      Object.fromEntries(Object.entries(chrome.at(-1)?.args.appearance ?? {}).filter(([, value]) => value)),
+      {
+        'content-scheme': 'light', 'nav-surface': '#0b172a', 'nav-text': '#ffffff',
+        surface: '#ffffff', text: '#0b172a', button: '#1f6feb', accent: '#1f6feb', focus: '#1f6feb',
+      },
+    )
     // Nothing is posted to a React Native bridge that is not there.
     assert.equal(messages.length, 0)
 
@@ -207,6 +214,7 @@ test('the desktop window is handed the same chrome palette, with its scheme', as
     const handedBack = invocations.filter((call) => call.command === 'desktop_set_chrome').at(-1)
     assert.equal(handedBack?.args.background, '#eef2f8')
     assert.equal(handedBack?.args.scheme, 'light')
+    assert.equal((handedBack?.args.appearance as Record<string, string>)['nav-surface'], '#eef2f8')
     // Let the legacy re-post fire while the DOM globals are still installed.
     await wait(REPOST_AFTER_LEGACY_SETTLE_MS + 50)
     frame.remove()

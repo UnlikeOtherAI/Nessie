@@ -1,0 +1,31 @@
+Mode: Codex CLI with default OpenAI provider; --ignore-user-config and model_provider=openai.
+Generated PNG alpha was preserved when cropping and downscaling for the web.
+
+Generate one transparent PNG illustration for Nessie’s GitHub connection empty state. Use the built-in image generation tool through the default OpenAI provider. The user explicitly requested CLI generation with the custom provider path removed. Do not use a custom endpoint, an API key, SVG, HTML or a code-drawn substitute. Subject: our own friendly GitHub-inspired octopus mascot, with a rounded cat-eared head, a warm cream face, small black eyes and a gentle smile, and several curved octopus arms. Original interpretation, not a traced logo. Match the existing Documents illustration: clean friendly flat editorial drawing, rounded dark navy outlines, warm cream and white fills, small pale pink cheek circles, and pale powder blue accents. Minimal, calm and welcoming, not glossy or 3D. Full mascot centered, generous clear margin, isolated on a truly transparent background, no text, no watermark, no floor, no rectangular backdrop. It will display about 300px wide above the button Just connect to GitHub. Save only the generated image and a short text report in the current output directory. Do not change repository files, configuration, Git state, or send messages. If the built-in generation tool is unavailable, stop and report that exact limitation instead of inventing an image. Reference SVG for stylistic context: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M78 96C70 52 110 26 152 28C200 30 232 60 230 108C228 150 206 184 158 190C112 196 84 150 78 96Z" fill="#eaf2fe" stroke="none"></path>
+      <path d="M40 270C48 214 104 198 150 198C196 198 252 214 260 270" fill="#fff"></path>
+      <path d="M128 200L150 226L172 200"></path>
+      <path d="M138 170L136 200M162 170L164 200"></path>
+      <path d="M100 122C92 120 92 136 102 138M200 122C208 120 208 136 198 138" fill="#fff5e8"></path>
+      <ellipse cx="150" cy="118" rx="50" ry="58" fill="#fff5e8"></ellipse>
+      <path d="M100 116C96 70 122 56 150 56C180 56 204 70 200 116C188 98 170 90 150 90C130 90 112 98 100 116Z" fill="#0f172a"></path>
+      <circle cx="122" cy="142" r="8" fill="#fcdcdc" stroke="none"></circle>
+      <circle cx="180" cy="142" r="8" fill="#fcdcdc" stroke="none"></circle>
+      <path d="M122 108C126 102 134 102 138 106M164 104C168 98 176 98 180 103" stroke-width="3"></path>
+      <circle cx="131" cy="122" r="4" fill="#0f172a" stroke="none"></circle>
+      <circle cx="172" cy="120" r="4" fill="#0f172a" stroke="none"></circle>
+      <path d="M152 124C148 132 148 138 154 138" stroke-width="3"></path>
+      <path d="M134 150C142 162 160 162 168 150" stroke-width="3"></path>
+      <g transform="rotate(8 272 92)">
+        <path d="M236 40H290L310 60V144H236Z" fill="#fff"></path>
+        <path d="M290 40V60H310" fill="#fff"></path>
+        <path d="M250 76H296M250 92H296M250 108H282" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="2 8"></path>
+      </g>
+      <path d="M226 270C228 228 234 196 240 170M268 270C268 226 270 196 272 172" fill="#fff5e8"></path>
+      <path d="M226 270C228 228 234 196 240 170L272 172C270 196 268 226 268 270Z" fill="#fff5e8" stroke="none"></path>
+      <path d="M240 172C232 166 232 148 240 142C248 136 268 136 274 144C280 152 278 168 272 172" fill="#fff5e8"></path>
+      <path d="M244 150C250 147 258 147 264 150M244 160C250 157 258 157 264 160" stroke-width="3"></path>
+      <path d="M322 30L330 22M332 50H342M310 18V8" stroke="#fcd34d"></path>
+      <path d="M48 70V90M38 80H58" stroke="#10b981"></path>
+      <circle cx="66" cy="132" r="5" fill="#0a5cff" stroke="none"></circle>
+    </svg>

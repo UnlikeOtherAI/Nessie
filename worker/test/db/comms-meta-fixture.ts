@@ -14,11 +14,18 @@ export const META_WORKER_ENCRYPTION: EncryptionKeyRing = {
   keys: { 'ci-test': 'comms-meta-worker-test-root' },
 }
 
+/** The files of a fixture whose customers show no picture: nothing is ever stored. */
+export const NO_PICTURE_FILES = {
+  store: async () => { throw new Error('this fixture stores no customer picture') },
+  delete: async () => false,
+}
+
 export const graphId = (): string => `${randomInt(100_000_000, 999_999_999)}${randomInt(100_000, 999_999)}`
 
 export type WorkerMetaFixture = {
   prisma: PrismaClient
   organizationId: string
+  teamId: string
   memberId: string
   connectionId: string
   pageId: string
@@ -30,7 +37,9 @@ export type WorkerMetaFixture = {
 }
 
 export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) => Promise<void>): Promise<void> => {
-  const prisma = new PrismaClient()
+  // These integration fixtures exercise mailbox sync and run admission in one transaction.
+  // Allow for CI scheduling delays while keeping the transaction deadline bounded.
+  const prisma = new PrismaClient({ transactionOptions: { timeout: 20_000 } })
   const suffix = randomUUID()
   const member = await prisma.user.create({
     data: { email: `meta-worker-${suffix}@example.test`, displayName: 'Dana Support' },
@@ -42,6 +51,7 @@ export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) =>
     })
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
     const pageId = graphId()
     const instagramAccountId = graphId()
     const pageToken = `page-token-${suffix}`
@@ -68,7 +78,7 @@ export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) =>
     const facebook = await endpoint('facebook', pageId)
     const instagram = await endpoint('instagram', instagramAccountId)
     await run({
-      prisma, organizationId: organization.id, memberId: member.id, connectionId: connection.id,
+      prisma, organizationId: organization.id, teamId: team.id, memberId: member.id, connectionId: connection.id,
       pageId, instagramAccountId, pageToken, facebookEndpointId: facebook.id,
       instagramEndpointId: instagram.id, endpointCreatedAt,
     })
@@ -104,11 +114,16 @@ export const fakeWorkerMetaClient = (overrides: Partial<MetaGraphClient> = {}) =
     subscribePage: record('subscribePage', async () => undefined),
     unsubscribePage: record('unsubscribePage', async () => undefined),
     verifyPage: record('verifyPage', async () => ({ name: 'Harbour Books', subscribed: true })),
-    customerProfile: record('customerProfile', async () => ({ displayName: null })),
+    customerProfile: record('customerProfile', async () => ({ displayName: null, pictureUrl: null })),
+    customerPicture: record('customerPicture', async () => null),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
+    senderAction: record('senderAction', async () => undefined),
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
     setCommentHidden: record('setCommentHidden', async () => undefined),
+    messageAttachments: record('messageAttachments', async () => []),
+    uploadAttachment: record('uploadAttachment', async () => ({ attachmentId: String(randomInt(100_000_000, 999_999_999)) })),
+    sendAttachment: record('sendAttachment', async () => ({ messageId: `m_${randomInt(100_000_000, 999_999_999)}` })),
   }
   return { client, calls, callsTo: (name: keyof MetaGraphClient) => calls.filter((call) => call.name === name) }
 }

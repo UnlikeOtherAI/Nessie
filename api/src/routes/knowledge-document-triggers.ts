@@ -1,3 +1,6 @@
+import { routeParams } from '../lib/request-input.js'
+import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import type { KnowledgePageRecord } from '@nessie/knowledge'
 import { SpaceDocumentTriggersRecordSchema } from '@nessie/schemas'
@@ -11,13 +14,13 @@ import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps 
  * What a document browser shows of document triggers
  * (docs/standards/document-triggers.md → "What a person sees"):
  *
- *   GET /api/knowledge-base/spaces/:spaceId/document-triggers?pageIds=a,b,c
+ *   GET /api/v1/knowledge/spaces/:spaceId/document-triggers?pageIds=a,b,c
  *
  * Behind the space's own read rule and each page's own disclosure, never the
  * owner-only Triggers routes: the row badge *"Reviewed by CTO · v5"* for each
  * listed page a document trigger has reviewed, the review thread only for a
  * viewer who may open it, and whether "Tell an agent when this changes…" is
- * offered — the Triggers routes' own `requireOwner`, asked on the server.
+ * offered — the Triggers routes' own `requireOrgAdmin`, asked on the server.
  */
 
 const MAX_PAGE_IDS = 100
@@ -37,7 +40,7 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
   const { prisma, requireActorContext, requireUserActor } = deps
   const { accessSpace, buildViewer, filterReadablePages, provider } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/spaces/:spaceId/document-triggers', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId/document-triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -56,7 +59,7 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
     }
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view')
     if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
+    const { spaceId } = routeParams(request.params, 'spaceId')
     const viewer = await buildViewer(actorContext)
     const space = await accessSpace(actorContext, spaceId, viewer, 'read', reply)
     if (!space) return reply
@@ -67,10 +70,11 @@ export const registerKnowledgeDocumentTriggerRoutes = (app: FastifyInstance, dep
     const reviews = await loadDocumentReviews(prisma, {
       organizationId,
       pageIds: readable.map((page) => page.id),
+      teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
     })
     return createApiResponse(SpaceDocumentTriggersRecordSchema.parse({
-      viewerCanCreateTriggers: actorContext.actor.roles?.includes('owner') === true,
+      viewerCanCreateTriggers: isAdminActor(actorContext),
       projectId: space.projectId,
       reviews,
     }))

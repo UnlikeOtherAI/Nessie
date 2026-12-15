@@ -34,7 +34,7 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
     .replaceAll('\r\n', '\n')
 
-/** What `GET /api/settings/scoped` answers with, for the level being viewed. */
+/** What `GET /api/v1/workflows/settings/scoped` answers with, for the level being viewed. */
 const resolved = (overrides: Partial<ResolvedSetting>): ResolvedSetting => ({
   canEdit: true,
   key: SETTING_KEYS.browserHomepage,
@@ -214,6 +214,9 @@ test('an address the browser must not be sent to is refused before anything is s
     saveBody.indexOf('setInvalid(decision.message)') < saveBody.indexOf('commit('),
     'the refusal is handled before any commit',
   )
+  // It saves when the person leaves the box or presses Enter, never on every key.
+  assert.match(field, /onBlur=\{save\}/)
+  assert.doesNotMatch(field, />\{t\('common\.save'\)\}</)
 })
 
 test('an empty box clears the override rather than failing validation', () => {
@@ -236,11 +239,12 @@ test('neither half of the row is dropped by writing the other', () => {
   // Save releasing the lock, are the same one-line mistake.
   const field = readSource('../src/components/features/browser-cloud/BrowserHomepageField.tsx')
 
-  assert.match(field, /commit\(decision\.value, state\.lockedHere, t\('homepage\.saved'\)\)/)
-  assert.match(field, /commit\(null, state\.lockedHere, t\('homepage\.cleared'\)\)/)
-  // The lock toggle resends the address the server holds, never the box —
-  // flipping a checkbox must not commit an edit nobody pressed Save on.
-  assert.match(field, /onChange=\{\(locked\) => commit\(state\.ownValue \|\| null, locked, t\('homepage\.saved'\)\)\}/)
+  // Every write sends the whole row this level holds, with one half changed.
+  assert.match(field, /held\.current = \{ \.\.\.held\.current, \.\.\.change \}\n\s+autosave\.save\(held\.current\)/)
+  assert.match(field, /key: SETTING_KEYS\.browserHomepage, locked: row\.locked, scope, teamId, value: row\.value,/)
+  // The lock changes only the lock: it resends the address held, never the box —
+  // pressing it must not commit an address nobody finished typing.
+  assert.match(field, /onChange=\{\(locked\) => commit\(\{ locked \}\)\}/)
 })
 
 test('the field is a real label pointing at a real control, with an empty box over the placeholder', () => {
@@ -265,7 +269,7 @@ test('the field is a real label pointing at a real control, with an empty box ov
   // Inherited, so: nothing in the box, the address behind it, and no Clear.
   assert.match(html, /placeholder="https:\/\/intranet\.example\.com\/start"/)
   assert.doesNotMatch(html, /value="https:\/\/intranet\.example\.com\/start"/)
-  assert.doesNotMatch(html, />Clear</)
+  assert.doesNotMatch(html, /aria-label="Clear the home page"/)
 })
 
 test('a level with an override of its own is offered the way back to the level above', () => {
@@ -275,7 +279,7 @@ test('a level with an override of its own is offered the way back to the level a
   )
 
   assert.match(html, /value="https:\/\/example\.com\/start"/)
-  assert.match(html, />Clear</)
+  assert.match(html, /aria-label="Clear the home page"/)
   // A personal setting locks nobody, so the lock never appears at that level.
   assert.doesNotMatch(html, /Prevent overrides below/)
 })
@@ -290,9 +294,13 @@ test('an editable level above people can pin the address for everyone below it',
   assert.match(html, new RegExp(`placeholder="${DEFAULT_BROWSER_HOMEPAGE}"`))
 })
 
-test('the panel reads both browser keys through the one cascade query', () => {
+test('the panel reads availability and gives each homepage field its scoped setting', () => {
   const panel = readSource('../src/components/features/browser-cloud/CloudBrowserPanel.tsx')
+  const homepageField = panel.match(/<BrowserHomepageField\b([^>]+)\/>/)?.[1] ?? ''
 
-  assert.match(panel, /\[SETTING_KEYS\.browserConnection, SETTING_KEYS\.browserHomepage\]/)
-  assert.match(panel, /<BrowserHomepageField scope=\{scope\} setting=\{homepageSetting\} teamId=\{teamId\} \/>/)
+  assert.match(panel, /const availability = useCloudBrowserAvailability\(\)/)
+  assert.match(panel, /useScopedSettings\(scope, \[SETTING_KEYS\.browserHomepage\], teamId\)/)
+  assert.match(homepageField, /scope=\{scope\}/)
+  assert.match(homepageField, /setting=\{settingFor\(settings\.data, SETTING_KEYS\.browserHomepage\)\}/)
+  assert.match(homepageField, /teamId=\{teamId\}/)
 })

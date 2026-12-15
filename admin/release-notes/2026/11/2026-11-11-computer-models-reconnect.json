@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Models on your computers reconnect without holding each other up",
+  "changes": [
+    "Computers on one network no longer share a small allowance for connecting their models. Before, one ChatGPT plan that kept failing to connect could leave the models of every computer on that network reconnecting for minutes.",
+    "The next Nessie Computer version signs in to a ChatGPT plan while a team is running a terminal, a coding session or a local app, and waits longer between attempts when a plan cannot connect."
+  ]
+}

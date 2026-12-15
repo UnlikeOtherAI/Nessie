@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState } from 'react'
+import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
+import { Skeleton } from '../../primitives/Skeleton'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
 import { useConvertToSpreadsheet } from '../../../facades/knowledge/spreadsheet-hooks'
@@ -8,6 +10,7 @@ import { FileNodeViewer } from './FileNodeViewer'
 import { FileVersionUploadDialog } from './FileVersionUploadDialog'
 import { useKnowledge } from './KnowledgeProvider'
 import { PagePreview } from './PagePreview'
+import { useFileSiteAgent } from './useFileSiteAgent'
 
 // The whole IronCalc surface — the widget JS, its 72 kB stylesheet and the
 // 1.9 MB wasm — sits behind this one dynamic import. Nothing is fetched while a
@@ -17,14 +20,20 @@ import { PagePreview } from './PagePreview'
 // seams — the ordering rules, presence and the touch overlay (Phase 3b). It is
 // the chunk's entry point rather than a second import, so the boundary this
 // comment is about is still exactly one dynamic import.
+const WireframePane = lazy(() => import('./wireframe/WireframePane'))
 const SpreadsheetPane = lazy(() => import('./spreadsheet/live/LiveSpreadsheetPane'))
 
 type KnowledgeDocumentPaneProps = {
   // The on-demand full-body fetch, handed on so the preview can render the
   // kit's loading / error / retry line for it.
+  packageFilesInMenu?: boolean
   bodyQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   breadcrumbPages: KnowledgePageRecord[]
   canWrite: boolean
+  /** This pane owns the route's screen header rather than an embedded panel. */
+  screen?: boolean
+  /** A standalone document window has no parent screen to navigate to. */
+  hideNavigation?: boolean
   // The on-demand full body, once it has arrived.
   fullPage?: KnowledgePageRecord
   onBack?: () => void
@@ -37,11 +46,14 @@ type KnowledgeDocumentPaneProps = {
 // attachments for readable documents/files and a new version for file nodes.
 export const KnowledgeDocumentPane = ({
   bodyQuery,
+  packageFilesInMenu = false,
   breadcrumbPages,
   canWrite,
+  hideNavigation = false,
   fullPage,
   onBack,
   page,
+  screen = false,
   selectedSpaceId,
   spaceName,
 }: KnowledgeDocumentPaneProps) => {
@@ -55,6 +67,7 @@ export const KnowledgeDocumentPane = ({
     openPagePath,
     publishPage,
     publishPending,
+    selectedSpace, sharedItemAccess,
   } = useKnowledge()
   const [versionDialogOpen, setVersionDialogOpen] = useState(false)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
@@ -62,46 +75,75 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const reviewedVersion = (fullPage ?? page).latestVersion
+  const root = useRef<HTMLDivElement>(null)
+  useFileSiteAgent(root, fullPage ?? page, canWrite,
+    (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
 
   return (
-    <div className="relative h-full w-full">
-      {page.kind === 'spreadsheet' ? (
+    <div className="relative h-full w-full" ref={root}>
+      {page.kind === 'package' ? (
+        <Suspense fallback={(
+          <div aria-label={t('wireframe.opening')} className="p-4" role="status">
+            <Skeleton variant="detail" />
+          </div>
+        )}>
+          <WireframePane filesInMenu={packageFilesInMenu} page={page} canWrite={canWrite}
+            screen={screen} hideNavigation={hideNavigation}
+            onBack={onBack} />
+        </Suspense>
+      ) : page.kind === 'spreadsheet' ? (
         <Suspense
           fallback={
             <div
-              className="flex h-full items-center justify-center text-sm text-[color:var(--tx3)]"
+              aria-label={t('openingSpreadsheet', { title: page.title })}
+              className="h-full p-4" role="status"
               data-testid="spreadsheet-chunk-loading"
             >
-              {t('openingSpreadsheet', { title: page.title })}
+              <Skeleton variant="detail" />
             </div>
           }
         >
-          <SpreadsheetPane canWrite={canWrite} onBack={onBack} page={page} />
+          <SpreadsheetPane
+            canWrite={canWrite}
+            hideNavigation={hideNavigation}
+            onBack={onBack}
+            page={page}
+            screen={screen}
+          />
         </Suspense>
       ) : page.kind === 'file' ? (
         <FileNodeViewer
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
-          onOpenAsSpreadsheet={() =>
+          onOpenAsSpreadsheet={sharedItemAccess ? undefined : () =>
             convertToSpreadsheet.mutate(page.id, {
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
           onOpenHistory={() => openHistory(page.id)}
-          onSaveMarkdown={async (markdown, baseVersionId) => {
-            await fileVersionUpload.mutateAsync({
-              baseVersionId,
-              file: new File([markdown], page.title, { type: 'text/markdown' }),
-            })
-          }}
+          onSaveHtml={(html, baseVersionId, seal) => fileVersionUpload.mutateAsync({
+            baseVersionId,
+            file: new File([html], page.title, { type: 'text/html' }),
+            version: seal,
+          })}
+          onSaveMarkdown={(markdown, baseVersionId, version) => fileVersionUpload.mutateAsync({
+            baseVersionId,
+            file: new File([markdown], page.title, { type: 'text/markdown' }),
+            version,
+          })}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
+          screen={screen}
         />
       ) : (
         <PagePreview
+          canManagePage={canWrite && !sharedItemAccess}
           archivePending={archivePending}
           bodyQuery={bodyQuery}
           breadcrumbPages={breadcrumbPages}
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
           onArchive={() => archivePage(page.id)}
           onBrowseRoot={() => browseTo([])}
@@ -111,9 +153,12 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => publishPage(page.id)}
+          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
-          publishPending={publishPending}
+          screen={screen}
+          projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}
+          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
+            || typeof reviewedVersion?.body !== 'string'}
           spaceName={spaceName}
         />
       )}

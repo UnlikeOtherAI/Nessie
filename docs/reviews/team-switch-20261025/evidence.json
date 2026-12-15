@@ -1,0 +1,2316 @@
+{
+  "before": {
+    "appRevision": "3ef727101c4dde3ee6481381b85b1f69583cbcfe",
+    "previewArchiveSha256": "011C17214DC56C17339A62817C2574C547FE0D80339BC08C663B971B77E50246",
+    "flags": {
+      "NESSIE_TEAM_SWITCH_BEFORE": "1",
+      "NESSIE_TENANT_RECOVERY_BEFORE": null,
+      "NAV_E2E_ADMIN_MODE": "preview"
+    },
+    "totalCases": 18,
+    "totalScreenshots": 118,
+    "cases": [
+      {
+        "scenario": "entry-stalled",
+        "width": 390,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "b/08-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "f9705930bc379bdd7813def9331a99ca1026de3fe217f0815b1de35775157923",
+            "originalFile": "entry-stalled-waiting-390.png",
+            "state": "waiting"
+          },
+          {
+            "file": "b/08-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e22f57944b4665897160396ac29b5a5024275197ca75f26ac0faad0590c49d2c",
+            "originalFile": "entry-stalled-error-390.png",
+            "state": "error"
+          },
+          {
+            "file": "b/08-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "2d165d9e17929dbbc3650e6e5e953bd9de1e7f0da4d745df193c469d4637280f",
+            "originalFile": "entry-stalled-login-390.png",
+            "state": "login"
+          },
+          {
+            "file": "b/08-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "entry-stalled-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/08-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "entry-stalled-callback-390.png",
+            "state": "callback"
+          },
+          {
+            "file": "b/08-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "9901e6efa13dde065caab900046492605c2b4687fbba8b20becb7b0fa3a37f61",
+            "originalFile": "entry-stalled-destination-390.png",
+            "state": "destination"
+          },
+          {
+            "file": "b/08-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "9901e6efa13dde065caab900046492605c2b4687fbba8b20becb7b0fa3a37f61",
+            "originalFile": "entry-stalled-reopen-390.png",
+            "state": "reopen"
+          }
+        ]
+      },
+      {
+        "scenario": "organisation-root",
+        "width": 390,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "b/09-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a36c74ccc96ef01d8b9b694de9dbee7ff71052fb22bbe65e44e008ed6a6439f3",
+            "originalFile": "organisation-root-sign-in-390.png",
+            "state": "sign-in"
+          },
+          {
+            "file": "b/09-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d6c65bcb15c6ccd3415c465e494f35319926597ed6367eb03b811fb640ef3022",
+            "originalFile": "organisation-root-portal-390.png",
+            "state": "portal"
+          },
+          {
+            "file": "b/09-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d6c65bcb15c6ccd3415c465e494f35319926597ed6367eb03b811fb640ef3022",
+            "originalFile": "organisation-root-reload-390.png",
+            "state": "reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch",
+        "width": 390,
+        "passed": true,
+        "report": "b/01-m.json",
+        "screenshots": [
+          {
+            "file": "b/01-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/01-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e47e8359fceb491e19df36321e34d9031e8b8b38b9e686c713f78a155330bfec",
+            "originalFile": "tenant-switch-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/01-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/01-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-before-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/01-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-before-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/01-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-before-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/01-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-before-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/01-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-before-callback-opening-team-390.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "b/01-m-09.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e6a0ece87b513a9f9e6ba698e24f790edc71fc28d76690f4c5ad0e5777eccf2e",
+            "originalFile": "tenant-switch-before-destination-opening-team-390.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "b/01-m-10.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-before-destination-app-390.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "b/01-m-11.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-before-destination-reload-390.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-address-null",
+        "width": 390,
+        "passed": true,
+        "report": "b/06-m.json",
+        "screenshots": [
+          {
+            "file": "b/06-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-address-null-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/06-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e47e8359fceb491e19df36321e34d9031e8b8b38b9e686c713f78a155330bfec",
+            "originalFile": "tenant-switch-address-null-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/06-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-address-null-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/06-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "8443094c2da034a47b3e8f8b3e6c5591a5a8fcd5fa31188736279002fdca9f63",
+            "originalFile": "tenant-switch-address-null-before-source-address-unavailable-390.png",
+            "state": "source-address-unavailable"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-cancel",
+        "width": 390,
+        "passed": true,
+        "report": "b/02-m.json",
+        "screenshots": [
+          {
+            "file": "b/02-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-cancel-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/02-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e47e8359fceb491e19df36321e34d9031e8b8b38b9e686c713f78a155330bfec",
+            "originalFile": "tenant-switch-cancel-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/02-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-cancel-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/02-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-cancel-before-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/02-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-cancel-before-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/02-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-cancel-before-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/02-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-cancel-before-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/02-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "f18b7f6ef0d508db4124a44284d92142b21837136314df829b4dd12c481f207a",
+            "originalFile": "tenant-switch-cancel-before-cancelled-source-retained-390.png",
+            "state": "cancelled-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-hostgate",
+        "width": 390,
+        "passed": true,
+        "report": "b/05-m.json",
+        "screenshots": [
+          {
+            "file": "b/05-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "ce576e9eb3c228a80831a12e813e2377cfb1d21938f82861158db5ffd9ab7a41",
+            "originalFile": "tenant-switch-hostgate-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/05-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-hostgate-before-canonical-wrong-account-error-390.png",
+            "state": "canonical-wrong-account-error"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-no-membership",
+        "width": 390,
+        "passed": true,
+        "report": "b/04-m.json",
+        "screenshots": [
+          {
+            "file": "b/04-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-no-membership-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/04-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "857f89e924fd02e8b52a24dbd5cc9683b3ca5cc6999f626197391307cb99ea5d",
+            "originalFile": "tenant-switch-no-membership-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/04-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-no-membership-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/04-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-no-membership-before-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/04-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-no-membership-before-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/04-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-no-membership-before-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/04-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-no-membership-before-canonical-no-membership-390.png",
+            "state": "canonical-no-membership"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-refused",
+        "width": 390,
+        "passed": true,
+        "report": "b/03-m.json",
+        "screenshots": [
+          {
+            "file": "b/03-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-refused-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/03-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "857f89e924fd02e8b52a24dbd5cc9683b3ca5cc6999f626197391307cb99ea5d",
+            "originalFile": "tenant-switch-refused-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/03-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-refused-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/03-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-refused-before-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/03-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-refused-before-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/03-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-refused-before-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/03-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-refused-before-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/03-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-refused-before-callback-opening-team-390.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "b/03-m-09.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "71c71452b022cab5bee3e00f78cf0f7c1b84e36ac18e1780f19e5d066c6712b3",
+            "originalFile": "tenant-switch-refused-before-authorization-refused-source-retained-390.png",
+            "state": "authorization-refused-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-stale-lookup",
+        "width": 390,
+        "passed": true,
+        "report": "b/07-m.json",
+        "screenshots": [
+          {
+            "file": "b/07-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-stale-lookup-before-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/07-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "be5b41d0c161199231294ad33368838daed13c0f674ca89dbd5e42b4857e2500",
+            "originalFile": "tenant-switch-stale-lookup-before-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/07-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-stale-lookup-before-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/07-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d0c711f478c9be4cc75036c3ca5d40b09dabe2d4276621d35df65624c6949751",
+            "originalFile": "tenant-switch-stale-lookup-before-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/07-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/07-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "6b0601bdcb9b827975ff0dbfc1f8389c406c5c24224f984a4fbbb6dee0082bf3",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/07-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-account-changed-390.png",
+            "state": "canonical-account-changed"
+          },
+          {
+            "file": "b/07-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-stale-lookup-before-stale-target-answer-ignored-390.png",
+            "state": "stale-target-answer-ignored"
+          }
+        ]
+      },
+      {
+        "scenario": "entry-stalled",
+        "width": 1280,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "b/08-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "2c973fb89050985720c16c847595d567f8d6192a4d0b745757224b2cbcb119ac",
+            "originalFile": "entry-stalled-waiting-1280.png",
+            "state": "waiting"
+          },
+          {
+            "file": "b/08-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7fcd524aec3847040439bf14a701dcb9f14feda3a9d90fca30a31e75449c6d00",
+            "originalFile": "entry-stalled-error-1280.png",
+            "state": "error"
+          },
+          {
+            "file": "b/08-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "442303e597609f736502019160d07c62fd714660d21d53d1182ede5ef35f1116",
+            "originalFile": "entry-stalled-login-1280.png",
+            "state": "login"
+          },
+          {
+            "file": "b/08-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "entry-stalled-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/08-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "entry-stalled-callback-1280.png",
+            "state": "callback"
+          },
+          {
+            "file": "b/08-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "17b5de63d3a0d902eaa4b4fbcc6ebc14d97f476551aa8462cc455b61b6c7dad6",
+            "originalFile": "entry-stalled-destination-1280.png",
+            "state": "destination"
+          },
+          {
+            "file": "b/08-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "15cbd3372a5e72982bfbbdb3ca0278321835c36056b2fc0ec73feebabccfef69",
+            "originalFile": "entry-stalled-reopen-1280.png",
+            "state": "reopen"
+          }
+        ]
+      },
+      {
+        "scenario": "organisation-root",
+        "width": 1280,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "b/09-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "b8bc62e2820d5b277b8c6506121f56752ac56106cd381c5fef003243d007a592",
+            "originalFile": "organisation-root-sign-in-1280.png",
+            "state": "sign-in"
+          },
+          {
+            "file": "b/09-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "3650430506f980e798cde55063afa54eb117034f6f949880b97be16c2e0b4428",
+            "originalFile": "organisation-root-portal-1280.png",
+            "state": "portal"
+          },
+          {
+            "file": "b/09-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "3650430506f980e798cde55063afa54eb117034f6f949880b97be16c2e0b4428",
+            "originalFile": "organisation-root-reload-1280.png",
+            "state": "reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch",
+        "width": 1280,
+        "passed": true,
+        "report": "b/01-d.json",
+        "screenshots": [
+          {
+            "file": "b/01-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "06d1974e8e18cf39f9c320e8231884b05211e4aa0fa531a395cdab650f774ad2",
+            "originalFile": "tenant-switch-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/01-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/01-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/01-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-before-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/01-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-before-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/01-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-before-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/01-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-before-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/01-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-before-callback-opening-team-1280.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "b/01-d-09.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5a8bf7a2270b601108a3885dd31281088bba8b10b973d3c88e73cc24c523582b",
+            "originalFile": "tenant-switch-before-destination-opening-team-1280.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "b/01-d-10.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-before-destination-app-1280.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "b/01-d-11.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-before-destination-reload-1280.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-address-null",
+        "width": 1280,
+        "passed": true,
+        "report": "b/06-d.json",
+        "screenshots": [
+          {
+            "file": "b/06-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "06d1974e8e18cf39f9c320e8231884b05211e4aa0fa531a395cdab650f774ad2",
+            "originalFile": "tenant-switch-address-null-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/06-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-address-null-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/06-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-address-null-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/06-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "4916348c7d2f63b2104c4e9a6fb932ac806350de9e59c313ed54c90f16c1cf5b",
+            "originalFile": "tenant-switch-address-null-before-source-address-unavailable-1280.png",
+            "state": "source-address-unavailable"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-cancel",
+        "width": 1280,
+        "passed": true,
+        "report": "b/02-d.json",
+        "screenshots": [
+          {
+            "file": "b/02-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d59470fdd85fd3166d1ad6e8a8f78dae5b692025c286e52023a59067fe5d4b9d",
+            "originalFile": "tenant-switch-cancel-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/02-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-cancel-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/02-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-cancel-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/02-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-cancel-before-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/02-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-cancel-before-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/02-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-cancel-before-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/02-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-cancel-before-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/02-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d06bba95a8fd0850f7584066842312a3a6adff6030ebaf7dce39f2a55c10278f",
+            "originalFile": "tenant-switch-cancel-before-cancelled-source-retained-1280.png",
+            "state": "cancelled-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-hostgate",
+        "width": 1280,
+        "passed": true,
+        "report": "b/05-d.json",
+        "screenshots": [
+          {
+            "file": "b/05-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "cbe242b39c73bb619ab73b0ed1e60bc31e3beee9ce0e60ab042a5923d7d63cf6",
+            "originalFile": "tenant-switch-hostgate-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/05-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-hostgate-before-canonical-wrong-account-error-1280.png",
+            "state": "canonical-wrong-account-error"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-no-membership",
+        "width": 1280,
+        "passed": true,
+        "report": "b/04-d.json",
+        "screenshots": [
+          {
+            "file": "b/04-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7c4f00a5c52299a2546c51ebac4da32e88d5acacf5dd2b6259ae2f7bbf651f8d",
+            "originalFile": "tenant-switch-no-membership-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/04-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d1b4bac92b0fa33d6e707d2f1f5bb4ff6fcc36d28ca7a62d2cbe20a1a0309fc3",
+            "originalFile": "tenant-switch-no-membership-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/04-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-no-membership-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/04-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-no-membership-before-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/04-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-no-membership-before-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/04-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-no-membership-before-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/04-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-no-membership-before-canonical-no-membership-1280.png",
+            "state": "canonical-no-membership"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-refused",
+        "width": 1280,
+        "passed": true,
+        "report": "b/03-d.json",
+        "screenshots": [
+          {
+            "file": "b/03-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d59470fdd85fd3166d1ad6e8a8f78dae5b692025c286e52023a59067fe5d4b9d",
+            "originalFile": "tenant-switch-refused-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/03-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-refused-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/03-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-refused-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/03-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-refused-before-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/03-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-refused-before-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/03-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-refused-before-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/03-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-refused-before-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "b/03-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-refused-before-callback-opening-team-1280.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "b/03-d-09.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24f44117d6d31204145901191c33052e474d83d4e80a288711d6779dcbdda41a",
+            "originalFile": "tenant-switch-refused-before-authorization-refused-source-retained-1280.png",
+            "state": "authorization-refused-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-stale-lookup",
+        "width": 1280,
+        "passed": true,
+        "report": "b/07-d.json",
+        "screenshots": [
+          {
+            "file": "b/07-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7c4f00a5c52299a2546c51ebac4da32e88d5acacf5dd2b6259ae2f7bbf651f8d",
+            "originalFile": "tenant-switch-stale-lookup-before-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "b/07-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d1b4bac92b0fa33d6e707d2f1f5bb4ff6fcc36d28ca7a62d2cbe20a1a0309fc3",
+            "originalFile": "tenant-switch-stale-lookup-before-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "b/07-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-stale-lookup-before-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "b/07-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e2b9b9df9ce3fef13e7819fde17565cd16fee559c172514e1b7d9895421c3334",
+            "originalFile": "tenant-switch-stale-lookup-before-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "b/07-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "b/07-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "44010870ec7949370ad2b8f2b5a120667d43678f9b3010823614121e713e19bb",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "b/07-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-stale-lookup-before-canonical-account-changed-1280.png",
+            "state": "canonical-account-changed"
+          },
+          {
+            "file": "b/07-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-stale-lookup-before-stale-target-answer-ignored-1280.png",
+            "state": "stale-target-answer-ignored"
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "appRevision": "52b6f0fd4c29cf88835225eff7e5b45cc29e97ad",
+    "previewArchiveSha256": "9E0E4DCF11698D4F0E61B93327E19DAC26A1E56ECC9DB0BFB37A2F2CEC5AD6E2",
+    "flags": {
+      "NESSIE_TEAM_SWITCH_BEFORE": null,
+      "NESSIE_TENANT_RECOVERY_BEFORE": null,
+      "NAV_E2E_ADMIN_MODE": "preview"
+    },
+    "totalCases": 18,
+    "totalScreenshots": 132,
+    "cases": [
+      {
+        "scenario": "entry-stalled",
+        "width": 390,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "a/08-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "3ae2d4dbf41a4143d864562601dff1bb1c72609254d61f1db8443cf9989fb540",
+            "originalFile": "entry-stalled-waiting-390.png",
+            "state": "waiting"
+          },
+          {
+            "file": "a/08-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e22f57944b4665897160396ac29b5a5024275197ca75f26ac0faad0590c49d2c",
+            "originalFile": "entry-stalled-error-390.png",
+            "state": "error"
+          },
+          {
+            "file": "a/08-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "2d165d9e17929dbbc3650e6e5e953bd9de1e7f0da4d745df193c469d4637280f",
+            "originalFile": "entry-stalled-login-390.png",
+            "state": "login"
+          },
+          {
+            "file": "a/08-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "entry-stalled-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/08-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "entry-stalled-callback-390.png",
+            "state": "callback"
+          },
+          {
+            "file": "a/08-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "9901e6efa13dde065caab900046492605c2b4687fbba8b20becb7b0fa3a37f61",
+            "originalFile": "entry-stalled-destination-390.png",
+            "state": "destination"
+          },
+          {
+            "file": "a/08-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "9901e6efa13dde065caab900046492605c2b4687fbba8b20becb7b0fa3a37f61",
+            "originalFile": "entry-stalled-reopen-390.png",
+            "state": "reopen"
+          }
+        ]
+      },
+      {
+        "scenario": "organisation-root",
+        "width": 390,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "a/09-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a36c74ccc96ef01d8b9b694de9dbee7ff71052fb22bbe65e44e008ed6a6439f3",
+            "originalFile": "organisation-root-sign-in-390.png",
+            "state": "sign-in"
+          },
+          {
+            "file": "a/09-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d6c65bcb15c6ccd3415c465e494f35319926597ed6367eb03b811fb640ef3022",
+            "originalFile": "organisation-root-portal-390.png",
+            "state": "portal"
+          },
+          {
+            "file": "a/09-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d6c65bcb15c6ccd3415c465e494f35319926597ed6367eb03b811fb640ef3022",
+            "originalFile": "organisation-root-reload-390.png",
+            "state": "reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch",
+        "width": 390,
+        "passed": true,
+        "report": "a/01-m.json",
+        "screenshots": [
+          {
+            "file": "a/01-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/01-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e47e8359fceb491e19df36321e34d9031e8b8b38b9e686c713f78a155330bfec",
+            "originalFile": "tenant-switch-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/01-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/01-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/01-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/01-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/01-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-after-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/01-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-after-callback-opening-team-390.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/01-m-09.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-after-destination-opening-team-390.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "a/01-m-10.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-after-destination-app-390.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "a/01-m-11.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-after-destination-reload-390.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-address-null",
+        "width": 390,
+        "passed": true,
+        "report": "a/06-m.json",
+        "screenshots": [
+          {
+            "file": "a/06-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-address-null-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/06-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "857f89e924fd02e8b52a24dbd5cc9683b3ca5cc6999f626197391307cb99ea5d",
+            "originalFile": "tenant-switch-address-null-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/06-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-address-null-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/06-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "8443094c2da034a47b3e8f8b3e6c5591a5a8fcd5fa31188736279002fdca9f63",
+            "originalFile": "tenant-switch-address-null-after-source-address-unavailable-390.png",
+            "state": "source-address-unavailable"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-cancel",
+        "width": 390,
+        "passed": true,
+        "report": "a/02-m.json",
+        "screenshots": [
+          {
+            "file": "a/02-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-cancel-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/02-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "be5b41d0c161199231294ad33368838daed13c0f674ca89dbd5e42b4857e2500",
+            "originalFile": "tenant-switch-cancel-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/02-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-cancel-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/02-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-cancel-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/02-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-cancel-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/02-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-cancel-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/02-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-cancel-after-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/02-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "f18b7f6ef0d508db4124a44284d92142b21837136314df829b4dd12c481f207a",
+            "originalFile": "tenant-switch-cancel-after-cancelled-source-retained-390.png",
+            "state": "cancelled-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-hostgate",
+        "width": 390,
+        "passed": true,
+        "report": "a/05-m.json",
+        "screenshots": [
+          {
+            "file": "a/05-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d8c3487ca023be636d8d1862f0fba6fc2e6c8b9b183e77f64b6ff2c69afdb2ee",
+            "originalFile": "tenant-switch-hostgate-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/05-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "d8c3487ca023be636d8d1862f0fba6fc2e6c8b9b183e77f64b6ff2c69afdb2ee",
+            "originalFile": "tenant-switch-hostgate-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/05-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-hostgate-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/05-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-hostgate-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/05-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-hostgate-after-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/05-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-hostgate-after-callback-opening-team-390.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/05-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-hostgate-after-destination-opening-team-390.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "a/05-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-hostgate-after-destination-app-390.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "a/05-m-09.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "5d3fb6563e37ac881d725e57caddcc2913e196e332e21e0c9d63f2056328725b",
+            "originalFile": "tenant-switch-hostgate-after-destination-reload-390.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-no-membership",
+        "width": 390,
+        "passed": true,
+        "report": "a/04-m.json",
+        "screenshots": [
+          {
+            "file": "a/04-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-no-membership-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/04-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "be5b41d0c161199231294ad33368838daed13c0f674ca89dbd5e42b4857e2500",
+            "originalFile": "tenant-switch-no-membership-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/04-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-no-membership-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/04-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-no-membership-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/04-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-no-membership-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/04-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-no-membership-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/04-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-no-membership-after-canonical-no-membership-390.png",
+            "state": "canonical-no-membership"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-refused",
+        "width": 390,
+        "passed": true,
+        "report": "a/03-m.json",
+        "screenshots": [
+          {
+            "file": "a/03-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-refused-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/03-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "be5b41d0c161199231294ad33368838daed13c0f674ca89dbd5e42b4857e2500",
+            "originalFile": "tenant-switch-refused-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/03-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-refused-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/03-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-refused-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/03-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-refused-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/03-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-refused-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/03-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "e493460e5fb406775c1b83b85a467377092d338f4817b9faf17af920045738f8",
+            "originalFile": "tenant-switch-refused-after-provider-390.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/03-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-refused-after-callback-opening-team-390.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/03-m-09.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "3a0bb09e22564a8bba580922182e92fdc399c1614ea517648212fb6f56e59535",
+            "originalFile": "tenant-switch-refused-after-authorization-refused-source-retained-390.png",
+            "state": "authorization-refused-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-stale-lookup",
+        "width": 390,
+        "passed": true,
+        "report": "a/07-m.json",
+        "screenshots": [
+          {
+            "file": "a/07-m-01.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "166cec8191fa6a0b8c6d83d00061f3a16ce4db8cc37cf2ee66441cd096505507",
+            "originalFile": "tenant-switch-stale-lookup-after-source-app-390.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/07-m-02.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "be5b41d0c161199231294ad33368838daed13c0f674ca89dbd5e42b4857e2500",
+            "originalFile": "tenant-switch-stale-lookup-after-source-picker-390.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/07-m-03.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-stale-lookup-after-source-opening-390.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/07-m-04.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "0ab3e7f8b1c6f253c4e5579df0c5f5201d8dc31b5789de0388decb61bdafde29",
+            "originalFile": "tenant-switch-stale-lookup-after-source-handoff-opening-390.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/07-m-05.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-restoring-source-390.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/07-m-06.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "a5910a7d73145b7cd4bbaf2c2391774995c65d7ae1059ebb6e7ce66c9e295ae5",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-opening-team-390.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/07-m-07.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-account-changed-390.png",
+            "state": "canonical-account-changed"
+          },
+          {
+            "file": "a/07-m-08.png",
+            "width": 390,
+            "height": 844,
+            "sha256": "787473dd8996ea18343c6caed15aa62f031ac147cdd1bb29e4f0e7ba10c78417",
+            "originalFile": "tenant-switch-stale-lookup-after-stale-target-answer-ignored-390.png",
+            "state": "stale-target-answer-ignored"
+          }
+        ]
+      },
+      {
+        "scenario": "entry-stalled",
+        "width": 1280,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "a/08-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "cb8f98c5fbedeff5d1d6a93c6307221dedb24d9a14519f679e0c77f43ec7cb61",
+            "originalFile": "entry-stalled-waiting-1280.png",
+            "state": "waiting"
+          },
+          {
+            "file": "a/08-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7fcd524aec3847040439bf14a701dcb9f14feda3a9d90fca30a31e75449c6d00",
+            "originalFile": "entry-stalled-error-1280.png",
+            "state": "error"
+          },
+          {
+            "file": "a/08-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "36cdc1a2c5ac9469584a32d6986aeb74f2fb60cb74bc940fc2967203b5d086db",
+            "originalFile": "entry-stalled-login-1280.png",
+            "state": "login"
+          },
+          {
+            "file": "a/08-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "entry-stalled-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/08-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "entry-stalled-callback-1280.png",
+            "state": "callback"
+          },
+          {
+            "file": "a/08-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "cbe7b3034f6b3fd9b27fee3c70a992e4050b8bce6eac23032118115e3750f0c8",
+            "originalFile": "entry-stalled-destination-1280.png",
+            "state": "destination"
+          },
+          {
+            "file": "a/08-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "15cbd3372a5e72982bfbbdb3ca0278321835c36056b2fc0ec73feebabccfef69",
+            "originalFile": "entry-stalled-reopen-1280.png",
+            "state": "reopen"
+          }
+        ]
+      },
+      {
+        "scenario": "organisation-root",
+        "width": 1280,
+        "passed": true,
+        "report": null,
+        "screenshots": [
+          {
+            "file": "a/09-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "b8bc62e2820d5b277b8c6506121f56752ac56106cd381c5fef003243d007a592",
+            "originalFile": "organisation-root-sign-in-1280.png",
+            "state": "sign-in"
+          },
+          {
+            "file": "a/09-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "3650430506f980e798cde55063afa54eb117034f6f949880b97be16c2e0b4428",
+            "originalFile": "organisation-root-portal-1280.png",
+            "state": "portal"
+          },
+          {
+            "file": "a/09-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "3650430506f980e798cde55063afa54eb117034f6f949880b97be16c2e0b4428",
+            "originalFile": "organisation-root-reload-1280.png",
+            "state": "reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch",
+        "width": 1280,
+        "passed": true,
+        "report": "a/01-d.json",
+        "screenshots": [
+          {
+            "file": "a/01-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e45712fd653263b2980b3bfddaececadeb59e611eaab726ca8cda47182e3048f",
+            "originalFile": "tenant-switch-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/01-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/01-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/01-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/01-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/01-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/01-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-after-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/01-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-after-callback-opening-team-1280.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/01-d-09.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-after-destination-opening-team-1280.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "a/01-d-10.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-after-destination-app-1280.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "a/01-d-11.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-after-destination-reload-1280.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-address-null",
+        "width": 1280,
+        "passed": true,
+        "report": "a/06-d.json",
+        "screenshots": [
+          {
+            "file": "a/06-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "06d1974e8e18cf39f9c320e8231884b05211e4aa0fa531a395cdab650f774ad2",
+            "originalFile": "tenant-switch-address-null-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/06-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d1b4bac92b0fa33d6e707d2f1f5bb4ff6fcc36d28ca7a62d2cbe20a1a0309fc3",
+            "originalFile": "tenant-switch-address-null-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/06-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-address-null-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/06-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "4916348c7d2f63b2104c4e9a6fb932ac806350de9e59c313ed54c90f16c1cf5b",
+            "originalFile": "tenant-switch-address-null-after-source-address-unavailable-1280.png",
+            "state": "source-address-unavailable"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-cancel",
+        "width": 1280,
+        "passed": true,
+        "report": "a/02-d.json",
+        "screenshots": [
+          {
+            "file": "a/02-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e45712fd653263b2980b3bfddaececadeb59e611eaab726ca8cda47182e3048f",
+            "originalFile": "tenant-switch-cancel-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/02-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d1b4bac92b0fa33d6e707d2f1f5bb4ff6fcc36d28ca7a62d2cbe20a1a0309fc3",
+            "originalFile": "tenant-switch-cancel-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/02-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-cancel-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/02-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-cancel-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/02-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-cancel-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/02-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-cancel-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/02-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-cancel-after-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/02-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "17c08f1d244d5ca665c4713e11ac11362794d02d62d378f71a034c7144c00d48",
+            "originalFile": "tenant-switch-cancel-after-cancelled-source-retained-1280.png",
+            "state": "cancelled-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-hostgate",
+        "width": 1280,
+        "passed": true,
+        "report": "a/05-d.json",
+        "screenshots": [
+          {
+            "file": "a/05-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7c954905c7c697e6f0b3160adead594155051221962a678053c27fe488952de9",
+            "originalFile": "tenant-switch-hostgate-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/05-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "7c954905c7c697e6f0b3160adead594155051221962a678053c27fe488952de9",
+            "originalFile": "tenant-switch-hostgate-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/05-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-hostgate-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/05-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-hostgate-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/05-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-hostgate-after-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/05-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-hostgate-after-callback-opening-team-1280.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/05-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-hostgate-after-destination-opening-team-1280.png",
+            "state": "destination-opening-team"
+          },
+          {
+            "file": "a/05-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-hostgate-after-destination-app-1280.png",
+            "state": "destination-app"
+          },
+          {
+            "file": "a/05-d-09.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5fea7d5d7d54edb2ece7bdafde2545176ccc29b91d6d7e4a41d8e07d7a6cbe39",
+            "originalFile": "tenant-switch-hostgate-after-destination-reload-1280.png",
+            "state": "destination-reload"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-no-membership",
+        "width": 1280,
+        "passed": true,
+        "report": "a/04-d.json",
+        "screenshots": [
+          {
+            "file": "a/04-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "e45712fd653263b2980b3bfddaececadeb59e611eaab726ca8cda47182e3048f",
+            "originalFile": "tenant-switch-no-membership-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/04-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-no-membership-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/04-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-no-membership-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/04-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-no-membership-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/04-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-no-membership-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/04-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-no-membership-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/04-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-no-membership-after-canonical-no-membership-1280.png",
+            "state": "canonical-no-membership"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-refused",
+        "width": 1280,
+        "passed": true,
+        "report": "a/03-d.json",
+        "screenshots": [
+          {
+            "file": "a/03-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d59470fdd85fd3166d1ad6e8a8f78dae5b692025c286e52023a59067fe5d4b9d",
+            "originalFile": "tenant-switch-refused-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/03-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "54c2ebe605b2927b5909fb2ccc9f3ef568f492f67a77cce7c455a18fe8a38abf",
+            "originalFile": "tenant-switch-refused-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/03-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-refused-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/03-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-refused-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/03-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-refused-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/03-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-refused-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/03-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "24ebc668ff9a56cee06b55c9e6811a89f72b6e2f0457daf35f95cc3afaa9812f",
+            "originalFile": "tenant-switch-refused-after-provider-1280.png",
+            "state": "provider"
+          },
+          {
+            "file": "a/03-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-refused-after-callback-opening-team-1280.png",
+            "state": "callback-opening-team"
+          },
+          {
+            "file": "a/03-d-09.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "156be9f5313a9638176cf4bc5cabd96e9a7c92552472cc3f15e3cc0e972555d8",
+            "originalFile": "tenant-switch-refused-after-authorization-refused-source-retained-1280.png",
+            "state": "authorization-refused-source-retained"
+          }
+        ]
+      },
+      {
+        "scenario": "tenant-switch-stale-lookup",
+        "width": 1280,
+        "passed": true,
+        "report": "a/07-d.json",
+        "screenshots": [
+          {
+            "file": "a/07-d-01.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "06d1974e8e18cf39f9c320e8231884b05211e4aa0fa531a395cdab650f774ad2",
+            "originalFile": "tenant-switch-stale-lookup-after-source-app-1280.png",
+            "state": "source-app"
+          },
+          {
+            "file": "a/07-d-02.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "d1b4bac92b0fa33d6e707d2f1f5bb4ff6fcc36d28ca7a62d2cbe20a1a0309fc3",
+            "originalFile": "tenant-switch-stale-lookup-after-source-picker-1280.png",
+            "state": "source-picker"
+          },
+          {
+            "file": "a/07-d-03.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-stale-lookup-after-source-opening-1280.png",
+            "state": "source-opening"
+          },
+          {
+            "file": "a/07-d-04.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "5ee70c2570a2b75eac4a4159d473032c5b99195b32cc299875f303daaa5a38d6",
+            "originalFile": "tenant-switch-stale-lookup-after-source-handoff-opening-1280.png",
+            "state": "source-handoff-opening"
+          },
+          {
+            "file": "a/07-d-05.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-restoring-source-1280.png",
+            "state": "canonical-restoring-source"
+          },
+          {
+            "file": "a/07-d-06.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "f4ea49f4d0f5e5c16ccb548ab4178ce40f5824efbc541c4ada80aa44682f9908",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-opening-team-1280.png",
+            "state": "canonical-opening-team"
+          },
+          {
+            "file": "a/07-d-07.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-stale-lookup-after-canonical-account-changed-1280.png",
+            "state": "canonical-account-changed"
+          },
+          {
+            "file": "a/07-d-08.png",
+            "width": 1280,
+            "height": 900,
+            "sha256": "8a9ed8792efe3f4a8dc62da3f3fecfe7b008f421aace3980cc3ebfa0eb256528",
+            "originalFile": "tenant-switch-stale-lookup-after-stale-target-answer-ignored-1280.png",
+            "state": "stale-target-answer-ignored"
+          }
+        ]
+      }
+    ]
+  }
+}

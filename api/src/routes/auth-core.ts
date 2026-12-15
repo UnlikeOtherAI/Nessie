@@ -1,12 +1,20 @@
+import { routeParams } from '../lib/request-input.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
+import { readThemeSettings } from '../services/custom-themes.js'
 import { existsSync, readFileSync } from 'node:fs'
+import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
 
-import type { FastifyInstance } from 'fastify'
-import { Prisma } from '@prisma/client'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   MeResponseSchema,
+  parseUserId,
+  parseOrganizationId,
+  TeamInterfaceSchema,
   UpdateMyAvatarRequestSchema,
   UpdatePreferencesSchema,
+  type TeamInterface,
 } from '@nessie/schemas'
 
 import {
@@ -17,7 +25,6 @@ import { hashPassword } from '../auth/password.js'
 import {
   AuthProviderAuthorizeQuerySchema,
   AuthProviderDescriptorSchema,
-  BootstrapModeResponseSchema,
   BootstrapRequestSchema,
   SsoConfigQuerySchema,
 } from '../contracts/auth.js'
@@ -32,9 +39,8 @@ import {
   listAuthProviders,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../services/attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -42,20 +48,26 @@ import {
   isUoaConfigured,
   loadUoaSettings,
 } from '../services/uoa-auth.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
+import { registerAuthMeRoute } from './auth-me.js'
+import { registerNavigationSectionRoutes } from './auth-navigation-sections.js'
+import { announceAppearance } from '../services/appearance-notification.js'
+import { patchUserPreferences } from '../services/user-preferences.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
-let cachedBrandIcon: Buffer | null = null
-
-const readBrandIcon = (): Buffer | null => {
-  if (cachedBrandIcon) return cachedBrandIcon
-  const iconPath = resolve(process.cwd(), 'admin/public/icon-1024.png')
-  if (!existsSync(iconPath)) return null
-  cachedBrandIcon = readFileSync(iconPath)
-  return cachedBrandIcon
+// Each interface's mark, for the hosted sign-in page's logo, which UOA loads
+// from this API's own domain (`signInLogoUrl`).
+const BRAND_ICONS: Record<TeamInterface, string> = {
+  work: 'admin/public/icon-1024.png',
+  family: 'admin/public/family/logo/icon-512.png',
+}
+const readBrandIcon = (brand: TeamInterface): Buffer | null => {
+  const iconPath = resolve(process.cwd(), BRAND_ICONS[brand])
+  return existsSync(iconPath) ? readFileSync(iconPath) : null
 }
 
 export const registerAuthCoreRoutes = (
@@ -87,7 +99,7 @@ export const registerAuthCoreRoutes = (
     }
     return reply
       .header('content-type', 'application/jwt')
-      .send(buildConfigJwt(loadUoaSettings(), query.theme))
+      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId, query.interface ?? 'work', query.teamInterface))
   })
 
   app.get('/.well-known/jwks.json', { config: { public: true } }, async (_request, reply) => {
@@ -98,8 +110,10 @@ export const registerAuthCoreRoutes = (
     return reply.send(buildPublicJwks(loadUoaSettings()))
   })
 
-  app.get('/icon.png', { config: { public: true } }, async (_request, reply) => {
-    const icon = readBrandIcon()
+  // Read once, when the routes are registered; nothing is kept between requests but these.
+  const brandIcons: Record<TeamInterface, Buffer | null> = { work: readBrandIcon('work'), family: readBrandIcon('family') }
+  const sendBrandIcon = (reply: FastifyReply, brand: TeamInterface) => {
+    const icon = brandIcons[brand]
     if (!icon) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Brand icon not found')
       return reply
@@ -108,6 +122,16 @@ export const registerAuthCoreRoutes = (
       .header('content-type', 'image/png')
       .header('cache-control', 'public, max-age=86400')
       .send(icon)
+  }
+  app.get('/icon.png', { config: { public: true } }, async (_request, reply) => sendBrandIcon(reply, 'work'))
+  // An interface's own mark for the hosted sign-in page: `/brand/family/icon.png`.
+  app.get('/brand/:interface/icon.png', { config: { public: true } }, async (request, reply) => {
+    const parsed = TeamInterfaceSchema.safeParse(routeParams(request.params).interface)
+    if (!parsed.success) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Brand icon not found')
+      return reply
+    }
+    return sendBrandIcon(reply, parsed.data)
   })
 
   app.get(
@@ -128,7 +152,7 @@ export const registerAuthCoreRoutes = (
       ) {
         return reply
       }
-      const providerId = (request.params as { providerId?: string } | undefined)?.providerId
+      const providerId = routeParams(request.params).providerId
       if (!providerId) {
         sendApiError(reply, 400, 'PROVIDER_REQUIRED', 'Provider id is required', 'providerId')
         return reply
@@ -155,49 +179,44 @@ export const registerAuthCoreRoutes = (
     },
   )
 
-  app.get('/api/auth/me', { config: { public: true } }, async (request, reply) => {
-    const token = getAuthorizationToken(request)
-    if (!token) {
-      const state = await resolveBootstrapState()
-      if (state) {
-        return createApiResponse(BootstrapModeResponseSchema.parse({
-          bootstrapMode: true,
-          bootstrapUrl: '/bootstrap',
-        }))
-      }
-      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-      return reply
-    }
-    const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
-    return createApiResponse(MeResponseSchema.parse(authenticatedState.me))
-  })
+  registerAuthMeRoute(app, deps)
+  registerNavigationSectionRoutes(app, deps)
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
-    const authenticatedState = await authenticateRequest(request, reply)
+    const authenticatedState = request.authenticatedState ?? await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
-    const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
-    const nextPreferences: Record<string, unknown> = { ...existing }
-    if (authenticatedState.claims.providerType === 'uoa') delete nextPreferences.language
-    for (const [key, value] of Object.entries(body)) {
-      if (value === undefined) continue
-      if (authenticatedState.claims.providerType === 'uoa' && key === 'language') continue
-      if (value === null) delete nextPreferences[key]
-      else nextPreferences[key] = value
+    if (body.theme?.startsWith('custom:')) {
+      const actor = authenticatedState.actorContext
+      const teamId = actor.tenant.teamId
+      const settings = teamId ? await readThemeSettings(prisma, actor.tenant.organizationId, teamId,
+        { canManageOrganization: false, canManageTeam: false }) : null
+      if (!settings?.themes.some((theme) => `custom:${theme.id}` === body.theme)) {
+        sendApiError(reply, 400, 'THEME_UNAVAILABLE', 'This theme is not available in your selected team.')
+        return reply
+      }
     }
-    const updatedUser = await prisma.user.update({
-      where: { id: authenticatedState.claims.sub },
-      data: { preferences: nextPreferences as Prisma.InputJsonValue },
-    })
+    const patch = { ...body }
+    const uoa = authenticatedState.claims.providerType === 'uoa'
+    if (uoa) delete patch.language
+    const updatedUser = await patchUserPreferences(prisma, authenticatedState.claims.sub, patch, uoa ? ['language'] : [])
+    if (body.theme !== undefined || body.focusModeEnabled !== undefined) {
+      await announceAppearance(deps.realtimeHub, {
+        kind: 'user', organizationId: parseOrganizationId(authenticatedState.actorContext.tenant.organizationId),
+        userId: parseUserId(authenticatedState.claims.sub),
+      }, 'preferences')
+    }
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
   app.patch('/api/auth/me/avatar', async (request, reply) => {
-    const authenticatedState = await authenticateRequest(request, reply)
+    const authenticatedState = request.authenticatedState ?? await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
     // UnlikeOtherAI owns the profile of everyone who signs in through it, so a
     // UOA session cannot keep a local picture that would override the one UOA
@@ -222,9 +241,11 @@ export const registerAuthCoreRoutes = (
       const organizationId = authenticatedState.actorContext.tenant.organizationId
       if (
         !attachment
-        || !isRelinkableAttachment(attachment)
+        || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: authenticatedState.actorContext,
           organizationId,
+          teamId: selectedTeamIdOf(authenticatedState.actorContext.tenant),
           userId: authenticatedState.actorContext.actor.actorId,
         }))
       ) {
@@ -241,7 +262,10 @@ export const registerAuthCoreRoutes = (
       data: { avatarAttachmentId: body.avatarAttachmentId },
     })
     return createApiResponse(MeResponseSchema.parse(
-      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config),
+      await buildMeResponse(prisma, updatedUser, authenticatedState.claims, config, {
+        assuranceResolver: deps.uoaAssuranceResolver,
+        uoaReadScope: requestUoaReadOf(authenticatedState.actorContext),
+      }),
     ))
   })
 
@@ -300,18 +324,13 @@ export const registerAuthCoreRoutes = (
     const actorContext = createActorContextFromClaims(session.claims)
     await ensureSystemAgentsForMember(
       prisma,
-      { organizationId: actorContext.tenant.organizationId, userId: result.user.id },
+      {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: result.user.id,
+      },
       (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
     )
-    await attemptPersonalAssistantAvatar({
-      actorContext,
-      config: deps.config.model,
-      fileService: deps.fileService,
-      ledgerIdentity: deps.ledgerIdentity,
-      modelClient: deps.sharedModelClient,
-      organizationId: actorContext.tenant.organizationId,
-      prisma,
-    })
     await issueRefreshCookie(request, reply, {
       userId: result.user.id,
       organizationId: session.claims.org,
@@ -322,7 +341,8 @@ export const registerAuthCoreRoutes = (
     return reply.code(201).send(createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, result.user, session.claims, config),
+        await buildMeResponse(prisma, result.user, session.claims, config,
+          { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     }))
   })
@@ -345,7 +365,7 @@ export const registerAuthCoreRoutes = (
       return reply
     }
     const organizationMember = user.organizationMembers[0]
-    if (!organizationMember) {
+    if (!organizationMember?.role) {
       sendApiError(reply, 500, 'NO_MEMBERSHIP', 'User has no organization membership')
       return reply
     }
@@ -365,12 +385,13 @@ export const registerAuthCoreRoutes = (
     return createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, user, session.claims, config),
+        await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     })
   })
 
   registerAuthLogoutRoute(app, {
+    beforeRevoke: uoaFamilyLogout(deps.encryptionKeyRing),
     authSecret,
     cookieMode: config.mode,
     getAuthorizationToken,

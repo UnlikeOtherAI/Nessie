@@ -1,34 +1,25 @@
 import { useState } from 'react'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
 
+import { Icon } from '../../../primitives/icons'
+
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
 import type { AgentRecord } from '../../../../lib/api-client'
-import { agentDisplayName } from '../agent-display-name'
+import { agentDisplayName } from '../../../../facades/agents/agent-display-name'
 import { AgentConversationList, openListCadence } from './AgentConversationList'
 import { AgentConversationStartButton, useAgentConversationStart } from './AgentConversationStart'
+import { AGENT_CONVERSATION_BROWSER_PAGE_SIZE, AGENT_CONVERSATIONS_COLUMN_WIDTH } from './column-width'
 
-/**
- * How many conversations each "Show more" adds — a screenful and then some,
- * so paging back through a long history is a handful of presses, not dozens.
- */
-export const AGENT_CONVERSATION_BROWSER_PAGE_SIZE = 30
-
-/**
- * The column's width. `useConversationsColumnFit` reads the same number to
- * decide whether it fits, so the two can never disagree about how wide it is.
- */
-export const AGENT_CONVERSATIONS_COLUMN_WIDTH = 256
+export { AGENT_CONVERSATION_BROWSER_PAGE_SIZE, AGENT_CONVERSATIONS_COLUMN_WIDTH }
 
 /** How long typing rests before the list asks the server again. */
 const SEARCH_DEBOUNCE_MS = 250
 
 type AgentConversationBrowserProps = {
   agent: AgentRecord
-  /** The agent DM on screen — where a new conversation starts. */
-  channelId: string
+  /** The DM on screen; null is a read-only history with no start action. */
+  channelId: string | null
   /** The conversation the route names, marked in the list; null on the DM's home. */
   activeThreadId: string | null
   /**
@@ -40,7 +31,7 @@ type AgentConversationBrowserProps = {
 }
 
 /**
- * Every conversation held in an agent DM: start another, search them, and page
+ * Every authorized conversation involving the agent: start another, search them, and page
  * back through all of them.
  *
  * One component in two places, decided by the room the page has
@@ -80,13 +71,13 @@ export const AgentConversationBrowser = ({
         layout === 'tab' ? 'sticky top-0 z-[var(--layer-stack)] bg-[color:var(--main)] pb-1' : 'flex-shrink-0',
       ].join(' ')}
     >
-      <AgentConversationStartButton
+      {channelId !== null ? <AgentConversationStartButton
         appearance="row"
         control={start}
         testIds={{ button: 'agent-conversations-browser-start', nudge: 'agent-conversations-browser-nudge' }}
-      />
+      /> : null}
       <label className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-within:bg-[color:var(--conversations-row-hover)]">
-        <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faMagnifyingGlass} />
+        <Icon className="text-[color:var(--tx2)]" name="search" size="sm" />
         <input
           aria-label={t('browser.searchLabel', { name })}
           autoComplete="off"
@@ -112,12 +103,13 @@ export const AgentConversationBrowser = ({
         activeThreadId={activeThreadId}
         agentId={agent.id}
         flash={start.nudge}
+        hideEmptyRooms={channelId === null}
+        showAllRooms={channelId === null}
         pageSize={AGENT_CONVERSATION_BROWSER_PAGE_SIZE}
         presentation="column"
         refetchInterval={openListCadence}
-        // The DM's own conversations: the rooms the agent merely works in are
-        // not conversations in the DM (docs/standards/reply-threads.md).
-        roomId={channelId}
+        // One history also reaches the agent’s other authorized conversations.
+        roomId={null}
         search={debouncedSearch}
       />
     </div>

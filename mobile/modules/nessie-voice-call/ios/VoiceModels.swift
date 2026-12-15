@@ -6,9 +6,10 @@ import Foundation
 /// fails at the socket rather than three layers in — the browser client gets
 /// the same guarantee from zod on the way out.
 
-/// Everything one call needs, from `POST /api/voice/sessions`.
+/// Everything one call needs, from `POST /api/v1/messaging/voice/sessions`.
 struct VoiceSessionCredential: Decodable {
     let voiceSessionId: String
+    let ledgerSessionId: String
     let accessToken: String
     let websocketUrl: String
     let model: String
@@ -30,6 +31,7 @@ struct VoiceSessionCredential: Decodable {
 /// A fresh Google credential for the *same* call, from `…/rotate`.
 struct VoiceSessionRotation: Decodable {
     let voiceSessionId: String
+    let ledgerSessionId: String
     let accessToken: String
     let websocketUrl: String
     let model: String
@@ -86,7 +88,7 @@ struct VoiceAssistantRepliesResponse: Decodable {
 }
 
 /// One finalised transcript line, as submitted at call end.
-struct VoiceTranscriptLine: Encodable {
+struct VoiceTranscriptLine: Codable {
     /// `user` or `assistant`.
     let speaker: String
     let text: String

@@ -1,0 +1,251 @@
+{
+  "purpose": {
+    "title": "Para qué sirve",
+    "text": "Dev muestra en un solo lugar el desarrollo de software de tu equipo: qué tickets están desarrollando los agentes, cuáles te esperan, qué ha hecho cada sesión de programación y qué máquinas pueden aceptar más trabajo. Tú decides dónde puede ejecutarse un ticket, cuándo está disponible cada máquina y cuántas sesiones acepta a la vez, y puedes detener todo el trabajo de una máquina en cualquier momento."
+  },
+  "where": {
+    "title": "Dónde encontrarlo",
+    "items": [
+      "Abre <strong>Dev</strong> en la barra lateral principal, debajo de <strong>Proyectos</strong>. Se abre en <strong>Trabajo</strong>.",
+      "El menú de Dev tiene tres páginas, <strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después <strong>Te espera</strong> y <strong>Tickets en curso</strong> con una fila por ticket. A continuación aparecen las sesiones de programación de tus ordenadores.",
+      "En el móvil, Dev se abre en su menú. Elige ahí <strong>Trabajo</strong> o un ticket.",
+      "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba."
+    ]
+  },
+  "before": {
+    "title": "Antes de empezar",
+    "items": [
+      "Al menos un ordenador ejecuta <strong>Nessie Computer</strong> y está conectado a tu equipo. La <setup>guía de configuración</setup> te lleva paso a paso. Hasta entonces, Trabajo y Máquinas muestran cómo conectar uno.",
+      "Un agente trabaja los tickets, por ejemplo un agente CTO con un flujo de trabajo de tickets. <development>Desarrollo</development> explica cómo configurarlo.",
+      "Para que los agentes trabajen a través de T3 Code, cada desarrollador conecta su propio T3 Code. Consulta <connect>Conectar T3 Code</connect> más abajo."
+    ]
+  },
+  "t3": {
+    "title": "Qué es T3 Code",
+    "intro": "T3 Code es una aplicación de código abierto que ejecuta agentes de programación como Claude Code y Codex en la máquina del propio desarrollador. Cada tarea se ejecuta como un hilo: una conversación con un agente de programación en una carpeta de proyecto. T3 Code tiene aplicaciones de escritorio, web y móvil, así que un desarrollador puede seguir y responder sus hilos desde cualquier sitio.",
+    "items": [
+      "<strong>Cada desarrollador lo instala e inicia sesión por su cuenta.</strong> Nessie no instala T3 Code, no contiene nada de él ni lo sustituye.",
+      "<strong>Nessie se conecta a él desde fuera, como una aplicación</strong>, y solo cuando el desarrollador lo decide. El desarrollador aprueba la conexión en T3 Code y puede revocarla allí.",
+      "<strong>Un hilo que Nessie inicia para un ticket es un hilo normal de T3 Code.</strong> Aparece en las aplicaciones de T3 Code junto a los demás hilos del desarrollador.",
+      "<strong>Respondes y diriges los hilos en T3 Code.</strong> Dev muestra en modo de solo lectura lo que ha hecho un hilo y lo abre en T3 Code con <strong>Abrir en T3 Code</strong>.",
+      "<strong>Nessie solo lee los hilos que ha iniciado para tickets.</strong> Los demás hilos de T3 Code de un desarrollador nunca se listan ni se leen en Nessie."
+    ],
+    "native": "Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: aparecen en las mismas listas y su propietario las responde en su página en Dev."
+  },
+  "work": {
+    "title": "Ver qué tickets se están desarrollando",
+    "intro": "<strong>Trabajo</strong> lista los tickets que desarrollan los agentes, primero los que te esperan.",
+    "steps": [
+      "Abre <strong>Dev → Trabajo</strong>. Está seleccionado <strong>En curso</strong>. Elige <strong>Terminados</strong> para ver los tickets cuyo desarrollo ha terminado.",
+      "Lee cada fila: la clave, el proyecto y el título del ticket; su <strong>Etapa</strong> y, debajo, por qué está ahí; <strong>Quién lo desarrolla</strong>, con el número de sesiones y la máquina; y su <strong>Pull request</strong> con el estado de sus comprobaciones.",
+      "Mira <strong>Te espera</strong> en el menú, o la etapa <strong>Te espera</strong> en la lista. Esos tickets esperan una respuesta que solo tú puedes dar.",
+      "Abre una fila para ver el desarrollo de ese ticket."
+    ],
+    "allSessions": "Debajo de la lista, <strong>Todas las sesiones de programación</strong> muestra cada sesión de programación de los ordenadores a los que llegas, incluidas las iniciadas sin ticket.",
+    "figure": {
+      "alt": "La página Trabajo de Dev: una lista de tickets con su etapa, el agente y las sesiones que trabajan en ellos y su pull request. Dos tickets de arriba están marcados como Te espera.",
+      "caption": "Trabajo lista los tickets en desarrollo. Primero van los que te esperan."
+    }
+  },
+  "ticket": {
+    "title": "Abrir un ticket y leer lo que ha hecho una sesión",
+    "steps": [
+      "Abre el ticket desde <strong>Trabajo</strong> o desde el menú de Dev.",
+      "Si una sesión te espera, un aviso arriba lo indica. En una sesión de T3 Code, pulsa <strong>Responder en T3 Code</strong> y respóndela allí. En una sesión de Nessie Computer, pulsa <strong>Responder</strong> para contestar en su página en Dev.",
+      "En <strong>Quién lo desarrolla</strong>, cada fila es una sesión de programación: una <strong>Sesión principal</strong>, una <strong>Sesión de revisión</strong> o una <strong>Sesión auxiliar</strong>, con su estado, máquina y modelo.",
+      "Abre una sesión de T3 Code para leer lo que ha hecho: tus instrucciones, los mensajes del agente y cada herramienta que ha ejecutado, con <strong>Mostrar la salida</strong> para el resultado. Pulsa <strong>Mostrar entradas anteriores</strong> para ver pasos más antiguos.",
+      "Para responder a la sesión o cambiar su rumbo, pulsa <strong>Abrir en T3 Code</strong>.",
+      "<strong>Qué ha pasado</strong>, abajo del todo, lista los eventos del ticket, los más recientes primero. <strong>Abrir ticket</strong> y <strong>Abrir la conversación de trabajo</strong>, arriba, te llevan al ticket en su tablero y a la conversación del agente sobre él."
+    ],
+    "readOnly": "La página de la sesión en Dev es un registro. Nada de lo que hagas allí llega a la sesión; la respondes en T3 Code.",
+    "figure": {
+      "alt": "La página de un ticket en Dev: un aviso de que una sesión espera una aprobación con el botón Responder en T3 Code, la sesión que trabaja en él y la lista de máquinas que podrían ejecutarlo.",
+      "caption": "Un ticket a la espera de aprobación. La respuesta se da en T3 Code."
+    },
+    "log": {
+      "alt": "El registro de una sesión de T3 Code en Dev: instrucciones, mensajes del agente y comandos con Hecho, Fallido y En curso, y un botón Abrir en T3 Code.",
+      "caption": "El registro de una sesión es de solo lectura. Ábrela en T3 Code para responderla."
+    }
+  },
+  "placement": {
+    "title": "Elegir dónde se ejecuta un ticket",
+    "intro": "De forma predeterminada, un agente elige cualquier máquina que pueda aceptar el trabajo. Puedes acotarlo en la página del ticket, en <strong>Dónde se ejecuta</strong>.",
+    "steps": [
+      "Abre el ticket en Dev y baja hasta <strong>Dónde se ejecuta</strong>.",
+      "Para exigir una plataforma, elígela en <strong>Plataforma que necesita</strong>: macOS, Windows o Linux.",
+      "Para usar una sola máquina, elígela en <strong>Ejecutar solo en</strong>. Una máquina elegida prevalece sobre la plataforma. Elige <strong>Cualquier máquina que pueda aceptarlo</strong> para volver a dejar la elección al agente.",
+      "Lee la tabla de abajo: para cada máquina, las <strong>Sesiones de programación</strong> en uso y si <strong>Puede aceptarlo ahora</strong>. Cuando no puede, el motivo aparece al lado, con la hora en que cambia si se conoce."
+    ],
+    "rules": "Los agentes solo inician trabajo en una máquina que pueda aceptarlo. Si la máquina que has elegido está sin conexión o llena, el ticket la espera; no se pasa a otra. Solo quien puede editar el tablero del ticket puede cambiar dónde se ejecuta."
+  },
+  "machines": {
+    "title": "Leer la página Máquinas",
+    "intro": "<strong>Máquinas</strong> responde adónde puede ir el trabajo ahora. <strong>Capacidad</strong> agrupa las máquinas:",
+    "groups": [
+      "<strong>Máquinas del equipo:</strong> máquinas reservadas para el trabajo del equipo. Los tickets van primero aquí.",
+      "<strong>Tus equipos:</strong> tu propio trabajo va primero. Solo aceptan tickets del equipo cuando los prestas.",
+      "<strong>Compartidos contigo:</strong> ordenadores de otras personas que puedes usar."
+    ],
+    "columns": "Cada fila muestra cuántas <strong>Sesiones de programación</strong> se ejecutan de las que permite la máquina (<strong>4 de 6 en uso</strong>) y, debajo, <strong>Acepta trabajo</strong> o por qué no; si pueden ejecutarse <strong>Compilaciones</strong>; y su <strong>Carga</strong>, CPU y memoria. La carga se lee mientras la página está abierta; <strong>Sin lectura.</strong> significa que la máquina no ha informado en los últimos 30 segundos, a menudo porque está sin conexión. Elige <strong>Carga en directo</strong> para ver las lecturas en vivo de todas las máquinas.",
+    "t3": "La sección <strong>T3 Code</strong> de abajo lista las conexiones de T3 Code que usa Dev, si cada una está <strong>Conectado</strong> y el ordenador en el que se ejecuta (<strong>Se ejecuta en</strong>).",
+    "figure": {
+      "alt": "La página Máquinas de Dev: máquinas del equipo, tus equipos y ordenadores compartidos contigo, cada uno con sesiones de programación en uso, compilaciones y carga, y después las conexiones de T3 Code.",
+      "caption": "Capacidad muestra cuánto ejecuta cada máquina y por qué alguna no acepta trabajo."
+    }
+  },
+  "availability": {
+    "title": "Fijar cuándo y cuánto trabaja una máquina",
+    "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces.",
+    "steps": [
+      "En <strong>Qué es esta máquina</strong>, elige <strong>Un ordenador personal</strong> (el trabajo de su propietario va primero) o <strong>Una máquina de equipo</strong> (reservada para el trabajo del equipo; los tickets van primero aquí).",
+      "En <strong>Sesiones de programación</strong>, <strong>Los agentes pueden trabajar en tickets aquí</strong> activa o desactiva el trabajo en tickets.",
+      "En <strong>Cuándo</strong>, elige <strong>En cualquier momento</strong>, <strong>Solo en este horario</strong> o <strong>Fuera de este horario</strong>; después marca los días y fija las horas de cada uno y la <strong>Zona horaria</strong>. Para usar un ordenador de trabajo por la noche y los fines de semana, elige <strong>Fuera de este horario</strong> e introduce tu horario laboral.",
+      "En <strong>Cuántas a la vez</strong>, fija <strong>Sesiones a la vez</strong>: el máximo de sesiones de programación que pueden ejecutarse juntas en la máquina, auxiliares incluidas.",
+      "En un ordenador personal, activa <strong>Prestar al equipo</strong> para que los tickets del equipo puedan ejecutarse en él durante el horario anterior.",
+      "En <strong>Compilaciones</strong>, <strong>Las compilaciones pueden ejecutarse en esta máquina</strong> y su propio horario deciden si las compilaciones y pruebas del equipo pueden ejecutarse allí."
+    ],
+    "rules": "Cuando termina el horario no empieza nada nuevo; el trabajo ya en marcha termina. Un inicio por encima de <strong>Sesiones a la vez</strong> se rechaza, así que la máquina no puede sobrecargarse. Prestar nunca bloquea tu propio trabajo. Solo pueden cambiar estos ajustes quien conectó el ordenador, alguien con acceso de administrador a él o, en una máquina de equipo, un administrador del equipo.",
+    "figure": {
+      "alt": "La pestaña Disponibilidad de un ordenador: ordenador personal seleccionado, sesiones de programación fuera de lunes a viernes de 08:00 a 18:00 en Europe/Prague, dos sesiones a la vez, Prestar al equipo desactivado y compilaciones desactivadas.",
+      "caption": "Un ordenador personal que acepta sesiones de programación fuera del horario laboral, de dos en dos."
+    }
+  },
+  "pause": {
+    "title": "Pausar todo el trabajo de una máquina",
+    "intro": "Úsalo cuando una máquina deba parar ya: la necesitas de vuelta, algo va mal o la vas a mover.",
+    "steps": [
+      "Abre la máquina desde <strong>Máquinas</strong>.",
+      "Pulsa <strong>Pausar todo el trabajo</strong> arriba y elige <strong>Durante 1 hora</strong>, <strong>Hasta mañana a las 08:00</strong> o <strong>Hasta que lo reanude yo</strong>.",
+      "Los pasos en curso se detienen. Las sesiones y sus carpetas se conservan. La página indica quién ha pausado la máquina y hasta cuándo, por ejemplo «Marta ha pausado todo el trabajo en esta máquina hasta 7 dic 2026, 11:00.», la máquina aparece como <strong>En pausa</strong> en Máquinas y sus tickets aparecen como <strong>En pausa</strong> en Trabajo.",
+      "Para volver a empezar, pulsa <strong>Reanudar el trabajo</strong>. Una pausa con hora de fin también termina sola."
+    ],
+    "rules": "Cualquiera que pueda cambiar la disponibilidad de la máquina puede pausarla. Esta pausa es distinta de <strong>Pausar</strong> en el menú de Nessie Computer en el propio ordenador, que Dev muestra como <strong>En pausa desde el ordenador</strong>, y de <strong>Apagar por ahora</strong> en Administración › Ordenadores, que se muestra como <strong>Apagado</strong>.",
+    "figure": {
+      "alt": "La página de una máquina con un aviso de que Marta ha pausado todo el trabajo hasta el 7 dic 2026, 11:00, que los pasos en curso se detuvieron y las sesiones se conservan, y un botón Reanudar el trabajo.",
+      "caption": "Una máquina en pausa indica quién la pausó y hasta cuándo."
+    },
+    "agents": "Un agente siempre puede pausar una sesión de programación que haya iniciado él. Para que un agente pueda pausar y reanudar todo el trabajo de una máquina, abre el ordenador en <strong>Administración › Ordenadores</strong>, elige la pestaña <strong>Agentes</strong> y activa <strong>May pause all work</strong> (puede pausar todo el trabajo) junto a ese agente. El interruptor aparece cuando el agente ya puede usar el ordenador."
+  },
+  "connect": {
+    "title": "Conectar T3 Code",
+    "intro": "En Administración → Equipos, abre Sesiones en tu equipo privado y activa Mostrar sesiones de T3. Mientras T3 Code y Nessie Computer estén en ejecución, solo tú verás la lista, sin volver a iniciar sesión. Para que los agentes inicien hilos, sigue estos pasos.",
+    "steps": [
+      "En T3 Code en esa máquina, abre <strong>Settings → Sharing & access</strong> y activa <strong>T3 Connect</strong> para que Nessie pueda llegar a él por internet. En un host de línea de comandos, ejecuta <code>t3 up</code> y elige T3 Connect.",
+      "En Nessie, abre <strong>Dev → Máquinas</strong> y pulsa <strong>Conectar T3 Code</strong> en la sección <strong>T3 Code</strong>.",
+      "Elige un servidor detectado por Nessie Computer o pega la URL de MCP de T3 Code y conéctate. Copia la dirección del entorno: en T3 Code, en <strong>Settings → Environments</strong>, abre el menú del entorno y elige <strong>Copy MCP URL</strong>.",
+      "T3 Code abre una página de inicio de sesión que nombra a Nessie. Apruébala con un código de emparejamiento de <strong>Settings → Sharing & access</strong> o desde un navegador que ya tenga la sesión de T3 Code iniciada. Elige <strong>Supervised</strong> o un modo con más acceso: <strong>Read only</strong> no permite a Nessie iniciar hilos.",
+      "De vuelta en <strong>Dev → Máquinas</strong>, la sección T3 Code indica que tu T3 Code está conectado pero Dev aún no lo usa. Pulsa <strong>Usar para Dev</strong>.",
+      "En <strong>Se ejecuta en</strong>, elige el ordenador en el que se ejecuta T3 Code. El horario, el límite de sesiones y la pausa de ese ordenador se aplican entonces a los hilos que los agentes inicien allí.",
+      "Elige qué agentes pueden usarlo: en <strong>Administración › Aplicaciones y conexiones</strong>, abre tu T3 Code y activa los agentes en <strong>Agentes con acceso</strong>. La sección T3 Code de Máquinas los lista entonces."
+    ],
+    "states": "La columna <strong>Conexión</strong> indica <strong>Conectado</strong>, <strong>No responde</strong> (comprueba que T3 Code se esté ejecutando en esa máquina) o <strong>Sesión cerrada</strong> (vuelve a conectarlo). El inicio de sesión de Nessie en T3 Code dura 30 días; después, vuelve a conectarlo. Puedes revocar el acceso de Nessie en T3 Code en <strong>Settings → Sharing & access</strong>.",
+    "who": "Solo tú ves los proyectos de tu T3 Code y puedes cambiar dónde se ejecuta. Los demás del equipo ven si está conectado y qué agentes pueden usarlo.",
+    "agentPicks": "Eso es todo lo que necesita un agente. Ve en qué ordenadores se ejecuta tu T3 Code y los proyectos que contiene, y elige él mismo el proyecto de cada ticket; no le indicas ni proyecto ni dirección."
+  },
+  "apps": {
+    "title": "Dev en las apps para iPhone y iPad",
+    "intro": "En las apps para iPhone y iPad, abre la pestaña <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después los tickets que te esperan y los tickets en curso), y puedes tirar hacia abajo en cualquier pantalla para volver a leerla.",
+    "items": [
+      "<strong>Trabajo</strong>: cambia entre <strong>En curso</strong> y <strong>Terminados</strong> y abre un ticket.",
+      "Un ticket: lee su etapa, sus sesiones de programación y <strong>Qué ha pasado</strong>, y elige la plataforma o la máquina en <strong>Dónde se ejecuta</strong>. Cuando una sesión te espera, pulsa <strong>Responder en T3 Code</strong>.",
+      "El registro de una sesión: lee qué ha hecho una sesión de T3 Code. Para responderla, pulsa <strong>Abrir en T3 Code</strong>.",
+      "<strong>Máquinas</strong>: lee la <strong>Capacidad</strong> de las máquinas del equipo, tus ordenadores y los ordenadores compartidos contigo, y consulta las conexiones de T3 Code.",
+      "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días."
+    ],
+    "pages": "Las pestañas <strong>Supervisión</strong> y <strong>Sesiones</strong> de una máquina, <strong>Carga en directo</strong> en <strong>Máquinas</strong>, <strong>Comprobaciones CI fallidas</strong> y una sesión que Nessie Computer ejecuta por sí mismo se abren dentro de la app como las mismas páginas que muestra el navegador. Atrás te devuelve adonde estabas. Un teléfono en horizontal muestra todo Dev como páginas. Los tickets, las máquinas y quién puede cambiarlos son los mismos que en el navegador.",
+    "android": "En Android, la app muestra Dev como las mismas páginas que el navegador."
+  },
+  "words": {
+    "title": "Qué significan las palabras",
+    "headers": {
+      "word": "En pantalla",
+      "meaning": "Qué significa"
+    },
+    "rows": [
+      {
+        "word": "Espera a empezar",
+        "meaning": "Ninguna sesión trabaja todavía en el ticket. La línea de debajo explica por qué: <strong>En cola</strong>, <strong>Espera una máquina</strong>, <strong>Espera la respuesta de alguien</strong>, o qué impide a su máquina aceptarlo, por ejemplo <strong>Su máquina no tiene ningún hueco libre</strong>."
+      },
+      {
+        "word": "En curso",
+        "meaning": "Una sesión está trabajando en el ticket."
+      },
+      {
+        "word": "Te espera",
+        "meaning": "Una sesión espera una respuesta que solo tú puedes dar: <strong>Necesita aprobación</strong>, <strong>Tiene una pregunta</strong> o <strong>Pide un secreto</strong>."
+      },
+      {
+        "word": "En revisión",
+        "meaning": "Una sesión de revisión está comprobando el trabajo, o el ticket está en revisión en su tablero."
+      },
+      {
+        "word": "Comprobaciones antes de fusionar",
+        "meaning": "Hay una pull request abierta, o está <strong>Fusionada; falta marcarlo como hecho</strong>."
+      },
+      {
+        "word": "En pausa",
+        "meaning": "Todo el trabajo de la máquina del ticket está en pausa."
+      },
+      {
+        "word": "Bloqueado",
+        "meaning": "Algo ha detenido el trabajo: <strong>Una sesión ha fallado</strong>, <strong>El trabajo ha fallado</strong>, <strong>Comprobaciones fallidas</strong> o <strong>La fusión está en espera</strong>."
+      },
+      {
+        "word": "Terminado",
+        "meaning": "El desarrollo del ticket ha terminado, o el ticket está <strong>Cancelado</strong>."
+      },
+      {
+        "word": "Sin hueco libre",
+        "meaning": "La máquina ya ejecuta tantas sesiones como permite <strong>Sesiones a la vez</strong>."
+      },
+      {
+        "word": "Fuera de su horario",
+        "meaning": "El horario de disponibilidad de la máquina no permite trabajo nuevo ahora. La hora de al lado indica cuándo cambia."
+      },
+      {
+        "word": "No prestada al equipo",
+        "meaning": "Un ordenador personal cuyo propietario no ha activado <strong>Prestar al equipo</strong>."
+      },
+      {
+        "word": "Plataforma incorrecta",
+        "meaning": "El ticket necesita una plataforma distinta de la de esta máquina."
+      },
+      {
+        "word": "Todo el trabajo en pausa",
+        "meaning": "Alguien ha pulsado <strong>Pausar todo el trabajo</strong> en la máquina."
+      },
+      {
+        "word": "En pausa desde el ordenador",
+        "meaning": "Su propietario ha pausado Nessie Computer en la propia máquina."
+      },
+      {
+        "word": "Apagado",
+        "meaning": "El ordenador está apagado en Administración › Ordenadores."
+      },
+      {
+        "word": "Sin conexión",
+        "meaning": "El ordenador está en reposo o Nessie Computer no se está ejecutando."
+      },
+      {
+        "word": "El agente no puede usarla",
+        "meaning": "El agente no ha recibido esta máquina. Actívalo en la pestaña <strong>Agentes</strong> del ordenador en Administración › Ordenadores."
+      },
+      {
+        "word": "Se ha elegido otra máquina",
+        "meaning": "El ticket está configurado en <strong>Dónde se ejecuta</strong> para ejecutarse solo en otra máquina."
+      }
+    ]
+  },
+  "good": {
+    "title": "Conviene saber",
+    "items": [
+      "<strong>Cada equipo es independiente.</strong> Dev muestra solo los tickets, las máquinas y las conexiones de T3 Code del equipo seleccionado.",
+      "<strong>Quién ve el registro de una sesión.</strong> Quien puede leer un ticket puede leer los registros de las sesiones de T3 Code que trabajan en él.",
+      "<strong>Los ordenadores personales siguen siendo privados.</strong> Los demás ven la capacidad de un ordenador personal, pero no lo que se ejecuta en él.",
+      "<strong>El límite es estricto.</strong> Los agentes no pueden iniciar en una máquina más sesiones de las que permite <strong>Sesiones a la vez</strong>, decidan lo que decidan.",
+      "<strong>El trabajo no se mueve solo.</strong> Cuando una máquina queda libre, Nessie todavía no le entrega automáticamente el siguiente ticket en espera; el agente inicia el trabajo la próxima vez que mira el ticket.",
+      "<strong>El uso y los costes</strong> de T3 Code no se muestran en Nessie. El cupo que Nessie Computer lee de tus aplicaciones de programación está en <strong>Carga en directo</strong>."
+    ],
+    "more": "Para configurar agentes y flujos de trabajo de tickets, consulta <development>Desarrollo</development>. Para los ordenadores en sí, consulta <computers>Nessie Computer</computers>."
+  }
+}

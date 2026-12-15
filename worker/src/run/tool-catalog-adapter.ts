@@ -1,8 +1,12 @@
 import {
+  renderCategorySkillGuide,
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
+import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
+  capabilityPurposeBrief,
+  catalogSchemaRoom,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -10,20 +14,56 @@ import {
 } from '@nessie/runtime'
 import type { McpToolset } from './mcp-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { contextWindowForModel } from './context-window.js'
+import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
+import { codingSessionCatalogOperations } from './coding-session-tool-catalog.js'
+import { t3CatalogOperations } from './t3-catalog-tools.js'
+import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
+
+const catalogInputSchema = (tool: BuiltinToolDefinition): Record<string, unknown> => {
+  if (!tool.deriveParametersFromInputSchema || !tool.inputSchema) return tool.parameters
+  const derived = zodToJsonSchema(tool.inputSchema, { $refStrategy: 'none' })
+  // Claude rejects a root anyOf. In draft-07 a schema dependency on a
+  // required field checks the same whole input, including each branch's
+  // required and additionalProperties rules.
+  if ('anyOf' in derived && derived.anyOf && tool.parameters.required?.includes('action')) {
+    const { anyOf, ...root } = derived
+    // Tool clients use the root property types to encode arguments. In
+    // particular, a CRM object scope must arrive as an object, not JSON text.
+    const fieldTypes = new Map<string, string | undefined>()
+    for (const variant of anyOf) {
+      if (!('properties' in variant)) continue
+      for (const [name, field] of Object.entries(variant.properties)) {
+        const type = field && typeof field === 'object' && 'type' in field && typeof field.type === 'string'
+          ? field.type : undefined
+        fieldTypes.set(name, !fieldTypes.has(name) || fieldTypes.get(name) === type ? type : undefined)
+      }
+    }
+    const properties = { ...Object.fromEntries(Array.from(fieldTypes, ([name, type]) =>
+      [name, type === 'array' ? { type, items: {} } : type ? { type } : {}])), ...tool.parameters.properties }
+    return { ...tool.parameters, ...root, properties, dependencies: { action: { anyOf } }, type: 'object' }
+  }
+  return { ...tool.parameters, ...derived, type: 'object' }
+}
 
 /** Derive catalog membership from the same definitions used by dispatch. */
 export const builtinCatalogOperations = (
   definitions: readonly BuiltinToolDefinition[],
-): CatalogOperation[] => definitions.map((tool) => {
+): CatalogOperation[] => definitions.filter((tool) =>
+  !definitions.some((candidate) => candidate.id === 'browser_control')
+  || !['browser_act', 'browser_observe', 'browser_tabs'].includes(tool.id),
+).map((tool) => {
   const category = categories.get(tool.category)
   if (!category) throw new Error(`Unknown capability for ${tool.id}: ${tool.category}`)
   return {
     capabilityId: category.id,
     capabilityLabel: category.label,
-    capabilityBrief: category.discoveryBrief,
-    descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
+    capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
+    ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
+    descriptor: { toolName: tool.id, description: tool.description,
+      inputSchema: catalogInputSchema(tool) },
     summary: tool.summary,
   }
 })
@@ -96,24 +136,74 @@ const deepCrmCatalogGuide = (toolset: McpToolset): CatalogGuide[] => {
   }]
 }
 
-export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => [
-  ...deepCrmCatalogOperations(toolset),
-  ...toolset.entries.filter((entry) => !entry.deepCrm).map((entry) => ({
-    capabilityId: 'connected-apps',
-    capabilityLabel: 'Connected apps',
-    capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
-      + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
-    descriptor: {
-      toolName: entry.exposedName,
-      description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
-      inputSchema: entry.inputSchema,
-    },
-    summary: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId}): `
-      + `${entry.description || entry.originalToolName}`,
-    groupId: entry.instanceId,
-    groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
-  })),
-]
+export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
+  const connected = toolset.entries.filter((entry) => !entry.deepCrm)
+  const baseLabelFor = (entry: (typeof connected)[number]) =>
+    entry.accountLabel
+      ? `${entry.connectorLabel} · ${entry.accountLabel} (${entry.scopeType} ${entry.scopeId})`
+      : `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`
+  const instancesByBaseLabel = new Map<string, Map<string, number>>()
+  for (const entry of connected) {
+    const base = baseLabelFor(entry)
+    let instances = instancesByBaseLabel.get(base)
+    if (!instances) {
+      instances = new Map()
+      instancesByBaseLabel.set(base, instances)
+    }
+    if (!instances.has(entry.instanceId)) {
+      instances.set(entry.instanceId, entry.instanceCreatedAt?.getTime() ?? 0)
+    }
+  }
+  const groupLabelByInstance = new Map<string, string>()
+  for (const [base, instances] of instancesByBaseLabel) {
+    if (instances.size === 1) {
+      const [onlyId] = instances.keys()
+      if (onlyId) groupLabelByInstance.set(onlyId, base)
+    } else {
+      ;[...instances.entries()]
+        .sort(([leftId, leftAt], [rightId, rightAt]) =>
+          (leftAt !== rightAt ? leftAt - rightAt : leftId.localeCompare(rightId)))
+        .forEach(([id], index) => {
+          groupLabelByInstance.set(id, `${base} (${index + 1})`)
+        })
+    }
+  }
+  return [
+    ...deepCrmCatalogOperations(toolset),
+    ...connected.map((entry) => {
+      const groupLabel = groupLabelByInstance.get(entry.instanceId) ?? baseLabelFor(entry)
+      return {
+        capabilityId: 'connected-apps',
+        capabilityLabel: 'Connected apps',
+        capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
+          + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
+        descriptor: {
+          toolName: entry.exposedName,
+          description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
+          inputSchema: entry.inputSchema,
+        },
+        summary: `${groupLabel}: ${entry.description || entry.originalToolName}`,
+        groupId: entry.instanceId,
+        groupLabel,
+        groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
+          toolset.entries.filter((item) => item.instanceId === entry.instanceId)
+            .map((item) => ({ name: item.originalToolName, description: item.description }))),
+      }
+    }),
+  ]
+}
+
+/**
+ * The machine operations a person launched this run with that the catalog
+ * holds and has not loaded: the point of the run, so they enter the model's
+ * tool list loaded rather than behind a catalogue walk. The local-apps pair
+ * is not a catalog operation and never appears here.
+ */
+export const launchedExecutorOperationIds = (
+  catalog: Pick<ToolCatalog, 'hasOperation' | 'isActive'>,
+  descriptors: readonly ToolSchemaDescriptor[],
+): string[] => descriptors.map((descriptor) => descriptor.toolName)
+  .filter((name) => catalog.hasOperation(name) && !catalog.isActive(name))
 
 export const executorCatalogOperations = (
   descriptors: readonly ToolSchemaDescriptor[],
@@ -127,13 +217,29 @@ export const executorCatalogOperations = (
   summary: descriptor.description,
 }))
 
-export const createRunToolCatalog = (input: {
+export type RunCatalogInput = {
+  /** Supplied only by the canonical session admission composition after explicit tool-grant reads. */
+  codingSessions?: {
+    gateway: CodingSessionToolGateway; grantedToolIds: ReadonlySet<string>; grantedScopes: ReadonlySet<string>
+    catalogToolIds?: ReadonlySet<string>
+  }
   builtins: readonly BuiltinToolDefinition[]
   mcpToolset: McpToolset
   executorDescriptors: readonly ToolSchemaDescriptor[]
   additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
-}): ToolCatalog => {
+  capabilityIds?: ReadonlySet<string> | null
+  /** An admitted procedure index requires a full read before use. Complete facts do not. */
+  hasProcedureIndex?: boolean
+  /** The run's model and its known window size the room for loaded schemas (`catalogSchemaRoom`). */
+  model?: string | null
+  contextWindowTokens?: number | null
+}
+
+/** Every operation and guide a run's catalog holds, before any of it is projected. */
+export const runCatalogMembers = (input: RunCatalogInput): {
+  operations: CatalogOperation[]; guides: CatalogGuide[]
+} => {
   const localCall = input.executorDescriptors.find((descriptor) =>
     descriptor.toolName === 'executor_mcp_call')
   const properties = localCall?.inputSchema.properties as {
@@ -143,14 +249,29 @@ export const createRunToolCatalog = (input: {
     ? properties.server.enum.filter((item): item is string => typeof item === 'string') : []
   const computers = Array.isArray(properties?.executorId?.enum)
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
+  const operations = [
+    ...t3CatalogOperations(input.codingSessions?.catalogToolIds ?? new Set()),
+    ...codingSessionCatalogOperations(input.codingSessions?.gateway,
+      input.codingSessions?.grantedToolIds ?? new Set(), input.codingSessions?.grantedScopes ?? new Set()),
+    ...builtinCatalogOperations(input.builtins),
+    ...mcpCatalogOperations(input.mcpToolset),
+    ...executorCatalogOperations(input.executorDescriptors),
+  ].filter((operation) => !input.selectedOperationIds
+    || input.selectedOperationIds.has(operation.descriptor.toolName)
+    || operation.descriptor.toolName === 'system_tool_feedback')
+    .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
+      || operation.descriptor.toolName === 'worker_report'
+      || operation.descriptor.toolName === 'system_tool_feedback')
   const builtinCapabilities = new Set(input.builtins.map((tool) => tool.category))
   const guides: CatalogGuide[] = TOOL_CATEGORIES.filter((category) =>
-    builtinCapabilities.has(category.id)).map((category) => ({
+    category.id !== 'web' && builtinCapabilities.has(category.id)).map((category) => ({
     capabilityId: category.id,
     capabilityLabel: category.label,
     capabilityBrief: category.discoveryBrief,
     entries: [{ id: `guide:${category.id}`, summary: `How to use ${category.label}`,
-      guide: category.operatingGuide.join('\n') }],
+      guide: 'skillGuide' in category
+        ? renderCategorySkillGuide(category.skillGuide)
+        : category.operatingGuide.join('\n') }],
   }))
   if (servers.length && (!input.selectedOperationIds
     || input.selectedOperationIds.has('executor_mcp_call'))) guides.push({
@@ -170,20 +291,45 @@ export const createRunToolCatalog = (input: {
       })),
     ],
   })
+  guides.push(...webGatheringGuide(operations))
   guides.push(...deepCrmCatalogGuide(input.mcpToolset))
   guides.push(...(input.additionalGuides ?? []))
-  return new ToolCatalog([
-  ...builtinCatalogOperations(input.builtins),
-  ...mcpCatalogOperations(input.mcpToolset),
-  ...executorCatalogOperations(input.executorDescriptors),
-].filter((operation) => !input.selectedOperationIds
-  || input.selectedOperationIds.has(operation.descriptor.toolName)), undefined, guides)
+  return {
+    operations,
+    guides: guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)),
+  }
+}
+
+/** The run model's real context window, which sizes every room its catalogs hold schemas in. */
+export const runCatalogWindowTokens = (input: Pick<RunCatalogInput, 'contextWindowTokens' | 'model'>): number =>
+  input.contextWindowTokens && input.contextWindowTokens > 0
+    ? input.contextWindowTokens : contextWindowForModel(input.model)
+
+export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
+  const { operations, guides } = runCatalogMembers(input)
+  const room = catalogSchemaRoom(runCatalogWindowTokens(input))
+  const catalog = new ToolCatalog(operations, room.bytes, guides, room.tokens)
+  // The first ordinary model turn can choose a focused recall directly.
+  // Membership and capability selection still apply.
+  if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })
+  // An admitted procedure should cost one read, not a model-led discovery walk.
+  // Membership still applies; dispatch rechecks the source.
+  if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
+    catalog.execute({ action: 'load', operationIds: ['memory_read'] })
+  }
+  return catalog
 }
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */
 export const restoreRunCatalog = (catalog: ToolCatalog, resume: LoopResumeState): void => {
+  const readerOffered = catalog.isActive('memory_read')
   const availability = catalog.snapshot().revision.split(':')[0]
   if (resume.activeCatalogRevision?.split(':')[0] === availability) {
     catalog.restore(resume.activeToolIds ?? [])
+  }
+  // Current source-checked indexes still need their already-authorized reader
+  // when resuming a checkpoint written before the index was recognised.
+  if (readerOffered && !catalog.isActive('memory_read')) {
+    catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }
 }

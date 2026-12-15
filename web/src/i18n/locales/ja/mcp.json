@@ -1,0 +1,441 @@
+{
+  "whatIs": {
+    "heading": "MCPとは",
+    "body": "モデル Context Protocolは、ツールを言語モデルに説明し、それを呼び出すための、小さなオープンな取り決めです。サーバーは自分にできることを宣言します。名前付きのツールの一覧と、各ツールの引数のJSONスキーマです。クライアントはその一覧を検出し、モデルに代わってツールを呼び出します。意図的に地味な仕組みです。価値は、1度作った連携が、それに対応するすべてのモデルとすべての製品で動くことにあります。"
+  },
+  "bothSides": {
+    "heading": "Nessieは両方の側に立つ",
+    "intro": "2つの方向は混同しやすく、意図的に異なるパスに置かれているため、正確に理解しておく価値があります。",
+    "items": [
+      "<strong>アウトバウンド。</strong>Nessieは、MCPの<em>クライアント</em>です。ほかの人が運用するサーバーに接続すると、それらの公開するツールが、エージェントの使えるツールになります。管理用のインターフェースは<code>/api/v1/integrations/mcp/*</code>です。",
+      "<strong>インバウンド。</strong>Nessieは、MCPの<em>サーバー</em>でもあります。ほかの場所で動くエージェント（開発者のマシン上のClaude CodeやCodex）が、ボードやドキュメントを操作できます。そのエンドポイントは<code>POST /mcp</code>です。意図的に<code>/api</code>の外に置かれているため、正反対の2つの意味が、1つのパスの区切りだけで隣り合うことはありません。"
+    ]
+  },
+  "connectService": {
+    "title": "アプリでサービスを接続する",
+    "steps": [
+      "アプリページの上部で検索できます。 <strong>アプリ › 公開ストア</strong>を開き、サービスを検索します。信頼するプロバイダーからリモートMCPアドレスを受け取った場合は、<strong>カスタムアプリを追加</strong>を選び、HTTPS URLを<strong>アプリのアドレス</strong>に貼り付けて<strong>アプリを追加</strong>を選びます。",
+      "アプリのリストで<strong>自分用に接続</strong>を選び、自分の会話で使います。<strong>プロジェクトまたはチャンネル用に接続</strong>が表示される場合は、それを選んでそのプロジェクトまたはチャンネル用の接続を設定します。",
+      "接続を確認し、プロバイダーのサインインを完了します。アプリがキーを求めた場合は<strong>キーを追加</strong>を選び、<strong>APIキーまたはトークン</strong>に入力します。Nessieは暗号化して保存し、再表示しません。",
+      "プロジェクトまたはチャンネルの接続では、<strong>アクセスできるエージェント</strong>を使って、利用できるエージェントを選びます。"
+    ]
+  },
+  "reconnectService": {
+    "title": "サービスを修復または切断する",
+    "items": [
+      "プロバイダーのウィンドウがブロックされた場合は、接続ダイアログで<strong>サインインを開く ↗</strong>を選びます。接続するつもりだったアカウントでサインインします。",
+      "接続に<strong>再接続が必要</strong>と表示された場合は、アプリページで接続を開き、<strong>再接続</strong>を選びます。求められたら、プロバイダーのサインインを完了するか新しいキーを入力します。",
+      "アプリ経由でのアカウントの今後の使用を停止するには、接続を開いて<strong>切断</strong>を選びます。"
+    ]
+  },
+  "outbound": {
+    "heading": "MCPサーバーをNessieに接続する",
+    "objects": {
+      "heading": "カタログのエントリーとインスタンス",
+      "intro": "2種類のオブジェクトがあり、その違いは重要です。",
+      "items": [
+        "<strong>カタログのエントリー</strong>は、サーバーの定義です。名前、トランスポート、認証方法を含みます。一度だけ作成され、共有できます。",
+        "<strong>インスタンス</strong>は、そのエントリーを1つのスコープにインストールしたもので、接続に使う認証情報を持ちます。どのアプリでも、必要なだけいくつでもインスタンスを接続できます（別のチーム間でも同じ対象範囲内でも可能です）。"
+      ],
+      "appStore": "<strong>アプリ</strong>を開いてリストを見つけ、接続を管理します。オペレーターは<code>/api/v1/integrations/mcp/catalog</code>と<code>/api/v1/integrations/mcp/instances</code>で基になるエントリとインスタンスを読み取れます。",
+      "discovery": "サーバーがまだカタログにない場合は、<code>POST /api/v1/integrations/mcp/discover</code>にURLを渡すと、サーバーが自身について返す内容が読み取れます。<code>POST /api/v1/integrations/mcp/library/import</code>は、公開のサーバーライブラリからエントリーを取り込みます。初回の接続は、<code>POST /api/v1/integrations/apps/custom</code>を使い、URLから直接作成することもできます。"
+    },
+    "transports": {
+      "heading": "トランスポート",
+      "http": "Nessieは、リモートのサーバーにHTTPで接続します。使えるトランスポートは2種類です。ストリーミングHTTP（現在のMCPトランスポート）と、古いHTTP+SSEトランスポートです。サーバーが<code>sse</code>のみを提供している場合を除き、<code>http</code>を選んでください。",
+      "stdio": "<strong>作成されたコネクターでは、<code>stdio</code>トランスポートは拒否されます。</strong>stdioとは、MCPサーバーがホストによって起動されるローカルプロセスであることを意味します。任意のプログラムをNessieサーバー内で実行することは、運用者が有意義に審査できるものではありません。ローカルで実行するためのパッケージとしてのみ公開されているサーバーも、同じ理由でライブラリの取り込みから除外されます。プロトコルのフィールドには<code>ws</code>という値が存在しますが、実装されていません。この値を使った接続は、Nessieが開こうとすると失敗します。"
+    },
+    "authentication": {
+      "heading": "Nessieがサーバーに認証する方法",
+      "methods": "カタログのエントリーは、5つの方法のいずれかを宣言します。<code>none</code>、<code>api_key</code>、<code>bearer</code>、<code>basic</code>、<code>oauth2</code>です。",
+      "apiKey": "<code>api_key</code>はヘッダーへの注入で、エントリーにはどのヘッダーと、どの接頭辞を使うかが記載されます。そのため、<code>Authorization: Bearer …</code>、<code>X-API-Key: …</code>、<code>X-Auth-Token: Token …</code>は、設定が異なるだけで、すべて同じ方法です。キー自体は<code>POST /api/v1/integrations/mcp/instances/:instanceId/secret</code>で一度だけ貼り付けます。その後は二度と読み取れません。インスタンスのルートのどのレスポンスにも、認証情報の参照は含まれません。",
+      "oauth": "<code>oauth2</code>には2つの形式があります。固定のエンドポイントを持つサーバーでは、それらをカタログのエントリーに記載します。標準のメタデータを公開しているサーバーでは、何も設定する必要はありません。Nessieが保護されたリソースと認可サーバーのドキュメントを読み取り、動的クライアント登録、またはNessieが自身のwell-knownパスで公開するクライアントIDのメタデータドキュメントを通じて、クライアントを自ら発行します。いずれの場合も、ハンドシェイクは<code>POST /api/v1/integrations/mcp/instances/:instanceId/oauth/start</code>から始まり、プロバイダーが<code>GET /api/mcp/oauth/callback</code>へリダイレクトして戻します。stateトークンは1回限りで、データベースに保持され、10分間有効です。PKCEは常に使用されます。",
+      "personal": "1つのルールは、多くの人を驚かせます。組織のオーナーであっても、個人のトークンやOAuthトークンを、ほかの人に紐付けることはできません。共有の認証情報は、有効性が検証されたAPIキーのエントリーのみ可能です。それ以外は拒否されます。個人に属する認証情報は、その人に属したままです。"
+    },
+    "credentials": {
+      "heading": "認証情報の保存場所",
+      "body": "コネクターのシークレットとOAuthのトークンバンドルは、ご自身のPostgresデータベースに保存されます。デプロイメントの、独立してバージョン管理される暗号化キーリングの下で、用途に応じたAES-256-GCMのエンベロープとして保存されます。参照は、不透明な<code>secret_*</code>という参照でのみアドレス指定されます。Nessieのほかのシークレットを保持する外部のシークレット保管庫には、意図的に<em>含まれていません</em>。暗号化ストアが設定されていない本番環境のデプロイメントは、OAuthのハンドシェイクを完了させて結果を失うのではなく、起動を拒否します。"
+    },
+    "reach": {
+      "heading": "接続が届く範囲",
+      "scopes": "インスタンスは、6つのスコープのいずれかにインストールされます。<code>system</code>、<code>organization</code>、<code>project</code>、<code>team</code>、<code>channel</code>、<code>user</code>です。このスコープは、どの実行がそれを使えるかの厳密な上限になります。許可は、その範囲を狭めることしかできず、広げることはできません。そのため、ご自身のアカウントでインストールしたコネクターが、いつの間にか組織全体のものになることはありません。",
+      "who": "どこにインストールできるかは、同じ形で決まります。組織のオーナーと管理者は、どのスコープでもインストールを管理できます。それ以外の人は、自分の<code>user</code>スコープにコネクターをインストールします。そして、自分が利用できる共有インストールを確認できます。"
+    },
+    "tools": {
+      "heading": "エージェントにツールを与える",
+      "projection": "サーバーを接続しても、そのツールが誰かに渡されるわけではありません。インスタンスがインストールされると、Nessieはそれを検査し、公開しているツールごとにツールレジストリに登録します。その一覧は、管理画面の<code>/admin/advanced/tools</code>に表示されます。組み込みツール、MCPツール、バンドルツール、コンピューターのツールが1つの一覧にあり、それぞれにソースと状態が表示されます。",
+      "status": "登録されたツールの状態は、3つのいずれかです。<code>active</code>、<code>pending_review</code>、<code>disabled</code>です。共有スコープのインストールからのツールは<code>pending_review</code>として届き、エージェントが見る前に、そのページで承認する必要があります。ご自身の<code>user</code>スコープのインストールからのツールは、露出する人がご自身だけのため、直ちに有効になります。審査は一度きりの儀式ではなく、継続的に行われます。後の検査で、ツールの説明やスキーマが変わったことがわかると、そのツールは<code>pending_review</code>に戻り、誰かが変更を確認するまで提供されなくなります。",
+      "whoMayCall": "有効なツールをどのエージェントが呼び出せるかは、次の2つのいずれかで決まります。",
+      "callItems": [
+        "アプリストア経由で作成された接続は、<strong>明示的な許可が必要です</strong>。エージェントは、許可がツール名を指定している場合にのみそのツールを使えます。許可は、ツールの現在のフィンガープリントと照合されます。そのため、変更されたツールには、改めて判断が必要です。",
+        "それ以外の場合、そのツールは、スコープの範囲内にあるエージェントに対して既定で有効です。個々のエージェントは、ツールの詳細パネルでオフにできます。"
+      ],
+      "grants": "許可は、ロールまたはエージェントのいずれか1つの主体だけを指定します。両方を指定することはできません。拒否は許可より優先されます。<code>user</code>スコープの接続では、この問題は生じません。その人が話しかけるエージェントは、いずれも利用できます。明示的なオフ設定だけが、それを止めることができます。",
+      "wrongPlace": "探す場所を間違えやすい点があります。管理画面の<code>/settings/accounts</code>は<em>接続済みのアカウント</em>です。Slack、メールボックス、モデルのサブスクリプション、そして外部のボードを支えるLinear、Jira、GitHub、TrelloへのOAuthリンクが含まれます。MCPコネクターは<code>/admin/apps</code>にあり、それらが生成するツールは<code>/admin/advanced/tools</code>にあります。"
+    },
+    "approvals": {
+      "heading": "ツール呼び出しの承認ゲート",
+      "body": "一部のツール呼び出しは、停止して人を待ちます。その場合、実行は失敗しません。呼び出しは凍結されます。ツール名、引数のハッシュ、再開に十分な状態が保存されます。そして承認リクエストが<code>/api/v1/workflows/approvals</code>に表示され、誰かが回答できるようになります。再開は冪等であるため、重複した承認によって呼び出しが2回実行されることはありません。判断する人には、求められている内容の、上限付きの要約が表示されます。正確な引数と、元の実行は、サーバー側に残ります。",
+      "intro": "2種類の異なるゲートがあり、設定方法も異なります。",
+      "items": [
+        "<strong>構造的なゲート</strong>は、特定の組み込みツールの性質であり、設定することはできません。エージェント自身のメールボックスまたは接続されたメールボックスからのメール送信、Gmailの下書きの送信、メールアカウントの切断、カレンダーの予定の作成・変更・キャンセル、ブラウザがサインインしていないサイトに書き込むブラウザの操作は、すべてこの方法でゲートされます。通常の30分ではなく、回答のための24時間の猶予が与えられます。",
+        "<strong>ポリシーのゲート</strong>は、<code>tool</code>/<code>invoke</code>の組に対するポリシールールから生じます。呼び出しを許可するルールには<code>requiresApproval</code>を付けられます。検証済みの承認がない場合、評価は実行せずに<code>APPROVAL_REQUIRED</code>を返します。ルールは拒否を優先して評価され、スコープ順に並べられます。"
+      ],
+      "gap": "ツールに対する<code>requiresApproval</code>のポリシールールを、どの管理画面で作成するかは、未確認です。データモデルと強制の仕組みは、どちらも存在しますが、そのルールを書き込む画面を確認できていません。"
+    }
+  },
+  "officialConnectors": {
+    "heading": "公式コネクタ",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business、Google Ads の手順を説明します。",
+    "supported": {
+      "heading": "Nessie が対応しているすべてのアプリ",
+      "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。",
+      "audience": "アプリを接続するときに、アカウントを使えるユーザーを選びます。カスタムを選ぶと、個人、プロジェクト、またはすべてのプロジェクトを追加できます。後からアプリのアカウントタブで変更できます。",
+      "accounts": "どのアプリでも、同じ対象範囲内であっても必要な数だけアカウントを接続できます。接続時に任意のアカウントラベル（サンドボックス、本番など）を入力するか、後から対象範囲の編集で変更してください。Odoo、Google Analytics、Stripe、Fermentea では、各アカウントの <strong>Accounts</strong> に <strong>Basic tools</strong> と <strong>Full toolset</strong> の切り替えもあります。Basic はエージェントに日常的なツールを提供し、Full はサービスが公開しているすべての操作を追加します。",
+      "required": "各メンバーが必須アプリごとに自分のアカウントを接続します。チーム管理者はチーム全体に、組織管理者は組織全体やプロジェクトにもアプリの接続を必須にできます。サインイン時やページの再読み込み後に、必須アプリごとの「接続」を選んでください。優先順位の番号が小さいものから表示されます。"
+    },
+    "odoo": {
+      "heading": "Odoo",
+      "purpose": "エージェントはアカウントの権限に従い、Odoo のレコードを読み取り、作成、更新、削除できます。変更ごとに承認が必要です。",
+      "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Odoo</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Odoo</strong> を確定します。",
+      "before": "外部 API にアクセスできる Odoo 19 以降を使用してください。Odoo Online では Custom プランが必要です。<strong>Preferences → Account Security → New API Key</strong> から API キーを作成します。<odooApi>Odoo 外部 JSON-2 API ガイド</odooApi>も参照してください。Odoo サイトの HTTPS アドレスを用意します。データベース名はサーバーが必要とする場合のみ追加してください。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。Odoo サイトの HTTPS アドレス、必要に応じてデータベース名、API キーを入力し、<strong>Save key</strong> を選びます。",
+        "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
+      ],
+      "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
+    },
+    "google": {
+      "heading": "Google: Gmail、Calendar、Drive、Docs、Sheets、Slides",
+      "purpose": "Google アカウントを接続すると、あなたが話しかけるエージェントが Gmail、Google Calendar、Meet、連絡先、Drive、Docs、Sheets、Slides を使って作業できます。権限はひとつずつあなたが選び、エージェントがあなたのアカウントを使うのはあなた自身の会話の中だけです。",
+      "where": "設定で <strong>Google</strong> を選びます。<strong>Apps</strong> の Gmail、Google Drive、Google Docs、Google Sheets、Google Slides からも同じ場所に進めます。<strong>Connect</strong> を選び、続けて <strong>Manage Google services</strong> を選びます。",
+      "before": "ご自身の Google アカウントを使ってください。Google Workspace の組織では、付与できる権限を管理者が決めます。",
+      "steps": [
+        "<strong>Permissions</strong> で、エージェントに許可する操作をオンにします。たとえば <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong>、<strong>Add and change rows in your Google Sheets</strong> です。",
+        "<strong>Grant selected permissions</strong> を選びます。一覧のすべてなら <strong>Grant all permissions</strong> を選びます。",
+        "Google の同意画面で権限を承認します。Nessie に戻ると、アカウントが一覧に表示されます。",
+        "あとから権限を追加するには、アカウントを開いて横の <strong>Grant</strong> を選びます。接続を解除せずに一部を止めるには <strong>Block</strong> を選びます。"
+      ],
+      "goodToKnow": "エージェントはあなたとして作業し、あなたの Google アカウントで開けるものだけを見ます。エージェントが Google ドキュメントを作成する、文章を追加する、Google スプレッドシートを変更する前に、Nessie は正確な文章またはすべてのセルを表示し、あなたの承認を待ちます。エージェントが Drive のファイルを変更、移動、共有、削除することはありません。あなたが許可していない権限が必要なときは、パーソナルアシスタントとの会話に Google 設定へのボタンを置きます。 <strong>Not available yet</strong> と表示された権限は、お使いの Nessie ではまだ有効になっていません。運用している人が有効にできます。"
+    },
+    "googleAnalytics": {
+      "heading": "Google Analytics",
+      "purpose": "GA4 レポートを読み取り、プロパティ、データ ストリーム、キーイベント、カスタム定義を管理できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Google Analytics</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Google Analytics</strong> を確定します。",
+      "before": "必要な GA4 プロパティを読み取れる Google アカウントでサインインしてください。サインインできない場合は、Nessie 管理者に Google Analytics 接続の設定を依頼してください。",
+      "steps": [
+        "Google にログインして権限を確認してください。読み取り専用の接続で編集するには、アカウントを再接続してください。",
+        "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
+      ],
+      "goodToKnow": "<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API キーを接続すると、エージェントがウェブ、ニュース、画像を検索できます。この接続は検索結果を読み取るだけです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Brave Search を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Brave Search API のダッシュボードで API キーを作成します。接続の確認を含め、すべての検索が Brave のプランに計上されます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Brave Search へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord ボットを接続すると、エージェントがボットから見えるサーバーとチャンネルの一覧を表示し、最近のメッセージを読み、ボットとしてメッセージを投稿できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Discord を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Discord Developer Portal でボット付きのアプリケーションを作成し、ボットトークンをコピーします。チャンネルの表示、メッセージ履歴の閲覧、メッセージ送信の権限を付けて、ボットをサーバーに招待します。メッセージの本文を読むには、ボットの Message Content intent をオンにします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Discord へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを投稿する前に会話であなたに確認し、承認された後にのみ投稿します。これはエージェント自身の承認設定に関係なく適用されます。 キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk アカウントを接続すると、エージェントがチケット、その会話、連絡先を読み、顧客に返信し、非公開メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Freshdesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Freshdesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.freshdesk.com の yourcompany です。API キーは Freshdesk のプロフィール設定からコピーします。エージェントは、使うキーの持ち主である Freshdesk ユーザーの権限で動きます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Freshdesk subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Freshdesk へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは顧客への返信やメモの追加の前に会話であなたに確認し、承認するまで何も送信されません。Freshdesk のキーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。キーはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk アカウントを接続すると、エージェントがチケット、そのコメント、ユーザーを読んで検索し、チケットに公開返信または社内メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Zendesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Zendesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.zendesk.com の yourcompany です。Zendesk には OAuth でサインインします。Nessie が自分の OAuth クライアントを求めたら、Zendesk の管理者が Admin Center の Apps and integrations → APIs → OAuth clients で、Nessie が表示するリダイレクトアドレスを指定して作成します。",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> を入力し、<strong>Connect Zendesk</strong> を選びます。",
+        "開いたウィンドウで Zendesk にサインインし、アクセスを許可します。Zendesk から戻ると接続は完了です。",
+        "Nessie が自分の OAuth クライアントを必要とする場合は、会話から接続します。エージェントが Zendesk を提案したら <strong>Connect Zendesk</strong> を選び、サブドメインを入力し、<strong>Continue to Zendesk sign-in</strong> を選んでから、クライアントの識別子とシークレットを入力します。"
+      ],
+      "goodToKnow": "エージェントはコメントを追加する前に会話であなたに確認し、承認するまで何も送信されません。エージェントはサインインした Zendesk ユーザーの権限で動きます。<strong>Accounts</strong> で、アカウントの再接続や切断ができます。"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram ボットを接続すると、エージェントがボットに送られたメッセージを読み、チャットを調べ、ボットとしてメッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Telegram を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Telegram で @BotFather を開き、/newbot でボットを作成して、受け取ったトークンをコピーします。ボットが動くグループやチャンネルにボットを追加します。Nessie はボット宛ての未処理の更新を読むため、ボットに webhook を設定しないでください。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Telegram へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送信されません。Telegram はボットの更新を 24 時間保持し、読んでも処理済みにはなりません。ボットのトークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。トークンはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com を接続すると、エージェントがサイトの投稿と固定ページを読み、新しい下書きを書き、下書きを公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WordPress.com を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "サイトを管理している WordPress.com アカウントでサインインします。Jetpack で WordPress.com に接続したサイトも使えます。Jetpack のないセルフホストのサイトは使えません。",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "下書きは公開されるまで誰にも見えないため、エージェントは確認なしで下書きを保存できます。公開する前には会話であなたに確認し、承認するまで何も公開されません。"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce ストアを接続すると、エージェントが注文とそのメモ、商品、顧客を読み、注文にメモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WooCommerce を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "WordPress で自分のユーザープロフィールを開き、アプリケーションパスワードを作成します。shop.example.com のようなストアのドメインと、WordPress のユーザー名を用意します。エージェントはそのユーザーの権限で動作します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Store domain</strong> と <strong>WooCommerce user name</strong> を入力します。アプリケーションパスワードを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選択します。",
+        "Nessie は WooCommerce へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメモを追加する前に会話であなたに確認し、承認するまで何も追加されません。顧客向けのメモは WooCommerce が顧客にメールで送ります。パスワードは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のパスワードを追加します。"
+    },
+    "shopifyAdmin": "アプリ一覧で Shopify Admin を開き、自分用の接続を選びます。Shopify Dev Dashboard で必要な権限を設定して組織のアプリをリリースし、ストアにインストールします。Nessie にストアのサブドメイン、クライアント ID、クライアントシークレットを入力します。エージェントに権限の確認やストアデータの読み取りを依頼できます。変更は会話内でその都度承認します。",
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify ストアを接続すると、エージェントが注文、商品、顧客を読み、注文のメモを置き換えられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Shopify を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ストアのサブドメイン（.myshopify.com の前の部分）を用意します。Nessie 独自の Shopify アプリができるまでは、ストアのオーナーが Nessie の表示するリダイレクトアドレスで Shopify Dev Dashboard にアプリを作成し、エージェントが会話で Shopify を提案したときにそのクライアント ID とシークレットを入力します。",
+      "steps": [
+        "<strong>Shopify subdomain</strong> を入力し、<strong>Connect Shopify</strong> を選びます。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは注文のメモを変更する前に会話であなたに確認し、承認するまで何も変わりません。新しいメモは古いメモを置き換えます。"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square を接続すると、エージェントが拠点、支払い、注文、顧客、請求書を読み、注文を作成してその請求書の下書きを作れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Square を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Square Developer Console でアプリケーションを開き、Production を選び、アクセストークンをコピーします。このトークンは Square アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Square へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは注文を作成する前に会話であなたに確認します。請求書の下書きは確認なしで作れます。Square で請求書を公開するまで、Square は顧客に何も送らないためです。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online を接続すると、エージェントが顧客、請求書、仕入請求書などの記録を調べ、損益計算書、貸借対照表、キャッシュフロー計算書を実行し、請求書を作成できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで QuickBooks Online を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "QuickBooks の会社 ID を用意します。QuickBooks では会社のアカウント設定に表示されます。Nessie 独自の Intuit アプリができるまでは、Nessie の表示するリダイレクトアドレスで Intuit Developer ポータルのアプリを使います。",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> を入力し、<strong>Connect QuickBooks Online</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "QuickBooks には請求書の下書きがないため、承認した請求書はすぐに帳簿に入ります。エージェントは作成前に会話であなたに確認し、Nessie が請求書をメールで送ることはありません。"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp を接続すると、エージェントがオーディエンス、連絡先、キャンペーンの結果を読み、オーディエンスに連絡先を追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Mailchimp を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Mailchimp アカウントの API Keys セクションで API キーを作成します。このキーは Mailchimp アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Mailchimp へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは連絡先を追加する前に会話であなたに確認し、承認するまで何も追加されません。pending として追加された連絡先には、確認のため Mailchimp からメールが届きます。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel を接続すると、エージェントがチーム、プロジェクト、デプロイ、ビルドログを読み、既存のデプロイを再デプロイできます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Vercel を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Vercel のアカウント設定で、エージェントに見せるチームにアクセスできるアクセストークンを作成します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Vercel へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは再デプロイの前に会話であなたに確認し、承認するまで何もビルドされません。本番への再デプロイは訪問者が見る内容を変えます。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR を接続すると、エージェントが社員名簿、社員の情報、休暇申請、不在者を読めます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで BambooHR を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "会社のドメイン（BambooHR のアドレスで .bamboohr.com の前の部分）を用意します。API キーを作成するには、BambooHR で自分の名前を選び、API Keys を選択します。エージェントには、そのユーザーが見られるものだけが見えます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>BambooHR subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は BambooHR へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "この接続は読み取り専用です。エージェントは BambooHR で何も変更できません。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn を接続すると、エージェントがあなたの管理する会社ページとその投稿を読み、投稿を公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで LinkedIn を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ページを管理している LinkedIn アカウントでサインインします。LinkedIn がページへのアクセスを許可するには、Nessie がサインインに使うアプリを LinkedIn が承認している必要があります。それまでは LinkedIn がサインインを拒否します。",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは投稿を公開する前に会話であなたに確認し、承認するまで何も投稿されません。LinkedIn には下書きがないため、承認した投稿はすぐに公開されます。"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "自分の Slack アカウントを接続すると、あなたが話しているエージェントが、Nessie があなたのために取り込んだ Slack メッセージを検索し、スレッド全体を読み、あなたが承認するとあなたとして投稿できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Slack を検索します。その Connect から Slack のページが開き、そこでサインインします。",
+      "before": "各自が自分の Slack アカウントを接続します。先に Slack ワークスペースの管理者が Nessie の Slack アプリを許可する必要がある場合があります。",
+      "steps": [
+        "<strong>Connect Slack</strong> を選び、開いたウィンドウで Slack にサインインしてアクセスを許可します。",
+        "<strong>Accounts</strong> で Slack アカウントを開き、Nessie に取り込ませるチャンネルや DM をそれぞれオンにします。最初はチャンネルがオン、DM がオフです。"
+      ],
+      "goodToKnow": "エージェントが読むのは Nessie が取り込んだものだけで、あなたが頼んだときか、自分で設定したスケジュールのときだけです。パーソナルアシスタントはすぐに使えます。ほかのエージェントでは Slack ツールをオンにする必要があります。エージェントはあなたとして投稿する前に正確なテキストを見せ、あなたが承認するまで何も投稿されません。投稿機能が加わる前に接続したアカウントは、先に接続し直す必要があります。エージェントは Slack でリアクション、編集、削除を一切できません。投稿機能は、先に Nessie の運営者が有効にする必要があります。それまでは、Slack のページに「まだ利用できません」と表示されます。"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "自分の Twilio アカウントを接続すると、エージェントがそのメッセージ、通話、電話番号を読み、SMS を送り、電話をかけられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Twilio を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Twilio Console のアカウントのダッシュボードから Account SID と Auth Token をコピーします。このトークンは Twilio アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "AC で始まる Account SID を <strong>Twilio account ID</strong> に入力します。Auth Token を <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Twilio へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは SMS を送る前や電話をかける前に会話であなたに確認し、承認するまで何も送られません。Twilio はそれぞれの料金をあなたのアカウントに請求します。通話はエージェントが指定したアドレスの TwiML 指示に従います。Nessie 自身のエージェント用電話番号はこのアカウントを使いません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta の Cloud API 経由で WhatsApp Business の番号を接続すると、エージェントが番号の詳細とメッセージテンプレートを読み、WhatsApp メッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WhatsApp Business を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Meta Business Settings で WhatsApp Business アカウント用のシステムユーザーを作成し、whatsapp_business_messaging と whatsapp_business_management の権限付きでトークンを生成します。アプリの WhatsApp API Setup ページから電話番号 ID と WhatsApp Business アカウント ID をコピーします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "2 つの ID を <strong>WhatsApp Business phone number ID</strong> と <strong>WhatsApp Business account ID</strong> に入力します。トークンを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Meta へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送られません。承認済みのテンプレートはいつでも送れます。自由形式のテキストは、相手からあなたへの最後のメッセージから 24 時間以内にしか届きません。Meta はメッセージ料金をあなたのアカウントに請求します。これで <strong>Clients</strong> に WhatsApp が加わるわけではなく、そこではまだ利用できません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads を接続すると、エージェントがアクセスできる広告アカウントを一覧にし、キャンペーン、キーワード、予算とその成果を報告できます。この接続は読み取りのみです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Google Ads を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "広告を管理している Google アカウントでサインインします。マネージャーアカウント経由でアクセスしている場合は、先にその 10 桁の ID を <strong>Google Ads manager account ID</strong> に入力します。Nessie のサインインの背後にある Google プロジェクトに Google Ads API の Explorer 以上のアクセス権がある場合にのみ、Google は実際の広告アカウントについて応答します。",
+      "steps": [
+        "<strong>Connect Google Ads</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントはキャンペーン、入札、予算を変更できず、Google はサインインしたアカウントの権限を適用します。対象の期間とキャンペーンを伝えてください。例: 過去 30 日間のキャンペーン別のクリック数と費用。"
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "アプリで Stripe を開き、制限付きキーを追加します。Stripe で作成するには、<strong>Developers → API keys → Create secret key</strong> を開き、<strong>Sharing with a third-party service</strong> を選んで権限を設定します。返金を含め、変更のたびに Nessie が承認を求めます。Nessie は本番環境のキーでは読み取りのみ行うため、変更にはサンドボックスのキーを使います。"
+    }
+  },
+  "inbound": {
+    "teamAvatar": {
+      "heading": "チームのアバターを置き換える",
+      "consent": "チームを開き、プログラムを接続または再接続します。Nessie の承認画面で現在のチームを選び、アバターの置き換えを許可します。許可を取り消すには、セキュリティ設定でプログラムの接続を解除します。",
+      "upload": "プログラムにアバターの置き換えを依頼します。<code>nessie_team_avatar_upload</code> ツールには、1 MiB 以下の PNG、JPEG、WebP を Base64 に変換して <code>contentBase64</code> に渡します。"
+    },
+    "heading": "外部のエージェントをNessieに接続する",
+    "intro": "逆方向です。Nessieは、<code>POST /mcp</code>で独自のMCPサーバーを動かします。ストリーミングHTTPを使い、ステートレスです。すべての呼び出しが、それぞれ独自の認証情報を持ち、独自の実行主体を解決します。そのため、クライアントを1つのレプリカに固定するセッションは存在しません。ChatGPT、Claude、Claude Code、Codex、または誰かのノートパソコン上のエージェントは、その人がすでに使っているツールの内部から、ボード、ドキュメント、顧客を操作できます。各アプリの手順は、<connect>ChatGPT、Claude、そのほかのAIアプリを接続する</connect>をご覧ください。",
+    "credential": {
+      "heading": "ペアリングされた認証情報とは実際には何か",
+      "intro": "これは正しく理解しておく必要がある部分です。権限を付与したAPIキーという、一般的に思い浮かぶモデルは誤りです。",
+      "notIdentity": "ペアリングされた認証情報は、それを承認した本人を識別します。各呼び出しでは、付与されたスコープとその人の現在のアクセスが確認されます。一部の操作では、人の承認も必要です。",
+      "liveness": "有効性は、トークンから信頼するのではなく、呼び出しのたびに読み直されます。失効、有効期限、ユーザーのトークンバージョン、組織のメンバーシップ、現在のロールが対象です。降格、無効化、「すべての場所からサインアウト」は、認証情報の有効期限ではなく、エージェントの次の呼び出しで反映されます。",
+      "token": "トークンは不透明で、接頭辞は<code>nag1_</code>です。SHA-256ハッシュとしてのみ保存されます。更新される接続は、取り消されるか90日間使用されなくなるまで有効です。更新されない接続は、承認者のサインインが終わるまで有効です。MCPエンドポイント以外のルートでは、特定の<code>403</code>で拒否されます。別の場所で提示しても、再試行すべき部分的な成功ではありません。これにより、「ボードをエージェントに貸した」が「アカウントを貸した」を意味することを防ぎます。"
+    },
+    "connect": {
+      "heading": "接続する2つの方法",
+      "browser": "ブラウザを開けるアプリ（ChatGPT、Claude、Claude Code、Codex）は、MCPの認可プロファイルを使います。PKCE（S256）付きのOAuth 2.1、<code>POST /mcp/oauth/register</code>での動的クライアント登録、リフレッシュトークン、リソースインジケーターです。アプリは本人を<code>/settings/security</code>に案内します。本人は、アプリが実行できる内容と、接続先のチームを選びます。その後、ブラウザがコードを持ってアプリに戻ります。アクセストークンの有効期間は1時間で、各リフレッシュトークンは1回だけ使えます。接続は、取り消されるか90日間使用されなくなるまで有効です。",
+      "device": "コマンドラインのエージェントは、ブラウザを操作せず、コールバックURLもホストできません。そのため、代わりにデバイス認可グラント（RFC 8628）でペアリングします。",
+      "steps": [
+        "エージェントは、<code>clientName</code>と必要な<code>scopes</code>を付けて<code>POST /mcp/auth/device</code>を呼び出します。<code>device_code</code>、短い<code>user_code</code>、<code>verification_uri</code>、クエリにコードが既に含まれた<code>verification_uri_complete</code>、さらにポーリングの<code>interval</code>と<code>expires_in</code>が返されます。エージェントはそのURIを表示します。",
+        "本人がサインインした状態で、<code>/settings/security</code>でそのURIを開きます。どのエージェントが要求しているか、どのアカウントとして動作するか、いつまで有効か、正確に何ができるかが表示されます。そして<strong>許可</strong>または<strong>許可しない</strong>を選びます。",
+        "エージェントは、<code>deviceCode</code>を付けて<code>POST /mcp/auth/token</code>をポーリングします。<code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code>、<code>access_denied</code>に従います。成功すると、<code>{ access_token, token_type, scope, expires_at }</code>を受け取ります。<code>\"refresh\": true</code>を指定して開始したエージェントは、<code>refresh_token</code>と<code>expires_in</code>も受け取り、同じルートで更新します。使用されている間は接続が維持されます。"
+      ],
+      "humanStep": "最初は要求された権限がすべて選択されています。チェックを外すと権限を個別に選べます。すべて選択してから不要なものだけ外すこともできます。個別選択に切り替えた直後は、どの権限も選択されていません。いずれの場合も、人の操作が必要です。認証情報は本人の権限を引き継ぐため、本人が貸すことを選ばなければなりません。ここでは、何もないところから権限が生まれることはありません。接続は、組織全体では<code>/admin/security?tab=programs</code>で無効にすることもできます。その設定は、エージェントが開始するときではなく、誰かが接続を許可するときに確認されます。"
+    },
+    "discovery": {
+      "heading": "検出",
+      "chain": "認証のない<code>POST /mcp</code>は、<code>401</code>を返します。その<code>WWW-Authenticate</code>ヘッダーは、<code>/.well-known/oauth-protected-resource</code>（RFC 9728）を指しており、このオリジンを認可サーバーとして示します。<code>/.well-known/oauth-authorization-server</code>（RFC 8414）のメタデータは、登録、認可、トークン、取り消しのエンドポイントを示します。クライアントは、アドレスさえ取得すれば、この連鎖だけで必要なものがすべて揃います。ドメインからアドレスを見つけるには、エージェントが<code>/.well-known/ai-catalog.json</code>を読みます。このファイルは、<code>/mcp/server-card</code>にあるServer Card（MCP Server カード、SEP-2127）を示します。デバイスグラントのエンドポイントは、保護されたリソースのドキュメントの<code>x-nessie-device-authorization</code>に記載されています。",
+      "alias": "デプロイメントは、2つ目の短いアドレスでも応答できます。Nessie Cloudの<code>https://nessie.works/mcp</code>は、APIにプロキシされます。そのルートで接続したクライアントには、そのアドレスがリソースとして返されます。サインインはAPIのままです。リダイレクトでは不十分です。クライアントは、与えられたもの以外のアドレスを示すメタデータを拒否するためです。運用者は、これらのオリジンを<code>NESSIE_MCP_ALIAS_ORIGINS</code>に記載します。"
+    },
+    "scopes": {
+      "outboxSender": "Clients › 送信トレイ › 確認待ちでは、Clients の書き込み権限を持つペアリング済みのアプリが、接続済みの個人メールアドレスを差出人に設定できます。下書きは送信トレイからご自身で送信してください。",
+      "heading": "スコープとツール",
+      "intro": "<strong>自分の設定 › セキュリティ › Nessie MCP</strong>で、プログラムのアクセスを確認し、現在のチームを追加します。<strong>すべてのチーム</strong>には後で参加するチームも含まれます。<code>nessie_team_list</code>で接続済みチームを確認し、<code>nessie_team_target</code>でチームを検索します。",
+      "scopeHeader": "スコープ",
+      "reachesHeader": "届く範囲",
+      "htmlEdit": "「ドキュメント」で HTML ファイルを編集するには、ファイル内に一度だけ出てくる文字列と、置き換え後の文字列をアシスタントに伝えます。",
+      "archiveUpload": "接続済みのアシスタントに、ドキュメントへの ZIP ファイルのアップロードを依頼できます。ZIP のまま保存したり、フォルダーに展開したり、<code>.wf.zip</code> を編集可能なワイヤーフレームとして取り込んだりできます。",
+      "rows": {
+        "boardsRead": "プロジェクト、ボード、チケット。そのコメント、ファイル、ラベル、タイプ、チェックリストを含みます。",
+        "boardsWrite": "チケットの作成、編集、移動。Nessie のチケットの完全削除、チェックリスト項目またはチェックリスト全体の削除。",
+        "documentsRead": "アクセス可能なナレッジスペース、ドキュメント、スプレッドシート、テーブルを読み取ります。",
+        "documentsWrite": "チームのドキュメントスペースを作成し、ドキュメントとスプレッドシートを編集します。テーブルを変更したり、行・列・テーブルを削除したりできます。共有ポリシーを管理し、許可されている場合は公開リンクを取り消します。",
+        "clientsRead": "アクセスできる会話、連絡先、ニュースレター、配信レポート、チャンネル設定の閲覧。",
+        "clientsWrite": "会話、連絡先、保存済み返信、チャンネル、チャンネルエージェント、メール署名の管理。インポートとニュースレターの準備、下書きの削除、送信予約のキャンセル。ニュースレターを再送するための下書きを作成できます。",
+        "clientsSend": "メッセージとレビュー済みのアウトリーチの送信。ニュースレターの送信、予約、テスト、再開。送信または予約の前に配信対象を確定してください。",
+        "websiteTools": "チームの登録済みWebサイトのページツール。",
+        "agentsRead": "あなたが見られるエージェント、それぞれの設定、作業を任せているサブエージェント",
+        "agentsWrite": "エージェントの作成と管理（スキル、サブエージェント、チャンネル、トリガー、ツールを含む）を行います。現在編集する権限があるエージェントの<code>AGENTS.md</code>と<code>personality.md</code>を編集できます。公開には承認が必要です。",
+        "calendarRead": "チームのカレンダー（各人がチームに見せる範囲）、全員が一緒に空いている時間、ご自身の勤務時間と休暇",
+        "calendarWrite": "在席状態と表示設定の変更、ゲストを招待するミーティングの予約、Nessie で管理されるカレンダーとイベントの作成、編集、削除。",
+        "codingSessionsRead": "接続されたコンピューター上のコーディング会話と許可されたファイルの閲覧（各会話へのアクセス権に従います）。",
+        "codingSessionsExecute": "コーディング作業の開始と制御、保持されたインポートのリクエスト、許可されている場合のインポート権限の取り消し。コーディング作業はファイルを変更したりコマンドを実行したりする可能性があります。履歴の閲覧には別途この権限が必要です。",
+        "financeRead": "ご自身の権限の範囲内で、選択したチームの財務（Finance）レコード、レポート、通貨換算プレビューを読み取ります。クライアントの詳細には「クライアントの読み取り」も必要です。銀行のCSVをプレビューし、一致する領収書を検索し、保存済みのレポートをダウンロードできます。",
+        "financeWrite": "財務（Finance）レコードを準備し、レポート設定、エクスポート、請求書ドラフトを保存します。明細の入力や財務操作の承認は、引き続き人が行います。",
+        "mailRead": "承認済みのメールボックス、またはアカウントアクセス設定によって利用可能になったメールボックス内のメールを、検索および閲覧します。",
+        "mailWrite": "それらのメールの整理、下書き作成、メールに対する操作",
+        "mailSend": "毎回確認せずにそのメールボックスから送信。各メールは15秒間取り消せます",
+        "channelsRead": "未読のまとめ、スレッド、チャンネル、ダイレクトメッセージ",
+        "channelsWrite": "会話を既読にし、あなたとしてメッセージを投稿"
+      },
+      "missingScope": "必要なスコープのない呼び出しは、トランスポートのエラーではなく、求めるべきスコープを示すツールの結果として返されます。そのため、モデルは壁に当たって再試行するのではなく、有用な報告をすることができます。",
+      "trackers": "外部のトラッカー用の、独立したツールのファミリーはありません。タスクがNessie由来か、Linear、Jira、GitHub、Trelloからミラーされたものかにかかわらず、ボードはボードです。そのため、1つのツールセットで両方を扱え、各タスクがどちらに属するかを示します。異なるのは書き込みです。読み取り専用のソースからミラーされたボードは、書き込みを言葉で拒否します。チケットは別のシステムが所有していること、再試行しても無駄であることをエージェントに伝えます。"
+    },
+    "inheritance": {
+      "heading": "ペアリング済みアプリのアクセス (Let paired apps use my access)",
+      "body": "「マイ設定 › セキュリティ › Nessie MCP」でこれを有効にします。トークンまたはリソースの制限のない、既存および今後のデバイス連携アプリは、アクセスが許可されているチームにおいて、現在の権限を使用できます。OAuth アプリは、現在保持しているトークンのスコープと、そのトークンが発行されたエンドポイントを維持します。特定のチームのエンドポイントに連携済みのアプリは、元の付与権限を維持します。",
+      "limits": "チームのメンバーシップおよび各リソースへのアクセス条件は引き続き適用されます。<code>mail_read</code> を使用すると、対象となるアプリは、ご自身の接続済みメールボックスと、許可されたチーム内で閲覧可能な共有メールボックスを読み取ることができます。ここでこの設定をオフにすると、各アプリの元のスコープとメールボックスの選択が復元されるため、個別にアプリを取り消すこともできます。"
+    },
+    "publishing": {
+      "heading": "ドキュメントの公開は、スコープではなく承認です",
+      "rule": "公開前に、人がドキュメントとバージョンを承認します。",
+      "approval": "<code>nessie_doc_publish</code> は承認を開始し、<code>{ status: \"awaiting_approval\", approvalId }</code> を返します。同じドラフトに対して再度リクエストを送信すると、既存の承認が返されます。",
+      "noScope": "<code>nessie_doc_publish</code> では、承認をリクエストするために <code>documents_write</code> が必要です。",
+      "identities": "リクエストには2つの身元が記録され、その区別が重要です。<strong>依頼者は認証情報です</strong>。それが代行する人ではありません。<strong>必要な承認者はその人です</strong>。回答できるのは、その人だけです。もしリクエストが、その人を依頼者として指定していたら、自分のリクエストを承認する人がいないようにするルールによって、判断する資格を持つ唯一の人が失格になってしまいます。"
+    },
+    "revoking": {
+      "heading": "ペアリングされたものの確認と取り消し",
+      "list": "<strong>自分の設定 › セキュリティ › Nessie MCP</strong>を開き、自分の接続を表示して取り消します。組織のオーナーと管理者は、<strong>管理 › セキュリティ › Nessie MCP</strong>で組織の接続を表示して取り消せます。",
+      "audit": "認証情報を通じて行われた書き込みは、借りている本人に帰属し、認証情報のIDが監査メタデータに記録されます。そのため、ログは本人自身の編集と、エージェントが本人のために行った編集を区別できます。"
+    },
+    "gaps": {
+      "heading": "権限と承認",
+      "intro": "一部の操作には別の要件があります。",
+      "items": [
+        "プライベートなトリガーはその所有者にのみ表示され、通常はその本人として実行されます。チーム全体のトリガーは通常、エージェントとして実行されます。Sentry の Webhook とワークフローのトリガーにはそれぞれ独自の権限があります。MCP トリガーの変更には、組織のオーナーまたは管理者アクセスも必要です。",
+        "ニュースレターのレポートは読み取り専用です。配信前に新しい配信対象者を確認してください。",
+        "Nessie でのドキュメント公開の承認。金額の計上、明細の承認、請求書の発行や送信などの Finance 操作には引き続き担当者が必要です。"
+      ]
+    }
+  }
+}

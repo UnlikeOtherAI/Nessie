@@ -2,36 +2,27 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   nativeBackScript,
+  nativeHardwareBackScript,
   nativeSelectTabScript,
   shouldConsumeNativeBack,
   shouldInstallNativeBackHandler,
 } from './native-phone-navigation'
 
-// The native tab bar drives the admin's shared select/reselect ledger when the
-// phone bridge is mounted, and degrades step by step when it is not: first the
-// generic __nessieNavigate push, then a plain location change — an early tap
-// can never become a silent no-op.
-test('nativeSelectTabScript prefers the bridge callback, then __nessieNavigate, then location', () => {
-  const calls: Array<{ args: unknown[]; fn: string }> = []
-  const window: Record<string, unknown> = {
-    __nessieSelectTab: (...args: unknown[]) => calls.push({ args, fn: '__nessieSelectTab' }),
-    __nessieNavigate: (...args: unknown[]) => calls.push({ args, fn: '__nessieNavigate' }),
-    location: { href: '' },
-  }
-  const run = (script: string): void => {
-    void new Function('window', `with (window) { ${script} }`)(window)
-  }
-
-  run(nativeSelectTabScript('/projects'))
-  assert.deepEqual(calls, [{ args: ['/projects'], fn: '__nessieSelectTab' }])
-
-  delete window.__nessieSelectTab
-  run(nativeSelectTabScript('/knowledge-base'))
-  assert.deepEqual(calls[1], { args: ['/knowledge-base'], fn: '__nessieNavigate' })
-
-  delete window.__nessieNavigate
-  run(nativeSelectTabScript('/search'))
-  assert.equal((window.location as { href: string }).href, '/search')
+test('rapid taps before the router mounts deliver only the latest tab in the same document', () => {
+  const calls: string[] = []
+  const window: { __nessieSelectTab?: (path: string) => void; location: { href: string } } = { location: { href: '/' } }
+  const timers = new Map<number, () => void>()
+  let next = 0
+  const run = (path: string) => new Function('window', 'setTimeout', 'clearTimeout', nativeSelectTabScript(path))(
+    window, (fn: () => void) => { timers.set(++next, fn); return next }, (id: number) => timers.delete(id))
+  run('/knowledge-base')
+  run('/projects')
+  window.__nessieSelectTab = path => calls.push(path)
+  for (const deliver of timers.values()) deliver()
+  assert.deepEqual(calls, ['/projects'])
+  assert.equal(window.location.href, '/')
+  run('/finance')
+  assert.deepEqual(calls, ['/projects', '/finance'])
 })
 
 test('nativeSelectTabScript quotes the path safely', () => {
@@ -68,4 +59,15 @@ test('shouldConsumeNativeBack mirrors the admin back-state exactly', () => {
 test('shouldInstallNativeBackHandler installs on every Android form factor, including tablets', () => {
   assert.equal(shouldInstallNativeBackHandler(true), true) // Android phone AND Android tablet alike
   assert.equal(shouldInstallNativeBackHandler(false), false) // iOS (phone, iPad, large-phone landscape)
+})
+
+test('hardware Back dismisses a web menu before navigation on roots and details', () => {
+  const calls: string[] = []
+  const window = { __nessieCloseTransientMenus: () => calls.push('close'), __nessieNativeBack: () => calls.push('back') }
+  for (const depth of [false, true]) {
+    void new Function('window', nativeHardwareBackScript(depth, true)!)(window)
+  }
+  void new Function('window', nativeHardwareBackScript(true, false)!)(window)
+  assert.equal(nativeHardwareBackScript(false, false), null)
+  assert.deepEqual(calls, ['close', 'close', 'back'])
 })

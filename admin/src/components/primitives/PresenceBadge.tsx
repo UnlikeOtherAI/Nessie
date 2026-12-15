@@ -20,6 +20,7 @@ type PresenceBadgeProps = {
 // Human presence stays three-state: green online, amber away, muted offline.
 // Local-agent readiness additionally uses the muted question marker for a
 // server-declared unknown state; it is not a human presence assertion.
+// Every mark carries its state as `data-presence`, which the browser suites read.
 export const PresenceBadge = ({
   focusModeEnabled = false,
   state,
@@ -37,6 +38,7 @@ export const PresenceBadge = ({
     return (
       <span
         aria-hidden
+        data-presence={state}
         className="block"
         style={{
           ...base,
@@ -62,6 +64,7 @@ export const PresenceBadge = ({
     return (
       <span
         aria-hidden
+        data-presence={state}
         className="block rounded-full"
         style={{ ...base, background: 'var(--success)' }}
       />
@@ -72,6 +75,7 @@ export const PresenceBadge = ({
     return (
       <span
         aria-hidden
+        data-presence={state}
         className="block rounded-full"
         style={{ ...base, background: ringColor, border: '1.5px solid var(--muted)' }}
       />
@@ -82,6 +86,7 @@ export const PresenceBadge = ({
     return (
       <span
         aria-hidden
+        data-presence={state}
         className="flex items-center justify-center rounded-full"
         style={{ ...base, background: 'var(--warning)', color: 'var(--ink)' }}
       >
@@ -104,6 +109,7 @@ export const PresenceBadge = ({
   return (
     <span
       aria-hidden
+      data-presence={state}
       className="flex items-center justify-center rounded-full"
       style={{ ...base, background: 'var(--overlay-weak)', border: '1.5px solid var(--muted)', color: 'var(--tx3)' }}
     >

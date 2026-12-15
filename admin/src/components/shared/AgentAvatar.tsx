@@ -1,13 +1,14 @@
 import { fallbackAgentBackgroundColor } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { useAuthedObjectUrl } from '../../lib/uploads'
+import { useAuthedObjectUrl } from '../../hooks/useAuthedFile'
 import { useAgentIdentity } from '../../providers/AgentIdentityProvider'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { IdentityTile } from '../primitives/IdentityTile'
-import { getAgentGlyph, type AgentIdentity } from './agent-identity'
+import { getAgentGlyph, type AgentIdentity } from '../../lib/agent-identity'
 
-export type { AgentIdentity } from './agent-identity'
-export { getAgentGlyph } from './agent-identity'
+export type { AgentIdentity } from '../../lib/agent-identity'
+export { getAgentGlyph } from '../../lib/agent-identity'
 
 /** Retained name for the many call sites that already import it. */
 export type AgentAvatarSource = AgentIdentity
@@ -53,14 +54,17 @@ export const AgentAvatar = ({
 }: AgentAvatarProps) => {
   const { t } = useTranslation('common')
   const resolvedId = agentId ?? agent?.id ?? null
-  const directoryEntry = useAgentIdentity(resolvedId)
+  const viewerId = useOptionalAuthSession()?.me?.user.id
+  const otherAssistant = agent?.personalAssistantPrincipalId !== undefined
+    && agent.personalAssistantPrincipalId !== viewerId
+  const directoryEntry = useAgentIdentity(otherAssistant ? null : resolvedId)
   // The directory wins on the picture, the caller wins on the label: a call
   // site naming an agent (a product assistant's display label, a PA presence's
   // display name) is stating what this surface should call it.
-  const identity: AgentIdentity | null = directoryEntry
+  const identity: AgentIdentity | null = directoryEntry?.retired ? directoryEntry : directoryEntry
     ? { ...directoryEntry, name: agent?.name ?? directoryEntry.name, role: agent?.role ?? directoryEntry.role }
     : agent ?? null
-  const attachmentId = identity?.avatarAttachmentId ?? null
+  const attachmentId = otherAssistant ? null : identity?.avatarAttachmentId ?? null
   const objectUrl = useAuthedObjectUrl(attachmentId, token)
   const dimension = agentAvatarPx(size)
 

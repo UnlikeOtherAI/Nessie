@@ -3,25 +3,31 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type PropsWithChildren,
+  type ReactNode,
 } from 'react'
 import {
   evaluateOrganizationTheme,
   organizationThemeCss,
   type EvaluatedTheme,
+  customThemeCss, type UploadedTheme,
 } from '@nessie/schemas'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { useCurrentOrganization } from '../facades/organization/hooks'
+import { useThemeSettings } from '../facades/organization/themes'
 import { useAuthSession } from './AuthSessionProvider'
 import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
+import { selectedTeamInterface } from '../facades/team/interface'
+import { writeOrganizationStyle } from '../lib/organization-theme-style'
 import {
   forgetLegacyTheme,
-  ORGANIZATION_THEME_STYLE_ID,
-  readThemeChoice,
+  readPendingThemeChoice,
+  writePendingThemeChoice,
   writeAppliedTheme,
   writeOrganizationThemeCss,
   writeThemeChoice,
@@ -43,9 +49,11 @@ export type { Theme } from '../lib/theme-storage'
 
 type ThemeOption = {
   id: Theme
+  custom?: UploadedTheme
 }
 
 type ThemeContextValue = {
+  brand: UploadedTheme | null
   /** The palette in force, when an organisation theme is applied or previewed. */
   organizationTheme: EvaluatedTheme | null
   /**
@@ -58,6 +66,7 @@ type ThemeContextValue = {
   signInTheme: SignInTheme
   theme: Theme
   themes: readonly ThemeOption[]
+  followsDefault: boolean
 }
 
 const BUILT_IN_THEMES = [
@@ -110,36 +119,32 @@ const systemPrefersDark = (mediaQuery?: MediaQueryList): boolean => {
   return window.matchMedia(SYSTEM_THEME_QUERY).matches
 }
 
-/**
- * The one `[data-theme="organization"]` rule, kept in `<head>`.
- *
- * A rule keyed on `data-theme` rather than inline custom properties on the root
- * element: picking a built-in makes this inert, where inline root properties
- * would beat every `[data-theme]` block in the stylesheet until removed by hand.
- */
-const writeOrganizationStyle = (css: string | null): void => {
-  if (typeof document === 'undefined') return
-  const existing = document.getElementById(ORGANIZATION_THEME_STYLE_ID)
-  if (css === null) {
-    existing?.remove()
-    return
-  }
-  const style = existing ?? document.createElement('style')
-  style.id = ORGANIZATION_THEME_STYLE_ID
-  style.textContent = css
-  if (!existing) document.head.appendChild(style)
-}
-
-export const ThemeProvider = ({ children }: PropsWithChildren) => {
-  const { me, sessionState } = useAuthSession()
+export const ThemeProvider = ({ children, renderPending, teamAppearance = true }: PropsWithChildren<{
+  teamAppearance?: boolean
+  renderPending?: (state: { error: boolean; onRetry: () => void }) => ReactNode
+}>) => {
+  const { me, sessionState, startupSettled } = useAuthSession()
   const { mutate: updatePreferences } = useUpdatePreferences()
-  const { data: organization } = useCurrentOrganization()
+  const organizationQuery = useCurrentOrganization(teamAppearance)
+  const { data: organization, isPending: organizationPending } = organizationQuery
+  const themesQuery = useThemeSettings(teamAppearance)
+  const { isLoading: themesLoading } = themesQuery
+  const themeSettings = teamAppearance ? themesQuery.data : undefined
   // On a tenant hostname the organisation is known before anybody signs in, so
   // the palette is too. Everywhere else this resolves to nothing and the rest
   // of this file behaves exactly as it did.
   const { data: tenantHost, isLoading: tenantHostLoading } = useTenantHost()
   const serverChoice = me?.user.preferences?.theme
-  const [localChoice, setLocalChoice] = useState<Theme | null>(() => readThemeChoice())
+  // Which shell the selected team uses. It is part of the session, so it is
+  // painted with the theme and never after content has mounted.
+  const shell = selectedTeamInterface(me)
+  const [localChoice, setLocalChoice] = useState<Theme | null>(() => readPendingThemeChoice())
+  const [pendingChoice, setPendingChoice] = useState<{ choice: Theme; owner: string | null } | null>(() => {
+    const choice = readPendingThemeChoice()
+    return choice ? { choice, owner: null } : null
+  })
+  const scope = JSON.stringify([sessionState, me?.user.id, me?.context.organizationId, me?.context.teamId])
+  const [paintedScope, setPaintedScope] = useState<string | null>(null)
   const [preview, setPreview] = useState<EvaluatedTheme | null>(null)
   const [systemDark, setSystemDark] = useState<boolean>(() => systemPrefersDark())
 
@@ -155,50 +160,74 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   // is looking at the tenant they are actually in, which a hostname can only
   // suggest. The hostname's palette is what paints before that exists.
   const tenantTheme = tenantHost?.kind ? tenantHost.organisation.theme : null
-  const savedTheme = organization?.theme ?? tenantTheme
+  const savedTheme = (teamAppearance ? organization?.theme : null) ?? tenantTheme
   const savedEvaluated = useMemo(
     () => (savedTheme ? evaluateOrganizationTheme(savedTheme) : null),
     [savedTheme],
   )
-  const signedIn = sessionState === 'authenticated'
+  const signedIn = teamAppearance && sessionState === 'authenticated'
+  const accountChoice = pendingChoice && (pendingChoice.owner === null || pendingChoice.owner === me?.user.id)
+    ? pendingChoice.choice : null
+  const requestedChoice = signedIn ? serverChoice ?? accountChoice : localChoice
+  const catalogRequired = requestedChoice === null || requestedChoice === undefined
+    || requestedChoice === 'team-default' || requestedChoice.startsWith('custom:')
+  const organizationHasTheme = preview !== null || savedEvaluated !== null
+
+  const { applied, choice } = resolveThemeChoice({
+    localChoice: signedIn ? accountChoice : (!teamAppearance && serverChoice) || localChoice,
+    organizationHasTheme,
+    serverChoice,
+    signedIn,
+    systemDark,
+    ...(signedIn ? { defaultChoice: themeSettings?.effectiveDefault,
+      availableCustomThemes: themeSettings?.themes.map((theme) => `custom:${theme.id}`) ?? [] } : {}),
+  })
+
+  const organizationRequired = signedIn && choice === 'organization'
+  const appearanceError = (signedIn && catalogRequired && !themeSettings && themesQuery.isError)
+    || (organizationRequired && organization === undefined && organizationQuery.isError)
   // Hold the first-paint palette only while a palette may still arrive. On the
   // canonical origin, signed out, there is none to wait for — the sign-in
   // screen is instance state, not tenant state (§4.3) — so the block is
   // cleared rather than held. A tenant hostname is the carve-out that rule's
   // own reasoning implies: the address names the organisation, so there IS one
   // to wait for, and it reaches nobody else's login.
-  const awaitingOrganization = sessionState === 'loading'
-    || (signedIn && organization === undefined)
+  const awaitingOrganization = startupSettled === false || sessionState === 'loading'
+    || (organizationRequired && (organizationPending || (organization === undefined && organizationQuery.isError)))
     // A tenant address has a palette on the way even with no session, so hold
     // the first paint for it rather than flashing Sandstone and repainting.
     || tenantHostLoading
-  const organizationHasTheme = preview !== null || savedEvaluated !== null
 
-  const { applied, choice } = resolveThemeChoice({
-    localChoice,
-    organizationHasTheme,
-    serverChoice,
-    signedIn,
-    systemDark,
-  })
+  const customTheme = themeSettings?.themes.find((theme) => `custom:${theme.id}` === applied)
 
   const effective = preview ?? savedEvaluated
 
-  useEffect(() => {
+  const appearancePending = (awaitingOrganization || (signedIn && catalogRequired && (!themeSettings || themesLoading)))
+    && preview === null
+  useLayoutEffect(() => {
     if (typeof document === 'undefined') return
 
-    if (awaitingOrganization && preview === null) return
+    if (appearancePending) {
+      if (paintedScope !== scope) document.documentElement.dataset.appearance = 'pending'
+      return
+    }
 
-    writeOrganizationStyle(effective ? organizationThemeCss(effective) : null)
+    const css = customTheme ? customThemeCss(customTheme) : effective ? organizationThemeCss(effective) : null
+    writeOrganizationStyle(css)
     // The cache is the SAVED palette, never the draft: a preview is this
     // screen's, and a reload must come back to what the organisation actually
     // has. Written independently of the preview so that saving and reloading
     // without leaving the page still paints from cache.
-    writeOrganizationThemeCss(savedEvaluated ? organizationThemeCss(savedEvaluated) : null)
+    const cachedCss = customTheme ? customThemeCss(customTheme)
+      : savedEvaluated ? organizationThemeCss(savedEvaluated) : null
+    if (teamAppearance) writeOrganizationThemeCss(cachedCss)
 
     document.documentElement.dataset.theme = applied
-    writeAppliedTheme(applied)
-  }, [applied, awaitingOrganization, effective, preview, savedEvaluated])
+    document.documentElement.dataset.shell = shell
+    if (teamAppearance) writeAppliedTheme(applied)
+    document.documentElement.dataset.appearance = 'ready'
+    setPaintedScope(scope)
+  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope, shell, teamAppearance])
 
   useEffect(() => {
     if (choice !== 'system' || typeof window === 'undefined') return undefined
@@ -211,51 +240,68 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
     return () => mediaQuery.removeEventListener('change', sync)
   }, [choice])
 
-  // Carry a pre-login pick onto the account the first time this person signs in
-  // without one. Only `nessie.theme.choice` is read, and only the picker writes
-  // it, so a default is never mirrored as a choice.
-  const transferredTheme = useRef(false)
+  // Transfer only a newly staged anonymous pick, never a previous account's
+  // cached theme name. Bind an in-flight transfer to the account that asked.
+  const transferredTheme = useRef<string | null>(null)
   useEffect(() => {
-    if (!me || transferredTheme.current || serverChoice !== undefined) return
-    const stored = readThemeChoice()
-    if (stored) {
-      transferredTheme.current = true
-      updatePreferences({ theme: stored })
-    }
-  }, [me, serverChoice, updatePreferences])
+    if (startupSettled === false || sessionState !== 'authenticated') return
+    if (!me || !pendingChoice || (pendingChoice.owner !== null && pendingChoice.owner !== me.user.id)) return
+    writePendingThemeChoice(null)
+    if (serverChoice !== undefined) { setPendingChoice(null); return }
+    const key = JSON.stringify([me.user.id, pendingChoice.choice])
+    if (transferredTheme.current === key) return
+    transferredTheme.current = key
+    setPendingChoice({ ...pendingChoice, owner: me.user.id })
+    updatePreferences({ theme: pendingChoice.choice }, { onSettled: () => setPendingChoice((current) =>
+      current?.owner === me.user.id ? null : current) })
+  }, [me, pendingChoice, serverChoice, updatePreferences, startupSettled, sessionState])
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setLocalChoice(nextTheme)
     writeThemeChoice(nextTheme)
     if (me) updatePreferences({ theme: nextTheme })
+    else {
+      writePendingThemeChoice(nextTheme)
+      setPendingChoice({ choice: nextTheme, owner: null })
+      transferredTheme.current = null
+    }
   }, [me, updatePreferences])
 
   const value = useMemo<ThemeContextValue>(
     () => ({
+      brand: signedIn && !themesLoading && preview === null ? customTheme ?? null : null,
       organizationTheme: effective,
       setPreview,
       setTheme,
       // An organisation palette has no counterpart on UOA's page, so hand it
       // the built-in of the same appearance — the pair `system` already uses.
-      signInTheme: applied === 'organization'
-        ? (effective?.colorScheme === 'light' ? 'daylight' : 'nebula')
-        : applied,
+      signInTheme: applied === 'organization' || applied.startsWith('custom:') || applied === 'team-default'
+        ? ((customTheme?.manifest.appearance ?? effective?.colorScheme) === 'light' ? 'daylight' : 'midnight')
+        : applied as SignInTheme,
       theme: choice,
-      themes: savedEvaluated
+      followsDefault: signedIn ? serverChoice === 'team-default' || serverChoice === undefined
+        : localChoice === 'team-default' || localChoice === null,
+      themes: [...(themeSettings?.themes.map((custom) => ({ id: `custom:${custom.id}` as Theme, custom })) ?? []), ...(savedEvaluated
         ? [
           {
             id: 'organization' as const,
           },
           ...BUILT_IN_THEMES,
         ]
-        : BUILT_IN_THEMES,
+        : BUILT_IN_THEMES)],
     }),
-    [applied, choice, effective, savedEvaluated, setTheme],
+    [applied, choice, effective, savedEvaluated, setTheme, themeSettings,
+      customTheme, serverChoice, localChoice, signedIn, themesLoading, preview],
   )
 
   return (
     <ThemeContext.Provider value={value}>
-      <div className="min-h-screen text-[color:var(--tx)]">{children}</div>
+      <div className="min-h-screen text-[color:var(--tx)]" aria-busy={paintedScope !== scope && !appearanceError}>
+        {paintedScope === scope ? children : renderPending?.({ error: appearanceError, onRetry: () => {
+            if (themesQuery.isError) void themesQuery.refetch()
+            if (organizationQuery.isError) void organizationQuery.refetch()
+          } })}
+      </div>
     </ThemeContext.Provider>
   )
 }

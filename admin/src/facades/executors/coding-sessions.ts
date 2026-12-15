@@ -1,14 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ExecutorCodingSessionCloseAcceptedSchema,
   ExecutorCodingSessionListResponseSchema,
-  ExecutorSessionViewResponseSchema,
   type ExecutorCodingSessionCloseBody,
   type ExecutorCodingSessionListResponse,
 } from '@nessie/schemas'
 
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
+import { createExecutorSessionTransport } from './session-transport'
 
 // The coding sessions open on one machine, listed in its Local apps section
 // (docs/executor-protocol/host-coding-sessions.md → "The executor page"). The
@@ -25,34 +24,30 @@ import { executorKeys } from './keys'
  */
 export const EXECUTOR_CODING_SESSIONS_RECHECK_MS = 20_000
 
-export const useExecutorSessionView = (executorId: string, sessionId: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useExecutorSessionView = (executorId: string, sessionId: string) =>
+  useApiQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
-    queryFn: () => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions/${sessionId}/view`, ExecutorSessionViewResponseSchema,
-    ),
+    queryFn: (apiClient) => createExecutorSessionTransport(apiClient, executorId, sessionId).view(),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,
     gcTime: 0,
     retry: false,
-    refetchInterval: 1_000,
+    refetchInterval: (query) => query.state.data?.transcriptVersion === 2 ? 5_000 : 1_000,
   })
-}
 
-export const useExecutorCodingSessions = (executorId: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
+/** `enabled` is the reader's standing: only the machine's administrators are answered. */
+export const useExecutorCodingSessions = (executorId: string, enabled = true) =>
+  useApiQuery<ExecutorCodingSessionListResponse>({
+    enabled,
     // One machine's sessions are never listed, or closed, from another's page.
     placeholderData: undefined,
     queryKey: executorKeys.codingSessions(executorId),
-    queryFn: (): Promise<ExecutorCodingSessionListResponse> => apiClient.get(
-      `/api/executors/${executorId}/coding-sessions`,
+    queryFn: (apiClient) => apiClient.get(
+      `/api/v1/executors/${executorId}/coding-sessions`,
       ExecutorCodingSessionListResponseSchema,
     ),
     refetchInterval: EXECUTOR_CODING_SESSIONS_RECHECK_MS,
   })
-}
 
 /**
  * The pairing owner's Close on one session. It stays pending until the list
@@ -60,16 +55,14 @@ export const useExecutorCodingSessions = (executorId: string) => {
  * server's "Closing…" — and a refusal because the session already left the
  * report re-reads the list too, which drops it.
  */
-export const useCloseExecutorCodingSession = (executorId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (session: ExecutorCodingSessionCloseBody) => apiClient.post(
-      `/api/executors/${executorId}/coding-sessions/close`,
+export const useCloseExecutorCodingSession = (executorId: string) =>
+  useApiMutation({
+    mutationFn: (apiClient, session: ExecutorCodingSessionCloseBody) => apiClient.post(
+      `/api/v1/executors/${executorId}/coding-sessions/close`,
       session,
       undefined,
       ExecutorCodingSessionCloseAcceptedSchema,
     ),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: executorKeys.codingSessions(executorId) }),
+    onSettled: (_data, _error, _vars, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: executorKeys.codingSessions(executorId) }),
   })
-}

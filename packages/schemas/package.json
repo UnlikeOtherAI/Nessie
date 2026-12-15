@@ -7,15 +7,279 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./agent-packages": {
+      "types": "./src/agent-packages.ts",
+      "default": "./dist/agent-packages.js"
+    },
+    "./chat-cards": {
+      "types": "./src/chat-cards.ts",
+      "default": "./dist/chat-cards.js"
+    },
+    "./chat-mentions": {
+      "types": "./src/chat-mentions.ts",
+      "default": "./dist/chat-mentions.js"
+    },
+    "./colour": {
+      "types": "./src/colour.ts",
+      "default": "./dist/colour.js"
+    },
+    "./custom-theme": {
+      "types": "./src/custom-theme.ts",
+      "default": "./dist/custom-theme.js"
+    },
+    "./google-capabilities": {
+      "types": "./src/google-capabilities.ts",
+      "default": "./dist/google-capabilities.js"
+    },
+    "./microsoft-capabilities": {
+      "types": "./src/microsoft-capabilities.ts",
+      "default": "./dist/microsoft-capabilities.js"
+    },
+    "./kelpie-host": {
+      "types": "./src/kelpie-host.ts",
+      "default": "./dist/kelpie-host.js"
+    },
+    "./owned-catalog-wire": {
+      "types": "./src/owned-catalog-wire.ts",
+      "default": "./dist/owned-catalog-wire.js"
+    },
+    "./remote-address": {
+      "types": "./src/remote-address.ts",
+      "default": "./dist/remote-address.js"
+    },
+    "./native-hosted-link": {
+      "types": "./src/native-hosted-link.ts",
+      "default": "./dist/native-hosted-link.js"
+    },
+    "./team-interface": {
+      "types": "./src/team-interface.ts",
+      "default": "./dist/team-interface.js"
+    },
+    "./email-signature-render": {
+      "types": "./src/email-signature-render.ts",
+      "default": "./dist/email-signature-render.js"
+    },
+    "./newsletter-email": {
+      "types": "./src/newsletter-email.ts",
+      "default": "./dist/newsletter-email.js"
+    },
+    "./newsletter-design": {
+      "types": "./src/newsletter-design.ts",
+      "default": "./dist/newsletter-design.js"
+    },
+    "./t3-session": {
+      "types": "./src/t3-session/index.ts",
+      "default": "./dist/t3-session/index.js"
+    },
+    "./t3-session/detail": {
+      "types": "./src/t3-session/detail.ts",
+      "default": "./dist/t3-session/detail.js"
+    },
+    "./t3-session/catalog": {
+      "types": "./src/t3-session/catalog.ts",
+      "default": "./dist/t3-session/catalog.js"
+    },
+    "./t3-session/execution-issuer": {
+      "types": "./src/t3-session/execution-issuer.ts",
+      "default": "./dist/t3-session/execution-issuer.js"
+    },
+    "./t3-session/finite-read": {
+      "types": "./src/t3-session/finite-read.ts",
+      "default": "./dist/t3-session/finite-read.js"
+    },
+    "./t3-session/server": {
+      "types": "./src/t3-session/receipts.ts",
+      "default": "./dist/t3-session/receipts.js"
+    },
+    "./website-chat-locales": {
+      "types": "./src/website-chat-locales.ts",
+      "default": "./dist/website-chat-locales.js"
+    },
+    "./finance-native-operations": {
+      "types": "./src/finance-native-operations.ts",
+      "default": "./dist/finance-native-operations.js"
+    },
+    "./finance-native-source": {
+      "types": "./src/finance-native-source.ts",
+      "default": "./dist/finance-native-source.js"
+    },
+    "./payroll-import": {
+      "types": "./src/payroll-import.ts",
+      "default": "./dist/payroll-import.js"
+    },
+    "./finance-payroll-time": {
+      "types": "./src/finance-payroll-time.ts",
+      "default": "./dist/finance-payroll-time.js"
+    },
+    "./finance-payroll-records": {
+      "types": "./src/finance-payroll-records.ts",
+      "default": "./dist/finance-payroll-records.js"
+    },
+    "./finance-cash-reports": {
+      "types": "./src/finance-cash-reports.ts",
+      "default": "./dist/finance-cash-reports.js"
+    },
+    "./finance-cash-recovery": {
+      "types": "./src/finance-cash-recovery.ts",
+      "default": "./dist/finance-cash-recovery.js"
+    },
+    "./finance-reporting": {
+      "types": "./src/finance-reporting.ts",
+      "default": "./dist/finance-reporting.js"
+    },
+    "./finance-bank-connections": {
+      "types": "./src/finance-bank-connections.ts",
+      "default": "./dist/finance-bank-connections.js"
+    },
+    "./finance-cash": {
+      "types": "./src/finance-cash.ts",
+      "default": "./dist/finance-cash.js"
+    },
+    "./finance-general-ledger": {
+      "types": "./src/finance-general-ledger.ts",
+      "default": "./dist/finance-general-ledger.js"
+    },
+    "./finance-general-ledger-statements": {
+      "types": "./src/finance-general-ledger-statements.ts",
+      "default": "./dist/finance-general-ledger-statements.js"
+    },
+    "./finance-payables": {
+      "types": "./src/finance-payables.ts",
+      "default": "./dist/finance-payables.js"
+    },
+    "./finance-intents": {
+      "types": "./src/finance-intents.ts",
+      "default": "./dist/finance-intents.js"
+    },
+    "./finance-cash-classification": {
+      "types": "./src/finance-cash-classification.ts",
+      "default": "./dist/finance-cash-classification.js"
+    },
+    "./finance-cash-receipt-category": {
+      "types": "./src/finance-cash-receipt-category.ts",
+      "default": "./dist/finance-cash-receipt-category.js"
+    },
+    "./finance-payroll-live": {
+      "types": "./src/finance-payroll-live.ts",
+      "default": "./dist/finance-payroll-live.js"
+    },
+    "./finance-payroll": {
+      "types": "./src/finance-payroll/index.ts",
+      "default": "./dist/finance-payroll/index.js"
+    },
+    "./finance-money": {
+      "types": "./src/finance-money.ts",
+      "default": "./dist/finance-money.js"
+    },
+    "./finance-schedule": {
+      "types": "./src/finance-schedule.ts",
+      "default": "./dist/finance-schedule.js"
+    },
+    "./finance-native-rules": {
+      "types": "./src/finance-native-rules.ts",
+      "default": "./dist/finance-native-rules.js"
+    },
+    "./finance-native-setup": {
+      "types": "./src/finance-native-setup.ts",
+      "default": "./dist/finance-native-setup.js"
+    },
+    "./finance-native-transport": {
+      "types": "./src/finance-native-transport.ts",
+      "default": "./dist/finance-native-transport.js"
+    },
+    "./finance-native-legal": {
+      "types": "./src/finance-native-legal.ts",
+      "default": "./dist/finance-native-legal.js"
+    },
+    "./finance-native-disputes": {
+      "types": "./src/finance-native-disputes.ts",
+      "default": "./dist/finance-native-disputes.js"
+    },
+    "./finance-native-agent": {
+      "types": "./src/finance-native-agent.ts",
+      "default": "./dist/finance-native-agent.js"
+    },
+    "./finance-native-read": {
+      "types": "./src/finance-native-read.ts",
+      "default": "./dist/finance-native-read.js"
+    },
+    "./finance-native-settlement": {
+      "types": "./src/finance-native-settlement.ts",
+      "default": "./dist/finance-native-settlement.js"
+    },
+    "./finance-payroll-setup": {
+      "types": "./src/finance-payroll-setup.ts",
+      "default": "./dist/finance-payroll-setup.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "test:email-media-agents": "node --test --import tsx src/__tests__/connected-mail.test.ts",
+    "test:email-media": "node --test --test-concurrency=1 --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/comms-email-draft.test.ts",
+    "test:document-public-links": "node --test --import tsx src/__tests__/document-public-links.test.ts src/__tests__/rich-email.test.ts",
+    "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/team-availability.test.ts src/__tests__/google-capabilities.test.ts",
+    "test:family-rules": "node --test --import tsx src/__tests__/agent-hours.test.ts",
+    "test:family-me": "node --test --import tsx src/__tests__/person-settings.test.ts src/__tests__/team-calendar.test.ts",
+    "test:family-setup": "node --test --import tsx src/__tests__/person-first-run.test.ts src/__tests__/person-settings.test.ts",
+    "test:issue-triage": "node --test --import tsx src/__tests__/internal-events.test.ts src/__tests__/trigger-configs.test.ts",
+    "test:crm-recovery": "node --test --test-concurrency=1 --import tsx src/__tests__/comms-crm-lifecycle.test.ts",
+    "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx src/__tests__/t3-catalog-tools.test.ts",
+    "test:folder-sync": "node --test --import tsx src/__tests__/executor-folder-sync.test.ts src/__tests__/executor-folder-sync-wire.test.ts src/__tests__/executor-folder-sync-receipts.test.ts",
+    "test:executor-identity": "node --test --import tsx src/__tests__/executor-coding-sessions.test.ts",
+    "test:run-authority": "node --test --import tsx src/__tests__/authority-reference.test.ts src/__tests__/push-dispatch-payload.test.ts src/__tests__/ticket-work-jobs.test.ts",
+    "test:mail-reply": "node --test --import tsx src/__tests__/connected-mail.test.ts src/__tests__/mail-reply.test.ts",
+    "test:personal-inference": "node --test --import tsx src/__tests__/personal-inference-authority.test.ts",
+    "test:collab-presence": "node --test --import tsx src/__tests__/collaboration-presence.test.ts src/__tests__/spreadsheet.test.ts",
+    "test:kelpie": "node --test --import tsx src/__tests__/kelpie.test.ts",
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
-    "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "test:clients-services": "node --test --import tsx src/__tests__/customer-comms-services.test.ts",
+    "test:clients-lifecycle": "node --import tsx --test src/__tests__/crm-option-style.test.ts",
+    "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\" \"src/finance-payroll/**/*.test.ts\" \"src/finance-payroll/**/*.test.mjs\"",
+    "test:dashboard-links": "node --test --import tsx src/__tests__/dashboards.test.ts",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
+    "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts",
+    "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
+    "test:family-chat": "node --test --import tsx src/__tests__/team-starting-set.test.ts",
+    "test:email-attachments": "node --test --import tsx src/__tests__/connected-mail.test.ts",
+    "test:mail-product": "node --test --import tsx src/__tests__/mail-automation-settings.test.ts",
+    "test:outreach": "node --test --import tsx src/__tests__/outreach.test.ts src/__tests__/approval-records.test.ts",
+    "test:outbox": "node --test --import tsx src/__tests__/outbox.test.ts",
+    "test:clients-management": "node --test --import tsx src/__tests__/clients-management.test.ts",
+    "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
+    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-email-kinds.test.ts src/__tests__/newsletter-email-structure.test.ts src/__tests__/newsletter-email-look.test.ts src/__tests__/newsletter-design.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-authored.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
+    "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts",
+    "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
+    "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",
+    "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts",
+    "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\"",
+    "test:finance-contracts": "node --test --import tsx src/__tests__/finance-issuer.test.ts src/__tests__/finance-capabilities.test.ts",
+    "test:finance-payroll": "node --test --test-concurrency=1 --import tsx \"src/__tests__/finance-payroll*.test.ts\" \"src/finance-payroll/**/*.test.ts\" \"src/finance-payroll/**/*.test.mjs\"",
+    "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
+    "test:finance-mcp": "node --test --import tsx src/__tests__/finance-intents.test.ts",
+    "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",
+    "test:finance-schedule": "node --test --import tsx src/__tests__/finance-schedule.test.ts",
+    "test:finance-drafts": "node --test --import tsx src/__tests__/finance-drafts.test.ts src/__tests__/finance-draft-evidence.test.ts",
+    "test:finance-forecast-admission": "node --test --import tsx src/__tests__/finance-forecast-admission.test.ts",
+    "test:finance-books": "node --test --import tsx src/__tests__/finance-books.test.ts",
+    "test:finance-native-ledger": "node --test --import tsx src/__tests__/finance-native-ledger.test.ts",
+    "test:finance-native-rules": "node --test --import tsx src/__tests__/finance-native-rules.test.ts",
+    "test:finance-native-core": "node --test --import tsx src/__tests__/finance-native-operations.test.ts",
+    "test:finance-native-disclosure": "node --test --import tsx src/__tests__/finance-native-source.test.ts",
+    "test:finance-native-legal": "node --test --import tsx src/__tests__/finance-native-legal.test.ts",
+    "test:finance-native-disputes": "node --test --import tsx src/__tests__/finance-native-disputes.test.ts",
+    "test:finance-native-agent": "node --test --import tsx src/__tests__/finance-native-agent.test.ts",
+    "test:finance-native-transport": "node --test --import tsx src/__tests__/finance-native-transport.test.ts"
   },
   "dependencies": {
-    "zod": "^3.25.76"
+    "@nessie/t3-session-source": "workspace:*",
+    "@unlikeotherai/kelpie-shared": "0.1.7",
+    "currency-codes": "^2.2.0",
+    "markdown-it": "14.3.3",
+    "zod": "^3.25.76",
+    "@nessie/executor-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.2.0"
   }
 }

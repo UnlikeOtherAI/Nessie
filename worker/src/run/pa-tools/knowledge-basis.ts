@@ -1,3 +1,4 @@
+import { hashJsonValue } from '@deep/agent'
 import { scopeForVisibility } from '@nessie/memory'
 import type { KnowledgePageVersionRecord, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -37,47 +38,43 @@ const DEFAULT_SPACE_VISIBILITY = 'project'
  * Silent when the run carries no sink — sub-agent and utility paths construct a
  * runtime context without one, and they materialise no message of their own.
  */
+export type KnowledgeSpaceScopeFields = Pick<
+  KnowledgeSpaceRecord,
+  'id' | 'organizationId' | 'ownerAgentId' | 'projectId' | 'teamId' | 'channelId' | 'userId' | 'visibility'
+>
+
+/** The one scope a read of this space records: its owner agent, else its visibility on the tenant chain. */
+export const knowledgeSpaceReadScope = (space: KnowledgeSpaceScopeFields): BasisScope => {
+  // A hand-enumerated mapper or partial Prisma projection can defeat a TypeScript
+  // Pick through a cast. Fail loudly here: treating omission as null recreates
+  // the empty-basis publication bug this bridge exists to prevent.
+  if (!Object.hasOwn(space, 'ownerAgentId')) {
+    throw new Error('Knowledge space disclosure projection omitted ownerAgentId.')
+  }
+  if (space.ownerAgentId) return { scopeId: space.ownerAgentId, scopeType: 'agent' }
+  if (space.visibility === 'private' && !space.userId && space.id) {
+    return { scopeId: space.id, scopeType: 'space' }
+  }
+  // Never empty: a space nobody can place is its person's, or nobody's.
+  return scopeForVisibility({
+    channelId: space.channelId ?? null,
+    organizationId: space.organizationId,
+    projectId: space.projectId,
+    teamId: space.teamId ?? null,
+    userId: space.userId ?? null,
+    visibility: space.visibility ?? DEFAULT_SPACE_VISIBILITY,
+  })
+}
+
 export const recordKnowledgeSpaceRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
-  spaces: readonly Pick<
-    KnowledgeSpaceRecord,
-    | 'organizationId'
-    | 'ownerAgentId'
-    | 'projectId'
-    | 'teamId'
-    | 'channelId'
-    | 'userId'
-    | 'visibility'
-  >[],
+  spaces: readonly KnowledgeSpaceScopeFields[],
 ): void => {
   const sink = context.consumedSources
   if (!sink || spaces.length === 0) {
     return
   }
-
-  for (const space of spaces) {
-    // A hand-enumerated mapper or partial Prisma projection can defeat a TypeScript
-    // Pick through a cast. Fail loudly here: treating omission as null recreates
-    // the empty-basis publication bug this bridge exists to prevent.
-    if (!Object.hasOwn(space, 'ownerAgentId')) {
-      throw new Error('Knowledge space disclosure projection omitted ownerAgentId.')
-    }
-    if (space.ownerAgentId) {
-      sink.add({ scopeId: space.ownerAgentId, scopeType: 'agent' })
-      continue
-    }
-    const scope = scopeForVisibility({
-      channelId: space.channelId ?? null,
-      organizationId: space.organizationId,
-      projectId: space.projectId,
-      teamId: space.teamId ?? null,
-      userId: space.userId ?? null,
-      visibility: space.visibility ?? DEFAULT_SPACE_VISIBILITY,
-    })
-    if (scope) {
-      sink.add(scope)
-    }
-  }
+  for (const space of spaces) sink.add(knowledgeSpaceReadScope(space))
 }
 
 /**
@@ -122,6 +119,33 @@ export const versionDisclosureFromConsumedSources = (
  * snippet reaches the model, so a later draft inherits that boundary.
  */
 export const recordKnowledgeVersionRead = (
+  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
+  version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
+    & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'
+      | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
+  knowledgeSpaceId?: string,
+  knowledgePageShare?: { id: string; teamId: string },
+): void => {
+  const sink = context.consumedSources
+  if (!sink) return
+  if (version.id && version.versionNumber !== undefined) sink.recordAdmittedVersion?.({
+    kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
+    ...(knowledgePageShare ? { knowledgePageShare } : {}),
+    ...(knowledgeSpaceId ? { knowledgeSpaceId } : {}),
+    ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
+    hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
+  })
+  recordKnowledgeVersionBasis(context, version)
+}
+
+/**
+ * A version's basis alone, for a read that says a version exists — who saved
+ * it, when, and what they called it — without reading its body. The basis
+ * goes in, because even that much is derived from the version; the receipt of
+ * a body read (`recordAdmittedVersion`) does not, because no body was read
+ * and gates that ask whether a run read a version must keep hearing no.
+ */
+export const recordKnowledgeVersionBasis = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
 ): void => {

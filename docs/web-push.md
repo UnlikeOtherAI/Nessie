@@ -43,13 +43,34 @@ reports `enabled: false`, the SPA hides the opt-in, and the worker simply skips
 the browser fan-out.
 
 Message pushes use the sender's name as their title and the channel as their
-destination context. They carry a text preview by default, including a
+destination context. In a direct message, the worker omits the subtitle when
+the conversation name matches the sender name shown to the recipient.
+Message pushes carry a text preview by default, including a
 restricted agent reply only after the worker checks the addressed reader's
-current disclosure access. The reply preview comes from the current message,
-not a queued copy. **Settings › Notifications › Show message text** is a
+current disclosure access. For interactive agent replies over 20 words, the
+model can supply a one-line `notificationSummary` in the same response. The
+worker reads that summary from the saved message. Short replies, replies with
+no summary and edited replies show an excerpt of the current message instead.
+**Settings › Notifications › Show message text** is a
 recipient preference shared by native and browser push. Turning it off retains
 the sender, context and deep link while replacing message text with generic
 wording. A DeepWater notice's already generic wording remains unchanged.
+
+## Native APNs response handling
+
+The native sender in `@nessie/push` keeps HTTP/2 response chunks as bytes and
+decodes UTF-8 once after concatenation. Calling `setEncoding('utf8')` on that
+stream would produce strings, which `Buffer.concat` rejects in the asynchronous
+end handler. An ordinary APNs rejection must return a classified push result,
+not terminate the worker and interrupt unrelated agent or computer jobs.
+The same session remains usable after a rejected notification.
+
+`packages/push/test/http2-transport.test.ts` exercises the real transport against
+a local HTTP/2 server: a nonempty `DeviceTokenNotForTopic` response through
+`ApnsClient`, an empty success on the same connection, a UTF-8 character split
+across DATA frames, and reconnect after close. Run it with the package suite:
+`pnpm exec turbo run test --filter=@nessie/push --concurrency=1`.
+These checks need no Apple credentials and send no external notifications.
 
 ## Standards and crypto
 

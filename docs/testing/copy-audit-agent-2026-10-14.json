@@ -1,0 +1,197 @@
+{
+  "scope": "Read-only audit of worker/, packages/, and api/ agent communication, built-in prompts, and system notices/errors that reach people. Traced localized agent failure/run notices through admin/src/i18n/agent-failure-notice.ts and checked MCP tool error delivery. The en-GB catalog is the source catalog; equivalent messages exist in all supported locale catalogs.",
+  "baseRevision": "f7978419beaf57238ce4e94847940776360c2f40",
+  "skillUrl": "https://github.com/UnlikeOtherAI/nessie-skills/blob/main/skills/unslop/SKILL.md",
+  "limitations": "Targeted phrase search and source review, not an exhaustive review of every route, prompt, or translated string. No tests or rendered UI evaluation were run. Suggestions preserve distinct failure keys and avoid promising that retrying, shortening a request, or changing a particular setting will resolve a failure unless the current notice already establishes that remedy. SMS credit recovery copy was excluded because the parent owns it.",
+  "findings": [
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1194,
+      "key": "agentFailure.unknown",
+      "severity": "high",
+      "original": "I could not complete that request because the assistant service encountered an unexpected error. Please try again; if it keeps happening, ask a team owner or admin to check the worker logs.",
+      "suggested": "Nessie couldn’t complete this run. If it happens again, contact a team owner or admin and include when it happened.",
+      "reason": "The notice names no known cause, so “unexpected error” adds no useful information. It directs people to worker logs without establishing that they can access them. The replacement keeps the unknown cause and gives a reachable escalation.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1173,
+      "key": "agentFailure.credentials_scope",
+      "severity": "medium",
+      "original": "The team AI service credential is not permitted to use the configured model. Ask a team owner or admin to update its allowed model scope, then try again.",
+      "suggested": "The team AI credential isn’t allowed to use this model. Ask a team owner or admin to allow it for this credential, then retry.",
+      "reason": "“Allowed model scope” is internal authorization terminology. The replacement keeps the credential/model distinction and the existing remedy.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1175,
+      "key": "agentFailure.auth",
+      "severity": "medium",
+      "original": "The model provider could not authenticate this request. Ask a team owner or admin to verify the provider credential, then try again.",
+      "suggested": "The model provider couldn’t authenticate with its configured credential. Ask a team owner or admin to check the credential, then retry.",
+      "reason": "“Authenticate this request” obscures what failed. Naming the configured credential makes the existing admin action easier to understand without changing the failure condition.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1176,
+      "key": "agentFailure.provider_forbidden",
+      "severity": "medium",
+      "original": "The model provider refused this request: the deployment's credential is not permitted to use the configured model. Ask a team owner or admin to check the configured model against what the credential allows, then try again.",
+      "suggested": "The provider credential isn’t allowed to use this model. Ask a team owner or admin to choose a model the credential permits or update the credential, then retry.",
+      "reason": "The sentence repeats the model/credential comparison in two clauses. The replacement retains the defining distinction that this credential is valid but lacks permission for the configured model.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1179,
+      "key": "agentFailure.requester_identity",
+      "severity": "medium",
+      "original": "I can't act for you right now because your sign-in has changed. Sign in again, then ask me again.",
+      "suggested": "Your sign-in changed, so I can’t act for you. Sign in again, then send your request again.",
+      "reason": "“Right now” and “ask me again” repeat the sign-in/retry idea. The revised line keeps the same identity failure and next action.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1182,
+      "key": "agentFailure.billing_configuration",
+      "severity": "medium",
+      "original": "The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.",
+      "suggested": "The AI service’s billing configuration needs repair. Ask the service administrator to fix it before retrying.",
+      "reason": "“Authorize usage” is abstract wording, and “repair” is repeated. The suggested wording preserves that this is a service billing configuration failure and leaves the remedy with the service administrator.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1197,
+      "key": "agentFailure.timeout",
+      "severity": "medium",
+      "original": "The model provider is temporarily unavailable. Please try again shortly.",
+      "suggested": "The request to the model provider timed out or lost its connection. Try again.",
+      "reason": "This key currently has the same generic copy as transient provider unavailability, although the classifier maps timeout and connection-reset errors here. The replacement states that distinction without claiming a particular retry delay.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1204,
+      "key": "agentFailure.local_endpoint_protocol",
+      "severity": "medium",
+      "original": "The local model server on your computer answered in a form Nessie could not read. Try again; if it keeps happening, check that server's version.",
+      "suggested": "The local model server returned a response Nessie couldn’t read. If it keeps happening, check that server’s version.",
+      "reason": "“Answered in a form” is an indirect way to describe an unreadable response. The revised copy preserves the version-check remedy and the original uncertainty that the problem may recur.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1205,
+      "key": "agentFailure.local_response_too_large",
+      "severity": "medium",
+      "original": "The local model server on your computer answered with more than Nessie reads. Try a narrower request.",
+      "suggested": "The local model response was too large for Nessie to read.",
+      "reason": "“More than Nessie reads” is unnatural. The source identifies a response-size limit but does not establish that a narrower request will fit, so the replacement states only the confirmed condition.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1207,
+      "key": "agentFailure.local_receipt_missing",
+      "severity": "medium",
+      "original": "Your computer did not confirm receipt of this local model request. Check that Nessie Computer is running and connected, then try again.",
+      "suggested": "Your computer didn’t acknowledge this request. Check that Nessie Computer is running and connected, then try again.",
+      "reason": "“Confirm receipt” is formal delivery jargon in a short status notice. The replacement keeps the distinct fact that no request receipt was confirmed and retains the existing check.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1208,
+      "key": "agentFailure.local_connection_lost",
+      "severity": "medium",
+      "original": "Your computer stopped confirming this local model request. Check that Nessie Computer is running and connected, then try again.",
+      "suggested": "Your computer stopped responding while Nessie was waiting for this model request. Check that Nessie Computer is running and connected, then try again.",
+      "reason": "“Stopped confirming” is unnatural and can be confused with the separate missing-receipt condition. This wording keeps the later connection-loss event distinct from a request that was never acknowledged.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1209,
+      "key": "agentFailure.local_pickup_deadline",
+      "severity": "medium",
+      "original": "Your computer did not pick up this request before its deadline. Check that Nessie Computer is running there and that its AI shows as online under Computers, then try again.",
+      "suggested": "Nessie Computer didn’t start this request before its deadline. Check that it’s running and its AI is online in Computers, then try again.",
+      "reason": "“Pick up” personifies the computer, and “running there” repeats the location. The replacement keeps the deadline, online-state check, and retry action.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1211,
+      "key": "agentFailure.work_idle, agentFailure.work_idle_one, agentFailure.work_idle_other",
+      "severity": "medium",
+      "original": "{{agent}} stopped waiting: {{subject}} showed no sign of life. / {{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute(s).",
+      "suggested": "{{agent}} received no response from {{subject}} for {{count}} minute(s), so it stopped waiting.",
+      "reason": "“Showed no sign of life” is figurative and the subject may be a tool or model name. The replacement states the measured event and preserves the idle duration. Keep singular and plural forms aligned.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1214,
+      "key": "agentFailure.skill_unavailable",
+      "severity": "medium",
+      "original": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
+      "suggested": "A skill this agent needs is unavailable or was withdrawn. Choose an available skill in this agent’s Skills settings, then retry.",
+      "reason": "“Repair this agent’s selection” is internal and does not tell the reader what to change. The replacement preserves the unavailable/withdrawn distinction and makes the existing selection action explicit.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1215,
+      "key": "agentFailure.skill_context_limit",
+      "severity": "medium",
+      "original": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
+      "suggested": "This agent has more always-loaded skills than fit in this task. Remove one or more in its Skills settings, then retry.",
+      "reason": "“Task context limit” is model-runtime jargon. The replacement keeps the cause and exact remedy while describing the constraint in ordinary language.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1216,
+      "key": "agentFailure.skill_parent_policy",
+      "severity": "medium",
+      "original": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying.",
+      "suggested": "The agent that started this work doesn’t allow one of the required skills. Update the Skills settings for both agents, then retry.",
+      "reason": "“Delegate” and “parent run” expose orchestration terms. The replacement identifies the two agents and preserves the permission conflict and remedy.",
+      "requiresValidation": true
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1228,
+      "key": "runNotice.repeated_tool_calls",
+      "severity": "medium",
+      "original": "the loop-detection guard (a repeated tool-call loop)",
+      "suggested": "its repeated-call limit",
+      "reason": "The reason fragment is inserted after “this run reached”, so it currently yields an internal guard name followed by a tautological explanation. The suggested fragment keeps the stop condition while reading naturally in that sentence.",
+      "requiresValidation": false
+    },
+    {
+      "file": "admin/src/i18n/locales/en-GB/channels.json",
+      "line": 1244,
+      "key": "runNotice.access",
+      "severity": "medium",
+      "original": "Waiting for access to {{resourceRef}} before {{operation}}. The job retains this unfinished step and will resume only after the live grant is verified.",
+      "suggested": "Waiting for access to {{resourceRef}} before {{operation}}. Nessie will resume this work after it confirms access.",
+      "reason": "“The job retains this unfinished step” and “live grant” describe implementation details. The revised notice retains the wait condition and confirmed-access requirement without asserting who can grant access.",
+      "requiresValidation": true
+    },
+    {
+      "file": "api/src/mcp/server.ts",
+      "line": 96,
+      "severity": "low",
+      "original": "The `{{toolName}}` call failed. The failure was logged.",
+      "suggested": "The `{{toolName}}` call failed. No further details are available in this result.",
+      "reason": "This bounded error is returned directly to the agent model. “The failure was logged” is server-side reassurance that does not help the agent choose a next step; the suggested wording accurately states the information boundary while preserving server-side logging.",
+      "requiresValidation": true
+    }
+  ]
+}

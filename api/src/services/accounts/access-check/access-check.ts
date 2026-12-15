@@ -13,6 +13,7 @@ import { loadAccount } from '../account-reads.js'
 import type { AccountViewer } from '../account-sources.js'
 import { contextPhrase, loadCheckAgent, resolveCheckContext } from './check-context.js'
 import { checkGoogle } from './check-google.js'
+import { checkMicrosoft } from './check-microsoft.js'
 import { checkMailbox } from './check-mailbox.js'
 import { checkAiPlan, checkApp, checkBrowser } from './check-other.js'
 
@@ -69,7 +70,9 @@ export const runAccessCheck = async (
   const steps = input.target.kind === 'mailbox'
     ? await checkMailbox(prisma, viewer, actor, { ...shared, connectionId: input.target.id })
     : input.target.kind === 'comms'
-      ? await checkGoogle(prisma, viewer, actor, { ...shared, connectionId: input.target.id })
+      ? account.service === 'microsoft'
+        ? await checkMicrosoft(prisma, viewer, actor, { ...shared, connectionId: input.target.id })
+        : await checkGoogle(prisma, viewer, actor, { ...shared, connectionId: input.target.id })
       : input.target.kind === 'app'
         ? await checkApp(prisma, viewer, { ...shared, id: input.target.id })
         : input.target.kind === 'ai-plan'

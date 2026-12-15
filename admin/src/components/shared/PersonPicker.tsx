@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { faChevronDown, faUser } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../primitives/icons'
 import { Popover } from '../overlays/Popover'
 
 export type PersonOption = { id: string; name: string; subtitle?: string }
@@ -110,7 +109,7 @@ export const PersonPicker = ({
         type="button"
       >
         <span className="truncate text-[color:var(--tx3)]">{placeholder ?? t('person.add')}</span>
-        <FontAwesomeIcon className="shrink-0 text-[10px] text-[color:var(--tx3)]" icon={faChevronDown} />
+        <Icon className="h-3 w-3 shrink-0 text-[color:var(--tx3)]" name="chevronDown" size="xs" />
       </button>
 
       <Popover
@@ -126,6 +125,7 @@ export const PersonPicker = ({
       >
         <div className="border-b border-[color:var(--sep)] p-2">
           <input
+            aria-label={t('person.search')}
             className="admin-input"
             onChange={(event) => {
               setQuery(event.target.value)
@@ -149,10 +149,7 @@ export const PersonPicker = ({
                 onMouseEnter={() => setHighlight(index)}
                 type="button"
               >
-                <FontAwesomeIcon
-                  className="w-3 shrink-0 text-[10px] text-[color:var(--tx3)]"
-                  icon={faUser}
-                />
+                <Icon className="h-3 w-3 shrink-0 text-[color:var(--tx3)]" name="person" size="xs" />
                 <span className="min-w-0 flex-1 truncate text-sm">{option.name}</span>
                 {option.subtitle ? (
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">{option.subtitle}</span>

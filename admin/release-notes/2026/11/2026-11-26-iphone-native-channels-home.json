@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "iPhone Channels tab runs without the web page",
+  "changes": [
+    "In the iPhone Channels preview, the Channels tab signs in, loads and stays up to date on its own, with no web page behind it.",
+    "The team switcher, History, Focus and your account sit in the same top bar a conversation uses, so opening a conversation no longer swaps bars.",
+    "Star a conversation from the star in its top bar; it moves into Starred.",
+    "More opens a sheet with every section. Tap one to open it, or drag sections to reorder the tab bar."
+  ]
+}

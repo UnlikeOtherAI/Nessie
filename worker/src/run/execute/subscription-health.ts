@@ -1,38 +1,41 @@
 import {
   parseSubscriptionProviderColumn,
   recordSubscriptionFailure,
+  recordSubscriptionModelRestriction,
   recordSubscriptionSuccess,
   requireSubscriptionAdapter,
 } from '@nessie/model-subscriptions'
 import { providerFailureDetails } from '@nessie/runtime'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-const statusFromError = (error: unknown): number | undefined => {
-  const details = providerFailureDetails(error)
-  if (details?.statusCode) return details.statusCode
-  const message = error instanceof Error ? error.message : ''
-  const match = message.match(/(?:status|http)[:\s]*(\d{3})/i)
-  return match ? parseInt(match[1]!, 10) : undefined
-}
-
 export const noteSubscriptionFailure = async (
   deps: ExecutionDependencies,
   context: RunContext,
   input: { error: unknown; messageText: string },
-): Promise<void> => {
+): Promise<boolean> => {
   const subscriptionId = context.run.modelSubscriptionId
   const epoch = context.run.modelSubscriptionEpoch
-  if (!subscriptionId || epoch === undefined || epoch === null) return
+  if (!subscriptionId || epoch === undefined || epoch === null) return false
 
   const providerKey = parseSubscriptionProviderColumn(context.agent.provider ?? '')
-  if (!providerKey) return
+  if (!providerKey) return false
 
-  const status = statusFromError(input.error)
-  if (!status) return
+  const details = providerFailureDetails(input.error)
+  const status = details?.statusCode
+  if (!status) return false
 
   try {
     const adapter = requireSubscriptionAdapter(providerKey)
-    const kind = adapter.classifyFailure({ status })
+    const kind = adapter.classifyFailure({ status, body: { error: { code: details?.providerCode } } })
+    if ((kind === 'entitlement' || (kind === 'rejected'
+      && ['model_not_found', 'invalid_model', 'model_not_available'].includes(details?.providerCode ?? '')))
+      && context.agent.model) {
+      await recordSubscriptionModelRestriction({ prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null }, {
+        subscriptionId, epoch, model: context.agent.model,
+        ...(details?.providerCode === 'model_context_restricted' ? { contextWindowTokens: 262_144 } : {}),
+      })
+      return details?.providerCode !== 'model_context_restricted'
+    }
     await recordSubscriptionFailure(
       { prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
       {
@@ -48,6 +51,7 @@ export const noteSubscriptionFailure = async (
       error,
     )
   }
+  return false
 }
 
 export const noteSubscriptionSuccess = async (

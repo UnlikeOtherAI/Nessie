@@ -4,7 +4,7 @@ import type { FetchLike } from './http.js'
 export const GMAIL_READONLY_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
 /** Labels excluded from sync by default (still discoverable, just off). */
-export const DEFAULT_OFF_LABELS = new Set(['SPAM', 'TRASH'])
+export const DEFAULT_OFF_LABELS = new Set(['SPAM', 'TRASH', 'SENT'])
 
 const DEFAULT_PAGE_SIZE = 100
 
@@ -58,6 +58,8 @@ export type HistoryCursor = {
  * mailbox history point; `pageToken` pages one `users.history.list` response.
  */
 export type IncrementalCursor = {
+  kind?: 'recovery'
+  arrivalSince?: string
   historyId?: string
   pageToken?: string
 }
@@ -97,6 +99,7 @@ export const decodeHistoryCursor = (raw: string | undefined): HistoryCursor => {
 export const decodeIncrementalCursor = (raw: string | undefined): IncrementalCursor => {
   const obj = parseCursor(raw)
   return {
+    ...(obj.kind === 'recovery' ? { kind: 'recovery' as const, arrivalSince: optString(obj.arrivalSince) } : {}),
     historyId: optString(obj.historyId),
     pageToken: optString(obj.pageToken),
   }

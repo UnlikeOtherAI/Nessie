@@ -1,10 +1,13 @@
+import { routeParams } from '../lib/request-input.js'
+import { uoaFamilyLogout } from '../services/uoa-family-logout.js'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { selectedTeamIdOf } from '@nessie/db'
 import { MeResponseSchema, SessionSummarySchema } from '@nessie/schemas'
 
 import { hashPassword, verifyPassword } from '../auth/password.js'
 import { verifySessionToken } from '../auth/session.js'
 import { ChangePasswordRequestSchema, SwitchContextBodySchema } from '../contracts/auth.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { clearRefreshCookie } from '../lib/refresh-cookie.js'
 import {
   ActorContextSwitchError,
@@ -23,7 +26,8 @@ import {
   AUTH_LOCK_TRANSACTION_OPTIONS,
   lockUserSessions,
 } from '../services/user-session-lock.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -66,18 +70,18 @@ export const registerAuthSecurityRoutes = (
     rateLimiter,
     requireActorContext,
   } = deps
-  const currentSessionId = (request: FastifyRequest): string | null => {
+  const currentSessionId = async (request: FastifyRequest): Promise<string | null> => {
     const token = getAuthorizationToken(request)
     if (!token) return null
-    const verification = verifySessionToken(token, authSecret)
+    const verification = (await verifySessionToken(token, authSecret))
     return verification.ok ? verification.claims.sid : null
   }
 
-  app.get('/api/auth/sessions', async (request, reply) => {
+  app.get('/api/auth/sessions', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const sessions = await listUserSessions(prisma, actorContext.actor.actorId)
-    const currentSid = currentSessionId(request)
+    const currentSid = (await currentSessionId(request))
     return createApiResponse(SessionSummarySchema.array().parse(sessions.map((session) => ({
       sessionId: session.sessionId,
       userAgent: session.userAgent,
@@ -89,11 +93,12 @@ export const registerAuthSecurityRoutes = (
     }))))
   })
 
-  app.delete('/api/auth/sessions/:sessionId', async (request, reply) => {
+  app.delete('/api/auth/sessions/:sessionId', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { sessionId } = request.params as { sessionId: string }
-    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId)
+    const { sessionId } = routeParams(request.params, 'sessionId')
+    const revoked = await revokeUserSession(prisma, actorContext.actor.actorId, sessionId,
+        uoaFamilyLogout(deps.encryptionKeyRing))
     if (revoked === 0) {
       sendApiError(reply, 404, 'SESSION_NOT_FOUND', 'No such active session')
       return reply
@@ -111,11 +116,11 @@ export const registerAuthSecurityRoutes = (
       request.log.error({ err }, 'session_revocation_broadcast_failed')
     }
     await clearPushSurfacePresenceForUser(prisma, actorContext.actor.actorId)
-    if (currentSessionId(request) === sessionId) clearRefreshCookie(reply, config)
+    if ((await currentSessionId(request)) === sessionId) clearRefreshCookie(reply, config)
     return createApiResponse({ revoked })
   })
 
-  app.post('/api/auth/password', async (request, reply) => {
+  app.post('/api/auth/password', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // No local passwords outside `local` mode, so there is nothing to change:
@@ -166,7 +171,7 @@ export const registerAuthSecurityRoutes = (
       return reply
     }
 
-    const currentSid = currentSessionId(request)
+    const currentSid = (await currentSessionId(request))
     const newPasswordHash = await hashPassword(body.newPassword)
     try {
       await prisma.$transaction(async (tx) => {
@@ -194,10 +199,10 @@ export const registerAuthSecurityRoutes = (
       }
       throw error
     }
-    return createApiResponse({ ok: true })
+    return acknowledge()
   })
 
-  app.post('/api/auth/switch-context', async (request, reply) => {
+  app.post('/api/auth/switch-context', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(SwitchContextBodySchema, request.body, reply)
@@ -208,7 +213,7 @@ export const registerAuthSecurityRoutes = (
     // from the actor context.
     const currentToken = getAuthorizationToken(request)
     const currentVerification = currentToken
-      ? verifySessionToken(currentToken, authSecret)
+      ? (await verifySessionToken(currentToken, authSecret))
       : null
     if (!currentVerification?.ok) {
       sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
@@ -239,7 +244,11 @@ export const registerAuthSecurityRoutes = (
     // provisions Nessie's own agents for them there is not coming.
     await attemptSystemAgentsBootstrap(
       prisma,
-      { organizationId: session.claims.org, userId: user.id },
+      {
+        organizationId: session.claims.org,
+        teamId: selectedTeamIdOf({ teamId: session.claims.team }),
+        userId: user.id,
+      },
       (error) => request.log.error({ err: error }, 'system_agents_bootstrap_failed'),
     )
     if (session.claims.providerType !== 'uoa') {
@@ -254,7 +263,7 @@ export const registerAuthSecurityRoutes = (
     return createApiResponse({
       token: session.token,
       me: MeResponseSchema.parse(
-        await buildMeResponse(prisma, user, session.claims, config),
+        await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
       ),
     })
   })

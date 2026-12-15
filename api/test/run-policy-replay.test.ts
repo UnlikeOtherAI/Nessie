@@ -1,3 +1,4 @@
+import { admitFixtureChatRun } from '../../packages/db/test/admitted-chat-run.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -30,11 +31,11 @@ const fixture = async (prisma: PrismaClient) => {
     },
   })
   await prisma.channelMember.createMany({ data: users.map((user) => ({ channelId: channel.id, userId: user.id })) })
-  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, visibility: 'team' } })
+  const agent = await prisma.agent.create({ data: { name: 'Recorder', organizationId: org.id, teamId: team.id, visibility: 'team' } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const contextFor = (userId: string) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-    tenant: { organizationId: org.id }, actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() },
   })
   const savedAuthorizer = captureChannelPolicyAuthorizer(contextFor(authorizer!.id), {
     userId: authorizer!.id, channelId: channel.id, organizationId: org.id,
@@ -53,10 +54,12 @@ const fixture = async (prisma: PrismaClient) => {
   const run = await prisma.run.create({
     data: { agentId: agent.id, threadId: thread.id, triggerMessageId: message.id, status: 'failed', promptOverride: PROMPT },
   })
+  await admitFixtureChatRun(prisma, run.id)
   await prisma.runCheckpoint.create({
     data: {
       runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id,
       generation: 1, note: 'The decision was confirmed.', reason: 'token_limit',
+      sources: { version: 1, links: [], investigationReceipts: [] },
     },
   })
   const cleanup = async () => {
@@ -118,7 +121,7 @@ for (const operation of ['restart', 'continue'] as const) {
     registerRunRoutes(app, {
       prisma, requireActorContext: () => f.clicker,
     } as unknown as Parameters<typeof registerRunRoutes>[1])
-    const response = await app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/${operation}` })
+    const response = await app.inject({ method: 'POST', url: `/api/v1/agents/runs/${f.run.id}/${operation}` })
     assert.equal(response.statusCode, 403)
     assert.match(response.body, /RUN_POLICY_AUTHORITY_UNAVAILABLE/)
     assert.equal(await prisma.run.count({ where: { threadId: f.thread.id } }), 1)

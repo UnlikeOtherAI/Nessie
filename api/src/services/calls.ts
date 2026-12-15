@@ -1,18 +1,17 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseChannelId, parseUserId } from '@nessie/schemas'
-import { enqueueCallRingCancellation } from '@nessie/team-admin'
+import { callActionSubscriptionDigest, callActionTargetDigest, type CallActionTokenClaims,
+  consumeCallActorAuthority, type CallActorScope, enqueueCallRingCancellation } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
 type DbClient = PrismaClient | Prisma.TransactionClient
 
 const callInclude = {
   channel: { select: { label: true } },
-  startedBy: { select: { displayName: true } },
+  startedBy: { select: { id: true } },
   invites: {
-    include: { user: { select: { displayName: true, id: true } } },
     orderBy: { userId: 'asc' },
   },
   participants: {
-    include: { user: { select: { displayName: true, id: true } } },
     orderBy: { joinedAt: 'asc' },
   },
 } satisfies Prisma.CallInclude
@@ -38,20 +37,20 @@ export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
   meetingUri: call.meetingUri,
   status: call.status as CallStatus,
   startedById: parseUserId(call.startedById),
-  startedByDisplayName: call.startedBy.displayName,
+  startedByDisplayName: null,
   startedAt: call.startedAt.toISOString(),
   ringExpiresAt: call.ringExpiresAt?.toISOString() ?? null,
   endedAt: call.endedAt?.toISOString() ?? null,
   revision: call.revision,
   participants: call.participants.map((participant) => ({
     userId: parseUserId(participant.userId),
-    displayName: participant.user.displayName,
+    displayName: null,
     joinedAt: participant.joinedAt.toISOString(),
     leftAt: participant.leftAt?.toISOString() ?? null,
   })),
   invites: call.invites.map((invite) => ({
     userId: parseUserId(invite.userId),
-    displayName: invite.user.displayName,
+    displayName: null,
     state: invite.state as CallRecord['invites'][number]['state'],
     respondedAt: invite.respondedAt?.toISOString() ?? null,
   })),
@@ -65,6 +64,16 @@ const loadCall = async (prisma: DbClient, callId: string): Promise<CallWithPeopl
 
 const lockCall = async (tx: Prisma.TransactionClient, callId: string): Promise<void> => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM calls WHERE id = ${callId}::uuid FOR UPDATE`)
+}
+
+const requireCallAuthority = async (
+  tx: Prisma.TransactionClient, call: CallWithPeople, userId: string, authority: CallActorScope,
+): Promise<void> => {
+  if (authority.userId !== userId || !await tx.channel.findFirst({ where: {
+    id: call.channelId, organizationId: authority.organizationId, teamId: authority.teamId,
+    members: { some: { userId } }, deletedAt: null,
+  }, select: { id: true } })) throw new CallStateError('CALL_NOT_FOUND')
+  await consumeCallActorAuthority(tx, authority)
 }
 
 export const getCallInOrganization = async (
@@ -97,9 +106,11 @@ export const acceptCallInvite = async (
   prisma: PrismaClient,
   callId: string,
   userId: string,
+  authority: CallActorScope,
 ): Promise<CallTransition> => prisma.$transaction(async (tx) => {
   await lockCall(tx, callId)
   const current = await loadCall(tx, callId)
+  await requireCallAuthority(tx, current, userId, authority)
   if (terminalStatuses.has(current.status as CallStatus)) throw new CallStateError('CALL_NO_LONGER_RINGING')
   const invite = current.invites.find((entry) => entry.userId === userId)
   if (!invite) throw new CallStateError('CALL_NOT_INVITEE')
@@ -131,9 +142,11 @@ export const declineCallInvite = async (
   prisma: PrismaClient,
   callId: string,
   userId: string,
+  authority: CallActorScope,
 ): Promise<CallTransition> => prisma.$transaction(async (tx) => {
   await lockCall(tx, callId)
   const current = await loadCall(tx, callId)
+  await requireCallAuthority(tx, current, userId, authority)
   if (terminalStatuses.has(current.status as CallStatus)) throw new CallStateError('CALL_NO_LONGER_RINGING')
   if (!current.invites.some((entry) => entry.userId === userId)) throw new CallStateError('CALL_NOT_INVITEE')
   const declined = await tx.callInvite.updateMany({
@@ -166,19 +179,26 @@ export const declineCallInvite = async (
  */
 export const respondToCallInviteAction = async (
   prisma: PrismaClient,
-  input: {
-    action: 'accept' | 'decline'
-    callId: string
-    userId: string
-  },
+  input: CallActionTokenClaims,
+  authority: CallActorScope,
 ): Promise<CallTransition> => prisma.$transaction(async (tx) => {
   await lockCall(tx, input.callId)
   const current = await loadCall(tx, input.callId)
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM web_push_subscriptions WHERE id = ${input.endpointId}::uuid FOR UPDATE`)
+  const endpoint = await tx.webPushSubscription.findUnique({ where: { id: input.endpointId } })
+  if (!endpoint || endpoint.inactiveAt || endpoint.userId !== input.userId
+    || endpoint.organizationId !== input.organizationId
+    || callActionSubscriptionDigest(endpoint) !== input.sourceDigest
+    || callActionTargetDigest(current) !== input.targetDigest || current.revision < input.revision
+    || input.expiresAt <= Math.floor(Date.now() / 1000) || !current.ringExpiresAt
+    || current.ringExpiresAt.getTime() <= Date.now()) throw new CallStateError('CALL_NO_LONGER_RINGING')
+  await requireCallAuthority(tx, current, input.userId, authority)
+
   if (terminalStatuses.has(current.status as CallStatus)) {
     throw new CallStateError('CALL_NO_LONGER_RINGING')
   }
   const invite = current.invites.find((entry) => entry.userId === input.userId)
-  if (!invite) throw new CallStateError('CALL_NOT_INVITEE')
+  if (!invite || invite.id !== input.inviteId) throw new CallStateError('CALL_NOT_INVITEE')
   const responded = await tx.callInvite.updateMany({
     where: { callId: input.callId, userId: input.userId, state: 'ringing' },
     data: { state: input.action === 'accept' ? 'accepted' : 'declined', respondedAt: new Date() },
@@ -216,9 +236,11 @@ export const cancelCall = async (
   prisma: PrismaClient,
   callId: string,
   userId: string,
+  authority: CallActorScope,
 ): Promise<CallTransition> => prisma.$transaction(async (tx) => {
   await lockCall(tx, callId)
   const current = await loadCall(tx, callId)
+  await requireCallAuthority(tx, current, userId, authority)
   if (current.startedById !== userId) throw new CallStateError('CALL_NOT_STARTED_BY_ACTOR')
   const cancelled = await tx.call.updateMany({
     where: { id: callId, status: 'ringing' },
@@ -240,9 +262,11 @@ export const endCall = async (
   prisma: PrismaClient,
   callId: string,
   userId: string,
+  authority: CallActorScope,
 ): Promise<CallTransition> => prisma.$transaction(async (tx) => {
   await lockCall(tx, callId)
   const current = await loadCall(tx, callId)
+  await requireCallAuthority(tx, current, userId, authority)
   const invitedAndAccepted = current.invites.some((entry) => entry.userId === userId && entry.state === 'accepted')
   if (current.startedById !== userId && !invitedAndAccepted) throw new CallStateError('CALL_NOT_INVITEE')
   const ended = await tx.call.updateMany({

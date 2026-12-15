@@ -1,6 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { withQueryParams } from '../../lib/url'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { knowledgeKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type TextQuoteAnchor = {
   quote: string
@@ -42,112 +42,70 @@ export type KnowledgeAnnotationRecord = {
   replies: KnowledgeAnnotationRecord[]
 }
 
-export const useKnowledgeAnnotations = (pageId?: string, kind?: AnnotationKind) => {
-  const apiClient = useApiClient()
-  return useQuery<KnowledgeAnnotationRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.annotationsByKind(pageId, kind),
-    queryFn: () =>
-      apiClient.get(
-        `/api/knowledge-base/pages/${pageId}/annotations${kind ? `?kind=${kind}` : ''}`,
-      ),
+export const useKnowledgeAnnotations = (pageId?: string, kind?: AnnotationKind) =>
+  useApiQuery<KnowledgeAnnotationRecord[]>({
     enabled: Boolean(pageId),
+    keepPrevious: true,
+    path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/annotations`, { kind }),
+    queryKey: knowledgeKeys.annotationsByKind(pageId, kind),
   })
-}
 
-// All annotation mutations refetch the page's annotation lists (both filtered
-// and unfiltered) so comments and inline notes stay in sync after a change.
-const useInvalidateAnnotations = (pageId: string) => {
-  const queryClient = useQueryClient()
-  return () =>
-    void queryClient.invalidateQueries({ queryKey: knowledgeKeys.annotations(pageId) })
-}
+const annotationsInvalidation = (pageId: string) => [knowledgeKeys.annotations(pageId)] as const
 
-export const useCreateComment = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { body: string }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/pages/${pageId}/comments`,
-        input,
-      ),
-    onSuccess: invalidate,
+export const useCreateComment = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { body: string }) =>
+      api.post<KnowledgeAnnotationRecord>(`/api/v1/knowledge/pages/${pageId}/comments`, input),
   })
-}
 
-export const useCreateNote = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { body: string; anchor: TextQuoteAnchor; anchorVersionId: string | null }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(`/api/knowledge-base/pages/${pageId}/notes`, input),
-    onSuccess: invalidate,
+export const useCreateNote = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { body: string; anchor: TextQuoteAnchor; anchorVersionId: string | null }) =>
+      api.post<KnowledgeAnnotationRecord>(`/api/v1/knowledge/pages/${pageId}/notes`, input),
   })
-}
 
-export const useReplyAnnotation = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { annotationId: string; body: string }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/replies`,
-        { body: input.body },
-      ),
-    onSuccess: invalidate,
+export const useReplyAnnotation = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { annotationId: string; body: string }) =>
+      api.post<KnowledgeAnnotationRecord>(`/api/v1/knowledge/annotations/${input.annotationId}/replies`, {
+        body: input.body,
+      }),
   })
-}
 
-export const useSetAnnotationState = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { annotationId: string; state: AnnotationState }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/${
-          input.state === 'resolved' ? 'resolve' : 'reopen'
-        }`,
+export const useSetAnnotationState = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { annotationId: string; state: AnnotationState }) =>
+      api.post<KnowledgeAnnotationRecord>(
+        `/api/v1/knowledge/annotations/${input.annotationId}/${input.state === 'resolved' ? 'resolve' : 'reopen'}`,
         {},
       ),
-    onSuccess: invalidate,
   })
-}
 
-export const useEditAnnotation = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { annotationId: string; body: string }) =>
-      apiClient.patch<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}`,
-        { body: input.body },
-      ),
-    onSuccess: invalidate,
+export const useEditAnnotation = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { annotationId: string; body: string }) =>
+      api.patch<KnowledgeAnnotationRecord>(`/api/v1/knowledge/annotations/${input.annotationId}`, {
+        body: input.body,
+      }),
   })
-}
 
-export const useDeleteAnnotation = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { annotationId: string }) =>
-      apiClient.delete<{ id: string; deleted: boolean }>(
-        `/api/knowledge-base/annotations/${input.annotationId}`,
-      ),
-    onSuccess: invalidate,
+export const useDeleteAnnotation = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { annotationId: string }) =>
+      api.delete<{ id: string; deleted: boolean }>(`/api/v1/knowledge/annotations/${input.annotationId}`),
   })
-}
 
-export const useToggleAnnotationReaction = (pageId: string) => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateAnnotations(pageId)
-  return useMutation({
-    mutationFn: (input: { annotationId: string; emoji: string }) =>
-      apiClient.post<KnowledgeAnnotationRecord>(
-        `/api/knowledge-base/annotations/${input.annotationId}/reactions`,
-        { emoji: input.emoji },
-      ),
-    onSuccess: invalidate,
+export const useToggleAnnotationReaction = (pageId: string) =>
+  useApiMutation({
+    invalidate: annotationsInvalidation(pageId),
+    mutationFn: (api, input: { annotationId: string; emoji: string }) =>
+      api.post<KnowledgeAnnotationRecord>(`/api/v1/knowledge/annotations/${input.annotationId}/reactions`, {
+        emoji: input.emoji,
+      }),
   })
-}

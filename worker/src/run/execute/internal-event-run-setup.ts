@@ -54,8 +54,9 @@ export const internalEventRunOf = (
 
 /** Whether a run of this entry may hold a tool of this name. */
 export const internalEventRunHolds = (entry: InternalEventDefinition, toolName: string): boolean => {
-  if (toolName === TOOL_CATALOG_NAME) return true
+  if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   if (toolName === EVENT_RESULT_SUBMIT_TOOL_ID) return entry.result !== null
+  if (entry.allowedTools && !entry.allowedTools.includes(toolName)) return false
   // Named out by the entry whatever its categories admit: a read that records no source.
   if (entry.excludedTools?.includes(toolName)) return false
   if (entry.trust === 'trusted') return true
@@ -140,6 +141,7 @@ export const revalidateInternalEventRunAdmission = async (
   prisma: PrismaClient,
   context: { agent: { id: string }; run: { threadId: string } },
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!internalEventEntryOfRun(payload.actorContext)) return 'admitted'
   return prisma.$transaction(async (tx) => {
@@ -153,7 +155,7 @@ export const revalidateInternalEventRunAdmission = async (
     if (!wake) return 'admitted'
     if (!wake.live) return 'cancelled'
     const checked = await fireHooksFor(wake.entry.name).recheck(tx, {
-      entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true,
+      entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true, humanAuthorityAdmission,
     })
     if (checked.kind === 'ok') return 'admitted'
     if (checked.kind === 'pause') {

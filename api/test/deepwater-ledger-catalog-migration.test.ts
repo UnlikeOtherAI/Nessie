@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url'
 
 const migrationPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260718120000_deepwater_via_ledger_mcp/migration.sql',
+  '../prisma/historical-test-fixtures/20260718120000_deepwater_via_ledger_mcp/migration.sql',
 )
 
 const migrationSql = readFileSync(migrationPath, 'utf8')
 const retirementSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260720234500_retire_deepwater_local_cost_mirror/migration.sql',
+  '../prisma/historical-test-fixtures/20260720234500_retire_deepwater_local_cost_mirror/migration.sql',
 ), 'utf8')
 
 test('DeepWater catalog is migrated to the Ledger bearer MCP adapter', () => {

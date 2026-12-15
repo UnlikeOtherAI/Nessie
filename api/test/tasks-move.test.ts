@@ -23,6 +23,7 @@ type TaskFixture = {
   storyPoints: number | null
   agentId: string | null
   parentTaskId: string | null
+  parentPosition: number | null
   typeId: string | null
   runId: string | null
   status: TaskStatus
@@ -32,6 +33,8 @@ type TaskFixture = {
   title: string | null
   purpose: string | null
   detail: string | null
+  assignmentRevision: number
+  assignmentTriggerIds: string[]
   assigneeUserId: string | null
   assigneeAgentId: string | null
   ownerUserId: string | null
@@ -63,6 +66,7 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   storyPoints: null,
   agentId: null,
   parentTaskId: null,
+  parentPosition: null,
   typeId: null,
   runId: null,
   status: 'inbox',
@@ -72,6 +76,8 @@ const makeTask = (overrides: Partial<TaskFixture> = {}): TaskFixture => ({
   title: 'Write implementation notes',
   purpose: 'Document the behavior',
   detail: null,
+  assignmentRevision: 0,
+  assignmentTriggerIds: [],
   assigneeUserId: null,
   assigneeAgentId: null,
   ownerUserId: null,
@@ -102,6 +108,7 @@ const makePrisma = (
   task: TaskFixture,
   columns: ColumnFixture[],
   siblings: TaskFixture[] = [],
+  managedSourceId: string | null = null,
 ) => {
   const events: TaskEventFixture[] = []
   const placements: PlacementFixture[] = []
@@ -123,8 +130,13 @@ const makePrisma = (
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === task.id ? hydrateTask(task) : null,
       findMany: async () => tasks.map(hydrateTask),
-      update: async ({ data }: { data: Partial<TaskFixture> }) => {
-        updateTask(data)
+      update: async ({ data }: {
+        data: Omit<Partial<TaskFixture>, 'assignmentRevision'> & { assignmentRevision?: { increment: number } }
+      }) => {
+        const { assignmentRevision, ...changes } = data
+        updateTask(changes)
+        if (assignmentRevision) task.assignmentRevision += assignmentRevision.increment
+        if (changes.assignmentTriggerIds) task.assignmentTriggerIds = changes.assignmentTriggerIds
         return hydrateTask(task)
       },
       updateMany: async ({
@@ -148,7 +160,12 @@ const makePrisma = (
     // The home board and its pin: where the ticket rendered before the move,
     // for the `column_entered` event every column change writes.
     board: {
-      findFirst: async () => ({ id: boardId, columns }),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === boardId ? { id: boardId, managedSourceId } : null,
+      findFirst: async () => ({ id: boardId, projectId, organizationId, isDefault: true, columns }),
+      findMany: async ({ where }: { where: { id: { in: string[] }; projectId: string; organizationId: string } }) =>
+        where.id.in.includes(boardId) && where.projectId === projectId && where.organizationId === organizationId
+          ? [{ id: boardId, isDefault: true }] : [],
     },
     // No ticket trigger in this project, so no event enqueues a dispatch.
     agentTrigger: { findFirst: async () => null },
@@ -240,14 +257,14 @@ const makePrisma = (
       findFirst: async ({
         where,
       }: {
-        where: { id: string; board: { projectId: string } }
+        where: { id: string; organizationId: string }
       }) => {
         const column = columns.find((candidate) => candidate.id === where.id)
-        if (!column || where.board.projectId !== task.projectId) return null
+        if (!column || where.organizationId !== organizationId) return null
         return {
           id: column.id,
           category: column.category,
-          board: { id: boardId, columns },
+          board: { id: boardId, projectId, organizationId, isDefault: true, managedSourceId, columns },
         }
       },
     },
@@ -295,6 +312,8 @@ test('moveTaskToColumn auto-assigns an unassigned task moved into In Progress', 
     assigneeUserId: actorId,
     assigneeAgentId: null,
     reason: 'moved_to_in_progress',
+    assignmentRevision: 1,
+    assignmentTriggerIds: [],
   })
 })
 
@@ -367,4 +386,16 @@ test('an omitted position appends after cards already in the destination column'
     { taskId: existingCard.id, boardId, columnId: todoColumnId, position: 0 },
     { taskId, boardId, columnId: todoColumnId, position: 1 },
   ])
+})
+
+
+test('a native ticket cannot enter a provider-managed column and creates no status or placement changes', async () => {
+  const task = makeTask()
+  const { events, placements, prisma } = makePrisma(task, inProgressBoard, [], 'managed-source')
+  assert.deepEqual(await moveTaskToColumn(prisma, { actorId, columnId: inProgressColumnId,
+    organizationId, taskId }), { error: 'COLUMN_NOT_FOUND' })
+  assert.equal(task.status, 'inbox')
+  assert.equal(task.assigneeUserId, null)
+  assert.deepEqual(events, [])
+  assert.deepEqual(placements, [])
 })

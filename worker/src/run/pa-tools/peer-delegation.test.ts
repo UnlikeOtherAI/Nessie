@@ -13,20 +13,27 @@ const CHANNEL = '00000000-0000-4000-8000-000000000004'
 const context = (overrides: Partial<BuiltinToolRuntimeContext> = {}): BuiltinToolRuntimeContext => ({
   agentId: '00000000-0000-4000-8000-000000000005', agentKind: 'shared',
   actorContext: { actor: { actorId: parseUserId(ID), actorType: 'user' }, actionContext: { requestId: 'test' }, tenant: { organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006') } },
-  channel: { id: CHANNEL, organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006'), projectId: PROJECT },
+  channel: { id: CHANNEL, organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006'), owningTeamId: 'team-1', projectId: PROJECT },
   consumedSources: {
     add: () => undefined,
     addAll: () => undefined,
     addHostOutputScope: () => undefined,
     addOrganizationWideRead: () => undefined,
     addPrivateConversationSource: () => undefined,
+    addOwnedOrphanMemorySource: () => undefined,
+    ownedRequestedMemoryScopes: () => [],
     addRoomSharedTurn: () => undefined,
     hostOutputScopes: () => [],
     organizationWideReads: () => [],
     roomSharedScopes: () => [],
+    openRequestedReads: () => undefined,
+    requester: () => null,
+    requestedScopes: () => [],
+    retainsOwnerScope: () => false,
     list: () => [],
     privateConversationSources: () => [],
     size: () => 0,
+    assembled() { return this },
   },
   ledgerIdentity: null, prisma: {} as BuiltinToolRuntimeContext['prisma'], realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
   run: { id: '00000000-0000-4000-8000-000000000007', interactive: true, messageId: ID, threadId: '00000000-0000-4000-8000-000000000008' }, toolCallId: 'call-1',
@@ -62,16 +69,11 @@ test('peer delegation preserves known and unknown private-source authors for the
   ]
   let storedBasis: unknown = null
   let storedSources: unknown = null
-  let storedUoaIdentity: unknown = null
+  let originatingRunId: unknown
   const restricted = context({
     actorContext: {
       actor: { actorId: parseUserId(ID), actorType: 'user' },
-      actionContext: {
-        requestId: 'test',
-        uoaIdentity: {
-          organizationId: 'uoa-org', subject: 'uoa-subject', teamId: 'uoa-team', tokenVersion: 7,
-        },
-      },
+      actionContext: { requestId: 'test' },
       tenant: { organizationId: parseOrganizationId('00000000-0000-4000-8000-000000000006') },
     },
     consumedSources: {
@@ -80,29 +82,40 @@ test('peer delegation preserves known and unknown private-source authors for the
       addHostOutputScope: () => undefined,
       addOrganizationWideRead: () => undefined,
       addPrivateConversationSource: () => undefined,
+      addOwnedOrphanMemorySource: () => undefined,
+      ownedRequestedMemoryScopes: () => [],
       addRoomSharedTurn: () => undefined,
       hostOutputScopes: () => [],
       organizationWideReads: () => [],
       roomSharedScopes: () => [],
+      openRequestedReads: () => undefined,
+      requester: () => null,
+      requestedScopes: () => [],
+      retainsOwnerScope: () => false,
       list: () => basis,
       privateConversationSources: () => disclosureSources,
       size: () => 1,
+      assembled() { return this },
     },
     prisma: {
-      agent: { findFirst: async () => ({ id: PEER, name: 'Coordinator' }) },
+      message: { findUnique: async () => ({ metadata: null }) },
+      agent: {
+        findFirst: async () => ({ id: PEER, name: 'Coordinator' }),
+      },
       agentBinding: { count: async () => 1 },
       agentMailboxMessage: {
         create: async ({ data }: { data: {
           basis: unknown
           disclosureSources: unknown
-          uoaIdentity?: unknown
+          originatingRunId: string
         } }) => {
           storedBasis = data.basis
           storedSources = data.disclosureSources
-          storedUoaIdentity = data.uoaIdentity
+          originatingRunId = data.originatingRunId
           return { id: ID }
         },
       },
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'owner' }) },
       project: { count: async () => 1 },
     } as unknown as BuiltinToolRuntimeContext['prisma'],
@@ -110,9 +123,7 @@ test('peer delegation preserves known and unknown private-source authors for the
   await runAgentPeerDelegateTool(restricted, { agentId: PEER, brief: 'review' })
   assert.deepEqual(storedBasis, basis)
   assert.deepEqual(storedSources, disclosureSources)
-  assert.deepEqual(storedUoaIdentity, {
-    organizationId: 'uoa-org', subject: 'uoa-subject', teamId: 'uoa-team', tokenVersion: 7,
-  })
+  assert.equal(originatingRunId, restricted.run.id)
 })
 
 test('peer delegation refuses an agent after its source binding is removed', async () => {

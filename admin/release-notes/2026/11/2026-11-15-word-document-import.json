@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Edit Word documents in Nessie",
+  "changes": [
+    "Upload a .docx file to create an editable Nessie document. The original Word file remains available to download."
+  ]
+}

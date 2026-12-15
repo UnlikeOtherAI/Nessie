@@ -72,17 +72,6 @@ the tabs its cloud browser currently has open, so when the agent closes the tab
 being watched the param no longer validates and the viewer snaps back to the
 first one instead of pointing at a dead frame.
 
-Degrading is wrong in one place: a strip whose value is the **target of a
-write**. The Organisation pages' scope switch (`useAdminScope`,
-`?scope=organisation|team:<id>`, on People, AI models, Company connections and
-Keys) must not show the organisation's catalogue under a team the address
-names but the viewer may not open, so `useTabParam` also returns what the
-address itself names — its third element, `null` when it names nothing — and
-the switch treats a value it does not offer as an error on screen. Where the
-organisation is not the viewer's, the team they land on is written into the
-address with a replacing redirect before anything is shown under it. The rules
-are in [`docs/standards/scoped-settings.md`](../standards/scoped-settings.md).
-
 The exception is a strip that is a **form field** rather than a section of a
 screen. Six today: the app-connect and app-secret scope choosers, and the
 in-thread approval gate's Approve/Reject, whose answer is submitted and thrown
@@ -97,15 +86,17 @@ shrinks.
 | host | param | values |
 | --- | --- | --- |
 | a conversation (`useChannelTab`) | `tab` | `messages` · `files` · `agent` · `to-dos` · `triggers` · `automations` · `agents` (as the conversation offers) |
+| Agent Store (`AgentStorePage`) | `view` | `browse` · `yours` |
+| an agent listing (`AgentListingPage`) | `tab` | `about` · `inside` · `checks` · `versions` · `manage` (as authority allows) |
 | an app (`AppDetailPage`) | `tab` | `about` · `connect` · `accounts` · `agents` · `manage` (as the app offers: Accounts once an account is connected, Manage for an organisation's administrators) |
-| a computer (`ExecutorDetailPage`) | `tab` | `overview` · `agents` · `sharing` · `sessions` · `activity` |
-| the computers list (`ExecutorsPage`, Your computers) | `filter` | `mine` · `shared` |
+| a computer (`ComputerPage`) | `tab` | `overview` · `agents` · `people` · `sessions` · `activity` |
+| the Computers home (`ComputersHome`; Admin › Computers, Your computers) | `tab` | `install` · `cli` (while a terminal install is published) · `computers`; its terminal's own strip (`InstallTerminal`) writes `system`: `homebrew` · `apt` · `dnf` |
 | Automations (`AutomationsPage`) | `tab` | `triggers` · `batch-jobs` · `workflows`; a change clears the list's own search, filters, selection and page |
-| Admin › Security (`OrganizationSecurityPage`) | `tab` | `audit` · `programs` (default: `audit` for an owner, `programs` otherwise); a change drops the audit log's filters and page |
+| Security (`SecurityPage`, at `/admin/security` and `/settings/security`) | `tab` | `keys` (default) · `programs` · `devices`, and in Admin `sso` · `audit` for the organisation's administrators; a change drops the audit log's filters and page and Access keys' `status` |
 | Security's audit log (`AuditLogPage`) | `outcome` | `all` · `success` · `denied` · `error`; a change drops the list's page. Its other filters (`actor`, `action`, `from`, `to`, `team`, `project`) are plain state params beside it |
 | Admin › Organisation (`OrganizationPage`) | `tab` | `profile` · `appearance` |
 | a team (`TeamPage`) | `tab` | `general` · `overrides` |
-| People, AI models, Company connections, Keys (`useAdminScope`) | `scope` | `organisation` · `team:<id>` as each page's API gates allow the viewer, the rest listed disabled with the reason; People offers every team to the organisation's administrators and the teams they are in to anybody else (`GET /api/people?team=` reads any of them, not only the working team), and a change clears its roster's `tab` and page; AI models' change clears its catalogue page |
+| People (`MembersRosterPanel`, `LocalPeopleRoster`) | `tab`, `status` | `tab`: the working team's `active` · `pending` · `deactivated` · `automatic`, and `organisation` (Everyone) for whoever administers the organisation; `status` is Everyone's own `active` · `pending` · `deactivated`. A tab change clears the list's page and `status`. AI models, Company connections and Access keys have no such choice: each is one page for the organisation and the working team |
 | Keys and Saved keys (`SecretsPanel`) | `status` | `active` · `revoked` |
 | Connected accounts (`ConnectionsPage`) | `tab` | `mail` · `chat` · `tickets` · `browsers` · `ai` · `apps`; an OAuth return selects its provider's tab once its notice has been consumed |
 | an agent (`AgentPage`) | `tab` | `about` · `instructions` · `access` · `schedule` · `activity` · `settings`; a built-in agent offers `about` · `instructions` · `access` · `settings` |
@@ -121,7 +112,7 @@ shrinks.
 | a knowledge space (`KnowledgeWorkspace`) | `view` | `full` · `column` · `tree` (default: the `knowledgeViewMode` cookie) |
 | an agent's screen (`AgentScreenViewer`) | `browserTab` | one per tab the agent's cloud browser has open |
 | a project board (`ProjectView`) | `board` | one per board of the project (default: the project's default board) |
-| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `sources` (Connected tools) · `computers`; a change clears `source`, which selects one connected tool inside Connected tools |
+| project settings (`ProjectSettingsPage`) | `section` | `general` · `people` · `boards` · `fields` · `computers`; connected sources live in board settings (`tab=sources`, `source` selects the connection) |
 | a conversation's Details (`useDetailsSection`) | `section` | `general` · `agents` · `notifications` · `responses` · `automations` (as the conversation offers); People is the `/info/members` route, not a value |
 | the members roster (`MembersRosterPanel`) | `tab` | `active` · `pending` · `deactivated` · `automatic` (as the org offers; on a team's roster only for the working team, whose rules its routes read) |
 | the local roster (`LocalPeopleRoster`, an install with no sign-in provider) | `tab` | `active` · `deactivated` |
@@ -129,10 +120,12 @@ shrinks.
 
 A conversation offers a different half of that list depending on what it is.
 Messaging one agent is a conversation with a subject, so it carries that
-agent's own sections — **Agent** (identity, tools, the way in to edit),
-**To-dos** and **Triggers** — each built from the very components
-`/admin/agents/:id` renders (its Access tab's tools, its Checklists and To-dos,
-its Schedule tab's list). A channel carries the room's sections instead —
+agent's own sections — **To-dos** and **Triggers** — each built from the very
+components `/admin/agents/:id` renders (its To-dos tab, its Triggers tab's
+list, whose address there stays `?tab=schedule`). Who the agent is, what it may use and how it is set
+up are on that page alone, and the conversation's header opens it: one icon
+action, **Open agent page** (`agentPageHeaderActions`), in the bar where it
+fits and under More where it does not. A channel carries the room's sections instead —
 **Automations**, and an **Agents** roster whose rows open `/admin/agents/:id`. The
 two sets are deliberately exclusive: an agent-shaped section on a channel has
 no single subject, and a roster of one on a DM is the shared-tab mistake that
@@ -140,18 +133,21 @@ put a "create an agent" card in a private conversation. `useChannelTab`
 decides both from one `resolveConversationAgent`, and holds `?tab=` unchanged
 until the channel, agent and Personal-Assistant reads have landed — otherwise
 a deep link to a conversation's To-dos is rewritten to Messages before the
-facts that justify it arrive. The agent reads are two: `GET /api/agents` omits
+facts that justify it arrive. The agent reads are two: `GET /api/v1/agents` omits
 every system-managed row, so a global agent (the Agent Designer, the Dashboard
 Designer) arrives only with the `scope=all` read, and
 `useChannelPlaceableAgents` reports that one as `systemAgentsPending`. Leaving
-it out reset a Designer DM's `?tab=agent` to Messages on every reload.
+it out reset a Designer DM's `?tab=` to Messages on every reload.
 
-On an agent's own home DM — the Personal Assistant's, or a global agent's —
-the Agent section adds one banner (`SystemAgentBanner`): the conversation is
-private, the agent works there with the reader's permissions, its surface and
-delegation, and its model. It repeats nothing the section already shows (the
-identity card, the header's "System managed", Instructions, Tools), and it is
-never drawn where the agent is merely placed, because there it is advice-only.
+The conversation had an **Agent** section (`?tab=agent`) until 2026-11-10. It
+repeated the agent's page: identity, instructions and tools. An old link to it
+names no section now, so `useTabParam` reads it as the section the
+conversation opens on, without a redirect (`RETIRED_CHANNEL_TABS`). What the
+section said on a built-in agent's own home DM — the conversation is the
+reader's alone, and the agent works there with their permissions — is one
+sentence in the note on that agent's About tab (`BuiltInAgentNote`). A
+person's own assistant is added to a direct conversation with one agent from
+Details › People, since such a conversation has no Agents section.
 
 A named param is used wherever `tab` would collide: `status` on Keys and Saved
 keys because it narrows the list rather than switching a section, beside a
@@ -230,8 +226,8 @@ the bounce. The page scroller itself stays `overflow-x: hidden; overflow-y:
 auto` (a `clip` axis computes to `hidden` beside a scrolling axis).
 
 A **full-height surface** — a screen with a fixed header and bottom-anchored
-composer and a scrolling region between them, i.e. the chat conversation, or
-a project board with its horizontal viewport and vertically scrolling columns —
+composer or pagination row and a scrolling region between them, including
+`SettingsPanel` and `PageBody` list pages, the chat conversation, or a project board with its horizontal viewport and vertically scrolling columns —
 is the exception: it owns its own inner scroller, so the page scroller must be a
 non-scrolling flex column it can fill rather than a block scroller its
 `flex-1`/`h-full` column collapses inside (which floats the composer up under
@@ -240,7 +236,11 @@ the last message with a gap below). A row declares this with
 (`display: flex; flex-direction: column; overflow: hidden`, with the surface
 host's `min-height` zeroed so the inner feed scrolls rather than growing the
 column). It is only meaningful on `single` — `split` already bounds the detail
-column — and is never inferred from a breakpoint.
+column — and is never inferred from a breakpoint. Every route that renders
+a full-height page declares this flag, including its cold-link and settings
+mirror routes. Pull-to-refresh checks the inner scroll owners between the
+touch target and route shell, so pulling inside a scrolled list cannot refresh
+the page.
 
 A contextual tab root is another page with an inner scroll owner: its sidebar
 list. `phoneTabRootHasContextualList` gives its page

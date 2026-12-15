@@ -2,38 +2,61 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { BoardIconField } from '../../components/features/projects/kanban/BoardIconField'
-import { projectBoardColumnName, projectBoardName } from '../../components/features/projects/board-name-presentation'
+import { projectBoardColumnName, projectBoardName } from '../../facades/boards/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
+import { Button } from '../../components/primitives/Button'
 import { TabBar } from '../../components/primitives/TabBar'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
-import { Input, Select } from '../../components/shared/FormControls'
+import { Input } from '../../components/shared/FormControls'
 import { PageBody, Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { useTransientSaveBanner } from '../../hooks/useAsyncAction'
 import { useProjectSources } from '../../facades/board-sources/hooks'
 import {
   useProjectBoards,
   useUpdateBoard,
   type BoardRecord,
-  type BoardStyle,
 } from '../../facades/boards/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useCanModifyProject } from '../../facades/projects/administration'
 import { useProjects } from '../../facades/projects/hooks'
-import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { projectSettingsPath } from '../../navigation/project-sections'
+import { useBack } from '../../navigation/useBack'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { useConsumedIntents } from '../../navigation/intent'
+import type { BoardSourceProvider } from '../../facades/board-sources/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
-import { ArchivedBoardSection } from './settings/ArchivedBoardSection'
 import { BoardRemovalSection } from './settings/BoardRemovalSection'
-import { BoardColumnsEditor, type BindableState } from './settings/BoardColumnsEditor'
-import { BoardWatchersEditor } from './settings/BoardWatchersEditor'
-import { LabelsSettingsSection } from './settings/LabelsSettingsSection'
-import { TypesSettingsSection } from './settings/TypesSettingsSection'
+import type { BindableState } from './settings/BoardColumnsEditor'
+import { BoardProjectManager } from './settings/BoardProjectManager'
+
+const SourcesSettingsSection = lazyDoorway(
+  () => import('./settings/SourcesSettingsSection').then((module) => module.SourcesSettingsSection),
+)
+const ArchivedBoardSection = lazyDoorway(
+  () => import('./settings/ArchivedBoardSection').then((module) => module.ArchivedBoardSection),
+)
+const BoardColumnsEditor = lazyDoorway(
+  () => import('./settings/BoardColumnsEditor').then((module) => module.BoardColumnsEditor),
+)
+const BoardWatchersEditor = lazyDoorway(
+  () => import('./settings/BoardWatchersEditor').then((module) => module.BoardWatchersEditor),
+)
+const LabelsSettingsSection = lazyDoorway(
+  () => import('./settings/LabelsSettingsSection').then((module) => module.LabelsSettingsSection),
+)
+const TypesSettingsSection = lazyDoorway(
+  () => import('./settings/TypesSettingsSection').then((module) => module.TypesSettingsSection),
+)
+const BoardSharingSection = lazyDoorway(
+  () => import('./settings/BoardSharingSection').then((module) => module.BoardSharingSection),
+)
 
 // Appended, never reordered: every existing `?tab=` link keeps its meaning.
-const TABS = ['general', 'columns', 'watchers', 'labels', 'types'] as const
-
-type SaveState = { message?: string; status: 'error' | 'idle' | 'success' }
+const TABS = ['general', 'columns', 'watchers', 'labels', 'types', 'sources', 'sharing'] as const
+const BOARD_SETTINGS_INTENTS = ['connect'] as const
 
 const BoardGeneralSettings = ({
   board,
@@ -101,33 +124,18 @@ const BoardGeneralSettings = ({
               onChange={(iconEmoji) => update({ iconEmoji })}
             />
           </FormField>
-          <FormField label={t('boards.create.style')}>
-            <Select
-              className="max-w-xs"
-              disabled={updateBoard.isPending}
-              onChange={(event) => update({ style: event.target.value as BoardStyle })}
-              value={board.style}
-            >
-              <option value="kanban">{t('boards.style.kanban')}</option>
-              <option value="scrum">{t('boards.style.scrum')}</option>
-            </Select>
-          </FormField>
           {board.isDefault ? (
             <p className="text-sm text-[color:var(--tx2)]">{t('boardSettings.isDefault')}</p>
-          ) : (
+          ) : !board.managedSourceId ? (
             <div>
-              <button
-                className="admin-button"
-                disabled={updateBoard.isPending}
-                onClick={() => update({ isDefault: true })}
-                type="button"
-              >
+              <Button disabled={updateBoard.isPending} onClick={() => update({ isDefault: true })} variant="secondary">
                 {t('boardSettings.makeDefault')}
-              </button>
+              </Button>
             </div>
-          )}
+          ) : null}
         </div>
       </Section>
+      <BoardProjectManager projectId={projectId} boardId={board.id} />
       <BoardRemovalSection board={board} boards={boards} projectId={projectId} />
     </>
   )
@@ -137,16 +145,20 @@ const BoardGeneralSettings = ({
 export const BoardSettingsPage = () => {
   const { t } = useTranslation('projects')
   const { boardId, projectId } = useParams<{ boardId: string; projectId: string }>()
+  const intents = useConsumedIntents(BOARD_SETTINGS_INTENTS)
+  const provider = ['github', 'linear', 'jira', 'trello'].includes(intents.values.connect ?? '')
+    ? intents.values.connect as BoardSourceProvider : undefined
   const navigation = usePhoneNavigation()
+  const goBack = useBack(projectId ? projectSettingsPath(projectId, 'boards') : undefined)
   const { data: projects = [] } = useProjects()
   const boardsQuery = useProjectBoards(projectId)
   const archivedBoardsQuery = useProjectBoards(projectId, true)
   const canAdminister = useCanModifyProject(projectId ?? '')
-  const [tab, selectTab] = useTabParam('tab', TABS, 'general')
+  const [tab, selectTab] = useTabParam('tab', TABS, 'general', { clears: ['source'] })
   const sourcesQuery = useProjectSources(
     canAdminister && tab === 'columns' ? projectId : undefined,
   )
-  const [saveState, setSaveState] = useState<SaveState>({ status: 'idle' })
+  const { markError, markSaved, state: saveState } = useTransientSaveBanner()
   const boards = boardsQuery.data ?? []
   const board = boards.find((item) => item.id === boardId)
     ?? archivedBoardsQuery.data?.find((item) => item.id === boardId) ?? null
@@ -157,14 +169,9 @@ export const BoardSettingsPage = () => {
       : `/projects/${projectId}/board?board=${encodeURIComponent(board.id)}`
     : undefined
 
-  useEffect(() => {
-    if (saveState.status !== 'success') return
-    const timer = window.setTimeout(() => setSaveState({ status: 'idle' }), 2500)
-    return () => window.clearTimeout(timer)
-  }, [saveState.status])
-
   const bindableStates = useMemo<BindableState[]>(
-    () => (sourcesQuery.data ?? []).flatMap((source) => source.stateMapping.flatMap((entry) =>
+    () => (sourcesQuery.data ?? []).filter((source) => source.boardId === boardId)
+      .flatMap((source) => source.stateMapping.flatMap((entry) =>
       entry.category && entry.category !== 'archived'
         ? [{
             category: entry.category,
@@ -175,8 +182,9 @@ export const BoardSettingsPage = () => {
           }]
         : [],
     )),
-    [sourcesQuery.data],
+    [boardId, sourcesQuery.data],
   )
+  const hasConnectedSources = (sourcesQuery.data ?? []).some((source) => source.boardId === boardId)
 
   if (!projectId) return null
 
@@ -199,7 +207,7 @@ export const BoardSettingsPage = () => {
           priority: 100,
         }] : []}
         backLabel={backLabel}
-        onBack={() => navigation?.back({ fallback: projectSettingsPath(projectId, 'boards') })}
+        onBack={goBack}
         project={project}
         subtitle={project?.name}
         tabs={board && !board.archivedAt ? (
@@ -212,6 +220,8 @@ export const BoardSettingsPage = () => {
               { label: t('boardSettings.watchers'), value: 'watchers' },
               { label: t('taskLabels.title'), value: 'labels' },
               { label: t('taskTypes.title'), value: 'types' },
+              { label: t('projectSettings.sectionLabels.sources'), value: 'sources' },
+              { label: t('boardSharing.title'), value: 'sharing' },
             ]}
             onChange={selectTab}
             role="tablist"
@@ -223,7 +233,7 @@ export const BoardSettingsPage = () => {
         title={board ? projectBoardName(board, t) : t('boardSettings.title')}
       />
       <PageBody>
-        <QueryState
+        <QueryState loadingVariant="detail"
           errorLabel={t('boardSettings.loadError')}
           loadingLabel={t('boardSettings.loading')}
           query={boardsQuery.data?.some((item) => item.id === boardId) ? boardsQuery : archivedBoardsQuery}
@@ -236,17 +246,18 @@ export const BoardSettingsPage = () => {
           <>
             <FormSuccess>{saveState.status === 'success' ? t('boardSettings.saved') : undefined}</FormSuccess>
             <FormError>{saveState.status === 'error' ? saveState.message : undefined}</FormError>
-            {!canAdminister ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
+            {tab === 'sharing' ? <BoardSharingSection projectId={projectId} boardId={board.id} /> : null}
+            {!canAdminister && tab !== 'sharing' ? <p className="text-sm text-[color:var(--tx3)]">{t('boardSettings.permission')}</p> : null}
             {canAdminister && tab === 'general' ? (
               <BoardGeneralSettings
                 board={board}
                 boards={boards}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}
-            {canAdminister && tab === 'columns' ? (
+            {canAdminister && !board.managedSourceId && tab === 'columns' ? (
               <QueryState
                 errorLabel={t('boardSettings.sourcesError')}
                 loadingLabel={t('boardSettings.sourcesLoading')}
@@ -254,20 +265,34 @@ export const BoardSettingsPage = () => {
               >
                 {() => (
                   <Section
-                    description={t('boardSettings.columnsDescription')}
+                    description={t(hasConnectedSources
+                      ? 'boardSettings.columnsMappingDescription' : 'boardSettings.columnsDescription')}
                     title={t('boardSettings.columns')}
                   >
                     <BoardColumnsEditor
                       bindableStates={bindableStates}
                       boardId={board.id}
                       columns={board.columns}
-                      onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                      onSaved={() => setSaveState({ status: 'success' })}
+                      onSaveError={markError}
+                      onSaved={markSaved}
                       projectId={projectId}
+                      showMapping={hasConnectedSources}
                     />
                   </Section>
                 )}
               </QueryState>
+            ) : null}
+            {tab === 'sources' ? (
+              <SourcesSettingsSection
+                key={board.id + ':' + intents.serial}
+                boardId={board.id}
+                canAdminister={canAdminister}
+                onSaveError={markError}
+                onSaved={markSaved}
+                projectId={projectId}
+                provider={provider}
+                startWithConnect={canAdminister && Boolean(intents.values.connect)}
+              />
             ) : null}
             {canAdminister && tab === 'watchers' ? (
               <BoardWatchersEditor
@@ -282,8 +307,8 @@ export const BoardSettingsPage = () => {
               <LabelsSettingsSection
                 boardId={board.id}
                 canAdminister={canAdminister}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}
@@ -293,8 +318,8 @@ export const BoardSettingsPage = () => {
               <TypesSettingsSection
                 boardId={board.id}
                 canAdminister={canAdminister}
-                onSaveError={(message) => setSaveState({ message, status: 'error' })}
-                onSaved={() => setSaveState({ status: 'success' })}
+                onSaveError={markError}
+                onSaved={markSaved}
                 projectId={projectId}
               />
             ) : null}
@@ -309,18 +334,15 @@ export const BoardSettingsPage = () => {
                     <dd>{projectBoardName(board, t)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[color:var(--tx3)]">{t('common.style')}</dt>
-                    <dd>{board.style === 'scrum' ? t('boardDirectory.iterations') : t('boards.style.kanban')}</dd>
-                  </div>
-                  <div>
                     <dt className="text-[color:var(--tx3)]">{t('boardDirectory.default')}</dt>
                     <dd>{board.isDefault ? t('common.yes') : t('common.no')}</dd>
                   </div>
                 </dl>
               </Section>
             ) : null}
-            {!canAdminister && tab === 'columns' ? (
-              <Section description={t('boardSettings.columnsMemberDescription')} title={t('boardSettings.columns')}>
+            {(!canAdminister || board.managedSourceId) && tab === 'columns' ? (
+              <Section description={board.managedSourceId ? t('linearBoards.automaticStates')
+                : t('boardSettings.columnsMemberDescription')} title={t('boardSettings.columns')}>
                 <ul className="grid gap-1 text-sm text-[color:var(--tx2)]">
                   {[...board.columns]
                     .sort((left, right) => left.position - right.position)

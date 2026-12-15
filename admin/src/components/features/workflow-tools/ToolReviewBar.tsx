@@ -1,88 +1,76 @@
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
-import { FormError } from '../../shared/FormActions'
-
-/**
- * Batch review controls above the tool list.
- *
- * One connector routinely projects dozens of tools, so approving them one at a
- * time is not a usable surface — but a single "approve everything" button
- * would hide exactly the tools that deserve a second look (a hardware
- * connector ships `command_database_reset` next to `sites_list`). The
- * compromise is selection: "Select all shown" is one click, every name stays
- * on screen, and the reviewer unchecks what they do not want before approving.
- */
+import { Dialog } from '../../shared/Dialog'
+import { FormActions, FormError } from '../../shared/FormActions'
 
 type ToolReviewBarProps = {
   onClearSelection: () => void
-  onSelectAllShown: () => void
   reviewableCount: number
-  selectedIds: string[]
+  selectedTools: ReadonlyArray<{ id: string; label: string }>
 }
 
+/** Selection opens a review dialog; browsing the registry has no batch controls. */
 export const ToolReviewBar = ({
   onClearSelection,
-  onSelectAllShown,
   reviewableCount,
-  selectedIds,
+  selectedTools,
 }: ToolReviewBarProps) => {
   const { t } = useTranslation('workflowTools')
+  const { t: commonT } = useTranslation('common')
   const setStatus = useSetToolRegistryStatus()
+  const [open, setOpen] = useState(false)
+  const cancelRef = useRef<HTMLButtonElement>(null)
 
-  if (reviewableCount === 0) return null
+  if (selectedTools.length === 0) return null
 
   const apply = (status: 'active' | 'disabled') => {
-    if (selectedIds.length === 0) return
     setStatus.mutate(
-      { status, toolRegistryEntryIds: selectedIds },
-      { onSuccess: onClearSelection },
+      { status, toolRegistryEntryIds: selectedTools.map(tool => tool.id) },
+      { onSuccess: () => { setOpen(false); onClearSelection() } },
     )
   }
 
-  const allShownSelected = selectedIds.length === reviewableCount
-
-  return (
-    <div className="grid gap-2 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-[color:var(--tx3)]">
-          {selectedIds.length > 0
-            ? t('review.selectedCount', { selected: selectedIds.length, total: reviewableCount })
-            : t('review.availableCount', { count: reviewableCount })}
-        </span>
-        <button
-          className="text-xs underline text-[color:var(--tx2)]"
-          onClick={allShownSelected ? onClearSelection : onSelectAllShown}
-          type="button"
-        >
-          {allShownSelected ? t('review.clear') : t('review.selectAll')}
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          className="admin-button-primary"
-          disabled={selectedIds.length === 0 || setStatus.isPending}
-          onClick={() => apply('active')}
-          type="button"
-        >
-          {setStatus.isPending
-            ? t('review.applying')
-            : `${t('review.approveSelected')}${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
-        </button>
-        <button
-          className="admin-button"
-          disabled={selectedIds.length === 0 || setStatus.isPending}
-          onClick={() => apply('disabled')}
-          type="button"
-        >
+  return <>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('review.title')}>
+      <span className="mr-auto text-sm text-[color:var(--tx3)]">
+        {t('review.selectedCount', { selected: selectedTools.length, total: reviewableCount })}
+      </span>
+      <button className="admin-button" onClick={onClearSelection} type="button">
+        {t('review.clear')}
+      </button>
+      <button className="admin-button admin-button-primary" onClick={() => {
+        setStatus.reset()
+        setOpen(true)
+      }} type="button">
+        {t('review.selectedTitle')}
+      </button>
+    </div>
+    <Dialog dismissDisabled={setStatus.isPending} initialFocusRef={cancelRef}
+      onClose={() => setOpen(false)} open={open} title={t('review.selectedHeading', { count: selectedTools.length })}
+      footer={<FormActions className={[
+        '[&>div]:w-full [&>div]:flex-col [&>div]:items-stretch',
+        'sm:[&>div]:flex-row sm:[&>div]:items-center',
+      ].join(' ')}>
+        <button className="admin-button order-3 sm:order-2" disabled={setStatus.isPending}
+          onClick={() => setOpen(false)} ref={cancelRef} type="button">{commonT('cancel')}</button>
+        <button className="admin-button admin-button-danger order-2 sm:order-1"
+          disabled={setStatus.isPending} onClick={() => apply('disabled')} type="button">
           {t('review.disableSelected')}
         </button>
+        <button className="admin-button admin-button-primary order-1 sm:order-3" disabled={setStatus.isPending}
+          onClick={() => apply('active')} type="button">
+          {setStatus.isPending ? t('review.applying') : t('review.approveSelected')}
+        </button>
+      </FormActions>}>
+      <div className="grid gap-3">
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {selectedTools.map(tool => <li key={tool.id}>{tool.label}</li>)}
+        </ul>
+        <p className="text-sm text-[color:var(--tx2)]">{t('review.help')}</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t('review.disableHelp')}</p>
+        <FormError>{setStatus.isError ? t('review.batchError') : undefined}</FormError>
       </div>
-      <p className="text-xs text-[color:var(--tx3)]">
-        {t('review.help')}
-      </p>
-      <FormError>
-        {setStatus.isError ? t('review.batchError') : undefined}
-      </FormError>
-    </div>
-  )
+    </Dialog>
+  </>
 }

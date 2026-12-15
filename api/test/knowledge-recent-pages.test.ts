@@ -24,7 +24,7 @@ const foreignProjectId = '00000000-0000-4000-8000-000000000009'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId, projectId },
+  tenant: { organizationId, projectId, teamId: '00000000-0000-4000-8000-000000000011' },
   actionContext: { requestId: 'req-kb-recent' },
 }
 
@@ -100,11 +100,14 @@ const pagesBySpace: Record<string, KnowledgeRecentPageRecord> = {
 type ProviderCall = ListRecentPagesInput
 
 const makeApp = (options: {
+  withheldPageId?: string
   projectAccessible?: boolean
   projectMemberships?: string[]
 } = {}) => {
   const calls: ProviderCall[] = []
   const prisma = {
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
     $queryRaw: async () => [policyRow],
     projectMember: {
       findMany: async () =>
@@ -112,6 +115,9 @@ const makeApp = (options: {
     },
     agent: { findMany: async () => [] },
     agentBinding: { findMany: async () => [] },
+    // The caller's team holds both projects.
+    project: { findMany: async () => [{ id: projectId }, { id: foreignProjectId }] },
+
     // The knowledge viewer resolves a live entitlement first: an unbound local
     // organisation with an active membership, plus channel and team reach for
     // the version disclosure viewer.
@@ -119,18 +125,18 @@ const makeApp = (options: {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
+    knowledgeSpace: { findMany: async () => [] },
     knowledgeSpaceMember: { findMany: async () => [] },
   } as unknown as PrismaClient
 
   // A provider that resolves the same access question the SQL pre-filter
   // encodes, so the route test proves the viewer actually reaches it.
   const knowledgeProvider = {
-    // The route re-reads each recent page and checks its retained versions
-    // against the viewer's disclosure; these fixtures carry no restricted
-    // version, and the check needs only the page's identity.
-    getPage: async (requestedOrganizationId: string, id: string) =>
-      ({ id, organizationId: requestedOrganizationId }) as never,
-    listVersions: async () => [],
+    listPageSummaries: async (input: { organizationId: string; pageIds: string[] }) => {
+      assert.equal(input.organizationId, organizationId)
+      return Object.values(pagesBySpace).filter(page =>
+        input.pageIds.includes(page.id) && page.id !== options.withheldPageId)
+    },
     listRecentPages: async (input: ListRecentPagesInput) => {
       calls.push(input)
       const readable = [openSpace, privateSpace].filter((space) =>
@@ -154,7 +160,7 @@ test('recent pages never leak a space the caller cannot read', async () => {
   const { app } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -166,11 +172,19 @@ test('recent pages never leak a space the caller cannot read', async () => {
   await app.close()
 })
 
+test('recent pages exclude a readable space’s page when the disclosure check withholds its summary', async t => {
+  const { app } = makeApp({ withheldPageId: openPageId })
+  t.after(() => app.close())
+  const response = await app.inject({ method: 'GET', url: `/api/v1/knowledge/recent-pages?projectId=${projectId}` })
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(response.json().data, [])
+})
+
 test('recent pages hide even the project-visible space from a non-member', async () => {
   const { app } = makeApp({ projectMemberships: [] })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -182,7 +196,7 @@ test('recent pages forward the authenticated org, the asked project, and the lim
   const { app, calls } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${projectId}&limit=100&organizationId=${foreignProjectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${projectId}&limit=100&organizationId=${foreignProjectId}`,
   })
 
   assert.equal(response.statusCode, 200)
@@ -199,7 +213,7 @@ test('recent pages 404 an inaccessible project instead of returning an empty lis
   const { app, calls } = makeApp({ projectAccessible: false })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/knowledge-base/recent-pages?projectId=${foreignProjectId}`,
+    url: `/api/v1/knowledge/recent-pages?projectId=${foreignProjectId}`,
   })
 
   assert.equal(response.statusCode, 404)
@@ -212,7 +226,7 @@ test('recent pages require a projectId', async () => {
   const { app, calls } = makeApp()
   const response = await app.inject({
     method: 'GET',
-    url: '/api/knowledge-base/recent-pages',
+    url: '/api/v1/knowledge/recent-pages',
   })
 
   assert.equal(response.statusCode, 400)

@@ -1,0 +1,14 @@
+{
+  "label": "Naujienlaiškio prenumerata",
+  "title": "Gaukite Nessie naujienas",
+  "description": "Produkto naujienos ir atnaujinimai iš Nessie.",
+  "requiredNote": "žymi privalomus laukus",
+  "emailLabel": "El. pašto adresas",
+  "submit": "Prenumeruoti naujienlaiškį",
+  "success": "Beveik baigta. Išsiuntėme jums laišką – patvirtinkite savo adresą paspausdami jame esančią nuorodą.",
+  "errors": {
+    "email": "Įveskite galiojantį el. pašto adresą.",
+    "failed": "Kažkas nepavyko. Bandykite dar kartą.",
+    "required": "Šis laukas privalomas."
+  }
+}

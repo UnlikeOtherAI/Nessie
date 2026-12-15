@@ -1,24 +1,25 @@
-import { Readable } from 'node:stream'
-
-import type { Attachment } from '@prisma/client'
+import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { ATTACHMENT_THUMBNAIL_TOPIC, detectSecrets, isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import {
   type AttachmentDownload,
   attachmentDisposition,
+  fileContentDisposition,
   attributionFromActorContext,
+  ArchivedAttachmentPageError,
   FileTooLargeError,
-  isThumbnailableMime,
   type LedgerAttribution,
   QuotaExceededError,
+  ReferencedAttachmentError,
   recordStorageTransferUsage,
 } from '@nessie/runtime'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
-import { enqueueQueueJob } from '@nessie/db'
-import { canAccessAttachment, canAccessMessageAttachment } from '../services/attachments.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canAccessAttachment, canAccessMessageAttachment } from '@nessie/dashboard'
+import { MessageUploadError, storeMessageUpload } from '../services/message-upload.js'
 import type { RouteDeps } from './types.js'
 
 // Chat/avatar uploads keep a 25 MB ceiling even though the global multipart
@@ -120,46 +121,9 @@ export const sendAttachmentDownload = (
   reply.header('content-security-policy', "default-src 'none'; sandbox")
   reply.header(
     'content-disposition',
-    `${attachmentDisposition(attachment.mime)}; `
-    + `filename="${attachment.filename.replace(/"/g, '')}"`,
+    fileContentDisposition(attachmentDisposition(attachment.mime), attachment.filename),
   )
   return reply.send(download.stream)
-}
-
-// Ask the worker for a preview of what the store chokepoint could not produce
-// inline: PDFs, animated/exotic images, oversized images, and orgs opted out of
-// metadata stripping. Fire-and-forget, mirroring enqueueKnowledgeExtract — the
-// upload is already committed, so a queue-insert failure must not fail the
-// request; it only means this file has no preview until something re-enqueues.
-// Returns the attachment as the caller should serialize it, so the upload
-// response reports `pending` rather than claiming there is no preview coming.
-// The executor daemon's image upload asks the same (a GIF, or an organisation
-// opted out of stripping, has no inline preview).
-export const enqueueAttachmentThumbnail = async (
-  prisma: RouteDeps['prisma'],
-  attachment: Attachment,
-): Promise<Attachment> => {
-  if (attachment.thumbnailKey || !isThumbnailableMime(attachment.mime)) {
-    return attachment
-  }
-  try {
-    const pending = await prisma.attachment.update({
-      where: { id: attachment.id },
-      data: { thumbnailStatus: 'pending' },
-    })
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `thumb:${attachment.id}`,
-      payload: {
-        attachmentId: attachment.id,
-        organizationId: attachment.organizationId,
-      },
-      topic: ATTACHMENT_THUMBNAIL_TOPIC,
-    })
-    return pending
-  } catch (error) {
-    console.error('[uploads] Failed to enqueue attachment.thumbnail:', attachment.id, error)
-    return attachment
-  }
 }
 
 // A row this service does not model still points at the attachment; deleting
@@ -171,6 +135,14 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 
 // Map FileService errors to HTTP. Returns true when it handled the error.
 export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof ArchivedAttachmentPageError) {
+    sendApiError(reply, 409, 'KNOWLEDGE_MUTATION_CONFLICT', error.message)
+    return true
+  }
+  if (error instanceof ReferencedAttachmentError) {
+    sendApiError(reply, 409, 'ATTACHMENT_IN_USE', error.message)
+    return true
+  }
   if (error instanceof QuotaExceededError) {
     sendApiError(reply, 507, 'STORAGE_QUOTA_EXCEEDED', error.message)
     return true
@@ -185,7 +157,7 @@ export const sendFileServiceError = (reply: FastifyReply, error: unknown): boole
 export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, fileService } = deps
 
-  app.post('/api/uploads', async (request, reply) => {
+  app.post('/api/v1/knowledge/uploads', async (request, reply) => {
     const startedAt = Date.now()
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
@@ -200,49 +172,18 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const mime = file.mimetype || 'application/octet-stream'
     const filename = file.filename || 'upload.bin'
-    const organizationId = actorContext.tenant.organizationId
-
-    // Inspect the bytes before object storage. UTF-8 conversion is deliberate:
-    // it catches every textual format (including a pasted .txt file) without
-    // trusting the caller-provided MIME type. Binary formats get their raw
-    // byte stream checked for embedded ASCII credential syntax as a fallback.
     const upload = await readStreamCapped(file.file, MESSAGE_UPLOAD_BYTES)
     if (!upload || file.file.truncated) {
       sendApiError(reply, 413, 'FILE_TOO_LARGE', `File exceeds the ${MESSAGE_UPLOAD_BYTES} byte upload limit`)
       return reply
     }
-    if (detectSecrets(upload.toString('utf8')).length > 0) {
-      sendApiError(
-        reply,
-        422,
-        'SECRET_INTERCEPTED',
-        'A possible credential was intercepted before this file was stored. Save it through Secrets instead.',
-      )
-      return reply
-    }
-
     try {
-      const { attachment, bytesWritten } = await fileService.store({
-        attribution: attributionFromActorContext(actorContext),
-        organizationId,
-        uploaderId: actorContext.actor.actorId,
-        filename,
-        mime,
-        body: Readable.from(upload),
+      const stored = await storeMessageUpload(deps, actorContext, {
+        bytes: upload, filename, mime, source: 'api.uploads', startedAt,
       })
-
-      void recordStorageTransferUsage(prisma, {
-        attribution: attributionFromActorContext(actorContext),
-        bytes: bytesWritten,
-        latencyMs: Date.now() - startedAt,
-        metadata: { attachmentId: attachment.id, source: 'api.uploads' },
-        operation: 'upload',
-      }).catch(() => undefined)
-
-      const stored = await enqueueAttachmentThumbnail(prisma, attachment)
-
       return reply.code(201).send(createApiResponse(toAttachmentRecord(stored)))
     } catch (error) {
+      if (error instanceof MessageUploadError) return sendApiError(reply, 422, error.code, error.message)
       if (sendFileServiceError(reply, error)) {
         return reply
       }
@@ -250,16 +191,18 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
-  app.get('/api/messages/:messageId/attachments', async (request, reply) => {
+  app.get('/api/v1/knowledge/messages/:messageId/attachments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { messageId } = request.params as { messageId: string }
+    const { messageId } = routeParams(request.params, 'messageId')
     const canAccess = await canAccessMessageAttachment(prisma, {
+      sourceActor: actorContext,
       messageId,
       organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!canAccess) {
@@ -282,15 +225,19 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
       }))
     ) {
       sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
@@ -315,9 +262,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
   // Cheap inline preview of an attachment: a small WebP derivative generated at
   // the FileService chokepoint (images) or by the `attachment.thumbnail` worker
-  // job (PDF first page, oversized/animated images). Same ACL as the original —
-  // deliberately reusing canAccessAttachment, which denies KB blobs here — and
-  // the same immutable caching. 404 when there is no thumbnail so the client
+  // job (PDF first page, oversized/animated images). Same ACL and immutable
+  // caching as the original. 404 when there is no thumbnail so the client
   // falls back to the original (or a download chip).
   app.get('/api/attachments/:id/thumbnail', async (request, reply) => {
     const startedAt = Date.now()
@@ -326,15 +272,19 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const attachment = await prisma.attachment.findUnique({ where: { id } })
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
       }))
     ) {
       sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
@@ -366,6 +316,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Anything already attached to a message, KB page, logo, avatar, or feedback
   // item is not deletable here (its owning surface deletes it). A file on a
   // ticket is removed through the task's own route, which audits and publishes.
+  // A file sent in a Clients reply is the conversation's from then on.
   // An executor command's image is the command's, although its uploader is
   // the person the command ran for: a run's result still references it.
   app.delete('/api/attachments/:id', async (request, reply) => {
@@ -374,7 +325,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const { id } = request.params as { id: string }
+    const { id } = routeParams(request.params, 'id')
     const organizationId = actorContext.tenant.organizationId
     const deletable = await prisma.attachment.findFirst({
       where: {
@@ -383,6 +334,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         uploaderId: actorContext.actor.actorId,
         messageId: null,
         knowledgePageId: null,
+        commsMessageId: null,
         taskId: null,
         taskCommentId: null,
         executorCommandId: null,
@@ -390,6 +342,10 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         avatarForUsers: { none: {} },
         avatarForAgents: { none: {} },
         feedbackItems: { none: {} },
+        // A published signature picture is served to recipients (and may have
+        // a public copy in the store); the template keeps it until it drops it.
+        emailSignatureImages: { none: {} },
+        emailBodyImageRenditions: { none: {} },
       },
       select: { id: true },
     })
@@ -405,12 +361,15 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         id,
         organizationId,
         attributionFromActorContext(actorContext),
+        undefined,
+        { onlyUnreferenced: true },
       )
       if (!deleted) {
         sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
         return reply
       }
     } catch (error) {
+      if (sendFileServiceError(reply, error)) return reply
       if (isForeignKeyViolation(error)) {
         sendApiError(reply, 409, 'ATTACHMENT_IN_USE', 'Attachment is still referenced')
         return reply

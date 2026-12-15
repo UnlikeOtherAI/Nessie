@@ -1,33 +1,28 @@
 import { randomUUID } from 'node:crypto'
+import { channelInTeamWhere } from '@nessie/db'
+import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
-import { endStandingPoliciesForAuthorInTransaction } from '@nessie/team-admin'
-import type { UserRecord } from '../contracts/users-presence.js'
-import { assertNotLastOwner } from './organization-owner-lock.js'
-import { revokeUserRefreshFamilies } from './refresh-session-management.js'
-import {
-  AUTH_LOCK_TRANSACTION_OPTIONS,
-  lockUserSessions,
-} from './user-session-lock.js'
+import { projectOrganizationWideMemberships } from '@nessie/team-admin'
+import { UserRecordSchema, type UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
-import { pausePrivateAgentsForDeactivatedOwner } from './private-agent-lifecycle.js'
 
 const mapUserRecord = (record: {
   avatarUrl: string | null
   avatarAttachmentId: string | null
   channelMembers: Array<{ channelId: string }>
   createdAt: Date
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
-  organizationMembers: Array<{ role: string; deactivatedAt?: Date | null }>
+  organizationMembers: Array<{ role: string | null; deactivatedAt?: Date | null }>
   statuses: StatusWithRelations[]
   updatedAt: Date
-}): UserRecord => ({
+}): UserRecord => UserRecordSchema.parse({
   id: parseUserId(record.id),
   email: record.email,
   displayName: record.displayName,
-  role: record.organizationMembers[0]?.role ?? 'member',
+  role: record.organizationMembers[0]?.role,
   deactivatedAt: record.organizationMembers[0]?.deactivatedAt?.toISOString() ?? null,
   channelIds: record.channelMembers.map((member) => parseChannelId(member.channelId)),
   activeStatus: resolveActiveStatus(record.statuses),
@@ -62,7 +57,7 @@ const sessionUserInclude = {
 export type SessionUserRecord = User & {
   organizationMembers: Array<{
     organizationId: string
-    role: string
+    role: string | null
   }>
   projectMembers: Array<{
     projectId: string
@@ -72,13 +67,11 @@ export type SessionUserRecord = User & {
   }>
 }
 
-// Shared include so the list and single-member fetch hydrate identical
-// UserRecord shapes (channels in-org, the in-org membership role + deactivation,
-// and active status).
-const buildOrganizationUserInclude = (organizationId: string) =>
+// Member management reads one organisation record. Directory reads also scope its channels to the team.
+const buildOrganizationUserInclude = (organizationId: string, teamId?: string) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId } },
+      where: { channel: { organizationId, ...(teamId === undefined ? {} : channelInTeamWhere(teamId)) } },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -93,13 +86,18 @@ const buildOrganizationUserInclude = (organizationId: string) =>
     },
   }) satisfies Prisma.UserInclude
 
-export const listUsersForOrganization = async (
+export const listLocalUsersForTeam = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    where: {
+      uoaSub: null,
+      organizationMembers: { some: { organizationId } },
+      teamMembers: { some: { teamId, team: { project: { organizationId } } } },
+    },
+    include: buildOrganizationUserInclude(organizationId, teamId),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -128,6 +126,7 @@ export const toMemberDirectoryView = (
     .filter((user) => !user.deactivatedAt)
     .map((user) => ({
       id: user.id,
+      uoaSub: user.uoaSub,
       email: user.email,
       displayName: user.displayName,
       role: user.role,
@@ -154,16 +153,21 @@ export class UoaIdentityMappingError extends Error {
  * directory. A local principal with no stable subject is an audited migration
  * problem and cannot be joined by email or name.
  */
-export const listUoaUsersForOrganization = async (
+export const listUoaUsersForTeam = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   directoryMembers: readonly TeamMemberRecord[],
 ): Promise<UserRecord[]> => {
+  const subjects = [...new Set(directoryMembers.map(member => member.uoaSub))]
+  for (let start=0;start<subjects.length;start+=20) {
+    await Promise.all(subjects.slice(start,start+20).map(subject=>ensureUoaPrincipalReference(prisma,subject)))
+  }
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
+    where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
         select: { channelId: true },
       },
       createdAt: true,
@@ -200,7 +204,7 @@ export const listUoaUsersForOrganization = async (
     // It must disappear from product selectors even while later slices retain
     // the local row for product history and authorization migration.
     if (!member) return []
-    if (!member.email || !member.orgRole) {
+    if (!member.orgRole) {
       throw new UoaIdentityMappingError(
         `UOA returned an incomplete identity for subject ${member.uoaSub}`,
       )
@@ -210,9 +214,10 @@ export const listUoaUsersForOrganization = async (
       avatarUrl: member.avatarImageUrl,
       channelIds: user.channelMembers.map((entry) => parseChannelId(entry.channelId)),
       createdAt: user.createdAt.toISOString(),
-      displayName: member.displayName ?? member.email,
-      email: member.email,
+      displayName: member.displayName ?? null,
+      email: member.email ?? null,
       id: parseUserId(user.id),
+      uoaSub: user.uoaSub ?? undefined,
       role: member.orgRole,
       updatedAt: user.updatedAt.toISOString(),
     }]
@@ -233,7 +238,7 @@ export const getOrganizationUserRecord = async (
 }
 
 export type MembershipSummary = {
-  role: MemberRole
+  role: MemberRole | null
   deactivatedAt: Date | null
 }
 
@@ -248,98 +253,6 @@ export const getOrganizationMembership = async (
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   })
-
-export const updateOrganizationMemberRole = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; userId: string; role: MemberRole },
-): Promise<void> => {
-  await prisma.$transaction(async (transaction) => {
-    // Demoting an owner could remove the last one — guard atomically under the
-    // owner-row lock so concurrent demotions/deactivations can't both pass.
-    if (input.role !== 'owner') {
-      await assertNotLastOwner(transaction, input.organizationId, input.userId)
-    }
-    await transaction.organizationMember.update({
-      where: {
-        organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-      },
-      data: { role: input.role },
-    })
-    // An owner or admin outside a project edits its boards by their role
-    // alone: demoted, the machine access they gave its triggers ends.
-    await endStandingPoliciesForAuthorInTransaction(transaction, {
-      organizationId: input.organizationId, userId: input.userId,
-    })
-  })
-}
-
-// Deactivation is reversible: keep the row + history, flip `deactivatedAt`, and
-// on deactivate revoke the user's refresh tokens so the session cannot be
-// renewed (the access token is rejected immediately in authenticateRequest).
-// Refresh tokens are global per user, so this also ends sessions in any other
-// org the user belongs to — acceptable for a security-sensitive action.
-export const setOrganizationMemberDeactivated = async (
-  prisma: PrismaClient,
-  input: {
-    actorUserId: string
-    organizationId: string
-    requestId: string
-    userId: string
-    deactivated: boolean
-  },
-): Promise<void> => {
-  await prisma.$transaction(async (transaction) => {
-    await lockUserSessions(transaction, input.userId)
-    const membership = await transaction.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: input.organizationId,
-          userId: input.userId,
-        },
-      },
-      select: { deactivatedAt: true },
-    })
-    if (input.deactivated) {
-      await assertNotLastOwner(transaction, input.organizationId, input.userId)
-    }
-    await transaction.organizationMember.update({
-      where: {
-        organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-      },
-      data: { deactivatedAt: input.deactivated ? new Date() : null },
-    })
-    if (input.deactivated && membership?.deactivatedAt === null) {
-      await pausePrivateAgentsForDeactivatedOwner(transaction, input)
-      // Machine access they gave any ticket trigger ends: its work runs as them.
-      await endStandingPoliciesForAuthorInTransaction(transaction, {
-        actor: { requestId: input.requestId, userId: input.actorUserId },
-        deactivated: true,
-        organizationId: input.organizationId,
-        userId: input.userId,
-      })
-      // A PA presence is consent for this live organization member only. Keep
-      // the invariant true at rest rather than merely excluding old rows while
-      // assembling engagement candidates.
-      await transaction.agentBinding.deleteMany({
-        where: {
-          principalUserId: input.userId,
-          channel: { organizationId: input.organizationId },
-        },
-      })
-    }
-
-    if (input.deactivated) {
-      await revokeUserRefreshFamilies(transaction, {
-        userId: input.userId,
-      })
-      // Channel memberships and device tokens remain as audit/device history,
-      // but an inactive member must not retain an in-app suppression target.
-      await transaction.userPushSurfacePresence.deleteMany({
-        where: { userId: input.userId },
-      })
-    }
-  }, AUTH_LOCK_TRANSACTION_OPTIONS)
-}
 
 export const createUserForOrganization = async (
   prisma: PrismaClient,
@@ -356,6 +269,7 @@ export const createUserForOrganization = async (
     pronouns?: string
   },
 ): Promise<UserRecord> => {
+  if (input.role === 'owner') throw new Error('OWNER_ROLE_RESERVED')
   const normalizedEmail = input.email.trim().toLowerCase()
 
   const existingUser = await prisma.user.findUnique({
@@ -446,6 +360,12 @@ export const createUserForOrganization = async (
         })),
       })
     }
+
+    // Everyone in the organisation is in its organisation-wide teams.
+    await projectOrganizationWideMemberships(transaction, {
+      organizationId: input.organizationId,
+      userId,
+    })
 
     return user
   })

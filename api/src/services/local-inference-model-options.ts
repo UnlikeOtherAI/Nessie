@@ -1,6 +1,13 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import { resolvePersonalInferenceHostPrincipal,
+  personalInferenceHostSourceIsCurrent, localInferenceHostComputers,
+  readPersonalConnectionModel, personalConnectionModelMatches } from '@nessie/team-admin'
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
+import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
+import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
 
 /**
  * The model picker only sees observations from the caller's own live host.
@@ -9,7 +16,8 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@ness
  */
 export const listLocalInferenceModelOptions = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId?: string | null; userId: string },
+  input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string;
+    privateCreate?: boolean; humanAuthority?: HumanAuthorityAdmission },
 ): Promise<AgentModelOption[]> => {
   const enabled = await resolveScopedSetting<boolean>(prisma, {
     organizationId: input.organizationId,
@@ -21,6 +29,7 @@ export const listLocalInferenceModelOptions = async (
   const freshAfter = new Date(Date.now() - 60_000)
   const hosts = await prisma.localInferenceHost.findMany({
     where: {
+      AND: [await localInferenceHostTeamScope(prisma, input.organizationId, input.teamId)],
       custodianUserId: input.userId,
       organizationId: input.organizationId,
       pausedAt: null,
@@ -29,27 +38,83 @@ export const listLocalInferenceModelOptions = async (
       lastSeenAt: { gt: freshAfter },
     },
     orderBy: { createdAt: 'asc' },
-    select: { id: true, inventory: true, transport: true },
+    take: 100,
+    select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true,
+      cliEngine: true, cliWithdrawnAt: true },
   })
+  // A Claude Code or Codex choice is named for the computer it runs on.
+  const computers = hosts.some((host) => host.role === 'local_cli') ? await localInferenceHostComputers(prisma, {
+    hostIds: hosts.filter((host) => host.role === 'local_cli').map((host) => host.id),
+    organizationId: input.organizationId }) : new Map<string, { label: string }>()
 
-  return hosts.flatMap((host) => {
+  const agent = input.agentId ? await prisma.agent.findFirst({ where: {
+    id: input.agentId, deletedAt: null,
+    OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
+      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [
+        { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+        { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
+  }, select: { id: true } }) : null
+  const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
+    if (host.role === 'chatgpt') {
+      if (!input.config || !input.teamId || (!agent && !input.privateCreate)
+        || host.personalTeamId !== input.teamId) return []
+      try {
+        await resolvePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: host.id,
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId },
+            { humanAuthority: input.humanAuthority })
+      } catch { return [] }
+      const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
+      if (!inventory.success) return []
+      const choice = await readPersonalConnectionModel(prisma, { hostId: host.id,
+        organizationId: input.organizationId, ownerUserId: input.userId })
+      const allowed = await Promise.all(inventory.data.map(async (model) => ({ model, allowed:
+        model.inferenceSource?.kind === 'chatgpt' && Boolean(model.providerModelId)
+        && personalConnectionModelMatches(choice, model)
+        && await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id,
+          organizationId: input.organizationId, ownerUserId: input.userId, source: model.inferenceSource }) })))
+      return allowed.flatMap(({ model, allowed }) => allowed && model.inferenceSource?.kind === 'chatgpt'
+        && model.inferenceSource.profileId === host.personalProfileId && model.capabilities.includes('text')
+        ? [{ description: 'Processed by OpenAI using your ChatGPT plan. Nessie adds no inference fee.',
+          displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
+          localManifestDigest: model.manifestDigest, model: model.name, provider: 'executor/chatgpt',
+          providerDisplayName: 'ChatGPT', source: 'personal_plan', inferenceSource: model.inferenceSource,
+          contextWindowTokens: model.numCtxCap ?? undefined }] : [])
+    }
     const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
     if (!inventory.success) return []
-    return inventory.data.flatMap((model) => (
-      model.remoteHost === null
-      && model.remoteModel === null
-      && model.capabilities.includes('text')
-        ? [{
-          description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'} after you approve it.`,
-          displayName: model.name,
-          localInferenceHostId: host.id,
-          localManifestDigest: model.manifestDigest,
-          model: model.name,
-          provider: 'local/ollama',
-          providerDisplayName: 'Local Ollama',
-          source: 'local' as const,
-        }]
-        : []
-    ))
-  })
+    if (host.role === 'local_cli') {
+      const computer = computers.get(host.id)?.label
+      // Only an engine its computer offers and reports signed in can be chosen.
+      return host.cliWithdrawnAt || !computer ? [] : inventory.data.flatMap((model) =>
+        model.cliEngine && model.cliEngine === host.cliEngine && model.cliEngineState === 'ready'
+          && isExecutorLocalWeightsSource(model) && model.remoteHost === null && model.remoteModel === null
+          && model.capabilities.includes('text') ? [{
+            displayName: model.displayName ?? model.name, localInferenceHostId: host.id,
+            localManifestDigest: model.manifestDigest, model: model.name, provider: 'local/ollama',
+            providerDisplayName: model.displayName ?? model.name, source: 'local' as const,
+            localCliEngine: model.cliEngine, localComputerLabel: computer,
+            contextWindowTokens: modelContext(model, new Map()) ?? undefined,
+          }] : [])
+    }
+    const entered = await enteredModelContexts(prisma, host.id)
+    return inventory.data.flatMap((model) => {
+      if (!isExecutorLocalWeightsSource(model) || model.cliEngine || model.remoteHost !== null
+        || model.remoteModel !== null || !model.capabilities.includes('text')) return []
+      const context = modelContext(model, entered)
+      return [{
+        description: `Runs on your ${host.transport === 'desktop' ? 'Nessie Desktop' : 'paired executor'}.`,
+        displayName: model.displayName ?? model.providerModelId ?? model.name,
+        localInferenceHostId: host.id,
+        localManifestDigest: model.manifestDigest,
+        model: model.name,
+        provider: 'local/ollama',
+        providerDisplayName: model.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
+        source: 'local' as const,
+        // Unknown context leaves both absent: choosing the model asks its owner to enter it.
+        ...(context === null ? {} : { contextWindowTokens: context,
+          localContextSource: model.numCtxCap === null ? 'entered' as const : 'reported' as const }),
+      }]
+    })
+  }))
+  return options.flat()
 }

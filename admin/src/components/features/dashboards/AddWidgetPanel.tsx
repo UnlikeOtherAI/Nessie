@@ -1,18 +1,4 @@
-/**
- * Add a widget: pick the question, pick the source, fill the slots.
- *
- * The catalogue leads with the QUESTION each kind answers rather than its name,
- * because "what is the number now?" is how someone actually chooses, and it is
- * the same framing the agent tool descriptions use — one vocabulary whether you
- * click or ask.
- *
- * Every control here is bounded by the contract: the kind list is the closed
- * enum, the field pickers only offer columns the chosen source declares with a
- * type the slot accepts, and tone is a role rather than a colour. A person
- * cannot express a widget an agent could not, or vice versa.
- */
-
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DASHBOARD_METRIC_ICONS,
@@ -22,53 +8,153 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useDashboardSources, type DashboardSourceRecord } from '../../../facades/dashboards/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useAsyncAction } from '../../../hooks/useAsyncAction'
+import { Button } from '../../primitives/Button'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { SidePanel } from '../../shared/SidePanel'
 import { DASHBOARD_METRIC_ICON_LABEL_KEYS } from './DashboardMetricIcon'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
-
-const CATALOGUE: { kind: DashboardWidgetKind; questionKey: string; labelKey: string }[] = [
-  { kind: 'stat', labelKey: 'numberCard', questionKey: 'question_number' },
-  { kind: 'timeseries', labelKey: 'trend', questionKey: 'question_trend' },
-  { kind: 'bar', labelKey: 'breakdown', questionKey: 'question_breakdown' },
-  { kind: 'donut', labelKey: 'composition', questionKey: 'question_composition' },
-  { kind: 'gauge', labelKey: 'target', questionKey: 'question_target' },
-  { kind: 'scatter', labelKey: 'correlation', questionKey: 'question_correlation' },
-  { kind: 'table', labelKey: 'table', questionKey: 'question_table' },
-  { kind: 'status', labelKey: 'status', questionKey: 'question_status' },
-]
-
-const TONES: DashboardTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
 
 type Column = { key: string; label: string; type: string }
+type SlotFilter = (columns: Column[]) => Column[]
+type SlotSpec = { filter: SlotFilter; labelKey: string }
+type BuildArgs = {
+  columns: Column[]
+  presentation: { title: string; tone: DashboardTone }
+  primary: string
+  secondary: string
+  sourceId: string
+  statIcon: DashboardMetricIcon | ''
+}
+type WidgetKindSpec = {
+  build: (args: BuildArgs) => Record<string, unknown>
+  labelKey: string
+  primary?: SlotSpec
+  questionKey: string
+  secondary?: SlotSpec
+}
+
+const TONES: DashboardTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'danger']
+const numeric: SlotFilter = (columns) => columns.filter((column) => column.type === 'number')
+const temporal: SlotFilter = (columns) =>
+  columns.filter((column) => ['datetime', 'string', 'number'].includes(column.type))
+const categorical: SlotFilter = (columns) =>
+  columns.filter((column) => ['string', 'boolean', 'number'].includes(column.type))
+const labelOf = (columns: Column[], key: string) => columns.find((column) => column.key === key)?.label ?? key
+
+const WIDGET_KIND_SPECS: Record<DashboardWidgetKind, WidgetKindSpec> = {
+  stat: {
+    labelKey: 'numberCard',
+    questionKey: 'question_number',
+    primary: { filter: numeric, labelKey: 'field_value' },
+    build: ({ primary, statIcon }) => ({
+      binding: { higherIsBetter: true, value: primary },
+      options: statIcon ? { icon: statIcon } : {},
+    }),
+  },
+  timeseries: {
+    labelKey: 'trend',
+    questionKey: 'question_trend',
+    primary: { filter: numeric, labelKey: 'field_value' },
+    secondary: { filter: temporal, labelKey: 'timeAxis' },
+    build: ({ columns, presentation, primary, secondary }) => ({
+      binding: { series: [{ key: primary, label: labelOf(columns, primary) }], x: secondary },
+      presentation: { ...presentation, legend: 'bottom' as const },
+    }),
+  },
+  bar: {
+    labelKey: 'breakdown',
+    questionKey: 'question_breakdown',
+    primary: { filter: numeric, labelKey: 'field_value' },
+    secondary: { filter: categorical, labelKey: 'field_category' },
+    build: ({ columns, primary, secondary }) => ({
+      binding: { category: secondary, series: [{ key: primary, label: labelOf(columns, primary) }] },
+    }),
+  },
+  donut: {
+    labelKey: 'composition',
+    questionKey: 'question_composition',
+    primary: { filter: numeric, labelKey: 'field_value' },
+    secondary: { filter: categorical, labelKey: 'field_category' },
+    build: ({ presentation, primary, secondary }) => ({
+      binding: { category: secondary, value: primary },
+      presentation: { ...presentation, legend: 'bottom' as const },
+    }),
+  },
+  gauge: {
+    labelKey: 'target',
+    questionKey: 'question_target',
+    primary: { filter: numeric, labelKey: 'currentValue' },
+    secondary: { filter: numeric, labelKey: 'targetValue' },
+    build: ({ primary, secondary }) => ({ binding: { target: secondary, value: primary } }),
+  },
+  scatter: {
+    labelKey: 'correlation',
+    questionKey: 'question_correlation',
+    primary: { filter: numeric, labelKey: 'yValue' },
+    secondary: { filter: numeric, labelKey: 'xValue' },
+    build: ({ primary, secondary }) => ({ binding: { x: secondary, y: primary } }),
+  },
+  table: {
+    labelKey: 'table',
+    questionKey: 'question_table',
+    build: ({ columns }) => ({
+      binding: { columns: columns.slice(0, 6).map(({ key, label }) => ({ key, label })) },
+    }),
+  },
+  status: {
+    labelKey: 'status',
+    questionKey: 'question_status',
+    primary: { filter: categorical, labelKey: 'stateColumn' },
+    build: ({ primary }) => ({ binding: { state: primary, stateMap: {} } }),
+  },
+}
+
+const CATALOGUE_KINDS = Object.keys(WIDGET_KIND_SPECS) as DashboardWidgetKind[]
 
 const columnsOf = (source: DashboardSourceRecord | undefined): Column[] =>
   (source?.outputColumns as Column[] | undefined) ?? []
 
-/** Which column types each slot will accept — the same rule the server applies. */
-const numeric = (columns: Column[]) => columns.filter((column) => column.type === 'number')
-const temporal = (columns: Column[]) =>
-  columns.filter((column) => ['datetime', 'string', 'number'].includes(column.type))
-const categorical = (columns: Column[]) =>
-  columns.filter((column) => ['string', 'boolean', 'number'].includes(column.type))
-
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const Field = ({ children, label }: { children: ReactNode; label: string }) => (
   <label className="flex flex-col gap-1">
-    <span className="text-[11px] uppercase tracking-wide text-[color:var(--tx3)]">
-      {label}
-    </span>
+    <span className="text-[11px] uppercase tracking-wide text-[color:var(--tx3)]">{label}</span>
     {children}
   </label>
 )
 
+const ColumnSelect = ({
+  columns,
+  emptyLabel,
+  label,
+  onChange,
+  value,
+}: {
+  columns: Column[]
+  emptyLabel: string
+  label: string
+  onChange: (value: string) => void
+  value: string
+}) => (
+  <Field label={label}>
+    <select className="admin-input" onChange={(event) => onChange(event.target.value)} value={value}>
+      <option value="">{emptyLabel}</option>
+      {columns.map((column) => (
+        <option key={column.key} value={column.key}>
+          {column.label} ({column.type})
+        </option>
+      ))}
+    </select>
+  </Field>
+)
+
 export const AddWidgetPanel = ({
   dashboardId,
-  onClose,
   onAdded,
+  onClose,
 }: {
   dashboardId: string
-  onClose: () => void
   onAdded: () => void
+  onClose: () => void
 }) => {
   const { t } = useTranslation('dashboards')
   const client = useApiClient()
@@ -81,118 +167,54 @@ export const AddWidgetPanel = ({
   const [primary, setPrimary] = useState('')
   const [secondary, setSecondary] = useState('')
   const [statIcon, setStatIcon] = useState<DashboardMetricIcon | ''>('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
-  const source = useMemo(
-    () => sources?.find((candidate) => candidate.id === sourceId),
-    [sources, sourceId],
-  )
+  const source = useMemo(() => sources?.find((candidate) => candidate.id === sourceId), [sources, sourceId])
   const columns = columnsOf(source)
+  const spec = kind ? WIDGET_KIND_SPECS[kind] : null
 
-  /** Builds the same definition shape an agent emits. */
-  const buildDefinition = (): unknown => {
+  const canSave = Boolean(
+    kind && spec && sourceId && title.trim() && (!spec.primary || primary) && (!spec.secondary || secondary),
+  )
+
+  const submitWidget = useCallback(async () => {
+    if (!kind || !spec) return
     const presentation = { title: title.trim() || 'Untitled', tone }
-    const base = { schemaVersion: 1 as const, sourceId, presentation }
-    switch (kind) {
-      case 'stat':
-        return {
-          ...base,
-          kind,
-          binding: { value: primary, higherIsBetter: true },
-          options: statIcon ? { icon: statIcon } : {},
-        }
-      case 'timeseries':
-        return {
-          ...base,
-          kind,
-          presentation: { ...presentation, legend: 'bottom' as const },
-          binding: {
-            x: secondary,
-            series: [{ key: primary, label: columns.find((c) => c.key === primary)?.label ?? primary }],
-          },
-        }
-      case 'bar':
-        return {
-          ...base,
-          kind,
-          binding: {
-            category: secondary,
-            series: [{ key: primary, label: columns.find((c) => c.key === primary)?.label ?? primary }],
-          },
-        }
-      case 'donut':
-        return {
-          ...base,
-          kind,
-          presentation: { ...presentation, legend: 'bottom' as const },
-          binding: { category: secondary, value: primary },
-        }
-      case 'gauge':
-        return { ...base, kind, binding: { value: primary, target: secondary } }
-      case 'scatter':
-        return { ...base, kind, binding: { x: secondary, y: primary } }
-      case 'table':
-        return {
-          ...base,
-          kind,
-          binding: {
-            columns: columns.slice(0, 6).map((column) => ({ key: column.key, label: column.label })),
-          },
-        }
-      case 'status':
-        return {
-          ...base,
-          kind,
-          binding: { state: primary, stateMap: {} },
-        }
-      default:
-        return null
+    const definition = {
+      kind,
+      presentation,
+      schemaVersion: 1 as const,
+      sourceId,
+      ...spec.build({ columns, presentation, primary, secondary, sourceId, statIcon }),
     }
-  }
+    await client.post(`/api/v1/integrations/dashboards/${dashboardId}/widgets`, definition)
+    onAdded()
+    onClose()
+  }, [client, columns, dashboardId, kind, onAdded, onClose, primary, secondary, sourceId, spec, statIcon, title, tone])
 
-  const canSave = Boolean(kind && sourceId && title.trim()
-    && (kind === 'table' || primary)
-    && (!['timeseries', 'bar', 'donut', 'gauge', 'scatter'].includes(kind) || Boolean(secondary)))
-
-  const save = async () => {
-    setSaving(true)
-    setError(null)
-    try {
-      await client.post(`/api/dashboards/${dashboardId}/widgets`, buildDefinition())
-      onAdded()
-      onClose()
-    } catch (caught) {
-      // Server prose is not UI copy; the form mapper retains safe field-level
-      // validation while localizing the form-level fallback.
-      setError(formErrorMessage(caught, t('couldNotAdd')))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const formatError = useCallback((caught: unknown) => formErrorMessage(caught, t('couldNotAdd')), [t])
+  const { error, pending: saving, run: save } = useAsyncAction(submitWidget, formatError)
 
   return (
     <SidePanel className="shrink-0" onClose={onClose} title={t('addWidget')}>
       <div className="flex flex-col gap-3" data-testid="add-widget-panel">
-        {!kind ? (
+        {!kind || !spec ? (
           <ul className="flex flex-col gap-1.5">
-            {CATALOGUE.map((entry) => (
-              <li key={entry.kind}>
-                <button
-                  className="w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-3 py-2 text-left"
-                  onClick={() => setKind(entry.kind)}
-                  type="button"
-                  data-testid={`widget-kind-${entry.kind}`}
-                >
-                  <div className="text-sm font-medium text-[color:var(--tx)]">
-                    {t(entry.labelKey)}
-                  </div>
-                  <div className="text-xs text-[color:var(--tx3)]">
-                    {t(entry.questionKey)}
-                  </div>
-                </button>
-              </li>
-            ))}
+            {CATALOGUE_KINDS.map((entryKind) => {
+              const entry = WIDGET_KIND_SPECS[entryKind]
+              return (
+                <li key={entryKind}>
+                  <button
+                    className="w-full rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-3 py-2 text-left"
+                    data-testid={`widget-kind-${entryKind}`}
+                    onClick={() => setKind(entryKind)}
+                    type="button"
+                  >
+                    <div className="text-sm font-medium text-[color:var(--tx)]">{t(entry.labelKey)}</div>
+                    <div className="text-xs text-[color:var(--tx3)]">{t(entry.questionKey)}</div>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <>
@@ -225,65 +247,29 @@ export const AddWidgetPanel = ({
               >
                 <option value="">{t('chooseSource')}</option>
                 {(sources ?? []).map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
-                    {candidate.name}
-                  </option>
+                  <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
                 ))}
               </select>
             </Field>
 
-            {sourceId && kind !== 'table' ? (
-              <Field label={
-                kind === 'status'
-                  ? t('stateColumn')
-                  : kind === 'scatter'
-                    ? t('yValue')
-                    : kind === 'gauge'
-                      ? t('currentValue')
-                      : t('field_value')
-              }>
-                <select
-                  className="admin-input"
-                  onChange={(event) => setPrimary(event.target.value)}
-                  value={primary}
-                >
-                  <option value="">{t('chooseColumn')}</option>
-                  {(kind === 'status' ? categorical(columns) : numeric(columns)).map((column) => (
-                    <option key={column.key} value={column.key}>
-                      {column.label} ({column.type})
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            {sourceId && spec.primary ? (
+              <ColumnSelect
+                columns={spec.primary.filter(columns)}
+                emptyLabel={t('chooseColumn')}
+                label={t(spec.primary.labelKey)}
+                onChange={setPrimary}
+                value={primary}
+              />
             ) : null}
 
-            {sourceId && ['timeseries', 'bar', 'donut', 'gauge', 'scatter'].includes(kind) ? (
-              <Field label={
-                kind === 'timeseries'
-                  ? t('timeAxis')
-                  : kind === 'scatter'
-                    ? t('xValue')
-                    : kind === 'gauge'
-                      ? t('targetValue')
-                      : t('field_category')
-              }>
-                <select
-                  className="admin-input"
-                  onChange={(event) => setSecondary(event.target.value)}
-                  value={secondary}
-                >
-                  <option value="">{t('chooseColumn')}</option>
-                  {(kind === 'timeseries'
-                    ? temporal(columns)
-                    : kind === 'gauge' || kind === 'scatter'
-                      ? numeric(columns)
-                      : categorical(columns)).map((column) => (
-                    <option key={column.key} value={column.key}>
-                      {column.label} ({column.type})
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            {sourceId && spec.secondary ? (
+              <ColumnSelect
+                columns={spec.secondary.filter(columns)}
+                emptyLabel={t('chooseColumn')}
+                label={t(spec.secondary.labelKey)}
+                onChange={setSecondary}
+                value={secondary}
+              />
             ) : null}
 
             {kind === 'stat' ? (
@@ -303,9 +289,7 @@ export const AddWidgetPanel = ({
                 >
                   <option value="">{t('noIcon')}</option>
                   {DASHBOARD_METRIC_ICONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {t(DASHBOARD_METRIC_ICON_LABEL_KEYS[icon])}
-                    </option>
+                    <option key={icon} value={icon}>{t(DASHBOARD_METRIC_ICON_LABEL_KEYS[icon])}</option>
                   ))}
                 </select>
               </Field>
@@ -314,28 +298,22 @@ export const AddWidgetPanel = ({
             <ChoiceGroup
               label={t('tone')}
               onChange={setTone}
-              options={TONES.map((candidate) => ({
-                label: t(`tone_${candidate}`),
-                value: candidate,
-              }))}
+              options={TONES.map((candidate) => ({ label: t(`tone_${candidate}`), value: candidate }))}
               value={tone}
             />
 
-            {error ? (
-              <p className="text-xs text-[color:var(--danger-text)]">
-                {error}
-              </p>
-            ) : null}
+            {error ? <p className="text-xs text-[color:var(--danger-text)]">{error}</p> : null}
 
-            <button
-              className="admin-button admin-button-primary mt-1"
-              disabled={!canSave || saving}
-              onClick={() => void save()}
-              type="button"
+            <Button
+              className="mt-1"
               data-testid="add-widget-save"
+              disabled={!canSave}
+              loading={saving}
+              onClick={() => void save()}
+              variant="primary"
             >
               {saving ? t('adding') : t('addWidget')}
-            </button>
+            </Button>
           </>
         )}
       </div>

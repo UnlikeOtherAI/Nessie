@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { registerTeamMembersRoutes } from '../src/routes/team-members.js'
 import {
   actorContextFor,
@@ -71,13 +72,15 @@ const makePrisma = (audits: Array<Record<string, unknown>>): PrismaClient => {
 
 const makeApp = (calls: StubCall[], audits: Array<Record<string, unknown>>) => {
   const app = Fastify({ logger: false })
+  const transport = rosterDeps(calls, () => json({ ...teamRoster, ok: true }))
   registerTeamMembersRoutes(
     app,
     {
       prisma: makePrisma(audits),
+      uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: transport }),
       requireActorContext: () => actorContextFor(['member']),
     } as unknown as Parameters<typeof registerTeamMembersRoutes>[1],
-    rosterDeps(calls, () => json({ ...teamRoster, ok: true })),
+    transport,
   )
   return app
 }
@@ -88,7 +91,7 @@ test('a roster read reaches the team the address names', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = makeApp(calls, [])
-    const res = await app.inject({ method: 'GET', url: `/api/team/members?team=${SALES_ID}` })
+    const res = await app.inject({ method: 'GET', url: `/api/v1/identity/team/members?team=${SALES_ID}` })
     assert.equal(res.statusCode, 200)
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_sales/members`)
     await app.close()
@@ -99,7 +102,7 @@ test('with no team named, the working team is meant, as before', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = makeApp(calls, [])
-    await app.inject({ method: 'GET', url: '/api/team/invitations' })
+    await app.inject({ method: 'GET', url: '/api/v1/identity/team/invitations' })
     assert.equal(pathOf(calls[0]), `/org/organisations/${externalOrgId}/teams/team_design/member-invitations`)
     await app.close()
   })
@@ -113,7 +116,7 @@ test('a write reaches the named team, and its audit entry names it', async () =>
     const res = await app.inject({
       method: 'PUT',
       payload: { role: 'admin' },
-      url: `/api/team/members/usr_grace/role?team=${SALES_ID}`,
+      url: `/api/v1/identity/team/members/usr_grace/role?team=${SALES_ID}`,
     })
     assert.equal(res.statusCode, 200)
     assert.equal(calls[0]?.method, 'PUT')
@@ -133,7 +136,7 @@ test('a team that is not the organisation’s own is a 404 before anything leave
       const calls: StubCall[] = []
       const audits: Array<Record<string, unknown>> = []
       const app = makeApp(calls, audits)
-      const res = await app.inject({ method: 'DELETE', url: `/api/team/members/usr_grace?team=${team}` })
+      const res = await app.inject({ method: 'DELETE', url: `/api/v1/identity/team/members/usr_grace?team=${team}` })
       assert.equal(res.statusCode, 404, team)
       assert.equal((res.json() as { error: { code: string } }).error.code, 'TEAM_NOT_FOUND')
       assert.deepEqual(calls, [])
@@ -147,7 +150,7 @@ test('a team named in a form other than an id is the caller’s error', async ()
   await withUoaEnv(async () => {
     const calls: StubCall[] = []
     const app = makeApp(calls, [])
-    const res = await app.inject({ method: 'POST', url: '/api/team/invitations/invite-1/resend?team=sales', payload: {} })
+    const res = await app.inject({ method: 'POST', url: '/api/v1/identity/team/invitations/invite-1/resend?team=sales', payload: {} })
     assert.equal(res.statusCode, 400)
     assert.deepEqual(calls, [])
     await app.close()

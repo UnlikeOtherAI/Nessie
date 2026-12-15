@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Alle als gelesen markieren",
+  "markAllReadFailed": "Die Einträge konnten nicht als gelesen markiert werden. Versuche es erneut.",
   "alerts": {
     "acceptFailed": "Diese Einladung konnte nicht angenommen werden. Bitte erneut versuchen.",
     "title": "Benachrichtigungen",
@@ -21,7 +23,13 @@
     "loadError": "Ungelesene Nachrichten konnten nicht geladen werden.",
     "loading": "Ungelesene Nachrichten werden geladen…",
     "allCaughtUp": "Du bist auf dem neuesten Stand",
-    "emptyDescription": "Im Moment ist hier nichts, das deine Aufmerksamkeit braucht."
+    "channelsHeading": "Ungelesene Kanäle",
+    "emptyDescription": "Im Moment ist hier nichts, das deine Aufmerksamkeit braucht.",
+    "filterBySection": "Ungelesene Kanäle filtern",
+    "markRead": "Als gelesen markieren",
+    "openConversation": "Unterhaltung öffnen",
+    "openTriage": "Alle ungelesenen anzeigen",
+    "selectPreview": "Wähle eine ungelesene Unterhaltung für die Vorschau."
   },
   "threads": {
     "title": "Threads",
@@ -35,6 +43,12 @@
   },
   "alertRow": {
     "someone": "Jemand",
+    "smsApplicationDecision": {
+      "approved": "Ihr Antrag auf eine SMS-Nummer ({{country}}) wurde genehmigt — wählen Sie eine Nummer",
+      "rejected": "Ihr Antrag auf eine SMS-Nummer ({{country}}) wurde abgelehnt — sehen Sie, warum",
+      "expired": "Ihr Antrag auf eine SMS-Nummer ({{country}}) ist abgelaufen",
+      "unknown": "Über einen Antrag auf eine SMS-Nummer wurde entschieden"
+    },
     "teamInvitation": "Du wurdest in ein Team eingeladen",
     "invitedBy": "{{name}} hat dich zu {{target}} eingeladen",
     "invitedTo": "Du bist zu {{target}} eingeladen",
@@ -50,6 +64,14 @@
     "clientsAgentHelpUnnamed": "{{agent}} braucht Hilfe bei einer Kundenanfrage",
     "clientsRepliesPaused": "Automatische Antworten sind pausiert: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatische Antworten in einem Kundengespräch sind pausiert",
+    "clientsServicePaused": "Ein Service auf {{channel}} wurde angehalten: Wer ihn gespeichert hat, verwaltet den Kanal nicht mehr. Ein Manager speichert ihn erneut, um ihn fortzusetzen",
+    "clientsWebsiteChatBusy": "{{channel}}: Die automatischen Antworten haben heute die Meldeschwelle erreicht. Der Agent antwortet weiter",
+    "clientsHotLead": "Heißer Lead laut {{agent}}: das Gespräch mit {{customer}}",
+    "clientsComplaint": "{{agent}} meldet eine Beschwerde von {{customer}}",
+    "clientsNeedsReview": "{{agent}} bittet Sie, sich das Gespräch mit {{customer}} anzusehen",
+    "clientsMessageFlagged": "Eine Nachricht von {{customer}} wirkt nicht wie eine gewöhnliche Kundennachricht",
+    "clientsScreeningLimit": "{{customer}}: Die Nachrichtenprüfungen dieses Kanals sind für heute aufgebraucht, deshalb warten die Antworten des Agenten bis morgen auf eine Person",
+    "clientsACustomer": "einem Kunden",
     "clientsAnAgent": "Ein Agent",
     "clientsProvider": {
       "facebook": "Facebook",
@@ -93,6 +115,54 @@
     "deepCrmToolsChangedTeam": "DeepCRM hat für {{team}} Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
     "deepCrmToolsChanged": "DeepCRM hat Tools hinzugefügt oder geändert, die eine Freigabe brauchen",
     "deepCrmSyncTeam": "Die DeepCRM-Synchronisierung für {{team}} erfordert, dass Sie sich erneut anmelden",
-    "deepCrmSync": "Die DeepCRM-Synchronisierung erfordert, dass Sie sich erneut anmelden"
+    "deepCrmSync": "Die DeepCRM-Synchronisierung erfordert, dass Sie sich erneut anmelden",
+    "billingAttention": {
+      "low_credits": "Dem Team gehen die Credits aus",
+      "credits_exhausted": "Das Team hat keine Credits mehr",
+      "payment_action_required": "Eine Teamzahlung erfordert Aufmerksamkeit",
+      "card_expired": "Die Zahlungskarte des Teams ist abgelaufen",
+      "auto_top_up_paused": "Die automatische Aufladung wurde angehalten",
+      "unknown": "Die Teamabrechnung erfordert Aufmerksamkeit"
+    },
+    "billingFundingRequest": "Ein Teammitglied hat die Abrechnungsverantwortlichen um Prüfung gebeten",
+    "taskDue": "Eine Aufgabenerinnerung ist fällig",
+    "folderSyncConflict": "Eine synchronisierte Datei wurde an zwei Orten geändert und wartet auf Ihre Entscheidung.",
+    "folderSyncAttention": "Die Dokumentsynchronisierung auf einem Ihrer Computer braucht Aufmerksamkeit.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "Die Dokumentsynchronisierung auf einem Ihrer Computer wurde gestoppt. Erlauben Sie sie erneut.",
+      "root_missing": "Einer Ihrer Computer findet seinen Sync-Ordner nicht mehr.",
+      "disk_full": "Auf einem Ihrer Computer ist kein Platz mehr für synchronisierte Dokumente.",
+      "held_deletes": "Einer Ihrer Computer hält Löschungen zurück, bis Sie entscheiden.",
+      "engine_error": "Die Dokumentsynchronisierung auf einem Ihrer Computer hat ein Problem."
+    },
+    "codingSession": {
+      "reason": {
+        "approval": "Braucht Ihre Freigabe",
+        "question": "Hat eine Frage",
+        "secret": "Bittet um ein Geheimnis",
+        "waiting": "Wartet auf Ihre Antwort",
+        "turn_finished": "Hat ihren Zug beendet",
+        "failed": "Fehlgeschlagen",
+        "closed": "Beendet"
+      },
+      "named": "{{reason}}: {{title}} auf {{computer}}",
+      "titleOnly": "{{reason}}: {{title}}",
+      "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
+      "unnamed": "{{reason}}: eine Programmiersitzung",
+      "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
+    },
+    "supervisorConcern": "Etwas, das Sie über {{name}} wissen sollten: {{reason}}",
+    "supervisorConcernUnknown": "Etwas, das Sie über ein Gespräch von {{name}} wissen sollten",
+    "safeguardingCase": "Ein Schutzfall wartet auf Prüfung",
+    "connectionHealth": {
+      "unknown": "Eines Ihrer E-Mail- oder Kalenderkonten funktioniert nicht mehr. Öffnen Sie es, um es neu zu verbinden.",
+      "sign_in_again": "Ihr {{provider}}-Konto {{account}} funktioniert nicht mehr. Melden Sie sich erneut an, um es wieder zu verbinden.",
+      "calendar_not_allowed": "{{provider}} erlaubt Nessie nicht mehr, den Kalender von {{account}} zu lesen. Erlauben Sie den Kalender erneut.",
+      "mailbox": "Ihr Postfach {{account}} meldet sich nicht mehr an. Verbinden Sie es erneut mit dem aktuellen Passwort.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

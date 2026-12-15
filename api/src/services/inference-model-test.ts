@@ -6,6 +6,7 @@ import {
   createModelClient,
   isLedgerEndpoint,
   ProviderHttpError,
+  resolveRuntimeProvider,
   type LedgerIdentityService,
 } from '@nessie/runtime'
 
@@ -115,7 +116,14 @@ export const runInferenceModelTest = async (
   const sleep = input.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)))
   try {
     client = build(
-      { ...input.config, modelName: input.model, serviceId: input.provider },
+      // The connector a run on this pair would use: OpenAI's Responses, Claude's
+      // Messages or chat, chosen from the pair's own service, never the
+      // deployment's default provider (which tested every OpenAI model on
+      // chat/completions and reported each one as failed).
+      { ...input.config, modelName: input.model, serviceId: input.provider,
+        provider: isLedgerEndpoint(input.config.baseUrl)
+          ? resolveRuntimeProvider(input.provider) ?? 'openai-compatible'
+          : input.config.provider },
       {
         recordUsage: (invocations, attribution) =>
           recordModelUsage(input.prisma, input.logger, invocations, attribution),
