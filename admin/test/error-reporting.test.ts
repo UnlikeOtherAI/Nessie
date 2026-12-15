@@ -8,6 +8,18 @@ import {
 
 const ORIGIN = 'https://app.nessie.works'
 
+const withReportingBrowser = (run: () => void): void => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const browser = Object.assign(new EventTarget(), { location: new URL(ORIGIN) })
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: browser })
+  try {
+    run()
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+}
+
 test('only same-origin JavaScript assets are included', () => {
   assert.equal(safeAsset(`${ORIGIN}/assets/index-aB9_2.js?token=private`, ORIGIN),
     '/assets/index-aB9_2.js')
@@ -61,7 +73,7 @@ const faultKinds = [
   'chunk-load', 'worker', 'service-worker', 'stream', 'bridge', 'voice', 'webgl', 'auth',
 ] satisfies BrowserErrorKind[]
 
-test('handled fault kinds retain only deployment and allowlisted fault metadata', () => {
+test('handled fault kinds retain only deployment and allowlisted fault metadata', () => withReportingBrowser(() => {
   const seen: ReturnType<typeof safeSentryEvent>[] = []
   const report = installBrowserErrorReporting({
     ...adminReportingOptions(undefined, { VITE_SENTRY_RELEASE: 'nessie@1234', VITE_SENTRY_ENVIRONMENT: 'staging' }),
@@ -82,7 +94,7 @@ test('handled fault kinds retain only deployment and allowlisted fault metadata'
     assert.doesNotMatch(JSON.stringify(event), /secret|user@example.com/)
   }
   assert.equal(adminReportingOptions(undefined, {}).environment, 'production')
-})
+}))
 
 test('route tags come from declarations and discard path parameters, queries and fragments', () => {
   const routes = [
@@ -134,7 +146,7 @@ test('native surfaces and distributions use shell markers only', () => {
   }
 })
 
-test('expected failures do not spend the event budget and repeated faults deduplicate', () => {
+test('expected failures do not spend the event budget and repeated faults deduplicate', () => withReportingBrowser(() => {
   const seen: ReturnType<typeof safeSentryEvent>[] = []
   const report = installBrowserErrorReporting({
     dsn: undefined,
@@ -152,4 +164,4 @@ test('expected failures do not spend the event budget and repeated faults dedupl
   assert.equal(report(new Error(), 'stream', { faultCode: 'events_sse_outage' }), true)
   assert.equal(report(new Error(), 'router', { faultCode: 'route_error' }), false)
   assert.equal(seen.length, 2)
-})
+}))
