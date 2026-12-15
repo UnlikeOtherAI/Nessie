@@ -120,6 +120,7 @@ export const claimWorkflowToolStep = async (
       id: input.stepRunId,
       workflowRunId: input.workflowRunId,
       workflowRun: { status: 'running' },
+      stepType: { in: ['tool', 'tool_call'] },
       status: 'pending',
       leaseOwnerId: null,
     },

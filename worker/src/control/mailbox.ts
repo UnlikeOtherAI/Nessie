@@ -219,9 +219,14 @@ const dispatchMailboxMessage = async (
       data: { claimedAt: null, status: 'dead_letter' },
     })
 
-    const targetThreadId =
-      message.threadId ??
-      (message.channelId ? await ensureDefaultThread(tx, message.channelId) : null)
+    let targetThreadId = message.threadId
+    if (!targetThreadId && message.channelId) {
+      const channel = await tx.channel.findFirst({
+        where: { id: message.channelId, organizationId: message.organizationId },
+        select: { id: true },
+      })
+      if (channel) targetThreadId = await ensureDefaultThread(tx, channel.id)
+    }
 
     if (!targetThreadId) {
       await deadLetterDelivery()

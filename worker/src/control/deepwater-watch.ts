@@ -394,7 +394,10 @@ export const runDeepWaterWatch = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterRunWatchJobPayload,
 ): Promise<void> => {
-  const run = await readDeepWaterBriefRun(deps.prisma, payload)
+  const run = await readDeepWaterBriefRun(deps.prisma, payload).catch((error: unknown) => {
+    captureWorkerRemoteFault(error, 'deepwater', 'watch_run_load_failed')
+    throw error
+  })
   // A newer claim supersedes this one.
   if (!run || run.reconcileSeq !== payload.reconcileSeq) return
   await watchDeepWaterRun(deps, run)

@@ -257,7 +257,11 @@ const runOpen = async (
       scheduleTabCapture(deps, opened.sessionId)
       return { output: untrusted(renderObservation(observation)), success: true }
     } catch (error) {
-      releaseCdp(opened.sessionId)
+      try {
+        releaseCdp(opened.sessionId)
+      } catch (closeError) {
+        captureWorkerRemoteFault(closeError, 'browser_cloud', 'tool_open_socket_close_failed')
+      }
       await releaseCloudBrowserSession(deps, {
         sessionId: opened.sessionId,
         releasedBy: 'open_failed',

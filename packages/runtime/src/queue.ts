@@ -242,6 +242,7 @@ export class PgQueueProvider implements QueueProvider {
           if (claimFailures >= 3) {
             captureNodeFault(error, {
               component: 'runtime', phase: 'queue', faultCode: 'persistent_claim_failure', runKind: topicTag,
+              fingerprint: ['runtime', 'queue', 'persistent_claim_failure', topicTag],
             })
           }
           logQueueError(`Queue subscription loop error for topic "${topic}"`, error)
@@ -261,6 +262,7 @@ export class PgQueueProvider implements QueueProvider {
     })().finally(() => externalSignal?.removeEventListener('abort', stop)).catch((error: unknown) => {
       captureNodeFault(error, {
         component: 'runtime', phase: 'queue', faultCode: 'poller_terminated', level: 'fatal', runKind: topicTag,
+        fingerprint: ['runtime', 'queue', 'poller_terminated', topicTag],
       })
       logQueueError(`Queue subscription stopped unexpectedly for topic "${topic}"`, error)
       throw error
@@ -334,6 +336,7 @@ export class PgQueueProvider implements QueueProvider {
       | { kind: 'lost' }
       | { kind: 'nack'; reason: string; retryAfterMs?: number; reportDeadLetter: boolean }
     try {
+      controller.signal.throwIfAborted()
       await this.withLockRenewal(job, { controller, state: renewal }, () =>
         handler(job, { signal: controller.signal }),
       )
@@ -374,6 +377,7 @@ export class PgQueueProvider implements QueueProvider {
       }
     } catch (error) {
       logQueueError(`Failed to settle queue job ${job.id}`, error)
+      if (drainSignal.aborted) throw error
     } finally {
       externalSignal?.removeEventListener('abort', forwardAbort)
       drainSignal.removeEventListener('abort', forwardDrain)

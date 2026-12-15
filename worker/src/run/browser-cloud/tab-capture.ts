@@ -55,8 +55,13 @@ export const scheduleTabCapture = (deps: CloudBrowserDeps, sessionId: string): v
 }
 
 /** Wait for whatever capture is running for this session, then take one more. */
-export const captureTabsNow = async (deps: CloudBrowserDeps, sessionId: string): Promise<boolean> => {
+export const captureTabsNow = async (
+  deps: CloudBrowserDeps,
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<boolean> => {
   await inFlight.get(sessionId)?.run
+  if (signal?.aborted) return false
   return captureTabsOverPoolSocket(deps, sessionId)
 }
 
@@ -79,9 +84,9 @@ export const captureTabsForRun = async (
           select: { id: true },
         })
         if (timer.signal.aborted) return
-        await Promise.all(rows.map((row) => captureTabsNow(deps, row.id)))
+        await Promise.all(rows.map((row) => captureTabsNow(deps, row.id, timer.signal)))
       })(),
-      delay(CAPTURE_TIMEOUT_MS, undefined, { signal: timer.signal, ref: false }).then(() => {
+      delay(CAPTURE_TIMEOUT_MS, undefined, { signal: timer.signal }).then(() => {
         captureWorkerRemoteFault(new Error('Run tab capture timed out'), 'browser_cloud', 'tab_capture_timeout')
       }),
     ])

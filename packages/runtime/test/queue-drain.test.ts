@@ -460,3 +460,29 @@ runIfDatabase('abandoning the last attempt preserves one retry and the straggler
     }
   })
 })
+
+runIfDatabase('a cooperative stop restores the retry slot after a final attempt', async () => {
+  await withPool(async (pool) => {
+    const topic = uniqueTopic()
+    const provider = new PgQueueProvider(pool)
+    await seedPendingJob(pool, topic, {}, 1)
+    const entered = deferred()
+    const subscription = provider.subscribe(topic, async (_job, { signal }) => {
+      entered.resolve()
+      await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }))
+      signal.throwIfAborted()
+    })
+    try {
+      await entered.promise
+      subscription.stop()
+      await subscription.done
+      const [row] = await readJobs(pool, topic)
+      assert.ok(row)
+      assert.equal(row.status, 'pending')
+      assert.equal(row.max_attempts - row.attempt, 1)
+    } finally {
+      subscription.stop()
+      await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
+    }
+  })
+})

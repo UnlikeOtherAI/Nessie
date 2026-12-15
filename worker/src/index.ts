@@ -42,18 +42,6 @@ import { startDeepWaterWorker } from './control/deepwater-worker.js'
 import { startDeepCrmToolsSweep } from './control/deepcrm-tools-sweep.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 
-const config = loadConfig()
-const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = config.database.url
-}
-const databaseUrl = process.env.DATABASE_URL
-
-const prisma = getPrismaClient({
-  connectionLimit: config.database.poolMax,
-  log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
-})
-
 /**
  * The package entry, so a cross-package test reaches these through
  * `@nessie/worker`'s `dist` export rather than a relative path into
@@ -78,6 +66,17 @@ export const startWorker = async (
   // process before Fastify drains and api onClose hooks run.
   const standalone = options.standalone ?? false
   configureWorkerReporting(standalone ? 'standalone' : 'embedded')
+  const config = loadConfig()
+  const encryptionKeyRing = resolveEncryptionKeyRing(config, config.auth.secret)
+  if (!process.env.DATABASE_URL) {
+    process.env.DATABASE_URL = config.database.url
+  }
+  const databaseUrl = process.env.DATABASE_URL
+
+  const prisma = getPrismaClient({
+    connectionLimit: config.database.poolMax,
+    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+  })
   const pool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
@@ -287,20 +286,6 @@ export const startWorker = async (
     subscribe,
   })
 
-  console.log(
-    JSON.stringify(
-      {
-        service: 'worker',
-        mode: config.mode,
-        capabilities: deriveRuntimeCapabilities(config),
-        queueProvider: config.queue.provider,
-        status: 'ready',
-      },
-      null,
-      2,
-    ),
-  )
-
   const shutdownDeadline = { value: 0 }
   const stop = memoiseShutdown(async () => {
     shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
@@ -344,6 +329,22 @@ export const startWorker = async (
   if (standalone) {
     process.on('SIGINT', () => { void shutdown() })
     process.on('SIGTERM', () => { void shutdown() })
+  }
+
+  if (!pollerFailure.signal.aborted) {
+    console.log(
+      JSON.stringify(
+        {
+          service: 'worker',
+          mode: config.mode,
+          capabilities: deriveRuntimeCapabilities(config),
+          queueProvider: config.queue.provider,
+          status: 'ready',
+        },
+        null,
+        2,
+      ),
+    )
   }
 
   return { stop }
