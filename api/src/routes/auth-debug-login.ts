@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
@@ -22,6 +23,7 @@ import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
 const code = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
+const codeDigest = (token: string) => createHash('sha256').update('nessie:debug-login:v1:').update(token).digest('hex')
 const siteAgent = z.object({ installationId: z.string().uuid(), hostOrigin: z.string().url() }).strict()
 const issueSchema = z.object({ previousToken: code.optional(), siteAgent: siteAgent.optional() }).strict()
 const redeemSchema = z.object({ token: z.string().min(43).max(4096), siteAgent: siteAgent.optional() }).strict()
@@ -73,6 +75,7 @@ export const registerAuthDebugLoginRoutes = (
         || !resolveSiteAgentHostOrigin(deps, installation, body.siteAgent.hostOrigin))) {
         return sendApiError(reply, 403, 'SITE_AGENT_CONTEXT_INVALID', 'This website registration is unavailable.')
       }
+      const issuedAt = Date.now()
       const grant = await upstream.issue({ configUrl: prepared.credential.configUrl,
         refreshToken: prepared.refreshToken, previousToken: body.previousToken })
       const url = process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
@@ -80,6 +83,12 @@ export const registerAuthDebugLoginRoutes = (
       if (!url || !['http:', 'https:'].includes(new URL(url).protocol)) {
         throw new Error('A public app URL is required')
       }
+      // A receiving device may use a different hostname. Preserve the issuing
+      // config without putting a URL in the code or accepting one from the device.
+      if (!body.siteAgent) await deps.prisma.debugLoginRoute.create({ data: {
+        codeDigest: codeDigest(grant.token), configUrl: prepared.credential.configUrl,
+        expiresAt: new Date(issuedAt + grant.expiresIn * 1000),
+      } })
       const token = body.siteAgent ? issueSiteAgentSessionHandoff({ ...body.siteAgent,
         subject: prepared.expectedIdentity.subject, organizationId: prepared.expectedIdentity.organizationId,
         teamId: prepared.expectedIdentity.teamId, code: grant.token, configUrl: prepared.credential.configUrl,
@@ -117,8 +126,15 @@ export const registerAuthDebugLoginRoutes = (
       } else if (!code.safeParse(body.token).success) {
         return sendApiError(reply, 401, 'LOGIN_CODE_INVALID', 'This login code is invalid.')
       }
+      stage = 'configuration'
+      const route = handoff ? null : await deps.prisma.debugLoginRoute.findUnique({
+        where: { codeDigest: codeDigest(body.token) }, select: { configUrl: true, expiresAt: true },
+      })
+      if (route && route.expiresAt.getTime() <= Date.now()) throw new Error('Login code expired')
       stage = 'upstream'
-      const exchange = await upstream.redeem(handoff?.code ?? body.token, handoff?.configUrl)
+      // UOA enforces one-time use and revocation. An unscoped code issued
+      // directly by UOA uses the configured public app entry point.
+      const exchange = await upstream.redeem(handoff?.code ?? body.token, handoff?.configUrl ?? route?.configUrl)
       const identity = exchange.identity
       const selected = resolveExternalTeamSelection(identity.team)
       const uoaIdentity = { subject: identity.externalSubject,

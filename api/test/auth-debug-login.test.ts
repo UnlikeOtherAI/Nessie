@@ -24,7 +24,7 @@ const build = () => {
   const deps = {
     config, rateLimiter, allowedCorsOrigins: new Set(['https://app.nessie.test']), teamHostBaseDomain: null,
     authenticateRequest: async () => ({ claims: { providerType: 'local', sub: 'human' } }),
-    prisma: { refreshToken: { findUnique: async () => null } },
+    prisma: { refreshToken: { findUnique: async () => null }, debugLoginRoute: { findUnique: async () => null } },
   } as unknown as RouteDeps
   registerAuthDebugLoginRoutes(app, deps, async () => { throw new Error('must not issue cookie') }, {
     prepare: prepareUoaRefresh, resolveContext: resolveUoaLocalSessionContext,
@@ -69,8 +69,9 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
   const teamId = '99999999-9999-4999-8999-999999999999'
   const uoaIdentity = { subject: 'uoa-person', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 2,
     assuranceCredentialId: undefined }
+  const scopedConfig = 'https://api.nessie.test/api/auth/uoa/config?organizationId=uoa-org'
   const exchange = { accessToken: 'fresh-upstream-access', refreshToken: 'fresh-upstream-refresh',
-    configUrl: 'https://api.nessie.test/api/auth/uoa/config', refreshTokenExpiresInSeconds: 3600,
+    configUrl: scopedConfig, refreshTokenExpiresInSeconds: 3600,
     identity: { externalSubject: 'uoa-person', email: 'person@example.test', uoaTokenVersion: 2,
       team: { activeOrgId: 'uoa-org', activeTeamId: 'uoa-team', orgRole: 'member',
         teamIds: ['uoa-team'], teamRoles: { 'uoa-team': 'member' } } } }
@@ -81,17 +82,25 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
     context: { organizationId, projectId, teamId, bootstrapMode: false },
     auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false } }
   const deps = { config, rateLimiter, allowedCorsOrigins: new Set(['https://app.nessie.test']),
-    prisma: { productAccountLink: { findFirst: async (input: unknown) => {
-      assert.ok(JSON.stringify(input).includes('uoa-person'))
-      return { userId }
-    } } }, buildSessionForUser: async (input: unknown) => {
+    prisma: { debugLoginRoute: { findUnique: async () => ({
+      configUrl: scopedConfig, expiresAt: new Date(Date.now() + 60_000),
+    }) },
+      productAccountLink: { findFirst: async (input: unknown) => {
+        assert.ok(JSON.stringify(input).includes('uoa-person'))
+        return { userId }
+      } } }, buildSessionForUser: async (input: unknown) => {
       built = input
       return { token: 'fresh-local-access', sessionId: 'fresh-session', claims: { org: organizationId } }
     } } as unknown as RouteDeps
   registerAuthDebugLoginRoutes(app, deps, async (_request, reply, input) => {
     issued = input
     reply.header('set-cookie', 'nessie_refresh_0123456789abcdef=independent-cookie; HttpOnly')
-  }, { issue: async () => { throw new Error('not issue') }, redeem: async () => exchange,
+  }, { issue: async () => { throw new Error('not issue') },
+    redeem: async (raw, configUrl) => {
+      assert.equal(raw, token)
+      assert.equal(configUrl, scopedConfig)
+      return exchange
+    },
     prepare: prepareUoaRefresh,
     resolveContext: async (_prisma, input) => {
       assert.deepEqual(input, { identity: uoaIdentity, userId })
@@ -124,6 +133,8 @@ test('admin issue requires the live platform flag and exact source binding; pers
   const platformPrisma = { user: { findUnique: async () => ({ superAdmin }) } } as unknown as PrismaClient
   const relays: unknown[] = []
   const scopedConfig = 'https://api.nessie.test/api/auth/uoa/config?organizationId=uoa-org&theme=nessie'
+  const routes = new Map<string, { configUrl: string; expiresAt: Date }>()
+  const redemptions: unknown[] = []
   const siteAgent = { installationId: '78000000-0000-4000-8000-000000000011', hostOrigin: 'https://app.nessie.test' }
   const deps = { config, rateLimiter, authSecret: 'fixture-secret',
     requireActorContext: () => ({
@@ -134,14 +145,25 @@ test('admin issue requires the live platform flag and exact source binding; pers
     allowedCorsOrigins: new Set(['https://app.nessie.test']),
     authenticateRequest: async () => ({ claims: { providerType: 'uoa', sub: 'person',
       sid: 'source-session', uoaIdentity: identity } }),
-    prisma: { siteAgentInstallation: { findFirst: async () => ({ id: 'installation',
+    prisma: { debugLoginRoute: {
+      create: async ({ data }: { data: { codeDigest: string; configUrl: string; expiresAt: Date } }) => {
+        assert.deepEqual(Object.keys(data).sort(), ['codeDigest', 'configUrl', 'expiresAt'])
+        assert.match(data.codeDigest, /^[a-f0-9]{64}$/)
+        assert.equal(routes.has(data.codeDigest), false)
+        routes.set(data.codeDigest, data)
+      },
+      findUnique: async ({ where }: { where: { codeDigest: string } }) => routes.get(where.codeDigest) ?? null,
+    }, siteAgentInstallation: { findFirst: async () => ({ id: 'installation',
       publicId: siteAgent.installationId, frontendOrigin: siteAgent.hostOrigin }) },
     refreshToken: { findUnique: async () => ({ userId: 'person', sessionId, revokedAt,
       expiresAt, familyId: 'source-family', providerId: 'uoa', providerType: 'uoa', id: 'source-token' }) } },
   } as unknown as RouteDeps
   registerAuthDebugLoginRoutes(app, deps, async () => { throw new Error('must not mint source cookie') }, {
     issue: async input => { relays.push(input); return { token, expiresIn: 1800 } },
-    redeem: async () => { throw new Error('must not redeem') },
+    redeem: async (raw, configUrl) => {
+      redemptions.push([raw, configUrl])
+      throw new Error('Revocation remains authoritative at UOA')
+    },
     prepare: async () => ({ credential: { configUrl: scopedConfig },
       refreshToken: 'source-upstream-refresh', expectedIdentity }) as Awaited<ReturnType<typeof prepareUoaRefresh>>,
     resolveContext: resolveUoaLocalSessionContext, loadUser: loadSessionUserById, buildMe: buildMeResponse,
@@ -157,6 +179,12 @@ test('admin issue requires the live platform flag and exact source binding; pers
     assert.equal(success.headers['set-cookie'], undefined)
     assert.deepEqual(relays, [{ configUrl: scopedConfig,
       refreshToken: 'source-upstream-refresh', previousToken: token }])
+    const redeem = () => app.inject({ method: 'POST', url: '/api/auth/debug-login/redeem', payload: { token } })
+    assert.equal((await redeem()).statusCode, 401)
+    assert.deepEqual(redemptions, [[token, scopedConfig]])
+    for (const route of routes.values()) route.expiresAt = new Date(0)
+    assert.equal((await redeem()).statusCode, 401)
+    assert.equal(redemptions.length, 1)
     superAdmin = false
     assert.equal((await issue()).statusCode, 403)
     const frame = await app.inject({ method: 'POST', url: '/api/auth/debug-login/issue',

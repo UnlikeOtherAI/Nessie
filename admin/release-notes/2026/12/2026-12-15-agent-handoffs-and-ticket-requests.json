@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Follow agent handoffs and T3 Code requests",
   "changes": [
+    "One-off login codes keep the sign-in settings of the team that issued them when you switch devices.",
     "Continue there opens the conversation that received the handoff, even when you usually start a new chat.",
     "When a T3 Code thread started through Dev needs input, Nessie alerts the agent working on the ticket. Answer approvals and secret requests in T3 Code."
   ]

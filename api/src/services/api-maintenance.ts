@@ -89,6 +89,7 @@ export const runRefreshCredentialSweep = async (
     await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, async () => {
       await sweepExpiredUoaSessionCredentials(prisma)
       const expired = { expiresAt: { lte: new Date() } }
+      await prisma.debugLoginRoute.deleteMany({ where: expired })
       await prisma.mailboxShareRequest.deleteMany({ where: expired })
       await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
     })
