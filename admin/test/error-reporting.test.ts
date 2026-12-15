@@ -111,10 +111,16 @@ test('native surfaces and distributions use shell markers only', () => {
     assert.equal(desktop.distribution, 'direct')
     for (const distribution of ['appstore', 'direct', 'linux']) {
       setWindow({
-        __nessieDesktopPlatform: 'macos',
-        __nessieDesktopShell: { distribution },
+        __nessieDesktopShell: {
+          surface: 'desktop-tauri',
+          os: distribution === 'linux' ? 'linux' : 'macos',
+          distribution,
+        },
       })
-      assert.equal(adminReportingOptions(undefined, {}).distribution, distribution)
+      const options = adminReportingOptions(undefined, {})
+      assert.equal(options.surface, 'desktop-tauri')
+      assert.equal(options.os, distribution === 'linux' ? 'linux' : 'macos')
+      assert.equal(options.distribution, distribution)
     }
     setWindow({ __nessieDesktopPlatform: 'macos', __nessieDesktopShell: { distribution: 'private@example.com' } })
     assert.equal(adminReportingOptions(undefined, {}).distribution, undefined)

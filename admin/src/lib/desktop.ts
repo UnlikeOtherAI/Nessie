@@ -9,7 +9,7 @@ export type DesktopPlatform = 'linux' | 'macos' | 'windows'
 const DESKTOP_PLATFORMS: readonly DesktopPlatform[] = ['linux', 'macos', 'windows']
 
 type TauriWindow = Window & {
-  __nessieDesktopShell?: { distribution?: unknown }
+  __nessieDesktopShell?: { surface?: unknown; os?: unknown; distribution?: unknown }
   __nessieDirectUpdater?: unknown
   __TAURI__?: unknown
   __TAURI_INTERNALS__?: unknown
@@ -28,7 +28,8 @@ export const isDesktopApp = (): boolean => {
   return (
     '__TAURI_INTERNALS__' in tauriWindow ||
     '__TAURI__' in tauriWindow ||
-    '__nessieDesktopPlatform' in tauriWindow
+    '__nessieDesktopPlatform' in tauriWindow ||
+    tauriWindow.__nessieDesktopShell?.surface === 'desktop-tauri'
   )
 }
 
@@ -37,8 +38,11 @@ export const isDesktopApp = (): boolean => {
 // own traffic lights, so native chrome is driven by that structural fact.
 export const desktopPlatform = (): DesktopPlatform | null => {
   if (!isDesktopApp()) return null
-  const platform = (window as TauriWindow).__nessieDesktopPlatform
-  return platform === 'linux' || platform === 'macos' || platform === 'windows' ? platform : null
+  const shell = window as TauriWindow
+  const platform = shell.__nessieDesktopShell?.os
+  return DESKTOP_PLATFORMS.find((value) => value === platform)
+    ?? DESKTOP_PLATFORMS.find((value) => value === shell.__nessieDesktopPlatform)
+    ?? null
 }
 
 export const usesCustomDesktopWindowControls = (): boolean => {
@@ -62,11 +66,7 @@ export const consumeDesktopPendingPath = (): string | null => {
 }
 
 /** The desktop shell's own platform, or null in a browser / the mobile WebView. */
-export const readDesktopPlatform = (): DesktopPlatform | null => {
-  if (typeof window === 'undefined') return null
-  const published = (window as TauriWindow).__nessieDesktopPlatform
-  return DESKTOP_PLATFORMS.find((platform) => platform === published) ?? null
-}
+export const readDesktopPlatform = desktopPlatform
 
 export const desktopDistribution = (): 'appstore' | 'direct' | 'linux' | undefined => {
   if (!isDesktopApp()) return undefined
