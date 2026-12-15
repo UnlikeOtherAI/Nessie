@@ -161,9 +161,9 @@ type FirecrackerSessionResources = {
  */
 const releaseSession = async (resources: FirecrackerSessionResources, consolePath: string): Promise<void> => {
   const cleanupFailed = executorFaultHandler('firecracker', 'teardown_failed')
+  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(cleanupFailed)
   await resources.bridge?.close().catch(cleanupFailed)
   await resources.channel?.close().catch(cleanupFailed)
-  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(cleanupFailed)
   if (resources.consoleFlushed) {
     await resources.consoleFlushed.catch(cleanupFailed)
     await reportGuestSerialFault(consolePath)
