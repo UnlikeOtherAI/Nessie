@@ -79,7 +79,7 @@ test('the CLI installs shared fatal handlers only when reporting is opted in', (
       console.log('CLI fatal handlers:', process.listenerCount('unhandledRejection') - count)
     })
   `)}`
-  for (const [dsn, expected] of [['', 0], ['http://fixture@127.0.0.1:1/1', 1]] as const) {
+  for (const [dsn, expected] of [['', 0], ['https://0123456789abcdef@127.0.0.1:1/1', 1]] as const) {
     const result = spawnSync(process.execPath, ['--import', 'tsx', '--import', probe, entry, 'local', 'unknown'], {
       encoding: 'utf8',
       env: { ...process.env, NESSIE_CLI_SENTRY_DSN: dsn },
