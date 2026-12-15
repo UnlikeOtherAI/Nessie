@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { afterEach, test } from 'node:test'
 
-import { resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 
 import {
   ExecutorUsageError,
@@ -28,6 +28,19 @@ test('executor reporting requires its own valid DSN even with generic opt-ins', 
   assert.equal(initializeExecutorErrorReporting(optIn, onEvent), true)
   assert.equal(reportExecutorFault('daemon', 'poll_failed'), true)
   assert.equal(packets.length, 1)
+})
+
+test('executor faults ignore a shared reporter initialized by another entry point', () => {
+  const packets: unknown[] = []
+  initNodeErrorReporting({
+    component: 'api',
+    surface: 'api',
+    dsn: DSN,
+    onEvent: (event) => { packets.push(event) },
+  })
+  assert.equal(initializeExecutorErrorReporting({ SENTRY_DSN: DSN }), false)
+  assert.equal(reportExecutorFault('daemon', 'poll_failed'), false)
+  assert.equal(packets.length, 0)
 })
 
 test('executor events discard error messages, stacks, codes and attached data', () => {

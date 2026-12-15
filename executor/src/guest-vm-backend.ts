@@ -1,4 +1,4 @@
-import { executorFaultHandler } from './error-reporting.js'
+import { reportExecutorFault } from './error-reporting.js'
 import { observeGuestChild, reportGuestSerialFault } from './guest-vm-faults.js'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -154,13 +154,18 @@ const launchGuestVmHelper: GuestVmSessionLauncher = async ({ argv, consolePath, 
   })
   const stop = async (): Promise<void> => {
     lifecycle.expectStop()
-    await stopChildProcess(child).catch(executorFaultHandler('macos_vm', 'helper_teardown_failed'))
+    try {
+      await stopChildProcess(child)
+    } catch (error) {
+      reportExecutorFault('macos_vm', 'helper_teardown_failed', error)
+      throw error
+    }
   }
   try {
     child.stdin.write(input)
     await control.waitForReady(readyTimeoutMs)
   } catch (error) {
-    await stop()
+    await stop().catch(() => undefined)
     if (consolePath) await reportGuestSerialFault(consolePath)
     throw error
   }
