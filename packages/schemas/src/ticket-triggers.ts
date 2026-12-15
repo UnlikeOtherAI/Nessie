@@ -330,8 +330,8 @@ export const ticketTriggerSkipSentence = (
  * does a queued record the pool dispatcher placed on a machine (`dequeued`),
  * nor a ticket's machine coming back online (`machine_back_online`). A coding
  * session's turn end, interruption, failure or close (`session`, T5) names
- * the session as the heartbeat reported it (`session`). The origin of the
- * last five is `system`: the platform woke the agent.
+ * the session as the heartbeat reported it (`session`). A T3 Code request
+ * identifies the ticket link only. Platform wakes have the origin `system`.
  */
 const NAMES_NOTHING: ReadonlySet<string> = new Set(['quiet', 'dequeued', 'machine_back_online'])
 
@@ -400,7 +400,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
         code: z.ZodIssueCode.custom,
         path: [named ?? 'eventType'],
         message: 'A thread message names its messageId, a reminder its reminderId, a coding session its session, a '
-          + 'T3 request its devThreadLinkId, a quiet wake, dequeue, research resume or machine back online none, '
+          + 'T3 request its devThreadLinkId, a quiet wake, dequeue or machine back online none, '
           + 'and every other event its taskEventId.',
       })
     }
