@@ -169,7 +169,13 @@ const launchGuestVmHelper: GuestVmSessionLauncher = async ({ argv, consolePath, 
     await stop().catch(() => undefined)
     throw error
   }
-  return guestVmSessionProcess(control, { closed, stop })
+  return guestVmSessionProcess(control, {
+    closed,
+    stop: () => {
+      control.expectStop()
+      return stop()
+    },
+  })
 }
 
 /**

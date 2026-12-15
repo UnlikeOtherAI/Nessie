@@ -277,6 +277,7 @@ export const createHyperVBackend = (
           // service, which an initramfs does not run, so there is nobody there
           // to answer it; `-TurnOff` is what the timeout falls to.
           resources.bridges?.expectStop()
+          control.expectStop()
           guest.input.end()
           await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
           await finalize()

@@ -132,6 +132,7 @@ export class GuestVmControlClient {
   private closed = false
   private outputFinished = false
   private outputFault = false
+  private stopping = false
   private pending: PendingRequest | undefined
   private ready = false
   private readyError: Error | undefined
@@ -149,7 +150,7 @@ export class GuestVmControlClient {
     this.drained = new Promise<boolean>((resolveDrain) => {
       const finish = (): void => {
         if (this.outputFinished) return
-        if (!this.outputFault && this.output.length > 0) {
+        if (!this.stopping && !this.outputFault && this.output.length > 0) {
           this.protocolFault('The executor VM helper closed mid-frame.')
         }
         this.outputFinished = true
@@ -170,6 +171,10 @@ export class GuestVmControlClient {
       this.close(unavailable('The executor VM helper timed out.'))
     }, timeoutMs)
     return this.readyPromise.finally(() => clearTimeout(timeout))
+  }
+
+  expectStop(): void {
+    this.stopping = true
   }
 
   async inspectRuntime(): Promise<GuestRuntimeInspection> {
