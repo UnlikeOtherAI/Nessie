@@ -267,22 +267,24 @@ pub fn init(version: &str, distribution: &'static str) -> Option<ClientInitGuard
                 ..Default::default()
             })
         });
-    let options = ClientOptions {
-        dsn: Some(dsn),
-        default_integrations: false,
-        send_default_pii: false,
-        traces_sample_rate: 0.0,
-        release: Some(release.clone().into()),
-        environment: Some(environment.into()),
-        shutdown_timeout: FLUSH_TIMEOUT,
-        // Sentry 0.37 exposes a custom client through its transport factory.
-        transport: Some(Arc::new(move |options: &ClientOptions| {
-            Arc::new(sentry::transports::ReqwestHttpTransport::with_client(
-                options,
-                http_client.clone(),
-            )) as Arc<dyn sentry::Transport>
-        })),
-        before_send: Some(Arc::new(move |event| {
+    let mut options = ClientOptions::new();
+    options.dsn = Some(dsn);
+    let options = options
+        .default_integrations(false)
+        .send_default_pii(false)
+        .release(release.clone())
+        .environment(environment)
+        .shutdown_timeout(FLUSH_TIMEOUT)
+        .transport(move |options: &ClientOptions| {
+            let transport_options = sentry::TransportOptions::try_from_client_options(options)
+                .expect("diagnostic transport requires a validated DSN");
+            Arc::new(
+                sentry::transports::ReqwestHttpTransportOptions::from(transport_options)
+                    .with_client(http_client.clone())
+                    .build(),
+            ) as Arc<dyn sentry::Transport>
+        })
+        .before_send(move |event| {
             let mut safe = allowlisted_event(event)?;
             if !limiter
                 .lock()
@@ -299,10 +301,8 @@ pub fn init(version: &str, distribution: &'static str) -> Option<ClientInitGuard
                 ("distribution".into(), distribution.into()),
             ]);
             Some(safe)
-        })),
-        ..Default::default()
-    }
-    .add_integration(panic_integration);
+        })
+        .add_integration(panic_integration);
     Some(sentry::init(options))
 }
 
