@@ -88,7 +88,9 @@ export const sweepSubscriptionVaultTombstones = async (
         .update({
           data: {
             attempts: { increment: 1 },
-            lastError: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+            lastError: tombstone.lastError?.startsWith('server_codex_retirement:')
+              ? 'server_codex_retirement: deletion failed; retry reconciliation.'
+              : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
           },
           where: { id: tombstone.id },
         })

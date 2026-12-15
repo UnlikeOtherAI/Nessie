@@ -7,6 +7,7 @@ import type {
 } from '@prisma/client'
 import { requireSubscriptionAdapter } from './adapters.js'
 import type { SubscriptionSecretStore } from './secret-store.js'
+import { subscriptionSecretName, type SubscriptionCoordinatorDeps } from './subscription-store-contract.js'
 import {
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
@@ -450,48 +451,6 @@ export const linkSubscription = async (
 }
 
 export { disconnectSubscription, sweepSubscriptionVaultTombstones } from './subscription-retirement.js'
-
-/**
- * Delete vault secrets whose pointers are gone. Idempotent by construction: an
- * already-absent secret counts as deleted, so a retry after a partial failure
- * converges instead of erroring forever.
- */
-export const sweepSubscriptionVaultTombstones = async (
-  deps: SubscriptionCoordinatorDeps,
-  options: { limit?: number } = {},
-): Promise<{ deleted: number }> => {
-  if (!deps.secretStore) return { deleted: 0 }
-  const pending = await deps.prisma.modelSubscriptionVaultTombstone.findMany({
-    orderBy: { createdAt: 'asc' },
-    take: options.limit ?? 50,
-    where: { deletedAt: null },
-  })
-  let deleted = 0
-  for (const tombstone of pending) {
-    try {
-      await deps.secretStore.remove(tombstone.vaultSecretName)
-      await deps.prisma.modelSubscriptionVaultTombstone.update({
-        data: { deletedAt: nowOf(deps) },
-        where: { id: tombstone.id },
-      })
-      deleted += 1
-    } catch (error) {
-      captureNodeFault(error, { component: 'model-subscriptions', phase: 'vault', faultCode: 'tombstone_delete_failed' })
-      await deps.prisma.modelSubscriptionVaultTombstone
-        .update({
-          data: {
-            attempts: { increment: 1 },
-            lastError: tombstone.lastError?.startsWith('server_codex_retirement:')
-              ? 'server_codex_retirement: deletion failed; retry reconciliation.'
-              : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
-          },
-          where: { id: tombstone.id },
-        })
-        .catch(() => undefined)
-    }
-  }
-  return { deleted }
-}
 
 /**
  * Every subscription a person may currently select, newest account first.
