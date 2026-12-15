@@ -90,7 +90,8 @@ const parseRecovery = (value: unknown): ExecutorCommandRecovery => {
   const phase = value.phase
   if (
     !command.success
-    || !['accepted_pending', 'started_pending', 'executing', 'result_pending'].includes(String(phase))
+    || typeof phase !== 'string'
+    || !['accepted_pending', 'started_pending', 'executing', 'result_pending'].includes(phase)
     || (phase === 'result_pending' && (!isRecord(value.result) || Object.keys(value.result).length === 0))
     || (phase !== 'result_pending' && (value.result !== undefined || value.delivered !== undefined))
     || (value.delivered !== undefined && !isDigestList(value.delivered))

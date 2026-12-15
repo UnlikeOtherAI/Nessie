@@ -87,7 +87,7 @@ export const drainGatewayServer = async (input: {
     exitCode = 1
     const timeout = error === timedOut
     console.error(timeout ? '[gateway] shutdown drain timed out' : '[gateway] drain failed')
-    captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+    captureNodeFault(error instanceof Error ? error : new Error(), {
       component: 'gateway',
       phase: 'shutdown',
       faultCode: timeout ? 'drain_timeout' : 'drain_failed',
@@ -123,7 +123,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.on('SIGINT', () => drain('SIGINT'))
   } catch (error) {
     if (!(error instanceof PushProviderConfigurationError)) {
-      captureNodeFault(error instanceof Error ? { name: error.name, stack: error.stack } : new Error(), {
+      captureNodeFault(error instanceof Error ? error : new Error(), {
         component: 'gateway',
         phase: 'startup',
         faultCode: 'startup_failed',

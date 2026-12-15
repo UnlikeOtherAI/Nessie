@@ -58,8 +58,8 @@ export {
 } from './run/delegated-identity.js'
 
 export const startWorker = async (
-  options: { standalone?: boolean } = {},
-): Promise<{ stop: () => Promise<void> }> => {
+  options: { standalone?: boolean; onFatalPollerExit?: () => void } = {},
+): Promise<{ stop: (deadlineMs?: number) => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
@@ -287,7 +287,7 @@ export const startWorker = async (
   })
 
   const shutdownDeadline = { value: 0 }
-  const stop = memoiseShutdown(async () => {
+  const stopOnce = memoiseShutdown(async () => {
     shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
     const closeDeadline = shutdownDeadline.value - WORKER_REPORTING_FLUSH_MS
     for (const subscription of subscriptions) subscription.stop()
@@ -296,8 +296,12 @@ export const startWorker = async (
     deepCrmToolsSweep.stop()
     deepWater.stop()
 
+    const teardownBudget = Math.min(
+      DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+      Math.max(1_000, Math.floor((closeDeadline - performance.now()) * 0.25)),
+    )
     const drain = await drainQueueSubscriptions(subscriptions, {
-      deadline: closeDeadline - DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS,
+      deadline: closeDeadline - teardownBudget,
     })
     if (drain.timedOut) {
       captureWorkerFault(new Error('Queue drain timed out'), 'shutdown', 'drain_timeout')
@@ -312,19 +316,36 @@ export const startWorker = async (
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => pool.end(), label: 'postgres pool' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },
-    ], { timeoutMs: Math.min(DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS, closeDeadline - performance.now()) })
+    ], { timeoutMs: Math.max(500, Math.min(DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS, closeDeadline - performance.now())) })
     if (drain.timedOut || drain.failed || teardown.timedOut || teardown.failed?.length) {
       throw new Error('Worker shutdown was incomplete')
     }
   })
 
+  const stop = (deadlineMs?: number): Promise<void> => {
+    if (typeof deadlineMs === 'number' && Number.isFinite(deadlineMs) && deadlineMs > 0) {
+      shutdownDeadline.value = performance.now() + deadlineMs
+    }
+    return stopOnce()
+  }
+
   const shutdown = memoiseShutdown(async () => {
     shutdownDeadline.value ||= performance.now() + WORKER_SHUTDOWN_TIMEOUT_MS
-    const exitCode = await stopStandaloneWorker(stop, shutdownDeadline.value)
+    const exitCode = await stopStandaloneWorker(() => stopOnce(), shutdownDeadline.value)
     process.exit(pollerFailure.signal.aborted ? 1 : exitCode)
   })
-  pollerFailure.signal.addEventListener('abort', () => { void shutdown() }, { once: true })
-  if (pollerFailure.signal.aborted) void shutdown()
+  const handlePollerFailure = () => {
+    if (!standalone && options.onFatalPollerExit) {
+      options.onFatalPollerExit()
+      return
+    }
+    void shutdown()
+  }
+  pollerFailure.signal.addEventListener('abort', handlePollerFailure, { once: true })
+  if (pollerFailure.signal.aborted) {
+    if (!standalone) throw new Error('Embedded worker poller failed during startup')
+    void shutdown()
+  }
 
   if (standalone) {
     process.on('SIGINT', () => { void shutdown() })

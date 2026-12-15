@@ -93,7 +93,7 @@ export type GuestVmSessionLauncher = (input: {
   consolePath?: string
 }) => Promise<ActiveGuestVmSessionProcess>
 
-const SESSION_STOP_TIMEOUT_MS = 10_000
+const SESSION_STOP_TIMEOUT_MS = 15_000
 
 export const waitForChildExit = (child: ChildProcess): Promise<void> => new Promise((resolvePromise) => {
   if (child.exitCode !== null || child.signalCode !== null) {
@@ -121,6 +121,7 @@ export const stopChildProcess = async (
   ])
   if (timeout) clearTimeout(timeout)
   if (child.exitCode === null && child.signalCode === null) {
+    reportExecutorFault('macos_vm', 'helper_sigkill_escalation')
     child.kill('SIGKILL')
     await exited
   }

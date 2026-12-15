@@ -169,6 +169,7 @@ services:
         - deep_agent_read_token
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     restart: unless-stopped
+    stop_grace_period: ${NESSIE_HTTP_STOP_GRACE_PERIOD:-30s}
     env_file:
       - .env
     environment:
@@ -262,7 +263,7 @@ services:
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     container_name: nessie-worker
     restart: unless-stopped
-    stop_grace_period: 50s
+    stop_grace_period: 60s
     command: ["node", "worker/dist/index.js"]
     env_file:
       - .env
@@ -380,6 +381,7 @@ services:
     container_name: nessie-gateway
     profiles: ["push"]
     restart: unless-stopped
+    stop_grace_period: ${NESSIE_HTTP_STOP_GRACE_PERIOD:-30s}
     env_file:
       # Loads GATEWAY_API_KEY, PUSH_APNS_*, and PUSH_FCM_SERVICE_ACCOUNT from
       # the host-only .env file when the push profile is enabled.

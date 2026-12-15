@@ -438,9 +438,15 @@ export const startApiServer = async () => {
       console.log(`[reconcile] ${message}`)
     })
     const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker()
+    const embeddedWorker = await startWorker({
+      onFatalPollerExit: () => {
+        process.exitCode = 1
+        process.emit('SIGTERM', 'SIGTERM')
+      },
+    })
     app.addHook('onClose', async () => {
-      await embeddedWorker.stop()
+      const embeddedDeadlineMs = Math.max(3_000, config.shutdownTimeoutMs - 3_000)
+      await embeddedWorker.stop(embeddedDeadlineMs)
     })
     console.log('[api] embedded worker started (local mode)')
   }
