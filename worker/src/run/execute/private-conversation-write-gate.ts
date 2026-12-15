@@ -1,5 +1,5 @@
 import {
-  requiresDirectKnowledgeAccess,
+  requiresDirectDisclosureAccess,
   BUILTIN_TOOL_DEFINITIONS,
   BROWSER_ACT_TOOL_ID,
   BROWSER_CONTROL_TOOL_ID,
@@ -182,14 +182,14 @@ export const blocksPrivateConversationWrite = (input: {
 
 const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', 'web_fetch', 'web_picture_save', 'http_fetch'])
 
-/** Membership permits an exact document read. It supplies no external recipient. */
+/** A direct document or Dev permission supplies no external recipient. */
 export const blocksExactSpaceEgress = (input: {
   context: { consumedSources: Pick<RunContext['consumedSources'], 'list'> }
   isExternal: boolean
   operatorVerb?: boolean
   toolName: string
   args?: Record<string, unknown>
-}): boolean => input.context.consumedSources.list().some(requiresDirectKnowledgeAccess) && (
+}): boolean => input.context.consumedSources.list().some(requiresDirectDisclosureAccess) && (
   input.isExternal
   || isBrowserWriteTool(input.toolName, input.args)
   || PUBLIC_NETWORK_TOOL_IDS.has(input.toolName)

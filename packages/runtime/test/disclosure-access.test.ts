@@ -7,8 +7,47 @@ import {
   resolveGrantedDisclosureScopeKeys,
   resolveGrantedScopeKeysForMessages,
 } from '../src/disclosure-access.js'
-import { viewerSatisfiesBasis } from '../src/disclosure-predicate.js'
+import { DEV_SECTION_SCOPE, viewerSatisfiesBasis } from '../src/disclosure-predicate.js'
 import { buildGrantPrisma, buildPrisma } from './disclosure-access-fixture.js'
+
+test('Dev is checked once for cited team material, never for ordinary reads or a sibling team', async () => {
+  const { prisma } = buildPrisma([])
+  const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: 'team-1' }
+  const other = { ...dev, scopeId: 'team-2' }
+  const userId = 'member', organizationId = 'org-1'
+  let allowed = true
+  const calls: unknown[] = []
+  Object.assign(prisma, {
+    teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
+      calls.push(where)
+      return [{ subject: '', section: 'dev', allowed: false }, { subject: userId, section: 'dev', allowed }]
+    } },
+    teamMember: { findMany: () => assert.fail('UOA membership must come from the live reader') },
+  })
+  const liveEntitlements = { kind: 'uoa' as const, organizationId, userId, organizationRole: 'admin',
+    teamIds: ['team-1', 'team-2'], teamRoles: {} }
+  const read = (requiredScopes?: typeof dev[]) => resolveDisclosureViewer(prisma, organizationId, userId,
+    { teamId: 'team-1', liveEntitlements, requiredScopes })
+  for (const scopes of [undefined, [], [other], [{ scopeType: 'team', scopeId: 'team-1' }]]) {
+    assert.equal(viewerSatisfiesBasis([dev], await read(scopes)), false)
+  }
+  assert.equal(calls.length, 0)
+  const viewer = await read([dev, other, dev])
+  assert.equal(viewerSatisfiesBasis([dev], viewer), true)
+  assert.equal(viewerSatisfiesBasis([other], viewer), false)
+  assert.equal(viewerSatisfiesBasis([dev, { scopeType: 'user', scopeId: 'private-owner' }], viewer), false)
+  assert.deepEqual(calls, [{ teamId: 'team-1', subject: { in: ['', userId] } }])
+  allowed = false
+  const denied = await read([dev])
+  assert.equal(viewerSatisfiesBasis([dev], denied, new Set([`${dev.scopeType}:${dev.scopeId}`])), false)
+  const former = await resolveDisclosureViewer(prisma, organizationId, userId,
+    { teamId: 'team-1', liveEntitlements: { ...liveEntitlements, teamIds: ['team-2'] }, requiredScopes: [dev] })
+  assert.equal(viewerSatisfiesBasis([dev], former), false)
+  const agent = await resolveDisclosureViewer(prisma, organizationId, null,
+    { agentId: 'agent-1', teamId: 'team-1', requiredScopes: [dev] })
+  assert.equal(viewerSatisfiesBasis([dev], agent), false)
+  assert.equal(calls.length, 2)
+})
 
 test('resolved viewers carry agent scopes for exactly the agents they can see', async () => {
   const { agentQueries, prisma } = buildPrisma(['agent-1', 'agent-2'])

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  requiresDirectKnowledgeAccess,
+  DEV_SECTION_SCOPE, requiresDirectDisclosureAccess,
   resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis,
   type HumanAuthorityAdmission, type UoaAssuranceResolver,
 } from '@nessie/runtime'
@@ -44,7 +44,7 @@ export const liveRequesterOf = (
 }
 
 export type WriteRefusal = 'no_live_requester' | 'requester_unavailable' | 'requester_outside_audience'
-  | 'requester_cannot_read' | 'exact_space_restricted'
+  | 'requester_cannot_read' | 'exact_space_restricted' | 'dev_section_restricted'
 
 export type WriteRelease =
   | { kind: 'team_common' }
@@ -100,8 +100,10 @@ export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<Wri
   const scopes = [...beyond.blocking, ...(input.releasesPrivateConversations ? beyond.privateConversation : [])]
   if (scopes.length === 0) return { kind: 'team_common' }
   const requester = liveRequesterOf(input.sources, input.actorContext)
-  if (scopes.some(requiresDirectKnowledgeAccess)) {
-    return { kind: 'refused', reason: 'exact_space_restricted', scopes, requesterUserId: requester?.userId ?? null }
+  if (scopes.some(requiresDirectDisclosureAccess)) {
+    const reason = scopes.some(scope => scope.scopeType === DEV_SECTION_SCOPE)
+      ? 'dev_section_restricted' : 'exact_space_restricted'
+    return { kind: 'refused', reason, scopes, requesterUserId: requester?.userId ?? null }
   }
   if (!requester) return { kind: 'refused', reason: 'no_live_requester', scopes, requesterUserId: null }
   const refused = (reason: WriteRefusal, unread = scopes): WriteRelease =>
@@ -144,6 +146,9 @@ export type ReleasableWrite = Omit<AuditedWrite, 'sources'> & WriteWording & {
 }
 
 const refusalText = (write: ReleasableWrite, release: Extract<WriteRelease, { kind: 'refused' }>): string => {
+  if (release.reason === 'dev_section_restricted') {
+    return `Build details require Dev access for each reader, so ${write.outcome}.`
+  }
   if (release.reason === 'requester_unavailable') {
     return `Nessie could not check what the person asking may read right now, so ${write.outcome}.`
   }

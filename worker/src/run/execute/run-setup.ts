@@ -47,7 +47,7 @@ import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
-import { viewerSatisfiesBasis } from '@nessie/runtime'
+import { viewerSatisfiesBasis, withDevSectionAccess } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
@@ -320,8 +320,10 @@ export const prepareRunExecution = async (
   // Withheld: the person resuming cannot reach the sources, so the run must not
   // answer them from it. Admitted: inherit, so the continuation's own reply is
   // restricted the way the interrupted one was.
+  const resumer = loadedCheckpoint
+    ? await withDevSectionAccess(deps.prisma, viewer, loadedCheckpoint.basisScopes) : viewer
   let checkpoint = loadedCheckpoint
-    && !viewerSatisfiesBasis(loadedCheckpoint.basisScopes, viewer)
+    && !viewerSatisfiesBasis(loadedCheckpoint.basisScopes, resumer)
     ? null
     : loadedCheckpoint
   if (checkpoint) {

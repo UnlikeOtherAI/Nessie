@@ -71,6 +71,10 @@ allows it to publish that computer's readings to a room. A private trigger
 runs as its current owner and keeps the reply private. Neither kind can use
 a person's control credential.
 A manual team trigger keeps the agent's access even when a person presses Run now.
+Each reader also needs Dev access in the channel's team to see a build reply.
+If a member loses access, the next read shows a placeholder for that reply.
+A room share cannot override the denial. Personal and private trigger replies
+still require the original person's access.
 For a trusted internal event that opens a thread per subject, Nessie checks
 the original kickoff, delivery, event permissions and destination again.
 Ticket work, delegated runs and child launches cannot use these reads.
@@ -141,6 +145,10 @@ dialog in Dev. Only the signed-in person can submit it.
   exercise sample storage, expiry, revocation and run checks. The other cases
   cover projections, trigger authority, MCP discovery and runner admission,
   skill budgets and stop dispatch. No test contacts a real controller.
+- Run `pnpm exec turbo run test:disclosure-authority --filter=@nessie/runtime --filter=@nessie/api --concurrency=1`
+  with the same isolated database. Check the public project feed and single
+  message before and after a personal Dev denial, then restore access.
+  The test also covers push eligibility and an existing room share.
 - Run the Turbo test:dev-machines gate with an isolated DATABASE_URL for
   @nessie/executor-manage and @nessie/api. Run the MCP registry and skill
   checks in the API MCP suite.

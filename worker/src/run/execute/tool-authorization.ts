@@ -11,6 +11,7 @@ import { RequestedHostedEmailArgsSchema } from
 import {
   BUILTIN_TOOL_DEFINITIONS,
   DEEP_WATER_START_FAILURE_DETAIL,
+  DEV_SECTION_SCOPE,
   deepCrmArgumentsSha256,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
@@ -177,10 +178,13 @@ export const authorizeToolExecution = async (
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
   if (blocksExactSpaceEgress({ args, context, isExternal: isExternalContentName, toolName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true })) {
-    const reason = 'private_space_disclosure_required'
-    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'exact_space_egress_gate' }, reason)
+    const dev = context.consumedSources.list().some(scope => scope.scopeType === DEV_SECTION_SCOPE)
+    const reason = dev ? 'dev_section_disclosure_required' : 'private_space_disclosure_required'
+    const source = dev ? 'dev_section_egress_gate' : 'exact_space_egress_gate'
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source }, reason)
     return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-      message: 'This run used a members-only document space. The destination cannot receive those sources.', reason,
+      message: dev ? 'This run used build details that require Dev access. The destination cannot receive them.'
+        : 'This run used a members-only document space. The destination cannot receive those sources.', reason,
     }) }
   }
   // A browser write is judged by the session it targets, read before any browser code runs.

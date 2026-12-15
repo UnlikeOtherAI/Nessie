@@ -1,6 +1,6 @@
 import { channelInTeamWhere, privateTriggerOwnerOf, runTriggerContributorsAreCurrent, triggerVisibilityOf } from '@nessie/db'
 import { readDevBuilds } from '@nessie/executor-manage'
-import { agentHoldsExplicitBuiltin } from '@nessie/runtime'
+import { agentHoldsExplicitBuiltin, DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { BUILD_READS, buildDetail, buildListPage, InternalEventDeliveryPayloadSchema, triggerVisibilityRevision } from '@nessie/schemas'
 import { resolveProjectAccess } from '@nessie/team-admin'
@@ -158,6 +158,8 @@ export const runDevBuildTool = async (context: BuiltinToolRuntimeContext, toolNa
   const input = operation.schema.parse(args)
   const id = 'buildId' in input ? input.buildId : undefined
   const access = await authority(context, toolName)
+  const teamId = access.actor.tenant.teamId
+  if (!teamId) throw denied()
   const report = await read(access, id)
   const job = report.jobs[0]
   if (id && (!job || job.id !== id)) throw new Error('Build unavailable.')
@@ -165,6 +167,8 @@ export const runDevBuildTool = async (context: BuiltinToolRuntimeContext, toolNa
   // A person's machine and principal grants are private even in a shared room.
   // Do not turn that access into consent to share with the entire room.
   const sink = context.consumedSources!.assembled()
+  // The room implies its project and channel, never a reader's current Dev permission.
+  sink.add({ scopeType: DEV_SECTION_SCOPE, scopeId: teamId })
   if (access.actor.actor.actorType === 'user') sink.add({ scopeType: 'user', scopeId: access.actor.actor.actorId })
   for (const scopeId of new Set(report.jobs.map(item => item.projectId))) sink.add({ scopeType: 'project', scopeId })
   if (access.projectId) sink.add({ scopeType: 'project', scopeId: access.projectId })

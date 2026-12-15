@@ -2,10 +2,15 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { readDevBuilds } from '@nessie/executor-manage'
-import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { DEV_SECTION_SCOPE, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { BellaConnections, BellaFleet, BellaJob, type AuthorizedActionContext } from '@nessie/schemas'
 import { runDevBuildTool } from './dev-build-tools.js'
+import { createAgentMessage, runReplyBasis, runReplyIsRestricted } from './execute/agent-message.js'
+import { authorizeContextSources, currentContextSourceReceipt } from './execute/context-source-authority.js'
+import { blocksExactSpaceEgress } from './execute/private-conversation-write-gate.js'
+import type { ExecutionDependencies, RunContext } from './execute/types.js'
+import { computeDelegatedPostBasis } from './pa-tools/tool-message-basis.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const userId = randomUUID(), agentId = randomUUID(), teamId = randomUUID(), organizationId = randomUUID()
@@ -107,6 +112,12 @@ test('the real read gate refuses revoked, substituted, unrelated and cross-team 
 })
 type Example = Awaited<ReturnType<typeof fixture>>
 
+const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: teamId }
+const asRun = (f: Example) => ({
+  agent: { ...f.agent, id: agentId }, boundAgentIds: [agentId], channel: { ...f.channel, teamId },
+  consumedSources: f.sink, run: f.live,
+}) as unknown as RunContext
+
 test('the PA home keeps personal reads and a private manual trigger carries its owner without control', async () => {
   const pa = await fixture('pa')
   await pa.invoke()
@@ -118,6 +129,10 @@ test('the PA home keeps personal reads and a private manual trigger carries its 
   await scheduled.invoke()
   assert.equal(scheduled.reads[0]?.actor.actor.actorId, userId)
   assert.equal(scheduled.reads[0]?.unattended, true)
+  for (const f of [pa, scheduled]) {
+    assert.deepEqual(runReplyBasis({ ...asRun(f), soleReaderUserId: userId }),
+      [dev, { scopeType: 'user', scopeId: userId }])
+  }
   scheduled.trigger.config = { createdByUserId: randomUUID() }
   await assert.rejects(scheduled.invoke)
 })
@@ -144,6 +159,61 @@ test('a live team webhook uses the bound agent alone and loses access on a chang
   f.live.triggerDelivery!.launchRevision = 'changed'
   await assert.rejects(f.invoke)
   assert.equal(f.reads.length, 1)
+})
+
+test('even an empty team report restricts streaming and stamps both ledgers and a delegated post', async () => {
+  const f = await fixture('team')
+  f.trigger.type = f.live.triggerDelivery!.source = 'webhook'
+  f.context.actorContext.actionContext.purpose = 'webhook'
+  await f.invoke()
+  const run = asRun(f)
+  assert.equal(runReplyIsRestricted(run), true)
+  assert.equal(blocksExactSpaceEgress({ context: run, isExternal: true, toolName: 'web_fetch' }), true)
+  const replyId = randomUUID()
+  const messages: unknown[] = [], runs: unknown[] = []
+  Object.assign(f.prisma, {
+    message: { create: async ({ data }: { data: object }) => ({ ...data, id: replyId, createdAt: new Date() }) },
+    messageBasisScope: { createMany: async ({ data }: { data: unknown[] }) => messages.push(...data) },
+    runBasisScope: { createMany: async ({ data }: { data: unknown[] }) => runs.push(...data) },
+  })
+  const reply = await createAgentMessage(f.context.prisma, run, {
+    agentId, threadId, role: 'assistant', content: 'No active builds.',
+  })
+  assert.deepEqual(reply.basis, [dev])
+  assert.deepEqual(messages, [{ ...dev, messageId: replyId, organizationId }])
+  assert.deepEqual(runs, [{ ...dev, runId: f.live.id, organizationId }])
+  assert.deepEqual(computeDelegatedPostBasis({
+    consumed: f.sink.list(), destination: { channelId, teamId, organizationId, projectId },
+    requesterScopes: [dev], targetAgentIds: [agentId],
+  }), [dev])
+})
+
+test('only the team trigger can reuse its own build receipt while Dev remains enabled', async () => {
+  const f = await fixture('team')
+  f.trigger.type = f.live.triggerDelivery!.source = 'webhook'
+  f.context.actorContext.actionContext.purpose = 'webhook'
+  await f.invoke()
+  let enabled = true
+  Object.assign(f.prisma, {
+    agent: { findFirst: async () => ({ ...f.agent, id: agentId, knowledgeSpaceMemberships: [],
+      bindings: [{ channelId, channel: { teamId, projectId } }] }), findMany: async () => [{ id: agentId }] },
+    project: { findMany: async () => [{ id: projectId }] },
+    teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
+      assert.deepEqual(where, { teamId, subject: { in: [''] } })
+      return [{ section: 'dev', subject: '', allowed: enabled }]
+    } },
+  })
+  const run = asRun(f)
+  const receipt = currentContextSourceReceipt(run)
+  const check = () => authorizeContextSources({ prisma: f.context.prisma } as ExecutionDependencies,
+    f.context as unknown as Parameters<typeof authorizeContextSources>[1], run, [receipt])
+  await check()
+  const originalId = run.run.id
+  run.run.id = randomUUID()
+  await assert.rejects(check, /retained context source/)
+  run.run.id = originalId
+  enabled = false
+  await assert.rejects(check, /retained context source/)
 })
 
 test('a trusted event follows the delivered subject thread and rejects a moved, revoked or unrelated delivery', async () => {
