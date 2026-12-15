@@ -3,7 +3,6 @@ import { readdir } from 'node:fs/promises'
 import test from 'node:test'
 
 import { fullRegistrySections } from './mcp-full-registry-fixture.js'
-import type { McpToolDefinition } from '../src/mcp/tool-context.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 
 test('every exported MCP tool is assigned to exactly one section', async () => {

@@ -83,7 +83,8 @@ export const reconcileWorkers = (workers: DevBuildReport['workers'], visible: De
   for (const worker of workers) {
     const held = visible.filter(j => j.machineId === worker.id && !j.released)
     if (complete && worker.ceiling) worker.visibleBuilds = held.length
-    if (!complete || held.some(j => j.uncertain) || !worker.reserved
+    if (!complete || ['unknown', 'offline', 'silent'].includes(worker.state)
+      || held.some(j => j.uncertain) || !worker.reserved
       || held.reduce((n, j) => n + Math.round(j.reserved.cpu * 1000), 0) !== Math.round(worker.reserved.cpu * 1000)
       || held.reduce((n, j) => n + j.reserved.memory, 0) !== worker.reserved.memory) {
       worker.reserved = worker.free = null

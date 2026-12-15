@@ -181,6 +181,7 @@ test('read access and a per-agent grant do not authorize stopping or silently ex
 test('offline, stale and paused workers never advertise free slots or false proof of a stall', () => {
   for (const [change, state] of [
     [{ connected: false }, 'offline'], [{ last_seen_at: now - 31_000 }, 'silent'],
+    [{ last_seen_at: undefined }, 'unknown'],
     [{ local_control: { paused: true, draining: false } }, 'paused'],
   ] as const) {
     const next = { ...fleet, machines: [{ ...fleet.machines[0]!, ...change }] }

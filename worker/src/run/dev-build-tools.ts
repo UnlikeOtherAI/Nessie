@@ -1,5 +1,6 @@
 import { channelInTeamWhere, privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import { readDevBuilds } from '@nessie/executor-manage'
+import { agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { BUILD_READS, buildDetail, buildListPage, triggerVisibilityRevision } from '@nessie/schemas'
 import { canActorEditProjectBoards } from '@nessie/team-admin'
@@ -43,10 +44,10 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   const room = live.thread.channel
   if (!room.project || room.project.deletedAt || room.project.archivedAt || room.projectId !== channel.projectId
     || room.systemChannelType !== channel.systemChannelType || room.dmKey !== channel.dmKey) throw denied()
-  const policy = live.agent.toolPolicy as Record<string, unknown> | null
   const pa = live.agent.agentKind === 'personal_assistant' && live.agent.systemManaged
     && room.systemChannelType === 'personal_assistant'
-  if (!pa && (live.agent.teamId !== teamId || policy?.[toolName] !== true)) throw denied()
+  if (!agentHoldsExplicitBuiltin(live.agent, toolName)
+    || (!pa && (live.agent.agentKind !== 'shared' || live.agent.teamId !== teamId))) throw denied()
   if (await db.toolRegistryEntry.count({ where: { organizationId, builtin: true, scopeKey: 'builtin',
     toolId: toolName, enabled: false } })) throw denied()
 

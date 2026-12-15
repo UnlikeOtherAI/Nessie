@@ -38,7 +38,8 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     const { flags, local_control: local } = worker
     const age = fleet.server_time - (worker.last_seen_at ?? 0)
     const state = !worker.connected || flags.includes('unreachable') ? 'offline'
-      : flags.includes('stale') || age < 0 || age > 30_000 ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
+      : !worker.last_seen_at || age < 0 ? 'unknown'
+        : flags.includes('stale') || age > 30_000 ? 'silent' : local.paused || flags.includes('user_paused') ? 'paused'
         : local.draining || flags.includes('draining') ? 'draining'
           : fleet.reconciling || worker.lifecycle !== 'ready' || flags.length ? 'limited' : 'ready'
     const ceiling = resources(worker.managed_ceiling)
@@ -81,7 +82,8 @@ export const projectJob = (scope: BuildScope, fleet: BellaFleet, findings: Bella
   const reports = findings?.findings.filter(f => f.job_id === job.id && active && f.attempt_id === active.id) ?? []
   const kinds = new Set(reports.map(f => f.kind))
   const quietSeconds = reports.find(f => f.quietSeconds !== null)?.quietSeconds ?? null
-  const uncertain = !!active && !active.released_at && (active.uncertain || worker?.state === 'silent' || worker?.state === 'offline')
+  const uncertain = !!active && !active.released_at
+    && (active.uncertain || worker?.state === 'silent' || worker?.state === 'offline' || worker?.state === 'unknown')
   const quiet = job.phase === 'executing' && (kinds.has('quiet_attempt') || kinds.has('no_first_output'))
   const reportedAt = worker?.reportedAt ?? null
   const allSteps = active?.steps ?? []
