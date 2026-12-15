@@ -133,9 +133,13 @@ test('deduplicates fixed signatures and limits distinct faults per minute', () =
 })
 
 test('enables Sentry only with a complete HTTPS DSN', () => {
-  for (const dsn of [undefined, '', 'https://example.test/1', 'https://key@example.test/project',
-    'https://key:password@example.test/1', 'https://key@example.test/1?extra=value']) {
+  const key = '0123456789abcdef0123456789abcdef'
+  for (const dsn of [
+    undefined, '', 'https://example.test/1', 'https://key@example.test/1', `https://${key}@example.test/project`,
+    `https://${key}:password@example.test/1`, `https://${key}@example.test/1?extra=value`,
+  ]) {
     assert.equal(mobileSentryDsn(dsn), undefined)
   }
-  assert.equal(mobileSentryDsn(' https://key@example.test/42 '), 'https://key@example.test/42')
+  const dsn = `https://${key}@example.test/42`
+  assert.equal(mobileSentryDsn(` ${dsn} `), dsn)
 })
