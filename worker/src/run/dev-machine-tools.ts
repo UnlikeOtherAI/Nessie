@@ -1,3 +1,4 @@
+import { delegatedBuilds } from './dev-build-tools.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
@@ -38,7 +39,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, actor, context.agentId,
     new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement)
+  const builds = context.resolvedBuiltinToolIds?.has('dev_builds')
+    ? await delegatedBuilds(context).catch(() => null) : null
   const machines = rows.map(m => ({ ...m,
+    builds: builds?.workers.find(w => w.executorId === m.id),
     environments: environments.filter(e => e.machineId === m.id).map(e => e.item) }))
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
   if (machines.length || environments.length) {

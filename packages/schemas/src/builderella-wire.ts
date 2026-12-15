@@ -1,0 +1,68 @@
+import { z } from 'zod'
+import { DevBuildId, DevBuildSchema } from './dev-builds.js'
+
+// Input only. Strip everything outside this allow-list before projecting any data.
+const id = (prefix: string) => z.string().regex(new RegExp('^' + prefix + '_[0-9a-f]{32}$'))
+const stamp = z.number().int().nonnegative().safe()
+const vector = z.object({ cpu_milli: stamp, memory_bytes: stamp })
+const attempt = z.object({
+  id: id('att'), machine_id: id('mch'), generation: stamp, uncertain: z.boolean(),
+  reserved: vector, started_at: stamp.optional(), released_at: stamp.optional(), exited_at: stamp.optional(),
+  steps: z.array(z.object({ name: z.string(), state: DevBuildSchema.shape.steps.element.shape.status,
+    started_at: stamp.optional(), finished_at: stamp.optional() })).default([]),
+  usage: z.object({ cpu_time_ms: stamp, memory_current_bytes: stamp, processes: stamp }).optional(),
+})
+
+export const BellaJob = z.object({
+  id: DevBuildId, project_id: id('prj'), principal_id: id('prn'), snapshot_id: z.string(),
+  recipe: z.string(), phase: DevBuildSchema.shape.phase, cleanup: DevBuildSchema.shape.cleanup,
+  created_at: stamp, cancel_requested: z.boolean(), environment_id: z.string().optional(),
+  outcome: z.object({ type: z.string() }).optional(), attempts: z.array(attempt),
+  envelope: z.object({ initial: vector }),
+  queue_reason: z.object({ code: z.string(), blockers: z.array(z.object({
+    code: z.string(), permanent: z.boolean(),
+  })).default([]) }).optional(),
+})
+export type BellaJob = z.infer<typeof BellaJob>
+export const BellaFleet = z.object({
+  fleet_id: id('flt'), controller_epoch: stamp, server_time: stamp, reconciling: z.boolean(),
+  machines: z.array(z.object({
+    id: id('mch'), connected: z.boolean(), lifecycle: z.string(), last_seen_at: stamp.optional(),
+    flags: z.array(z.string()), local_control: z.object({ paused: z.boolean(), draining: z.boolean() }),
+    managed_ceiling: vector, effective_budget: vector.optional(), reserved: vector,
+    enforcement: z.object({ cpu: z.string(), memory: z.string() }),
+  })),
+})
+export type BellaFleet = z.infer<typeof BellaFleet>
+export const BellaFindings = z.object({ findings: z.array(z.object({
+  job_id: DevBuildId, attempt_id: id('att').nullish(), kind: z.string(),
+})) })
+export type BellaFindings = z.infer<typeof BellaFindings>
+export const BellaIdentity = z.object({ principal_id: id('prn'), fleet_id: id('flt'), role: z.string() })
+export const BellaCredential = z.object({ url: z.string(), token: z.string().min(1),
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/) }).strict()
+const uuid = z.string().uuid()
+const file = z.string().min(1)
+const unique = (ids: (string | undefined)[]) => new Set(ids.filter(Boolean)).size === ids.filter(Boolean).length
+const connection = z.object({
+  teamId: uuid, fleetId: id('flt'), certificate: file, reader: file, computerId: uuid,
+  workers: z.array(z.union([
+    z.object({ workerId: id('mch'), computerId: uuid }).strict(),
+    z.object({ workerId: id('mch'), label: z.string().trim().min(1).max(100) }).strict(),
+    z.object({ computerId: uuid, state: z.enum(['absent', 'unjoined', 'stopped']), observedAt: stamp }).strict(),
+  ])).min(1).max(200),
+  projects: z.array(z.object({ projectId: uuid, builderellaId: id('prj') }).strict()).min(1).max(200),
+  grants: z.array(z.object({
+    userId: uuid, principalIds: z.array(id('prn')).min(1),
+    control: z.object({ credentials: file, principalId: id('prn'),
+      subscriptions: z.array(z.object({ jobId: DevBuildId, buildKey: z.string().min(1).max(256) }).strict()).default([]),
+    }).strict().optional(),
+  }).strict()).min(1),
+}).strict().refine(c => unique(c.workers.map(w => 'workerId' in w ? w.workerId : undefined))
+  && unique(c.workers.map(w => 'computerId' in w ? w.computerId : undefined))
+  && unique(c.projects.map(p => p.builderellaId)) && unique(c.grants.map(g => g.userId))
+  && c.grants.every(g => !g.control || (g.principalIds.includes(g.control.principalId)
+    && unique(g.control.subscriptions.map(s => s.jobId)))))
+export const BellaConnections = z.array(connection).refine(rows => unique(rows.map(c => c.teamId))
+  && unique(rows.flatMap(c => c.projects.map(p => c.fleetId + p.builderellaId))))
+export type BellaConnection = z.infer<typeof connection>

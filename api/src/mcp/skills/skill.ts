@@ -33,7 +33,7 @@ export const SECTION_IDS = [
   'clients-channels', 'clients-phone', 'clients-signatures',
   'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
   'agents',
-  'coding-sessions',
+  'coding-sessions', 'builds',
   'website', 'team',
 ] as const
 

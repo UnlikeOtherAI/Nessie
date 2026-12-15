@@ -7,9 +7,11 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
+import { registerDevBuildRoutes } from './dev-builds.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerDevBuildRoutes(app, deps)
   app.get('/api/v1/executors/dev/machines/t3-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

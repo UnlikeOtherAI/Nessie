@@ -19,6 +19,8 @@ import { clientsOutboxSkill } from './skills/clients-outbox.js'
 import { clientsOutreachSkill } from './skills/clients-outreach.js'
 import { clientsPhoneSkill } from './skills/clients-phone.js'
 import { clientsSignaturesSkill } from './skills/clients-signatures.js'
+import { buildsSkill } from './skills/builds.js'
+import { devBuildTools } from './tools/dev-builds.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
 import { financeBillingSkill } from './skills/finance-billing.js'
@@ -204,6 +206,10 @@ export const nessieMcpToolSections = (
     tools: [
       ...calendarTools(),
     ],
+  },
+  {
+    id: 'builds', domain: 'coding-sessions', access: 'dev', title: buildsSkill.title,
+    skill: buildsSkill, workflows: [], tools: devBuildTools,
   },
   {
     id: 'coding-sessions', domain: 'coding-sessions', access: 'dev',
