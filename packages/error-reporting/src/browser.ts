@@ -112,9 +112,11 @@ export const safeBrowserAsset = (filename: unknown, origin: string): string | un
   }
 }
 
-const BROWSER_STACK_URL_RE = new RegExp(
-  '(?:https://[^\\s()]+|tauri://localhost[^\\s()]+|http://tauri\\.localhost[^\\s()]+):(\\d+):(\\d+)',
+const BROWSER_STACK_FRAME_RE = new RegExp(
+  '^(?:\\s*at\\s+(?:async\\s+)?(?:[^\\s()]+\\s+\\()?|\\s*[^@\\s]*@)'
+  + '((?:https://|tauri://localhost|http://tauri\\.localhost)[^\\s()]+):(\\d+):(\\d+)\\)?$',
 )
+const BUNDLE_ASSET_PATH_RE = /^\/assets\/[A-Za-z0-9_.-]+\.(?:js|mjs)$/
 
 const extractSafeBrowserFrameFromStack = (
   error: unknown,
@@ -125,25 +127,31 @@ const extractSafeBrowserFrameFromStack = (
       return undefined
     }
     const lines = error.stack.split('\n')
-    let skipLines = 1
-    if ('message' in error && typeof error.message === 'string') {
+    const firstTrimmed = lines[0]?.trim() ?? ''
+    const startsWithFrame = BROWSER_STACK_FRAME_RE.test(firstTrimmed)
+    let skipLines = startsWithFrame ? 0 : 1
+    if (!startsWithFrame && 'message' in error && typeof error.message === 'string') {
       const msgNewlines = error.message.split('\n').length - 1
       if (msgNewlines > 0) skipLines += msgNewlines
     }
     for (const rawLine of lines.slice(skipLines)) {
-      const match = BROWSER_STACK_URL_RE.exec(rawLine)
+      const match = BROWSER_STACK_FRAME_RE.exec(rawLine.trim())
       if (!match) continue
-      const fullMatch = match[0]
-      const lineStr = match[1]
-      const colStr = match[2]
-      const urlPart = fullMatch.slice(0, fullMatch.length - (`:${lineStr}:${colStr}`).length)
-      const asset = safeBrowserAsset(urlPart, origin)
-      if (asset) {
+      const urlPart = match[1]
+      const lineStr = match[2]
+      const colStr = match[3]
+      if (!urlPart || !lineStr || !colStr) continue
+      try {
+        const parsed = new URL(urlPart)
+        if (parsed.origin !== origin) continue
+        if (!BUNDLE_ASSET_PATH_RE.test(parsed.pathname)) continue
         return {
-          asset,
+          asset: parsed.pathname,
           line: safeCoordinate(Number(lineStr)),
           column: safeCoordinate(Number(colStr)),
         }
+      } catch {
+        continue
       }
     }
   } catch {
