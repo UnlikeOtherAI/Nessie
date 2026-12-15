@@ -466,7 +466,7 @@ runIfDatabase('a cooperative stop restores the retry slot after a final attempt'
     const subscription = provider.subscribe(topic, async (_job, { signal }) => {
       entered.resolve()
       await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }))
-      signal.throwIfAborted()
+      throw new Error('worker_drain')
     })
     try {
       await entered.promise
@@ -475,6 +475,7 @@ runIfDatabase('a cooperative stop restores the retry slot after a final attempt'
       const [row] = await readJobs(pool, topic)
       assert.ok(row)
       assert.equal(row.status, 'pending')
+      assert.equal(row.error_message, 'worker_drain')
       assert.equal(row.max_attempts - row.attempt, 1)
     } finally {
       subscription.stop()
