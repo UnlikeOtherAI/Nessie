@@ -105,7 +105,9 @@ extension GeminiLiveClient {
                     return
                 }
                 if !self.scheduleReconnect(reason: error.localizedDescription) {
-                    self.finishAfterConnectionLoss("The call dropped: \(error.localizedDescription)")
+                    self.finishAfterConnectionLoss(
+                        "The call dropped.", fault: .unexpected(error, during: .connection)
+                    )
                 }
             case .success(let message):
                 switch message {
@@ -229,7 +231,6 @@ extension GeminiLiveClient {
         }
 
         isRotatingCredential = false
-        let detail = lastError?.localizedDescription ?? "unknown error"
         // Under the lock like every other write to these two: a close callback
         // racing this path would otherwise double-cancel.
         let (staleTask, staleSession) = messageStateLock.withLock {
@@ -241,10 +242,15 @@ extension GeminiLiveClient {
         }
         staleTask?.cancel(with: .goingAway, reason: nil)
         staleSession?.invalidateAndCancel()
-        finishAfterConnectionLoss("The call could not be renewed: \(detail)")
+        let fault = if let lastError {
+            VoiceCallFault.unexpected(lastError, during: .connection)
+        } else {
+            Optional(VoiceCallFault.connection)
+        }
+        finishAfterConnectionLoss("The call could not reconnect.", fault: fault)
     }
 
-    func finishAfterConnectionLoss(_ message: String) {
+    func finishAfterConnectionLoss(_ message: String, fault: VoiceCallFault?) {
         guard !didNotifyDisconnected else { return }
         didNotifyDisconnected = true
         isSocketOpen = false
@@ -258,8 +264,7 @@ extension GeminiLiveClient {
         accessToken = ""
         credentialExpiresAt = nil
         sessionResumptionHandle = nil
-        emitStatus(message)
-        onEvent?(.disconnected)
+        onEvent?(.failed(message, fault))
     }
 
     func urlSession(
@@ -286,15 +291,15 @@ extension GeminiLiveClient {
         guard socketTask === webSocketTask, !isStopping else { return }
         isSocketOpen = false
         isReadyForRealtimeInput = false
-        let detail: String
-        if let reason, let text = String(data: reason, encoding: .utf8), !text.isEmpty {
-            detail = "\(closeCode.rawValue) \(text)"
-        } else {
-            detail = "\(closeCode.rawValue)"
-        }
         if isRotatingCredential { return }
-        if !scheduleReconnect(reason: "socket closed \(detail)") {
-            finishAfterConnectionLoss("The voice service closed the connection (\(detail)).")
+        if !scheduleReconnect(reason: "socket closed \(closeCode.rawValue)") {
+            guard closeCode != .normalClosure else {
+                guard !didNotifyDisconnected else { return }
+                didNotifyDisconnected = true
+                onEvent?(.disconnected)
+                return
+            }
+            finishAfterConnectionLoss("The voice service closed the connection.", fault: .connection)
         }
     }
 }
