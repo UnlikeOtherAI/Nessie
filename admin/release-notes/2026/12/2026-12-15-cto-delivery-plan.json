@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Updated the CTO engineering plan",
+  "changes": [
+    "The design describes how Nessie triggers would handle pull requests, how projects could choose who merges and how agents could share practices within a team. This documentation update leaves app behaviour unchanged."
+  ]
+}
