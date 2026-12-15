@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { CliExpectedError } from '../src/expected-error.js'
-import { spawnDetachedService } from '../src/local.js'
+import { databaseAddress, waitForPostgresReady } from '../src/local-postgres.js'
+import { runChecked } from '../src/local-subprocess.js'
+import { spawnDetachedService, waitForHttp } from '../src/local.js'
 
 test('a missing detached executable rejects through the caller', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'nessie-cli-'))
@@ -20,6 +24,42 @@ test('a missing detached executable rejects through the caller', async () => {
   }
 })
 
+test('database diagnostics retain only host and port', async () => {
+  const url = 'postgresql://private-user:private-pass@[::1]:5544/private-db?sslpassword=private-query'
+  assert.equal(databaseAddress(url), '[::1]:5544')
+  assert.equal(databaseAddress('postgres://localhost/project'), 'localhost:5432')
+  assert.throws(() => databaseAddress('postgres://private-user:private-pass@localhost:bad'), {
+    message: 'DATABASE_URL is not a valid Postgres connection URL',
+  })
+  await assert.rejects(waitForPostgresReady(url, 0), {
+    message: 'Timed out waiting for Postgres readiness at [::1]:5544',
+  })
+})
+
+test('readiness aborts a stalled HTTP request and accepts an authenticated endpoint', async () => {
+  const server = createServer((request, response) => {
+    if (request.url === '/ready') response.writeHead(401).end()
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address === 'object')
+  const base = `http://127.0.0.1:${address.port}`
+  try {
+    await waitForHttp(`${base}/ready`, 1_000)
+    await assert.rejects(waitForHttp(`${base}/stalled`, 50), { message: `Timed out waiting for ${base}/stalled` })
+  } finally {
+    server.closeAllConnections()
+    await new Promise<void>((resolve) => { server.close(() => resolve()) })
+  }
+})
+
+test('subprocess signal exits are expected failures with a signal name', { skip: process.platform === 'win32' }, () => {
+  assert.throws(() => runChecked(process.execPath, ['-e', 'process.kill(process.pid, "SIGTERM")'], { stdio: 'pipe' }), {
+    message: `${process.execPath} terminated by SIGTERM`,
+  })
+})
+
 test('an invalid local command returns the usage error and a nonzero exit', () => {
   const entry = fileURLToPath(new URL('../src/index.ts', import.meta.url))
   const result = spawnSync(process.execPath, ['--import', 'tsx', entry, 'local', 'unknown'], {
@@ -29,4 +69,25 @@ test('an invalid local command returns the usage error and a nonzero exit', () =
   assert.ifError(result.error)
   assert.equal(result.status, 1)
   assert.equal(result.stderr.trim(), 'Unknown local command: unknown')
+})
+
+test('the CLI installs shared fatal handlers only when reporting is opted in', () => {
+  const entry = fileURLToPath(new URL('../src/index.ts', import.meta.url))
+  const probe = `data:text/javascript,${encodeURIComponent(`
+    const count = process.listenerCount('unhandledRejection')
+    process.once('beforeExit', () => {
+      console.log('CLI fatal handlers:', process.listenerCount('unhandledRejection') - count)
+    })
+  `)}`
+  for (const [dsn, expected] of [['', 0], ['https://0123456789abcdef@127.0.0.1:1/1', 1]] as const) {
+    const result = spawnSync(process.execPath, ['--import', 'tsx', '--import', probe, entry, 'local', 'unknown'], {
+      encoding: 'utf8',
+      env: { ...process.env, NESSIE_CLI_SENTRY_DSN: dsn },
+      timeout: 10_000,
+    })
+    assert.ifError(result.error)
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout.trim(), `CLI fatal handlers: ${expected}`)
+    assert.equal(result.stderr.trim(), 'Unknown local command: unknown')
+  }
 })

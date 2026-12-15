@@ -10,7 +10,7 @@
 export { sendApns, ApnsClient, buildApnsBody } from './apns.js'
 export { sendFcm, FcmClient, buildFcmBody, parseServiceAccount } from './fcm.js'
 export { PushSender, type PushSenderOptions } from './push-sender.js'
-export { reportPushProviderFault } from './provider-faults.js'
+export { PushProviderConfigurationError, reportPushProviderFault } from './provider-faults.js'
 export {
   sendWebPush,
   WebPushClient,

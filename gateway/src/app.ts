@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 
 import { captureNodeFault } from '@nessie/error-reporting/node'
-import { reportPushProviderFault } from '@nessie/push'
 import Fastify from 'fastify'
 import { createProviderOutageTracker, type GatewayProvider } from './provider-outages.js'
 import type {
@@ -24,6 +23,12 @@ interface ValidationResult {
   ok: boolean
   request?: GatewayPushRequest
   error?: string
+}
+
+interface DeliveryObservations {
+  healthy: boolean
+  unavailable: boolean
+  throttled: boolean
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -116,7 +121,7 @@ const sendTarget = async (
   payload: GatewayPushPayload,
   config: GatewayConfig,
   sender: GatewaySender,
-  availability: Map<GatewayProvider, boolean>,
+  observations: Map<GatewayProvider, DeliveryObservations>,
 ): Promise<GatewayTargetResult> => {
   const provider = target.platform === 'ios' ? 'apns' : 'fcm'
   if (!config[provider]) {
@@ -127,11 +132,11 @@ const sendTarget = async (
     const result = provider === 'apns'
       ? await sender.sendApns({ token: target.token }, payload)
       : await sender.sendFcm({ token: target.token }, payload)
-    const unavailable = result.failure === 'provider' || result.failure === 'transport'
-    availability.set(provider, (availability.get(provider) ?? true) && unavailable)
-    if (result.failure === 'credentials' || result.failure === 'payload') {
-      reportPushProviderFault(provider, result.failure)
-    }
+    const observed = observations.get(provider) ?? { healthy: false, unavailable: false, throttled: false }
+    observed.healthy ||= result.ok
+    observed.unavailable ||= result.failure === 'provider' || result.failure === 'transport'
+    observed.throttled ||= result.failure === 'throttled'
+    observations.set(provider, observed)
     return {
       token: target.token,
       ok: result.ok,
@@ -201,13 +206,18 @@ export const buildGatewayApp = ({ config, sender, logger = true }: BuildGatewayA
     }
     const pushRequest = parsed.request
 
-    const availability = new Map<GatewayProvider, boolean>()
+    const observations = new Map<GatewayProvider, DeliveryObservations>()
     const results = await Promise.all(
       pushRequest.targets.map((target) =>
-        sendTarget(target, pushRequest.payload, config, sender, availability),
+        sendTarget(target, pushRequest.payload, config, sender, observations),
       ),
     )
-    for (const [provider, unavailable] of availability) observeProvider(provider, unavailable)
+    for (const [provider, { healthy, unavailable, throttled }] of observations) {
+      observeProvider(provider, healthy ? 'healthy' : unavailable ? 'unavailable' : 'irrelevant')
+      if (provider === 'fcm') {
+        observeProvider(provider, healthy ? 'healthy' : throttled ? 'unavailable' : 'irrelevant', 'provider_throttled')
+      }
+    }
     const response: GatewayPushResponse = { results }
     return reply.send(response)
   })
