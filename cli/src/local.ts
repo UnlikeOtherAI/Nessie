@@ -125,11 +125,12 @@ const resolveLaunchMode = (
 
 const renderDoctor = (summary: DoctorSummary): void => {
   const capabilities = deriveRuntimeCapabilities(summary.config)
+  const postgresAddress = databaseAddress(summary.config.database.url)
 
   console.log(`repo: ${summary.paths.repoRoot}`)
   console.log(`pnpm: ${summary.pnpmAvailable ? 'ok' : 'missing'}`)
   console.log(`docker: ${summary.dockerAvailable ? 'ok' : 'missing'}`)
-  console.log(`postgres (${databaseAddress(summary.config.database.url)}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
+  console.log(`postgres (${postgresAddress}): ${summary.postgresReady ? 'ok' : 'not ready'}`)
   console.log(`model provider: ${capabilities.hasModelProvider ? 'ok' : 'missing api key'}`)
   console.log(`object storage: ${summary.config.storage.provider}`)
   console.log(`recommended mode: ${summary.dockerAvailable ? 'docker' : 'no-docker'}`)
