@@ -49,7 +49,9 @@ const fixture = async (t: TestContext) => {
   const app = Fastify()
   t.after(() => app.close())
   const deps = { prisma: f.prisma, fileService: files, knowledgeProvider: provider,
-    requireActorContext: () => actor, isAgentAccessibleToActor: async (_actor: typeof actor, id: string) => id === agent.id } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1]
+    requireActorContext: () => actor,
+    isAgentAccessibleToActor: async (_actor: typeof actor, id: string) => id === agent.id,
+  } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1]
   registerAgentDocumentRoutes(app, deps)
   registerAgentConfigurationRoutes(app, deps, createKnowledgeAccess(deps))
   const body = { role: style.role, pageId: style.pageId, expectedPublishedVersionId: style.versionId }

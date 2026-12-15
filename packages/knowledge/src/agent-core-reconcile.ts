@@ -134,7 +134,8 @@ export const reconcileAgentCoreDocument = async (
         organizationId, projectId: page.projectId, teamId: page.teamId, actorType: 'user', actorId: actor.userId,
         resourceType: 'knowledge_page', resourceId: pageId, action: 'kb.page.updated', outcome: 'success', requestId,
         metadata: { agentId, role, reconcile: action, expectedPublishedVersionId, expectedLatestVersionId,
-          publishedVersionId: version.id, ...(agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : {}) },
+          publishedVersionId: version.id,
+          ...(agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : {}) },
       })
       await recordKnowledgeChange(tx, { organizationId, spaceId: page.spaceId,
         kind: copy ? 'version_created' : 'page_published', pageId, versionId: version.id, revision: page.revision + 1,

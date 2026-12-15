@@ -15,7 +15,9 @@ export const AgentCoreDrafts = ({ agentId, canEdit, files, spaceId }: Props) => 
       {files.map(({ role, pageId, expectedPublishedVersionId, publishedVersionNumber, draft }) => {
         const choose = (action: ReconcileAgentCoreDocumentBody['action']) => {
           if (!draft || !canEdit) return
-          reconcile.mutate({ role, pageId, action, expectedPublishedVersionId, expectedLatestVersionId: draft.versionId })
+          reconcile.mutate({
+            role, pageId, action, expectedPublishedVersionId, expectedLatestVersionId: draft.versionId,
+          })
         }
         return (
           <div className="grid gap-2 py-1" key={pageId}>

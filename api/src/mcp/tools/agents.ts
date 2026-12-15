@@ -2,7 +2,8 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { coreDocumentFilename } from '@nessie/knowledge'
 import { isAgentAccessibleToActor, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
-  ReconcileAgentCoreDocumentBodySchema, AgentContextStrategySchema, AgentEffortSchema, AgentModelTierSchema, AgentVisibilitySchema, RunCreditLimitSchema,
+  AgentContextStrategySchema, AgentEffortSchema, AgentModelTierSchema, AgentVisibilitySchema,
+  ReconcileAgentCoreDocumentBodySchema, RunCreditLimitSchema,
   StoredAgentThinkingSchema, SubAgentTemplateKeySchema, VoiceNameSchema, isAdminActor,
   type AgentRecord, type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -219,7 +220,8 @@ export const agentTools = (): McpToolDefinition[] => [
     inputSchema: { agentId, ...ReconcileAgentCoreDocumentBodySchema.shape },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const { agentId: id, ...body } = input
-      const changed = await runtime.reconcile(actor, agentId.parse(id), ReconcileAgentCoreDocumentBodySchema.parse(body))
+      const request = ReconcileAgentCoreDocumentBodySchema.parse(body)
+      const changed = await runtime.reconcile(actor, agentId.parse(id), request)
       return changed === null ? NOT_FOUND : { reconciled: true, changed }
     }),
   },

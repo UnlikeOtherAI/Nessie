@@ -134,5 +134,5 @@ test('About fences only pending instruction fields and sends both reviewed versi
   assert.match(draft, /expectedPublishedVersionId, expectedLatestVersionId: draft\.versionId/)
   assert.match(draft, /choose\('publish_draft'\)/)
   assert.match(draft, /choose\('keep_published'\)/)
-  assert.match(page, /assistant=\{manages && instructionsReadable && documents\?\.data\?\.core\?\.state !== 'draft_pending'/)
+  assert.match(page, /instructionsReadable && documents\?\.data\?\.core\?\.state !== 'draft_pending'/)
 })

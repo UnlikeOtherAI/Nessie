@@ -202,7 +202,8 @@ export const runAgentUpdateTool = async (
   // A worker's acting-user proof is never authority to publish a core file.
   if (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined) {
     const { viewer, disclosureViewer } = await resolveKnowledgeAccessViewers(context)
-    const files = await pendingCoreFiles(context.prisma, member.organizationId, agentId, { ...viewer, disclosureViewer })
+    const files = await pendingCoreFiles(context.prisma, member.organizationId, agentId,
+      { ...viewer, disclosureViewer })
     const pending = files.some(file => file.role === 'identity'
       ? patch.systemPrompt !== undefined : patch.speakingStyle !== undefined)
     context.consumedSources?.add({ scopeId: agentId, scopeType: 'agent' })
