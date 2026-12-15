@@ -19,7 +19,11 @@ RUN apt-get update \
 ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ARG VITE_SENTRY_DSN=""
-ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+ARG VITE_SENTRY_RELEASE=""
+ARG VITE_SENTRY_ENVIRONMENT=""
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN \
+    VITE_SENTRY_RELEASE=$VITE_SENTRY_RELEASE \
+    VITE_SENTRY_ENVIRONMENT=$VITE_SENTRY_ENVIRONMENT
 
 COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
 # The whole directory, not the one install-time script it used to be. The
@@ -29,6 +33,7 @@ COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.js
 # never sees this context. Copying the directory keeps the next root-script
 # import from breaking production deploys the same way.
 COPY scripts/ scripts/
+# Includes the manifest and source for @nessie/error-reporting.
 COPY packages/ packages/
 COPY admin/ admin/
 COPY api/package.json api/package.json
@@ -58,9 +63,12 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 RUN pnpm exec turbo run lint --filter=@nessie/admin \
   && pnpm exec turbo run build --filter=@nessie/admin
 
+FROM builder AS publishable
+RUN find /app/admin/dist -type f -name '*.map' -delete
+
 FROM nginx:alpine
 
 COPY infrastructure/docker/admin-nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/admin/dist /usr/share/nginx/html
+COPY --from=publishable /app/admin/dist /usr/share/nginx/html
 
 EXPOSE 80

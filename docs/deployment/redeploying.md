@@ -142,10 +142,12 @@ identical-tree promotion path only when it saved **all three** images; otherwise
 Deploy waits for the full main CI run. Nothing from a branch is pushed to a
 registry. Only main refreshes the per-image `type=gha` build cache.
 
-The admin image receives `NESSIE_SENTRY_DSN` from the repository Actions secret
-as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. Vite embeds the
-public ingestion DSN into the hosted JavaScript bundle. An absent value leaves
-error reporting off; it must not be replaced with a Kilomayo project key.
+CI and the legacy Deploy build pass the `NESSIE_SENTRY_DSN` and
+`NESSIE_WEB_SENTRY_DSN` repository Actions secrets to Vite for the admin and
+public web bundles respectively. Each bundle receives its build revision as
+`VITE_SENTRY_RELEASE` and `production` as `VITE_SENTRY_ENVIRONMENT`. An
+absent DSN leaves that bundle's error reporting off. See
+[private source maps](../standards/build-and-release.md#private-source-maps-and-native-symbols).
 
 Deploy's `build` job downloads from the **selected trusted successful CI run
 ID**, which can differ from the event that woke Deploy. It loads each image,

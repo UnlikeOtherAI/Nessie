@@ -242,11 +242,16 @@ jobs:
             build-args: ""
           - name: admin
             dockerfile: infrastructure/docker/Dockerfile.admin
-            # Must match Deploy's arg: the value is baked into the bundle.
-            build-args: VITE_API_BASE_URL=https://api.nessie.works
+            # Include the public API origin and the reporting metadata in the bundle.
+            build-args: |
+              VITE_API_BASE_URL=https://api.nessie.works
+              VITE_SENTRY_RELEASE=${{ github.sha }}
+              VITE_SENTRY_ENVIRONMENT=production
           - name: web
             dockerfile: infrastructure/docker/Dockerfile.web
-            build-args: ""
+            build-args: |
+              VITE_SENTRY_RELEASE=${{ github.sha }}
+              VITE_SENTRY_ENVIRONMENT=production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -276,6 +281,7 @@ jobs:
           build-args: |
             ${{ matrix.build-args }}
             VITE_SENTRY_DSN=${{ matrix.name == 'admin' && secrets.NESSIE_SENTRY_DSN || '' }}
+            VITE_WEB_SENTRY_DSN=${{ matrix.name == 'web' && secrets.NESSIE_WEB_SENTRY_DSN || '' }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
           cache-from: type=gha,scope=${{ matrix.name }}
