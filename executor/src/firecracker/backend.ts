@@ -1,8 +1,8 @@
 import { executorFaultHandler, reportExecutorFault } from '../error-reporting.js'
 import { observeGuestChild, reportGuestSerialFault } from '../guest-vm-faults.js'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { constants } from 'node:fs'
-import { open, rm, stat } from 'node:fs/promises'
+import { createWriteStream } from 'node:fs'
+import { rm, stat } from 'node:fs/promises'
 
 import { secureFirecrackerSocketDirectory } from '../guest-vm-artifacts.js'
 import {
@@ -46,7 +46,10 @@ const API_SOCKET_POLL_INTERVAL_MS = 25
 const API_SOCKET_TIMEOUT_MS = 10_000
 const GRACEFUL_STOP_TIMEOUT_MS = 10_000
 
-export type FirecrackerProcessSpawner = (path: string, argv: string[], consolePath: string) => ChildProcess
+export type FirecrackerProcessSpawner = (path: string, argv: string[], consolePath: string) => {
+  child: ChildProcess
+  consoleFlushed: Promise<void>
+}
 
 /**
  * The guest's serial console goes to the session's own owner-only console file
@@ -58,26 +61,24 @@ const spawnFirecracker: FirecrackerProcessSpawner = (path, argv, consolePath) =>
   // argv is a list, never a shell string: nothing here is interpreted by a
   // shell, so a path can never become an argument.
   const child = spawn(path, argv, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
-  void open(consolePath, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600)
-    .then((handle) => {
-      const sink = handle.createWriteStream()
-      const discardConsole = (error: unknown): void => {
-        reportExecutorFault('firecracker', 'console_write_failed', error)
-        child.stdout?.resume()
-        child.stderr?.resume()
-      }
-      sink.on('error', discardConsole)
-      child.stdout?.pipe(sink, { end: false })
-      child.stderr?.pipe(sink, { end: false })
-      child.once('close', () => sink.end())
-      if (child.stdout?.destroyed && child.stderr?.destroyed) sink.end()
-    })
-    .catch((error: unknown) => {
-      reportExecutorFault('firecracker', 'console_open_failed', error)
+  // An exclusive create refuses pre-existing files and symlinks. Pipe before
+  // the asynchronous open so a process that exits immediately still has a sink.
+  const sink = createWriteStream(consolePath, { flags: 'wx', mode: 0o600 })
+  const consoleFlushed = new Promise<void>((resolvePromise) => {
+    let opened = false
+    sink.once('open', () => { opened = true })
+    sink.once('error', (error) => {
+      reportExecutorFault('firecracker', opened ? 'console_write_failed' : 'console_open_failed', error)
       child.stdout?.resume()
       child.stderr?.resume()
+      resolvePromise()
     })
-  return child
+    sink.once('close', resolvePromise)
+    child.stdout?.pipe(sink, { end: false })
+    child.stderr?.pipe(sink, { end: false })
+    child.once('close', () => { sink.end() })
+  })
+  return { child, consoleFlushed }
 }
 
 const delay = (ms: number): Promise<void> => new Promise((resolvePromise) => { setTimeout(resolvePromise, ms) })
@@ -141,6 +142,7 @@ type FirecrackerSessionResources = {
   bridge?: GuestEgressBridge
   channel?: Awaited<ReturnType<typeof startGuestControlChannel>>
   child?: ChildProcess
+  consoleFlushed?: Promise<void>
   imageDirectory?: string
   socketDirectory?: string
 }
@@ -151,11 +153,15 @@ type FirecrackerSessionResources = {
  * and the image directory carries the guest's whole filesystem, so a surviving
  * directory is a surviving capability.
  */
-const releaseSession = async (resources: FirecrackerSessionResources): Promise<void> => {
+const releaseSession = async (resources: FirecrackerSessionResources, consolePath: string): Promise<void> => {
   const cleanupFailed = executorFaultHandler('firecracker', 'teardown_failed')
+  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(cleanupFailed)
   await resources.bridge?.close().catch(cleanupFailed)
   await resources.channel?.close().catch(cleanupFailed)
-  if (resources.child) await stopChildProcess(resources.child, GRACEFUL_STOP_TIMEOUT_MS).catch(cleanupFailed)
+  if (resources.consoleFlushed) {
+    await resources.consoleFlushed.catch(cleanupFailed)
+    await reportGuestSerialFault(consolePath)
+  }
   if (resources.socketDirectory) {
     await rm(resources.socketDirectory, { force: true, recursive: true }).catch(cleanupFailed)
   }
@@ -204,13 +210,19 @@ export const createFirecrackerBackend = (
         socketDirectory,
       }
       let markStopping: (() => void) | undefined
+      let teardown: Promise<void> | undefined
+      const finalize = (): Promise<void> => {
+        teardown ??= releaseSession(resources, input.consolePath)
+        return teardown
+      }
       try {
-        const child = spawnProcess(
+        const { child, consoleFlushed } = spawnProcess(
           firecrackerPath,
           buildFirecrackerArgv({ apiSocketPath: layout.apiSocketPath, sessionId: input.sessionId }),
           input.consolePath,
         )
         resources.child = child
+        resources.consoleFlushed = consoleFlushed
         const lifecycle = observeGuestChild(child, 'firecracker')
         markStopping = lifecycle.expectStop
         const exitedBeforeReady = lifecycle.exited.then(() => {
@@ -255,10 +267,9 @@ export const createFirecrackerBackend = (
         const control = new GuestVmControlClient(guest.input, guest.output)
         await Promise.race([control.waitForReady(input.readyTimeoutMs), exitedBeforeReady])
         let stopping: Promise<void> | undefined
-        const closed = lifecycle.exited.finally(async () => {
+        const closed = lifecycle.exited.then(() => {
           control.close()
-          await reportGuestSerialFault(input.consolePath)
-          await releaseSession({ ...resources, child: undefined })
+          return finalize()
         })
         const stop = async (): Promise<void> => {
           stopping ??= (async () => {
@@ -267,10 +278,11 @@ export const createFirecrackerBackend = (
             // action and is attempted anyway, but it is Intel/AMD only, so its
             // refusal must never become the session's failure.
             lifecycle.expectStop()
+            control.expectStop()
             guest.input.end()
             await sendFirecrackerCtrlAltDel(layout.apiSocketPath).catch(() => undefined)
             await Promise.race([closed, delay(GRACEFUL_STOP_TIMEOUT_MS)])
-            await releaseSession(resources)
+            await finalize()
           })()
           await stopping
         }
@@ -284,8 +296,7 @@ export const createFirecrackerBackend = (
         }
       } catch (error) {
         markStopping?.()
-        await releaseSession(resources)
-        await reportGuestSerialFault(input.consolePath)
+        await finalize()
         throw error
       }
     },

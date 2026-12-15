@@ -13,25 +13,21 @@ export class ExecutorUsageError extends Error {}
 const expectedCodes = new Set([
   'ABORT_ERR', 'ERR_CANCELED', 'ECONNABORTED', 'ECONNREFUSED', 'ECONNRESET', 'EPIPE', 'ETIMEDOUT',
   'EHOSTUNREACH', 'ENETUNREACH', 'ENOTFOUND', 'EAI_AGAIN', 'ENOSPC', 'EDQUOT',
-  'LOCAL_INFERENCE_API_TIMEOUT', 'LOCAL_INFERENCE_API_UNREACHABLE', 'LOCAL_ATTEMPT_FENCED',
+  'LOCAL_INFERENCE_API_TIMEOUT', 'LOCAL_INFERENCE_API_UNREACHABLE', 'LOCAL_ATTEMPT_FENCED', 'LOCAL_HOST_UNAVAILABLE',
   'EXECUTOR_API_TIMEOUT', 'EXECUTOR_API_CANCELLED', 'EXECUTOR_CONNECTION_FENCED', 'EXECUTOR_HEARTBEAT_STALE',
 ])
 
-const classifyExpectedExecutorFault = (error: unknown): boolean => {
+export const isExpectedExecutorFault = (error: unknown, level: 'error' | 'fatal' = 'error'): boolean => {
   const visited = new Set<unknown>()
-  while (typeof error === 'object' && error !== null && !visited.has(error) && visited.size < 8) {
-    visited.add(error)
-    const { cause, code, name } = error as { cause?: unknown; code?: unknown; name?: unknown }
-    if (error instanceof ExecutorUsageError || name === 'AbortError' || name === 'TimeoutError'
-      || (typeof code === 'string' && expectedCodes.has(code))) return true
-    error = cause
-  }
-  return false
-}
-
-export const isExpectedExecutorFault = (error: unknown): boolean => {
   try {
-    return classifyExpectedExecutorFault(error)
+    while (typeof error === 'object' && error !== null && !visited.has(error) && visited.size < 8) {
+      visited.add(error)
+      const { cause, code, name } = error as { cause?: unknown; code?: unknown; name?: unknown }
+      if (error instanceof ExecutorUsageError || name === 'AbortError' || name === 'TimeoutError'
+        || (typeof code === 'string' && expectedCodes.has(code) && (level !== 'fatal' || code !== 'EPIPE'))) return true
+      error = cause
+    }
+    return false
   } catch {
     // A rejected value may be a proxy or have throwing getters.
     return false
@@ -70,7 +66,7 @@ export const reportExecutorFault = (
   level: 'error' | 'fatal' = 'error',
 ): boolean => {
   try {
-    if (!reportingEnabled || isExpectedExecutorFault(error)) return false
+    if (!reportingEnabled || isExpectedExecutorFault(error, level)) return false
     return captureNodeFault(undefined, { component: 'executor', phase, faultCode, level })
   } catch {
     return false

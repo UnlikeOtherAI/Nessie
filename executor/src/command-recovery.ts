@@ -167,11 +167,15 @@ export const createExecutorCommandRecoveryStore = (
           corrupt = false
           return null
         }
-        if (!corrupt && (error instanceof CorruptRecoveryJournal || error instanceof SyntaxError)) {
-          corrupt = true
-          reportExecutorFault('command_recovery', 'journal_corrupt')
-        }
-        throw error
+        if (!(error instanceof CorruptRecoveryJournal || error instanceof SyntaxError)) throw error
+        if (!corrupt) reportExecutorFault('command_recovery', 'journal_corrupt')
+        corrupt = true
+        // Preserve the journal without trusting its command or phase. The server
+        // only polls leased commands, and a started receipt precedes execution.
+        // An ambiguous accepted or started command remains fenced on the server.
+        await rename(path, `${path}.${randomUUID()}.corrupt`)
+        corrupt = false
+        return null
       }
     },
     save: async (recovery) => {

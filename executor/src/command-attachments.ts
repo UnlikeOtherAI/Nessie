@@ -125,9 +125,9 @@ export const createExecutorCommandAttachmentStore = (
 }
 
 /**
- * At daemon start, every sidecar folder but the one the journal still names
- * is a leftover of a command that already ended. A journal that cannot be read
- * removes nothing: which folder is current is exactly what it cannot say.
+ * At daemon start, only a recoverable journal can resume a sidecar upload.
+ * A quarantined journal leaves no resumable upload. An I/O failure reading
+ * the journal stops the sweep before it removes anything.
  */
 export const sweepExecutorCommandAttachments = async (
   journal: Pick<ExecutorCommandRecoveryStore, 'load'>,

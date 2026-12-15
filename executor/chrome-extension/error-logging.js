@@ -4,6 +4,7 @@
 // Diagnostics stay in the extension console and contain only fixed codes.
 const codes = new Set([
   'tab_attach_failed', 'tab_cleanup_failed', 'native_post_failed', 'native_frame_invalid',
+  'native_disconnected', 'native_disconnect_failed',
   'import_offer_invalid', 'import_failed', 'import_permission_cleanup_failed', 'import_disconnected',
 ])
 const seen = new Set()

@@ -6,12 +6,12 @@ import { reportExecutorFault } from './error-reporting.js'
 
 const guestStages = new Set([
   'command_line', 'mount_shares', 'identity', 'runtime_prepare', 'bootstrap_token', 'privileges',
-  'request_id', 'control_connect', 'egress_start', 'control_hello', 'runtime_panic',
+  'request_id', 'control_connect', 'egress_start', 'control_hello', 'runtime_panic', 'control_framing',
 ])
 const guestRuntimeCodes = new Set([
   'EXECUTOR_GUEST_DRAFT_FAULT', 'EXECUTOR_GUEST_BROWSER_FAULT', 'EXECUTOR_GUEST_COMMAND_FAULT',
   'EXECUTOR_GUEST_CODING_FAULT', 'EXECUTOR_GUEST_CONTROL_FAULT', 'EXECUTOR_GUEST_CONTROL_PANIC',
-  'EXECUTOR_GUEST_BROWSER_PANIC', 'EXECUTOR_GUEST_EGRESS_PANIC',
+  'EXECUTOR_GUEST_BROWSER_PANIC', 'EXECUTOR_GUEST_EGRESS_PANIC', 'EXECUTOR_GUEST_COMMAND_PANIC',
 ])
 
 export const guestRuntimeFaultCode = (payload: Buffer): string | undefined => {
@@ -47,6 +47,7 @@ const childExitSignals = new Set(['SIGABRT', 'SIGBUS', 'SIGILL', 'SIGKILL', 'SIG
 export const observeGuestChild = (
   child: ChildProcess,
   backend: 'macos_vm' | 'firecracker' | 'hyperv_bridge',
+  typedFaultAfterDrain?: Promise<boolean>,
 ): { exited: Promise<void>; expectStop: () => void } => {
   let stopping = false
   let failed = false
@@ -61,6 +62,13 @@ export const observeGuestChild = (
         const detail = typeof code === 'number' && Number.isInteger(code) && code >= 0 && code <= 255
           ? `status_${code}`
           : signal && childExitSignals.has(signal) ? signal : 'unknown'
+        if (typedFaultAfterDrain) {
+          void typedFaultAfterDrain.then((reported) => {
+            if (!reported) reportExecutorFault(backend, `unexpected_exit_${detail}`)
+            resolve()
+          })
+          return
+        }
         reportExecutorFault(backend, `unexpected_exit_${detail}`)
       }
       resolve()

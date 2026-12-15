@@ -11,7 +11,7 @@ import {
 } from '../src/error-reporting.js'
 import { guestRuntimeFaultCode } from '../src/guest-vm-faults.js'
 
-const DSN = 'https://public-key@sentry.example.test/123'
+const DSN = 'https://0123456789abcdef0123456789abcdef@sentry.example.test/123'
 const optIn = { NESSIE_EXECUTOR_SENTRY_DSN: DSN }
 
 afterEach(resetNodeErrorReportingForTest)
@@ -20,7 +20,7 @@ test('executor reporting requires its own valid DSN even with generic opt-ins', 
   const generic = { NESSIE_SENTRY_DSN: DSN, SENTRY_DSN: DSN }
   const packets: unknown[] = []
   const onEvent = (event: unknown) => { packets.push(event) }
-  for (const value of [undefined, 'garbage', 'http://key@sentry.example.test/123', 'https://key@host/not-a-project']) {
+  for (const value of [undefined, 'garbage', DSN.replace('https:', 'http:'), DSN.replace('/123', '/not-a-project')]) {
     assert.equal(initializeExecutorErrorReporting({ ...generic, NESSIE_EXECUTOR_SENTRY_DSN: value }, onEvent), false)
     assert.equal(reportExecutorFault('daemon', 'poll_failed'), false)
   }
@@ -85,6 +85,16 @@ test('guest response fault recognition accepts only fixed codes and closed frame
   assert.equal(fault('{"code":"EXECUTOR_GUEST_CAPABILITY_UNAVAILABLE"}'), undefined)
   assert.equal(fault('{"code":"EXECUTOR_GUEST_CONTROL_PANIC","raw":"private-token"}'), undefined)
   assert.equal(fault('{"code":"EXECUTOR_GUEST_SECRET"}'), undefined)
+})
+
+test('a broken pipe at a fatal boundary is reported', () => {
+  const packets: unknown[] = []
+  initializeExecutorErrorReporting(optIn, (event) => { packets.push(event) })
+  const error = Object.assign(new Error('private pipe path'), { code: 'EPIPE' })
+  assert.equal(reportExecutorFault('daemon', 'screen_relay_failed', error), false)
+  assert.equal(reportExecutorFault('uncaught_exception', 'uncaught_exception', error, 'fatal'), true)
+  assert.equal(packets.length, 1)
+  assert.doesNotMatch(JSON.stringify(packets), /private pipe path/)
 })
 
 test('fatal process listeners have one owner and stop the child with reporting disabled', () => {

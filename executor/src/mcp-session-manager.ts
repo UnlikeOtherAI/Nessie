@@ -235,12 +235,12 @@ export const createExecutorMcpSessionManager = (
   const noteStartFailure = (server: string): void => {
     const previous = startFailures.get(server)
     const consecutive = (previous?.consecutive ?? 0) + 1
+    const coolingDown = consecutive >= MCP_START_FAILURE_THRESHOLD
     startFailures.set(server, {
       consecutive,
-      notBefore: consecutive >= MCP_START_FAILURE_THRESHOLD
-        ? Date.now() + startCooldownMs
-        : 0,
+      notBefore: coolingDown ? Date.now() + startCooldownMs : 0,
     })
+    if (coolingDown) reportExecutorFault('mcp_session', 'pre_handshake_failure_threshold')
   }
 
   const startSession = async (
