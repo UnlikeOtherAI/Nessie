@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
 import { learningMetadataOf } from '@nessie/memory'
 import { createPracticeInference } from '../../src/run/memory-candidate-extraction.js'
-import { practiceVersion } from '../../src/run/team-practice-entry.js'
+import { practiceFingerprint, practiceVersion } from '../../src/run/team-practice-entry.js'
 import { runDatabaseTest } from './support.js'
 import { withSeed } from './memory-gating-fixture.js'
 import { scenario, initial, revised, applicability, body } from './memory-team-practice-fixture.js'
@@ -39,7 +39,7 @@ runDatabaseTest('diacritics in either direction cannot hide a known name', async
     for (const [source, alias] of [['Tomáš Novák', 'tomas novak'], ['Tomas Novak', 'TOMÁŠ NOVÁK']] as const) {
       const f = await scenario(prisma, pool, s)
       await prisma.message.update({ where: { id: f.message.id }, data: { content: 'Review with ' + source } })
-      await f.nominate({ ...initial, title: 'Retry for ' + alias })
+      await f.nominate({ ...initial, title: (source.startsWith('Tomáš') ? 'Retry for ' : 'Verify for ') + alias })
       await f.execute(['share'])
       assert.equal((await f.reviews())[0]?.decision, 'private')
       assert.deepEqual(f.states, [])
@@ -53,8 +53,13 @@ runDatabaseTest('resubmission folds whitespace and Unicode across every field wi
     const f = await scenario(prisma, pool, s)
     await f.nominate(revised)
     await f.execute(['private'])
-    const entry = { title: ' Ｔest   retries ', applicability: ' When\ta form submits a transaction. ',
-      body: revised.body.replace('first response', 'first   response'), examples: [' Retry\u00a0while waiting.  '] }
+    const entry = { title: ' Ｔe\u200Dst   RETRÍES ', applicability: ' When\ta form submits a transaction. ',
+      body: revised.body.replace('first response', 'first   response'), examples: [' Re\u00ADtry\u00a0while WAITING.  '] }
+    for (const value of [entry, revised, { ...entry, examples: ['ΩΣ', 'A "quote"', 'Řešení', '試験'] }]) {
+      const sql = await pool.query("SELECT encode(practice_resubmission_key($1::jsonb), 'hex') AS key", [value])
+      assert.equal(practiceFingerprint(value), sql.rows[0].key)
+    }
+    assert.equal(practiceFingerprint(entry), practiceFingerprint(revised))
     assert.notEqual(practiceVersion(entry), practiceVersion(revised))
     const again = await scenario(prisma, pool, s)
     await again.nominate(entry)
@@ -93,8 +98,9 @@ for (const outcome of ['private', 'outage', 'share', 'revise', 'duplicate']) {
     await withSeed(t, async (prisma, pool, s) => {
       const f = await scenario(prisma, pool, s)
       if (outcome === 'duplicate') {
-        await f.nominate()
-        await f.execute(['private'])
+        const earlier = await scenario(prisma, pool, s)
+        await earlier.nominate()
+        await earlier.execute(['private'])
       }
       await f.execute([outcome, 'share'], { automatic: initial })
       const room = await prisma.thought.findMany({ where: { organizationId: s.organizationId,

@@ -454,7 +454,10 @@ or post-run extraction. The tool takes `teamPractice: {title, applicability,
 examples}` beside `kind` and a complete learned Markdown document in `content`.
 It takes no audience or evidence IDs. Only the worker sees pending proposals.
 Each run can nominate four distinct entries across both paths. The receipt
-reports when the limit is reached. Review never suppresses ordinary room
+reports when the limit is reached. Consolidation reserves the run once, then
+commits the nominations and a separate review job together. Redelivery reads
+the saved batch. It cannot repeat extraction, episode filing, room admission
+or a repeat count for the same run. Review never suppresses ordinary room
 learning. An agent cannot use direct capture to write a team, project or
 organisation memory. Private Agent Store installations remain agent-only.
 A procedure can be tool-free. Only observed tools referenced in Steps are

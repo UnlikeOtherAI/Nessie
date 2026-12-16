@@ -5382,6 +5382,7 @@ model AgentBinding {
 }
 
 model Run {
+  memoryConsolidationStartedAt DateTime? @map("memory_consolidation_started_at") @db.Timestamptz(6)
   teamPracticeReviews TeamPracticeReview[]
   independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
@@ -21051,6 +21052,10 @@ model TeamPracticeReview {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
+  claimOwner      String?   @map("claim_owner") @db.Uuid
+  sourceDigest    String?   @map("source_digest")
+  expiresAt       DateTime? @map("expires_at") @db.Timestamptz(6)
+  retries         Int       @default(0)
   approvedBinding String?   @map("approved_binding")
   reviewedTools   String[]  @default([]) @map("reviewed_tools")
 

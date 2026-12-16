@@ -222,7 +222,7 @@ export const decideMemoryMerge = async (
      WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
        AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
        -- The same run can produce a similar episode and method. Only compare like kinds.
-       AND COALESCE(metadata->>'kind', CASE
+       AND COALESCE(metadata->>'kind', metadata->'learning'->>'kind', CASE
          WHEN memory_type = 'episodic' THEN 'experience'
          WHEN memory_type = 'procedural' THEN 'procedure'
          WHEN memory_category = 'preference' THEN 'preference'
@@ -257,9 +257,13 @@ export const refreshRepeatedMemory = async (
          metadata = COALESCE(metadata, '{}'::jsonb)
            || jsonb_build_object(
              'repeat_count', COALESCE((metadata->>'repeat_count')::int, 1) + 1,
-             'last_repeated_run_id', $3::text),
+             'last_repeated_run_id', $3::text,
+             'repeat_run_ids', COALESCE(metadata->'repeat_run_ids', '[]'::jsonb) || to_jsonb($3::text)),
          updated_at = now()
-     WHERE id = $1::uuid AND audience_type IS DISTINCT FROM 'team'`,
+     WHERE id = $1::uuid AND audience_type IS DISTINCT FROM 'team' AND deleted_at IS NULL
+       AND metadata->>'source_run_id' IS DISTINCT FROM $3::text
+       AND metadata->>'last_repeated_run_id' IS DISTINCT FROM $3::text
+       AND NOT COALESCE(metadata->'repeat_run_ids' ? $3::text, false)`,
     [input.thoughtId, input.importance, input.runId],
   )
 }

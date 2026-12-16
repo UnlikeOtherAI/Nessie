@@ -1,5 +1,5 @@
 import { applyLocalLearningEvent, learningMetadataOf, loadThoughtDisclosureLineage,
-  recallLedgerDbOf, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
+  recallLedgerDbOf, lockPracticeMemory, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
 import { isSelectedTeam } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
@@ -136,6 +136,7 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
     throw new AgentMemoryError(400, 'VALIDATION_ERROR', 'Keep every required procedure section within 1600 characters.')
   }
   return deps.prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), scope.teamId)
     const retired = await tx.thought.updateMany({ where: { id: thought.id, deletedAt: null,
       metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date(),
       appliedCount: 0, passedCount: 0, failedCount: 0 } })

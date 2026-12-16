@@ -15,9 +15,17 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (body: (f: LocalMemoryFixture, deps: {
   prisma: PrismaClient; pool: Pool; call: (method: 'GET' | 'POST' | 'PUT', suffix: string, payload?: unknown) =>
     Promise<Awaited<ReturnType<ReturnType<typeof Fastify>['inject']>>>;
+  assertLockOrder: () => void
   select: (teamId?: string, userId?: string) => void
 }) => Promise<void>) => {
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
+  const statements: string[] = []
+  prisma.$on('query', event => { statements.push(event.query) })
+  const assertLockOrder = () => {
+    const lock = statements.findIndex(sql => sql.includes('pg_advisory_xact_lock'))
+    const write = statements.findIndex(sql => /^UPDATE .*"thoughts"/u.test(sql))
+    assert.ok(lock >= 0 && write > lock, 'the advisory fence must precede thought updates')
+  }
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const f = await seedLocalMemory(prisma)
   const app = Fastify({ logger: false })
@@ -26,9 +34,10 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
     isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId),
     requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
-    await body(f, { prisma, pool, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
+    await body(f, { prisma, pool, assertLockOrder, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: async (method, suffix, payload) => {
         actor = await prepareLocalFixtureActor(prisma, actor)
+        statements.length = 0
         return app.inject({ method, url: `/api/v1/agents/${f.agent.id}/memories${suffix}`,
           ...(payload ? { payload } : {}) } as never)
       } })
@@ -49,6 +58,7 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   assert.equal(read.json().data.correctionState, 'active')
   const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'At most TWO decisions.', requestId: randomUUID() })
   assert.equal(edit.statusCode, 200, edit.body)
+  d.assertLockOrder()
   assert.equal(edit.json().data.state, 'active')
   const nextId = edit.json().data.revisionId as string
   const next = await d.prisma.thought.findUniqueOrThrow({
@@ -303,6 +313,7 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     const nextText = markdown.replace('current totals', 'current totals twice')
     const edit = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
     assert.equal(edit.statusCode, 200, edit.body)
+    d.assertLockOrder()
     const nextId = edit.json().data.revisionId as string
     assert.notEqual(nextId, id)
     const retiredDerivative = await d.prisma.thought.findUniqueOrThrow({ where: { id: derivative.id } })

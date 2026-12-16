@@ -4,7 +4,8 @@ import { captureActorAuthorityReference, EMBEDDING_DIMENSIONS } from '@nessie/sc
 import type { PrismaClient } from '@prisma/client'
 import type { Pool } from 'pg'
 import { runMemorySaveTool } from '../../src/run/pa-tools/memory-tools.js'
-import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob } from '../../src/run/memory-consolidation.js'
+import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob, executePracticeReviewJob }
+  from '../../src/run/memory-consolidation.js'
 import type { PracticeInference } from '../../src/run/team-practice.js'
 import { toolRun } from './memory-tool-fixture.js'
 import { type Seed } from './memory-gating-fixture.js'
@@ -46,12 +47,15 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
     const { body: content, ...teamPractice } = entry
     return runMemorySaveTool(fixture.context, { kind, content, teamPractice, ...extra })
   }
+  const stages = { extracted: 0, durable: 0 }
+  const save = (kind: string, content: string) => runMemorySaveTool(fixture.context, { kind, content })
   const states: unknown[] = []
   const rewrites: unknown[] = []
   const embeddings: string[] = []
   const reviews = () => prisma.teamPracticeReview.findMany({ where: { runId: run.id }, orderBy: { attempt: 'asc' } })
   const shared = () => prisma.thought.findMany({ where: { organizationId, audienceType: 'team', deletedAt: null } })
   const execute = async (choices: string[], options: {
+    extractionFailure?: boolean; phase?: 'review' | 'consolidate'; automaticTools?: string[]
     automatic?: Entry; additional?: Entry[]; client?: PrismaClient; about?: string; beforeSave?: () => Promise<unknown>
     revision?: Entry; beforeEmbed?: () => Promise<void>; infer?: PracticeInference; replaces?: string[]
   } = {}) => {
@@ -59,6 +63,7 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
       const practice = questions.practice
       const key = practice ? 'practice' : 'durable'
       if (practice) states.push(state)
+      else stages.durable++
       let choice = practice ? choices.shift()! : options.automatic ? 'durable' : 'nothing'
       if (choice === 'outage') throw new Error('Unavailable')
       if (choice === 'timeout') {
@@ -73,7 +78,8 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
         probabilities: { share: 0.55, private: 0.45 } } }
       return { [key]: { type: 'choice', choice, probabilities } }
     } }
-    await executeRunMemoryConsolidationJob({ prisma: options.client ?? prisma, captureConfig: { pool, decisionClient,
+    const deps: Parameters<typeof executeRunMemoryConsolidationJob>[0] = {
+      prisma: options.client ?? prisma, captureConfig: { pool, decisionClient,
       modelClient: { embeddingModel: 'test', embed: async (text: string) => {
         embeddings.push(text)
         await options.beforeEmbed?.()
@@ -85,15 +91,21 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
       if (Object.hasOwn(data as object, 'reason')) { rewrites.push(data); return options.revision ?? revised }
       return method
     }),
-    candidateExtractor: async () => ({ candidates: options.automatic
+    candidateExtractor: async () => {
+      stages.extracted++
+      if (options.extractionFailure) throw new Error('Extraction unavailable')
+      return { candidates: options.automatic
       ? [options.automatic, ...options.additional ?? []].map(entry => ({
       kind: 'example', subject: 'other', content: entry.body, descriptor: entry.title,
       ...(options.about ? { about: options.about } : {}),
-      applicability, procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed',
+      applicability, procedure: { toolNames: options.automaticTools ?? [] }, uncertainty: 0.5, provenance: 'observed',
       sourceMessageIds: [message.id], importance: 0.8, namesPrivate: false, usableInFrontOfOthers: true,
       supersedes: options.replaces ?? [],
-    })) : [] }),
-    }, payload)
+    })) : [] }
+    } }
+    if (options.phase !== 'review') await executeRunMemoryConsolidationJob(deps, payload)
+    if (options.phase !== 'consolidate') await executePracticeReviewJob(deps, payload)
   }
-  return { payload, actor, execute, nominate, reviews, shared, states, rewrites, embeddings, run, message }
+  return { payload, actor, stages, save, execute, nominate, reviews, shared, states, rewrites, embeddings,
+    run, message }
 }

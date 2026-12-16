@@ -1,4 +1,4 @@
-import { retireMemoryDerivations } from './forget-derivations.js'
+import { lockPracticeMemory, retireMemoryDerivations } from './forget-derivations.js'
 import type { Pool } from 'pg'
 import { thoughtOfRecord } from './remember/thought-record.js'
 import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
@@ -244,6 +244,7 @@ export const forgetThoughtOfRecord = async (
   const thoughtId = thoughtOfRecord(input.recordId)
   if (!thoughtId) return 0
   const retire = async (connection: Pick<Pool, 'query'>) => {
+    await lockPracticeMemory(connection, input.teamId)
     const result = await connection.query(
       `UPDATE thoughts
        SET deleted_at = now(),

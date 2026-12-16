@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunMemoryConsolidateJobPayload } from '@nessie/schemas'
-import type { ConsolidationThreadMessage } from '@nessie/memory'
+import { lockPracticeMemory, recallLedgerDbOf, rememberRequestHash, type ConsolidationThreadMessage } from '@nessie/memory'
 import { assertHumanRunScope, consumePreparedWorkerAuthority, type WorkerHumanAuthorityDeps } from './human-authority.js'
 import { createNestedRunAuthority } from './execute/nested-manual-authority.js'
 import { isClientsReplyRun } from './execute/clients-reply-setup.js'
@@ -8,9 +8,16 @@ import { confinedInternalEventRun } from './execute/internal-event-run-setup.js'
 
 const denied = () => new Error('Practice source unavailable.')
 
+type SnapshotMessage = Pick<ConsolidationThreadMessage, 'id' | 'content' | 'edited_at'>
+export const practiceSourceDigest = (messages: SnapshotMessage[]) => rememberRequestHash(
+  messages.map(m => [m.id, m.content, m.edited_at ? new Date(m.edited_at).toISOString() : null])
+    .sort(([a], [b]) => String(a).localeCompare(String(b))),
+)
+
 /** Prepare the original principal outside the transaction. Never substitute a later login. */
 export const withPracticeSource = async <T>(deps: WorkerHumanAuthorityDeps, payload: RunMemoryConsolidateJobPayload,
-  messages: ConsolidationThreadMessage[], write: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> => {
+  messages: ConsolidationThreadMessage[], write: (tx: Prisma.TransactionClient) => Promise<T>,
+  publishing = false): Promise<T> => {
   const { prisma } = deps
   const { runId, source: s } = payload
   const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
@@ -38,8 +45,7 @@ export const withPracticeSource = async <T>(deps: WorkerHumanAuthorityDeps, payl
   const hosted = entitlements?.kind === 'uoa'
   if (hosted && !entitlements.teamIds.includes(s.teamId)) throw denied()
   return prisma.$transaction(async tx => {
-    // Shared with retireMemoryDerivations. The grant query must take its snapshot AFTER waiting.
-    await tx.$queryRaw`SELECT id FROM teams WHERE id = ${s.teamId}::uuid FOR NO KEY UPDATE`
+    if (publishing) await lockPracticeMemory(recallLedgerDbOf(tx), s.teamId)
     // Lock positive grants and every message read by the model until the write commits.
     const grant = await tx.$queryRaw<{ id: string }[]>`
       SELECT r.id FROM runs r JOIN threads th ON th.id = r.thread_id
@@ -73,15 +79,14 @@ export const withPracticeSource = async <T>(deps: WorkerHumanAuthorityDeps, payl
             OR f.metadata->>'source_message_id' IN (${Prisma.join(messages.map(m => m.id))})))
         FOR SHARE`
     if (!grant.length) throw denied()
-    const rows = await tx.$queryRaw<{ id: string; content: string }[]>`
-      SELECT m.id, m.content FROM messages m WHERE m.thread_id = ${s.threadId}::uuid
+    const rows = await tx.$queryRaw<SnapshotMessage[]>`
+      SELECT m.id, m.content, m.edited_at FROM messages m WHERE m.thread_id = ${s.threadId}::uuid
         AND m.id IN (${Prisma.join(messages.map(m => Prisma.sql`${m.id}::uuid`))})
         AND m.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM message_basis_scopes x WHERE x.message_id = m.id)
         AND NOT EXISTS (SELECT 1 FROM message_disclosure_sources x WHERE x.message_id = m.id
           AND x.source_channel_id <> ${s.channelId}::uuid)
         FOR SHARE`
-    if (rows.length !== messages.length
-      || messages.some(m => !rows.some(x => x.id === m.id && x.content === m.content))) {
+    if (practiceSourceDigest(rows) !== practiceSourceDigest(messages)) {
       throw denied()
     }
     if (actor && prepared) await consumePreparedWorkerAuthority(tx, actor, prepared)

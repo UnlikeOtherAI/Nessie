@@ -3,9 +3,12 @@ import test from 'node:test'
 
 import type { LedgerAttribution } from '@nessie/runtime'
 import {
-  MemoryConsolidationInferenceOriginSchema,
-  MemoryConsolidationSourceSchema,
-} from '@nessie/schemas'
+  ORGANIZATION_ID, LAUNCH_TEAM_ID, THREAD_ID, TASK_ID, SOURCE_RUN_ID,
+  PA_AGENT_ID, USER_ID, PA_SYSTEM_PROJECT_ID, PA_SYSTEM_TEAM_ID, OTHER_MESSAGE_ID,
+  DELETED_MESSAGE_ID, OTHER_THREAD_ID, OTHER_THREAD_REPLY_ID, HOME_TEAM_ID, SYSTEM_AGENT_ID,
+  SYSTEM_RUN_ID, createPoolStub, origin, source, runContext,
+  messages,
+} from './consolidation-fixture.js'
 import { Pool } from 'pg'
 
 import {
@@ -13,123 +16,7 @@ import {
   loadThreadTail,
   selectConsolidationCandidates,
   type ConsolidationRunContext,
-  type ConsolidationThreadMessage,
 } from '../src/consolidate.js'
-
-type QueryResult = {
-  rowCount?: number | null
-  rows: Record<string, unknown>[]
-}
-
-const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000001'
-const PROJECT_ID = '00000000-0000-4000-8000-000000000002'
-const LAUNCH_TEAM_ID = '00000000-0000-4000-8000-000000000003'
-const CHANNEL_ID = '00000000-0000-4000-8000-000000000004'
-const THREAD_ID = '00000000-0000-4000-8000-000000000005'
-const TASK_ID = '00000000-0000-4000-8000-000000000006'
-const SOURCE_RUN_ID = '00000000-0000-4000-8000-000000000007'
-const PA_AGENT_ID = '00000000-0000-4000-8000-000000000008'
-const USER_ID = '00000000-0000-4000-8000-000000000009'
-const PA_SYSTEM_PROJECT_ID = '00000000-0000-4000-8000-00000000000a'
-const PA_SYSTEM_TEAM_ID = '00000000-0000-4000-8000-00000000000b'
-const OTHER_MESSAGE_ID = '00000000-0000-4000-8000-000000000015'
-const DELETED_MESSAGE_ID = '00000000-0000-4000-8000-000000000016'
-const OTHER_THREAD_ID = '00000000-0000-4000-8000-000000000017'
-const OTHER_THREAD_REPLY_ID = '00000000-0000-4000-8000-000000000018'
-/** The team whose channel root holds the assistant's home (`Project.teamId`). */
-const HOME_TEAM_ID = '00000000-0000-4000-8000-00000000000f'
-const SYSTEM_AGENT_ID = '09a86284-7325-5194-8163-0b5d813407f6'
-const SYSTEM_RUN_ID = 'e59b3d88-7a3e-512a-a1a3-cc1680abe674'
-
-const createPoolStub = (
-  handler: (
-    sql: string,
-    params: unknown[] | undefined,
-  ) => QueryResult | Promise<QueryResult>,
-): Pool => {
-  const query = async (sql: string, params?: unknown[]) => {
-    if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
-      return { rows: [] }
-    }
-    if (sql.includes("metadata->>'memory_source_forgotten'")) return { rows: [] }
-    if (sql.includes('FROM tool_calls') || sql.includes('FROM thought_recalls r JOIN thoughts')) return { rows: [] }
-    return handler(sql, params)
-  }
-  return {
-    query,
-    connect: async () => ({ query, release: () => undefined }),
-  } as unknown as Pool
-}
-
-const origin = MemoryConsolidationInferenceOriginSchema.parse({
-  actorId: SYSTEM_AGENT_ID,
-  actorType: 'system',
-  agentId: SYSTEM_AGENT_ID,
-  agentKind: 'system',
-  organizationId: ORGANIZATION_ID,
-  userId: USER_ID,
-  teamId: LAUNCH_TEAM_ID,
-  projectId: PROJECT_ID,
-  channelId: CHANNEL_ID,
-  threadId: THREAD_ID,
-  taskId: TASK_ID,
-  runId: SYSTEM_RUN_ID,
-  requestId: `memory-consolidation:${SOURCE_RUN_ID}`,
-  correlationId: 'launch-correlation',
-  systemComponent: 'memory-consolidation',
-  toolCallId: `memory-consolidation:${SOURCE_RUN_ID}:capture`,
-})
-
-const source = MemoryConsolidationSourceSchema.parse({
-  agentId: PA_AGENT_ID,
-  organizationId: ORGANIZATION_ID,
-  userId: USER_ID,
-  teamId: LAUNCH_TEAM_ID,
-  projectId: PROJECT_ID,
-  channelId: CHANNEL_ID,
-  threadId: THREAD_ID,
-  taskId: TASK_ID,
-})
-
-const runContext: ConsolidationRunContext = {
-  run_id: SOURCE_RUN_ID,
-  agent_id: PA_AGENT_ID,
-  agent_kind: 'personal_assistant',
-  channel_id: CHANNEL_ID,
-  channel_visibility: 'public',
-  finished_at: '2026-05-31T10:00:00.000Z',
-  organization_id: ORGANIZATION_ID,
-  owning_team_id: HOME_TEAM_ID,
-  project_id: PA_SYSTEM_PROJECT_ID,
-  run_status: 'completed',
-  task_purpose: 'Plan the beta rollout constraints.',
-  task_status: 'done',
-  task_title: 'Beta rollout',
-  task_project_id: null,
-  team_id: PA_SYSTEM_TEAM_ID,
-  thread_id: THREAD_ID,
-  trigger_message_id: '00000000-0000-4000-8000-00000000000c',
-}
-
-const messages: ConsolidationThreadMessage[] = [
-  {
-    agent_id: null,
-    content: 'We must keep the beta invite-only because support capacity is limited.',
-    created_at: '2026-05-31T09:58:00.000Z',
-    id: '00000000-0000-4000-8000-00000000000c',
-    role: 'user',
-    user_id: '00000000-0000-4000-8000-00000000000d',
-  },
-  {
-    agent_id: runContext.agent_id,
-    client_message_id: `run-reply:${SOURCE_RUN_ID}`,
-    content: 'Plan agreed. The beta will ship Friday and remain invite-only.',
-    created_at: '2026-05-31T10:00:00.000Z',
-    id: '00000000-0000-4000-8000-00000000000e',
-    role: 'assistant',
-    user_id: null,
-  },
-]
 
 test('selectConsolidationCandidates emits bounded typed episodic and semantic memories', () => {
   const candidates = selectConsolidationCandidates(runContext, messages, [{
@@ -228,14 +115,14 @@ test('a PA presence episode accepts its run-bound owner-authored reply', () => {
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('consolidation reads the exact committed reply after the run cutoff, excluding later and deleted turns', async () => {
+runDatabaseTest('retains edit times and the committed reply, excluding later and deleted turns', async () => {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 })
   try {
     await pool.query(`CREATE TEMP TABLE messages (
       id uuid PRIMARY KEY, thread_id uuid NOT NULL, role text NOT NULL,
       content text NOT NULL, user_id uuid, agent_id uuid, on_behalf_of_user_id uuid,
       client_message_id text, metadata jsonb, created_at timestamptz NOT NULL,
-      deleted_at timestamptz)`)
+      edited_at timestamptz, deleted_at timestamptz)`)
     await pool.query('CREATE TEMP TABLE message_basis_scopes (message_id uuid NOT NULL)')
     const fillerRows = Array.from({ length: 14 }, (_, index) => ({
       id: `00000000-0000-4000-8000-0000000000${String(index + 20).padStart(2, '0')}`,
@@ -249,7 +136,8 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
       deleted: string | null; threadId?: string
     }> = [
       { id: messages[0]!.id, key: null, content: 'Earlier request', at: '2026-05-31T09:58:00.000Z', deleted: null },
-      { id: messages[1]!.id, key: 'run-reply:prior-run', content: 'Earlier answer', at: '2026-05-31T09:59:00.000Z', deleted: null },
+      { id: messages[1]!.id, key: 'run-reply:prior-run', content: 'Earlier answer',
+        at: '2026-05-31T09:59:00.000Z', deleted: null },
       ...fillerRows,
       { id: '00000000-0000-4000-8000-000000000014', key: `run-reply:${SOURCE_RUN_ID}`,
         content: 'This run’s answer', at: '2026-05-31T10:00:01.000Z', deleted: null },
@@ -269,7 +157,10 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
         row.id === messages[0]!.id ? null : PA_AGENT_ID,
         row.id === messages[0]!.id ? USER_ID : null, row.key, row.at, row.deleted])
     }
+    const edited = new Date('2026-05-31T10:00:03.000Z')
+    await pool.query('UPDATE messages SET edited_at = $1 WHERE id = $2', [edited, messages[0]!.id])
     const tail = await loadThreadTail(runContext, 12, { pool })
+    assert.deepEqual(tail.find(message => message.id === messages[0]!.id)?.edited_at, edited)
     assert.equal(tail.length, 12)
     assert.ok(tail.some((message) => message.id === messages[0]!.id))
     assert.ok(tail.some((message) => message.content === 'This run’s answer'))
@@ -288,7 +179,7 @@ runDatabaseTest('consolidation reads the exact committed reply after the run cut
   }
 })
 
-test('captures in the PA channel, stamped with the home’s team, while billing the immutable launch origin', async () => {
+test('captures in the PA home team while billing the immutable launch origin', async () => {
   const insertedParams: unknown[][] = []
   const modelUsage: LedgerAttribution[] = []
   let inserted = 0

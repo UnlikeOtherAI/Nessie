@@ -11,6 +11,7 @@ import {
 import {
   attributionFromActorContext,
   LedgerAttributionError,
+  QueueRetryAfterError,
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import {
@@ -32,7 +33,8 @@ import {
 import { admitWaitingMemories } from './memory-admission.js'
 import type { WorkerCoreSubscriptionDeps } from '../worker-runtime-types.js'
 import type { WorkerHumanAuthorityDeps } from './human-authority.js'
-import { practiceReviewer, type PracticeInference } from './team-practice.js'
+import { PRACTICE_REVIEW_TOPIC, savePracticeBatch } from './team-practice-batch.js'
+import { drainPracticeBatch, type PracticeInference } from './team-practice.js'
 import { createMemoryCandidateExtractor, createPracticeInference } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
@@ -88,22 +90,7 @@ export const enqueueRunMemoryConsolidation = async (
   })
 }
 
-export const subscribeMemoryConsolidation = (
-  deps: Pick<WorkerCoreSubscriptionDeps, 'prisma' | 'subscribe' | 'abortSignal' | 'pool' | 'modelClient'
-    | 'personDisplays' | 'ledgerIdentity' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver'>,
-  learnedMemory: LearnedMemoryService | null, decisionClient: CaptureConfig['decisionClient'] | null,
-  practiceInference?: PracticeInference,
-) => deps.subscribe(MEMORY_CONSOLIDATION_TOPIC, async job => {
-  await executeRunMemoryConsolidationJob({
-    prisma: deps.prisma, ledgerIdentity: deps.ledgerIdentity, practiceInference, learnedMemory,
-    personDisplays: deps.personDisplays,
-    humanAuthorityAdmission: deps.humanAuthorityAdmission, uoaAssuranceResolver: deps.uoaAssuranceResolver,
-    captureConfig: { pool: deps.pool, modelClient: deps.modelClient, decisionClient: decisionClient ?? undefined },
-  }, job.payload)
-}, { signal: deps.abortSignal })
-
-export const executeRunMemoryConsolidationJob = async (
-  deps: WorkerHumanAuthorityDeps & {
+type MemoryJobDeps = WorkerHumanAuthorityDeps & {
     personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     candidateExtractor?: ConsolidationCandidateExtractor
     practiceInference?: PracticeInference
@@ -112,9 +99,95 @@ export const executeRunMemoryConsolidationJob = async (
     learnedMemory?: LearnedMemoryService | null
     ledgerIdentity?: LedgerIdentityService | null
     observe?: ObserveConsolidation
-  },
-  payload: unknown,
-): Promise<void> => {
+  }
+
+export const subscribeMemoryConsolidation = (
+  deps: Pick<WorkerCoreSubscriptionDeps, 'prisma' | 'subscribe' | 'abortSignal' | 'pool' | 'modelClient'
+    | 'personDisplays' | 'ledgerIdentity' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver'>,
+  learnedMemory: LearnedMemoryService | null, decisionClient: CaptureConfig['decisionClient'] | null,
+  practiceInference?: PracticeInference,
+) => {
+  const jobDeps: MemoryJobDeps = {
+    prisma: deps.prisma, ledgerIdentity: deps.ledgerIdentity, practiceInference, learnedMemory,
+    personDisplays: deps.personDisplays,
+    humanAuthorityAdmission: deps.humanAuthorityAdmission, uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    captureConfig: { pool: deps.pool, modelClient: deps.modelClient, decisionClient: decisionClient ?? undefined },
+  }
+  deps.subscribe(MEMORY_CONSOLIDATION_TOPIC, async job => {
+    await executeRunMemoryConsolidationJob(jobDeps, job.payload)
+  }, { signal: deps.abortSignal })
+  deps.subscribe(PRACTICE_REVIEW_TOPIC, async job => {
+    await executePracticeReviewJob(jobDeps, job.payload)
+  }, { signal: deps.abortSignal })
+}
+
+const memoryPerson = async (deps: MemoryJobDeps, parsed: RunMemoryConsolidateJobPayload, enabled: boolean) => {
+  return deps.learnedMemory && parsed.uoaIdentity && enabled
+    ? await runMemoryPerson(deps.prisma, {
+      actionContext: {
+        agentId: parseAgentId(parsed.source.agentId),
+        channelId: parseChannelId(parsed.source.channelId),
+        effectiveUserId: parseUserId(parsed.source.userId),
+        requestId: parsed.origin.requestId,
+        teamId: parseTeamId(parsed.source.teamId),
+        uoaIdentity: parsed.uoaIdentity,
+      },
+      actor: { actorId: parsed.source.userId, actorType: 'user', roles: ['member'] },
+      tenant: {
+        organizationId: parseOrganizationId(parsed.source.organizationId),
+        teamId: parseTeamId(parsed.source.teamId),
+      },
+    } as RunExecuteJobPayload['actorContext'], {
+      agentId: parsed.source.agentId,
+      channelId: parsed.source.channelId,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    })
+    : null
+}
+
+const captureConfig = (deps: MemoryJobDeps, parsed: RunMemoryConsolidateJobPayload): CaptureConfig => {
+  return {
+    ...deps.captureConfig,
+    ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
+      (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
+        teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
+        .map(person => [person.userId, person.displayName])) } : {}),
+  }
+}
+
+const admit = async (deps: MemoryJobDeps, parsed: RunMemoryConsolidateJobPayload,
+  person: Awaited<ReturnType<typeof memoryPerson>>, practiceOnly: boolean) => {
+  const service = deps.learnedMemory
+  if (service && person && parsed.uoaIdentity) {
+    await admitWaitingMemories(service, deps.captureConfig.pool, {
+      agentId: parsed.source.agentId,
+      practiceOnly,
+      askerUserId: parsed.source.userId,
+      identity: parsed.uoaIdentity,
+      person,
+      runId: parsed.runId,
+      teamId: parsed.source.teamId,
+    }).catch((error: unknown) => {
+      console.warn(`[worker.memory] admission for ${parsed.runId} failed; the memories wait for the next run:`,
+        error instanceof Error ? error.message : error)
+    })
+  }
+}
+
+/** A review retry can only re-open the persisted batch. It cannot extract, file or admit room memories. */
+export const executePracticeReviewJob = async (deps: MemoryJobDeps, payload: unknown): Promise<void> => {
+  const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
+  const person = await memoryPerson(deps, parsed, await agentMemoryEnabled(deps.prisma, parsed.source.agentId))
+  const infer = deps.practiceInference ?? createPracticeInference(deps,
+    { origin: parsed.origin, sourceRunId: parsed.runId }, parsed.source.agentId)
+  const { published, deferred } = await drainPracticeBatch(deps, captureConfig(deps, parsed), parsed, infer,
+    Boolean(person))
+  if (published) await admit(deps, parsed, person, true)
+  if (deferred) throw new QueueRetryAfterError('Practice review deferred.', 30_000)
+}
+
+export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payload: unknown): Promise<void> => {
   deps.observe?.({ stage: 'source', code: 'checking' })
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
   const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: parsed.source.threadId,
@@ -151,64 +224,28 @@ export const executeRunMemoryConsolidationJob = async (
       { origin: parsed.origin, sourceRunId: parsed.runId, observe: deps.observe },
     ),
   )
-  // Admission to the memory service: only for an agent whose memory is on
-  // there, as the person who asked, in the team their session is bound to,
-  // after this run — never on its reply path.
-  const service = deps.learnedMemory ?? null
-  const person = service && parsed.uoaIdentity && learnedDocumentsEnabled
-    ? await runMemoryPerson(deps.prisma, {
-      actionContext: {
-        agentId: parseAgentId(parsed.source.agentId),
-        channelId: parseChannelId(parsed.source.channelId),
-        effectiveUserId: parseUserId(parsed.source.userId),
-        requestId: parsed.origin.requestId,
-        teamId: parseTeamId(parsed.source.teamId),
-        uoaIdentity: parsed.uoaIdentity,
-      },
-      actor: { actorId: parsed.source.userId, actorType: 'user', roles: ['member'] },
-      tenant: {
-        organizationId: parseOrganizationId(parsed.source.organizationId),
-        teamId: parseTeamId(parsed.source.teamId),
-      },
-    } as RunExecuteJobPayload['actorContext'], {
-      agentId: parsed.source.agentId,
-      channelId: parsed.source.channelId,
-      runId: parsed.runId,
-      teamId: parsed.source.teamId,
-    })
-    : null
-  const config: CaptureConfig = {
-    ...deps.captureConfig,
-    ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
-      (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
-        teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
-        .map(person => [person.userId, person.displayName])) } : {}),
-  }
-  const infer = deps.practiceInference ?? createPracticeInference(deps,
-    { origin: parsed.origin, sourceRunId: parsed.runId }, parsed.source.agentId)
-  let deferred: Error | undefined
+  const person = await memoryPerson(deps, parsed, learnedDocumentsEnabled)
   const result = await consolidateRunMemories(parsed, {
-    ...config,
+    ...captureConfig(deps, parsed),
     observe: deps.observe,
     learnedDocumentsEnabled,
-    reviewPractice: practiceReviewer(deps, config, parsed, infer, Boolean(person), error => { deferred = error }),
-    extractCandidates,
+    claimRun: async () => (await deps.prisma.run.updateMany({ where: {
+      id: parsed.runId, agentId: parsed.source.agentId, threadId: parsed.source.threadId,
+      memoryConsolidationStartedAt: null,
+    }, data: { memoryConsolidationStartedAt: new Date() } })).count === 1,
+    savePracticeBatch: savePracticeBatch(deps.prisma, parsed),
+    // Optional extraction gets one attempt. Its failure must not suppress the
+    // deterministic episode or an explicit nomination already held by this run.
+    extractCandidates: async input => {
+      try { return await extractCandidates(input) } catch {
+        console.warn('[worker.memory] Extraction unavailable', { sourceRunId: parsed.runId })
+        return { candidates: [] }
+      }
+    },
     admitAs: person ? parsed.source.userId : null,
   })
-  if (service && person && parsed.uoaIdentity) {
-    await admitWaitingMemories(service, deps.captureConfig.pool, {
-      agentId: parsed.source.agentId,
-      askerUserId: parsed.source.userId,
-      identity: parsed.uoaIdentity,
-      person,
-      runId: parsed.runId,
-      teamId: parsed.source.teamId,
-    }).catch((error: unknown) => {
-      console.warn(`[worker.memory] admission for ${parsed.runId} failed; the memories wait for the next run:`,
-        error instanceof Error ? error.message : error)
-    })
-  }
-  if (deferred) throw deferred
+  if (result.skippedReason === 'already_consolidated') return
+  await admit(deps, parsed, person, false)
   if (result.skippedReason) {
     console.warn(
       `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,

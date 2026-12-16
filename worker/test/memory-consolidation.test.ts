@@ -423,7 +423,7 @@ test('consumer bills the launch team under the named system identities', async (
       },
       prisma: {
         agent: { findUnique: async () => ({ memoryEnabled: true }) },
-        run: { findFirst: async ({ where }: { where: { id?: string } }) =>
+        run: { updateMany: async () => ({ count: 1 }), findFirst: async ({ where }: { where: { id?: string } }) =>
           where.id ? { personalInferenceSnapshot: null } : null },
         safeguardingCase: { count: async () => 0 },
       } as unknown as PrismaClient,

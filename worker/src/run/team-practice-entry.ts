@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { canonicalLearningMarkdown, mentionsPrivateSource, privateSourceIdentifiers, rememberRequestHash,
   type ConsolidationThreadMessage } from '@nessie/memory'
 import { decisionChoice, type DecisionModelClient, type LedgerAttribution } from '@nessie/runtime'
@@ -33,6 +34,12 @@ export const practiceVersion = (entry: PracticeEntry) => rememberRequestHash(pra
 
 // Keep case until the source's proper names have been collected. The matcher folds both sides.
 const normal = (text: string) => text.normalize('NFKD').replace(/[\p{Cf}\p{M}]/gu, '').normalize('NFKC')
+// This array is encoded exactly as PostgreSQL's jsonb_agg(text)::text in practice_resubmission_key.
+export const practiceFingerprint = (entry: PracticeEntry) => {
+  const fields = [entry.title, entry.applicability, entry.body, ...entry.examples]
+  const canonical = fields.map(field => JSON.stringify(normal(field).toLowerCase().trim().replace(/\s+/gu, ' ')))
+  return createHash('sha256').update('[' + canonical.join(', ') + ']').digest('hex')
+}
 const toolToken = /[\p{L}\p{N}_]+(?:[.-][\p{L}\p{N}_]+)*/gu
 const stepsOf = (entry: PracticeEntry) =>
   parseProcedureMarkdown(entry.body).sections.find(section => section.anchor === 'steps')?.body ?? ''
@@ -58,9 +65,13 @@ export const safeEntry = (entry: PracticeEntry, names: { people: string[]; place
     texts,
   })
   // Check the extractor's source label too, even though it never travels with the projection.
-  const steps = stepsOf(entry)
-  const masked = steps.replace(toolToken, token => evidence.tools.includes(token) ? ' ' : token)
-  const body = entry.body.replace('## Steps\n' + steps, '## Steps\n' + masked)
+  const { preamble, sections } = parseProcedureMarkdown(entry.body)
+  // Anchors are stable across translated headings and whitespace. Preserve every
+  // heading, other section and unknown anchor in the identifier check.
+  const body = [preamble, ...sections.flatMap(section => [section.anchor, section.heading,
+    section.anchor === 'steps'
+      ? section.body.replace(toolToken, token => evidence.tools.includes(token) ? ' ' : token)
+      : section.body])].join('\n')
   const fields = [entry.title, entry.applicability, body, ...entry.examples, evidence.about ?? '']
   return fields.every(field => {
     const text = normal(field)

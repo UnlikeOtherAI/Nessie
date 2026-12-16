@@ -68,6 +68,7 @@ export type ConsolidationThreadMessage = {
   agent_id: string | null
   client_message_id?: string | null
   content: string
+  edited_at?: Date | string | null
   created_at: Date | string
   id: string
   metadata?: unknown
@@ -98,13 +99,10 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
-  /** Only the review service can publish. No team target exists in ordinary filing. */
-  reviewPractice?: (input: {
-    run: ConsolidationRunContext
-    messages: ConsolidationThreadMessage[]
-    candidate?: ConsolidationMemoryCandidate
-    text?: string
-  }) => Promise<{ published: number; outcome: 'as_is' | 'revised' | 'unshared' }>
+  /** Reserve this run once before inference. Persist its entire private batch before filing. */
+  claimRun?: () => Promise<boolean>
+  savePracticeBatch?: (messages: ConsolidationThreadMessage[],
+    proposals: { candidate: ConsolidationMemoryCandidate; text: string }[]) => Promise<void>
   observe?: ObserveConsolidation
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
@@ -131,13 +129,9 @@ export type ConsolidateRunMemoriesOutput = {
   classified?: boolean
   /** Agent preferences merged into the agent's own documents. */
   documentUpdates?: number
-  /** Widenings the plain check refused: those memories stayed with their source. */
-  refusedWidenings?: number
   /** Repeats that refreshed the memory they repeat instead of adding one. */
   repeatsUpdated?: number
   supersededCount?: number
-  /** Memories widened to the whole team. */
-  teamShared?: number
   skippedReason?: string
 }
 
@@ -237,7 +231,7 @@ export const loadThreadTail = async (
   const result = await config.pool.query(
     `WITH tail AS (
        SELECT id, role::text, content, user_id, agent_id, on_behalf_of_user_id,
-              client_message_id, metadata, created_at
+              client_message_id, metadata, edited_at, created_at
        FROM messages m
        WHERE thread_id = $1::uuid
          AND deleted_at IS NULL
@@ -263,6 +257,14 @@ export const loadThreadTail = async (
       messages: result.rows as ConsolidationThreadMessage[],
     },
   )
+}
+
+export const loadPracticeContext = async (input: ConsolidateRunMemoriesInput, config: CaptureConfig) => {
+  const run = await loadRunContext(input, config)
+  if (!run || run.agent_id !== input.source.agentId || run.thread_id !== input.source.threadId
+    || run.channel_id !== input.source.channelId || run.organization_id !== input.source.organizationId
+    || (run.owning_team_id ?? run.team_id) !== input.source.teamId) return null
+  return { run, messages: await loadThreadTail(run, DEFAULT_THREAD_TAIL_LIMIT, config) }
 }
 
 export const consolidateRunMemories = async (
@@ -322,10 +324,11 @@ export const consolidateRunMemories = async (
   // private agent's memories all stay with its owner, so nothing is asked.
   const shared = isSharedAgent(run)
   const teamId = run.owning_team_id ?? run.team_id
-  const review = shared && !unsuccessful && config.learnedDocumentsEnabled === true && teamId === source.teamId
-    ? config.reviewPractice : undefined
-  // Explicit nominations are independent of the extraction-worthiness gate.
-  let teamShared = review ? (await review({ run, messages })).published : 0
+  if (config.claimRun && !await config.claimRun()) return {
+    candidateCount: 0, captured: [], duplicateCount: 0, skippedReason: 'already_consolidated',
+  }
+  const nominate = shared && !unsuccessful && config.learnedDocumentsEnabled === true && teamId === source.teamId
+  const proposals: { candidate: ConsolidationMemoryCandidate; text: string }[] = []
   // A failed or cancelled run files only its deterministic episode: no
   // extraction call learns from it in this wave.
   const selected = unsuccessful
@@ -347,15 +350,12 @@ export const consolidateRunMemories = async (
     config.observe({ stage: 'admission', code: 'complete', learnedCandidateCount })
   }
   const writes: MemoryWrite[] = []
-  let refusedWidenings = 0
   for (const candidate of candidates) {
     const planned = planMemoryWrites(candidate, messages)
     if (shared && candidate.classification && planned.widen && candidate.learning) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
       if (text) {
-        const result = await review?.({ run, messages, candidate, text })
-        teamShared += result?.published ?? 0
-        if (!result || result.outcome === 'unshared') refusedWidenings++
+        proposals.push({ candidate, text })
         // The source document always keeps its original audience and disclosure basis.
         // No revision, review feedback or team receipt belongs in this copy.
         for (const write of planned.writes) write.privatePracticeSource = true
@@ -364,6 +364,7 @@ export const consolidateRunMemories = async (
     writes.push(...planned.writes)
   }
 
+  if (nominate) await config.savePracticeBatch?.(messages, proposals)
   if (config.observe) config.observe({ stage: 'save', code: 'started',
     learnedWrites: writes.filter(write => write.candidate.learning).length })
   const embeddings = await embedWrites(config, origin, writes.map((write) => write.text))
@@ -463,9 +464,7 @@ export const consolidateRunMemories = async (
     classified: shared,
     documentUpdates: 0,
     duplicateCount,
-    refusedWidenings,
     repeatsUpdated,
     supersededCount,
-    teamShared,
   }
 }

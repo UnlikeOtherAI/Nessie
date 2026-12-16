@@ -1,4 +1,4 @@
-import { computeFingerprint, retireMemoryDerivations, recallLedgerDbOf } from '@nessie/memory'
+import { computeFingerprint, lockPracticeMemory, retireMemoryDerivations, recallLedgerDbOf } from '@nessie/memory'
 import { z } from 'zod'
 import { Prisma } from '@prisma/client'
 import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, listReadableExplicitPersonalThoughts,
@@ -79,6 +79,7 @@ export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: Authoriz
   }
   if (input?.markdown === thought.content) throw new AgentMemoryError(400, 'MEMORY_UNCHANGED', 'Nothing was changed.')
   return deps.prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), scope.teamId)
     if (!await resolveExplicitPersonalThoughtAuthority(tx, scope, thought)) throw notFound()
     const metadata = metadataOf(thought)
     const retired = await tx.thought.updateMany({ where: { ...personalThoughtWhere(scope), id: thought.id,

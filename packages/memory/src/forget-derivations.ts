@@ -1,11 +1,14 @@
 import type { RecallLedgerDb } from './recalls.js'
 
+// Always acquire this before touching a thought row. Publication and Forget
+// take their read-committed snapshots in subsequent statements.
+export const lockPracticeMemory = async (db: RecallLedgerDb, teamId: string): Promise<void> => {
+  await db.query(`SELECT 1 FROM pg_advisory_xact_lock(hashtext('team_practice_memory'),
+    hashtext($1::uuid::text))`, [teamId])
+}
+
 /** Called after authorized retirement, in its transaction. Source atoms, never matching prose, name derivatives. */
 export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: string): Promise<void> => {
-  // Publication takes the same team lock first. Under READ COMMITTED the next
-  // statement gets a fresh snapshot even if this one waited for publication.
-  await db.query(`SELECT team.id FROM teams team JOIN thoughts t ON t.team_id = team.id
-    WHERE t.id = $1::uuid AND t.deleted_at IS NOT NULL FOR NO KEY UPDATE OF team`, [thoughtId])
   await db.query(`WITH RECURSIVE root AS (
     SELECT id, organization_id, team_id, metadata->>'source_run_id' AS source_run,
       CASE WHEN jsonb_typeof(metadata->'memory_forgotten_run_ids') = 'array'
@@ -18,7 +21,7 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
   ), affected(id) AS (
     SELECT t.id FROM thoughts t CROSS JOIN root
     WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
-      AND (t.id = root.id OR (t.deleted_at IS NULL AND EXISTS (
+      AND (t.id = root.id OR (EXISTS (
         SELECT 1 FROM team_practice_reviews review WHERE review.thought_id = t.id AND review.team_id = root.team_id
           AND (review.run_id::text = root.source_run
             OR review.evidence->'messageIds' ?| array_remove(root.source_messages, NULL))
@@ -31,9 +34,15 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
           OR t.metadata->>'source_message_id' = ANY(root.source_messages))))
     UNION
     SELECT t.id FROM affected a
-      JOIN thought_recalls r ON r.thought_id = a.id
-        AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
       CROSS JOIN root
+      JOIN LATERAL (
+        SELECT r.run_id FROM thought_recalls r WHERE r.thought_id = a.id
+          AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
+        UNION
+        SELECT review.run_id FROM team_practice_reviews review
+          WHERE review.team_id = root.team_id AND review.decision = 'share'
+            AND review.evidence->'replaces' ? a.id::text
+      ) r ON true
       JOIN LATERAL (
         SELECT d.id FROM thoughts d WHERE d.metadata->>'source_run_id' = r.run_id::text
           AND d.metadata->>'memory_origin' IN ('post_run_consolidation', 'private_practice_source')

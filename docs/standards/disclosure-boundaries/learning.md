@@ -33,9 +33,10 @@
   nothing ([agent memories](../agent-memories.md#learned-recall-and-admission) → "Use").
   - **Widening.** Only a shared agent with memory enabled can nominate a
     procedure, template or example. The `memory_save` tool's optional
-    `teamPractice` submits a private draft. Post-run consolidation considers
-    this before the extraction-worthiness call. Automatic suggestions use the
-    same `practiceReviewer` after extraction and existing generalisation checks.
+    `teamPractice` submits a private draft independently of extraction.
+    Consolidation persists automatic suggestions after generalisation and
+    queues one `memory.practice.review` job for both sources. Only that job
+    drains the sealed batch. Redelivery never runs extraction or room filing.
     Personal preferences, facts about customers, project decisions, raw incidents
     and person-specific memories remain with their original audience.
   - **Source and review.** The private source agent checks the lesson's kind
@@ -50,16 +51,20 @@
     all checks and a final share/private decision. Missing, malformed, uncertain
     and late answers never share. No tool or message announces the outcome.
   - **Publication.** The source run owns private `team_practice_reviews` rows.
-    A per-team fingerprint folds Unicode and whitespace for resubmissions.
+    A per-team fingerprint folds case and whitespace after Unicode
+    decomposition, removal of marks and format characters, and recomposition.
     A separate hash binds the exact visible version. Each run and nomination
     has at most one row per attempt (zero or one), claimed before inference.
     Interrupted claims cannot authorise a write or spend a second rewrite.
-    Checking claims expire privately after five minutes. Pending revisions
-    and durable approvals resume on delivery. Unavailable authority defers
-    work. A definite denial closes it. Publication rechecks the original
-    principal, source and exact version under a team row lock shared with
-    Forget. After waiting, each reads a fresh committed snapshot. Forget
-    also follows recalls into downstream practices and clears their vectors.
+    Each delivery owns a five-minute lease renewed every minute. Losing an
+    unfinished rewrite closes it privately. A stored revision resumes on its
+    own. Three local conflict attempts reuse the same answer. The third
+    transient deferral or a fifteen-minute deadline ends review privately
+    with a reason. Denial is terminal. Approvals bind the source message IDs,
+    content and edit timestamps. Publication rechecks those fields, authority
+    and the exact entry after taking the same team advisory lock that Forget
+    and edits take before touching thoughts. Forget follows retired receipts,
+    replacements and recalls into downstream practices and clears their vectors.
     Approved publication inserts a team Thought. It may retire
     only named, live, same-team practices recalled by the run. Similarity
     cannot update or replace a practice. The approved body alone is embedded
