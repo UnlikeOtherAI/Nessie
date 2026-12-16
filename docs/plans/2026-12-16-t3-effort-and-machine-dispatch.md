@@ -259,6 +259,12 @@ prerequisite. When several repositories are verified, name the repository as
 project's verified choices and give an omitted count for large lists. Omitted
 choices remain selectable by name.
 
+`dev_machines` budgets the entire report. It preserves live admission facts for
+each displayed Computer and reports omitted Computers and catalogue entries.
+Use `nextMachineOffset` to continue through a large inventory. Use `machineId`,
+`environmentId` or `t3ProjectId` to focus launch details. A ticket's active writer
+remains visible across pages, and launch still revalidates the full live catalogue.
+
 The selected Computer resolves approved Git branch names such as
 `release+hotfix` locally, passing the ref as a Git argument. Bridge 2.0 still
 handles refs within its original grammar. Ref names outside that grammar

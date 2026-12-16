@@ -13,7 +13,7 @@ import {
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { RETAINED_IMPORT_TOOL_OPERATIONS } from '@nessie/schemas'
+import { DevMachinesInputSchema, RETAINED_IMPORT_TOOL_OPERATIONS } from '@nessie/schemas'
 import { runRetainedImportTool } from './retained-import.js'
 
 type ExecutorToolThunk = () => Promise<ToolExecutionResult>
@@ -35,8 +35,10 @@ export const executorManagementTool = (
     case 'dev_build_read':
       return () => runDevBuildTool(context, toolName, args)
     case 'dev_machines':
-      return () => runDevMachines(context, undefined, undefined,
-        typeof args.projectId === 'string' ? args.projectId : undefined)
+      return () => {
+        const input = DevMachinesInputSchema.parse(args)
+        return runDevMachines(context, undefined, undefined, input.projectId, input)
+      }
     case 'dev_t3_readiness':
       return () => runDevT3Readiness(context, args)
     case 'executor_list':

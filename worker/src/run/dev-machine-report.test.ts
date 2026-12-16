@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
+import { devMachineReport } from './dev-machine-report.js'
+import { MAX_TOOL_RESULT_CHARS, truncateToolResult } from './tool-util.js'
+
+test('ticket capacity keeps the active writer on every page and reports omitted launch choices', () => {
+  const admission = { available: true, reason: null, changesAt: null }
+  const writer = { requestKey: randomUUID(), sessionId: randomUUID() }
+  const machines = Array.from({ length: 200 }, (_, index) => {
+    const workspace = { t3ProjectId: 'workspace', installed: ['git'], choices: [{ driver: 'codex',
+      choiceId: 'provider', models: [{ model: 'available', effortOptionId: 'effort', efforts: ['high'],
+        options: Array.from({ length: index === 199 ? 16 : 1 }, (_, option) => ({ id: `option-${option}`,
+          values: Array.from({ length: 32 }, (_, value) => `value-${value}-${'a'.repeat(70)}`) })) }] }] }
+    return { id: randomUUID(), platform: 'linux', now: { sessions: admission, builds: admission },
+      environments: [{ id: randomUUID(), projects: [{ id: 'workspace', title: 'team/project' }],
+        workspaces: [workspace], writer: index === 199 ? writer : undefined }] }
+  })
+  const full = TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1',
+    machines, unassignedEnvironments: [], placement: { pinnedMachineId: machines[199]!.id, platform: null } })
+  const parse = (raw: string) => {
+    const report = TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(raw)))
+    assert.ok(raw.length < MAX_TOOL_RESULT_CHARS)
+    assert.ok(raw.startsWith('{"catalogue":"ticket-placement/v1",'))
+    return report
+  }
+  const seen = new Set<string>()
+  let machineOffset: number | undefined = 0
+  while (machineOffset !== undefined) {
+    const report = parse(devMachineReport(full, machineOffset))
+    const pinned = report.machines.find(machine => machine.id === machines[199]!.id)!
+    assert.deepEqual(pinned.environments[0]!.writer, writer)
+    assert.equal(report.placement?.pinnedMachineId, pinned.id)
+    assert.ok(report.machines.length > 1)
+    assert.equal(report.machines.length + (report.machinesOmitted ?? 0), 200)
+    for (const machine of report.machines) {
+      assert.deepEqual(machine.now.sessions, admission)
+      const environment = machine.environments[0]
+      if (environment) assert.equal((environment.workspaces?.length ?? 0) + (environment.workspacesOmitted ?? 0), 1)
+      else assert.equal(machine.environmentsOmitted, 1)
+      seen.add(machine.id)
+    }
+    if (report.nextMachineOffset !== undefined) assert.ok(report.nextMachineOffset > machineOffset)
+    machineOffset = report.nextMachineOffset
+  }
+  assert.equal(seen.size, 200)
+  const focused = parse(devMachineReport({ ...full, machines: [full.machines[199]!] }, 0, true))
+  const selection = focused.machines[0]!.environments[0]!.workspaces![0]!.choices[0]!.models[0]!
+  assert.deepEqual({ model: selection.model, efforts: selection.efforts, optionsOmitted: selection.optionsOmitted },
+    { model: 'available', efforts: ['high'], optionsOmitted: 16 })
+})

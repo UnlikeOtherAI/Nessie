@@ -1,6 +1,6 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import {
-  BUILD_READS, DevT3ReadinessInputSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
+  BUILD_READS, DevMachinesInputSchema, DevT3ReadinessInputSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS,
 } from '@nessie/schemas'
 
 const UUID = { type: 'string', format: 'uuid' }
@@ -216,8 +216,10 @@ export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Read granted Computers, selected-team T3 environments and standaloneT3 admission. '
       + 'Use executor_mcp_call on the selected executorId with server t3-code. Run t3_project_checkout with the Nessie '
       + 'project ID to verify the repository and base, then t3_thread_start with the matched local T3 project and a launch key. '
-      + 'When a dependency is missing, name it and ask for a human decision before setup. An unknown reading needs a fresh sample.',
-    parameters: { type: 'object', properties: { projectId: UUID } }, safe: true,
+      + 'When a dependency is missing, name it and ask for a human decision before setup. An unknown reading needs a fresh sample. '
+      + 'Follow nextMachineOffset for more Computers. Use machineId, environmentId or t3ProjectId to inspect omitted choices.',
+    parameters: { type: 'object', properties: {} }, inputSchema: DevMachinesInputSchema,
+    deriveParametersFromInputSchema: true, safe: true,
   },
   {
     id: 'dev_t3_readiness', category: 'coding-sessions', label: 'Check T3 Code models',

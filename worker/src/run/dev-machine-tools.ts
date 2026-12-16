@@ -1,7 +1,8 @@
 import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import { approvedT3Projects, matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
-import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
+import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
+  DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
   devCapacityTicket, devRunTeam, DevThreadDenied, stampDevSetupDisclosure } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
@@ -10,11 +11,12 @@ import { changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
   readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { launchConversationScope } from './executor-host-output.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
+import { devMachineReport } from './dev-machine-report.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   connect = devT3Connection,
-  readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string,
+  readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string, input: DevMachinesInput = {},
 ): Promise<ToolExecutionResult> => {
   const { executorCommandEncryptionSecret, consumedSources } = context
   if (!executorCommandEncryptionSecret || !consumedSources) throw new Error('Machine capacity is unavailable.')
@@ -26,14 +28,18 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   const signal = context.signal ?? new AbortController().signal
+  const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset } = input
+  const details = (id: string, machineId: string | null) =>
+    (!environmentId || environmentId === id) && (!requestedMachine || requestedMachine === machineId)
   const setup = work ? null : await authorizeDevReadiness(context, signal, projectId)
   if (!work && context.mcpSecrets && context.resolvedBuiltinToolIds?.has('dev_t3_readiness')) {
     if (setup) {
-      const { environments: registrations } = await devReadinessEnvironments(context, setup, signal)
+      const { environments: registrations } = await devReadinessEnvironments(context, setup, signal, environmentId)
       const routes = setup.projectId ? await readRoutes({ ...setup, projectId: setup.projectId }, registrations) : []
       for (const row of registrations) {
         const machineId = row.machineId
           && await verifiedDevEnvironmentMachine(context.prisma, row, row.instanceId, row.machineId)
+        if (!details(row.id, machineId)) continue
         const item: z.infer<typeof DevCapacityEnvironmentSchema> = {
           id: row.id, projects: [], repositoryCheckout: 'unknown',
         }
@@ -42,7 +48,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             row.organizationId, row.instanceId, null)
           const candidates = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
           if (candidates.length) item.projects = (await approvedT3Projects(candidates, client,
-            (await client.projectPreview()).projects.map(project => project.id)))
+            t3ProjectId ? [t3ProjectId] : (await client.projectPreview()).projects.map(project => project.id)))
             .map(({ id, title }) => ({ id, title }))
           if (item.projects.length) item.repositoryCheckout = 'matched'
         } catch (error) { if (!(error instanceof DevT3Error)) throw error }
@@ -78,16 +84,21 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           } catch (error) { if (!(error instanceof WriterWithdrawn)) throw error }
         }
       }
+      if (!details(row.id, machineId)) {
+        if (item.writer) environments.push({ machineId, item })
+        continue
+      }
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
         if (work && routesOnHost.length) {
-          const ids = routesOnHost.some(route => route.isolation === 'stock')
+          const ids = t3ProjectId ? [t3ProjectId] : routesOnHost.some(route => route.isolation === 'stock')
             ? (await client.projects()).map(project => project.id) : []
           const workspaces = (await Promise.all(routesOnHost.map(async route => {
             const matches = await matchingProjects({ ...route, isolation: 'stock' }, client,
               route.isolation === 'stock' ? ids : [route.t3ProjectId])
-            return matches.map(({ t3ProjectId }) => ({ ...route, t3ProjectId }))
+            return matches.filter(match => !t3ProjectId || t3ProjectId === match.t3ProjectId)
+              .map(match => ({ ...route, t3ProjectId: match.t3ProjectId }))
           }))).flat()
           item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
           if (workspaces.length) {
@@ -105,12 +116,17 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, capacityActor,
     context.agentId, new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement,
     work ? [] : undefined, setup?.privateChat)
-  const machines = rows.map(machine => {
+  const machines = rows.filter(machine => ((!requestedMachine || requestedMachine === machine.id)
+    && (!environmentId || environments.some(entry => entry.machineId === machine.id)))
+    || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {
     const assigned = environments.filter(entry => entry.machineId === machine.id).map(entry => entry.item)
     const repositoryCheckout = assigned.some(entry => entry.repositoryCheckout === 'matched') ? 'matched' : 'unknown'
     return { ...machine, repositoryCheckout, environments: assigned }
   })
-  const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
+  const visibleMachineIds = new Set(machines.map(machine => machine.id))
+  const unassignedEnvironments = environments
+    .filter(e => !e.machineId || e.item.writer && !visibleMachineIds.has(e.machineId))
+    .map(e => e.item)
   const standaloneRepository = setup?.projectId ? (await standaloneT3Repository(context.prisma,
     { ...setup, projectId: setup.projectId })).guide : undefined
   // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
@@ -121,7 +137,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const facts = { machines, unassignedEnvironments, placement }
   const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
     : DevAgentCapacitySchema.parse({ ...facts, standaloneRepository })
-  return { toolName: 'dev_machines', inputSummary: '', outputPreview: JSON.stringify(result) }
+  return { toolName: 'dev_machines', inputSummary: '', outputPreview: devMachineReport(result, machineOffset,
+    Boolean(environmentId || requestedMachine || t3ProjectId)) }
 }
 
 const target = z.object({ executorId: z.string().uuid(), sessionId: z.string().uuid().optional(),

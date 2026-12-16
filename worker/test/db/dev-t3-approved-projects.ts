@@ -11,8 +11,10 @@ import { wrapTool } from '../../src/run/tool-util.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
 import type { Fixture } from './dev-t3-readiness-checks.js'
+import { machineReportChecks } from './dev-machine-report-checks.js'
 
 export function approvedProjectChecks(fixture: () => Fixture) {
+  machineReportChecks(fixture)
   it('bounds verified repository JSON while allowing selection of omitted repositories', async () => {
     const { prisma, seed, setup } = fixture()
     const { agentId, channelId, editorId, organizationId, projectId, teamId } = seed

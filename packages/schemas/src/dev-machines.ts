@@ -217,14 +217,18 @@ export const DevPlacementViewSchema = z.object({
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
 const repositoryCheckout = z.enum(['matched', 'unknown']).optional()
+const omitted = z.number().int().nonnegative().optional()
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
   repositoryCheckout,
+  projectsOmitted: omitted,
+  workspacesOmitted: omitted,
   writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
-    t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
-      driver: z.string(), choiceId: z.string(), models: z.array(z.object({
+    t3ProjectId: z.string(), installed: z.array(z.string()), choicesOmitted: omitted, choices: z.array(z.object({
+      driver: z.string(), choiceId: z.string(), modelsOmitted: omitted, models: z.array(z.object({
         model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
         options: z.array(z.object({ id: z.string(), values: z.array(z.union([z.string(), z.boolean()])) })).optional(),
+        optionsOmitted: omitted,
       })),
     })),
   })).optional(),
@@ -241,6 +245,16 @@ export const DevT3ReadinessInputSchema = z.object({
   announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
 }).strict()
 export type DevT3ReadinessInput = z.infer<typeof DevT3ReadinessInputSchema>
+
+export const DevMachinesInputSchema = z.object({
+  projectId: z.string().uuid().optional(),
+  machineOffset: z.number().int().min(0).max(200).optional()
+    .describe('Use nextMachineOffset from the previous dev_machines report.'),
+  machineId: z.string().uuid().optional().describe('Inspect the launch details for one listed Computer.'),
+  environmentId: z.string().uuid().optional().describe('Inspect one granted environment when its catalogue was shortened.'),
+  t3ProjectId: z.string().min(1).max(200).optional().describe('Inspect one T3 project within environmentId.'),
+}).strict()
+export type DevMachinesInput = z.infer<typeof DevMachinesInputSchema>
 export type DevT3Selection = z.infer<typeof DevT3SelectionSchema>
 
 const devHostFacts = {
@@ -260,10 +274,17 @@ export const StandaloneT3RepositoryStatusSchema = z.object({
   repositoriesOmitted: z.number().int().nonnegative(),
 })
 
+const capacityOmissions = {
+  machinesOmitted: omitted,
+  nextMachineOffset: z.number().int().nonnegative().optional(),
+  unassignedEnvironmentsOmitted: omitted,
+}
+
 export const DevAgentCapacitySchema = z.object({
+  ...capacityOmissions,
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
-    allowances: z.array(DevAllowanceSchema), repositoryCheckout,
+    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted, repositoryCheckout, environmentsOmitted: omitted,
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
@@ -275,9 +296,10 @@ export const DevAgentCapacitySchema = z.object({
 // load, subscription records, raw capacities and any fields added to telemetry.
 export const TicketPlacementCatalogueSchema = z.object({
   catalogue: z.literal('ticket-placement/v1'),
+  ...capacityOmissions,
   machines: z.array(z.object({ id: z.string().uuid(), platform: DevPlatformSchema.nullable(),
     now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }),
-    repositoryCheckout, environments: z.array(DevCapacityEnvironmentSchema) })),
+    repositoryCheckout, environmentsOmitted: omitted, environments: z.array(DevCapacityEnvironmentSchema) })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
 })
