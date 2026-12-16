@@ -11,7 +11,7 @@ import type { Fixture } from './dev-t3-readiness-checks.js'
 
 async function register(prisma: PrismaClient, seed: Fixture['seed'], userId: string) {
   const { organizationId, teamId, agentId } = seed
-  const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
+  const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: randomUUID(),
     catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
     lifecycleState: 'active' } })
   const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
