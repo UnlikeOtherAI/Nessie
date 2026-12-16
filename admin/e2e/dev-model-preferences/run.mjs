@@ -52,6 +52,10 @@ try {
         const row1Text = await page.getByTestId('model-pref-row-1').innerText()
         assert.match(row1Text, /NOT REPORTED/i)
         assert.equal(/check the spelling/i.test(row1Text), false)
+        // R16: Singular computer count uses "1 connected computer", never "1 connected computers".
+        const availText = await page.getByTestId('dev-model-prefs-available').innerText()
+        assert.match(availText, /found on 1 connected computer\b/)
+        assert.equal(/1 connected computers/.test(availText), false)
       }
       const shotPath = resolve(output, `${item.name}-${width}.png`)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: shotPath })
@@ -115,12 +119,33 @@ try {
     // Pick custom work type "Writing articles"
     const customWorkInput = page.getByPlaceholder('Search, or type your own')
     await customWorkInput.waitFor({ timeout: 10_000 })
+    const newRowIdx = initialCount + 1
+    const newRowId = await page.getByTestId(`model-pref-row-${newRowIdx}`).getAttribute('data-row-id')
     await customWorkInput.fill('Writing articles')
     await customWorkInput.press('Enter')
     await page.waitForTimeout(250)
 
+    // R14: Focus must return to the row's work-type trigger, never drop to <body>!
+    const workFocusNew = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      focusKey: document.activeElement?.getAttribute('data-row-focus'),
+    }))
+    assert.equal(workFocusNew.tag, 'BUTTON', 'focus must return to work-type button after Enter on new row')
+    assert.equal(workFocusNew.focusKey, `work:${newRowId}`)
+
+    // Also test clicking a work type on an existing row returns focus to its work-type button (R14).
+    const row1Id = await page.getByTestId('model-pref-row-1').getAttribute('data-row-id')
+    await page.locator(`[data-row-focus="work:${row1Id}"]`).click()
+    await page.getByRole('option', { name: 'Daily driver' }).click()
+    await page.waitForTimeout(200)
+    const workFocusExisting = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      focusKey: document.activeElement?.getAttribute('data-row-focus'),
+    }))
+    assert.equal(workFocusExisting.tag, 'BUTTON', 'focus must return to work-type button after click on existing row')
+    assert.equal(workFocusExisting.focusKey, `work:${row1Id}`)
+
     // Fill notes and blur so autosave flushes
-    const newRowIdx = initialCount + 1
     const notesBox = page.locator(`textarea[aria-label="What row ${newRowIdx} is good for"]`)
     await notesBox.fill('Local drafts on studio Mac')
     await notesBox.blur()

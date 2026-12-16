@@ -285,7 +285,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[154px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[180px] @[1200px]:w-[220px] @[1440px]:w-[250px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
@@ -299,6 +299,7 @@ export const PriorityRowItem = ({
                   value: workLabel || t('modelPreferences.picker.notChosen'),
                 })}
                 className={`${quietField} flex items-center gap-2`}
+                data-row-focus={`work:${row.id}`}
                 onClick={() => setOpenMenu(openMenu === 'work' ? null : 'work')}
                 ref={workBtnRef}
                 type="button"

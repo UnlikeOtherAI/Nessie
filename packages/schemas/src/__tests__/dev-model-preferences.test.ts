@@ -21,6 +21,7 @@ import {
   StoredDevModelPreferencesSchema,
   truncateCodePoints,
   truncateUtf16Safe,
+  validateDevModelRowEfforts,
   type DevModelDiscoverySource,
   type DevModelPreferenceRow,
 } from '../dev-model-preferences.js'
@@ -457,4 +458,39 @@ test('R1/R8/R11/R13: UTF-16 clamping, prototype slugs, stored uniqueness/reserve
     }).success,
     false,
   )
+
+  // R15: Inverted effort range, equal effort/maxEffort, maxEffort without effort, and unoffered efforts rejected.
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...firstRow, effort: 'max', maxEffort: 'low' }],
+    }).success,
+    false,
+  )
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...firstRow, effort: 'high', maxEffort: 'high' }],
+    }).success,
+    false,
+  )
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...firstRow, effort: null, maxEffort: 'high' }],
+    }).success,
+    false,
+  )
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...firstRow, effort: 'high', maxEffort: null }],
+    }).success,
+    true,
+  )
+  const knownEfforts = { 'claude-opus-5-5': { efforts: ['low', 'medium', 'high'] } }
+  assert.ok(validateDevModelRowEfforts([{ ...firstRow, effort: 'xhigh', maxEffort: null }], knownEfforts))
+  assert.ok(validateDevModelRowEfforts([{ ...firstRow, effort: 'high', maxEffort: 'low' }], knownEfforts))
+  assert.equal(validateDevModelRowEfforts([{ ...firstRow, effort: 'medium', maxEffort: 'high' }], knownEfforts), null)
+  assert.equal(validateDevModelRowEfforts([{ ...firstRow, effort: 'medium', maxEffort: null }], knownEfforts), null)
 })

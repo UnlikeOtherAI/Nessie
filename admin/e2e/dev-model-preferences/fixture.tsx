@@ -101,6 +101,8 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
   if (stateName === 'readonly') canEdit = false
   if (stateName === 'partial-report') {
     // Computer connected reporting OpenAI only — Anthropic presets must say "Not reported", never "Custom slug".
+    connectedComputers = 1
+    onlineComputers = 1
     const kept = models.filter((m) => m.vendor === 'openai')
     models.length = 0
     models.push(...kept)

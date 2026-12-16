@@ -68,6 +68,15 @@ export const ModelPickerPopover = ({
   const exactMatch = models.some(
     (m) => m.slug.toLowerCase() === lower || m.displayName.toLowerCase() === lower,
   )
+  const selectAndClose = (slug: string) => {
+    onClose()
+    onSelect(slug)
+    window.requestAnimationFrame(() => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        anchorRef.current?.focus({ preventScroll: true })
+      }
+    })
+  }
 
   return (
     <Popover
@@ -89,8 +98,7 @@ export const ModelPickerPopover = ({
             if (e.key === 'Enter' && cleaned) {
               e.preventDefault()
               const first = filtered.find((m) => m.slug.toLowerCase() === lower) ?? filtered[0]
-              onClose()
-              onSelect(first ? first.slug : cleaned)
+              selectAndClose(first ? first.slug : cleaned)
             }
           }}
           placeholder={t('modelPreferences.picker.modelPlaceholder')}
@@ -116,7 +124,7 @@ export const ModelPickerPopover = ({
                 aria-selected={model.slug === selectedSlug}
                 className={optionClass(model.slug === selectedSlug)}
                 key={model.slug}
-                onClick={() => { onClose(); onSelect(model.slug) }}
+                onClick={() => selectAndClose(model.slug)}
                 role="option"
                 type="button"
               >
@@ -132,7 +140,7 @@ export const ModelPickerPopover = ({
             <button
               aria-selected={false}
               className={optionClass(false)}
-              onClick={() => { onClose(); onSelect(cleaned) }}
+              onClick={() => selectAndClose(cleaned)}
               role="option"
               type="button"
             >
@@ -190,6 +198,13 @@ export const WorkTypePickerPopover = ({
   const customItems = existingCustomTypes.filter((value) => value.toLowerCase().includes(lower))
   const exactMatch = presetItems.some((item) => item.label.toLowerCase() === lower)
     || customItems.some((item) => item.toLowerCase() === lower)
+  const selectAndClose = (choice: { key: DevModelWorkTypePresetKey | null; custom: string }) => {
+    onClose()
+    onSelect(choice)
+    window.requestAnimationFrame(() => {
+      anchorRef.current?.focus({ preventScroll: true })
+    })
+  }
 
   return (
     <Popover
@@ -211,9 +226,8 @@ export const WorkTypePickerPopover = ({
             if (e.key === 'Enter' && cleaned) {
               e.preventDefault()
               const firstPreset = presetItems.find((p) => p.label.toLowerCase() === lower) ?? presetItems[0]
-              if (firstPreset && exactMatch) onSelect({ key: firstPreset.key, custom: '' })
-              else onSelect({ key: null, custom: cleaned })
-              onClose()
+              if (firstPreset && exactMatch) selectAndClose({ key: firstPreset.key, custom: '' })
+              else selectAndClose({ key: null, custom: cleaned })
             }
           }}
           placeholder={t('modelPreferences.picker.workTypePlaceholder')}
@@ -230,7 +244,7 @@ export const WorkTypePickerPopover = ({
               aria-selected={selectedKey === item.key}
               className={optionClass(selectedKey === item.key)}
               key={item.key}
-              onClick={() => { onSelect({ key: item.key, custom: '' }); onClose() }}
+              onClick={() => selectAndClose({ key: item.key, custom: '' })}
               role="option"
               type="button"
             >
@@ -249,7 +263,7 @@ export const WorkTypePickerPopover = ({
               aria-selected={selectedKey === null && selectedCustom === value}
               className={optionClass(selectedKey === null && selectedCustom === value)}
               key={value}
-              onClick={() => { onSelect({ key: null, custom: value }); onClose() }}
+              onClick={() => selectAndClose({ key: null, custom: value })}
               role="option"
               type="button"
             >
@@ -260,7 +274,7 @@ export const WorkTypePickerPopover = ({
             <button
               aria-selected={false}
               className={optionClass(false)}
-              onClick={() => { onSelect({ key: null, custom: cleaned }); onClose() }}
+              onClick={() => selectAndClose({ key: null, custom: cleaned })}
               role="option"
               type="button"
             >

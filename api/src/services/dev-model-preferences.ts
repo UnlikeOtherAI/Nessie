@@ -19,6 +19,7 @@ import {
   DevModelPreferencesResponseSchema,
   matchesDevModelPreset,
   StoredDevModelPreferencesSchema,
+  validateDevModelRowEfforts,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
   type DevModelPreferencesUpdateBody,
@@ -340,6 +341,11 @@ export const writeDevModelPreferences = async (
         nextDismissed = DEV_MODEL_PREFERENCES_DEFAULTS_VERSION
       } else if (input.rows !== undefined) {
         nextRows = normalizeRowsForSave(input.rows)
+        const { bySlug } = aggregateCatalogModels(catalog.sources)
+        const effortError = validateDevModelRowEfforts(nextRows, bySlug, current.rows)
+        if (effortError) {
+          throw new DevModelPreferencesError('VALIDATION_ERROR', 400, effortError)
+        }
         nextDeleted = deriveDeletedPresetKeys(current.rows, current.deletedPresetKeys, nextRows)
       }
 

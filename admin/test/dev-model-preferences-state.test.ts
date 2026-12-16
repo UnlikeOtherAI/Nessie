@@ -229,4 +229,32 @@ test('R13: WebMCP input validators reject default-ignorable-only custom workType
   const validPatch = validateUpdateRowToolInput({ workTypeCustom: 'Writing articles' }, row, {})
   assert.equal(validPatch.workTypeKey, null)
   assert.equal(validPatch.workTypeCustom, 'Writing articles')
+
+  // R15: WebMCP rejects inverted effort range and unoffered effort on known models; null maxEffort stays valid.
+  const known = {
+    'claude-opus-5-5': {
+      slug: 'claude-opus-5-5',
+      displayName: 'Opus 5.5',
+      vendor: 'anthropic' as const,
+      kind: 'live' as const,
+      efforts: ['low', 'medium', 'high'],
+      lastSeenAt: '2026-12-16T12:00:00.000Z',
+      onlineComputers: 1,
+      online: true,
+    },
+  }
+  assert.throws(
+    () => validateAddRowToolInput(
+      { modelSlug: 'claude-opus-5-5', workTypeKey: 'research', effort: 'high', maxEffort: 'low' },
+      known,
+    ),
+    /strictly higher/,
+  )
+  assert.throws(
+    () => validateUpdateRowToolInput({ effort: 'xhigh' }, row, known),
+    /not offered/,
+  )
+  const validNullMax = validateUpdateRowToolInput({ effort: 'high', maxEffort: null }, row, known)
+  assert.equal(validNullMax.effort, 'high')
+  assert.equal(validNullMax.maxEffort, null)
 })

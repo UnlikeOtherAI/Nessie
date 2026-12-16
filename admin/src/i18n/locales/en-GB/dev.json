@@ -1073,9 +1073,6 @@
     },
     "models": {
       "title": "Available models",
-      "summaryAll_one": "{{count}} available now, found on {{computers}} connected computers",
-      "summaryAll_other": "{{count}} available now, found on {{computers}} connected computers",
-      "summaryPartial": "{{online}} of {{total}} available now, found on {{computers}} connected computers",
       "addRowFor": "Add a row for {{name}}",
       "computers_one": "{{count}} computer",
       "computers_other": "{{count}} computers",
@@ -1088,7 +1085,11 @@
       "offlineHours_other": "Offline, last seen {{count}} h ago",
       "offlineDays_one": "Offline, last seen {{count}} d ago",
       "offlineDays_other": "Offline, last seen {{count}} d ago",
-      "discoveryIncomplete": "Some computers or T3 Code environments did not respond in time. Showing last-known models alongside live results."
+      "discoveryIncomplete": "Some computers or T3 Code environments did not respond in time. Showing last-known models alongside live results.",
+      "summaryAll_one": "{{models}} available now, found on {{count}} connected computer",
+      "summaryAll_other": "{{models}} available now, found on {{count}} connected computers",
+      "summaryPartial_one": "{{online}} of {{total}} available now, found on {{count}} connected computer",
+      "summaryPartial_other": "{{online}} of {{total}} available now, found on {{count}} connected computers"
     },
     "table": {
       "title": "Priority",

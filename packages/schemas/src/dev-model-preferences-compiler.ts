@@ -121,6 +121,51 @@ export const staleEffortsForRow = (
   return stale
 }
 
+/**
+ * Validates row effort / maxEffort ranges against the model's advertised order.
+ * - Rejects `maxEffort` without `effort`, or `maxEffort <= effort` (always).
+ * - For known models, rejects unoffered efforts whenever a row is newly added or
+ *   its `(modelSlug, effort, maxEffort)` tuple changed relative to `previousRows`
+ *   (preserving unchanged legacy stale rows while editing unrelated rows).
+ */
+export const validateDevModelRowEfforts = (
+  rows: readonly Pick<DevModelPreferenceRow, 'id' | 'modelSlug' | 'effort' | 'maxEffort'>[],
+  knownModels: Readonly<Record<string, Pick<DevModelLastKnown, 'efforts'>>>,
+  previousRows?: readonly Pick<DevModelPreferenceRow, 'id' | 'modelSlug' | 'effort' | 'maxEffort'>[],
+): string | null => {
+  const prevById = previousRows ? new Map(previousRows.map((row) => [row.id, row])) : null
+  for (const row of rows) {
+    if (row.maxEffort !== null && row.effort === null) {
+      return `Row "${row.id}": maxEffort requires a primary effort.`
+    }
+    const known = ownRecordLookup(knownModels, row.modelSlug)
+    if (row.effort !== null && row.maxEffort !== null) {
+      const order = known ? known.efforts : KNOWN_EFFORT_ORDER
+      if (row.effort === row.maxEffort || compareEffortLevels(row.maxEffort, row.effort, order) <= 0) {
+        return `Row "${row.id}": maxEffort ("${row.maxEffort}") must be strictly higher than effort ("${row.effort}").`
+      }
+    }
+    if (known) {
+      const prev = prevById?.get(row.id)
+      const unchangedEffort = Boolean(
+        prev
+        && prev.modelSlug === row.modelSlug
+        && prev.effort === row.effort
+        && prev.maxEffort === row.maxEffort,
+      )
+      if (!unchangedEffort) {
+        if (row.effort !== null && !known.efforts.includes(row.effort)) {
+          return `Row "${row.id}": effort "${row.effort}" is not offered by model "${row.modelSlug}".`
+        }
+        if (row.maxEffort !== null && !known.efforts.includes(row.maxEffort)) {
+          return `Row "${row.id}": maxEffort "${row.maxEffort}" is not offered by model "${row.modelSlug}".`
+        }
+      }
+    }
+  }
+  return null
+}
+
 export type CrossVendorReviewHint = {
   afterRowId: string
   vendor: Exclude<DevModelVendor, 'local' | 'other'>

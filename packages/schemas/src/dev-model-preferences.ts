@@ -118,6 +118,23 @@ export const DevModelPreferenceWriteRowSchema = DevModelPreferenceRowSchema.exte
       message: 'A row without a preset work type must have a non-empty custom work type.',
     })
   }
+  if (row.maxEffort !== null && row.effort === null) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['maxEffort'],
+      message: 'maxEffort requires a primary effort.',
+    })
+  } else if (row.effort !== null && row.maxEffort !== null) {
+    const idxEff = KNOWN_EFFORT_ORDER.indexOf(row.effort as (typeof KNOWN_EFFORT_ORDER)[number])
+    const idxMax = KNOWN_EFFORT_ORDER.indexOf(row.maxEffort as (typeof KNOWN_EFFORT_ORDER)[number])
+    if (row.effort === row.maxEffort || (idxEff !== -1 && idxMax !== -1 && idxMax <= idxEff)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['maxEffort'],
+        message: 'maxEffort must be strictly higher than effort.',
+      })
+    }
+  }
 })
 
 const assertUniqueAndReservedDevModelRows = (
@@ -303,5 +320,6 @@ export {
   sortEffortTokens,
   staleEffortsForRow,
   truncateCodePoints,
+  validateDevModelRowEfforts,
   type CrossVendorReviewHint,
 } from './dev-model-preferences-compiler.js'

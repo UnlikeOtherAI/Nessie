@@ -5,6 +5,7 @@ import {
   effortForChangedModel,
   isValidDevModelEffortToken,
   ownRecordLookup,
+  validateDevModelRowEfforts,
   type CompiledDevModelPrompt,
   type DevModelAvailable,
   type DevModelPreferenceRow,
@@ -87,12 +88,19 @@ export const validateAddRowToolInput = (
   const fallbackEffort = explicitEffort === undefined
     ? effortForChangedModel(null, null, modelLevels)
     : { effort: explicitEffort, maxEffort: explicitMaxEffort ?? null }
+  const effort = fallbackEffort.effort
+  const maxEffort = explicitMaxEffort !== undefined ? explicitMaxEffort : fallbackEffort.maxEffort
+  const effortError = validateDevModelRowEfforts(
+    [{ id: 'new-row', modelSlug, effort, maxEffort }],
+    knownBySlug,
+  )
+  if (effortError) throw new Error(effortError)
   return {
     modelSlug,
     workTypeKey,
     workTypeCustom,
-    effort: fallbackEffort.effort,
-    maxEffort: explicitMaxEffort !== undefined ? explicitMaxEffort : fallbackEffort.maxEffort,
+    effort,
+    maxEffort,
     notes: typeof raw.notes === 'string' ? raw.notes.slice(0, 280) : '',
   }
 }
@@ -129,6 +137,14 @@ export const validateUpdateRowToolInput = (
   if (effort !== undefined) patch.effort = effort
   if (maxEffort !== undefined) patch.maxEffort = maxEffort
   if (typeof raw.notes === 'string') patch.notes = raw.notes.slice(0, 280)
+  const mergedCandidate = {
+    id: existing.id,
+    modelSlug: patch.modelSlug ?? existing.modelSlug,
+    effort: patch.effort !== undefined ? patch.effort : existing.effort,
+    maxEffort: patch.maxEffort !== undefined ? patch.maxEffort : existing.maxEffort,
+  }
+  const effortError = validateDevModelRowEfforts([mergedCandidate], knownBySlug, [existing])
+  if (effortError) throw new Error(effortError)
   return patch
 }
 

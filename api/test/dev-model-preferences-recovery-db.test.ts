@@ -342,6 +342,71 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
       },
     })
     assert.equal(invisibleWorkRes.statusCode, 400)
+
+    // R15 on HTTP route: inverted range (max -> low) and unoffered effort on known model return 400; null maxEffort OK.
+    const invertedEffortRes = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: {
+        expectedRevision: 0,
+        rows: [{
+          id: 'custom:inverted',
+          presetKey: null,
+          presetVersion: null,
+          editedFromDefault: false,
+          modelSlug: 'exec-a-model',
+          workTypeKey: 'research',
+          workTypeCustom: '',
+          effort: 'max',
+          maxEffort: 'low',
+          notes: '',
+        }],
+      },
+    })
+    assert.equal(invertedEffortRes.statusCode, 400)
+
+    const unofferedEffortRes = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: {
+        expectedRevision: 0,
+        rows: [{
+          id: 'custom:unoffered',
+          presetKey: null,
+          presetVersion: null,
+          editedFromDefault: false,
+          modelSlug: 'exec-a-model',
+          workTypeKey: 'research',
+          workTypeCustom: '',
+          effort: 'xhigh',
+          maxEffort: null,
+          notes: '',
+        }],
+      },
+    })
+    assert.equal(unofferedEffortRes.statusCode, 400)
+
+    const validSingleEffortRes = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: {
+        expectedRevision: 0,
+        rows: [{
+          id: 'custom:valid-effort',
+          presetKey: null,
+          presetVersion: null,
+          editedFromDefault: false,
+          modelSlug: 'exec-a-model',
+          workTypeKey: 'research',
+          workTypeCustom: '',
+          effort: 'medium',
+          maxEffort: null,
+          notes: '',
+        }],
+      },
+    })
+    assert.equal(validSingleEffortRes.statusCode, 200)
+
     // Verify response includes catalogModels matching persisted catalog (R4).
     const healthyGet = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
     const healthyData = healthyGet.json().data as DevModelPreferencesResponse

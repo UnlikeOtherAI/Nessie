@@ -91,9 +91,9 @@ export const AvailableModelsSection = ({
 
   const onlineCount = models.filter((model) => model.online).length
   const summary = onlineCount === models.length
-    ? t('modelPreferences.models.summaryAll', { count: onlineCount, computers: connectedComputers })
+    ? t('modelPreferences.models.summaryAll', { models: onlineCount, count: connectedComputers })
     : t('modelPreferences.models.summaryPartial', {
-      online: onlineCount, total: models.length, computers: connectedComputers,
+      online: onlineCount, total: models.length, count: connectedComputers,
     })
 
   return (

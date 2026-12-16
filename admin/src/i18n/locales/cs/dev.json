@@ -1080,10 +1080,6 @@
     },
     "models": {
       "title": "Dostupné modely",
-      "summaryAll_one": "{{count}} dostupný právě teď, nalezeno na připojených počítačích ({{computers}})",
-      "summaryAll_few": "{{count}} dostupné právě teď, nalezeno na připojených počítačích ({{computers}})",
-      "summaryAll_other": "{{count}} dostupných právě teď, nalezeno na připojených počítačích ({{computers}})",
-      "summaryPartial": "{{online}} z {{total}} dostupných právě teď, nalezeno na připojených počítačích ({{computers}})",
       "addRowFor": "Přidat řádek pro {{name}}",
       "computers_one": "{{count}} počítač",
       "computers_few": "{{count}} počítače",
@@ -1100,7 +1096,13 @@
       "offlineDays_one": "Offline, naposledy před {{count}} dnem",
       "offlineDays_few": "Offline, naposledy před {{count}} dny",
       "offlineDays_other": "Offline, naposledy před {{count}} dny",
-      "discoveryIncomplete": "Některé počítače nebo prostředí T3 Code neodpověděly včas. Zobrazují se naposledy známé modely spolu s aktuálními výsledky."
+      "discoveryIncomplete": "Některé počítače nebo prostředí T3 Code neodpověděly včas. Zobrazují se naposledy známé modely spolu s aktuálními výsledky.",
+      "summaryAll_one": "{{models}} k dispozici právě teď, nalezeno na {{count}} připojeném počítači",
+      "summaryAll_few": "{{models}} k dispozici právě teď, nalezeno na {{count}} připojených počítačích",
+      "summaryAll_other": "{{models}} k dispozici právě teď, nalezeno na {{count}} připojených počítačích",
+      "summaryPartial_one": "{{online}} z {{total}} k dispozici právě teď, nalezeno na {{count}} připojeném počítači",
+      "summaryPartial_few": "{{online}} z {{total}} k dispozici právě teď, nalezeno na {{count}} připojených počítačích",
+      "summaryPartial_other": "{{online}} z {{total}} k dispozici právě teď, nalezeno na {{count}} připojených počítačích"
     },
     "table": {
       "title": "Priorita",
