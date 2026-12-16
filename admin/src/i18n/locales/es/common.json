@@ -566,6 +566,10 @@
         "removed": "quitó archivos: {{files}}",
         "removedNone": "quitó un archivo"
       },
+      "repository_feedback_partial": "verificó parte de la actualización de la solicitud de incorporación de cambios",
+      "repository_feedback": "verificó una actualización de la solicitud",
+      "repository_feedback_sent": "envió los comentarios a la sesión original",
+      "repository_feedback_unverified": "no pudo verificar la solicitud",
       "checklist_updated": "actualizó la lista de comprobación",
       "evals_updated": "actualizó las comprobaciones",
       "schedule": {

@@ -566,6 +566,10 @@
         "removed": "a retiré des fichiers : {{files}}",
         "removedNone": "a retiré un fichier"
       },
+      "repository_feedback_partial": "a vérifié une partie de la mise à jour de la demande de fusion",
+      "repository_feedback": "a vérifié une mise à jour de la pull request",
+      "repository_feedback_sent": "a transmis les retours à la session d’origine",
+      "repository_feedback_unverified": "n’a pas pu vérifier la pull request",
       "checklist_updated": "a mis à jour la liste de contrôle",
       "evals_updated": "a mis à jour les vérifications",
       "schedule": {

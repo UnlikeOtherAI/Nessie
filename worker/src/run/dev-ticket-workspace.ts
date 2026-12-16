@@ -2,7 +2,7 @@ import { specialistSourceIds } from './dev-ticket-audience.js'
 import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
 import { DevPlatformSchema, RepositorySetupSchema, canonicalExecutorJson } from '@nessie/schemas'
@@ -46,7 +46,7 @@ const configuredRoutes: WorkspaceReader = async scope => {
 
 // The verified repository webhook is a project binding, never a publishing
 // credential. Stock routes discover their project and catalogue through T3.
-export const ticketWorkspaces = (db: PrismaClient): WorkspaceReader => async scope => {
+export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async scope => {
   const { organizationId, teamId, projectId } = scope
   const configured = await configuredRoutes(scope)
   const [triggers, environments] = await Promise.all([
