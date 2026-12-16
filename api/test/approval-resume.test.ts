@@ -408,3 +408,36 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
     await prisma.user.deleteMany({ where: { id: { in: [seed.userId, pages.author] } } })
   })
 }
+
+
+for (const membershipEnded of [false, true]) {
+  runDatabaseTest('delivery settles a committed paired approval after credential revocation, membership ended: '
+    + membershipEnded, async t => {
+    const prisma = new PrismaClient()
+    const seed = await seedTeam(prisma)
+    t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+    const { approval, run } = await seedSuspendedApproval(prisma, seed)
+    const credential = await prisma.agentAccessCredential.create({ data: {
+      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, userId: seed.userId,
+      label: 'Revoked approval credential', tokenPrefix: 'nag1_test', tokenHash: randomUUID(),
+      scopes: ['approvals_write'], tokenVersion: 0, expiresAt: new Date(Date.now() + 60_000),
+    } })
+    const actor = actorFor(seed)
+    await prisma.approvalRequest.update({ where: { id: approval.id }, data: {
+      status: 'approved', resolution: 'approved', resolverId: seed.userId, resolvedAt: new Date(),
+      effectActorContext: { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: credential.id } },
+    } })
+    await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: new Date() } })
+    if (membershipEnded) await prisma.organizationMember.updateMany({
+      where: { organizationId: seed.organizationId, userId: seed.userId }, data: { deactivatedAt: new Date() },
+    })
+    await sweepApprovalEffects(prisma)
+    const settled = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    assert.equal(settled.status, 'approved')
+    assert.ok(settled.effectCompletedAt, settled.resolutionNote ?? 'effect did not settle')
+    assert.equal(settled.effectRetryAt, null)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: run.id } }), membershipEnded ? 0 : 1)
+    if (membershipEnded) assert.match(settled.resolutionNote ?? '', /effect refused/)
+  })
+}

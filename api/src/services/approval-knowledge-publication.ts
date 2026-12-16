@@ -4,7 +4,7 @@ import {
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
 } from '@nessie/knowledge'
 import {
-  captureSavedActorAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
+  captureSavedActorAuthority, consumeActorHumanAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
   resolveDisclosureViewer, type HumanAuthorityAdmission,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -16,7 +16,7 @@ import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './l
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
 import { publicationReviewSchema, publicationVersionHash } from './paired-approval-decision.js'
-import { lockPairedApprovalActor, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
+import { pairedApprovalActorWithRoles, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 const changed: ApprovalEffectResult = { documentPublicationOutcome: 'changed', note: 'draft or location changed — request publication again' }
 const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', note: 'resolver no longer has permission to publish this draft' }
 
@@ -37,7 +37,13 @@ export const runKnowledgePagePublishEffect = async (
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
       if (paired) {
-        const current = await lockPairedApprovalActor(tx, actorContext)
+        const live = actorContext.actionContext.uoaIdentity ? await consumeActorHumanAuthority(tx, actorContext) : null
+        if (live && live.status !== 'allowed') {
+          if (live.status === 'denied') throw new PairedApprovalAuthorityError()
+          throw new Error('Resolver authority is temporarily unavailable')
+        }
+        const current = live ? pairedApprovalActorWithRoles(actorContext, live) : actorContext
+        if (!current) throw new PairedApprovalAuthorityError()
         const space = await tx.knowledgeSpace.findUnique({
           where: { id: event.spaceId }, select: { ownerAgentId: true },
         })

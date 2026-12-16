@@ -35,3 +35,10 @@ the document lock. Core reconciliation checks the exact pair under the agent
 and page locks and returns `AGENT_CORE_STALE` when either version moved. The audit
 chain records the person, deciding credential and the reviewed version or
 frozen action hash in the decision transaction.
+
+
+Revoking a paired connection prevents new decisions. A committed decision
+still delivers through the shared effect path, subject to the action's
+current human authority and policy. If that authority is definitively denied,
+delivery records a terminal refusal and closes any run waiting on the
+approval. Temporary authority failures remain retryable.

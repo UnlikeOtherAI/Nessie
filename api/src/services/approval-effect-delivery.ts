@@ -6,9 +6,9 @@ import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@n
 import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
   type ApprovalEffectServices } from './approval-effects.js'
-import { resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval } from './approval-resume.js'
+import { drainTerminalizedRun, resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval,
+  terminalizeWaitingApprovalRunInTransaction } from './approval-resume.js'
 import { pairedApprovalPerson } from './mcp-agent/approval-authority.js'
-import { recheckAgentTeamAccess } from './mcp-agent/agent-write-access.js'
 import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
 
 const RETRY_MS = 60_000
@@ -30,6 +30,7 @@ export const deliverApprovalEffect = async (
   })
   if (claimed.count !== 1) return
   const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+  let paired = false
   try {
     // Close an old delivery without replaying publication or overwriting historical evidence.
     if (approval.action === APPROVAL_ACTIONS.knowledgePagePublish && approval.status === 'approved') {
@@ -50,6 +51,7 @@ export const deliverApprovalEffect = async (
       return
     }
     const original = AuthorizedActionContextSchema.parse(approval.effectActorContext)
+    paired = pairedApprovalPerson(original)
     const actorContext = await prepareApprovalEffectActor(prisma, original, humanAuthority)
     if (actorContext.actor.actorId !== approval.resolverId
       || actorContext.tenant.organizationId !== approval.organizationId) {
@@ -67,10 +69,6 @@ export const deliverApprovalEffect = async (
     let note: string | undefined
     let retry = false
     if (approval.status === 'approved') {
-      if (actorContext.actionContext.agentCredentialId && (!pairedApprovalPerson(actorContext)
-        || !await recheckAgentTeamAccess(prisma, actorContext, 'approvals_write'))) {
-        throw new ApprovalEffectAuthorityDenied('Original paired approval authority has ended')
-      }
       const effect = await runApprovalEffect(prisma, { id: approval.id, claimedAt: now, action: approval.action,
         context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority, services)
       documentPublicationOutcome = effect.documentPublicationOutcome
@@ -105,6 +103,22 @@ export const deliverApprovalEffect = async (
         ...(note ? { resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: ${note}` } : {}) },
     })
   } catch (error) {
+    if (paired && error instanceof ApprovalEffectAuthorityDenied) {
+      const run = await prisma.$transaction(async tx => {
+        const settled = await tx.approvalRequest.updateMany({
+          where: { id: approvalId, effectClaimedAt: now, effectCompletedAt: null },
+          data: {
+            effectCompletedAt: new Date(), effectClaimedAt: null, effectRetryAt: null,
+            ...(approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2 ? { documentPublicationOutcome: 'denied' } : {}),
+            resolutionNote: `${approval.resolutionNote ? approval.resolutionNote + ' · ' : ''}effect refused: ${error.message}`,
+          },
+        })
+        if (settled.count !== 1) return null
+        return terminalizeWaitingApprovalRunInTransaction(tx, approvalId, 'rejected', 'authority_ended')
+      })
+      if (run) await drainTerminalizedRun(prisma, run)
+      return
+    }
     if (approval.status === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
       && error instanceof ApprovalEffectAuthorityDenied) {
       await prisma.approvalRequest.updateMany({
