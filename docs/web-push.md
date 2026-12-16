@@ -57,8 +57,9 @@ the sender, context and deep link while replacing message text with generic
 wording. A DeepWater notice's already generic wording remains unchanged.
 
 A delegated answer queues one job for the original question's author when the
-coordinator saves its final message. `interactiveReply` controls foreground
-suppression only. The continuation still runs without interactive authority.
+coordinator saves its final message. `interactiveReply` suppresses a push
+while the requester watches the main feed and allows an eligible assistant
+summary as the preview. The continuation runs without interactive authority.
 For restricted returned evidence, `contentVisibility: generic`, an empty
 snippet and localised `genericBody` keep even a fresh summary off the lock
 screen. The dispatcher still checks current readership, mute, preferences
