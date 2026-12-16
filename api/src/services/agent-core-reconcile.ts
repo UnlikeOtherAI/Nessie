@@ -9,9 +9,11 @@ import { withKnowledgeInferenceActorContext } from './knowledge-inference-origin
 import { checkPolicy } from './policy.js'
 import { lockPairedApprovalActor, pairedApprovalPerson, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 
+export type PairedCoreDecision = { entryPoint: 'approval' | 'reconcile'; note?: string }
+
 export const reconcileAgentCoreForPerson = async (
   deps: RouteDeps, actor: AuthorizedActionContext,
-  agentId: string, body: ReconcileAgentCoreDocumentBody, paired?: { note?: string },
+  agentId: string, body: ReconcileAgentCoreDocumentBody, paired?: PairedCoreDecision,
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.machinePurpose
     || (paired ? !pairedApprovalPerson(actor) : Boolean(actor.actionContext.agentCredentialId))) {
@@ -29,7 +31,9 @@ export const reconcileAgentCoreForPerson = async (
         ...body, organizationId, agentId,
         pairedDecisionNote: paired?.note,
         admitPairedDecision: paired ? async (tx, projectId) => {
-          const current = await lockPairedApprovalActor(tx, actor, 'agents_write')
+          const current = paired.entryPoint === 'reconcile'
+            ? await lockPairedApprovalActor(tx, actor, 'agents_write')
+            : await lockPairedApprovalActor(tx, actor)
           const target = { ...current, tenant: { ...current.tenant, projectId: parseProjectId(projectId) } }
           const policy = await checkPolicy(tx, target, 'approval', 'resolve', { agentId })
           if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') throw new PairedApprovalAuthorityError()

@@ -132,10 +132,10 @@ Find the tools in the **Approvals** section. List requests with
 `nessie_approvals_list` and inspect the frozen target with `nessie_approval_get`.
 Use `nessie_approval_decide` after reviewing the request. Pass the reviewed
 `expectedVersionId` for a document draft to catch a change. An approval can
-publish a document or release the requested action. For AGENTS.md and
-personality.md drafts, grant `agents_write` too. Use
-`nessie_agent_core_reconcile` with the reviewed published and draft version IDs
-to choose `use_draft` or `keep_published`. For a Finance proposal, review its
+publish a document, resolve an AGENTS.md or personality.md draft, or release
+the requested action. For direct reconciliation, grant `agents_write` too and
+call `nessie_agent_core_reconcile` with the reviewed published and draft version
+IDs to choose `use_draft` or `keep_published`. For a Finance proposal, review its
 intent and pass `expectedIntentHash` with any required confirmation. For an
 outreach batch, review its preview and pass the `outreachRevision` it showed.
 

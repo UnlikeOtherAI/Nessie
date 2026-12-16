@@ -18,8 +18,9 @@ admission and a fresh human authority check apply before the queue is read.
 Approval visibility and the decision service's requester, role and approver
 checks still apply. The queue includes readable instruction drafts the person
 can edit. A core draft uses its version ID as the approval ID and has no
-duplicate approval row. Deciding that draft through either tool needs
-`agents_write`. Both call the same reconciler as the About tab.
+duplicate approval row. The decision tool can decide that approval with
+`approvals_write`. The direct reconciliation tool also needs `agents_write`.
+Both call the same reconciler as the About tab.
 
 Finance proposals use the owning Finance service's frozen intent, domain policy
 and confirmation fields. A reviewed outreach batch returns its preview and

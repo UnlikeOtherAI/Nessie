@@ -60,7 +60,8 @@ export type McpToolContext = {
       approval: ReturnType<typeof import('@nessie/team-admin').mapApprovalRequest>,
       resolution: 'approved' | 'rejected') => Promise<void>
     reconcile: (actor: AuthorizedActionContext, agentId: string,
-      body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody, note?: string) =>
+      body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody,
+      paired: import('../services/agent-core-reconcile.js').PairedCoreDecision) =>
       ReturnType<typeof import('../services/agent-core-reconcile.js').reconcileAgentCoreForPerson>
   }
   /** Account preference resolved by credential verification for this request. */

@@ -10,7 +10,7 @@ export const approvalsSkill: SectionSkill = {
   rules: [
     'Open the frozen request with nessie_approval_get. Show the person what will happen and ask for their choice.',
     'Use nessie_approval_decide with the reviewed `expectedVersionId` when the request has a draft version.',
-    'For instruction drafts, nessie_agent_core_reconcile needs both reviewed version IDs and the `agents_write` scope.',
+    'For direct reconciliation, nessie_agent_core_reconcile also needs `agents_write` and both reviewed version IDs.',
     'When a version changes, show the new draft before asking for another decision.',
   ],
   elsewhere: [

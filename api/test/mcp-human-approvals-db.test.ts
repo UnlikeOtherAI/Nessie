@@ -221,21 +221,27 @@ for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_d
       isAgentAccessibleToActor: (actor: typeof f.actor, id: string) => isAgentAccessibleToActor(f.prisma, actor, id),
     } as unknown as RouteDeps
     const context: McpToolContext = {
-      ...await paired(f.prisma, human),
+      ...await paired(f.prisma, human, action.startsWith('decide_') ? ['approvals_read', 'approvals_write'] : scopes),
       knowledge: createKnowledgeAccess(deps),
       checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
       encryptionKeyRing: 'mcp-approval-test-key',
       getTask: async () => null, isProjectAccessibleToActor: async () => true, spreadsheet: null,
       approvalRuntime: { announce: async () => {},
-        reconcile: (actor, id, body, note) => reconcileAgentCoreForPerson(deps, actor, id, body, { note }) },
+        reconcile: (actor, id, body, paired) => reconcileAgentCoreForPerson(deps, actor, id, body, paired) },
     }
     const found = (await list(context)).approvals.find(row => row.id === f.draft.id)
     assert.equal(found?.status, 'draft_pending')
     const detail = await get(context, f.draft.id) as { approval: { draft: { summary: string } } }
     assert.equal(detail.approval.draft.summary, 'Draft words')
     const reconcile = (choice: string, expectedLatestVersionId = f.draft.id) =>
-      call('nessie_agent_core_reconcile', context, { ...f.payload, agentId: f.agent.id, action: choice, expectedLatestVersionId })
-    assert.equal((await reconcile('use_draft', randomUUID()) as { code: string }).code, 'AGENT_CORE_STALE')
+      call('nessie_agent_core_reconcile', context, { ...f.body, agentId: f.agent.id, action: choice, expectedLatestVersionId })
+    if (action.startsWith('decide_')) {
+      await assert.rejects(reconcile('use_draft'), McpScopeError)
+      assert.equal((await decide(context, f.draft.id, 'approve', randomUUID()) as { code: string }).code,
+        'AGENT_CORE_STALE')
+    } else {
+      assert.equal((await reconcile('use_draft', randomUUID()) as { code: string }).code, 'AGENT_CORE_STALE')
+    }
     const result = action.startsWith('decide_')
       ? await decide(context, f.draft.id, action === 'decide_approve' ? 'approve' : 'decline')
       : await reconcile(action)

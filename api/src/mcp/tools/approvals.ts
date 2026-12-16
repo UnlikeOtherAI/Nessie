@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { readableKnowledgePageVersion } from '../../routes/knowledge-base-file-access.js'
 import { APPROVAL_RESOLVE_ERROR_MAP } from '../../services/approval-resolve-errors.js'
 import { approvalDecisionRefusal } from '../../services/approval-eligibility.js'
-import { AgentCoreReconcileError } from '../../services/agent-core-reconcile.js'
+import { type PairedCoreDecision, AgentCoreReconcileError } from '../../services/agent-core-reconcile.js'
 import { pairedApprovalWhere } from '../../services/approval-visibility.js'
 import { resolveApprovalRequest } from '../../services/approvals.js'
 import { readOutreachApprovalReview } from '../../services/comms/outreach/approval-review.js'
@@ -128,13 +128,13 @@ const get = async (context: McpToolContext, id: string) => {
 }
 
 const reconcile = async (
-  context: McpToolContext, agentId: string, body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>, note?: string,
+  context: McpToolContext, agentId: string, body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>, paired: PairedCoreDecision,
 ) => {
   if (!context.approvalRuntime) {
     return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Approval decisions are unavailable.' }
   }
   try {
-    const changed = await context.approvalRuntime.reconcile(context.actorContext, agentId, body, note)
+    const changed = await context.approvalRuntime.reconcile(context.actorContext, agentId, body, paired)
     if (changed === null) return notFound
     return { status: 'reconciled', changed }
   } catch (error) {
@@ -156,13 +156,12 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
   if (!row) {
     const [draft] = await coreDraftApprovals(context, context.actorContext, id)
     if (!draft) return notFound
-    requireScopes(context.scopes, 'agents_write')
     if (expectedVersionId && expectedVersionId !== draft.id) {
       return { status: 409, code: 'AGENT_CORE_STALE', error: 'Review the current instruction draft.' }
     }
     return reconcile(context, draft.agentId, { pageId: draft.pageId, role: draft.role,
       expectedPublishedVersionId: draft.expectedPublishedVersionId, expectedLatestVersionId: draft.id,
-      action: approve ? 'publish_draft' : 'keep_published' }, input.note as string | undefined)
+      action: approve ? 'publish_draft' : 'keep_published' }, { entryPoint: 'approval', note: input.note as string | undefined })
   }
   const resolution = approve ? 'approved' : 'rejected'
   if (isFinanceProposalApprovalAction(row.action)) {
@@ -215,7 +214,7 @@ export const approvalTools = (): McpToolDefinition[] => [
   },
   { name: decideName, title: 'Approve or decline a request', effect: 'write', openWorld: true,
     description: 'Decide an approval on the connected person’s behalf. Approval can release an external action. '
-      + 'Read the request and have the person choose before calling. Instruction drafts also require agents_write.',
+      + 'Read the request and have the person choose before calling.',
     inputSchema: { approvalId, decision: z.enum(['approve', 'decline']), note: z.string().max(2000).optional(),
       expectedVersionId: id.optional(), outreachRevision: z.number().int().positive().optional(),
       expectedIntentHash: z.string().regex(/^[a-f0-9]{64}$/).optional()
@@ -230,7 +229,8 @@ export const approvalTools = (): McpToolDefinition[] => [
     inputSchema: reconcileSchema.shape,
     run: (context, input) => withPerson(context, reconcileName, current => {
       const { agentId, action, ...body } = reconcileSchema.parse(input)
-      return reconcile(current, agentId, { ...body, action: action === 'use_draft' ? 'publish_draft' : action })
+      return reconcile(current, agentId, { ...body, action: action === 'use_draft' ? 'publish_draft' : action },
+        { entryPoint: 'reconcile' })
     }),
   },
 ]

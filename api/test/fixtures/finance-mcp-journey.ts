@@ -214,6 +214,7 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
     allowedCorsOrigins: new Set([adminOrigin]), fileService: files, humanAuthority, authorizeUoa: authorize,
     uoaAssuranceResolver: f.human.admission.assuranceResolver, rateLimiter, sharedModelClient: null,
     personDisplays: { invalidateOrganization() {}, async resolve() { return [] } },
+    realtimeHub: { publishWs: async () => {} },
     ...createRequestHelpers(prisma, humanAuthority),
     requireActorContext: (request: { actorContext?: unknown }, reply: Parameters<typeof sendApiError>[0]) => {
       if (request.actorContext) return request.actorContext

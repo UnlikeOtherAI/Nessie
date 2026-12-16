@@ -253,7 +253,7 @@ export const registerMcpEndpointRoutes = (
           announce: async (actor, approval, resolution) => {
             await announceApprovalResolution(deps.realtimeHub, actor, approval, resolution)
           },
-          reconcile: (actor, agentId, body, note) => reconcileAgentCoreForPerson(deps, actor, agentId, body, { note }),
+          reconcile: (actor, agentId, body, paired) => reconcileAgentCoreForPerson(deps, actor, agentId, body, paired),
         },
         mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
         replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
