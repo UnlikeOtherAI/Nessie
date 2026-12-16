@@ -9,6 +9,8 @@ import { registerWorkflowRunRoutes } from '../src/routes/workflows/runs.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { discloseWorkflowRunTriggerRefs } from '../src/services/manual-start-visibility.js'
 import { listTriggerIndex } from '../src/services/trigger-index.js'
+import { agentTriggerTools } from '../src/mcp/tools/agent-triggers.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { listWorkflowInstallationTriggers } from '../src/services/trigger-crud.js'
 import { retryWorkflowRun } from '../src/services/workflow-runs.js'
 import { sweepWorkflowExecutionIdentityFailures } from '../src/services/workflow-execution-recovery.js'
@@ -17,6 +19,29 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { seedWorkflowAudit } from './support/workflow-audit-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('MCP trigger lookup and index keep scheduled workflow alerts inside the selected team', async t => {
+  const { prisma, actor, installation, sibling } = await seedWorkflowAudit(t)
+  const row = await prisma.agentTrigger.create({ data: { workflowInstallationId: installation.id,
+    type: 'interval', status: 'error', enabled: false, healthReason: 'consecutive_failures',
+    consecutiveFailures: 3, lastScheduledFailure: 'workflow_run_failed' } })
+  const lookup = agentTriggerTools().find(tool => tool.name === 'nessie_trigger_get')!
+  const list = agentTriggerTools().find(tool => tool.name === 'nessie_trigger_list')!
+  const context = (actorContext: AuthorizedActionContext) => ({ prisma, actorContext,
+    scopes: ['agents_read'], agents: {} } as unknown as McpToolContext)
+  const own = await lookup.run(context(actor), { triggerId: row.id }) as {
+    trigger: { id: string; scheduledFailures: { count: number } }
+  }
+  assert.equal(own.trigger.id, row.id)
+  assert.equal(own.trigger.scheduledFailures.count, 3)
+  const other = { ...actor, tenant: { ...actor.tenant, teamId: sibling.id } }
+  assert.deepEqual(await lookup.run(context(other), { triggerId: row.id }), { code: 'NOT_FOUND', error: 'Trigger not found' })
+  const page = async (actorContext: AuthorizedActionContext) => (await list.run(context(actorContext), {}) as {
+    triggers: { id: string }[]
+  }).triggers.map(trigger => trigger.id)
+  assert.ok((await page(actor)).includes(row.id))
+  assert.ok(!(await page(other)).includes(row.id))
+})
 
 dbTest('HTTP workflow starts and retries stamp human receipts despite contextual references', async (t) => {
   const { prisma, actor, team, installation, org, extraUserIds } = await seedWorkflowAudit(t)

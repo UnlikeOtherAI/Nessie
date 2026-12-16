@@ -142,6 +142,15 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
     assert.equal(await checkTicketLiveVerification(db, credentials), 'awaiting_verification')
     assert.equal(await check('passed'), 'verified')
+    const replacement = await db.agentTicketWork.create({ data: {
+      organizationId: org.id, projectId: project.id, taskId: task.id, agentId: agent.id, threadId: thread.id,
+      status: 'active', lastPrState: 'MERGED', deliveryReceipt: { merge: { mergeCommit: sha } },
+    } })
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/, 'a new work record requires its own proof')
+    const next = { ...credentials, workId: replacement.id }
+    assert.equal(await checkTicketLiveVerification(db, next), 'awaiting_verification')
+    assert.equal(await checkTicketLiveVerification(db, { ...next, expectedDeployedSha: sha,
+      tester: { kind: 'user', userId: user.id }, observations: [{ ...observedFlow, outcome: 'passed' }] }), 'verified')
     assert.equal((await directDone()).count, 1)
     await assert.rejects(db.taskEval.update({ where: { id: manualEval.id }, data: { title: 'Other observation' } }),
       /REOPEN_TICKET_BEFORE_EDITING_LIVE_EVAL/)
