@@ -1,6 +1,6 @@
 import { assertReturnDestination, conversationReturn, postUnavailableReturn } from './conversation-return.js'
 import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
-import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
+import { delegationAccessDenied, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
 import { claimCheckpointForRun, admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
@@ -17,6 +17,7 @@ import { workerReceiptPlatformDetails } from '../worker-receipt-platform.js'
 
 const needsCapabilityResponse = (item: AgentDelegation): boolean => Boolean(item.workerAssignment
   && item.status === 'awaiting_input' && (item.workerResult as { state?: string } | null)?.state === 'needs_capability')
+const hasResult = (item: AgentDelegation) => item.status === 'completed' || needsCapabilityResponse(item)
 const readyForParent = (item: AgentDelegation): boolean =>
   TERMINAL_DELEGATION_STATES.includes(item.status) || needsCapabilityResponse(item)
 
@@ -68,7 +69,7 @@ export const returnDelegationResults = async (
     basis: original.triggerMessage.basisScopes, privateSources: original.triggerMessage.disclosureSources,
   }, deps)
   for (const item of candidates) {
-    if (item.status !== 'completed' && !needsCapabilityResponse(item)) continue
+    if (!hasResult(item)) continue
     try {
       const prepared = await revalidateCompletedDelegationResult(prisma, item, deps)
       const sourceActor = item.requestingUserId ? await prepareDelegationViewer({
@@ -78,14 +79,14 @@ export const returnDelegationResults = async (
       await assertDelegationLineageReadable(prisma, item, delegationLineage(item, true), deps)
       available.add(item.id)
     } catch (error) {
-      if (specialistAuthorityUnavailable(error)) throw error
+      if (!delegationAccessDenied(error)) throw error
       // A terminal outcome still returns, but neither target labels nor revoked
       // result bytes are put back into the coordinator's context.
     }
   }
   const verify = await prepareCheckpointEvidence(prisma, deps.humanAuthority)(source.parentRunId,
     AuthorizedActionContextSchema.parse(source.actorContext))
-  await prisma.$transaction(async (tx) => {
+  const announce = await prisma.$transaction(async (tx) => {
     const goalBinding = await admitGoalResume(tx, original, source.id)
     await lockDelegationJob(tx, source.rootRunId)
     const items = await tx.agentDelegation.findMany({ where: { parentRunId: source.parentRunId, deliveredAt: null } })
@@ -125,6 +126,11 @@ export const returnDelegationResults = async (
     })) ?? []
     basis.push(...parent.triggerMessage?.basisScopes ?? [])
     privateSources.push(...parent.triggerMessage?.disclosureSources ?? [])
+    const checkResult = async (item: AgentDelegation) => {
+      const prepared = preparedResults.get(item.id)
+      await revalidateCompletedDelegationResult(tx as PrismaClient, item, prepared)
+      await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), prepared)
+    }
     if (target) {
       const finish = () => tx.agentDelegation.updateMany({
         where: { id: { in: items.map(item => item.id) } }, data: { deliveredAt: new Date() },
@@ -143,22 +149,24 @@ export const returnDelegationResults = async (
         for (const item of items) {
           if (item.requestingUserId !== target.userId || item.returnThreadId !== target.threadId
             || item.coordinatorAgentId !== target.agentId || item.rootRunId !== target.rootRunId
-            || item.status === 'cancelled' || (item.status === 'completed' && !available.has(item.id))) {
+            || item.status === 'cancelled' || (hasResult(item) && !available.has(item.id))) {
             throw new DelegationReadDenied()
           }
+          if (hasResult(item)) await checkResult(item)
           const brief = delegationLineage(item)
           await assertDelegationLineageReadable(tx as PrismaClient, item, brief, viewerDeps)
           basis.push(...brief.basis)
           privateSources.push(...brief.privateSources)
         }
       } catch (error) {
-        if (!(error instanceof DelegationReadDenied)) throw error
-        await postUnavailableReturn(tx, target)
+        if (!delegationAccessDenied(error)) throw error
+        const notice = await postUnavailableReturn(tx, target)
         await finish()
-        return
+        return notice
       }
     }
     for (const item of items) {
+      if (!target && available.has(item.id)) await checkResult(item)
       if (!available.has(item.id) || !item.workerAssignment || !item.workerResult || !item.targetRunId) continue
       const updated = { ...(item.workerResult as object),
         ...await workerReceiptPlatformDetails(tx, item.targetRunId, item.id,
@@ -167,14 +175,8 @@ export const returnDelegationResults = async (
         workerResult: updated as Prisma.InputJsonValue } })
       item.workerResult = updated as Prisma.JsonValue
     }
-    for (const item of items) {
-      if (!available.has(item.id)) continue
-      const prepared = preparedResults.get(item.id)
-      await revalidateCompletedDelegationResult(tx as PrismaClient, item, prepared)
-      await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), prepared)
-    }
     const results = items.map((item) => {
-      if (item.status !== 'completed' && !needsCapabilityResponse(item)) return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
+      if (!hasResult(item)) return `Assignment ${item.id}: ${item.status}. ${item.error ?? 'No completed result.'}`
       if (!available.has(item.id)) return `Assignment ${item.id}: result unavailable because access changed. Do not infer its contents.`
       const lineage = delegationLineage(item, true)
       basis.push(...lineage.basis)
@@ -278,4 +280,5 @@ export const returnDelegationResults = async (
       runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(parent.threadId),
     }, `specialist-return:${parent.id}`)
   })
+  await announce?.(deps.realtimeTransport)
 }

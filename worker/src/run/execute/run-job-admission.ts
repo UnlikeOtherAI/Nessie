@@ -112,7 +112,7 @@ export const admitRunJob = async (
   await deps.assertHumanAuthority?.()
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
-      { humanAuthority: deps.humanAuthorityAdmission })) return null
+      { humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport })) return null
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
     if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
       await failDelegationSetup(deps.prisma, payload.runId)

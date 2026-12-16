@@ -1,4 +1,6 @@
-import { assertReturnDestination, loadConversationReturn, postUnavailableReturn } from './conversation-return.js'
+import { stopConversationReturn } from './stop-return.js'
+import { RunFencedError } from '../execute/lifecycle.js'
+import { assertReturnDestination, loadConversationReturn } from './conversation-return.js'
 import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority } from '@nessie/runtime'
 import { consumeDelegationAuthority, specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
@@ -10,7 +12,7 @@ import {
 import { channelRoomTeamId } from '@nessie/db'
 import { revalidateSpecialist } from './dispatch.js'
 import {
-  assertDelegationLineageReadable, delegationActor, delegationLineage, DelegationReadDenied, prepareDelegationViewer,
+  assertDelegationLineageReadable, delegationActor, delegationLineage, DelegationReadDenied,
   lockDelegationJob,
 } from './records.js'
 import { assertDelegationBudget } from './budget.js'
@@ -67,6 +69,7 @@ export const admitDelegationRun = async (
     })
   }
   if (!run.delegationRootRunId) return true
+  let returning: Awaited<ReturnType<typeof loadConversationReturn>> = null
   try {
     await assertDelegationBudget(prisma, runId)
     const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
@@ -115,25 +118,11 @@ export const admitDelegationRun = async (
       const trigger = await prisma.message.findUniqueOrThrow({
         where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
       })
-      const returning = await loadConversationReturn(prisma, run)
+      returning = await loadConversationReturn(prisma, run)
       if (returning) await assertReturnDestination(prisma, returning.source, returning.target, deps)
-      try {
-        await assertDelegationLineageReadable(prisma, source, {
-          basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
-        }, deps)
-      } catch (error) {
-        if (!returning || !(error instanceof DelegationReadDenied)) throw error
-        const sourceActor = await prepareDelegationViewer({
-          actorContext: AuthorizedActionContextSchema.parse(returning.source.actorContext),
-          humanAuthorityAdmission: deps.humanAuthority,
-        })
-        await prisma.$transaction(async tx => {
-          await lockDelegationJob(tx, returning.target.rootRunId)
-          await assertReturnDestination(tx, returning.source, returning.target, { sourceActor })
-          await postUnavailableReturn(tx, returning.target)
-        })
-        throw error
-      }
+      await assertDelegationLineageReadable(prisma, source, {
+        basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
+      }, deps)
     }
     if (payload && run.id !== run.delegationRootRunId) {
       const thread = await prisma.thread.findUniqueOrThrow({
@@ -176,6 +165,15 @@ export const admitDelegationRun = async (
     return true
   } catch (error) {
     if (specialistAuthorityUnavailable(error)) throw error
+    if (returning) {
+      if (!(error instanceof DelegationReadDenied)) throw error
+      try {
+        await stopConversationReturn(prisma, returning, run, 'cancelled', deps)
+      } catch (stopError) {
+        if (!(stopError instanceof RunFencedError)) throw stopError
+      }
+      return false
+    }
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: run.agentId }, select: { organizationId: true } })
     const organizationId = agent.organizationId
     if (organizationId) await prisma.$transaction((tx) => cancelAgentDelegations(tx, {

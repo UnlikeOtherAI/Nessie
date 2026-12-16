@@ -101,6 +101,7 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
       where: { idempotencyKey: `run-completion-followup:${coordinatorReturn.id}` },
     })
     for (let i = 0; i < 2; i++) {
+      if (i === 1) await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
       await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(followup.payload))
     }
     await sweepAgentDelegations(prisma)

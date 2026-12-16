@@ -1,3 +1,4 @@
+import { stopReturningRun } from '../delegation/stop-return.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { buildScopes } from './scopes.js'
@@ -33,29 +34,31 @@ export const terminalizeUnstartedRun = async (
   options: UnstartedRunOptions,
 ): Promise<void> => {
   await options.beforeTerminalization?.()
-  const notice = `⚠️ ${reason} — this request was not run.`
-  // Fixed server-authored text that predates retrieval, so its basis is always
-  // empty — routed through the chokepoint for uniformity, so no post path can
-  // drift out of stamping later.
-  let replyPushMessage: { content: string; contentVisibility: 'generic' | 'full'; id: string }
-  if (options.replacementCard) {
-    replyPushMessage = await postSubscriptionReplacementCard(deps, context, options.replacementCard)
-  } else {
-    const noticeMessage = await createAgentMessage(deps.prisma, context, {
-      agentId: context.agent.id, content: notice, role: 'assistant', threadId: context.run.threadId,
-      ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
-      ...(options.terminalMessageMetadata === undefined ? {} : { metadata: options.terminalMessageMetadata }),
-    })
-    const reply = await applyRunReplyBookkeeping(deps.prisma, context, noticeMessage.createdAt)
-    await publishMessageCreated(deps.realtimeTransport, context, {
-      content: noticeMessage.content, messageId: noticeMessage.id, role: noticeMessage.role,
-      ...(reply ? { reply } : {}),
-    })
-    replyPushMessage = { content: noticeMessage.content,
-      contentVisibility: noticeMessage.basis.length > 0 ? 'generic' : 'full', id: noticeMessage.id }
+  let replyPushMessage: { content: string; contentVisibility: 'generic' | 'full'; id: string } | undefined
+  if (!await stopReturningRun(deps, context, 'failed')) {
+    const notice = `⚠️ ${reason} — this request was not run.`
+    // Fixed server-authored text that predates retrieval, so its basis is always
+    // empty — routed through the chokepoint for uniformity, so no post path can
+    // drift out of stamping later.
+    if (options.replacementCard) {
+      replyPushMessage = await postSubscriptionReplacementCard(deps, context, options.replacementCard)
+    } else {
+      const noticeMessage = await createAgentMessage(deps.prisma, context, {
+        agentId: context.agent.id, content: notice, role: 'assistant', threadId: context.run.threadId,
+        ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
+        ...(options.terminalMessageMetadata === undefined ? {} : { metadata: options.terminalMessageMetadata }),
+      })
+      const reply = await applyRunReplyBookkeeping(deps.prisma, context, noticeMessage.createdAt)
+      await publishMessageCreated(deps.realtimeTransport, context, {
+        content: noticeMessage.content, messageId: noticeMessage.id, role: noticeMessage.role,
+        ...(reply ? { reply } : {}),
+      })
+      replyPushMessage = { content: noticeMessage.content,
+        contentVisibility: noticeMessage.basis.length > 0 ? 'generic' : 'full', id: noticeMessage.id }
+    }
+    await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
+    await updateTaskStatus(deps.prisma, context.task.id, 'failed')
   }
-  await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
-  await updateTaskStatus(deps.prisma, context.task.id, 'failed')
   await setAgentStatus(deps.prisma, context.agent.id, 'idle')
   await publishRunUpdated(deps.realtimeTransport, context, 'failed')
   await publishTaskUpdated(
@@ -71,6 +74,6 @@ export const terminalizeUnstartedRun = async (
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
-  await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
+  if (replyPushMessage) await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
   console.warn(`[worker] run ${context.run.id} was not started: ${reason}`)
 }

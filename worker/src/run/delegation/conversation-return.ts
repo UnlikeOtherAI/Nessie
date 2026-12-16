@@ -1,11 +1,11 @@
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { conversationDeliveryWhere, runHasCurrentStartOccurrence } from '@nessie/db'
-import { originalHumanAuthorId } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, type UiLanguage } from '@nessie/schemas'
+import { originalHumanAuthorId, publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
+import { AuthorizedActionContextSchema, parseChannelId, type UiLanguage } from '@nessie/schemas'
 import { buildViewerThreadWhere, createSystemAuthoredMessage, createSystemAuthoredReply } from '@nessie/team-admin'
 import { personUiLanguage } from '../person-ui-language.js'
 import { resolveReplyRootMessageId } from '../execute/reply-placement.js'
-import { assertDelegationLineageReadable, DelegationReadDenied, lockDelegationJob, prepareDelegationViewer,
+import { assertDelegationLineageReadable, DelegationReadDenied, lockDelegationJob,
   type DelegationLineage } from './records.js'
 import type { DelegationAuthorityDeps } from './specialist-authority.js'
 
@@ -19,10 +19,14 @@ export const conversationReturn = async (db: Db, source: AgentDelegation) => {
   const root = await db.run.findFirst({
     where: { id: source.rootRunId, agentId: source.coordinatorAgentId, threadId: source.returnThreadId,
       delegationInvocationId: null, triggerDelivery: { is: conversationDeliveryWhere } },
-    select: { id: true, replyRootMessageId: true, replyPlacement: true, triggerMessage: true,
-      thread: { select: { channelId: true } }, agent: { select: { name: true, deletedAt: true } } },
+    select: { id: true, principalUserId: true, replyRootMessageId: true, replyPlacement: true, triggerMessage: true,
+      thread: { select: { channelId: true, channel: { select: { dashboardId: true, systemChannelType: true } } } },
+      agent: { select: { agentKind: true, name: true, deletedAt: true } } },
   })
-  if (!root) return null
+  // PA presence speaks for its owner. Dashboard and client rooms use
+  // separate read grants. Keep their existing delegation routes intact.
+  if (!root || root.principalUserId || root.agent.agentKind !== 'shared' || root.thread.channel.dashboardId
+    || root.thread.channel.systemChannelType === 'client_channel') return null
   const question = root.triggerMessage
   const actor = AuthorizedActionContextSchema.parse(source.actorContext)
   if (!actor.tenant.teamId || !question || question.deletedAt || question.threadId !== source.returnThreadId
@@ -78,6 +82,13 @@ const interrupted: Record<UiLanguage, string> = {
   it: 'Non sono riuscito a finire il lavoro. Chiedimi qui di riprovare.',
 }
 
+const returnAlreadySettled = async (tx: Prisma.TransactionClient, target: ConversationReturn) =>
+  Boolean(await tx.message.count({ where: { threadId: target.threadId, OR: [
+    { id: target.rootRunId }, { clientMessageId: `run-reply:${target.rootRunId}` },
+  ] } }))
+
+export type ReturnNotice = (transport?: PgRealtimeTransport) => Promise<void>
+
 /** Called under the job lock. No evidence, model call, checkpoint, push or tool
  * execution is necessary to tell a still-authorised reader why work stopped. */
 export const postUnavailableReturn = async (tx: Prisma.TransactionClient, target: ConversationReturn,
@@ -87,13 +98,18 @@ export const postUnavailableReturn = async (tx: Prisma.TransactionClient, target
     id: target.rootRunId, agentId: target.agentId, threadId: target.threadId, role: 'assistant' as const,
     content: copy[await personUiLanguage(tx, target.userId)], followedByUserIds: [target.userId],
   }
-  if (await tx.message.count({ where: { threadId: target.threadId, OR: [
-    { id: input.id }, { clientMessageId: `run-reply:${target.rootRunId}` },
-  ] } })) return
+  if (await returnAlreadySettled(tx, target)) return
   if (target.rootMessageId) await createSystemAuthoredReply(tx, {
     ...input, rootMessageId: target.rootMessageId, authorId: target.agentId,
   })
   else await createSystemAuthoredMessage(tx, input)
+  return async (transport?: PgRealtimeTransport) => {
+    if (!transport) return
+    await publishMessageEnvelope(transport, [{ kind: 'channel', channelId: parseChannelId(target.channelId) }], {
+      channelId: target.channelId, threadId: target.threadId, rootMessageId: target.rootMessageId, message: input,
+    }, { idempotencyKey: `return-notice:${target.rootRunId}` })
+      .catch(error => console.warn('[worker] Failed to announce return notice', error))
+  }
 }
 
 /** A resumed coordinator still answers the first question. An assignment
@@ -105,7 +121,7 @@ export const loadConversationReturn = async (db: Db, run: {
   if (!run.delegationRootRunId || run.id === run.delegationRootRunId
     || run.delegationInvocationId || !run.continuationOfRunId) return null
   const source = await db.agentDelegation.findFirst({ where: {
-    parentRunId: run.delegationRootRunId, rootRunId: run.delegationRootRunId,
+    depth: 1, rootRunId: run.delegationRootRunId,
     coordinatorAgentId: run.agentId, returnThreadId: run.threadId, continuationRunId: { not: null },
   }, orderBy: { createdAt: 'asc' } })
   const target = source && await conversationReturn(db, source)
@@ -114,42 +130,26 @@ export const loadConversationReturn = async (db: Db, run: {
 
 export type PendingConversationReturn = NonNullable<Awaited<ReturnType<typeof loadConversationReturn>>>
 
-/** A failed continuation has a waiting reader even though it is unattended.
- * Only fixed copy can escape a failed run. Do not send provider diagnostics. */
-export const recoverConversationReturn = async (db: PrismaClient, returning: PendingConversationReturn,
-  deps: DelegationAuthorityDeps) => {
-  const { source, target } = returning
-  try {
-    const sourceActor = await prepareDelegationViewer({
-      actorContext: AuthorizedActionContextSchema.parse(source.actorContext),
-      humanAuthorityAdmission: deps.humanAuthority })
-    await db.$transaction(async tx => {
-      await lockDelegationJob(tx, target.rootRunId)
-      await assertReturnDestination(tx, source, target, { sourceActor })
-      await postUnavailableReturn(tx, target, 'interrupted')
-    })
-  } catch (error) {
-    if (!(error instanceof DelegationReadDenied)) throw error
-  }
-}
-
 /** Recheck inside the answer transaction. Never substitute a new session or
  * let a reply (including its background follow-up) outlive its reader. */
-export const mayPublishReturn = async (tx: Prisma.TransactionClient,
+export const returnDisposition = async (tx: Prisma.TransactionClient,
   { source, target }: PendingConversationReturn,
-  lineage: DelegationLineage, deps: DelegationAuthorityDeps) => {
+  lineage: DelegationLineage | undefined, deps: DelegationAuthorityDeps,
+): Promise<'silent' | 'unavailable' | 'answer'> => {
+  await lockDelegationJob(tx, target.rootRunId)
+  if (await returnAlreadySettled(tx, target)) return 'silent'
   try {
     await assertReturnDestination(tx, source, target, deps)
   } catch (error) {
     if (!(error instanceof DelegationReadDenied)) throw error
-    return false
+    return 'silent'
   }
+  if (!lineage) return 'unavailable'
   try {
     await assertDelegationLineageReadable(tx as PrismaClient, source, lineage, deps)
-    return true
+    return 'answer'
   } catch (error) {
     if (!(error instanceof DelegationReadDenied)) throw error
-    await postUnavailableReturn(tx, target)
-    return false
+    return 'unavailable'
   }
 }

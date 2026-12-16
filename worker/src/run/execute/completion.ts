@@ -1,4 +1,4 @@
-import { mayPublishReturn, postUnavailableReturn } from '../delegation/conversation-return.js'
+import { returnDisposition, postUnavailableReturn, type ReturnNotice } from '../delegation/conversation-return.js'
 import { enqueueReturnPush } from './reply-push.js'
 import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
 import { citeInvestigatedEvidence } from './investigation-citation.js'
@@ -74,7 +74,7 @@ export const completeRunExecution = async (
     throw error
   })
   await revalidateInvestigation(deps, payload, context)
-  if (context.authorizePresencePost) await context.assertHumanAuthority?.()
+  if (context.authorizePresencePost || context.conversationReturn) await context.assertHumanAuthority?.()
   // A stream can finish after the member's space grant or the admitted version changed.
   const exactSource = context.consumedSources.list().some(requiresDirectKnowledgeAccess)
     ? currentContextSourceReceipt(context) : null
@@ -84,6 +84,7 @@ export const completeRunExecution = async (
   }
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
+  let announce: ReturnNotice | undefined
   await commitSuccessfulRun(
     deps.prisma,
     {
@@ -116,15 +117,17 @@ export const completeRunExecution = async (
         }
       }
       const returning = context.conversationReturn
-      const withheld = returning && !await mayPublishReturn(tx, returning, {
+      const disposition = returning ? await returnDisposition(tx, returning, {
         basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources(),
-      }, { sourceActor: payload.actorContext })
+      }, { sourceActor: payload.actorContext }) : 'answer'
+      const withheld = disposition !== 'answer'
+      if (returning && disposition === 'unavailable') announce = await postUnavailableReturn(tx, returning.target)
       if (!deliverMail || withheld) delivery = { kind: 'silent' }
       else if (await recordDelegationCompletion(tx, context, responseText)) {
         delivery = { kind: 'silent' }
       } else if (returning && (input.concludedQuietly || input.reactionWasTheAnswer
         || input.markedDone || !responseText.trim())) {
-        await postUnavailableReturn(tx, returning.target, 'interrupted')
+        announce = await postUnavailableReturn(tx, returning.target, 'interrupted')
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
@@ -224,6 +227,7 @@ export const completeRunExecution = async (
             }
           : {
               clientMessageId,
+              ...(returning ? { id: returning.target.rootRunId } : {}),
               agentId: context.agent.id,
               content: responseText,
               role: 'assistant',
@@ -303,6 +307,7 @@ export const completeRunExecution = async (
       })
     },
   )
+  await announce?.(deps.realtimeTransport)
   if (context.commsConversationId) await publishClientsQuestionDelivery(
     deps.prisma, deps.realtimeTransport, context.run.id)
     .catch(() => console.warn('[worker] question delivery notice could not be published'))

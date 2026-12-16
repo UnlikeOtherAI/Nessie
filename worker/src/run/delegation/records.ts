@@ -1,4 +1,4 @@
-import { matchesCapturedHumanAuthority, prepareActorHumanAuthority, consumeActorHumanAuthority, type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
+import { QueueRetryAfterError, matchesCapturedHumanAuthority, prepareActorHumanAuthority, consumeActorHumanAuthority, type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
@@ -112,21 +112,25 @@ export const assertDelegationLineageReadable = async (
   if (record.requestingUserId && deps.sourceActor) {
     if (!matchesCapturedHumanAuthority(actor, deps.sourceActor)) throw new Error('SPECIALIST_SOURCE_MISMATCH')
     const current = await consumeActorHumanAuthority(prisma, deps.sourceActor)
-    if (current.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (current.status === 'unavailable' || (current.status === 'expired' && deps.sourceActor.actionContext.uoaIdentity)) {
+      throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
+    }
     if (current.status === 'allowed') liveEntitlements = current.entitlements
-    else if (current.status !== 'expired' || deps.sourceActor.actionContext.uoaIdentity) {
+    else if (current.status !== 'expired') {
       throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     }
   } else if (record.requestingUserId && deps.humanAuthority) {
-    if (!('$transaction' in prisma)) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
-    const prepared = await prepareActorHumanAuthority(deps.humanAuthority, delegationViewerActor(actor))
-    if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (!('$transaction' in prisma)) throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
+    const prepared = await prepareActorHumanAuthority(deps.humanAuthority, delegationViewerActor(actor), {
+      minRemainingMs: 20_000,
+    })
+    if (prepared.decision.status === 'unavailable') throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
     if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     const current = await consumeActorHumanAuthority(prisma, prepared.actorContext)
-    if (current.status === 'unavailable' || current.status === 'expired') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (current.status === 'unavailable' || current.status === 'expired') throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
     if (current.status !== 'allowed') throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     liveEntitlements = current.entitlements
-  } else if (actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+  } else if (actor.actionContext.uoaIdentity) throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
   // Judged in the team of the room the result returns to.
   const returnThread = await prisma.thread.findUnique({
     where: { id: record.returnThreadId },
@@ -156,11 +160,11 @@ export async function prepareDelegationViewer(context: { actorContext: Authorize
   humanAuthorityAdmission?: HumanAuthorityAdmission }): Promise<AuthorizedActionContext> {
   const actor = delegationViewerActor(context.actorContext)
   if (!context.humanAuthorityAdmission) {
-    if (actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+    if (actor.actionContext.uoaIdentity) throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
     return actor
   }
-  const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission, actor)
-  if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+  const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission, actor, { minRemainingMs: 20_000 })
+  if (prepared.decision.status === 'unavailable') throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
   if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
   return prepared.actorContext
 }

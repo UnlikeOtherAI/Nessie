@@ -1,4 +1,4 @@
-import { recoverConversationReturn } from '../delegation/conversation-return.js'
+import { stopReturningRun } from '../delegation/stop-return.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
@@ -173,12 +173,7 @@ export const handleRunExecutionFailure = async (
   const deepWaterTold = announceFailure && await tellDeepWaterRequester(deps, payload, context, failureReason)
 
   try {
-    if (context.conversationReturn) {
-      await recoverConversationReturn(deps.prisma, context.conversationReturn, {
-        humanAuthority: deps.humanAuthorityAdmission,
-      })
-      throw new SkipTerminalMessage('conversation return handled separately')
-    }
+    if (context.conversationReturn) throw new SkipTerminalMessage('conversation return settles with status')
     if (!announceFailure) throw new SkipTerminalMessage('nobody was waiting')
     if (deepWaterTold) throw new SkipTerminalMessage('DeepWater told its requester instead')
     const lane = modelRefused ? await resolveRunSubscriptionBinding(deps, context) : null
@@ -254,8 +249,10 @@ export const handleRunExecutionFailure = async (
     }
   }
 
-  await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
-  await updateTaskStatus(deps.prisma, context.task.id, 'failed')
+  if (!await stopReturningRun(deps, context, 'failed')) {
+    await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
+    await updateTaskStatus(deps.prisma, context.task.id, 'failed')
+  }
   if (input.planContext) {
     await markRunPlanFinished(deps.prisma, {
       artifacts: {

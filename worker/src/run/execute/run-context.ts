@@ -16,6 +16,7 @@ import { admitGenericWorkerContext } from '../generic-worker-assignment.js'
 export const loadRunContext = async (
   prisma: PrismaClient,
   payload: RunExecuteJobPayload,
+  phase: 'execution' | 'followup' = 'execution',
 ): Promise<RunContext | null> => {
   const run = await prisma.run.findUnique({
     where: { id: payload.runId },
@@ -215,7 +216,7 @@ export const loadRunContext = async (
     },
     task,
   }
-  context.conversationReturn = await loadConversationReturn(prisma, run) ?? undefined
+  if (phase === 'execution') context.conversationReturn = await loadConversationReturn(prisma, run) ?? undefined
   await admitGenericWorkerContext(prisma, context)
   return context
 }

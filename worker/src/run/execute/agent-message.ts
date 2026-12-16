@@ -63,6 +63,8 @@ const inTransaction = async <T>(tx: Tx, work: (inner: Tx) => Promise<T>): Promis
   '$transaction' in tx ? tx.$transaction((inner) => work(inner)) : work(tx)
 
 export type AgentMessageDraft = {
+  /** All dispositions of one returned question reserve the same message id. */
+  id?: string
   /** A durable operation key for tool-authored messages that may be retried. */
   clientMessageId?: string
   content: string
@@ -264,6 +266,7 @@ export const createAgentMessage = async (
   return inTransaction(tx, async (inner) => {
     const message = await inner.message.create({
       data: {
+        ...(draft.id ? { id: draft.id } : {}),
         ...(draft.clientMessageId ? { clientMessageId: draft.clientMessageId } : {}),
         content: draft.content,
         role: draft.role,

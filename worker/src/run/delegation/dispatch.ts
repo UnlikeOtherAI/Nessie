@@ -19,7 +19,7 @@ import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
-  assertDelegationLineageReadable, createDelegationMessage, delegationActor,
+  assertDelegationLineageReadable, createDelegationMessage, delegationActor, DelegationReadDenied,
   delegationLineage, prepareDelegationViewer, lockDelegationJob,
   type DelegationLineage,
 } from './records.js'
@@ -307,7 +307,7 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     ?? await prepareDelegationAuthority(prisma, record, deps.humanAuthority) : undefined
   const authority = prepared ? await consumeDelegationAuthority(prisma, record, prepared) : null
   if (record.kind === 'design' || record.kind === 'lead') {
-    if (!record.outcomeJobId) throw new Error('The assignment has no outcome job.')
+    if (!record.outcomeJobId) throw new DelegationReadDenied('The assignment has no outcome job.')
     const actorContext = authority!.actorContext
     if (record.kind === 'design') await assertOutcomeJobDesignInvocation(prisma, {
       actorContext, outcomeJobId: record.outcomeJobId,
@@ -329,25 +329,25 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
       actorContext: authority!.actorContext,
       coordinatorAgentId: record.coordinatorAgentId, specialistAgentId: record.targetAgentId,
     }, authority!.enlistment)
-    if (relationship.id !== record.relationshipId) throw new Error('This assignment relationship was replaced.')
+    if (relationship.id !== record.relationshipId) throw new DelegationReadDenied('This assignment relationship was replaced.')
   } else {
     const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
     if (assignment?.executionIdentity === 'same_principal') {
       if (record.targetAgentId !== assignment.authorityAgentId
-        || record.coordinatorAgentId !== assignment.authorityAgentId) throw new Error('The worker principal binding is invalid.')
+        || record.coordinatorAgentId !== assignment.authorityAgentId) throw new DelegationReadDenied('The worker principal binding is invalid.')
       const admittedParent = await assertGenericWorkerParent(prisma, record.parentRunId)
-      if (record.depth !== admittedParent.delegationDepth + 1) throw new Error('The worker depth changed.')
+      if (record.depth !== admittedParent.delegationDepth + 1) throw new DelegationReadDenied('The worker depth changed.')
       const source = await prisma.agent.findFirst({ where: {
         id: assignment.authorityAgentId, organizationId: record.organizationId, deletedAt: null,
       } })
-      if (!source) throw new Error('The worker principal is no longer available.')
+      if (!source) throw new DelegationReadDenied('The worker principal is no longer available.')
       const parent = await prisma.run.findUniqueOrThrow({
         where: { id: record.parentRunId }, include: { thread: true },
       })
       if (parent.principalUserId && !await prisma.agentBinding.count({ where: {
         agentId: source.id, channelId: parent.thread.channelId, principalUserId: parent.principalUserId,
         channel: { members: { some: { userId: parent.principalUserId } } },
-      } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
+      } })) throw new DelegationReadDenied('The supervising Personal Assistant presence is no longer active.')
       // Actual local/subscription grants are revalidated by their admission services on every resume.
       await assertDelegationLineageReadable(prisma, record, delegationLineage(record), deps)
       return
@@ -362,7 +362,7 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
       where: { id: record.coordinatorAgentId, organizationId: record.organizationId, deletedAt: null },
     })
     if (!target || !original || !supervisor || target.ownerUserId !== original.ownerUserId
-      || target.visibility !== original.visibility) throw new Error('The temporary worker source is no longer available.')
+      || target.visibility !== original.visibility) throw new DelegationReadDenied('The temporary worker source is no longer available.')
     await assertDelegationLineageReadable(prisma, record, {
       basis: original.systemManaged ? [] : [{ scopeType: 'agent', scopeId: original.id }], privateSources: [],
     }, deps)
@@ -372,7 +372,7 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     if (parent.principalUserId && !await prisma.agentBinding.count({ where: {
       agentId: original.id, channelId: parent.thread.channelId, principalUserId: parent.principalUserId,
       channel: { members: { some: { userId: parent.principalUserId } } },
-    } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
+    } })) throw new DelegationReadDenied('The supervising Personal Assistant presence is no longer active.')
   }
   return prepared
 }
