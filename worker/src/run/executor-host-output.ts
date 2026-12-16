@@ -99,6 +99,10 @@ export const loadCheckpointHostOutputScopes = async (
         OR: [
           { executorBinding: { operationKey: { in: [...HOST_OUTPUT_OPERATION_KEYS] } } },
           { toolName: { in: HOST_OUTPUT_TOOL_NAMES } },
+          // Only ticket calls use the conversation stamp. Personal Assistant calls retain the owner.
+          { run: { ticketWorkId: { not: null } }, toolName: { in: [
+            'dev_thread_start', 'dev_thread_read', 'dev_thread_send', 'dev_thread_interrupt', 'dev_thread_wait',
+          ] } },
         ],
       },
       distinct: ['runId'],

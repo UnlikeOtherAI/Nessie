@@ -142,20 +142,29 @@ const defaultManagerFactory: ManagerFactory = () => new McpClientManager()
 export const withInstanceMcpConnection = async <T>(
   input: {
     transport: McpTransportConfig
+    abort?: AbortSignal
     managerFactory?: ManagerFactory
   },
   action: (manager: McpClientManager, connectionId: McpConnectionId) => Promise<T>,
 ): Promise<T> => {
+  input.abort?.throwIfAborted()
   await assertMcpTransportSafe(input.transport)
+  input.abort?.throwIfAborted()
   const manager = (input.managerFactory ?? defaultManagerFactory)()
   let connectionId: McpConnectionId | null = null
+  let closing: Promise<void> | undefined
+  const close = () => {
+    if (connectionId) closing ??= manager.close(connectionId).catch(() => undefined)
+  }
   try {
-    connectionId = await manager.open(transportToConnectionSpec(input.transport))
+    connectionId = await manager.open(transportToConnectionSpec(input.transport), input.abort)
+    input.abort?.throwIfAborted()
+    input.abort?.addEventListener('abort', close, { once: true })
     return await action(manager, connectionId)
   } finally {
-    if (connectionId) {
-      await manager.close(connectionId).catch(() => undefined)
-    }
+    input.abort?.removeEventListener('abort', close)
+    close()
+    await closing
     await manager.closeAll().catch(() => undefined)
   }
 }

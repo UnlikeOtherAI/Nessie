@@ -33,7 +33,11 @@ export type DevAllowanceObservation = {
 export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
   actor: AuthorizedActionContext, agentId: string, now = new Date(),
   environmentMachines: string[] = [], placement?: DevPlacement | null,
-  observe?: (machineId: string, reading: DevAllowanceObservation) => void) => {
+  observations?: readonly {
+    machineId: string | null
+    ownerId: string
+    observe: (reading: DevAllowanceObservation) => void
+  }[]) => {
   const machines = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
   const rows = []
   for (const machine of machines) {
@@ -41,16 +45,22 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const load = devMachineLoad(machine, hardware, now)
     const running = await devRunningCount(db, machine.id)
     const allowances: DevAllowance[] = []
-    if (load) for (const [index, subscription] of (hardware.snapshot?.subscriptions ?? []).entries()) {
-      if (observe && environmentMachines.includes(machine.id)) {
+    // Runs on controls placement. Only registrations owned by the pairing owner may see subscriptions.
+    const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
+      && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
+    const subscriptions = load && (!recipients || recipients.length) ? hardware.snapshot?.subscriptions ?? [] : []
+    for (const [index, subscription] of subscriptions.entries()) {
+      if (recipients) {
         // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.
         const shared = subscription.accountKey && actor.tenant.teamId
           ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([actor.tenant.organizationId,
             actor.tenant.teamId, subscription.provider, subscription.accountKey])).slice(-24) : 'unknown'
-        observe(machine.id, { provider: subscription.provider, checkedAt: subscription.checkedAt, shared,
+        const reading = { provider: subscription.provider, checkedAt: subscription.checkedAt, shared,
           subscriptionsIncomplete: hardware.snapshot?.subscriptionsIncomplete === true,
           remainingPercent: subscription.status === 'ready' && subscription.windows.length
-            ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null })
+            ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null }
+        for (const recipient of recipients) recipient.observe(reading)
+        continue
       }
       if (subscription.status !== 'ready') continue
       const key = subscription.accountKey ?? subscription.account ?? subscription.sourceKey ?? String(index)

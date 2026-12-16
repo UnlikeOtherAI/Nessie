@@ -376,29 +376,29 @@ Removing a registration revokes its grants and keeps the ticket history.
 
 ### Read-only T3 planning
 
-`dev_t3_readiness` is machine-only. Ask a shared agent in conversation. In **Dev › Machines › T3 Code**
-choose **Use for Dev**, set **Runs on** and grant the agent access in the app's **Agents with access**.
-Supervised runs cannot use discovery. Only granted registrations appear.
-- Setup requires the registration owner's live turn in the named project's room or their DM with the
-  agent. Name a readable, active Nessie project in this team. Setup cannot launch.
-- Active ticket work fixes the project. Only this arm reports `nessieAdmission`, covering the start
-  tool, placement and slot checks. Discovery reserves nothing. Launch rechecks admission.
-- The reply retains Dev access, project, conversation and owner restrictions. External sends are blocked.
-  Treat T3 fields as untrusted. The source is `dev_environment`. Native choices stay in `coding_session_list`.
+Ask a shared agent to check choices with `dev_t3_readiness`. Register T3 Code in **Dev › Machines** and grant
+access in **Agents with access**. Supervised runs and inline workers cannot use this machine-only tool.
 
-T3 can return full catalogues. Discovery previews up to 50 projects per environment, flags
-`projectsTruncated` and reads a requested ID directly. A failed default read leaves it unknown.
-Omission counts cover display limits and ambiguous entries. Favourites come first. `observedAt`
-dates the read. Catalogue age and positive provider authentication remain unknown.
-`no_reported_constraint` means T3 listed no constraint. `no_adapter` rules out child tasks only.
-`catalogMatch` rechecks a selection at most five minutes old against the same environment and T3
-project, opaque choice ID, model and supported effort. `t3ProjectAdmission` stays `unknown_until_launch`.
-`recordedLaunches` counts nonfailed links with thread IDs for this Nessie project and configured
-pair in this environment. Clipped IDs are ambiguous. The executed model remains unconfirmed until C2.
+- In setup the owner names an active, readable project in their DM with the agent or a project room they joined.
+  Results retain owner, Dev, project and host conversation scopes. Setup cannot launch or report admission.
+- In active ticket work, the Accounts grant (`nessie_ticket_thread_access`) consents to showing that
+  environment's choices to the ticket's readers. Stamp the ticket project and host conversation only,
+  even with several owners. The team must enable Dev by default for discovery. The agent can comment on
+  its own ticket. Only ticket work reports `nessieAdmission` for tool, placement and slots. Launch rechecks it.
 
-Quota appears once per machine and provider. Incomplete, unavailable or ambiguous readings are unknown.
-The lowest remaining window determines the bucket. Below 15% is low, below 50% is some, otherwise plenty.
-Equal monitor fingerprints share a team-scoped key. Never add readings or infer an instance's account.
+After local access and capacity checks, one 20-second deadline bounds waiting for all environments' T3 reads,
+including connection setup and cleanup. History queries and report formatting can add time. A timeout leaves
+unread choices unknown. Only a confirmed 401 before expiry records a credential rejection.
+Discovery previews 50 projects and reads a requested ID directly. An invalid default leaves only the default unknown.
+Counts cover dropped providers, models, controls, effort values and quotas. Lists flag project and environment cuts.
+Checks use all usable records before display limits. A missing model in an incomplete catalogue is `unconfirmed`.
+Preflight refuses uncertain choices (`model_unconfirmed`, `effort_unconfirmed`) without substitution. It matches
+the environment, project, opaque choice, model and effort within five minutes. Authentication and catalogue age
+remain unknown. `no_adapter` concerns child tasks. T3 project admission stays unknown until launch.
+`recordedLaunches` counts nonfailed links with thread IDs for the configured pair in this project and environment.
+Instance IDs of 60 or more characters and model IDs of 120 or more are ambiguous. Execution remains unconfirmed.
+Quota requires the pairing owner's registration. Incomplete or ambiguous data stays unknown. For each machine
+and provider, take the lowest window (low below 15%, some below 50%, otherwise plenty). Never add shared readings.
 
 ## In the phone apps
 

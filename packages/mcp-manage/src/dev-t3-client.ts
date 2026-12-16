@@ -34,7 +34,10 @@ export function uniqueT3Records<T>(items: (T | null)[], id: (item: T) => string)
 
 const selectionOption = z.object({ id: wireString, value: optionValue })
 const selectionOptions = z.union([z.array(selectionOption).max(256),
-  z.record(wireString, optionValue).transform(map => Object.entries(map).map(([id, value]) => ({ id, value })))])
+  z.record(z.string(), z.unknown()).transform(map => Object.entries(map).flatMap(([key, raw]) => {
+    const option = selectionOption.safeParse({ id: key.trim(), value: typeof raw === 'string' ? raw.trim() : raw })
+    return option.success ? [option.data] : []
+  }))])
 const missingProject = z.object({ code: z.literal('invalid_request'), message: z.literal('The project was not found.') })
 
 export class DevT3ProjectUnlisted extends Error {}
@@ -54,7 +57,7 @@ const outputs = {
   t3_project_list: z.object({ projects: z.array(project).max(200), nextCursor: position.nullable() }),
   t3_project_read: z.object({ id, defaultModelSelection: z.object({
     instanceId: id, model: id, options: selectionOptions.nullish(),
-  }).nullable() }),
+  }).nullable().optional().catch(undefined) }),
   orchestrator_capabilities: z.object({ providers: z.array(provider.nullable().catch(null)).max(512) }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),

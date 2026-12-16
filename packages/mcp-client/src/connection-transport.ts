@@ -34,7 +34,9 @@ export const connectMcpTransport = async (
     onError: (error: Error) => void
     onNotification: (method: string, params: unknown) => void
   },
+  signal?: AbortSignal,
 ): Promise<Client> => {
+  signal?.throwIfAborted()
   const transport = buildTransport(spec)
   const stateless = spec.transport === 'http' && spec.statelessMcp === true
   const client = new Client(
@@ -49,13 +51,24 @@ export const connectMcpTransport = async (
       listener.onNotification(notification.method, notification.params)
     }
   }
-  try {
-    await client.connect(transport)
-    return client
-  } catch (error) {
-    await transport.close().catch((cleanupError: unknown) => {
+  // The SDK's initialize request accepts a signal. Closing the transport also interrupts
+  // start and the initialized notification, before the manager has a ready client to close.
+  let closing: Promise<void> | undefined
+  const close = () => {
+    closing ??= transport.close().catch((cleanupError: unknown) => {
       captureMcpFault(cleanupError, 'connect', 'failed_transport_cleanup_failed')
     })
+  }
+  signal?.addEventListener('abort', close, { once: true })
+  try {
+    await client.connect(transport, { signal })
+    signal?.throwIfAborted()
+    return client
+  } catch (error) {
+    close()
+    await closing
     throw error
+  } finally {
+    signal?.removeEventListener('abort', close)
   }
 }

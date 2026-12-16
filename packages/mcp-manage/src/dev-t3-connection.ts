@@ -40,7 +40,10 @@ const connectT3 = async (
     client: new DevT3Client((toolName, args) => {
       signal?.throwIfAborted()
       return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
-    }, async () => { await recordMcpCredentialFailure(prisma, binding) }),
+    }, async () => {
+      if (signal?.aborted) throw new DevT3Error('unreachable')
+      await recordMcpCredentialFailure(prisma, binding)
+    }),
   }
 }
 

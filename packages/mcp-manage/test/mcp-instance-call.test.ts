@@ -207,3 +207,42 @@ test('a managed instance inherits the opt-in from its catalog entry, beside its 
     statelessMcp: true,
   })
 })
+
+test('an aborted tool is released by closing the connection exactly once', { timeout: 3000 }, async () => {
+  const controller = new AbortController()
+  let finish: () => void
+  const calls: string[] = []
+  const manager = {
+    open: async () => 'connection',
+    callTool: async () => new Promise((_, reject) => {
+      finish = () => reject(new Error('connection closed'))
+      controller.abort()
+    }),
+    close: async () => { calls.push('close'); finish() },
+    closeAll: async () => { calls.push('all') },
+  }
+  await assert.rejects(callInstanceTool({ transport: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+    abort: controller.signal, toolName: 'orchestrator_capabilities', args: {},
+    managerFactory: () => manager as unknown as McpClientManager }), /connection closed/)
+  assert.deepEqual(calls, ['close', 'all'])
+})
+
+test('the same cancellation reaches initialization and cleanup before any tool is sent', async () => {
+  const controller = new AbortController()
+  const calls: string[] = []
+  const manager = {
+    open: async (_spec: unknown, signal: AbortSignal) => {
+      assert.equal(signal, controller.signal)
+      calls.push('open')
+      controller.abort()
+      return 'connection'
+    },
+    callTool: async () => calls.push('tool'),
+    close: async () => calls.push('close'),
+    closeAll: async () => calls.push('all'),
+  }
+  await assert.rejects(callInstanceTool({ transport: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+    abort: controller.signal, toolName: 'orchestrator_capabilities', args: {},
+    managerFactory: () => manager as unknown as McpClientManager }), { name: 'AbortError' })
+  assert.deepEqual(calls, ['open', 'close', 'all'])
+})

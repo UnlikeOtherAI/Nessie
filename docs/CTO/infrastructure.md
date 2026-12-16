@@ -60,7 +60,7 @@ choices in `coding_session_list`.
 
 **Left for C2.** Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and record the actual selection and result in the launch receipt. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
 
-**Prove it.** Run the twice-weekly check across a restart. A newly announced model absent from the live list remains unavailable. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
+**Prove it.** Run the twice-weekly check across a restart. A model missing from a short or incomplete list remains unconfirmed. Refuse that selection until verified. C2 may add a targeted search. C1 sends neither search nor refresh. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
 
 ## 5. Execution and recovery in T3
 

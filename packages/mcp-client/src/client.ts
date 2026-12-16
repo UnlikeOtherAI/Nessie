@@ -78,10 +78,10 @@ export class McpConnection {
   ) {}
 
   /** Establish the initial connection. Errors are re-thrown classified. */
-  async open(): Promise<void> {
+  async open(signal?: AbortSignal): Promise<void> {
     this.setState('connecting')
     try {
-      await this.connectOnce()
+      await this.connectOnce(signal)
       this.setState('ready')
       this.backoff.reset()
       this.consecutiveFailures = 0
@@ -401,7 +401,7 @@ export class McpConnection {
     this.listener.onState(state)
   }
 
-  private async connectOnce(): Promise<void> {
+  private async connectOnce(signal?: AbortSignal): Promise<void> {
     this.client = await connectMcpTransport(this.spec, {
       onClose: (client) => {
         if (this.client === client && this.state !== 'closed' && this.state !== 'failed') {
@@ -411,7 +411,7 @@ export class McpConnection {
       },
       onError: (error) => this.listener.onError(error),
       onNotification: (method, params) => this.listener.onNotification(method, params),
-    })
+    }, signal)
   }
 
   /**

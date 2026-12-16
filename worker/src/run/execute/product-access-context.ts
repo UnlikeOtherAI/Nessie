@@ -20,7 +20,7 @@ export const createProductAccessRefresh = (prisma: PrismaClient, context: RunCon
     names: BUILTIN_TOOL_DEFINITIONS.filter(tool => input.catalog.hasOperation(tool.id)).map(tool => tool.id),
     allows: (name, policy) => authorizeToolCall(name, admission.allowedToolIds, BUILTIN_TOOL_DEFINITIONS,
       policy, context.agent.parentAgentId, context.agent.agentKind,
-      { ...admission, agentSystemSlug: context.agent.systemSlug }).allowed,
+      { ...admission, systemManaged: context.agent.systemManaged === true, agentSystemSlug: context.agent.systemSlug }).allowed,
   })
   const catalog = { hasOperation: (name: string) => input.catalog.hasOperation(name) && !revoked.has(name) }
   return { ...input, catalog, nativeApps: await hasNativeAppReach(prisma, { context, actorContext, catalog }) }

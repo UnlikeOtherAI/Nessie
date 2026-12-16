@@ -32,6 +32,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   })
   before(async () => {
     seed = await seedTicketWork(prisma)
+    await prisma.projectMember.create({ data: { projectId: seed.projectId, userId: seed.outsiderId } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: seed.outsiderId } })
+    await prisma.channelMember.createMany({ data: [seed.editorId, seed.outsiderId].map(userId =>
+      ({ channelId: seed.channelId, userId })) })
     const task = await newTask(prisma, seed)
     taskId = task.id
     const thread = await prisma.thread.create({ data: { channelId: seed.channelId, agentId: seed.agentId } })
@@ -189,8 +193,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   it('refuses other people even with full project access and an effective agent grant', async () => {
     await grant(true)
     const userId = seed.outsiderId
-    await prisma.projectMember.create({ data: { projectId: seed.projectId, userId } })
-    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId } })
     const calls: unknown[] = []
     const result = await readiness(await setup(userId), { projectId: seed.projectId }, calls)
     assert.equal(result.state, 'not_granted')
