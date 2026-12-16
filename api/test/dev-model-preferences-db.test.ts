@@ -150,6 +150,8 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
         organizationId: world.organizationId,
         custodianUserId: world.adminId,
         transport: 'desktop',
+        publicKey: 'ed25519:desktop-test-key',
+        publicKeyFingerprint: `sha256:${desktopHostId}`,
         displayLabel: 'Personal Desktop Host',
         lastSeenAt: new Date(),
         inventoryObservedAt: new Date(),

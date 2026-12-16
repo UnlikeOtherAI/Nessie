@@ -44,7 +44,7 @@ export function registerDevModelPreferencesRoutes(app: FastifyInstance, deps: Ro
       if (error instanceof DevModelPreferencesError) {
         reply.header('Cache-Control', 'no-store')
         if (error.code === 'CONFLICT' && error.current) {
-          return sendApiError(reply, 409, error.code, error.message, { current: error.current })
+          return sendApiError(reply, 409, error.code, error.message, undefined, { current: error.current })
         }
         return sendApiError(reply, error.status, error.code, error.message)
       }
