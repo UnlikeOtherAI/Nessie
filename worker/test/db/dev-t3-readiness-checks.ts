@@ -347,7 +347,7 @@ export function readinessChecks(fixture: () => Fixture) {
       assert.deepEqual(calls, ['orchestrator_capabilities'])
       assert.deepEqual(env.projects, [])
       assert.ok(env.choices.length && env.omittedProviders > 0)
-      assert.equal(env.reason, 'project_unlisted')
+      assert.equal(env.reason, 't3_repository_webhook_required')
     } finally { await grant(false) }
   })
 

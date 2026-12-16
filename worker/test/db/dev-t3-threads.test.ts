@@ -156,7 +156,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const [env] = result.environments
     assert.equal(env.environmentId, environmentId)
     assert.equal(env.nessieAdmission, undefined)
-    assert.equal(env.reason, 'project_unlisted')
+    assert.equal(env.reason, 't3_repository_webhook_required')
+    assert.equal(env.nextStep, 'verify_project_repository_webhook')
     assert.deepEqual(calls, [['orchestrator_capabilities', {}]])
     assert.deepEqual(owner.consumedSources.list(), [
       { scopeType: 'dev_section', scopeId: seed.teamId }, { scopeType: 'user', scopeId: seed.editorId },
@@ -225,7 +226,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const context = await setup()
     await assert.rejects(readiness(context, { projectId: other.id }, calls), /No access/)
     const unlisted = await readiness(context, { projectId, t3ProjectId: 'other' }, calls)
-    assert.equal(unlisted.environments[0].reason, 'project_unlisted')
+    assert.equal(unlisted.environments[0].reason, 't3_repository_webhook_required')
     assert.equal(calls.length, 1)
     const result = await readiness(context, { projectId }, calls)
     const [env] = result.environments

@@ -1,13 +1,14 @@
 import type { Prisma } from '@prisma/client'
 import { channelInTeamWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
-import { ExecutorMcpCallArgumentsSchema, ExecutorStandaloneT3AuthoritySchema, isPersonAuthoredMessageMetadata,
-  readRepositorySource, repositoryVerified, sharedAgentDmKey, type AuthorizedActionContext,
-  type RepositorySource } from '@nessie/schemas'
+import { ExecutorMcpCallArgumentsSchema, isPersonAuthoredMessageMetadata, sharedAgentDmKey,
+  type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { standaloneT3Repository } from './dev-direct-repository.js'
 
-const target = z.object({ projectId: z.string().uuid(), repository: z.string().optional() })
+const target = z.object({ projectId: z.string().uuid(), repository: z.string().min(1).max(474).optional(),
+  baseRef: z.string().min(1).max(262).optional(), worktree: z.string().min(1).max(262).optional() })
 const computerLaunch = z.object({ kind: z.literal('computer_launch'), actorId: z.string(),
   subjectId: z.string(), organizationId: z.string(), teamId: z.string() })
 
@@ -43,7 +44,7 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
     if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
       || !current.entitlements.teamIds.includes(teamId)) return null
   }
-  const [machine, run, project, candidates] = await Promise.all([
+  const [machine, run, project] = await Promise.all([
     tx.executor.count({ where: { id: executorId, organizationId, pairingOwnerUserId: owner,
       scopeKind: 'private', removedAt: null, AND: [await executorInSelectedTeamWhere(tx, { organizationId, teamId })] } }),
     tx.run.findFirst({ where: { id: runId, agentId, status: 'running', cancelRequestedAt: null,
@@ -59,21 +60,10 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
       triggerDelivery: { select: { source: true, status: true, payload: true } } } }),
     tx.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
       deletedAt: null, archivedAt: null, members: { some: { userId: owner, role: { not: 'viewer' } } } } }),
-    tx.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId, enabled: true, status: 'active',
-      agent: { organizationId, deletedAt: null }, targetChannel: { organizationId, projectId } },
-    select: { config: true }, take: 101 }),
   ])
-  if (!machine || !run || !standaloneT3HumanOrigin(run, owner, organizationId, teamId)
-    || !project || candidates.length > 100) return null
-  const verified = new Map<string, RepositorySource>()
-  for (const candidate of candidates) {
-    const source = readRepositorySource(candidate.config)
-    if (!source || source.teamId !== teamId || source.projectId !== projectId || !repositoryVerified(source)
-      || repository && source.repository !== repository) continue
-    verified.set(JSON.stringify([source.host, source.repository, source.base]), source)
-  }
-  if (verified.size !== 1) return null
-  const [source] = verified.values()
-  return ExecutorStandaloneT3AuthoritySchema.safeParse({ teamId, projectId, host: source!.host,
-    repository: source!.repository, baseRef: 'origin/' + source!.base }).data ?? null
+  if (!machine || !run || !standaloneT3HumanOrigin(run, owner, organizationId, teamId) || !project) return null
+  const available = await standaloneT3Repository(tx, { organizationId, teamId, projectId }, {
+    repository, baseRef: args.tool === 't3_thread_start' ? params.data.worktree : params.data.baseRef,
+  })
+  return available.authority ? { authority: available.authority } : { refusal: available.guide }
 }

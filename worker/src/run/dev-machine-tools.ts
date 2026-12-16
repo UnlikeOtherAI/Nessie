@@ -2,13 +2,12 @@ import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.
 import { approvedT3Projects, matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
-import { DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
-  devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
+  devCapacityTicket, devRunTeam, DevThreadDenied, stampDevSetupDisclosure } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
 import { changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
-  readDevAgentCapacity, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+  readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { launchConversationScope } from './executor-host-output.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
@@ -42,8 +41,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
             row.organizationId, row.instanceId, null)
           const candidates = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
-          if (candidates.length) item.projects = await approvedT3Projects(candidates, client,
-            (await client.projectPreview()).projects.map(project => project.id))
+          if (candidates.length) item.projects = (await approvedT3Projects(candidates, client,
+            (await client.projectPreview()).projects.map(project => project.id)))
+            .map(({ id, title }) => ({ id, title }))
           if (item.projects.length) item.repositoryCheckout = 'matched'
         } catch (error) { if (!(error instanceof DevT3Error)) throw error }
         environments.push({ machineId, item })
@@ -111,18 +111,16 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     return { ...machine, repositoryCheckout, environments: assigned }
   })
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
+  const standaloneRepository = setup?.projectId ? (await standaloneT3Repository(context.prisma,
+    { ...setup, projectId: setup.projectId })).guide : undefined
   // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
   // Personal discovery and raw local program results retain their conversation boundary.
-  if (setup && (machines.length || environments.length)) {
-    const disclosure = consumedSources.assembled()
-    disclosure.add({ scopeType: DEV_SECTION_SCOPE, scopeId: setup.teamId })
-    if (setup.privateChat) disclosure.add({ scopeType: 'user', scopeId: setup.member.userId })
-    if (setup.projectId) disclosure.add({ scopeType: 'project', scopeId: setup.projectId })
-    consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
+  if (setup && (machines.length || environments.length || standaloneRepository?.repositories.length)) {
+    stampDevSetupDisclosure(context, setup, setup.privateChat)
   }
   const facts = { machines, unassignedEnvironments, placement }
   const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
-    : DevAgentCapacitySchema.parse(facts)
+    : DevAgentCapacitySchema.parse({ ...facts, standaloneRepository })
   return { toolName: 'dev_machines', inputSummary: '', outputPreview: JSON.stringify(result) }
 }
 

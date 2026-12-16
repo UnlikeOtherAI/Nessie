@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { GitHubRepository } from './github-repository.js'
+import { t3RemoteMatches } from '@nessie/schemas'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -176,12 +177,8 @@ export class DevT3Client {
     }).transform(({ repositoryIdentity, ...project }) => {
       const host = expected?.host ?? 'github.com'
       const remote = repositoryIdentity?.locator.remoteUrl
-      const url = remote ? URL.parse(remote.replace(/^git@([^/:]+):/, 'https://$1/')
-        .replace(/^ssh:\/\/git@/, 'https://')) : null
-      const repositoryMatches = Boolean(expected && url && url.protocol === 'https:' && url.host === host
-        && !url.search && !url.hash && !url.username && !url.password
-        && url.pathname.replace(/\.git$/i, '').toLowerCase() ===
-          ('/' + expected.owner + '/' + expected.repository).toLowerCase())
+      const repositoryMatches = Boolean(expected && remote
+        && t3RemoteMatches(remote, host, `${expected.owner}/${expected.repository}`))
       return { ...project, repositoryMatches }
     })
     const result = await this.request('t3_project_read', { projectId }, schema)

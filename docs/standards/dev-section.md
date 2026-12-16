@@ -395,7 +395,11 @@ the Computer's local T3 Code bridge. Ask for the live model choices and check th
 project checkout before asking the CTO to start a separate T3 thread. The direct
 route is `executor_mcp_call` on that Computer with server `t3-code` and tool
 `t3_thread_start`. Use an approved Nessie project and a checkout returned by
-`t3_project_checkout`. A verified repository setup supplies the approved base.
+`t3_project_checkout`. Verify and enable the project's repository webhook with an
+existing pull request linked to a ticket. That verification supplies the approved
+base. Before a first pull request can be verified, standalone T3 launch is unavailable.
+When the project has several verified repositories, pass `repository` as
+`host/owner/repo` and use the approved base listed for it.
 The Computer generates an isolated branch from the launch key. Retry with
 that key on the selected Computer if the receipt is lost.
 

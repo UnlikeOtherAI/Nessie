@@ -43,7 +43,8 @@ test('the activity cursor survives redaction of a forked thread', async () => {
 
 test('one project read separates repository matching from visibility and strips the remote', async () => {
   for (const [remoteUrl, repositoryMatches] of [
-    ['git@github.com:Example/App.git', true], ['https://github.com/other/app', false], [null, false],
+    ['git@github.com:Example/App.git', true], ['ssh://GitHub.COM/Example/App.git', true],
+    ['https://github.com/other/app', false], ['https://user@github.com/Example/App.git', false], [null, false],
   ] as const) {
     let reads = 0
     const client = new DevT3Client(async (name, args) => {

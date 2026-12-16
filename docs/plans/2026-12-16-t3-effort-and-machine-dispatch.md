@@ -245,3 +245,20 @@ Headless Playwright at 1280 and 390 pixels checked the registration, wrong-host
 and active-session remedies against the Admin Dev Work fixture. The public
 development guide rendered the updated setup guidance in English and Czech at
 the same widths. These checks used local fixture data.
+
+## Round 2 review repair
+
+The project Board Source binds a GitHub issues container to its selected-team
+connection. Its `owner` and `repo` fields identify the source for board sync.
+It carries no approved Git base or standalone launch authority. The verified
+repository webhook is still required. Repository setup takes an existing pull
+request and ticket. Projects before their first verified pull request cannot
+launch a standalone T3 parent. Readiness, capacity and dispatch share this
+prerequisite. When several repositories are verified, use a listed
+`host/owner/repo` and its approved base. The reports only list the current
+project's verified choices.
+
+The ordinary Computer monitor still lets a person with an explicit Computer
+`use` grant renew its viewing lease and see ordinary hardware telemetry. That
+view strips Dev data. Dev telemetry continues to require its selected-team and
+conversation authority checks.

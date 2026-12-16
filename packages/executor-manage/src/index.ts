@@ -412,3 +412,4 @@ export { approveT3PairedLaunchGrant, listT3PairedLaunchGrantChoices, revokeT3Pai
   from './t3-session/authorization/paired-launch-grants.js'
 
 export { ticketWriterFence, lockWriterFence, sameWriterFence, reserveTicketWriter, type WriterFence } from './dev-ticket-writer.js'
+export { standaloneT3Repository } from './dev-direct-repository.js'

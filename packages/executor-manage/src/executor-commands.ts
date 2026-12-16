@@ -80,8 +80,9 @@ const settleUndeliveredCommand = async (
   result: Record<string, unknown>,
   now: Date,
 ): Promise<void> => {
-  await tx.executorCommand.updateMany({
-    where: { id: commandId, state: 'leased' },
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${commandId}`}, 0))`
+  const settled = await tx.executorCommand.updateMany({
+    where: { id: commandId, state: 'leased', startedAt: null },
     data: {
       acknowledgedAt: now,
       resultCiphertext: encryptExecutorCommandJson(encryptionSecret, result),
@@ -89,6 +90,10 @@ const settleUndeliveredCommand = async (
       state: 'result_acknowledged',
     },
   })
+  if (settled.count) {
+    await tx.devSessionSlot.deleteMany({ where: { commandId } })
+    await tx.devT3LaunchRoute.deleteMany({ where: { commandId } })
+  }
 }
 
 /**
@@ -172,13 +177,14 @@ export const pollExecutorCommandInTransaction = async (
       return null
     }
     if (command.binding.operationKey === 'mcp.call') {
-      const authority = await standaloneT3Authority(tx, executorId, bindingRunId, bindingAgentId, bindingOwnerUserId,
+      const decision = await standaloneT3Authority(tx, executorId, bindingRunId, bindingAgentId, bindingOwnerUserId,
         prepared?.actorContext, payload.args)
-      if (authority === null) {
+      if (decision === null || decision?.refusal) {
         await settleUndeliveredCommand(tx, encryptionSecret, command.id,
-          { code: 't3_project_access_required', success: false }, now)
+          { ...(decision?.refusal ?? { code: 't3_project_access_required' }), success: false }, now)
         return null
       }
+      const authority = decision?.authority
       if (authority) {
         if ((payload.args as { tool: string }).tool === 't3_thread_start') {
           // The command deadline uses the same lock before fencing an unanswered start.

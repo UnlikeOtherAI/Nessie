@@ -1,11 +1,12 @@
 import { monitorProvider } from './dev-ticket-placement.js'
-import { readDevAgentCapacity, verifiedDevEnvironmentMachine, type DevAllowanceObservation } from '@nessie/executor-manage'
+import { readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMachine,
+  type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
   escapeDevT3Json, safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
 import { filterReadableRunDerivedIds } from '@nessie/runtime'
 import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
-import { authorizeDevReadiness, devReadinessEnvironments } from './dev-thread-authority.js'
+import { authorizeDevReadiness, devReadinessEnvironments, stampDevSetupDisclosure } from './dev-thread-authority.js'
 import { approvedT3Projects, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
@@ -36,10 +37,9 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
   const approved = projects.find(item => item.id === projectId)
   if (approved && projectId) {
     try {
-      const route = routes.find(item => item.repository.repository === approved.title)
-      const [owner, repository] = route?.repository.repository.split('/') ?? []
-      if (route && owner && repository) {
-        const checked = await client.projectRead(projectId, { host: route.repository.host, owner, repository })
+      const [owner, repository] = approved.title.split('/')
+      if (owner && repository) {
+        const checked = await client.projectRead(projectId, { host: approved.host, owner, repository })
         if (checked.id === projectId && checked.repositoryMatches) project = checked
       }
     } catch (error) {
@@ -49,7 +49,8 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
     }
   }
   signal.throwIfAborted()
-  return { projects, projectsTruncated: preview.projectsTruncated, project, capabilities,
+  return { projects: projects.map(({ id, title }) => ({ id, title })),
+    projectsTruncated: preview.projectsTruncated, project, capabilities,
     unlisted: unlisted || !!projectId && (!project || project === 'unknown'), observedAt: new Date() }
 }
 
@@ -208,6 +209,11 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const { environments, emptyState, truncated } = await within(() =>
     devReadinessEnvironments(ctx, access, signal, environmentId))
   const nessieProjectId = access.projectId
+  const repositoryGuide = nessieProjectId ? (await within(() => standaloneT3Repository(ctx.prisma,
+    { ...access, projectId: nessieProjectId }))).guide : undefined
+  if (!environments.length && repositoryGuide?.repositories.length) {
+    stampDevSetupDisclosure(ctx, access, access.privateChat)
+  }
   const routes = nessieProjectId
     ? await within(() => readRoutes({ ...access, projectId: nessieProjectId }, environments)) : []
   for (const env of environments) if (env.machineId) {
@@ -267,8 +273,12 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
       if (!shown.has(choice.choiceId) || (quotas.has(key) && !readings.length)) continue
       quotas.set(key, { machineId: env.machineId, provider, ...quota(provider, readings) })
     }
+    const unlisted = catalog.projects.length ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+      : repositoryGuide && repositoryGuide.code !== 'ready'
+        ? { reason: repositoryGuide.code, nextStep: repositoryGuide.nextStep }
+        : { reason: 'project_checkout_required', nextStep: 'check_t3_checkout' }
     results.push({ ...base, ...report, state: 'listed',
-      ...(catalog.unlisted ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+      ...(catalog.unlisted ? unlisted
         : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
   }
   const machineQuotas: Array<{ machineId: string; provider: string } & ReturnType<typeof quota>> = []
@@ -276,7 +286,7 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
     ...(results.length ? { state: results.some(item => item.state === 'listed') ? 'listed' : 'unknown' }
       : { state: emptyState, nextStep: nextStep[emptyState],
         missing: emptyState === 'not_granted' ? 'nessie_ticket_thread_access' : 'dev_environment_registration' }),
-    arm: 'setup', projectId: access.projectId, environments: results,
+    arm: 'setup', projectId: access.projectId, environments: results, standaloneRepository: repositoryGuide,
     environmentsTruncated: truncated, machineQuotas, omittedQuotas: quotaKeys.size,
     ...(input.selection ? { preflight: validateDevT3Selection(input.selection, {
       environmentId: environmentId!, t3ProjectId: t3ProjectId!, projectConfirmed,

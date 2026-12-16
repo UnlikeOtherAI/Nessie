@@ -251,6 +251,14 @@ const devHostFacts = {
   toolchain: z.record(z.string(), z.enum(['available', 'missing', 'unknown'])).nullable().optional(),
 }
 
+export const StandaloneT3RepositoryStatusSchema = z.object({
+  code: z.enum(['ready', 't3_repository_webhook_required', 't3_repository_selection_required']),
+  nextStep: z.enum(['check_t3_checkout', 'verify_project_repository_webhook', 'choose_verified_repository']),
+  message: z.string(),
+  repositories: z.array(z.object({ repository: z.string(), baseRef: z.string() })),
+  repositoriesTruncated: z.boolean(),
+})
+
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
@@ -259,6 +267,7 @@ export const DevAgentCapacitySchema = z.object({
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
+  standaloneRepository: StandaloneT3RepositoryStatusSchema.optional(),
 }).strict()
 
 // Ticket runs receive a projection of admission facts only. Strip private labels,

@@ -163,6 +163,15 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
   return access
 }
 
+export function stampDevSetupDisclosure(ctx: BuiltinToolRuntimeContext,
+  access: NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>, discloseRequester: boolean) {
+  const sink = ctx.consumedSources!.assembled()
+  sink.add({ scopeType: DEV_SECTION_SCOPE, scopeId: access.teamId })
+  if (discloseRequester) sink.add({ scopeType: 'user', scopeId: access.member.userId })
+  if (access.projectId) sink.add({ scopeType: 'project', scopeId: access.projectId })
+  sink.addHostOutputScope(launchConversationScope(ctx.channel.id))
+}
+
 export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
   access: NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>, signal: AbortSignal, environmentId?: string) {
   const { organizationId, teamId, member } = access
@@ -194,11 +203,7 @@ export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
   for (const env of rows.slice(0, 8)) {
     if (!env.instanceId) continue
     // Personal setup reads retain every scope, even in the owner's own conversation.
-    const sink = ctx.consumedSources!.assembled()
-    sink.add({ scopeType: DEV_SECTION_SCOPE, scopeId: teamId })
-    sink.add({ scopeType: 'user', scopeId: member.userId })
-    if (access.projectId) sink.add({ scopeType: 'project', scopeId: access.projectId })
-    sink.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    stampDevSetupDisclosure(ctx, access, true)
     environments.push({ ...env, instanceId: env.instanceId, ownerId: member.userId })
   }
   return { environments, truncated: rows.length > 8, emptyState: ownsRegistration

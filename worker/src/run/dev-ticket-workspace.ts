@@ -91,11 +91,12 @@ export async function matchingProjects(route: TicketWorkspace, client: ProjectRe
 }
 
 export async function approvedT3Projects(routes: TicketWorkspace[], client: ProjectReader, ids: string[]) {
-  const matches = new Map<string, { id: string; title: string }>()
+  const matches = new Map<string, { id: string; title: string; host: string }>()
   for (const route of routes) {
     const candidates = route.t3ProjectId ? ids.filter(id => id === route.t3ProjectId) : ids
     for (const match of await matchingProjects({ ...route, isolation: 'stock' }, client, candidates)) {
-      matches.set(match.t3ProjectId, { id: match.t3ProjectId, title: match.repository.repository })
+      matches.set(match.t3ProjectId, { id: match.t3ProjectId, title: match.repository.repository,
+        host: match.repository.host })
     }
   }
   return [...matches.values()]

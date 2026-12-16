@@ -104,10 +104,16 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
       SELECT l.thread_id FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
       JOIN executors machine ON machine.id = e.machine_id AND machine.organization_id = e.organization_id
       JOIN mcp_server_instances instance ON instance.id = e.instance_id AND instance.organization_id = e.organization_id
-      JOIN teams team ON team.id = e.team_id
+      JOIN teams team ON team.id = e.team_id AND NOT team.system_managed
+      JOIN projects team_anchor ON team_anchor.id = team.project_id AND team_anchor.organization_id = e.organization_id
+      LEFT JOIN executor_team_access sharing ON sharing.executor_id = machine.id
+      LEFT JOIN projects placement ON placement.id = machine.project_id
       WHERE e.machine_id = ${id}::uuid
         AND e.team_id = l.team_id AND e.organization_id = l.organization_id
-        AND machine.pairing_team_id IN (team.id::text, team.external_team_id)
+        AND (machine.pairing_team_id IN (team.id::text, team.external_team_id)
+          OR (machine.pairing_team_id IS NULL AND (sharing.team_id = team.id
+            OR (sharing.executor_id IS NULL AND (placement.team_id = team.id
+              OR (placement.team_id IS NULL AND placement.id = team.project_id))))))
         AND machine.scope_kind = 'private' AND machine.pairing_owner_user_id = instance.installed_by
         AND instance.scope_type = 'user' AND instance.scope_id = instance.installed_by
         AND instance.lifecycle_state = 'active' AND machine.t3_connect_host IS NOT NULL

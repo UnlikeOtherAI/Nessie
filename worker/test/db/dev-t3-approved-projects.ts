@@ -16,6 +16,8 @@ export function approvedProjectChecks(fixture: () => Fixture) {
     const host = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
       pairingOwnerUserId: editorId, scopeKind: 'private', status: 'online', label: 'Fixture host' } })
     const source = { ...fixtureRoute(seed, environmentId, host.id), isolation: 'stock' as const, t3ProjectId: '' }
+    const sameName = { ...source, repository: { ...source.repository, host: 'different-forge.example' } }
+    const routes = async () => [sameName, source]
     const projects = [{ id: 'allowed', title: 'Personal local title' }, { id: 'other-team', title: 'Other team secret' }]
     const client = new DevT3Client(async (name, args) => {
       if (name === 't3_project_read' && !projects.some(project => project.id === args.projectId)) {
@@ -39,7 +41,7 @@ export function approvedProjectChecks(fixture: () => Fixture) {
         const turn = { ...await setup(editorId, channel), resolvedBuiltinToolIds: new Set(['dev_t3_readiness']) }
         const check = async (t3ProjectId: string) => {
           const { outputPreview } = await runDevT3Readiness(turn, { projectId, t3ProjectId },
-            async () => client, async () => [source])
+            async () => client, routes)
           assert.doesNotMatch(outputPreview!, /Other team secret|Personal local title|other-team/)
           return JSON.parse(outputPreview!).environments[0]
         }
@@ -49,9 +51,12 @@ export function approvedProjectChecks(fixture: () => Fixture) {
         assert.equal((await check('other-team')).reason, 'project_unlisted')
         assert.equal((await check('missing')).reason, 'project_unlisted')
         const capacity = await runDevMachines(turn, async () => ({ client, credentialDigest: 'fixture' }),
-          async () => [source], projectId)
+          routes, projectId)
         assert.doesNotMatch(capacity.outputPreview!, /Other team secret|Personal local title|other-team/)
         const report = JSON.parse(capacity.outputPreview!)
+        assert.deepEqual(report.standaloneRepository, JSON.parse((await runDevT3Readiness(turn, { projectId },
+          async () => client, routes)).outputPreview!).standaloneRepository)
+        assert.equal(report.standaloneRepository.nextStep, 'verify_project_repository_webhook')
         if (channel === dm) {
           const machine = report.machines.find((item: { id: string }) => item.id === host.id)
           assert.equal(machine?.repositoryCheckout, 'matched')
