@@ -94,7 +94,7 @@
       ],
       "items": [
         "Poți publica documente obișnuite din secțiunea Documente a unui agent pe care îl deții, conform regulilor de aprobare ale organizației tale. În conversație, deschide cardul de aprobare ca să vezi dacă versiunea revizuită a fost publicată. Dacă documentul s-a modificat sau accesul tău s-a încheiat, cardul explică de ce s-a oprit publicarea. Verifică documentul și accesul tău înainte să ceri o nouă revizuire.",
-        "<strong>Ciorne.</strong> Un document marcat <strong>Ciornă</strong> nu este încă publicat. Căutarea îl găsește doar după ce este publicat.",
+        "<strong>Ciorne.</strong> Un document marcat <strong>Ciornă</strong> nu este încă publicat. Căutarea îl găsește doar după ce este publicat. Modificările se salvează în aceeași schiță până la publicare.",
         "<strong>Etichete.</strong> Scrieți etichete sub text; o virgulă sau un spațiu transformă fiecare în marcaj după care puteți găsi documente.",
         "<strong>Legături între documente.</strong> Tastați <strong>[[</strong> și începutul unui titlu ca să legați un alt document. Dacă nu există încă, Nessie vă oferă să-l creați. Un document listează documentele care îl leagă sub <strong>Legat din</strong>.",
         "<strong>Atașamente.</strong> <strong>Adăugați atașament</strong> din partea de jos a unui document adaugă un fișier la el, fără a-l pune în dosar.",
@@ -128,9 +128,9 @@
       "text": [
         "Încărcați un fișier HTML independent dacă aveți deja o pagină concepută. Alegeți un wireframe pentru a schița mai multe pagini care au componente comune; paginile lui sunt scrise în YAML. Un agent poate edita pentru dumneavoastră oricare dintre cele două.",
         "Documente afișează machetele HTML și wireframe-urile într-o previzualizare încorporată. Un fișier HTML are trei vizualizări: <strong>Preview</strong> arată pagina, <strong>Code</strong> arată HTML-ul ei într-un editor, iar <strong>Side by side</strong> arată pe amândouă, pagina actualizându-se pe măsură ce scrieți. Alegeți <strong>Phone</strong> ca să vedeți pagina la lățimea unui telefon.",
-        "Ca să schimbați textul fără să atingeți codul, apăsați <strong>Edit text</strong> în Preview și scrieți direct pe pagină. Orice modificați, pe pagină sau în cod, se salvează pe parcurs, iar când părăsiți fișierul, versiunea respectivă se închide. JavaScript rămâne oprit până când porniți <strong>Interactive preview</strong>, care rulează un fișier HTML independent, ca să puteți încerca comenzile lui.",
-        "Pentru a cere unui agent să modifice pagina, scrieți ce doriți în chatul de lângă ea. Pe un ecran larg, chatul este deschis în stânga; <strong>Chat</strong> îl ascunde sau îl afișează. Conversația este privată pentru dumneavoastră. Agentul salvează fiecare modificare ca versiune nouă, iar toți cei care pot deschide fișierul o văd.",
-        "Când alți oameni au fișierul deschis, pozele lor apar în bara de deasupra lui, împreună cu numele celui care îl modifică, inclusiv agentul. Modificările lor apar pe măsură ce sunt salvate. Dacă scrieți amândoi în același timp, ambele modificări se păstrează; acolo unde ați schimbat aceleași cuvinte, ale dumneavoastră rămân, iar ale lor rămân în istoricul versiunilor.",
+        "Ca să schimbați textul fără să atingeți codul, apăsați <strong>Edit text</strong> în Preview și scrieți direct pe pagină. JavaScript rămâne oprit până când porniți <strong>Interactive preview</strong>, care rulează un fișier HTML independent, ca să puteți încerca comenzile lui.",
+        "Pentru a cere unui agent să modifice pagina, scrieți ce doriți în chatul de lângă ea. Pe un ecran larg, chatul este deschis în stânga; <strong>Chat</strong> îl ascunde sau îl afișează. Conversația este privată pentru dumneavoastră. Modificările se salvează în aceeași schiță până la publicare.",
+        "Când alți oameni au fișierul deschis, pozele lor apar în bara de deasupra lui, împreună cu numele celui care îl modifică, inclusiv agentul. Modificările lor apar pe măsură ce sunt salvate.",
         "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Verificați ce a modificat un agent",
       "text": [
-        "Un document redactat de un agent este marcat <strong>Ciornă a agentului</strong>, iar bara de instrumente a dosarului arată <strong>Necesită revizuire</strong> cu numărul celor care așteaptă. Deschideți unul și apăsați <strong>Revizuiește modificările</strong> ca să vedeți ce s-a schimbat, <strong>Solicită modificări</strong> ca să-i spuneți agentului într-un comentariu, sau <strong>Publică</strong>. Fiecare editare a unui agent este o versiune, așa că puteți restaura oricând una anterioară."
+        "Un document redactat de un agent este marcat <strong>Ciornă a agentului</strong>, iar bara de instrumente a dosarului arată <strong>Necesită revizuire</strong> cu numărul celor care așteaptă. Deschideți unul și apăsați <strong>Revizuiește modificările</strong> ca să vedeți ce s-a schimbat, <strong>Solicită modificări</strong> ca să-i spuneți agentului într-un comentariu, sau <strong>Publică</strong>. Modificările se salvează în aceeași schiță până la publicare."
       ]
     },
     "agentsLive": {

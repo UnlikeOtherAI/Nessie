@@ -94,7 +94,7 @@
       ],
       "items": [
         "Du kan publicera vanliga dokument från Dokument för en agent som du äger, enligt organisationens godkännanderegler. I konversationen öppnar du godkännandekortet för att se om den granskade versionen publicerades. Om dokumentet har ändrats eller din åtkomst har upphört, förklarar kortet varför publiceringen stoppades. Kontrollera dokumentet och din åtkomst innan du begär en ny granskning.",
-        "<strong>Utkast.</strong> Ett dokument markerat <strong>Utkast</strong> är inte publicerat än. Sökningen hittar det först när det är det.",
+        "<strong>Utkast.</strong> Ett dokument markerat <strong>Utkast</strong> är inte publicerat än. Sökningen hittar det först när det är det. Ändringarna sparas i samma utkast tills det publiceras.",
         "<strong>Etiketter.</strong> Skriv etiketter under texten; ett kommatecken eller mellanslag gör var och en till en tagg du kan hitta dokument med.",
         "<strong>Länkar mellan dokument.</strong> Skriv <strong>[[</strong> och början av en titel för att länka till ett annat dokument. Om det inte finns ännu erbjuder Nessie att skapa det. Ett dokument listar de dokument som länkar till det under <strong>Länkad från</strong>.",
         "<strong>Bilagor.</strong> <strong>Lägg till bilaga</strong> längst ner i ett dokument lägger till en fil till det, utan att placera den i mappen.",
@@ -128,9 +128,9 @@
       "text": [
         "Ladda upp en fristående HTML-fil om du redan har en utformad sida. Välj en redigerbar wireframe för att skissa flera sidor som delar komponenter; dess sidor är skrivna i YAML. En agent kan redigera båda åt dig.",
         "Dokument visar HTML-mockuper och trådskisser i en inbäddad förhandsvisning. En HTML-fil har tre vyer: <strong>Preview</strong> visar sidan, <strong>Code</strong> visar dess HTML i en redigerare och <strong>Side by side</strong> visar båda, där sidan uppdateras medan du skriver. Välj <strong>Phone</strong> för att se sidan i telefonbredd.",
-        "Vill du ändra text utan att röra koden trycker du på <strong>Edit text</strong> i Preview och skriver direkt på sidan. Allt du ändrar, på sidan eller i koden, sparas löpande, och när du lämnar filen stängs den versionen. JavaScript är avstängt tills du slår på <strong>Interactive preview</strong>, som kör en fristående HTML-fil så att du kan prova dess kontroller.",
-        "För att låta en agent ändra sidan skriver du vad du vill ändra i chatten bredvid den. På en bred skärm är chatten öppen till vänster; <strong>Chat</strong> döljer eller visar den. Konversationen är privat för dig. Agenten sparar varje ändring som en ny version, och alla som kan öppna filen ser den.",
-        "När andra har filen öppen visas deras profilbilder i fältet ovanför den, tillsammans med namnet på den som ändrar, agenten inräknad. Deras ändringar visas när de sparas. Om du och någon annan skriver samtidigt behålls båda ändringarna; där ni ändrat samma ord stannar din, och den andras finns kvar i versionshistoriken.",
+        "Vill du ändra text utan att röra koden trycker du på <strong>Edit text</strong> i Preview och skriver direkt på sidan. JavaScript är avstängt tills du slår på <strong>Interactive preview</strong>, som kör en fristående HTML-fil så att du kan prova dess kontroller.",
+        "För att låta en agent ändra sidan skriver du vad du vill ändra i chatten bredvid den. På en bred skärm är chatten öppen till vänster; <strong>Chat</strong> döljer eller visar den. Konversationen är privat för dig. Ändringarna sparas i samma utkast tills det publiceras.",
+        "När andra har filen öppen visas deras profilbilder i fältet ovanför den, tillsammans med namnet på den som ändrar, agenten inräknad. Deras ändringar visas när de sparas.",
         "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Granska vad en agent ändrade",
       "text": [
-        "Ett dokument en agent skrev utkast till är markerat <strong>Agentutkast</strong>, och mappens verktygsfält visar <strong>Behöver granskas</strong> med antalet som väntar. Öppna ett och tryck på <strong>Granska ändringar</strong> för att se vad som ändrats, <strong>Begär ändringar</strong> för att berätta för agenten i en kommentar, eller <strong>Publicera</strong>. Varje redigering en agent gör är en version, så du kan alltid återställa en tidigare."
+        "Ett dokument en agent skrev utkast till är markerat <strong>Agentutkast</strong>, och mappens verktygsfält visar <strong>Behöver granskas</strong> med antalet som väntar. Öppna ett och tryck på <strong>Granska ändringar</strong> för att se vad som ändrats, <strong>Begär ändringar</strong> för att berätta för agenten i en kommentar, eller <strong>Publicera</strong>. Ändringarna sparas i samma utkast tills det publiceras."
       ]
     },
     "agentsLive": {

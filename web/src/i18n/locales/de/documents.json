@@ -94,7 +94,7 @@
       ],
       "items": [
         "Du kannst gewöhnliche Dokumente im Bereich Dokumente eines eigenen Agenten veröffentlichen. Dabei gelten die Freigaberegeln deiner Organisation. Öffne im Gespräch die Freigabekarte, um zu sehen, ob die geprüfte Version veröffentlicht wurde. Wenn sich das Dokument geändert hat oder dein Zugriff geendet hat, erklärt die Karte, warum die Veröffentlichung gestoppt wurde. Prüfe das Dokument und deinen Zugriff, bevor du eine neue Prüfung anforderst.",
-        "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist.",
+        "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
         "<strong>Labels.</strong> Tippen Sie Labels unter den Text; ein Komma oder Leerzeichen macht jedes zu einem Schlagwort, über das Sie Dokumente finden.",
         "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es es noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen.",
         "<strong>Anhänge.</strong> <strong>Anhang hinzufügen</strong> unten im Dokument hängt eine Datei an, ohne sie in den Ordner zu legen.",
@@ -128,9 +128,9 @@
       "text": [
         "Laden Sie eine eigenständige HTML-Datei hoch, wenn Sie bereits eine gestaltete Seite haben. Wählen Sie ein Wireframe, um mehrere Seiten mit gemeinsam genutzten Komponenten zu skizzieren; seine Seiten sind in YAML geschrieben. Beides kann ein Agent für Sie bearbeiten.",
         "Dokumente zeigt HTML-Mockups und Wireframes in einem Vorschaufenster. Eine HTML-Datei hat drei Ansichten: <strong>Vorschau</strong> zeigt die Seite, <strong>Code</strong> zeigt ihr HTML in einem Editor und <strong>Nebeneinander</strong> zeigt beides, wobei sich die Seite beim Tippen aktualisiert. Mit <strong>Smartphone</strong> sehen Sie die Seite in der Breite eines Smartphones.",
-        "Um Text zu ändern, ohne den Code anzufassen, wählen Sie in der Vorschau <strong>Text bearbeiten</strong> und schreiben direkt auf der Seite. Alles, was Sie ändern, auf der Seite oder im Code, wird laufend gespeichert, und wenn Sie die Datei verlassen, wird diese Version geschlossen. JavaScript bleibt ausgeschaltet, bis Sie <strong>Interaktive Vorschau</strong> einschalten. Sie führt eine eigenständige HTML-Datei aus, damit Sie deren Bedienelemente testen können.",
-        "Soll ein Agent die Seite ändern, schreiben Sie im Chat neben der Seite, was Sie möchten. Auf einem breiten Bildschirm ist der Chat links geöffnet; <strong>Chat</strong> blendet ihn aus oder ein. Die Unterhaltung ist nur für Sie sichtbar. Der Agent speichert jede Änderung als neue Version, die alle sehen, die die Datei öffnen können.",
-        "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind. Tippen Sie gleichzeitig mit jemand anderem, bleiben beide Änderungen erhalten; wo Sie dieselben Wörter geändert haben, bleiben Ihre stehen, und die anderen bleiben im Versionsverlauf erhalten.",
+        "Um Text zu ändern, ohne den Code anzufassen, wählen Sie in der Vorschau <strong>Text bearbeiten</strong> und schreiben direkt auf der Seite. JavaScript bleibt ausgeschaltet, bis Sie <strong>Interaktive Vorschau</strong> einschalten. Sie führt eine eigenständige HTML-Datei aus, damit Sie deren Bedienelemente testen können.",
+        "Soll ein Agent die Seite ändern, schreiben Sie im Chat neben der Seite, was Sie möchten. Auf einem breiten Bildschirm ist der Chat links geöffnet; <strong>Chat</strong> blendet ihn aus oder ein. Die Unterhaltung ist nur für Sie sichtbar. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
+        "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind.",
         "Um ein vorhandenes Mockup zu aktualisieren, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete HTML-Datei. Link und Versionsverlauf bleiben erhalten."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Prüfen, was ein Agent geändert hat",
       "text": [
-        "Ein Dokument, das ein Agent entworfen hat, ist mit <strong>Agenten-Entwurf</strong> markiert, und die Werkzeugleiste des Ordners zeigt <strong>Prüfung nötig</strong> mit der Anzahl wartender Dokumente. Öffnen Sie eines und drücken Sie <strong>Änderungen prüfen</strong>, um zu sehen, was sich geändert hat, <strong>Änderungen anfordern</strong>, um dem Agenten das in einem Kommentar mitzuteilen, oder <strong>Veröffentlichen</strong>. Jede Bearbeitung eines Agenten ist eine Version, sodass Sie jederzeit eine frühere wiederherstellen können."
+        "Ein Dokument, das ein Agent entworfen hat, ist mit <strong>Agenten-Entwurf</strong> markiert, und die Werkzeugleiste des Ordners zeigt <strong>Prüfung nötig</strong> mit der Anzahl wartender Dokumente. Öffnen Sie eines und drücken Sie <strong>Änderungen prüfen</strong>, um zu sehen, was sich geändert hat, <strong>Änderungen anfordern</strong>, um dem Agenten das in einem Kommentar mitzuteilen, oder <strong>Veröffentlichen</strong>. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert."
       ]
     },
     "agentsLive": {

@@ -94,7 +94,7 @@
       ],
       "items": [
         "Tu peux publier des documents ordinaires depuis la section Documents d’un agent qui t’appartient, selon les règles d’approbation de ton organisation. Dans la conversation, ouvre la carte d’approbation pour voir si la version relue a été publiée. Si le document a changé ou si ton accès a pris fin, la carte explique pourquoi la publication s’est arrêtée. Vérifie le document et ton accès avant de demander une nouvelle relecture.",
-        "<strong>Brouillons.</strong> Un document marqué <strong>Brouillon</strong> n’est pas encore publié. La recherche ne le trouve qu’une fois publié.",
+        "<strong>Brouillons.</strong> Un document marqué <strong>Brouillon</strong> n’est pas encore publié. La recherche ne le trouve qu’une fois publié. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication.",
         "<strong>Libellés.</strong> Saisissez des libellés sous le texte ; une virgule ou un espace transforme chacun en étiquette grâce à laquelle vous pouvez retrouver les documents.",
         "<strong>Liens entre documents.</strong> Tapez <strong>[[</strong> suivi du début d’un titre pour lier un autre document. S’il n’existe pas encore, Nessie propose de le créer. Un document liste les documents qui y renvoient sous <strong>Liens depuis</strong>.",
         "<strong>Pièces jointes.</strong> <strong>Ajouter une pièce jointe</strong>, en bas d’un document, y ajoute un fichier sans le placer dans le dossier.",
@@ -128,9 +128,9 @@
       "text": [
         "Importez un fichier HTML autonome si vous avez déjà une page mise en forme. Choisissez un wireframe pour esquisser plusieurs pages qui partagent des composants. Ses pages sont écrites en YAML. Un agent peut modifier l’un comme l’autre pour vous.",
         "Documents affiche les maquettes HTML et les wireframes dans un cadre d’aperçu intégré. Un fichier HTML a trois affichages : <strong>Aperçu</strong> montre la page, <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre les deux, la page se mettant à jour pendant que vous tapez. Choisissez <strong>Téléphone</strong> pour voir la page à la largeur d’un téléphone.",
-        "Pour modifier un texte sans toucher au code, appuyez sur <strong>Modifier le texte</strong> dans Aperçu et tapez sur la page. Tout ce que vous modifiez, sur la page ou dans le code, est enregistré au fur et à mesure, et quitter le fichier ferme cette version. JavaScript reste désactivé tant que vous n’activez pas <strong>Aperçu interactif</strong>, qui exécute un fichier HTML autonome pour vous permettre d’essayer ses commandes.",
-        "Pour qu’un agent modifie la page, écrivez ce que vous voulez dans la discussion à côté d’elle. Sur un écran large, la discussion est ouverte à gauche. <strong>Discussion</strong> la masque ou l’affiche. La conversation est privée pour vous. L’agent enregistre chaque modification dans une nouvelle version, visible par tous ceux qui peuvent ouvrir le fichier.",
-        "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées. Si vous écrivez tous les deux en même temps, les deux modifications sont conservées ; si vous avez modifié les mêmes mots, les vôtres restent et les leurs sont conservées dans l’historique des versions.",
+        "Pour modifier un texte sans toucher au code, appuyez sur <strong>Modifier le texte</strong> dans Aperçu et tapez sur la page. JavaScript reste désactivé tant que vous n’activez pas <strong>Aperçu interactif</strong>, qui exécute un fichier HTML autonome pour vous permettre d’essayer ses commandes.",
+        "Pour qu’un agent modifie la page, écrivez ce que vous voulez dans la discussion à côté d’elle. Sur un écran large, la discussion est ouverte à gauche. <strong>Discussion</strong> la masque ou l’affiche. La conversation est privée pour vous. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication.",
+        "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées.",
         "Pour mettre à jour une maquette existante, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier HTML révisé. Le lien et l’historique des versions sont conservés."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Relire ce qu’un agent a modifié",
       "text": [
-        "Un document rédigé par un agent porte la mention <strong>Brouillon de l’agent</strong>, et la barre d’outils du dossier affiche <strong>À relire</strong> avec le nombre de documents en attente. Ouvrez-en un et appuyez sur <strong>Examiner les modifications</strong> pour voir ce qui a changé, sur <strong>Demander des modifications</strong> pour l’indiquer à l’agent dans un commentaire, ou sur <strong>Publier</strong>. Chaque modification d’un agent est une version : vous pouvez donc toujours en restaurer une antérieure."
+        "Un document rédigé par un agent porte la mention <strong>Brouillon de l’agent</strong>, et la barre d’outils du dossier affiche <strong>À relire</strong> avec le nombre de documents en attente. Ouvrez-en un et appuyez sur <strong>Examiner les modifications</strong> pour voir ce qui a changé, sur <strong>Demander des modifications</strong> pour l’indiquer à l’agent dans un commentaire, ou sur <strong>Publier</strong>. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication."
       ]
     },
     "agentsLive": {

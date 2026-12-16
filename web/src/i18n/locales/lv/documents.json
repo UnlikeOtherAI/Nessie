@@ -94,7 +94,7 @@
       ],
       "items": [
         "Sava aģenta sadaļā Dokumenti varat publicēt parastus dokumentus saskaņā ar organizācijas apstiprināšanas noteikumiem. Sarunā atveriet apstiprināšanas karti, lai redzētu, vai pārskatītā versija ir publicēta. Ja dokuments ir mainīts vai jūsu piekļuve ir beigusies, karte paskaidro, kāpēc publicēšana ir apturēta. Pirms jaunas pārskatīšanas pieprasīšanas pārbaudiet dokumentu un savu piekļuvi.",
-        "<strong>Melnraksti.</strong> Dokuments, kas atzīmēts kā <strong>Melnraksts</strong>, vēl nav publicēts. Meklēšana to atrod tikai tad, kad tas ir publicēts.",
+        "<strong>Melnraksti.</strong> Dokuments, kas atzīmēts kā <strong>Melnraksts</strong>, vēl nav publicēts. Meklēšana to atrod tikai tad, kad tas ir publicēts. Līdz publicēšanai izmaiņas tiek saglabātas tajā pašā melnrakstā.",
         "<strong>Etiķetes.</strong> Ierakstiet etiķetes zem teksta; komats vai atstarpe katru pārvērš par birku, pēc kuras var atrast dokumentus.",
         "<strong>Saites starp dokumentiem.</strong> Ierakstiet <strong>[[</strong> un nosaukuma sākumu, lai saistītu citu dokumentu. Ja tāda vēl nav, Nessie piedāvā to izveidot. Dokuments uzskaita dokumentus, kas uz to saita, zem <strong>Saistīts no</strong>.",
         "<strong>Pielikumi.</strong> <strong>Pievienot pielikumu</strong> dokumenta apakšā pievieno tam failu, neievietojot to mapē.",
@@ -128,9 +128,9 @@
       "text": [
         "Augšupielādējiet atsevišķu HTML failu, ja jums jau ir noformēta lapa. Izvēlieties wireframe, lai uzskicētu vairākas lapas, kas kopīgo komponentus; tās lapas ir rakstītas YAML formātā. Aģents var jūsu vietā rediģēt jebkuru no tiem.",
         "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML failam ir trīs skati: <strong>Preview</strong> rāda lapu, <strong>Code</strong> rāda tās HTML kodu redaktorā, bet <strong>Side by side</strong> rāda abus kopā, un lapa atjaunojas, kamēr rakstāt. Izvēlieties <strong>Phone</strong>, lai redzētu lapu tālruņa platumā.",
-        "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. Viss, ko maināt, lapā vai kodā, tiek saglabāts jūsu darba laikā, un aizverot failu, šī versija tiek aizvērta. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
-        "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Aģents katru izmaiņu saglabā kā jaunu versiju, un ikviens, kas var atvērt failu, to redz.",
-        "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas. Ja abi rakstāt vienlaikus, abas izmaiņas tiek saglabātas; ja mainījāt tos pašus vārdus, jūsu izmaiņas paliek, bet viņu izmaiņas paliek versiju vēsturē.",
+        "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
+        "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Līdz publicēšanai izmaiņas tiek saglabātas tajā pašā melnrakstā.",
+        "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas.",
         "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Pārskatiet, ko mainīja aģents",
       "text": [
-        "Dokuments, ko aģents sagatavoja, ir atzīmēts kā <strong>Aģenta melnraksts</strong>, un mapes rīkjosla rāda <strong>Nepieciešama pārskatīšana</strong> ar gaidošo skaitu. Atveriet vienu un nospiediet <strong>Pārskatīt izmaiņas</strong>, lai redzētu, kas mainījās, <strong>Pieprasīt izmaiņas</strong>, lai pastāstītu aģentam komentārā, vai <strong>Publicēt</strong>. Katra rediģēšana, ko veic aģents, ir versija, tāpēc vienmēr varat atjaunot agrāku."
+        "Dokuments, ko aģents sagatavoja, ir atzīmēts kā <strong>Aģenta melnraksts</strong>, un mapes rīkjosla rāda <strong>Nepieciešama pārskatīšana</strong> ar gaidošo skaitu. Atveriet vienu un nospiediet <strong>Pārskatīt izmaiņas</strong>, lai redzētu, kas mainījās, <strong>Pieprasīt izmaiņas</strong>, lai pastāstītu aģentam komentārā, vai <strong>Publicēt</strong>. Līdz publicēšanai izmaiņas tiek saglabātas tajā pašā melnrakstā."
       ]
     },
     "agentsLive": {

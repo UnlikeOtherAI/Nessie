@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep editing one document draft",
+  "changes": [
+    "Saves update the same draft until you publish it. The next edit starts a new draft and keeps the published version in history.",
+    "A change to the draft expires its pending publication request. Ask for publication again to review the updated draft.",
+    "If an instruction draft changes while you review it on About, Nessie asks you to review the updated draft before choosing which version the agent uses."
+  ]
+}

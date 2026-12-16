@@ -94,7 +94,7 @@
       ],
       "items": [
         "Þú getur birt venjuleg skjöl úr skjalahluta fulltrúa sem þú átt, samkvæmt samþykkisreglum fyrirtækisins. Í samtalinu skaltu opna samþykkiskortið til að sjá hvort yfirfarin útgáfa var birt. Ef skjalinu hefur verið breytt eða aðgangur þinn er útrunninn, útskýrir kortið hvers vegna birtingu var hætt. Athugaðu skjalið og aðgang þinn áður en þú biður um nýja yfirferð.",
-        "<strong>Drög.</strong> Skjal merkt <strong>Drög</strong> er ekki birt ennþá. Leit finnur það aðeins þegar það hefur verið birt.",
+        "<strong>Drög.</strong> Skjal merkt <strong>Drög</strong> er ekki birt ennþá. Leit finnur það aðeins þegar það hefur verið birt. Breytingar vistast í sama uppkasti þar til það er birt.",
         "<strong>Merkimiðar.</strong> Skrifaðu merkimiða undir textanum; komma eða bil breytir hverjum þeirra í merki sem þú getur fundið skjöl eftir.",
         "<strong>Tenglar milli skjala.</strong> Skrifaðu <strong>[[</strong> og upphaf titils til að tengja annað skjal. Ef það er ekki til ennþá býður Nessie að búa það til. Skjal listar þau skjöl sem tengjast því undir <strong>Tengt frá</strong>.",
         "<strong>Viðhengi.</strong> <strong>Bæta við viðhengi</strong> neðst á skjali bætir skrá við það, án þess að setja hana í möppuna.",
@@ -128,9 +128,9 @@
       "text": [
         "Hladdu upp sjálfstæðri HTML-skrá ef þú ert nú þegar með hannaða síðu. Veldu breytanlega vírgrind til að skissa nokkrar síður sem deila íhlutum; síður hennar eru skrifaðar í YAML. Umboðsmaður getur breytt hvoru sem er fyrir þig.",
         "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-skrá hefur þrjár sýnir: <strong>Preview</strong> sýnir síðuna, <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir hvort tveggja, þar sem síðan uppfærist þegar þú skrifar. Veldu <strong>Phone</strong> til að sjá síðuna í breidd síma.",
-        "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. Hvað sem þú breytir, á síðunni eða í kóðanum, er vistað jafnóðum, og þegar þú yfirgefur skrána lokast sú útgáfa. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
-        "Til að láta umboðsmann breyta síðunni skaltu skrifa hvað þú vilt í spjallinu við hliðina á henni. Á breiðum skjá er spjallið opið vinstra megin; <strong>Chat</strong> felur það eða sýnir. Samtalið er einkamál þitt. Umboðsmaðurinn vistar hverja breytingu sem nýja útgáfu og allir sem geta opnað skrána sjá hana.",
-        "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar. Ef þið skrifið bæði í einu eru báðar breytingar varðveittar; þar sem þú breyttir sömu orðunum haldast þínar og þeirra eru áfram í útgáfusögunni.",
+        "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
+        "Til að láta umboðsmann breyta síðunni skaltu skrifa hvað þú vilt í spjallinu við hliðina á henni. Á breiðum skjá er spjallið opið vinstra megin; <strong>Chat</strong> felur það eða sýnir. Samtalið er einkamál þitt. Breytingar vistast í sama uppkasti þar til það er birt.",
+        "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar.",
         "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Yfirfarðu það sem umboðsmaður breytti",
       "text": [
-        "Skjal sem umboðsmaður samdi er merkt <strong>Drög umboðsmanns</strong>, og tækjastika möppunnar sýnir <strong>Þarfnast yfirferðar</strong> með fjölda þeirra sem bíða. Opnaðu eitt og ýttu á <strong>Yfirfara breytingar</strong> til að sjá hvað breyttist, <strong>Biðja um breytingar</strong> til að segja umboðsmanninum það í athugasemd, eða <strong>Birta</strong>. Sérhver breyting sem umboðsmaður gerir er útgáfa, þannig að þú getur alltaf endurheimt eldri."
+        "Skjal sem umboðsmaður samdi er merkt <strong>Drög umboðsmanns</strong>, og tækjastika möppunnar sýnir <strong>Þarfnast yfirferðar</strong> með fjölda þeirra sem bíða. Opnaðu eitt og ýttu á <strong>Yfirfara breytingar</strong> til að sjá hvað breyttist, <strong>Biðja um breytingar</strong> til að segja umboðsmanninum það í athugasemd, eða <strong>Birta</strong>. Breytingar vistast í sama uppkasti þar til það er birt."
       ]
     },
     "agentsLive": {

@@ -48,20 +48,19 @@ turns a page into an instruction. The canonical names are nevertheless an
 invariant so the files are legible to people and tools. Core files inherit the
 home's project, visibility and sensitivity, remain at its top level, and cannot
 be archived, moved, renamed, rescoped, or replaced with a non-Markdown file.
-Content edits append an immutable file version through `FileService`; broad
-notebook write access is never enough to edit core instructions. The agent
-page saves each field as it is committed, so `PUT /api/v1/agents/:id` treats an
-instruction edit as an autosave: inside ten quiet minutes it replaces the
-published version the same person wrote last, under a new id and the same
-version number, rather than adding one per blur, and the replaced bytes are
-deleted through `FileService` after the commit. A version a run has pinned in
-`RunCoreDocumentSnapshot` (or that anything else names by id) is never
-replaced, and a field resent unchanged writes nothing.
-`instructionsVersion: true` — what leaving the About tab sends — seals
-the open version, so the next edit starts another. Learning after a run and
-every other writer still append (`packages/knowledge/src/version-collapse.ts`). The same
-`assertAgentFieldAuthority` decision behind the agent page's Save governs every
-core writer.
+The About editor publishes a new immutable version when a person saves
+changed instructions. A field resent unchanged writes nothing. Edits through
+Documents or a paired source editor use the shared active draft writer. That
+draft holds the latest saved Markdown and stays separate from the instructions
+the agent uses. The same `assertAgentFieldAuthority` decision behind About
+governs every core writer. Each file keeps its canonical name and stores its
+attachments through `FileService`.
+
+Run admission pins the exact published version in `RunCoreDocumentSnapshot`.
+The run keeps reading those bytes even after About publishes newer ones. If
+an existing reference pins an unpublished revision, the writer retains that
+physical row and attachment and advances the draft revision at the same
+version number.
 
 Creation, clone, the human Documents route, the Knowledge root repair pass and
 run admission all enter the same idempotent `ensureCanonicalAgentCore` seam.
@@ -106,15 +105,16 @@ After the published pair passes its normal read gates, the documents response
 reports `core.state: 'draft_pending'`, the independent `long` advisory, `canEdit`
 and one entry per affected role in `files`. Each entry names the page and
 published version. History and download require access to every retained
-version. About applies the same check before showing the draft ID, number,
-author type and time. A private version retained after a previous decision
+version. About applies the same check before showing the draft ID, revision,
+number, author type and time. A private version retained after a previous decision
 can therefore cause `draft: null` even when the latest upload is readable.
 Archive repair takes priority.
 PUT returns 409 `AGENT_CORE_DRAFT_PENDING` for a conflicting edit and
 `AGENT_CORE_STALE` when the published version moved.
 
 `POST /api/v1/agents/:agentId/core-documents/reconcile` takes `role`, `pageId`,
-`expectedPublishedVersionId`, `expectedLatestVersionId` and `action`.
+`expectedPublishedVersionId`, `expectedLatestVersionId`, `expectedDraftRevision`
+and `action`.
 A human editor with access to the full history chooses `publish_draft` to publish
 the reviewed Markdown version, or `keep_published` to publish a new copy of
 the current bytes. The writer checks the pair under the agent, source-policy
@@ -122,8 +122,9 @@ and page locks, seals the version and preserves both histories and disclosure
 lineage. Repeating the same recorded choice while its result is current is
 idempotent. Stale references conflict. Reading, autosaving and starting a run
 never publish a pending draft. About opens the exact file version read-only
-with `?versionId=`, shows the draft number, author type and date, and asks for
-confirmation. A change to either version cancels that confirmation. A refused
+with `versionId` and `draftRevision`, shows the draft number, author type and
+date, and asks for confirmation. A change to either version or its draft
+revision cancels that confirmation. A refused
 save refreshes the documents and leaves the unsaved text available to copy.
 Resolving one file preserves the other field’s local text and conflict warning.
 
@@ -141,8 +142,8 @@ An explicit deny or approval requirement blocks publication. An absent allow
 does not override the editor’s field authority.
 It preserves the draft's lineage and fills any missing inherited restrictions.
 Keeping the current version copies only its published lineage and omits the
-unpublished ID from audit metadata. A SHA-256 digest of that ID binds a
-repeat to the reviewed draft. A missing zero-byte source with a pending
+unpublished ID from audit metadata. A SHA-256 digest of that ID and the
+draft revision bind a repeat to the reviewed draft. A missing zero-byte source with a pending
 draft stays unrepaired until the person decides, whether the attachment row
 or just its storage object is missing. About can display the proven
 empty bytes and keep them as a new version. Run admission still checks the

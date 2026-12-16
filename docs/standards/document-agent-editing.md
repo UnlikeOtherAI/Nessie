@@ -28,6 +28,36 @@ person typed since put on top of it
 ([knowledge-base requirements](../knowledge-base-requirements.md)). The
 viewer's own save does not reload it.
 
+## Active drafts and publication
+
+New documents and uploaded files start with a draft. Each edit before
+publication advances its `draftRevision` and the page revision while keeping
+the draft's display number. Publishing makes those bytes immutable. The next
+edit starts the draft above that publication. Existing stacks keep their
+history, and the highest unpublished version is the active draft. A
+spreadsheet snapshot and a wireframe package revision keep their own lifecycles.
+
+The page row lock serializes content, location and publication. Editors carry
+the last page revision or the file version ID and draft revision they read.
+A stale save conflicts. A published-base amendment also needs the page revision
+and access to the active draft when it would replace someone’s pending text.
+The last editor and inherited restrictions stay on the draft. The Documents
+change journal retains the editor and page revision for each write within its
+retention window.
+
+A durable reference, such as a run snapshot, a trigger review, or an annotation
+anchor, keeps its immutable revision and original blob. Its successor keeps
+the same display number and advances the revision counter. Unpinned drafts
+reuse the row and release replaced attachments through `FileService` after
+commit. The write queues a durable retry before it commits. An attachment stays available while any version or other owner still
+references it.
+
+A pending publication card is bound to the page, space, version and revision
+that were submitted. Repeating the same request reuses the pending card in its
+original conversation. An edit invalidates that request. Ask again to submit
+the latest draft. A click on the earlier card returns a conflict and cannot
+publish the newer draft.
+
 ## The designer's conversation
 
 A wireframe package and an HTML file each have a conversation with the
@@ -46,10 +76,10 @@ who can open the document; the conversation is not
 | HTML file | `html_file_read` | `html_file_edit` |
 
 `html_file_read` returns the saved text in slices of up to 16,000 characters
-with its `versionId`, or every place a literal text occurs. `html_file_edit`
-takes that `versionId` and up to 32 find-and-replace pairs. Each `find` must
+with its `versionId` and `draftRevision`, or every place a literal text occurs. `html_file_edit`
+takes that `versionId` and `draftRevision` and up to 32 find-and-replace pairs. Each `find` must
 occur exactly once in the text the pairs before it left. The pairs save
-together as one version or not at all, and every byte outside the matches
+together in a single draft revision, and every byte outside the matches
 stays as written, a byte order mark included. `content` replaces the whole
 file instead. A newer version refuses the save and asks for a fresh read. The
 saved version goes through the same `addFileVersion` writer as an upload, is
@@ -77,8 +107,10 @@ rules as the Documents uploader.
 
 For a small edit to a UTF-8 HTML file (including extracted `.htm` and `.html` files), call `nessie_doc_source_read` with
 `pageId` and literal `find` text. The response includes a short excerpt, the
-matched byte offset, whether the text occurs more than once, and `versionId`.
+matched byte offset, whether the text occurs more than once, `versionId` and
+`draftRevision`.
 Call `nessie_doc_source_update` with `pageId`, that version as `baseVersionId`,
+the revision as `baseDraftRevision`,
 a unique `find`, and `replace`. Use an empty replacement to delete the match.
 Each string can contain up to 12,000 UTF-8 bytes. A stale version requires
 another read. The saved version preserves every byte outside the match.
@@ -112,15 +144,15 @@ Only a complete upload can save, and only the normal file upload's successful
 response reports `persisted: true`.
 
 Reads return an observation tied to the current source version. Continue a file
-read with that observation, or with `versionId` on MCP.
+read with that observation, or with `versionId` and `draftRevision` on MCP.
 MCP continuation reads request only their inclusive byte range through
 `FileService.openStream`; filesystem, S3 and GCS backends fetch that range
 directly rather than replaying preceding bytes. Empty end-of-file reads do
 not open a storage stream.
 WebMCP text-read offsets are UTF-16 character offsets; binary-read and staging
 offsets are bytes. Text chunks retain a UTF-8 BOM and stop before splitting a Unicode character. Staging
-requires contiguous chunks and the complete encoded byte length. A version
-change, navigation, team retirement, permission loss or covering business dialog
+requires contiguous chunks and the complete encoded byte length. A draft
+revision change, navigation, team retirement, permission loss or covering business dialog
 prevents an old observation from authorizing a write. HTML typing not yet
 saved, or text being edited on the page, also prevents source replacement. The filename and MIME come from the original
 source, and every save names the source version it amended. The API exposes
@@ -163,7 +195,17 @@ package callers to their own writers instead of accepting a misleading body
 change. A readable published projection does not authorize reading the original
 file or writing hidden drafts.
 
-Verification is catalogued in [focused gates](../testing/focused-gates.md#document-editing-through-agents).
+Run the active-draft database gate with `DATABASE_URL` pointing to an isolated
+migrated Postgres instance:
+
+```sh
+pnpm exec turbo run test:active-document-drafts --filter=@nessie/knowledge --filter=@nessie/api
+```
+
+The gate covers draft identity and numbering, published and pinned bytes,
+optimistic concurrency, release of replaced files, approval superseding and
+both decisions in the About tab. The other editing gates are catalogued in
+[focused verification](../testing/focused-gates.md#document-editing-through-agents).
 
 ## Upload local files from a terminal
 
@@ -193,7 +235,8 @@ node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_
 ```
 
 `update` keeps the page ID and uses the document's versioned writer.
-Use the version ID your edit started from to refuse a stale local edit.
+Use the version ID and `--base-draft-revision` from the edit’s starting point
+to refuse a stale local edit.
 Supply a Markdown file when editing a native text document.
 For a wireframe, pass the whole `.wf.zip` to replace its contents or name one
 logical YAML path to add or update it. `--publish` uses the same permissions as

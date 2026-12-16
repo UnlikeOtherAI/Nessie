@@ -94,7 +94,7 @@
       ],
       "items": [
         "Sulle kuuluva agendi jaotises Dokumendid saad avaldada tavalisi dokumente oma organisatsiooni kinnitamisreeglite järgi. Vestluses ava kinnitamiskaart, et näha, kas läbivaadatud versioon avaldati. Kui dokument on muutunud või su juurdepääs on lõppenud, selgitab kaart, miks avaldamine peatati. Enne uue ülevaatuse küsimist kontrolli dokumenti ja oma juurdepääsu.",
-        "<strong>Mustandid.</strong> Dokument, mis on märgitud <strong>Mustand</strong>, ei ole veel avaldatud. Otsing leiab selle alles siis, kui see on avaldatud.",
+        "<strong>Mustandid.</strong> Dokument, mis on märgitud <strong>Mustand</strong>, ei ole veel avaldatud. Otsing leiab selle alles siis, kui see on avaldatud. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
         "<strong>Sildid.</strong> Kirjuta sildid teksti alla; koma või tühik muudab iga sildi märksõnaks, mille järgi dokumente leida.",
         "<strong>Lingid dokumentide vahel.</strong> Kirjuta <strong>[[</strong> ja pealkirja algus, et linkida teine dokument. Kui seda veel pole, pakub Nessie selle loomist. Dokument loetleb dokumendid, mis sellele linkivad, jaotises <strong>Lingitud järgmistest</strong>.",
         "<strong>Manused.</strong> Nupp <strong>Lisa manus</strong> dokumendi all lisab sellele faili, panemata seda kausta.",
@@ -128,9 +128,9 @@
       "text": [
         "Laadi üles eraldiseisev HTML-fail, kui sul on juba kujundatud leht. Vali sõrestikmudel, kui soovid visandada mitu lehte, mis jagavad ühiseid komponente; selle lehed on kirjutatud YAML-vormingus. Agent saab kumbagi sinu eest muuta.",
         "Dokumendid kuvab HTML-makette ja sõrestikmudeleid manustatud eelvaateraamis. HTML-failil on kolm vaadet: <strong>Preview</strong> näitab lehte, <strong>Code</strong> näitab selle HTML-i redaktoris ja <strong>Side by side</strong> näitab mõlemat, nii et leht uueneb sinu kirjutades. Vali <strong>Phone</strong>, et näha lehte telefoni laiuses.",
-        "Sõnastuse muutmiseks koodi puutumata vajuta Preview-vaates nuppu <strong>Edit text</strong> ja kirjuta otse lehele. Mida iganes muudad, lehel või koodis, salvestatakse töö käigus ning faili sulgemine lõpetab selle versiooni. JavaScript on väljas, kuni lülitad sisse <strong>Interactive preview</strong>, mis käivitab iseseisva HTML-faili, et saaksid proovida selle juhtelemente.",
-        "Lehe agendiga muutmiseks kirjuta, mida soovid, lehe kõrval olevasse vestlusesse. Laiel ekraanil on vestlus vasakul avatud; <strong>Chat</strong> peidab selle või näitab seda. Vestlus on ainult sinule nähtav. Agent salvestab iga muudatuse uue versioonina ning kõik, kes faili avada saavad, näevad seda.",
-        "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse. Kui kirjutate mõlemad korraga, jäävad mõlema muudatused alles; kui muutsite samu sõnu, jäävad sinu omad alles ja nende omad jäävad versioonide ajalukku.",
+        "Sõnastuse muutmiseks koodi puutumata vajuta Preview-vaates nuppu <strong>Edit text</strong> ja kirjuta otse lehele. JavaScript on väljas, kuni lülitad sisse <strong>Interactive preview</strong>, mis käivitab iseseisva HTML-faili, et saaksid proovida selle juhtelemente.",
+        "Lehe agendiga muutmiseks kirjuta, mida soovid, lehe kõrval olevasse vestlusesse. Laiel ekraanil on vestlus vasakul avatud; <strong>Chat</strong> peidab selle või näitab seda. Vestlus on ainult sinule nähtav. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
+        "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse.",
         "Olemasoleva maketi uuendamiseks vali faili menüüst <strong>Upload new version…</strong> ja seejärel muudetud HTML-fail. Link ja versiooniajalugu säilivad."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Vaata üle, mida agent muutis",
       "text": [
-        "Agendi koostatud dokument on märgitud <strong>Agendi mustand</strong> ja kausta tööriistariba näitab <strong>Vajab ülevaatust</strong> koos ootavate arvuga. Ava üks ja vajuta <strong>Vaata muudatused üle</strong>, et näha, mis muutus, <strong>Palu muudatusi</strong>, et öelda agendile kommentaaris, või <strong>Avalda</strong>. Iga agendi muudatus on versioon, nii et saad alati varasema taastada."
+        "Agendi koostatud dokument on märgitud <strong>Agendi mustand</strong> ja kausta tööriistariba näitab <strong>Vajab ülevaatust</strong> koos ootavate arvuga. Ava üks ja vajuta <strong>Vaata muudatused üle</strong>, et näha, mis muutus, <strong>Palu muudatusi</strong>, et öelda agendile kommentaaris, või <strong>Avalda</strong>. Muudatused salvestatakse avaldamiseni samasse mustandisse."
       ]
     },
     "agentsLive": {

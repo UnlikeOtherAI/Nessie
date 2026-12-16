@@ -94,7 +94,7 @@
       ],
       "items": [
         "Pots publicar documents normals des de l'apartat Documents d'un agent del qual ets propietari, d'acord amb les normes d'aprovació de la teva organització. A la conversa, obre la targeta d'aprovació per veure si s'ha publicat la versió revisada. Si el document ha canviat o si el teu accés s'ha acabat, la targeta explica per què s'ha aturat la publicació. Revisa el document i el teu accés abans de demanar una nova revisió.",
-        "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està.",
+        "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està. Els canvis es desen al mateix esborrany fins que es publica.",
         "<strong>Etiquetes.</strong> Escriu etiquetes sota el text; una coma o un espai converteix cadascuna en una etiqueta amb què pots trobar documents.",
         "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>.",
         "<strong>Adjunts.</strong> <strong>Afegeix un adjunt</strong> a la part inferior d'un document hi afegeix un fitxer, sense posar-lo a la carpeta.",
@@ -128,9 +128,9 @@
       "text": [
         "Puja un fitxer HTML independent si ja tens una pàgina maquetada. Tria un wireframe per esbossar diverses pàgines que comparteixen components; les seves pàgines s’escriuen en YAML. Un agent pot editar-ne qualsevol dels dos per tu.",
         "Documents mostra maquetes HTML i wireframes dins d’un marc de previsualització. Un fitxer HTML té tres vistes: <strong>Preview</strong> mostra la pàgina, <strong>Code</strong> mostra el seu HTML en un editor, i <strong>Side by side</strong> les mostra totes dues, amb la pàgina que s’actualitza mentre escrius. Tria <strong>Phone</strong> per veure la pàgina a l’amplada d’un telèfon.",
-        "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. Tot el que canviïs, a la pàgina o al codi, es desa mentre treballes, i en sortir del fitxer es tanca aquella versió. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
-        "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. L’agent desa cada canvi com una versió nova, i tothom qui pugui obrir el fitxer ho veu.",
-        "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen. Si escrius alhora que algú més, es conserven tots dos canvis; on heu canviat les mateixes paraules, es queda el teu, i l’altre es manté a l’historial de versions.",
+        "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
+        "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. Els canvis es desen al mateix esborrany fins que es publica.",
+        "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen.",
         "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Revisa què ha canviat un agent",
       "text": [
-        "Un document que ha redactat un agent es marca com a <strong>Esborrany de l'agent</strong>, i la barra d'eines de la carpeta mostra <strong>Cal revisar</strong> amb el nombre que espera. Obre'n un i prem <strong>Revisa els canvis</strong> per veure què ha canviat, <strong>Sol·licita canvis</strong> per dir-li a l'agent en un comentari, o <strong>Publica</strong>. Cada edició que fa un agent és una versió, de manera que sempre pots restaurar una de anterior."
+        "Un document que ha redactat un agent es marca com a <strong>Esborrany de l'agent</strong>, i la barra d'eines de la carpeta mostra <strong>Cal revisar</strong> amb el nombre que espera. Obre'n un i prem <strong>Revisa els canvis</strong> per veure què ha canviat, <strong>Sol·licita canvis</strong> per dir-li a l'agent en un comentari, o <strong>Publica</strong>. Els canvis es desen al mateix esborrany fins que es publica."
       ]
     },
     "agentsLive": {

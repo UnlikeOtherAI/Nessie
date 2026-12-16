@@ -94,7 +94,7 @@
       ],
       "items": [
         "You can publish regular documents from the Documents area of an agent you own, subject to your organisation’s approval rules. In the conversation, open the approval card to see whether the reviewed version was published. If the document changed or your access ended, the card explains why publication stopped. Check the document and your access before asking for a fresh review.",
-        "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is.",
+        "<strong>Drafts.</strong> A document marked <strong>Draft</strong> is not published yet. Search finds it only once it is. Edits update the same draft until you publish it.",
         "<strong>Labels.</strong> Type labels under the text; a comma or space turns each into a tag you can find documents by.",
         "<strong>Links between documents.</strong> Type <strong>[[</strong> and the start of a title to link another document. If it does not exist yet, Nessie offers to create it. A document lists the documents that link to it under <strong>Linked from</strong>.",
         "<strong>Attachments.</strong> <strong>Add attachment</strong> at the bottom of a document adds a file to it, without putting it in the folder.",
@@ -128,9 +128,9 @@
       "text": [
         "Upload a standalone HTML file if you already have a designed page. Choose a wireframe to sketch several pages that share components; its pages are written in YAML. An agent can edit either one for you.",
         "Documents shows HTML mockups and wireframes in an embedded preview. An HTML file has three views: <strong>Preview</strong> shows the page, <strong>Code</strong> shows its HTML in an editor, and <strong>Side by side</strong> shows both, with the page updating as you type. Choose <strong>Phone</strong> to see the page at a phone’s width.",
-        "To change wording without touching the code, press <strong>Edit text</strong> in Preview and type on the page. Whatever you change, on the page or in the code, is saved as you go, and leaving the file closes that version. JavaScript stays off until you switch on <strong>Interactive preview</strong>, which runs a self-contained HTML file so you can try its controls.",
-        "To have an agent change the page, write what you want in the chat beside it. On a wide screen the chat is open on the left; <strong>Chat</strong> hides or shows it. The conversation is private to you. The agent saves each change as a new version, and everyone who can open the file sees it.",
-        "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved. If you are both typing at once, both changes are kept; where you changed the same words, yours stay and theirs remain in the version history.",
+        "To change wording without touching the code, press <strong>Edit text</strong> in Preview and type on the page. JavaScript stays off until you switch on <strong>Interactive preview</strong>, which runs a self-contained HTML file so you can try its controls.",
+        "To have an agent change the page, write what you want in the chat beside it. On a wide screen the chat is open on the left; <strong>Chat</strong> hides or shows it. The conversation is private to you. Edits update the same draft until you publish it.",
+        "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved.",
         "To update an existing mockup, choose <strong>Upload new version…</strong> from its file menu and select the revised HTML file. The link and version history stay with the file."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Review what an agent changed",
       "text": [
-        "A document an agent drafted is marked <strong>Agent draft</strong>, and the folder’s toolbar shows <strong>Needs review</strong> with the number waiting. Open one and press <strong>Review changes</strong> to see what changed, <strong>Request changes</strong> to tell the agent in a comment, or <strong>Publish</strong>. Every edit an agent makes is a version, so you can always restore an earlier one."
+        "A document an agent drafted is marked <strong>Agent draft</strong>, and the folder’s toolbar shows <strong>Needs review</strong> with the number waiting. Open one and press <strong>Review changes</strong> to see what changed, <strong>Request changes</strong> to tell the agent in a comment, or <strong>Publish</strong>. Edits update the same draft until you publish it."
       ]
     },
     "agentsLive": {

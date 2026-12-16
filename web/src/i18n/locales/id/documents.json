@@ -94,7 +94,7 @@
       ],
       "items": [
         "Anda dapat menerbitkan dokumen biasa dari bagian Dokumen milik agen Anda, sesuai aturan persetujuan organisasi. Dalam percakapan, buka kartu persetujuan untuk melihat apakah versi yang ditinjau sudah diterbitkan. Jika dokumen berubah atau akses Anda berakhir, kartu menjelaskan mengapa penerbitan dihentikan. Periksa dokumen dan akses Anda sebelum meminta tinjauan baru.",
-        "<strong>Draf.</strong> Dokumen yang ditandai <strong>Draf</strong> belum diterbitkan. Pencarian hanya menemukannya setelah diterbitkan.",
+        "<strong>Draf.</strong> Dokumen yang ditandai <strong>Draf</strong> belum diterbitkan. Pencarian hanya menemukannya setelah diterbitkan. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
         "<strong>Label.</strong> Ketik label di bawah teks; koma atau spasi mengubah setiap label menjadi tag yang dapat digunakan untuk mencari dokumen.",
         "<strong>Tautan antardokumen.</strong> Ketik <strong>[[</strong> dan awal judul untuk menautkan dokumen lain. Jika belum ada, Nessie menawarkan untuk membuatnya. Sebuah dokumen mencantumkan dokumen yang menautkannya di bawah <strong>Ditautkan dari</strong>.",
         "<strong>Lampiran.</strong> <strong>Tambahkan lampiran</strong> di bagian bawah dokumen menambahkan berkas ke dalamnya, tanpa menaruhnya di folder.",
@@ -128,9 +128,9 @@
       "text": [
         "Unggah file HTML mandiri jika Anda sudah memiliki halaman yang dirancang. Pilih wireframe untuk membuat sketsa beberapa halaman yang berbagi komponen; halamannya ditulis dalam YAML. Agen dapat mengedit salah satunya untuk Anda.",
         "Dokumen menampilkan maket HTML dan wireframe dalam bingkai pratinjau tersemat. File HTML memiliki tiga tampilan: <strong>Preview</strong> menampilkan halaman, <strong>Code</strong> menampilkan HTML-nya di editor, dan <strong>Side by side</strong> menampilkan keduanya, dengan halaman diperbarui saat Anda mengetik. Pilih <strong>Phone</strong> untuk melihat halaman dalam lebar ponsel.",
-        "Untuk mengubah teks tanpa menyentuh kode, tekan <strong>Edit text</strong> di Preview lalu ketik di halaman. Setiap perubahan Anda, di halaman maupun di kode, disimpan secara otomatis saat Anda mengerjakannya, dan keluar dari file menutup versi tersebut. JavaScript tetap nonaktif hingga Anda mengaktifkan <strong>Interactive preview</strong>, yang menjalankan file HTML mandiri sehingga Anda dapat mencoba kontrolnya.",
-        "Untuk meminta agen mengubah halaman, tulis apa yang Anda inginkan di obrolan di sebelahnya. Di layar lebar, obrolan terbuka di sebelah kiri; <strong>Chat</strong> menyembunyikan atau menampilkannya. Percakapan ini bersifat pribadi untuk Anda. Agen menyimpan setiap perubahan sebagai versi baru, dan semua orang yang dapat membuka file akan melihatnya.",
-        "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan. Jika Anda dan orang lain mengetik bersamaan, kedua perubahan tetap disimpan; jika Anda mengubah kata yang sama, perubahan Anda tetap ada dan perubahan mereka tersimpan di riwayat versi.",
+        "Untuk mengubah teks tanpa menyentuh kode, tekan <strong>Edit text</strong> di Preview lalu ketik di halaman. JavaScript tetap nonaktif hingga Anda mengaktifkan <strong>Interactive preview</strong>, yang menjalankan file HTML mandiri sehingga Anda dapat mencoba kontrolnya.",
+        "Untuk meminta agen mengubah halaman, tulis apa yang Anda inginkan di obrolan di sebelahnya. Di layar lebar, obrolan terbuka di sebelah kiri; <strong>Chat</strong> menyembunyikan atau menampilkannya. Percakapan ini bersifat pribadi untuk Anda. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
+        "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan.",
         "Untuk memperbarui maket yang sudah ada, pilih <strong>Upload new version…</strong> dari menu file lalu pilih file HTML yang telah direvisi. Tautan dan riwayat versi tetap tersimpan."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Tinjau apa yang diubah agen",
       "text": [
-        "Dokumen yang disusun agen ditandai <strong>Draf agen</strong>, dan bilah alat folder menampilkan <strong>Perlu ditinjau</strong> dengan jumlah yang menunggu. Buka salah satunya dan tekan <strong>Tinjau perubahan</strong> untuk melihat apa yang berubah, <strong>Minta perubahan</strong> untuk memberi tahu agen dalam komentar, atau <strong>Terbitkan</strong>. Setiap suntingan yang dilakukan agen adalah sebuah versi, sehingga Anda selalu dapat memulihkan yang sebelumnya."
+        "Dokumen yang disusun agen ditandai <strong>Draf agen</strong>, dan bilah alat folder menampilkan <strong>Perlu ditinjau</strong> dengan jumlah yang menunggu. Buka salah satunya dan tekan <strong>Tinjau perubahan</strong> untuk melihat apa yang berubah, <strong>Minta perubahan</strong> untuk memberi tahu agen dalam komentar, atau <strong>Terbitkan</strong>. Perubahan disimpan dalam draf yang sama hingga diterbitkan."
       ]
     },
     "agentsLive": {

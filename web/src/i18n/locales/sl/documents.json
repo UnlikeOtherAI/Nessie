@@ -94,7 +94,7 @@
       ],
       "items": [
         "Običajne dokumente lahko objavite v razdelku Dokumenti agenta, ki ga imate v lasti, v skladu s pravili odobritve vaše organizacije. V pogovoru odprite kartico za odobritev, da preverite, ali je bila pregledana različica objavljena. Če je bil dokument spremenjen ali je vaš dostop potekel, kartica pojasni, zakaj je bilo objavljanje ustavljeno. Preden zaprosite za nov pregled, preverite dokument in svoj dostop.",
-        "<strong>Osnutki.</strong> Dokument, označen z <strong>Osnutek</strong>, še ni objavljen. Iskanje ga najde šele, ko je.",
+        "<strong>Osnutki.</strong> Dokument, označen z <strong>Osnutek</strong>, še ni objavljen. Iskanje ga najde šele, ko je. Spremembe se do objave shranjujejo v isti osnutek.",
         "<strong>Oznake.</strong> Oznake vnesite pod besedilom; vejica ali presledek vsako pretvori v značko, po kateri lahko iščete dokumente.",
         "<strong>Povezave med dokumenti.</strong> Vnesite <strong>[[</strong> in začetek naslova, da povežete drug dokument. Če še ne obstaja, Nessie ponudi, da ga ustvari. Dokument pod <strong>Povezano iz</strong> našteva dokumente, ki se nanj povezujejo.",
         "<strong>Priponke.</strong> <strong>Dodaj priponko</strong> na dnu dokumenta doda datoteko k njemu, ne da bi jo dal v mapo.",
@@ -128,9 +128,9 @@
       "text": [
         "Naložite samostojno datoteko HTML, če že imate oblikovano stran. Izberite žični model, da skicirate več strani, ki delijo komponente; njegove strani so zapisane v obliki YAML. Agent lahko za vas ureja eno ali drugo.",
         "Dokumenti prikazujejo makete HTML in ogrodja v vdelanem predogledu. Datoteka HTML ima tri poglede: <strong>Preview</strong> prikaže stran, <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže oboje, pri čemer se stran posodablja, medtem ko tipkate. Izberite <strong>Phone</strong>, da si stran ogledate v širini telefona.",
-        "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. Kar koli spremenite, na strani ali v kodi, se shranjuje sproti, z odhodom iz datoteke pa se ta različica zapre. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
-        "Da agent spremeni stran, v klepetu ob njej napišite, kaj želite. Na širokem zaslonu je klepet odprt levo; <strong>Chat</strong> ga skrije ali pokaže. Pogovor je zaseben za vas. Agent vsako spremembo shrani kot novo različico, vsi, ki lahko odprejo datoteko, pa jo vidijo.",
-        "Kadar imajo drugi datoteko odprto, se njihove slike prikažejo v vrstici nad njo, skupaj z imenom vsakega, ki jo spreminja, tudi agenta. Njihove spremembe se prikažejo, ko so shranjene. Če hkrati pišete vi in drugi, se ohranita obe spremembi; kjer ste spremenili iste besede, ostanejo vaše, njihove pa v zgodovini različic.",
+        "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
+        "Da agent spremeni stran, v klepetu ob njej napišite, kaj želite. Na širokem zaslonu je klepet odprt levo; <strong>Chat</strong> ga skrije ali pokaže. Pogovor je zaseben za vas. Spremembe se do objave shranjujejo v isti osnutek.",
+        "Kadar imajo drugi datoteko odprto, se njihove slike prikažejo v vrstici nad njo, skupaj z imenom vsakega, ki jo spreminja, tudi agenta. Njihove spremembe se prikažejo, ko so shranjene.",
         "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Preglejte, kaj je agent spremenil",
       "text": [
-        "Dokument, ki ga je agent pripravil, je označen z <strong>Osnutek agenta</strong>, orodna vrstica mape pa prikaže <strong>Potrebuje pregled</strong> s številom, ki čaka. Odprite ga in pritisnite <strong>Pregledaj spremembe</strong>, da vidite, kaj se je spremenilo, <strong>Zahtevaj spremembe</strong>, da agentu sporočite v komentarju, ali <strong>Objavi</strong>. Vsako urejanje agenta je različica, zato se lahko vedno vrnete na prejšnjo."
+        "Dokument, ki ga je agent pripravil, je označen z <strong>Osnutek agenta</strong>, orodna vrstica mape pa prikaže <strong>Potrebuje pregled</strong> s številom, ki čaka. Odprite ga in pritisnite <strong>Pregledaj spremembe</strong>, da vidite, kaj se je spremenilo, <strong>Zahtevaj spremembe</strong>, da agentu sporočite v komentarju, ali <strong>Objavi</strong>. Spremembe se do objave shranjujejo v isti osnutek."
       ]
     },
     "agentsLive": {

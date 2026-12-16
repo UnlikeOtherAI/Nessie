@@ -94,7 +94,7 @@
       ],
       "items": [
         "Mund të publikosh dokumente të zakonshme nga seksioni Dokumentet i një agjenti që zotëron, sipas rregullave të miratimit të organizatës sate. Në bisedë, hap kartën e miratimit për të parë nëse versioni i rishikuar është publikuar. Nëse dokumenti ka ndryshuar ose qasja jote ka mbaruar, karta shpjegon pse u ndal publikimi. Kontrollo dokumentin dhe qasjen tënde përpara se të kërkosh një rishikim të ri.",
-        "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë.",
+        "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
         "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
         "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
         "<strong>Bashkëngjitjet.</strong> <strong>Shto bashkëngjitje</strong> në fund të një dokumenti shton një skedar tek ai, pa e vendosur në dosje.",
@@ -128,9 +128,9 @@
       "text": [
         "Ngarkoni një skedar HTML të pavarur nëse e keni tashmë një faqe të projektuar. Zgjidhni një wireframe për të skicuar disa faqe që ndajnë përbërës të përbashkët; faqet e tij shkruhen në YAML. Një agjent mund ta redaktojë cilindo prej tyre për ju.",
         "Dokumentet i shfaqin maketet HTML dhe skicat në një kornizë të integruar për pamjen paraprake. Një skedar HTML ka tre pamje: <strong>Preview</strong> e shfaq faqen, <strong>Code</strong> e shfaq HTML-në e saj në një redaktor, dhe <strong>Side by side</strong> i shfaq të dyja, me faqen që përditësohet ndërsa shkruan. Zgjidh <strong>Phone</strong> për ta parë faqen në gjerësinë e një telefoni.",
-        "Për të ndryshuar tekstin pa prekur kodin, shtyp <strong>Edit text</strong> në Preview dhe shkruaj në faqe. Çdo gjë që ndryshon, në faqe ose në kod, ruhet ndërkohë, dhe mbyllja e skedarit mbyll atë version. JavaScript mbetet i çaktivizuar derisa të ndezësh <strong>Interactive preview</strong>, që ekzekuton një skedar HTML të pavarur, në mënyrë që të mund t'i provosh kontrollet e tij.",
-        "Për të ndryshuar faqen me agjentin, shkruani atë që dëshironi në bisedën pranë saj. Në ekran të gjerë biseda hapet në të majtë; <strong>Chat</strong> e fsheh ose e shfaq. Biseda është private për ju. Agjenti e ruan çdo ndryshim si version të ri, dhe kushdo që mund ta hapë skedarin e sheh.",
-        "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen. Nëse të dy shkruani njëkohësisht, ruhen të dy ndryshimet; ku keni ndryshuar të njëjtat fjalë, mbeten tuajat dhe të tyre mbeten në historikun e versioneve.",
+        "Për të ndryshuar tekstin pa prekur kodin, shtyp <strong>Edit text</strong> në Preview dhe shkruaj në faqe. JavaScript mbetet i çaktivizuar derisa të ndezësh <strong>Interactive preview</strong>, që ekzekuton një skedar HTML të pavarur, në mënyrë që të mund t'i provosh kontrollet e tij.",
+        "Për të ndryshuar faqen me agjentin, shkruani atë që dëshironi në bisedën pranë saj. Në ekran të gjerë biseda hapet në të majtë; <strong>Chat</strong> e fsheh ose e shfaq. Biseda është private për ju. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
+        "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen.",
         "Për të përditësuar një maket ekzistues, zgjidh <strong>Upload new version…</strong> nga menyja e skedarit dhe përzgjidh skedarin HTML të ndryshuar. Lidhja dhe historiku i versioneve ruhen."
       ]
     },
@@ -302,7 +302,7 @@
     "agentsReview": {
       "title": "Shqyrtoni çfarë ndryshoi një agjent",
       "text": [
-        "Një dokument që hartoi një agjent shënohet <strong>Draft i agjentit</strong>, dhe shiriti i veglave të dosjes shfaq <strong>Kërkon shqyrtim</strong> me numrin që pret. Hapeni dhe shtypni <strong>Shqyrto ndryshimet</strong> për të parë çfarë ndryshoi, <strong>Kërko ndryshime</strong> për t’i thënë agjentit në një koment, ose <strong>Publiko</strong>. Çdo redaktim që bën një agjent është një version, kështu që gjithmonë mund të rikthesh një më të hershëm."
+        "Një dokument që hartoi një agjent shënohet <strong>Draft i agjentit</strong>, dhe shiriti i veglave të dosjes shfaq <strong>Kërkon shqyrtim</strong> me numrin që pret. Hapeni dhe shtypni <strong>Shqyrto ndryshimet</strong> për të parë çfarë ndryshoi, <strong>Kërko ndryshime</strong> për t’i thënë agjentit në një koment, ose <strong>Publiko</strong>. Ndryshimet ruhen në të njëjtin draft deri në publikim."
       ]
     },
     "agentsLive": {
