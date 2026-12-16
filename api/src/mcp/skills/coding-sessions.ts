@@ -4,7 +4,7 @@ export const codingSessionsSkill: SectionSkill = {
   id: 'coding-sessions',
   section: 'coding-sessions',
   title: 'Coding sessions',
-  when: 'Read T3 coding sessions on the person’s computers, launch a thread, and request retained source imports.',
+  when: 'Read T3 sessions, launch threads, request retained imports, and manage Dev model preferences.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
     'computer `executorId` ← nessie_agent_config_get (aspect computers, Agents)',
@@ -13,6 +13,7 @@ export const codingSessionsSkill: SectionSkill = {
     'issuer enrollment `enrollmentId`, `issuerEnrollmentId` ← nessie_retained_import_issuers_list, '
       + 'nessie_retained_issuer_enrollment_request',
     'import grant `grantId` ← nessie_retained_import_grants_list',
+    'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
   ],
   rules: [
     'A T3 tool such as nessie_t3_session_rpc_orchestration_launchThread takes the original operation’s input as '
@@ -23,7 +24,7 @@ export const codingSessionsSkill: SectionSkill = {
       + 'unknown outcome is not permission to launch again.',
     'Human verification, enrollment approval and native confirmation are the person’s; the retained-import tools '
       + 'request and read them.',
-    'A native Codex or Claude conversation is a separate source from T3.',
+    'nessie_dev_model_preferences_set requires team management permission; pass `expectedRevision` to guard concurrent edits.',
   ],
   elsewhere: [
     { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },

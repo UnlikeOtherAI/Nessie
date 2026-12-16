@@ -63,6 +63,10 @@ import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
+import {
+  loadDevModelPreferencesPrompt,
+  shouldInjectDevModelPreferences,
+} from './dev-model-preferences.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
@@ -257,8 +261,21 @@ export const prepareRunExecution = async (
     return recalled
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
+  const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
+  const injectDevModelPreferences = shouldInjectDevModelPreferences({
+    resolvedToolIds,
+    executorHandledNames: executorToolset.handledNames,
+    hasTicketWork: Boolean(ticketWork),
+    executorReach: admission.executorReach,
+    isHandoffTurn: input.isHandoffTurn,
+    clientsReply: admission.clientsReply,
+    confined: admission.confined,
+    emailTriggerReply: Boolean(context.emailTriggerReply),
+    sentryTriage: Boolean(context.sentryTriageScope),
+  })
   const [
     { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
+    devModelPreferences,
   ] = await joinInOrder(
     recallAndMark(),
     // Admission or the canonical resumer already claimed this exact checkpoint
@@ -291,6 +308,12 @@ export const prepareRunExecution = async (
     loadFinanceRoutingFacts(deps.prisma, {
       actorContext: payload.actorContext, agentId: context.agent.id, toolIds: resolvedToolIds,
     }),
+    injectDevModelPreferences
+      ? loadDevModelPreferencesPrompt(deps.prisma, {
+        organizationId: context.channel.organizationId,
+        teamId: runTeamId,
+      })
+      : Promise.resolve(null),
   )
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
@@ -380,6 +403,7 @@ export const prepareRunExecution = async (
     memorySection.text, {
       memoryBlocks,
       formOfAddress,
+      devModelPreferences,
       now: preparedAt,
       timeZone,
       creditCap: payload.creditBudgetIntent?.limitCredits ?? null,

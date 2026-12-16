@@ -36,6 +36,9 @@ import {
 } from '@nessie/schemas'
 
 import {
+  DEV_MODEL_PREFERENCES_SETTING_KEY,
+} from '@nessie/schemas/dev-model-preferences'
+import {
   ResolvedSettingListSchema,
   WriteScopedSettingBodySchema,
 } from '../contracts/scoped-settings.js'
@@ -70,6 +73,8 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // member, audited (docs/standards/member-agent-rules.md).
   [MEMBER_AGENT_RULES_SETTING_KEY, '/api/v1/identity/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
   [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/v1/identity/supervision/guidance'],
+  // Dev model preferences carry row validation, optimistic concurrency and live model discovery.
+  [DEV_MODEL_PREFERENCES_SETTING_KEY, 'PUT /api/v1/executors/dev/model-preferences'],
 ])
 
 /**
