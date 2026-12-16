@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { isSelectedTeam } from '@nessie/db'
-import { buildEntityPath, CreateBoardBodySchema } from '@nessie/schemas'
+import { buildEntityPath, CreateBoardBodySchema, parseProjectId } from '@nessie/schemas'
 import {
   canModifyProject, createBoard, findBoard, isBoardMutationError, listBoardTaskTypes, repaintProjectBoards,
 } from '@nessie/team-admin'
@@ -77,7 +77,10 @@ export const boardCreateTool: McpToolDefinition = {
       if (!receipt) {
         await tx.boardCreationReceipt.create({ data: { ...scope, inputHash, boardId: board.id } })
         await emitAuditEvent(tx, {
-          actorContext: { ...context.actorContext, tenant: { ...context.actorContext.tenant, projectId: project.id } },
+          actorContext: {
+            ...context.actorContext,
+            tenant: { ...context.actorContext.tenant, projectId: parseProjectId(project.id) },
+          },
           action: 'board.created', resourceType: 'board', resourceId: board.id, outcome: 'success',
         })
       }
