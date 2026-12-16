@@ -147,6 +147,10 @@ test('untrusted input is private, explicit about CRM writes and immutable on edi
   assert.ok('payload' in result)
   assert.equal(result.payload.visibility, 'private')
   assert.deepEqual(result.payload.config, { untrustedInput: { categories: ['Support', 'Výzkum'] } })
+  const switchedOff = { ...state, webhook: { ...state.webhook, intake: { ...state.webhook.intake, crm: undefined } } }
+  const withoutCrm = buildSubmitPayload(switchedOff, 'create', undefined, undefined, SHARED)
+  assert.ok('payload' in withoutCrm)
+  assert.deepEqual(withoutCrm.payload.config, result.payload.config)
   const saved = { ...result.payload, type: 'webhook', agentId: SHARED.id } as AgentTriggerRecord
   const edit = buildSubmitPayload(state, 'edit', saved, undefined, SHARED)
   assert.ok('payload' in edit)

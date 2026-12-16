@@ -36,7 +36,8 @@ export const buildWebhookSubmitPayload = (
     if (form.targetKind !== 'agent') return { error: triggerText('intake.invalid') }
     if (mode === 'edit') return { payload: base }
     const settings = UntrustedInputSettingsSchema.safeParse({
-      categories: webhook.intake?.categories.split(','), crm: webhook.intake?.crm,
+      categories: webhook.intake?.categories.split(','),
+      ...(webhook.intake?.crm ? { crm: webhook.intake.crm } : {}),
     })
     if (!settings.success) return { error: triggerText('intake.invalid') }
     return { payload: { ...base, visibility: 'private', config: { untrustedInput: settings.data } } }
