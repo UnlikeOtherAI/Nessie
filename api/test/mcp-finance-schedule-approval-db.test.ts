@@ -151,6 +151,24 @@ dbTest('a program asks and the person records one exact due scheduled entry', { 
   assert.deepEqual([await download('json'), await download('csv')], [frozenJson, frozenCsv],
     'The new posting leaves both saved report formats byte-for-byte intact')
 
+  // The same review service also admits a paired human who explicitly opted into approval decisions.
+  await prisma.agentAccessCredential.update({ where: { id: fixture.credentialIds.full },
+    data: { scopes: { push: ['approvals_read', 'approvals_write'] } } })
+  const pairedSchedule = await schedule(dueDate, 'Paired review')
+  const pairedProposal = (await save(occurrence(pairedSchedule, dueDate))).payload.proposal as Json
+  const pairedReview = await read('nessie_approval_get', { approvalId: pairedProposal.id })
+  assert.equal(pairedReview.approval.financeProposal.intentHash, pairedProposal.intentHash)
+  const pairedDecision = await write('nessie_approval_decide', {
+    approvalId: pairedProposal.id, decision: 'approve', expectedIntentHash: pairedProposal.intentHash,
+  })
+  assert.equal(pairedDecision.financeProposal.status, 'completed')
+  assert.equal((await entries(pairedSchedule)).length, 1)
+  const pairedAudit = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: pairedProposal.id,
+    action: 'approval.approved', actorId: proposal.approverId } })
+  assert.equal((pairedAudit.metadata as Json).agentCredentialId, fixture.credentialIds.full)
+  assert.equal((pairedAudit.metadata as Json).argsHash, pairedProposal.intentHash)
+  assert.ok(pairedAudit.entryHash)
+
   const futureId = await schedule(future, 'Future entry')
   const early = await save(occurrence(futureId, future))
   assert.equal(early.payload.code, 'FINANCE_CASH_INVALID', JSON.stringify(early.payload))

@@ -122,8 +122,8 @@ export const runClientsRecordApplyEffect = async (
     await settle(prisma, entry.id, { status: 'failed', failureReason })
     return { note: `customer record entry not applied: ${failureReason}` }
   }
-  // A person's own press, in the entry's team, while they still answer or manage its channel.
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return fail('person_required')
+  // Delivery has re-admitted the resolver and their opted-in credential, if any.
+  if (actor.actor.actorType !== 'user' || actor.actionContext.machinePurpose) return fail('person_required')
   if (actor.tenant.teamId !== entry.teamId) return fail('other_team')
   const grant = await prisma.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
     endpointId: entry.endpointId, userId: actor.actor.actorId } }, select: { userId: true } })

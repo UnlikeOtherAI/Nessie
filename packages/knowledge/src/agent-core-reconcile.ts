@@ -25,7 +25,8 @@ import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disc
 type Request = ReconcileAgentCoreDocumentBody & {
   organizationId: string
   agentId: string
-  admitPairedDecision?: (tx: Prisma.TransactionClient) => Promise<AuthorizedActionContext>
+  pairedDecisionNote?: string
+  admitPairedDecision?: (tx: Prisma.TransactionClient, projectId: string) => Promise<AuthorizedActionContext>
   assertPublicationAllowed: (tx: Prisma.TransactionClient, projectId: string, actor: AuthorizedActionContext) => Promise<void>
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
 }
@@ -131,7 +132,7 @@ export const reconcileAgentCoreDocument = async (
         if (id === pageId) page = current
       }
       if (!page) throw stale()
-      const current = await input.admitPairedDecision?.(tx) ?? context
+      const current = await input.admitPairedDecision?.(tx, page.projectId) ?? context
       const locked = await inspect(tx, { ...input, actor: { ...actor, sourceActor: current } })
       if (!locked) return false
       if (copy && (page.teamId !== scope.teamId || page.projectId !== scope.projectId
@@ -168,6 +169,7 @@ export const reconcileAgentCoreDocument = async (
             actorUserId: actor.userId, agentCredentialId: current.actionContext.agentCredentialId,
             via: 'mcp_agent_credential', publishedVersionHash: projection.sourceContentHash,
             reviewedDraftHash: latest.sourceContentHash,
+            ...(input.pairedDecisionNote === undefined ? {} : { note: input.pairedDecisionNote }),
           } : {}) },
       })
       await recordKnowledgeChange(tx, { organizationId, spaceId: page.spaceId,

@@ -4,7 +4,8 @@ import { recheckAgentTeamAccess } from './agent-write-access.js'
 
 export const pairedApprovalPerson = (actor: AuthorizedActionContext): boolean =>
   actor.actor.actorType === 'user' && Boolean(actor.actionContext.agentCredentialId)
-  && !actor.actionContext.machinePurpose && Boolean(actor.tenant.teamId)
+  && !actor.actionContext.machinePurpose && !actor.actionContext.agentId && !actor.actionContext.toolId
+  && Boolean(actor.tenant.teamId)
 
 export class PairedApprovalAuthorityError extends Error {
   readonly code = 'APPROVAL_AUTHORITY_DENIED'
@@ -19,7 +20,7 @@ export const lockPairedApprovalActor = async (
 ): Promise<AuthorizedActionContext> => {
   const id = actor.actionContext.agentCredentialId
   if (!id || !pairedApprovalPerson(actor)) throw new PairedApprovalAuthorityError()
-  await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${id}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${id}::uuid FOR SHARE`
   const current = await recheckAgentTeamAccess(tx, actor, 'approvals_write', ...scopes)
   if (!current) throw new PairedApprovalAuthorityError()
   return current

@@ -7,6 +7,8 @@ import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined }
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
   type ApprovalEffectServices } from './approval-effects.js'
 import { resumeDeepCrmRunFromApproval, terminalizeRejectedToolApproval } from './approval-resume.js'
+import { pairedApprovalPerson } from './mcp-agent/approval-authority.js'
+import { recheckAgentTeamAccess } from './mcp-agent/agent-write-access.js'
 import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
 
 const RETRY_MS = 60_000
@@ -65,6 +67,10 @@ export const deliverApprovalEffect = async (
     let note: string | undefined
     let retry = false
     if (approval.status === 'approved') {
+      if (actorContext.actionContext.agentCredentialId && (!pairedApprovalPerson(actorContext)
+        || !await recheckAgentTeamAccess(prisma, actorContext, 'approvals_write'))) {
+        throw new ApprovalEffectAuthorityDenied('Original paired approval authority has ended')
+      }
       const effect = await runApprovalEffect(prisma, { id: approval.id, claimedAt: now, action: approval.action,
         context: approval.context as Record<string, unknown> | null }, actorContext, humanAuthority, services)
       documentPublicationOutcome = effect.documentPublicationOutcome

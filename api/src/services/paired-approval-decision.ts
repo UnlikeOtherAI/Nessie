@@ -16,6 +16,11 @@ export const publicationReviewSchema = z.object({
 
 export type PairedApprovalDecision = { expectedVersionId?: string }
 
+type PairedApprovalClaim = { count: number } | {
+  error: NonNullable<Awaited<ReturnType<typeof approvalDecisionRefusal>>>
+    | 'APPROVAL_AUTHORITY_DENIED' | 'APPROVAL_VERSION_CONFLICT' | 'DOCUMENT_REVIEW_REQUIRED' | 'EXPIRED'
+}
+
 export const approvalPolicyAllows = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
   action: 'read' | 'resolve',
@@ -66,7 +71,7 @@ export const claimPairedApproval = (
   prisma: PrismaClient, initial: ApprovalRequest, actor: AuthorizedActionContext,
   resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
   data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId }: PairedApprovalDecision,
-) => prisma.$transaction(async tx => {
+): Promise<PairedApprovalClaim> => prisma.$transaction(async tx => {
   const review = initial.action === APPROVAL_ACTIONS.knowledgePagePublishV2
     && publicationReviewSchema.safeParse(initial.context)
   if (review && review.success) await tx.$queryRaw`SELECT id FROM knowledge_pages

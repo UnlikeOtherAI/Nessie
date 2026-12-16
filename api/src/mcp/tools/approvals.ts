@@ -1,6 +1,6 @@
 import { AgentCoreConflictError } from '@nessie/knowledge'
 import { AgentEditAuthorityError, createUoaHumanAdmission } from '@nessie/runtime'
-import { buildPage, decodeKeysetCursor, ReconcileAgentCoreDocumentBodySchema } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, buildPage, decodeKeysetCursor, isFinanceProposalApprovalAction, ReconcileAgentCoreDocumentBodySchema } from '@nessie/schemas'
 import { mapApprovalRequest } from '@nessie/team-admin'
 import type { AgentAccessScope, ApprovalRequest, Prisma } from '@prisma/client'
 import { z } from 'zod'
@@ -9,6 +9,7 @@ import { approvalDecisionRefusal } from '../../services/approval-eligibility.js'
 import { AgentCoreReconcileError } from '../../services/agent-core-reconcile.js'
 import { pairedApprovalWhere } from '../../services/approval-visibility.js'
 import { resolveApprovalRequest } from '../../services/approvals.js'
+import { readOutreachApprovalReview } from '../../services/comms/outreach/approval-review.js'
 import { pairedApprovalPerson, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { approvalPolicyAllows, publicationReviewSchema } from '../../services/paired-approval-decision.js'
@@ -104,6 +105,15 @@ const get = async (context: McpToolContext, id: string) => {
   const canDecide = await eligible(context, row)
   if (!canDecide && row.resolverId !== context.actorContext.actor.actorId) return notFound
   const approval = mapApprovalRequest(row, context.actorContext.actor.actorId)
+  if (isFinanceProposalApprovalAction(row.action)) {
+    const reviewed = await context.approvalRuntime?.finance?.read(context.actorContext, row)
+    if (!reviewed || 'error' in reviewed) return reviewed ?? notFound
+    return { approval: { ...approval, canDecide, ...reviewed } }
+  }
+  if (row.action === APPROVAL_ACTIONS.clientsBatchSend && canDecide) {
+    const outreachReview = await readOutreachApprovalReview(context.prisma, row.context, context.actorContext)
+    return { approval: { ...approval, canDecide, outreachReview } }
+  }
   const review = publicationReviewSchema.safeParse(approval.context)
   if (!review.success) return { approval: { ...approval, canDecide } }
   const { pageId, versionId } = review.data
@@ -116,13 +126,13 @@ const get = async (context: McpToolContext, id: string) => {
 }
 
 const reconcile = async (
-  context: McpToolContext, agentId: string, body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>,
+  context: McpToolContext, agentId: string, body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>, note?: string,
 ) => {
   if (!context.approvalRuntime) {
     return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Approval decisions are unavailable.' }
   }
   try {
-    const changed = await context.approvalRuntime.reconcile(context.actorContext, agentId, body)
+    const changed = await context.approvalRuntime.reconcile(context.actorContext, agentId, body, note)
     if (changed === null) return notFound
     return { status: 'reconciled', changed }
   } catch (error) {
@@ -140,7 +150,8 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
   const id = input.approvalId as string
   const expectedVersionId = input.expectedVersionId as string | undefined
   const approve = input.decision === 'approve'
-  if (!await find(context, id)) {
+  const row = await find(context, id)
+  if (!row) {
     const [draft] = await coreDraftApprovals(context, context.actorContext, id)
     if (!draft) return notFound
     requireScopes(context.scopes, 'agents_write')
@@ -149,9 +160,23 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     }
     return reconcile(context, draft.agentId, { pageId: draft.pageId, role: draft.role,
       expectedPublishedVersionId: draft.expectedPublishedVersionId, expectedLatestVersionId: draft.id,
-      action: approve ? 'publish_draft' : 'keep_published' })
+      action: approve ? 'publish_draft' : 'keep_published' }, input.note as string | undefined)
   }
   const resolution = approve ? 'approved' : 'rejected'
+  if (isFinanceProposalApprovalAction(row.action)) {
+    const finance = context.approvalRuntime?.finance
+    if (!finance) return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Finance decisions are unavailable.' }
+    if (!await eligible(context, row)) return denied
+    const result = await finance.decide(context.actorContext, row, {
+      resolution, intentHash: input.expectedIntentHash as string | undefined,
+      confirmation: input.financeConfirmation, note: input.note as string | undefined,
+    })
+    if (!('error' in result)) {
+      const updated = await find(context, id)
+      if (updated) await context.approvalRuntime?.announce(context.actorContext, mapApprovalRequest(updated), resolution)
+    }
+    return result
+  }
   const result = await resolveApprovalRequest(context.prisma, id, context.actorContext, resolution,
     input.note as string | undefined, context.humanAuthority, context.approvalRuntime?.effects,
     input.outreachRevision === undefined ? undefined : { expectedRevision: input.outreachRevision as number },
@@ -180,7 +205,7 @@ export const approvalTools = (): McpToolDefinition[] => [
       limit: z.number().int().min(1).max(50).optional() },
     run: (context, input) => withPerson(context, listName, current => list(current, input)),
   },
-  { name: getName, title: 'Read an approval', effect: 'read', openWorld: false,
+  { name: getName, title: 'Read an approval', effect: 'read', openWorld: true,
     description: 'Read the request, requester, status and reviewed target. Use its version ID when deciding.',
     inputSchema: { approvalId },
     run: (context, input) => withPerson(context, getName, current => get(current, input.approvalId as string)),
@@ -189,7 +214,11 @@ export const approvalTools = (): McpToolDefinition[] => [
     description: 'Decide an approval on the connected person’s behalf. Approval can release an external action. '
       + 'Read the request and have the person choose before calling. Instruction drafts also require agents_write.',
     inputSchema: { approvalId, decision: z.enum(['approve', 'decline']), note: z.string().max(2000).optional(),
-      expectedVersionId: id.optional(), outreachRevision: z.number().int().positive().optional() },
+      expectedVersionId: id.optional(), outreachRevision: z.number().int().positive().optional(),
+      expectedIntentHash: z.string().regex(/^[a-f0-9]{64}$/).optional()
+        .describe('The intent hash returned for a Finance proposal.'),
+      financeConfirmation: z.record(z.string(), z.unknown()).optional()
+        .describe('The declaration or reviewed provider preparation required by a Finance proposal.') },
     run: (context, input) => withPerson(context, decideName, current => decide(current, input)),
   },
   { name: reconcileName, title: 'Choose an agent instruction version', effect: 'write', openWorld: false,

@@ -55,11 +55,12 @@ export type McpToolContext = {
   actorContext: AuthorizedActionContext
   approvalRuntime?: {
     effects?: import('../services/approval-effects.js').ApprovalEffectServices
+    finance?: ReturnType<typeof import('./finance-approval-runtime.js').createFinanceApprovalRuntime>
     announce: (actor: AuthorizedActionContext,
       approval: ReturnType<typeof import('@nessie/team-admin').mapApprovalRequest>,
       resolution: 'approved' | 'rejected') => Promise<void>
     reconcile: (actor: AuthorizedActionContext, agentId: string,
-      body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody) =>
+      body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody, note?: string) =>
       ReturnType<typeof import('../services/agent-core-reconcile.js').reconcileAgentCoreForPerson>
   }
   /** Account preference resolved by credential verification for this request. */

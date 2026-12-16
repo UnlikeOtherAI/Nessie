@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import Fastify from 'fastify'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, parseProjectId } from '@nessie/schemas'
 import { createUoaHumanAdmission, isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
@@ -10,6 +11,7 @@ import { approvalTools } from '../src/mcp/tools/approvals.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { reconcileAgentCoreForPerson } from '../src/services/agent-core-reconcile.js'
 import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
 import { requestedScopesOf } from '../src/services/mcp-agent/authorization-code.js'
@@ -118,6 +120,39 @@ dbTest('scopes, selected team, non-human actor and eligibility are enforced', as
   assert.ok(!(await list(context)).approvals.some(row => row.id === approvalId))
 })
 
+
+dbTest('the MCP transport refuses absent read and write scopes with HTTP 403', async t => {
+  const { prisma, context, ask, resolver } = await publication(t)
+  const approvalId = await ask()
+  const readOnly = await paired(prisma, resolver, ['approvals_read'])
+  const credential = await prisma.agentAccessCredential.findUniqueOrThrow({
+    where: { id: readOnly.actorContext.actionContext.agentCredentialId },
+  })
+  let granted: AgentAccessScope[] = []
+  const app = Fastify()
+  t.after(() => app.close())
+  app.addHook('preHandler', async request => {
+    request.actorContext = readOnly.actorContext
+    request.agentCredential = { ...credential, scopes: granted }
+  })
+  registerMcpEndpointRoutes(app, { prisma, config: { mode: 'local',
+    api: { publicUrl: 'http://localhost', mcpAliasOrigins: [] } },
+  } as RouteDeps)
+  const invoke = (name: string, args: Record<string, unknown> = {}) => app.inject({
+    method: 'POST', url: '/mcp', payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: {
+      name, arguments: args,
+    } },
+  })
+  assert.equal((await invoke('nessie_approvals_list')).statusCode, 403)
+  assert.equal((await invoke('nessie_approval_get', { approvalId })).statusCode, 403)
+  granted = ['approvals_read']
+  const refused = await invoke('nessie_tool_run_write', { name: 'nessie_approval_decide',
+    arguments: { approvalId, decision: 'approve' } })
+  assert.equal(refused.statusCode, 403, refused.body)
+  assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })).status, 'pending')
+  assert.equal((await list(context)).approvals[0]?.id, approvalId)
+})
+
 dbTest('publication conflicts on a stale draft or an explicit publication deny', async t => {
   const f = await publication(t)
   const id = await f.ask()
@@ -182,7 +217,7 @@ for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_d
       encryptionKeyRing: 'mcp-approval-test-key',
       getTask: async () => null, isProjectAccessibleToActor: async () => true, spreadsheet: null,
       approvalRuntime: { announce: async () => {},
-        reconcile: (actor, id, body) => reconcileAgentCoreForPerson(deps, actor, id, body, true) },
+        reconcile: (actor, id, body, note) => reconcileAgentCoreForPerson(deps, actor, id, body, { note }) },
     }
     const found = (await list(context)).approvals.find(row => row.id === f.draft.id)
     assert.equal(found?.status, 'draft_pending')

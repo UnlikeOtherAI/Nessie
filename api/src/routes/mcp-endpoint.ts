@@ -24,6 +24,7 @@ import { buildNessieMcpServer } from '../mcp/server.js'
 import type { McpConnection } from '../mcp/connection-teams.js'
 import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { hasAnyMailAccessScope, McpScopeError } from '../mcp/scopes.js'
+import { createFinanceApprovalRuntime } from '../mcp/finance-approval-runtime.js'
 import { approvalToolScopes } from '../mcp/tools/approvals.js'
 import { reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js'
 import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
@@ -248,10 +249,11 @@ export const registerMcpEndpointRoutes = (
         actorContext: teamActor,
         approvalRuntime: {
           effects: approvalEffects(deps, app.log),
+          finance: createFinanceApprovalRuntime(deps),
           announce: async (actor, approval, resolution) => {
             await announceApprovalResolution(deps.realtimeHub, actor, approval, resolution)
           },
-          reconcile: (actor, agentId, body) => reconcileAgentCoreForPerson(deps, actor, agentId, body, true),
+          reconcile: (actor, agentId, body, note) => reconcileAgentCoreForPerson(deps, actor, agentId, body, { note }),
         },
         mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
         replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),

@@ -21,6 +21,10 @@ can edit. A core draft uses its version ID as the approval ID and has no
 duplicate approval row. Deciding that draft through either tool needs
 `agents_write`. Both call the same reconciler as the About tab.
 
+Finance proposals use the owning Finance service's frozen intent, domain policy
+and confirmation fields. A reviewed outreach batch returns its preview and
+revision, which the deciding tool passes as `outreachRevision`.
+
 The decision transaction rechecks credential status and scopes, selected-team
 access, current approval eligibility and applicable policy before claiming the
 request. Publication checks the frozen page revision and version again under

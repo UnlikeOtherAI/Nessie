@@ -135,7 +135,9 @@ Use `nessie_approval_decide` after reviewing the request. Pass the reviewed
 publish a document or release the requested action. For AGENTS.md and
 personality.md drafts, grant `agents_write` too. Use
 `nessie_agent_core_reconcile` with the reviewed published and draft version IDs
-to choose `use_draft` or `keep_published`.
+to choose `use_draft` or `keep_published`. For a Finance proposal, review its
+intent and pass `expectedIntentHash` with any required confirmation. For an
+outreach batch, review its preview and pass the `outreachRevision` it showed.
 
 Reconnect to grant either permission to an existing client. Revoke the
 connection in **Your settings › Security › Nessie MCP** to withdraw its access.

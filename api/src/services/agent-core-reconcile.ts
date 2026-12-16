@@ -1,16 +1,17 @@
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { AgentCoreConflictError, KnowledgeConflictError, reconcileAgentCoreDocument } from '@nessie/knowledge'
 import { AgentEditAuthorityError } from '@nessie/runtime'
-import type { AuthorizedActionContext, ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
+import { parseProjectId, type AuthorizedActionContext, type ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
 import { documentPublicationPolicy } from './knowledge-document-policy.js'
 import type { RouteDeps } from '../routes/types.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import { withKnowledgeInferenceActorContext } from './knowledge-inference-origin.js'
-import { lockPairedApprovalActor, pairedApprovalPerson } from './mcp-agent/approval-authority.js'
+import { checkPolicy } from './policy.js'
+import { lockPairedApprovalActor, pairedApprovalPerson, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 
 export const reconcileAgentCoreForPerson = async (
   deps: RouteDeps, actor: AuthorizedActionContext,
-  agentId: string, body: ReconcileAgentCoreDocumentBody, paired = false,
+  agentId: string, body: ReconcileAgentCoreDocumentBody, paired?: { note?: string },
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.machinePurpose
     || (paired ? !pairedApprovalPerson(actor) : Boolean(actor.actionContext.agentCredentialId))) {
@@ -26,7 +27,14 @@ export const reconcileAgentCoreForPerson = async (
     return await withKnowledgeInferenceActorContext(actor, () => reconcileAgentCoreDocument(
       deps.prisma, deps.fileService, apiKnowledgeProviderOptions(deps), {
         ...body, organizationId, agentId,
-        admitPairedDecision: paired ? tx => lockPairedApprovalActor(tx, actor, 'agents_write') : undefined,
+        pairedDecisionNote: paired?.note,
+        admitPairedDecision: paired ? async (tx, projectId) => {
+          const current = await lockPairedApprovalActor(tx, actor, 'agents_write')
+          const policy = await checkPolicy(tx, { ...current, tenant: { ...current.tenant, projectId: parseProjectId(projectId) },
+          }, 'approval', 'resolve', { agentId })
+          if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') throw new PairedApprovalAuthorityError()
+          return current
+        } : undefined,
         assertPublicationAllowed: async (tx, projectId, current) => {
           const policy = await documentPublicationPolicy(tx, current,
             { id: body.pageId, projectId }, { ownerAgentId: agentId })
