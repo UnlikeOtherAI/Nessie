@@ -76,7 +76,13 @@ export const PriorityTableSection = ({
     [models],
   )
   const existingCustomTypes = useMemo(
-    () => [...new Set(rows.filter((r) => r.workTypeKey === null && r.workTypeCustom.trim()).map((r) => r.workTypeCustom.trim()))],
+    () => [
+      ...new Set(
+        rows
+          .filter((r) => r.workTypeKey === null && r.workTypeCustom.trim())
+          .map((r) => r.workTypeCustom.trim()),
+      ),
+    ],
     [rows],
   )
   const reviewHint = useMemo(() => findCrossVendorReviewHint(rows, knownBySlug), [knownBySlug, rows])

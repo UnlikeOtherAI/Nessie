@@ -298,7 +298,9 @@ export const PriorityRowItem = ({
                 ref={modelBtnRef}
                 type="button"
               >
-                {row.modelSlug ? <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} /> : null}
+                {row.modelSlug ? (
+                  <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} />
+                ) : null}
                 <span className="min-w-0 flex-1">
                   <span className={`block truncate font-semibold ${row.modelSlug ? '' : 'text-[color:var(--tx3)] font-normal'}`}>
                     {row.modelSlug ? displayName : t('modelPreferences.picker.chooseModel')}
@@ -326,7 +328,9 @@ export const PriorityRowItem = ({
             </>
           ) : (
             <div className="flex items-start gap-2 p-2">
-              {row.modelSlug ? <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} /> : null}
+              {row.modelSlug ? (
+                <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} />
+              ) : null}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold text-[color:var(--tx)]">{displayName}</span>
                 {row.modelSlug ? (

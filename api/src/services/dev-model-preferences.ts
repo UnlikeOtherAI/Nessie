@@ -308,11 +308,13 @@ export const writeDevModelPreferences = async (
 
     await emitAuditEvent(tx as unknown as PrismaClient, {
       actorContext: actor,
-      action: 'dev.model_preferences.updated',
+      action: 'setting.scoped.written',
       resourceType: 'scoped_setting',
       resourceId: DEV_MODEL_PREFERENCES_SETTING_KEY,
       outcome: 'success',
       metadata: {
+        key: DEV_MODEL_PREFERENCES_SETTING_KEY,
+        scope: 'team',
         teamId,
         revision: nextStored.revision,
         rowCount: nextStored.rows.length,

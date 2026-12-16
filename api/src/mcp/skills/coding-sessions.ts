@@ -29,5 +29,5 @@ export const codingSessionsSkill: SectionSkill = {
   elsewhere: [
     { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },
   ],
-  toolSetHash: 'ce3bac7d31dab7a6',
+  toolSetHash: 'c93c2968e0568a6a',
 }

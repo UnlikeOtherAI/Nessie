@@ -31,7 +31,11 @@ const newRowId = () => `custom:${Date.now().toString(36)}-${Math.random().toStri
 
 const extractConflictView = (error: unknown): DevModelPreferencesResponse | null => {
   if (!error || typeof error !== 'object') return null
-  const err = error as { status?: number; details?: { current?: DevModelPreferencesResponse }; body?: { error?: { current?: DevModelPreferencesResponse } } }
+  const err = error as {
+    status?: number
+    details?: { current?: DevModelPreferencesResponse }
+    body?: { error?: { current?: DevModelPreferencesResponse } }
+  }
   if (err.status !== 409) return null
   return err.details?.current ?? err.body?.error?.current ?? null
 }
@@ -157,7 +161,7 @@ export const DevModelPreferencesPage = ({
     ? fixture.initialSaveState
     : autosave.state
 
-  // Compiled prompt uses the exact server compiler output when synced, or runs the exact shared compiler during local drafts.
+  // Uses the server compiler output when synced, or the exact shared compiler during local drafts.
   const compiled = useMemo(() => {
     if (serverCompiled && serverData && rows === serverData.rows) return serverCompiled
     return compileDevModelPreferencesPrompt(rows, knownBySlug)
@@ -247,12 +251,15 @@ export const DevModelPreferencesPage = ({
     commitRows(next)
   }, [commitRows, knownBySlug, rows])
 
-  const handleSelectWorkType = useCallback((rowId: string, choice: { key: DevModelWorkTypePresetKey | null; custom: string }) => {
-    const next = rows.map((row) =>
-      row.id === rowId ? { ...row, workTypeKey: choice.key, workTypeCustom: choice.custom } : row,
-    )
-    commitRows(next)
-  }, [commitRows, rows])
+  const handleSelectWorkType = useCallback(
+    (rowId: string, choice: { key: DevModelWorkTypePresetKey | null; custom: string }) => {
+      const next = rows.map((row) =>
+        row.id === rowId ? { ...row, workTypeKey: choice.key, workTypeCustom: choice.custom } : row,
+      )
+      commitRows(next)
+    },
+    [commitRows, rows],
+  )
 
   const handleChangeEffort = useCallback((rowId: string, effort: string) => {
     const next = rows.map((row) => {

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { readDevMachines } from '@nessie/executor-manage'
-import { createMcpSecretResolver, devT3Connection } from '@nessie/mcp-manage'
+import { createMcpSecretResolver, readDevT3Connection } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   ExecutorCodingModelCatalogSchema,
@@ -144,7 +144,7 @@ export const discoverTeamDevModels = async (
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), T3_DISCOVERY_TIMEOUT_MS)
       try {
-        const { client } = await devT3Connection(prisma, resolver, organizationId, env.instanceId, controller.signal)
+        const client = await readDevT3Connection(prisma, resolver, organizationId, env.instanceId, controller.signal)
         const capabilities = await client.capabilities()
         const seenAt = now.toISOString()
         const sourceId = env.machineId ? `exec:${env.machineId}` : `env:${env.id}`
@@ -188,7 +188,14 @@ export const discoverTeamDevModels = async (
       pausedAt: null,
       revokedAt: null,
     },
-    select: { id: true, inventory: true, executorId: true, transport: true, lastSeenAt: true, inventoryObservedAt: true },
+    select: {
+      id: true,
+      inventory: true,
+      executorId: true,
+      transport: true,
+      lastSeenAt: true,
+      inventoryObservedAt: true,
+    },
     orderBy: { createdAt: 'asc' },
     take: 50,
   })

@@ -67,7 +67,7 @@ export const useDevModelPreferencesPageTools = (
         name: 'dev_model_preferences_read',
         description: 'Read the current team’s Dev model preferences, discovered models and compiled prompt preview.',
         inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-        annotations: { readOnlyHint: true },
+        annotations: { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false },
         execute: async () => {
           const s = ensureLive()
           return {
@@ -95,7 +95,7 @@ export const useDevModelPreferencesPageTools = (
           required: ['modelSlug'],
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: false },
+        annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
           const input = raw as Record<string, unknown>
@@ -130,7 +130,7 @@ export const useDevModelPreferencesPageTools = (
           required: ['rowId'],
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: false },
+        annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
           const input = raw as Record<string, unknown>
@@ -163,7 +163,7 @@ export const useDevModelPreferencesPageTools = (
           required: ['rowId', 'priority'],
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: false },
+        annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
           const input = raw as Record<string, unknown>
@@ -181,7 +181,7 @@ export const useDevModelPreferencesPageTools = (
           required: ['rowId'],
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: false },
+        annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true },
         execute: async (raw) => {
           const s = ensureEditable()
           const rowId = String((raw as Record<string, unknown>).rowId ?? '')
@@ -199,7 +199,7 @@ export const useDevModelPreferencesPageTools = (
           properties: { removeCustomRows: { type: 'boolean' } },
           additionalProperties: false,
         },
-        annotations: { readOnlyHint: false },
+        annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true },
         execute: async (raw) => {
           const s = ensureEditable()
           const removeCustom = Boolean((raw as Record<string, unknown>).removeCustomRows)
