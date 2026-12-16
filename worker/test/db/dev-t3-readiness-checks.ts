@@ -224,7 +224,7 @@ export function readinessChecks(fixture: () => Fixture) {
     } finally { await grant(false) }
   })
 
-  it('checks the exact project and DM, and hides whether an ungranted registration exists', async () => {
+  it('checks the exact project and DM, naming the missing grant for the connection owner', async () => {
     const { prisma, seed, setup, grant, environmentId, readiness } = fixture()
     const { organizationId, teamId, projectId, editorId: userId, outsiderId } = seed
     const calls: unknown[] = []
@@ -239,7 +239,8 @@ export function readinessChecks(fixture: () => Fixture) {
     const readable = await project({})
     const probe = (turn: Context, id: string) => readiness(turn, { projectId, environmentId: id }, calls)
     const missing = await probe(dm, randomUUID())
-    assert.deepEqual(await probe(dm, environmentId), missing)
+    assert.deepEqual(await probe(dm, environmentId), { ...(missing as object),
+      state: 'not_granted', nextStep: 'app_agents_with_access', missing: 'nessie_ticket_thread_access' })
     await grant(true)
     try {
       assert.deepEqual(await probe(await setup(outsiderId), environmentId), missing)
