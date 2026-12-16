@@ -1,4 +1,4 @@
-import { REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified } from '@nessie/schemas'
+import { buildEntityPath, REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -60,6 +60,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const email = emailStateFromTrigger(trigger)
   const sentry = isSentryTrigger(trigger)
   const source = readRepositorySource(trigger.config)
+  const ticketPath = source && buildEntityPath('ticket', { projectId: source.projectId, id: source.ticketId })
   const signals = (values: readonly (typeof REPOSITORY_SIGNALS)[number][]) =>
     values.map(signal => t(`repository.${signal}`)).join(', ') || '—'
   const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
@@ -142,6 +143,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {source ? <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
         <p>{t('repository.limit')}</p>
+        {ticketPath ? <Link className="admin-link" to={ticketPath}>{t('repository.ticket')}</Link> : null}
         {canManage && trigger.targetChannelId ? <Link className="admin-link" to={'/channels/' + trigger.targetChannelId}>
           {t('repository.repair')}
         </Link> : null}

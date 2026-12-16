@@ -43,7 +43,7 @@ export const readRepositorySource = (config: unknown): RepositorySource | null =
   return parsed.success ? parsed.data.repositorySource : null
 }
 export const repositoryVerified = (source: RepositorySource): boolean =>
-  Boolean(source.hookId && source.proof && !source.setupUntil)
+  Boolean(source.hookId && source.subscribed.length && source.proof && !source.setupUntil)
 
 export const REPOSITORY_SETUP_SERVER = 'nessie-repository'
 export const RepositoryRefusalSchema = z.enum(['rights', 'signIn', 'repository', 'pr', 'conflict', 'uncertain', 'offline'])

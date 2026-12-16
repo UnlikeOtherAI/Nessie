@@ -1,5 +1,6 @@
 {
   "repository": {
+    "ticket": "Ticket zur Überprüfung öffnen",
     "name": "GitHub / Forgejo",
     "connect": "Bitten Sie den CTO im Projektkanal, das Repository über Ihren Nessie Computer zu verbinden. Nennen Sie ein Ticket und einen Pull Request.",
     "open": "Projektkanal öffnen",

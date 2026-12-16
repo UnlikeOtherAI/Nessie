@@ -1,5 +1,6 @@
 {
   "repository": {
+    "ticket": "Otevřít ověřovací tiket",
     "name": "GitHub / Forgejo",
     "connect": "Požádejte CTO v kanálu projektu, aby pomocí vašeho Nessie Computer připojil repozitář. Uveďte úkol a pull request.",
     "open": "Otevřít kanál projektu",

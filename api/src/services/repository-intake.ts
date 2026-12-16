@@ -73,8 +73,9 @@ export const receiveRepositoryDelivery = async (
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
     const trigger = await tx.agentTrigger.findFirst({ where: {
       id: triggerId, type: 'webhook', signingSecret: secret, retiredAt: null, scopeProjectId: source.projectId,
+      agent: { OR: [{ teamId: source.teamId }, { teamId: null }] },
       targetChannel: { AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
-        archivedAt: null, deletedAt: null, project: { archivedAt: null } },
+        archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
     } })
     const current = readRepositorySource(trigger?.config)
     if (!trigger?.agentId || !trigger.targetChannelId || !current || current.generation !== source.generation

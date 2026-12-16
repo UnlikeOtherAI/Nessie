@@ -1,5 +1,6 @@
 {
   "repository": {
+    "ticket": "Abrir el ticket de verificación",
     "name": "GitHub / Forgejo",
     "connect": "Pide al CTO en el canal del proyecto que conecte el repositorio mediante tu Nessie Computer. Indica un ticket y una solicitud de incorporación de cambios.",
     "open": "Abrir el canal del proyecto",

@@ -21,6 +21,8 @@ try {
       await row.getByRole('link', { name: 'Repository test' }).click()
       await view.page.getByText(state === 'verified' ? /Signed delivery verified/ : /Waiting for a signed test/).first().waitFor()
       await view.page.getByText('Comments, Checks', { exact: true }).waitFor()
+      const proof = view.page.getByRole('link', { name: 'Open verification ticket' })
+      assert.match(await proof.getAttribute('href'), /^\/projects\/[^/]+\/board\?task=.+/)
       await view.page.getByRole('link', { name: /repair the sender/ }).waitFor()
       await assertNoSidewaysScroll(view.page, name)
       assert.deepEqual(view.errors, [])

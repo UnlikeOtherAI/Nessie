@@ -90,6 +90,10 @@ for (const provider of ['github', 'forgejo'] as const) {
       })).outputPreview
     await assert.rejects(connect('connect', world.elsewhereId))
     assert.equal(writes, 0)
+    await assert.rejects(runAgentTriggerCreateTool({ ...chat, devCodingToolset: undefined }, {
+      agentId, type: 'webhook', targetChannelId, config: { repository: setup },
+    }), /Computer owner to reconnect/)
+    const board = await db.board.findUniqueOrThrow({ where: { id: world.boardId } })
     const first = await connect()
     assert.ok(secret && !first.includes(secret))
     assert.match(first, /Repeat connect/)
@@ -109,15 +113,21 @@ for (const provider of ['github', 'forgejo'] as const) {
     await assert.rejects(resumeAgentTrigger(db, access))
     const send = async (delivery: string, options: {
       key?: string; repo?: number; event?: string; extra?: string; number?: number; alias?: boolean } = {}) => {
-      const raw = JSON.stringify({ repository: { id: options.repo ?? 23 }, pull_request: {
-        number: options.number ?? 7, head: { sha: 'a'.repeat(40) }, base: { ref: 'main' }, body: 'do not store' },
-      }, null, 2)
+      const event = options.event ?? (github ? 'pull_request_review' : 'pull_request_approved')
+      const head = 'a'.repeat(40)
+      const number = options.number ?? 7
+      const payload = event === 'ping' || event === 'push' ? {}
+        : event === 'issue_comment' ? { issue: { number, pull_request: {} }, comment: { id: 8, body: 'do not store' } }
+        : event === 'check_run' ? { check_run: { id: 9, head_sha: head } }
+        : event === 'workflow_run_success' ? { workflow_run: { id: 11, head_sha: head } }
+        : { pull_request: { number, head: { sha: head }, base: { ref: 'main' }, body: 'do not store' } }
+      const raw = JSON.stringify({ repository: { id: options.repo ?? 23 }, ...payload }, null, 2)
       const mac = createHmac('sha256', options.key ?? secret).update(raw).digest('hex')
       const family = options.alias ? 'gitea' : provider
       return app.inject({ method: 'POST', url: '/api/triggers/' + triggerId + '/webhook', payload: raw + (options.extra ?? ''),
         headers: { 'content-type': 'application/json', 'x-nessie-signature': mac,
           [github ? 'x-hub-signature-256' : 'x-' + family + '-signature']: github ? 'sha256=' + mac : mac,
-          ['x-' + family + '-delivery']: delivery, ['x-' + family + '-event']: options.event ?? 'pull_request_review' } })
+          ['x-' + family + '-delivery']: delivery, ['x-' + family + '-event']: event } })
     }
     const delivery = randomUUID()
     assert.equal((await send(delivery, { key: randomUUID() })).statusCode, 401)
@@ -133,6 +143,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.ok(!list.outputPreview.includes(secret))
     assert.match(list.outputPreview, /Signed delivery verified/)
     assert.ok(list.outputPreview.includes('/admin/automations/triggers/' + triggerId))
+    assert.ok(list.outputPreview.includes('/projects/' + projectId + '/board?task=' + ticketId))
     const history = await listTriggerDeliveryHistory(db, access, {})
     assert.equal(history?.data.length, 1)
     assert.equal(await listTriggerDeliveryHistory(db, { ...access, teamId: randomUUID() }, {}), null)
@@ -146,6 +157,8 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.equal((await send(randomUUID(), { event: github ? 'ping' : 'push' })).statusCode, 202)
     assert.equal((await send(randomUUID())).statusCode, 202)
     const rows = await db.agentTriggerDelivery.findMany({ where: { triggerId } })
+    const proof = rows.find(row => row.dedupeKey === 'repository:' + delivery)
+    assert.equal((proof?.payload as { proofTicketId: string }).proofTicketId, ticketId)
     assert.equal(rows.filter(row => row.status === 'pending').length, 1)
     assert.equal(rows.filter(row => row.status === 'delivered').length, 5)
     assert.ok(rows.every(row => row.historyAudience === 'team' && !JSON.stringify(row).includes('do not store')))
@@ -166,7 +179,14 @@ for (const provider of ['github', 'forgejo'] as const) {
     await assert.rejects(update(true))
     await db.task.update({ where: { id: ticketId }, data: { archivedAt: new Date() } })
     assert.equal((await send(randomUUID())).statusCode, 409)
-    assert.equal(hookId, github ? 11 : 13)
+    const replacement = await db.task.create({ data: { organizationId, projectId, title: 'Replacement' } })
+    setup.ticketId = replacement.id
+    await assert.rejects(connect())
+    await connect('repair')
+    assert.equal((await send(randomUUID())).statusCode, 202)
+    assert.equal(readRepositorySource((await read()).config)?.ticketId, replacement.id)
+    assert.equal(hookId, github ? 11 : 14)
+    assert.deepEqual(await db.board.findUnique({ where: { id: world.boardId } }), board)
     assert.deepEqual(hooks[0], other)
     assert.equal(hooks.length, 2)
   })

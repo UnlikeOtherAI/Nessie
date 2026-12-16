@@ -2,7 +2,7 @@ import { createHash, publicEncrypt, randomBytes, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { createAgentTrigger, isAgentAccessibleToActor, repositoryDestinationLive } from '@nessie/team-admin'
 import {
-  REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified, RepositorySetupSchema,
+  buildEntityPath, REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified, RepositorySetupSchema,
   type RepositoryReply, type RepositorySetup, type RepositorySource, type ScheduledTriggerLaunchOrigin,
 } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -24,7 +24,7 @@ const remedies = {
 }
 export const repositoryStatus = (source: RepositorySource) => [
   source.host + '/' + source.repository + ' #' + source.pr,
-  'Verification ticket ' + source.ticketId + '.',
+  '[Verification ticket](' + buildEntityPath('ticket', { projectId: source.projectId, id: source.ticketId }) + ').',
   repositoryVerified(source) ? 'Signed delivery verified.' : 'Waiting for a signed test. Check delivery history before enabling.',
   'Setup account ' + source.actor + ', base ' + JSON.stringify(source.base) + '.',
   'Readable at setup: ' + (source.readable.join(', ') || 'none') + '.',
@@ -54,8 +54,12 @@ const reserve = async (db: PrismaClient, scope: Scope, setup: RepositorySetup, i
     await lock(tx, key)
     const existing = await tx.agentTrigger.findUnique({ where: { managedSourceKey: key } })
     const previous = readRepositorySource(existing?.config)
-    if (existing && (!previous || previous.ticketId !== ticketId || previous.pr !== pr
-      || previous.base !== identity.base || previous.repositoryId !== identity.repositoryId
+    if (!existing && setup.action !== 'connect') throw new Error('Connect this repository before repairing or rotating it.')
+    // Only an explicit repair can choose a replacement proof after a ticket
+    // was archived. The project, agent, channel and repository stay pinned.
+    if (existing && (!previous || setup.action !== 'repair'
+      && (previous.ticketId !== ticketId || previous.pr !== pr || previous.base !== identity.base)
+      || previous.repositoryId !== identity.repositoryId
       || previous.projectId !== projectId || previous.teamId !== teamId || existing.retiredAt
       || existing.agentId !== agentId || existing.targetChannelId !== targetChannelId
       || existing.scopeProjectId !== projectId || !existing.signingSecret)) throw new Error(remedies.conflict)
@@ -126,7 +130,8 @@ export const connectRepository = async (
     } else if (live.testing) {
       // A late ping cannot authorize a sender whose write was never confirmed.
       live.subscribed = []
-      delete live.hookId
+      delete live.proof
+      if (outcome.kind !== 'refused' || outcome.reason === 'uncertain') delete live.hookId
     }
     delete live.setupUntil
     await tx.agentTrigger.update({ where: { id }, data: {

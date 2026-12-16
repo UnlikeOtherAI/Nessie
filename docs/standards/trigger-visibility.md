@@ -356,7 +356,8 @@ Use `agent_trigger_update` with `enabled: true` or Resume after verification.
 Repeat the create request to reconcile a lost response. A short lease
 serializes setup. Repair or rotation uses the same request with
 `config.repository.action` set to `repair` or `rotate`. Both pause and require
-a fresh test. GitHub updates its hook. Forgejo's edit endpoint ignores
+a fresh test. Repair can replace an archived proof ticket with another ticket
+in the same project. GitHub updates its hook. Forgejo's edit endpoint ignores
 `config.secret`, so the app replaces only the previously saved hook after
 checking its ID and exact callback. Duplicate or moved hooks require owner
 review. Remove the app grant after setup if desired. Enabled senders queue
