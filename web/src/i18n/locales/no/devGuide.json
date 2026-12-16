@@ -29,7 +29,7 @@
       "<strong>Nessie kobler seg til den utenfra, som en app</strong>, og bare når utvikleren velger det. Utvikleren godkjenner tilkoblingen i T3 Code og kan trekke den tilbake der.",
       "<strong>En tråd Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder.",
       "<strong>Du svarer på og styrer tråder i T3 Code.</strong> Dev viser hva en tråd gjorde, skrivebeskyttet, og åpner den i T3 Code med <strong>Åpne i T3 Code</strong>.",
-      "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat."
+      "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat. I Dev kan du bare lese tråder som er knyttet til saker."
     ],
     "native": "Kodeøkter som Nessie Computer kjører selv, virker som før: de vises i de samme listene, og eieren svarer på dem på øktens egen side i Dev."
   },

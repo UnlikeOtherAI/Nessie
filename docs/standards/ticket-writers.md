@@ -9,8 +9,15 @@ launch endpoint creates a top-level thread and cannot guarantee a separate child
 
 Drain old API and worker replicas before admitting work. Register the Computer and the developer's
 T3 connection in the selected team. Give the ticket agent the reviewed ticket-thread grant.
-The worker reads a JSON array at `NESSIE_TICKET_WORKSPACES_FILE`. An absent file setting provides no
-launch targets. Every entry must pass `workspaceSchema` in the worker.
+With a verified repository webhook in the selected project, Nessie discovers matching projects and
+models through the registered T3 connection. A stock launch needs no extra service or configuration file.
+The ticket writer and native implementer share a reservation. A native reviewer can run while the
+implementer stays open, including on another authorised Computer.
+
+For independent publication, installed tool labels and explicit quota mappings, the operator can supply
+a JSON array at `NESSIE_TICKET_WORKSPACES_FILE`. Each entry must pass `workspaceSchema` in the worker.
+Use `quotaSources` to map provider instance IDs to allowance source keys where they differ. An unbound
+account stays unknown. A shared account fingerprint carries exhaustion across Computers.
 
 - Set `organizationId`, `teamId`, `projectId`, `machineId`, `environmentId`, `t3ProjectId` and a unique
   `revision` UUID. Change the revision when access or the installation changes.
@@ -44,8 +51,14 @@ seals the original request until it has the T3 thread ID, then drops the sealed 
 remote request ID survive a worker restart. A different selection, registration, grant or work
 generation cannot adopt an outcome. While a start or follow-up remains ambiguous, keep that writer.
 A pause or disconnect retains its reservation. The worker retries cleanup after withdrawal and needs
-a shutdown receipt from the original host before release. Native starts use the daemon’s
-command receipt. A missing heartbeat never releases a writer.
+confirmation that T3 has archived the thread and has no active run. For a lost reply it looks up the
+unique launch marker on the original connection and checks the project and branch. If identity is
+ambiguous, keep the reservation. To retire a current writer, set `retire` on `dev_thread_interrupt`.
+Dev Machines only displays ticket writers. Use the authorised ticket tools to send a follow-up.
+Nessie cannot revoke OS-level Git credentials on a person's Computer. Protect repository refs separately.
+Older linked threads stay blocked until the original connection confirms archival.
+Native starts use the Computer's command receipt and server-observed closure. A missing heartbeat
+never releases a writer.
 
 A host-confirmed refusal before work began permits a fresh selection. Once work begins,
 a move to another Computer needs a released reservation, the same assignment, a confirmed PR and an
@@ -54,40 +67,20 @@ commit. T3 starts its isolated worktree from the exact SHA. The original PR mark
 
 After pushing, use `dev_thread_publish` with the session ID and full head SHA. The worker reads the
 repository ID, branch, publisher and PR independently, including both refs, ticket and writer marker.
-It saves the proposed head before claiming the POST. A definitive refusal allows a corrected request.
+One transaction records the head and claims the POST. A definitive refusal allows a corrected request.
 After dispatch, Nessie reads the same host to reconcile uncertainty. If the first response was lost,
 repeat the same call. A changed head requires fresh verification and invalidates review.
-An unresolved attempt stays reserved for investigation. No tool here authorizes merge or deployment.
+Withdrawal can release the archived Computer if the publisher is removed. The unresolved publication
+still blocks a second POST and the worker retries a read when the publisher returns. No tool here authorizes merge or deployment.
 
-## Original host and review
 
-Set `NESSIE_TICKET_HOST_SOCKET` to the absolute path of the operator’s Unix socket. Only the
-worker and trusted host supervisor should have access. Keep the supervisor available after Dev
-registration removal. The worker has a client for this contract. A deployment needs a supervisor
-that enforces it on each approved Computer. Standard T3 MCP alone cannot revoke Git access.
+Forgejo 15.0.12 [routes](https://codeberg.org/forgejo/forgejo/src/tag/v15.0.12/routers/api/v1/api.go)
+capture the head as a wildcard in both `/branches/*` and `/pulls/{base}/*`. Nessie encodes each
+segment separately, preserving the slashes in `nessie/<ticket>/<work>`. It verifies the returned
+head repository ID and ref, so a fork with a matching branch name cannot supply the receipt.
 
-Each connection carries one newline-terminated JSON request and one response. The request is
-`hostRequest` in [the worker](../../worker/src/run/dev-ticket-host.ts). It binds the Computer,
-registration, instance, project, repository, branch, generation, assignment and both request IDs.
-The response contains `binding`, the SHA-256 hex digest of the canonical request JSON, and a typed
-`result`. Socket ownership supplies trust. The digest pairs a response with its exact request.
-
-- **claim** grants exclusive isolated branch access for the launch ID. Repeating a claim must be
-  idempotent. A fenced ID stays fenced permanently.
-- **lookup** reads the launch ledger by the original T3 client request ID. Return the original
-  thread ID or null. Never dispatch a start from this operation.
-- **fence** prevents future starts or sends for the claim, disables queued work, stops the writer
-  and revokes its branch credential. Acknowledge all four conditions before release. Confirm
-  `noWork` only when the host proves no work happened. For an ambiguous PR creation, a supervisor
-  with independent proof the POST never left the publisher can acknowledge
-  `publicationNeverDispatched`. The worker also checks the repository for the original PR.
-  A timeout or an absent PR alone leaves the writer reserved.
-- **review** runs the ticket policy's provider and model in an independent, read-only checkout of
-  the verified PR head. Use the review key for idempotency. Never provide a push credential. The
-  worker checks the head with the forge before and after `dev_thread_review`, then saves the
-  verdict in the ticket’s delivery receipt. A repair requires fresh publication and review.
-  This receipt alone cannot move a ticket to Done or merge its PR.
-
-Every completed send has a durable request key and message digest. Replaying an older key returns
-its receipt without selecting that turn. Dev Work and the ticket worker show only local timeline
-entries with matching authorised run receipts. Historical links without receipts show status only.
+When the delivery policy requires review, `dev_thread_review` starts an independent T3 worktree at
+the verified head and asks for review only. Poll with the same head. Nessie checks the reviewer's
+thread, run, policy, model and verdict before saving the receipt. Stock T3 uses approval-required
+mode. Its review instructions alone do not enforce filesystem permissions. A repair push invalidates
+the review. The delivery gate accepts a current native or T3 review receipt.

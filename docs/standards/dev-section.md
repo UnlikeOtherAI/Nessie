@@ -360,7 +360,7 @@ project in the environment. They get Nessie's own builtins:
 | --- | --- |
 | `dev_thread_start` | Starts a T3 thread for the run's ticket in a granted environment, after admission and the ticket's pin, and records the link |
 | `dev_thread_recover` | Recover the original launch by ticket, environment and request key |
-| `dev_thread_review` | Run the delivery policy’s independent read-only review on the verified PR head |
+| `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy |
 | `dev_thread_publish` | Reconcile the pushed branch and open or recover the writer's single PR |
 | `dev_thread_provision` | Ask the Computer owner to approve a specific operator setup |
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
@@ -376,8 +376,11 @@ no person types either.
 
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
-Removing a registration revokes its grants and keeps the ticket history. The original host
-retains a cleanup route until it confirms the writer, queue and branch credentials have stopped.
+Removing a registration revokes its grants and keeps the ticket history and original connection ID.
+Withdrawal blocks sends and publication immediately. The worker interrupts the original T3 thread,
+archives it and checks that it is archived with no active run before releasing the reservation.
+Dev Machines treats a reserved ticket thread as read-only, including after withdrawal.
+OS-level Git credential revocation on a person's own Computer is outside the stock Computer contract.
 Ticket placement exposes a versioned project catalogue. Raw activity remains scoped to the
 originating conversation. Dev logs and ticket wakeups require a matching authorised turn receipt.
 [Ticket writer policy](ticket-writers.md) describes workspace isolation, quota, recovery, PR publication and evidence.

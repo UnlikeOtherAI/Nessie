@@ -29,7 +29,7 @@
       "<strong>Nessie se conecta a él desde fuera, como una aplicación</strong>, y solo cuando el desarrollador lo decide. El desarrollador aprueba la conexión en T3 Code y puede revocarla allí.",
       "<strong>Un hilo que Nessie inicia para un ticket es un hilo normal de T3 Code.</strong> Aparece en las aplicaciones de T3 Code junto a los demás hilos del desarrollador.",
       "<strong>Respondes y diriges los hilos en T3 Code.</strong> Dev muestra en modo de solo lectura lo que ha hecho un hilo y lo abre en T3 Code con <strong>Abrir en T3 Code</strong>.",
-      "<strong>Nessie solo lee los hilos que ha iniciado para tickets.</strong> Los demás hilos de T3 Code de un desarrollador nunca se listan ni se leen en Nessie. El ticket muestra la rama de trabajo y el modelo de la última ejecución. Si se pierde la conexión, reanuda la misma sesión. Cada envío de cambios invalida la revisión anterior. El propietario del equipo aprueba cada solicitud de configuración por separado."
+      "<strong>Nessie solo lee los hilos que ha iniciado para tickets.</strong> Los demás hilos de T3 Code de un desarrollador nunca se listan ni se leen en Nessie. El ticket muestra la rama de trabajo y el modelo de la última ejecución. Si se pierde la conexión, reanuda la misma sesión. Cada envío de cambios invalida la revisión anterior. El propietario del equipo aprueba cada solicitud de configuración por separado. En Dev, los hilos de los tickets son de solo lectura."
     ],
     "native": "Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: aparecen en las mismas listas y su propietario las responde en su página en Dev."
   },

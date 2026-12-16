@@ -29,7 +29,7 @@
       "<strong>Nessie vi si collega dall’esterno, come app</strong>, e solo quando lo sceglie lo sviluppatore. Lo sviluppatore approva il collegamento in T3 Code e può revocarlo da lì.",
       "<strong>Un thread che Nessie avvia per un ticket è un normale thread di T3 Code.</strong> Compare nelle app di T3 Code accanto agli altri thread dello sviluppatore.",
       "<strong>Rispondi ai thread e li guidi in T3 Code.</strong> Dev mostra in sola lettura cosa ha fatto un thread e lo apre in T3 Code con <strong>Apri in T3 Code</strong>.",
-      "<strong>Nessie legge solo i thread che ha avviato per i ticket.</strong> Gli altri thread di T3 Code di uno sviluppatore non vengono mai elencati né letti in Nessie. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente."
+      "<strong>Nessie legge solo i thread che ha avviato per i ticket.</strong> Gli altri thread di T3 Code di uno sviluppatore non vengono mai elencati né letti in Nessie. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente. In Dev, le conversazioni dei ticket sono di sola lettura."
     ],
     "native": "Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: compaiono negli stessi elenchi e il proprietario risponde dalla loro pagina in Dev."
   },
