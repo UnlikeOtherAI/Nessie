@@ -113,6 +113,7 @@ const EXACT_TEST_OWNER = {
   'thought-audience-access': 'conversations',
   'thought-entity-search-postgres': 'conversations',
   'thought-outcome-postgres': 'conversations',
+  'thought-practice-audience': 'conversations',
   'thought-search-team-receipts-postgres': 'conversations',
   'unread-badges': 'conversations',
   'unread-direct-messages': 'conversations',
