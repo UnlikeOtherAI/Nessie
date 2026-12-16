@@ -24,7 +24,7 @@ import {
 
 import type { RouteDeps } from '../../routes/types.js'
 
-type TranscriptBatchDeps = Pick<
+export type TranscriptBatchDeps = Pick<
   RouteDeps,
   | 'prisma'
   | 'fileService'
@@ -35,7 +35,7 @@ type TranscriptBatchDeps = Pick<
   | 'messageMemoryCaptureConfig'
 >
 
-type TranscriptBatchLog = {
+export type TranscriptBatchLog = {
   warn: (details: Record<string, unknown>, message: string) => void
   error: (details: Record<string, unknown>, message: string) => void
 }
@@ -130,7 +130,9 @@ const persistTranscriptRecord = async (
   if (lines.length === 0) {
     const complete = snapshot.claim && await prisma.voiceSession.updateMany({
       where: { id: session.id, transcriptComplete: false, transcriptClaim: { path: ['id'], equals: snapshot.claim.id } },
-      data: { transcriptComplete: true, transcriptClaim: Prisma.DbNull, status: 'ended', endedAt: session.endedAt ?? new Date() },
+      data: { transcriptComplete: !partial, status: 'ended', endedAt: session.endedAt ?? new Date(),
+        transcriptClaim: partial
+          ? { ...snapshot.claim, published: true, expires: Number.MAX_SAFE_INTEGER } : Prisma.DbNull },
     })
     return { messageId: session.transcriptMessageId ?? null, partial, complete: complete?.count === 1 }
   }
@@ -260,7 +262,11 @@ const persistTranscriptRecord = async (
         where: { id: session.id },
         data: {
           transcriptMessageId: messageId,
-          ...(finalize ? { transcriptClaim: Prisma.DbNull, transcriptComplete: true, status: 'ended', endedAt: latest.endedAt ?? new Date() } : {}),
+          ...(snapshot.claim ? {
+            transcriptClaim: partial
+              ? { ...snapshot.claim, published: true, attachmentId, expires: Number.MAX_SAFE_INTEGER } : Prisma.DbNull,
+            transcriptComplete: !partial, status: 'ended', endedAt: latest.endedAt ?? new Date(),
+          } : {}),
         },
       })
       if (attachmentId && messageId) {
@@ -277,10 +283,12 @@ const persistTranscriptRecord = async (
     throw error
   }
 
+  // Files are immutable. Keep the previous attachment readable until its
+  // replacement has committed, then retire just the losing upload.
+  const obsolete = superseded ? attachmentId : snapshot.claim?.attachmentId
+  if (obsolete) await fileService.delete(obsolete, session.organizationId, attribution)
+    .catch(err => input.log.warn({ err }, 'Could not remove superseded voice transcript'))
   if (superseded) {
-    // A concurrent disconnect or final batch won the session lock. Keep its
-    // attachment and discard only the unused copy this attempt staged.
-    if (attachmentId) await fileService.delete(attachmentId, session.organizationId, attribution)
     return { messageId, partial, complete, alreadyFinalized: true }
   }
   if (createdNewMessage && messageId) {
@@ -298,7 +306,7 @@ const persistTranscriptRecord = async (
   return { messageId, partial, complete: finalize }
 }
 
-const saveSnapshot = async (deps: TranscriptBatchDeps, snapshot: TranscriptSnapshot, input: {
+export const saveSnapshot = async (deps: TranscriptBatchDeps, snapshot: TranscriptSnapshot, input: {
   actorContext: AuthorizedActionContext; log: TranscriptBatchLog
   durationMs?: number; endedFor?: 'credits_exhausted' | undefined
 }) => {
@@ -307,9 +315,10 @@ const saveSnapshot = async (deps: TranscriptBatchDeps, snapshot: TranscriptSnaps
   try {
     return await persistTranscriptRecord(deps, {
       actorContext: input.actorContext, snapshot, lines: merged.lines,
-      durationMs: input.durationMs ?? Math.max(merged.maxEndMs, Date.now() - session.startedAt.getTime()),
+      durationMs: claim?.durationMs ?? input.durationMs
+        ?? Math.max(merged.maxEndMs, Date.now() - session.startedAt.getTime()),
       partial: !claim?.final, finalize: Boolean(claim),
-      endedFor: claim?.final ? input.endedFor : undefined, log: input.log,
+      endedFor: claim?.final ? claim.endedFor : undefined, log: input.log,
     })
   } catch (error) {
     // Release just this attempt. A crash instead expires the lease.
@@ -341,7 +350,7 @@ export const recordVoiceTranscriptBatch = async (
   const { prisma } = deps
   await requireVoiceThreadWriteAccess(prisma, input.actorContext, input.session, 'assistant')
 
-  const state = await claimTranscript(prisma, input.session.id, input)
+  const state = await claimTranscript(prisma, input.session.id, input.actorContext.tenant.teamId!, input)
   if (!state.batches.length) return {
     batchNumber: input.batchNumber, complete: state.session.transcriptComplete,
     partial: !state.session.transcriptComplete, messageId: state.session.transcriptMessageId,
@@ -378,7 +387,7 @@ export const finalizeInterruptedVoiceTranscript = async (
     return { finalized: false, messageId: session.transcriptMessageId ?? null }
   }
 
-  const snapshot = await claimTranscript(prisma, session.id)
+  const snapshot = await claimTranscript(prisma, session.id, input.actorContext.tenant.teamId!)
   if (!snapshot.claim) return { finalized: false, messageId: snapshot.session.transcriptMessageId }
   const result = await saveSnapshot(deps, snapshot, input)
   return { finalized: result.complete && !result.alreadyFinalized, messageId: result.messageId }
