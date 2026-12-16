@@ -170,6 +170,7 @@
       "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Nëse <strong>Rreth</strong> tregon <strong>Rivendos udhëzimet e kërkuara</strong>, dikush ka arkivuar një skedar që i nevojitet agjentit. Personi që menaxhon agjentin mund të zgjedhë <strong>Rivendos skedarin e kërkuar</strong> për ta rikthyer me historikun e ruajtur.",
+      "Nëse te skeda <strong>Rreth</strong> shfaqet një draft më i ri, zgjidh <strong>Hap draftin</strong> për ta shqyrtuar. Zgjidh <strong>Përdor draftin v…</strong> ose <strong>Mbaj versionin aktual</strong> dhe konfirmo zgjedhjen. Të dyja versionet mbeten në historik.",
       "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve. Kushdo që mund të lexojë dokumentet e agjentit mund t’i lexojë ato."
     ]
   },

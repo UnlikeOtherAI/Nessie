@@ -170,6 +170,7 @@
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
+      "<strong>Hakkında</strong> sekmesinde daha yeni bir taslak varsa incelemek için <strong>Taslağı aç</strong> seçeneğini kullanın. <strong>Taslağı kullan (v…)</strong> veya <strong>Mevcut sürümü koru</strong> seçeneğini belirleyip onaylayın. Her iki sürüm de geçmişte kalır.",
       "Tutun secrets out of instructions ve belgeler. Anyone who ebilir read ajan’s belgeler ebilir read them."
     ]
   },

@@ -36,6 +36,20 @@ credit cap beside a later tighter agent default: readmission normalizes only the
 execution project, keeps the original job and cap, and skips an invalid retained
 agent without blocking the valid request.
 
+## Pending drafts on About
+
+Use an exclusive, migrated scratch database. Set `AGENT_CORE_DRAFTS_EVIDENCE_DIR`
+outside the checkout and choose unused `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`
+values. Run `node --import tsx admin/e2e/agent-core-drafts/run.mjs` once to warm
+the server, then with `AGENT_CORE_DRAFTS_WIDTH` set to 1280 and 390. Give each
+pass its own evidence directory.
+
+The journey exercises both decisions and a conflicting autosave through the
+real HTTP handlers. It checks the version downloaded by the file viewer,
+including a newer upload between reading About and opening the file. The
+reader has no decision controls. The shell, directory and version-list
+responses are fixtures over the same scratch documents. No live agent runs.
+
 ## Headless browser journey
 
 Set `AGENT_CORE_RESTORE_EVIDENCE_DIR` to a durable directory outside any

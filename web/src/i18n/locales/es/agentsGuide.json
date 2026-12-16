@@ -170,6 +170,7 @@
       "<strong>Más opciones</strong>, bajo las instrucciones, contiene <strong>Voz y forma de hablar</strong>: cómo habla el agente con las personas (elige un estilo como <strong>Breve y directo</strong> y después edita la redacción) y la voz con la que habla en una llamada. Su estilo de trabajo se guarda en <code>personality.md</code>.",
       "<strong>Avanzado</strong> → <strong>Documentos</strong> es el espacio de documentos propio del agente. Guarda allí material de referencia y lo leerá cuando trabaje. Un documento puede compartirse de forma más restringida que el agente.",
       "Si <strong>Acerca de</strong> muestra <strong>Es necesario restaurar las instrucciones</strong>, alguien archivó un archivo que el agente necesita. La persona que gestiona el agente puede elegir <strong>Restaurar archivo necesario</strong> para recuperarlo con su historial guardado.",
+      "Si ves un borrador más reciente en <strong>Acerca de</strong>, selecciona <strong>Abrir borrador</strong> para revisarlo. Elige <strong>Usar el borrador v…</strong> o <strong>Conservar la versión actual</strong> y confirma tu elección. Ambas versiones quedan en el historial.",
       "No incluyas secretos en las instrucciones ni en los documentos. Cualquiera que pueda leer los documentos del agente también podrá leerlos."
     ]
   },

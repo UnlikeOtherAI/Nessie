@@ -1,3 +1,4 @@
+import { AgentCoreConflictError } from '@nessie/knowledge'
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
@@ -35,6 +36,7 @@ export const registerAgentConfigurationRoutes = (
       // The one function the MCP `nessie_agent_update` tool calls too.
       agent = await updateAgentForPerson(deps, coreKnowledge, actorContext, agentId, body)
     } catch (error) {
+      if (error instanceof AgentCoreConflictError) return sendApiError(reply, 409, error.code, error.message)
       if (sendAgentEditAuthorityError(reply, error)) return reply
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-import { readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
+import { EMPTY_DIGEST, readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
 import {
   CORE_DOCUMENT_ROLES,
   coreDocumentFilename,
@@ -44,6 +44,7 @@ export type ActiveCoreDocumentSource = {
   attachmentId: string
   document: Omit<ActiveCoreDocument, 'markdown'>
   projectId: string
+  teamId: string | null
   sourceContentHash: string
 }
 
@@ -71,6 +72,7 @@ export const readActiveAgentCoreSources = async (
             id: true,
             parentPageId: true,
             projectId: true,
+            teamId: true,
             sensitivityTier: true,
             title: true,
             visibility: true,
@@ -148,7 +150,7 @@ export const readActiveAgentCoreSources = async (
       versionId: version.id,
       versionNumber: version.versionNumber,
     }
-    return { document, projectId: row.page.projectId,
+    return { document, projectId: row.page.projectId, teamId: row.page.teamId,
       sourceContentHash: version.sourceContentHash, attachmentId: version.attachmentId }
   })
   const archivedIds = new Set(rows.filter(row => row.page.status === 'archived').map(row => row.page.id))
@@ -164,6 +166,7 @@ export const loadActiveAgentCoreDocuments = async (
     agentId: string
     authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
     organizationId: string
+    allowProvenEmpty?: boolean
     readMarkdownAttachment: MarkdownAttachmentReader
   },
 ): Promise<ActiveCoreDocument[]> => {
@@ -173,6 +176,14 @@ export const loadActiveAgentCoreDocuments = async (
     // opening a single instruction byte. Human read paths can omit this only
     // after they have already made the same decision at their route boundary.
     if (input.authorize) await input.authorize(document)
+    // Human review can display proven empty bytes while the pending draft
+    // prevents repair. Run admission still verifies the actual attachment.
+    if (input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST) {
+      const attachment = await prisma.attachment.findFirst({
+        where: { id: attachmentId, organizationId: input.organizationId }, select: { id: true },
+      })
+      if (!attachment) return { ...document, markdown: '' }
+    }
     const source = await readCanonicalMarkdownAttachment(
       input.readMarkdownAttachment,
       attachmentId,

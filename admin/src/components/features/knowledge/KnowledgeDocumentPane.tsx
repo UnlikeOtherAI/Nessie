@@ -4,7 +4,8 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
 import { useConvertToSpreadsheet } from '../../../facades/knowledge/spreadsheet-hooks'
-import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { useLocation } from 'react-router-dom'
+import { useKnowledgeVersions, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import type { UploadProgress } from '../../../lib/upload-xhr'
 import { FileNodeViewer } from './FileNodeViewer'
 import { FileVersionUploadDialog } from './FileVersionUploadDialog'
@@ -75,10 +76,22 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const { search } = useLocation()
+  const versionId = page.kind === 'file' ? new URLSearchParams(search).get('versionId') : null
   const reviewedVersion = (fullPage ?? page).latestVersion
+  // A newer upload can land while the person follows an About link. Never
+  // substitute it for the version named in the link, even while loading.
+  const history = useKnowledgeVersions(versionId && reviewedVersion?.id !== versionId ? page.id : undefined)
+  const pinned = versionId && reviewedVersion?.id !== versionId
+    ? history.data?.find(version => version.id === versionId && version.pageId === page.id) : reviewedVersion
+  const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
-  useFileSiteAgent(root, fullPage ?? page, canWrite,
+  useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
     (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
+
+  if (versionId && !pinned) return history.isPending
+    ? <Skeleton variant="detail" />
+    : <p role="alert">{t('previewUnavailable')}</p>
 
   return (
     <div className="relative h-full w-full" ref={root}>
@@ -114,7 +127,7 @@ export const KnowledgeDocumentPane = ({
         </Suspense>
       ) : page.kind === 'file' ? (
         <FileNodeViewer
-          canWrite={canWrite}
+          canWrite={canWrite && !versionId}
           hideNavigation={hideNavigation}
           onBack={onBack}
           onOpenAsSpreadsheet={sharedItemAccess ? undefined : () =>
@@ -133,7 +146,7 @@ export const KnowledgeDocumentPane = ({
             version,
           })}
           onUploadVersion={() => setVersionDialogOpen(true)}
-          page={page}
+          page={filePage}
           screen={screen}
         />
       ) : (
