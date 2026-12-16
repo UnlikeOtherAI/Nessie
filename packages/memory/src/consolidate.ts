@@ -100,7 +100,8 @@ export type ConsolidationConfig = CaptureConfig & {
       extract: boolean) => Promise<ConsolidationMemoryCandidate[]>): Promise<{
         stage: string; candidates: ConsolidationMemoryCandidate[]
       }>
-    file(run: (db: PoolClient) => Promise<ConsolidateRunMemoriesOutput>): Promise<ConsolidateRunMemoriesOutput>
+    file(messages: ConsolidationThreadMessage[], run: (db: PoolClient) => Promise<ConsolidateRunMemoriesOutput>):
+      Promise<ConsolidateRunMemoriesOutput>
   }
   savePracticeBatch?: (messages: ConsolidationThreadMessage[],
     proposals: { candidate: ConsolidationMemoryCandidate; text: string }[], eligible: boolean) => Promise<void>
@@ -367,7 +368,7 @@ export const consolidateRunMemories = async (
   if (stage === 'reserved') {
     const embeddings = await embedWrites(config, origin, writes.map(write => write.text))
     const file = (db: Pool | PoolClient) => fileConsolidation({ config, db, embeddings, writes, payload, run, teamId })
-    result = config.checkpoint ? await config.checkpoint.file(file) : await file(config.pool)
+    result = config.checkpoint ? await config.checkpoint.file(messages, file) : await file(config.pool)
   }
   if (!result.skippedReason) await config.savePracticeBatch?.(messages, proposals, nominate)
   return { ...result, candidateCount: candidates.length, classified: shared }

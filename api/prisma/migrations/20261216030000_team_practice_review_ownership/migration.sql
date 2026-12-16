@@ -46,6 +46,10 @@ WHERE r.id = review.run_id AND r.memory_consolidation_started_at IS NOT NULL
     )));
 UPDATE team_practice_reviews SET claimed_at = NULL WHERE claimed_at IS NOT NULL;
 
+-- Bound untouched pre-upgrade submissions even if their run never enqueues consolidation.
+UPDATE team_practice_reviews SET expires_at = created_at + interval '24 hours'
+WHERE decision = 'pending' AND attempt = 0 AND source_digest IS NULL;
+
 -- Hold the table lock until the new uniqueness rule is in place. Never
 -- evaluate the new function against index entries built by its old definition.
 DROP INDEX team_practice_resubmission;

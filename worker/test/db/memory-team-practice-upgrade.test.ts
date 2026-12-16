@@ -70,7 +70,8 @@ runDatabaseTest('the ownership migration preserves colliding receipts and closes
     assert.equal(retired.rowCount, 3)
     const claimed = await db.query('SELECT id FROM runs WHERE memory_consolidation_started_at IS NOT NULL')
     assert.deepEqual(claimed.rows.map(row => row.id).sort(), [run, done].sort())
-    assert.equal((await db.query("SELECT id FROM team_practice_reviews WHERE decision = 'pending'")).rowCount, 1)
+    assert.equal((await db.query(`SELECT id FROM team_practice_reviews WHERE decision = 'pending'
+      AND expires_at = created_at + interval '24 hours'`)).rowCount, 1)
     await assert.rejects(add('RETRY', 'pending'), { code: '23505', constraint: 'team_practice_resubmission' })
     await assert.rejects(add('verify\u2060', 'pending'), { code: '23505', constraint: 'team_practice_resubmission' })
     await add('Another method', 'pending')

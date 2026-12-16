@@ -86,6 +86,8 @@ const createPoolStub = (
   const query = async (sql: string, params?: unknown[]) => {
     if (sql.includes('pg_advisory')) return { rows: [] }
     if (sql.includes('INSERT INTO memory_consolidation_progress')) digest = params?.[3]
+    if (sql.includes('RETURNING stage, candidates')) return { rowCount: 1,
+      rows: [{ stage: 'reserved', candidates: JSON.parse(String(params?.[1])) as unknown }] }
     if (sql.includes('memory_consolidation_progress')) return { rowCount: 1,
       rows: [{ stage: 'reserved', candidates: null, source_digest: digest }] }
     if (sql.includes('memory_source_forgotten') || sql.includes('FROM tool_calls')

@@ -1,4 +1,5 @@
-import { holdsPracticeClaim, renewPracticeClaim, requirePracticeClaim, transitionPractice } from './team-practice-lease.js'
+import { holdsPracticeClaim, lockReview, renewPracticeClaim, requirePracticeClaim,
+  transitionPractice } from './team-practice-lease.js'
 import { randomUUID } from 'node:crypto'
 import { consolidationSourceNames, loadLearningCaptureEvidence, loadPracticeContext, validateLearningCandidate,
   type CaptureConfig } from '@nessie/memory'
@@ -63,7 +64,7 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
     claimed_at=NULL, claim_owner=NULL WHERE run_id=${binding.runId}::uuid AND team_id=${binding.teamId}::uuid
     AND agent_id=${binding.agentId}::uuid AND requester_id=${binding.requesterId}::uuid
     AND decision IN ('pending','checking','requested','rewriting','approved')
-    AND (expires_at <= now() OR claimed_at <= now() - interval '5 minutes')`
+    AND source_digest IS NOT NULL AND (expires_at <= now() OR claimed_at <= now() - interval '5 minutes')`
   const hasOpen = async () => Boolean(await reviews.findFirst({ where: open, select: { id: true } }))
   if (!await hasOpen()) return { published: 0, deferred: false }
   const loaded = await loadPracticeContext(payload, config)
@@ -79,10 +80,13 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
 
   const process = async (pending: TeamPracticeReview): Promise<void> => {
     const { id, version, slot } = pending
-    const claim = await prisma.$executeRaw`UPDATE team_practice_reviews SET claim_owner=${owner}::uuid,
+    const claim = await prisma.$transaction(async tx => {
+      await lockReview(tx, id)
+      return tx.$executeRaw`UPDATE team_practice_reviews SET claim_owner=${owner}::uuid,
       claimed_at=clock_timestamp() WHERE id=${id}::uuid AND version=${version} AND claim_owner IS NULL
       AND run_id=${binding.runId}::uuid AND team_id=${binding.teamId}::uuid AND agent_id=${binding.agentId}::uuid
       AND requester_id=${binding.requesterId}::uuid AND decision=${pending.decision} AND expires_at>clock_timestamp()`
+    })
     if (!claim) return
     const owned = { ...binding, id, version, claimOwner: owner }
     const heartbeat = setInterval(() => {

@@ -454,8 +454,12 @@ or post-run extraction. The tool takes `teamPractice: {title, applicability,
 examples}` beside `kind` and a complete learned Markdown document in `content`.
 It takes no audience or evidence IDs. Only the worker sees pending proposals.
 Each run can nominate four distinct entries across both paths. The receipt
-reports when the limit is reached. Consolidation reserves the run once and
-saves a private filing plan. A retry resumes at the first unfinished stage.
+reports when the limit is reached. An unassessed nomination expires after
+24 hours even if consolidation never runs, releasing its resubmission key.
+Consolidation reserves the run once and saves a private filing plan. A retry
+resumes at the first unfinished stage. If the source changed before filing,
+the worker discards the proposals and rebuilds the episode from current
+eligible messages without asking the model again.
 Room memories and the episode commit in one transaction. Nominations and a
 separate review job commit together before the worker clears the plan.
 Review retries cannot repeat extraction, room filing, admission or a repeat

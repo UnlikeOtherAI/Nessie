@@ -39,13 +39,14 @@ export const discardUnsealed = (prisma: PrismaClient, payload: RunMemoryConsolid
   })
 
 const enqueueExplicit = (prisma: PrismaClient, proposal: Proposal) => prisma.$transaction(async tx => {
-  const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM runs WHERE id = ${proposal.runId}::uuid
+  const [run] = await tx.$queryRaw<{ expires: Date }[]>`SELECT clock_timestamp() + interval '24 hours' AS expires
+    FROM runs WHERE id = ${proposal.runId}::uuid
     AND memory_consolidation_started_at IS NULL FOR UPDATE`
-  if (!rows.length) throw new Error('Practice batch already closed.')
+  if (!run) throw new Error('Practice batch already closed.')
   const count = await tx.teamPracticeReview.count({ where: { runId: proposal.runId, attempt: 0 } })
   if (count >= nominationCap) return 'full'
   await tx.teamPracticeReview.createMany({
-    data: [{ ...proposal, version: practiceVersion(proposal.draft), attempt: 0 }],
+    data: [{ ...proposal, expiresAt: run.expires, version: practiceVersion(proposal.draft), attempt: 0 }],
     skipDuplicates: true })
   return 'queued'
 })
@@ -104,6 +105,8 @@ NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candid
       await tx.teamPracticeReview.deleteMany({ where: unsealed(payload) })
       return
     }
+    await tx.$executeRaw`DELETE FROM team_practice_reviews WHERE run_id=${binding.runId}::uuid
+      AND decision='pending' AND source_digest IS NULL AND expires_at <= clock_timestamp()`
     let count = await tx.teamPracticeReview.count({ where: { ...binding, attempt: 0 } })
     for (const proposal of suggestions) {
       if (count >= nominationCap) break

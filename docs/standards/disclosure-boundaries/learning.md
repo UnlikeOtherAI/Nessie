@@ -36,10 +36,17 @@
     `teamPractice` submits a private draft independently of extraction.
     Consolidation persists automatic suggestions after generalisation and
     queues one `memory.practice.review` job for both sources. Only that job
-    drains the sealed batch. Reservation sets a deadline for explicit drafts.
+    drains the sealed batch. Unsealed explicit drafts expire after 24 hours
+    even if no consolidation job runs. A sweep releases these unassessed keys.
+    Reservation starts the fifteen-minute review deadline.
     A private run checkpoint retains the selected candidates until filing and
     batch sealing succeed. A crash before selection is saved can lose optional
-    extraction. The deterministic episode is reconstructed on retry. The
+    extraction. Selection holds no database connection during inference.
+    A concurrent delivery waits up to 30 seconds from reservation for the
+    first plan. After that it can recover the episode without re-extracting.
+    A changed source before filing invalidates the drafts and stale plan.
+    Retry rebuilds the deterministic episode from the current eligible
+    snapshot without a second extraction. Forget blocks filing. The
     complete room write set and filed marker commit together. Sealing clears
     the plan. Skipped nominations release their unassessed keys, including
     failed, cancelled, withheld and memory-disabled runs.
@@ -67,7 +74,8 @@
     has at most one row per attempt (zero or one), claimed before inference.
     Interrupted claims cannot authorise a write or spend a second rewrite.
     Each delivery owns a five-minute lease renewed every minute. Database
-    time fences renewals, verdicts, rewrites and publication. The dead-job
+    time is checked after locking the receipt for acquisition, renewal,
+    verdict, rewrite and publication. The dead-job
     sweep closes expired open reviews even after queue exhaustion. Losing an
     unfinished rewrite closes it privately. A stored revision resumes on its
     own. Three local conflict attempts reuse the same answer. The third

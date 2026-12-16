@@ -51,6 +51,9 @@ for (const stop of ['reserved', 'filing', 'filed', 'sealed']) {
       await assert.rejects(f.execute([], { ...options, client }), /serialization failure/)
       assert.equal(failures, stop === 'filed' ? 3 : 1)
       assert.equal((await state()).stage, stop === 'filing' ? 'reserved' : stop)
+      if (stop === 'reserved') await prisma.memoryConsolidationProgress.update({
+        where: { runId: f.run.id }, data: { startedAt: new Date(0) },
+      })
       const receipt = (await f.reviews())[0]
       assert.ok(receipt?.expiresAt, 'even an interrupted reservation must give explicit nominations a deadline')
       if (stop !== 'sealed') {
@@ -209,9 +212,7 @@ runDatabaseTest('a dead consolidation cannot strand private plans or unbounded e
       await prisma.queueJob.create({ data: { status: 'dead', payload: {}, topic: 'memory.run.consolidate',
         idempotencyKey: 'memory-run-consolidate:' + runId } })
       await sweepExpiredPracticeReviews(prisma)
-      const [row] = await f.reviews()
-      assert.ok(row?.expiresAt)
-      assert.equal(row.decision, 'private')
+      assert.deepEqual(await f.reviews(), [])
       if (reserved) {
         const state = await prisma.memoryConsolidationProgress.findUniqueOrThrow({ where: { runId } })
         assert.deepEqual([state.stage, state.candidates], ['complete', null])

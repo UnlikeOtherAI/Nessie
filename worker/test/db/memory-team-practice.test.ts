@@ -87,6 +87,7 @@ for (const choice of ['private', 'malformed', 'unsure', 'outage', 'timeout', 're
       const f = await scenario(prisma, pool, s)
       await f.nominate()
       await f.execute(['revise', choice])
+      assert.deepEqual(f.states, [initial, revised])
       await f.execute(['share'])
       assert.equal(f.rewrites.length, 1)
       assert.deepEqual((await f.reviews()).map(row => row.decision), ['revise', 'private'])
