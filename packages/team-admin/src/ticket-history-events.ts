@@ -32,13 +32,13 @@ const feedbackEvents = ['repository_feedback', 'repository_feedback_sent', 'repo
 
 /** The journal follows a moved ticket. Repository activity stays with the
  * project and team that could read the repository when it was observed. */
-export const repositoryFeedbackEventWhere = (projectId: string, teamId: string): Prisma.TaskEventWhereInput => ({
+export const repositoryFeedbackEventWhere = (projectId: string | null, teamId: string): Prisma.TaskEventWhereInput => ({
   OR: [
     { eventType: { notIn: feedbackEvents } },
-    { AND: [
+    ...(projectId ? [{ AND: [
       { payload: { path: ['projectId'], equals: projectId } },
       { payload: { path: ['teamId'], equals: teamId } },
-    ] },
+    ] }] : []),
   ],
 })
 
