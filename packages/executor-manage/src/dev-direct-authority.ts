@@ -14,7 +14,7 @@ const computerLaunch = z.object({ kind: z.literal('computer_launch'), actorId: z
 export const standaloneT3HumanOrigin = (run: {
   threadId: string; principalUserId: string | null;
   triggerMessage: { userId: string | null; deletedAt: Date | null; metadata: unknown } | null;
-  triggerDelivery: { source: string; status: string; payload: unknown } | null;
+  triggerDelivery: { source: string | null; status: string; payload: unknown } | null;
 }, owner: string, organizationId: string, teamId: string) => {
   if (!run.triggerMessage || run.triggerMessage.deletedAt || run.triggerMessage.userId !== owner
     || run.principalUserId && run.principalUserId !== owner) return false
