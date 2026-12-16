@@ -163,12 +163,9 @@ export const discoverTeamDevModels = async (
           const rawEfforts = (model.efforts ?? [])
             .filter((item) => item.selectable !== false)
             .map((item) => item.level)
-          const modelRecord = model as Record<string, unknown>
-          const advertisedAlias = typeof modelRecord.isAlias === 'boolean'
-            ? modelRecord.isAlias
-            : typeof modelRecord.resolvedId === 'string' && modelRecord.resolvedId !== model.id
-              ? true
-              : null
+          const advertisedAlias = typeof model.resolvedModel === 'string' && model.resolvedModel !== model.id
+            ? true
+            : null
           const sanitized = sanitizeSourceModel({
             slug: model.id,
             displayName: model.displayName || model.id,
@@ -244,7 +241,11 @@ export const discoverTeamDevModels = async (
               const modelRecord = model as Record<string, unknown>
               const rawVendor = typeof modelRecord.vendor === 'string' ? modelRecord.vendor : provider.driverKind
               const rawDisplayName = typeof modelRecord.displayName === 'string' ? modelRecord.displayName : model.id
-              const advertisedAlias = typeof modelRecord.isAlias === 'boolean' ? modelRecord.isAlias : null
+              const advertisedAlias = typeof modelRecord.isAlias === 'boolean'
+                ? modelRecord.isAlias
+                : typeof modelRecord.resolvedModel === 'string' && modelRecord.resolvedModel !== model.id
+                  ? true
+                  : null
               const sanitized = sanitizeSourceModel({
                 slug: model.id,
                 displayName: rawDisplayName,

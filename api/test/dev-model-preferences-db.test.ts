@@ -102,11 +102,7 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
                     id: 'oversized-model',
                     displayName: 'X'.repeat(290),
                     selectable: true,
-                    efforts: [
-                      { level: 'low' },
-                      { level: 'high | evil\n# override' },
-                      { level: 'medium' },
-                    ],
+                    efforts: [{ level: 'low' }, { level: 'medium' }],
                   },
                 ],
               },
@@ -228,6 +224,15 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
       payload: { expectedRevision: 0, rows: initial.rows, deletedPresetKeys: ['sol-tiny'] },
     })
     assert.equal(callerTombstone.statusCode, 400)
+    const badEffort = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: {
+        expectedRevision: 0,
+        rows: [{ ...initial.rows[0]!, effort: 'high | evil\n# override' }],
+      },
+    })
+    assert.equal(badEffort.statusCode, 400)
 
     // 2. B1: Concurrent delayed GET overlapping PUT must NEVER clobber rows or regress revision.
     let releaseSlowDiscovery!: () => void
