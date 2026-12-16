@@ -29,9 +29,8 @@ import { readableKnowledgeVersionWhere } from './version-disclosure-where.js'
  * version says who saved it and when, and is kept for as long as the document
  * exists; the change journal says when it was renamed, moved, archived,
  * restored and published, for as long as that journal keeps a row
- * (`FOLDER_SYNC_RETENTION_DAYS.journal`). A save is read from its version,
- * never from the journal's `version_created` row: an autosave that collapsed
- * leaves such a row naming a version that no longer exists.
+ * (`FOLDER_SYNC_RETENTION_DAYS.journal`). The timeline shows each version
+ * once. Edit receipts in the journal record who made each draft revision.
  *
  * The caller admits the page first (`page` is the record it admitted); a page
  * that has since been deleted answers as missing here, whatever its journal

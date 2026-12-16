@@ -144,8 +144,9 @@ dbTest('a file draft releases superseded bytes, keeps a run pin and rejects a st
   assert.equal(opened?.versionNumber, 1)
   assert.equal(opened?.releasedAttachmentId, original)
   const agent = await s.prisma.agent.create({ data: { name: 'Reader', organizationId: s.organization.id } })
+  const team = await s.prisma.team.create({ data: { name: 'Drafts', projectId: s.project.id } })
   const channel = await s.prisma.channel.create({ data: { label: 'Drafts', slug: `drafts-${randomUUID()}`,
-    organizationId: s.organization.id, projectId: s.project.id, visibility: 'public' } })
+    organizationId: s.organization.id, projectId: s.project.id, teamId: team.id, visibility: 'public' } })
   const thread = await s.prisma.thread.create({ data: { channelId: channel.id, title: 'Read' } })
   const run = await s.prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   await s.prisma.runCoreDocumentSnapshot.create({ data: { role: 'identity', runId: run.id, versionId: firstId } })
