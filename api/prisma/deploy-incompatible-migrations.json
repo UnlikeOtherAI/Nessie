@@ -6,5 +6,9 @@
   {
     "migration": "20261212211000_use_push_registration_sequence",
     "reason": "Replace the intermediate counters with a native push sequence and a transactional journal floor while old writers remain drained."
+  },
+  {
+    "migration": "20261216030000_team_practice_review_ownership",
+    "reason": "Drain API and worker replicas before enforcing claim_owner alongside claimed_at on team_practice_reviews. Old workers still write claimed_at without claim_owner."
   }
 ]

@@ -27,6 +27,7 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // The unsigned webhook's bearer secret. The server mints it from
   // `issueWebhookSecret` and never takes one from a client.
   'apiKey',
+  'repositorySource',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -50,7 +51,8 @@ export const stripServerOwnedTriggerConfig = (
 export const mergeTriggerConfigPreservingIdentity = (
   existing: unknown,
   patch: Record<string, unknown>,
-): Record<string, unknown> => ({
-  ...asRecord(existing),
-  ...stripServerOwnedTriggerConfig(patch),
-})
+): Record<string, unknown> => {
+  const merged = { ...asRecord(existing), ...stripServerOwnedTriggerConfig(patch) }
+  if (merged.admission !== 'assignment_and_column') delete merged.combinedColumnIds
+  return merged
+}

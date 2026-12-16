@@ -1,5 +1,5 @@
 import {
-  AgentTriggerListQuerySchema, AgentTriggerRecordSchema,
+  AgentTriggerListQuerySchema, AgentTriggerRecordSchema, readRepositorySource, repositoryCallbackLabel,
   CreateAgentTriggerBodySchema as BaseCreateBodySchema,
   TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
 } from '@nessie/schemas'
@@ -49,7 +49,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
     effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
     description: 'Create (`action`: create with `agentId` and trigger fields), update (`action`: update with '
       + '`triggerId` and changed fields), or delete (`action`: delete with `triggerId`, uses the delete runner; '
-      + 'a trigger that has fired is refused — turn it off with update instead). ' + CONFIG_HELP,
+      + 'repository triggers retain history and require separate removal of the named host webhook). ' + CONFIG_HELP,
     inputSchema: {
       action: TriggerActionSchema,
       agentId: agentId.optional(),
@@ -86,9 +86,13 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
         const updated = await updateAgentTriggerAsPerson(runtime.triggers, actor, admitted, parsed.data, 'paired_mcp')
         return { updated: true, trigger: triggerResult(updated) }
       }
-      const { scope } = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(rawTriggerId))
+      const { scope, trigger } = await admitAgentTriggerChange(runtime.triggers, actor, triggerId.parse(rawTriggerId))
       await deleteAgentTriggerAsPerson(runtime.triggers, actor, scope)
-      return { deleted: true, triggerId: scope.triggerId }
+      const source = readRepositorySource(trigger.config)
+      return { deleted: true, triggerId: scope.triggerId, ...(source ? {
+        removeWebhookSeparately: { repository: source.host + '/' + source.repository,
+          hook: repositoryCallbackLabel(source, scope.triggerId) },
+      } : {}) }
     }),
   },
 ]

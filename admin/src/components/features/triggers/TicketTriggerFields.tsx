@@ -60,6 +60,9 @@ export const TicketTriggerFields = ({
   const { data: sources = [] } = useProjectSources(projectId ?? undefined, board?.id)
   const mirrored = sources.map((source) => PROVIDER_LABEL[source.provider])
 
+  const manual = ticket.admission === 'manual'
+  const combined = ticket.admission === 'assignment_and_column'
+  const legacy = !manual && !combined
   const patch = (next: Partial<TicketTriggerFormState>) =>
     setForm((current) => ({ ...current, ticket: { ...(current.ticket ?? getDefaultTicketState()), ...next } }))
   const toggle = <T extends string>(list: readonly T[], value: T, on: boolean): T[] =>
@@ -78,16 +81,16 @@ export const TicketTriggerFields = ({
         boardResearch: null,
         typeIds: [],
         endOnColumnIds: [],
-        pickupColumnIds: privateHome ? [] : startColumnsOf(fallback),
+        pickupColumnIds: privateHome || manual ? [] : startColumnsOf(fallback),
       },
     }))
-  }, [boards, privateHome, setForm, ticket.boardId])
+  }, [boards, manual, privateHome, setForm, ticket.boardId])
 
   useEffect(() => {
-    if (!privateHome || (ticket.onAssignment && ticket.pickupColumnIds.length === 0)) return
+    if (!privateHome || (legacy && ticket.onAssignment && ticket.pickupColumnIds.length === 0)) return
     setForm(current => ({ ...current, ticket: { ...(current.ticket ?? getDefaultTicketState()),
-      onAssignment: true, pickupColumnIds: [] } }))
-  }, [privateHome, setForm, ticket.onAssignment, ticket.pickupColumnIds.length])
+      admission: undefined, onAssignment: true, pickupColumnIds: [] } }))
+  }, [legacy, privateHome, setForm, ticket.onAssignment, ticket.pickupColumnIds.length])
 
   const columns = board?.columns ?? []
 
@@ -116,7 +119,7 @@ export const TicketTriggerFields = ({
             boardResearch: null,
             typeIds: [],
             endOnColumnIds: [],
-            pickupColumnIds: privateHome ? []
+            pickupColumnIds: privateHome || manual ? []
               : startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
           })}
           value={ticket.boardId}
@@ -129,23 +132,43 @@ export const TicketTriggerFields = ({
         <FieldError field="boardId" message={errors.boardId} />
       </div>
 
+      {!privateHome && !ticket.boardResearch && <div className="grid gap-1.5 md:col-span-2">
+        <label htmlFor="ticket-admission" className={fieldLabelClass}>{t('ticket.facts.startsWork')}</label>
+        <select id="ticket-admission" className="admin-input" value={ticket.admission ?? 'legacy'}
+          {...triggerFieldErrorAria('admission', errors.admission)}
+          onChange={event => {
+            const admission = event.target.value as TicketTriggerFormState['admission']
+            patch({ admission, typeIds: admission === 'legacy' ? ticket.typeIds
+              : ticket.typeIds.filter(id => !types.some(type => type.id === id && type.role === 'epic')),
+              assignOnPickup: false, onAssignment: admission !== 'manual',
+              pickupColumnIds: admission === 'manual' ? [] : ticket.pickupColumnIds })
+          }}>
+          <option value="legacy">{t('ticket.either')}</option>
+          <option value="manual">{t('ticket.manual')}</option>
+          <option value="assignment_and_column">{t('ticket.both')}</option>
+        </select>
+      </div>}
+      {errors.admission && <div className="md:col-span-2">
+        <FieldError field="admission" message={errors.admission} />
+      </div>}
+      <FieldError field="onAssignment" message={errors.onAssignment} />
       {types.length > 0 ? (
-        <Section error={errors.typeIds} errorField="typeIds" title={t('ticket.typesTitle')} hint={t('ticket.typesHint')}>
-          {types.map((type) => (
+        <Section error={errors.typeIds} errorField="typeIds" title={t('ticket.typesTitle')} hint={t(legacy ? 'ticket.typesHint' : 'ticket.noEpics')}>
+          {types.filter(type => legacy || type.role !== 'epic').map((type) => (
             <Checkbox key={type.id} checked={ticket.typeIds.includes(type.id)} label={type.name}
               onChange={(on) => patch({ typeIds: toggle(ticket.typeIds, type.id, on) })} />
           ))}
           <FieldError field="typeIds" message={errors.typeIds} />
         </Section>
       ) : null}
-      <SwitchRow
+      {legacy && <SwitchRow
         checked={ticket.onAssignment}
         label={t('ticket.onAssignment')}
         disabled={privateHome}
         onChange={(onAssignment) => patch({ onAssignment })}
-      />
-      {!privateHome ? <Section
-        hint={t('ticket.startWorkHint')}
+      />}
+      {!privateHome && !manual ? <Section
+        hint={t(combined ? 'ticket.bothHint' : 'ticket.startWorkHint')}
         title={t('ticket.startWorkTitle')}
         error={errors.pickup}
         errorField="pickup"
@@ -171,21 +194,21 @@ export const TicketTriggerFields = ({
             )
           })}
         </div>
-        {ticket.pickupColumnIds.length === 0 ? (
+        {legacy && !ticket.onAssignment && ticket.pickupColumnIds.length === 0 ? (
           <p className="text-xs text-[color:var(--tx3)]">{t('ticket.noStartColumn')}</p>
         ) : null}
-        <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
+        {legacy && <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
           <Switch
             checked={ticket.assignOnPickup}
             label={t('ticket.assignSwitch')}
             onChange={(next) => patch({ assignOnPickup: next })}
           />
           {t('ticket.assignDescription')}
-        </label>
+        </label>}
         <FieldError field="pickup" message={errors.pickup} />
       </Section> : null}
 
-      {!privateHome ? <BoardResearchFields agentId={form.agentId} boardId={ticket.boardId} columns={columns}
+      {!privateHome && legacy ? <BoardResearchFields agentId={form.agentId} boardId={ticket.boardId} columns={columns}
         value={ticket.boardResearch} onChange={boardResearch => patch({ boardResearch })}
         error={errors.boardResearch} /> : null}
 

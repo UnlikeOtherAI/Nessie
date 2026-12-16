@@ -11,7 +11,7 @@ import {
 import { InternalEventTriggerConfigSchema, internalEventConfigArm, internalEvents } from './internal-events.js'
 import type { AgentTriggerType } from './lifecycle.js'
 import { describeObjectFields } from './schema-prose.js'
-import { TicketAssignOnPickupSchema, TicketChangedStoredConfigSchema } from './ticket-triggers.js'
+import { effectiveTicketRule, TicketAssignOnPickupSchema, TicketChangedStorageSchema } from './ticket-triggers.js'
 
 /**
  * What each agent trigger type is configured with, as one discriminated union
@@ -94,7 +94,12 @@ export const IntervalTriggerConfigSchema = z
   .describe('Runs every so many minutes.')
 
 export const WebhookTriggerConfigSchema = z
-  .object({ prompt: promptField })
+  .object({ prompt: promptField, repository: z.record(z.unknown()).optional().describe(
+    'Project operator in chat only. Supply provider (github or forgejo), host, repository (owner/name), pr (number), '
+    + 'ticketId and optional executorId on create, with the project targetChannelId. Starts paused. '
+    + 'Repeat to reconcile. Use action repair or rotate for an existing sender. Never supply credentials. '
+    + 'Check proof with agent_trigger_list before enabling via agent_trigger_update.',
+  ) })
   .passthrough()
   .describe(
     'Runs when a request reaches its intake URL. Its secret is created on the trigger page and shown once.',
@@ -214,7 +219,7 @@ export const TicketPickupColumnSchema = z.union(
 )
 export type TicketPickupColumn = z.infer<typeof TicketPickupColumnSchema>
 
-const stored = TicketChangedStoredConfigSchema.shape
+const stored = TicketChangedStorageSchema.shape
 
 /**
  * The `ticket_changed` config as a person or the Designer writes it. The
@@ -231,6 +236,7 @@ export const TicketChangedTriggerConfigSchema = z
       'Explicit human-sponsored serial research. Null keeps ordinary human-origin admission. '
       + 'Only a person can authorize the exact coordinator, receiving rule and CRM tools.',
     ),
+    admission: stored.admission,
     onAssignment: stored.onAssignment,
     typeIds: stored.typeIds,
     pickup: z
@@ -244,14 +250,15 @@ export const TicketChangedTriggerConfigSchema = z
       .strict()
       .nullable()
       .optional()
-      .describe('Leave out, or set null, when only assignment starts work.'),
+      .describe('Leave out or set null for assignment alone or manual starts.'),
     follow: stored.follow.describe('Which changes wake the agent while a ticket\'s work is live.'),
     endOn: stored.endOn,
     instructions: TicketTriggerInstructionsSchema,
   })
   .strict()
   .describe(
-    'Starts an agent\'s work when a board editor assigns a ticket to it (onAssignment), or moves it into a '
+    'Use manual for a single confirmed ticket, assignment_and_column for both human actions in either order. '
+    + 'By default work starts when a board editor assigns the ticket (onAssignment), moves it into a '
     + 'start-work column, or creates it there, and wakes the agent again while the work is live. '
     + 'A move by an agent, an API token or a connected board never starts work. Every ticket '
     + 'gets its own work thread in the target channel.',
@@ -264,9 +271,9 @@ export type TicketChangedTriggerConfig = z.infer<typeof TicketChangedTriggerConf
  * optional: a trigger migrated from a board watcher has none until a person
  * writes them.
  */
-export const TicketChangedWorkConfigSchema = TicketChangedStoredConfigSchema.extend({
+export const TicketChangedWorkConfigSchema = TicketChangedStorageSchema.extend({
   instructions: TicketTriggerInstructionsSchema.optional(),
-})
+}).transform(effectiveTicketRule)
 export type TicketChangedWorkConfig = z.infer<typeof TicketChangedWorkConfigSchema>
 
 /** Why the target channel of a ticket trigger is constrained, said once. */

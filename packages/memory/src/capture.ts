@@ -1,7 +1,7 @@
 import type { DecisionModelClient, LedgerAttribution, ModelClient, PersonDisplayNameReader } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { ThoughtAudienceType } from '@nessie/schemas'
-import type { Pool } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 import { resolveAudience, VISIBILITY_BY_AUDIENCE_TYPE } from './capture-audience.js'
 import { captureHealth } from './capture-health.js'
 import {
@@ -116,7 +116,7 @@ const resolveMemoryCategory = (
   )
 
 const preserveLegacyPrivateAudienceSource = async (
-  pool: Pool,
+  pool: Pool | PoolClient,
   input: CaptureThoughtInput,
   sources: readonly PrivateConversationSource[],
   thoughtId: string,
@@ -172,7 +172,7 @@ const preserveLegacyPrivateAudienceSource = async (
 }
 
 const sourcesForCapture = async (
-  pool: Pool,
+  pool: Pool | PoolClient,
   input: CaptureThoughtInput,
 ): Promise<PrivateConversationSource[]> => {
   const sources = input.privateConversationSources
@@ -222,6 +222,7 @@ const buildCaptureAttribution = (input: CaptureThoughtInput): LedgerAttribution 
 export const captureThought = async (
   input: CaptureThoughtInput,
   config: CaptureConfig,
+  db: Pool | PoolClient = config.pool,
 ): Promise<CapturedThought> => {
   const contentHash = computeFingerprint(input.content)
   const resolvedAudience = resolveAudience(input)
@@ -232,10 +233,10 @@ export const captureThought = async (
     throw new Error('Team learning requires a reviewed practice.')
   }
   const visibility = VISIBILITY_BY_AUDIENCE_TYPE[resolvedAudience.audienceType]
-  const sources = await sourcesForCapture(config.pool, input)
+  const sources = await sourcesForCapture(db, input)
 
   // Check for duplicate
-  const dupCheck = await config.pool.query(
+  const dupCheck = await db.query(
     `SELECT id, metadata FROM thoughts
      WHERE content_hash = $1
        AND organization_id = $2
@@ -293,7 +294,7 @@ export const captureThought = async (
 
   const dupRow = dupCheck.rows[0] as { id: string; metadata: unknown } | undefined
   if (dupRow) {
-    await preserveLegacyPrivateAudienceSource(config.pool, input, sources, dupRow.id)
+    await preserveLegacyPrivateAudienceSource(db, input, sources, dupRow.id)
     const existingMetadata = dupRow.metadata as ThoughtMetadata | null
     const memoryType = input.memoryType ?? 'semantic'
     const memoryCategory = resolveMemoryCategory(input, existingMetadata)
@@ -357,7 +358,7 @@ export const captureThought = async (
   const memoryCategory = resolveMemoryCategory(input, mergedMetadata)
   const importance = input.importance ?? 0.5
 
-  return withTransaction(config.pool, async (client) => {
+  return withTransaction(db, async (client) => {
     const insertResult = await client.query(
       `INSERT INTO thoughts (
         id, content, content_hash, embedding, owner_id, owner_type,

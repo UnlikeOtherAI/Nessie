@@ -4,6 +4,7 @@ import { StaleTriggerLaunchError } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import type { TicketTriggerDeliveryPayload, TicketTriggerSkipReason } from '@nessie/schemas'
 
+import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
 import type { TicketTriggerDecision } from './ticket-trigger-decision.js'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
 import { recordTriggerRunFailure, type RetryContext } from './trigger-run.js'
@@ -103,6 +104,12 @@ export const settleTicketDelivery = async (
   const payload = deliveryPayload(input.base, decision)
   try {
     await prisma.$transaction(async (tx) => {
+      // Task dispatch already locks the exact revision after its agent lock.
+      // Other wakes also update lastFiredAt. Lock that row before any work
+      // or reminder claim so they cannot invert first execution's order.
+      if (input.act && !input.base.taskEventId) {
+        await lockTicketDeliveryTrigger(tx, triggerId)
+      }
       if (input.claim && !(await input.claim(tx))) {
         if (!input.retry?.reuseDeliveryId) throw new ClaimLost()
         const stale = deliveryPayload(input.base, { kind: 'skip', source: decision.source, reason: 'no_longer_applies' })

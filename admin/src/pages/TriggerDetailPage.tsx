@@ -1,3 +1,4 @@
+import { readRepositorySource, repositoryCallbackLabel, repositoryVerified } from '@nessie/schemas'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -170,6 +171,7 @@ export const TriggerDetailPage = () => {
     })
   }
 
+  const source = readRepositorySource(trigger.config)
   const actions: PageHeaderAction[] = readOnly ? [] : [
     {
       icon: 'trash',
@@ -178,14 +180,14 @@ export const TriggerDetailPage = () => {
       onSelect: () => setConfirmDeleteOpen(true),
       priority: 10,
     },
-    {
+    ...(source ? [] : [{
       id: 'edit-trigger',
       label: t('detail.edit'),
       onSelect: () => setEditorOpen(true),
       priority: 40,
-    },
+    }] satisfies PageHeaderAction[]),
     // A done one-off has nothing to pause or resume: Edit gives it a new time.
-    ...(trigger.done ? [] : trigger.status === 'paused' || trigger.status === 'error'
+    ...(trigger.done || source && !repositoryVerified(source) ? [] : trigger.status === 'paused' || trigger.status === 'error'
       ? [{
         id: 'resume-trigger',
         label: t('detail.resume'),
@@ -296,7 +298,9 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
+            body={source ? <span className="break-all">{t('repository.delete', {
+              repository: source.host + '/' + source.repository, hook: repositoryCallbackLabel(source, trigger.id),
+            })}</span> : trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}

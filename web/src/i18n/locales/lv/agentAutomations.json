@@ -134,6 +134,7 @@
       "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
     ]
   },
+  "repository": "Vispirms izvēlieties projekta kanālu. Ja iestatīšanas laiks beidzas, pagaidiet 90 sekundes un pirms labošanas vai slepenās atslēgas maiņas lūdziet tehnoloģiju vadītājam izveidot savienojumu no jauna. Aktivizētāju sadaļā izvēlieties GitHub vai Forgejo un palaidiet vietējās lietotnes savā Nessie Computer. Kad CTO atbild, paši atbildiet uz sākuma ziņojumu, norādot repozitoriju, apvienošanas pieprasījumu un pieteikumu. Forgejo lietotnes pilnvaru lokāli saglabājiet ar komandu fj auth add-token. Izmantojiet Nessie Computer ar repozitoriju lietotni un tīmekļa aizķeru pārvaldības tiesībām. Pēc parakstītā testa atveriet aktivizētāju un atsāciet tā darbību. Tests nesāk darbu. Lūdziet CTO salabot savienojumu vai nomainīt slepeno atslēgu. Arī pēc aktivizēšanas notikumi gaida novirzīšanu un nesāk darbu pie uzdevuma. Trigeris saņem visu repozitorija izmaiņu pieprasījumu notikumus. Izvēlētais pieprasījums paredzēts tikai pārbaudei. Pēc trigera dzēšanas atsevišķi noņemiet norādīto tīmekļa aizķeri repozitorijā.",
   "sentry": {
     "title": "Pārvērtiet Sentry problēmas kļūdu uzdevumos",
     "steps": [

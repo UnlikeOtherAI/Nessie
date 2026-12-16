@@ -43,6 +43,7 @@ const POLLER_TOPICS = new Set([
   'knowledge.extract',
   'knowledge.transfer',
   'memory.run.consolidate',
+  'memory.practice.review',
   'message.embed',
   'orchestrate.decide',
   'push.dispatch',

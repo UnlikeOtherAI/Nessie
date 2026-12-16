@@ -3,7 +3,6 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
-  lockTicketWorkPoliciesInTransaction,
 } from '@nessie/executor-manage'
 import {
   TicketChangedStoredConfigSchema,
@@ -15,7 +14,7 @@ import { settleTicketDelivery, type DeliveryBase } from './ticket-trigger-settle
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam } from './ticket-work-seam.js'
 import type { RetryContext } from './trigger-run.js'
-import { lockThreadRunSlot } from '../run/thread-serialization.js'
+import { lockTicketWake } from './ticket-wake-lock.js'
 
 /**
  * `ticket-work.session`: one of a ticket's own coding sessions ended a turn,
@@ -163,9 +162,7 @@ export const dispatchTicketWorkSession = async (
     ...retry,
     resumeQuestion: Boolean(wake.questionId),
     act: async (tx, deliveryId) => {
-      await lockThreadRunSlot(tx, { agentId, threadId: record.threadId })
-      const pinned = await tx.agentTicketWork.findUnique({ where: { id: record.id }, select: { policyId: true } })
-      await lockTicketWorkPoliciesInTransaction(tx, { policyId: pinned?.policyId ?? null, triggerId: trigger.id })
+      await lockTicketWake(tx, record.id, record.taskId)
       const fresh = await tx.agentTicketWork.findUnique({
         where: { id: record.id },
         select: { executorId: true, lastObservedTurn: true, policyId: true,

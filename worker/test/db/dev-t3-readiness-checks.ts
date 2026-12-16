@@ -4,7 +4,7 @@ import { it } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { McpAuthError } from '@nessie/mcp-client'
-import { DevT3Client, readDevT3Connection } from '@nessie/mcp-manage'
+import { DevT3Client, readDevT3Connection, readProjectSetup } from '@nessie/mcp-manage'
 import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { createLivePersonDisplayResolver, ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
@@ -26,6 +26,7 @@ import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.
 import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
 import { wrapTool } from '../../src/run/tool-util.js'
 import { readinessAccessChecks } from './dev-t3-readiness-access.js'
+import { projectSetupChecks } from './dev-t3-project-setup-checks.js'
 import { readinessBudgetChecks } from './dev-t3-readiness-budget.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -72,6 +73,7 @@ async function persistedReply(turn: Context, context: RunContext, rootMessageId?
 export function readinessChecks(fixture: () => Fixture) {
   readinessBudgetChecks(fixture)
   readinessAccessChecks(fixture)
+  projectSetupChecks(fixture)
 
   it('refuses ticket runs uniformly without an environment read, T3 call or disclosure stamp', async () => {
     const { ctx, setup, seed, prisma, readiness } = fixture()

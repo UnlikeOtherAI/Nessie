@@ -2,9 +2,12 @@ import { captureNodeFault } from '@nessie/error-reporting/node'
 import type { Pool, PoolClient } from 'pg'
 
 export const withTransaction = async <T>(
-  pool: Pool,
+  pool: Pool | PoolClient,
   run: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {
+  // A consolidation capture joins the filing transaction, including its
+  // duplicate provenance, audit and supersession writes.
+  if ('release' in pool) return run(pool)
   const client = await pool.connect()
   let connectionError: Error | undefined
   const onError = (error: Error): void => {

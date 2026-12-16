@@ -95,11 +95,26 @@ const COLUMN_CATEGORY = {
  * The operator verbs with no earlier tool. Each mirrors its route's
  * authorization (`POST`/`PATCH /api/v1/tasks/projects/:projectId/boards/:boardId/columns`
  * are `requireProjectModifier`; `POST /api/v1/knowledge/spaces` needs a
- * project the person belongs to), acting as the live requester. They are not
- * `identityDelegatedOnly`, so the Personal Assistant and the Agent Designer
- * reach them through their own arms too.
+ * project the person belongs to), acting as the live requester. Project setup
+ * is available to the operator, Project Manager and Designer. The other verbs remain
+ * available through the Personal Assistant and Agent Designer arms.
  */
 export const PROJECT_OPERATOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: 'project_setup_read', category: 'projects', label: 'Check project setup',
+    personalAssistantOnly: true, identityDelegatedOnly: true, projectOperator: true, requiresLiveRequester: true,
+    personalConnectorDiscovery: true, safe: true,
+    summary: 'Check the project board, Computer, T3 workspace and test route without starting work.',
+    description: 'Read setup for the live requester. Use your own agentId as project operator. In a private chat, '
+      + 'give the person only the reference ID and version to resume in the project room. Never copy chat text. '
+      + 'Pass resume there instead of boardId and columnIds. For a fresh T3 project check supply environmentId '
+      + 'and t3ProjectId from dev_t3_readiness. Choose repositoryId from repositories.sourceId and computerId from '
+      + 'Dev machines. Resume preserves these selections. Explain missing access. Visibility never starts work.',
+    parameters: { type: 'object', required: ['projectId', 'agentId'],
+      properties: { projectId: UUID, agentId: UUID, boardId: UUID, columnIds: { type: 'array', items: UUID },
+        repositoryId: UUID, computerId: UUID, environmentId: UUID, t3ProjectId: UUID, resume: { type: 'object', required: ['id', 'version'],
+          properties: { id: UUID, version: { type: 'integer', enum: [1] } }, additionalProperties: false } } },
+  },
   {
     id: 'ticket_board_column_create',
     category: 'projects',

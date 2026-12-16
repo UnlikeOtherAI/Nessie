@@ -15,13 +15,11 @@ import {
   findBoard,
   isUuid,
   loadBoardTicketWork,
-  lockTaskHomeBoard,
-  recordTaskEvent,
   loadTaskTicketWork,
   loadTicketWorkThreadGate,
 } from '@nessie/team-admin'
 
-import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import { registerTicketStart } from './ticket-start.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { ticketDisplayViewer } from '../services/ticket-display-viewer.js'
 import { emitAuditEvent } from '../services/audit.js'
@@ -81,55 +79,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
     })))
   })
 
-  app.post('/api/v1/tasks/:taskId/work/start/:triggerId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    const origin = taskEventOriginFor(request)
-    const { taskId, triggerId } = routeParams(request.params, 'taskId', 'triggerId')
-    const organizationId = actorContext.tenant.organizationId
-    const viewerUserId = actorContext.actor.actorId
-    const teamId = selectedTeamIdOf(actorContext.tenant)
-    const task = origin.kind === 'session' && isUuid(taskId) && isUuid(triggerId)
-      ? await getTask(prisma, taskId, organizationId, await taskVisibilityFor(actorContext),
-          viewerUserId, actorContext.actionContext.uoaIdentity, deps.personDisplays)
-      : null
-    const projectId = task?.projectId
-    const assigneeAgentId = task?.assigneeAgentId
-    if (!projectId || !assigneeAgentId || !(await canActorEditProjectBoards(prisma, actorContext, projectId))) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket start is unavailable')
-    }
-    const observed = await prisma.task.findFirst({
-      where: { id: taskId, organizationId, projectId, assigneeAgentId, archivedAt: null },
-      select: { assignmentRevision: true },
-    })
-    if (!observed) return sendApiError(reply, 409, 'TICKET_START_CHANGED', 'Ticket start is unavailable')
-    const view = await loadTaskTicketWork(prisma, { taskId, organizationId, teamId, viewerUserId,
-      isOrganizationAdmin: isAdminActor(actorContext) })
-    if (!view.startableAssignmentTriggers?.some((trigger) => trigger.id === triggerId)) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket start is unavailable')
-    }
-    const event = await prisma.$transaction(async (tx) => {
-      const { home } = await lockTaskHomeBoard(tx, taskId)
-      if (!home || home.projectId !== projectId || home.organizationId !== organizationId) return null
-      const current = await tx.task.findFirst({
-        where: { id: taskId, assigneeAgentId, archivedAt: null, assignmentRevision: observed.assignmentRevision },
-        select: { assignmentRevision: true },
-      })
-      const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, scopeBoardId: home.id,
-        agentId: assigneeAgentId, type: 'ticket_changed', enabled: true, status: 'active', retiredAt: null },
-        select: { id: true } })
-      if (!current || !trigger) return null
-      return recordTaskEvent(tx, { taskId, eventType: 'work_start_requested',
-        payload: {
-          by: viewerUserId, origin, triggerId, assigneeAgentId, assignmentRevision: observed.assignmentRevision,
-        },
-        scope: { organizationId, projectId } })
-    })
-    if (!event) return sendApiError(reply, 409, 'TICKET_START_CHANGED', 'Ticket start is unavailable')
-    await emitAuditEvent(prisma, { actorContext, action: 'ticket.work.start_requested',
-      resourceType: 'agent_trigger', resourceId: triggerId, outcome: 'success', metadata: { taskId, eventId: event.id } })
-    return reply.code(202).send(createApiResponse({ eventId: event.id }))
-  })
+  registerTicketStart(app, deps)
 
   /**
    * Cancel the agent's pending `check_back_in` on this ticket's live work: the

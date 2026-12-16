@@ -2,7 +2,7 @@ import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { assertRunAdmission, enqueueRunExecution } from '@nessie/db'
 import { AuthorizedActionContextSchema, GoalMetadataSchema, RunExecuteJobPayloadSchema,
   TICKET_WORK_PURPOSE } from '@nessie/schemas'
@@ -72,10 +72,12 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const frozenOwner = await prisma.outcomeJob.findUniqueOrThrow({ where: { id: goal.owner.id } })
     const forged = GoalMetadataSchema.parse(frozenOwner.goalMetadata)
     forged.revisions[1]!.spec.objective = 'Unadmitted criterion change'
-    await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: { goalMetadata: forged } })
+    await prisma.outcomeJob.update({
+      where: { id: goal.owner.id }, data: { goalMetadata: forged as Prisma.InputJsonObject },
+    })
     await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 2), { code: 'GOAL_ASSIGNMENT_CORRUPT' })
     await prisma.outcomeJob.update({ where: { id: goal.owner.id }, data: {
-      goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) } })
+      goalMetadata: GoalMetadataSchema.parse(frozenOwner.goalMetadata) as Prisma.InputJsonObject } })
     const childThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
     const delegationId = randomUUID()
     const childMessage = await prisma.message.create({ data: { threadId: childThread.id,
@@ -83,13 +85,15 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const child = await prisma.run.create({ data: { agentId: agent.id, threadId: childThread.id,
       goalBudgetRootRunId: root.id, status: 'running', triggerMessageId: childMessage.id,
       principalUserId: user.id, outcomeModelProvider: 'openai', outcomeModel: 'fixture-model' } })
-    const helper = await prisma.agentDelegation.create({ data: { id: delegationId, organizationId: organization.id, rootRunId: root.id,
+    const helper = await prisma.agentDelegation.create({ data: { id: delegationId,
+      organizationId: organization.id, rootRunId: root.id,
       parentRunId: root.id, coordinatorAgentId: agent.id, targetAgentId: agent.id, targetRunId: child.id,
       kind: 'specialist', status: 'working', depth: 1, correlationKey: randomUUID(), brief: 'Explain eclipses',
       actorContext: context, returnThreadId: thread.id } })
     assert.equal((await loadInheritedGoalAssignment(prisma, context, child.id, 2)).admittedBlocks.length, 2)
-    await assert.rejects(loadInheritedGoalAssignment(prisma, { ...context,
-      tenant: { ...context.tenant, teamId: randomUUID() } }, child.id, 2), { code: 'GOAL_NOT_FOUND' })
+    const otherTeam = AuthorizedActionContextSchema.parse({ ...context,
+      tenant: { ...context.tenant, teamId: randomUUID() } })
+    await assert.rejects(loadInheritedGoalAssignment(prisma, otherTeam, child.id, 2), { code: 'GOAL_NOT_FOUND' })
     await prisma.run.update({ where: { id: child.id }, data: { delegationRootRunId: root.id,
       delegationInvocationId: helper.id, delegationDepth: 1 } })
     // The helper has already run before it parks, using its admitted delegation parent.
@@ -146,8 +150,7 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       actorContext: context, returnThreadId: thread.id } })
     assert.equal((await loadInheritedArchivedGoalRevision(prisma, context, archiveChild.id, 2,
       activeAssignment.archivedBlocks[0]!.sha256)).bytes, activeAssignment.archivedBlocks[0]!.bytes)
-    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, { ...context,
-      tenant: { ...context.tenant, teamId: randomUUID() } }, archiveChild.id, 2,
+    await assert.rejects(loadInheritedArchivedGoalRevision(prisma, otherTeam, archiveChild.id, 2,
     activeAssignment.archivedBlocks[0]!.sha256), { code: 'GOAL_NOT_FOUND' })
     await prisma.message.update({ where: { id: amendmentMessage.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadArchivedGoalRevision(prisma, context, goal.owner, 2,
@@ -225,8 +228,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       targetRunId: ticketChild.id, kind: 'specialist', status: 'working', depth: 1,
       correlationKey: randomUUID(), brief: 'Explain eclipses', actorContext: ticketActor,
       returnThreadId: ticketThread.id } })
-    const childActor = { ...ticketActor, actionContext: { ...ticketActor.actionContext,
-      threadId: childThread.id, correlationId: ticketChild.id } }
+    const childActor = AuthorizedActionContextSchema.parse({ ...ticketActor, actionContext: {
+      ...ticketActor.actionContext, threadId: childThread.id, correlationId: ticketChild.id } })
     assert.equal((await loadInheritedGoalAssignment(prisma, childActor, ticketChild.id, 1, ticketAuthority)).owner.id,
       work.id)
     await assert.rejects(loadInheritedGoalAssignment(prisma, { ...childActor, actionContext: {
@@ -242,6 +245,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       organizationId: organization.id, userId: user.id } }, data: { deactivatedAt: null } })
     assert.equal((await updateGoal(prisma, context, { kind: 'ticket_work', id: work.id },
       { revision: 1, action: 'stop' })).state, 'cancelled')
+    const stopped = await prisma.task.findUniqueOrThrow({ where: { id: ticketTask.id } })
+    assert.equal(stopped.startGeneration, ticketTask.startGeneration + 1)
   } finally {
     await prisma.queueJob.deleteMany({ where: { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organization.id } } })
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
@@ -278,7 +283,7 @@ databaseTest('database owner locks serialize overlapping root reservations and c
       cursor: 0, suspension: null, pausedAt: null, noProgressTurns: 0, evidence: [], settledRunIds: [] })
     const owner = await prisma.outcomeJob.create({ data: { organizationId: organization.id, requesterUserId: user.id,
       leadAgentId: agent.id, originThreadId: thread.id, title: 'Answer', outcome: 'Answer', status: 'working',
-      goalRevision: 1, goalMetadata: metadata } })
+      goalRevision: 1, goalMetadata: metadata as Prisma.InputJsonObject } })
     await prisma.run.update({ where: { id: root.id }, data: { goalOwnerKind: 'outcome_job', goalOwnerId: owner.id,
       goalRevision: 1, goalBudgetRootRunId: root.id,
       goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2,
@@ -298,7 +303,7 @@ databaseTest('database owner locks serialize overlapping root reservations and c
       purpose: 'Answer', status: 'inbox' } })
     await assert.rejects(prisma.agentTicketWork.create({ data: { organizationId: organization.id,
       agentId: agent.id, taskId: task.id, projectId: project.id, threadId: thread.id,
-      status: 'active', goalRevision: 1, goalMetadata: metadata } }), { code: 'P2002' })
+      status: 'active', goalRevision: 1, goalMetadata: metadata as Prisma.InputJsonObject } }), { code: 'P2002' })
   } finally {
     await prisma.outcomeJob.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })

@@ -11,14 +11,15 @@ export const assignmentRule = (
   typeId: string | null,
   binding: boolean,
   parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config),
-): (InactiveAssignmentRule & { active: boolean; research: boolean })[] => {
+): (InactiveAssignmentRule & { active: boolean; research: boolean; combined?: boolean })[] => {
   if (trigger.retiredAt && binding) return [{ id: trigger.id, name: trigger.name ?? agentName,
     active: false, research: false, removed: true }]
-  if (!parsed.success || !parsed.data.onAssignment) return []
+  if (!parsed.success || (!parsed.data.onAssignment && parsed.data.admission !== 'manual')) return []
   const { typeIds } = parsed.data
   return typeIds.length === 0 || (typeId && typeIds.includes(typeId))
     ? [{ id: trigger.id, name: trigger.name ?? agentName,
         active: !trigger.retiredAt && trigger.enabled && trigger.status === 'active',
+        combined: parsed.data.admission === 'assignment_and_column',
         research: Boolean(parsed.data.boardResearch), removed: Boolean(trigger.retiredAt),
         ...inactiveRuleStatus(trigger.status) }]
     : []

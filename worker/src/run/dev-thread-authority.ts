@@ -32,6 +32,22 @@ const liveRun = (ctx: BuiltinToolRuntimeContext) => ctx.prisma.run.findFirst({
   include: { ticketWork: true, agent: true },
 })
 
+type SetupRequester = { userId: string; messageId: string }
+const isSetupTurn = ({ run }: BuiltinToolRuntimeContext, live: NonNullable<Awaited<ReturnType<typeof liveRun>>>,
+  asker: SetupRequester) => !(asker.messageId !== run.messageId || !run.interactive || live.triggerId
+    || live.continuationOfRunId || live.restartOfRunId || run.resumedByUserId
+    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
+    || (live.principalUserId && live.principalUserId !== asker.userId)
+    || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId)))
+
+export const isManagerSetupTurn = async (ctx: BuiltinToolRuntimeContext, asker: SetupRequester) => {
+  const live = await liveRun(ctx)
+  return live && !live.ticketWorkId && !live.agent.deletedAt
+    && live.agent.systemSlug === ctx.runContext?.agent.systemSlug
+    && (live.agent.systemSlug === 'project-manager' || live.agent.systemSlug === 'agent-designer')
+    && isSetupTurn(ctx, live, asker)
+}
+
 async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<ReturnType<typeof liveRun>>) {
   if (!run?.ticketWork) return null
   const work = run.ticketWork
@@ -64,8 +80,11 @@ async function grantedInstance(ctx: BuiltinToolRuntimeContext, instanceId: strin
   return instance && instance.installedBy === instance.scopeId && granted.includes(ctx.agentId) ? instance : null
 }
 
-/** Read authority only. This result is never accepted by the launch or session tools. */
-export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, signal: AbortSignal, projectId?: string) {
+/**
+ * The person's own live setup turn in their DM or a project room they have joined: read authority only,
+ * never accepted by the launch or session tools. Ticket runs get null.
+ */
+export async function authorizeSetupTurn(ctx: BuiltinToolRuntimeContext, signal: AbortSignal, projectId?: string) {
   const { actorContext, agentId, channel, consumedSources, prisma, run } = ctx
   const organizationId = actorContext.tenant.organizationId
   const teamId = devRunTeam(ctx)
@@ -77,16 +96,12 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
   if (!live || live.agent.deletedAt || live.agent.teamId !== teamId || live.agent.agentKind !== 'shared'
     || live.agent.parentAgentId || live.agent.systemManaged || live.agent.systemSlug) throw denied()
   const asker = liveRequesterOf(consumedSources, actorContext)
-  if (!projectId || !asker || asker.messageId !== run.messageId || !run.interactive || live.triggerId
-    || live.continuationOfRunId || live.restartOfRunId || run.resumedByUserId
-    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
-    || (live.principalUserId && live.principalUserId !== asker.userId)
-    || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId))) throw setupDenied()
+  if (!projectId || !asker || !isSetupTurn(ctx, live, asker)) throw setupDenied()
   const { userId } = asker
   const facts = await loadProjectOperatorFacts(prisma, {
     actorId: userId, actorType: actorContext.actor.actorType, agentId, channelId: channel.id, organizationId,
     batchMessageIds: [run.messageId, ...live.drainedMessageIds, ...(run.batchMessageIds ?? [])],
-    effectiveUserId: actorContext.actionContext.effectiveUserId, interactive: run.interactive,
+    effectiveUserId: actorContext.actionContext.effectiveUserId, interactive: run.interactive === true,
     messageId: run.messageId, purpose: actorContext.actionContext.purpose, resumedByUserId: run.resumedByUserId,
     runId: run.id, threadId: run.threadId,
   })
@@ -97,12 +112,6 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
   const member = await resolveLiveActingMember(ctx)
   signal.throwIfAborted()
   if (member.userId !== userId || member.teamId !== teamId) throw setupDenied()
-  const [canUseDev, supervision] = await Promise.all([
-    memberCanUseTeamSection(prisma, teamId, userId, 'dev'),
-    readMemberSupervision(prisma, { organizationId, teamId, userId }),
-  ])
-  signal.throwIfAborted()
-  if (!canUseDev || supervision) throw setupDenied()
   if (!await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
       channelRoot: false, archivedAt: null, deletedAt: null } })) throw setupDenied()
   signal.throwIfAborted()
@@ -115,7 +124,21 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
       } : { members: { some: { userId } } }),
     } } })) throw setupDenied()
   signal.throwIfAborted()
-  return { organizationId, teamId, projectId, member }
+  return { organizationId, teamId, projectId, member, privateChat: Boolean(facts.channel?.dmKey) }
+}
+
+/** A setup turn whose requester still has Dev access and is not a supervised member. */
+export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, signal: AbortSignal, projectId?: string) {
+  const access = await authorizeSetupTurn(ctx, signal, projectId)
+  if (!access) return null
+  const { organizationId, teamId, member: { userId } } = access
+  const [canUseDev, supervision] = await Promise.all([
+    memberCanUseTeamSection(ctx.prisma, teamId, userId, 'dev'),
+    readMemberSupervision(ctx.prisma, { organizationId, teamId, userId }),
+  ])
+  signal.throwIfAborted()
+  if (!canUseDev || supervision) throw setupDenied()
+  return access
 }
 
 export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,

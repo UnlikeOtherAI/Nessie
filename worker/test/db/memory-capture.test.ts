@@ -12,7 +12,7 @@ import { fileServiceFor } from '../../src/run/file-service.js'
 import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
 import {
   buildRunMemoryConsolidationJobPayload,
-  executeRunMemoryConsolidationJob,
+  executeRunMemoryConsolidationJob, executePracticeReviewJob,
 } from '../../src/run/memory-consolidation.js'
 import { runDatabaseTest } from './support.js'
 
@@ -190,7 +190,7 @@ const consolidate = async (
   answer: (input: ConsolidationExtractionInput) => unknown,
 ) => {
   const asked: ConsolidationExtractionInput[] = []
-  await executeRunMemoryConsolidationJob({
+  const deps: Parameters<typeof executeRunMemoryConsolidationJob>[0] = {
     candidateExtractor: async (input) => {
       asked.push(input)
       return answer(input)
@@ -201,7 +201,9 @@ const consolidate = async (
         Object.fromEntries(Object.keys(questions.practice.criteria).map(k => [k, k === 'share' ? 1 : 0])) } }
         : { durable: { type: 'choice', choice: 'durable', probabilities: { durable: 1, nothing: 0 } } } } },
     prisma,
-  }, payload)
+  }
+  await executeRunMemoryConsolidationJob(deps, payload)
+  await executePracticeReviewJob(deps, payload)
   return asked
 }
 
@@ -245,17 +247,17 @@ const learnedBody = (steps: string) => renderProcedureMarkdown({ applicability: 
   'completion-checks': 'Check the report.', recovery: 'Stop on a mismatch.', 'evidence-and-limitations': 'Observed once.' })
 const learnedFields = { descriptor: 'Prepare a report', applicability: 'Preparing this report.',
   procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed' }
-
-runDatabaseTest('invalid completed model output is metered once and keeps an episode without retrying extraction', async t => {
-  await withSeed(t, async (prisma, pool, s) => {
-    const { ids, payload } = await completedRun(prisma, s, { agentId: s.sharedAgentId, askedBy: s.ceoId,
-      channelId: s.financeRoomId, turns: [{ from: s.ceoId, text: 'Read the report.' },
-        { from: null, text: 'No report was found.' }] })
-    const parsed = RunMemoryConsolidateJobPayloadSchema.parse(payload)
-    let calls = 0
-    let metered = 0
-    for (const answer of ['not JSON', JSON.stringify({ candidates: [{ kind: 'knowledge',
-      content: 'x'.repeat(400), importance: 0.7, sourceMessageIds: [ids[0]] }] })]) {
+for (const malformed of [true, false]) {
+  runDatabaseTest('invalid output is metered once and keeps its episode, malformed JSON: ' + malformed, async t => {
+    await withSeed(t, async (prisma, pool, s) => {
+      const { ids, payload } = await completedRun(prisma, s, { agentId: s.sharedAgentId, askedBy: s.ceoId,
+        channelId: s.financeRoomId, turns: [{ from: s.ceoId, text: 'Read the report.' },
+          { from: null, text: 'No report was found.' }] })
+      const parsed = RunMemoryConsolidateJobPayloadSchema.parse(payload)
+      let calls = 0
+      let metered = 0
+      const answer = malformed ? 'not JSON' : JSON.stringify({ candidates: [{ kind: 'knowledge',
+        content: 'x'.repeat(400), importance: 0.7, sourceMessageIds: [ids[0]] }] })
       const extractor = createMemoryCandidateExtractor({ prisma,
         resolveUtility: (async () => ({ effort: 'low', provider: 'openai', model: 'scripted-invalid-result' })) as never,
         recordUsage: (async () => { metered++ }) as never,
@@ -264,15 +266,15 @@ runDatabaseTest('invalid completed model output is metered once and keeps an epi
           correlationId: parsed.origin.requestId, toolExecutionOwner: null } }) as never,
       }, { origin: parsed.origin, sourceRunId: parsed.runId })
       await consolidate(prisma, pool, payload, input => extractor(input))
-    }
-    assert.equal(calls, 2, 'one model call for each completed result; no repair/retry inference')
-    assert.equal(metered, 2)
-    const rows = await thoughtsOf(pool, s.organizationId)
-    assert.ok(rows.some(row => row.metadata?.['source_run_id'] === parsed.runId))
-    assert.ok(rows.every(row => row.content !== 'x'.repeat(400) && !row.metadata?.['learning']))
+      await consolidate(prisma, pool, payload, input => extractor(input))
+      assert.equal(calls, 1, 'redelivery does not repeat even malformed extraction')
+      assert.equal(metered, 1)
+      const rows = await thoughtsOf(pool, s.organizationId)
+      assert.ok(rows.some(row => row.metadata?.['source_run_id'] === parsed.runId))
+      assert.ok(rows.every(row => row.content !== 'x'.repeat(400) && !row.metadata?.['learning']))
+    })
   })
-})
-
+}
 runDatabaseTest('the memory switch stops learned-document capture without changing ordinary fact capture', async t => {
   await withSeed(t, async (prisma, pool, s) => {
     for (const enabled of [false, true]) {
@@ -293,7 +295,6 @@ runDatabaseTest('the memory switch stops learned-document capture without changi
     }
   })
 })
-
 runDatabaseTest('a shared agent\'s procedure from the locked finance room goes team-wide only once obscured', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const { ids, payload } = await completedRun(prisma, s, {
@@ -362,7 +363,6 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
     assert.ok(!teamWide.some((thought) => thought.content.includes('every month')))
   })
 })
-
 runDatabaseTest('a private agent\'s run is never classified and keeps everything with its owner', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const { ids, payload } = await completedRun(prisma, s, {

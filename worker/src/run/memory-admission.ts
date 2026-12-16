@@ -204,6 +204,7 @@ export const admitWaitingMemories = async (
     askerUserId: string
     identity: UoaSessionIdentity
     person: RememberPerson
+    practiceOnly?: boolean
     runId: string
     teamId: string
   },
@@ -216,9 +217,11 @@ export const admitWaitingMemories = async (
      WHERE t.team_id = $1::uuid AND deleted_at IS NULL
        AND metadata->>'remember_admission' = 'pending' AND metadata->>'remember_agent_id' = $2
        AND (metadata->>'remember_asker_id' = $3 OR review.requester_id::text = $3)
+       AND ($4::boolean IS NULL OR ($4 AND review.run_id = $5::uuid)
+         OR (NOT $4 AND review.run_id IS DISTINCT FROM $5::uuid))
      ORDER BY t.created_at
      LIMIT ${ADMISSION_BATCH}`,
-    [input.teamId, input.agentId, input.askerUserId],
+    [input.teamId, input.agentId, input.askerUserId, input.practiceOnly ?? null, input.runId],
   )).rows as WaitingThought[]
   let admitted = 0
   let failed = 0

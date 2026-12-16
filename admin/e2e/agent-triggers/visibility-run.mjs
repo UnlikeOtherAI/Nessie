@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { SHOTS, VIEWPORTS, assertNoSidewaysScroll, openDialog, openPage, posted, settled } from './helpers.mjs'
+import { SHOTS, VIEWPORTS, assertNoSidewaysScroll, headerAction, openDialog, openPage, posted, settled } from './helpers.mjs'
 
 /**
  * Private or team-wide, in the real trigger editor and on a shared agent's
@@ -59,13 +59,6 @@ const savedEdits = async (page, id, count) => {
   await page.waitForFunction(({ path, count }) => window.__agentTriggersFixture.posted
     .filter(row => row.path === path).length >= count, { path, count })
   return (await posted(page)).filter(row => row.path === path).map(row => row.body)
-}
-
-const headerAction = async (page, label) => {
-  const action = page.getByRole('button', { name: label, exact: true })
-  if (await action.isVisible()) return action.click()
-  await page.getByRole('button', { name: 'More page actions' }).click()
-  return page.getByRole('menuitem', { name: label, exact: true }).click()
 }
 
 const create = async (browser, { name, options }) => {

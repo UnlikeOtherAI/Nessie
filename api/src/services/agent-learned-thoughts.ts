@@ -1,5 +1,5 @@
 import { applyLocalLearningEvent, learningMetadataOf, loadThoughtDisclosureLineage,
-  recallLedgerDbOf, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
+  recallLedgerDbOf, lockPracticeMemory, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
 import { isSelectedTeam } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
@@ -136,11 +136,22 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
     throw new AgentMemoryError(400, 'VALIDATION_ERROR', 'Keep every required procedure section within 1600 characters.')
   }
   return deps.prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), scope.teamId)
     const retired = await tx.thought.updateMany({ where: { id: thought.id, deletedAt: null,
       metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date(),
       appliedCount: 0, passedCount: 0, failedCount: 0 } })
-    if (retired.count !== 1) throw missing()
-    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id)
+    if (retired.count !== 1) {
+      // Only publication's superseded_by marker may differ from the revision
+      // the caller already read and authorized before acquiring the fence.
+      if (markdown !== null || !isPractice(thought)) throw missing()
+      const held = await tx.$queryRaw`SELECT id FROM thoughts WHERE id = ${thought.id}::uuid
+        AND organization_id = ${scope.organizationId}::uuid AND team_id = ${scope.teamId}::uuid
+        AND owner_id = ${agentId} AND audience_type = 'team' AND audience_id = team_id
+        AND deleted_at IS NOT NULL AND metadata ? 'superseded_by'
+        AND metadata - 'superseded_by' = ${JSON.stringify(thought.metadata)}::jsonb FOR UPDATE`
+      if (!Array.isArray(held) || !held.length) throw missing()
+    }
+    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id, scope)
     await tx.thoughtAuditLog.create({ data: { thoughtId: thought.id, actorType: 'user', actorId: scope.userId,
       action: markdown === null ? 'forgotten' : 'corrected', diff: {} } })
     if (markdown === null) return null

@@ -34,6 +34,7 @@ export type TicketTriggerFormState = {
   endOnTodo: boolean
   endOnDone: boolean
   endOnColumnIds: string[]
+  admission?: 'legacy' | 'manual' | 'assignment_and_column'
   onAssignment: boolean
   typeIds: string[]
   instructions: Record<TicketInstructionSection, string>
@@ -87,6 +88,7 @@ export const ticketStateFromConfig = (config: unknown): TicketTriggerFormState =
     endOnTodo: stored.endOn.some((end) => 'category' in end && end.category === 'todo'),
     endOnDone: stored.endOn.some((end) => 'category' in end && end.category === 'done'),
     endOnColumnIds: stored.endOn.flatMap((end) => ('id' in end ? [end.id] : [])),
+    ...(stored.admission ? { admission: stored.admission } : {}),
     onAssignment: stored.onAssignment,
     typeIds: stored.typeIds,
     instructions,
@@ -109,6 +111,9 @@ export type TicketConfigResult =
 /** The typed `ticket_changed` config the create and update routes accept. */
 export const buildTicketConfig = (state: TicketTriggerFormState): TicketConfigResult => {
   if (!state.boardId) return { error: triggerText('ticket.errors.board'), field: 'boardId' }
+  if (state.admission === 'assignment_and_column' && !state.pickupColumnIds.length) {
+    return { error: triggerText('ticket.bothHint'), field: 'pickup' }
+  }
   const general = state.instructions.general.trim()
   if (!general) {
     return { error: triggerText('ticket.errors.instructions'), field: 'instructions' }
@@ -119,6 +124,7 @@ export const buildTicketConfig = (state: TicketTriggerFormState): TicketConfigRe
   return {
     config: {
       boardId: state.boardId,
+      ...(state.admission ? { admission: state.admission } : {}),
       ...(state.boardResearch === undefined ? {} : { boardResearch: state.boardResearch }),
       pickup: state.pickupColumnIds.length > 0
         ? { assignOnPickup: state.assignOnPickup, columns: state.pickupColumnIds.map((id) => ({ id })) }
@@ -143,13 +149,14 @@ export type TicketFormField =
   | 'pickup'
   | 'follow'
   | 'endOn'
+  | 'admission'
   | 'onAssignment'
   | 'typeIds'
   | 'instructions'
   | 'boardResearch'
 
 const FIELD_ROOTS: readonly TicketFormField[] = [
-  'targetChannelId', 'boardId', 'pickup', 'follow', 'endOn', 'onAssignment', 'typeIds',
+  'targetChannelId', 'boardId', 'admission', 'pickup', 'follow', 'endOn', 'onAssignment', 'typeIds',
   'instructions',
   'boardResearch',
 ]
@@ -164,7 +171,9 @@ export type TicketFieldErrors = TriggerFieldErrors<TicketFormField>
  * lands on, with whatever the editor cannot place kept for the form's banner.
  */
 export const groupTicketRefusals = (details: unknown): { fields: TicketFieldErrors; rest: string[] } =>
-  groupTriggerRefusals(details, ticketRefusalField)
+  groupTriggerRefusals(details, ticketRefusalField, code =>
+    code === 'assignmentConflict' || code === 'manualConflict' || code === 'nativeOnly' || code === 'noEpicTypes'
+      ? triggerText(`ticket.${code}`) : undefined)
 
 /**
  * A channel a ticket or document trigger may work in: an ordinary, live,

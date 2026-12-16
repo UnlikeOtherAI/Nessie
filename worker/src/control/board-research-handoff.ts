@@ -4,6 +4,7 @@ import { BoardResearchAuthorizationSchema, TaskEventAuthorshipSchema, TicketChan
   TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 import { BoardResearchAuthorityError, lockBoardResearchAgent, lockTicketColumn,
   prepareBoardResearchSponsor, recordTaskEvent, resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import { prepareTicketWorkOwner } from './ticket-work-owner.js'
 
@@ -32,8 +33,11 @@ export const dispatchBoardResearchHandoff = async (
   const seam = createTicketWorkSeam(prisma, admission)
   await prisma.$transaction(async tx => {
     await lockBoardResearchAgent(tx, receiving.agentId!)
-    const columnId = await lockTicketColumn(tx, work.taskId)
+    await lockTicketDeliveryTrigger(tx, receiving.id)
+    // The sponsor holds a shared source-rule lock, compatible with the
+    // researcher finishing the same ticket. Take both before the ticket.
     await sponsor.consume(tx, {})
+    const columnId = await lockTicketColumn(tx, work.taskId)
     const current = await tx.agentTicketWork.findUnique({ where: { id: work.id },
       select: { researchReadyEventId: true, researchHandoffState: true } })
     if (!current || current.researchHandoffState || current.researchReadyEventId !== input.readyEventId) return

@@ -1,3 +1,4 @@
+import { checkFirstTicketStart, prepareFirstTicketStart } from './ticket-start-claim.js'
 import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { randomUUID } from 'node:crypto'
 import { claimRunExecution, type RunExecutionClaimOptions } from '@nessie/db'
@@ -26,17 +27,23 @@ export const claimRunJobExecution = async (
   const runId = context.run.id
   const workId = context.ticketQuestionWorkId
   const publishers = await prepareNestedEventPublishers(deps, runId)
-  if (!workId) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
+  const ticketId = context.run.ticketWorkId
+  if (!workId && !ticketId) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
 
+  const start = ticketId && await prepareFirstTicketStart(deps, ticketId)
   const token = randomUUID()
   const result = await deps.prisma.$transaction(async tx => {
-    const checked = await revalidateClaimedTicketQuestions(tx, {
+    const approval = start && await checkFirstTicketStart(tx, start)
+    const checked = workId && await revalidateClaimedTicketQuestions(tx, {
       agentId: context.agent.id, threadId: context.run.threadId, messageId, runId, workId,
     })
     if (checked === 'cancelled') return null
     await publishers?.(tx)
     const claim = await claimRunExecution(tx, runId, token, options)
     if (!claim.claimed || claim.priorStatus !== 'pending') return { claim }
+    if (approval) await tx.agentTicketWork.update({ where: { id: approval },
+      data: { pendingStartApproval: Prisma.DbNull } })
+    if (!workId) return { claim }
     // Another admitting worker may already have withdrawn a folded event.
     // Read the exact trigger and delivery this claim takes, even if this check withdrew nothing.
     const run = await tx.run.findUniqueOrThrow({

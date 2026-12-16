@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { StandingPolicyBindRefusalReasonSchema, TicketChangedTriggerConfigSchema } from '@nessie/schemas'
@@ -17,6 +18,7 @@ import {
   ticketWorkReminderLine,
   ticketWorkStateLine,
 } from '../src/components/features/ticket-work/ticket-work-presentation'
+import { getTicketTriggerSummary } from '../src/components/features/triggers/trigger-presentation'
 import type { ChannelRecord } from '../src/lib/api-client'
 
 // The Triggers editor's ticket_changed half (docs/standards/ticket-work.md):
@@ -174,4 +176,39 @@ test('the chip says when the agent checks back, and what it waits on', () => {
     ticketWorkQuestionLine({ ...record, awaitingAnswerAt: due.toISOString() } as never),
     `Waiting for an answer on the ticket since ${at}`,
   )
+})
+
+test('combined storage reopens with both conditions and renders the admission refusal', () => {
+  const state = ticketStateFromConfig({ boardId: BOARD, admission: 'assignment_and_column', onAssignment: false,
+    pickup: null, combinedColumnIds: [DOING], instructions: { general: 'Check this.' } })
+  assert.equal(state.onAssignment, true)
+  assert.deepEqual(state.pickupColumnIds, [DOING])
+  assert.equal(state.assignOnPickup, false)
+  const result = groupTicketRefusals({ refusals: [
+    { path: 'admission', code: 'assignmentConflict', reason: 'Internal' },
+    { path: 'boardId', code: 'nativeOnly', reason: 'Internal' },
+    { path: 'typeIds', code: 'noEpicTypes', reason: 'Internal' },
+  ] })
+  assert.deepEqual(result.fields, { admission: 'Another assignment rule covers these ticket types. Choose different types.',
+    boardId: 'Choose a native board for this start rule.', typeIds: 'Choose ticket types other than epics.' })
+})
+
+test('the trigger list names the required start condition for guarded rules', () => {
+  const base = { boardId: BOARD, onAssignment: false, pickup: null }
+  assert.equal(getTicketTriggerSummary({ ...base, admission: 'manual' }), 'Only when I confirm Run now')
+  assert.equal(getTicketTriggerSummary({ ...base, admission: 'assignment_and_column', combinedColumnIds: [DOING] }),
+    'Assignment and column entry')
+})
+
+test('German ticket setup uses the same formal address for conflicts, guidance and retry', () => {
+  const { ticket } = JSON.parse(readFileSync(new URL('../src/i18n/locales/de/triggers.json', import.meta.url), 'utf8'))
+  for (const key of ['assignmentConflict', 'manualConflict', 'nativeOnly', 'noEpicTypes', 'bothHint', 'reviewAgain']) {
+    assert.match(ticket[key], /\bSie\b/, key)
+  }
+})
+
+test('the German setup guide names the actual Run now button', () => {
+  const ui = readFileSync(new URL('../src/i18n/locales/de/triggers.json', import.meta.url), 'utf8')
+  const guide = readFileSync(new URL('../../web/src/i18n/locales/de/developmentGuide.json', import.meta.url), 'utf8')
+  assert.ok(guide.includes(`<strong>${JSON.parse(ui).detail.runNow}</strong>`))
 })

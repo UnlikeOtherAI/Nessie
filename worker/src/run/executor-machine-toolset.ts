@@ -55,12 +55,21 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
     correctable: true as const, inputSummary: '', success: false,
     output: 'Choose executorId from the machines listed in this tool schema. No machine command was sent.',
   }
+  const eligible = machines.filter(machine => machine.toolset.repositorySetup)
   const codingDescriptors = descriptors.filter((descriptor) => isCodingSessionToolName(descriptor.toolName))
   return {
+    repositorySetup: !eligible.length ? undefined : async (input, signal) => {
+      if (!input.setup.executorId && eligible.length > 1) {
+        return { kind: 'choose', executorIds: eligible.map(item => item.executorId) }
+      }
+      const machine = input.setup.executorId
+        ? eligible.find(item => item.executorId === input.setup.executorId) : eligible[0]
+      return machine?.toolset.repositorySetup?.(input, signal) ?? { kind: 'refused', reason: 'offline' }
+    },
     descriptors,
     handledNames: new Set(descriptors.map((descriptor) => descriptor.toolName)),
     machines: machines.map(({ executorId, label, toolset }) => ({
-      executorId, label, toolNames: toolset.handledNames,
+      executorId, label, toolNames: toolset.handledNames, repositorySetup: Boolean(toolset.repositorySetup),
     })),
     codingSessions: codingDescriptors.length ? {
       descriptors: codingDescriptors, server: 'coding-sessions',

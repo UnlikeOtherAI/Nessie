@@ -454,11 +454,28 @@ or post-run extraction. The tool takes `teamPractice: {title, applicability,
 examples}` beside `kind` and a complete learned Markdown document in `content`.
 It takes no audience or evidence IDs. Only the worker sees pending proposals.
 Each run can nominate four distinct entries across both paths. The receipt
-reports when the limit is reached. Review never suppresses ordinary room
-learning. An agent cannot use direct capture to write a team, project or
+reports when the limit is reached. An unassessed nomination expires after
+24 hours even if consolidation never runs, releasing its resubmission key.
+Consolidation reserves the run once and saves a private filing plan. A retry
+resumes at the first unfinished stage. If the source changed before filing,
+the worker discards the proposals and rebuilds the episode from current
+eligible messages without asking the model again.
+
+A known limitation applies after 30 seconds from reservation. A duplicate delivery
+can file the deterministic episode even if the original selector is still
+running. The late extraction is discarded. No practice from that late
+answer is published. Explicit nominations are independent of extraction.
+
+Room memories and the episode commit in one transaction. Nominations and a
+separate review job commit together before the worker clears the plan.
+Review retries cannot repeat extraction, room filing, admission or a repeat
+count for the same run. Review never suppresses ordinary room learning. An agent cannot use direct capture to write a team, project or
 organisation memory. Private Agent Store installations remain agent-only.
 A procedure can be tool-free. Only observed tools referenced in Steps are
 carried into the approved practice for tool filtering.
+For older explicit saves, merging uses the stored kind, then the learning
+kind. A procedural row with neither field merges only with procedures.
+Markdown structure alone cannot distinguish a template from an example.
 The [learning boundary](disclosure-boundaries/learning.md) governs both paths.
 
 Advanced → Memories uses the existing shared list. The published Thought has
