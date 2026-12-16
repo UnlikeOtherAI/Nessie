@@ -1,8 +1,9 @@
+import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { EMPTY_DIGEST } from './markdown-projection.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  conversableSiteAgentFilter, lockAttachmentOwnershipInTransaction, writeAuditEntryInTransaction,
+  conversableSiteAgentFilter, writeAuditEntryInTransaction,
 } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
   resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'
@@ -16,6 +17,7 @@ import { KnowledgeConflictError } from './errors.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
 import { getMutablePage, markdownProjectionForAttachment, indexVersionChunks,
   type NativeKnowledgeProviderOptions } from './native-version-writer.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 import { announceVersionCreated } from './version-events.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
@@ -23,8 +25,12 @@ import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disc
 type Request = ReconcileAgentCoreDocumentBody & {
   organizationId: string
   agentId: string
+  assertPublicationAllowed: (tx: Prisma.TransactionClient, projectId: string) => Promise<void>
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
 }
+
+const draftReceipt = (input: Request) => input.action === 'keep_published'
+  ? { expectedLatestVersionHash: createHash('sha256').update(input.expectedLatestVersionId).digest('hex') } : {}
 
 const stale = () => new AgentCoreConflictError('AGENT_CORE_STALE')
 const denied = () => new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED',
@@ -57,13 +63,14 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
   const latest = await db.knowledgePageVersion.findFirst({ where: { pageId },
     orderBy: { versionNumber: 'desc' }, include: { basisScopes: true, disclosureSources: true } })
   if (!latest) throw stale()
-  if (!canReadKnowledgePageVersion(latest, disclosure)) throw denied()
+  if (!canReadKnowledgePageVersion(latest, disclosure)
+    || (await nativePageIdsWithUnreadableVersions(db, organizationId, [pageId], disclosure)).has(pageId)) throw denied()
   const published = source.document.versionId
   if (published === latest.id) {
     const receipt = await db.auditLog.findFirst({ where: {
       organizationId, resourceType: 'knowledge_page', resourceId: pageId, action: 'kb.page.updated',
       outcome: 'success', AND: Object.entries({ agentId, role, reconcile: action,
-        expectedPublishedVersionId, publishedVersionId: published })
+        expectedPublishedVersionId, ...draftReceipt(input), publishedVersionId: published })
         .map(([key, value]) => ({ metadata: { path: [key], equals: value } })),
     }, select: { id: true } })
     if (receipt && (action === 'keep_published' || expectedLatestVersionId === published)) return null
@@ -127,9 +134,9 @@ export const reconcileAgentCoreDocument = async (
         || page.spaceId !== scope.spaceId)) throw stale()
       const { source, latest } = locked
       if (!copy && latest.attachmentId !== attachmentId) throw stale()
-      // General Knowledge uploads need not have a drawer binding yet.
-      await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
+      // Binding locks the attachment row and rejects competing owners.
       await bindCoreAttachment(tx, attachmentId, pageId, organizationId)
+      if (action === 'publish_draft') await input.assertPublicationAllowed(tx, page.projectId)
       const version = copy ? await tx.knowledgePageVersion.create({ data: {
         pageId, attachmentId: copy, versionNumber: latest.versionNumber + 1, ...projection,
         authorType: 'user', authorId: actor.userId, origin: 'user_authored', trust: 'explicitly_confirmed',
@@ -152,7 +159,8 @@ export const reconcileAgentCoreDocument = async (
       await writeAuditEntryInTransaction(tx, {
         organizationId, projectId: page.projectId, teamId: page.teamId, actorType: 'user', actorId: actor.userId,
         resourceType: 'knowledge_page', resourceId: pageId, action: 'kb.page.updated', outcome: 'success', requestId,
-        metadata: { agentId, role, reconcile: action, expectedPublishedVersionId, publishedVersionId: version.id },
+        metadata: { agentId, role, reconcile: action, expectedPublishedVersionId, ...draftReceipt(input),
+          publishedVersionId: version.id },
       })
       await recordKnowledgeChange(tx, { organizationId, spaceId: page.spaceId,
         kind: copy ? 'version_created' : 'page_published', pageId, versionId: version.id, revision: page.revision + 1,

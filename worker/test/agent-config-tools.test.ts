@@ -411,6 +411,7 @@ for (const action of ['publish_draft', 'keep_published'] as const) {
       await prisma.knowledgePage.update({ where: { id: pageId }, data: { status: 'draft', deletedAt: null } })
       assert.equal((await admit()).identity.versionId, before.identity.versionId)
       await reconcileAgentCoreDocument(prisma, files, options, { organizationId: orgId, agentId,
+        assertPublicationAllowed: async () => {},
         actor: { organizationId: orgId, teamId, userId: stewardUserId, sourceActor: actorContext },
         role: 'identity', pageId, action,
         expectedPublishedVersionId: before.identity.versionId, expectedLatestVersionId: draft.id })

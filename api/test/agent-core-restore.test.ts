@@ -1,69 +1,15 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { setTimeout as pause } from 'node:timers/promises'
-import test, { type TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { collectStream, createFileService, createUoaHumanAdmission, isAgentAccessibleToActor, prepareActorHumanAuthority,
-  type Storage } from '@nessie/runtime'
-import { CoreDocumentArchivedError, createNativeKnowledgeProvider, ensureCanonicalAgentCore,
+import test from 'node:test'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import { CoreDocumentArchivedError, ensureCanonicalAgentCore,
   readCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
-import { registerAgentConfigurationRoutes } from '../src/routes/agent-configuration-routes.js'
-import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
-import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
+import { draftFixture, fixture } from './agent-core-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const fixture = async (t: TestContext, realAccess = false) => {
-  const f = await emailReplyFixture(t)
-  await f.prisma.project.update({ where: { id: f.project.id }, data: { teamId: f.team.id } })
-  const agent = await f.prisma.agent.create({ data: { organizationId: f.org.id, ownerUserId: f.owner.id,
-    teamId: f.team.id, projectId: f.project.id, name: 'Researcher', visibility: 'team',
-    systemPrompt: 'Use verified sources.', speakingStyle: '' } })
-  const channel = await f.prisma.channel.create({ data: { organizationId: f.org.id, projectId: f.project.id,
-    teamId: f.team.id, label: 'Sales research', slug: `restore-${randomUUID()}`, visibility: 'public' } })
-  await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
-  await f.prisma.teamMember.create({ data: { teamId: f.team.id, userId: f.other.id } })
-  for (const user of [f.owner, f.other]) for (const action of ['read', 'edit'] as const) {
-    await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
-      resourceType: 'knowledge_page', action, effect: 'allow', createdBy: f.owner.id,
-      bindings: { create: { actorType: 'user', actorId: user.id } } } })
-  }
-  const blobs = new Map<string, Buffer>()
-  const storage: Storage = { put: async (key, bytes) => { blobs.set(key, bytes) },
-    get: async key => blobs.get(key) ?? null, delete: async key => { blobs.delete(key) },
-    putStream: async (key, input) => { const bytes = await collectStream(input)
-      blobs.set(key, bytes); return { bytesWritten: bytes.length } },
-    getStream: async key => blobs.has(key) ? Readable.from([blobs.get(key)!]) : null }
-  const files = createFileService({ prisma: f.prisma, storage, maxUploadBytes: 1_000_000 })
-  const provider = createNativeKnowledgeProvider(f.prisma, {
-    readMarkdownAttachment: async (id, org) => (await files.openStream(id, org))?.stream ?? null })
-  const input = { agentId: agent.id, organizationId: f.org.id, authorId: f.owner.id,
-    authorType: 'user' as const, uploaderId: f.owner.id,
-    attribution: { organizationId: f.org.id, actorId: f.owner.id, actorType: 'user' as const } }
-  const core = await ensureCanonicalAgentCore(f.prisma, provider, files, input)
-  assert.ok(core)
-  const style = core.documents.find(document => document.role === 'working_rules')!
-  const version = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: style.versionId } })
-  let actor = f.actor
-  const app = Fastify()
-  t.after(() => app.close())
-  const deps = { prisma: f.prisma, fileService: files, knowledgeProvider: provider,
-    requireActorContext: () => actor,
-    isAgentAccessibleToActor: (viewer: typeof actor, id: string) => realAccess
-      ? isAgentAccessibleToActor(f.prisma, viewer, id) : Promise.resolve(id === agent.id),
-  } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1]
-  registerAgentDocumentRoutes(app, deps)
-  registerAgentConfigurationRoutes(app, deps, createKnowledgeAccess(deps))
-  const body = { role: style.role, pageId: style.pageId, expectedPublishedVersionId: style.versionId }
-  const restore = (payload = body) => app.inject({ method: 'POST',
-    url: `/api/v1/agents/${agent.id}/core-documents/restore`, payload })
-  const read = () => app.inject({ url: `/api/v1/agents/${agent.id}/docs` })
-  const editActor = { organizationId: f.org.id, teamId: f.team.id, userId: f.owner.id, sourceActor: f.actor }
-  return { ...f, agent, files, provider, input, core, style, version, app, body, restore, read, editActor,
-    setActor: (next: typeof actor) => { actor = next } }
-}
-
 dbTest('an archived required source is read-only until an explicit, idempotent human restore preserves its history', async t => {
   const f = await fixture(t)
   await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
@@ -168,28 +114,6 @@ dbTest('the restore-required response retains exact published-version disclosure
     'role names and page/version references never escape through the repair state')
 })
 
-const draftFixture = async (t: TestContext, realAccess = false) => {
-  const f = await fixture(t, realAccess)
-  await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
-    resourceType: 'knowledge_page', action: 'approve', effect: 'allow', createdBy: f.owner.id,
-    bindings: { create: { actorType: 'user', actorId: f.owner.id } } } })
-  const { pageId, versionId } = f.style
-  await f.prisma.knowledgePageVersion.update({ where: { id: versionId }, data: { versionNumber: 4 } })
-  const stored = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
-    uploaderId: f.owner.id, filename: 'personality.md', mime: 'text/markdown',
-    body: Readable.from([Buffer.from('Draft words')]), scope: { projectId: f.project.id, spaceId: f.style.spaceId } })
-  const draft = await f.provider.addFileVersion({ ...f.input, pageId, attachmentId: stored.attachment.id,
-    expectedLatestVersionId: versionId, versionIntent: 'autosave' })
-  assert.ok(draft)
-  await f.prisma.knowledgePageVersion.update({ where: { id: draft.id }, data: { versionNumber: 9 } })
-  const payload = { ...f.body, expectedLatestVersionId: draft.id, action: 'publish_draft' }
-  const reconcile = (patch = {}) => f.app.inject({ method: 'POST',
-    url: `/api/v1/agents/${f.agent.id}/core-documents/reconcile`, payload: { ...payload, ...patch } })
-  const save = () => f.app.inject({ method: 'PUT', url: `/api/v1/agents/${f.agent.id}`,
-    payload: { speakingStyle: 'An autosave' } })
-  return { ...f, pageId, versionId, draft, save, reconcile }
-}
-
 for (const action of ['publish_draft', 'keep_published']) {
   dbTest(`About resolves only the reviewed core draft with ${action} and retains history`, async t => {
     const f = await draftFixture(t)
@@ -236,6 +160,9 @@ for (const action of ['publish_draft', 'keep_published']) {
     if (action === 'keep_published') {
       const receipt = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: pageId, action: 'kb.page.updated' } })
       assert.ok(!JSON.stringify(receipt.metadata).includes(draft.id))
+      assert.equal((receipt.metadata as Record<string, string>).expectedLatestVersionHash,
+        createHash('sha256').update(draft.id).digest('hex'))
+      assert.equal((await f.reconcile({ action, expectedLatestVersionId: randomUUID() })).statusCode, 409)
       assert.equal(after.versions.at(-1)!.versionNumber, 10)
       assert.notEqual(after.versions.at(-1)!.attachmentId, before.versions[0]!.attachmentId)
     }
@@ -285,8 +212,11 @@ dbTest('reconciliation refuses a draft without a Markdown attachment and leaves 
 
 dbTest('paired credentials cannot choose either instruction version through HTTP', async t => {
   const f = await draftFixture(t)
-  f.setActor({ ...f.actor, actionContext: { ...f.actor.actionContext, agentCredentialId: randomUUID() } })
-  for (const action of ['publish_draft', 'keep_published']) assert.equal((await f.reconcile({ action })).statusCode, 403)
+  for (const machine of [{ agentCredentialId: randomUUID() }, { machinePurpose: 'agent.reminder' as const }]) {
+    f.setActor({ ...f.actor, actionContext: { ...f.actor.actionContext, ...machine } })
+    assert.equal((await f.read()).json().data.core.canEdit, false)
+    for (const action of ['publish_draft', 'keep_published']) assert.equal((await f.reconcile({ action })).statusCode, 403)
+  }
 })
 
 for (const effect of ['deny', 'allow'] as const) {
