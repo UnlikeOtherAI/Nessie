@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
+import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { ModelVendorLogo } from './ModelVendorLogo'
 
@@ -21,12 +22,14 @@ const formatRelativeSeen = (iso: string, t: ReturnType<typeof useTranslation<'de
 export const AvailableModelsSection = ({
   loading,
   connectedComputers,
+  discoveryIncomplete = false,
   models,
   canEdit,
   onAddForModel,
 }: {
   loading: boolean
   connectedComputers: number
+  discoveryIncomplete?: boolean
   models: readonly DevModelAvailable[]
   canEdit: boolean
   onAddForModel: (model: DevModelAvailable) => void
@@ -94,6 +97,11 @@ export const AvailableModelsSection = ({
         <h2 className="text-[15px] font-semibold text-[color:var(--tx)]">{t('modelPreferences.models.title')}</h2>
         <span className="text-[13px] text-[color:var(--tx3)]">{summary}</span>
       </div>
+      {discoveryIncomplete ? (
+        <Notice role="status" tone="warning">
+          {t('modelPreferences.models.discoveryIncomplete')}
+        </Notice>
+      ) : null}
       <div
         className="flex gap-2 overflow-x-auto pb-1.5 snap-x md:grid md:grid-cols-[repeat(auto-fill,minmax(236px,1fr))] md:overflow-visible md:pb-0"
         role="list"

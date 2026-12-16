@@ -101,6 +101,7 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
     canEdit,
     connectedComputers,
     onlineComputers,
+    discoveryIncomplete: false,
     availableModels: models,
     rows,
     deletedPresetKeys: [],

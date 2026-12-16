@@ -1084,7 +1084,8 @@
       "offlineHours_one": "Offline, last seen {{count}} h ago",
       "offlineHours_other": "Offline, last seen {{count}} h ago",
       "offlineDays_one": "Offline, last seen {{count}} d ago",
-      "offlineDays_other": "Offline, last seen {{count}} d ago"
+      "offlineDays_other": "Offline, last seen {{count}} d ago",
+      "discoveryIncomplete": "Some computers or T3 Code environments did not respond in time. Showing last-known models alongside live results."
     },
     "table": {
       "title": "Priority",

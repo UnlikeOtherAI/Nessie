@@ -1084,7 +1084,8 @@
       "offlineHours_one": "Hors ligne, vu il y a {{count}} h",
       "offlineHours_other": "Hors ligne, vu il y a {{count}} h",
       "offlineDays_one": "Hors ligne, vu il y a {{count}} j",
-      "offlineDays_other": "Hors ligne, vu il y a {{count}} j"
+      "offlineDays_other": "Hors ligne, vu il y a {{count}} j",
+      "discoveryIncomplete": "Certains ordinateurs ou environnements T3 Code n’ont pas répondu à temps. Les derniers modèles connus sont affichés avec les résultats en direct."
     },
     "table": {
       "title": "Priorité",

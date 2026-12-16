@@ -51,7 +51,7 @@ export const ModelVendorLogo = ({
     return (
       <span aria-hidden="true" className={boxClass}>
         <svg fill="none" height={size} viewBox="0 0 24 24" width={size}>
-          <g stroke="#d97757" strokeLinecap="round" strokeWidth="2.3">
+          <g stroke="var(--brand-anthropic)" strokeLinecap="round" strokeWidth="2.3">
             {ANTHROPIC_RAYS.map((d) => <path d={d} key={d} />)}
           </g>
         </svg>
@@ -66,11 +66,11 @@ export const ModelVendorLogo = ({
         <svg fill="none" height={size} viewBox="0 0 24 24" width={size}>
           <defs>
             <linearGradient gradientUnits="userSpaceOnUse" id={id} x1="3" x2="20" y1="20" y2="4">
-              <stop offset=".1" stopColor="#23a566" />
-              <stop offset=".3" stopColor="#f5b921" />
-              <stop offset=".46" stopColor="#e9503e" />
-              <stop offset=".62" stopColor="#4285f4" />
-              <stop offset="1" stopColor="#3b7cf0" />
+              <stop offset=".1" stopColor="var(--brand-google-1)" />
+              <stop offset=".3" stopColor="var(--brand-google-2)" />
+              <stop offset=".46" stopColor="var(--brand-google-3)" />
+              <stop offset=".62" stopColor="var(--brand-google-4)" />
+              <stop offset="1" stopColor="var(--brand-google-5)" />
             </linearGradient>
           </defs>
           <path
@@ -117,8 +117,8 @@ export const ModelVendorLogo = ({
         <svg fill="none" height={size} viewBox="0 0 24 24" width={size}>
           <defs>
             <linearGradient gradientUnits="userSpaceOnUse" id={id} x1="2" x2="22" y1="12" y2="12">
-              <stop offset="0" stopColor="#0a5fe0" />
-              <stop offset="1" stopColor="#2d9bff" />
+              <stop offset="0" stopColor="var(--brand-muse-start)" />
+              <stop offset="1" stopColor="var(--brand-muse-end)" />
             </linearGradient>
           </defs>
           <path

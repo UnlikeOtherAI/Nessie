@@ -87,6 +87,8 @@
   --danger-border: rgba(220, 38, 38, 0.32); --danger-text: #b91c1c; --danger-strong: #b91c1c; --warning-soft: rgba(217, 119, 6, 0.14);
   --warning-border: rgba(217, 119, 6, 0.34); --warning-text: #92400e; --info: #0284c7; --info-soft: rgba(2, 132, 199, 0.12);
   --info-border: rgba(2, 132, 199, 0.35); --info-text: #0369a1; --overlay-weak: rgba(31, 30, 31, 0.05); --overlay: rgba(31, 30, 31, 0.08);
+  --brand-anthropic: #d97757; --brand-google-1: #23a566; --brand-google-2: #f5b921; --brand-google-3: #e9503e;
+  --brand-google-4: #4285f4; --brand-google-5: #3b7cf0; --brand-muse-start: #0a5fe0; --brand-muse-end: #2d9bff;
   --overlay-strong: rgba(31, 30, 31, 0.14); --scrim-weak: rgba(31, 30, 31, 0.08); --scrim: rgba(31, 30, 31, 0.18); --scrim-strong: rgba(31, 30, 31, 0.45);
   --font-family-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-family-display: var(--font-family-body);
@@ -232,6 +234,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="daylight"] {
@@ -281,6 +285,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #14b8a6; --info-soft: rgba(20, 184, 166, 0.15);
   --info-border: rgba(20, 184, 166, 0.4); --info-text: #5eead4; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="ocean"] {
@@ -297,6 +303,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="sunset"] {
@@ -313,6 +321,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fed7aa; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="rose"] {
@@ -329,6 +339,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="graphite"] {
@@ -345,6 +357,8 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
+  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="sandstone"] {

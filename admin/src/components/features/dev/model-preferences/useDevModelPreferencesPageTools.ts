@@ -1,10 +1,12 @@
 import { useMemo, useRef, type RefObject } from 'react'
-import { flushSync } from 'react-dom'
 import {
   DEV_MODEL_WORK_TYPE_PRESET_KEYS,
+  effortForChangedModel,
+  isValidDevModelEffortToken,
   type CompiledDevModelPrompt,
   type DevModelAvailable,
   type DevModelPreferenceRow,
+  type DevModelPreferencesResponse,
   type DevModelWorkTypePresetKey,
 } from '@nessie/schemas/dev-model-preferences'
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
@@ -17,6 +19,7 @@ export type DevModelPreferencesLiveSurface = {
   revision: number
   rows: readonly DevModelPreferenceRow[]
   availableModels: readonly DevModelAvailable[]
+  knownBySlug: Readonly<Record<string, DevModelAvailable>>
   compiled: CompiledDevModelPrompt
   addRow: (input: {
     modelSlug: string
@@ -25,7 +28,7 @@ export type DevModelPreferencesLiveSurface = {
     effort: string | null
     maxEffort: string | null
     notes: string
-  }) => Promise<void>
+  }) => Promise<DevModelPreferencesResponse>
   updateRow: (rowId: string, patch: {
     modelSlug?: string
     workTypeKey?: DevModelWorkTypePresetKey | null
@@ -33,13 +36,25 @@ export type DevModelPreferencesLiveSurface = {
     effort?: string | null
     maxEffort?: string | null
     notes?: string
-  }) => Promise<void>
-  reorderRow: (rowId: string, toPriority: number) => Promise<void>
-  deleteRow: (rowId: string) => Promise<void>
-  resetDefaults: (removeCustomRows: boolean) => Promise<void>
+  }) => Promise<DevModelPreferencesResponse>
+  reorderRow: (rowId: string, toPriority: number) => Promise<DevModelPreferencesResponse>
+  deleteRow: (rowId: string) => Promise<DevModelPreferencesResponse>
+  resetDefaults: (removeCustomRows: boolean) => Promise<DevModelPreferencesResponse>
 }
 
-const nextFrame = () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()))
+const VALID_WORK_TYPE_KEYS = new Set<string>(DEV_MODEL_WORK_TYPE_PRESET_KEYS)
+
+const parseOptionalEffort = (raw: unknown, field: string): string | null | undefined => {
+  if (raw === undefined) return undefined
+  if (raw === null) return null
+  if (typeof raw !== 'string') throw new Error(`${field} must be a string or null.`)
+  const trimmed = raw.trim().toLowerCase()
+  if (!trimmed) return null
+  if (!isValidDevModelEffortToken(trimmed)) {
+    throw new Error(`${field} must be 1-32 lowercase letters, digits, hyphens, or underscores.`)
+  }
+  return trimmed
+}
 
 export const useDevModelPreferencesPageTools = (
   root: RefObject<HTMLElement | null>,
@@ -67,7 +82,8 @@ export const useDevModelPreferencesPageTools = (
         name: 'dev_model_preferences_read',
         description: 'Read the current team’s Dev model preferences, discovered models and compiled prompt preview.',
         inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-        annotations: { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false },
+        // Team-authored custom work types, slugs and notes are untrusted content.
+        annotations: { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false },
         execute: async () => {
           const s = ensureLive()
           return {
@@ -81,7 +97,7 @@ export const useDevModelPreferencesPageTools = (
       },
       {
         name: 'dev_model_preferences_add_row',
-        description: 'Add a new row to the Dev model preferences table and save automatically.',
+        description: 'Add a new row to the Dev model preferences table and save it.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -98,24 +114,40 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
-          const input = raw as Record<string, unknown>
-          const workTypeKey = typeof input.workTypeKey === 'string'
-            ? input.workTypeKey as DevModelWorkTypePresetKey : null
-          await s.addRow({
-            modelSlug: String(input.modelSlug ?? '').trim(),
+          const input = (raw ?? {}) as Record<string, unknown>
+          const modelSlug = typeof input.modelSlug === 'string' ? input.modelSlug.trim() : ''
+          if (!modelSlug || modelSlug.length > 120) throw new Error('modelSlug must be 1-120 characters.')
+          let workTypeKey: DevModelWorkTypePresetKey | null = null
+          if (typeof input.workTypeKey === 'string') {
+            if (!VALID_WORK_TYPE_KEYS.has(input.workTypeKey)) throw new Error('Unknown workTypeKey.')
+            workTypeKey = input.workTypeKey as DevModelWorkTypePresetKey
+          }
+          const workTypeCustom = workTypeKey
+            ? ''
+            : (typeof input.workTypeCustom === 'string' ? input.workTypeCustom.trim() : '')
+          if (!workTypeKey && !workTypeCustom) {
+            throw new Error('Provide either workTypeKey or a non-empty workTypeCustom.')
+          }
+          const explicitEffort = parseOptionalEffort(input.effort, 'effort')
+          const explicitMaxEffort = parseOptionalEffort(input.maxEffort, 'maxEffort')
+          const modelLevels = s.knownBySlug[modelSlug]?.efforts ?? []
+          const fallbackEffort = explicitEffort === undefined
+            ? effortForChangedModel(null, null, modelLevels)
+            : { effort: explicitEffort, maxEffort: explicitMaxEffort ?? null }
+          const saved = await s.addRow({
+            modelSlug,
             workTypeKey,
-            workTypeCustom: workTypeKey ? '' : String(input.workTypeCustom ?? '').trim(),
-            effort: typeof input.effort === 'string' && input.effort.trim() ? input.effort.trim() : null,
-            maxEffort: typeof input.maxEffort === 'string' && input.maxEffort.trim() ? input.maxEffort.trim() : null,
-            notes: typeof input.notes === 'string' ? input.notes : '',
+            workTypeCustom,
+            effort: fallbackEffort.effort,
+            maxEffort: explicitMaxEffort !== undefined ? explicitMaxEffort : fallbackEffort.maxEffort,
+            notes: typeof input.notes === 'string' ? input.notes.slice(0, 280) : '',
           })
-          await nextFrame()
-          return { ok: true, rowCount: latest.current.rows.length }
+          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
       {
         name: 'dev_model_preferences_update_row',
-        description: 'Update an existing row in the Dev model preferences table by rowId.',
+        description: 'Update an existing row in the Dev model preferences table by rowId and save it.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -133,27 +165,49 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
-          const input = raw as Record<string, unknown>
-          const rowId = String(input.rowId ?? '')
-          if (!s.rows.some((r) => r.id === rowId)) throw new Error('Row not found.')
-          await s.updateRow(rowId, {
-            ...(typeof input.modelSlug === 'string' ? { modelSlug: input.modelSlug.trim() } : {}),
-            ...(typeof input.workTypeKey === 'string'
-              ? { workTypeKey: input.workTypeKey as DevModelWorkTypePresetKey, workTypeCustom: '' }
-              : typeof input.workTypeCustom === 'string'
-                ? { workTypeKey: null, workTypeCustom: input.workTypeCustom.trim() }
-                : {}),
-            ...(typeof input.effort === 'string' ? { effort: input.effort.trim() || null } : {}),
-            ...(typeof input.maxEffort === 'string' ? { maxEffort: input.maxEffort.trim() || null } : {}),
-            ...(typeof input.notes === 'string' ? { notes: input.notes } : {}),
-          })
-          await nextFrame()
-          return { ok: true }
+          const input = (raw ?? {}) as Record<string, unknown>
+          const rowId = typeof input.rowId === 'string' ? input.rowId.trim() : ''
+          const existing = s.rows.find((r) => r.id === rowId)
+          if (!existing) throw new Error('Row not found.')
+
+          const nextSlug = typeof input.modelSlug === 'string' ? input.modelSlug.trim() : undefined
+          if (nextSlug !== undefined && (!nextSlug || nextSlug.length > 120)) {
+            throw new Error('modelSlug must be 1-120 characters.')
+          }
+          const effort = parseOptionalEffort(input.effort, 'effort')
+          const maxEffort = parseOptionalEffort(input.maxEffort, 'maxEffort')
+
+          const patch: Parameters<DevModelPreferencesLiveSurface['updateRow']>[1] = {}
+          if (nextSlug !== undefined) {
+            patch.modelSlug = nextSlug
+            if (effort === undefined && maxEffort === undefined && nextSlug !== existing.modelSlug) {
+              const levels = s.knownBySlug[nextSlug]?.efforts ?? []
+              const adapted = effortForChangedModel(existing.effort, existing.maxEffort, levels)
+              patch.effort = adapted.effort
+              patch.maxEffort = adapted.maxEffort
+            }
+          }
+          if (typeof input.workTypeKey === 'string') {
+            if (!VALID_WORK_TYPE_KEYS.has(input.workTypeKey)) throw new Error('Unknown workTypeKey.')
+            patch.workTypeKey = input.workTypeKey as DevModelWorkTypePresetKey
+            patch.workTypeCustom = ''
+          } else if (typeof input.workTypeCustom === 'string') {
+            const custom = input.workTypeCustom.trim()
+            if (!custom) throw new Error('workTypeCustom must not be empty.')
+            patch.workTypeKey = null
+            patch.workTypeCustom = custom
+          }
+          if (effort !== undefined) patch.effort = effort
+          if (maxEffort !== undefined) patch.maxEffort = maxEffort
+          if (typeof input.notes === 'string') patch.notes = input.notes.slice(0, 280)
+
+          const saved = await s.updateRow(rowId, patch)
+          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
       {
         name: 'dev_model_preferences_reorder_row',
-        description: 'Move a row to a 1-based priority position in the Dev model preferences table.',
+        description: 'Move a row to a 1-based priority position in the Dev model preferences table and save it.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -166,15 +220,20 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
-          const input = raw as Record<string, unknown>
-          await s.reorderRow(String(input.rowId ?? ''), Number(input.priority ?? 1))
-          await nextFrame()
-          return { ok: true }
+          const input = (raw ?? {}) as Record<string, unknown>
+          const rowId = typeof input.rowId === 'string' ? input.rowId.trim() : ''
+          if (!s.rows.some((r) => r.id === rowId)) throw new Error('Row not found.')
+          const priority = Number(input.priority)
+          if (!Number.isInteger(priority) || priority < 1 || priority > s.rows.length) {
+            throw new Error(`priority must be an integer between 1 and ${s.rows.length}.`)
+          }
+          const saved = await s.reorderRow(rowId, priority)
+          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
       {
         name: 'dev_model_preferences_delete_row',
-        description: 'Delete a row from the Dev model preferences table by rowId.',
+        description: 'Delete a row from the Dev model preferences table by rowId and save it.',
         inputSchema: {
           type: 'object',
           properties: { rowId: { type: 'string' } },
@@ -184,16 +243,17 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true },
         execute: async (raw) => {
           const s = ensureEditable()
-          const rowId = String((raw as Record<string, unknown>).rowId ?? '')
+          const rowId = typeof (raw as Record<string, unknown> | undefined)?.rowId === 'string'
+            ? String((raw as Record<string, unknown>).rowId).trim()
+            : ''
           if (!s.rows.some((r) => r.id === rowId)) throw new Error('Row not found.')
-          flushSync(() => { void s.deleteRow(rowId) })
-          await nextFrame()
-          return { ok: true }
+          const saved = await s.deleteRow(rowId)
+          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
       {
         name: 'dev_model_preferences_reset_defaults',
-        description: 'Reset the Dev model preferences table to Nessie defaults.',
+        description: 'Reset the Dev model preferences table to Nessie defaults and save it.',
         inputSchema: {
           type: 'object',
           properties: { removeCustomRows: { type: 'boolean' } },
@@ -202,10 +262,9 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true },
         execute: async (raw) => {
           const s = ensureEditable()
-          const removeCustom = Boolean((raw as Record<string, unknown>).removeCustomRows)
-          await s.resetDefaults(removeCustom)
-          await nextFrame()
-          return { ok: true }
+          const removeCustom = Boolean((raw as Record<string, unknown> | undefined)?.removeCustomRows)
+          const saved = await s.resetDefaults(removeCustom)
+          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
     ]

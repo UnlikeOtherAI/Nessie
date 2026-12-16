@@ -1084,7 +1084,8 @@
       "offlineHours_one": "Sin conexión, visto hace {{count}} h",
       "offlineHours_other": "Sin conexión, visto hace {{count}} h",
       "offlineDays_one": "Sin conexión, visto hace {{count}} día",
-      "offlineDays_other": "Sin conexión, visto hace {{count}} días"
+      "offlineDays_other": "Sin conexión, visto hace {{count}} días",
+      "discoveryIncomplete": "Algunos ordenadores o entornos de T3 Code no respondieron a tiempo. Se muestran los últimos modelos conocidos junto con los resultados actuales."
     },
     "table": {
       "title": "Prioridad",

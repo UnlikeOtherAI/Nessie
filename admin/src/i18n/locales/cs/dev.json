@@ -1096,7 +1096,8 @@
       "offlineHours_other": "Offline, naposledy před {{count}} h",
       "offlineDays_one": "Offline, naposledy před {{count}} dnem",
       "offlineDays_few": "Offline, naposledy před {{count}} dny",
-      "offlineDays_other": "Offline, naposledy před {{count}} dny"
+      "offlineDays_other": "Offline, naposledy před {{count}} dny",
+      "discoveryIncomplete": "Některé počítače nebo prostředí T3 Code neodpověděly včas. Zobrazují se naposledy známé modely spolu s aktuálními výsledky."
     },
     "table": {
       "title": "Priorita",

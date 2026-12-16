@@ -1084,7 +1084,8 @@
       "offlineHours_one": "Offline, zuletzt vor {{count}} Std.",
       "offlineHours_other": "Offline, zuletzt vor {{count}} Std.",
       "offlineDays_one": "Offline, zuletzt vor {{count}} Tag",
-      "offlineDays_other": "Offline, zuletzt vor {{count}} Tagen"
+      "offlineDays_other": "Offline, zuletzt vor {{count}} Tagen",
+      "discoveryIncomplete": "Einige Computer oder T3-Code-Umgebungen haben nicht rechtzeitig geantwortet. Zuletzt bekannte Modelle werden zusammen mit Live-Ergebnissen angezeigt."
     },
     "table": {
       "title": "Priorität",
