@@ -170,7 +170,7 @@
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Ja <strong>About</strong> rāda <strong>Restore required instructions</strong>, kāds ir arhivējis aģentam nepieciešamu failu. Aģenta pārvaldītājs var izvēlēties <strong>Restore required file</strong>, lai to atjaunotu kopā ar saglabāto vēsturi.",
-      "Ja cilnē „About“ redzams jaunāks melnraksts, atveriet to un pārskatiet. Izmantojiet melnrakstu vai paturiet pašreizējo versiju. Abas versijas paliks vēsturē.",
+      "Ja cilnē „<strong>About</strong>“ redzams jaunāks melnraksts, atveriet to un pārskatiet. Izmantojiet melnrakstu vai paturiet pašreizējo versiju. Abas versijas paliks vēsturē.",
       "Neglabājiet noslēpumus norādījumos un dokumentos. Ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
   },

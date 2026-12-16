@@ -170,7 +170,7 @@
       "<strong>Fler alternativ</strong> under instruktionerna innehåller <strong>Röst och sätt</strong>: hur agenten talar med personer (välj en stil som <strong>Kort och rakt</strong>, och redigera sedan formuleringen) och rösten den talar med i ett samtal. Dess arbetssätt sparas i <code>personality.md</code>.",
       "<strong>Avancerat</strong> → <strong>Dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
       "Om <strong>Om</strong> visar <strong>Återställ obligatoriska instruktioner</strong> har någon arkiverat en fil som agenten behöver. Den som hanterar agenten kan välja <strong>Återställ obligatorisk fil</strong> för att återställa den med sin sparade historik.",
-      "Om ett nyare utkast visas under Om kan du öppna och granska det. Använd utkastet eller behåll den aktuella versionen. Båda finns kvar i historiken.",
+      "<strong>Om</strong> ett nyare utkast visas under Om kan du öppna och granska det. Använd utkastet eller behåll den aktuella versionen. Båda finns kvar i historiken.",
       "Lägg inte hemligheter i instruktioner eller dokument. Alla som kan läsa agentens dokument kan läsa dem."
     ]
   },

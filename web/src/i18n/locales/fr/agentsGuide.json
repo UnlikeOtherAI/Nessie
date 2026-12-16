@@ -170,7 +170,7 @@
       "<strong>Plus d’options</strong>, sous les instructions, contient <strong>Voix et manière</strong> : la façon dont l’agent s’adresse aux personnes (choisissez un style, par exemple <strong>Bref et direct</strong>, puis modifiez la formulation) et la voix qu’il utilise lors d’un appel. Son style de travail est conservé dans <code>personality.md</code>.",
       "<strong>Avancé</strong> → <strong>Documents</strong> est l’espace de documents propre à l’agent. Placez-y des ressources de référence : il les lit lorsqu’il travaille. Un document peut être partagé de façon plus restreinte que l’agent.",
       "Si <strong>À propos</strong> montre <strong>Restaurer les instructions requises</strong>, quelqu’un a archivé un fichier dont l’agent a besoin. La personne qui gère l’agent peut choisir <strong>Restaurer le fichier requis</strong> pour le restaurer avec son historique enregistré.",
-      "Si un brouillon plus récent apparaît dans À propos, choisissez Ouvrir le brouillon pour le relire. Sélectionnez Utiliser ce brouillon ou Garder la version actuelle. Les deux versions restent dans l’historique.",
+      "Si un brouillon plus récent apparaît dans <strong>À propos</strong>, choisissez <strong>Ouvrir le brouillon</strong> pour le relire. Sélectionnez <strong>Utiliser le brouillon v…</strong> ou <strong>Garder la version actuelle</strong>. Les deux versions restent dans l’historique.",
       "Gardez les secrets hors des instructions et des documents. Toute personne qui peut lire les documents de l’agent peut les lire."
     ]
   },

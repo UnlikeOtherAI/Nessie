@@ -155,8 +155,8 @@ space/page-share predicates, source-disclosure filtering and the policy engine.
 File source writes use the same storage, rollback, compare-and-swap, extraction
 and indexing path as a human file-version upload, with MCP audit attribution.
 A paired human editor needs the agent's own field authority to save a core
-file. That save creates a draft. About or `nessie_agent_core_reconcile` lets
-the person choose which version the agent uses. Worker tools cannot edit core files.
+file. That save creates a draft. Only the person can choose the version
+on About. `nessie_agent_get` returns the path there when a draft is pending. Worker tools cannot edit core files.
 
 `nessie_doc_update` edits native document bodies; it directs file, spreadsheet and
 package callers to their own writers instead of accepting a misleading body

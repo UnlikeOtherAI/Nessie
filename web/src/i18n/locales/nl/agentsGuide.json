@@ -170,7 +170,7 @@
       "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Toont <strong>Over</strong> de optie <strong>Vereiste instructies herstellen</strong>, dan heeft iemand een bestand gearchiveerd dat de agent nodig heeft. Degene die de agent beheert, kan <strong>Vereist bestand herstellen</strong> kiezen om het met de opgeslagen geschiedenis terug te zetten.",
-      "Staat er onder Over een nieuwer concept? Open het en controleer de tekst. Gebruik het concept of behoud de huidige versie. Beide blijven in de geschiedenis staan.",
+      "Staat er onder <strong>Over</strong> een nieuwer concept? Open het en controleer de tekst. Gebruik het concept of behoud de huidige versie. Beide blijven in de geschiedenis staan.",
       "Houd geheimen uit instructies en documenten. Iedereen die de documenten van de agent kan lezen, kan ze lezen."
     ]
   },

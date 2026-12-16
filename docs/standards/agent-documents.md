@@ -116,7 +116,22 @@ the current bytes. The writer checks the pair under the agent, source-policy
 and page locks, seals the version and preserves both histories and disclosure
 lineage. Repeating the same recorded choice while its result is current is
 idempotent. Stale references conflict. Reading, autosaving and starting a run
-never publish a pending draft. A paired human connection uses the same service.
+never publish a pending draft. About opens the exact file version read-only
+with `?versionId=`, shows the draft number, author type and date, and asks for
+confirmation. A change to either version cancels that confirmation. A refused
+save refreshes the documents and leaves the unsaved text available to copy.
+
+Only an interactive human can reconcile. The machine-facing decision is
+read-only reporting through `nessie_agent_get` and its `aboutPath`. A paired
+credential cannot choose a version. Ordinary document publication approval
+covers a single version and cannot authorise replacing a draft with a new copy.
+Publishing the draft requires the Knowledge publication policy to permit it.
+It preserves the draft's lineage and fills any missing inherited restrictions.
+Keeping the current version copies only its published lineage and omits the
+unpublished ID from audit metadata. A missing zero-byte source with a pending
+draft stays unrepaired until the person decides. About can display the proven
+empty bytes and keep them as a new version. Run admission still checks the
+attachment and retains the worker's existing missing-Markdown recovery error.
 Worker tools cannot make this choice or rewrite the instructions.
 
 Worker instruction admission runs inside the execution failure boundary, before

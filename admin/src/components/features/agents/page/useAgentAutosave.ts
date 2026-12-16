@@ -175,6 +175,7 @@ export const useAgentAutosave = ({
   // Whether this sitting's instruction saves left a version open on the server.
   const instructionsOpen = useRef(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [instructionConflict, setInstructionConflict] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [proposed, setProposed] = useState<readonly AgentField[]>([])
 
@@ -260,6 +261,8 @@ export const useAgentAutosave = ({
     setConflict(false)
     const coreConflict = error instanceof ApiClientError && error.status === 409
       && (error.code === 'AGENT_CORE_DRAFT_PENDING' || error.code === 'AGENT_CORE_STALE')
+    setInstructionConflict(coreConflict)
+    if (coreConflict && agent) void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id) })
     setMessage(coreConflict
       ? i18n.t(error.code === 'AGENT_CORE_DRAFT_PENDING' ? 'instructions.pendingSave' : 'instructions.changed',
         { ns: 'agentPage' })
@@ -433,7 +436,7 @@ export const useAgentAutosave = ({
     /** What the screen's one status line says. */
     status: {
       error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
-      onRetry: conflict ? undefined : () => commit(valuesOf(failedFields.current)),
+      onRetry: conflict || instructionConflict ? undefined : () => commit(valuesOf(failedFields.current)),
       state: autosave.state,
     },
   }

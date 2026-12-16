@@ -170,7 +170,7 @@
       "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
       "Hvis <strong>Om</strong> viser <strong>Gjenopprett nødvendige instruksjoner</strong>, har noen arkivert en fil agenten trenger. Personen som administrerer agenten, kan velge <strong>Gjenopprett nødvendig fil</strong> for å gjenopprette den med den lagrede historikken.",
-      "Hvis du ser et nyere utkast under Om, åpner du det og leser gjennom det. Bruk utkastet eller behold gjeldende versjon. Begge blir værende i historikken.",
+      "Hvis du ser et nyere utkast under <strong>Om</strong>, åpner du det og leser gjennom det. Bruk utkastet eller behold gjeldende versjon. Begge blir værende i historikken.",
       "Hold hemmeligheter borte fra instruksjoner og dokumenter. Alle som kan lese agentens dokumenter, kan lese dem."
     ]
   },
