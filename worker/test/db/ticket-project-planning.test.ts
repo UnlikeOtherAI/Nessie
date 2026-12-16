@@ -50,11 +50,11 @@ const setup = async (t: TestContext) => {
     title: 'Reserve a slot', detail: 'Human note: keep keyboard access.', assigneeUserId: userId } })
   await prisma.taskBoardPlacement.create({ data: { boardId: board.id, columnId: column.id, taskId: ticketId } })
   const otherTicket = await prisma.task.create({ data: { organizationId, projectId: other.id, title: 'Reserve elsewhere' } })
-  const { spaceId } = await ensureProjectDocumentsSpace(prisma, { organizationId, projectId, actorId: userId })
+  const projectDocs = () => ensureProjectDocumentsSpace(prisma, { organizationId, projectId, actorId: userId })
   const privatePage = async (owner: string) => {
     const space = await prisma.knowledgeSpace.create({ data: { organizationId, teamId, projectId,
       name: 'Personal', createdBy: owner, userId: owner, visibility: 'private' } })
-    return provider.createPage({ organizationId, spaceId: space.id, title: 'Undisclosed title',
+    return provider.createPage({ organizationId, projectId, spaceId: space.id, title: 'Undisclosed title',
       body: 'Undisclosed text', authorId: owner, authorType: 'user', createdBy: owner })
   }
   const actorContext = await prepareLocalFixtureActor(prisma, {
@@ -78,6 +78,7 @@ const setup = async (t: TestContext) => {
     return { call, context }
   }
   const compose = async (chat: ReturnType<typeof open>) => {
+    const { spaceId } = await projectDocs()
     const saved = await chat.call('kb_document_compose', { spaceId, title: 'Booking architecture',
       markdown: '# Booking\n\nHold for ten minutes.\n\n## Decisions\nD1: ten minutes.' })
     const pageId = /pageId=([\da-f-]{36})/.exec(saved)?.[1]
@@ -89,7 +90,7 @@ const setup = async (t: TestContext) => {
     placements: { select: { columnId: true, position: true } },
   } })
   return { prisma, organizationId, projectId, teamId, agentId, channel, userId, colleague, rule, otherTicket,
-    ticketId, spaceId, privatePage, open, compose, state }
+    ticketId, projectDocs, privatePage, open, compose, state }
 }
 
 runDatabaseTest('two planning threads revise one linked plan and keep the ticket, human criteria and placement', async t => {
@@ -184,7 +185,8 @@ runDatabaseTest('board and source access stay independent, including after revoc
 })
 
 runDatabaseTest('a human saving after the worker read wins, including an unrelated change to the same page', async t => {
-  const { prisma, open, compose, organizationId, userId, projectId, teamId, spaceId } = await setup(t)
+  const { prisma, open, compose, organizationId, userId, projectId, teamId, projectDocs } = await setup(t)
+  const { spaceId } = await projectDocs()
   const chat = open()
   const pageId = await compose(chat)
   const original = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId } })
@@ -257,36 +259,62 @@ runDatabaseTest('a link records the agent origin once while retaining the human 
     origin: { kind: 'agent', agentId, runId: chat.context.run.id } })
 })
 
-runDatabaseTest('a shared search cannot consult another project’s aggregate Linear board for local placements', async t => {
-  const { prisma, organizationId, ticketId, userId, projectId, state, otherTicket, open } = await setup(t)
-  const foreign = otherTicket.projectId!
-  const boardId = (await state()).boardId!
-  const aggregate = await prisma.board.create({ data: { organizationId, projectId: foreign, name: 'All', position: 0 } })
-  const fallback = await prisma.board.create({ data: { organizationId, projectId: foreign, name: 'Other', position: 1 } })
-  const connection = await prisma.boardSourceConnection.create({ data: { organizationId, ownerUserId: userId,
-    provider: 'linear', externalAccountId: randomUUID(), externalTenantId: randomUUID() } })
-  const externalProjectId = randomUUID()
-  const source = await prisma.boardSource.create({ data: { organizationId, projectId: foreign,
-    boardId: aggregate.id, connectionId: connection.id, provider: 'linear', name: 'Remote', writeMode: 'read_only',
-    createdByUserId: userId, container: { teamId: 'team' }, containerKey: 'team',
-    linearBoardConfig: { aggregateBoardId: aggregate.id, fallback: { boardId: fallback.id, projectId: foreign },
-      projectIds: null, projectRoutes: [{ projectId, boardId, externalProjectId, externalProjectName: 'Booking', archived: false }] },
-  } })
-  await prisma.board.update({ where: { id: aggregate.id }, data: { managedSourceId: source.id } })
-  const column = await prisma.boardColumn.create({ data: { organizationId, boardId: aggregate.id,
-    category: 'todo', name: 'Backlog', position: 0, stateBindings: [{ sourceId: source.id, externalStateId: 'todo' }] } })
-  await prisma.taskExternalLink.create({ data: { organizationId, taskId: ticketId, sourceId: source.id,
-    externalId: '2', externalKey: 'BOOK-215', externalUrl: 'https://example.test/BOOK-215',
-    remoteProjectKnown: true, remoteProjectId: externalProjectId, remoteStateId: 'todo' } })
-  await prisma.taskBoardPlacement.create({ data: { taskId: ticketId, boardId: aggregate.id,
-    columnId: column.id, sourceId: source.id } })
-  await prisma.task.update({ where: { id: ticketId }, data: { archivedAt: new Date() } })
-  const query = { boardId: aggregate.id, text: 'BOOK-215' }
-  assert.ok((await open('personal_assistant').call('ticket_search', query)).includes(ticketId))
+for (const local of [false, true]) {
+  const scope = local ? 'finds local' : 'cannot see foreign'
+  runDatabaseTest(`a shared search ${scope} Linear aggregate placements for archived tickets`, async t => {
+    const { prisma, organizationId, ticketId, userId, projectId, state, otherTicket, open } = await setup(t)
+    const boardProjectId = local ? projectId : otherTicket.projectId!
+    const boardId = (await state()).boardId!
+    const aggregate = await prisma.board.create({ data: { organizationId, projectId: boardProjectId, name: 'All', position: 0 } })
+    const fallback = await prisma.board.create({ data: { organizationId, projectId: boardProjectId, name: 'Other', position: 1 } })
+    const connection = await prisma.boardSourceConnection.create({ data: { organizationId, ownerUserId: userId,
+      provider: 'linear', externalAccountId: randomUUID(), externalTenantId: randomUUID() } })
+    const externalProjectId = randomUUID()
+    const source = await prisma.boardSource.create({ data: { organizationId, projectId: boardProjectId,
+      boardId: aggregate.id, connectionId: connection.id, provider: 'linear', name: 'Remote', writeMode: 'read_only',
+      createdByUserId: userId, container: { teamId: 'team' }, containerKey: 'team',
+      linearBoardConfig: { aggregateBoardId: aggregate.id,
+        fallback: { boardId: fallback.id, projectId: boardProjectId },
+        projectIds: null, projectRoutes: [{ projectId, boardId, externalProjectId, externalProjectName: 'Booking', archived: false }] },
+    } })
+    await prisma.board.update({ where: { id: aggregate.id }, data: { managedSourceId: source.id } })
+    const column = await prisma.boardColumn.create({ data: { organizationId, boardId: aggregate.id,
+      category: 'todo', name: 'Backlog', position: 0, stateBindings: [{ sourceId: source.id, externalStateId: 'todo' }] } })
+    await prisma.taskExternalLink.create({ data: { organizationId, taskId: ticketId, sourceId: source.id,
+      externalId: '2', externalKey: 'BOOK-215', externalUrl: 'https://example.test/BOOK-215',
+      remoteProjectKnown: true, remoteProjectId: externalProjectId, remoteStateId: 'todo' } })
+    await prisma.taskBoardPlacement.create({ data: { taskId: ticketId, boardId: aggregate.id,
+      columnId: column.id, sourceId: source.id } })
+    await prisma.task.update({ where: { id: ticketId }, data: { archivedAt: new Date() } })
+    const query = { boardId: aggregate.id, text: 'BOOK-215' }
+    assert.ok((await open('personal_assistant').call('ticket_search', query)).includes(ticketId))
+    const { call } = open()
+    assert.equal(await call('ticket_search', { text: query.text }), 'No tickets matched.')
+    const result = await call('ticket_search', query)
+    if (local) assert.ok(result.includes(ticketId), result)
+    else assert.equal(result, 'No tickets matched.')
+    assert.ok((await call('ticket_search', { ...query, boardId, includeArchived: true })).includes(ticketId))
+  })
+}
+
+runDatabaseTest('shared copy refusals leave an unprovisioned project and its journal untouched', async t => {
+  const { open, privatePage, userId, ticketId, prisma, organizationId, projectId } = await setup(t)
+  const { id: pageId } = await privatePage(userId)
+  const counts = async () => ({
+    spaces: await prisma.knowledgeSpace.count({ where: { organizationId, projectId } }),
+    changes: await prisma.knowledgeChangeJournal.count({ where: { organizationId } }),
+    links: await prisma.taskDocumentLink.count({ where: { taskId: ticketId } }),
+  })
+  const before = await counts()
+  assert.equal(before.spaces, 1)
   const { call } = open()
-  assert.equal(await call('ticket_search', { text: query.text }), 'No tickets matched.')
-  assert.equal(await call('ticket_search', query), 'No tickets matched.')
-  assert.ok((await call('ticket_search', { ...query, boardId, includeArchived: true })).includes(ticketId))
+  const missing = await call('ticket_document_link_add', { ticketId, pageId: randomUUID() }, false)
+  assert.equal(await call('ticket_document_link_add', { ticketId, pageId }, false), missing)
+  assert.deepEqual(await counts(), before)
+  const pa = open('personal_assistant')
+  assert.equal(JSON.parse(await pa.call('ticket_document_link_add', { ticketId, pageId })).status, 'copy_required')
+  assert.equal((await counts()).spaces, before.spaces + 1)
+  assert.equal((await counts()).links, 0)
 })
 
 runDatabaseTest('reading published text identifies the pending draft to reconcile before the next edit', async t => {

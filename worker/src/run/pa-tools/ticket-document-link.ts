@@ -28,6 +28,7 @@ const documentLinkContext = async (
     prisma: context.prisma, provider: createWorkerKnowledgeProvider(context),
     actor, actorContext: member.actorContext, viewer: { ...viewer, disclosureViewer },
     expectedProjectId: projectId,
+    requireBoardReadableSource: context.agentKind === 'shared',
     isTicketReadable: task => canTicketMemberReadRunDerived(context, member, task.runId),
   }
 }

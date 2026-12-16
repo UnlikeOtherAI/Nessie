@@ -31,6 +31,8 @@ export type TaskDocumentLinkContext = {
   viewer: SpaceViewer
   /** Pin a previously authorised destination across a concurrent ticket move. */
   expectedProjectId?: string
+  /** Shared callers must not prepare a copy destination for a private source. */
+  requireBoardReadableSource?: boolean
   actor: PersonTaskActor
   actorContext: AuthorizedActionContext
   /** Additional viewer rule (e.g. run-derived disclosure) applied to every ticket before projection or paging. */
@@ -200,6 +202,7 @@ export const addTaskDocumentLink = async (
   if (!source) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
   const audience = await boardViewerFor(context, task.projectId)
   if (!(await boardCanRead(context, task.projectId, source.page, audience))) {
+    if (context.requireBoardReadableSource) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
     const { spaceId } = await ensureProjectDocumentsSpace(context.prisma, {
       organizationId: context.actor.organizationId, projectId: task.projectId, actorId: context.actor.userId,
     })

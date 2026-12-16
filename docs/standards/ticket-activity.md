@@ -84,11 +84,11 @@ require project modification access; read-only Knowledge access is sufficient
 because linking does not edit the source. Audit events record the link change and the
 content-free `task.activity` event refreshes open tickets.
 
-A paired program adds a link with `nessie_task_document_link_add`, which runs the
-same gate, policy and shared command and needs `boards_write` and `documents_read`.
-Its `copy_required` answer hands the copy to the person and writes no link
-([paired agents](paired-agents.md#the-tools)). Removing a link and a built-in
-agent tool for links have no caller outside the app yet.
+[Paired agents](paired-agents.md#the-tools) use `nessie_task_document_link_add`
+with `boards_write` and `documents_read`. It shares the command and access checks
+with `ticket_document_link_add`. Paired agents and the Personal Assistant return
+`copy_required` for a person to handle. Project chat refuses without preparing
+a copy or confirming the page exists. Only the app offers link removal.
 
 ## Access: one predicate, asked everywhere
 
