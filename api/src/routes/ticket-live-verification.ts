@@ -4,7 +4,7 @@ import { pinnedFetch } from '@nessie/runtime'
 import { DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
-  canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
+  canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, hasConnectedDelivery, liveVerificationSandboxWhere, projectInTeamWhere,
   readTicketVerification, runSandboxTicketChallenge,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -132,10 +132,14 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       projectId: ticket.projectId, environment: ticket.target?.url ?? null,
       state: ticket.target ? ticket.proof?.state ?? 'awaiting_deployment' : 'target_required',
       proof: ticket.proof ?? null,
+      canRecheck: ticket.status !== 'done',
       authority: ticket.authority ? { projectId: ticket.authority.projectId,
         merge, tester: ticket.authority.tester } : null,
       mergeRecorder,
       testingAgents,
+      ...(testingAgents && ticket.target?.forgejoRepository ? {
+        standaloneMergeAllowed: !await hasConnectedDelivery(prisma, ticket.id, ticket.projectId),
+      } : {}),
       observations: evals.flatMap(entry => {
         const declaration = LiveVerificationEvalSchema.safeParse(entry.liveVerification).data
         return declaration?.method === 'observed_flow' && !declaration.mutates
@@ -159,6 +163,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     if (outcome === 'not_available') return sendApiError(reply, 404, 'NOT_FOUND', 'Open live verification ticket not found.')
     if (outcome === 'tester_invalid') return sendApiError(reply, 400, 'LIVE_TESTER_INVALID', 'Choose an independent agent bound to this project.')
     if (outcome === 'repository_invalid') return sendApiError(reply, 400, 'LIVE_MERGE_REPOSITORY_INVALID', 'Use the Forgejo repository configured in project settings.')
+    if (outcome === 'host_confirmation_required') return sendApiError(reply, 409, 'LIVE_MERGE_HOST_REQUIRED', 'The connected repository must confirm the merge.')
+    if (outcome === 'replacement_required') return sendApiError(reply, 409, 'LIVE_MERGE_REPLACEMENT_REQUIRED', 'Use the URL of a replacement merged pull request.')
     return createApiResponse({ saved: true })
   })
 

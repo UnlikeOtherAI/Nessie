@@ -37,11 +37,20 @@ Live-blocked tickets stay open. A tick in the Eval list cannot provide a pass.
   SHA through its scoped publisher grant. For a standalone Forgejo ticket,
   set the repository URL in Project Settings. A signed-in team administrator
   records the merged PR URL in that repository and the full SHA. The ticket
-  labels this evidence with the person who recorded it. Both Forgejo paths
-  require the exact SHA from the deployed API and passing live Evals.
+  labels this evidence with the person who recorded it and says the host did
+  not confirm it. A recorded merge applies only to standalone delivery and
+  requires an exact deployed SHA. If the revision changes, redeploy that SHA
+  or have a team owner or administrator record a replacement merged PR and
+  return the ticket to Review for fresh Evals. Connected Forgejo delivery can
+  establish containment through the host's comparison parent links, and the
+  GitHub connection can establish it through the repository compare endpoint.
 - Compose copies the revision from the deployed image. The API returns it
   in the X-Nessie-Source-Revision header. A pinned HTTPS probe checks that
-  value. Every HTTP Eval checks the revision on its own response.
+  value. Every HTTP Eval checks the revision on its own response. The source
+  sweeps and **Check again** re-probe the deployed revision. The ticket sweep
+  also re-probes standalone proof without running its Evals. A rollout that
+  cannot be tied to the merged delivery records a failure and wakes the
+  writer. A qualifying newer revision needs fresh live Evals.
 - Existing ticket Evals hold the declaration. The ticket holds its current
   proof and activity retains finished observations. Project settings and
   Eval edits invalidate stale proof, as do a new delivery, a changed merge,
@@ -59,7 +68,9 @@ Live-blocked tickets stay open. A tick in the Eval list cannot provide a pass.
 - Scheduler deliveries already distinguish an occurrence from its retries.
   Their terminal writes maintain the streak. The pause and alert enqueue
   share a transaction. The Triggers UI and paired MCP use the same record.
-  The new scoped trigger get tool supplies a direct doorway to that record.
+  The scoped MCP index and workflow lookup require organisation management
+  permission. A workflow alert waits durably in the queue when nobody in the
+  selected team can currently receive it. Replay delivers a single bell alert.
 
 ## Separate post-deploy check
 
@@ -84,3 +95,6 @@ tests.
 - Check the lock order between scheduled delivery completion and Resume.
 - Exercise the complete browser journey with an authenticated deployment.
 - Localize automated evidence text displayed in translated interfaces.
+- Keep secrets out of live Eval paths and observations. Structural redaction
+  covers known credential formats and Authorization fields. It cannot
+  recognize arbitrary free text or path segments as credentials.

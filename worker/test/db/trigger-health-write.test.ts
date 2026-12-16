@@ -347,16 +347,18 @@ runDatabaseTest('a bound circuit alert uses the saved authorizer and live select
     const template = await prisma.workflowTemplate.create({ data: { ...creator, organizationId: seed.organizationId, name: 'Scheduled workflow' } })
     const installation = await prisma.workflowInstallation.create({ data: { ...creator, organizationId: seed.organizationId,
       workflowTemplateId: template.id, workflowTemplateVersion: template.version, channelId: row.targetChannel.id } })
+    const workflow = await prisma.agentTrigger.create({ data: { workflowInstallationId: installation.id, type: 'interval',
+      status: 'error', enabled: false, healthReason: 'consecutive_failures', healthRevision: 1, config: { authorUserId: userId } } })
+    const workflowPayload = { ...payload, triggerId: workflow.id, visibilityRevision: undefined }
+    await assert.rejects(handleTriggerHealthAlert(deps, workflowPayload), { name: 'QueueRetryAfterError' })
+    assert.equal(await prisma.userAlert.count({ where: { triggerId: workflow.id } }), 0)
     assuranceId = uoaIdentity.assuranceCredentialId
     await prisma.uoaAssuranceCredential.create({ data: { id: assuranceId, assuranceId: randomUUID(),
       subject: uoaIdentity.subject, organizationId: uoaIdentity.organizationId, teamId: uoaIdentity.teamId,
       tokenVersion: uoaIdentity.tokenVersion, ciphertext: 'fixture', iv: 'fixture', authTag: 'fixture',
       expiresAt: new Date(Date.now() + 60_000) } })
-    const workflow = await prisma.agentTrigger.create({ data: { workflowInstallationId: installation.id, type: 'interval',
-      status: 'error', enabled: false, healthReason: 'consecutive_failures', healthRevision: 1, config: { authorUserId: userId } } })
-    const workflowPayload = { ...payload, triggerId: workflow.id, visibilityRevision: undefined }
     eligible = false
-    await handleTriggerHealthAlert(deps, workflowPayload)
+    await assert.rejects(handleTriggerHealthAlert(deps, workflowPayload), { name: 'QueueRetryAfterError' })
     assert.equal(await prisma.userAlert.count({ where: { triggerId: workflow.id } }), 0)
     const creatorSubject = randomUUID()
     await prisma.user.create({ data: { id: creatorId, uoaSub: creatorSubject } })
@@ -365,8 +367,11 @@ runDatabaseTest('a bound circuit alert uses the saved authorizer and live select
       tokenVersion: uoaIdentity.tokenVersion, ciphertext: 'fixture', iv: 'fixture', authTag: 'fixture',
       expiresAt: new Date(Date.now() + 60_000) } })).id
     eligible = true
-    await handleTriggerHealthAlert(deps, workflowPayload)
+    await Promise.all([handleTriggerHealthAlert(deps, workflowPayload), handleTriggerHealthAlert(deps, workflowPayload)])
     assert.deepEqual(await prisma.userAlert.findMany({ where: { triggerId: workflow.id }, select: { userId: true } }), [{ userId }])
+    eligible = false
+    await handleTriggerHealthAlert(deps, workflowPayload)
+    assert.equal(await prisma.userAlert.count({ where: { triggerId: workflow.id } }), 1)
   } finally {
     if (assuranceId) await prisma.uoaAssuranceCredential.deleteMany({ where: { id: assuranceId } })
     if (creatorAssuranceId) await prisma.uoaAssuranceCredential.deleteMany({ where: { id: creatorAssuranceId } })

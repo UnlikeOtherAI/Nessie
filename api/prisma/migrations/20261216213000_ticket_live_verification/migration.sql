@@ -54,6 +54,15 @@ FOR EACH ROW EXECUTE FUNCTION public.advance_task_live_verification_revision();
 -- This backstop also covers mirrored imports, legacy replicas and workflow
 -- writers that never call the project-task service. Use the project's row lock
 -- to order config changes against completion.
+CREATE FUNCTION public.has_connected_live_delivery(task_key uuid, project_key uuid)
+RETURNS boolean LANGUAGE sql STABLE SET search_path FROM CURRENT AS $$
+  SELECT EXISTS (SELECT 1 FROM agent_ticket_work WHERE task_id = task_key AND project_id = project_key
+    AND pull_request_url IS NOT NULL)
+  OR EXISTS (SELECT 1 FROM dev_ticket_writers WHERE task_id = task_key AND project_id = project_key
+    AND (pr_number IS NOT NULL OR pr_attempt_at IS NOT NULL
+      OR intent #>> '{repository,provider}' IN ('github', 'forgejo')));
+$$;
+
 CREATE FUNCTION public.require_verified_task_delivery(
   task_key uuid, project_key uuid, task_required boolean, plan_revision integer, proof jsonb
 ) RETURNS void LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
@@ -97,6 +106,7 @@ BEGIN
        AND proof->>'projectId' = project_key::text
        AND (proof->>'workId') IS NOT DISTINCT FROM delivery.id::text
        AND CASE WHEN proof ? 'mergeAttestationId' THEN current_merge IS NULL
+         AND NOT public.has_connected_live_delivery(task_key, project_key)
          AND proof->>'mergeAttestationId' = attestation->>'id'
          AND proof->>'mergedSha' = attestation->>'mergedSha' AND proof->>'deployedSha' = attestation->>'mergedSha'
          ELSE proof->>'mergedSha' = current_merge END
@@ -194,9 +204,9 @@ EXECUTE FUNCTION public.guard_ticket_work_live_completion();
 CREATE FUNCTION public.invalidate_live_verification_delivery() RETURNS trigger
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 BEGIN
-  IF TG_OP = 'UPDATE' AND ROW(OLD.last_pr_state, OLD.delivery_receipt->'merge'->>'mergeCommit',
+  IF TG_OP = 'UPDATE' AND ROW(OLD.pull_request_url, OLD.last_pr_state, OLD.delivery_receipt->'merge'->>'mergeCommit',
     OLD.delivery_receipt->'forgejoLiveMerge'->>'sha') IS NOT DISTINCT FROM
-    ROW(NEW.last_pr_state, NEW.delivery_receipt->'merge'->>'mergeCommit', NEW.delivery_receipt->'forgejoLiveMerge'->>'sha')
+    ROW(NEW.pull_request_url, NEW.last_pr_state, NEW.delivery_receipt->'merge'->>'mergeCommit', NEW.delivery_receipt->'forgejoLiveMerge'->>'sha')
   THEN RETURN NULL;
   END IF;
   UPDATE tasks SET live_verification_revision = live_verification_revision + 1
@@ -207,5 +217,5 @@ END;
 $$;
 
 CREATE TRIGGER invalidate_live_verification_delivery
-AFTER INSERT OR UPDATE OF last_pr_state, delivery_receipt ON agent_ticket_work
+AFTER INSERT OR UPDATE OF pull_request_url, last_pr_state, delivery_receipt ON agent_ticket_work
 FOR EACH ROW EXECUTE FUNCTION public.invalidate_live_verification_delivery();

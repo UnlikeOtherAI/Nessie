@@ -41,6 +41,10 @@ dbTest('MCP trigger lookup and index keep scheduled workflow alerts inside the s
   }).triggers.map(trigger => trigger.id)
   assert.ok((await page(actor)).includes(row.id))
   assert.ok(!(await page(other)).includes(row.id))
+  const member = { ...actor, actor: { ...actor.actor, roles: ['member'] } }
+  const forbidden = { code: 'FORBIDDEN', error: 'Owner or admin access required' }
+  assert.deepEqual(await lookup.run(context(member), { triggerId: row.id }), forbidden)
+  assert.deepEqual(await list.run(context(member), {}), forbidden)
 })
 
 dbTest('HTTP workflow starts and retries stamp human receipts despite contextual references', async (t) => {

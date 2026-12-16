@@ -38,6 +38,8 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
       status: 'review', assigneeAgentId: writer.agentId, title: 'Standalone release' } })
     const evalRow = await db.taskEval.create({ data: { organizationId: org.id, taskId: task.id, sequence: 0,
       title: 'Inspect the delivery options', liveVerification: { method: 'observed_flow', mutates: false } } })
+    await db.taskEvent.create({ data: { taskId: task.id, eventType: 'created',
+      payload: { assigneeAgentId: unassigned.agentId, assigneeUserId: person.id } } })
     const actor: TaskActor = { organizationId: org.id, teamId: team.id, userId: person.id,
       isOrganizationAdmin: true, origin: { kind: 'session' } }
     const mergedSha = 'a'.repeat(40)
@@ -48,10 +50,11 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
       { organizationId: org.id, teamId: team.id, userId: person.id })
     const done = () => db.task.update({ where: { id: task.id }, data: { status: 'done' } })
     const syntheticKey = 'sk_test_' + 'a'.repeat(24)
+    const authorizationValue = 'dTpw'
     const check = (tester?: typeof writer, submit = false, outcome: 'passed' | 'failed' = 'passed') => checkTicketLiveVerification(db, {
       taskId: task.id, expectedTeamId: team.id, tester,
       ...(submit ? { expectedDeployedSha: mergedSha, observations: [
-        { evalId: evalRow.id, outcome, detail: `Delivery choices were checked. ${syntheticKey}` },
+        { evalId: evalRow.id, outcome, detail: `Delivery choices were checked. ${syntheticKey}\nAuthorization: Basic ${authorizationValue}` },
       ] } : {}),
       transport: async () => new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } }),
       includesMerge: async () => { throw new Error('A human merge record must require an exact SHA') },
@@ -68,6 +71,9 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     const evidence = (await readTicketVerification(db, task.id))?.authority?.merge
     assert.equal(evidence?.recordedByUserId, person.id)
     assert.equal(evidence?.pullRequestUrl, pullRequestUrl)
+    assert.equal(evidence?.hostConfirmation, 'not_confirmed')
+    assert.equal(await changeTicketLiveVerificationAuthority(db, actor, task.id, { ...receipt, mergedSha: 'b'.repeat(40) }),
+      'replacement_required', 'a different revision needs a new replacement PR')
     assert.equal(await check(), 'awaiting_deployment')
     await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/)
 
@@ -75,7 +81,10 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
       action: 'assign_tester', agentId, writerAgentId: null,
     })
     assert.equal(await assign(writer.agentId), 'tester_invalid', 'a person cannot inadvertently assign the ticket writer')
+    assert.equal(await assign(unassigned.agentId), 'tester_invalid', 'a former assignee from the created event was a writer')
     assert.equal(await assign(independent.agentId), 'saved')
+    assert.equal(await checkTicketLiveVerification(db, { taskId: task.id, tester: { kind: 'user', userId: person.id } }),
+      'tester_forbidden', 'the original human assignee cannot recheck after handover')
     deployedSha = mergedSha
     assert.equal(await check(independent, true), 'invalid_evidence', 'an agent must check the live revision before reporting')
     assert.equal(await check(independent), 'awaiting_verification')
@@ -89,16 +98,33 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     assert.ok(!(await readTicketVerification(db, task.id))?.proof?.flows[0]?.detail.includes(syntheticKey))
     assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: syntheticKey } } }), 0)
     assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, note: { contains: syntheticKey } } }), 0)
+    const failedEvent = await db.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'live_verification_checked' } })
+    assert.doesNotMatch(JSON.stringify(failedEvent.payload), /dTpw/u)
+    assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: authorizationValue } } }), 0)
+    assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, note: { contains: authorizationValue } } }), 0)
     assert.equal(await db.taskEvent.count({ where: { taskId: task.id, eventType: 'status_changed' } }), 1)
     assert.equal(await check(independent), 'awaiting_verification')
     assert.equal(await check(independent, true), 'verified')
     const proof = (await readTicketVerification(db, task.id))?.proof
     assert.deepEqual(proof?.tester, independent)
     assert.equal(proof?.mergeAttestationId, evidence?.id)
+    assert.equal(proof?.mergeConfirmation, 'not_confirmed')
     assert.equal(proof?.deployedSha, mergedSha)
     const event = await db.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'live_verification_checked',
       payload: { path: ['state'], equals: 'verified' } } })
     assert.deepEqual(event.payload, proof)
+
+    deployedSha = 'b'.repeat(40)
+    assert.equal(await check(), 'failed', 'a confirmed proof is re-probed even without a tester')
+    await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/)
+    const mismatch = (await readTicketVerification(db, task.id))?.proof
+    assert.equal(mismatch?.unexpectedDeployedSha, deployedSha)
+    assert.equal(mismatch?.deploymentIssue, 'revision_mismatch')
+    assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: deployedSha } } }), 1)
+    assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, note: { contains: deployedSha } } }), 1)
+    assert.equal(await check(), 'failed')
+    assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: deployedSha } } }), 1)
+    deployedSha = mergedSha
 
     assert.equal(await changeTicketLiveVerificationAuthority(db, actor, task.id, { action: 'remove_tester' }), 'saved')
     await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/, 'withdrawing the assignment invalidates current proof')
@@ -107,7 +133,31 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
     assert.equal(await check(independent), 'awaiting_verification')
     assert.equal(await check(independent, true), 'verified')
+    const replacementSha = 'b'.repeat(40)
+    assert.equal(await changeTicketLiveVerificationAuthority(db, actor, task.id, { ...receipt,
+      mergedSha: replacementSha, pullRequestUrl: 'https://build1.example.test/team/project/pulls/35' }), 'saved')
+    await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/)
+    deployedSha = replacementSha
+    assert.equal(await check(independent), 'awaiting_verification')
+    assert.equal(await checkTicketLiveVerification(db, { taskId: task.id, tester: independent,
+      expectedDeployedSha: replacementSha, observations: [{ evalId: evalRow.id, outcome: 'passed', detail: 'Replacement flow passed.' }],
+      transport: async () => new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } }),
+    }), 'verified')
     assert.equal((await done()).status, 'done')
+
+    const connected = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'review',
+      liveVerificationAuthority: { projectId: project.id, merge: evidence! } } })
+    const work = await db.agentTicketWork.create({ data: {
+      taskId: connected.id, organizationId: org.id, projectId: project.id, agentId: writer.agentId,
+      threadId: thread.id, status: 'active', pullRequestUrl, lastPrState: 'OPEN',
+    } })
+    assert.equal(await changeTicketLiveVerificationAuthority(db, actor, connected.id, receipt), 'host_confirmation_required')
+    assert.equal(await checkTicketLiveVerification(db, { taskId: connected.id }), 'merge_required')
+    const current = await db.task.findUniqueOrThrow({ where: { id: connected.id } })
+    await db.task.update({ where: { id: connected.id }, data: { liveVerification: {
+      ...proof!, workId: work.id, evalRevision: current.liveVerificationRevision,
+    } as unknown as import('@prisma/client').Prisma.InputJsonObject } })
+    await assert.rejects(db.task.update({ where: { id: connected.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
   } finally {
     await db.organization.delete({ where: { id: org.id } })
     await db.user.delete({ where: { id: person.id } })

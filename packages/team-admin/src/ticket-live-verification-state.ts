@@ -11,6 +11,12 @@ export const liveVerificationSandboxWhere = (teamId: string, projectId: string, 
 const mergeReceipt = z.object({ merge: z.object({ mergeCommit: DeliveryShaSchema }).optional(),
   forgejoLiveMerge: z.object({ sha: DeliveryShaSchema }).optional() })
 
+export async function hasConnectedDelivery(db: Prisma.TransactionClient, taskId: string, projectId: string) {
+  const [result] = await db.$queryRaw<{ connected: boolean }[]>`
+    SELECT public.has_connected_live_delivery(${taskId}::uuid, ${projectId}::uuid) AS connected`
+  return result?.connected ?? true
+}
+
 export async function readLiveDeliveryWork(db: Prisma.TransactionClient, taskId: string, projectId: string) {
   const work = await db.agentTicketWork.findFirst({ where: { taskId, projectId },
     orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
@@ -50,6 +56,7 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
   const delivery = current ? await readLiveDeliveryWork(db, ticket.id, ticket.projectId) : undefined
   const applicable = current && proof.workId === delivery?.work?.id && (proof.mergeAttestationId
     ? !delivery?.sha && proof.mergeAttestationId === authority?.merge?.id && proof.mergedSha === authority?.merge?.mergedSha
+      && !await hasConnectedDelivery(db, ticket.id, ticket.projectId)
     : proof.mergedSha === delivery?.sha)
   return {
     ...ticket, projectId: ticket.projectId, target, targetRevision: project.liveVerificationTargetRevision,

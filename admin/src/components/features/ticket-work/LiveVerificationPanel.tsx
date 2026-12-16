@@ -16,6 +16,8 @@ type Verification = {
   proof: LiveVerificationProof | null
   authority: Authority | null
   mergeRecorder?: string
+  standaloneMergeAllowed?: boolean
+  canRecheck?: boolean
   testingAgents?: { id: string; name: string }[]
   observations: ObservedFlow[]
 }
@@ -42,10 +44,13 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
     </div>
     {state !== 'verified' ? <p className="text-sm text-[color:var(--tx2)]">{t(`verification.help.${state}`)}</p> : null}
     {canCheck && result.testingAgents ? <LiveVerificationAuthority key={path} path={path} settings={result.authority}
-      agents={result.testingAgents} refresh={() => { void verification.refetch() }} /> : null}
+      agents={result.testingAgents} standaloneMergeAllowed={!!result.standaloneMergeAllowed}
+      refresh={() => { void verification.refetch() }} /> : null}
     {result.authority?.merge && (!proof || proof.mergeAttestationId) ? <p className="text-sm text-[color:var(--tx2)]">
       {result.mergeRecorder ? t('verification.authority.recordedBy', { name: result.mergeRecorder })
-        : t('verification.authority.recorded')}</p> : null}
+        : t('verification.authority.recorded')} · {t('verification.authority.hostUnconfirmed')}</p> : null}
+    {result.standaloneMergeAllowed && proof?.deploymentIssue === 'revision_mismatch' && proof.mergeAttestationId ?
+      <p className="text-sm">{t('verification.authority.replacementHelp')}</p> : null}
     {result.environment || proof ? <dl className="grid gap-2 text-sm">
       {result.environment ? <div><dt className="text-[color:var(--tx2)]">{t('verification.environment')}</dt>
         <dd className="break-all"><a href={result.environment} target="_blank" rel="noreferrer">{result.environment}</a></dd></div> : null}
@@ -65,13 +70,13 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
         <p className="whitespace-pre-wrap text-[color:var(--tx2)]">{flow.detail}</p>
       </li>)}
     </ul> : null}
-    {canCheck && result.testingAgents && proof?.deployedSha && state !== 'verified' && result.observations?.length
+    {canCheck && result.testingAgents && proof?.deployedSha && !proof.deploymentIssue && state !== 'verified' && result.observations?.length
       ? <LiveObservedFlows flows={result.observations} key={proof.deployedSha} pending={check.isPending}
           submit={check.mutate} /> : null}
     {check.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('verification.checkError')}</p> : null}
     {state === 'target_required' ? <Link to={projectSettingsPath(result.projectId, 'verification')}>
       {t('verification.openSettings')}
-    </Link> : canCheck && state !== 'verified' ? <div>
+    </Link> : canCheck && result.canRecheck !== false ? <div>
       <button className="admin-button admin-button-secondary" disabled={check.isPending}
         onClick={() => check.mutate(undefined)} type="button">{t('verification.check')}</button>
     </div> : null}

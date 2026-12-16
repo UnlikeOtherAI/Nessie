@@ -9,10 +9,11 @@ type Props = {
   path: string
   settings: Authority | null
   agents: { id: string; name: string }[]
+  standaloneMergeAllowed: boolean
   refresh: () => void
 }
 
-export function LiveVerificationAuthority({ path, settings, agents, refresh }: Props) {
+export function LiveVerificationAuthority({ path, settings, agents, standaloneMergeAllowed, refresh }: Props) {
   const { t } = useTranslation('projects')
   const [pullRequestUrl, setPullRequestUrl] = useState(settings?.merge?.pullRequestUrl ?? '')
   const [mergedSha, setMergedSha] = useState(settings?.merge?.mergedSha ?? '')
@@ -25,10 +26,11 @@ export function LiveVerificationAuthority({ path, settings, agents, refresh }: P
   return <details className="grid min-w-0 gap-2 text-sm">
     <summary className="cursor-pointer">{t('verification.authority.title')}</summary>
     <div className="mt-3 grid gap-4">
-      <form className="grid gap-2" onSubmit={event => {
+      {standaloneMergeAllowed ? <form className="grid gap-2" onSubmit={event => {
         event.preventDefault()
         save.mutate({ action: 'record_merge', pullRequestUrl, mergedSha: mergedSha.trim().toLowerCase() })
       }}>
+        <p>{t('verification.authority.hostUnconfirmed')}</p>
         <FormField label={t('verification.authority.pullRequest')} required>
           <Input type="url" value={pullRequestUrl} onChange={event => setPullRequestUrl(event.target.value)} />
         </FormField>
@@ -37,8 +39,8 @@ export function LiveVerificationAuthority({ path, settings, agents, refresh }: P
         </FormField>
         <div><button className="admin-button admin-button-secondary" type="submit"
           disabled={!pullRequestUrl || !/^[a-f0-9]{40}$/iu.test(mergedSha.trim()) || save.isPending}>
-          {t('verification.authority.recordMerge')}</button></div>
-      </form>
+          {t(settings?.merge ? 'verification.authority.recordReplacement' : 'verification.authority.recordMerge')}</button></div>
+      </form> : null}
       <form className="grid gap-2" onSubmit={event => {
         event.preventDefault()
         save.mutate({ action: 'assign_tester', agentId, writerAgentId: writerAgentId || null })

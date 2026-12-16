@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { UpdateAgentTriggerBodySchema } from '../../contracts/triggers.js'
 import {
   admitAgentTriggerChange, admitAgentTriggerCreate, admitAgentTriggerRead, createAgentTriggerAsPerson,
-  deleteAgentTriggerAsPerson, updateAgentTriggerAsPerson,
+  deleteAgentTriggerAsPerson, requireOrganizationManager, updateAgentTriggerAsPerson,
 } from '../../services/agent-trigger-writes.js'
 import { listTriggerDeliveryHistory } from '../../services/trigger-history.js'
 import { readRepositoryFeedbackTrigger } from '../../services/repository-feedback-history.js'
@@ -49,6 +49,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
       const requested = triggerId.parse(input.triggerId)
       if (!input.agentId) {
+        requireOrganizationManager(actor)
         const row = await context.prisma.agentTrigger.findFirst({ where: { id: requested, agentId: null,
           workflowInstallationId: { not: null }, AND: [triggerIndexWhere(viewerFor(actor))] } })
         return row ? { trigger: triggerResult(mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)) }
@@ -73,6 +74,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
         const records = await listAgentTriggers(context.prisma, id, holder, query)
         return { agentId: id, triggers: records.map(triggerResult) }
       }
+      requireOrganizationManager(actor)
       const page = await listTriggerIndex(context.prisma, viewerFor(actor),
         PaginationParamsSchema.parse({ limit: input.limit, cursor: input.cursor }), actor)
       return { triggers: page.data.map(triggerResult), pagination: page.meta }

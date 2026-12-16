@@ -32,7 +32,7 @@ const client = {
     if (path === `/api/v1/tasks/${taskId}/live-verification`) {
       const state = checked ? 'failed' : 'blocked'
       return {
-        projectId, state, environment, observations: [], authority: null, testingAgents,
+        projectId, state, environment, observations: [], authority: null, testingAgents, standaloneMergeAllowed: true,
         proof: {
           state, mergedSha: sha, deployedSha: sha, observedAt: timestamp,
           flows: [{ evalId: taskId, title: 'Open delivery options',

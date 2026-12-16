@@ -36,6 +36,8 @@ const KEY_NAME_SOURCE = '(?:[A-Za-z0-9]{1,30}[_-])?'
 
 /** Separator between a key name and its value, in every shape config uses. */
 const KEY_SEPARATOR_SOURCE = '["\']?(?:\\s*[=:]\\s*["\']?|(?:\\s*[=:])?\\s+bearer\\s+)'
+const AUTHORIZATION_HEADER = '(?:["\'](?:proxy-)?authorization["\']|(?:proxy-)?authorization)[ \\t]*[:=][ \\t]*'
+const AUTHORIZATION_PREFIX = new RegExp(`^${AUTHORIZATION_HEADER}["']?`, 'i')
 
 const PATTERNS: SecretPattern[] = [
   { type: 'pem_private_key', expression: /-----BEGIN(?: [A-Z0-9]+)? PRIVATE KEY-----[\s\S]*?-----END(?: [A-Z0-9]+)? PRIVATE KEY-----/g },
@@ -55,6 +57,11 @@ const PATTERNS: SecretPattern[] = [
   { type: 'token_assignment', expression: /\bhttps?:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]{16,}/gi },
   { type: 'token_assignment', expression: /\bhttps?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]{20,}/gi },
   { type: 'token_assignment', expression: /(?<![A-Za-z0-9_-])(?:bot)?\d{6,}:AA[A-Za-z0-9_-]{30,}/gi },
+  // The complete field value is credential material, including scheme-specific
+  // parameters. Quoted config values end at their matching unescaped quote.
+  { type: 'token_assignment', expression: new RegExp(
+    String.raw`(?<![\w-])${AUTHORIZATION_HEADER}(?:"(?:\\.|[^"\\\r\n])+|'(?:\\.|[^'\\\r\n])+|[^"'\r\n][^\r\n]*)`, 'gi',
+  ) },
   {
     type: 'token_assignment',
     expression: new RegExp(
@@ -96,7 +103,7 @@ const prefixFor = (value: string, type: DetectedSecret['type']): string => {
       return value.match(/^(?:sk|rk)_(?:live|test)_/)?.[0] ?? value.slice(0, 3)
     }
     case 'token_assignment': {
-      return value.match(
+      return value.match(AUTHORIZATION_PREFIX)?.[0] ?? value.match(
         new RegExp(`^${KEY_NAME_SOURCE}${KEY_SEPARATOR_SOURCE}`, 'i'),
       )?.[0] ?? providerPrefixForValue(value)
     }
@@ -126,6 +133,8 @@ export const extractDetectedSecretValue = (
 ): string => {
   const matched = content.slice(detected.start, detected.end)
   if (detected.type !== 'token_assignment') return matched
+  const authorization = matched.match(AUTHORIZATION_PREFIX)
+  if (authorization) return matched.slice(authorization[0].length)
   return matched.match(
     new RegExp(`^${KEY_NAME_SOURCE}${KEY_SEPARATOR_SOURCE}(.+)$`, 'i'),
   )?.[1] ?? matched

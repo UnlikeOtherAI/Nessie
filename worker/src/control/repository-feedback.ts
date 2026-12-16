@@ -7,6 +7,7 @@ import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import { feedbackChanges, observationDigest, retainNotifiedFeedback, retainUnverified,
   writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { readRepositoryFeedback, type RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
+import { forgejoDeploymentContainsMerge } from '../run/forgejo-deployment-ancestry.js'
 import { handleFeedbackDelivery, readDeliveryScope } from './repository-feedback-delivery.js'
 import {
   claimRepositoryFeedback, expireRepositoryHints, feedbackSource, lockFeedback,
@@ -158,11 +159,21 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
     observation = await recordFeedbackObservation(deps, claim, scope, remote, readAfter)
   }
   if (deps.abort.aborted) return
-  await handleFeedbackDelivery(deps, claim, writer, observation)
-  if (observation && writer.intent.repository.provider === 'forgejo' && observation.state.snapshot?.state === 'merged') {
+  const live = observation?.live ?? scope
+  if (live && writer.intent.repository.provider === 'forgejo'
+    && (observation?.state.snapshot ?? state?.snapshot)?.state === 'merged') {
     await checkTicketLiveVerification(deps.db, { taskId: writer.taskId, workId: writer.workId,
-      expectedTeamId: writer.teamId, expectedProjectId: writer.projectId })
+      expectedTeamId: writer.teamId, expectedProjectId: writer.projectId,
+      ...(observation ? { includesMerge: (deployed: string, merged: string) => deps.host(live.route)
+        .then(host => forgejoDeploymentContainsMerge(host, live.route.repository.repository, merged, deployed))
+        .catch(() => false) } : {}),
+      validateSource: async tx => {
+        const fresh = await readDeliveryScope(tx, deps, claim)
+        if (!fresh || !sameFeedbackScope(live, fresh)) throw new Error('Repository feedback scope changed during live verification.')
+      },
+    }).catch(() => { console.warn('[ticket-work] Forgejo deployment check deferred', writer.workId) })
   }
+  await handleFeedbackDelivery(deps, claim, writer, observation)
   if (!scope && (writer.releasedAt || writer.withdrawnAt)) await reconcileRetiredFeedback(deps, claim, writer)
 }
 

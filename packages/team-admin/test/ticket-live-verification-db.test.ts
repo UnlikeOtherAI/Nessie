@@ -14,6 +14,8 @@ test('live Eval definitions reject unsupported mutations and URL credentials', (
   assert.equal(LiveVerificationEvalSchema.safeParse({ method: 'observed_flow', mutates: true }).success, false)
   assert.equal(LiveVerificationEvalSchema.safeParse({ method: 'http_get', path: '/deliveries?token=fixture',
     expectedStatus: 200, expectedText: 'Delivery' }).success, false)
+  assert.equal(LiveVerificationEvalSchema.safeParse({ method: 'http_get', path: '/deliveries/Authorization%3A%20Basic%20dTpw',
+    expectedStatus: 200, expectedText: 'Delivery' }).success, false)
 })
 
 dbTest('merge and observed deployment gate every Done write, with live failure, wake and retest', async () => {
@@ -142,6 +144,19 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     assert.equal(await checkTicketLiveVerification(db, credentials), 'awaiting_verification')
     assert.equal(await check('passed'), 'verified')
     assert.equal((await readTicketVerification(db, task.id))?.proof?.deployedSha, sha)
+
+    revision = 'c'.repeat(40)
+    const includesMerge = async (deployed: string, merged: string) => {
+      assert.equal(deployed, revision)
+      assert.equal(merged, sha)
+      return true
+    }
+    assert.equal(await checkTicketLiveVerification(db, { ...credentials, includesMerge }), 'awaiting_verification')
+    assert.equal((await readTicketVerification(db, task.id))?.proof?.deployedSha, revision)
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/, 'even a verified descendant needs fresh Evals')
+    assert.equal(await checkTicketLiveVerification(db, { ...credentials, expectedDeployedSha: revision,
+      tester: { kind: 'user', userId: user.id }, observations: [{ ...observedFlow, outcome: 'passed' }] }), 'verified')
+    revision = sha
 
     await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: { merge: { mergeCommit: 'b'.repeat(40) } } } })
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)

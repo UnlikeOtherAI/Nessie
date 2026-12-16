@@ -6,7 +6,7 @@ import { isAdminRole, type HumanAuthorizationOrigin, type LiveVerificationAuthor
 
 import { projectOwningTeamId } from './project-structure.js'
 import { findAccessibleTask, type TaskActor } from './task-access.js'
-import { readTicketVerification } from './ticket-live-verification-state.js'
+import { hasConnectedDelivery, readTicketVerification } from './ticket-live-verification-state.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 type Ticket = NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>
@@ -31,11 +31,17 @@ export async function canManageLiveVerification(tx: Prisma.TransactionClient, ac
 async function wasTicketWriter(tx: Prisma.TransactionClient, taskId: string, agentId: string) {
   const [assigned, previouslyAssigned, work, writer] = await Promise.all([
     tx.task.count({ where: { id: taskId, OR: [{ agentId }, { assigneeAgentId: agentId }] } }),
-    tx.taskEvent.count({ where: { taskId, eventType: 'assigned', payload: { path: ['assigneeAgentId'], equals: agentId } } }),
+    historicalAssignee(tx, taskId, 'assigneeAgentId', agentId),
     tx.agentTicketWork.count({ where: { taskId, agentId } }),
     tx.devTicketWriter.count({ where: { taskId, agentId } }),
   ])
   return assigned + previouslyAssigned + work + writer > 0
+}
+
+function historicalAssignee(tx: Prisma.TransactionClient, taskId: string,
+  field: 'assigneeUserId' | 'assigneeAgentId', id: string) {
+  return tx.taskEvent.count({ where: { taskId, eventType: { in: ['created', 'assigned'] },
+    payload: { path: [field], equals: id } } })
 }
 
 async function isProjectTestingAgent(tx: Prisma.TransactionClient, ticket: Ticket, teamId: string, agentId: string) {
@@ -47,8 +53,7 @@ async function isProjectTestingAgent(tx: Prisma.TransactionClient, ticket: Ticke
 export async function canRecordLiveVerification(tx: Prisma.TransactionClient, ticket: Ticket, teamId: string, tester: Tester) {
   if (tester.kind === 'user') {
     return !await tx.task.count({ where: { id: ticket.id, assigneeUserId: tester.userId } })
-      && !await tx.taskEvent.count({ where: { taskId: ticket.id, eventType: 'assigned',
-        payload: { path: ['assigneeUserId'], equals: tester.userId } } })
+      && !await historicalAssignee(tx, ticket.id, 'assigneeUserId', tester.userId)
       && !await tx.agentTicketWork.count({ where: { taskId: ticket.id, startedByUserId: tester.userId } })
   }
   const grant = ticket.authority?.tester
@@ -75,12 +80,15 @@ export async function changeTicketLiveVerificationAuthority(prisma: PrismaClient
     const authority = ticket.authority ?? { projectId: ticket.projectId }
     const recordedAt = new Date().toISOString()
     if (change.action === 'record_merge') {
+      if (await hasConnectedDelivery(tx, taskId, ticket.projectId)) return 'host_confirmation_required'
       const { mergedSha, pullRequestUrl } = change
       if (!ticket.target?.forgejoRepository || !pullRequestUrl.toLowerCase().startsWith(
         ticket.target.forgejoRepository.toLowerCase() + '/pulls/',
       )) return 'repository_invalid'
       if (authority.merge?.mergedSha === mergedSha && authority.merge.pullRequestUrl === pullRequestUrl) return 'saved'
-      authority.merge = { id: randomUUID(), mergedSha, pullRequestUrl, recordedByUserId: userId, recordedAt }
+      if (authority.merge?.pullRequestUrl.toLowerCase() === pullRequestUrl.toLowerCase()) return 'replacement_required'
+      authority.merge = { id: randomUUID(), mergedSha, pullRequestUrl, recordedByUserId: userId, recordedAt,
+        hostConfirmation: 'not_confirmed' }
     } else if (change.action === 'assign_tester') {
       const { agentId, writerAgentId } = change
       if (agentId === writerAgentId || !await isProjectTestingAgent(tx, ticket, teamId, agentId)

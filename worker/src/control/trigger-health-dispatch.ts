@@ -4,6 +4,7 @@ import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { HumanAuthorizationOriginSchema, isAdminRole, type HumanAuthorizationOrigin, type TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import { privateTriggerOwnerOf, triggerVisibilityOf, channelRoomTeamId, projectOwningTeamId } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -331,14 +332,6 @@ export const handleTriggerHealthAlert = async (
     if (context.healthRevision < payload.healthRevision) return summary
   } else if (context.status !== payload.status || context.healthRevision !== payload.healthRevision) return summary
 
-  const recipients = payload.scheduledFailure
-    ? await resolveCircuitRecipient(deps, payload.triggerId, context)
-    : await resolveRecipients(deps.prisma, payload.triggerId, context)
-  const recipientIds = [...new Set(recipients.userIds)]
-  if (recipientIds.length === 0) {
-    return summary
-  }
-
   // The durable half, written first and independently of push. A push can be
   // missed, silenced, or never registered; the bell is what guarantees the
   // failure is visible at all. `event_key` carries the health revision and
@@ -349,6 +342,21 @@ export const handleTriggerHealthAlert = async (
   // finds a different eligible person.
   const circuitAlertId = createHash('sha256').update(eventKey).digest('hex').slice(0, 32)
     .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
+  if (payload.scheduledFailure && await deps.prisma.userAlert.findUnique({ where: { id: circuitAlertId }, select: { id: true } })) {
+    return summary
+  }
+  const defer = () => new QueueRetryAfterError('Waiting for a workflow trigger alert recipient.', 5 * 60_000)
+  const recipients = payload.scheduledFailure
+    ? await resolveCircuitRecipient(deps, payload.triggerId, context).catch(error => {
+      if (context.workflow && error instanceof HumanAuthorityDeferredError) throw defer()
+      throw error
+    })
+    : await resolveRecipients(deps.prisma, payload.triggerId, context)
+  const recipientIds = [...new Set(recipients.userIds)]
+  if (!recipientIds.length) {
+    if (payload.scheduledFailure && context.workflow) throw defer()
+    return summary
+  }
   await deps.prisma.userAlert.createMany({
     data: recipientIds.map((userId) => ({
       eventKey,

@@ -40,10 +40,8 @@ export const syncTicketMerges = async (
             OR delivery_receipt->'repository'->>'connectionId' IS DISTINCT FROM ${connection.connectionId}
             OR EXISTS (SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id
               WHERE t.id = agent_ticket_work.task_id AND (t.live_verification_required OR p.live_verification_required)
-              AND p.live_verification_target IS NOT NULL AND t.status = 'review'
-              AND (t.live_verification->>'state' IS DISTINCT FROM 'verified'
-                OR t.live_verification->'targetRevision' IS DISTINCT FROM to_jsonb(p.live_verification_target_revision)
-                OR t.live_verification->'evalRevision' IS DISTINCT FROM to_jsonb(t.live_verification_revision))))
+              AND p.live_verification_target IS NOT NULL AND (t.status = 'review' OR (t.status = 'in_progress'
+                AND (t.live_verification->>'state' = 'failed' OR t.live_verification->'retest' = 'true'::jsonb)))))
         ORDER BY delivery_receipt->>'polledAt' NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
       )
       UPDATE agent_ticket_work w SET delivery_receipt = coalesce(delivery_receipt, '{}'::jsonb) || jsonb_build_object('polledAt', now())
@@ -96,12 +94,13 @@ export const syncTicketMerges = async (
       if (linked?.id !== source.id || linked.connectionId !== connection.connectionId) return
       const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
       await consumeTicketWorkOwner(tx, owner, work.projectId, work.id)
-      return applyDeliveryRead(tx, work, work.agentId, null, receipt, result, serial)
+      const applied = await applyDeliveryRead(tx, work, work.agentId, null, receipt, result, serial)
+      return { applied, merge: receipt.merge }
     })
-    if (updated && result?.merge) await checkTicketLiveVerification(prisma, {
+    if (updated?.merge) await checkTicketLiveVerification(prisma, {
       taskId: work.taskId, workId: work.id, expectedProjectId: work.projectId,
-      includesMerge: (deployed, merged) => githubDeploymentContainsMerge(connection, name, merged, deployed, readGitHub)
-        .catch(() => false),
+      ...(updated.applied && result?.merge ? { includesMerge: (deployed: string, merged: string) =>
+        githubDeploymentContainsMerge(connection, name, merged, deployed, readGitHub).catch(() => false) } : {}),
       validateSource: async tx => {
         await consumeBoardSourceResultAuthority(tx, { id: source.id, sourceAuthority })
       },
