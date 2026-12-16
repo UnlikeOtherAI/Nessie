@@ -57,7 +57,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
     lost: false, question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
-    refuseLaunch: false }
+    refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
   const classificationInputs: unknown[] = []
   const classifier: DecisionModelClient = { evaluate: async input => {
@@ -102,6 +102,16 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         itemId: questionKey(remote.question), runId: remote.latest,
         position: 1, visibility: 'local', status: 'pending', type: 'user_input_request', title: remote.question,
         text: remote.question, textTruncated: false, updatedAt: at }] : []),
+      ...(remote.question && remote.questionToolActivity ? [{
+        sourceThreadId: threadId, itemId: 'question-tool', runId: remote.latest, position: 2,
+        visibility: 'local', status: 'running', type: 'dynamic_tool', title: null,
+        text: JSON.stringify({ toolName: 'AskUserQuestion',
+          input: { questions: [{ question: remote.question }] } }, null, 2).slice(0, -2),
+        textTruncated: true, updatedAt: at,
+      }, { sourceThreadId: threadId, itemId: 'ordinary-tool', runId: remote.latest, position: 3,
+        visibility: 'local', status: 'running', type: 'dynamic_tool', title: null,
+        text: JSON.stringify({ toolName: 'Read', input: { path: 'reference.md' } }, null, 2),
+        textTruncated: false, updatedAt: at }] : []),
       ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
         position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
@@ -164,14 +174,16 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     parent.mcpSecrets!.resolver, update(), connect, routes,
     { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
-  const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model') => {
+  const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
+    sourceDelegationIds?: string[]) => {
     const specialist = await prisma.agent.create({ data: { name: role + ' ' + randomUUID().slice(0, 8),
       organizationId, teamId, projectId, ownerUserId: seed.editorId, visibility: 'team', model,
       provider: role === 'design' ? 'claude' : null } })
     const edge = await prisma.agentSpecialist.create({ data: { organizationId, coordinatorAgentId: agentId,
       specialistAgentId: specialist.id, targetOwnerUserId: seed.editorId, createdByUserId: seed.editorId,
       enlistmentActorContext: seed.actorContext, purpose: role } })
-    const result = await tool({ action: 'assign', role, agentId: specialist.id, evidence: 'Approved criteria and evidence' })
+    const result = await tool({ action: 'assign', role, agentId: specialist.id,
+      evidence: 'Approved criteria and evidence', sourceDelegationIds })
     assert.ok('assignmentId' in result)
     const item = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId,
       delegationId: result.assignmentId as string } })
@@ -184,8 +196,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const interrupt = (retire = false) => runDevThread('dev_thread_interrupt', {
     sessionId, retire, requestKey: randomUUID(),
   }, ctx, connect, routes)
-  const send = (message: string, requestKey = randomUUID()) => runDevThread('dev_thread_send', {
-    sessionId, requestKey, message,
+  const send = (message: string, requestKey = randomUUID(), sourceDelegationIds?: string[]) => runDevThread('dev_thread_send', {
+    sessionId, requestKey, message, sourceDelegationIds,
   }, ctx, connect, routes)
   return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
     calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId,

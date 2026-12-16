@@ -1,5 +1,9 @@
+import { z } from 'zod'
 import { isTicketAudienceLineage } from '@nessie/mcp-manage'
 import type { ConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
+
+export const specialistSourceIds = z.array(z.string().uuid()).max(20).optional()
+  .transform(ids => [...new Set(ids)].sort())
 
 export const writerQuestionScope = (itemId: string) => ({ scopeType: 'ticket_writer_question', scopeId: itemId })
 

@@ -1,3 +1,4 @@
+import { specialistSourceIds } from './dev-ticket-audience.js'
 import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -97,7 +98,7 @@ export const startArgs = z.object({
   selectionReason: z.string().trim().min(1).max(300), observedAt: z.string().datetime().optional(),
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),
-  coordination: z.enum(['ui', 'backend']).optional(),
+  coordination: z.enum(['ui', 'backend']).optional(), sourceDelegationIds: specialistSourceIds.optional(),
 }).strict()
 export type StartArgs = z.infer<typeof startArgs>
 export type Choice = z.infer<typeof writerSelection>

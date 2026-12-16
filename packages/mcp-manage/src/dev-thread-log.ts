@@ -71,7 +71,7 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   const writer = await db.devTicketWriter.findUnique({ where: { id: link.id },
     select: { sessionId: true, taskId: true, teamId: true, organizationId: true,
-      turns: { select: { runId: true, requestKey: true } },
+      turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
   if (!writer) return { ...page, items: [] }
@@ -82,12 +82,18 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
   const coordinated = writer.coordination.some(row => row.kind === 'session')
   const disclosures = new Map(writer.coordination.map(row => [row.id, row]))
   const allowed = new Set(writer.turns.filter(turn => {
-    if (!coordinated) return true
+    if (!coordinated) return isTicketAudienceLineage(z.object({ audience: z.unknown() })
+      .safeParse(turn.receipt).data?.audience, link.projectId)
     const outgoing = disclosures.get(turn.requestKey)
     return outgoing?.runId === turn.runId && isTicketAudienceLineage(outgoing.lineage, link.projectId)
   }).map(turn => turn.runId))
-  return { ...page, thread: coordinated ? { ...page.thread, title: link.title } : page.thread,
-    items: page.items.filter(item => !!item.runId && allowed.has(item.runId)) }
+  return { ...page, thread: { ...page.thread, title: link.title },
+    items: page.items.filter(item => !!item.runId && allowed.has(item.runId) && !isQuestionToolActivity(item)) }
+}
+
+// Stock T3 projects the tool identity as the first JSON property, before input and output.
+function isQuestionToolActivity(item: { type: string; text: string | null }) {
+  return item.type === 'dynamic_tool' && /^\s*\{\s*"toolName"\s*:\s*"AskUserQuestion"\s*[,}]/u.test(item.text ?? '')
 }
 
 export const ticketAudienceLineage = z.object({

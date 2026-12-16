@@ -24,6 +24,7 @@ test('ticket selection uses scoped provider evidence, refreshes a refused select
     organizationId: 'org', ownerKey: 'key', runId: 'run', taskId: 'task', title: 'Fix a typo', workId: 'work' }
   const sessionIds: string[] = []
   const prisma = {
+    $queryRaw: async () => [],
     agentTicketWork: { findUnique: async () => ({ sessionIds, sessionOrigins: {},
       pullRequestUrl: 'https://github.com/example/example/pull/1' }) },
     executor: { findUnique: async () => null },
@@ -89,4 +90,40 @@ test('ticket selection uses scoped provider evidence, refreshes a refused select
   assert.match(measured.output, /"lastTurnCostUsd":0\.05/u)
   assert.match(measured.output, /Remaining account allowance is unknown/u)
   assert.doesNotMatch(measured.output, /unrelated-model|private-account|remainingPercent/u)
+})
+
+
+test('rejects explicit and default Fable choices before a native writer reaches the executor', async () => {
+  const fable = { id: 'claude-fable-5', displayName: 'Fable', selectable: true }
+  const catalog: ExecutorCodingModelCatalog = {
+    configDigest: `sha256:${'2'.repeat(64)}`, checkedAt: new Date().toISOString(),
+    providers: { claude: { status: 'listed', models: [fable,
+      { id: 'default', resolvedModel: fable.id, displayName: 'Default', selectable: true, isDefault: true },
+      { id: 'opus', displayName: 'Opus', selectable: true }] } },
+  }
+  const scope: TicketWorkCodingScope = { agentId: 'cto', actorUserId: 'person', allowedRootNames: ['source'],
+    codingAgents: ['claude'], contextId: 'ctx', executorId: 'computer', modelCatalog: catalog,
+    organizationId: 'org', ownerKey: 'key', runId: 'run', taskId: 'task', title: 'Fix a typo', workId: 'work' }
+  const prisma = { $queryRaw: async () => [], agentTicketWork: { findUnique: async () => ({ sessionIds: [] }) },
+    executor: { findUnique: async () => null } } as unknown as PrismaClient
+  const starts: Record<string, unknown>[] = []
+  const base: ExecutorCodingSessions = { descriptors: [], server: 'coding-sessions',
+    execute: async (name, args, _id, hooks) => {
+      if (name === 'coding_session_list') hooks?.onList?.({ modelCatalog: catalog, sessions: [] })
+      else starts.push(args)
+      return { success: true, inputSummary: '', output: '' }
+    },
+  }
+  const wrapped = ticketWorkCodingSessions(prisma, base, scope)
+  await wrapped.execute('coding_session_list', {}, 'list')
+  const start = (model?: string) => wrapped.execute('coding_session_start',
+    { root: 'source', task: 'Fix a typo', selectionReason: 'Use an advertised ticket writer', model }, 'start')
+  for (const model of [fable.id, 'default', undefined]) {
+    const result = await start(model)
+    assert.equal(result.success, false)
+    assert.match(result.output, /Fable is reserved/u)
+  }
+  assert.equal(starts.length, 0)
+  assert.equal((await start('opus')).success, true)
+  assert.equal(starts[0]?.model, 'opus')
 })

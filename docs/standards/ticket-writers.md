@@ -102,11 +102,16 @@ on a pending question. A separate classifier decides whether an exact T3 user-in
 receive an engineering answer. A question that changes or lacks an engineering
 verdict stays outside the coordinator's answer tool. The existing human
 doorways handle permissions, secrets, spending and scope changes. Ticket
-activity shows request status without the request text. Outgoing guidance
-uses ticket-wide sources, and delivery checks the current grants for any
-specialist results the guidance draws on, including reads from an earlier
-writer in the same assignment. The existing Dev and
-ticket views show the same reservation through a process restart.
+activity shows request status and omits the associated question tool activity.
+All ticket-linked launches and sends require sources shareable with the ticket's
+project audience. Transcript entries require evidence that the outgoing turn
+passed that check. When a brief, instruction or answer uses a specialist
+result, declare its `sourceDelegationId` in `sourceDelegationIds`. Declare
+an empty set for messages that use no specialist result. Nessie verifies the
+CTO read each cited result in this assignment and checks current grants
+through any derived specialist result before release and delivery.
+The existing Dev and ticket views show the same reservation through a process restart.
+Fable stays reserved for design when selecting a writer in T3 or native coding sessions.
 
 The request sweep reconciles the writer's claimed turn before admitting
 another. A stopped queue stays stopped. Retirement releases its reservation

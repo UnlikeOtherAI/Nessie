@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { isTicketAudienceLineage } from '@nessie/mcp-manage'
 import { isFableModel } from './dev-ticket-model-role.js'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
@@ -7,7 +8,12 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createDelegation, revalidateCompletedDelegationResult } from './delegation/dispatch.js'
 import { assertDelegationLineageReadable, DelegationReadDenied, delegationLineage, prepareDelegationViewer } from './delegation/records.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
-import { type CoordinationRow, type SpecialistRole, type validateCoordinator } from './dev-ticket-coordination.js'
+import { readTicketSpecialistSources, type CoordinationRow, type SpecialistRole,
+  type validateCoordinator } from './dev-ticket-coordination.js'
+
+const briefSources = z.object({ sourceDelegationIds: z.array(z.string().uuid()).optional() })
+export const specialistBriefSourceIds = (item: CoordinationRow) =>
+  item.lineage === null ? [] : briefSources.parse(item.lineage).sourceDelegationIds ?? []
 
 type Work = Awaited<ReturnType<typeof validateCoordinator>>
 const roleBrief: Record<SpecialistRole, string> = {
@@ -75,7 +81,7 @@ export async function requestTicketSpecialist(ctx: BuiltinToolRuntimeContext, se
   })
 }
 
-export async function ticketSpecialistResult(db: PrismaClient, item: CoordinationRow, work: Work,
+async function ownSpecialistResult(db: PrismaClient, item: CoordinationRow, work: Work,
   coordinatorId: string, humanAuthority?: HumanAuthorityAdmission, forWriter = false) {
   if (!item.delegationId) throw new DelegationReadDenied('There is no specialist assignment for this turn.')
   const record = await db.agentDelegation.findFirst({ where: {
@@ -99,4 +105,19 @@ export async function ticketSpecialistResult(db: PrismaClient, item: Coordinatio
     }
   }
   return { record, lineage }
+}
+
+/** The immutable assignment manifest carries the transitive closure of its cited results. */
+export async function ticketSpecialistResult(db: PrismaClient, item: CoordinationRow, work: Work,
+  coordinatorId: string, humanAuthority?: HumanAuthorityAdmission, forWriter = false) {
+  const result = await ownSpecialistResult(db, item, work, coordinatorId, humanAuthority, forWriter)
+  const sourceDelegationIds = specialistBriefSourceIds(item)
+  const sources = await readTicketSpecialistSources(db, item, sourceDelegationIds, true)
+  for (const source of sources) {
+    const upstream = await ownSpecialistResult(db, source, work, coordinatorId, humanAuthority, forWriter)
+    if (upstream.record.status !== 'completed') throw new DelegationReadDenied('A specialist brief source is no longer complete.')
+    result.lineage.basis.push(...upstream.lineage.basis)
+    result.lineage.privateSources.push(...upstream.lineage.privateSources)
+  }
+  return { ...result, sourceDelegationIds }
 }

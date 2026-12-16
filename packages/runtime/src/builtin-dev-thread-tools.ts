@@ -2,6 +2,8 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const sessionId = { type: 'string', description: 'The session id Nessie returned when it started the ticket thread.' }
 const requestKey = { type: 'string', format: 'uuid', description: 'A UUID for this operation. Reuse it on retry.' }
+const sourceDelegationIds = { type: 'array', maxItems: 20, items: { type: 'string', format: 'uuid' },
+  description: 'IDs of the specialist results actually used in this message or brief. Use IDs from your result reads. Leave empty when no result was used.' }
 const message = { type: 'string', minLength: 1, maxLength: 20_000 }
 const tool = (id: string, label: string, summary: string, properties: Record<string, unknown>,
   required: string[], safe: boolean): BuiltinToolDefinition => ({
@@ -21,7 +23,7 @@ export const DEV_THREAD_TOOLS = [
     + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
-      title: { type: 'string' }, role: { type: 'string', enum: ['implementer'] }, modelSelection,
+      title: { type: 'string' }, sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },
       coordination: { type: 'string', enum: ['ui', 'backend'],
         description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
@@ -51,7 +53,8 @@ export const DEV_THREAD_TOOLS = [
     'Use as the ticket coordinator. Assign saved specialists with a short role brief, selected team practices, '
     + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
     + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
-    + 'Use status and result to review their contributions, and release to queue approved guidance in order. '
+    + 'Use status and result to review contributions. Use the returned sourceDelegationId when citing that result '
+    + 'in a later brief, instruction or answer. Use release to queue approved guidance in order. '
     + 'Use question to read an independently classified engineering request. Use decide with answers when the '
     + 'answer follows from the existing brief. Protected and unclassified requests stay outside this tool. '
     + 'Model requests record a live checked preference for a later supported launch.',
@@ -59,11 +62,11 @@ export const DEV_THREAD_TOOLS = [
       action: { type: 'string', enum: ['assign', 'status', 'result', 'release', 'question', 'decide', 'model'] },
       role: { type: 'string', enum: ['design', 'architect', 'tester', 'researcher'] },
       agentId: requestKey, itemId: requestKey, evidence: { type: 'string', maxLength: 6500 },
-      answers: { type: 'object', additionalProperties: { type: 'string' } },
+      answers: { type: 'object', additionalProperties: { type: 'string' } }, sourceDelegationIds,
       requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
     }, ['sessionId', 'action'], false),
   tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.',
-    { sessionId, requestKey, message }, ['sessionId', 'requestKey', 'message'], false),
+    { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
     { sessionId, before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', maximum: 100 } },
     ['sessionId'], true),

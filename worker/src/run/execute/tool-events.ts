@@ -28,7 +28,7 @@ const CONNECTOR_TYPE_BY_TOOL: Record<string, ConnectorType> = {
 }
 
 export const ticketToolHasPrivateContent = (name: string) =>
-  ['dev_thread_start', 'dev_thread_send', 'dev_thread_coordinate'].includes(name)
+  ['dev_thread_start', 'dev_thread_send', 'dev_thread_coordinate', 'dev_thread_read'].includes(name)
 
 export const CORRECTABLE_TOOL_FAILURE_EVENT = 'run.tool_correctable_failure'
 export const CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT = 'run.tool_correctable_failure_revoked'

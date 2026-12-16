@@ -50,14 +50,12 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
     }
-    if (await prisma.devTicketCoordination.count({ where: { writerId: link.id, kind: 'session' } })) {
-      const basis = [{ scopeType: 'project', scopeId: link.projectId }]
-      const viewer = await resolveDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
-        teamId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor, requiredScopes: basis,
-      })
-      if (!viewerSatisfiesBasis(basis, viewer)) {
-        return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
-      }
+    const basis = [{ scopeType: 'project', scopeId: link.projectId }]
+    const viewer = await resolveDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
+      teamId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor, requiredScopes: basis,
+    })
+    if (!viewerSatisfiesBasis(basis, viewer)) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
     }
     if (!link.threadId) return sendApiError(reply, 409, 'SESSION_STARTING',
       'The thread launch is waiting for confirmation.')

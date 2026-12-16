@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { reserveTicketWriter, ticketWriterFence } from '@nessie/executor-manage'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -107,6 +108,14 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkPlacement(ctx, route, args)
   args.modelSelection.options.push({ id: 'speed', value: 'normal' })
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
+  const permittedSources = ctx.consumedSources
+  ctx.consumedSources = createConsumedSourceSink()
+  ctx.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
+  const beforeRestrictedStart = calls.length
+  await assert.rejects(start({ message: 'Restricted brief without coordination' }), /cannot be shared/)
+  assert.equal(calls.length, beforeRestrictedStart)
+  assert.equal(await prisma.devTicketLink.count({ where: { taskId } }), 0)
+  ctx.consumedSources = permittedSources
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
     /effort_unconfirmed/)
@@ -172,6 +181,10 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const checkTransfer = await checkPublication(prisma, live, route)
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
+  const beforeRestrictedSend = calls.length
+  await assert.rejects(send(a), /cannot be shared/)
+  assert.equal(calls.length, beforeRestrictedSend)
+  ctx.consumedSources = createConsumedSourceSink()
   const first = await send(a)
   await send({ ...a, requestKey: randomUUID(), message: 'B' })
   assert.deepEqual(await send(a), first)

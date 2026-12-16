@@ -4,6 +4,8 @@ import { it } from 'node:test'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { linkedThreadLog } from '@nessie/mcp-manage'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { ticketToolHasPrivateContent } from '../../src/run/execute/tool-events.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import { fixtureStart } from './dev-ticket-writer.js'
@@ -78,7 +80,7 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
       assignment_revision, generation, source, machine_id, ${randomUUID()}::uuid, intent, now(), now()
       FROM dev_ticket_writers WHERE id = ${f.sessionId}::uuid`
     await f.prisma.devTicketCoordination.update({ where: { id: researcher.item.id }, data: { writerId: historicalId } })
-    const queued = await f.send('Use the research finding')
+    const queued = await f.send('Use the research finding', undefined, [researcher.item.delegationId!])
     assert.ok('itemId' in queued)
     const pendingTurn = String(queued.itemId)
     const instruction = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: pendingTurn } })
@@ -91,6 +93,60 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(f.calls.length, calls)
     assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: pendingTurn } })).status, 'denied')
     assert.equal((await readWriter(f.prisma, f.sessionId))?.pendingTurn, null)
+  })
+
+  it('withholds the stock T3 question tool activity from the ordinary log and read previews', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    f.remote.question = 'Confidential proposal in dynamic tool input'
+    f.remote.classification = 'unknown'
+    f.remote.questionToolActivity = true
+    await f.check()
+    const log = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.doesNotMatch(JSON.stringify(log), /Confidential proposal|question-tool/)
+    assert.match(JSON.stringify(log), /ordinary-tool/)
+    assert.ok(ticketToolHasPrivateContent('dev_thread_read'))
+  })
+
+  it('rejects architect release when a cited researcher was revoked after assignment', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'backend')
+    const researcher = await f.assign('researcher')
+    await researcher.finish('Finding used by the architect')
+    await f.tool({ action: 'result', itemId: researcher.item.id })
+    const architect = await f.assign('architect', undefined, [researcher.item.delegationId!])
+    await architect.finish('Architecture based on that finding')
+    await f.prisma.agentSpecialist.update({ where: { id: researcher.edge.id }, data: { enabled: false } })
+    const calls = f.calls.length
+    await assert.rejects(f.release(architect.item.id), /REVOKED/)
+    assert.equal(f.calls.length, calls)
+    assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: architect.item.id } })).status, 'open')
+  })
+
+  it('delivers an unrelated engineering answer despite revoking a previously read researcher', async () => {
+    const { ctx, seed } = fixture()
+    const f = await readyWriter(ctx, seed)
+    const researcher = await f.assign('researcher')
+    await researcher.finish('Unrelated research finding')
+    await assert.rejects(f.send('An unread finding', undefined, [researcher.item.delegationId!]), /not read/)
+    await f.tool({ action: 'result', itemId: researcher.item.id })
+    await f.prisma.agentSpecialist.update({ where: { id: researcher.edge.id }, data: { enabled: false } })
+    const question = 'Which approved fixture name should I use?'
+    f.remote.question = question
+    await f.check()
+    const item = (await f.query()).find(row => row.requestId === f.questionKey(question))
+    assert.ok(item)
+    await f.tool({ action: 'question', itemId: item.id })
+    await f.tool({ action: 'decide', itemId: item.id, answers: { q: 'Use the ticket name.' } })
+    await f.check()
+    await f.check()
+    assert.deepEqual([...f.sentAnswers], [f.questionKey(question)])
+    f.finish()
+    f.ctx.consumedSources = createConsumedSourceSink()
+    await f.send('Apply the research finding', undefined, [researcher.item.delegationId!])
+    const calls = f.calls.length
+    await assert.rejects(f.check(), /REVOKED/)
+    assert.equal(f.calls.length, calls)
   })
 
   it('releases refused reservations so the same ticket generation can reserve again', async () => {

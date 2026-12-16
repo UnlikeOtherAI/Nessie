@@ -1,4 +1,4 @@
-import { type Prisma, type DevThreadLink } from '@prisma/client'
+import { type Prisma, type PrismaClient, type DevThreadLink } from '@prisma/client'
 import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -6,10 +6,10 @@ import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
 import {
   coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles,
-  ticketSpecialistDependencies, validateCoordinator, type CoordinationRow,
+  readTicketSpecialistSources, validateCoordinator, type CoordinationRow,
 } from './dev-ticket-coordination.js'
-import { requestTicketSpecialist, ticketSpecialistResult } from './dev-ticket-specialists.js'
-import { outgoingTicketLineage, writerQuestionScope } from './dev-ticket-audience.js'
+import { requestTicketSpecialist, specialistBriefSourceIds, ticketSpecialistResult } from './dev-ticket-specialists.js'
+import { outgoingTicketLineage, specialistSourceIds, writerQuestionScope } from './dev-ticket-audience.js'
 import { engineeringAnswers, guidanceBody } from './dev-ticket-coordination-delivery.js'
 
 const sessionId = z.string().uuid()
@@ -18,16 +18,17 @@ const itemId = z.string().uuid()
 const actions = z.discriminatedUnion('action', [
   z.object({ ...publicId, action: z.literal('status') }).strict(),
   z.object({ ...publicId, action: z.literal('assign'), role: z.enum(specialistRoles), agentId: itemId,
-    evidence: z.string().trim().min(1).max(6500) }).strict(),
+    evidence: z.string().trim().min(1).max(6500), sourceDelegationIds: specialistSourceIds }).strict(),
   z.object({ ...publicId, action: z.literal('result'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('release'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('question'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('decide'), itemId,
-    answers: engineeringAnswers }).strict(),
+    answers: engineeringAnswers, sourceDelegationIds: specialistSourceIds }).strict(),
   z.object({ ...publicId, action: z.literal('model'), requestKey: itemId, selection: writerSelection,
     reason: z.string().trim().min(1).max(300) }).strict(),
 ])
-const instruction = z.object({ ...publicId, message: z.string().min(1).max(20_000), requestKey: itemId })
+const instruction = z.object({ ...publicId, message: z.string().min(1).max(20_000), requestKey: itemId,
+  sourceDelegationIds: specialistSourceIds }).strict()
 
 export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, writer: TicketWriter,
   link: DevThreadLink, session: CoordinationRow, routes: WorkspaceReader, client: DevT3Client,
@@ -61,11 +62,14 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         throw new Error('The original T3 operation is still being reconciled.')
       }
       if (prior) {
-        if (prior.writerId !== writer.id || prior.verdict !== hash) throw new Error('The instruction key is already in use.')
+        if (prior.writerId !== writer.id || prior.verdict !== hash
+          || digest(ticketAudienceLineage.parse(prior.lineage).delegationIds) !== digest(input.sourceDelegationIds)) {
+          throw new Error('The instruction key is already in use.')
+        }
         return { itemId: prior.id, status: prior.status }
       }
-      const dependencies = await ticketSpecialistDependencies(tx, writer)
-      const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, dependencies)
+      await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
+      const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, input.sourceDelegationIds)
       const order = await tx.devTicketCoordination.aggregate({ where: { ...scope, kind: 'instruction' },
         _max: { position: true } })
       const row = await tx.devTicketCoordination.create({ data: { ...base, key,
@@ -101,6 +105,16 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         if (prior?.delegationId) return tx.agentDelegation.findFirstOrThrow({ where: {
           id: prior.delegationId, targetAgentId: input.agentId, coordinatorAgentId: ctx.agentId,
         } })
+        const sources = await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
+        const brief = new Set(input.sourceDelegationIds)
+        for (const source of sources) {
+          const result = await ticketSpecialistResult(tx as PrismaClient, source, work,
+            ctx.agentId, ctx.humanAuthorityAdmission)
+          if (result.record.status !== 'completed') throw new Error('Cite only completed specialist results.')
+          for (const id of result.sourceDelegationIds) brief.add(id)
+          ctx.consumedSources?.addAll(result.lineage.basis)
+          for (const origin of result.lineage.privateSources) ctx.consumedSources?.addPrivateConversationSource(origin)
+        }
         const assigned = await fn(tx)
         const previous = await tx.devTicketCoordination.findMany({
           where: { ...scope, kind: 'specialist' }, select: { delegationId: true },
@@ -110,7 +124,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         } })) throw new Error('Choose a different saved specialist for each role.')
         await tx.devTicketCoordination.create({ data: { ...base, key: 'role:' + input.role, kind: 'specialist',
           status: 'open', verdict: input.role, delegationId: assigned.id,
-          position: specialistRoles.indexOf(input.role) } })
+          position: specialistRoles.indexOf(input.role), lineage: { sourceDelegationIds: [...brief] } } })
         return assigned
       })).then(record => ({ assignmentId: record.id, status: record.status }))
   }
@@ -148,11 +162,12 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       if (record.status === 'completed') await transact(tx => tx.devTicketCoordination.updateMany({
         where: { ...scope, id: item.id, readAt: null }, data: { readAt: new Date() },
       }))
-      return { status: record.status, result: record.resultText }
+      return { status: record.status, result: record.resultText, sourceDelegationId: record.id }
     }
     if (!item.verdict || !roleOrder(session).includes(item.verdict as typeof specialistRoles[number])
       || record.status !== 'completed' || !record.resultText) throw new Error('There is no completed contribution to send.')
-    const manifest = { ...lineage, delegationIds: [record.id] }
+    const sourceDelegationIds = specialistBriefSourceIds(item)
+    const manifest = { ...lineage, delegationIds: [record.id, ...sourceDelegationIds], sourceDelegationIds }
     if (item.verdict === 'tester') {
       if (!isTicketAudienceLineage(session.lineage, writer.projectId)) {
         throw new Error('The implementation brief cannot be shared with the ticket writer.')
@@ -191,8 +206,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     throw new Error('Supply one eligible answer for each question in the pending request.')
   }
   return transact(async tx => {
-    const dependencies = await ticketSpecialistDependencies(tx, writer)
-    const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, dependencies, item.id)
+    await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
+    const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, input.sourceDelegationIds, item.id)
     const result = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
       status: 'open', verdict: 'engineering', questionDigest: item.questionDigest },
     data: { status: 'ready', digest: digest([item.key, input.answers]),

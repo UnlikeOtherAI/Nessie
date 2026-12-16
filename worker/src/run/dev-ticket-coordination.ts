@@ -1,5 +1,6 @@
 import { Prisma, type DevThreadLink, type DevTicketCoordination, type PrismaClient } from '@prisma/client'
 import type { QuestionClassification } from './dev-ticket-question-classifier.js'
+import { DelegationReadDenied } from './delegation/records.js'
 import type { DevT3Client } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput,
@@ -28,14 +29,15 @@ export const coordinationScope = (writer: Assignment & { id: string }) => ({
   ...coordinationAssignment(writer), writerId: writer.id,
 })
 
-/** A replacement writer can still receive instructions derived from the same coordinator's prior reads. */
-export async function ticketSpecialistDependencies(db: CoordinationDb, writer: Assignment) {
+export async function readTicketSpecialistSources(db: CoordinationDb, writer: Assignment,
+  ids: string[], readByCoordinator = false) {
+  if (!ids.length) return []
   const sources = await db.devTicketCoordination.findMany({
-    where: { ...coordinationAssignment(writer), kind: 'specialist',
-      OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
-    select: { delegationId: true },
+    where: { ...coordinationAssignment(writer), kind: 'specialist', delegationId: { in: ids },
+      ...(readByCoordinator ? { readAt: { not: null } } : {}) },
   })
-  return [...new Set(sources.flatMap(source => source.delegationId ? [source.delegationId] : []))]
+  if (sources.length !== ids.length) throw new DelegationReadDenied('The declared specialist sources were not read in this assignment.')
+  return sources
 }
 
 export const coordinationSession = (db: CoordinationDb, writer: TicketWriter) =>

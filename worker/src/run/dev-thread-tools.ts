@@ -1,4 +1,5 @@
 import { coordinationSession, stopCoordination } from './dev-ticket-coordination.js'
+import { outgoingTicketLineage, specialistSourceIds } from './dev-ticket-audience.js'
 import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
 import { launchConversationScope } from './executor-host-output.js'
@@ -129,7 +130,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       return result
     }
     case 'dev_thread_send': {
-      const input = linkArgs.extend({ message, requestKey: id }).parse(args)
+      const { sourceDelegationIds, ...input } = linkArgs.extend({ message, requestKey: id,
+        sourceDelegationIds: specialistSourceIds }).parse(args)
+      if (sourceDelegationIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
+      const audience = outgoingTicketLineage(link.projectId, ctx.consumedSources)
       if (!writer) throw new Error('No writer reservation for this session.')
       const hash = digest(input)
       const replay = async (tx: Prisma.TransactionClient) => {
@@ -138,7 +142,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         } } })
         if (!saved) return null
         if (saved.digest !== hash || !saved.receipt) throw new Error('Turn key belongs to another request.')
-        return saved.receipt as Record<string, unknown>
+        const receipt = { ...saved.receipt as Record<string, unknown> }
+        delete receipt.audience
+        return receipt
       }
       const previous = await replay(prisma)
       if (previous) return previous
@@ -178,7 +184,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           return
         }
         await tx.devTicketTurn.create({ data: { writerId: writer.id, requestKey: input.requestKey,
-          digest: hash, runId: sent.runId, receipt: sent } })
+          digest: hash, runId: sent.runId, receipt: { ...sent, audience } } })
         await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
           turnKey: input.requestKey, pauseAttemptAt: null, pauseDeliveredAt: null } })
       })

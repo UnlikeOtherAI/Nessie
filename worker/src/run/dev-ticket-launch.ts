@@ -1,4 +1,4 @@
-import { DevT3Refusal } from '@nessie/mcp-manage'
+import { DevT3Refusal, isTicketAudienceLineage } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
@@ -10,7 +10,7 @@ import { planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
-import { coordinationScope, registerCoordination, retireCoordination, ticketSpecialistDependencies } from './dev-ticket-coordination.js'
+import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
@@ -21,7 +21,9 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const auth = await authorizeDevThread(ctx, environmentId, taskId)
   const { organizationId, teamId, projectId, env, workId } = auth
   if (!workId || !mcpSecrets || !ring) throw new Error('A live ticket assignment is required.')
-  const lineage = input.coordination ? outgoingTicketLineage(projectId, ctx.consumedSources) : null
+  const sourceIds = input.sourceDelegationIds ?? []
+  if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
+  const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
     || fence.taskId !== taskId || fence.organizationId !== organizationId) throw new Error('Ticket authority changed.')
@@ -41,6 +43,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     return { prior, original }
   })
   const { prior, original } = await snapshot() ?? {}
+  if (original && !prior?.threadId && !input.coordination
+    && !isTicketAudienceLineage(original.intent.launchLineage, projectId)) {
+    throw new Error('The unresolved launch has no shareable brief receipt.')
+  }
   const routes = await readRoutes(fence)
   const matches = []
   for (const r of routes.filter(r => r.environmentId === environmentId && r.machineId === env.machineId)) {
@@ -61,7 +67,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
   const branch = 'nessie/' + taskId + '/' + workId
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route),
+  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
@@ -73,10 +79,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
         machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
-      if (input.coordination && lineage) {
-        const delegationIds = await ticketSpecialistDependencies(tx, fence)
+      if (input.coordination) {
+        await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
-          input.coordination, ring, input.message, { ...lineage, delegationIds })
+          input.coordination, ring, input.message, lineage)
       }
     })
   // A retry observing another dispatch cannot release its reservation.
@@ -118,10 +124,11 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
           threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
           openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })
         if (changed.count && exact && sent.runId) await tx.devTicketTurn.create({ data: {
-          writerId: link.id, requestKey, digest: requestDigest, runId: sent.runId, receipt: { launch: true },
+          writerId: link.id, requestKey, digest: requestDigest, runId: sent.runId,
+          receipt: { launch: true, audience: writer.intent.launchLineage ?? lineage },
         } })
         if (changed.count) await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${sent.threadId},
-          intent = intent - 'sealedStart',
+          intent = intent - 'sealedStart' - 'launchLineage',
           last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb WHERE id = ${link.id}::uuid`
       })
       const saved = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
