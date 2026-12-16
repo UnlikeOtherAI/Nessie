@@ -9,6 +9,6 @@ test('every agent guide marks the About doorway for reviewing drafts as a UI lab
     const guide = JSON.parse(readFileSync(join(root, locale, 'agentsGuide.json'), 'utf8'))
     const review = guide.instructions.items[5]
     assert.match(review, /<strong>[^<]+<\/strong>/u, locale)
-    if (locale.startsWith('en-')) assert.equal(review.match(/<strong>/g)?.length, 4)
+    assert.equal(review.match(/<strong>/g)?.length, 4, locale)
   }
 })

@@ -170,7 +170,7 @@
       "<strong>Altre opzioni</strong> sotto le istruzioni contiene <strong>Voce e modo</strong>: come l’agente parla alle persone (scegli uno stile come <strong>Breve e diretto</strong>, poi modifica la formulazione) e la voce con cui parla durante una chiamata. Il suo stile di lavoro è conservato in <code>personality.md</code>.",
       "<strong>Avanzate</strong> → <strong>Documenti</strong> è lo spazio documentale personale dell’agente. Metti lì il materiale di riferimento: lo legge quando lavora. Un documento può essere condiviso in modo più ristretto dell’agente.",
       "Se <strong>About</strong> mostra <strong>Restore required instructions</strong>, qualcuno ha archiviato un file di cui l'agente ha bisogno. La persona che gestisce l'agente può scegliere <strong>Restore required file</strong> per ripristinarlo con la sua cronologia salvata.",
-      "Se in <strong>Informazioni</strong> compare una bozza più recente, scegli <strong>Apri bozza</strong> per controllarla. Seleziona <strong>Usa la bozza v…</strong> o <strong>Mantieni la versione attuale</strong>. Entrambe restano nella cronologia.",
+      "Se in <strong>Informazioni</strong> compare una bozza più recente, scegli <strong>Apri bozza</strong> per controllarla. Seleziona <strong>Usa la bozza v…</strong> o <strong>Mantieni la versione attuale</strong> e conferma la scelta. Entrambe le versioni restano nella cronologia.",
       "Tieni i segreti fuori dalle istruzioni e dai documenti. Chiunque possa leggere i documenti dell'agente può leggerli."
     ]
   },
