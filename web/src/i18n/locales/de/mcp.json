@@ -387,7 +387,7 @@
       "archiveUpload": "Bitte deinen verbundenen Assistenten, eine ZIP-Datei in Dokumente hochzuladen. Er kann das Archiv speichern, es in einen Ordner entpacken oder eine <code>.wf.zip</code> als bearbeitbaren Wireframe importieren.",
       "rows": {
         "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
-        "boardsWrite": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen.",
+        "boardsWrite": "Boards in Projekten erstellen, die du bearbeiten darfst. Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen.",
         "documentsRead": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen.",
         "documentsWrite": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt.",
         "clientsRead": "Unterhaltungen, Kontakte, Newsletter, Zustellberichte und Kanaleinstellungen lesen, auf die Sie zugreifen können.",

@@ -387,7 +387,7 @@
       "archiveUpload": "Paprašykite prijungto asistento įkelti ZIP failą į Dokumentus. Jis gali išsaugoti archyvą, išskleisti jį į aplanką arba importuoti <code>.wf.zip</code> kaip redaguojamą sąsajos eskizą.",
       "rows": {
         "boardsRead": "Projektai, lentos ir užduotys su jų komentarais, failais, žymomis, tipais ir kontroliniais sąrašais",
-        "boardsWrite": "Kurti, redaguoti ir perkelti bilietus. Visam laikui ištrinti Nessie bilietus ir pašalinti žymimojo sąrašo elementus ar visus žymimuosius sąrašus.",
+        "boardsWrite": "Kurti lentas projektuose, kuriuos galite redaguoti. Kurti, redaguoti ir perkelti bilietus. Visam laikui ištrinti Nessie bilietus ir pašalinti žymimojo sąrašo elementus ar visus žymimuosius sąrašus.",
         "documentsRead": "Skaityti pasiekiamas žinių erdves, dokumentus, skaičiuokles ir lenteles.",
         "documentsWrite": "Kurti komandos dokumentų erdves ir redaguoti dokumentus bei skaičiuokles. Keisti lenteles ir trinti eilutes, stulpelius ar lenteles. Tvarkytis bendrinimo politiką ir atšaukti viešas nuorodas, kur tai leidžiama.",
         "clientsRead": "Skaityti pokalbius, kontaktus, naujienlaiškius, pristatymo ataskaitas ir kanalų nustatymus, kuriuos galite pasiekti.",

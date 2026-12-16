@@ -387,7 +387,7 @@
       "archiveUpload": "Itlob lill-assistent konness tiegħek itella’ fajl ZIP f’Dokumenti. Jista’ jżomm l-arkivju, jiftaħ il-fajls f’folder jew jimporta <code>.wf.zip</code> bħala skizz tal-interfaċċa li tista’ teditja.",
       "rows": {
         "boardsRead": "Proġetti, bordijiet u biljetti, bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom",
-        "boardsWrite": "Oħloq, editja u ċaqliqa tickets. Immaħ kummerċjalment tickets ta' Nessie u neħħi elementi tal-checklist jew checklists sħaħ.",
+        "boardsWrite": "Oħloq bordijiet fi proġetti li tista’ teditja. Oħloq, editja u ċaqliqa tickets. Immaħ kummerċjalment tickets ta' Nessie u neħħi elementi tal-checklist jew checklists sħaħ.",
         "documentsRead": "Aqra l-ispazji tal-għarfien, id-dokumenti, l-istreadmills u t-tabelli aċċessibbli.",
         "documentsWrite": "Oħloq spazji dokmentari tal-firqa u editja d-dokumenti u l-istreadmills. Ibdel it-tabelli u aħdem ringieli, kolonni jew tabelli. Ġestixxi l-politika ta' kondiviżjoni u neħħi links pubbliċi fejn huwa permess.",
         "clientsRead": "Aqra konversazzjonijiet, kuntatti, newsletters, reports ta' konklużjoni u settings tal-channel li tista' t-aċċedi.",

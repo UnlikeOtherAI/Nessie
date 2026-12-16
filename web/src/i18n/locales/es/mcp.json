@@ -387,7 +387,7 @@
       "archiveUpload": "Pide a tu asistente conectado que suba un ZIP a Documentos. Puede guardar el archivo, descomprimirlo en una carpeta o importar un <code>.wf.zip</code> como esquema de interfaz editable.",
       "rows": {
         "boardsRead": "Proyectos, tableros y tickets, con sus comentarios, archivos, etiquetas, tipos y listas de comprobación",
-        "boardsWrite": "Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas.",
+        "boardsWrite": "Crear tableros en proyectos que puedes editar. Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas.",
         "documentsRead": "Lee los espacios de conocimiento, documentos, hojas de cálculo y tablas a los que tienes acceso.",
         "documentsWrite": "Crea espacios de documentos del equipo y edita documentos y hojas de cálculo. Modifica tablas y elimina filas, columnas o tablas. Gestiona la política de uso compartido y revoca los enlaces públicos cuando esté permitido.",
         "clientsRead": "Leer conversaciones, contactos, boletines, informes de entrega y configuraciones de canal a las que puedas acceder.",

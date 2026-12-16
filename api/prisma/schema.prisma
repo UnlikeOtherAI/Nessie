@@ -2367,6 +2367,15 @@ model TaskFieldDefinition {
   @@map("task_field_definitions")
 }
 
+/// The key stays spent after board deletion. The hash binds the human, team and request.
+model BoardCreationReceipt {
+  key       String @id @db.Uuid
+  inputHash String @map("input_hash") @db.Char(64)
+  boardId   String @map("board_id") @db.Uuid
+
+  @@map("board_creation_receipts")
+}
+
 /// A container that owns its project's tickets, its columns, and a closed
 /// display filter. Deleting a board deletes its columns and placements, but
 /// returns its tickets to the project's default board through Task.boardId's

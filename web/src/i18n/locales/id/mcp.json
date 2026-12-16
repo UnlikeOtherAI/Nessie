@@ -387,7 +387,7 @@
       "archiveUpload": "Minta asisten yang terhubung untuk mengunggah ZIP ke Dokumen. Asisten dapat menyimpan arsip, mengekstraknya ke dalam folder, atau mengimpor <code>.wf.zip</code> sebagai kerangka antarmuka yang dapat diedit.",
       "rows": {
         "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, jenis, dan daftar periksanya",
-        "boardsWrite": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
+        "boardsWrite": "Buat papan di proyek yang dapat Anda edit. Buat, edit, dan pindahkan tiket. Hapus tiket Nessie secara permanen dan hapus item daftar periksa atau seluruh daftar periksa.",
         "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
         "documentsWrite": "Créer des espaces de documents d'équipe et modifier les documents et les tableurs. Modifier les tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
         "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de diffusion et les paramètres de canal auxquels vous avez accès.",

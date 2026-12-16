@@ -387,7 +387,7 @@
       "archiveUpload": "Kérje meg a csatlakoztatott asszisztenst, hogy töltsön fel egy ZIP-fájlt a Dokumentumok közé. Megőrizheti az archívumot, kibonthatja egy mappába, vagy szerkeszthető drótvázként importálhat egy <code>.wf.zip</code>-fájlt.",
       "rows": {
         "boardsRead": "Projektek, táblák és jegyek a megjegyzéseikkel, fájljaikkal, címkéikkel, típusaikkal és ellenőrzőlistáikkal",
-        "boardsWrite": "Jegyzetek létrehozása, szerkesztése és áthelyezése. Nessie jegyzetek végleges törlése, ellenőrzőlisták pontjainak vagy teljes ellenőrzőlistáknak az eltávolítása.",
+        "boardsWrite": "Táblák létrehozása a szerkeszthető projektekben. Jegyzetek létrehozása, szerkesztése és áthelyezése. Nessie jegyzetek végleges törlése, ellenőrzőlisták pontjainak vagy teljes ellenőrzőlistáknak az eltávolítása.",
         "documentsRead": "Hozzáférhető tudásterek, dokumentumok, táblázatok és táblázatok olvasása.",
         "documentsWrite": "Csapat dokumentumterek létrehozása, valamint dokumentumok és táblázatok szerkesztése. Táblázatok módosítása, sorok, oszlopok vagy táblázatok törlése. A megosztási szabályzat kezelése és a nyilvános hivatkozások visszavonása ott, ahol ez engedélyezett.",
         "clientsRead": "Hozzáféréseddel rendelkező beszélgetések, névjegyzékek, hírlevelek, kézbesítési jelentések és csatornabeállítások olvasása.",

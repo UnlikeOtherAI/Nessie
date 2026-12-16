@@ -387,7 +387,7 @@
       "archiveUpload": "Bağlı asistanınızdan Belgeler’e bir ZIP dosyası yüklemesini isteyin. Asistan arşivi saklayabilir, bir klasöre açabilir veya <code>.wf.zip</code> dosyasını düzenlenebilir bir arayüz taslağı olarak içe aktarabilir.",
       "rows": {
         "boardsRead": "Projeler, panolar ve görevler; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
-        "boardsWrite": "Bilet oluşturun, düzenleyin ve taşıyın. Nessie biletlerini kalıcı olarak silin ve kontrol listesi öğelerini veya tüm kontrol listelerini kaldırın.",
+        "boardsWrite": "Düzenleyebildiğiniz projelerde pano oluşturun. Bilet oluşturun, düzenleyin ve taşıyın. Nessie biletlerini kalıcı olarak silin ve kontrol listesi öğelerini veya tüm kontrol listelerini kaldırın.",
         "documentsRead": "Erişilebilir bilgi alanlarını, belgeleri,电子 sayfaları ve tabloları okur.",
         "documentsWrite": "Ekip belge alanları oluşturur; belgeleri ve电子 sayfalarını düzenler. Tabloları değiştirir, satır, sütun veya tablo siler. Paylaşım politikasını yönetir ve izin verilen yerlerde herkese açık bağlantıları iptal eder.",
         "clientsRead": "Erişebildiğiniz sohbetleri, kişileri, bültenleri, teslimat raporlarını ve kanal ayarlarını okuyun.",

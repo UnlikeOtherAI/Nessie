@@ -180,7 +180,7 @@ const registerTool = (
 ) => server.registerTool(tool.name, {
   annotations: { ...toolAnnotations(tool.effectForInput ? 'delete' : tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
   description: tool.description,
-  inputSchema: strictInput ? z.object(tool.inputSchema).strict() : tool.inputSchema,
+  inputSchema: strictInput || tool.strictInput ? z.object(tool.inputSchema).strict() : tool.inputSchema,
   ...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
   title: tool.title,
 }, run)
@@ -250,8 +250,8 @@ export const buildNessieMcpServer = (
   }>()
   for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
-      // The SDK strips unknown fields from a raw shape before dispatch. Keep
-      // build reads strict at both the direct and runner boundaries.
+      // The SDK strips unknown fields from raw shapes. Direct calls and runners
+      // share the registered schema so they enforce the same strictness.
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
         input => runTool(access, connection, tool, input), sectionId === 'builds')
       sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
