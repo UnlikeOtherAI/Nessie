@@ -67,6 +67,7 @@ export const recordInboundItemEvents = async (
     await record('created', {
       ...(input.providerCreatedAt ? { providerCreatedAt: input.providerCreatedAt } : {}),
       assigneeUserId: next.assigneeUserId,
+      assigneeAgentId: next.assigneeAgentId,
       boardId: placement?.boardId ?? null,
       columnId: placement?.columnId ?? null,
     })

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { changeTicketLiveVerificationAuthority, checkTicketLiveVerification, readTicketVerification, type TaskActor } from '../src/index.js'
+import { recordInboundItemEvents } from '../src/board-source-apply-events.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -34,12 +35,18 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     const writer = await agent('Writer')
     const independent = await agent('Independent tester')
     const unassigned = await agent('Unassigned tester')
+    const mirroredAssignee = await agent('Original mirrored assignee')
     const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
       status: 'review', assigneeAgentId: writer.agentId, title: 'Standalone release' } })
     const evalRow = await db.taskEval.create({ data: { organizationId: org.id, taskId: task.id, sequence: 0,
       title: 'Inspect the delivery options', liveVerification: { method: 'observed_flow', mutates: false } } })
     await db.taskEvent.create({ data: { taskId: task.id, eventType: 'created',
       payload: { assigneeAgentId: unassigned.agentId, assigneeUserId: person.id } } })
+    await db.$transaction(tx => recordInboundItemEvents(tx, {
+      source: { id: randomUUID(), organizationId: org.id, projectId: project.id }, taskId: task.id, boardId: null,
+      previous: null, next: { status: 'review', archivedAt: null, detail: null,
+        assigneeUserId: null, assigneeAgentId: mirroredAssignee.agentId }, remoteStateId: 'open',
+    }))
     const actor: TaskActor = { organizationId: org.id, teamId: team.id, userId: person.id,
       isOrganizationAdmin: true, origin: { kind: 'session' } }
     const mergedSha = 'a'.repeat(40)
@@ -82,6 +89,7 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     })
     assert.equal(await assign(writer.agentId), 'tester_invalid', 'a person cannot inadvertently assign the ticket writer')
     assert.equal(await assign(unassigned.agentId), 'tester_invalid', 'a former assignee from the created event was a writer')
+    assert.equal(await assign(mirroredAssignee.agentId), 'tester_invalid', 'a mirrored creation preserves the original assignee')
     assert.equal(await assign(independent.agentId), 'saved')
     assert.equal(await checkTicketLiveVerification(db, { taskId: task.id, tester: { kind: 'user', userId: person.id } }),
       'tester_forbidden', 'the original human assignee cannot recheck after handover')
