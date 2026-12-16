@@ -97,7 +97,9 @@ export const boardCreateTool: McpToolDefinition = {
     if (result.created) {
       await emitAuditEvent(context.prisma, {
         ...context.auditRequest,
-        actorContext: { ...result.created, tenant: { ...result.created.tenant, projectId: parseProjectId(project.id) } },
+        actorContext: {
+          ...result.created, tenant: { ...result.created.tenant, projectId: parseProjectId(project.id) },
+        },
         action: 'board.created', resourceType: 'board', resourceId: result.board.id, outcome: 'success',
       })
     }
