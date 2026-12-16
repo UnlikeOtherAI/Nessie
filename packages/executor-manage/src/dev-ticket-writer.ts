@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
-import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 type Db = Prisma.TransactionClient
 export type WriterScope = {
@@ -49,19 +49,39 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
     WHERE task_id = ${start.taskId}::uuid AND (released_at IS NULL OR request_key = ${start.requestKey}::uuid)`
   if (prior.length) return prior.length === 1 && prior[0]!.id === start.id
     && prior[0]!.workId === start.workId && !prior[0]!.released
-  const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: start.workId },
+  // A daemon can still accept the command after reassignment. A drained old
+  // replica may have sent a start without creating a writer row. Look across
+  // all assignments, including reviewers and commands awaiting a first report.
+  const [dispatched] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT c.id FROM executor_commands c JOIN executor_bindings b ON b.id = c.binding_id
+    JOIN agent_ticket_work a ON a.id = b.ticket_work_id JOIN tool_calls t ON t.id = c.tool_call_id
+    LEFT JOIN dev_session_slots s ON s.command_id = c.id
+    WHERE a.task_id = ${start.taskId}::uuid AND c.id <> ${start.id}::uuid
+      AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers w WHERE w.id = c.id AND w.released_at IS NOT NULL)
+      AND (s.command_id IS NOT NULL OR (c.ticket_start_role IS NOT NULL OR t.tool_name = 'coding_session_start')
+        AND c.state IN ('accepted', 'started', 'unknown_outcome')) LIMIT 1`
+  if (dispatched) return false
+  const works = await tx.agentTicketWork.findMany({ where: { taskId: start.taskId },
     select: { sessionIds: true, sessionOrigins: true } })
-  const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
-  const historical = work.sessionIds.filter(id => start.source === 't3' || origins[id]?.role !== 'reviewer')
-  for (const id of historical) {
-    const machine = origins[id]?.executorId
-    if (!machine || !await tx.executorHostSession.count({ where: { executorId: machine, sessionId: id,
-      status: 'closed' } })) return false
+  for (const work of works) {
+    const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
+    const receipts = ticketWorkStartReceiptsOf(work.sessionOrigins)
+    for (const id of new Set([...work.sessionIds, ...Object.keys(receipts), ...Object.keys(origins)])) {
+      const machine = (origins[id] ?? receipts[id]?.origin)?.executorId
+      if (!machine) return false
+      const indexed = await tx.executorHostSession.findUnique({
+        where: { executorId_sessionId: { executorId: machine, sessionId: id } }, select: { status: true },
+      })
+      if (indexed?.status === 'closed') continue
+      // A targeted close can be confirmed before the first index entry.
+      if (indexed || !await tx.devTicketWriter.count({ where: { taskId: start.taskId, source: 'native',
+        machineId: machine, sessionId: id, releasedAt: { not: null } } })) return false
+    }
   }
   const [previous] = await tx.$queryRaw<{ id: string; machineId: string; head: string | null; branch: string | null;
     number: number | null }[]>`
     SELECT id, machine_id AS "machineId", pr_head AS head, branch, pr_number AS number FROM dev_ticket_writers
-    WHERE task_id = ${start.taskId}::uuid AND generation = ${start.generation} AND session_id IS NOT NULL
+    WHERE task_id = ${start.taskId}::uuid AND generation = ${start.generation} AND session_id IS NOT NULL AND NOT no_work
     ORDER BY created_at DESC, id LIMIT 1`
   // No implicit transfer. Only a host-confirmed publication of this exact branch can move.
   if (start.transfer) {
@@ -71,7 +91,7 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   } else if (previous && previous.machineId !== start.machineId) return false
   const [legacy] = await tx.$queryRaw<{ id: string }[]>`
     SELECT l.id FROM dev_thread_links l WHERE l.task_id = ${start.taskId}::uuid AND l.id <> ${start.id}::uuid
-      AND l.role = 'implementer' AND l.state <> 'closed'
+      AND l.state <> 'closed'
       AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers w WHERE w.id = l.id) LIMIT 1`
   if (legacy) return false
   return await tx.$executeRaw`
@@ -91,18 +111,11 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
     select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { select: { runId: true } } } })
   const fence = await ticketWriterFence(tx, workId)
   if (!fence) return false
-  if (command.ticketStartRole === 'reviewer') {
-    // Legacy native review is independent. It cannot be used as a second
-    // machine with write access to a T3 implementation.
-    if (!await lockWriterFence(tx, fence)) return false
-    const [t3] = await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE task_id = ${fence.taskId}::uuid
-      AND source = 't3' AND released_at IS NULL` as { id: string }[]
-    return !t3
-  }
   const args = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const text = (key: string) => typeof args[key] === 'string' ? args[key] : null
   return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: command.toolCallId,
-    machineId: executorId, intent: { digest: command.argumentDigest, role: 'implementer', runId: command.binding.runId,
+    machineId: executorId, intent: { digest: command.argumentDigest, role: command.ticketStartRole ?? 'implementer',
+      runId: command.binding.runId,
       root: text('root'), agent: text('agent'),
       model: text('model'), effort: text('effort') } })
 }
@@ -122,18 +135,21 @@ export async function observeNativeWriter(tx: Db, executorId: string, commandId:
 export async function releaseClosedNativeWriters(tx: Db, executorId: string) {
   await tx.$executeRaw`UPDATE dev_ticket_writers w SET released_at = now() FROM executor_host_sessions h
     WHERE w.source = 'native' AND w.released_at IS NULL AND w.machine_id = ${executorId}::uuid
+      AND h.reported_at >= w.created_at
       AND h.executor_id = w.machine_id AND h.session_id::text = w.session_id AND h.status = 'closed'`
 }
 
-/** Use the daemon command id for a start, the binding's work id for later turns.
- * Never let a result from an earlier generation update the ticket. */
-export async function nativeResultCurrent(tx: Db, workId: string, executorId: string, commandId: string) {
-  const [claim] = await tx.$queryRaw<(WriterFence & { machineId: string; id: string; releasedAt: Date | null })[]>`
-    SELECT id, task_id AS "taskId", work_id AS "workId", project_id AS "projectId",
-      team_id AS "teamId", organization_id AS "organizationId", agent_id AS "agentId",
-      generation, assignment_revision AS "assignmentRevision", machine_id AS "machineId", released_at AS "releasedAt"
-    FROM dev_ticket_writers WHERE work_id = ${workId}::uuid AND source = 'native'
-      AND (id = ${commandId}::uuid OR released_at IS NULL) ORDER BY (id = ${commandId}::uuid) DESC LIMIT 1`
-  if (!claim) return true
-  return !claim.releasedAt && claim.machineId === executorId && await lockWriterFence(tx, claim)
+/** A command is matched to its own reservation by command ID for starts,
+ * or the exact machine and target session for subsequent operations. */
+export async function nativeResultCurrent(tx: Db, workId: string, executorId: string, commandId: string,
+  operation = 'session_start', sessionId?: string) {
+  const fence = await ticketWriterFence(tx, workId)
+  if (!fence || !await lockWriterFence(tx, fence)) return false
+  if (operation === 'session_list') return true
+  if (operation !== 'session_start' && !sessionId) return false
+  const claim = await tx.devTicketWriter.findFirst({ where: {
+    ...fence, source: 'native', machineId: executorId, withdrawnAt: null, releasedAt: null,
+    ...(operation === 'session_start' ? { id: commandId } : { sessionId }),
+  }, select: { id: true } })
+  return !!claim
 }

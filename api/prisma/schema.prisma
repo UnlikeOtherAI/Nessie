@@ -7981,6 +7981,7 @@ model ProjectSetupReference {
 }
 
 model Task {
+  ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
   assignmentEventId String? @map("assignment_event_id") @db.Uuid
@@ -20978,6 +20979,59 @@ model DevEnvironment {
   @@unique([id, organizationId, teamId])
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
   @@map("dev_environments")
+}
+
+/// Partial unique indexes reserve a single writer per ticket and one native
+/// session per machine. Prisma cannot express those predicates.
+model DevTicketWriter {
+  id                 String    @id @db.Uuid
+  taskId             String    @map("task_id") @db.Uuid
+  task               Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workId             String    @map("work_id") @db.Uuid
+  agentId            String    @map("agent_id") @db.Uuid
+  projectId          String    @map("project_id") @db.Uuid
+  teamId             String    @map("team_id") @db.Uuid
+  organizationId     String    @map("organization_id") @db.Uuid
+  assignmentRevision Int       @map("assignment_revision")
+  generation         Int
+  source             String
+  machineId          String?   @map("machine_id") @db.Uuid
+  requestKey         String    @map("request_key") @db.Uuid
+  sessionId          String?   @map("session_id")
+  parentThreadId     String?   @map("parent_thread_id")
+  pendingTurn        String?   @map("pending_turn") @db.Uuid
+  pendingDigest      String?   @map("pending_digest")
+  withdrawnAt        DateTime? @map("withdrawn_at")
+  intent             Json
+  configured         Json?
+  observed           Json?
+  worktree           String?
+  branch             String?
+  lastRunId          String?   @map("last_run_id")
+  lastWake           String?   @map("last_wake")
+  prNumber           Int?      @map("pr_number")
+  prHead             String?   @map("pr_head")
+  prAttemptAt        DateTime? @map("pr_attempt_at")
+  publication        Json?
+  shutdown           Json?
+  noWork             Boolean   @default(false) @map("no_work")
+  checkedAt          DateTime? @map("checked_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  releasedAt         DateTime? @map("released_at")
+  turns              DevTicketTurn[]
+  @@unique([taskId, requestKey])
+  @@map("dev_ticket_writers")
+}
+
+model DevTicketTurn {
+  writerId   String          @map("writer_id") @db.Uuid
+  writer     DevTicketWriter @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  requestKey String          @map("request_key") @db.Uuid
+  digest     String
+  runId      String          @map("run_id")
+  receipt    Json
+  @@id([writerId, requestKey])
+  @@map("dev_ticket_turns")
 }
 
 model DevThreadLink {

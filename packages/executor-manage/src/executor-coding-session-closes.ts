@@ -397,7 +397,10 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
     const command = request.reason === 'access_revoked' ? boundaries.get(request.ownerKey) ?? 0 : 0
     return reportShowsDone(input.localMcp, request, envelopeAt, proof, Math.max(after, command))
   }
-  const quiet = open.filter(request => confirmed(request))
+  const quiet = open.filter(request => {
+    if (request.reason === 'ticket_left_flow' && request.sessionId && !bridge) return false
+    return confirmed(request)
+  })
   // Close delivery runs beside the daemon's heartbeat. Withhold further owner-wide closes
   // before lifting a regrant fence: a fresh bridge scan after this heartbeat is serialized
   // behind earlier close calls, even if their heartbeat responses spent time in transit.
@@ -409,6 +412,21 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
     data: { confirmingAt: input.now },
   })
   if (done.length) {
+    // An acknowledged targeted close can arrive before the first session index
+    // row. Use only fresh complete bridge evidence, never a TTL or missing bridge.
+    if (bridge?.available && bridge.codingSessions
+      && bridge.codingSessions.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM) {
+      for (const close of done) {
+        if (!close.sessionId || close.reason !== 'ticket_left_flow'
+          || bridge.codingSessions.some(row => row.sessionId === close.sessionId && row.status !== 'closed')) continue
+        const where = { machineId: input.executorId, sessionId: close.sessionId, source: 'native',
+          releasedAt: null, withdrawnAt: { lte: close.createdAt } }
+        const released = await tx.devTicketWriter.updateMany({ where, data: { releasedAt: input.now } })
+        if (released.count) await tx.devSessionSlot.deleteMany({
+          where: { executorId: input.executorId, sessionId: close.sessionId },
+        })
+      }
+    }
     await tx.executorCodingSessionCloseRequest.updateMany({
       where: { OR: done.map(({ id, createdAt, reason }) => ({ id, createdAt, reason })), resolvedAt: null },
       data: { resolvedAt: input.now },

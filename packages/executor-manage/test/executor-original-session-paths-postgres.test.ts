@@ -186,3 +186,21 @@ test('a real queued A command and a new independently shared B binding remain fe
     assert.equal(await f.raw.teamMember.count({ where: { teamId: f.teamId } }), 0)
   } finally { await f.cleanup() }
 })
+
+test('the last native writer is released by a signed empty full inventory', async () => {
+  const f = await originalCodingFixture()
+  const task = await f.raw.task.create({ data: { organizationId: f.organizationId, projectId: f.projectId } })
+  try {
+    const started = await f.start()
+    const where = { id: started.commandId }
+    await f.raw.devTicketWriter.create({ data: { ...where, taskId: task.id, workId: randomUUID(),
+      organizationId: f.organizationId, teamId: f.teamId, projectId: f.projectId, agentId: f.agentId,
+      generation: 0, assignmentRevision: 0, source: 'native', machineId: f.executorId,
+      sessionId: started.sessionId, requestKey: randomUUID(), intent: {}, createdAt: new Date(0) } })
+    await f.report([])
+    assert.ok((await f.raw.devTicketWriter.findUniqueOrThrow({ where })).releasedAt)
+  } finally {
+    await f.raw.task.delete({ where: { id: task.id } })
+    await f.cleanup()
+  }
+})

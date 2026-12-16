@@ -170,8 +170,9 @@ export const exchangeExecutorSessionViews = async (
         },
       })
     }
+    // A complete empty inventory may be the acknowledgement for the final session.
+    await retireIndexedDevSlots(tx, input.executorId)
     if (reportedIds.length) {
-      await retireIndexedDevSlots(tx, input.executorId)
       await queueDevPauseInterrupts(tx, encryptionSecret, input.executorId, now)
     }
     const actionOffers = await exchangeSessionActions(tx, input.executorId, encryptionSecret,

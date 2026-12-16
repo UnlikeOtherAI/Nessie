@@ -38,3 +38,18 @@ CREATE INDEX dev_ticket_writer_checks ON dev_ticket_writers (checked_at, id)
   WHERE released_at IS NULL AND source = 't3';
 CREATE UNIQUE INDEX dev_ticket_writer_remote ON dev_ticket_writers (machine_id, session_id)
   WHERE source = 'native' AND session_id IS NOT NULL;
+
+-- A request can complete before its caller receives the reply. Retain every
+-- accepted run rather than deduplicating only the latest turn.
+ALTER TABLE dev_ticket_writers
+  ADD COLUMN publication jsonb,
+  ADD COLUMN shutdown jsonb,
+  ADD COLUMN no_work boolean NOT NULL DEFAULT false;
+CREATE TABLE dev_ticket_turns (
+  writer_id uuid NOT NULL REFERENCES dev_ticket_writers(id) ON DELETE CASCADE,
+  request_key uuid NOT NULL,
+  digest text NOT NULL,
+  run_id text NOT NULL,
+  receipt jsonb NOT NULL,
+  PRIMARY KEY(writer_id, request_key)
+);

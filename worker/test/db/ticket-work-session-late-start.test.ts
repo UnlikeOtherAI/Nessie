@@ -1,3 +1,4 @@
+import { checkNativeGuards } from './dev-native-writer.js'
 import { nativeTicketReceipt } from '../../src/run/ticket-native-writer.js'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
@@ -106,12 +107,13 @@ const withDispatchedStart = async (
       { commandId, occurredAt: new Date().toISOString(), state }, undefined)
     await receipt('accepted')
     await receipt('started')
-    if (workerRole === 'implementer') {
+    if (workerRole) {
       assert.deepEqual(await nativeTicketReceipt(prisma, scope), {
-        kind: 'native', requestKey: polled.idempotencyKey, state: 'started', sessionId: null,
+        kind: 'native', role: workerRole, requestKey: polled.idempotencyKey, state: 'started', sessionId: null,
       })
       const fence = await ticketWriterFence(prisma, scope.workId)
       assert.ok(fence)
+      if (workerRole === 'reviewer') await checkNativeGuards(prisma, fence, executorId, commandId, scope.ownerKey)
       assert.equal(await prisma.$transaction(tx => reserveTicketWriter(tx, { ...fence, id: randomUUID(),
         source: 't3', requestKey: randomUUID(), machineId: randomUUID(), intent: {} })), false)
     }
@@ -133,10 +135,10 @@ const withDispatchedStart = async (
       state: 'result_acknowledged' }
     const acknowledge = async () => {
       await recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
-      if (workerRole === 'implementer') {
+      if (workerRole) {
         const current = await nativeTicketReceipt(prisma, scope)
         if (current?.kind !== 'blocked') assert.deepEqual(current, {
-          kind: 'native', requestKey: polled.idempotencyKey, state: 'result_acknowledged', sessionId,
+          kind: 'native', role: workerRole, requestKey: polled.idempotencyKey, state: 'result_acknowledged', sessionId,
         })
       }
     }

@@ -1,3 +1,4 @@
+import { reconcileWithdrawnNativeStart } from './dev-native-cleanup.js'
 import { nativeResultCurrent } from './dev-ticket-writer.js'
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
@@ -6,7 +7,7 @@ import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILAB
   executorCodingSessionResultScope, executorManagedSessionEvidenceInput } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
-import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
+import { reviewedCodingSessionsServer, executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
 import { consumeExecutorPrivateSessionOwner } from './executor-private-session-owner.js'
 import type { PreparedExecutorSessionStartAdmission } from './executor-private-session-admission.js'
 import { reconcileLocalTicketStartReceipt } from './ticket-work-session-start-receipt.js'
@@ -27,36 +28,65 @@ export const validateExecutorSessionResult = async (
       select: { organization: { select: { externalOrgId: true } } },
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
-  const current = !command.binding.ticketWorkId
-    || await nativeResultCurrent(tx, command.binding.ticketWorkId, executorId, commandId)
+  const payload = command.deliveryPayloadCiphertext
+    ? decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext) : null
+  const args = payload?.args
+  const server = reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor)
+  const coding = !!server && record(args) && args.server === server && typeof args.tool === 'string'
+  const target = coding && record(args.arguments) && typeof args.arguments.sessionId === 'string'
+    ? args.arguments.sessionId : undefined
+  const workId = command.binding.ticketWorkId
+  const current = !workId || !!payload && (!coding || await nativeResultCurrent(tx, workId, executorId,
+    commandId, String(args.tool), target))
+  const reconcile = async (withdrawn: boolean) => {
+    if (!workId || !coding || args.tool !== 'session_start'
+      || !command.binding.standingPolicyId && command.binding.executor.organization.externalOrgId === null) return
+    // Older standing-policy bindings have no original generation or stored
+    // key. Only the already-verified, sealed command can supply its namespace.
+    const owner = payload?.owner
+    let ownerKey = command.binding.codingSessionOwnerKey
+    if (!ownerKey && command.binding.standingPolicyId && !command.binding.executor.organization.externalOrgId
+      && record(owner) && typeof owner.actorUserId === 'string' && typeof owner.agentId === 'string'
+      && (owner.contextId === undefined || typeof owner.contextId === 'string')) {
+      ownerKey = executorCodingSessionOwnerKey(executorId, { agentId: owner.agentId, actorUserId: owner.actorUserId,
+        ...(owner.contextId ? { contextId: owner.contextId } : {}) })
+    }
+    await reconcileWithdrawnNativeStart(tx, { commandId, executorId, workId,
+      ownerKey, generation: command.binding.originalOwnerGeneration,
+      hosted: command.binding.executor.organization.externalOrgId !== null,
+      withdrawn,
+    }, result)
+  }
+  await reconcile(!current || !!command.cancelRequestedAt || (!prepared && !!command.binding.originalOwnerGeneration))
   if (command.binding.executor.organization.externalOrgId === null) {
     if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
-      && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
+      && payload && result.success === true && result.isError !== true) {
       await reconcileLocalTicketStartReceipt(tx, {
         executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
         commandId, bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
         actor: command.humanAuthority, cancelled: !current || command.cancelRequestedAt !== null,
         server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
-        payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
+        payload, result,
       })
     }
-    return current ? result : WITHHELD_EXECUTOR_SESSION_RESULT
+    return current && !command.cancelRequestedAt ? result : WITHHELD_EXECUTOR_SESSION_RESULT
   }
   if (!current) return WITHHELD_EXECUTOR_SESSION_RESULT
-  if (!command.deliveryPayloadCiphertext) return WITHHELD_EXECUTOR_SESSION_RESULT
-  const payload = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
+  if (!payload) return WITHHELD_EXECUTOR_SESSION_RESULT
   if (!record(payload.args)
     || payload.args.server !== reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor)) {
     return result
   }
   if (!prepared || prepared.commandId !== commandId || command.cancelRequestedAt
     || !await consumeExecutorPrivateSessionOwner(tx, prepared.actor, executorId, prepared.owner)) {
+    await reconcile(true)
     return WITHHELD_EXECUTOR_SESSION_RESULT
   }
   let scope
   try { scope = await verifyExecutorSessionCommandAuthority(tx, command.bindingId, commandId, payload, prepared.actor) }
-  catch { return WITHHELD_EXECUTOR_SESSION_RESULT }
-  if (!scope || !Array.isArray(result.content) || result.content.length !== 1) return WITHHELD_EXECUTOR_SESSION_RESULT
+  catch { await reconcile(true); return WITHHELD_EXECUTOR_SESSION_RESULT }
+  if (!scope) { await reconcile(true); return WITHHELD_EXECUTOR_SESSION_RESULT }
+  if (!Array.isArray(result.content) || result.content.length !== 1) return WITHHELD_EXECUTOR_SESSION_RESULT
   const first = result.content[0]
   if (!record(first) || first.type !== 'text' || typeof first.text !== 'string') return WITHHELD_EXECUTOR_SESSION_RESULT
   let body: unknown

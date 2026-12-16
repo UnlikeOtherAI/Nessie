@@ -90,7 +90,7 @@ const ticketSessions = async (
   const reported = reportedExecutorCodingSessions(executor?.localMcp)
     .filter((session) => session.ownerKey === scope.ownerKey)
   for (const session of reported) {
-    const role = receipt?.kind === 'native' && session.sessionId === receipt.sessionId ? 'implementer'
+    const role = receipt?.kind === 'native' && session.sessionId === receipt.sessionId ? receipt.role
       : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer'
         : !receipt && session.title === scope.title ? 'implementer' : null
     // A lost start has no origin. One with an origin was recorded and then let go — closed by the
@@ -275,7 +275,7 @@ export const ticketWorkCodingSessions = (
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
-    if (receipt && toolName === CODING_SESSION_TOOL_NAMES.start && args.role !== 'reviewer') {
+    if (receipt && toolName === CODING_SESSION_TOOL_NAMES.start) {
       const key = receipt.requestKey
       return refusal(args, receipt.sessionId
         ? 'The original start ' + key + ' returned ' + receipt.sessionId + '. Use coding_session_list.'
@@ -283,7 +283,7 @@ export const ticketWorkCodingSessions = (
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
       const { live, recorded, uncertain } = await sessionsForTicket()
-      if (receipt && !live.some(item => item.sessionId === receipt.sessionId)) uncertain.add('implementer')
+      if (receipt && !live.some(item => item.sessionId === receipt.sessionId)) uncertain.add(receipt.role)
       if (!scope.modelCatalog) return ticketListAnswer(args, scope, live, uncertain)
       let catalog: ExecutorCodingModelCatalog | undefined
       const observed: unknown[] = []
