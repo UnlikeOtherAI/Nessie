@@ -6,6 +6,7 @@ import {
   releaseExecutorFence,
   RunFencedError,
 } from './lifecycle.js'
+import { lockDelegationJob } from '../delegation/records.js'
 import { cleanupRunResumeState } from './terminal-cleanup.js'
 
 /**
@@ -41,9 +42,11 @@ const verifySuccessfulCommit = async (
   return followup !== null
 })
 
+export class ReturnStopRequested extends Error {}
+
 export const commitSuccessfulRun = async (
   prisma: PrismaClient,
-  input: { agentId: string; completedAt: Date; runId: string; taskId: string },
+  input: { agentId: string; completedAt: Date; runId: string; taskId: string; returnRootId?: string },
   writeAnswerAndFollowup: (tx: Prisma.TransactionClient) => Promise<void>,
 ): Promise<void> => {
   const token = currentExecutorToken(input.runId)
@@ -51,6 +54,17 @@ export const commitSuccessfulRun = async (
 
   try {
     await prisma.$transaction(async (tx) => {
+      if (input.returnRootId) {
+        await lockDelegationJob(tx, input.returnRootId)
+        // Serialize with Stop before any answer, push or checkpoint wake.
+        const [live] = await tx.$queryRaw<Array<{ stopped: boolean }>>`
+          SELECT cancel_requested_at IS NOT NULL AS stopped FROM runs
+          WHERE id = ${input.runId}::uuid AND executor_token = ${token}::uuid AND status = 'running' FOR UPDATE`
+        if (!live) throw new RunFencedError(input.runId)
+        if (live.stopped || await tx.run.count({ where: { id: input.returnRootId, OR: [
+          { cancelRequestedAt: { not: null } }, { status: 'cancelled' },
+        ] } })) throw new ReturnStopRequested()
+      }
       await writeAnswerAndFollowup(tx)
 
       const { count } = await tx.run.updateMany({
@@ -60,6 +74,7 @@ export const commitSuccessfulRun = async (
         },
         where: {
           executorToken: token,
+          ...(input.returnRootId ? { cancelRequestedAt: null } : {}),
           id: input.runId,
           status: 'running',
         },
@@ -92,6 +107,7 @@ export const commitSuccessfulRun = async (
       })
     })
   } catch (transactionError) {
+    if (transactionError instanceof ReturnStopRequested) throw transactionError
     // COMMIT can succeed while its acknowledgement is lost. Before the generic
     // failure path posts an error answer, wait on the run row and read the
     // atomic decision back in one transaction. The keyed follow-up is part of

@@ -28,6 +28,8 @@ export const delegationBudgetState = async (
   return { reason: null }
 }
 
+export class DelegationStopped extends Error {}
+
 export const assertDelegationBudget = async (prisma: BudgetDb, runId: string): Promise<void> => {
   const run = await prisma.run.findUnique({ where: { id: runId }, select: {
     delegationRootRunId: true, outcomeJobId: true, continuationOfRunId: true, status: true,
@@ -39,7 +41,7 @@ export const assertDelegationBudget = async (prisma: BudgetDb, runId: string): P
   const { reason } = await delegationBudgetState(prisma, run.delegationRootRunId ?? runId, {
     returningResults, finishingRun: run.status === 'running',
   })
-  if (reason) throw new Error(reason)
+  if (reason) throw new DelegationStopped(reason)
 }
 
 /** Called while holding the root lock, so parallel tool calls cannot exceed fan-out. */

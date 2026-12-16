@@ -8,6 +8,7 @@ import {
   InvalidDelegationTargetError, revalidateCompletedDelegationResult,
   revalidateSpecialist, startDelegationRun,
 } from './dispatch.js'
+import { sweepOrphanedReturns } from './return-recovery.js'
 import { returnDelegationResults } from './return.js'
 import { delegationBudgetState } from './budget.js'
 
@@ -50,8 +51,6 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
     const record = await tx.agentDelegation.findUniqueOrThrow({ where: { id: candidate.id } })
     if (prepared) await revalidateSpecialist(tx as PrismaClient, record, { prepared })
     if (record.deliveredAt) return
-    // Rotate inspected rows; long-running jobs must not starve newly queued jobs.
-    await tx.agentDelegation.update({ where: { id: record.id }, data: { updatedAt: new Date() } })
     if (['completed', 'failed', 'cancelled'].includes(record.status)) return
     const target = record.targetRunId ? await tx.run.findUnique({
       where: { id: record.targetRunId }, select: { status: true },
@@ -139,9 +138,15 @@ export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32,
   })
   for (const candidate of candidates) {
     try {
-      await reconcileAssignment(prisma, candidate, humanAuthority, realtimeTransport)
+      // Rotate before preflight. Even a read outage or an unavailable viewer
+      // must give the next page a turn without consuming this result.
+      const rotated = await prisma.agentDelegation.updateMany({
+        where: { id: candidate.id, deliveredAt: null }, data: { updatedAt: new Date() },
+      })
+      if (rotated.count) await reconcileAssignment(prisma, candidate, humanAuthority, realtimeTransport)
     } catch (error) {
       console.error('[worker.delegation] assignment reconciliation failed', candidate.id, error)
     }
   }
+  await sweepOrphanedReturns(prisma, limit, { humanAuthority, realtimeTransport })
 }

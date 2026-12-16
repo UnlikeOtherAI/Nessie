@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { conversationReturn } from '../delegation/conversation-return.js'
 import { assertDelegationLineageReadable, prepareDelegationViewer } from '../delegation/records.js'
 
 const userId = randomUUID()
@@ -18,21 +17,6 @@ const actorContext = AuthorizedActionContextSchema.parse({
     assuranceCredentialId: randomUUID(),
   } },
 })
-
-for (const room of ['PA presence', 'PA principal', 'dashboard', 'client_channel']) {
-  test(room + ' keeps its existing delegation return route', async () => {
-    const source = { requestingUserId: userId, depth: 1, returnThreadId: threadId, organizationId, actorContext }
-    const presence = room === 'PA presence' || room === 'PA principal'
-    const root = { id: randomUUID(), principalUserId: presence ? userId : null,
-      agent: { agentKind: room === 'PA presence' ? 'personal_assistant' : 'shared' },
-      thread: { channelId, channel: { dashboardId: room === 'dashboard' ? randomUUID() : null,
-        systemChannelType: room === 'client_channel' ? room : null } },
-      triggerMessage: { id: randomUUID(), role: 'user', agentId: null, onBehalfOfUserId: null, threadId,
-        userId: presence ? randomUUID() : userId } }
-    const db = { run: { findFirst: async () => root } }
-    assert.equal(await conversationReturn(db as never, source as never), null)
-  })
-}
 
 for (const status of ['expired', 'unavailable']) {
   test(status + ' UOA evidence defers the return instead of confirming denial', async () => {

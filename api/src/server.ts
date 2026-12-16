@@ -378,7 +378,7 @@ export const buildApp = async (
   }, fileService, deps.humanAuthority,
   // An approved outreach batch whose Send did not finish is admitted by the sweep, as its presser.
   { outreach: lazyOutreachServices(deps, { logger: app.log, sms: null }),
-    clientRecords: lazyClientRecordEffects(deps) }, sections)
+    clientRecords: lazyClientRecordEffects(deps) }, sections, deps)
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })

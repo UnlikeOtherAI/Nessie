@@ -40,7 +40,9 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
     & Partial<Pick<McpToolEntry, 'scopeType' | 'scopeId' | 'personalCredentialOwnerUserId'>>)[]
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
-  if (context.voiceHandoff && context.agent.agentKind === 'shared' && !VOICE_READ_TOOLS.has(toolName)) {
+  if (context.voiceHandoff && context.agent.agentKind === 'shared' && (
+    !VOICE_READ_TOOLS.has(toolName) || args.present === true
+  )) {
     return { message: VOICE_READ_ONLY, source: 'voice_handoff', reason: 'tool_not_granted' as const }
   }
   // The worker can lose a source during inference. Refuse the next operation

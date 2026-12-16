@@ -146,7 +146,9 @@ export const loadRunCheckpointForRun = async (
       consumedByRunId: null,
       rootMessageId: input.rootMessageId,
       run: { principalUserId: input.principalUserId,
-        ...(input.ordinaryReplyOnly ? { goalOwnerKind: null, goalOwnerId: null } : {}) },
+        ...(input.ordinaryReplyOnly ? {
+          goalOwnerKind: null, goalOwnerId: null, delegationRootRunId: null, delegationInvocationId: null,
+        } : {}) },
       threadId: input.threadId,
     },
     orderBy: { createdAt: 'desc' },

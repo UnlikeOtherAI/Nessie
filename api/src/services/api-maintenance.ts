@@ -1,6 +1,7 @@
 import type { ApiSectionName } from '../contracts/api-sections.js'
 import { reconcileParkedCards } from '@nessie/worker/parked-card'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
+import { sweepVoiceTranscripts, type VoiceRecoveryDeps } from './voice/voice-transcript-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import { captureApiFault } from '../lib/api-faults.js'
@@ -187,11 +188,13 @@ export const startApiMaintenance = (
   humanAuthority?: HumanAuthorityAdmission,
   effects?: ApprovalEffectServices,
   sections: ReadonlySet<ApiSectionName> | null = null,
+  voice?: VoiceRecoveryDeps,
 ): (() => Promise<void>) => {
   const timers = createMaintenanceTimers()
   const schedule = (owner: ApiSectionName, ms: number, run: () => Promise<void>) => {
     if (!sections || sections.has(owner)) timers.every(ms, run)
   }
+  if (voice) schedule('messaging', 30_000, () => sweepVoiceTranscripts(voice, console))
   schedule('executors', 15_000, async () => {
     await withSweepLock(lockPool, 'api-maintenance:t3-broker', () => sweepT3Broker(prisma))
   })

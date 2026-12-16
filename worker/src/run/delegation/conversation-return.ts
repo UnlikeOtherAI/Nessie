@@ -1,5 +1,6 @@
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
-import { conversationDeliveryWhere, runHasCurrentStartOccurrence } from '@nessie/db'
+import { eligibleReturnAssignment, returnAssignmentId } from './return-eligibility.js'
+import { runHasCurrentStartOccurrence } from '@nessie/db'
 import { originalHumanAuthorId, publishMessageEnvelope, type PgRealtimeTransport } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, parseChannelId, type UiLanguage } from '@nessie/schemas'
 import { buildViewerThreadWhere, createSystemAuthoredMessage, createSystemAuthoredReply } from '@nessie/team-admin'
@@ -14,19 +15,19 @@ type Db = Prisma.TransactionClient | PrismaClient
 /** Only a human chat start can earn a return notification. Schedules and inner
  * assignments may have an effective user too. Never route by that alone. */
 export const conversationReturn = async (db: Db, source: AgentDelegation) => {
+  if (!await eligibleReturnAssignment(db, source.id)) return null
+  return readDestination(db, source)
+}
+
+const readDestination = async (db: Db, source: AgentDelegation) => {
   const userId = source.requestingUserId
-  if (!userId || source.depth !== 1 || source.outcomeJobId) return null
+  if (!userId) throw new DelegationReadDenied('Invalid conversation return destination.')
   const root = await db.run.findFirst({
-    where: { id: source.rootRunId, agentId: source.coordinatorAgentId, threadId: source.returnThreadId,
-      delegationInvocationId: null, triggerDelivery: { is: conversationDeliveryWhere } },
-    select: { id: true, principalUserId: true, replyRootMessageId: true, replyPlacement: true, triggerMessage: true,
-      thread: { select: { channelId: true, channel: { select: { dashboardId: true, systemChannelType: true } } } },
-      agent: { select: { agentKind: true, name: true, deletedAt: true } } },
+    where: { id: source.rootRunId, agentId: source.coordinatorAgentId, threadId: source.returnThreadId },
+    select: { id: true, replyRootMessageId: true, replyPlacement: true, triggerMessage: true,
+      thread: { select: { channelId: true } }, agent: { select: { name: true, deletedAt: true } } },
   })
-  // PA presence speaks for its owner. Dashboard and client rooms use
-  // separate read grants. Keep their existing delegation routes intact.
-  if (!root || root.principalUserId || root.agent.agentKind !== 'shared' || root.thread.channel.dashboardId
-    || root.thread.channel.systemChannelType === 'client_channel') return null
+  if (!root) throw new DelegationReadDenied('Invalid conversation return destination.')
   const question = root.triggerMessage
   const actor = AuthorizedActionContextSchema.parse(source.actorContext)
   if (!actor.tenant.teamId || !question || question.deletedAt || question.threadId !== source.returnThreadId
@@ -82,10 +83,11 @@ const interrupted: Record<UiLanguage, string> = {
   it: 'Non sono riuscito a finire il lavoro. Chiedimi qui di riprovare.',
 }
 
-const returnAlreadySettled = async (tx: Prisma.TransactionClient, target: ConversationReturn) =>
-  Boolean(await tx.message.count({ where: { threadId: target.threadId, OR: [
-    { id: target.rootRunId }, { clientMessageId: `run-reply:${target.rootRunId}` },
-  ] } }))
+export const returnAlreadySettled = async (tx: Db,
+  target: Pick<ConversationReturn, 'rootRunId' | 'threadId' | 'agentId'>) =>
+  Boolean(await tx.message.count({ where: {
+    id: target.rootRunId, threadId: target.threadId, role: 'assistant', agentId: target.agentId,
+  } }))
 
 export type ReturnNotice = (transport?: PgRealtimeTransport) => Promise<void>
 
@@ -120,12 +122,10 @@ export const loadConversationReturn = async (db: Db, run: {
 }) => {
   if (!run.delegationRootRunId || run.id === run.delegationRootRunId
     || run.delegationInvocationId || !run.continuationOfRunId) return null
-  const source = await db.agentDelegation.findFirst({ where: {
-    depth: 1, rootRunId: run.delegationRootRunId,
-    coordinatorAgentId: run.agentId, returnThreadId: run.threadId, continuationRunId: { not: null },
-  }, orderBy: { createdAt: 'asc' } })
-  const target = source && await conversationReturn(db, source)
-  return source && target ? { source, target } : null
+  const id = await returnAssignmentId(db, run.id)
+  if (!id) return null
+  const source = await db.agentDelegation.findUniqueOrThrow({ where: { id } })
+  return { source, target: await readDestination(db, source) }
 }
 
 export type PendingConversationReturn = NonNullable<Awaited<ReturnType<typeof loadConversationReturn>>>

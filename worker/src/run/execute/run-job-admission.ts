@@ -1,3 +1,5 @@
+import { returnAssignmentId } from '../delegation/return-eligibility.js'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import { runHasCurrentStartOccurrence } from '@nessie/db'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
@@ -94,7 +96,7 @@ export const admitRunJob = async (
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
     select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
-      delegationRootRunId: true, continuationOfRunId: true },
+      delegationRootRunId: true, delegationInvocationId: true, continuationOfRunId: true },
   })
   if (!existingRun) return null
   if (existingRun.status === 'completed' || existingRun.status === 'failed' || existingRun.status === 'cancelled') {
@@ -114,7 +116,8 @@ export const admitRunJob = async (
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
       { humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport })) return null
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
-    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
+    if (existingRun.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts
+      && !(error instanceof QueueRetryAfterError) && !await returnAssignmentId(deps.prisma, payload.runId)) {
       await failDelegationSetup(deps.prisma, payload.runId)
     }
     throw error
