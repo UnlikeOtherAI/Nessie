@@ -97,6 +97,12 @@ In read-only checks on Maxis, Builderella returned nine enrolled workers and a q
 
 Support a deliberate stop and a separate request to investigate. Validate the current attempt and caller's authority for the job. For shared work, distinguish releasing one consumer from stopping everyone's build. Track cancellation, cleanup and reservation release separately. Pausing Dev or ending an MCP wait cannot confirm a stopped build. Let the agent [check back](../../packages/runtime/src/builtin-schedule-tools.ts) on a known job. For unattended follow-up, persist the job, snapshot, work generation and consumer reference. Reconcile after reconnect and wake the existing ticket once per meaningful transition.
 
+**Revision evidence.** Dev Work and Builds show deployment-bound job receipts,
+including finished attempts. Apply the [setup and recovery guide](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks)
+for an independently verified export, frozen check and live PR head. Operator
+submission and source attestation are required with the current controller.
+The build sweep can wake the original work after a result or release.
+
 **Prove it.** Render two five-hour builds with different last-output times. Ask an agent about the quiet one and check that neither stops. With two consumers, release one and confirm the other continues. Exercise a permitted cancellation on disposable work, observe cleanup and confirm that resources return. Replay old events after a restart. Repeat from another team and a machine with the same name but a different ID. Neither may reveal the build or act on it.
 
 ## 7. Connect PR feedback and team learning

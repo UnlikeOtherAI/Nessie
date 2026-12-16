@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "See which ticket revision a build checked",
+  "changes": [
+    "Open a linked build from Dev Work to see its commit, source snapshot and the result of an independent check when available.",
+    "A new push leaves earlier results attached to the revision that was tested."
+  ]
+}

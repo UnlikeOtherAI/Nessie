@@ -312,3 +312,63 @@ test('only a fresh confirmation for the same live attempt can send one scoped re
   const stale = { ...client, cancel: async () => ({ ...job, attempts: [{ ...job.attempts[0]!, generation: 2 }] }) }
   assert.equal(await dispatchStop(shared, stale, job.id, { ...input, proof }), 'unconfirmed')
 })
+
+test('detaching one consumer leaves a shared five-hour attempt and its reservation with the other consumer', async () => {
+  const consumers = new Set(['ticket-a', 'ticket-b'])
+  let receipt = job
+  const client = {
+    identity: { principal_id: principalId, role: 'developer', fleet_id: config.fleetId },
+    fleet: async () => fleet,
+    job: async () => receipt,
+    cancel: async (_jobId: string, key?: string) => {
+      if (!key || !consumers.delete(key)) throw new Error('The controller requires a live subscription key')
+      if (!consumers.size) receipt = { ...receipt, cancel_requested: true }
+      return receipt
+    },
+  }
+  const shared = { ...scope, grant: { ...scope.grant, control: { ...scope.grant.control!,
+    subscriptions: [{ jobId: job.id, buildKey: 'ticket-a' }] } } }
+  const proof = stopProof(shared, job, fleet.controller_epoch, now)
+  assert.equal(await dispatchStop(shared, client, job.id, { confirmed: true, proof, observedAt: now }), 'detached')
+  assert.deepEqual([...consumers], ['ticket-b'])
+  const remaining = await client.job()
+  assert.equal(remaining.cancel_requested, false)
+  assert.equal(remaining.attempts[0]?.id, job.attempts[0]!.id)
+  assert.equal(remaining.attempts[0]?.released_at, undefined)
+  assert.equal(visible(remaining)?.reserved.cpu, 2)
+})
+
+test('the setup projection distinguishes an installation observation from enrollment and stale contact', () => {
+  const recorded = { ...scope, config: { ...scope.config, workers: [
+    { computerId, state: 'unjoined' as const, observedAt: Date.now() },
+  ] } }
+  assert.equal(projectWorkers(scope)[0]?.enrollment, 'unchecked')
+  assert.equal(projectWorkers(recorded)[0]?.enrollment, 'installed')
+  assert.equal(projectWorkers(scope, fleet)[0]?.enrollment, 'enrolled')
+  const worker = fleet.machines[0]!
+  const stale = { ...fleet, machines: [{ ...worker, flags: ['stale'] }] }
+  const offline = { ...fleet, machines: [{ ...worker, connected: false }] }
+  assert.equal(projectWorkers(scope, stale)[0]?.enrollment, 'stale')
+  assert.equal(projectWorkers(scope, offline)[0]?.enrollment, 'offline')
+})
+
+test('legacy build tool arguments keep evidence fields out of list and detail results', () => {
+  const prior = visible()!
+  const revision = { taskId: randomUUID(), head: 'a'.repeat(40), snapshotId: 'b'.repeat(64),
+    role: 'verifier' as const, status: 'verified' as const }
+  const job = { ...prior, revision, revisions: [revision] }
+  const report = {
+    status: 'live' as const, observedAt: prior.observedAt,
+    workers: workers.map(w => ({ ...w, enrollment: 'enrolled' as const })),
+    jobs: [job], setupNeed: 'project' as const, coverage: { taskId: revision.taskId, head: revision.head, status: 'verified' as const },
+  }
+  const legacyList = buildListPage(report, {})
+  const legacyDetail = buildDetail(report, job, null)
+  const evidenceFields = /"revision"|"revisions"|"enrollment"|"setupNeed"|"coverage"/
+  assert.doesNotMatch(JSON.stringify([legacyList, legacyDetail]), evidenceFields)
+  const optedIn = buildListPage(report, { buildEvidence: true })
+  assert.equal(optedIn.jobs[0]?.revision?.status, 'verified')
+  assert.equal(optedIn.workers[0]?.enrollment, 'enrolled')
+  assert.equal(optedIn.coverage?.head, revision.head)
+  assert.equal(buildDetail(report, job, null, true).job.revision?.status, 'verified')
+})

@@ -14,15 +14,15 @@ import {
   LOCAL_AUTH_PROVIDER_ID,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
-import { AuthExchangeRejectedError } from '../services/auth-exchange-error.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
+import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
 import { loadSessionUserById } from '../services/users.js'
 import { rateLimitFor } from '../services/rate-limit-rules.js'
+import { replyToExternalLoginError } from './auth-login-errors.js'
 import { guardAuthRequest } from './auth-rate-limit.js'
 import {
   rejectTeamIdentity,
@@ -31,15 +31,12 @@ import {
   exchangeRecoveryTeamSession,
   verifyRecoveryBearer,
 } from './auth-login-recovery.js'
-import { UoaTeamSessionError } from '../services/uoa-team-session.js'
 import {
   assertUoaRecoveryAccountLink,
   claimUoaRecoveryAccountLink,
   UoaRecoveryAccountLinkError,
 } from '../services/uoa-recovery-link.js'
-import { UoaUnrecognizedRoleError } from '../services/uoa-roles.js'
 import { resolveUoaTeamContext } from '../services/team-context.js'
-import { UoaSubjectConflictError } from '../services/team-principal.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
 import { answerLoginHandoff } from './auth-browser-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
@@ -489,47 +486,7 @@ export const registerAuthLoginRoute = (
             claims: session.claims, familyId, sessionId: session.sessionId }),
         })
       } catch (error) {
-        if (error instanceof UoaTeamSessionError) {
-          // Only INTERACTION_REQUIRED and an ended sign-in send the person to the browser.
-          sendApiError(reply, error.status, error.code, 'The team could not be opened from this sign-in.')
-          return reply
-        }
-        if (error instanceof UoaBillingError && error.statusCode !== 401) {
-          const denied = error.code === 'UOA_BILLING_FORBIDDEN'
-          sendApiError(
-            reply, denied ? 403 : 503,
-            denied ? 'SERVICE_ACCESS_DENIED' : 'SERVICE_ACCESS_UNAVAILABLE',
-            denied ? 'Team access was not granted.' : 'Team access cannot be verified right now.',
-          )
-          return reply
-        }
-        if (error instanceof UoaSubjectConflictError) {
-          // Identity conflict: the asserted email belongs to a Nessie account
-          // bound to a different UOA subject. Fail closed — never take the
-          // account over, never create a duplicate. Operator resolution only.
-          sendApiError(reply, 409, 'UOA_IDENTITY_CONFLICT', error.message)
-          return reply
-        }
-        if (error instanceof UoaUnrecognizedRoleError) {
-          // UOA claimed a role this deployment does not model. There is no
-          // local membership row that grants nothing, so the only fail-closed
-          // answer is no session at all — never a coerced `member`.
-          sendApiError(reply, 403, 'UOA_ROLE_UNRECOGNIZED', error.message)
-          return reply
-        }
-        if (error instanceof UoaBillingError) {
-          const statusCode = error.upstreamStatus === 429 ? 429 : error.statusCode
-          captureApiFault(error.cause ?? error, 'auth_login', 'billing_access_check_failed', request, statusCode)
-        } else if (!(error instanceof AuthExchangeRejectedError)) {
-          captureApiFault(error, 'auth_login', 'external_auth_failed', request)
-        }
-        sendApiError(
-          reply,
-          401,
-          'EXTERNAL_AUTH_FAILED',
-          error instanceof Error ? error.message : 'External authentication failed',
-        )
-        return reply
+        return replyToExternalLoginError(request, reply, error)
       }
     }
 

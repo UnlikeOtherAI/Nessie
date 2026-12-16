@@ -15,7 +15,8 @@ export const startHumanEmailConversation = async (deps: {
   uoaIdentityDirectory?: UoaIdentityDirectory;
   prisma: PrismaClient; encryptionSecret: ConnectedMailDeps['encryptionSecret']; threadTokenSecret: string;
   fileService: FileService; publicAssetUrl?: string | null; sendMailbox?: ConnectedMailDeps['sendMailbox']
-}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, person?: EmailMediaPerson) => {
+}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, person?: EmailMediaPerson
+): ReturnType<typeof startCommsEmailConversation> => {
   const teamId = actor.tenant.teamId
   if (!teamId) throw new CommsMailboxReplyError(404, 'NOT_FOUND', 'Email account not found')
   const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,

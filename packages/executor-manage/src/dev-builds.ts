@@ -10,6 +10,7 @@ import { readBuildSamples, samplePoint } from './build-samples.js'
 import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
+import { buildWriterFence, projectBuildRevision, readBuildRevisionWriter, readPublishedBuildHead, ticketBuildHead } from './build-revisions.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
@@ -18,11 +19,14 @@ type Context = {
   actor: AuthorizedActionContext
   agentRun?: { agentId: string; runId: string; channelId: string }
   projectId?: string
+  taskId?: string
   unattended?: boolean
 }
 
 const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unattended }: Context,
-  config: BellaConnection): Promise<BuildScope | null> => {
+  config: BellaConnection, noteNeed?: (need: NonNullable<DevBuildReport['setupNeed']>) => void,
+): Promise<BuildScope | null> => {
+  const refuse = (need: NonNullable<DevBuildReport['setupNeed']>) => { noteNeed?.(need); return null }
   const { teamId, organizationId } = actor.tenant
   if (!teamId || config.teamId !== teamId) return null
   const computers: BuildScope['computers'] = new Map()
@@ -31,13 +35,14 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
   let mappings = config.projects.filter(p => !projectId || p.projectId === projectId)
   let admin = false
   if (userId) {
-    grant = config.grants.find(g => g.userId === userId)
-    if (!grant || !await memberCanUseTeamSection(db, teamId, userId, 'dev')) return null
     const role = await executorHumanOrganizationRole(db, organizationId, userId, actor)
-    if (!role) return null
+    if (!role) return refuse('team')
     const membership = actor.actionContext.uoaIdentity ? await executorHumanSharingScope(db, actor)
       : await db.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { role: true } })
-    if (!membership) return null
+    if (!membership) return refuse('team')
+    if (!await memberCanUseTeamSection(db, teamId, userId, 'dev')) return refuse('dev')
+    grant = config.grants.find(g => g.userId === userId)
+    if (!grant) return refuse('buildGrant')
     admin = isAdminRole(role)
     if (unattended) grant = { userId, principalIds: grant.principalIds }
     const machines = await db.executor.findMany({ where: {
@@ -64,7 +69,8 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
       computers.set(machine.id, { label: machine.label, canManage: false })
     }
   }
-  if (!computers.has(config.computerId)) return null
+  if (!computers.has(config.computerId)) return refuse('computer')
+  if (!mappings.length) return refuse('projectMapping')
   const visible = await db.project.findMany({ where: {
     organizationId, deletedAt: null, archivedAt: null, id: { in: mappings.map(p => p.projectId) },
     AND: [teamContentProjectWhere(teamId)],
@@ -81,7 +87,7 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
     projects.set(mapping.builderellaId, project.name)
     if (userId && (admin || isMember)) controlProjects.add(mapping.builderellaId)
   }
-  return projects.size ? { config, grant, projects, controlProjects, computers, encryption } : null
+  return projects.size ? { config, grant, projects, controlProjects, computers, encryption } : refuse('project')
 }
 
 const empty = (status: DevBuildReport['status'], workers: DevBuildReport['workers'] = []): DevBuildReport =>
@@ -108,8 +114,21 @@ const missingReading = (worker: DevBuildReport['workers'][number]) =>
 
 type ReadSource = {
   connections: typeof readBuilderellaConnections
+  readHead?: typeof readPublishedBuildHead
   connect: (connection: BellaConnection, credentials: string) =>
-    Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>>
+    Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>
+      & Partial<Pick<Awaited<ReturnType<typeof builderellaController>>, 'artifacts'>>>
+}
+
+const readTicketJobs = async (client: Awaited<ReturnType<ReadSource['connect']>>,
+  bindings: NonNullable<BellaConnection['revisions']>) => {
+  const ids = [...new Set(bindings.map(row => row.jobId))]
+  const jobs: Awaited<ReturnType<typeof client.jobs>> = []
+  for (let offset = 0; offset < ids.length; offset += 4) {
+    const batch = await Promise.allSettled(ids.slice(offset, offset + 4).map(jobId => client.job(jobId)))
+    jobs.push(...batch.flatMap(result => result.status === 'fulfilled' ? [result.value] : []))
+  }
+  return jobs
 }
 
 const source: ReadSource = { connections: readBuilderellaConnections, connect: builderellaController }
@@ -117,23 +136,58 @@ const source: ReadSource = { connections: readBuilderellaConnections, connect: b
 export const readDevBuilds = async (context: Context, id?: string, human = false,
   reader: ReadSource = source): Promise<DevBuildReport> => {
   let scope: BuildScope | null = null
+  let coverage: DevBuildReport['coverage']
+  let required: string[] = []
+  let coverageFence: string | undefined
+  const readCoverage = async () => {
+    if (!context.taskId || !scope) return
+    const { config, projects, grant } = scope
+    const projectIds = config.projects.filter(row => projects.has(row.builderellaId)
+      && config.trustedChecks?.some(check => check.project === row.builderellaId)).map(row => row.projectId)
+    if (!projectIds.length) return
+    const revision = await ticketBuildHead(
+      context.db, context.actor, config, context.taskId, projectIds, grant.principalIds, reader.readHead,
+    )
+    if (!revision) return
+    const { taskId, head, fence } = revision
+    required = revision.required
+    coverageFence = fence
+    coverage = { taskId, head, status: 'missing' }
+  }
   try {
     const config = (await reader.connections()).find(c => c.teamId === context.actor.tenant.teamId)
     if (!config) return empty('unconfigured')
-    const resolved = await resolveScope(context, config)
-    if (!resolved) return empty('restricted')
+    let setupNeed: DevBuildReport['setupNeed']
+    const resolved = await resolveScope(context, config, need => {
+      if (context.actor.actor.actorType === 'user' && !context.unattended) setupNeed = need
+    })
+    if (!resolved) return { ...empty('restricted'), ...(setupNeed ? { setupNeed } : {}) }
     scope = resolved
+    const scopedBindings = context.taskId ? (config.revisions ?? [])
+      .filter(row => row.taskId === context.taskId && resolved.projects.has(row.project)
+        && resolved.grant.principalIds.includes(row.principalId)) : []
+    const ticketBindings = (await Promise.all(scopedBindings.map(async row =>
+      await readBuildRevisionWriter(context.db, context.actor, config, row).catch(() => undefined) ? row : null
+    ))).filter(row => row !== null)
+    if (context.taskId && !ticketBindings.length) {
+      await readCoverage()
+      return { ...empty('live'), ...(coverage ? { coverage } : {}) }
+    }
     const client = await reader.connect(config, config.reader)
     const [fleet, active, target, findings] = await Promise.all([
-      client.fleet(), client.jobs().catch(() => null), id ? client.job(id) : null,
+      client.fleet(), context.taskId ? null : client.jobs().catch(() => null), id ? client.job(id) : null,
       client.findings().catch(() => null),
     ])
-    if (!active && !target) return empty('unavailable', id ? [] : projectWorkers(resolved, fleet).map(w =>
-      ({ ...w, free: null, reserved: null })))
+    if (!active && !target && !context.taskId) {
+      const inventory = id ? [] : projectWorkers(resolved, fleet).map(w => ({ ...w, free: null, reserved: null }))
+      return empty('unavailable', inventory)
+    }
     const jobs = active ?? []
     if (new Set(jobs.map(j => j.id)).size !== jobs.length) throw new Error('Ambiguous jobs')
     const workers = projectWorkers(resolved, fleet)
-    const inventory = target ? [...jobs.filter(j => j.id !== target.id), target] : jobs
+    const tracked = context.taskId ? await readTicketJobs(client, ticketBindings) : []
+    const inventory = context.taskId ? tracked
+      : target ? [...jobs.filter(j => j.id !== target.id), target] : jobs
     const allowed = inventory.filter(j => !j.environment_id && resolved.projects.has(j.project_id)
       && resolved.grant.principalIds.includes(j.principal_id))
     const streams = allowed.flatMap(j => {
@@ -150,19 +204,70 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const complete = !!active && jobs.length < 1000 && !fleet.reconciling
     reconcileWorkers(workers, visible, complete)
     const selected = id ? visible.filter(j => j.id === id) : visible
-    const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId) : workers
+    const byJob = new Map(allowed.map(job => [job.id, job]))
+    const resolvedBindings = new Set<NonNullable<BellaConnection['revisions']>[number]>()
+    const withRevisions = await Promise.all(selected.map(async job => {
+      const candidates = (context.taskId ? ticketBindings : config.revisions ?? [])
+        .filter(row => row.jobId === job.id)
+      const proofs = (await Promise.all(candidates.map(async binding => {
+        const revision = await projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(job.id)!,
+          !!id || !!context.taskId, id ? client.artifacts : undefined, reader.readHead, binding).catch(() => undefined)
+        if (!revision) return null
+        resolvedBindings.add(binding)
+        return { revision, fence: buildWriterFence({ ...binding, id: binding.writerId }) }
+      }))).filter(row => row !== null)
+      return { job, proofs }
+    }))
+    await readCoverage()
+    const selectedJobs = withRevisions.flatMap(({ job, proofs }) => {
+      const revisions = proofs.map(({ revision, fence }) => {
+        if (!context.taskId || revision.role !== 'verifier' || revision.status === 'historical') return revision
+        if (!coverage || fence !== coverageFence || (coverage.head && revision.head !== coverage.head)) {
+          return { ...revision, status: 'historical' as const }
+        }
+        return coverage.head ? revision : { ...revision, status: 'missing' as const }
+      })
+      if (revisions.length) return [{ ...job, revision: revisions[0], revisions }]
+      return context.taskId ? [] : [job]
+    })
+    if (coverage?.head) {
+      const rows = selectedJobs.flatMap(job => job.revisions ?? []).filter(row => row.role === 'verifier')
+      const unreadableChecks = new Set(ticketBindings
+        .filter(row => row.role === 'verifier' && row.head === coverage?.head
+          && buildWriterFence({ ...row, id: row.writerId }) === coverageFence && !resolvedBindings.has(row))
+        .map(row => row.checkId))
+      const verdicts = required.map(checkId => {
+        const group = rows.filter(row => row.checkId === checkId && row.head === coverage?.head).map(row => row.status)
+        if (group.includes('failed')) return 'failed'
+        if (unreadableChecks.has(checkId)) return 'missing'
+        return group.includes('verified') ? 'verified' : group.includes('pending') ? 'pending' : 'missing'
+      })
+      const status = verdicts.includes('failed') ? 'failed' : !verdicts.length || verdicts.includes('missing') ? 'missing'
+        : verdicts.includes('pending') ? 'pending' : 'verified'
+      coverage = { ...coverage, status }
+    }
+    const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
+      : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))
+        .map(w => ({ ...w, visibleBuilds: null, reserved: null, free: null })) : workers
     // Only jobs already admitted by both project and principal can signal a
     // gap. Never report how many were dropped, or why a detail is absent.
-    const partial = (id ? !selected.length || fleet.reconciling
+    const partial = (context.taskId ? fleet.reconciling || resolvedBindings.size !== ticketBindings.length
+      : id ? !selected.length || fleet.reconciling
       : !complete || !findings || !samples || visible.length !== allowed.length)
       || selectedWorkers.some(missingReading)
-      || selected.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
+      || selectedJobs.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
     return DevBuildReportSchema.parse({
       status: partial ? 'partial' : 'live', observedAt: fleet.server_time,
-      workers: selectedWorkers, jobs: selected,
+      workers: selectedWorkers, jobs: selectedJobs, ...(coverage ? { coverage } : {}),
     })
   } catch {
-    return empty('unavailable', scope && !id ? projectWorkers(scope) : [])
+    await readCoverage().catch(() => undefined)
+    return {
+      ...empty('unavailable', scope && !id && !context.taskId ? projectWorkers(scope) : []),
+      ...(coverage ? { coverage } : {}),
+      ...(scope && !id && !context.taskId && context.actor.actor.actorType === 'user'
+        && !context.unattended ? { setupNeed: 'controller' as const } : {}),
+    }
   }
 }
 

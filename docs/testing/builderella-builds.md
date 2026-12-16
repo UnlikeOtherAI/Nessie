@@ -167,3 +167,103 @@ dialog in Dev. Only the signed-in person can submit it.
   consumer. A stop request alone never proves release. Builderella currently
   accepts a job ID, without an atomic attempt precondition. Nessie rereads the
   attempt immediately before dispatch and does not automatically retry.
+
+## Ticket revision bindings and trusted checks
+
+Open **Dev › Machines › Builds** and select the job. **Ticket revision**
+opens its Dev Work view. The ticket's **Builds** section also links to
+retained finished jobs. In a project conversation the CTO can list the ticket's jobs by `taskId`
+and inspect one by `buildId`. Pass `buildEvidence: true` to include revision
+links, coverage and enrollment in either tool's response. The same read requires
+the existing selected-team, project, Computer and submitting-principal
+grants. Linked run-derived tickets also require the run's disclosure grant.
+
+For setup and recovery, ask the operator responsible for the missing fact.
+
+| What Dev shows | Who can resolve it |
+| --- | --- |
+| Not checked, not installed, or installed without enrollment | The Nessie Computer owner verifies installation. The fleet operator enrolls the worker and records its stable ID. |
+| No controller reading | The deployment operator checks the pinned TLS certificate, `whoami` fleet and viewer IDs, and the team reader credential. |
+| Stale or offline worker | The fleet operator restores contact and checks the enrolled worker ID. An unknown reservation stays unknown until reconciliation. |
+| Build or ticket unavailable | The team operator checks Dev and project access. The Computer owner checks its existing read grant. The deployment operator checks the Builderella submitting-principal grant. |
+| Check coverage missing | The verifier operator checks the source binding, check policy, isolated worker and read-only forge access. Rerun only when that evidence cannot be recovered. |
+
+Drain older API and worker replicas before applying the ticket wake migration.
+They cannot fold the new wake reason into a saved kickoff safely. The browser
+opts into the revision fields so older open tabs retain the original response
+shape. Enable the revision configuration after the new replicas are active.
+Use optional `readerPrincipalId` in `NESSIE_BUILDERELLA_CONFIG` to bind the
+viewer credential to the exact principal as well as its pinned fleet. Trusted
+checks require it. Configure only the dedicated verifier fleet described in
+the [factory contract](../CTO/factory-contract.md#where-builderella-fits).
+Provision disposable workers with no candidate-writable harness, personal
+credentials, production access or writable shared cache. Verify each worker
+ID on that fleet and pair its Nessie Computer. Limit the verifier's developer
+credential to the independent operator. A writer must have no way to act
+as that principal or change the deployment configuration.
+
+Each entry in `trustedChecks` has `id`, Builderella `project`, independent
+`principalId`, paired `workerIds`, `specDigest`, and a `repository` with
+`provider`, `host`, `name` (owner/repository), `id`, and an absolute
+`readerTokenFile` for that repository. Use a repository-scoped read token.
+Compute `specDigest` from a trusted resolved spec, before any writer input.
+The digest is SHA-256 of the complete compact JSON representation with
+object keys sorted recursively and array order preserved. The spec includes
+commands, arguments, environment, compatibility, placement, outputs and
+cleanup. Match recipes against the changed paths using their approved
+literal inputs. Stop if an input is unclassified. Declare every supported
+OS, restrict source to the LAN and disable new cloud capacity. Use the
+operator-owned test harness and an immutable, clean export of the forge
+head, including pinned submodules and approved input artifacts. LAN
+placement does not establish isolation.
+
+The deployment operator can record a receipt in `revisions` once the
+independent export and actual Builderella snapshot have been compared.
+The row requires `jobId`, the submission's `buildKey` (64 lower-case
+hex characters), Builderella `project`, submitting `principalId`,
+`snapshotId`, `taskId`, `writerId`, `workId`, `generation`,
+`assignmentRevision`, stable `repositoryId`, 40-character `head`,
+and `role` (`implementer` or `verifier`). Only verifier rows name a
+`checkId`. Do not infer these fields from capture metadata, labels, run
+text or environment variables. Builderella exposes the snapshot digest
+and client-supplied capture metadata, but cannot establish which forge
+commit was exported. The operator's independently established mapping
+is part of the trust boundary.
+
+Select and submit with the existing Builderella component workflow, or
+reuse its receipt only for identical source, approved frozen spec, inputs,
+isolation and check policy. Keep verification non-cacheable until these
+constraints can be enforced. Recover by reopening the recorded job ID after
+reconnecting. For a lost submission receipt retry the original selection with
+the identical build key through Builderella. Dev reads never submit or cancel
+jobs during recovery. The Builderella controller remains the authority for the
+result and reservation release. Artifact digests are shown only for the
+matching job, snapshot and attempt. Store one job/key binding per ticket consumer. Two consumers may share a job
+when their bindings agree on source, principal, project, repository, revision
+and check policy. The existing Builderella read API has no subscriber lookup.
+The operator records the key used at submission. Nessie matches the saved key
+during reconciliation and keeps it out of browser and agent output.
+
+A verifiable check needs the canonical job outcome, a matching frozen
+spec and an allowed attempt, recorded cleanup and release, and matching head
+reads from the open PR and its forge branch. The ticket shows the current
+forge head with missing coverage when an entitled check has no job for the
+new head or a retained job cannot be read. The current writer and assignment
+must match the receipt. An unavailable forge head stays unknown. A successful
+rerun clears an infrastructure gap, while a genuine failed check remains
+visible in coverage. An earlier result is historical when a new
+revision is observed. An absent binding or unavailable proof supplies no
+check pass. Builderella evidence does not create host CI checks, approve a
+ticket or change merge policy. Teams using their own CI can leave this
+configuration absent.
+
+For an opt-in wake, set `wakeAgentId` to the ticket's existing work agent
+and give it the same team build-read grant. The controller sweep recovers
+by job ID and records the wake once per attempt outcome or release in the
+existing trigger-delivery ledger. It rechecks the active ticket, work
+generation, assignment, public project, agent binding, team-visible trigger
+and permitted shared Computers. A run-derived ticket is excluded. The wake carries a generic instruction to continue the ticket. It creates
+no public build activity row and supplies no job, revision, outcome, verdict
+or capacity details to the ticket run. People with build access can inspect
+those details in Dev Work. A shared
+detach remains the separate confirmed action in the existing build detail.

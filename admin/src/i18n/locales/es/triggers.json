@@ -644,6 +644,7 @@
         "not_board_editor": "Lo devolvió alguien sin permiso para editar el tablero, así que el trabajo no se reanudó."
       },
       "wakeReasons": {
+        "build_observed": "una compilación vinculada informó de un cambio",
         "pickup": "trabajo iniciado",
         "dequeued": "llegó su turno",
         "queued": "puesto en cola",

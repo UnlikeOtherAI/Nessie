@@ -644,6 +644,7 @@
         "not_board_editor": "Přesun zpět provedla osoba bez práva upravovat panel, práce se proto neobnovila."
       },
       "wakeReasons": {
+        "build_observed": "propojené sestavení ohlásilo změnu",
         "pickup": "práce začala",
         "dequeued": "přišla na řadu",
         "queued": "zařazena do fronty",

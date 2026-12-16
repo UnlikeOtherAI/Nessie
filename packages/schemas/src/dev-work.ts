@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DevBuildReportSchema } from './dev-builds.js'
 
 /**
  * Dev › Work: the tickets being developed, each with the coding sessions that
@@ -147,6 +148,7 @@ export const DevWorkDetailSchema = DevWorkItemSchema.extend({
   /** The ticket's work conversation, when the reader may open it. */
   threadPath: z.string().max(300).nullable(),
   events: z.array(DevWorkEventSchema).max(200),
+  builds: DevBuildReportSchema.optional(),
 }).strict()
 export type DevWorkDetail = z.infer<typeof DevWorkDetailSchema>
 

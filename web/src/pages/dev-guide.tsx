@@ -71,6 +71,7 @@ export const DevGuidePage = () => {
 
       <h2 id="builderella">{copy.builds.title}</h2>
       <p>{copy.builds.text}</p>
+      <p>{copy.builds.revision}</p>
 
       <h2 id="availability">{availability.title}</h2>
       <Para text={availability.intro} />

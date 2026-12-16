@@ -644,6 +644,7 @@
         "not_board_editor": "Ramené par une personne sans droit de modifier le tableau ; le travail n’a pas repris."
       },
       "wakeReasons": {
+        "build_observed": "un build associé a signalé un changement",
         "pickup": "travail démarré",
         "dequeued": "son tour est arrivé",
         "queued": "mis en file",
