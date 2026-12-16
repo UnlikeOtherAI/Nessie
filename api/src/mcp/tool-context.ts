@@ -58,7 +58,7 @@ export type McpToolContext = {
     finance?: ReturnType<typeof import('./finance-approval-runtime.js').createFinanceApprovalRuntime>
     announce: (actor: AuthorizedActionContext,
       approval: ReturnType<typeof import('@nessie/team-admin').mapApprovalRequest>,
-      resolution: 'approved' | 'rejected') => Promise<void>
+      resolution: 'approved' | 'rejected' | 'expired') => Promise<void>
     reconcile: (actor: AuthorizedActionContext, agentId: string,
       body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody,
       paired: import('../services/agent-core-reconcile.js').PairedCoreDecision) =>

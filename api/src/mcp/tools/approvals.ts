@@ -189,6 +189,9 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     { expectedVersionId })
   if (!result) return notFound
   if ('error' in result && result.error) {
+    if (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED') {
+      await context.approvalRuntime?.announce(context.actorContext, result.approval, 'expired')
+    }
     const { code: status, message: error } = APPROVAL_RESOLVE_ERROR_MAP[result.error]
     return { status, code: result.error, error }
   }

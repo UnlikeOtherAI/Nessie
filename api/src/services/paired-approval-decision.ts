@@ -114,7 +114,8 @@ export const claimPairedApproval = (
   const result = await tx.approvalRequest.updateMany({ where, data: { ...data,
     ...('effectActorContext' in data ? { effectActorContext: current as Prisma.InputJsonValue } : {}),
   } })
-  if (result.count) await writeAuditEntryInTransaction(tx, {
+  // Legacy publication requests close for a new review, just as in the web flow.
+  if (result.count && data.status !== 'expired') await writeAuditEntryInTransaction(tx, {
     organizationId: approval.organizationId, teamId: current.tenant.teamId, projectId: approval.projectId,
     actorType: 'user', actorId: current.actor.actorId, resourceType: 'approval', resourceId: approval.id,
     action: resolution === 'approved' ? 'approval.approved' : 'approval.rejected', outcome: 'success',
