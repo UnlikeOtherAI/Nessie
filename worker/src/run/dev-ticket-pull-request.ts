@@ -4,7 +4,7 @@ import { safeFetch } from '@nessie/runtime'
 import { z } from 'zod'
 import { deliveryReceipt, invalidateReview, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
-import type { TicketWorkspace, WorkspaceReader } from './dev-ticket-workspace.js'
+import { digest, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
   pullRequestUrl: z.string().url().max(1024).optional() }).strict()
@@ -50,7 +50,7 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   const url = input.pullRequestUrl
   const expected = url ? number.safeParse(Number(url.slice(prefix.length))).data : undefined
   if (url && (!expected || url !== prefix + expected || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
-  const marker = '<!-- nessie-ticket ' + writer.taskId + ' writer ' + writer.id + ' -->'
+  const marker = '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
   const sameRepo = (value: z.infer<typeof repository>) => String(value.id) === repo.repositoryId
     && value.full_name.toLowerCase() === repo.repository.toLowerCase()
   const checkBranch = async () => {
@@ -130,4 +130,25 @@ export async function publishTicket(db: PrismaClient, writer: TicketWriter, link
     } })
   })
   return result
+}
+
+
+/** Only an acknowledged, released writer can hand off a branch. The new Computer must
+ * already have this exact commit. T3 checks the base object before it starts work. */
+export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace, taskId: string,
+  workId: string, generation: number, target: string, host = publisher) {
+  const [previous] = await db.$queryRaw<{ id: string; machineId: string }[]>`
+    SELECT id, machine_id AS "machineId" FROM dev_ticket_writers
+    WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL
+    ORDER BY created_at DESC, id LIMIT 1`
+  if (!previous || previous.machineId === route.machineId) return undefined
+  const writer = await readWriter(db, previous.id)
+  if (!writer?.releasedAt || writer.workId !== workId || writer.teamId !== route.teamId
+    || writer.organizationId !== route.organizationId || writer.projectId !== route.projectId
+    || writer.branch !== target || !writer.prNumber || !writer.prHead
+    || digest(writer.intent.repository) !== digest(route.repository)) throw mismatch()
+  const receipt = await reconcilePull(writer, route, { sessionId: writer.id, head: writer.prHead },
+    await host(route), async () => false)
+  return { from: writer.id, marker: writer.intent.transfer?.marker ?? writer.id,
+    head: receipt.head, number: receipt.number }
 }

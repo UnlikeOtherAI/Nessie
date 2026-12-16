@@ -217,6 +217,7 @@ export const DevPlacementViewSchema = z.object({
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
+  writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
     t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
       driver: z.string(), choiceId: z.string(), models: z.array(z.object({

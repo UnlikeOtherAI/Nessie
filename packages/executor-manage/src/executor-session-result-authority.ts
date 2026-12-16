@@ -27,22 +27,22 @@ export const validateExecutorSessionResult = async (
       select: { organization: { select: { externalOrgId: true } } },
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
-  if (command.binding.ticketWorkId && !await nativeResultCurrent(tx, command.binding.ticketWorkId, executorId, commandId)) {
-    return WITHHELD_EXECUTOR_SESSION_RESULT
-  }
+  const current = !command.binding.ticketWorkId
+    || await nativeResultCurrent(tx, command.binding.ticketWorkId, executorId, commandId)
   if (command.binding.executor.organization.externalOrgId === null) {
     if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
       && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {
       await reconcileLocalTicketStartReceipt(tx, {
         executorId, workId: command.binding.ticketWorkId, ownerKey: command.binding.codingSessionOwnerKey,
-        bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
-        actor: command.humanAuthority, cancelled: command.cancelRequestedAt !== null,
+        commandId, bindingId: command.bindingId, runId: command.binding.runId, role: command.ticketStartRole,
+        actor: command.humanAuthority, cancelled: !current || command.cancelRequestedAt !== null,
         server: reviewedCodingSessionsServer(command.binding.capabilityRevision.descriptor),
         payload: decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext), result,
       })
     }
-    return result
+    return current ? result : WITHHELD_EXECUTOR_SESSION_RESULT
   }
+  if (!current) return WITHHELD_EXECUTOR_SESSION_RESULT
   if (!command.deliveryPayloadCiphertext) return WITHHELD_EXECUTOR_SESSION_RESULT
   const payload = decryptExecutorCommandJson(encryption, command.deliveryPayloadCiphertext)
   if (!record(payload.args)

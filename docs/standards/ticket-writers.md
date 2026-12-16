@@ -37,12 +37,17 @@ A healthier equivalent Computer is suggested before a new start. Reselect it exp
 alternatives can follow confirmed exhaustion in the same selection cycle. An unknown reading proves
 nothing about a provider's quota. The T3 workspace snapshot has the final say at launch.
 
-Retry the same arguments and request key after a lost reply. A durable reservation and the original
+After a lost launch reply, pass the key from `dev_machines` to `dev_thread_recover`. The worker
+seals the original request until it has the T3 thread ID, then drops the sealed copy. A durable reservation and the original
 remote request ID survive a worker restart. A different selection, registration, grant or work
 generation cannot adopt an outcome. While a start or follow-up remains ambiguous, keep that writer.
 A pause or disconnect retains its reservation. The worker retries cleanup after withdrawal and needs
 an idle acknowledgement on the original connection before release. Native starts use the daemon's
 command receipt. A missing heartbeat never releases a writer.
+
+A move to another Computer needs a released reservation, the same assignment, a confirmed PR and an
+independent read of the published branch and head. The target checkout must already contain that
+commit. T3 starts its isolated worktree from the exact SHA. The original PR marker follows the handoff.
 
 After pushing, use `dev_thread_publish` with the session ID and full head SHA. The worker reads the
 repository ID, branch, publisher and PR independently, including both refs, ticket and writer marker.

@@ -1,4 +1,10 @@
 {
+  "setup": {
+    "yes": "Yes",
+    "no": "No",
+    "install": "May an operator install {{component}} on {{machine}}?",
+    "provision": "May an operator provision {{machine}} with {{component}}?"
+  },
   "writer": {
     "configured": "Configured",
     "observed": "Last run",

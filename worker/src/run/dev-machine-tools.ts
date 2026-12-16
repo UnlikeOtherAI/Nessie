@@ -31,6 +31,14 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
       const workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === row.machineId)
       const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [] }
+      if (work) {
+        const [active] = await context.prisma.$queryRaw<{ requestKey: string; sessionId: string }[]>`
+          SELECT w.request_key AS "requestKey", w.id AS "sessionId" FROM dev_ticket_writers w
+          JOIN dev_thread_links l ON l.id = w.id WHERE w.work_id = ${work.id}::uuid AND w.released_at IS NULL
+          AND w.withdrawn_at IS NULL AND l.environment_id = ${row.id}::uuid AND w.team_id = ${teamId}::uuid
+          AND w.agent_id = ${context.agentId}::uuid AND w.task_id = ${work.taskId}::uuid`
+        if (active) item.writer = active
+      }
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)

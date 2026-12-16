@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
+import { TicketWriters } from '../../src/components/features/dev/work/TicketWriters'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
@@ -69,9 +70,12 @@ const answer = (url: string, init?: RequestInit): unknown => {
   return missing(url)
 }
 
+const staticFetch = window.fetch.bind(window)
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const { pathname, search } = new URL(raw, window.location.origin)
+  if (new URL(raw, window.location.origin).origin === window.location.origin
+    && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
   const result = answer(pathname + search, init)
   return result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
@@ -97,6 +101,8 @@ const Fixture = () => {
       <main className={`${onPage ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}
         data-fixture-path={pathname} data-fixture-search={search}>
         <Routes>
+          <Route element={<TicketWriters taskId="10000000-0000-4000-8000-000000000002"
+            workIds={['61000000-0000-4000-8000-000000000001']} />} path="/fixture-ticket-writers" />
           <Route element={<DevMachinesPage />} path="/dev/machines" />
           <Route element={<OverlayLayerProvider element={layer}><DevComputerPage /></OverlayLayerProvider>}
             path="/dev/computers/:executorId" />

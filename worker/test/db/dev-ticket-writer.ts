@@ -1,3 +1,9 @@
+import { checkSetupApproval } from './dev-ticket-approval.js'
+import { checkPlacement } from './dev-ticket-placement.js'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { checkPublication } from './dev-ticket-publication.js'
+import { currentWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
+import { provisionOwner } from '../../src/run/dev-ticket-provision.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
@@ -41,11 +47,29 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const seen = new Set<string>()
   let lost = true
   let credentialDigest = 'first'
+  let online = false
+  let stopped = false
   const calls: string[] = []
   const client = new DevT3Client(async (tool, args) => {
     calls.push(tool)
     const read = fixtureRead(tool)
     if (read) return { isError: false, content: [], structuredContent: read }
+    if (tool === 't3_thread_interrupt') {
+      if (!online) throw new Error('Computer disconnected')
+      const status = stopped ? 'no_active_run' : 'interrupt_requested'
+      stopped = true
+      return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', runId: 'run', status } }
+    }
+    if (tool === 't3_thread_read') {
+      const at = new Date().toISOString()
+      return { isError: false, content: [], structuredContent: { thread: {
+        threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived: false, settled: false,
+        branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId, worktreePath: '/fixture/isolated',
+        latestRunId: 'run', activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
+        runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
+        recentRuns: [{ runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
+        items: [], earlierPosition: null, nextPosition: null, hasMore: false } }
+    }
     assert.equal(tool, 't3_thread_launch')
     assert.equal(args.runtimeMode, 'approval-required')
     assert.deepEqual(args.modelSelection, { instanceId: 'codex', model: 'fixture', options: [{ id: 'effort', value: 'high' }] })
@@ -58,6 +82,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   }, async () => {})
   const connect = async () => ({ client, credentialDigest })
   const args = fixtureStart(seed, taskId, environmentId)
+  await checkPlacement(ctx, route, args)
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
@@ -77,10 +102,16 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const resumed = await prisma.run.create({ data: { threadId: original.threadId, agentId: seed.agentId,
     ticketWorkId: original.ticketWorkId, triggerId: seed.triggerId, status: 'running' } })
   ctx.run.id = resumed.id
-  const [one, two] = await Promise.all([start(), start({ observedAt: new Date().toISOString() })])
+  assert.ok(reserved.intent.sealedStart)
+  assert.ok(!JSON.stringify(reserved.intent).includes(args.message))
+  const recover = () => runDevThread('dev_thread_recover', { environmentId, taskId, requestKey: args.requestKey },
+    { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }, connect, routes)
+  const [one, two] = await Promise.all([recover(), start({ observedAt: new Date().toISOString() })])
   assert.deepEqual(one, two)
   assert.equal(seen.size, 1)
   assert.deepEqual(await start(), one)
+  assert.deepEqual(await recover(), one)
+  assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
   const fence = await ticketWriterFence(prisma, original.ticketWorkId!)
   assert.ok(fence)
@@ -91,9 +122,33 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.equal(live?.observed, null)
   assert.equal(live?.intent.effort, 'high')
   await assert.rejects(start({ taskId: (await newTask(prisma, seed)).id }), /No access/)
+  assert.ok(live)
+  const setup = { environmentId, machineId: machine.id, taskId, operation: 'install_sdk', component: 'test', version: '1' }
+  assert.equal((await provisionOwner(prisma, ctx.actorContext, seed.agentId, setup)).owner, seed.editorId)
+  await checkSetupApproval(ctx, setup, seed.editorId)
+  await assert.rejects(runDevThread('dev_thread_provision', setup, ctx, connect, routes))
+  const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })
+  const page = await client.read('remote-thread', { limit: 1 })
+  await recordThreadEvidence(prisma, live, page)
+  assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
+  assert.equal((await readWriter(prisma, id))?.observed?.effort, null)
+  const checkTransfer = await checkPublication(prisma, live, route)
   await grant(false)
   await assert.rejects(runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes), /No access/)
   await grant(true)
   await assert.rejects(start(), /grant changed/)
+  await prisma.task.update({ where: { id: taskId }, data: { assignmentRevision: { increment: 1 } } })
+  await assert.rejects(currentWriter(prisma, live, link, routes), /Stale/)
+  await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
+  const cleanup = () => reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect, routes)
+  await assert.rejects(cleanup(), /unreachable/)
+  assert.equal((await readWriter(prisma, id))?.releasedAt, null)
+  await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
+  online = true
+  await cleanup()
+  assert.equal((await readWriter(prisma, id))?.releasedAt, null)
+  await cleanup()
+  assert.ok((await readWriter(prisma, id))?.releasedAt)
+  await checkTransfer()
   await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
 }

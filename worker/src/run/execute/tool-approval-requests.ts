@@ -217,6 +217,9 @@ export const createToolApprovalRequest = async (
   //
   // Deliberately not every structurally gated tool: that set spans the browser
   // and calendar families, where an unpinned approval is the normal shape.
+  if (input.toolName === 'dev_thread_provision' && !input.requiredApproverUserId) {
+    throw new Error('A Computer owner is required for setup.')
+  }
   if (input.toolName === 'mailbox_send'
     && !(input.requiredApproverUserId ?? input.actorContext.actionContext.effectiveUserId)) {
     throw new Error(

@@ -1,10 +1,15 @@
+import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
 import { DEV_T3_GRANT, devThreadGrantees, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
+export class WriterWithdrawn extends Error {}
+
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
+  transfer?: { from: string; marker: string; head: string; number: number }
+  sealedStart?: ReturnType<typeof encryptWithKeyRing>
   grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
   repository: TicketWorkspace['repository']; choice: Choice; exhausted: string[]; checkedAt: string
   reason: string; effort: string | boolean | null; provider: string
@@ -35,7 +40,7 @@ export async function launchGrant(tx: Db, scope: WriterFence, instanceId: string
       select: { trigger: { select: { id: true, launchRevision: true } } } }),
     devThreadGrantees(tx, instanceId, organizationId),
   ])
-  if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new Error('Ticket launch authority was revoked.')
+  if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new WriterWithdrawn('Ticket launch authority was revoked.')
   return digest([grant.id, grant.updatedAt.toISOString(), work.trigger.id, work.trigger.launchRevision])
 }
 
@@ -46,18 +51,18 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
     || writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.sessionId !== link.threadId || (lock ? !await lockWriterFence(db, writer)
       : !sameWriterFence(writer, await ticketWriterFence(db, writer.workId)))) {
-    throw new Error('Stale ticket writer.')
+    throw new WriterWithdrawn('Stale ticket writer.')
   }
   const [live] = await db.$queryRaw<{id: string}[]>`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid
     AND released_at IS NULL AND withdrawn_at IS NULL AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
     AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
-  if (!live) throw new Error('Stale ticket writer.')
+  if (!live) throw new WriterWithdrawn('Stale ticket writer.')
   const route = (await readRoutes(writer)).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,
     machineId: writer.machineId, instanceId: writer.intent.instanceId,
   } }) || await launchGrant(db, writer, writer.intent.instanceId) !== writer.intent.grant) {
-    throw new Error('Ticket workspace or grant changed.')
+    throw new WriterWithdrawn('Ticket workspace or grant changed.')
   }
   return route
 }
@@ -81,6 +86,10 @@ export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: P
     observed = coalesce(${observed ? JSON.stringify(observed) : null}::jsonb, observed)
     WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND session_id = ${writer.sessionId}
       AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
+      AND EXISTS (SELECT 1 FROM tasks t JOIN agent_ticket_work w ON w.task_id = t.id
+        WHERE t.id = ${writer.taskId}::uuid AND t.assignment_revision = ${writer.assignmentRevision}
+          AND t.start_generation = ${writer.generation} AND w.id = ${writer.workId}::uuid
+          AND w.agent_id = ${writer.agentId}::uuid AND w.status = 'active' AND w.ended_at IS NULL)
       AND (worktree IS NULL OR worktree = ${worktree})`
   if (!updated) throw new Error('Stale T3 observation.')
 }

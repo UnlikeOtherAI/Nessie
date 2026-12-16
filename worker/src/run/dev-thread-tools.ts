@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client'
+import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
@@ -22,6 +24,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const { prisma, mcpSecrets } = ctx
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
+  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes)
   if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
   const link = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
@@ -40,7 +43,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const { client, credentialDigest } = await connect(prisma, mcpSecrets.resolver, auth.organizationId, auth.env.instanceId,
     auth.triggerId)
   if (writer && credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
-  const admission = () => prisma.$transaction(async tx => {
+  const checkAdmission = async (tx: Prisma.TransactionClient) => {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${auth.env.id}::uuid FOR UPDATE`
     const env = await tx.devEnvironment.findFirstOrThrow({ where: requestScope(auth) })
     const row = await tx.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
@@ -48,7 +51,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     const reason = await devThreadAdmission(tx, ctx.executorCommandEncryptionSecret, env, link.taskId,
       auth.ownerUserId, { id: link.id, active })
     if (reason) throw new Error(reason)
-  })
+  }
+  const admission = () => prisma.$transaction(checkAdmission)
   const confirmWorkspace = async () => {
     if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
     const page = await client.read(link.threadId, { limit: 1 }, 1)
@@ -91,6 +95,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       await confirmWorkspace()
       const hash = digest(input)
       await prisma.$transaction(async tx => {
+        await checkAdmission(tx)
         await currentWriter(tx, writer, link, readRoutes, true)
         if (await tx.$executeRaw`UPDATE dev_ticket_writers SET pending_turn = ${input.requestKey}::uuid,
           pending_digest = ${hash} WHERE id = ${link.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
@@ -101,17 +106,17 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       })
       await revalidate()
       const sent = await client.send(link.threadId, input.message, link.id + '/' + input.requestKey)
-      await revalidate()
+      // Preserve only the returned run id if the grant changed while the message was in flight.
+      // Cleanup can then wait for this exact turn without accepting a stale result.
       await prisma.$transaction(async tx => {
-        if (writer) {
-          await currentWriter(tx, writer, link, readRoutes, true)
-          await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
-            pending_turn = NULL, pending_digest = NULL
-            WHERE id = ${link.id}::uuid AND pending_turn = ${input.requestKey}::uuid AND released_at IS NULL`
-        }
-        await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
+        const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
+          pending_turn = NULL, pending_digest = NULL WHERE id = ${link.id}::uuid
+          AND pending_turn = ${input.requestKey}::uuid AND pending_digest = ${hash} AND released_at IS NULL`
+        if (changed) await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
           turnKey: input.requestKey, pauseAttemptAt: null, pauseDeliveredAt: null } })
       })
+      await authorizeDevThread(ctx, link.environmentId, link.taskId)
+      await currentWriter(prisma, { ...writer, lastRunId: sent.runId }, link, readRoutes)
       if (auth.env.machineId) await interruptPausedDevThreads(prisma, auth.env.machineId,
         linkedDevInterrupt(prisma, mcpSecrets.resolver, connect), ctx.humanAuthorityAdmission)
       return sent

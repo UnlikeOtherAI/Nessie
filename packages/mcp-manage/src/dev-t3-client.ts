@@ -178,7 +178,7 @@ export class DevT3Client {
   async launch(args: { projectId: string; clientRequestId: string; title: string; message: string
     modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
     runtimeMode: 'approval-required'
-    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: true }
+    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
   }) {
     const result = await this.request('t3_thread_launch', args, outputs.t3_thread_launch)
     if (result.projectId !== args.projectId) throw new DevT3Error('invalid_response')

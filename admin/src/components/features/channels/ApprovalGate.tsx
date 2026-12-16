@@ -111,6 +111,7 @@ export const ApprovalGate = ({
 }) => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()
+  const { t: computers } = useTranslation('executors')
   const { t: recruits } = useTranslation('recruits')
   const { t: comms } = useTranslation('comms')
   const gate = readApprovalGate(metadata)
@@ -154,6 +155,12 @@ export const ApprovalGate = ({
 
   if (!gate) return messageContent
   const context = approval.data?.context ?? null
+  const setup = gate.toolName === 'dev_thread_provision'
+  const setupComponent = readString(context, 'setupComponent')
+  const setupMachine = readString(context, 'setupMachine')
+  const setupPrompt = setup && setupComponent && setupMachine
+    ? computers(readString(context, 'setupOperation') === 'provision_machine' ? 'setup.provision' : 'setup.install',
+      { component: setupComponent, machine: setupMachine }) : null
   const pageId = readString(context, 'pageId')
   const spaceId = readString(context, 'spaceId')
   const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
@@ -181,7 +188,7 @@ export const ApprovalGate = ({
   if (projectedReceipt) {
     // A read here can authorize the subject link. Answering the request belongs to its original conversation.
     return <div className="mt-2 text-sm" data-testid="approval-receipt">
-      {approval.data && clients.kind !== 'unknown' && <p>{readString(context, 'headline') ?? approval.data.reason}</p>}
+      {approval.data && clients.kind !== 'unknown' && <p>{setupPrompt ?? readString(context, 'headline') ?? approval.data.reason}</p>}
       <span>{approval.isError || clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable') : statusLabel}</span>
       {publicationResult && <p>{publicationResult}</p>}
       {openSubject}
@@ -237,9 +244,9 @@ export const ApprovalGate = ({
   const audience = advertising ? recruits('advertising.' + (context?.['advertisingSpend'] === true ? 'spend' : 'exact'))
     : readString(context, 'audience')
   const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
-  const boundaryReason = readString(context, 'boundaryReason')
+  const boundaryReason = setup ? null : readString(context, 'boundaryReason')
   const reason = approval.data?.reason
-  const canApprove = clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
+  const canApprove = (!setup || Boolean(setupPrompt)) && clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
     && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
       && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
         && readyFiles.ids.includes(file.id))))
@@ -298,7 +305,7 @@ export const ApprovalGate = ({
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
         {clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable')
-          : publicationResult ?? headline ?? reason ?? (status === 'pending' ? fallbackHeadline(gate, t) : null)}
+          : publicationResult ?? setupPrompt ?? headline ?? reason ?? (status === 'pending' ? fallbackHeadline(gate, t) : null)}
       </p>
       {audience ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
@@ -394,7 +401,7 @@ export const ApprovalGate = ({
             onClick={() => submit('approved')}
             type="button"
           >
-            {t(isMailSend ? 'child.approvalGate.send' : 'child.approvalGate.approve')}
+            {setup ? computers('setup.yes') : t(isMailSend ? 'child.approvalGate.send' : 'child.approvalGate.approve')}
           </button>
           <button
             className="admin-button admin-button-secondary"
@@ -403,7 +410,7 @@ export const ApprovalGate = ({
             onClick={() => submit('rejected')}
             type="button"
           >
-            {t('child.approvalGate.cancel')}
+            {setup ? computers('setup.no') : t('child.approvalGate.cancel')}
           </button>
         </div>
       ) : status === 'pending' || isTicketPublication ? (

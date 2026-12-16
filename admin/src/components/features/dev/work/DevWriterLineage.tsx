@@ -6,13 +6,13 @@ export function DevWriterLineage({ session, compact }: { session?: DevWorkSessio
   const row = session?.lineage
   if (!row) return null
   return (
-    <span className="grid min-w-0 gap-0.5 break-all text-xs text-[color:var(--tx2)]">
+    <span className="grid min-w-0 gap-0.5 [overflow-wrap:anywhere] text-xs text-[color:var(--tx2)]">
       {row.branch ? <span dir="ltr">{row.repository} · {row.branch} → {row.base}
         {row.head ? ' · ' + row.head.slice(0, 12) : ''}</span> : null}
       {!compact ? (
         <>
           <span>{t('writer.session')} · {[row.parentThreadId, row.threadId ?? row.requestKey].filter(Boolean).join(' → ')}
-            {' · '}{t('writer.generation')} {row.generation}</span>
+            {' · '}<span className="whitespace-nowrap">{t('writer.generation')} {row.generation}</span></span>
           <span>{t('writer.configured')} · {row.configuredModel ?? '—'} / {row.configuredEffort ?? '—'}</span>
           <span>{t('writer.observed')} · {row.observedModel ?? '—'} / {row.observedEffort ?? '—'}</span>
         </>

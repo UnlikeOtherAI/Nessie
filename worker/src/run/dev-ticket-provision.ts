@@ -1,3 +1,4 @@
+import { hashJsonValue } from './tool-util.js'
 import type { PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { devThreadGrantees } from '@nessie/mcp-manage'
@@ -39,7 +40,7 @@ export async function provisionDecision(ctx: BuiltinToolRuntimeContext, args: un
   await authorizeDevThread(ctx, target.environmentId, target.taskId)
   const { owner, teamId, organizationId } = await provisionOwner(ctx.prisma, ctx.actorContext, ctx.agentId, target)
   if (!await ctx.prisma.approvalRequest.count({ where: { id: approvalId, organizationId, teamId, status: 'approved',
-    agentId: ctx.agentId, requiredApproverUserId: owner, toolName: 'dev_thread_provision' } })) {
+    argsHash: hashJsonValue(target), agentId: ctx.agentId, requiredApproverUserId: owner, toolName: 'dev_thread_provision' } })) {
     throw new Error('Computer owner approval required.')
   }
   return { state: 'awaiting_operator_setup', target, approvalId }

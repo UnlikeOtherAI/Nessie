@@ -1,3 +1,4 @@
+import { safeDevT3Field } from '@nessie/mcp-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   appendTicketWorkSession,
@@ -288,6 +289,7 @@ export const ticketWorkCodingSessions = (
       if (!scope.modelCatalog) return ticketListAnswer(args, scope, live, uncertain)
       let catalog: ExecutorCodingModelCatalog | undefined
       const observed: unknown[] = []
+      const turns = new Map<string, string>()
       const digest = scope.modelCatalog.configDigest
       const result = await base.execute(toolName, { managedOnly: true }, providerToolCallId, {
         ...hooks,
@@ -298,6 +300,8 @@ export const ticketWorkCodingSessions = (
             if (!row || typeof row !== 'object' || !recorded.includes(row.sessionId)) continue
             const { sessionId, agent, model, effort, resolvedModel, lastTurnModel, connectionSelection,
               lastTurnDurationMs, lastTurnCostUsd } = row
+            if (typeof lastTurnModel === 'string' && lastTurnModel.length > 0 && lastTurnModel.length <= 200
+              && safeDevT3Field(lastTurnModel)) turns.set(sessionId, lastTurnModel)
             observed.push({ sessionId, agent, model, effort, resolvedModel, lastTurnModel,
               lastTurnDurationMs, lastTurnCostUsd,
               ...(['only_eligible', 'highest_comparable', 'unknown'].includes(connectionSelection)
@@ -305,6 +309,16 @@ export const ticketWorkCodingSessions = (
           }
         },
       })
+      // Only evidence reported for a completed turn counts. The daemon does not report actual effort.
+      if (result.success) for (const [session, model] of turns) {
+        await prisma.$executeRaw`UPDATE dev_ticket_writers w SET observed = ${JSON.stringify({ model })}::jsonb
+          FROM tasks t JOIN agent_ticket_work a ON a.task_id = t.id
+          WHERE w.task_id = t.id AND w.work_id = a.id AND a.status = 'active' AND a.ended_at IS NULL
+            AND w.agent_id = a.agent_id AND w.assignment_revision = t.assignment_revision
+            AND w.generation = t.start_generation AND w.organization_id = ${scope.organizationId}::uuid
+            AND w.work_id = ${scope.workId}::uuid AND w.machine_id = ${scope.executorId}::uuid
+            AND w.session_id = ${session} AND w.source = 'native' AND w.released_at IS NULL AND w.withdrawn_at IS NULL`
+      }
       refreshed = catalog
       const answer = ticketListAnswer(args, scope, live, uncertain, catalog, observed)
       return { ...answer, success: result.success,

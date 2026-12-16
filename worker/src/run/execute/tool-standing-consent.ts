@@ -29,6 +29,7 @@ export const applyToolStandingConsent = async (input: {
       boundaryReason = 'The Computer owner must approve this setup. Only an operator can perform it.'
       const action = target.operation === 'provision_machine' ? 'Provision' : 'Install'
       structuralContext = { headline: action + ' ' + target.component + ' ' + target.version + ' on ' + label + '?',
+        setupOperation: target.operation, setupMachine: label, setupComponent: target.component + ' ' + target.version,
         inputSummary: JSON.stringify(target) }
       return { ...rawPolicyDecision, allowed: false as const,
         approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,

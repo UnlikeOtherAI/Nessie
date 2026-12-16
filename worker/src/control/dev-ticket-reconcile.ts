@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
-import { currentWriter, readWriter } from '../run/dev-ticket-writer.js'
+import { currentWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 
 /** An interruption is a cleanup operation, never permission to read the conversation,
@@ -22,8 +22,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       await currentWriter(db, writer, link, routes)
       return
     } catch (error) {
-      if (!(error instanceof Error) || !['Stale ticket writer.', 'Ticket launch authority was revoked.',
-        'Ticket workspace or grant changed.'].includes(error.message)) throw error
+      if (!(error instanceof WriterWithdrawn)) throw error
     }
     if (!await db.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now()
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL

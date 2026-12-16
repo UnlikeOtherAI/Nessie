@@ -9,7 +9,7 @@ export type WriterScope = {
 export type WriterFence = WriterScope & { assignmentRevision: number; generation: number }
 type WriterStart = WriterFence & {
   id: string; requestKey: string; source: 'native' | 't3'; machineId: string | null
-  intent: object; branch?: string
+  intent: object; branch?: string; transfer?: { from: string; head: string; number: number }
 }
 
 /** Called under the same transaction as the capacity reservation. */
@@ -58,13 +58,17 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
     if (!machine || !await tx.executorHostSession.count({ where: { executorId: machine, sessionId: id,
       status: 'closed' } })) return false
   }
-  const [previous] = await tx.$queryRaw<{ machineId: string; head: string | null; branch: string | null }[]>`
-    SELECT machine_id AS "machineId", pr_head AS head, branch FROM dev_ticket_writers
+  const [previous] = await tx.$queryRaw<{ id: string; machineId: string; head: string | null; branch: string | null;
+    number: number | null }[]>`
+    SELECT id, machine_id AS "machineId", pr_head AS head, branch, pr_number AS number FROM dev_ticket_writers
     WHERE task_id = ${start.taskId}::uuid AND generation = ${start.generation} AND session_id IS NOT NULL
-    ORDER BY created_at DESC LIMIT 1`
+    ORDER BY created_at DESC, id LIMIT 1`
   // No implicit transfer. Only a host-confirmed publication of this exact branch can move.
-  if (previous && previous.machineId !== start.machineId && (!previous.head || !start.branch
-    || previous.branch !== start.branch)) return false
+  if (start.transfer) {
+    if (!previous || start.source !== 't3' || previous.id !== start.transfer.from
+      || previous.head !== start.transfer.head || previous.number !== start.transfer.number
+      || !start.branch || previous.branch !== start.branch) return false
+  } else if (previous && previous.machineId !== start.machineId) return false
   const [legacy] = await tx.$queryRaw<{ id: string }[]>`
     SELECT l.id FROM dev_thread_links l WHERE l.task_id = ${start.taskId}::uuid AND l.id <> ${start.id}::uuid
       AND l.role = 'implementer' AND l.state <> 'closed'
@@ -72,18 +76,19 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (legacy) return false
   return await tx.$executeRaw`
     INSERT INTO dev_ticket_writers (id, work_id, task_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, machine_id, request_key, intent, branch)
+      assignment_revision, generation, source, machine_id, request_key, intent, branch, pr_number, pr_head)
     VALUES (${start.id}::uuid, ${start.workId}::uuid, ${start.taskId}::uuid, ${start.agentId}::uuid,
       ${start.projectId}::uuid, ${start.teamId}::uuid, ${start.organizationId}::uuid, ${start.assignmentRevision},
       ${start.generation}, ${start.source}, ${start.machineId}::uuid, ${start.requestKey}::uuid,
-      ${JSON.stringify(start.intent)}::jsonb, ${start.branch ?? null})
+      ${JSON.stringify(start.intent)}::jsonb, ${start.branch ?? null},
+      ${start.transfer?.number ?? null}, ${start.transfer?.head ?? null})
     ON CONFLICT DO NOTHING` === 1
 }
 
 export async function nativeWriter(tx: Db, workId: string, executorId: string, commandId: string,
   input: unknown) {
   const command = await tx.executorCommand.findUniqueOrThrow({ where: { id: commandId },
-    select: { ticketStartRole: true, argumentDigest: true } })
+    select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { select: { runId: true } } } })
   const fence = await ticketWriterFence(tx, workId)
   if (!fence) return false
   if (command.ticketStartRole === 'reviewer') {
@@ -96,8 +101,8 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
   }
   const args = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const text = (key: string) => typeof args[key] === 'string' ? args[key] : null
-  return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: commandId,
-    machineId: executorId, intent: { digest: command.argumentDigest, role: 'implementer',
+  return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: command.toolCallId,
+    machineId: executorId, intent: { digest: command.argumentDigest, role: 'implementer', runId: command.binding.runId,
       root: text('root'), agent: text('agent'),
       model: text('model'), effort: text('effort') } })
 }
@@ -105,9 +110,11 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
 export async function observeNativeWriter(tx: Db, executorId: string, commandId: string,
   body: Record<string, unknown>) {
   if (typeof body.sessionId !== 'string') return
-  const configured = { model: body.model, effort: body.effort }
+  const configured = { model: typeof body.model === 'string' ? body.model : undefined,
+    effort: typeof body.effort === 'string' ? body.effort : undefined }
   await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${body.sessionId},
-    configured = ${JSON.stringify(configured)}::jsonb WHERE id = ${commandId}::uuid AND source = 'native'
+    configured = coalesce(configured, jsonb_build_object('model', intent->'model', 'effort', intent->'effort')
+      || ${JSON.stringify(configured)}::jsonb) WHERE id = ${commandId}::uuid AND source = 'native'
     AND machine_id = ${executorId}::uuid AND (session_id IS NULL OR session_id = ${body.sessionId})`
 }
 

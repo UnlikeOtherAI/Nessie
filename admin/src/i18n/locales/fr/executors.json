@@ -1,4 +1,10 @@
 {
+  "setup": {
+    "yes": "Oui",
+    "no": "Non",
+    "install": "Un administrateur peut-il installer {{component}} sur {{machine}} ?",
+    "provision": "Un administrateur peut-il configurer {{machine}} avec {{component}} ?"
+  },
   "writer": {
     "configured": "Configuration",
     "observed": "Dernière exécution",
