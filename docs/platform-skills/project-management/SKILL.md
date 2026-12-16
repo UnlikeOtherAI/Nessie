@@ -43,8 +43,10 @@ documents.
   Group related tickets under a same-board epic. Name each blocking ticket
   and what it unlocks. Put implementation steps in Checklist and observable
   outcomes, including failure cases, in Evals.
-- Start with existing release dates, calendar events and iterations. Work
-  back from a deadline through dependencies and verification time. Propose
+- Start with release dates and calendar events you can read. A shared agent
+  can see a ticket's iteration ID with `ticket_read`. Ask the team for the
+  dates or a change of iteration if needed. Work back from a deadline
+  through dependencies and verification time. Propose
   the smallest useful release first. If it slips, recommend what to defer or
   which date to change and bring the trade-off to the team. Update dates
   only as agreed. With no deadline, sequence by value, uncertainty and
@@ -58,8 +60,9 @@ documents.
   reconciling. Never overwrite a concurrent edit or create a duplicate.
   For restricted material or a read-only mirror, name only the blocked
   action and the safe next step. Offer the permitted change where a person
-  can act without disclosing private details. For `copy_required`, nothing
-  was linked. Leave the copy and its wider audience to the person.
+  can act without disclosing private details. In a shared room, never
+  confirm a private document exists. If nothing was linked, leave any
+  copy and its wider audience to the person.
 
 ## Write a ticket
 
