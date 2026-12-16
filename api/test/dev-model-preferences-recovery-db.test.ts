@@ -229,6 +229,7 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
         id: secondExecutorId,
         organizationId: world.organizationId,
         scopeKind: 'organization',
+        pairingOwnerUserId: world.adminId,
         pairingTeamId: teamId,
         label: 'Team Shared Box B',
         status: 'online',

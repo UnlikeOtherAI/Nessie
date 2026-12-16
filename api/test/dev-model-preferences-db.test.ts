@@ -421,7 +421,7 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal(mcpRecovered.corrupt, false)
     assert.equal(mcpRecovered.revision, 5)
     assert.equal(mcpRecovered.rows.length, DEV_MODEL_PRESET_DEFAULTS.length)
-    const auditRecover = await prisma.auditEvent.findFirst({
+    const auditRecover = await prisma.auditLog.findFirst({
       where: {
         organizationId: world.organizationId,
         action: 'setting.scoped.written',
