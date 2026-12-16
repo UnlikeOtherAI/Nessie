@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   postApprovalCards,
   resolveApprovalCardTargets,
-  type ApprovalCardTarget,
+  type ApprovalCardTarget, type PreparedTeamMembershipSnapshot,
 } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -39,6 +39,8 @@ export const openApprovalCard = async (
     originThreadId: string
     /** The run's team: an approver's copy goes to their assistant there. */
     teamId: string
+    assistantCopiesOnly?: boolean
+    preparedAudience?: PreparedTeamMembershipSnapshot
   },
 ): Promise<ApprovalCardTarget[]> => {
   const targets = await resolveApprovalCardTargets(deps.prisma, {
@@ -48,12 +50,13 @@ export const openApprovalCard = async (
     originChannelId: input.originChannelId,
     originSystemChannelType: input.originSystemChannelType ?? null,
     originThreadId: input.originThreadId,
+    preparedAudience: input.preparedAudience,
   })
   const written = await postApprovalCards(deps.prisma, {
     agentId: input.agentId,
     content: input.content,
     gate: input.gate,
-    targets,
+    targets: input.assistantCopiesOnly ? targets.filter(target => target.placement === 'assistant') : targets,
   })
 
   for (const card of written) {

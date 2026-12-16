@@ -1,5 +1,6 @@
 {
   "setup": {
+    "audience": "Vous autorisez l’opérateur à effectuer cette configuration une seule fois.",
     "yes": "Oui",
     "no": "Non",
     "install": "Un administrateur peut-il installer {{component}} sur {{machine}} ?",

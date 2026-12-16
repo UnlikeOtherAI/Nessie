@@ -64,6 +64,8 @@ const describeGatedAction = (
   if (toolName === 'mail_calendar_rsvp') {
     return { headline: 'Respond to a calendar invitation', audience: 'The organizer will receive your RSVP' }
   }
+  if (toolName === 'dev_thread_provision') return { headline: 'Approve Computer setup',
+    audience: 'This lets the operator perform this setup once.' }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 

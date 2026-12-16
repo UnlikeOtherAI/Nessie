@@ -170,7 +170,7 @@ export const resolveApprovalRequest = async (
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
-  if (approval.action === APPROVAL_ACTIONS.clientsRecordApply
+  if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision')
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
       || actorContext.actionContext.machinePurpose)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }

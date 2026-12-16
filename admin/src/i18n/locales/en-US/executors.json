@@ -1,5 +1,6 @@
 {
   "setup": {
+    "audience": "This lets the operator perform this setup once.",
     "yes": "Yes",
     "no": "No",
     "install": "May an operator install {{component}} on {{machine}}?",

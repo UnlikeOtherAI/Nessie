@@ -241,7 +241,7 @@ export const ApprovalGate = ({
     me?.user.id && readString(context, 'advertisingHandoffOwner') === me.user.id
     ? readString(context, 'advertisingAuthorizationUrl') : null
   const headline = advertising ? recruits('advertising.operations.' + advertising) : readString(context, 'headline')
-  const audience = advertising ? recruits('advertising.' + (context?.['advertisingSpend'] === true ? 'spend' : 'exact'))
+  const audience = setup ? computers('setup.audience') : advertising ? recruits('advertising.' + (context?.['advertisingSpend'] === true ? 'spend' : 'exact'))
     : readString(context, 'audience')
   const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
   const boundaryReason = setup ? null : readString(context, 'boundaryReason')

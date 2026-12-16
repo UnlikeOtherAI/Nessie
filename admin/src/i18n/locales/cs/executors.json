@@ -1,5 +1,6 @@
 {
   "setup": {
+    "audience": "Povolíte správci provést toto nastavení jednou.",
     "yes": "Ano",
     "no": "Ne",
     "install": "Může správce nainstalovat {{component}} na počítač {{machine}}?",

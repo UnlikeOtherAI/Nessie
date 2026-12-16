@@ -42,16 +42,16 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const original = await s.files.store({ organizationId: s.org.id, uploaderId: s.user.id,
     filename: 'login.png', mime: 'image/png', body: Readable.from(png),
     attribution: { organizationId: s.org.id, actorId: s.user.id, userId: s.user.id } })
-  const message = await s.prisma.message.create({ data: { threadId: s.thread.id, userId: s.user.id,
-    role: 'user', content: 'Review the draft and approve its publication.' } })
+  // Match ticket-work-run's assignment kickoff. A human message requires a
+  // separately admitted conversation start and cannot originate an assignment.
+  const content = 'Review the draft and request approval for publication.'
+  const message = await s.prisma.message.create({ data: { threadId: s.thread.id, role: 'system', content,
+    metadata: { ticketWorkKickoff: { workId: s.work.id, wakeNumber: 1,
+      events: [{ reason: 'pickup', at: new Date().toISOString(), text: content }] } } } })
   const delivery = await s.prisma.agentTriggerDelivery.create({ data: {
     triggerId: s.trigger.id, status: 'delivered', source: 'assignment',
     launchRevision: s.trigger.launchRevision, deliveredAt: new Date(),
   } })
-  await s.prisma.run.update({ where: { id: s.run.id }, data: {
-    triggerMessageId: message.id, triggerDeliveryId: delivery.id,
-  } })
-  await assertRunAdmission(s.prisma, { runId: s.run.id, agentId: s.agent.id, threadId: s.thread.id })
   const parsedActor = AuthorizedActionContextSchema.parse({
     actor: { actorId: s.agent.id, actorType: 'agent', roles: [] },
     tenant: { organizationId: s.org.id, teamId: s.team.id, projectId: s.project.id },
@@ -59,6 +59,11 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
       authorizerOrigin: s.work.ownerOrigin,
       agentId: s.agent.id, runId: s.run.id, threadId: s.thread.id, channelId: s.channel.id },
   })
+  await s.prisma.run.update({ where: { id: s.run.id }, data: {
+    authorizationOrigin: parsedActor, authorityCapturePending: false,
+    triggerMessageId: message.id, triggerDeliveryId: delivery.id,
+  } })
+  await assertRunAdmission(s.prisma, { runId: s.run.id, agentId: s.agent.id, threadId: s.thread.id })
   const prepared = await preparePrivateTicketOwnerGrant(createUoaHumanAdmission(s.prisma, { settings: null }), {
     origin: s.work.ownerOrigin, ownerUserId: s.user.id, triggerId: s.trigger.id,
   })
@@ -110,7 +115,8 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const other = AuthorizedActionContextSchema.parse({ ...owner,
     actor: { ...owner.actor, actorId: randomUUID(), roles: ['owner'] } })
   assert.equal(await resolveApprovalRequest(s.prisma, approval.id, other, 'approved'), null)
-  const resolved = await resolveApprovalRequest(s.prisma, approval.id, owner, 'approved')
+  const resolved = await resolveApprovalRequest(s.prisma, approval.id, owner, 'approved', undefined,
+    createUoaHumanAdmission(s.prisma, { settings: null }))
   assert.ok(resolved && !('error' in resolved), JSON.stringify(resolved))
   const continued = await s.prisma.run.findFirstOrThrow({ where: { continuationOfRunId: s.run.id } })
   assert.equal(continued.ticketWorkId, s.work.id)

@@ -1,3 +1,5 @@
+import { prepareTeamMembershipSnapshot } from '@nessie/team-admin'
+import { openApprovalCard } from '../approval-card.js'
 import type { AgentRunNotice } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import { isPersonApprovedTool, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
@@ -88,7 +90,7 @@ const raiseApprovalAlert = async (
   },
 ): Promise<void> => {
   if (!input.userId) return
-  if (!isPersonApprovedTool(input.toolName)) return
+  if (input.toolName !== 'dev_thread_provision' && !isPersonApprovedTool(input.toolName)) return
   try {
     await deps.prisma.userAlert.create({
       data: {
@@ -115,6 +117,30 @@ const requestAction = async (deps: ExecutionDependencies, approvalId: string): P
   const row = await deps.prisma.approvalRequest.findUnique({ where: { id: approvalId }, select: { action: true } })
   const parsed = ApprovalActionSchema.safeParse(row && approvalDisplayAction(row.action))
   return parsed.success ? parsed.data : APPROVAL_ACTIONS.toolInvoke
+}
+
+// Never copy the ticket, model response or checkpoint to an owner outside the channel.
+export async function deliverOwnerSetupCard(deps: ExecutionDependencies, payload: RunExecuteJobPayload,
+  context: RunContext, approvalId: string, action: ApprovalAction) {
+  const organizationId = context.channel.organizationId
+  const teamId = payload.actorContext.tenant.teamId
+  if (!teamId) return
+  const approval = await deps.prisma.approvalRequest.findFirst({ where: {
+    id: approvalId, teamId, organizationId, agentId: context.agent.id, status: 'pending',
+    toolName: 'dev_thread_provision',
+  }, select: { requiredApproverUserId: true } })
+  const owner = approval?.requiredApproverUserId
+  if (!owner) return
+  const org = await deps.prisma.organization.findUniqueOrThrow({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const preparedAudience = org.externalOrgId
+    ? await prepareTeamMembershipSnapshot(deps.prisma, payload.actorContext, deps.uoaAssuranceResolver) : undefined
+  const copies = await openApprovalCard(deps, {
+    organizationId, teamId, agentId: context.agent.id, originThreadId: context.run.threadId,
+    originChannelId: context.channel.id, content: '', assistantCopiesOnly: true, preparedAudience,
+    approverUserIds: [owner], gate: { action, approvalId, status: 'pending', toolName: 'dev_thread_provision' },
+  })
+  return { userId: owner, channelId: copies.find(copy => copy.userId === owner)?.channelId ?? context.channel.id }
 }
 
 export const suspendRunForApproval = async (
@@ -163,12 +189,14 @@ export const suspendRunForApproval = async (
   // approval raised by a schedule at 06:00 needs the bell, or it expires
   // unseen — the failure the plan named and the reason this is durable rather
   // than push-only.
+  const setup = input.toolName === 'dev_thread_provision'
+  const recipient = setup ? await deliverOwnerSetupCard(deps, payload, context, input.approvalId, action) : null
   await raiseApprovalAlert(deps, {
     approvalId: input.approvalId,
-    channelId: context.channel.id,
+    channelId: recipient?.channelId ?? context.channel.id,
     organizationId: context.channel.organizationId,
     toolName: input.toolName,
-    userId: payload.actorContext.actionContext.effectiveUserId ?? null,
+    userId: setup ? recipient?.userId ?? null : payload.actorContext.actionContext.effectiveUserId ?? null,
   })
 
   await applySuspendedState(deps, payload, context, {

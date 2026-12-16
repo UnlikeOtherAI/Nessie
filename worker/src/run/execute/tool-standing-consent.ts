@@ -24,7 +24,11 @@ export const applyToolStandingConsent = async (input: {
   const policyDecision = await (async () => {
     if (toolName === 'dev_thread_provision' && !verifiedApprovalId
       && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
-      const { owner, label, target } = await provisionOwner(prisma, toolActorContext, context.agent.id, args)
+      const setup = await provisionOwner(prisma, toolActorContext, context.agent.id, args).catch(() => null)
+      if (!setup) return { ...rawPolicyDecision, allowed: false as const,
+        approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+        reason: 'explicit_policy_deny' as const }
+      const { owner, label, target } = setup
       structuralApprover = owner
       boundaryReason = 'The Computer owner must approve this setup. Only an operator can perform it.'
       const action = target.operation === 'provision_machine' ? 'Provision' : 'Install'

@@ -1,6 +1,6 @@
 import { hashJsonValue } from './tool-util.js'
 import type { PrismaClient } from '@prisma/client'
-import { ticketWriterFence } from '@nessie/executor-manage'
+import { executorInSelectedTeamWhere, ticketWriterFence } from '@nessie/executor-manage'
 import { devThreadGrantees } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -24,7 +24,7 @@ export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionCo
   const env = await db.devEnvironment.findFirst({ where: { id: target.environmentId, teamId, organizationId,
     machineId: target.machineId } })
   const machine = await db.executor.findFirst({ where: { id: target.machineId, organizationId,
-    pairingTeamId: teamId, removedAt: null, status: { notIn: ['revoked', 'pending_pairing'] } },
+    AND: [await executorInSelectedTeamWhere(db, { organizationId, teamId })], removedAt: null, status: { notIn: ['revoked', 'pending_pairing'] } },
     select: { pairingOwnerUserId: true, label: true } })
   if (!env?.instanceId || !machine?.pairingOwnerUserId
     || !(await devThreadGrantees(db, env.instanceId, organizationId)).includes(agentId)) {

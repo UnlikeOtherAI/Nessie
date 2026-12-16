@@ -36,6 +36,7 @@ try {
     for (const [label, resolution] of [['Yes', 'approved'], ['No', 'rejected']]) {
       await page.goto(`${ADMIN_URL}/e2e/ticket-publication/index.html?decision=setup`)
       await page.getByText('May an operator install Demo SDK 3.1 on Studio?').waitFor()
+      await page.getByText('This lets the operator perform this setup once.').waitFor()
       await page.getByRole('button', { name: label, exact: true }).click()
       await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
       assert.equal(await page.evaluate(() => window.__ticketPublication.posts[0].resolution), resolution)
