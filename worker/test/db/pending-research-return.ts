@@ -52,12 +52,14 @@ export const pending = async (t: TestContext, park = false) => {
 
 type Research = Awaited<ReturnType<typeof pending>>
 
-export const spendBudget = async (research: Research, work?: 'spawn' | 'extend' | 'fail') => {
+export const spendBudget = async (research: Research, work?: 'spawn' | 'extend' | 'fail' | 'pause') => {
   const { prisma, root, runId, deps, payload, context, planContext, f, assignment } = research
   await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: initialGoalBudget() } })
   await withRunExecutorFence(runId, async () => {
     assert((await claimRunForExecution(prisma, runId)).claimed)
-    if (work) {
+    if (work === 'pause') {
+      await prisma.run.update({ where: { id: runId }, data: { pauseRequestedAt: new Date() } })
+    } else if (work) {
       Object.assign(f.context.run, { id: runId, messageId: payload.messageId })
       Object.assign(f.context.runContext!.run, context.run)
       f.context.toolCallId = randomUUID()
@@ -73,7 +75,8 @@ export const spendBudget = async (research: Research, work?: 'spawn' | 'extend' 
     await handleRunLoopOutcome(deps, payload, context, {
       documentStream: { finalizeOutstanding: async () => {} }, handoffLocator: null,
       inference: { runUtility: async () => ({ outputText: 'Check April.', invocations: [] }) },
-      invocations: [], loopResult: { exhaustedBudget: 'tokens', finalText: research.secret,
+      invocations: [], loopResult: { paused: work === 'pause', exhaustedBudget: work === 'pause' ? undefined : 'tokens',
+        finalText: research.secret,
         messages: [], invocations: [], iterations: 1, toolCallsUsed: 1, totalCostCents: 0, totalTokensUsed: 1,
         wallclockMs: 10 },
       planContext, prompt: 'Check April.', reacted: false, setup: { memories: [] }, streamStarted: true,

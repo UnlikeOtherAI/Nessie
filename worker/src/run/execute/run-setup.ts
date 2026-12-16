@@ -25,7 +25,8 @@ import {
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
-import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
+import { DelegationReadDenied } from '../delegation/records.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
@@ -47,7 +48,7 @@ import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
-import { viewerSatisfiesBasis, withDevSectionAccess } from '@nessie/runtime'
+import { QueueRetryAfterError, viewerSatisfiesBasis, withDevSectionAccess } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
@@ -323,9 +324,9 @@ export const prepareRunExecution = async (
   const resumer = loadedCheckpoint
     ? await withDevSectionAccess(deps.prisma, viewer, loadedCheckpoint.basisScopes) : viewer
   let checkpoint = loadedCheckpoint
-    && !viewerSatisfiesBasis(loadedCheckpoint.basisScopes, resumer)
-    ? null
-    : loadedCheckpoint
+  if (checkpoint && !viewerSatisfiesBasis(checkpoint.basisScopes, resumer)) checkpoint = null
+  if (checkpoint && context.conversationReturn && !viewerSatisfiesBasis(checkpoint.disclosureSources.map(
+    source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })), resumer)) checkpoint = null
   if (checkpoint) {
     // A narrative checkpoint may quote archived results as well as the current working view.
     // Its old scope stamp alone cannot prove a forgotten memory is still readable.
@@ -338,8 +339,17 @@ export const prepareRunExecution = async (
         for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
           context.consumedSources.recordAdmittedVersion?.(version)
         }
-      } catch { checkpoint = null }
+      } catch (error) {
+        if (context.conversationReturn && (error instanceof QueueRetryAfterError
+          || error instanceof RunAuthorityUnavailableError)) throw error
+        checkpoint = null
+      }
     }
+  }
+  // A fresh turn may omit unreadable notes. The return is completing that
+  // exact work, so it must stop before inference if its evidence cannot pass.
+  if (context.conversationReturn && loadedCheckpoint && !checkpoint) {
+    throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
   }
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.

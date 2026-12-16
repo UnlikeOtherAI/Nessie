@@ -1,5 +1,6 @@
 import { stopConversationReturn } from './stop-return.js'
 import { commitReturnStop } from './return-recovery.js'
+import { recoveryLineage } from './return-checkpoint.js'
 import { cleanupTerminalRun } from '../execute/terminal-cleanup.js'
 import { RunFencedError } from '../execute/lifecycle.js'
 import { assertReturnDestination, loadConversationReturn, returnAlreadySettled } from './conversation-return.js'
@@ -89,9 +90,10 @@ export const admitDelegationRun = async (
   }
   try {
     await assertDelegationBudget(prisma, runId)
-    const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
-      ? { id: run.delegationInvocationId }
-      : { rootRunId: run.delegationRootRunId }, orderBy: { createdAt: 'asc' } })
+    const source = returning?.source ?? await prisma.agentDelegation.findFirstOrThrow({
+      where: run.delegationInvocationId ? { id: run.delegationInvocationId } : { rootRunId: run.delegationRootRunId },
+      orderBy: { createdAt: 'asc' },
+    })
     if (run.delegationInvocationId) {
       // A redelivered suspended queue job must not cancel the newer approved
       // continuation that already owns this invocation.
@@ -128,14 +130,17 @@ export const admitDelegationRun = async (
       }
       await assertDelegationLineageReadable(prisma, source, delegationLineage(source), deps)
     }
-    // Dependency and fan-in messages carry a larger union than the initial
-    // assignment. Recheck those exact persisted bytes immediately before core
-    // loading/inference, including coordinator continuations with no invocation.
-    if (run.triggerMessageId) {
+    // A returning coordinator can inherit private reads made *after* fan-in.
+    // Admission and recovery must check the same persisted evidence.
+    if (returning) {
+      await assertReturnDestination(prisma, source, returning.target, deps)
+      const lineage = await recoveryLineage(prisma, run.id)
+      if (!lineage) throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
+      await assertDelegationLineageReadable(prisma, source, lineage, deps)
+    } else if (run.triggerMessageId) {
       const trigger = await prisma.message.findUniqueOrThrow({
         where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
       })
-      if (returning) await assertReturnDestination(prisma, returning.source, returning.target, deps)
       await assertDelegationLineageReadable(prisma, source, {
         basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
       }, deps)

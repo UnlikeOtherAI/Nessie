@@ -75,8 +75,13 @@ const replayStop = async ({ prisma, runId, deps }: Awaited<ReturnType<typeof pen
 runDatabaseTest('authority deferrals stop even when each deferral increases maxAttempts', async t => {
   const research = await pending(t)
   const { prisma, runId, deps, payload, replies, pushes } = research
-  const broken = prisma.$extends({ query: { message: {
-    async findUniqueOrThrow() { throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000) },
+  const broken = prisma.$extends({ query: { run: {
+    async findUniqueOrThrow({ args, query }) {
+      if (args.where.id === runId && args.select?.triggerMessage && args.select.basisScopes) {
+        throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
+      }
+      return query(args)
+    },
   } } }) as unknown as PrismaClient
   for (let attempt = 1; attempt <= 10; attempt++) {
     const job = executeRunJob({ ...deps, prisma: broken }, structuredClone(payload),
