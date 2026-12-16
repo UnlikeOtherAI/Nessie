@@ -47,10 +47,11 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     const confirm = () => changeTicketLiveVerificationAuthority(db, actor, task.id, receipt,
       { organizationId: org.id, teamId: team.id, userId: person.id })
     const done = () => db.task.update({ where: { id: task.id }, data: { status: 'done' } })
+    const syntheticKey = 'sk_test_' + 'a'.repeat(24)
     const check = (tester?: typeof writer, submit = false, outcome: 'passed' | 'failed' = 'passed') => checkTicketLiveVerification(db, {
       taskId: task.id, expectedTeamId: team.id, tester,
       ...(submit ? { expectedDeployedSha: mergedSha, observations: [
-        { evalId: evalRow.id, outcome, detail: 'Delivery choices were checked on the deployed site.' },
+        { evalId: evalRow.id, outcome, detail: `Delivery choices were checked. ${syntheticKey}` },
       ] } : {}),
       transport: async () => new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } }),
       includesMerge: async () => { throw new Error('A human merge record must require an exact SHA') },
@@ -85,6 +86,9 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     assert.equal(await check(independent, true, 'failed'), 'failed')
     assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, workId: null,
       note: { contains: task.id } } }), 1)
+    assert.ok(!(await readTicketVerification(db, task.id))?.proof?.flows[0]?.detail.includes(syntheticKey))
+    assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: syntheticKey } } }), 0)
+    assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, note: { contains: syntheticKey } } }), 0)
     assert.equal(await db.taskEvent.count({ where: { taskId: task.id, eventType: 'status_changed' } }), 1)
     assert.equal(await check(independent), 'awaiting_verification')
     assert.equal(await check(independent, true), 'verified')

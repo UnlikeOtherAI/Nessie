@@ -4,7 +4,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { LiveVerificationEvalSchema } from '@nessie/schemas'
 import {
-  checkTicketLiveVerification, liveVerificationSandboxWhere, moveProjectTaskToColumn, readTicketVerification,
+  checkTicketLiveVerification, getTaskEvals, liveVerificationSandboxWhere, moveProjectTaskToColumn, readTicketVerification,
   transitionProjectTask, writeTaskEvals, type TaskActor,
 } from '../src/index.js'
 
@@ -19,8 +19,9 @@ test('live Eval definitions reject unsupported mutations and URL credentials', (
 dbTest('merge and observed deployment gate every Done write, with live failure, wake and retest', async () => {
   const db = new PrismaClient()
   const org = await db.organization.create({ data: { name: 'Live gate fixture' } })
+  const reader = await db.user.create({ data: { displayName: 'Read-only board viewer' } })
   try {
-    const project = await db.project.create({ data: { organizationId: org.id, name: 'Site' } })
+    const project = await db.project.create({ data: { organizationId: org.id, name: 'Site', visibility: 'public' } })
     const team = await db.team.create({ data: { projectId: project.id, name: 'Team' } })
     const other = await db.project.create({ data: { organizationId: org.id, name: 'Other' } })
     await db.team.create({ data: { projectId: other.id, name: 'Other team' } })
@@ -28,6 +29,8 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
     await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
     await db.projectMember.create({ data: { projectId: project.id, userId: user.id } })
+    await db.organizationMember.create({ data: { organizationId: org.id, userId: reader.id, role: 'member' } })
+    await db.teamMember.create({ data: { teamId: team.id, userId: reader.id, role: 'member' } })
     const board = await db.board.create({ data: { projectId: project.id, organizationId: org.id, name: 'Dev', position: 0,
       columns: { create: { organizationId: org.id, name: 'Done', category: 'done', position: 0 } } },
       include: { columns: true } })
@@ -38,6 +41,11 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
       status: 'review', title: 'Release' } })
     const freshTask = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'done' } })
     assert.equal(freshTask.status, 'done', 'a genuinely unconfigured project still follows its ordinary transitions')
+    const regular = { ...actor, userId: reader.id, isOrganizationAdmin: false }
+    assert.ok('evals' in await getTaskEvals(db, regular, task.id))
+    assert.deepEqual(await writeTaskEvals(db, regular, { taskId: task.id, change: { action: 'add',
+      title: 'Read-only users cannot opt in a ticket', liveVerification: { method: 'sandbox_ticket' } } }),
+    { error: 'LIVE_EVAL_PERSON_REQUIRED' })
     const added = await writeTaskEvals(db, actor, { taskId: task.id, change: {
       action: 'add', title: 'Browse deliveries', checked: true,
       liveVerification: { method: 'http_get', path: '/deliveries', expectedStatus: 200, expectedText: 'Delivery options' },
@@ -49,6 +57,10 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     } })
     assert.ok('evals' in observed)
     const manualEval = observed.evals.evals[1]!
+    await db.projectMember.create({ data: { projectId: project.id, userId: reader.id } })
+    assert.deepEqual(await writeTaskEvals(db, regular, { taskId: task.id, change: {
+      action: 'remove', evalId: manualEval.id,
+    } }), { error: 'LIVE_EVAL_PERSON_REQUIRED' })
     assert.deepEqual(await writeTaskEvals(db, { ...actor, origin: { kind: 'system' } }, {
       taskId: task.id, change: { action: 'remove', evalId: manualEval.id },
     }), { error: 'LIVE_EVAL_PERSON_REQUIRED' })
@@ -161,6 +173,7 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     await db.user.delete({ where: { id: user.id } })
   } finally {
     await db.organization.delete({ where: { id: org.id } })
+    await db.user.delete({ where: { id: reader.id } })
     await db.$disconnect()
   }
 })

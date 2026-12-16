@@ -71,6 +71,9 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     const put = (target: unknown, headers = { 'x-fixture-session': 'yes' }) => app.inject({ method: 'PUT', url, headers, payload: { target } })
     assert.equal((await put(target, { 'x-fixture-session': 'no' })).statusCode, 403)
     assert.equal((await put({ url: 'https://public.example.test' })).statusCode, 400)
+    await db.teamMember.update({ where: { teamId_userId: { teamId: mine.team.id, userId: user.id } }, data: { role: 'member' } })
+    assert.equal((await put(target)).statusCode, 403)
+    await db.teamMember.update({ where: { teamId_userId: { teamId: mine.team.id, userId: user.id } }, data: { role: 'admin' } })
     assert.equal((await put(target)).statusCode, 200)
     assert.equal((await put({ ...target, url: 'https://username:password@live.example.test' })).statusCode, 400)
     const wrong = { ...target, sandbox: { projectId: other.project.id, boardId: other.board.id } }
