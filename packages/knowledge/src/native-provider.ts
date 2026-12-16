@@ -239,7 +239,7 @@ const publishPage = async (
       let publication: KnowledgePublicationConflictError['publication'] = 'not_current'
       if (publishedVersionId === input.expectedVersionId) {
         publication = 'current'
-      } else if (publishedVersionId) {
+      } else if (publishedVersionId && input.expectedVersionId !== undefined) {
         // A draft can be newer than both versions. Compare only the saved
         // version and the current publication while the page is locked.
         const pair = await tx.knowledgePageVersion.findMany({
