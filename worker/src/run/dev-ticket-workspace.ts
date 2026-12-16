@@ -72,7 +72,9 @@ export const ticketWorkspaces = (db: PrismaClient): WorkspaceReader => async sco
   return routes
 }
 
-export async function matchingProjects(route: TicketWorkspace, client: DevT3Client, ids: string[]) {
+type ProjectReader = Pick<DevT3Client, 'projectRead'>
+
+export async function matchingProjects(route: TicketWorkspace, client: ProjectReader, ids: string[]) {
   if (route.isolation !== 'stock') return [route]
   const [owner, name] = route.repository.repository.split('/')
   const result = []
@@ -85,7 +87,7 @@ export async function matchingProjects(route: TicketWorkspace, client: DevT3Clie
   return result
 }
 
-export async function approvedT3Projects(routes: TicketWorkspace[], client: DevT3Client, ids: string[]) {
+export async function approvedT3Projects(routes: TicketWorkspace[], client: ProjectReader, ids: string[]) {
   const matches = new Map<string, { id: string; title: string }>()
   for (const route of routes) {
     const candidates = route.t3ProjectId ? ids.filter(id => id === route.t3ProjectId) : ids
