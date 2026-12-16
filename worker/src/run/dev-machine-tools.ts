@@ -2,6 +2,7 @@ import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.
 import { approvedT3Projects, matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
+import { DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
   devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
@@ -112,7 +113,11 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
   // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
   // Personal discovery and raw local program results retain their conversation boundary.
-  if (!work && (machines.length || environments.length)) {
+  if (setup && (machines.length || environments.length)) {
+    const disclosure = consumedSources.assembled()
+    disclosure.add({ scopeType: DEV_SECTION_SCOPE, scopeId: setup.teamId })
+    if (setup.privateChat) disclosure.add({ scopeType: 'user', scopeId: setup.member.userId })
+    if (setup.projectId) disclosure.add({ scopeType: 'project', scopeId: setup.projectId })
     consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   }
   const facts = { machines, unassignedEnvironments, placement }
