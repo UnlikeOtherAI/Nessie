@@ -214,6 +214,7 @@ test('a watch-only canvas frames the browser but never claims or drives it', asy
   await app.register(websocket)
   let claims = 0
   let dispatched = 0
+  const cdpClosed = deferred<void>()
   const cdp = {
     activatePage: async () => undefined,
     attachToPage: async () => 'page',
@@ -222,8 +223,8 @@ test('a watch-only canvas frames the browser but never claims or drives it', asy
       if (method === 'Runtime.evaluate') return { result: { value: 'https://example.test' } }
       return {}
     },
-    close: () => undefined,
-    closed: Promise.resolve(),
+    close: () => cdpClosed.release(),
+    closed: cdpClosed.promise,
     pageSessionId: () => 'page',
     targets: async () => [],
   }
@@ -253,13 +254,14 @@ test('a watch-only canvas frames the browser but never claims or drives it', asy
   const { port } = app.server.address() as AddressInfo
   const socket = new WebSocket(`ws://127.0.0.1:${port}/api/v1/executors/browser-sessions/${sessionId}/canvas?watch=1`)
   try {
-    await once(socket, 'open')
-    const [frame] = await once(socket, 'message') as [{ data: string }]
+    const wait = { signal: AbortSignal.timeout(15_000) }
+    await once(socket, 'open', wait)
+    const [frame] = await once(socket, 'message', wait) as [{ data: string }]
     assert.equal(JSON.parse(frame.data).type, 'frame')
     socket.send(JSON.stringify({ type: 'input', input: { type: 'reload' } }))
     let refusal: { code?: string; type?: string } = {}
     while (refusal.type !== 'error') {
-      const [message] = await once(socket, 'message') as [{ data: string }]
+      const [message] = await once(socket, 'message', wait) as [{ data: string }]
       refusal = JSON.parse(message.data) as typeof refusal
     }
     assert.equal(refusal.code, 'WATCH_ONLY')

@@ -161,10 +161,12 @@ test('the Build check builds the admin with the address the image bakes in', asy
   const ci = parse(await read('.github/workflows/ci.yml'))
   const image = ci.jobs.images.strategy.matrix.include.find((entry) => entry.name === 'admin')
   const build = ci.jobs.build.steps.find((step) => step.name === 'Build all packages')
-  assert.equal(image['build-args'], `VITE_API_BASE_URL=${build.env.VITE_API_BASE_URL}`)
   const deploy = parse(await read('.github/workflows/deploy.yml'))
-  assert.equal(deploy.jobs.build.strategy.matrix.include.find((entry) => entry.name === 'admin')['build-args'],
-    image['build-args'])
+  const release = deploy.jobs.build.strategy.matrix.include.find((entry) => entry.name === 'admin')
+  for (const admin of [image, release]) {
+    const apiBase = admin['build-args'].split(/\r?\n/).filter((arg) => arg.startsWith('VITE_API_BASE_URL='))
+    assert.deepEqual(apiBase, [`VITE_API_BASE_URL=${build.env.VITE_API_BASE_URL}`])
+  }
 })
 
 test('a branch decides against main, main only reports, and the image never decides', async () => {
