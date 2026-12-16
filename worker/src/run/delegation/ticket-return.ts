@@ -41,8 +41,9 @@ export async function returnTicketSpecialists(prisma: PrismaClient, source: Agen
     }
   }
 
+  const triggerId = work.triggerId
   return prisma.$transaction(async tx => {
-    await lockTicketDeliveryTrigger(tx, work.triggerId)
+    if (triggerId) await lockTicketDeliveryTrigger(tx, triggerId)
     await lockTicketWake(tx, work.id, work.taskId)
     await lockDelegationJob(tx, source.rootRunId)
     const pending = await tx.agentDelegation.findMany({ where: { id: { in: [...ids] }, deliveredAt: null } })
@@ -52,8 +53,9 @@ export async function returnTicketSpecialists(prisma: PrismaClient, source: Agen
         data: { deliveredAt: new Date() } })
       return ids
     }
+    if (!triggerId) return finish()
     const fence = await ticketWriterFence(tx, work.id)
-    const trigger = await tx.agentTrigger.findFirst({ where: { id: work.triggerId, agentId: parent.agentId,
+    const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, agentId: parent.agentId,
       enabled: true, status: 'active', type: 'ticket_changed' } })
     if (parent.cancelRequestedAt || parent.status === 'cancelled' || !fence || !trigger
       || parent.threadId !== source.returnThreadId || parent.threadId !== work.threadId
