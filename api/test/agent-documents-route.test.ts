@@ -135,38 +135,45 @@ const coreRow = (
   role: 'identity' | 'working_rules',
   pageId: string,
   versionId: string,
-) => ({
-  page: {
-    deletedAt: null,
-    status: 'published',
-    documentRole: role,
-    id: pageId,
-    kind: 'file',
-    parentPageId: null,
-    projectId,
-    publishedVersion: {
-      attachmentId: `attachment-${role}`,
-      basisScopes: [],
-      disclosureSources: [],
-      id: versionId,
-      sourceContentHash: emptyHash,
-      versionNumber: 1,
-    },
-    sensitivityTier: 'normal',
-    space: {
+) => {
+  const publishedVersion = {
+    attachmentId: `attachment-${role}`,
+    authorType: 'user',
+    basisScopes: [],
+    createdAt: new Date('2026-08-31T12:00:00.000Z'),
+    disclosureSources: [],
+    id: versionId,
+    sourceContentHash: emptyHash,
+    versionNumber: 1,
+  }
+  return {
+    page: {
       deletedAt: null,
-      id: spaceId,
-      organizationId,
-      ownerAgentId: agentId,
+      status: 'published',
+      documentRole: role,
+      id: pageId,
+      kind: 'file',
+      parentPageId: null,
       projectId,
+      publishedVersion,
       sensitivityTier: 'normal',
+      space: {
+        deletedAt: null,
+        id: spaceId,
+        organizationId,
+        ownerAgentId: agentId,
+        projectId,
+        sensitivityTier: 'normal',
+        visibility: 'private',
+      },
+      title: role === 'identity' ? 'AGENTS.md' : 'personality.md',
+      versions: [publishedVersion],
       visibility: 'private',
     },
-    title: role === 'identity' ? 'AGENTS.md' : 'personality.md',
-    visibility: 'private',
-  },
-  role,
-})
+    pageId,
+    role,
+  }
+}
 
 const makeApp = (input: {
   accessible: boolean | 'runtime'
