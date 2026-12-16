@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "The CTO can coordinate specialists in the same ticket coding session",
+  "changes": [
+    "The CTO can review a design, architecture questions and acceptance cases before sending them to the ticket's developer in order.",
+    "Pending questions and approved turns survive a worker restart. Engineering answers can resume the original session, while protected decisions go to the eligible person."
+  ]
+}

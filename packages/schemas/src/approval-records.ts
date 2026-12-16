@@ -29,6 +29,8 @@ export const APPROVAL_ACTIONS = {
   knowledgePagePublishV2: 'knowledge.page.publish.v2',
   /** A run is suspended on a tool call a human must approve before it runs. */
   toolInvoke: 'tool.invoke',
+  /** The named person reviews a protected request in the original coding session. */
+  ticketCodingDecision: 'ticket.coding_decision',
   /**
    * A run is parked on DeepCRM's `input_required` answer: a person confirms
    * or approves, and the continuation is re-issued once as that person.
@@ -126,9 +128,12 @@ export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_AC
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
   FINANCE_PROPOSAL_APPROVAL_ACTIONS.some(candidate => candidate === action)
 
-/** Cards and approval reads keep the document action understood by installed clients. */
-export const approvalDisplayAction = (action: string): string => action === APPROVAL_ACTIONS.knowledgePagePublishV2
-  ? APPROVAL_ACTIONS.knowledgePagePublish : action
+/** Cards and approval reads keep the existing action labels understood by installed clients. */
+export const approvalDisplayAction = (action: string): string => {
+  if (action === APPROVAL_ACTIONS.knowledgePagePublishV2) return APPROVAL_ACTIONS.knowledgePagePublish
+  if (action === APPROVAL_ACTIONS.ticketCodingDecision) return APPROVAL_ACTIONS.toolInvoke
+  return action
+}
 
 /** The same vocabulary as a zod schema, for the card metadata below. */
 export const APPROVAL_ACTION_VALUES = Object.values(APPROVAL_ACTIONS) as [
@@ -159,12 +164,11 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
 
 /**
  * The subset whose approval is deliberately the whole effect: a human saying
- * yes IS the outcome and there is no follow-up mutation to dispatch. Empty
- * today — an action lands here when a gate is added that needs only the
- * decision. Membership is what excuses an action from the effect switch;
+ * yes IS the outcome and there is no follow-up mutation to dispatch.
+ * Membership is what excuses an action from the effect switch;
  * anything in neither set is unrecognised and fails loudly there.
  */
-export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = []
+export const EFFECT_FREE_APPROVAL_ACTIONS: readonly ApprovalAction[] = [APPROVAL_ACTIONS.ticketCodingDecision]
 
 /** Recorded by delivery independently of the human decision and free-text resolution note. */
 export const DocumentPublicationOutcomeSchema = z.enum(['published', 'changed', 'denied', 'missing', 'review_required', 'processing', 'unknown'])

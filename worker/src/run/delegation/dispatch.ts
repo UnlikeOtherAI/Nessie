@@ -1,3 +1,4 @@
+import { isFableModel } from '../dev-ticket-model-role.js'
 import { prepareDelegationAuthority, consumeDelegationAuthority, type DelegationAuthorityDeps,
   type PreparedDelegationAuthority } from './specialist-authority.js'
 import { assertGenericWorkerParent } from '../generic-worker-assignment.js'
@@ -202,10 +203,20 @@ export const startDelegationRun = async (
   const profileRoute = jobRoute ?? (targetProfile?.routingProfileId
     ? await resolveAgentRoutingProfileRoute(tx, record.organizationId, targetProfile.routingProfileId)
     : undefined)
+  const ticketDesign = record.kind === 'specialist' && await tx.devTicketCoordination.count({
+    where: { delegationId: record.id, organizationId: record.organizationId, kind: 'specialist', verdict: 'design' },
+  })
+  const designModel = ticketDesign ? await tx.agent.findUniqueOrThrow({ where: { id: record.targetAgentId },
+    select: { provider: true, model: true, executionMode: true } }) : null
+  if (designModel && (!designModel.provider || !isFableModel(designModel.model)
+    || designModel.executionMode !== 'inference')) throw new DelegationReadDenied('The pinned Fable model changed.')
   const { channel, thread, principalUserId } = await createExecutionThread(tx, record)
   const route = await profileRouteWithinResidency(tx, {
     agentId: record.targetAgentId, channelId: channel.id, organizationId: record.organizationId, route: profileRoute,
   })
+  if (designModel && route && (route.provider !== designModel.provider || route.model !== designModel.model)) {
+    throw new DelegationReadDenied('The design route must use the pinned Fable model.')
+  }
   const lineage: DelegationLineage = delegationLineage(record)
   for (const dependency of dependencies) {
     const result = delegationLineage(dependency, true)
@@ -253,8 +264,8 @@ export const startDelegationRun = async (
     outcomeJobId: record.outcomeJobId,
     goalBudgetRootRunId: parentBudget.goalBudgetRootRunId,
     outcomeProfileRevisionId: route?.revisionId ?? null,
-    outcomeModelProvider: route?.provider ?? (assignment?.model.lane === 'cloud' ? assignment.model.provider : null),
-    outcomeModel: route?.model ?? (assignment?.model.lane === 'cloud' ? assignment.model.model : null),
+    outcomeModelProvider: designModel?.provider ?? route?.provider ?? (assignment?.model.lane === 'cloud' ? assignment.model.provider : null),
+    outcomeModel: designModel?.model ?? route?.model ?? (assignment?.model.lane === 'cloud' ? assignment.model.model : null),
     ...(assignment?.model.lane === 'subscription' ? {
       modelSubscriptionId: assignment.model.subscriptionId,
       modelSubscriptionEpoch: assignment.model.subscriptionEpoch,

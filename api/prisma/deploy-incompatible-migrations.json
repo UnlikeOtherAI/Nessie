@@ -22,5 +22,9 @@
   {
     "migration": "20261216210000_builderella_ticket_wakes",
     "reason": "Drain older API and worker replicas before they can read or fold ticket kickoffs containing build_observed. Older strict decoders can discard the saved event array."
+  },
+  {
+    "migration": "20261216190000_ticket_specialist_coordination",
+    "reason": "Drain old workers before coordinated ticket sessions are admitted. Old workers can send directly to a coordinated writer and bypass the durable queue and stop fence."
   }
 ]

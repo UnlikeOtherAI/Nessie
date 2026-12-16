@@ -20,7 +20,7 @@ import { createRoundClock } from './run-clock.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
-import { recordToolEnd } from './tool-events.js'
+import { recordToolEnd, ticketToolHasPrivateContent } from './tool-events.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -160,10 +160,12 @@ export const createRunLoopLifecycle = (
         // It says what the call does; the arguments stay on the ToolCall.
         const offeredName = normalizeToolName(toolName)
         const selectedEvidence = hasInvestigation(context)
+        const privateTicketInput = ticketToolHasPrivateContent(offeredName)
         await input.thinkingRecorder.appendToolLine(
           selectedEvidence ? 'tool' : offeredName,
           providerCallId,
-          selectedEvidence ? undefined : offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
+          selectedEvidence || privateTicketInput ? undefined
+            : offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')
         await publishAgentStatus(deps.realtimeTransport, context, {
@@ -176,7 +178,7 @@ export const createRunLoopLifecycle = (
         // private reply bytes into a later `send_message` or other tool call,
         // so channel-wide WebSocket subscribers receive the same content-free
         // marker as they do for a restricted message rather than its summary.
-        const restricted = selectedEvidence || runReplyIsRestricted(context)
+        const restricted = selectedEvidence || privateTicketInput || runReplyIsRestricted(context)
         await deps.realtimeTransport.publishWs(buildScopes(context), {
           data: restricted
             ? {
@@ -207,7 +209,8 @@ export const createRunLoopLifecycle = (
         providerCallId,
         outcome,
       ) => {
-        if (normalizeToolName(toolName) === 'card_post') await context.cardPreviews?.discard(providerCallId)
+        const offeredName = normalizeToolName(toolName)
+        if (offeredName === 'card_post') await context.cardPreviews?.discard(providerCallId)
         if (context.mailAutomation && !success && !outcome?.correctable) {
           context.mailAutomationNeedsAttention = true
           context.mailAutomationToolFailed = true
@@ -222,7 +225,7 @@ export const createRunLoopLifecycle = (
           outputPreview: result.slice(0, 1200),
           startedAt,
           success,
-          toolName,
+          toolName: ticketToolHasPrivateContent(offeredName) ? offeredName : toolName,
           connectorUsage,
           toolCallRecordId,
           ...(outcome?.correctable ? { correctable: true } : {}),

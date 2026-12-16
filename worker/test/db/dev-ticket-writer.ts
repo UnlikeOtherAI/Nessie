@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { reserveTicketWriter, ticketWriterFence } from '@nessie/executor-manage'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -107,6 +108,13 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkPlacement(ctx, route, args)
   args.modelSelection.options.push({ id: 'speed', value: 'normal' })
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
+  const restricted = { ...ctx, consumedSources: createConsumedSourceSink() }
+  restricted.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
+  const beforeRestrictedStart = calls.length
+  await assert.rejects(runDevThread('dev_thread_start', { ...args, message: 'Restricted brief without coordination' },
+    restricted, connect, routes), /cannot be shared/)
+  assert.equal(calls.length, beforeRestrictedStart)
+  assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 0)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
     /effort_unconfirmed/)
@@ -156,7 +164,8 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkReadOnlyHttp(prisma, seed, machine.id, link)
   await checkLegacyLink(prisma, live, link)
   latestRunId = 'unexpected-turn'
-  const read = () => runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes)
+  const reading = { ...ctx, consumedSources: createConsumedSourceSink() }
+  const read = () => runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
   await assert.rejects(read(), /original T3 turn/)
   await assert.rejects(runDevThread('dev_thread_wait', { sessionId: id }, ctx, connect, routes), /different T3 turn/)
   latestRunId = 'run'
@@ -164,7 +173,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok('entries' in log && Array.isArray(log.entries))
   assert.deepEqual(log.entries.map(item => item.text), ['run'])
   assert.equal((log.session as {provider: unknown}).provider, null)
-  assert.ok(ctx.consumedSources!.hostOutputScopes().length)
+  assert.ok(reading.consumedSources.hostOutputScopes().length)
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
   assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
@@ -172,12 +181,27 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const checkTransfer = await checkPublication(prisma, live, route)
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
+  const beforeRestrictedSend = calls.length
+  await assert.rejects(runDevThread('dev_thread_send', a, reading, connect, routes), /cannot be shared/)
+  assert.equal(calls.length, beforeRestrictedSend)
   const first = await send(a)
   await send({ ...a, requestKey: randomUUID(), message: 'B' })
   assert.deepEqual(await send(a), first)
   await assert.rejects(send({ ...a, message: 'changed' }), /another request/)
   assert.equal(sends, 2)
   assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-2')
+  // A pre-upgrade pending turn (digest without audience proof) may still reconcile,
+  // but must not be stamped with the retry's project-only audience.
+  const legacyPending = { sessionId: id, requestKey: randomUUID(), message: 'Pre-upgrade send' }
+  const { digest: computeDigest } = await import('../../src/run/dev-ticket-workspace.js')
+  await prisma.devTicketWriter.update({ where: { id },
+    data: { pendingTurn: legacyPending.requestKey, pendingDigest: computeDigest(legacyPending) } })
+  await send(legacyPending)
+  const legacyTurn = await prisma.devTicketTurn.findUniqueOrThrow({ where: { writerId_requestKey: {
+    writerId: id, requestKey: legacyPending.requestKey,
+  } } })
+  assert.equal((legacyTurn.receipt as Record<string, unknown>)?.audience, undefined)
+  assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-3')
   await grant(false)
   await assert.rejects(runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes), /No access/)
   await grant(true)
