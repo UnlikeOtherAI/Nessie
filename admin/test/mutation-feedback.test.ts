@@ -69,6 +69,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
   'pages/project/settings/BoardSharingSection.tsx':
     'The sharing dialog renders save.isError as a FormError and stays open with the chosen team and access.',
+  'components/features/agents/page/AgentCoreDrafts.tsx':
+    'Draft review renders reconcile.isError beside the choice, explains forbidden and stale versions, and offers Retry for other failures.',
   'components/features/channels/TicketPriorityControl.tsx':
     'Save renders save.isError beside the priority field. A revision conflict keeps the draft for review and retry.',
   'components/features/channels/WebSearchResultsCard.tsx':
