@@ -1,207 +1,27 @@
 import assert from 'node:assert/strict'
-import { createHmac, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
-import { ticketWriterFence } from '@nessie/executor-manage'
-import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, DevT3Error, projectMcpToolDescriptors,
-  setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
-import type { RepositorySource } from '@nessie/schemas'
-import { receiveRepositoryDelivery } from '../../../api/src/services/repository-intake.js'
-import { lockFeedbackAdmission, reconcileRepositoryFeedback, repositoryFeedbackDependencies, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
-import { claimRepositoryFeedback, expireRepositoryHints, readFeedbackScope } from '../../src/control/repository-feedback-scope.js'
-import { lockTicketDeliveryTrigger } from '../../src/control/ticket-wake-lock.js'
+import { devThreadAdmission } from '@nessie/executor-manage'
 import { lockTicketForWork } from '@nessie/team-admin'
-import { launchGrant, readWriter } from '../../src/run/dev-ticket-writer.js'
+import { lockFeedbackAdmission, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
+import {
+  claimRepositoryFeedback, expireRepositoryHints, readFeedbackRepository, readFeedbackScope,
+} from '../../src/control/repository-feedback-scope.js'
+import { lockTicketDeliveryTrigger } from '../../src/control/ticket-wake-lock.js'
+import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
-import { digest } from '../../src/run/dev-ticket-workspace.js'
-import { fixtureRoute } from './dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection } from './repository-feedback-host-fixture.js'
-import { newTask, seedTicketWork } from './ticket-work-fixture.js'
-import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
-import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
+import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
+
+const dbOnly = { skip: !process.env.DATABASE_URL }
 
 for (const provider of ['github', 'forgejo'] as const) {
   test(`${provider} recovers dropped and duplicated feedback for the same writer without granting authority`,
     { skip: !process.env.DATABASE_URL }, async t => {
-      const db = new PrismaClient()
-      const seed = await seedTicketWork(db)
-      let createdCatalog = false
-      t.after(async () => {
-        await seed.cleanup()
-        if (createdCatalog) await db.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
-        await db.$disconnect()
-      })
-      const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
-      const task = await newTask(db, seed)
-      await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, status: 'in_progress' } })
-      const proof = await newTask(db, seed)
-      const thread = await db.thread.create({ data: { channelId, agentId } })
-      const original = captureScheduledLaunchOrigin({ actorContext: seed.actorContext, ledgerSigningConfigured: false })
-      assert.equal(original.kind, 'captured')
-      if (original.kind !== 'captured') throw new Error('Original ticket approval did not resolve')
-      const work = await db.agentTicketWork.create({ data: { organizationId, agentId, projectId,
-        taskId: task.id, threadId: thread.id, status: 'active', triggerId, ownerOrigin: original.launchOrigin } })
-      const run = await db.run.create({ data: { agentId, threadId: thread.id, status: 'completed',
-        ticketWorkId: work.id, triggerId } })
-      const catalog = await db.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID,
-        name: 'nessie-t3-code', label: 'T3 Code', description: 'Ticket threads', protocol: 'http', authMethod: 'oauth2',
-        createdBy: seed.editorId, defaultTransportConfig: {} } })
-      createdCatalog = catalog.count === 1
-      const instance = await db.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
-        scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId, lifecycleState: 'active' } })
-      const machine = await db.executor.create({ data: { organizationId, pairingTeamId: teamId,
-        pairingOwnerUserId: seed.editorId, label: 'Writer', scopeKind: 'organization', status: 'online',
-        lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
-      const env = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
-        machineId: machine.id } })
-      await db.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance, descriptors: [DEV_T3_GRANT],
-        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
-      const entry = await db.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
-      await setAgentToolPolicyForRegistryEntry(db, { actorUserId: seed.editorId, actorTeamId: teamId,
-        agentId, organizationId, toolRegistryEntryId: entry.id, enabled: true })
-      const route = fixtureRoute(seed, env.id, machine.id)
-      route.repository = { ...route.repository, provider, host: provider === 'github' ? 'github.com' : 'forge.example' }
-      const remoteThread = randomUUID()
-      const link = await db.devThreadLink.create({ data: { organizationId, teamId, projectId, taskId: task.id,
-        environmentId: env.id, remoteProjectId: 'demo', requestKey: randomUUID(), requestDigest: 'fixture',
-        credentialDigest: 'fixture', agentId, runId: run.id, role: 'implementer', title: 'Writer',
-        threadId: remoteThread, state: 'idle' } })
-      const generation = randomUUID()
-      const { host: hostname, repository: slug, repositoryId, base } = route.repository
-      const source: RepositorySource = { provider, host: hostname, repository: slug, repositoryId, base,
-        projectId, teamId, ticketId: proof.id, pr: 7,
-        actor: route.repository.publisher, head: HEAD, generation, callbackId: generation, proofCallbackId: generation,
-        proofGeneration: generation, hookId: '1', proofHookId: '1', proof: 'test', subscribed: ['comments'],
-        observed: ['comments'], readable: ['comments'], testing: false }
-      const signingKey = randomUUID()
-      const repository = await db.agentTrigger.create({ data: {
-        agentId, targetChannelId: channelId, scopeProjectId: projectId,
-        config: { repositorySource: source }, type: 'webhook', enabled: true, status: 'active', signingSecret: signingKey,
-        managedSourceKey: 'repository:' + randomUUID() } })
-      const fence = await ticketWriterFence(db, work.id)
-      assert.ok(fence)
-      const branch = `nessie/${task.id}/${work.id}`
-      await db.devTicketWriter.create({ data: { ...fence, id: link.id, requestKey: link.requestKey, source: 't3',
-        machineId: machine.id, branch, worktree: '/fixture', sessionId: remoteThread, lastRunId: 'initial',
-        prNumber: 12, prHead: HEAD, intent: { environmentId: env.id, t3ProjectId: 'demo', instanceId: instance.id,
-          policy: digest(route), grant: await launchGrant(db, fence, instance.id), repository: route.repository,
-          provider: 'codex', choice: { model: 'fixture' } } } })
-      // Imported feedback can predate the replacement writer while belonging
-      // to the same work. A late SPA reload is not an assignment boundary.
-      const createdAt = new Date(Date.now() + 60_000)
-      const originalWriter = randomUUID()
-      const activeWriter = await db.devTicketWriter.findUniqueOrThrow({ where: { id: link.id } })
-      await db.devTicketWriter.create({ data: { ...fence, id: originalWriter, requestKey: randomUUID(), source: 't3',
-        machineId: machine.id, branch, sessionId: 'former-writer', prNumber: 12, prHead: HEAD,
-        intent: activeWriter.intent!, releasedAt: new Date() } })
-      await db.devTicketWriter.update({ where: { id: link.id }, data: { createdAt,
-        intent: { ...(activeWriter.intent as object), transfer: { marker: originalWriter, from: originalWriter,
-          head: HEAD, number: 12 } } } })
-      const writer = (await readWriter(db, link.id))!
-      const host = feedbackHost(writer)
-      let connected = true
-      let busy = false
-      let stopped = false
-      let lost = false
-      let refused = false
-      let beforeAccept: (() => Promise<void>) | undefined
-      const interruptions: string[] = []
-      let latest = 'initial'
-      const accepted = new Map<string, {
-        threadId: string; runId: string; messageId: string; status: string; delivery: string
-      }>()
-      const attempts: string[] = []
-      const notices: string[] = []
-      const client = new DevT3Client(async (tool, args) => {
-        assert.equal(args.threadId, remoteThread)
-        if (tool === 't3_thread_read') {
-          const max = Number(args.maxCharsPerItem)
-          const limit = Number(args.limit)
-          const after = Number(args.afterPosition ?? 0)
-          const timeline = [...Array.from({ length: 125 }, (_, index) => ({
-            id: 'earlier-' + index, text: 'Prior thread activity that can be truncated',
-          })), ...[...accepted.values()].map((receipt, index) => ({ id: receipt.messageId, text: notices[index]! }))]
-          const items = timeline.slice(after, after + limit).map((entry, index) => ({
-            itemId: entry.id, messageId: entry.id, runId: entry.id, position: after + index + 1,
-            type: 'user_message', title: null, text: entry.text.slice(0, max), textTruncated: entry.text.length > max,
-            updatedAt: new Date().toISOString(), sourceThreadId: remoteThread, visibility: 'local', status: 'completed',
-          }))
-          const hasMore = after + limit < timeline.length
-          return { isError: false, content: [], structuredContent: {
-            thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: busy ? 'running' : 'completed',
-              branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: busy ? latest : null,
-              archived: stopped, settled: false, pendingRequestCount: 0, runtimeMode: 'approval-required',
-              providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
-            items, nextPosition: hasMore ? items.at(-1)?.position : null, hasMore,
-            recentRuns: [...accepted.values()].map(receipt => ({ ...receipt, startedAt: new Date().toISOString(),
-              providerInstanceId: 'codex', model: 'fixture' })),
-          } }
-        }
-        if (tool === 't3_thread_interrupt') {
-          interruptions.push(String(args.clientRequestId))
-          return { isError: false, structuredContent: { threadId: remoteThread, runId: latest,
-            status: 'interrupt_requested' }, content: [] }
-        }
-        assert.equal(tool, 't3_thread_send')
-        assert.equal(args.mode, 'queue')
-        assert.ok(!busy && !stopped)
-        const key = String(args.clientRequestId)
-        attempts.push(key)
-        if (refused) {
-          refused = false
-          return { isError: true, content: [], structuredContent: {
-            code: 'thread_not_sendable', message: 'The thread cannot accept the message.' } }
-        }
-        const hook = beforeAccept
-        beforeAccept = undefined
-        await hook?.()
-        let receipt = accepted.get(key)
-        if (!receipt) {
-          notices.push(String(args.message))
-          latest = 'feedback-' + notices.length
-          receipt = { threadId: remoteThread, runId: latest, messageId: latest, status: 'completed', delivery: 'started' }
-          accepted.set(key, receipt)
-        }
-        if (lost) { lost = false; throw new Error('Lost receipt after accept') }
-        return { isError: false, structuredContent: receipt, content: [] }
-      }, async () => {})
-      const deps = () => ({ ...repositoryFeedbackDependencies({ prisma: db, encryptionKeyRing: 'dev-fixture',
-        humanAuthorityAdmission: localFixtureAdmission(db), abortSignal: new AbortController().signal }),
-        routes: () => async () => [route],
-        host: async () => host.request, connect: async () => {
-          if (!connected) throw new Error('Writer disconnected')
-          return { client, credentialDigest: 'fixture', installerUserId: seed.editorId }
-        } })
-      const from = Date.now()
-      let elapsed = 0
-      const nextCheck = () => new Date(from + (elapsed += 11 * 60_000))
-      const sweep = async () => {
-        const claims = await claimRepositoryFeedback(db, nextCheck())
-        for (const claim of claims) {
-          assert.equal(claim.id, writer.id)
-          try { await reconcileRepositoryFeedback(deps(), claim) }
-          catch (error) {
-            if (!connected && error instanceof Error && error.message === 'Writer disconnected') continue
-            if (accepted.size && error instanceof DevT3Error && error.state === 'unreachable') continue
-            throw error
-          }
-        }
-      }
-      const send = async (delivery: string, repo: number, key = signingKey, number = 12) => {
-        const body = {
-          repository: { id: repo }, issue: { number, pull_request: {} }, comment: { id: 90, body: injection },
-        }
-        const raw = Buffer.from(JSON.stringify(body))
-        const mac = createHmac('sha256', key).update(raw).digest('hex')
-        const signature = provider === 'github' ? 'x-hub-signature-256' : 'x-forgejo-signature'
-        return receiveRepositoryDelivery(db, repository.id, source, signingKey, {
-          [signature]: provider === 'github' ? 'sha256=' + mac : mac,
-          [`x-${provider}-delivery`]: delivery, [`x-${provider}-event`]: 'issue_comment',
-        }, raw, body, repository.launchRevision)
-      }
-      const acceptedRows = () => db.agentTriggerDelivery.findMany({ where: { triggerId: repository.id,
-        source: provider + ':issue_comment' } })
+      const { db, task, work, repository, source, writer, host, transport, notices, attempts, interruptions,
+        sweep, deps, nextCheck, advance, from, send, acceptedRows } = await feedbackRoutingFixture(t, provider)
       assert.deepEqual(await send('wrong-key', 987, 'invalid'), { error: 401 })
       assert.deepEqual(await send('wrong-repo', 32), { error: 403 })
       assert.equal((await acceptedRows()).length, 0)
@@ -245,13 +65,13 @@ for (const provider of ['github', 'forgejo'] as const) {
       host.state.retryAfter = null
       const backedOff = await claimRepositoryFeedback(db, nextCheck())
       assert.ok(!backedOff.some(claim => claim.id === writer.id))
-      elapsed += 60 * 60_000
+      advance(60 * 60_000)
 
       const duplicate = await Promise.all([send('valid', 987), send('valid', 987)])
       assert.deepEqual(duplicate.map(result => 'existing' in result && result.existing).sort(), [false, true])
       assert.equal((await acceptedRows()).length, 1)
       assert.ok(!JSON.stringify(await acceptedRows()).includes(injection))
-      connected = false
+      transport.connected = false
       Object.assign(host.state, { comment: injection, review: 'Bot report', inline: true, check: 'failure' })
       await sweep()
       assert.equal((await acceptedRows())[0]?.status, 'delivered')
@@ -262,12 +82,12 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.equal(notices.length, 0)
       // No webhook for the edit. A new worker dependency set keeps the same durable observation.
       host.state.comment = 'Edited request. ' + injection
-      connected = true
-      busy = true
+      transport.connected = true
+      transport.busy = true
       await sweep()
       assert.equal(notices.length, 0)
-      busy = false
-      lost = true
+      transport.busy = false
+      transport.loss = 'accepted'
       await sweep()
       assert.equal(notices.length, 1)
       assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 0)
@@ -281,7 +101,9 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.notEqual(rotated.launchRevision, repository.launchRevision)
       await expireRepositoryHints(db, new Date())
       assert.equal((await db.agentTriggerDelivery.findUniqueOrThrow({ where: { id: stale.id } })).status, 'skipped')
-      await sweep()
+      await db.$disconnect()
+      const restarted = new PrismaClient()
+      try { await sweep(restarted) } finally { await restarted.$disconnect() }
       assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 1)
       assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
       assert.equal(notices.length, 1)
@@ -301,10 +123,10 @@ for (const provider of ['github', 'forgejo'] as const) {
       await sweep()
       assert.equal(notices.length, 2)
       await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
-      stopped = true
+      transport.stopped = true
       await sweep()
       assert.equal(notices.length, 2)
-      stopped = false
+      transport.stopped = false
       await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
       await sweep()
       assert.equal(notices.length, 2)
@@ -316,13 +138,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       await sweep()
       assert.equal(host.calls.length, readCount)
       await db.agentTrigger.update({ where: { id: repository.id }, data: { config: { repositorySource: source } } })
-      // A definitive refusal releases the local reservation and a newer edit
-      // can still be delivered under this assignment.
-      refused = true
-      await sweep()
-      assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
-      assert.equal(notices.length, 2)
-      host.state.comment = 'New message after a definitive refusal'
+      host.state.comment = 'An incoming update before reassignment'
       host.beforeRead(async () => {
         await db.task.update({ where: { id: task.id }, data: { assignmentRevision: { increment: 1 } } })
       })
@@ -333,7 +149,7 @@ for (const provider of ['github', 'forgejo'] as const) {
 
       // Revoke the current assignment while the admitted remote call is in flight.
       await db.task.update({ where: { id: task.id }, data: { assignmentRevision: writer.assignmentRevision } })
-      beforeAccept = async () => {
+      transport.beforeAccept = async () => {
         await db.task.update({ where: { id: task.id }, data: { assignmentRevision: { increment: 1 } } })
         if (provider === 'forgejo') {
           await db.devTicketWriter.update({ where: { id: writer.id }, data: {
@@ -377,3 +193,266 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.equal(notices.length, 3)
     })
 }
+
+test('feedback and another environment admit the same Computer before locking the ticket', dbOnly, async t => {
+  const { db, seed, task, env, machine, writer, deps, nextCheck } = await feedbackRoutingFixture(t, 'github')
+  const other = await db.devEnvironment.create({ data: {
+    teamId: env.teamId, organizationId: env.organizationId, machineId: machine.id,
+  } })
+  const [claim] = await claimRepositoryFeedback(db, nextCheck())
+  const scope = await readFeedbackScope(db, claim!, deps().routes(db))
+  assert.ok(scope)
+  let competing: Promise<unknown> | undefined
+  await db.$transaction(async start => {
+    const [{ pid: owner }] = await start.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+    await start.$queryRaw`SELECT id FROM dev_environments WHERE id = ${other.id}::uuid FOR UPDATE`
+    await start.$queryRaw`SELECT id FROM executors WHERE id = ${machine.id}::uuid FOR NO KEY UPDATE`
+    let register!: (pid: number) => void
+    const ready = new Promise<number>(resolve => { register = resolve })
+    competing = db.$transaction(async feedback => {
+      const [{ pid }] = await feedback.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+      register(pid)
+      await lockFeedbackAdmission(feedback, claim!, scope)
+      await devThreadAdmission(feedback, 'dev-fixture', env, task.id, null, { id: writer.id, active: true })
+    })
+    const pid = await ready
+    let blocked = false
+    for (let attempts = 0; attempts < 100 && !blocked; attempts++) {
+      const [{ blockers }] = await start.$queryRaw<{ blockers: number[] }[]>`SELECT pg_blocking_pids(${pid}::int) AS blockers`
+      blocked = blockers.includes(owner)
+      if (!blocked) await delay(10)
+    }
+    assert.ok(blocked)
+    await devThreadAdmission(start, 'dev-fixture', other, task.id, seed.editorId)
+  }).finally(async () => { await competing })
+})
+
+test('lost acceptance on a disabled trigger still records and interrupts the accepted run', dbOnly, async t => {
+  const { db, writer, repository, host, transport, notices, attempts, interruptions, sweep } =
+    await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.comment = 'Please check this change'
+  transport.loss = 'accepted'
+  transport.beforeAccept = async () => {
+    await db.agentTrigger.update({ where: { id: repository.id }, data: { enabled: false } })
+  }
+  await sweep()
+  assert.equal(notices.length, 1)
+  assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 0)
+  await sweep()
+  const recorded = await db.devTicketTurn.findFirstOrThrow({ where: { writerId: writer.id } })
+  assert.equal(recorded.runId, 'feedback-1')
+  assert.deepEqual(interruptions, [attempts[0] + '/withdrawn/feedback-1'])
+  assert.ok((await readWriter(db, writer.id))?.withdrawnAt)
+  assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+})
+
+test('a refused request retries identical current feedback without another wake', dbOnly, async t => {
+  const { db, work, writer, host, transport, attempts, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.comment = 'Unchanged feedback'
+  transport.refused = true
+  await sweep()
+  assert.equal(notices.length, 0)
+  assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+  await sweep()
+  assert.equal(notices.length, 1)
+  assert.equal(new Set(attempts).size, 2)
+  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, 1)
+})
+
+test('a proven absent request cannot send a superseded check failure', dbOnly, async t => {
+  const { db, writer, transport, host, attempts, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.check = 'failure'
+  transport.loss = 'before'
+  await sweep()
+  assert.equal(attempts.length, 1)
+  assert.ok((await readWriter(db, writer.id))?.pendingTurn)
+  host.state.check = 'success'
+  await sweep()
+  assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+  await sweep()
+  assert.equal(attempts.length, 1)
+  assert.deepEqual(notices, [])
+})
+
+test('a proven absent current request retries on the original key', dbOnly, async t => {
+  const { db, writer, transport, host, attempts, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.check = 'failure'
+  transport.loss = 'before'
+  await sweep()
+  await sweep()
+  assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+  assert.equal(notices.length, 0)
+  await sweep()
+  assert.equal(notices.length, 1)
+  assert.deepEqual(attempts, [attempts[0], attempts[0]])
+})
+
+test('receipt recovery works in blocked threads and parked ticket work', dbOnly, async t => {
+  const { db, writer, work, transport, host, notices, interruptions, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  const conditions = [
+    { status: 'interrupted' }, { status: 'cancelled' }, { status: 'rolled_back' }, { status: 'failed' },
+    { snoozed: true }, { readOnly: true }, { stopped: true }, { questions: 1 },
+  ]
+  for (const [index, condition] of [...conditions, {}].entries()) {
+    host.state.comment = 'Feedback item ' + index
+    transport.loss = 'accepted'
+    await sweep()
+    assert.ok((await readWriter(db, writer.id))?.pendingTurn)
+    Object.assign(transport, condition)
+    const parked = index === conditions.length
+    if (parked) await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
+    await sweep()
+    assert.equal((await readWriter(db, writer.id))?.pendingTurn, null, JSON.stringify(condition))
+    assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), index + 1)
+    assert.equal(notices.length, index + 1)
+    Object.assign(transport, { status: 'completed', snoozed: false, readOnly: false, stopped: false, questions: 0 })
+  }
+  assert.deepEqual(interruptions, [])
+})
+
+test('a matching truncated message does not prove an uncertain notice was absent', dbOnly, async t => {
+  const { db, writer, transport, host, attempts, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.comment = 'A notice with evidence'
+  transport.loss = 'accepted'
+  await sweep()
+  transport.textLimit = 30
+  await sweep()
+  assert.ok((await readWriter(db, writer.id))?.pendingTurn)
+  assert.equal(attempts.length, 1)
+  transport.textLimit = Number.POSITIVE_INFINITY
+  await sweep()
+  assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+  assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 1)
+})
+
+test('replayed bot review ids do not produce a second delivered notice', dbOnly, async t => {
+  const { db, writer, work, host, notices, sweep, sendReview } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.review = 'Automated candidate report'
+  assert.ok('dedupeKey' in await sendReview('report', 115))
+  await sweep()
+  assert.match(notices[0]!, /Automated feedback/)
+  host.state.reviewReplay = true
+  assert.ok('dedupeKey' in await sendReview('repost', 512))
+  await sweep()
+  assert.equal(notices.length, 1)
+  assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 1)
+  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, 1)
+})
+
+test('a signed delayed delivery after changing the assignee cannot reach the previous writer', dbOnly, async t => {
+  const { db, seed, task, host, notices, sweep, send, acceptedRows } = await feedbackRoutingFixture(t, 'forgejo')
+  await sweep()
+  const replacement = await db.agent.create({ data: {
+    organizationId: seed.organizationId, teamId: seed.teamId, name: 'Replacement assignee',
+  } })
+  await db.task.update({ where: { id: task.id }, data: {
+    assigneeAgentId: replacement.id,
+  } })
+  host.state.comment = injection
+  assert.ok('dedupeKey' in await send('delayed-after-reassignment', 987))
+  const calls = host.calls.length
+  await sweep()
+  assert.deepEqual(notices, [])
+  assert.equal(host.calls.length, calls)
+  assert.equal((await acceptedRows())[0]?.status, 'pending')
+})
+
+test('the team binding is checked again after the candidate has been claimed', dbOnly, async t => {
+  const { db, writer, repository, source, nextCheck } = await feedbackRoutingFixture(t, 'forgejo')
+  const [claim] = await claimRepositoryFeedback(db, nextCheck())
+  assert.ok(await readFeedbackRepository(db, claim!, writer))
+  await db.agentTrigger.update({ where: { id: repository.id }, data: {
+    config: { repositorySource: { ...source, teamId: randomUUID() } },
+  } })
+  assert.equal(await readFeedbackRepository(db, claim!, writer), undefined)
+})
+
+test('Forgejo preserves two PR outcomes when a second PR lands the first PR’s commit', dbOnly, async t => {
+  const { db, writer, task, work, repository, host, deps, notices, nextCheck } = await feedbackRoutingFixture(t, 'forgejo')
+  await sweepRepositoryFeedback(deps(), nextCheck())
+  const first = await db.devTicketWriter.findUniqueOrThrow({ where: { id: writer.id } })
+  const secondId = randomUUID()
+  const intent = { ...writer.intent }
+  delete intent.transfer
+  const other = { ...writer, id: secondId, prNumber: 14, branch: 'nessie/another-pr', intent }
+  await db.devTicketWriter.update({ where: { id: writer.id }, data: { releasedAt: new Date() } })
+  await db.devTicketWriter.create({ data: {
+    id: other.id, taskId: task.id, workId: work.id, agentId: first.agentId, projectId: first.projectId,
+    teamId: first.teamId, organizationId: first.organizationId, assignmentRevision: first.assignmentRevision,
+    generation: first.generation, source: 't3', requestKey: randomUUID(), sessionId: 'another-writer',
+    machineId: first.machineId, intent: intent as unknown as import('@prisma/client').Prisma.InputJsonObject,
+    branch: other.branch, prNumber: other.prNumber, prHead: HEAD, releasedAt: new Date(),
+  } })
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { pullRequestUrl: writerPullRequestUrl(other) } })
+  const second = feedbackHost(other)
+  second.state.pull.state = 'closed'
+  second.state.pull.merged = true
+  second.state.mergeCommit = HEAD
+  // A host response for the wrong PR cannot turn A terminal, even with A's
+  // original publisher, marker, branch and the same commit as B.
+  host.state.pull.number = 14
+  host.state.pull.state = 'closed'
+  host.state.pull.merged = true
+  host.state.mergeCommit = HEAD
+  await sweepRepositoryFeedback({ ...deps(), host: async () =>
+    (path, body, options) => path.endsWith('/pulls/14') ? second.request(path, body, options) : host.request(path, body, options),
+  }, nextCheck())
+  assert.equal(await db.agentTriggerDelivery.count({ where: { triggerId: repository.id,
+    subjectKey: writer.id, payload: { path: ['state'], equals: 'merged' } } }), 0)
+  host.state.pull.number = 12
+  host.state.pull.state = 'closed'
+  host.state.pull.merged = false
+  host.state.mergeCommit = null
+  host.state.pull.head.ref = 'refs/pull/12/head'
+  second.state.pull.head.ref = 'refs/pull/14/head'
+  await sweepRepositoryFeedback({ ...deps(), host: async () =>
+    (path, body, options) => path.endsWith('/pulls/14') ? second.request(path, body, options) : host.request(path, body, options),
+  }, nextCheck())
+  const rows = await db.agentTriggerDelivery.findMany({ where: { triggerId: repository.id,
+    subjectKey: { in: [writer.id, other.id] } } })
+  assert.ok(rows.some(row => row.subjectKey === writer.id && (row.payload as { state?: string }).state === 'closed'))
+  assert.ok(rows.some(row => row.subjectKey === other.id && (row.payload as { state?: string }).state === 'merged'))
+  const observed = await db.devTicketWriter.findUniqueOrThrow({ where: { id: other.id },
+    select: { feedbackState: true } })
+  assert.equal((observed.feedbackState as { snapshot: { mergeCommit: string } }).snapshot.mergeCommit, HEAD)
+  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).lastPrState, 'MERGED')
+  assert.deepEqual(notices, [])
+})
+
+test('resolutions reach the writer after an intervening unknown conflict or queue read', dbOnly, async t => {
+  const { host, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.pull.mergeable = false
+  host.state.queue = true
+  await sweep()
+  assert.match(notices[0]!, /Conflicts present\. Queue queued/)
+  host.state.pull.mergeable = null
+  host.state.queueReadFails = true
+  await sweep()
+  assert.equal(notices.length, 1)
+  host.state.pull.mergeable = true
+  host.state.queueReadFails = false
+  host.state.queue = false
+  await sweep()
+  assert.equal(notices.length, 2)
+  assert.match(notices[1]!, /Conflicts clear\. Queue clear/)
+})
+
+test('Forgejo records later inline batches and delivers currently verified findings', dbOnly, async t => {
+  const { host, notices, sweep } = await feedbackRoutingFixture(t, 'forgejo')
+  await sweep()
+  Object.assign(host.state, { reviewCount: 120, check: 'failure' })
+  await sweep()
+  assert.ok(host.calls.some(path => path.endsWith('/reviews/1000/comments')))
+  assert.match(notices[0]!, /status 108 failed, action 110 failed/)
+  await sweep()
+  assert.match(notices[1]!, /inline 3024/)
+  assert.doesNotMatch(notices[1]!, /inline 3000|entries were removed/)
+})

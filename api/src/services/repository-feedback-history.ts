@@ -32,4 +32,5 @@ export async function readRepositoryFeedbackTrigger(prisma: PrismaClient, actor:
 
 export const repositoryFeedbackEvent = z.object({ kind: z.literal('repositoryFeedback'),
   triggerId: z.string().uuid(), projectId: z.string().uuid(), teamId: z.string().uuid(),
+  number: z.number().int().positive().optional(),
   status: z.enum(['observed', 'partial', 'unverified', 'waiting', 'sent', 'superseded', 'unmatched']).optional() })

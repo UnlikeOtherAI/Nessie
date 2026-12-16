@@ -38,9 +38,10 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
             const status = feedback.data?.status ?? hint
             return <div className="grid gap-1 break-words">
               <div className="flex flex-wrap items-center gap-2">
-                <Pill radius="chip" size="sm" tone={deliveryStatusSentence(delivery.status).tone} uppercase={false}>
+                {status === 'partial' || status === 'unverified' ? null : <Pill radius="chip" size="sm"
+                  tone={deliveryStatusSentence(delivery.status).tone} uppercase={false}>
                   {deliveryStatusSentence(delivery.status).label}
-                </Pill>
+                </Pill>}
                 {delivery.runStatus && delivery.runStatus !== 'completed' ?
                   <Pill radius="chip" size="sm" tone={runStatusSentence(delivery.runStatus).tone} uppercase={false}>
                     {runStatusSentence(delivery.runStatus).label}

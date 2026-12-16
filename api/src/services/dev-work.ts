@@ -263,7 +263,8 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
     threadPath: work && gate ? `/channels/${work.thread.channelId}/threads/${work.threadId}` : null,
     events: [...events.map(e => ({ id: e.id, at: e.createdAt.toISOString(), kind: e.eventType.slice(0, 60),
       sessionId: e.eventType === 'dev_interrupt_pending' ? z.object({ sessionId: z.string().uuid() })
-        .safeParse(e.payload).data?.sessionId ?? null : null, detail: null,
+        .safeParse(e.payload).data?.sessionId ?? null : null,
+      detail: feedback.get(e.id)?.number ? '#' + feedback.get(e.id)?.number : null,
       repositoryFeedbackStatus: feedback.get(e.id)?.status,
       repositoryTriggerId: readableTriggers.has(feedback.get(e.id)?.triggerId ?? '') ? feedback.get(e.id)?.triggerId : undefined,
     })),

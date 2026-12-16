@@ -17,12 +17,21 @@ export function retainUnverified(current: Snapshot, previous?: Snapshot): Snapsh
     checks: { ...Object.fromEntries(carryChecks), ...current.checks } }
 }
 
+/** The notice still describes the current read. Keep prior known values only
+ * in the comparison baseline, so an outage cannot turn a resolution silent. */
+export function retainNotifiedFeedback(current: Snapshot, previous?: Snapshot): Snapshot {
+  const retained = retainUnverified(current, previous)
+  return { ...retained, conflicts: retained.conflicts === 'unknown'
+    ? previous?.conflicts ?? 'unknown' : retained.conflicts,
+  queue: retained.queue === 'unknown' ? previous?.queue ?? 'unknown' : retained.queue }
+}
+
 type Changes = {
   candidate: boolean; human: FeedbackDiscussion[]; bots: FeedbackDiscussion[]; checks: FeedbackCheck[];
   objections: FeedbackDiscussion[]; removedDiscussion: number; removedChecks: number; count: number
 }
 export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
-  originalHead: string | null, assignedAt: Date): Changes {
+  originalHead: string | null, assignedAt: Date, verifiedInline: ReadonlySet<string> = new Set()): Changes {
   const missing = new Set(current.incomplete)
   const significant = (before: string, now: string) => before !== now && now !== 'unknown'
     && !(before === 'unknown' && now === 'clear')
@@ -34,12 +43,13 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
   const bots: FeedbackDiscussion[] = []
   const objections: FeedbackDiscussion[] = []
   const revisionKey = (entry: FeedbackDiscussion) => entry.path + ':' + entry.revision
-  const isReplayable = (entry: FeedbackDiscussion) => entry.bot || entry.replayable
+  const isReplayable = (entry: FeedbackDiscussion) => entry.bot
   const seen = new Set(prior?.head === current.head
     ? Object.values(prior.discussion).filter(isReplayable).map(revisionKey) : [])
   for (const [key, entry] of Object.entries(current.discussion)) {
     if (entry.objection && !entry.bot) objections.push(entry)
-    if (missing.has(discussionLane[entry.path]) || (entry.at && Date.parse(entry.at) < assignedAt.getTime())
+    if (missing.has(discussionLane[entry.path]) && !verifiedInline.has(key)
+      || (entry.at && Date.parse(entry.at) < assignedAt.getTime())
       || prior?.discussion[key]?.revision === entry.revision) continue
     if (isReplayable(entry) && seen.has(revisionKey(entry))) continue
     if (isReplayable(entry)) seen.add(revisionKey(entry))
@@ -60,7 +70,7 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
 }
 
 /** A rerun that keeps its check outcome is still the same decision. */
-export const observationDigest = (value: Snapshot) => digest({ ...value,
+export const observationDigest = ({ forgejoInlineCursor: _cursor, ...value }: Snapshot) => digest({ ...value,
   checks: Object.fromEntries(Object.entries(value.checks).map(([key, check]) => [key, check.state])) })
 
 export function writerPullRequestUrl(writer: TicketWriter): string {

@@ -72,7 +72,7 @@ export const visibilityGet = (url: URL): unknown => {
         source: 'repository-feedback', status: 'delivered', payload: { kind: 'repositoryFeedback',
           number: 12, status: 'sent', state: 'open', changed: 2 } },
       { id: '60000000-0000-4000-8000-000000000808', triggerId: REPOSITORY_TRIGGER, createdAt: STAMP,
-        source: 'repository-feedback', status: 'pending', payload: { kind: 'repositoryFeedback',
+        source: 'repository-feedback', status: 'delivered', payload: { kind: 'repositoryFeedback',
           number: 13, status: 'partial', state: 'open', changed: 1 } },
     ]
   }

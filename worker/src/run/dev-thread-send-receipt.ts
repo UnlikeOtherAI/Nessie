@@ -6,7 +6,7 @@ export type DevThreadSendReceipt = Awaited<ReturnType<DevT3Client['send']>>
 /** Store the exact accepted turn, even if authority changes with a command in flight.
  * Concurrent responses with the same key settle to the first durable receipt. */
 export async function settleDevThreadSend(tx: Prisma.TransactionClient, input: {
-  writerId: string; requestKey: string; digest: string; sent: DevThreadSendReceipt; allowReleasedReceipt?: boolean
+  writerId: string; requestKey: string; digest: string; sent: DevThreadSendReceipt; allowRetiredReceipt?: boolean
 }) {
   const { writerId, requestKey, digest, sent } = input
   const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
@@ -15,8 +15,8 @@ export async function settleDevThreadSend(tx: Prisma.TransactionClient, input: {
   if (!changed) {
     const prior = await tx.devTicketTurn.findUnique({ where: { writerId_requestKey: { writerId, requestKey } } })
     if (prior?.digest === digest && prior.runId === sent.runId) return
-    if (!prior && input.allowReleasedReceipt && await tx.devTicketWriter.count({ where: {
-      id: writerId, releasedAt: { not: null }, sessionId: sent.threadId,
+    if (!prior && input.allowRetiredReceipt && await tx.devTicketWriter.count({ where: {
+      id: writerId, sessionId: sent.threadId, OR: [{ releasedAt: { not: null } }, { withdrawnAt: { not: null } }],
     } })) {
       await tx.devTicketTurn.create({ data: { writerId, requestKey, digest, runId: sent.runId, receipt: sent } })
       return

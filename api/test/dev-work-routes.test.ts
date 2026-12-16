@@ -207,6 +207,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const original = DevWorkDetailSchema.parse((await read(dev)).json().data)
     assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryTriggerId, triggerId)
     assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryFeedbackStatus, 'partial')
+    assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.detail, '#12')
     assert.ok(TicketActivityPageSchema.parse((await read(activity)).json().data).entries
       .some(event => event.kind === 'repository_feedback_partial'))
     await prisma.agentTrigger.update({ where: { id: triggerId }, data: { managedSourceKey: null } })

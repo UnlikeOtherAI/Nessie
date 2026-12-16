@@ -16,12 +16,13 @@ export function feedbackHost(writer: TicketWriter) {
   const at = new Date(Date.now() + 10_000).toISOString()
   const state = {
     pull: { number: writer.prNumber, body: `<!-- nessie-ticket ${writer.taskId} writer ${writer.intent.transfer?.marker ?? writer.id} -->`, user: author,
-      node_id: 'PR_fixture', draft: false, mergeable: true, merged: false, state: 'open', updated_at: at,
+      node_id: 'PR_fixture', draft: false, mergeable: true as boolean | null, merged: false, state: 'open', updated_at: at,
       base: { ref: writer.intent.repository.base, sha: BASE, repo: { ...repository } },
       head: { ref: writer.branch, label: writer.branch, sha: HEAD, repo: { ...repository } } },
     comment: '', review: '', objection: false, inline: false, secondPage: false, check: 'success',
-    queue: false, partial: false, reviewReadFails: false, pageCap: 50, morePages: false,
+    queue: false, queueReadFails: false, partial: false, reviewReadFails: false, pageCap: 50, morePages: false,
     totalHeader: false, reviewReplay: false, retryAfter: null as string | null,
+    objectionAgain: false, reviewCount: 0, mergeCommit: null as string | null,
   }
   const calls: string[] = []
   let beforeRead: (() => Promise<void>) | undefined
@@ -33,11 +34,12 @@ export function feedbackHost(writer: TicketWriter) {
       const hook = beforeRead
       beforeRead = undefined
       await hook?.()
-      return structuredClone(state.pull)
+      return { ...structuredClone(state.pull), merge_commit_sha: state.mergeCommit }
     }
     if (resource === '/user') return author
     if (resource === '/graphql') {
       assert.match(String(payload?.query), /^query\(/)
+      if (state.queueReadFails) throw new Error('Queue read failed')
       return { data: { node: { number: writer.prNumber, headRefOid: state.pull.head.sha,
         baseRefOid: state.pull.base.sha, mergeQueueEntry: state.queue ? { id: 'queue' } : null } } }
     }
@@ -71,17 +73,32 @@ export function feedbackHost(writer: TicketWriter) {
     }
     if (relative === pr + '/reviews') {
       if (state.reviewReadFails) throw new Error('Review permissions changed')
+      if (state.reviewCount) {
+        policy?.onHeaders?.(new Headers({ 'x-total-count': String(state.reviewCount) }))
+        const start = (page - 1) * 50
+        return Array.from({ length: Math.max(0, Math.min(50, state.reviewCount - start)) }, (_, i) => ({
+          id: 1000 + start + i, submitted_at: at, state: 'COMMENT', comments_count: 1,
+        }))
+      }
+      const changeRequest = { body: 'Keep this open', user: { id: 13, login: 'reviewer' },
+        state: github ? 'CHANGES_REQUESTED' : 'REQUEST_CHANGES', submitted_at: at, comments_count: 0,
+        commit_id: state.pull.head.sha }
       return page > 1 ? [] : [
         ...(!github ? [{ id: 114, body: '', user: author, state: 'REQUEST_REVIEW', commit_id: '', submitted_at: at }] : []),
         ...(state.review ? [{ id: 115, body: state.review,
           user: github ? { id: 115, type: 'Bot' } : { id: 115, login: 'review-service' },
           state: github ? 'COMMENTED' : 'COMMENT', submitted_at: at, commit_id: state.pull.head.sha,
           comments_count: state.inline ? 1 : 0 }] : []),
-        ...(state.reviewReplay ? [{ id: 512, body: state.review, user: { id: 115, login: 'review-service' },
-          state: 'COMMENT', submitted_at: at, commit_id: state.pull.head.sha, comments_count: 0 }] : []),
-        ...(state.objection ? [{ id: 116, body: 'Keep this open', user: { id: 13, login: 'reviewer' },
-          state: github ? 'CHANGES_REQUESTED' : 'REQUEST_CHANGES', submitted_at: at, comments_count: 0 }] : []),
+        ...(state.reviewReplay ? [{ id: 512, body: state.review,
+          user: github ? { id: 115, type: 'Bot' } : { id: 115, login: 'review-service' },
+          state: github ? 'COMMENTED' : 'COMMENT', submitted_at: at, commit_id: state.pull.head.sha, comments_count: 0 }] : []),
+        ...(state.objection ? [{ id: 116, ...changeRequest }] : []),
+        ...(state.objectionAgain ? [{ id: 517, ...changeRequest }] : []),
       ]
+    }
+    if (state.reviewCount && relative.startsWith(pr + '/reviews/') && relative.endsWith('/comments')) {
+      const reviewId = Number(relative.split('/').at(-2))
+      return [{ id: reviewId + 2000, body: 'A line to check', pull_request_review_id: reviewId, updated_at: at }]
     }
     if (relative === pr + (github ? '/comments' : '/reviews/115/comments')) return state.inline && page === 1 ?
       [{ id: 119, body: injection, pull_request_review_id: 115, updated_at: at,

@@ -39,10 +39,11 @@ export const claimRepositoryFeedback = (db: PrismaClient, now: Date, limit = 8) 
     ) repo ON true
     WHERE w.source = 't3' AND w.pr_number IS NOT NULL AND w.session_id IS NOT NULL AND NOT w.no_work
       AND (
-        (w.released_at IS NULL AND w.withdrawn_at IS NULL AND work.ended_at IS NULL AND work.trigger_id IS NOT NULL
+        w.feedback_state ? 'outbox'
+        OR (w.released_at IS NULL AND w.withdrawn_at IS NULL AND work.ended_at IS NULL AND work.trigger_id IS NOT NULL
           AND work.status IN ('active', 'parked', 'waiting_machine') AND task.archived_at IS NULL
           AND task.assignment_revision = w.assignment_revision AND task.start_generation = w.generation
-          AND (repo.id IS NOT NULL OR w.feedback_state ? 'outbox'))
+          AND repo.id IS NOT NULL)
         OR (repo.id IS NOT NULL AND (w.released_at IS NOT NULL OR w.withdrawn_at IS NOT NULL)
           AND coalesce(w.feedback_state #>> '{snapshot,state}', 'open') = 'open'
           AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers successor
@@ -54,7 +55,7 @@ export const claimRepositoryFeedback = (db: PrismaClient, now: Date, limit = 8) 
               AND successor.created_at > w.created_at))
       )
       AND (w.feedback_state ->> 'readAfter' IS NULL OR w.feedback_state ->> 'readAfter' <= ${now.toISOString()}
-        OR (repo.id IS NULL AND w.feedback_state ? 'outbox'))
+        OR w.pending_turn IS NOT NULL)
       AND (w.feedback_checked_at IS NULL OR w.feedback_checked_at <= ${new Date(now.getTime() - pollMs)}
         OR (w.feedback_checked_at <= ${new Date(now.getTime() - retryMs)} AND EXISTS (
           SELECT 1 FROM agent_trigger_deliveries d WHERE d.trigger_id = repo.id AND d.status = 'pending'
@@ -71,8 +72,9 @@ export const claimRepositoryFeedback = (db: PrismaClient, now: Date, limit = 8) 
     due.work_trigger_id AS "workTriggerId", due.repository_trigger_id AS "repositoryTriggerId"
 `
 
-export async function lockFeedbackTriggers(tx: Prisma.TransactionClient, claim: FeedbackClaim) {
-  const triggers = [claim.workTriggerId, claim.repositoryTriggerId].filter(id => id !== null).sort()
+export async function lockFeedbackTriggers(tx: Prisma.TransactionClient, claim: FeedbackClaim, previous?: string) {
+  const ids = [claim.workTriggerId, claim.repositoryTriggerId, previous]
+  const triggers = [...new Set(ids.filter((id): id is string => typeof id === 'string'))].sort()
   for (const id of triggers) await lockTicketDeliveryTrigger(tx, id)
 }
 
@@ -81,8 +83,9 @@ export async function lockFeedbackWork(tx: Prisma.TransactionClient, claim: Feed
   await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE id = ${claim.id}::uuid FOR NO KEY UPDATE`
 }
 
-export async function lockFeedback(tx: Prisma.TransactionClient, claim: FeedbackClaim, writer: TicketWriter) {
-  await lockFeedbackTriggers(tx, claim)
+export async function lockFeedback(tx: Prisma.TransactionClient, claim: FeedbackClaim, writer: TicketWriter,
+  previousTriggerId?: string) {
+  await lockFeedbackTriggers(tx, claim, previousTriggerId)
   await lockFeedbackWork(tx, claim, writer)
 }
 

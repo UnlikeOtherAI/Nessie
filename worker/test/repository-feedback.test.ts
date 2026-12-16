@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { feedbackChanges, repositoryFeedbackMessage, retainUnverified } from '../src/run/repository-feedback-changes.js'
+import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
+  retainUnverified } from '../src/run/repository-feedback-changes.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
 import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
@@ -35,9 +36,15 @@ for (const provider of ['forgejo', 'github'] as const) {
       host.state.reviewReplay = true
       const replay = await readRepositoryFeedback(writer, host.request)
       assert.ok(replay.discussion['review:512'])
-      assert.equal(feedbackChanges(replay, current, HEAD, new Date()).count, 0)
-      assert.equal(feedbackChanges(current, replay, HEAD, new Date()).count, 0)
+      assert.deepEqual(feedbackChanges(replay, current, HEAD, new Date()).human.map(item => item.id), ['512'])
+      assert.equal(feedbackChanges(current, replay, HEAD, new Date()).removedDiscussion, 1)
       host.state.reviewReplay = false
+      host.state.objectionAgain = true
+      const secondObjection = await readRepositoryFeedback(writer, host.request)
+      const objections = feedbackChanges(secondObjection, current, HEAD, new Date())
+      assert.deepEqual(objections.human.map(item => item.id), ['517'])
+      assert.deepEqual(objections.objections.map(item => item.id), ['517'])
+      host.state.objectionAgain = false
     } else {
       repeated.discussion['review:512'] = { ...current.discussion['review:115']!, id: '512' }
       assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
@@ -93,7 +100,29 @@ test('a clear conflict and queue refinement is quiet while a verified removal st
   const clear = await readRepositoryFeedback(writer, host.request)
   const unknown = { ...clear, conflicts: 'unknown', queue: 'unknown' } as const
   assert.equal(feedbackChanges(clear, unknown, HEAD, new Date()).count, 0)
-  assert.equal(feedbackChanges(clear, { ...clear, conflicts: 'present', queue: 'queued' }, HEAD, new Date()).count, 1)
+  const conflictKnown = retainNotifiedFeedback(unknown, { ...clear, conflicts: 'present' })
+  const queueKnown = retainNotifiedFeedback(unknown, { ...clear, queue: 'queued' })
+  assert.equal(feedbackChanges(clear, conflictKnown, HEAD, new Date()).count, 1)
+  assert.equal(feedbackChanges(clear, queueKnown, HEAD, new Date()).count, 1)
+})
+
+test('large Forgejo review feeds preserve the CI budget and advance inline reads', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'forgejo',
+      host: 'forge.example', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  Object.assign(host.state, { reviewCount: 120, check: 'failure' })
+  const first = await readRepositoryFeedback(writer, host.request)
+  assert.deepEqual(Object.values(first.checks).map(check => [check.id, check.state]),
+    [['108', 'failed'], ['110', 'failed']])
+  assert.ok(first.incomplete.includes('inline'))
+  assert.ok(first.discussion['inline:3000'])
+  assert.ok(first.forgejoInlineCursor)
+  const second = await readRepositoryFeedback(writer, host.request, { inlineCursor: first.forgejoInlineCursor })
+  assert.deepEqual(second.checks, first.checks)
+  assert.notEqual(second.forgejoInlineCursor, first.forgejoInlineCursor)
+  assert.ok(!second.discussion['inline:3000'])
+  assert.ok(second.discussion['inline:3024'])
 })
 
 test('a capped feed follows next pages and never infers removal from a partial lane', async () => {

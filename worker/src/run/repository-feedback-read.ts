@@ -32,12 +32,13 @@ const action = z.object({ id, workflow_id: z.union([id, z.string()]), status: z.
 const listSize = 50
 const maxPages = 20
 const maxRequests = 120
+const forgejoInlineBatch = 24
 const readTimeoutMs = 55_000
 
 export const repositoryFeedbackSnapshot = z.object({
   head: sha, base: sha, state: z.enum(['open', 'closed', 'merged']), mergeCommit: sha.nullable(),
   conflicts: z.enum(['present', 'clear', 'unknown']), queue: z.enum(['queued', 'clear', 'unknown']),
-  draft: z.boolean(), discussion: z.record(z.string(), z.object({
+  draft: z.boolean(), forgejoInlineCursor: id.nullable().optional(), discussion: z.record(z.string(), z.object({
     revision: z.string(), bot: z.boolean(), replayable: z.boolean().optional(), objection: z.boolean(),
     path: z.enum(['comment', 'review', 'inline']), id, at: z.string().nullable(),
   })), checks: z.record(z.string(), z.object({ id, kind: z.enum(['status', 'check', 'action']), state: z.enum([
@@ -69,7 +70,7 @@ const queueResult = z.object({ errors: z.array(z.unknown()).optional(), data: z.
 /** All paths are constructed from the workspace allowlist, immutable IDs and page numbers.
  * The only POST is a fixed, read-only GitHub GraphQL query. Do not pass through host URLs or text. */
 export async function readRepositoryFeedback(writer: TicketWriter, request: Request, options: {
-  stateOnly?: boolean; onRateLimit?: (until: Date) => void
+  stateOnly?: boolean; inlineCursor?: string | null; onRateLimit?: (until: Date) => void
 } = {})
   : Promise<RepositoryFeedbackSnapshot> {
   const route = writer.intent.repository
@@ -157,17 +158,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   const commits = root + '/commits/' + head
   const comments = await group('comments', () => page(root + '/issues/' + first.number + '/comments', parseList(discussion)))
   const reviews = await group('reviews', () => page(pr + '/reviews', parseList(review)))
-  const inlineComments = await group('inline', async () => {
-    if (github) return page(pr + '/comments', parseList(inline))
-    if (!reviews) throw new Error('Reviews unverified')
-    const rows: z.infer<typeof inline>[] = []
-    // Forgejo returns the selected review's entire inline list without pagination.
-    for (const entry of reviews) {
-      if (entry.comments_count === 0) continue
-      rows.push(...parseList(inline)(await read(pr + '/reviews/' + entry.id + '/comments')))
-    }
-    return rows
-  })
+  // Finish the CI lanes before spending requests on Forgejo's per-review reads.
   const [statuses, checks, actions, queue] = await Promise.all([
     group('statuses', () => page(commits + '/statuses', parseList(status))),
     github ? group('checks', () => page(commits + '/check-runs', wire =>
@@ -185,6 +176,28 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
       return node.mergeQueueEntry ? 'queued' as const : 'clear' as const
     }),
   ])
+  const inlineComments = await group('inline', async () => {
+    if (github) return page(pr + '/comments', parseList(inline))
+    if (!reviews) throw new Error('Reviews unverified')
+    const entries = reviews.filter(entry => entry.comments_count !== 0)
+      .sort((a, b) => BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0)
+    const cursor = options.inlineCursor
+    const after = cursor ? entries.filter(entry => BigInt(entry.id) > BigInt(cursor)) : entries
+    const pending = after.length ? after : entries
+    const batch = pending.slice(0, forgejoInlineBatch)
+    const rows: z.infer<typeof inline>[] = []
+    // The batch is current evidence. Unvisited reviews stay unverified until
+    // sampled and are never reported as removed from a partial snapshot.
+    let complete = batch.length === entries.length
+    for (const entry of batch) {
+      try {
+        rows.push(...parseList(inline)(await read(pr + '/reviews/' + entry.id + '/comments')))
+      } catch { complete = false }
+    }
+    if (!complete) incomplete.push('inline')
+    evidence.forgejoInlineCursor = batch.length < pending.length ? batch.at(-1)?.id ?? null : null
+    return rows
+  })
   const latest = pull.parse(await withinBudget(pr, undefined, undefined, true))
   // A read across a moving candidate cannot confirm its checks or discussion.
   if (!valid(latest) || latest.head.sha !== head || latest.base.sha !== first.base.sha
@@ -197,7 +210,6 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   const add = (path: FeedbackDiscussion['path'], row: z.infer<typeof discussion>, actor = row.user,
     state?: string, location?: unknown, objection = false) => {
     evidence.discussion[path + ':' + row.id] = { id: row.id, path, bot: isBot(actor), objection,
-      ...(!github && actor?.id && { replayable: true }),
       at: row.updated_at ?? row.submitted_at ?? row.created_at ?? null,
       revision: digest([row.body ?? '', actor?.id ?? null, state ?? null, row.commit_id ?? null, location ?? null]) }
   }
