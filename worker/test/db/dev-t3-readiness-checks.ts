@@ -4,8 +4,7 @@ import { it } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { McpAuthError } from '@nessie/mcp-client'
-import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
-  readDevT3Connection, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { DevT3Client, readDevT3Connection } from '@nessie/mcp-manage'
 import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { createLivePersonDisplayResolver, ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
@@ -26,9 +25,11 @@ import { SUPERVISED_MEMBER_WITHHELD_TOOL_IDS, supervisedRunRefusal,
 import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
 import { wrapTool } from '../../src/run/tool-util.js'
+import { readinessAccessChecks } from './dev-t3-readiness-access.js'
+import { readinessBudgetChecks } from './dev-t3-readiness-budget.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
-type Fixture = {
+export type Fixture = {
   prisma: PrismaClient
   seed: TicketWorkSeed
   environmentId: string
@@ -69,6 +70,9 @@ async function persistedReply(turn: Context, context: RunContext, rootMessageId?
 }
 
 export function readinessChecks(fixture: () => Fixture) {
+  readinessBudgetChecks(fixture)
+  readinessAccessChecks(fixture)
+
   it('refuses ticket runs uniformly without an environment read, T3 call or disclosure stamp', async () => {
     const { ctx, setup, seed, prisma, readiness } = fixture()
     const expected = { state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight' }
@@ -90,54 +94,6 @@ export function readinessChecks(fixture: () => Fixture) {
     await prisma.toolCall.create({ data: { runId: ctx.run.id, agentId: seed.agentId,
       toolName: 'dev_t3_readiness', inputSummary: '', startedAt: new Date() } })
     assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, ctx.run.id), [])
-  })
-
-  it('keeps grants separate by owner and stops during the first of two granted environments', async () => {
-    const { setup, seed, prisma, grant, readiness, environmentId } = fixture()
-    const { organizationId, teamId, agentId, outsiderId, editorId, projectId } = seed
-    const register = async (userId: string) => {
-      const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
-        catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
-        lifecycleState: 'active' } })
-      const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
-      await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
-        descriptors: [DEV_T3_GRANT],
-        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
-      const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
-      const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
-        actorUserId: userId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
-      })
-      await allow(true)
-      return { id: env.id, revoke: () => allow(false) }
-    }
-    const other = await register(outsiderId)
-    const second = await register(editorId)
-    await grant(true)
-    try {
-      const ids = async (context: Context) => {
-        const result = await readiness(context, { projectId }, []) as { environments: { environmentId: string }[] }
-        return result.environments.map(env => env.environmentId).sort()
-      }
-      assert.deepEqual(await ids(await setup(outsiderId)), [other.id])
-      const owner = await setup()
-      assert.deepEqual(await ids(owner), [environmentId, second.id].sort())
-      const controller = new AbortController()
-      const calls: string[] = []
-      await assert.rejects(runDevT3Readiness({ ...owner, signal: controller.signal }, { projectId },
-        async (_db, _resolver, _org, id, signal) => {
-          calls.push(id)
-          return new DevT3Client(async name => {
-            calls.push(name)
-            controller.abort()
-            assert.equal(signal?.aborted, true)
-            return { content: [], isError: false, structuredContent: { projects: [], nextCursor: null } }
-          }, async () => {})
-        }), { name: 'AbortError' })
-      assert.equal(calls.length, 2)
-      assert.equal(calls[1], 't3_project_list')
-      await assert.rejects(readiness({ ...owner, expiresBy: new Date(0) }, { projectId }, calls), /unreachable/)
-      assert.equal(calls.length, 2)
-    } finally { await other.revoke(); await second.revoke(); await grant(false) }
   })
 
   it('keeps T3 reports private in a public room and a DM even after supervision starts', async () => {
@@ -190,6 +146,9 @@ export function readinessChecks(fixture: () => Fixture) {
         try {
           assert.equal(await runWorksForSupervisedMember(prisma, { organizationId, teamId,
             actorContext: turn.actorContext }), true)
+          const attempts: unknown[] = []
+          await assert.rejects(readiness(turn, { projectId }, attempts), /No access to T3 Code setup/)
+          assert.deepEqual(attempts, [])
           const admin = await viewer(outsiderId)
           assert.equal(viewerSatisfiesBasis([dev], admin), true)
           assert.equal(await reply.read(outsiderId), '')
@@ -306,7 +265,9 @@ export function readinessChecks(fixture: () => Fixture) {
     const { seed, setup, grant, environmentId, prisma } = fixture()
     const turn = await setup()
     const hostile = 'https://reader:private-value@example.test'
-    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@']
+    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@',
+      'https://docs.google.com/document/d/1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sTuvWXyz/edit',
+      'https://example.test/0123456789abcdef0123456789abcdef']
     const projects = titles.map((title, i) => ({ id: String(i), title }))
     const now = new Date()
     const capturedAt = now.toISOString()
@@ -330,7 +291,8 @@ export function readinessChecks(fixture: () => Fixture) {
         : name === 't3_project_list' ? { projects, nextCursor: null } : { providers },
     }), async () => {})
     const invoke = async (args: Record<string, unknown>) => {
-      const result = await wrapTool('', () => runDevT3Readiness(turn, { projectId: seed.projectId, ...args }, async () => client))
+      const result = await wrapTool('', () =>
+        runDevT3Readiness(turn, { projectId: seed.projectId, ...args }, async () => client))
       assert.equal(result.success, true, result.output)
       assert.ok(!result.output.includes('private-value'))
       return JSON.parse(result.output)
@@ -341,8 +303,10 @@ export function readinessChecks(fixture: () => Fixture) {
       const report = await invoke({ announced: [hostile] })
       const [env] = report.environments
       assert.deepEqual(env.projects.map((p: { title: string }) => p.title),
-        ['[redacted]', titles[1], titles[2], '[redacted]'])
-      assert.equal(env.announced[0].status, 'unconfirmed')
+        ['[redacted]', titles[1], titles[2], '[redacted]', '[redacted]', '[redacted]'])
+      assert.equal(env.announced[0].status, 'not_listed')
+      assert.equal(env.scope, 'machine')
+      assert.equal(env.t3ProjectCompatibility, 'unconfirmed')
       assert.equal(env.choices[0].models.length, 1)
       assert.equal(env.choices[0].omittedModels, 1)
       assert.equal(env.choices[0].models[0].model, 'usable')

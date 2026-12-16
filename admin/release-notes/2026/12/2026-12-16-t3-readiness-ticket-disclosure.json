@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "title": "Share T3 Code choices with ticket readers",
-  "changes": [
-    "When you grant an agent access to a T3 Code environment for ticket work, readers of that ticket can see its model choices. Setup replies stay private to the connection owner.",
-    "The agent can recheck a choice from its report. It marks missing models as unconfirmed when the list is incomplete and shows quota only for computers paired by the connection owner."
-  ]
-}

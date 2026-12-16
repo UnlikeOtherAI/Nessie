@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { it } from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
+  setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { ensureSharedAgentDm } from '@nessie/team-admin'
+import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
+import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
+import type { Fixture } from './dev-t3-readiness-checks.js'
+
+export function readinessAccessChecks(fixture: () => Fixture) {
+  it('keeps grants separate by owner and stops during the first of two granted environments', async () => {
+    const { setup, seed, prisma, grant, readiness, environmentId } = fixture()
+    const { organizationId, teamId, agentId, outsiderId, editorId, projectId } = seed
+    const register = async (userId: string) => {
+      const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
+        catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
+        lifecycleState: 'active' } })
+      const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
+      await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+        descriptors: [DEV_T3_GRANT],
+        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+      const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+      const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
+        actorUserId: userId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
+      })
+      await allow(true)
+      return { id: env.id, revoke: () => allow(false) }
+    }
+    const other = await register(outsiderId)
+    const second = await register(editorId)
+    await grant(true)
+    try {
+      const ids = async (context: Context) => {
+        const result = await readiness(context, { projectId }, []) as { environments: { environmentId: string }[] }
+        return result.environments.map(env => env.environmentId).sort()
+      }
+      assert.deepEqual(await ids(await setup(outsiderId)), [other.id])
+      const owner = await setup()
+      const checked = prisma.$extends({ query: { devEnvironment: { async findMany({ args, query }) {
+        const result = await query(args)
+        assert.deepEqual(result.map(row => row.id).sort(), [environmentId, second.id].sort())
+        return result
+      } } } }) as unknown as PrismaClient
+      assert.deepEqual(await ids({ ...owner, prisma: checked }), [environmentId, second.id].sort())
+      const denied = { teamId, subject: editorId, section: 'dev' }
+      await prisma.teamSectionRule.create({ data: { ...denied, allowed: false } })
+      try {
+        await assert.rejects(ids(owner), /No access to T3 Code setup/)
+      } finally {
+        await prisma.teamSectionRule.delete({ where: { teamId_subject_section: denied } })
+      }
+      assert.deepEqual(await ids(owner), [environmentId, second.id].sort())
+      const controller = new AbortController()
+      const calls: string[] = []
+      await assert.rejects(runDevT3Readiness({ ...owner, signal: controller.signal }, { projectId },
+        async (_db, _resolver, _org, id, signal) => {
+          calls.push(id)
+          return new DevT3Client(async name => {
+            calls.push(name)
+            controller.abort()
+            assert.equal(signal?.aborted, true)
+            return { content: [], isError: false, structuredContent: { projects: [], nextCursor: null } }
+          }, async () => {})
+        }), { name: 'AbortError' })
+      assert.equal(calls.length, 2)
+      assert.equal(calls[1], 't3_project_list')
+      await assert.rejects(readiness({ ...owner, expiresBy: new Date(0) }, { projectId }, calls), /unreachable/)
+      assert.equal(calls.length, 2)
+    } finally { await other.revoke(); await second.revoke(); await grant(false) }
+  })
+
+  it('matches Dev Work for unjoined public projects and includes assigned tickets', async () => {
+    const { prisma, seed, setup, grant, environmentId, readiness } = fixture()
+    const { organizationId, teamId, agentId, editorId: userId } = seed
+    const turn = await setup(userId, await ensureSharedAgentDm(prisma, { ...seed, userId }))
+    const { id: projectId } = await prisma.project.create({ data: {
+      organizationId, teamId, name: 'Public', visibility: 'public',
+    } })
+    const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Public ticket' } })
+    await prisma.devThreadLink.create({ data: { organizationId, teamId, projectId, environmentId,
+      taskId: task.id, agentId, runId: turn.run.id, role: 'implementer', title: 'Build', remoteProjectId: 'demo',
+      requestDigest: 'fixture', credentialDigest: 'first', requestKey: randomUUID(), threadId: randomUUID(),
+      state: 'idle', model: 'fixture', provider: 'codex', startedAt: new Date() } })
+    const count = async () => {
+      const result = await readiness(turn, { projectId }, []) as {
+        environments: { choices: { models: { recordedLaunches: { count: number } }[] }[] }[]
+      }
+      return result.environments[0]!.choices[0]!.models[0]!.recordedLaunches.count
+    }
+    await grant(true)
+    try {
+      assert.equal(await count(), 0)
+      await prisma.task.update({ where: { id: task.id }, data: { assigneeUserId: userId } })
+      assert.equal(await count(), 1)
+    } finally { await grant(false) }
+  })
+}

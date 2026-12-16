@@ -1,6 +1,8 @@
 import { keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
-import { detectSecrets, type DevT3Selection } from '@nessie/schemas'
+import type { DevT3Selection } from '@nessie/schemas'
 import { uniqueT3Records, type DevT3Client } from './dev-t3-client.js'
+import { safeDevT3Field } from './dev-t3-fields.js'
+export { escapeDevT3Json, safeDevT3Field } from './dev-t3-fields.js'
 
 type Capabilities = Awaited<ReturnType<DevT3Client['capabilities']>>
 type Provider = NonNullable<Capabilities['providers'][number]>
@@ -15,11 +17,8 @@ export const devT3ChoiceId = ({ encryption, organizationId, teamId, environmentI
     JSON.stringify([organizationId, teamId, environmentId, instanceId])).split('.')[1]!, 'base64url')
     .toString('hex').match(/.{16}/gu)!.join('.')
 
-// Include the JSON terminator. A credential ending at @ may acquire a host from the closing quote.
-export function safeDevT3Field(value: string) {
-  const encoded = JSON.stringify(value)
-  return [value, encoded, encoded + '}'].every(text => !detectSecrets(text).length)
-}
+const safeEffort = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= 64 && safeDevT3Field(value)
 
 const effortKeys = new Set(['effort', 'reasoning_effort', 'reasoningEffort', 'thought_level', 'reasoning'])
 const noAdapter = 'No V2 provider adapter is registered.'
@@ -40,7 +39,7 @@ function effortOf(model: Model) {
   const options = model.options ?? []
   const known = options.filter(option => option && effortKeys.has(option.id))
   const option = known.length === 1 ? known[0] : undefined
-  const valid = option?.values.filter((value): value is string => typeof value === 'string' && value.length <= 64) ?? []
+  const valid = option?.values.filter(safeEffort) ?? []
   const efforts = [...new Set(valid)]
   const defaultEffort = typeof option?.default === 'string' && efforts.includes(option.default) ? option.default : null
   const omittedOptions = options.length - (option ? 1 : 0)
@@ -51,17 +50,18 @@ function effortOf(model: Model) {
 
 function projectDecision(scope: Scope, project: Project) {
   const selection = project.defaultModelSelection
-  if (selection === undefined) return 'unknown' as const
+  if (!safeDevT3Field(project.id) || selection === undefined) return 'unknown' as const
   if (!selection) return null
   if (!safeDevT3Field(selection.model)) return 'unknown' as const
   const options = selection.options?.filter(option => effortKeys.has(option.id)) ?? []
   const effort = options.length === 1 ? options[0] : undefined
   return { t3ProjectId: project.id, choiceId: devT3ChoiceId(scope, selection.instanceId),
     model: selection.model, effortOptionId: effort?.id ?? null,
-    effort: typeof effort?.value === 'string' && effort.value.length <= 64 ? effort.value : null }
+    effort: safeEffort(effort?.value) ? effort.value : null }
 }
 
-function recordedLaunches(history: Launch[], instanceId: string, modelId: string) {
+function recordedLaunches(history: Launch[] | null, instanceId: string, modelId: string) {
+  if (!history) return 'unknown' as const
   // dev_thread_start persists the configured pair, clipped at these lengths.
   // At the boundary a longer sibling may have been clipped, even if it has disappeared.
   if (instanceId.length >= 60 || modelId.length >= 120) return 'ambiguous' as const
@@ -70,7 +70,7 @@ function recordedLaunches(history: Launch[], instanceId: string, modelId: string
 }
 
 export function devT3Readiness(scope: Scope, capabilities: Capabilities, observedAt: Date,
-  history: Launch[], announced: string[] = [], project?: Project | 'unknown') {
+  history: Launch[] | null, announced: string[] = [], project?: Project | 'unknown') {
   const providers = uniqueT3Records(capabilities.providers, item => item.providerInstanceId)
   // Keep all usable records for exact checks. The worker caps only the display copy.
   const choices = providers.map(provider => {
@@ -78,7 +78,7 @@ export function devT3Readiness(scope: Scope, capabilities: Capabilities, observe
     const driverKind = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/u.test(provider.driverKind) ? provider.driverKind : 'other'
     const status = providerStatus(provider)
     const candidates = uniqueT3Records(provider.models, model => model.id)
-      .filter(model => model.id !== '[redacted]' && safeDevT3Field(model.id))
+      .filter(model => safeDevT3Field(model.id))
     candidates.sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite))
     const models = candidates.map(model => ({
       model: model.id, ...effortOf(model), userDecision: { favorite: model.favorite === true },
@@ -89,19 +89,20 @@ export function devT3Readiness(scope: Scope, capabilities: Capabilities, observe
       models, omittedModels: (provider.omittedModels ?? 0) + provider.models.length - models.length }
   })
   const omittedProviders = (capabilities.omittedProviders ?? 0) + capabilities.providers.length - choices.length
-  const incomplete = omittedProviders > 0 || choices.some(choice => choice.omittedModels > 0)
   const listed = new Set(choices.flatMap(choice => choice.models.map(model => model.model)))
   return {
     environmentId: scope.environmentId, source: 'dev_environment' as const, observedAt: observedAt.toISOString(),
+    scope: 'machine' as const, t3ProjectCompatibility: 'unconfirmed' as const, historyIncomplete: history === null,
     catalogAge: 'unknown', t3ProjectAdmission: 'unknown_until_launch', subscriptionIdentity: 'unknown',
     executedModel: 'unconfirmed', omittedProviders,
     userDecision: project ? { projectDefault: project === 'unknown' ? project : projectDecision(scope, project) } : {},
-    choices, announced: announced.map(model => ({ model, status: listed.has(model) ? 'listed' : incomplete ? 'unconfirmed' : 'not_listed' })),
+    choices, announced: announced.map(model => ({ model, status: listed.has(model) ? 'listed' : 'not_listed' })),
   }
 }
 
 export type DevT3Readiness = ReturnType<typeof devT3Readiness>
-type Refusal = 'choice_unconfirmed' | 'model_unconfirmed' | 'effort_unconfirmed' | 'stale_observation' | 'choice_unlisted' | 'model_unlisted' | 'effort_unsupported'
+type Refusal = 'choice_unconfirmed' | 'model_unconfirmed' | 'effort_unconfirmed' | 'stale_observation'
+  | 'choice_unlisted' | 'effort_unsupported'
   | 'provider_unavailable' | 'environment_unavailable' | 'environment_mismatch' | 'project_mismatch' | 'project_unknown'
 
 /**
@@ -126,7 +127,8 @@ export function validateDevT3Selection(selection: DevT3Selection, target: {
     return refuse('provider_unavailable')
   }
   const model = choice.models.find(item => item.model === selection.model)
-  if (!model) return refuse(choice.omittedModels ? 'model_unconfirmed' : 'model_unlisted')
+  // The external catalogue cannot rule out a model in the target workspace's snapshot.
+  if (!model) return refuse('model_unconfirmed')
   if (selection.effort !== undefined && !model.efforts.includes(selection.effort)) {
     return refuse(choice.omittedModels || model.omittedOptions || model.omittedEfforts ? 'effort_unconfirmed' : 'effort_unsupported')
   }

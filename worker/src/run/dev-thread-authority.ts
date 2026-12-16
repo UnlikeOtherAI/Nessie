@@ -1,9 +1,10 @@
-import { channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
 import { devThreadGrantees, DEV_T3_CATALOG_ID } from '@nessie/mcp-manage'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_SECTION_SCOPE, canUserReadRunDerivedRecord, privateTicketOwnerGrantForActor,
   resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
-import { projectTaskVisibilityFor, projectTaskVisibilityWhere, resolveProjectAccess } from '@nessie/team-admin'
+import { projectTaskVisibilityFor, projectTaskVisibilityWhere, readMemberSupervision,
+  resolveProjectAccess } from '@nessie/team-admin'
 import { sharedAgentDmKey } from '@nessie/schemas'
 import { liveRequesterOf } from './execute/requester-authority.js'
 import { launchConversationScope } from './executor-host-output.js'
@@ -95,8 +96,14 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
   }
   const member = await resolveLiveActingMember(ctx)
   signal.throwIfAborted()
-  if (member.userId !== userId || member.teamId !== teamId
-    || !await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
+  if (member.userId !== userId || member.teamId !== teamId) throw setupDenied()
+  const [canUseDev, supervision] = await Promise.all([
+    memberCanUseTeamSection(prisma, teamId, userId, 'dev'),
+    readMemberSupervision(prisma, { organizationId, teamId, userId }),
+  ])
+  signal.throwIfAborted()
+  if (!canUseDev || supervision) throw setupDenied()
+  if (!await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
       channelRoot: false, archivedAt: null, deletedAt: null } })) throw setupDenied()
   signal.throwIfAborted()
   if (await resolveProjectAccess(prisma, member, projectId) !== 'full') throw setupDenied()
@@ -114,27 +121,37 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, sign
 export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
   access: NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>, signal: AbortSignal, environmentId?: string) {
   const { organizationId, teamId, member } = access
-  const rows = await ctx.prisma.devEnvironment.findMany({ where: {
-    organizationId, teamId, instanceId: { not: null }, ...(environmentId ? { id: environmentId } : {}),
-  }, take: environmentId ? 1 : 201, orderBy: { id: 'asc' } })
+  const { prisma, agentId } = ctx
+  const candidates = await prisma.mcpServerInstance.findMany({ where: {
+    organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: member.userId,
+    installedBy: member.userId, toolRegistryEntries: { some: { grants: { some: { agentId, roleId: null } } } },
+  }, select: { id: true } })
+  signal.throwIfAborted()
+  const owned: string[] = []
+  for (const { id } of candidates) {
+    if ((await devThreadGrantees(prisma, id, organizationId)).includes(agentId)) owned.push(id)
+    signal.throwIfAborted()
+  }
+  const rows = await prisma.devEnvironment.findMany({ where: {
+    organizationId, teamId, instanceId: { in: owned }, ...(environmentId ? { id: environmentId } : {}),
+  }, take: environmentId ? 1 : 9, orderBy: { id: 'asc' } })
+  signal.throwIfAborted()
+  const noneRegistered = !environmentId && !rows.length && !await prisma.devEnvironment.findFirst({
+    where: { organizationId, teamId, instanceId: { not: null } }, select: { id: true },
+  })
   signal.throwIfAborted()
   const environments = []
-  let truncated = rows.length > 200
-  for (const env of rows.slice(0, 200)) {
+  for (const env of rows.slice(0, 8)) {
     if (!env.instanceId) continue
-    const instance = await grantedInstance(ctx, env.instanceId)
-    signal.throwIfAborted()
-    if (!instance || member.userId !== instance.installedBy) continue
-    if (environments.length === 8) { truncated = true; break }
     // Personal setup reads retain every scope, even in the owner's own conversation.
     const sink = ctx.consumedSources!.assembled()
     sink.add({ scopeType: DEV_SECTION_SCOPE, scopeId: teamId })
     sink.add({ scopeType: 'user', scopeId: member.userId })
     sink.add({ scopeType: 'project', scopeId: access.projectId })
     sink.addHostOutputScope(launchConversationScope(ctx.channel.id))
-    environments.push({ ...env, instanceId: env.instanceId, ownerId: instance.installedBy })
+    environments.push({ ...env, instanceId: env.instanceId, ownerId: member.userId })
   }
-  return { environments, truncated, emptyState: !environmentId && !rows.length
+  return { environments, truncated: rows.length > 8, emptyState: noneRegistered
     ? 'no_environment' as const : 'not_granted' as const }
 }
 

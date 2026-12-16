@@ -45,7 +45,7 @@ test('the catalogue and both project option formats use the same scoped key and 
     assert.deepEqual(result.choices[0]?.models[0]?.recordedLaunches, { count: 2, latestAt: now.toISOString() })
     assert.deepEqual(result.userDecision.projectDefault, { t3ProjectId: 'project', choiceId: selection.choiceId,
       model: 'example', effortOptionId: 'reasoningEffort', effort: 'medium' })
-    assert.deepEqual(result.announced, [{ model: 'example', status: 'listed' }, { model: 'future', status: 'unconfirmed' }])
+    assert.deepEqual(result.announced, [{ model: 'example', status: 'listed' }, { model: 'future', status: 'not_listed' }])
     assert.equal(result.t3ProjectAdmission, 'unknown_until_launch')
     assert.equal(result.executedModel, 'unconfirmed')
   }
@@ -151,28 +151,30 @@ test('an omitted provider cannot prove that a choice is unlisted', async () => {
     { providers: [{ ...provider, providerInstanceId: 'p'.repeat(201) }] }, { providers: [], omittedProviders: 2 }]) {
     const wire = await clientFor(input).capabilities()
     const report = devT3Readiness(scope, wire, now, [], [model.id])
-    assert.equal(report.announced[0]?.status, 'unconfirmed')
+    assert.equal(report.announced[0]?.status, 'not_listed')
     assert.equal(validateDevT3Selection(selection, { ...selection, ...report, projectConfirmed: true }, now).refusal,
       'choice_unconfirmed')
   }
 })
 
-test('preflight distinguishes complete negatives from dropped model and effort records', async () => {
-  const check = async (models: unknown[], partial: boolean) => {
+test('machine catalogue absences never disprove workspace models and missing controls stay unconfirmed', async () => {
+  const check = async (models: unknown[]) => {
     const wire = await clientFor({ providers: [{ ...provider, models, omittedModels: 0 }] }).capabilities()
     const report = devT3Readiness(scope, wire, now, [], ['missing'])
     const target = { ...selection, ...report, projectConfirmed: true }
-    assert.equal(report.announced[0]?.status, partial ? 'unconfirmed' : 'not_listed')
+    assert.equal(report.scope, 'machine')
+    assert.equal(report.t3ProjectCompatibility, 'unconfirmed')
+    assert.equal(report.announced[0]?.status, 'not_listed')
     assert.equal(validateDevT3Selection({ ...selection, model: 'missing' }, target, now).refusal,
-      partial ? 'model_unconfirmed' : 'model_unlisted')
+      'model_unconfirmed')
     return validateDevT3Selection({ ...selection, effort: 'absent' }, target, now).refusal
   }
   const exact = { ...model, options: [option] }
-  assert.equal(await check([exact], false), 'effort_unsupported')
-  assert.equal(await check([exact, null], true), 'effort_unconfirmed')
-  assert.equal(await check([{ ...model, options: [{ ...option, values: ['low', 'x'.repeat(65)] }] }], false),
+  assert.equal(await check([exact]), 'effort_unsupported')
+  assert.equal(await check([exact, null]), 'effort_unconfirmed')
+  assert.equal(await check([{ ...model, options: [{ ...option, values: ['low', 'x'.repeat(65)] }] }]),
     'effort_unconfirmed')
-  assert.equal(await check([{ ...model, options: [null] }], false), 'effort_unconfirmed')
+  assert.equal(await check([{ ...model, options: [null] }]), 'effort_unconfirmed')
 })
 
 test('validation and announcement checks include providers, models and efforts beyond the display caps', () => {
@@ -208,4 +210,30 @@ test('a bad default cannot lose the project, and invalid legacy options do not d
   assert.equal(long.id, 'project')
   assert.equal(devT3Readiness(scope, { providers: [] }, now, [], [], long).userDecision.projectDefault, 'unknown')
   assert.deepEqual((await read('valid')).defaultModelSelection?.options, [{ id: 'reasoning_effort', value: 'high' }])
+})
+
+test('unsafe efforts and project IDs never become choices, defaults or successful matches', async () => {
+  const unsafe = ['https://u:p@', '[redacted]']
+  const kept = { id: 'safe', title: 'Ready' }
+  const page = await clientFor({ projects: [kept, ...unsafe.map(id => ({ id, title: 'Hidden' }))],
+    nextCursor: null }).projectPreview()
+  assert.deepEqual(page, { projects: [kept], projectsTruncated: true })
+  for (const value of unsafe) {
+    const options = [{ ...option, values: ['low', ...unsafe], default: value }]
+    const wire = { providers: [{ ...provider, models: [{ ...model, options }], omittedModels: 0 }] }
+    const project = { id: kept.id, defaultModelSelection: { instanceId: identity, model: model.id,
+      options: [{ id: option.id, value }] } }
+    const report = devT3Readiness(scope, wire, now, [], [], project)
+    const entry = report.choices[0]!.models[0]!
+    assert.deepEqual(entry.efforts, ['low'])
+    assert.equal(entry.omittedEfforts, 2)
+    assert.equal(entry.defaultEffort, null)
+    const decision = report.userDecision.projectDefault
+    assert.ok(decision && decision !== 'unknown')
+    assert.equal(decision.effort, null)
+    const hidden = devT3Readiness(scope, wire, now, [], [], { ...project, id: value })
+    assert.equal(hidden.userDecision.projectDefault, 'unknown')
+    const target = { ...selection, ...report, projectConfirmed: true }
+    assert.equal(validateDevT3Selection({ ...selection, effort: value }, target, now).refusal, 'effort_unconfirmed')
+  }
 })

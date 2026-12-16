@@ -381,21 +381,33 @@ the shared agent access in **Agents with access**, then ask it about an active N
 DM with the agent or a project room you joined. You need full project access and must send the request
 yourself. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
 system agents and inline workers cannot use this machine-only tool.
-Ticket runs get `ticket_run_unsupported` without reading an environment. Plan in setup. Setup cannot launch
-or report admission. C2 must call `validateDevT3Selection` server-side inside `dev_thread_start` against
+Each call rechecks the requesting member's Dev access and supervision before looking up their granted
+T3 instances or reading credentials. Only those instances count toward the eight-environment preview.
+Ticket runs get `ticket_run_unsupported` without reading an environment. Setup reports machine `capacity`
+when available, including current session availability. It cannot admit or launch a ticket.
+C2 must call `validateDevT3Selection` server-side inside `dev_thread_start` against
 a fresh project and catalogue read before dispatch, alongside the launch permission and capacity checks.
 
-One 20-second deadline covers setup and all T3 reads. Run cancellation or earlier run expiry stops discovery.
+One 20-second deadline covers access checks, discovery, capacity, T3 reads and launch history.
+Run cancellation or earlier run expiry stops discovery. A catalogue timeout leaves the environment unknown.
+If history times out after the catalogue arrives, keep the choices with `historyIncomplete: true` and
+`recordedLaunches: "unknown"`.
 Only a confirmed 401 before cancellation or expiry records a credential rejection.
 Discovery previews 50 projects and reads a requested ID directly. An invalid default leaves only the default unknown.
 Counts cover dropped providers, models, controls, effort values and quotas. Lists flag project and environment cuts.
-Checks use all usable records before display limits. Incomplete lists can return `choice_unconfirmed`,
-`model_unconfirmed` or `effort_unconfirmed`. Unknown provider diagnostics do not prove unavailability.
+Checks use all usable records before display limits. External `orchestrator_capabilities` has no caller
+workspace. Its catalogue has `scope: "machine"` and `t3ProjectCompatibility: "unconfirmed"`.
+An announced model marked `not_listed` is absent from the usable machine list and cannot be selected.
+Preflight refuses a missing model with `model_unconfirmed` and never substitutes another one.
+Only `t3_thread_launch` checks the target workspace snapshot. Incomplete records can also give
+`choice_unconfirmed` or `effort_unconfirmed`. Unknown provider diagnostics do not prove unavailability.
 Preflight checks the environment, project, choice, model and effort again. The caller supplies `observedAt`.
 The five-minute freshness check cannot prove a prior read. C2 needs a verifiable receipt if provenance matters.
 Authentication and catalogue age remain unknown. `no_adapter` concerns child tasks. T3 decides admission at launch.
 `recordedLaunches` counts nonfailed links with thread IDs for that pair in this project and environment
-on readable tickets only.
+on tickets visible in Dev Work, including its run disclosure checks. Dev Work uses the member's projects
+and tickets they own or are assigned. Only the general Tasks route adds `includePublicProjects`.
+Full read access to an unjoined public project alone therefore adds no launches.
 Instance IDs of 60 or more characters and model IDs of 120 or more are ambiguous. Execution remains unconfirmed.
 Quota requires the pairing owner's registration. Incomplete or ambiguous data stays unknown. For each machine
 and provider, take the lowest window (low below 15%, some below 50%, otherwise plenty). Never add shared readings.

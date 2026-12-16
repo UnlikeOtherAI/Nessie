@@ -1,6 +1,6 @@
 import { readDevAgentCapacity, type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
-  safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
+  escapeDevT3Json, safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
 import { filterReadableRunDerivedIds } from '@nessie/runtime'
 import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
@@ -52,6 +52,7 @@ async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, env
   const links = await prisma.devThreadLink.groupBy({ by: ['taskId'], where })
   signal.throwIfAborted()
   if (!links.length) return []
+  // Match Dev Work. Only the generic Tasks read adds includePublicProjects.
   const visibility = await projectTaskVisibilityFor(prisma, member)
   signal.throwIfAborted()
   const tasks = await prisma.task.findMany({
@@ -110,11 +111,8 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
 
 // Redact fields in isolation. Scanning a credential URL in serialized JSON can consume the next field.
 function reportJson(value: unknown) {
-  // Escape URL separators and PEM delimiters after scanning each field. The wrapper's
-  // plain-text scanner must never join a URL or key fragment to a later JSON value.
-  return JSON.stringify(value, (_, field) =>
-    typeof field === 'string' && !safeDevT3Field(field) ? '[redacted]' : field)
-    .replaceAll('://', ':\\/\\/').replaceAll('-----BEGIN', '\\u002d----BEGIN')
+  return escapeDevT3Json(JSON.stringify(value, (_, field) =>
+    typeof field === 'string' && !safeDevT3Field(field) ? '[redacted]' : field))
 }
 
 // Charge complete JSON records, including string escaping. Reserve space for counters and the envelope.
@@ -146,80 +144,109 @@ function boundedCatalog(catalog: DevT3Readiness & Preview, limit: number) {
     announced: comparisons, omittedAnnouncements: announced.length - comparisons.length }
 }
 
+// Database reads need a race even when the underlying driver cannot cancel them.
+// The signal also stops each phase before it can move on to another read.
+function discoveryBudget(ctx: BuiltinToolRuntimeContext) {
+  const end = Date.now() + 20_000
+  const expires = ctx.expiresBy?.getTime() ?? Infinity
+  const timeout = AbortSignal.timeout(Math.max(0, Math.min(expires, end) - Date.now()))
+  const signal = ctx.signal ? AbortSignal.any([ctx.signal, timeout]) : timeout
+  const checkRun = () => {
+    ctx.signal?.throwIfAborted()
+    if (Date.now() >= expires || (expires <= end && timeout.aborted)) throw new DevT3Error('unreachable')
+  }
+  checkRun()
+  const check = () => {
+    checkRun()
+    if (signal.aborted || Date.now() >= end) throw new DevT3Error('unreachable')
+  }
+  async function within<T>(read: () => Promise<T>): Promise<T> {
+    check()
+    let stop: () => void
+    const expired = new Promise<never>((_, reject) => {
+      stop = () => reject(new DevT3Error('unreachable'))
+    })
+    signal.addEventListener('abort', stop!, { once: true })
+    try {
+      const result = await Promise.race([read(), expired])
+      check()
+      return result
+    } finally {
+      signal.removeEventListener('abort', stop!)
+      checkRun()
+    }
+  }
+  return { signal, within, checkRun, timedOut: () => timeout.aborted || Date.now() >= end }
+}
+
 export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: unknown,
   connect = readDevT3Connection): Promise<ToolExecutionResult> {
   const unsupported = { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview: JSON.stringify({
     state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight',
   }) }
   if (ctx.runContext?.run.ticketWorkId || ctx.actorContext.actionContext.ticketWorkId) return unsupported
-  const remainingMs = ctx.expiresBy ? Math.min(20_000, ctx.expiresBy.getTime() - Date.now()) : 20_000
-  if (remainingMs <= 0) throw new DevT3Error('unreachable')
-  const timeout = AbortSignal.timeout(remainingMs)
-  const deadline = ctx.signal ? AbortSignal.any([ctx.signal, timeout]) : timeout
-  deadline.throwIfAborted()
+  const { signal, within, checkRun, timedOut } = discoveryBudget(ctx)
   const input = DevT3ReadinessInputSchema.parse(args)
-  const access = await authorizeDevReadiness(ctx, deadline, input.projectId)
+  const access = await within(() => authorizeDevReadiness(ctx, signal, input.projectId))
   if (!access) return unsupported
-  deadline.throwIfAborted()
   const encryption = ctx.executorCommandEncryptionSecret
   if (!encryption) throw new Error('T3 discovery requires an encryption key.')
   const environmentId = input.environmentId ?? input.selection?.environmentId
   const t3ProjectId = input.t3ProjectId ?? input.selection?.t3ProjectId
-  const { environments, emptyState, truncated } = await devReadinessEnvironments(ctx, access, deadline, environmentId)
-  deadline.throwIfAborted()
-  const capacity = await capacityFor(ctx, access, environments)
-  deadline.throwIfAborted()
+  const { environments, emptyState, truncated } = await within(() =>
+    devReadinessEnvironments(ctx, access, signal, environmentId))
+  let capacity: Awaited<ReturnType<typeof capacityFor>> = () => ({ capacity: null, readings: [] })
+  try {
+    capacity = await within(() => capacityFor(ctx, access, environments))
+  } catch (error) {
+    checkRun()
+    if (!timedOut()) throw error
+  }
   const results = []
   const quotaKeys = new Set<string>()
   const quotas = new Map<string, { machineId: string; provider: string } & ReturnType<typeof quota>>()
   let target: DevT3Readiness | null = null
   let projectConfirmed = false
-  let stop: () => void
-  const expired = new Promise<never>((_, reject) => {
-    stop = () => reject(new DevT3Error('unreachable'))
-  })
-  deadline.addEventListener('abort', stop!, { once: true })
-  try {
-    for (const env of environments) {
-      ctx.signal?.throwIfAborted()
-      const { readings, ...machine } = capacity(env)
-      const base = { machineId: env.machineId, ...machine }
-      let catalog
-      try {
-        deadline.throwIfAborted()
-        catalog = await Promise.race([readCatalog(ctx, env, t3ProjectId, connect, deadline), expired])
-      } catch (error) {
-        ctx.signal?.throwIfAborted()
-        const reason = error instanceof DevT3Error ? error.state : 'unreachable'
-        results.push({ ...base, environmentId: env.id, state: 'unknown', reason, nextStep: nextStep[reason],
-          source: 'dev_environment', observedAt: new Date().toISOString(), t3ProjectAdmission: 'unknown_until_launch' })
-        continue
-      }
-      deadline.throwIfAborted()
-      const history = await launchHistory(ctx, access, env.id, deadline)
-      deadline.throwIfAborted()
-      const readiness = devT3Readiness({ ...access, environmentId: env.id, encryption }, catalog.capabilities,
-        catalog.observedAt, history, input.announced, catalog.project)
-      if (input.selection) {
-        target = readiness
-        projectConfirmed = !!catalog.project && catalog.project !== 'unknown'
-      }
-      const report = boundedCatalog({ ...readiness, projects: catalog.projects,
-        projectsTruncated: catalog.projectsTruncated }, Math.floor(21_000 / environments.length))
-      const shown = new Set(report.choices.map(choice => choice.choiceId))
-      if (env.machineId) for (const choice of readiness.choices) {
-        const provider = choice.driverKind === 'claudeAgent' ? 'claude' : choice.driverKind
-        const key = JSON.stringify([env.machineId, provider])
-        quotaKeys.add(key)
-        if (!shown.has(choice.choiceId) || (quotas.has(key) && !readings.length)) continue
-        quotas.set(key, { machineId: env.machineId, provider, ...quota(provider, readings) })
-      }
-      results.push({ ...base, ...report, state: 'listed',
-        ...(catalog.unlisted ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
-          : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
+  for (const env of environments) {
+    checkRun()
+    const { readings, ...machine } = capacity(env)
+    const base = { machineId: env.machineId, ...machine }
+    let catalog
+    try {
+      catalog = await within(() => readCatalog(ctx, env, t3ProjectId, connect, signal))
+    } catch (error) {
+      checkRun()
+      const reason = error instanceof DevT3Error ? error.state : 'unreachable'
+      results.push({ ...base, environmentId: env.id, state: 'unknown', reason, nextStep: nextStep[reason],
+        source: 'dev_environment', observedAt: new Date().toISOString(), t3ProjectAdmission: 'unknown_until_launch' })
+      continue
     }
-  } finally {
-    deadline.removeEventListener('abort', stop!)
+    let history = null
+    try {
+      history = await within(() => launchHistory(ctx, access, env.id, signal))
+    } catch (error) {
+      checkRun()
+      if (!timedOut()) throw error
+    }
+    const readiness = devT3Readiness({ ...access, environmentId: env.id, encryption }, catalog.capabilities,
+      catalog.observedAt, history, input.announced, catalog.project)
+    if (input.selection) {
+      target = readiness
+      projectConfirmed = !!catalog.project && catalog.project !== 'unknown' && safeDevT3Field(catalog.project.id)
+    }
+    const report = boundedCatalog({ ...readiness, projects: catalog.projects,
+      projectsTruncated: catalog.projectsTruncated }, Math.floor(21_000 / environments.length))
+    const shown = new Set(report.choices.map(choice => choice.choiceId))
+    if (env.machineId) for (const choice of readiness.choices) {
+      const provider = choice.driverKind === 'claudeAgent' ? 'claude' : choice.driverKind
+      const key = JSON.stringify([env.machineId, provider])
+      quotaKeys.add(key)
+      if (!shown.has(choice.choiceId) || (quotas.has(key) && !readings.length)) continue
+      quotas.set(key, { machineId: env.machineId, provider, ...quota(provider, readings) })
+    }
+    results.push({ ...base, ...report, state: 'listed',
+      ...(catalog.unlisted ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+        : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
   }
   const machineQuotas: Array<{ machineId: string; provider: string } & ReturnType<typeof quota>> = []
   const result = {
@@ -247,5 +274,6 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const outputPreview = reportJson(result)
   // The shared wrapper must preserve this exact JSON.
   if (redactDetectedSecrets(outputPreview) !== outputPreview) throw new Error('Cannot safely display this T3 report.')
+  checkRun()
   return { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview }
 }

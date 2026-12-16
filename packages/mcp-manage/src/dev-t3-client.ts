@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
+import { safeDevT3Field } from './dev-t3-fields.js'
 
 const id = z.string().min(1).max(200)
 const position = z.number().int().nonnegative().safe()
@@ -132,7 +133,7 @@ export class DevT3Client {
     const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
       projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
     }))
-    const projects = uniqueT3Records(page.projects, item => item.id).slice(0, 50)
+    const projects = uniqueT3Records(page.projects, item => item.id).filter(item => safeDevT3Field(item.id)).slice(0, 50)
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
 
