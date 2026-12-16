@@ -17,6 +17,8 @@ import { findAccessibleTask } from './task-access.js'
 import type { TicketPersonNames } from './ticket-actor-display.js'
 import { TICKET_HISTORY_EVENT_TYPES, repositoryFeedbackEventWhere, ticketHistoryDraft,
   type HistoryLink, type HistorySlot, type TicketHistoryDraft } from './ticket-history-events.js'
+
+export { repositoryFeedbackEventWhere }
 import { resolveTicketHistoryLinks } from './ticket-history-links.js'
 
 /**

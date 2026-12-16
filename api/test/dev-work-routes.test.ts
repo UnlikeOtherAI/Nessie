@@ -198,8 +198,12 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(page.statusCode, 200, page.body)
     assert.equal(page.json().meta.total, 2)
     assert.equal(page.json().data.length, 1)
-    assert.match(page.body, /partial|unmatched/)
-    assert.doesNotMatch(page.body, /unrelated|untrusted/)
+    const next = await read(directory + '/history?limit=1&cursor=' + encodeURIComponent(page.json().meta.nextCursor))
+    assert.equal(next.statusCode, 200, next.body)
+    assert.equal(next.json().data.length, 1)
+    assert.deepEqual([page.json().data[0].payload.status, next.json().data[0].payload.status].sort(),
+      ['partial', 'unmatched'])
+    assert.doesNotMatch(page.body + next.body, /unrelated|untrusted/)
     const original = DevWorkDetailSchema.parse((await read(dev)).json().data)
     assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryTriggerId, triggerId)
     assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryFeedbackStatus, 'partial')
@@ -218,6 +222,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     accessibleProjectIds = [destination.id]
     try {
       await prisma.task.update({ where: { id: taskId }, data: { projectId: destination.id } })
+      await prisma.taskEvent.create({ data: { taskId, eventType: 'dev_start_refused',
+        payload: { reason: 'pinned_elsewhere' } } })
       const moved = await read(dev)
       assert.equal(moved.statusCode, 200, moved.body)
       assert.doesNotMatch(moved.body, new RegExp(triggerId + '|repository_feedback'))

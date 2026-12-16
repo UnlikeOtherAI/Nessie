@@ -78,9 +78,11 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   const pr = root + '/pulls/' + writer.prNumber
   const deadline = AbortSignal.timeout(readTimeoutMs)
   let requests = 0
+  let rateLimited = false
   const withinBudget = (path: string, query?: Record<string, unknown>, onHeaders?: (headers: Headers) => void,
     final = false) => {
     deadline.throwIfAborted()
+    if (rateLimited) throw new Error('Repository host has paused reads')
     // Always reserve a request for the final identity and candidate confirmation.
     if (requests >= maxRequests - Number(!final)) throw new Error('Repository read budget exhausted')
     requests++
@@ -91,7 +93,10 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
       const retryAt = retryAfter && (/^\d+$/.test(retryAfter)
         ? now + Number(retryAfter) * 1000 : Date.parse(retryAfter))
       const until = retryAt || (reset && headers.get('x-ratelimit-remaining') === '0' ? Number(reset) * 1000 : 0)
-      if (Number.isFinite(until) && until > now) options.onRateLimit?.(new Date(Math.min(until, now + 86_400_000)))
+      if (Number.isFinite(until) && until > now) {
+        rateLimited = true
+        options.onRateLimit?.(new Date(Math.min(until, now + 86_400_000)))
+      }
       onHeaders?.(headers)
     } })
   }

@@ -536,4 +536,3 @@ export * from './safeguarding-review.js'
 
 export { findInvestigationSource } from './message-investigation.js'
 export * from './weekly-projection.js'
-export { repositoryFeedbackEventWhere } from './ticket-history-events.js'

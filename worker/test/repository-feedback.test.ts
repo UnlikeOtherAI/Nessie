@@ -125,3 +125,21 @@ test('the final PR confirmation shares the host read deadline', async t => {
   }), /Host deadline passed/)
   assert.equal(host.calls.filter(path => path === '/repos/demo/app/pulls/12').length, 1)
 })
+
+test('a provider rate-limit reset stops the remaining reads and reports when to resume', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const reset = Math.floor(Date.now() / 1000) + 120
+  const backoff: number[] = []
+  await assert.rejects(readRepositoryFeedback(writer, async (path, query, options) => {
+    const reply = await host.request(path, query, options)
+    if (path.includes('/issues/12/comments')) options?.onHeaders?.(new Headers({
+      'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset),
+    }))
+    return reply
+  }, { onRateLimit: until => backoff.push(until.getTime()) }), /paused reads/)
+  assert.deepEqual(backoff, [reset * 1000])
+  assert.ok(!host.calls.some(path => path.includes('/reviews')))
+})

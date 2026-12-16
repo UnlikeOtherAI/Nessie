@@ -9,7 +9,8 @@ Prisma.AgentTriggerWhereInput => {
   const teamId = selectedTeamIdOf(actor.tenant)
   return {
     type: 'webhook', managedSourceKey: { startsWith: 'repository:' },
-    ...(projectId ? { scopeProjectId: projectId } : {}),
+    ...(projectId ? { scopeProjectId: projectId,
+      AND: [{ config: { path: ['repositorySource', 'projectId'], equals: projectId } }] } : {}),
     config: { path: ['repositorySource', 'teamId'], equals: teamId },
     agent: { organizationId, visibility: 'team' },
     targetChannel: { organizationId, deletedAt: null, ...(projectId ? { projectId } : {}),
