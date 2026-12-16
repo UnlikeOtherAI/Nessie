@@ -134,7 +134,7 @@
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },
-  "repository": "Tilgreindu GitHub- eða Forgejo-kóðasafn, sameiningarbeiðni og verkbeiðni fyrir tæknistjóranum á verkefnisrásinni. Notaðu Nessie Computer með kóðasafnsforritinu og heimild til að stjórna vefkrókum. Opnaðu kveikjuna og virkjaðu hana aftur eftir undirritaða prófun. Prófunin setur enga vinnu af stað. Biddu tæknistjórann að laga tenginguna eða skipta um leynilykil.",
+  "repository": "Tilgreindu GitHub- eða Forgejo-kóðasafn, sameiningarbeiðni og verkbeiðni fyrir tæknistjóranum á verkefnisrásinni. Notaðu Nessie Computer með kóðasafnsforritinu og heimild til að stjórna vefkrókum. Opnaðu kveikjuna og virkjaðu hana aftur eftir undirritaða prófun. Prófunin setur enga vinnu af stað. Biddu tæknistjórann að laga tenginguna eða skipta um leynilykil. Jafnvel eftir virkjun bíða atburðir eftir áframsendingu og hefja ekki vinnu við verkbeiðnina.",
   "sentry": {
     "title": "Breyttu Sentry-atvikum í villuverkmiða",
     "steps": [

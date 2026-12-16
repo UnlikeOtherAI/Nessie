@@ -134,7 +134,7 @@
       "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
     ]
   },
-  "repository": "Di kanal proyek, beri tahu CTO repositori GitHub atau Forgejo, pull request, dan tiket yang dimaksud. Gunakan Nessie Computer dengan aplikasi repositori dan izin mengelola webhook. Buka pemicu dan lanjutkan setelah pengujian bertanda tangan. Pengujian tidak memulai pekerjaan. Minta CTO memperbaiki koneksi atau mengganti kunci rahasia.",
+  "repository": "Di kanal proyek, beri tahu CTO repositori GitHub atau Forgejo, pull request, dan tiket yang dimaksud. Gunakan Nessie Computer dengan aplikasi repositori dan izin mengelola webhook. Buka pemicu dan lanjutkan setelah pengujian bertanda tangan. Pengujian tidak memulai pekerjaan. Minta CTO memperbaiki koneksi atau mengganti kunci rahasia. Setelah pemicu diaktifkan pun, peristiwa menunggu penerusan dan tidak memulai pekerjaan pada tiket.",
   "sentry": {
     "title": "Ubah isu Sentry menjadi tiket bug",
     "steps": [

@@ -12,7 +12,7 @@
     "comments": "Comments",
     "reviews": "Reviews",
     "checks": "Checks",
-    "limit": "Events wait in the queue. Reading the current PR needs separate access. The test never starts work.",
+    "limit": "Even after you enable the trigger, events wait for routing and do not start work on the ticket. Reading the current PR needs separate access.",
     "repair": "Ask the CTO to repair the sender or rotate its secret"
   },
   "types": {

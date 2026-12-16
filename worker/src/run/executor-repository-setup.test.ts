@@ -11,7 +11,8 @@ const setup: RepositorySetup = { action: 'connect', host: 'github.com', provider
   repository: 'org/repo', pr: 5, ticketId: randomUUID() }
 const origin = 'https://api.example'
 const url = origin + '/api/triggers/' + randomUUID() + '/webhook'
-const actor = { actor: 'owner', repositoryId: '3' }
+const actor = { actor: 'owner', repositoryId: '3', generation: randomUUID(),
+  plan: { action: 'connect' as const, target: randomUUID(), interrupted: [] } }
 const unrelated = { name: 'web', id: 10, active: true, events: ['push'], config: { url: 'https://example.net' } }
 const read: HostRequest = async path => {
   if (path === '/user') return { login: actor.actor }
@@ -56,6 +57,22 @@ test('refused hook creation never patches a neighbour or exposes the rejected bo
   assert.deepEqual(writes, [])
 })
 
+test('a different hook cannot take over a confirmed callback or forge an interrupted attempt', async () => {
+  for (const marker of [actor.plan.target, randomUUID()]) {
+    const request: HostRequest = async (path, method) => {
+      assert.equal(method, undefined)
+      if (path.includes('/hooks?')) return path.endsWith('page=2') ? [] : [
+        { ...unrelated, type: 'forgejo', config: { url: url + '?attempt=' + marker, content_type: 'json' },
+          events: ['pull_request'] },
+      ]
+      return read(path)
+    }
+    const result = await install(request, { ...setup, provider: 'forgejo', host: 'forge.example' },
+      { ...actor, hookId: '12', callbackId: actor.plan.target }, url, randomUUID()).catch(repositoryRefusal)
+    assert.deepEqual(result, { kind: 'refused', reason: 'conflict' })
+  }
+})
+
 test('only the owner can use the reviewed app and malformed or offline responses stay private', async () => {
   const id = randomUUID()
   const bad = randomUUID()
@@ -69,5 +86,64 @@ test('only the owner can use the reviewed app and malformed or offline responses
   const result = await connectRepository({} as never, {} as never, setup, computer, origin, async () => {})
   assert.ok(!result.includes(bad))
   assert.match(result, /Computer owner to reconnect/)
-  assert.deepEqual(await computer({ setup: { ...setup, executorId: randomUUID() } }), { kind: 'refused', reason: 'offline' })
+  assert.deepEqual(await computer({ setup: { ...setup, executorId: randomUUID() }, attemptId: randomUUID() }), { kind: 'refused', reason: 'offline' })
+})
+
+test('expired setup finishes its command record exactly once', async () => {
+  const finished: [string, boolean][] = []
+  const target = { bindingId: 'binding', operationKey: 'mcp.call', sessionId: null, sessionProfile: null,
+    codingSessionsServer: null }
+  const computer = repositoryComputer(target, 'computer', async () =>
+    ({ kind: 'expired', capped: false, toolCallRecordId: 'record' }), async (id, ok) => { finished.push([id, ok]) })
+  assert.deepEqual(await computer({ setup, attemptId: randomUUID() }), { kind: 'refused', reason: 'uncertain' })
+  assert.deepEqual(finished, [['record', false]])
+})
+
+test('only eligible Computers are offered and an unambiguous one needs no executorId', async () => {
+  const { combineExecutorToolsets } = await import('./executor-machine-toolset.js')
+  const { buildExecutorReachBlock, loadExecutorReachFacts } = await import('./execute/executor-reach-facts.js')
+  const called: string[] = []
+  const machine = (executorId: string, eligible = true) => ({
+    executorId, label: 'Computer ' + executorId,
+    toolset: { descriptors: [], handledNames: new Set(), ...(eligible ? { repositorySetup: async () => {
+      called.push(executorId)
+      return { kind: 'refused', reason: 'rights' }
+    } } : {}) } as unknown as import('./executor-toolset.js').ExecutorToolset,
+  })
+  const a = machine(randomUUID())
+  const b = machine(randomUUID())
+  const other = machine(randomUUID(), false)
+  const one = combineExecutorToolsets([other, a])
+  await one.repositorySetup!({ setup, attemptId: randomUUID() })
+  assert.deepEqual(called, [a.executorId])
+  const both = combineExecutorToolsets([a, b, other])
+  const choice = await connectRepository({} as never, {} as never, setup, both.repositorySetup!, origin, async () => {})
+  assert.ok(choice.includes(a.executorId) && choice.includes(b.executorId) && !choice.includes(other.executorId))
+  assert.deepEqual(called, [a.executorId])
+  await both.repositorySetup!({ setup: { ...setup, executorId: b.executorId }, attemptId: randomUUID() })
+  assert.deepEqual(called, [a.executorId, b.executorId])
+  const facts = await loadExecutorReachFacts({ executorBinding: { findFirst: async () => null } } as never,
+    { machines: both.machines?.slice(0, 2), lease: { kind: 'already_bound' }, toolNames: both.handledNames,
+      personUserId: null, runId: 'run', agentId: 'agent', channelId: 'channel', organizationId: 'org' } as never)
+  const block = buildExecutorReachBlock(facts) ?? ''
+  assert.ok(block.includes(a.executorId) && block.includes('agent_trigger_create'))
+  assert.equal(both.descriptors.length, 0)
+})
+
+test('unrelated null events and provider config do not block Forgejo action subscriptions', async () => {
+  let events: string[] = []
+  const request: HostRequest = async (path, method, body) => {
+    if (path.includes('/hooks?')) return path.endsWith('page=2') ? [] : [
+      { ...unrelated, events: null, config: { ...unrelated.config, extra: {} } },
+      { id: 14, config: null, events: null },
+      ...(events.length ? [{ id: 11, type: 'forgejo', config: { url: url + '?attempt=' + actor.plan.target, content_type: 'json' }, active: true, events }] : []),
+    ]
+    if (method === 'POST' && body) { events = (body as { events: string[] }).events; return null }
+    if (method === 'POST' && path.includes('/tests')) return null
+    return read(path)
+  }
+  const result = await install(request, { ...setup, host: 'forge.example', provider: 'forgejo' }, actor, url, randomUUID())
+  assert.deepEqual(events.filter(e => e.startsWith('action_run_')).sort(),
+    ['action_run_cancelled', 'action_run_failure', 'action_run_recover', 'action_run_success'])
+  assert.ok(result.kind === 'installed' && result.subscribed.includes('checks'))
 })

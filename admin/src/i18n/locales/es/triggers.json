@@ -12,7 +12,7 @@
     "comments": "Comentarios",
     "reviews": "Revisiones",
     "checks": "Comprobaciones",
-    "limit": "Los eventos quedan en cola. Leer la solicitud actual requiere un acceso independiente. La prueba nunca inicia el trabajo.",
+    "limit": "Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket. Leer la solicitud actual requiere un acceso independiente.",
     "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
   },
   "types": {

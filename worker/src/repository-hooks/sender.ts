@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { RepositoryIdentitySchema, type RepositoryReply, type RepositorySetup, type RepositorySignal } from '@nessie/schemas'
+import {
+  FORGEJO_ACTION_EVENTS, forgejoTestRef, RepositoryIdentitySchema, type RepositoryInstall,
+  type RepositoryReply, type RepositorySetup, type RepositorySignal,
+} from '@nessie/schemas'
 import { HostFailure, type HostRequest } from './host.js'
 
 const numericId = z.number().int().safe().positive().transform(String)
@@ -9,7 +12,8 @@ const pullSchema = z.object({ number: z.number(),
   head: z.object({ sha: z.string() }) })
 const hookSchema = z.object({ id: numericId,
   config: z.object({ url: z.string().optional(), content_type: z.string().optional() }),
-  active: z.boolean(), events: z.array(z.string()), type: z.string().optional(), name: z.string().optional() })
+  active: z.boolean(), events: z.array(z.string()).nullish().transform(value => value ?? []),
+  type: z.string().optional(), name: z.string().optional() })
 
 const accessFailure = (error: unknown, missing: number): never => {
   if (error instanceof HostFailure && [401, 403, 404].includes(error.status)) {
@@ -55,58 +59,81 @@ export const inspect = async (request: HostRequest, setup: RepositorySetup) => {
 
 const eventsFor = (github: boolean) => github
   ? ['pull_request', 'issue_comment', 'pull_request_review', 'pull_request_review_comment', 'check_run', 'check_suite', 'status']
-  : ['pull_request', 'pull_request_comment', 'pull_request_review', 'workflow_run_failure', 'workflow_run_success']
+  : ['pull_request', 'pull_request_comment', 'pull_request_review', ...FORGEJO_ACTION_EVENTS]
+
+type Sender = {
+  repositoryId: string; actor: string; hookId?: string; callbackId?: string
+  plan: RepositoryInstall; generation: string
+}
+
+const locator = z.object({ id: numericId, config: z.object({ url: z.string() }) })
+const callback = (url: string, attempt?: string) => attempt ? url + '?attempt=' + attempt : url
+
+// Read every page before deciding. Only parse the settings of a matching
+// hook. A changed pinned URL, a duplicate, or an unknown marker stops setup.
+const findSender = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
+  const old = callback(url, expected.callbackId)
+  const attempts = new Set([expected.plan.target, ...expected.plan.interrupted].map(id => callback(url, id)))
+  let found: z.infer<typeof hookSchema> | undefined
+  for (let page = 1; page <= 100; page++) {
+    const rows = z.array(z.unknown()).parse(await request(root + '?per_page=50&limit=50&page=' + page))
+    if (!rows.length) return found
+    for (const row of rows) {
+      const location = locator.safeParse(row)
+      if (!location.success) {
+        if (String((row as { id?: unknown } | null)?.id) === expected.hookId) throw new HostFailure(409)
+        continue
+      }
+      const { id, config } = location.data
+      const pinned = expected.hookId === id
+      if (config.url === old && !pinned) throw new HostFailure(409)
+      if (!attempts.has(config.url) && !(pinned && config.url === old)) {
+        if (pinned || config.url === url || config.url.startsWith(url + '?')) throw new HostFailure(409)
+        continue
+      }
+      const hook = hookSchema.safeParse(row)
+      if (found || !hook.success || (github ? hook.data.name !== 'web'
+        : !['forgejo', 'gitea'].includes(hook.data.type ?? ''))) throw new HostFailure(409)
+      found = hook.data
+    }
+  }
+  throw new HostFailure(409)
+}
 
 export const install = async (
-  request: HostRequest, setup: RepositorySetup, expected: { repositoryId: string; actor: string; hookId?: string },
-  url: string, secret: string,
+  request: HostRequest, setup: RepositorySetup, expected: Sender, url: string, secret: string,
 ): Promise<RepositoryReply> => {
   const github = setup.provider === 'github'
   const root = '/repos/' + setup.repository + '/hooks'
   const events = eventsFor(github)
-  let pinned = expected.hookId
-  const find = async () => {
-    const matches: z.infer<typeof hookSchema>[] = []
-    for (let page = 1; page <= 100; page++) {
-      const hooks = hookSchema.array().parse(await request(root + '?per_page=50&limit=50&page=' + page))
-      if (!hooks.length) {
-        const hook = matches[0]
-        if (matches.length > 1 || hook && (pinned && pinned !== hook.id
-          || (github ? hook.name !== 'web' : !['forgejo', 'gitea'].includes(hook.type ?? '')))) throw new HostFailure(409)
-        return hook
-      }
-      for (const hook of hooks) {
-        if (hook.id === pinned && hook.config.url !== url) throw new HostFailure(409)
-        if (hook.config.url === url) matches.push(hook)
-      }
-    }
-    throw new HostFailure(409)
-  }
+  const { plan } = expected
+  const target = callback(url, plan.target)
+  const find = () => findSender(request, root, expected, url, github)
   const repo = await getRepository(request, setup)
   const actor = z.object({ login: z.string() }).parse(await request('/user')).login
   if (repo.id !== expected.repositoryId || actor !== expected.actor) throw new HostFailure(409)
   let hook = await find()
   const valid = (item: z.infer<typeof hookSchema>) => item.active && item.config.content_type === 'json'
     && item.events.includes('pull_request') && (!github || events.every(event => item.events.includes(event)))
-  if (setup.action === 'connect' && (hook ? !valid(hook) : expected.hookId)) throw new HostFailure(409)
-  if (!hook || setup.action !== 'connect') {
-    const config = { url, content_type: 'json', secret, ...(github ? { insecure_ssl: '0' } : { http_method: 'post' }) }
-    const data = { active: true, events, config }
+  if (plan.action === 'connect' && (hook ? !valid(hook) : expected.hookId)) throw new HostFailure(409)
+  if (hook?.config.url !== target) {
+    const config = { url: target, content_type: 'json', secret, ...(github ? { insecure_ssl: '0' } : { http_method: 'post' }) }
+    const data = { active: true, events: hook && plan.action === 'connect' ? hook.events : events, config }
     if (hook) {
       const current = hookSchema.parse(await request(root + '/' + hook.id))
-      if (current.id !== hook.id || current.config.url !== url || current.id !== pinned) throw new HostFailure(409)
+      if (current.id !== hook.id || current.config.url !== hook.config.url) throw new HostFailure(409)
       if (!github) {
-        // Forgejo's EditHookOption ignores config.secret. Replace only the
-        // pinned sender on explicit repair or rotation, while Nessie is paused.
+        // The v15 edit endpoint ignores config.secret. Only the prior pinned
+        // hook can be replaced. A lost POST reply is adopted above, never deleted.
+        if (plan.action === 'connect' || current.id !== expected.hookId
+          || current.config.url !== callback(url, expected.callbackId)) throw new HostFailure(409)
         try { await request(root + '/' + hook.id, 'DELETE') } catch (error) {
           if (error instanceof HostFailure && [401, 403].includes(error.status)) throw error
         }
         if (await find()) throw new HostFailure(0)
-        pinned = undefined
         hook = undefined
       }
     }
-    if (!hook) pinned = undefined
     try {
       if (hook) await request(root + '/' + hook.id, 'PATCH', data)
       else await request(root, 'POST', { ...data, ...(github ? { name: 'web' } : { type: 'forgejo' }) })
@@ -119,12 +146,13 @@ export const install = async (
     }
     hook = await find()
   }
-  if (!hook || !valid(hook)) throw new HostFailure(0)
+  if (!hook || hook.config.url !== target || !valid(hook)) throw new HostFailure(0)
   const subscribed: RepositorySignal[] = []
   if (github || hook.events.includes('pull_request_comment')) subscribed.push('comments')
   if (github || hook.events.includes('pull_request_review')
     || hook.events.includes('pull_request_review_approved')) subscribed.push('reviews')
-  if (github || hook.events.some(event => event.startsWith('workflow_run_'))) subscribed.push('checks')
-  await request(root + '/' + hook.id + (github ? '/pings' : '/tests'), 'POST').catch(error => accessFailure(error, 403))
+  if (github || FORGEJO_ACTION_EVENTS.some(event => hook.events.includes(event))) subscribed.push('checks')
+  const test = github ? '/pings' : '/tests?ref=' + encodeURIComponent(forgejoTestRef(expected.generation))
+  await request(root + '/' + hook.id + test, 'POST').catch(error => accessFailure(error, 403))
   return { kind: 'installed', hookId: hook.id, subscribed }
 }

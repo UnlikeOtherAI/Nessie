@@ -24,12 +24,34 @@ export const RepositoryIdentitySchema = z.object({
   readable: z.array(RepositorySignalSchema).max(3),
 }).strict()
 
+// The previous callback stays pinned until an acknowledged install. An
+// interrupted write may already have put one of these exact URLs on the host.
+export const RepositoryInstallSchema = z.object({
+  action: RepositorySetupSchema.shape.action,
+  target: z.string().uuid(),
+  interrupted: z.array(z.string().uuid()).max(16),
+}).strict()
+export type RepositoryInstall = z.infer<typeof RepositoryInstallSchema>
+
+export const FORGEJO_ACTION_EVENTS = ['action_run_failure', 'action_run_success', 'action_run_recover',
+  'action_run_cancelled'] as const
+
+// Forgejo v15's test endpoint resolves a Git revision and signs its literal
+// spelling as payload.ref. Both ^0 and ~0 select the same commit. Encode a
+// one-use challenge without creating a ref or changing repository contents.
+export const forgejoTestRef = (generation: string): string =>
+  'HEAD' + [...generation.replaceAll('-', '')].map(digit =>
+    parseInt(digit, 16).toString(2).padStart(4, '0').replace(/[01]/g, bit => bit === '0' ? '~0' : '^0')).join('')
+
 // Only trusted setup writes this record. No CLI credential or machine lease survives setup.
 export const RepositorySourceSchema = RepositorySetupSchema.omit({ action: true, executorId: true })
   .merge(RepositoryIdentitySchema).extend({
     projectId: z.string().uuid(),
     teamId: z.string().uuid(),
     generation: z.string().uuid(),
+    callbackId: z.string().uuid().optional(),
+    pendingInstall: RepositoryInstallSchema.optional(),
+    proofGeneration: z.string().uuid().optional(),
     hookId: z.string().regex(/^[1-9]\d{0,19}$/).optional(),
     subscribed: z.array(RepositorySignalSchema).max(3),
     observed: z.array(RepositorySignalSchema).max(3),
@@ -43,10 +65,11 @@ export const readRepositorySource = (config: unknown): RepositorySource | null =
   return parsed.success ? parsed.data.repositorySource : null
 }
 export const repositoryVerified = (source: RepositorySource): boolean =>
-  Boolean(source.hookId && source.subscribed.length && source.proof && !source.setupUntil)
+  Boolean(source.hookId && source.subscribed.length && source.proof && source.proofGeneration === source.generation
+    && !source.pendingInstall && !source.setupUntil)
 
 export const REPOSITORY_SETUP_SERVER = 'nessie-repository'
-export const RepositoryRefusalSchema = z.enum(['rights', 'signIn', 'repository', 'pr', 'conflict', 'uncertain', 'offline'])
+export const RepositoryRefusalSchema = z.enum(['rights', 'signIn', 'repository', 'pr', 'conflict', 'uncertain', 'offline', 'missingCli'])
 export const RepositoryReplySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('refused'), reason: RepositoryRefusalSchema }).strict(),
   z.object({ kind: z.literal('inspected'), identity: RepositoryIdentitySchema,

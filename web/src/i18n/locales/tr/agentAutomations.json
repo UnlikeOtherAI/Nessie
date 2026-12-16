@@ -134,7 +134,7 @@
       "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
     ]
   },
-  "repository": "Proje kanalında CTO’ya GitHub veya Forgejo deposunu, çekme isteğini ve kaydı bildirin. Depo uygulaması ve webhook yönetim izinleri olan bir Nessie Computer kullanın. İmzalı testten sonra tetikleyiciyi açıp devam ettirin. Test iş başlatmaz. Bağlantıyı onarmasını veya gizli anahtarı değiştirmesini CTO’dan isteyin.",
+  "repository": "Proje kanalında CTO’ya GitHub veya Forgejo deposunu, çekme isteğini ve kaydı bildirin. Depo uygulaması ve webhook yönetim izinleri olan bir Nessie Computer kullanın. İmzalı testten sonra tetikleyiciyi açıp devam ettirin. Test iş başlatmaz. Bağlantıyı onarmasını veya gizli anahtarı değiştirmesini CTO’dan isteyin. Tetikleyiciyi etkinleştirdikten sonra da olaylar yönlendirilmeyi bekler ve kayıt üzerinde çalışma başlatmaz.",
   "sentry": {
     "title": "Sentry sorunlarını hata görevlerine dönüştürün",
     "steps": [

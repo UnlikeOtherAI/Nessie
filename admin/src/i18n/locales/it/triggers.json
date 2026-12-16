@@ -12,7 +12,7 @@
     "comments": "Commenti",
     "reviews": "Revisioni",
     "checks": "Controlli",
-    "limit": "Gli eventi restano in coda. Per leggere la PR attuale serve un accesso separato. Il test non avvia il lavoro.",
+    "limit": "Anche dopo l’attivazione, gli eventi restano in attesa di instradamento e non avviano il lavoro sul ticket. Per leggere la PR attuale serve un accesso separato.",
     "repair": "Chiedi al CTO di ripristinare il mittente o cambiare la chiave segreta"
   },
   "types": {

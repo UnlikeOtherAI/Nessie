@@ -12,7 +12,7 @@
     "comments": "Kommentare",
     "reviews": "Reviews",
     "checks": "Prüfungen",
-    "limit": "Ereignisse warten in der Warteschlange. Zum Lesen des aktuellen PR ist ein eigener Zugriff nötig. Der Test startet keine Arbeit.",
+    "limit": "Auch nach der Aktivierung warten Ereignisse auf die Weiterleitung und starten keine Arbeit am Ticket. Zum Lesen des aktuellen PR ist ein eigener Zugriff nötig.",
     "repair": "Den CTO bitten, den Absender zu reparieren oder den geheimen Schlüssel zu wechseln"
   },
   "types": {

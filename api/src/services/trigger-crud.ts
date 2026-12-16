@@ -211,6 +211,9 @@ export const resumeAgentTrigger = async (
   })
   if (!existing) return null
   const repository = readRepositorySource(existing.config)
+  if (!repository && existing.managedSourceKey?.startsWith('repository:')) {
+    throw new TriggerResumeError('Repair the repository configuration before enabling this trigger.')
+  }
   if (repository && (!repositoryVerified(repository) || repository.teamId !== scope.teamId
     || !await repositoryDestinationLive(prisma, repository, existing.agentId, existing.targetChannelId))) {
     throw new TriggerResumeError('Verify the signed delivery and the project ticket before enabling this trigger.')

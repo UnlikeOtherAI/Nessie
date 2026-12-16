@@ -134,7 +134,7 @@
       "Keskusteluista, hyväksynnöistä ja ajon pysäyttämisestä lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
     ]
   },
-  "repository": "Kerro teknologiajohtajalle projektikanavalla GitHub- tai Forgejo-tietovarasto, yhdistämispyyntö ja tiketti. Käytä Nessie Computeria, jossa on tietovarastosovellus ja webhookien hallintaoikeudet. Avaa käynnistin ja jatka allekirjoitetun testin jälkeen. Testi ei käynnistä työtä. Pyydä teknologiajohtajaa korjaamaan yhteys tai vaihtamaan salainen avain.",
+  "repository": "Kerro teknologiajohtajalle projektikanavalla GitHub- tai Forgejo-tietovarasto, yhdistämispyyntö ja tiketti. Käytä Nessie Computeria, jossa on tietovarastosovellus ja webhookien hallintaoikeudet. Avaa käynnistin ja jatka allekirjoitetun testin jälkeen. Testi ei käynnistä työtä. Pyydä teknologiajohtajaa korjaamaan yhteys tai vaihtamaan salainen avain. Aktivoinnin jälkeenkin tapahtumat odottavat reititystä eivätkä käynnistä tiketin käsittelyä.",
   "sentry": {
     "title": "Muuta Sentry-ongelmat virheilmoituksiksi",
     "steps": [

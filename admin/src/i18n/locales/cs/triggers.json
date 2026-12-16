@@ -12,7 +12,7 @@
     "comments": "Komentáře",
     "reviews": "Recenze",
     "checks": "Kontroly",
-    "limit": "Události čekají ve frontě. Čtení aktuálního PR vyžaduje samostatný přístup. Test nikdy nespustí práci.",
+    "limit": "I po aktivaci čekají události na směrování a nespustí práci na tiketu. Čtení aktuálního PR vyžaduje samostatný přístup.",
     "repair": "Požádat CTO o opravu odesílatele nebo výměnu tajného klíče"
   },
   "types": {

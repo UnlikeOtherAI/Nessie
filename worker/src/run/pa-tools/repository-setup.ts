@@ -16,6 +16,7 @@ import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActing
 const remedies = {
   offline: 'Ask the Computer owner to reconnect, enable nessie-repository in Local apps, grant the agent access and select that Computer. Use the owner’s live project conversation.',
   rights: 'Ask a repository administrator for webhook read and write access on this repository, then reconnect.',
+  missingCli: 'Install GitHub CLI (gh) on the selected Computer and make it available to the local app, then reconnect.',
   signIn: 'Sign in again with gh auth login or fj auth login on the selected Computer, then reconnect.',
   repository: 'Confirm the exact host and owner/name with the Computer owner and allow that repository in the local app.',
   pr: 'Choose a readable pull request in this repository and check its base.',
@@ -25,13 +26,13 @@ const remedies = {
 export const repositoryStatus = (source: RepositorySource) => [
   source.host + '/' + source.repository + ' #' + source.pr,
   '[Verification ticket](' + buildEntityPath('ticket', { projectId: source.projectId, id: source.ticketId }) + ').',
-  repositoryVerified(source) ? 'Signed delivery verified.' : 'Waiting for a signed test. Check delivery history before enabling.',
+  repositoryVerified(source) ? 'Signed delivery verified.' : 'Signed test pending. Check delivery history before enabling.',
   'Setup account ' + source.actor + ', base ' + JSON.stringify(source.base) + '.',
   'Readable at setup: ' + (source.readable.join(', ') || 'none') + '.',
   'Subscribed: ' + (source.subscribed.join(', ') || 'none') + '.',
   'Observed for this PR: ' + (source.observed.join(', ') || 'none') + '.',
   'Poll until observed: ' + (REPOSITORY_SIGNALS.filter(signal => !source.observed.includes(signal)).join(', ') || 'none') + '.',
-  'Current status unverified. Background reads need a separate scoped connection. Events queue while the Computer is offline.',
+  'Current status unverified. Background reads need a separate scoped connection. Enabled receipts wait for routing, including while the Computer is offline.',
 ].join(' ')
 
 type Scope = {
@@ -44,7 +45,9 @@ const lock = async (tx: Prisma.TransactionClient, key: string) => {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`
 }
 
-const reserve = async (db: PrismaClient, scope: Scope, setup: RepositorySetup, identity: Identity) => {
+const reserve = async (
+  db: PrismaClient, scope: Scope, setup: RepositorySetup, identity: Identity, generation: string,
+) => {
   const { projectId, teamId, agentId, targetChannelId } = scope
   const { host, repository, provider, pr, ticketId } = setup
   const key = 'repository:' + createHash('sha256').update(JSON.stringify([
@@ -64,34 +67,40 @@ const reserve = async (db: PrismaClient, scope: Scope, setup: RepositorySetup, i
       || existing.agentId !== agentId || existing.targetChannelId !== targetChannelId
       || existing.scopeProjectId !== projectId || !existing.signingSecret)) throw new Error(remedies.conflict)
     if (previous?.setupUntil && previous.setupUntil > Date.now()) throw new Error('Setup is in progress. Check delivery history before retrying.')
-    const reset = setup.action !== 'connect'
-    const secret = !existing?.signingSecret || setup.action === 'rotate'
+    const interrupted = previous?.pendingInstall?.target === previous?.callbackId
+      ? undefined : previous?.pendingInstall
+    const action = interrupted?.action ?? setup.action
+    const secret = !existing?.signingSecret || (!interrupted && action === 'rotate')
       ? randomBytes(32).toString('hex') : existing.signingSecret
+    // GitHub signs the callback in the ping, so even an ordinary reconnect
+    // refreshes its marker. Forgejo signs the test ref independently.
+    const target = provider === 'github' ? generation
+      : interrupted?.target ?? (action === 'connect' ? previous?.callbackId : undefined) ?? generation
+    const candidates = interrupted && interrupted.target !== target
+      ? [...interrupted.interrupted, interrupted.target] : []
     const source: RepositorySource = {
       provider, host, repository, pr, ticketId, projectId, teamId, ...identity,
-      generation: previous && !reset ? previous.generation : randomUUID(),
-      observed: previous && !reset && previous.head === identity.head ? previous.observed : [],
-      subscribed: previous && !reset ? previous.subscribed : [],
-      testing: reset || !previous || previous.testing,
+      generation, testing: true, observed: [], subscribed: [],
+      pendingInstall: { action, target, interrupted: candidates.slice(-16) },
+      ...(previous?.callbackId ? { callbackId: previous.callbackId } : {}),
       ...(previous?.hookId ? { hookId: previous.hookId } : {}),
-      ...(previous?.proof && !reset ? { proof: previous.proof } : {}),
     }
     if (!await repositoryDestinationLive(tx, source, agentId, targetChannelId)) throw new Error(remedies.conflict)
     // The lease spans the external write, never a database transaction.
-    if (source.testing) source.setupUntil = Date.now() + 120_000
+    source.setupUntil = Date.now() + 120_000
     if (existing) {
-      if (source.testing) await tx.agentTrigger.update({ where: { id: existing.id }, data: {
+      await tx.agentTrigger.update({ where: { id: existing.id }, data: {
         enabled: false, status: 'paused', signingSecret: secret,
         config: { ...existing.config as Prisma.InputJsonObject, repositorySource: source },
       } })
-      return { id: existing.id, source, secret, enabled: existing.enabled && !reset }
+      return { id: existing.id, source, secret }
     }
     const trigger = await createAgentTrigger(tx as PrismaClient, agentId, {
       targetChannelId, type: 'webhook', visibility: 'team', enabled: false, webhookSigningSecret: secret,
       name: scope.name ?? host + '/' + repository,
     }, { launchOrigin: scope.launchOrigin, repository: { source, key } })
     if (!trigger) throw new Error('Bind the shared agent to the target channel before connecting.')
-    return { id: trigger.id, source, secret, enabled: false }
+    return { id: trigger.id, source, secret }
   })
 }
 
@@ -99,25 +108,34 @@ export const connectRepository = async (
   db: PrismaClient, scope: Scope, setup: RepositorySetup, computer: RepositoryComputer, origin: string,
   admit: () => Promise<void>, signal?: AbortSignal,
 ): Promise<string> => {
-  const inspection = await computer({ setup }, signal).catch(() => {
+  const attemptId = randomUUID()
+  const inspection = await computer({ setup, attemptId }, signal).catch(() => {
     signal?.throwIfAborted()
     return { kind: 'refused', reason: 'offline' } as const
   })
+  if (inspection.kind === 'choose') {
+    return 'Choose config.repository.executorId from these eligible Computers: ' + inspection.executorIds.join(', ')
+  }
   if (inspection.kind !== 'inspected') return remedies[inspection.kind === 'refused' ? inspection.reason : 'uncertain']
   await admit()
-  const { id, source, secret, enabled } = await reserve(db, scope, setup, inspection.identity)
+  const { id, source, secret } = await reserve(db, scope, setup, inspection.identity, attemptId)
   const link = formatTriggerMarkdownLink({ name: 'Delivery history', id })
-  if (!source.testing && !enabled) return link + ' Paused. Resume or repair this trigger.'
   const url = origin + '/api/triggers/' + id + '/webhook'
-  let result: RepositoryReply = { kind: 'refused', reason: 'uncertain' }
+  let outcome: RepositoryReply = { kind: 'refused', reason: 'uncertain' }
+  let refusal: { cause: unknown } | undefined
   try {
-    const sealed = publicEncrypt({ key: inspection.publicKey, oaepHash: 'sha256', oaepLabel: Buffer.from(url) },
-      Buffer.from(secret)).toString('base64')
     await admit()
-    result = await computer({ setup, sender: { triggerId: id, sealed, actor: source.actor,
-      repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
-  } catch { signal?.throwIfAborted() }
-  const outcome = result
+  } catch (cause) { refusal = { cause } }
+  if (!refusal) {
+    try {
+      const sealed = publicEncrypt({ key: inspection.publicKey, oaepHash: 'sha256', oaepLabel: Buffer.from(url) },
+        Buffer.from(secret)).toString('base64')
+      const result = await computer({ setup, attemptId, sender: { triggerId: id, sealed, actor: source.actor,
+        generation: source.generation, plan: source.pendingInstall!, callbackId: source.callbackId,
+        repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
+      if (result.kind !== 'choose') outcome = result
+    } catch { signal?.throwIfAborted() }
+  }
   const saved = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${id}::uuid FOR UPDATE`
     const row = await tx.agentTrigger.findUnique({ where: { id } })
@@ -126,12 +144,14 @@ export const connectRepository = async (
       || row.signingSecret !== secret) throw new Error(remedies.conflict)
     if (outcome.kind === 'installed') {
       live.hookId = outcome.hookId
+      live.callbackId = live.pendingInstall!.target
+      delete live.pendingInstall
       live.subscribed = outcome.subscribed
     } else if (live.testing) {
       // A late ping cannot authorize a sender whose write was never confirmed.
       live.subscribed = []
       delete live.proof
-      if (outcome.kind !== 'refused' || outcome.reason === 'uncertain') delete live.hookId
+      delete live.proofGeneration
     }
     delete live.setupUntil
     await tx.agentTrigger.update({ where: { id }, data: {
@@ -139,8 +159,9 @@ export const connectRepository = async (
     } })
     return live
   })
+  if (refusal) throw refusal.cause
   if (outcome.kind !== 'installed') return link + ' ' + remedies[outcome.kind === 'refused' ? outcome.reason : 'uncertain']
-  return link + (enabled ? ' Active. ' : ' Paused. ') + repositoryStatus(saved)
+  return link + ' Paused. ' + repositoryStatus(saved)
 }
 
 export const setupRepositoryTrigger = async (

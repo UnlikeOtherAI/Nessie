@@ -134,7 +134,7 @@
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
   },
-  "repository": "In the project channel, give the CTO a GitHub or Forgejo repository, a pull request and a ticket. Use a Nessie Computer with the repository app and webhook permissions. Open the trigger and resume it after the signed test. The test starts no work. Ask the CTO to repair the connection or rotate the secret.",
+  "repository": "In the project channel, give the CTO a GitHub or Forgejo repository, a pull request and a ticket. Use a Nessie Computer with the repository app and webhook permissions. Open the trigger and resume it after the signed test. The test starts no work. Ask the CTO to repair the connection or rotate the secret. Even after you enable the trigger, events wait for routing and do not start work on the ticket.",
   "sentry": {
     "title": "Turn Sentry issues into bug tickets",
     "steps": [

@@ -7,9 +7,13 @@ import { loadConfig } from '@nessie/config'
 import { registerRawBodyJsonParser } from '../../../api/src/lib/raw-body-json-parser.js'
 import { registerTriggerIntakeRoutes } from '../../../api/src/routes/trigger-intake.js'
 import type { RouteDeps } from '../../../api/src/routes/types.js'
+import { receiveRepositoryDelivery } from '../../../api/src/services/repository-intake.js'
 import { pauseAgentTrigger, resumeAgentTrigger } from '../../../api/src/services/trigger-crud.js'
 import { dispatchAgentTrigger } from '../../../api/src/services/trigger-dispatch.js'
 import { listTriggerDeliveryHistory } from '../../../api/src/services/trigger-history.js'
+import { connectRepository } from '../../src/run/pa-tools/repository-setup.js'
+import { captureChatTriggerOrigin } from '../../src/run/pa-tools/own-trigger-scope.js'
+import { resolveActingMember } from '../../src/run/pa-tools/access.js'
 import { runAgentTriggerCreateTool } from '../../src/run/pa-tools/provisioning.js'
 import { runAgentTriggerListTool, runAgentTriggerUpdateTool } from '../../src/run/pa-tools/agent-lifecycle.js'
 import { operatorContext, seedProjectOperatorWorld } from './project-operator-fixture.js'
@@ -42,13 +46,16 @@ for (const provider of ['github', 'forgejo'] as const) {
     const hooks: unknown[] = [structuredClone(other)]
     let secret = ''
     let writes = 0
+    let callback = ''
+    let testRef = ''
     let hookId = 11
     const request: HostRequest = async (path, method, body) => {
       if (path === '/user') return { login: 'owner' }
       if (path === '/repos/demo/team') return { id: 23, full_name: setup.repository }
       if (path.endsWith('/pulls/7')) return { number: 7, base: { ref: 'main', repo: { id: 23 } }, head: { sha: 'a'.repeat(40) } }
       if (path.includes('/hooks?')) return path.includes('page=2') ? [] : hooks
-      if (path.endsWith('/pings') || path.endsWith('/tests')) return null
+      if (path.endsWith('/pings')) return null
+      if (path.includes('/tests')) { testRef = new URL(path, origin).searchParams.get('ref') ?? ''; return null }
       if (path.endsWith('/hooks/' + hookId) && !method) return hooks[1]
       if (method === 'DELETE') {
         assert.ok(!github && path.endsWith('/hooks/' + hookId))
@@ -59,6 +66,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       if (method && body) {
         const input = body as { config: { secret: string; url: string }; events: string[] }
         secret = input.config.secret
+        callback = input.config.url
         writes++
         if (method === 'PATCH') assert.ok(github && path.endsWith('/hooks/11'))
         else assert.equal(hooks.length, 1)
@@ -99,7 +107,8 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.match(first, /Repeat connect/)
     const second = await connect()
     assert.ok(!second.includes(secret))
-    assert.equal(writes, 1)
+    assert.equal(hooks.length, 2)
+    assert.ok(writes > 0)
     assert.equal(await db.agentTrigger.count({ where: { agentId } }), 1)
     const read = () => db.agentTrigger.findFirstOrThrow({ where: { agentId } })
     const { id: triggerId } = await read()
@@ -111,23 +120,34 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.equal((await read()).enabled, false)
     await assert.rejects(update(true))
     await assert.rejects(resumeAgentTrigger(db, access))
+    const initial = (await read()).config
+    await db.agentTrigger.update({ where: { id: triggerId }, data: { config: { repositorySource: {} } } })
+    await assert.rejects(resumeAgentTrigger(db, access), /repair|verify/i)
+    await db.agentTrigger.update({ where: { id: triggerId }, data: { config: initial! } })
+    const probe = github ? 'ping' : 'push'
     const send = async (delivery: string, options: {
-      key?: string; repo?: number; event?: string; extra?: string; number?: number; alias?: boolean } = {}) => {
+      key?: string; repo?: number; event?: string; extra?: string; number?: number; alias?: boolean;
+      override?: string; body?: string; head?: string } = {}) => {
       const event = options.event ?? (github ? 'pull_request_review' : 'pull_request_approved')
-      const head = 'a'.repeat(40)
+      const head = options.head ?? 'a'.repeat(40)
       const number = options.number ?? 7
-      const payload = event === 'ping' || event === 'push' ? {}
+      const payload = event === 'ping' ? { hook_id: hookId, hook: { id: hookId, config: { url: callback } } }
+        : event === 'push' ? { before: head, after: head, ref: testRef, commits: [{ id: head }] }
         : event === 'issue_comment' ? { issue: { number, pull_request: {} }, comment: { id: 8, body: 'do not store' } }
         : event === 'check_run' ? { check_run: { id: 9, head_sha: head } }
-        : event === 'workflow_run_success' ? { workflow_run: { id: 11, head_sha: head } }
+
         : { pull_request: { number, head: { sha: head }, base: { ref: 'main' }, body: 'do not store' } }
-      const raw = JSON.stringify({ repository: { id: options.repo ?? 23 }, ...payload }, null, 2)
+      const repository = { id: options.repo ?? 23 }
+      const raw = options.body ?? JSON.stringify(event.startsWith('action_run_')
+        ? { action: event.slice(11), prior_status: 'running', run: {
+          id: 11, repository, commit_sha: head, workflow_id: 'ci.yml', event_payload: 'do not store' } }
+        : { repository, ...payload }, null, 2)
       const mac = createHmac('sha256', options.key ?? secret).update(raw).digest('hex')
       const family = options.alias ? 'gitea' : provider
       return app.inject({ method: 'POST', url: '/api/triggers/' + triggerId + '/webhook', payload: raw + (options.extra ?? ''),
         headers: { 'content-type': 'application/json', 'x-nessie-signature': mac,
           [github ? 'x-hub-signature-256' : 'x-' + family + '-signature']: github ? 'sha256=' + mac : mac,
-          ['x-' + family + '-delivery']: delivery, ['x-' + family + '-event']: event } })
+          ['x-' + family + '-delivery']: delivery, ['x-' + family + '-event']: options.override ?? event } })
     }
     const delivery = randomUUID()
     assert.equal((await send(delivery, { key: randomUUID() })).statusCode, 401)
@@ -136,6 +156,10 @@ for (const provider of ['github', 'forgejo'] as const) {
     const responses = await Promise.all([send(delivery), send(delivery)])
     assert.deepEqual(responses.map(r => r.statusCode), [202, 202])
     assert.deepEqual(responses.map(r => r.json().data.existing).sort(), [false, true])
+    const replay = await send(randomUUID(), { override: probe })
+    assert.equal(replay.json().data.existing, true)
+    await assert.rejects(update(true))
+    assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
     const source = readRepositorySource((await read()).config)!
     assert.ok(repositoryVerified(source))
     assert.deepEqual(source.observed, ['reviews'])
@@ -145,31 +169,101 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.ok(list.outputPreview.includes('/admin/automations/triggers/' + triggerId))
     assert.ok(list.outputPreview.includes('/projects/' + projectId + '/board?task=' + ticketId))
     const history = await listTriggerDeliveryHistory(db, access, {})
-    assert.equal(history?.data.length, 1)
+    assert.equal(history?.data.length, 2)
     assert.equal(await listTriggerDeliveryHistory(db, { ...access, teamId: randomUUID() }, {}), null)
     assert.equal((await send(randomUUID(), { number: 8, event: 'pull_request_comment' })).statusCode, 202)
     assert.deepEqual(readRepositorySource((await read()).config)?.observed, ['reviews'])
     assert.equal((await send(randomUUID(), { alias: !github, event: 'issue_comment' })).statusCode, 202)
-    assert.equal((await send(randomUUID(), { event: github ? 'check_run' : 'workflow_run_success' })).statusCode, 202)
+    if (!github) {
+      assert.equal((await send(randomUUID(), { event: 'action_run_failure', repo: 99 })).statusCode, 403)
+      assert.equal((await send(randomUUID(), { event: 'action_run_success', head: 'b'.repeat(40) })).statusCode, 202)
+      assert.ok(!readRepositorySource((await read()).config)?.observed.includes('checks'))
+    }
+    assert.equal((await send(randomUUID(), { event: github ? 'check_run' : 'action_run_success' })).statusCode, 202)
     assert.deepEqual(readRepositorySource((await read()).config)?.observed, ['reviews', 'comments', 'checks'])
     assert.equal((await update(true))?.enabled, true)
     assert.equal((await dispatchAgentTrigger(db, { triggerId, source: 'manual' })).kind, 'rejected')
     assert.equal((await send(randomUUID(), { event: github ? 'ping' : 'push' })).statusCode, 202)
-    assert.equal((await send(randomUUID())).statusCode, 202)
+    // A request decoded while testing may have waited for the enable lock.
+    const body = { repository: { id: 23 }, pull_request: { number: 7 }, review: { id: 341 } }
+    const raw = Buffer.from(JSON.stringify(body))
+    const mac = createHmac('sha256', secret).update(raw).digest('hex')
+    await receiveRepositoryDelivery(db, triggerId, source, secret, {
+      [github ? 'x-hub-signature-256' : 'x-forgejo-signature']: github ? 'sha256=' + mac : mac,
+      ['x-' + provider + '-delivery']: randomUUID(), ['x-' + provider + '-event']: 'pull_request_review',
+    }, raw, body)
     const rows = await db.agentTriggerDelivery.findMany({ where: { triggerId } })
     const proof = rows.find(row => row.dedupeKey === 'repository:' + delivery)
     assert.equal((proof?.payload as { proofTicketId: string }).proofTicketId, ticketId)
     assert.equal(rows.filter(row => row.status === 'pending').length, 1)
-    assert.equal(rows.filter(row => row.status === 'delivered').length, 5)
+    assert.equal(rows.filter(row => row.status === 'delivered').length, github ? 5 : 6)
+    assert.ok(!JSON.stringify(rows.find(row => row.status === 'pending')?.payload).includes('proofTicketId'))
     assert.ok(rows.every(row => row.historyAudience === 'team' && !JSON.stringify(row).includes('do not store')))
     assert.equal(await db.run.count({ where: { triggerId } }), 0)
     assert.equal(await db.queueJob.count({ where: { payload: { path: ['triggerId'], equals: triggerId } } }), 0)
+    const oldProbe = JSON.stringify(github
+      ? { repository: { id: 23 }, hook_id: hookId, hook: { id: hookId, config: { url: callback } }, zen: 'delayed' }
+      : { repository: { id: 23 }, before: 'a'.repeat(40), after: 'a'.repeat(40), ref: testRef, delayed: true })
+    const reconnect = await connect()
+    assert.match(reconnect, /pending/i)
+    assert.doesNotMatch(reconnect, /Signed delivery verified/)
+    assert.equal((await read()).enabled, false)
+    await send(randomUUID(), { body: oldProbe, event: probe })
+    await assert.rejects(update(true))
+    assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
+    assert.equal((await update(true)).enabled, true)
     assert.equal((await pauseAgentTrigger(db, access))?.enabled, false)
     assert.equal((await resumeAgentTrigger(db, access))?.enabled, true)
     await update(false)
-    assert.equal((await send(randomUUID())).statusCode, 409)
+    assert.equal((await send(randomUUID(), { number: 53 })).statusCode, 409)
+    const scope = { projectId, agentId, teamId, targetChannelId,
+      launchOrigin: captureChatTriggerOrigin(chat, await resolveActingMember(chat)) }
+    let admissions = 0
+    const beforeDenial = writes
+    await assert.rejects(connectRepository(db, scope, setup, computer, origin, async () => {
+      if (++admissions === 2) throw new Error('Project access revoked')
+    }), /Project access revoked/)
+    const denied = readRepositorySource((await read()).config)!
+    assert.equal(denied.hookId, String(hookId))
+    assert.equal(denied.setupUntil, undefined)
+    assert.equal(writes, beforeDenial)
+    await connect()
+    assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
     const old = secret
-    await connect('rotate')
+    for (const retry of ['connect', 'repair', 'rotate'] as const) {
+      loseReply = true
+      assert.match(await connect(retry === 'repair' ? 'repair' : 'rotate'), /Repeat connect/)
+      const replacementId = hookId
+      const afterWrite = secret
+      assert.match(await connect(retry), /pending/i)
+      assert.ok(secret === afterWrite)
+      assert.equal(hookId, replacementId)
+      assert.equal(hooks.length, 2)
+      assert.equal(await db.agentTrigger.count({ where: { agentId } }), 1)
+      await assert.rejects(update(true))
+      assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
+      assert.equal((await update(true)).enabled, true)
+    }
+    // Simulate losing the worker itself after the host acknowledged the write.
+    const interruption = new AbortController()
+    await assert.rejects(connectRepository(db, scope, { ...setup, action: 'rotate' }, async input => {
+      const result = await computer(input)
+      if (input.sender) {
+        interruption.abort(new Error('Interrupted after write'))
+        throw new Error('No response')
+      }
+      return result
+    }, origin, async () => {}, interruption.signal), /Interrupted after write/)
+    const stranded = readRepositorySource((await read()).config)!
+    assert.ok(stranded.pendingInstall && stranded.setupUntil)
+    assert.equal(stranded.pendingInstall.action, 'rotate')
+    const afterCrash = hookId
+    const clock = t.mock.method(Date, 'now', () => stranded.setupUntil! + 1)
+    try {
+      assert.match(await connect(), /pending/i)
+    } finally { clock.mock.restore() }
+    assert.equal(hookId, afterCrash)
+    assert.equal(hooks.length, 2)
     assert.ok(secret !== old)
     assert.equal((await send(randomUUID(), { key: old })).statusCode, 401)
     await assert.rejects(update(true))
@@ -178,14 +272,14 @@ for (const provider of ['github', 'forgejo'] as const) {
     await connect('repair')
     await assert.rejects(update(true))
     await db.task.update({ where: { id: ticketId }, data: { archivedAt: new Date() } })
-    assert.equal((await send(randomUUID())).statusCode, 409)
+    assert.equal((await send(randomUUID(), { number: 53 })).statusCode, 409)
     const replacement = await db.task.create({ data: { organizationId, projectId, title: 'Replacement' } })
     setup.ticketId = replacement.id
     await assert.rejects(connect())
     await connect('repair')
-    assert.equal((await send(randomUUID())).statusCode, 202)
+    assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
     assert.equal(readRepositorySource((await read()).config)?.ticketId, replacement.id)
-    assert.equal(hookId, github ? 11 : 14)
+    assert.equal(hookId, github ? 11 : 17)
     assert.deepEqual(await db.board.findUnique({ where: { id: world.boardId } }), board)
     assert.deepEqual(hooks[0], other)
     assert.equal(hooks.length, 2)

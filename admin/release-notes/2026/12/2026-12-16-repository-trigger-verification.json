@@ -3,6 +3,6 @@
   "title": "Verify GitHub and Forgejo deliveries in Triggers",
   "changes": [
     "Ask the CTO in a project channel to connect a repository using an authorised Nessie Computer with the repository setup app. The trigger starts paused so you can check a signed delivery without starting work.",
-    "Open the trigger to see which comments, reviews and checks arrived for the test pull request. Enabled triggers queue feedback. Reading the current pull request needs separate access."
+    "Open the trigger to see which comments, reviews and checks arrived for the test pull request. Feedback waits for routing without starting ticket work. Reading the current pull request needs separate access."
   ]
 }

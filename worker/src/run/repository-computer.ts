@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { REPOSITORY_SETUP_SERVER, RepositoryReplySchema, type RepositoryReply, type RepositorySetup } from '@nessie/schemas'
+import { REPOSITORY_SETUP_SERVER, RepositoryReplySchema, type RepositoryInstall, type RepositoryReply, type RepositorySetup } from '@nessie/schemas'
 import type { ExecutorCommandDispatch, ExecutorCommandTarget } from './executor-command-dispatch.js'
 
 export type RepositoryComputer = (input: {
   setup: RepositorySetup
-  sender?: { actor: string; repositoryId: string; hookId?: string; triggerId: string; sealed: string }
-}, signal?: AbortSignal) => Promise<RepositoryReply>
+  attemptId: string
+  sender?: { generation: string; plan: RepositoryInstall; callbackId?: string;
+    actor: string; repositoryId: string; hookId?: string; triggerId: string; sealed: string }
+}, signal?: AbortSignal) => Promise<RepositoryReply | { kind: 'choose'; executorIds: string[] }>
 
 const response = z.object({ success: z.literal(true),
   content: z.tuple([z.object({ type: z.literal('text'), text: z.string().max(4096) })]) })
@@ -19,7 +21,10 @@ export const repositoryComputer = (
   const outcome = await dispatch(target, 'agent_trigger_create', {
     server: REPOSITORY_SETUP_SERVER, tool: 'setup', arguments: input,
   }, randomUUID(), { signal })
-  if (outcome.kind === 'expired') return { kind: 'refused', reason: 'uncertain' }
+  if (outcome.kind === 'expired') {
+    await finish(outcome.toolCallRecordId, false)
+    return { kind: 'refused', reason: 'uncertain' }
+  }
   const { result } = outcome
   let reply: RepositoryReply = { kind: 'refused', reason: 'offline' }
   try {

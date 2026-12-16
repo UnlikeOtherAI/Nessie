@@ -12,7 +12,7 @@
     "comments": "Commentaires",
     "reviews": "Revues",
     "checks": "Contrôles",
-    "limit": "Les événements restent en attente. La lecture de la PR actuelle nécessite un accès distinct. Le test ne lance aucun travail.",
+    "limit": "Même après l’activation, les événements restent en attente de routage et ne déclenchent aucun travail sur le ticket. La lecture de la PR actuelle nécessite un accès distinct.",
     "repair": "Demander au CTO de réparer l’expéditeur ou de renouveler sa clé secrète"
   },
   "types": {

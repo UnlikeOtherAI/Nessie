@@ -134,7 +134,7 @@
       "Maidir le comhráite, ceadanna agus rith a stopadh, féach <conversations>obair le gníomhaire</conversations>."
     ]
   },
-  "repository": "I gcainéal an tionscadail, tabhair stór GitHub nó Forgejo, iarratas tarraingthe agus ticéad don CTO. Úsáid Nessie Computer leis an aip stórtha agus ceadanna chun crúcaí gréasáin a bhainistiú. Oscail an truicear agus atosaigh é tar éis na tástála sínithe. Ní chuireann an tástáil tús le hobair. Iarr ar an CTO an nasc a dheisiú nó an eochair rúnda a athrú.",
+  "repository": "I gcainéal an tionscadail, tabhair stór GitHub nó Forgejo, iarratas tarraingthe agus ticéad don CTO. Úsáid Nessie Computer leis an aip stórtha agus ceadanna chun crúcaí gréasáin a bhainistiú. Oscail an truicear agus atosaigh é tar éis na tástála sínithe. Ní chuireann an tástáil tús le hobair. Iarr ar an CTO an nasc a dheisiú nó an eochair rúnda a athrú. Fiú tar éis an truicear a chumasú, fanann na himeachtaí le seoladh ar aghaidh agus ní thosaíonn siad obair ar an ticéad.",
   "sentry": {
     "title": "Athraigh saincheisteanna Sentry ina dticéid fabhtanna",
     "steps": [

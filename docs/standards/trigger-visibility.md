@@ -353,14 +353,25 @@ record a receipt for a live destination. It never starts a run. Check
 sender. Only matching PR or head events count towards observed coverage.
 Use `agent_trigger_update` with `enabled: true` or Resume after verification.
 
-Repeat the create request to reconcile a lost response. A short lease
-serializes setup. Repair or rotation uses the same request with
-`config.repository.action` set to `repair` or `rotate`. Both pause and require
-a fresh test. Repair can replace an archived proof ticket with another ticket
-in the same project. GitHub updates its hook. Forgejo's edit endpoint ignores
-`config.secret`, so the app replaces only the previously saved hook after
-checking its ID and exact callback. Duplicate or moved hooks require owner
-review. Remove the app grant after setup if desired. Enabled senders queue
-bounded, deduplicated receipts without starting work. Current PR status stays
-unverified without an independent read grant, including while the only
-permitted Computer is offline. The installer's login is never a polling grant.
+Each connect, repair or rotation pauses intake for verification and starts a
+new proof. GitHub signs the callback URL in its ping, so setup updates the
+attempt marker on the same hook. Forgejo signs the literal Git revision in
+its test push. The app requests a unique spelling of HEAD using Git's
+equivalent zero-generation operators. No branch or commit changes. A signed
+review can confirm coverage but cannot replace that challenge. Delivery IDs
+and SHA-256 fingerprints of the authenticated bytes both suppress replay.
+
+Repeat the create request after a timeout. A short lease serializes setup.
+Nessie records the intended callback before contacting the sender. Recovery
+checks the exact callback and saved hook identity, including a replacement
+whose acknowledgement was lost. Duplicate or moved hooks require owner review.
+Set `config.repository.action` to `repair` or `rotate` in the same request.
+Repair can replace an archived proof ticket within this project. Forgejo v15
+ignores `config.secret` on edit, so only the pinned hook is replaced. Action
+checks use the run's own repository and commit. Count only events the host
+reports, since supported events differ across versions.
+
+Remove the app grant after setup if desired. Enabled receipts wait for routing
+as pending delivery rows. Intake creates no work or dispatch job. Current PR
+status stays unverified without an independent read grant, including while the
+only permitted Computer is offline. The installer's login is never a polling grant.
