@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "¿Eliminar este activador de Nessie? Se conservará el historial de entregas. Elimina por separado el webhook de {{repository}} que corresponda a {{hook}}.",
+    "needsRepair": "Hay que reparar el remitente antes de verificarlo.",
+    "coverage": "Este activador recibe eventos de las solicitudes de incorporación de todo el repositorio. La solicitud seleccionada sirve para la verificación.",
+    "chooseChannel": "Elige un canal del proyecto para conectar un repositorio.",
+    "ticket": "Abrir el ticket de verificación",
+    "name": "GitHub / Forgejo",
+    "launch": "Espera mi solicitud de configuración del repositorio en este hilo.",
+    "connect": "Inicia las aplicaciones locales en tu Nessie Computer. Cuando responda el CTO, contesta personalmente al mensaje inicial con el repositorio, la pull request y el ticket.",
+    "open": "Abrir el canal del proyecto",
+    "sender": "Remitente",
+    "waiting": "Esperando una prueba firmada",
+    "verified": "Entrega firmada verificada",
+    "observed": "Recibido para esta solicitud",
+    "poll": "Comprobar por separado",
+    "comments": "Comentarios",
+    "reviews": "Revisiones",
+    "checks": "Comprobaciones",
+    "limit": "Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket. Leer la solicitud actual requiere un acceso independiente.",
+    "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
+  },
   "types": {
     "all": "Todos los tipos",
     "manual": "Manual",
@@ -778,6 +799,18 @@
       "stoppedWakes_few": "Detenido: se usaron {{count}} activaciones. {{remedy}}",
       "wakeCount_few": "· {{count}} de {{limit}} activaciones"
     },
+    "either": "Asignación o entrada en una columna",
+    "manual": "Solo cuando confirme «Ejecutar ahora»",
+    "both": "Asignación y entrada en una columna",
+    "assignmentConflict": "Ya hay otra regla de asignación para estos tipos de ticket. Elige otros tipos.",
+    "manualConflict": "Para el inicio manual, elige tipos de ticket sin otra regla de inicio.",
+    "nativeOnly": "Elige un tablero creado en Nessie para esta regla de inicio.",
+    "noEpicTypes": "Elige tipos de ticket que no sean épicas.",
+    "bothHint": "Elige al menos una columna. Quien edite el tablero debe asignar el ticket a este agente y colocarlo en una columna elegida, en cualquier orden.",
+    "noEpics": "No marques ninguna opción para incluir todos los tipos excepto las épicas.",
+    "confirmStart": "¿Quieres iniciar este ticket con {{agent}}?",
+    "startOne": "Iniciar este ticket",
+    "reviewAgain": "No se pudo iniciar. Vuelve a revisar el ticket.",
     "onAssignment": "Iniciar cuando se asigne una tarea a este agente",
     "typesTitle": "Tipos de ticket",
     "typesHint": "Sin selección se incluyen todos los tipos de ticket.",
@@ -999,6 +1032,16 @@
           "issue_unavailable": "La incidencia ya no está abierta en este tablero."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Evaluación técnica para soporte",
+        "description": "Evalúa los problemas que soporte vincula a una tarea. Soporte responde a los clientes.",
+        "subject": "tarea",
+        "skip": {
+          "unavailable": "La tarea o el informe ya no están disponibles."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1118,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). Publicar en el canal protegido {{channel}} solo el número de eventos de mi calendario personal que comenzaron en las 168 horas anteriores. Esto sustituye la ejecución programada. Al desactivarlo, cesan las publicaciones futuras. Las anteriores permanecen en el canal.",
     "stale": "Este permiso ya no coincide con la tarea. Desactívalo antes de volver a concederlo.",
     "error": "No se pudo cambiar el permiso. Revisa la tarea e inténtalo de nuevo."
+  },
+  "support": {
+    "chooseChannel": "Elige un canal",
+    "noChannel": "Necesitas un canal conectado del equipo que administres.",
+    "channelHelp": "El equipo de soporte puede comunicar problemas desde este canal.",
+    "chooseBoard": "Elige un tablero",
+    "noBoard": "Este proyecto no tiene tableros propios. Crea uno o elige otro proyecto.",
+    "boardHelp": "Los informes irán a este tablero. El inicio del desarrollo requiere otra aprobación.",
+    "example": "Explica cómo reproducir el problema y qué dudas quedan."
   }
 }

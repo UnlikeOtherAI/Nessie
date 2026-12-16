@@ -112,7 +112,8 @@
     "title": "Comentários, ficheiros, documentos e etiquetas",
     "text": [
       "Clique num cartão para o abrir. Cada campo é guardado à medida que o altera.",
-      "Um ticket mostra toda a descrição quando o abre; uma descrição longa faz o ticket deslocar-se. Escolha <strong>Editar descrição</strong>, ou clique no texto, para a alterar."
+      "Um ticket mostra toda a descrição quando o abre; uma descrição longa faz o ticket deslocar-se. Escolha <strong>Editar descrição</strong>, ou clique no texto, para a alterar.",
+      "No canal do projeto, peça a um agente partilhado com as permissões necessárias que procure um ticket por chave ou texto e o associe ao plano acordado. Se os membros do projeto não puderem ler o documento, cabe-lhe decidir se quer criar uma cópia."
     ],
     "items": [
       "<strong>Comentários</strong>: escreva na caixa em baixo e escolha <strong>Publicar</strong>. <strong>Anexar</strong> acrescenta um ficheiro, como documento ou como anexo. Os seus próprios comentários podem ser editados ou eliminados a partir do menu.",

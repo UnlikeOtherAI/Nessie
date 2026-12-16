@@ -112,7 +112,8 @@
     "title": "Komentarai, failai, dokumentai ir žymos",
     "text": [
       "Spustelėkite kortelę, kad ją atidarytumėte. Kiekvienas laukas išsaugomas, kai jį keičiate.",
-      "Atidarius užduotį matomas visas jos aprašymas; ilgas aprašymas priverčia užduotį slinktis. Norėdami pakeisti, pasirinkite <strong>Redaguoti aprašymą</strong> arba spustelėkite tekstą."
+      "Atidarius užduotį matomas visas jos aprašymas; ilgas aprašymas priverčia užduotį slinktis. Norėdami pakeisti, pasirinkite <strong>Redaguoti aprašymą</strong> arba spustelėkite tekstą.",
+      "Projekto kanale paprašykite reikiamas teises turinčio bendro agento rasti užduotį pagal raktą arba tekstą ir susieti ją su sutartu planu. Jei projekto nariai negali skaityti dokumento, jūs sprendžiate, ar kurti kopiją."
     ],
     "items": [
       "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",

@@ -141,7 +141,7 @@ const tools = {
       body: args.markdown, authorType: 'agent', authorId: state.agent.id, versionId: short(), publishedVersionId: null,
       taskId: args.taskId ?? null, createdRun: state.run.no, sources: [...state.run.sources], privateConversation: state.run.privateConversation }
     state.pages.push(doc); state.run.fresh.push(doc.id); source(s)
-    return say(`Saved draft ${link(doc)}. pageId=${doc.id}; spaceId=${doc.spaceId}; status=draft. `
+    return say(`Saved draft ${link(doc)}. pageId=${doc.id}; versionId=${doc.versionId}; spaceId=${doc.spaceId}; status=draft. `
       + (s.kind === 'home' ? '' : 'Others see it once a person publishes it; use kb_publish_request.'))
   },
   kb_document_edit() {
@@ -150,6 +150,9 @@ const tools = {
     if (p.core) return say('Agents cannot revise, restore or publish core instruction files (AGENTS.md, personality.md). A person edits them on the agent page.', false)
     if (p.kind !== 'file' || !p.title.endsWith('.md')) return say('kb_document_edit changes Markdown documents only.', false)
     if (!writable(space(p.spaceId))) return say('You do not have write access to this knowledge space.', false)
+    if (!args.baseVersionId || args.baseVersionId !== p.versionId) {
+      return say('Read the latest version with kb_page_read and supply its versionId as baseVersionId.', false)
+    }
     if (!Array.isArray(args.edits) || !args.edits.length || args.edits.length > 40) return say('Provide 1-40 edits.', false)
     let body = p.body ?? ''
     for (const [i, e] of args.edits.entries()) {
@@ -161,7 +164,7 @@ const tools = {
     p.body = body; p.versionId = short(); p.editedRun = state.run.no
     if (p.status === 'published') p.pendingDraft = true
     source(space(p.spaceId))
-    return say(`Edited ${link(p)}: ${args.edits.length} change(s) saved as a new ${p.status === 'published' ? 'draft version of a published document' : 'draft version'}. pageId=${p.id}`)
+    return say(`Edited ${link(p)}: ${args.edits.length} change(s) saved as a new ${p.status === 'published' ? 'draft version of a published document' : 'draft version'}. pageId=${p.id}, versionId=${p.versionId}`)
   },
   kb_file() {
     const p = page(args.pageId)

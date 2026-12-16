@@ -112,7 +112,8 @@
     "title": "Comentarios, archivos, documentos y etiquetas",
     "text": [
       "Haz clic en una tarjeta para abrirla. Cada campo se guarda a medida que lo cambias.",
-      "Una tarea muestra toda su descripción al abrirla; si es larga, la tarea se desplaza. Elige <strong>Editar descripción</strong>, o haz clic en el texto, para cambiarla."
+      "Una tarea muestra toda su descripción al abrirla; si es larga, la tarea se desplaza. Elige <strong>Editar descripción</strong>, o haz clic en el texto, para cambiarla.",
+      "En el canal del proyecto, pide a un agente compartido con los permisos necesarios que busque un ticket por clave o texto y lo vincule al plan acordado. Si los miembros del proyecto no pueden leer el documento, tú decides si haces una copia."
     ],
     "items": [
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",

@@ -6,6 +6,7 @@ import {
   TICKET_EVENT_FOLLOW_KINDS,
   TICKET_FOLLOW_WAKE_REASONS,
   TICKET_TRIGGER_EVENT_TYPES,
+  isTicketTriggerEventType,
   TicketChangedStoredConfigSchema,
   TicketFollowKindSchema,
   TicketTriggerDeliveryPayloadSchema,
@@ -50,6 +51,15 @@ test('every follow kind wakes with a reason in the wake vocabulary', () => {
   }
   // A create is a pickup or nothing, never a follow.
   assert.equal(TICKET_EVENT_FOLLOW_KINDS.created, null)
+})
+
+test('only confirmed starts dispatch while old request deliveries stay readable', () => {
+  assert.equal(isTicketTriggerEventType('work_start_confirmed'), true)
+  assert.equal(isTicketTriggerEventType('work_start_requested'), false)
+  for (const eventType of ['work_start_requested', 'work_start_confirmed']) {
+    assert.equal(TicketTriggerDeliveryPayloadSchema.safeParse({ eventType, taskEventId: EVENT,
+      taskId: TASK, originKind: 'session', outcome: 'pickup', wakeReason: 'pickup' }).success, true)
+  }
 })
 
 test('a delivery says why exactly when it was skipped', () => {

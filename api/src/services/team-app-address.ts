@@ -45,10 +45,11 @@ export const teamHasTenantHost = async (db: Db, externalTeamId: string): Promise
 export const resolveTeamAppUrl = async (
   deps: { prisma: Db; teamHostBaseDomain: string | undefined; rosterDeps?: UoaRosterDeps },
   externalTeamId: string,
+  workOriginWithoutHost?: () => string | null,
 ): Promise<string | null> => {
   const teamInterface = await readUoaTeamInterface(deps.prisma, externalTeamId)
   if (teamInterface !== DEFAULT_TEAM_INTERFACE) return interfaceAppUrl(teamInterface)
-  if (!deps.teamHostBaseDomain) return null
+  if (!deps.teamHostBaseDomain) return workOriginWithoutHost?.() ?? null
   const address = await resolveUoaTeamAddress({ teamId: externalTeamId }, deps.rosterDeps)
   return address
     ? tenantTeamPathUrl({ baseDomain: deps.teamHostBaseDomain, orgSlug: address.orgSlug, teamSlug: address.teamSlug })

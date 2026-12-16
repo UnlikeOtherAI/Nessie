@@ -179,6 +179,9 @@ export const addFileVersionInTransaction = async (
   if (input.spreadsheetSnapshotSeq !== undefined) await lockSpreadsheetPage(tx, input.pageId)
   const page = await getMutablePage(tx, input.organizationId, input.pageId)
   if (!page) return null
+  if (input.expectedSpaceId !== undefined && page.spaceId !== input.expectedSpaceId) {
+    throw new KnowledgeFileVersionConflictError()
+  }
   assertPackageContent(page.kind, input)
   if (page.coreDocumentFor) {
     if (input.authorType !== 'user') {

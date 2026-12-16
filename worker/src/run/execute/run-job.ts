@@ -1,3 +1,7 @@
+import { recoverReturnError } from '../delegation/return-recovery.js'
+import { DelegationReadDenied } from '../delegation/records.js'
+import { stopConversationReturn } from '../delegation/stop-return.js'
+import { InvestigationUnavailableError } from './investigation-note.js'
 import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
@@ -66,7 +70,8 @@ export const executeRunJob = async (
 ): Promise<void> =>
   withRunExecutorFence(
     payload.runId,
-    () => runJobUnderFence(deps, payload, queueAttempt, options),
+    () => runJobUnderFence(deps, payload, queueAttempt, options)
+      .catch(error => recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)),
   )
 
 const runJobUnderFence = async (
@@ -258,6 +263,14 @@ const runJobUnderFence = async (
     })
   } catch (caughtError) {
     if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
+    if (context.conversationReturn && (caughtError instanceof DelegationReadDenied
+      || caughtError instanceof InvestigationUnavailableError)) {
+      await stopConversationReturn(deps.prisma, context.conversationReturn, context.run, 'cancelled', {
+        humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
+      })
+      state.terminalOutcome = 'cancelled'
+      return
+    }
     if (caughtError instanceof IndependentRunAdmissionError) {
       await cancelRunBeforeExecution(deps, context)
       state.terminalOutcome = 'cancelled'

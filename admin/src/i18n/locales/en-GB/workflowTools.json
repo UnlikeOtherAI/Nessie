@@ -1,4 +1,12 @@
 {
+  "tickets": {
+    "support": "Send a report for technical triage",
+    "supportDescription": "Compare a customer report with existing tickets, link it, create a ticket or dismiss it with a reason.",
+    "search": "Search tickets",
+    "searchDescription": "Find tickets by key or text. Shared agents search only the channel’s project.",
+    "link": "Link a document to a ticket",
+    "linkDescription": "Link an existing document or folder without changing who can read it. Only a person can approve a copy."
+  },
   "source": {
     "all": "All",
     "builtin": "Built-in",

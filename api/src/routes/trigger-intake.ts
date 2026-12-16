@@ -1,3 +1,4 @@
+import { receiveRepositoryDelivery } from '../services/repository-intake.js'
 import { routeParams } from '../lib/request-input.js'
 import { createHash, randomUUID } from 'node:crypto'
 
@@ -7,7 +8,7 @@ import { verifyHmacSignature } from '@nessie/runtime'
 import { decodeSentryWebhook } from '@nessie/team-admin'
 import {
   isInternalEventName,
-  readSentryWebhookSettings,
+  readSentryWebhookSettings, readRepositorySource,
   triggerVisibilityRevision,
   type SentryWebhookEvent,
   TRIGGER_WEBHOOK_DISPATCH_TOPIC,
@@ -200,7 +201,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       const { triggerId } = routeParams(request.params, 'triggerId')
       const trigger = await prisma.agentTrigger.findFirst({
         where: { id: triggerId, type: 'webhook' },
-        select: { id: true, signingSecret: true, config: true, launchRevision: true },
+        select: { id: true, signingSecret: true, config: true, launchRevision: true, managedSourceKey: true },
       })
 
       if (!trigger || !trigger.signingSecret) {
@@ -208,6 +209,20 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
+      const repository = readRepositorySource(trigger.config)
+      if (!repository && trigger.managedSourceKey?.startsWith('repository:')) {
+        sendApiError(reply, 409, 'REPOSITORY_DELIVERY_REJECTED', 'Repository setup needs repair.')
+        return reply
+      }
+      if (repository) {
+        const result = await receiveRepositoryDelivery(prisma, trigger.id, repository, trigger.signingSecret,
+          request.headers, (request as RequestWithRawBody).rawBody, request.body)
+        if ('error' in result && result.error !== undefined) {
+          sendApiError(reply, result.error, 'REPOSITORY_DELIVERY_REJECTED', 'Repository delivery rejected.')
+          return reply
+        }
+        return reply.code(202).send(createApiResponse({ accepted: true, triggerId, ...result }))
+      }
       const sentry = readSentryWebhookSettings(trigger.config)
       if (!verifySignedWebhookRequest(request, trigger.signingSecret, sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')

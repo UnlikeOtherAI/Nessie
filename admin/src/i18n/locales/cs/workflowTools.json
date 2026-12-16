@@ -1,4 +1,12 @@
 {
+  "tickets": {
+    "support": "Předat hlášení k technickému posouzení",
+    "supportDescription": "Porovnejte hlášení zákazníka se stávajícími tikety, propojte ho, vytvořte tiket nebo hlášení zamítněte s odůvodněním.",
+    "search": "Hledat tikety",
+    "searchDescription": "Vyhledávání tiketů podle klíče nebo textu. Sdílení agenti hledají jen v projektu daného kanálu.",
+    "link": "Propojit dokument s tiketem",
+    "linkDescription": "Propojení existujícího dokumentu nebo složky beze změny práv ke čtení. Vytvoření kopie může schválit jen člověk."
+  },
   "source": {
     "all": "Vše",
     "builtin": "Vestavěné",

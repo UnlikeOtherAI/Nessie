@@ -2,7 +2,7 @@ import { overlayPrivateBuiltInModelChoice } from './execute/private-builtin-choi
 import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { assertOutcomeJobLeadInvocation } from '@nessie/team-admin'
-import { delegationViewerActor } from './delegation/records.js'
+import { delegationViewerActor, DelegationReadDenied } from './delegation/records.js'
 import type { RunContext } from './execute/types.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
 
@@ -20,13 +20,13 @@ export const assertGenericWorkerParent = async (
       || (assignment.kind === 'lead' && assignment.outcomeJobId))
     || !assignment.targetRunId || assignment.targetAgentId !== parent.agentId
     || assignment.rootRunId !== parent.delegationRootRunId || assignment.status === 'cancelled') {
-    throw new Error('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
+    throw new DelegationReadDenied('Nested generic workers are disabled. Return needs_capability or remaining work to your parent.')
   }
   const current = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId } })
   if (current.delegationInvocationId !== assignment.id || current.agentId !== parent.agentId
     || current.delegationRootRunId !== parent.delegationRootRunId
-    || current.delegationDepth !== parent.delegationDepth || current.cancelRequestedAt) {
-    throw new Error('The named specialist parent lineage is no longer active.')
+    || current.delegationDepth !== parent.delegationDepth || current.cancelRequestedAt || current.status === 'cancelled') {
+    throw new DelegationReadDenied('The named specialist parent lineage is no longer active.')
   }
   if (assignment.kind === 'lead') await assertOutcomeJobLeadInvocation(prisma, {
     actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(assignment.actorContext)),

@@ -9,8 +9,10 @@ test('agent Thoughts rejects explicit and default audiences wider than the room 
   const app = Fastify()
   t.after(() => app.close())
   const tenant = { organizationId: randomUUID(), teamId: randomUUID(), projectId: randomUUID() }
+  let credential = false
   registerThoughtRoutes(app, {
-    requireActorContext: () => ({ actor: { actorType: 'agent', actorId: randomUUID() }, actionContext: {}, tenant }),
+    requireActorContext: () => ({ actor: { actorType: credential ? 'user' : 'agent',
+      actorId: randomUUID() }, actionContext: credential ? { agentCredentialId: randomUUID() } : {}, tenant }),
     thoughtService: { capture: () => assert.fail('capture before review') },
   } as unknown as RouteDeps)
   for (const audienceType of ['team', 'organization', 'project', undefined]) {
@@ -19,4 +21,9 @@ test('agent Thoughts rejects explicit and default audiences wider than the room 
     assert.equal(response.statusCode, 403, response.body)
     assert.match(response.body, /MEMORY_WRITE_DENIED/)
   }
+  credential = true
+  const delegated = await app.inject({ method: 'POST', url: '/api/v1/agents/thoughts',
+    payload: { content: 'A delegated method', audienceType: 'team' } })
+  assert.equal(delegated.statusCode, 403, delegated.body)
+  assert.match(delegated.body, /MEMORY_WRITE_DENIED/)
 })

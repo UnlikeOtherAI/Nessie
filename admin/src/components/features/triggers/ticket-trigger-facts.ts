@@ -50,7 +50,9 @@ export const useTicketTriggerFacts = (
     { label: t('ticket.board'), value: board?.name ?? t('ticket.facts.unavailableBoard') },
     {
       label: t('ticket.facts.startsWork'),
-      value: pickup.length > 0
+      value: config.admission === 'manual' ? t('ticket.manual')
+        : config.admission === 'assignment_and_column' ? [t('ticket.both'), ...pickup.map(columnName)].join(' · ')
+        : pickup.length > 0
         ? t(config.pickup?.assignOnPickup ? 'ticket.facts.startsAndAssigns' : 'ticket.facts.starts', {
             columns: pickup.map(columnName).join(', '),
           })
@@ -64,7 +66,7 @@ export const useTicketTriggerFacts = (
       : []),
     { label: t('ticket.facts.endsWork'), value: ends.length > 0
       ? t('ticket.facts.ends', { columns: ends.join(', ') }) : t('ticket.facts.never') },
-    ...(config.onAssignment && pickup.length > 0
+    ...(config.admission !== 'assignment_and_column' && config.onAssignment && pickup.length > 0
       ? [{ label: t('ticket.facts.startsWork'), value: t('ticket.onAssignment') }] : []),
   ]
 }

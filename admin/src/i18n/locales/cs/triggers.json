@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "Smazat tento spouštěč v Nessie? Historie doručení zůstane zachována. V repozitáři {{repository}} samostatně odstraňte webhook odpovídající údaji {{hook}}.",
+    "needsRepair": "Před ověřením je nutné opravit odesílatele.",
+    "coverage": "Tento spouštěč přijímá události pull requestů z celého repozitáře. Vybraný PR slouží k ověření.",
+    "chooseChannel": "Pro připojení repozitáře vyberte kanál projektu.",
+    "ticket": "Otevřít ověřovací tiket",
+    "name": "GitHub / Forgejo",
+    "launch": "Počkejte prosím v tomto vlákně na můj požadavek na nastavení repozitáře.",
+    "connect": "Spusťte místní aplikace na svém Nessie Computer. Až CTO odpoví, napište sami do vlákna úvodní zprávy repozitář, pull request a úkol.",
+    "open": "Otevřít kanál projektu",
+    "sender": "Odesílatel",
+    "waiting": "Čeká se na podepsaný test",
+    "verified": "Podepsaná zpráva ověřena",
+    "observed": "Přijato pro tento PR",
+    "poll": "Ověřit zvlášť",
+    "comments": "Komentáře",
+    "reviews": "Recenze",
+    "checks": "Kontroly",
+    "limit": "I po aktivaci čekají události na směrování a nespustí práci na tiketu. Čtení aktuálního PR vyžaduje samostatný přístup.",
+    "repair": "Požádat CTO o opravu odesílatele nebo výměnu tajného klíče"
+  },
   "types": {
     "all": "Všechny typy",
     "manual": "Ruční",
@@ -778,6 +799,18 @@
       "wakeCount_few": "· {{count}} z {{limit}} probuzení",
       "wakeCount_other": "· {{count}} z {{limit}} probuzení"
     },
+    "either": "Přiřazení nebo přesun do sloupce",
+    "manual": "Pouze po potvrzení volby Spustit nyní",
+    "both": "Přiřazení a přesun do sloupce",
+    "assignmentConflict": "Pro tyto typy úkolů už platí jiné pravidlo přiřazení. Vyberte jiné typy.",
+    "manualConflict": "Pro ruční spuštění vyberte typy úkolů bez jiného pravidla spuštění.",
+    "nativeOnly": "Pro toto pravidlo spuštění vyberte nástěnku vytvořenou v Nessie.",
+    "noEpicTypes": "Vyberte jiné typy úkolů než epiky.",
+    "bothHint": "Vyberte alespoň jeden sloupec. Editor nástěnky musí přiřadit úkol tomuto agentovi a umístit ho do vybraného sloupce v libovolném pořadí.",
+    "noEpics": "Pokud nic nezaškrtnete, zahrnou se všechny typy kromě epik.",
+    "confirmStart": "Má {{agent}} začít pracovat na tomto úkolu?",
+    "startOne": "Spustit tento úkol",
+    "reviewAgain": "Spuštění se nezdařilo. Zkontrolujte úkol znovu.",
     "onAssignment": "Začít po přiřazení úkolu tomuto agentovi",
     "typesTitle": "Typy úkolů",
     "typesHint": "Bez výběru platí pro všechny typy úkolů.",
@@ -999,6 +1032,16 @@
           "issue_unavailable": "Issue už na této nástěnce není otevřené."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Technické posouzení pro podporu",
+        "description": "Posuďte problémy, které podpora propojila s úkolem. Zákazníkům odpovídá podpora.",
+        "subject": "úkol",
+        "skip": {
+          "unavailable": "Úkol nebo hlášení už není k dispozici."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1118,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). V chráněném kanálu {{channel}} se zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
     "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
     "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
+  },
+  "support": {
+    "chooseChannel": "Vyberte kanál",
+    "noChannel": "Potřebujete připojený týmový kanál, který spravujete.",
+    "channelHelp": "Z tohoto kanálu může podpora hlásit problémy.",
+    "chooseBoard": "Vyberte nástěnku",
+    "noBoard": "Projekt nemá vlastní nástěnku. Vytvořte ji nebo vyberte jiný projekt.",
+    "boardHelp": "Hlášení se uloží na tuto nástěnku. Zahájení vývoje vyžaduje samostatné schválení.",
+    "example": "Popište, jak problém zopakovat a co zatím nevíte."
   }
 }

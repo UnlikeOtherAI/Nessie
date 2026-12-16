@@ -19,7 +19,8 @@ import {
   updateAgentTrigger,
   visibleTriggerWhere,
 } from '@nessie/team-admin'
-import { AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
+import { repositoryStatus } from './repository-setup.js'
+import { repositoryCallbackLabel, readRepositorySource, AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -76,9 +77,12 @@ export const runAgentTriggerListTool = async (
   })).map((trigger) => trigger.id)) : null
   const triggers = scoped ? records.filter((trigger) => scoped.has(trigger.id)) : records
   if (triggers.some((trigger) => trigger.visibility === 'private')) recordPrivateTriggerReceipt(context, member)
-  const lines = triggers.map((trigger) =>
-    `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
-    + ` | enabled=${trigger.enabled} | visibility=${trigger.visibility}`)
+  const lines = triggers.map((trigger) => {
+    const source = readRepositorySource(trigger.config)
+    return `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
+      + ` | enabled=${trigger.enabled} | visibility=${trigger.visibility}`
+      + (source ? ' ' + repositoryStatus(source) : '')
+  })
   if (lines.length === 0) {
     lines.push(ownPrivate ? 'This agent has no visible triggers.' : 'This agent has no team-wide triggers here.')
   }
@@ -223,7 +227,7 @@ export const runAgentTriggerDeleteTool = async (
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
   if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args: {}, operatorProjectId, trigger })
-  if (!await deleteAgentTrigger(context.prisma, triggerScope, {
+  if (!await deleteAgentTrigger(context.prisma, { ...triggerScope, teamId: member.teamId }, {
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
   })) {
     throw new Error('Trigger with delivery history cannot be deleted.')
@@ -242,9 +246,12 @@ export const runAgentTriggerDeleteTool = async (
     data: { agentId },
     event: 'agent.updated',
   })
+  const repository = readRepositorySource(trigger.config)
   return {
     inputSummary: `triggerId=${triggerId}`,
-    outputPreview: `Deleted triggerId=${triggerId}.`,
+    outputPreview: `Deleted triggerId=${triggerId}.` + (repository
+      ? ' On ' + repository.host + '/' + repository.repository + ', remove only the webhook for '
+        + repositoryCallbackLabel(repository, triggerId) + '. Host settings were left unchanged.' : ''),
     toolName: 'agent_trigger_delete',
   }
 }

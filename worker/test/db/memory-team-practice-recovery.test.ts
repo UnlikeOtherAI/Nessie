@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
-import { retireMemoryDerivations } from '@nessie/memory'
+import { forgetThoughtOfRecord, lockPracticeMemory, retireMemoryDerivations, thoughtRecordId } from '@nessie/memory'
 import { captureActorAuthorityReference } from '@nessie/schemas'
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
@@ -9,32 +9,81 @@ import { createCanonicalUoaAuthorityFixture } from '../../../api/test/fixtures/c
 import { subscribeMemoryConsolidation } from '../../src/run/memory-consolidation.js'
 import { practiceVersion } from '../../src/run/team-practice-entry.js'
 import { runDatabaseTest } from './support.js'
-import { withSeed } from './memory-gating-fixture.js'
+import { withSeed, type Seed } from './memory-gating-fixture.js'
 import { scenario, initial, revised, method, vector } from './memory-team-practice-fixture.js'
 
 const waitForLock = async (pool: Pool) => {
   for (let i = 0; i < 100; i++) {
     const locks = await pool.query(`SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
-      AND cardinality(pg_blocking_pids(pid)) > 0 AND query LIKE '%FROM teams%FOR NO KEY UPDATE%'`)
+      AND cardinality(pg_blocking_pids(pid)) > 0 AND query LIKE '%pg_advisory_xact_lock%'`)
     if (locks.rowCount) return true
     await delay(10)
   }
   return false
 }
 
-for (const first of ['publication', 'forget']) {
-  runDatabaseTest('Forget serializes with a concurrent practice, first commit: ' + first, async t => {
+const recalled = async (prisma: PrismaClient, pool: Pool, s: Seed, f: Awaited<ReturnType<typeof scenario>>) => {
+  const source = await scenario(prisma, pool, s)
+  await source.nominate()
+  await source.execute(['share'])
+  const [root] = await source.shared()
+  assert.ok(root)
+  await prisma.thoughtRecall.create({ data: { thoughtId: root.id, requesterUserId: s.ceoId,
+    channelId: s.financeRoomId, runId: f.run.id, queryText: 'test', rankPosition: 1, wasReferenced: true } })
+  return { id: root.id, messageId: source.message.id }
+}
+
+runDatabaseTest('Forget traverses the retired receipt of a replaced practice', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const f = await scenario(prisma, pool, s)
+    const old = await recalled(prisma, pool, s, f)
+    const correction = { ...revised, replaces: old.id }
+    await f.nominate(correction)
+    await f.execute(['share'])
+    assert.deepEqual((await f.shared()).map(row => row.content), [revised.body])
+    const root = await prisma.thought.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+      audienceType: 'channel', audienceId: s.financeRoomId, ownerType: 'agent', ownerId: s.agentId,
+      content: 'Original source', contentHash: f.run.id, metadata: { source_message_id: old.messageId,
+        remember_admission: 'admitted', remember_agent_id: s.agentId } } })
+    const conn = await pool.connect()
+    try {
+      await conn.query('BEGIN')
+      const statements: string[] = []
+      const db = { query: async (sql: string, args: unknown[]) => {
+        statements.push(sql)
+        return conn.query(sql, args)
+      } } as Pick<Pool, 'query'>
+      assert.equal(await forgetThoughtOfRecord({ cohortAgentId: s.agentId, organizationId: s.organizationId,
+        teamId: s.teamId, userId: null, recordId: thoughtRecordId(root.id) }, db), 1)
+      assert.match(statements[0]!, /pg_advisory_xact_lock/)
+      await conn.query('COMMIT')
+    } finally {
+      await conn.query('ROLLBACK')
+      conn.release()
+    }
+    assert.deepEqual(await f.shared(), [])
+    assert.equal((await pool.query(`SELECT id FROM thoughts WHERE team_id=$1 AND audience_type='team'
+      AND embedding IS NOT NULL`, [s.teamId])).rowCount, 0)
+  })
+})
+
+for (const replacing of [false, true]) for (const first of ['publication', 'forget']) {
+  const target = replacing ? 'replacement' : 'practice'
+  runDatabaseTest('Forget serializes with a concurrent ' + target + ', first commit: ' + first, async t => {
     await withSeed(t, async (prisma, pool, s) => {
       const f = await scenario(prisma, pool, s)
-      await f.nominate()
-      const root = await prisma.thought.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+      const root = replacing ? await recalled(prisma, pool, s, f) : await prisma.thought.create({ data: {
+        organizationId: s.organizationId, teamId: s.teamId,
         audienceType: 'channel', audienceId: s.financeRoomId, ownerType: 'agent', ownerId: s.agentId,
         content: 'Private root', contentHash: f.run.id, metadata: { source_message_id: f.message.id } } })
+      const proposal = replacing ? { ...revised, replaces: root.id } : initial
+      await f.nominate(proposal)
       const conn = await pool.connect()
       const forget = async () => {
         await conn.query('BEGIN')
+        await lockPracticeMemory(conn, s.teamId)
         await conn.query('UPDATE thoughts SET deleted_at=now() WHERE id=$1', [root.id])
-        await retireMemoryDerivations(conn, root.id)
+        await retireMemoryDerivations(conn, root.id, s)
       }
       let waited = false
       let retirement: Promise<void> | undefined
@@ -63,7 +112,7 @@ for (const first of ['publication', 'forget']) {
         }
         await publish
         await retirement
-        assert.deepEqual(f.embeddings, first === 'publication' ? [initial.body] : [])
+        assert.deepEqual(f.embeddings, first === 'publication' ? [replacing ? revised.body : initial.body] : [])
         assert.deepEqual(await f.shared(), [])
         assert.equal(waited, true, 'the other writer waited on the common fence')
         assert.equal((await f.reviews())[0]?.decision, first === 'publication' ? 'share' : 'private')
@@ -89,7 +138,7 @@ runDatabaseTest('Forget follows a recalled source into a downstream practice', a
     await f.execute(['share'])
     assert.equal((await f.shared()).length, 1)
     await prisma.thought.update({ where: { id: root.id }, data: { deletedAt: new Date() } })
-    await retireMemoryDerivations(pool, root.id)
+    await retireMemoryDerivations(pool, root.id, s)
     assert.deepEqual(await f.shared(), [])
   })
 })
@@ -114,11 +163,11 @@ runDatabaseTest('hosted subscription defers unavailable custody then uses the or
         data: { authorityCapturePending: false,
           authorizationOrigin: captureActorAuthorityReference(prepared.actorContext) } })
       const deliver = async (available: boolean) => {
-        let handler!: (job: unknown) => Promise<void>
+        const handlers = new Map<string, (job: unknown) => Promise<void>>()
         const humanAuthorityAdmission = available ? hosted.humanAuthority :
           createUoaHumanAdmission(prisma, { ...hosted.deps, assuranceResolver: undefined })
         subscribeMemoryConsolidation({ prisma, pool, personDisplays: hosted.personDisplays,
-          subscribe: (_topic: string, fn: typeof handler) => { handler = fn },
+          subscribe: (topic: string, fn: (job: unknown) => Promise<void>) => { handlers.set(topic, fn) },
           humanAuthorityAdmission, uoaAssuranceResolver: available ? hosted.deps.assuranceResolver : undefined,
           modelClient: { embeddingModel: 'test', embed: async () => vector, embedMany: async () => [vector] },
         } as never, null, { evaluate: async ({ questions }) => questions.practice
@@ -126,10 +175,14 @@ runDatabaseTest('hosted subscription defers unavailable custody then uses the or
             Object.keys(questions.practice.criteria).map(key => [key, key === 'share' ? 1 : 0])) } }
           : { durable: { type: 'choice', choice: 'nothing', probabilities: { durable: 0, nothing: 1 } } } },
         async () => method)
-        await handler({ payload: { ...f.payload, uoaIdentity } })
+        const job = { payload: { ...f.payload, uoaIdentity } }
+        await handlers.get('memory.run.consolidate')!(job)
+        await handlers.get('memory.practice.review')!(job)
       }
       await assert.rejects(deliver(false), /unavailable|deferred/)
       assert.equal((await f.reviews())[0]?.decision, 'pending')
+      await assert.rejects(deliver(false), /deferred/)
+      assert.equal((await f.reviews())[0]?.retries, 2)
       await deliver(true)
       assert.equal((await f.reviews())[0]?.decision, 'share')
       assert.equal((await f.shared()).length, 1)
@@ -154,15 +207,18 @@ runDatabaseTest('pending revision and expired claim recover without a second rew
     assert.equal(f.rewrites.length, 1)
     assert.deepEqual(f.states, [initial, revised])
     assert.equal((await f.shared()).length, 1)
-    await f.nominate({ ...initial, title: 'Interrupted check' })
-    await prisma.teamPracticeReview.updateMany({ where: { runId: f.run.id, decision: 'pending' },
-      data: { decision: 'checking', claimedAt: new Date() } })
-    await assert.rejects(f.execute(['share']), /deferred/)
-    await prisma.teamPracticeReview.updateMany({ where: { runId: f.run.id, decision: 'checking' },
-      data: { claimedAt: new Date(0) } })
-    await f.execute(['share'])
-    assert.equal((await f.reviews()).find(row => row.id !== first.id && row.id !== next.id)?.decision, 'private')
-    assert.equal(f.states.length, 2)
+    const lost = await scenario(prisma, pool, s)
+    await lost.nominate({ ...initial, title: 'Interrupted check' })
+    await lost.execute([], { phase: 'consolidate' })
+    await prisma.teamPracticeReview.updateMany({ where: { runId: lost.run.id },
+      data: { decision: 'checking', claimedAt: new Date(), claimOwner: f.run.id } })
+    await assert.rejects(lost.execute(['share']), /deferred/)
+    await prisma.teamPracticeReview.updateMany({ where: { runId: lost.run.id }, data: { claimedAt: new Date(0) } })
+    await lost.execute(['share'])
+    const [closed] = await lost.reviews()
+    assert.equal(closed?.decision, 'private')
+    assert.equal(closed?.reason, 'lease_expired')
+    assert.deepEqual(lost.states, [])
   })
 })
 
@@ -192,7 +248,7 @@ for (const failures of [1, 3]) {
   })
 }
 
-for (const changed of ['approval binding', 'room membership']) {
+for (const changed of ['approval binding', 'room membership', 'message content', 'edit timestamp']) {
   runDatabaseTest('approval recovery rechecks ' + changed, async t => {
     await withSeed(t, async (prisma, pool, s) => {
       const f = await scenario(prisma, pool, s)
@@ -206,6 +262,9 @@ for (const changed of ['approval binding', 'room membership']) {
       if (changed === 'approval binding') {
         await prisma.teamPracticeReview.update({ where: { id: review.id },
           data: { draft: revised, version: practiceVersion(revised) } })
+      } else if (changed.startsWith('message') || changed === 'edit timestamp') {
+        await prisma.message.update({ where: { id: f.message.id }, data: changed === 'message content'
+          ? { content: 'A materially different source.' } : { editedAt: new Date() } })
       } else {
         await prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.ceoId } })
       }

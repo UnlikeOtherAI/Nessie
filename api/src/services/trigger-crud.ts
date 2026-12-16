@@ -1,8 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { InternalEventScopeKindSchema, readSentryWebhookSettings, type AuthorizedActionContext } from '@nessie/schemas'
+import { InternalEventScopeKindSchema, readSentryWebhookSettings, readRepositorySource, repositoryVerified, type AuthorizedActionContext } from '@nessie/schemas'
 import {
+  repositoryDestinationLive,
   acquireAgentTodoAgentLock,
   rearmSentryWebhookDeliveries,
   sentryTriggerResumeRefusal,
@@ -16,6 +17,7 @@ import {
   internalEventOneLiveRefusal,
   internalEventScopePath,
   internalEventTriggerResumeRefusal,
+  supportEditorOrigin,
   isInternalEventOneLiveViolation,
   listAgentTriggers,
   ticketTriggerResumeRefusal,
@@ -27,6 +29,7 @@ import {
   type AgentTriggerEditor,
   type AgentTriggerScope,
 } from '@nessie/team-admin'
+import { SUPPORT_TRIAGE } from '@nessie/schemas'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import type {
   AgentTriggerDeliveryRecord,
@@ -209,6 +212,14 @@ export const resumeAgentTrigger = async (
       ...(options.revision ? [triggerRevisionWhere(options.revision)] : [])),
   })
   if (!existing) return null
+  const repository = readRepositorySource(existing.config)
+  if (!repository && existing.managedSourceKey?.startsWith('repository:')) {
+    throw new TriggerResumeError('Repair the repository configuration before enabling this trigger.')
+  }
+  if (repository && (!repositoryVerified(repository) || repository.teamId !== scope.teamId
+    || !await repositoryDestinationLive(prisma, repository, existing.agentId, existing.targetChannelId))) {
+    throw new TriggerResumeError('Verify the signed delivery and the project ticket before enabling this trigger.')
+  }
   const triggerId = existing.id
   const sentry = existing.type === 'webhook' && readSentryWebhookSettings(existing.config) !== null
   if (sentry) {
@@ -294,6 +305,11 @@ export const resumeAgentTrigger = async (
       }
     }
     await verifyGrant?.(tx)
+    const authorizerOrigin = existing.eventName === SUPPORT_TRIAGE && resumer && existing.agent
+      ? await supportEditorOrigin(tx, scope.organizationId, existing.agent.teamId, resumer) : null
+    if (existing.eventName === SUPPORT_TRIAGE && !authorizerOrigin) {
+      throw new TriggerResumeError('Sign in to resume triage.')
+    }
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         enabled: true,
@@ -301,8 +317,11 @@ export const resumeAgentTrigger = async (
           ? { ticketEventsAfter: new Date() } : {}),
         healthDetail: null,
         healthReason: null,
+        ...(repository ? { config: { ...configRecord,
+          repositorySource: { ...repository, testing: false } } as Prisma.InputJsonValue } : {}),
         ...(existing.eventName && resumer
-          ? { config: { ...configRecord, installedByUserId: resumer.userId } as Prisma.InputJsonValue }
+          ? { config: { ...configRecord, installedByUserId: resumer.userId,
+            ...(authorizerOrigin ? { authorizerOrigin } : {}) } as Prisma.InputJsonValue }
           : {}),
         ...(needsRearm ? { nextRunAt: rearmed } : {}),
         schedulerClaimedAt: null,

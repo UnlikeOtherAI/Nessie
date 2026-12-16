@@ -392,7 +392,9 @@
     "after": [
       "Tiket menampilkan <strong>Dibuat dari percakapan Clients</strong>, dengan <strong>Buka percakapan</strong> untuk orang yang bisa membacanya. Percakapan mencantumkan tiketnya di bawah judulnya.",
       "File yang dicentang disalin ke dalam tiket. Semua orang yang bisa membuka proyek dapat membaca tiket dan file tersebut, bahkan tanpa akses ke percakapan.",
-      "Jika draf AI tidak tersedia atau tim Anda sudah kehabisan kredit, tulis tiketnya sendiri di dialog yang sama. Membuatnya tidak dikenai biaya."
+      "Jika draf AI tidak tersedia atau tim Anda sudah kehabisan kredit, tulis tiketnya sendiri di dialog yang sama. Membuatnya tidak dikenai biaya.",
+      "Di pemicu agen CTO, pilih penilaian teknis untuk dukungan, kanal Klien, proyek, dan papan. Tim dukungan dapat menautkan laporan berulang ke satu tiket. Periksa hasilnya di kotak masuk sebelum membalas. Memulai pengembangan memerlukan persetujuan terpisah.",
+      "Salin tautan percakapan dari kotak masuk ke obrolan internal dengan agen dukungan proyek. Tunjukkan pesannya dan minta agen membandingkan laporan dengan tiket yang ada. Agen dapat membuat tiket, melampirkan laporan ke tiket yang cocok, atau menolaknya dengan mencatat alasan di catatan internal."
     ]
   },
   "words": {

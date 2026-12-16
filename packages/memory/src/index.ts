@@ -18,6 +18,7 @@ export {
 } from './capture.js'
 export {
   consolidateRunMemories,
+  loadPracticeContext,
   selectConsolidationCandidates,
   type ConsolidatedRunMemory,
   type ConsolidationMemoryCandidate,
@@ -125,4 +126,4 @@ export { isLearnedRole, learningMetadataOf, learningManifest, validateLearningCa
   type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
 export { applyLocalLearningEvent } from './learning-lifecycle.js'
 export { mirrorRememberLearningState } from './learning-mirror.js'
-export { retireMemoryDerivations } from './forget-derivations.js'
+export { lockPracticeMemory, tryLockPracticeMemory, retireMemoryDerivations } from './forget-derivations.js'

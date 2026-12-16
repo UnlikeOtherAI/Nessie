@@ -392,7 +392,9 @@
     "after": [
       "Das Ticket zeigt <strong>Aus einer Unterhaltung in Klienten erstellt</strong> und für Berechtigte <strong>Unterhaltung öffnen</strong>. Die Unterhaltung listet ihre Tickets unter ihrer Kopfzeile auf.",
       "Markierte Dateien werden in das Ticket kopiert. Alle, die das Projekt öffnen können, sehen das Ticket und diese Dateien, auch ohne Zugriff auf die Unterhaltung.",
-      "Wenn der KI-Entwurf nicht verfügbar ist oder Ihr Team keine Guthaben mehr hat, schreiben Sie das Ticket selbst im selben Dialog. Das Erstellen kostet nichts."
+      "Wenn der KI-Entwurf nicht verfügbar ist oder Ihr Team keine Guthaben mehr hat, schreiben Sie das Ticket selbst im selben Dialog. Das Erstellen kostet nichts.",
+      "Wählen Sie in den Auslösern des CTO-Agenten „Technische Prüfung für den Support“, einen Kundenkanal, ein Projekt und ein Board aus. Der Support kann wiederholte Meldungen mit einem Ticket verknüpfen. Prüfen Sie das Ergebnis im Posteingang, bevor Sie antworten. Der Entwicklungsstart erfordert eine separate Freigabe.",
+      "Kopieren Sie den Link zur Unterhaltung aus dem Posteingang in einen internen Chat mit dem Support-Agenten des Projekts. Nennen Sie die Nachricht und bitten Sie um einen Abgleich mit den Tickets. Der Agent kann ein Ticket erstellen, die Meldung mit einem passenden Ticket verknüpfen oder sie mit einer Begründung in einer internen Notiz ablehnen."
     ]
   },
   "words": {

@@ -5,7 +5,8 @@ import {
   reportedCodingModelCatalog,
   reviewedCodingSessionsServer,
 } from '@nessie/executor-manage'
-import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
+import { offerRepositoryComputer, type RepositoryComputer } from './repository-computer.js'
+import { REPOSITORY_SETUP_SERVER, EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
@@ -77,9 +78,10 @@ const codingBridgeNames = (descriptor: unknown): ReadonlySet<string> => {
 }
 
 export type ExecutorToolset = {
+  repositorySetup?: RepositoryComputer
   /** Original T3 finite tools use their own catalog group and current authorized actor. */
   t3Tools?: import('./execute/run-t3-tools.js').RunT3Tools
-  machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string> }>
+  machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string>; repositorySetup?: boolean }>
   /**
    * The first-class coding-session tools, when this run is offered them
    * (`executor-coding-sessions.ts`); `dispatch` answers their names too, and
@@ -295,7 +297,7 @@ export const buildExecutorToolset = async (
     const registryId = logicalTools.get(binding.operationKey as never)
     const bridgeNames = codingBridgeNames(binding.capabilityRevision?.descriptor)
     const mcpServers = reviewedMcpServers(binding.capabilityRevision?.descriptor)
-      .filter((server) => !bridgeNames.has(server))
+      .filter((server) => !bridgeNames.has(server) && server !== REPOSITORY_SETUP_SERVER)
     const descriptor = descriptorFor(binding.operationKey, { mcpServers })
     if (!registryId || input.agentToolPolicy?.[registryId] !== true || !descriptor) return []
     return [{
@@ -438,6 +440,9 @@ export const buildExecutorToolset = async (
       modelArgs,
       catalogs.inputSchemaOf,
     )
+    if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && args.server === REPOSITORY_SETUP_SERVER) {
+      return { inputSummary: 'Repository setup', output: 'Use agent_trigger_create in the project conversation.', success: false }
+    }
     if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && reachesBridge(entry, args.server)) {
       return bridgeViaGenericPair(args)
     }
@@ -457,7 +462,12 @@ export const buildExecutorToolset = async (
       ?? (codingSessions && isCodingSessionToolName(toolName) ? 'mcp.call' : undefined),
     (providerToolCallId) => recordIdByProviderCall.get(providerToolCallId),
   )
+  const setup = !standing && mcpCallToolId && input.agentToolPolicy?.[mcpCallToolId] === true
+    ? offerRepositoryComputer(bindings, input.actorContext?.actor.actorId, reviewedMcpServers, dispatchCommand,
+      async (id, success) => { await prisma.toolCall.updateMany({ where: { id, runId: input.runId },
+        data: { endedAt: new Date(), outputPreview: 'Repository setup', success } }) }) : undefined
   return {
+    repositorySetup: setup,
     codingSessions,
     descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
       .map((entry) => entry.descriptor),

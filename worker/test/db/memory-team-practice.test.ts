@@ -87,6 +87,7 @@ for (const choice of ['private', 'malformed', 'unsure', 'outage', 'timeout', 're
       const f = await scenario(prisma, pool, s)
       await f.nominate()
       await f.execute(['revise', choice])
+      assert.deepEqual(f.states, [initial, revised])
       await f.execute(['share'])
       assert.equal(f.rewrites.length, 1)
       assert.deepEqual((await f.reviews()).map(row => row.decision), ['revise', 'private'])
@@ -113,7 +114,7 @@ runDatabaseTest('source rules, names in any field, injected metadata stop before
   })
 })
 
-for (const change of ['revoked', 'forgotten', 'disabled', 'swapped']) {
+for (const change of ['revoked', 'forgotten', 'edited', 'disabled', 'swapped']) {
   runDatabaseTest('no publication if source or draft changes during review: ' + change, async t => {
     await withSeed(t, async (prisma, pool, s) => {
       const f = await scenario(prisma, pool, s)
@@ -121,6 +122,8 @@ for (const change of ['revoked', 'forgotten', 'disabled', 'swapped']) {
       await f.execute(['share'], { beforeSave: async () => {
         if (change === 'revoked') return prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.ceoId } })
         if (change === 'forgotten') return prisma.message.update({ where: { id: f.message.id }, data: { deletedAt: new Date() } })
+        if (change === 'edited') return prisma.message.update({ where: { id: f.message.id },
+          data: { content: 'A different incident.' } })
         if (change === 'disabled') return prisma.agent.update({ where: { id: s.agentId }, data: { memoryEnabled: false } })
         return prisma.teamPracticeReview.updateMany({ where: { runId: f.run.id }, data: { draft: revised } })
       } })
@@ -195,10 +198,12 @@ runDatabaseTest('concurrent deliveries claim one review, admission uses its rece
     const calls: unknown[] = []
     const service = { client: { fence: async () => undefined,
       human: async (_op: string, input: unknown) => { calls.push(input); return {} } } }
-    const admit = (askerUserId: string) => admitWaitingMemories(service as never, pool, {
+    const admit = (askerUserId: string, practiceOnly = true) => admitWaitingMemories(service as never, pool, {
+      practiceOnly,
       agentId: s.agentId, teamId: s.teamId, askerUserId, person: {} as never, runId: f.run.id,
       identity: { teamId: 'external', organizationId: 'org' } as never,
     })
+    assert.equal((await admit(s.ceoId, false)).admitted, 0, 'room admission skips the parallel practice job')
     assert.equal((await admit(s.cfoId)).admitted, 0)
     assert.equal((await admit(s.ceoId)).admitted, 1)
     assert.equal(calls.length, 1)
@@ -211,7 +216,7 @@ runDatabaseTest('concurrent deliveries claim one review, admission uses its rece
       audienceType: 'channel', audienceId: s.financeRoomId, teamId: s.teamId, visibility: 'channel',
       metadata: { source_message_id: f.message.id }, deletedAt: new Date(),
     } })
-    await retireMemoryDerivations(pool, root.id)
+    await retireMemoryDerivations(pool, root.id, s)
     await f.execute(['share'])
     assert.deepEqual(await f.shared(), [])
   })

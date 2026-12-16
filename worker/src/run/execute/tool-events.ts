@@ -5,6 +5,7 @@ import {
   type ConnectorUsage,
 } from '@nessie/runtime'
 import {
+  SUPPORT_TRIAGE,
   parseAgentId,
   parseRunId,
   redactDetectedSecrets,
@@ -113,7 +114,10 @@ export const recordToolEnd = async (
   actorContext: AuthorizedActionContext,
   input: ToolEndInput,
 ): Promise<string> => {
-  const activity = hasInvestigation(context) ? { ...input, toolName: 'tool', inputSummary: '', outputPreview: '' } : input
+  // Support ticket reads can contain revocable report summaries. Activity
+  // previews have no per-report access check, so never persist that text.
+  const activity = hasInvestigation(context) ? { ...input, toolName: 'tool', inputSummary: '', outputPreview: '' }
+    : actorContext.actionContext.purpose === SUPPORT_TRIAGE ? { ...input, inputSummary: '', outputPreview: '' } : input
   const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, activity)
   const toolCallId = context.mailAutomation && !input.success && (input.correctable || input.toolCallRecordId)
     ? await deps.prisma.$transaction(persist) : await persist(deps.prisma)

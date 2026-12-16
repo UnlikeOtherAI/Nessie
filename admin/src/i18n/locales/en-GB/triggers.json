@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "Delete this trigger in Nessie? Delivery history is retained. In {{repository}}, remove the webhook matching {{hook}} separately.",
+    "needsRepair": "The sender needs repair before verification.",
+    "coverage": "This trigger receives pull request events for the whole repository. The selected PR is used for verification.",
+    "chooseChannel": "Choose a project channel to connect a repository.",
+    "ticket": "Open verification ticket",
+    "name": "GitHub / Forgejo",
+    "launch": "Please wait for my repository setup request in this thread.",
+    "connect": "Start Local apps on your Nessie Computer. When the CTO responds, reply to the launch message yourself with the repository, pull request and ticket.",
+    "open": "Open project channel",
+    "sender": "Sender",
+    "waiting": "Waiting for a signed test",
+    "verified": "Signed delivery verified",
+    "observed": "Received for this PR",
+    "poll": "Check separately",
+    "comments": "Comments",
+    "reviews": "Reviews",
+    "checks": "Checks",
+    "limit": "Even after you enable the trigger, events wait for routing and do not start work on the ticket. Reading the current PR needs separate access.",
+    "repair": "Ask the CTO to repair the sender or rotate its secret"
+  },
   "types": {
     "all": "All types",
     "manual": "Manual",
@@ -778,6 +799,18 @@
       "stoppedWakes_few": "Stopped: {{count}} wakes used. {{remedy}}",
       "wakeCount_few": "· {{count}} of {{limit}} wakes"
     },
+    "either": "Assignment or column entry",
+    "manual": "Only when I confirm Run now",
+    "both": "Assignment and column entry",
+    "assignmentConflict": "Another assignment rule covers these ticket types. Choose different types.",
+    "manualConflict": "For manual starts, choose ticket types with no other start rule.",
+    "nativeOnly": "Choose a native board for this start rule.",
+    "noEpicTypes": "Choose ticket types other than epics.",
+    "bothHint": "Choose at least one column. A board editor must assign the ticket to this agent and place it in a chosen column, in either order.",
+    "noEpics": "Leave all unchecked for every type except epics.",
+    "confirmStart": "Start this ticket with {{agent}}?",
+    "startOne": "Start this ticket",
+    "reviewAgain": "Could not start. Review this ticket again.",
     "onAssignment": "Start when a ticket is assigned to this agent",
     "typesTitle": "Ticket types",
     "typesHint": "Leave all unchecked to include every ticket type.",
@@ -999,6 +1032,16 @@
           "issue_unavailable": "The issue is no longer open on this board."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Technical triage for Support",
+        "description": "Assess issues that Support links to a ticket. Support handles customer replies.",
+        "subject": "ticket",
+        "skip": {
+          "unavailable": "The ticket or report is no longer available."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1118,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). Publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
     "stale": "This permission no longer matches the task. Turn it off before granting permission again.",
     "error": "Permission could not be changed. Review the task and try again."
+  },
+  "support": {
+    "chooseChannel": "Choose a channel",
+    "noChannel": "You need a connected team channel you manage.",
+    "channelHelp": "Support can report issues from this channel.",
+    "chooseBoard": "Choose a board",
+    "noBoard": "This project has no native boards. Create one or choose another project.",
+    "boardHelp": "Reports go to this board. Starting engineering work needs separate approval.",
+    "example": "Describe how to reproduce the problem and what remains unknown."
   }
 }

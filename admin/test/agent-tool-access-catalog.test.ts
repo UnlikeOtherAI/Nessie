@@ -61,12 +61,14 @@ const grant = (key: string): DesignerToolOption => ({
   })
 
 test('explicit and project-delegated grants serialize as default-off allows', () => {
-  const grants = [grant('browser_open'), grant('agent_peer_delegate'), grant('ticket_create')]
+  const grants = ['browser_open', 'agent_peer_delegate', 'ticket_create', 'ticket_search', 'ticket_document_link_add'].map(grant)
 
   assert.deepEqual(buildToolPolicy(grants, {}), {})
   assert.deepEqual(
-    buildToolPolicy(grants, { agent_peer_delegate: true, browser_open: true, ticket_create: true }),
-    { agent_peer_delegate: true, browser_open: true, ticket_create: true },
+    buildToolPolicy(grants, { agent_peer_delegate: true, browser_open: true, ticket_create: true,
+      ticket_search: true, ticket_document_link_add: true }),
+    { agent_peer_delegate: true, browser_open: true, ticket_create: true,
+      ticket_search: true, ticket_document_link_add: true },
   )
 })
 
@@ -114,7 +116,7 @@ test('the Personal Assistant lists every tool the API says it holds, each on', (
   const options = personalAssistantToolOptions([
     { ...held('web_search'), category: 'web', description: 'd', label: 'Web search' },
     // A Personal-Assistant-only tool a shared agent's list leaves out.
-    { ...held('ticket_search', { personalAssistantOnly: true }), category: 'projects', description: 'd', label: 'Search tickets' },
+    { ...held('ticket_search_remote', { personalAssistantOnly: true }), category: 'projects', description: 'd', label: 'Search provider tickets' },
     // Explicit grants and lent project tools are on, not "grant me".
     { ...held('gmail_search', { requiresExplicitGrant: true }), category: 'email-calendar', description: 'd', label: 'Gmail' },
     { ...held('ticket_create', { personalAssistantOnly: true, projectDelegatedOnly: true }), category: 'projects', description: 'd', label: 'Create ticket' },
@@ -131,7 +133,7 @@ test('the Personal Assistant lists every tool the API says it holds, each on', (
 
   assert.deepEqual(
     options.map((option) => option.key).sort(),
-    ['gmail_search', 'ticket_create', 'ticket_search', 'todo_start', 'web_search'],
+    ['gmail_search', 'ticket_create', 'ticket_search_remote', 'todo_start', 'web_search'],
   )
   for (const option of options) {
     assert.equal(option.allowMode, false, option.key)

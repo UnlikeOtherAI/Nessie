@@ -1301,5 +1301,16 @@
     "hidden_few": "{{count}} tikety, které nemůžete otevřít",
     "hidden_other": "{{count}} tiketů, které nemůžete otevřít",
     "hidden": "{{count}} tiketů, které nemůžete otevřít"
+  },
+  "triage": {
+    "pending": "Čeká na posouzení",
+    "needs_info": "Chybí informace",
+    "assessed": "Posouzeno",
+    "dismissed": "Zamítnuto",
+    "pendingHelp": "Čeká na technické posouzení.",
+    "needs_infoHelp": "Než zákazníka kontaktujete, ověřte v úkolu, co chybí.",
+    "assessedHelp": "Před odpovědí si přečtěte posouzení. Práce vyžaduje samostatné schválení.",
+    "dismissedHelp": "Před dalším kontaktem si v úkolu přečtěte důvod.",
+    "restricted": "Počet zdrojů bez přístupu je {{count}}."
   }
 }

@@ -217,23 +217,18 @@ export type AgentCredentialVerification =
     }
   | { code: AgentCredentialRejection; message: string; ok: false }
 
-/**
- * Verify a presented credential and resolve who it acts as.
- *
- * Every liveness fact is re-read here rather than trusted from the token,
- * because revoking a credential, deactivating the member, and forcing a
- * sign-out all have to take effect on the next call rather than at expiry.
- */
-export const verifyAgentAccessCredential = async (
-  prisma: PrismaClient,
-  token: string,
-  authorize = authorizeUoaRequest,
-  grantDeps?: AgentGrantDeps,
-  targetTeamId?: string,
-): Promise<AgentCredentialVerification> => {
-  const presented = hashAgentCredential(token)
+type CredentialState =
+  | { ok: true; credential: AgentAccessCredential & { _count: { teams: number } };
+    policy: Awaited<ReturnType<typeof readMcpAccessPolicy>> }
+  | Extract<AgentCredentialVerification, { ok: false }>
+
+/** Shared by bearer admission and transaction-time checks of an already admitted call. */
+export const readAgentCredentialState = async (
+  prisma: Pick<PrismaClient, 'agentAccessCredential' | 'user'>,
+  where: { tokenHash: string; id?: never } | { id: string; tokenHash?: never },
+): Promise<CredentialState> => {
   const credential = await prisma.agentAccessCredential.findUnique({
-    where: { tokenHash: presented }, include: { _count: { select: { teams: true } } },
+    where, include: { _count: { select: { teams: true } } },
   })
   if (!credential) {
     return {
@@ -242,10 +237,9 @@ export const verifyAgentAccessCredential = async (
       ok: false,
     }
   }
-  // The lookup was by digest so this is equal by construction; it is here so
-  // the comparison stays constant-time if that lookup ever becomes a scan.
-  if (
-    !timingSafeEqual(Buffer.from(credential.tokenHash, 'hex'), Buffer.from(presented, 'hex'))
+  // Keep bearer comparisons constant-time even if the digest lookup ever becomes a scan.
+  if (where.tokenHash
+    && !timingSafeEqual(Buffer.from(credential.tokenHash, 'hex'), Buffer.from(where.tokenHash, 'hex'))
   ) {
     return {
       code: 'AGENT_CREDENTIAL_INVALID',
@@ -278,6 +272,26 @@ export const verifyAgentAccessCredential = async (
     }
   }
 
+  return { ok: true, credential, policy: await readMcpAccessPolicy(prisma, credential) }
+}
+
+/**
+ * Verify a presented credential and resolve who it acts as.
+ *
+ * Every liveness fact is re-read here rather than trusted from the token,
+ * because revoking a credential, deactivating the member, and forcing a
+ * sign-out all have to take effect on the next call rather than at expiry.
+ */
+export const verifyAgentAccessCredential = async (
+  prisma: PrismaClient,
+  token: string,
+  authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps,
+  targetTeamId?: string,
+): Promise<AgentCredentialVerification> => {
+  const state = await readAgentCredentialState(prisma, { tokenHash: hashAgentCredential(token) })
+  if (!state.ok) return state
+  const { credential } = state
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
@@ -337,6 +351,7 @@ export const verifyAgentAccessCredential = async (
     }),
     credential,
     ok: true,
+    // Read the policy after UOA answers, so a change made meanwhile applies to this call.
     ...await readMcpAccessPolicy(prisma, credential),
   }
 }

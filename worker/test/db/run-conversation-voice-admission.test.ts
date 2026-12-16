@@ -74,8 +74,12 @@ databaseTest('voice handoff keeps the admitted call across queue retention, defe
   const voiceHandoff = await assertConversationVoiceAuthority({ prisma: db }, child.id)
   assert.equal(voiceHandoff, true)
   const context = { voiceHandoff, agent: { id: agentId, agentKind: 'shared' }, run: child, channel } as never
-  for (const toolName of ['tool_catalog', 'context_view', 'kb_page_read']) {
+  for (const toolName of ['tool_catalog', 'context_view', 'kb_page_read', 'web_search']) {
     assert.equal(await runToolConfinement(db, { context, actorContext: actor, toolName, args: {} }), null, toolName)
+  }
+  for (const toolName of ['web_search', 'kb_search', 'ticket_list']) {
+    assert.equal((await runToolConfinement(db, { context, actorContext: actor, toolName,
+      args: { present: true } }))?.source, 'voice_handoff', toolName)
   }
   for (const toolName of ['system_tool_feedback', 'agent_specialist_delegate', 'kb_document_compose', 'kb_document_edit', 'ticket_update', 'ticket_transition',
     'outcome_job_start', 'spawn_subtask', 'connector_write']) {

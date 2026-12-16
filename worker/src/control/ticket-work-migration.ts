@@ -1,19 +1,22 @@
 import type { PrismaClient } from '@prisma/client'
-import { canMemberEditProjectBoards, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
+import { canMemberEditProjectBoards, ticketInWorkFlow } from '@nessie/team-admin'
 import { closeTicketWorkSessionsInTransaction, endTicketWork, recordTicketWorkActivity } from '@nessie/executor-manage'
 
-import { queueTicketWorkRun } from './ticket-work-run.js'
+import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
+import { goalAllowsTicketWake, queueTicketWorkRun } from './ticket-work-run.js'
 
 /** Drain records left in the retired machine queue once. Their sessions keep
  * their ownership; the next run discovers Computers' current assignments.
  */
 export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: string): Promise<void> => {
-  const ref = await prisma.agentTicketWork.findUnique({ where: { id: workId }, select: { taskId: true } })
+  const ref = await prisma.agentTicketWork.findUnique({ where: { id: workId },
+    select: { taskId: true, triggerId: true } })
   if (!ref) return
   await prisma.$transaction(async (tx) => {
-    await lockTicketForWork(tx, ref.taskId)
+    if (ref.triggerId) await lockTicketDeliveryTrigger(tx, ref.triggerId)
+    await lockTicketWake(tx, workId, ref.taskId)
     const work = await tx.agentTicketWork.findFirst({
-      where: { id: workId, status: { in: ['queued', 'waiting_machine'] } },
+      where: { id: workId, triggerId: ref.triggerId, status: { in: ['queued', 'waiting_machine'] } },
       include: { trigger: true },
     })
     const trigger = work?.trigger
@@ -34,7 +37,7 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
       await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', by: 'system' })
       return
     }
-    if (trigger.status !== 'active') return
+    if (trigger.status !== 'active' || !goalAllowsTicketWake(workId, 'active', work.goalMetadata)) return
     await tx.agentTicketWork.update({
       where: { id: work.id },
       data: { status: 'active', stateReason: null, queuePosition: null, executorId: null, clockStartedAt: new Date() },

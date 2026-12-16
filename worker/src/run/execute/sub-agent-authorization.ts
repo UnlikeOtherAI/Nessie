@@ -1,15 +1,24 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
-import { authorizeToolExecution } from './tool-authorization.js'
+import { INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
+import { toolDeniedResult } from './policy.js'
+import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 
 /** Nested calls keep the resolved tool ceiling but receive no live-person or identity grant. */
 export const createSubAgentToolAuthorizer = (prisma: ExecutionDependencies['prisma'],
   actorContext: AuthorizedActionContext, context: RunContext,
   input: Pick<RunExecutionAgentLoopInput, 'allowedToolIds' | 'resolvedToolIds' | 'executorToolset'
     | 'mcpToolset' | 'toolPolicy' | 'deepWaterHandoffGuard'>, metaToolNames: readonly string[]) =>
-  (mcpNames: ReadonlySet<string>) => (toolName: string, args: Record<string, unknown>) =>
-    authorizeToolExecution(prisma, actorContext, context, toolName, args, 'sub-agent', {
+  (mcpNames: ReadonlySet<string>) => async (
+    toolName: string, args: Record<string, unknown>,
+  ): Promise<ToolAuthorizationDecision> => {
+    if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+        reason: 'tool_not_granted', message: 'This tool is unavailable to inline workers.',
+      }) }
+    }
+    return authorizeToolExecution(prisma, actorContext, context, toolName, args, 'sub-agent', {
       agentKind: context.agent.agentKind,
       allowedToolIds: input.allowedToolIds,
       // Identity and project-operator grants belong to the person's own
@@ -27,3 +36,4 @@ export const createSubAgentToolAuthorizer = (prisma: ExecutionDependencies['pris
       // Nested recording remains owned by its caller; denials were silent.
       emitAudit: async () => undefined,
     })
+  }

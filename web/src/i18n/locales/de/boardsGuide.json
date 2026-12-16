@@ -112,7 +112,8 @@
     "title": "Kommentare, Dateien, Dokumente und Labels",
     "text": [
       "Klicken Sie auf eine Karte, um sie zu öffnen. Jedes Feld wird gespeichert, sobald Sie es ändern.",
-      "Ein Ticket zeigt beim Öffnen seine ganze Beschreibung; bei einer langen Beschreibung scrollt das Ticket. Wählen Sie <strong>Beschreibung bearbeiten</strong> oder klicken Sie in den Text, um sie zu ändern."
+      "Ein Ticket zeigt beim Öffnen seine ganze Beschreibung; bei einer langen Beschreibung scrollt das Ticket. Wählen Sie <strong>Beschreibung bearbeiten</strong> oder klicken Sie in den Text, um sie zu ändern.",
+      "Bitten Sie im Projektkanal einen freigegebenen Agenten mit den nötigen Rechten, ein Ticket per Schlüssel oder Text zu suchen und den vereinbarten Plan damit zu verknüpfen. Wenn die Projektmitglieder das Dokument nicht lesen können, entscheiden Sie, ob Sie eine Kopie erstellen."
     ],
     "items": [
       "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",

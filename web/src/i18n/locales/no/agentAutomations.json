@@ -134,6 +134,7 @@
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },
+  "repository": "Velg først en prosjektkanal. Hvis tidsfristen for oppsettet går ut, vent i 90 sekunder og be teknologidirektøren koble til på nytt før reparasjon eller bytte av hemmelig nøkkel. Velg GitHub eller Forgejo under Utløsere og start lokale apper på din Nessie Computer. Når teknologisjefen svarer, svarer du selv på startmeldingen med kodelager, pull request og sak. For Forgejo lagrer du et applikasjonstoken lokalt med fj auth add-token. Bruk en Nessie Computer med appen for kodelagre og tilgang til å administrere webhooks. Åpne utløseren og gjenoppta den etter den signerte testen. Testen starter ikke arbeid. Be teknologisjefen reparere tilkoblingen eller bytte den hemmelige nøkkelen. Selv etter aktivering venter hendelsene på videresending og starter ikke arbeidet med saken. Utløseren mottar hendelser for alle pullforespørsler i kodelageret. Den valgte forespørselen brukes bare til bekreftelse. Når du har slettet utløseren, må du fjerne den angitte webhooken separat i kodelageret.",
   "sentry": {
     "title": "Gjør Sentry-feil om til feilsaker",
     "steps": [

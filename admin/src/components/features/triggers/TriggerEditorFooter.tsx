@@ -1,6 +1,8 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { isRepositorySetupChannel } from '../../../lib/repository-setup-channel'
+import type { ChannelRecord } from '../../../lib/api-client'
 import type { AutosaveState } from '../../../hooks/useAutosave'
 import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
@@ -13,17 +15,32 @@ import { fieldLabelClass, type TriggerFormState } from './trigger-config'
  * is the one save status and Close. Derived sources own their state elsewhere.
  */
 export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
-  managedEmailSource, saveBlocked, joinChannelId, onCancel, autosave }: {
+  managedEmailSource, saveBlocked, joinChannelId, onCancel, autosave, targetChannel }: {
   form: TriggerFormState; setForm: Dispatch<SetStateAction<TriggerFormState>>; error: string | null
   submitting: boolean; mode: 'edit' | 'create'; managedEmailSource: boolean; onCancel: () => void
+  targetChannel?: ChannelRecord
   saveBlocked?: boolean
   joinChannelId?: string | null
   autosave?: { state: AutosaveState; held: boolean; retry: () => void }
 }) => {
   const { t } = useTranslation('triggers')
   const { t: commonText } = useTranslation('common')
+  const event = form.triggerType === 'event' ? form.internalEvent : undefined
+  const incomplete = event?.event === 'clients.support_triage'
+    && ['endpointId', 'projectId', 'boardId'].some(key => !event.values[key])
   const joinLink = useRef<HTMLAnchorElement>(null)
   useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
+  if (form.triggerType === 'webhook' && form.targetKind === 'agent' && form.webhook?.source === 'repository') {
+    const projectChannel = isRepositorySetupChannel(targetChannel)
+    return <div className="flex flex-wrap items-center justify-end gap-2">
+      {!projectChannel && <p className="mr-auto text-sm text-[color:var(--tx2)]">{t('repository.chooseChannel')}</p>}
+      <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('editor.cancel')}</button>
+      {projectChannel && form.agentId ? <Link className="admin-button admin-button-primary"
+        to={'/channels/' + form.targetChannelId + '?repositorySetup=' + form.agentId}>
+        {t('repository.open')}
+      </Link> : null}
+    </div>
+  }
   const join = joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
     to={'/channels/' + joinChannelId}>
     {t('emailReceived.openChannelToJoin')}
@@ -58,7 +75,8 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         <button className="admin-button admin-button-secondary" disabled={submitting} onClick={onCancel} type="button">
           {t('editor.cancel')}
         </button>
-        <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked} type="submit">
+        <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked || incomplete}
+          type="submit">
           {submitting ? t('editor.creating') : t('editor.createTrigger')}
         </button>
       </div>}

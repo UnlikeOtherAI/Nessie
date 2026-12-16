@@ -95,6 +95,8 @@ export type SearchProjectTasksOptions = {
    * search names its projects, because they are its admission.
    */
   projectIds?: string[]
+  /** A delegated channel also limits which project's aggregate boards may be consulted. */
+  boardProjectId?: string
   /** The selected team: required for run-derived ticket admission in the shared matcher. */
   teamId?: string
   /**
@@ -184,7 +186,7 @@ export const searchProjectTasks = async (
   ) return EMPTY_PAGE
   const board = filters.boardId
     ? await prisma.board.findFirst({
-        where: { id: filters.boardId, organizationId },
+        where: { id: filters.boardId, organizationId, projectId: options.boardProjectId },
         select: { id: true, isDefault: true, projectId: true, managedSourceId: true },
       })
     : null

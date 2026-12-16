@@ -173,6 +173,7 @@ test('compose auto-publishes an agent-owned document when nothing was consumed',
   const result = await compose(harness)
 
   assert.match(result.outputPreview, /\[Notes\.md\]\(\/knowledge-base\/spaces\/space-1\?pageId=page-1\)/)
+  assert.match(result.outputPreview, /versionId=version-1/)
   assert.doesNotMatch(result.outputPreview, /link=/)
   assert.equal(harness.createCalls.length, 1)
   assert.equal(harness.publishCalls.length, 1)
@@ -231,4 +232,12 @@ test('ordinary private spaces retain their existing auto-publish result', async 
 
   assert.equal(harness.publishCalls.length, 1)
   assert.match(result.outputPreview, /It is published in that private space\.$/)
+})
+
+test('an unavailable publication result does not prove the saved version is unpublished', async () => {
+  const harness = makeHarness(agentSpace('agent-1'))
+  harness.provider.publishPage = async () => null
+  const result = await compose(harness)
+  assert.match(result.outputPreview, /publication could not be confirmed/i)
+  assert.doesNotMatch(result.outputPreview, /not published|is published|remains a draft/i)
 })

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Technical triage for Support",
+  "changes": [
+    "Support can link reports from several Clients channels to one ticket. Choose a channel, project and board in the CTO agent’s triggers.",
+    "The ticket holds the technical assessment. Check its status in the Inbox before replying to the customer. Starting engineering work still needs separate approval."
+  ]
+}

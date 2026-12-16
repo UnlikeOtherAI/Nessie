@@ -23,6 +23,7 @@ export type TriggerFieldErrors<F extends string = string> = Partial<Record<F, st
 export const groupTriggerRefusals = <F extends string>(
   details: unknown,
   fieldOf: (path: string) => F | null,
+  translate?: (code: unknown) => string | undefined,
 ): { fields: TriggerFieldErrors<F>; rest: string[] } => {
   const refusals = details && typeof details === 'object' && Array.isArray((details as { refusals?: unknown }).refusals)
     ? (details as { refusals: unknown[] }).refusals
@@ -34,7 +35,8 @@ export const groupTriggerRefusals = <F extends string>(
     const { path, reason } = refusal as { path?: unknown; reason?: unknown }
     if (typeof path !== 'string' || typeof reason !== 'string') continue
     const field = fieldOf(path)
-    if (field) fields[field] = fields[field] ? `${fields[field]} ${reason}` : reason
+    const message = translate?.((refusal as { code?: unknown }).code) ?? reason
+    if (field) fields[field] = fields[field] ? `${fields[field]} ${message}` : message
     else rest.push(`${path}: ${reason}`)
   }
   return { fields, rest }

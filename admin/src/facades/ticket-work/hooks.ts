@@ -26,9 +26,24 @@ export const followTicketWorkAfterMove = (queryClient: QueryClient, taskId: stri
   }
 }
 
+type Confirmation = { nonce: string; proof: string; expires: number }
+type TicketStartReview = {
+  confirmation: Confirmation
+  preview: { agent: string; rule: string | null; title: string | null; purpose: string | null; detail: string | null
+    evals: { id: string; title: string; description: string; links: { label: string; url: string }[] }[] }
+}
+
+export const useReviewTicketStart = (taskId: string) =>
+  useApiMutation<TicketStartReview, string>({
+    gcTime: 0,
+    mutationFn: (api, triggerId) => api.post(`/api/v1/tasks/${taskId}/work/start/${triggerId}/confirmation`, {}),
+  })
+
 export const useStartTicketWork = (taskId: string) =>
-  useApiMutation<unknown, string>({
-    mutationFn: (apiClient, triggerId) => apiClient.post(`/api/v1/tasks/${taskId}/work/start/${triggerId}`, {}),
+  useApiMutation<unknown, { triggerId: string; confirmation: Confirmation }>({
+    gcTime: 0,
+    mutationFn: (api, { triggerId, confirmation }) =>
+      api.post(`/api/v1/tasks/${taskId}/work/start/${triggerId}`, confirmation),
     onSuccess: (_data, _triggerId, { queryClient }) => followTicketWorkAfterMove(queryClient, taskId),
   })
 

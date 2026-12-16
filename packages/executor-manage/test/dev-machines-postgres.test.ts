@@ -273,10 +273,10 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     assert.equal(rows[0]?.allowances[0]?.remainingPercent, 81)
     assert.equal(JSON.stringify(rows).includes(account), false)
     assert.equal(JSON.stringify(rows).includes('private-process'), false)
-    const observe = async () => {
+    const observe = async (ownerId = world.adminId) => {
       const readings: DevAllowanceObservation[] = []
       await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null,
-        (_, reading) => readings.push(reading))
+        [{ machineId: world.executorId, ownerId, observe: reading => readings.push(reading) }])
       return readings
     }
     assert.equal((await observe())[0]?.shared, 'unknown')
@@ -286,6 +286,15 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     await db.executor.update({ where: { id: world.executorId }, data: {
       monitorCiphertext: encryptExecutorCommandJson(secret, identified),
     } })
+    assert.deepEqual(await observe(world.holderId), [])
+    const differentOwner: DevAllowanceObservation[] = []
+    const pairingOwner: DevAllowanceObservation[] = []
+    await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null, [
+      { machineId: world.executorId, ownerId: world.holderId, observe: reading => differentOwner.push(reading) },
+      { machineId: world.executorId, ownerId: world.adminId, observe: reading => pairingOwner.push(reading) },
+    ])
+    assert.deepEqual(differentOwner, [])
+    assert.equal(pairingOwner[0]?.remainingPercent, 10)
     const observations = await observe()
     assert.equal(observations[0]?.remainingPercent, 10)
     assert.equal(observations[0]?.checkedAt, capturedAt)

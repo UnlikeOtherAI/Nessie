@@ -102,3 +102,16 @@ test('the transport refuses a private address when no fetch override is given', 
     await fake.close()
   }
 })
+
+test('aborting a pending initialize closes its HTTP transport', { timeout: 4000 }, async () => {
+  const manager = new McpClientManager()
+  const controller = new AbortController()
+  let closed = false
+  const fetchImpl: typeof globalThis.fetch = async (_, init) => new Promise<Response>((_, reject) => {
+    assert.ok(init?.signal)
+    init.signal.addEventListener('abort', () => { closed = true; reject(new Error('closed')) })
+    queueMicrotask(() => controller.abort())
+  })
+  await assert.rejects(manager.open({ transport: 'http', url: 'https://example.test/mcp', fetchImpl }, controller.signal))
+  assert.equal(closed, true)
+})

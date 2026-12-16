@@ -103,6 +103,12 @@ dbTest('conversations and tickets a reader cannot open change nothing: results, 
     const people: Person[] = ['ada', 'pam']
     const read = async () => Promise.all(people.map(async (person) =>
       JSON.stringify([await walkCustomer(world, person, 'a', RECORD, 'deepcrm', 2), await walkCustomer(world, person, 'a')])))
+    // The newest link wins even when another authorised report falls on the next page.
+    const duplicate = await conversation(world, customer.a, [shared.id], [], 4)
+    await world.prisma.commsConversationTicket.create({ data: {
+      organizationId: world.organizationId, conversationId: duplicate, taskId: own[2]!,
+      reportMessageId: randomUUID(), triggerId: randomUUID(), triage: 'pending', createdAt: new Date(BASE),
+    } })
     const before = await read()
 
     // Twins, newer than every visible ticket and between them: a conversation in Pam's personal inbox, one that

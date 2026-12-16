@@ -6,6 +6,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { ConfigurableTeamSection, ToolCategoryId } from '@nessie/schemas'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { sentryTriageToolRefusal } from './sentry-triage-scope.js'
+import { supportRefusal } from './support-triage-scope.js'
 import { boardIssueTriageRefusal } from './board-issue-triage-scope.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -40,7 +41,9 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
     & Partial<Pick<McpToolEntry, 'scopeType' | 'scopeId' | 'personalCredentialOwnerUserId'>>)[]
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
-  if (context.voiceHandoff && context.agent.agentKind === 'shared' && !VOICE_READ_TOOLS.has(toolName)) {
+  if (context.voiceHandoff && context.agent.agentKind === 'shared' && (
+    !VOICE_READ_TOOLS.has(toolName) || args.present === true
+  )) {
     return { message: VOICE_READ_ONLY, source: 'voice_handoff', reason: 'tool_not_granted' as const }
   }
   // The worker can lose a source during inference. Refuse the next operation
@@ -88,6 +91,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
   if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const support = await supportRefusal(prisma, input)
+  if (support) return { message: support, source: 'support_triage', reason: 'internal_event_confined' as const }
   const section = toolSections.get(toolName)
   if (section && !await canUseTeamSection(prisma, actorContext, section,
     resolveRunTeamId({ channel: context.channel, actorContext }))) {

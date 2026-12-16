@@ -73,7 +73,7 @@ export const voiceSessionBillingContext = async (
   })
 }
 
-const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchema.parse({
+export const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchema.parse({
   subject: session.uoaSubject,
   organizationId: session.uoaOrganizationId,
   teamId: session.uoaTeamId,

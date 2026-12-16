@@ -13,7 +13,7 @@ import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { buildChannelLink } from './tool-output.js'
-import { nominatePractice } from '../team-practice.js'
+import { nominatePractice } from '../team-practice-batch.js'
 import { earlierVersions, type EarlierVersion } from './memory-history.js'
 
 const DEFAULT_SEARCH_LIMIT = 5
@@ -244,7 +244,7 @@ export const runMemorySaveTool = async (
     },
     ...KIND_FILING[kind],
     metadata: {
-      memory_origin: 'agent_memory_save',
+      memory_origin: 'agent_memory_save', kind,
       ...(asker ? { requested_by_user_id: asker.userId, source_message_id: asker.messageId } : {}),
       source_channel_id: run.channel.id,
       source_run_id: run.run.id,

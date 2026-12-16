@@ -197,7 +197,7 @@ test('the arm opens on a live person\'s own turn in a bound project room, and na
 test('the operator verbs are the plan\'s set, and the capability is a grant, never a tool', () => {
   assert.deepEqual([...PROJECT_OPERATOR_TOOL_IDS].sort(), [
     'agent_trigger_create', 'agent_trigger_delete', 'agent_trigger_list', 'agent_trigger_update', 'channel_create', 'kb_space_create',
-    'project_create', 'project_list', 'project_structure_read', 'team_create', 'ticket_board_column_create',
+    'project_create', 'project_list', 'project_setup_read', 'project_structure_read', 'team_create', 'ticket_board_column_create',
     'ticket_board_column_update', 'ticket_board_create', 'ticket_label_create', 'workflow_create',
     'workflow_install', 'workflow_run', 'workflow_trigger_create', 'workflow_update',
   ])
@@ -259,6 +259,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
     'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks',
+    'clients_support_report',
     // An agent adds to its own team only when the person it is talking to asks.
     'agent_specialist_hire']
   const live = ['agent_trigger_create',
@@ -276,13 +277,18 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
-    [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'app_connect_request'].sort(),
+    [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'project_setup_read', 'app_connect_request'].sort(),
   )
+  assert.equal(allowed('project_setup_read', { liveRequester: true }, null, 'personal_assistant'), false)
+  const manager = { identityToolIds: new Set(['project_setup_read']) }
+  assert.equal(allowed('project_setup_read', { ...manager, liveRequester: true }), true)
+  assert.equal(allowed('project_setup_read', { ...manager, liveRequester: false }), false)
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   assert.equal(allowed('clients_tasks', { liveRequester: true }), false, 'client tasks need their explicit grant')
   for (const toolId of [...live, ...sharedOnly, ...retained]) {
-    const policy = toolId === 'clients_tasks' || retained.includes(toolId) ? { [toolId]: true } : null
+    const policy = ['clients_tasks', 'clients_support_report', ...retained].includes(toolId)
+      ? { [toolId]: true } : null
     if (retained.includes(toolId)) {
       assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), false,
         `${toolId} still needs its explicit grant on a live turn`)

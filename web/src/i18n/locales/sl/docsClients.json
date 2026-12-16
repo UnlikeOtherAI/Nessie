@@ -392,7 +392,9 @@
     "after": [
       "Naloga prikazuje <strong>Ustvarjeno iz pogovora v Clients</strong>, osebam, ki jo lahko berejo, pa <strong>Odpri pogovor</strong>. Pogovor pod svojo glavo navaja svoje naloge.",
       "Označene datoteke se skopirajo v nalogo. Vsi, ki lahko odprejo projekt, lahko berejo nalogo in te datoteke, tudi brez dostopa do pogovora.",
-      "Če osnutek UI ni na voljo ali vaša ekipa nima več kreditov, nalogo napišite sami v istem pogovornem oknu. Ustvarjanje ne stane nič."
+      "Če osnutek UI ni na voljo ali vaša ekipa nima več kreditov, nalogo napišite sami v istem pogovornem oknu. Ustvarjanje ne stane nič.",
+      "V sprožilcih agenta tehničnega direktorja izberite tehnično presojo za podporo, kanal strank, projekt in tablo. Podpora lahko ponovljene prijave poveže z enim zahtevkom. Pred odgovorom preverite izid v nabiralniku. Za začetek razvoja je potrebna ločena odobritev.",
+      "Kopirajte povezavo do pogovora iz nabiralnika v interni klepet z agentom podpore za projekt. Navedite sporočilo in prosite za primerjavo prijave z obstoječimi zahtevki. Agent lahko odpre zahtevek, prijavo poveže z ustreznim zahtevkom ali jo zavrne in v interno opombo zapiše razlog."
     ]
   },
   "words": {

@@ -1,5 +1,6 @@
 import { CommsEndpointEnrollInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { publishContactChange } from '../services/comms/contacts/realtime.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { sendCommsChannelError } from './comms/channel-error.js'
 import { createChannelSync, enrollClientsChannel, listChannelDirectory } from '../services/comms/channels.js'
@@ -92,7 +93,15 @@ export const registerCustomerCommsEndpointRoutes = (
     const params = parseInput(GrantParamsSchema, request.params, reply, 'params')
     const input = parseInput(RemoveGrantInputSchema, request.body, reply)
     if (!params || !input) return reply
-    return respond(reply, () => removeChannelGrant(prisma, actor, params.id, params.userId))
+    return respond(reply, async () => {
+      const result = await removeChannelGrant(prisma, actor, params.id, params.userId)
+      // Losing a channel also changes which contact links and ticket sources are visible.
+      if (actor.tenant.teamId) {
+        try { await publishContactChange(deps.realtimeHub, actor.tenant.organizationId, actor.tenant.teamId) }
+        catch (error) { app.log.warn({ error }, 'Channel access update broadcast failed') }
+      }
+      return result
+    })
   })
 
   app.patch('/api/v1/comms/endpoints/:id/monitor', async (request, reply) => {

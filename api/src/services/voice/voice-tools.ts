@@ -123,25 +123,30 @@ const webSearchTool: VoiceTool = async (args, context) => {
  * back only when the conversation actually needs it.
  */
 const conversationHistoryTool: VoiceTool = async (args, context) => {
-  const page = await listThreadMessages(context.prisma, context.session.threadId, {
-    sourceActor: context.actorContext, teamId: context.actorContext.tenant.teamId,
-    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-    limit: 120, includeReplies: true,
-    organizationId: context.session.organizationId,
-    // The caller is the viewer, so the disclosure predicate is the same one
-    // the DM itself renders through — a message they cannot see stays unseen.
-    viewerUserId: context.session.userId,
-  })
   const needle = asString(args['contains'])?.toLowerCase() ?? null
-  const matched = page.data
-    .filter((message) => !message.deletedAt && message.content.trim().length > 0)
-    .filter((message) => (needle ? message.content.toLowerCase().includes(needle) : true))
-    .slice(-20)
-    .map((message) => ({
-      who: message.role === 'user' ? 'person' : 'assistant',
-      when: message.createdAt,
-      text: truncateForVoice(message.content),
-    }))
+  const matched: Array<{ who: string; when: string; text: string }> = []
+  // Each page is already in conversation order. Walk older raw rows when
+  // disclosure filters leave gaps, with a bounded read budget per call.
+  let before: string | undefined
+  for (let pageIndex = 0; pageIndex < 8 && matched.length < 20; pageIndex++) {
+    const page = await listThreadMessages(context.prisma, context.session.threadId, {
+      sourceActor: context.actorContext, teamId: context.actorContext.tenant.teamId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+      limit: 120, includeReplies: true, before,
+      organizationId: context.session.organizationId, viewerUserId: context.session.userId,
+    })
+    matched.unshift(...page.data
+      .filter(message => !message.deletedAt && message.content.trim().length > 0)
+      .filter(message => !needle || message.content.toLowerCase().includes(needle))
+      .slice(matched.length - 20)
+      .map(message => ({
+        who: message.role === 'user' ? 'person' : 'assistant',
+        when: message.createdAt,
+        text: truncateForVoice(message.content),
+      })))
+    if (!page.meta.nextCursor) break
+    before = page.meta.nextCursor
+  }
   return matched.length === 0
     ? { ok: true, found: 0, note: 'Nothing further back matches.' }
     : { ok: true, found: matched.length, messages: matched }

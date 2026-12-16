@@ -134,6 +134,7 @@
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },
+  "repository": "Veldu fyrst verkefnisrás. Ef tíminn rennur út við uppsetningu skaltu bíða í 90 sekúndur og biðja tæknistjórann að tengjast aftur áður en viðgerð hefst eða skipt er um leynilykil. Veldu GitHub eða Forgejo í kveikjum og ræstu staðbundin forrit á Nessie Computer. Þegar tæknistjórinn svarar skaltu svara upphafsskilaboðunum sjálf eða sjálfur og tilgreina kóðasafn, sameiningarbeiðni og verkbeiðni. Fyrir Forgejo skaltu vista forritstákn á vélinni með fj auth add-token. Notaðu Nessie Computer með kóðasafnsforritinu og heimild til að stjórna vefkrókum. Opnaðu kveikjuna og virkjaðu hana aftur eftir undirritaða prófun. Prófunin setur enga vinnu af stað. Biddu tæknistjórann að laga tenginguna eða skipta um leynilykil. Jafnvel eftir virkjun bíða atburðir eftir áframsendingu og hefja ekki vinnu við verkbeiðnina. Kveikjan tekur við atburðum fyrir allar sameiningarbeiðnir í kóðasafninu. Valda beiðnin er aðeins notuð til staðfestingar. Þegar þú hefur eytt kveikjunni skaltu fjarlægja tilgreindan vefkrók sérstaklega úr kóðasafninu.",
   "sentry": {
     "title": "Breyttu Sentry-atvikum í villuverkmiða",
     "steps": [

@@ -33,7 +33,7 @@ export const personalAssistantPanel = async (browser, { name, options, assertTar
   await assertNoSidewaysScroll(page, `${name} PA panel`)
   await page.screenshot({ path: resolve(SHOTS, `pa-panel-create-${width}.png`) })
   {
-    await dialog.getByText('Event', { exact: true }).click()
+    await dialog.locator('input[value="event"]').check()
     await dialog.getByLabel('Trigger name').fill('Inbound mail')
     await dialog.getByLabel('Instructions', { exact: true })
       .fill('Read each new business email and tell me what needs attention.')

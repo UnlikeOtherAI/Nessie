@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Safer retries for team practices",
+  "changes": [
+    "Retrying a privacy review no longer counts the same conversation as new evidence. If someone edits a source message before publication, the practice stays private.",
+    "Forgetting a source also removes practices that replaced an earlier version based on that source."
+  ]
+}

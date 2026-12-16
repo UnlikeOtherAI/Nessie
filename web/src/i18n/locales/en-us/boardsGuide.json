@@ -112,7 +112,8 @@
     "title": "Comments, files, documents and labels",
     "text": [
       "Click a card to open it. Every field saves as you change it.",
-      "A ticket shows its whole description when you open it; a long one makes the ticket scroll. Choose <strong>Edit description</strong>, or click the text, to change it."
+      "A ticket shows its whole description when you open it; a long one makes the ticket scroll. Choose <strong>Edit description</strong>, or click the text, to change it.",
+      "In the project channel, ask a shared agent with permission to find a ticket by key or text and link the agreed plan. If the project cannot read the document, you decide whether to make a copy."
     ],
     "items": [
       "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",

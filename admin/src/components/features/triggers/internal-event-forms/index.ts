@@ -6,6 +6,7 @@ import {
   type InternalEventName,
 } from '@nessie/schemas'
 
+import { SupportTriageForm } from './SupportTriageForm'
 import { BoardIssueArrivedForm } from './BoardIssueArrivedForm'
 import type { InternalEventFieldErrors } from '../internal-event-form'
 import { NewsletterActivityForm } from './NewsletterActivityForm'
@@ -31,6 +32,7 @@ export type InternalEventFormComponent = ComponentType<InternalEventFormProps>
 /** The shipped events' forms, by name. */
 export const INTERNAL_EVENT_FORMS: Readonly<Partial<Record<InternalEventName, InternalEventFormComponent>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: SocialPageCommentForm,
+  'clients.support_triage': SupportTriageForm,
   'board.issue_arrived': BoardIssueArrivedForm,
   [NEWSLETTER_ACTIVITY_EVENT]: NewsletterActivityForm,
 }

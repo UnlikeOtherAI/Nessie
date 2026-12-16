@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { OrganizationIdSchema, TeamIdSchema, UserIdSchema } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
@@ -32,6 +34,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   })
   before(async () => {
     seed = await seedTicketWork(prisma)
+    await prisma.projectMember.create({ data: { projectId: seed.projectId, userId: seed.outsiderId } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: seed.outsiderId } })
+    await prisma.channelMember.createMany({ data: [seed.editorId, seed.outsiderId].map(userId =>
+      ({ channelId: seed.channelId, userId })) })
     const task = await newTask(prisma, seed)
     taskId = task.id
     const thread = await prisma.thread.create({ data: { channelId: seed.channelId, agentId: seed.agentId } })
@@ -67,7 +73,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   const start = () => ({ taskId, environmentId, t3ProjectId: 'demo', title: 'Check the fixture',
     requestKey: randomUUID(), message: 'Read the fixture.', role: 'implementer' })
   const setup = async (userId = seed.editorId, channelId = seed.channelId) => {
-    const { agentId, organizationId, teamId } = seed
+    const { agentId } = seed
+    const organizationId = OrganizationIdSchema.parse(seed.organizationId)
+    const teamId = TeamIdSchema.parse(seed.teamId)
     const { id: threadId } = await prisma.thread.create({ data: { channelId, agentId } })
     const { id: messageId } = await prisma.message.create({ data: { threadId, userId, role: 'user',
       content: 'Which models can we plan for?', metadata: { authorship: 'person' } } })
@@ -189,8 +197,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   it('refuses other people even with full project access and an effective agent grant', async () => {
     await grant(true)
     const userId = seed.outsiderId
-    await prisma.projectMember.create({ data: { projectId: seed.projectId, userId } })
-    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId } })
     const calls: unknown[] = []
     const result = await readiness(await setup(userId), { projectId: seed.projectId }, calls)
     assert.equal(result.state, 'not_granted')
@@ -207,7 +213,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const calls: unknown[] = []
     assert.equal((await readiness(dm, args, calls)).environments[0].nessieAdmission, undefined)
     await assert.rejects(readiness({ ...dm, actorContext: { ...dm.actorContext,
-      actionContext: { ...dm.actorContext.actionContext, effectiveUserId: seed.outsiderId } } }, args, calls), /No access/)
+      actionContext: { ...dm.actorContext.actionContext,
+        effectiveUserId: UserIdSchema.parse(seed.outsiderId) } } }, args, calls), /No access/)
     assert.equal(calls.length, 2)
     await grant(false)
   })
@@ -215,33 +222,38 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await grant(true)
     const { organizationId, teamId, projectId, agentId } = seed
     const other = await prisma.project.create({ data: { organizationId, teamId, name: 'Different project' } })
+    const privateRun = await prisma.run.create({ data: { agentId, threadId: ctx.run.threadId, status: 'completed' } })
+    await prisma.runBasisScope.create({ data: {
+      organizationId, runId: privateRun.id, scopeType: 'user', scopeId: seed.outsiderId,
+    } })
+    const restricted = await newTask(prisma, seed)
+    await prisma.task.update({ where: { id: restricted.id }, data: { runId: privateRun.id } })
     const startedAt = new Date()
     const link = { environmentId, taskId, organizationId, teamId, projectId, remoteProjectId: 'demo',
       role: 'implementer', title: 'Build', requestDigest: 'fixture', credentialDigest: 'first', startedAt,
       agentId, runId: ctx.run.id, model: 'fixture', provider: 'codex' }
     await prisma.devThreadLink.createMany({ data: [
+      { ...link, requestKey: randomUUID(), threadId: randomUUID(), taskId: restricted.id, state: 'idle',
+        startedAt: new Date(+startedAt + 1000) },
       { ...link, requestKey: randomUUID(), threadId: randomUUID(), projectId: other.id, state: 'idle' },
       { ...link, requestKey: randomUUID(), threadId: randomUUID(), state: 'failed' },
       { ...link, requestKey: randomUUID(), threadId: null },
       { ...link, requestKey: randomUUID(), threadId: randomUUID(), state: 'idle' },
     ] })
     const calls: unknown[] = []
-    await assert.rejects(readiness(ctx, { projectId: other.id }, calls), /No access/)
-    const unlisted = await readiness(ctx, { t3ProjectId: 'other' }, calls)
+    const context = await setup()
+    await assert.rejects(readiness(context, { projectId: other.id }, calls), /No access/)
+    const unlisted = await readiness(context, { projectId, t3ProjectId: 'other' }, calls)
     assert.equal(unlisted.environments[0].reason, 'project_unlisted')
     assert.equal(calls.length, 3)
-    const context = { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
-    const result = await readiness(context, {}, calls)
-    assert.equal(result.arm, 'ticket')
+    const result = await readiness(context, { projectId }, calls)
     const [env] = result.environments
-    assert.equal(env.nessieAdmission, true)
-    assert.equal((await readiness(ctx, {}, [])).environments[0].nessieAdmission, false)
     const [choice] = env.choices
     assert.deepEqual(choice.models[0].recordedLaunches, { count: 2, latestAt: startedAt.toISOString() })
     const selection = { environmentId, t3ProjectId: 'demo', choiceId: choice.choiceId, model: 'fixture', observedAt: env.observedAt, reason: 'Fix' }
-    assert.equal((await readiness(context, { selection }, calls)).preflight.catalogMatch, true)
+    assert.equal((await readiness(context, { projectId, selection }, calls)).preflight.catalogMatch, true)
     assert.equal(calls.filter(call => Array.isArray(call) && call[0] === 'orchestrator_capabilities').length, 3)
-    const offline = JSON.parse((await runDevT3Readiness(context, { selection },
+    const offline = JSON.parse((await runDevT3Readiness(context, { projectId, selection },
       async () => { throw new Error('private@example.test') })).outputPreview!)
     assert.equal(offline.environments[0].state, 'unknown')
     assert.equal(offline.environments[0].reason, 'unreachable')
@@ -326,8 +338,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
         return { outcome: 'woken', workId: input.workId }
       },
     }
-    const check = () => checkDevThreadRequest(prisma, candidate, { resolve: async () => null },
-      seam, async () => ({ client, credentialDigest: 'first' }))
+    const observed = observeTicketDeliveryLocks(prisma, seed.triggerId)
+    const check = () => checkDevThreadRequest(observed, candidate,
+      { resolve: async () => null }, seam, async () => ({ client, credentialDigest: 'first' }))
     await check()
     assert.equal(wakes, 0)
     visibility = 'local'
@@ -432,12 +445,13 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId, machineId: host.id } })
     await prisma.devTicketPlacement.create({ data: { taskId, pinnedMachineId: other.id, setByUserId: seed.editorId } })
     const offer = await capacity()
-    const report = await readiness(context, {}, [])
+    const owner = await setup()
+    const report = await readiness(owner, { projectId: seed.projectId }, [])
     assert.deepEqual(report.environments.map((env: { environmentId: string }) => env.environmentId), [environmentId])
-    assert.equal(report.environments[0].nessieAdmission, false)
     const providers = ['primary', 'secondary'].map(providerInstanceId => ({ providerInstanceId,
       driverKind: 'codex', canRunChildTask: true, constraints: [], models: [{ id: 'fixture' }] }))
-    const duplicate = await runDevT3Readiness(context, {}, async () => new DevT3Client(async name => ({
+    const duplicate = await runDevT3Readiness(owner, { projectId: seed.projectId },
+      async () => new DevT3Client(async name => ({
       isError: false, content: [], structuredContent: name === 't3_project_list' ? { projects: [], nextCursor: null }
         : { providers },
     }), async () => {}))

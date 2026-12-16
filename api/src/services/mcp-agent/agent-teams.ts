@@ -1,4 +1,4 @@
-import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
+import type { AgentAccessCredential, Prisma, PrismaClient } from '@prisma/client'
 import { resolveScopedSetting } from '@nessie/runtime'
 import {
   AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, AuthorizedActionContextSchema,
@@ -124,6 +124,39 @@ const grantAuthorization = async (
     externalTeamIds: [input.identity.teamId] }
 }
 
+export const readAgentTeamState = async (
+  prisma: Prisma.TransactionClient, userId: string, team: Pick<AgentConnectionTeam, 'teamId' | 'projectId'>,
+) => {
+  const [row, teamMember, projectMember] = await Promise.all([
+    prisma.team.findUnique({
+      select: {
+        externalOrgId: true,
+        externalTeamId: true,
+        projectId: true,
+        systemManaged: true,
+        project: { select: { deletedAt: true, archivedAt: true, organizationId: true } },
+      },
+      where: { id: team.teamId },
+    }),
+    prisma.teamMember.findUnique({ where: { teamId_userId: { teamId: team.teamId, userId } } }),
+    prisma.projectMember.findUnique({ where: { projectId_userId: { projectId: team.projectId, userId } } }),
+  ])
+  if (!row || row.project.deletedAt) {
+    return null
+  }
+
+  const organizationId = row.project.organizationId
+  const organization = await prisma.organization.findUnique({ select: { externalOrgId: true },
+    where: { id: organizationId } })
+  if (!organization) return null
+  const pairing = await resolveScopedSetting(prisma, { organizationId, teamId: team.teamId, userId },
+    AGENT_PAIRING_SETTING_KEY)
+  if (!agentPairingAllowed(pairing.value)) return null
+  const bound = Boolean(organization.externalOrgId || row.externalOrgId || row.externalTeamId)
+  if (!bound && (!teamMember || !projectMember)) return null
+  return { organizationId, organization, row, bound }
+}
+
 /** The person's context in one of the connection's teams, if they may still act there. */
 export const admitAgentTeam = async (
   prisma: PrismaClient,
@@ -135,36 +168,16 @@ export const admitAgentTeam = async (
 ): Promise<AgentTeamAdmission> => {
   const { base, team } = input
   const userId = base.actor.actorId
-  const [row, teamMember, projectMember] = await Promise.all([
-    prisma.team.findUnique({
-      select: {
-        externalOrgId: true,
-        externalTeamId: true,
-        project: { select: { deletedAt: true, organizationId: true } },
-      },
-      where: { id: team.teamId },
-    }),
-    prisma.teamMember.findUnique({ where: { teamId_userId: { teamId: team.teamId, userId } } }),
-    prisma.projectMember.findUnique({ where: { projectId_userId: { projectId: team.projectId, userId } } }),
-  ])
-  if (!row || row.project.deletedAt) {
-    return revoked(team)
-  }
-
-  const organizationId = row.project.organizationId
-  const organization = await prisma.organization.findUnique({ select: { externalOrgId: true },
-    where: { id: organizationId } })
-  if (!organization) return revoked(team)
-  const pairing = await resolveScopedSetting(prisma, { organizationId, teamId: team.teamId, userId },
-    AGENT_PAIRING_SETTING_KEY)
-  if (!agentPairingAllowed(pairing.value)) return revoked(team)
+  const state = await readAgentTeamState(prisma, userId, team)
+  if (!state) return revoked(team)
+  const { organizationId, organization, row, bound } = state
   const credentialId = base.actionContext.agentCredentialId
   if (credentialId && organizationId !== base.tenant.organizationId && await prisma.agentAccessCredential.count({
     where: { id: credentialId, blockedOrgIds: { has: organizationId } },
   })) return revoked(team)
   let roles = base.actor.roles
   let uoaTeamRoles: Record<string, string> | undefined
-  if (organization?.externalOrgId || row.externalOrgId || row.externalTeamId) {
+  if (bound) {
     const identity = team.uoaIdentity
     if (
       !organization?.externalOrgId
@@ -194,7 +207,6 @@ export const admitAgentTeam = async (
     roles = [authorization.role]
     uoaTeamRoles = authorization.teamRoles ?? {}
   } else {
-    if (!teamMember || !projectMember) return revoked(team)
     if (!roles?.length || organizationId !== base.tenant.organizationId) {
       const authority = await readDelegatedCredentialAuthority(prisma, { organizationId, userId,
         teamId: team.teamId, identity: null })

@@ -15,7 +15,7 @@
     "lint": "pnpm lint:release-notes && pnpm lint:migrations && node scripts/lint-no-screenshots.mjs && node scripts/lint-repo-gates.mjs && node scripts/with-turbo-cache.mjs run lint",
     "lint:verify-billing-protocol": "node scripts/verify-billing-protocol-vendor.mjs",
     "lint:size-boundaries": "node --test scripts/lint-size-boundaries.test.mjs",
-    "lint:platform-skills": "node scripts/generate-platform-skills.mjs --check",
+    "lint:platform-skills": "node scripts/generate-platform-skills.mjs --check && node --test scripts/organise-documents-eval/kb.test.mjs",
     "lint:markdown-structure": "node scripts/lint-markdown-structure.mjs",
     "lint:breakpoints": "node scripts/lint-breakpoints.mjs",
     "lint:navigation-surfaces": "node scripts/lint-navigation-surfaces.mjs && node --test scripts/route-declarations.test.mjs scripts/navigation-prerequisites.test.mjs scripts/admin-route-action-gate.test.mjs",

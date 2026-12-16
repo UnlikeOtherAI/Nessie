@@ -1,3 +1,4 @@
+import { sweepExpiredPracticeReviews } from './run/team-practice-lease.js'
 import { recoverClosedLocalRuns } from './run/local-inference-run-recovery.js'
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
 import { dispatchMailboxArrival } from './control/mailbox-arrivals.js'
@@ -372,7 +373,10 @@ const executionLeaseSweepInterval = setInterval(async () => {
   }
 }, 15_000)
 
-const deadQueueSweepInterval = startDeadQueueJobSweep(() => expireDeadQueueJobs(pool))
+const deadQueueSweepInterval = startDeadQueueJobSweep(async () => {
+  await expireDeadQueueJobs(pool)
+  await sweepExpiredPracticeReviews(prisma)
+})
 
 // Re-poll for pended thread messages whose in-flight run vanished without
 // draining (worker crash between terminal update and drain, or an API-side

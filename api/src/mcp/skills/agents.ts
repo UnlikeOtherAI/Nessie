@@ -20,13 +20,16 @@ export const agentsSkill: SectionSkill = {
     'Changes need the standing the agent’s page asks: editing needs an agent this account may edit; explicit '
       + 'grants, the cloud browser and team rooms need an organisation owner or admin; a computer needs someone '
       + 'who manages it.',
-    'A private agent stays its owner’s and can never become the team’s.',
+    'A private agent stays its owner’s. For Support triage, configure a shared agent with Read Ticket, a managed '
+      + 'Clients channel and a native project board.',
     'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
       + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
       + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
-    'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '
+    'Connect, repair or rotate a GitHub or Forgejo sender in a live project conversation with the CTO. '
+      + 'Use nessie_agent_triggers_list to check signed delivery proof before enabling it. '
+      + 'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired. Turn it off with `action` update. '
       + 'Template tools are for platform super users.',
   ],
   elsewhere: [

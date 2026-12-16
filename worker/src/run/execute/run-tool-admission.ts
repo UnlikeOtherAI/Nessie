@@ -1,6 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
-  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
+  BOARD_ISSUE_ARRIVED_PURPOSE, SUPPORT_TRIAGE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
   ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
@@ -24,12 +24,12 @@ const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
  */
 export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_research_ready',
-  'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
+  'ticket_list', 'ticket_search', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
   'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',
   'ticket_evals_read', 'ticket_evals_update',
   'ticket_labels_read', 'ticket_label_create', 'ticket_comment_list', 'ticket_comment_add',
-  'ticket_attachment_list', 'ticket_attachment_add',
+  'ticket_attachment_list', 'ticket_attachment_add', 'ticket_document_link_add',
 ])
 
 /**
@@ -55,7 +55,7 @@ export const isProjectDelegatedRun = (run: {
   ticketWorkProjectId?: string | null
   privateTicketWorkAuthority?: boolean
 }): boolean => {
-  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE) {
+  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE || run.purpose === SUPPORT_TRIAGE) {
     return run.agentKind === 'shared' && run.actorType === 'agent' && run.channelProjectId !== null
   }
   if (run.purpose === TICKET_WORK_PURPOSE) {

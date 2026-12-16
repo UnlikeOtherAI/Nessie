@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { parseGitHubRepository, type GitHubRepository } from './github-repository.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
+import { safeDevT3Field } from './dev-t3-fields.js'
 
 const id = z.string().min(1).max(200)
 const position = z.number().int().nonnegative().safe()
@@ -34,7 +36,10 @@ export function uniqueT3Records<T>(items: (T | null)[], id: (item: T) => string)
 
 const selectionOption = z.object({ id: wireString, value: optionValue })
 const selectionOptions = z.union([z.array(selectionOption).max(256),
-  z.record(wireString, optionValue).transform(map => Object.entries(map).map(([id, value]) => ({ id, value })))])
+  z.record(z.string(), z.unknown()).transform(map => Object.entries(map).flatMap(([key, raw]) => {
+    const option = selectionOption.safeParse({ id: key.trim(), value: typeof raw === 'string' ? raw.trim() : raw })
+    return option.success ? [option.data] : []
+  }))])
 const missingProject = z.object({ code: z.literal('invalid_request'), message: z.literal('The project was not found.') })
 
 export class DevT3ProjectUnlisted extends Error {}
@@ -54,8 +59,10 @@ const outputs = {
   t3_project_list: z.object({ projects: z.array(project).max(200), nextCursor: position.nullable() }),
   t3_project_read: z.object({ id, defaultModelSelection: z.object({
     instanceId: id, model: id, options: selectionOptions.nullish(),
-  }).nullable() }),
-  orchestrator_capabilities: z.object({ providers: z.array(provider.nullable().catch(null)).max(512) }),
+  }).nullable().optional().catch(undefined) }),
+  orchestrator_capabilities: z.object({
+    providers: z.array(provider.nullable().catch(null)).max(512), omittedProviders: position.optional(),
+  }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),
@@ -117,8 +124,22 @@ export class DevT3Client {
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 
-  async projectRead(projectId: string) {
-    const result = await this.request('t3_project_read', { projectId }, outputs.t3_project_read)
+  async projectRead(projectId: string, expected?: GitHubRepository) {
+    // Only the comparison leaves this client. A Git remote can contain a
+    // credential, a local path or another team's repository.
+    const schema = outputs.t3_project_read.extend({
+      repositoryIdentity: z.object({
+        locator: z.object({ source: z.literal('git-remote'), remoteUrl: wireString }),
+      }).nullable().catch(null),
+    }).transform(({ repositoryIdentity, ...project }) => {
+      const remote = repositoryIdentity?.locator.remoteUrl.replace(/^(?:ssh:\/\/git@github\.com\/|git@github\.com:)/i,
+        'https://github.com/')
+      const found = expected && remote ? parseGitHubRepository(remote) : null
+      const repositoryMatches = Boolean(expected && found && found.owner.toLowerCase() === expected.owner.toLowerCase()
+        && found.repository.toLowerCase() === expected.repository.toLowerCase())
+      return { ...project, repositoryMatches }
+    })
+    const result = await this.request('t3_project_read', { projectId }, schema)
     if (result.id !== projectId) throw new DevT3Error('invalid_response')
     return result
   }
@@ -127,7 +148,8 @@ export class DevT3Client {
     const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
       projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
     }))
-    const projects = uniqueT3Records(page.projects, item => item.id).slice(0, 50)
+    const projects = uniqueT3Records(page.projects, item => item.id)
+      .filter(item => safeDevT3Field(item.id)).slice(0, 50)
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
 

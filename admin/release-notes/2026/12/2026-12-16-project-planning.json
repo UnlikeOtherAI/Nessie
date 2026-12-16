@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep project tickets linked to the agreed plan",
+  "changes": [
+    "In a project channel, a shared agent with permission can find tickets by key or text and link an existing document or folder. If the project needs a copy, you decide whether to make one.",
+    "Agents can follow a ticket’s document links in a new conversation. If someone saves a newer version during an edit, Nessie stops the agent’s save so the changes can be reconciled."
+  ]
+}

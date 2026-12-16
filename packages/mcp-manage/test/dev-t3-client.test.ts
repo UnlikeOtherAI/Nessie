@@ -40,3 +40,21 @@ test('the activity cursor survives redaction of a forked thread', async () => {
   assert.equal(publicThreadUrl('[Build](t3-thread://v2/env/ticket)'), 't3-thread://v2/env/ticket')
   assert.equal(publicThreadUrl('[Build](javascript:alert(1))'), null)
 })
+
+test('one project read separates repository matching from visibility and strips the remote', async () => {
+  for (const [remoteUrl, repositoryMatches] of [
+    ['git@github.com:Example/App.git', true], ['https://github.com/other/app', false], [null, false],
+  ] as const) {
+    let reads = 0
+    const client = new DevT3Client(async (name, args) => {
+      assert.equal(name, 't3_project_read')
+      assert.deepEqual(args, { projectId: 'chosen' })
+      reads++
+      return { isError: false, content: [], structuredContent: { id: 'chosen', defaultModelSelection: null,
+        repositoryIdentity: { locator: { source: 'git-remote', remoteUrl } } } }
+    }, async () => {})
+    const project = await client.projectRead('chosen', { owner: 'example', repository: 'app' })
+    assert.deepEqual(project, { id: 'chosen', defaultModelSelection: null, repositoryMatches })
+    assert.equal(reads, 1)
+  }
+})

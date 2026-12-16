@@ -24,7 +24,8 @@ import {
 } from '../src/services/mcp-agent/device-authorization.js'
 import { actor } from './comms-fixture.js'
 import {
-  ADMIN_ORIGIN, discoveredPage, fakeMetaRuntime, metaApp, metaRouteDeps, META_ENCRYPTION, withMetaFixture, type MetaFixture,
+  ADMIN_ORIGIN, discoveredPage, fakeMetaRuntime, metaApp, metaRouteDeps, META_ENCRYPTION, withMetaFixture,
+  type MetaFixture,
 } from './comms-meta-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -75,6 +76,10 @@ async function pairedChannels(t: test.TestContext, f: MetaFixture, onClose: (clo
   })
   const app = metaApp()
   const original = metaRouteDeps(f, memberId)
+  const broadcasts: unknown[] = []
+  original.realtimeHub = { publishWs: async (scope: unknown, message: unknown) => {
+    broadcasts.push({ scope, message })
+  } } as typeof original.realtimeHub
   const config = { ...original.config, api: {
     ...original.config.api, rateLimit: {}, mcpAliasOrigins: [],
   } } as typeof original.config
@@ -145,8 +150,9 @@ async function pairedChannels(t: test.TestContext, f: MetaFixture, onClose: (clo
     return (await response.json() as { data: unknown }).data
   }
 
-  return { f, base, prisma, organizationId, teamId, memberId, outsiderId, assigned, questionChannel, mailbox,
-    foreignTeam, call, otherTeam, member, readOnly, noClients, browserGet, restoreMailbox: () => { mailboxUnavailable = false } }
+  return { f, base, broadcasts, prisma, organizationId, teamId, memberId, outsiderId, assigned, questionChannel,
+    mailbox, foreignTeam, call, otherTeam, member, readOnly, noClients, browserGet,
+    restoreMailbox: () => { mailboxUnavailable = false } }
 }
 
 const accountAddress = 'microsoft-fixture@example.test'
@@ -186,7 +192,7 @@ function channelTest(name: string, exercise: (world: Awaited<ReturnType<typeof p
 
 channelTest('paired email channels share mailbox activation, grants and activity with the browser', async ({
   prisma, organizationId, teamId, memberId, outsiderId, mailbox, assigned, questionChannel,
-  call, otherTeam, member, noClients, readOnly, browserGet, restoreMailbox,
+  call, otherTeam, member, noClients, readOnly, browserGet, restoreMailbox, broadcasts,
 }) => {
   const available = await call('channel_mailboxes_list')
   assert.ok(available.data.availableMailboxes.some((row: { id: string }) => row.id === mailbox.id))
@@ -232,7 +238,10 @@ channelTest('paired email channels share mailbox activation, grants and activity
   assert.equal((await readOnly('channel_access_set', grant)).data.scope, 'clients_write')
   assert.equal((await call('channel_access_set', grant)).data.role, 'responder')
   assert.deepEqual((await call('channel_access_get', { endpointId })).data, await browserGet(`${path}/grants`))
+  broadcasts.length = 0
   assert.equal((await call('channel_access_set', removeGrant)).data.removed, true)
+  assert.deepEqual(broadcasts, [{ scope: [{ kind: 'team', organizationId, teamId }],
+    message: { event: 'comms.contacts.updated', data: {} } }])
   assert.equal((await call('channel_access_set', { ...setMonitor, monitorUserId: outsiderId })).data.code,
     'MONITOR_GRANT_REQUIRED')
   assert.equal((await call('channel_access_set', setMonitor)).data.monitorUserId, memberId)

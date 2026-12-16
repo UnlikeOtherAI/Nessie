@@ -76,7 +76,7 @@ const work = (status: TicketWorkFacts['status'] = 'active', live = true): Ticket
 
 test('a one-shot ticket start requires the matching assignment and a board editor', () => {
   const rule = trigger({ onAssignment: true })
-  const requested = event('work_start_requested', { assignedAgentId: AGENT })
+  const requested = event('work_start_confirmed', { assignedAgentId: AGENT })
   assert.equal(decideTicketTrigger(requested, rule, null).kind, 'pickup')
   assert.deepEqual(decideTicketTrigger({ ...requested, authorCanEditBoard: false }, rule, null),
     { kind: 'skip', source: 'pickup', reason: 'not_board_editor' })
@@ -311,4 +311,27 @@ test('To Do can be the workflow start; a followed type change does not abandon e
   assert.equal(decideTicketTrigger(event('created', { toColumnId: columns.backlog }), starts, null).kind, 'pickup')
   assert.equal(decideTicketTrigger(event('comment_added', { ticketTypeId: randomUUID() }),
     trigger({ typeIds: [randomUUID()] }), work()).kind, 'follow')
+})
+
+test('combined starts require a paired human event and the assigned agent, manual starts require a request', () => {
+  const combined = trigger({ admission: 'assignment_and_column', onAssignment: false,
+    pickup: null, combinedColumnIds: [columns.inProgress] })
+  const manual = trigger({ admission: 'manual', onAssignment: false, pickup: null })
+  const pair = { pairedColumnId: columns.inProgress, assignedAgentId: AGENT, pairedEventId: randomUUID() }
+  for (const action of [event('assigned', pair), move(columns.inProgress, pair)]) {
+    assert.equal(decideTicketTrigger(action, combined, null).kind, 'pickup')
+    assert.equal(decideTicketTrigger({ ...action, pairedEventId: null }, combined, null).kind, 'ignore')
+    assert.equal(decideTicketTrigger({ ...action, assignedAgentId: OTHER_AGENT }, combined, null).kind, 'ignore')
+    for (const origin of Object.values(origins)) {
+      assert.equal(decideTicketTrigger({ ...action, origin }, combined, null).kind, 'skip')
+    }
+    assert.equal(decideTicketTrigger(action, manual, null).kind, 'ignore')
+  }
+  assert.equal(decideTicketTrigger(event('assigned', { ...pair, pairedColumnId: columns.backlog }),
+    combined, null).kind, 'ignore')
+  const replayed = event('created', { ...pair, toColumnId: columns.inProgress })
+  assert.equal(decideTicketTrigger(replayed, combined, work()).kind, 'ignore')
+  const request = event('work_start_confirmed', pair)
+  assert.equal(decideTicketTrigger(request, combined, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(request, manual, null).kind, 'pickup')
 })

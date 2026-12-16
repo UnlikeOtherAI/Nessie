@@ -134,6 +134,7 @@
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },
+  "repository": "Kies eerst een projectkanaal. Als de installatie te lang duurt en wordt afgebroken, wacht dan 90 seconden en vraag de CTO opnieuw verbinding te maken voordat je de afzender herstelt of de geheime sleutel vervangt. Kies bij Triggers GitHub of Forgejo en start lokale apps op je Nessie Computer. Zodra de CTO reageert, antwoord je zelf op het startbericht met de repository, het pull request en het ticket. Sla voor Forgejo lokaal een toepassingstoken op met fj auth add-token. Gebruik een Nessie Computer met de repository-app en rechten om webhooks te beheren. Open de trigger en hervat deze na de ondertekende test. De test start geen werk. Vraag de CTO de verbinding te herstellen of de geheime sleutel te vervangen. Ook na activering wachten gebeurtenissen op doorsturing en starten ze geen werk aan het ticket. De trigger ontvangt gebeurtenissen van alle pull requests in de repository. De gekozen PR dient alleen ter verificatie. Verwijder na het wissen van de trigger de aangegeven webhook apart in de repository.",
   "sentry": {
     "title": "Sentry-issues omzetten in bugtickets",
     "steps": [

@@ -24,8 +24,8 @@ test('the catalogue and both project option formats use the same scoped key and 
     driverKind: identity, constraints: [identity] }], inheritedModel: identity }).capabilities()
   assert.ok(!('displayName' in capabilities.providers[0]!))
   const { encryption, organizationId, teamId, environmentId } = scope
-  assert.equal(selection.choiceId, keyedDigest(encryption, 'dev.t3-choice',
-    JSON.stringify([organizationId, teamId, environmentId, identity])))
+  assert.equal(Buffer.from(selection.choiceId.split('.').join(''), 'hex').toString('base64url'),
+    keyedDigest(encryption, 'dev.t3-choice', JSON.stringify([organizationId, teamId, environmentId, identity])).split('.')[1])
   for (const field of Object.keys(scope)) {
     assert.notEqual(devT3ChoiceId({ ...scope, [field]: randomUUID() }, identity), selection.choiceId)
   }
@@ -80,7 +80,7 @@ test('keeps full catalogues, favourites and valid siblings while counting ambigu
 })
 
 test('ACP reasoning retains its identifier and reports unclassified or conflicting controls', async () => {
-  for (const id of ['effort', 'thought_level', 'reasoningEffort', 'reasoning']) {
+  for (const id of ['effort', 'thought_level', 'reasoningEffort', 'reasoning', 'reasoning_effort']) {
     const wire = await clientFor({ providers: [{ ...provider, driverKind: 'acpRegistry', models: [
       { id: 'opencode-go/deepseek-v4.1-flash', options: [{ ...option, id }, { id: 'fastMode', values: [true, false] }] },
       { id: 'conflict', options: [option, { ...option, id }] },
@@ -115,16 +115,16 @@ test('wire and input boundaries reject malformed envelopes and unbound selection
 
 test('catalogue match binds both IDs and never asserts project permission or authentication', () => {
   const { choices } = devT3Readiness(scope, { providers: [provider] }, now, [])
-  const target = { environmentId: scope.environmentId, t3ProjectId: 'project', choices, projectConfirmed: true }
+  const target = { environmentId: scope.environmentId, t3ProjectId: 'project', choices, projectConfirmed: true, omittedProviders: 0 }
   assert.equal(choices[0]?.providerAuth, 'unknown')
   assert.equal(choices[0]?.status, 'no_reported_constraint')
   assert.deepEqual(validateDevT3Selection(selection, target, now), { catalogMatch: true, checkedAt: now.toISOString() })
   for (const [change, refusal] of [
     [{ observedAt: new Date(+now - 300_001).toISOString() }, 'stale_observation'],
     [{ observedAt: new Date(+now + 1).toISOString() }, 'stale_observation'],
-    [{ choiceId: 'other' }, 'choice_unlisted'], [{ model: 'future' }, 'model_unlisted'],
+    [{ choiceId: 'other' }, 'choice_unlisted'], [{ model: 'future' }, 'model_unconfirmed'],
     [{ environmentId: randomUUID() }, 'environment_mismatch'], [{ t3ProjectId: 'other' }, 'project_mismatch'],
-    [{ effort: 'priority' }, 'effort_unsupported'],
+    [{ effort: 'priority' }, 'effort_unconfirmed'],
   ] as const) {
     assert.equal(validateDevT3Selection({ ...selection, ...change }, target, now).refusal, refusal)
   }
@@ -139,7 +139,101 @@ test('catalogue match binds both IDs and never asserts project permission or aut
     const report = devT3Readiness(scope, { providers: [constrained] }, now, [])
     assert.equal(report.choices[0]?.status, status)
     assert.equal(report.choices[0]?.canRunChildTask, false)
-    assert.equal(validateDevT3Selection(selection, { ...target, choices: report.choices }, now).catalogMatch, status === 'no_adapter')
+    const result = validateDevT3Selection(selection, { ...target, choices: report.choices }, now)
+    assert.equal(result.catalogMatch, status === 'no_adapter' || status === 'unknown')
+    if (!result.catalogMatch) assert.equal(result.refusal, 'provider_unavailable')
     assert.ok(!JSON.stringify(report).includes(identity))
+  }
+})
+
+test('an omitted provider cannot prove that a choice is unlisted', async () => {
+  for (const input of [{ providers: [{}] }, { providers: [provider, provider] },
+    { providers: [{ ...provider, providerInstanceId: 'p'.repeat(201) }] }, { providers: [], omittedProviders: 2 }]) {
+    const wire = await clientFor(input).capabilities()
+    const report = devT3Readiness(scope, wire, now, [], [model.id])
+    assert.equal(report.announced[0]?.status, 'not_listed')
+    assert.equal(validateDevT3Selection(selection, { ...selection, ...report, projectConfirmed: true }, now).refusal,
+      'choice_unconfirmed')
+  }
+})
+
+test('machine catalogue absences never disprove workspace models and missing controls stay unconfirmed', async () => {
+  const check = async (models: unknown[]) => {
+    const wire = await clientFor({ providers: [{ ...provider, models, omittedModels: 0 }] }).capabilities()
+    const report = devT3Readiness(scope, wire, now, [], ['missing'])
+    const target = { ...selection, ...report, projectConfirmed: true }
+    assert.equal(report.scope, 'machine')
+    assert.equal(report.t3ProjectCompatibility, 'unconfirmed')
+    assert.equal(report.announced[0]?.status, 'not_listed')
+    assert.equal(validateDevT3Selection({ ...selection, model: 'missing' }, target, now).refusal,
+      'model_unconfirmed')
+    return validateDevT3Selection({ ...selection, effort: 'absent' }, target, now).refusal
+  }
+  const exact = { ...model, options: [option] }
+  assert.equal(await check([exact]), 'effort_unsupported')
+  assert.equal(await check([exact, null]), 'effort_unconfirmed')
+  assert.equal(await check([{ ...model, options: [{ ...option, values: ['low', 'x'.repeat(65)] }] }]),
+    'effort_unconfirmed')
+  assert.equal(await check([{ ...model, options: [null] }]), 'effort_unconfirmed')
+})
+
+test('validation and announcement checks include providers, models and efforts beyond the display caps', () => {
+  const models = Array.from({ length: 65 }, (_, n) => ({ id: 'm' + n,
+    options: [{ id: 'reasoning_effort', values: Array.from({ length: 17 }, (_, i) => 'e' + i) }] }))
+  const providers = Array.from({ length: 33 }, (_, n) => ({ ...provider, providerInstanceId: 'p' + n,
+    models: n === 32 ? models : [] }))
+  const report = devT3Readiness(scope, { providers }, now, [], ['m64'])
+  assert.equal(report.announced[0]?.status, 'listed')
+  assert.equal(validateDevT3Selection({ ...selection, choiceId: devT3ChoiceId(scope, 'p32'), model: 'm64', effort: 'e16' },
+    { ...selection, ...report, projectConfirmed: true }, now).catalogMatch, true)
+})
+
+test('the storage boundary alone is ambiguous even when a longer sibling has disappeared', () => {
+  for (const length of [60, 61]) {
+    const id = 'p'.repeat(length)
+    const report = devT3Readiness(scope, { providers: [{ ...provider, providerInstanceId: id }] }, now,
+      [{ provider: id.slice(0, 60), model: model.id, count: 3, latestAt: now }])
+    assert.equal(report.choices[0]?.models[0]?.recordedLaunches, 'ambiguous')
+  }
+  for (const lengths of [[120], [120, 121]]) {
+    const models = lengths.map(n => ({ id: 'm'.repeat(n) }))
+    const report = devT3Readiness(scope, { providers: [{ ...provider, models }] }, now,
+      [{ provider: identity, model: models[0]!.id, count: 3, latestAt: now }])
+    assert.ok(report.choices[0]?.models.every(row => row.recordedLaunches === 'ambiguous'))
+  }
+})
+
+test('a bad default cannot lose the project, and invalid legacy options do not discard valid ones', async () => {
+  const read = (model: string) => clientFor({ id: 'project', defaultModelSelection: { instanceId: identity, model,
+    options: { ' reasoning_effort ': ' high ', other: 23, invalid: null, blank: ' ', '': true } } }).projectRead('project')
+  const long = await read('a'.repeat(201))
+  assert.equal(long.id, 'project')
+  assert.equal(devT3Readiness(scope, { providers: [] }, now, [], [], long).userDecision.projectDefault, 'unknown')
+  assert.deepEqual((await read('valid')).defaultModelSelection?.options, [{ id: 'reasoning_effort', value: 'high' }])
+})
+
+test('unsafe efforts and project IDs never become choices, defaults or successful matches', async () => {
+  const unsafe = ['https://u:p@host.example', '[redacted]']
+  const kept = { id: 'safe', title: 'Ready' }
+  const page = await clientFor({ projects: [kept, ...unsafe.map(id => ({ id, title: 'Hidden' }))],
+    nextCursor: null }).projectPreview()
+  assert.deepEqual(page, { projects: [kept], projectsTruncated: true })
+  for (const value of unsafe) {
+    const options = [{ ...option, values: ['low', ...unsafe], default: value }]
+    const wire = { providers: [{ ...provider, models: [{ ...model, options }], omittedModels: 0 }] }
+    const project = { id: kept.id, defaultModelSelection: { instanceId: identity, model: model.id,
+      options: [{ id: option.id, value }] } }
+    const report = devT3Readiness(scope, wire, now, [], [], project)
+    const entry = report.choices[0]!.models[0]!
+    assert.deepEqual(entry.efforts, ['low'])
+    assert.equal(entry.omittedEfforts, 2)
+    assert.equal(entry.defaultEffort, null)
+    const decision = report.userDecision.projectDefault
+    assert.ok(decision && decision !== 'unknown')
+    assert.equal(decision.effort, null)
+    const hidden = devT3Readiness(scope, wire, now, [], [], { ...project, id: value })
+    assert.equal(hidden.userDecision.projectDefault, 'unknown')
+    const target = { ...selection, ...report, projectConfirmed: true }
+    assert.equal(validateDevT3Selection({ ...selection, effort: value }, target, now).refusal, 'effort_unconfirmed')
   }
 })

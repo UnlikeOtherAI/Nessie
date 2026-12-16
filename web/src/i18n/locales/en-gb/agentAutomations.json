@@ -134,6 +134,7 @@
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
   },
+  "repository": "Choose a project channel first. If setup times out, wait 90 seconds and ask the CTO to reconnect before repairing the sender or rotating its secret. In Triggers, choose GitHub or Forgejo and start Local apps on your Nessie Computer. After the CTO responds, reply to the launch message yourself with the repository, pull request and ticket. For Forgejo, store an application token locally with fj auth add-token. Use a Nessie Computer with the repository app and webhook permissions. Open the trigger and resume it after the signed test. The test starts no work. Ask the CTO to repair the connection or rotate the secret. Even after you enable the trigger, events wait for routing and do not start work on the ticket. The trigger receives events for all pull requests in the repository. The selected PR is only for verification. After deleting the trigger, remove the indicated webhook separately in the repository.",
   "sentry": {
     "title": "Turn Sentry issues into bug tickets",
     "steps": [

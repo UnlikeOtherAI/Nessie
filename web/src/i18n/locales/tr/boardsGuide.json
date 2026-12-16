@@ -112,7 +112,8 @@
     "title": "Yorumlar, dosyalar, belgeler ve etiketler",
     "text": [
       "Açmak için bir karta tıklayın. Her alan, değiştirdiğiniz anda kaydedilir.",
-      "Bir görevi açtığınızda tüm açıklaması gösterilir; uzun bir açıklama görevin kaydırılmasına yol açar. Değiştirmek için <strong>Açıklamayı düzenle</strong>’yi seçin ya da metne tıklayın."
+      "Bir görevi açtığınızda tüm açıklaması gösterilir; uzun bir açıklama görevin kaydırılmasına yol açar. Değiştirmek için <strong>Açıklamayı düzenle</strong>’yi seçin ya da metne tıklayın.",
+      "Proje kanalında gerekli izinlere sahip paylaşılan bir ajandan anahtara veya metne göre bir görev bulmasını ve üzerinde anlaşılan planı göreve bağlamasını isteyin. Proje üyeleri belgeyi okuyamıyorsa kopya oluşturulup oluşturulmayacağına siz karar verirsiniz."
     ],
     "items": [
       "<strong>Yorumlar</strong>: alttaki kutuya yazın ve <strong>Gönder</strong>’i seçin. <strong>Ekle</strong>, bir belge ya da ek olarak bir dosya ekler. Kendi yorumlarınız, menülerinden düzenlenebilir ya da silinebilir.",

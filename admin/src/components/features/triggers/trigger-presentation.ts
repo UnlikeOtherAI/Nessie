@@ -151,6 +151,8 @@ export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
 export const getTicketTriggerSummary = (config: unknown): string => {
   const parsed = TicketChangedStoredConfigSchema.safeParse(config)
   if (!parsed.success) return triggerText('summary.configNeedsAttention')
+  if (parsed.data.admission === 'manual') return triggerText('ticket.manual')
+  if (parsed.data.admission === 'assignment_and_column') return triggerText('ticket.both')
   const columns = parsed.data.pickup?.columnIds.length ?? 0
   if (columns === 0) return triggerText('summary.ticketNone')
   return triggerText(columns === 1 ? 'summary.ticketOne' : 'summary.ticketMany', { count: columns })
@@ -177,7 +179,7 @@ export const canRunTriggerNow = (
   && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
   && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
-  && !isSentryTrigger(trigger)
+  && !isSentryTrigger(trigger) && !trigger.config?.repositorySource
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.
@@ -187,7 +189,7 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
 
   if (trigger.type === 'manual') return triggerText('summary.manual')
-  if (trigger.type === 'webhook') return triggerText('summary.webhook')
+  if (trigger.type === 'webhook') return triggerText(config.repositorySource ? 'repository.name' : 'summary.webhook')
   if (trigger.type === 'ticket_changed') return getTicketTriggerSummary(trigger.config)
   if (trigger.type === 'document_changed') return getDocumentTriggerSummary(trigger.config)
 

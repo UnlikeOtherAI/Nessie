@@ -192,7 +192,8 @@ explicit catalogue choice; a name alone is not evidence that it is cheapest.
 ## Assignments and return
 
 A durable assignment from a human chat with a shared agent answers the original
-question. PA presence, dashboards and client channels retain their own delivery
+question. PA presence, dashboards, client channels, agent email rooms,
+email conversations and private agents with UOA owners keep their own delivery
 paths. Find the outer assignment by root, depth, coordinator and thread.
 Extending a parked worker can move the assignment to another parent run.
 The outer coordinator recovers the author and placement from the admitted
@@ -207,11 +208,32 @@ the model and leave one localised access notice in the authorised conversation.
 Do not send a notification for that notice. Losing the destination prevents
 even the notice. An expired receipt or a transient failure remains retryable.
 Recheck completed results and requests for more capabilities before resuming.
-Reserve the root run ID as the single return message ID. Every outcome,
-including failure before inference, commits its message with the fenced run
-transition or the durable assignment delivery. Announce a recovery notice to
-the channel after commit. Completion cleanup can replay after the question or
-agent is deleted without admitting the return again.
+Reserve the server-owned root run ID as the single final message ID. A composer
+key cannot settle a return. Pause uses the current run ID for the Continue
+control. Child fan-in owns the checkpoint while results are outstanding.
+Otherwise an automatic budget continuation carries the root and placement.
+A fresh chat reply must never adopt a delegation checkpoint, even from the
+same person. Retire unused coordinator notes when settling the root. Neither
+a pause nor a handover sends a push. Exhausted slot retries or lost checkpoint
+evidence leave a guarded notice. Under the root lock, check Stop before
+saving an answer. Commit the chosen message with
+the fenced transition or durable assignment delivery. Announce a recovery
+notice after commit. Replay a content-free stream end for failed or cancelled
+runs. Stop outstanding children on failure as well as cancellation. Check
+the root settlement before fan-in and before admitting another coordinator.
+
+Use the [persisted conversation route](../../worker/src/run/delegation/return-eligibility.ts)
+for admission, recovery and sweep selection before the page limit. Only these
+shared chat returns limit authority deferrals to ten queue claims.
+Use the queue failure limit for ordinary errors. After exhaustion, close the
+run and queue notice recovery with fresh destination and stored source checks.
+If the last transaction fails, the delegation sweep takes a new fence only
+when the run has no live recovery path. For a completed budget stop, recheck
+the unclaimed checkpoint under the root lock. Retry the notice only if no
+live wake or successor remains. Include sources from consumed checkpoints
+in that decision. Rotate assignments before preflight
+so a failing page cannot starve another root. Completion cleanup can replay
+after the question or agent is deleted without admitting it again.
 
 Ordinary agents discover their available roster with `agent_specialist_status`
 and assign work with `agent_specialist_delegate`. The roster names each

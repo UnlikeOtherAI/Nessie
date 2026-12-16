@@ -81,10 +81,9 @@ export const applyTicketWorkAgentComment = async (
 /**
  * A comment on the ticket from anyone but an agent — a person, or a connected
  * board's own user — answers every question open on the ticket's live work,
- * in the comment's own transaction: the question closes and the clock runs
- * again, whatever the trigger follows and whoever wrote it. Closing re-arms
- * only the quiet wake; it grants the author nothing. Returns the records whose
- * question it closed, which the comment's `comment_added` event names
+ * in the comment's own transaction, except Goal-backed work. Its questions
+ * close only when the Goal admits a wake under its lock. Return both kinds of
+ * open records so the comment's `comment_added` event names them
  * (`answeredWorkIds`) so the dispatcher wakes them for it even when their
  * trigger does not follow comments — still only for a board editor.
  */
@@ -94,13 +93,13 @@ export const answerTicketWorkQuestions = async (
 ): Promise<string[]> => {
   const open = await tx.agentTicketWork.findMany({
     where: { taskId: input.taskId, status: { in: [...TICKET_WORK_LIVE_STATUSES] }, awaitingAnswerAt: { not: null } },
-    select: { id: true },
+    select: { id: true, goalMetadata: true },
   })
-  const closed: string[] = []
-  for (const { id } of open) {
-    if (await closeTicketWorkQuestion(tx, id, input.at)) closed.push(id)
+  const answered: string[] = []
+  for (const { id, goalMetadata } of open) {
+    if (goalMetadata || await closeTicketWorkQuestion(tx, id, input.at)) answered.push(id)
   }
-  return closed
+  return answered
 }
 
 /**

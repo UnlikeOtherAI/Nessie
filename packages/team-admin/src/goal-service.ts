@@ -171,6 +171,11 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   }
   await prisma.$transaction(async (tx) => {
     await requireGoalOwner(tx as PrismaClient, context, owner, true)
+    const ticketTerminal = owner.kind === 'ticket_work' && ['stop', 'complete'].includes(input.action)
+    if (ticketTerminal && 'taskId' in row && row.taskId) {
+      // Fence previews and queued pickup pairs before locking work. Failed controls roll back.
+      await tx.task.update({ where: { id: row.taskId }, data: { startGeneration: { increment: 1 } } })
+    }
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)
@@ -241,7 +246,6 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       status = owner.kind === 'outcome_job' ? 'completed' : 'done'
     }
     if (input.action === 'resume' || input.action === 'amend') goal.cursor += 1
-    const ticketTerminal = owner.kind === 'ticket_work' && ['stop', 'complete'].includes(input.action)
     await writeGoalMetadata(tx, owner, goal, goal.revisions.at(-1)!.revision, ticketTerminal ? undefined : status)
     if (owner.kind === 'outcome_job' && input.action === 'complete') {
       await tx.outcomeJob.update({ where: { id: owner.id }, data: { completedAt: new Date() } })

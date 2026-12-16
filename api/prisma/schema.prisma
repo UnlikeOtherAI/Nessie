@@ -1418,6 +1418,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  projectSetupReferences ProjectSetupReference[]
   reviewedT3LaunchGrants T3PairedLaunchGrant[]
   mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
   emailSignatureChoices EmailSignatureChoice[]
@@ -1808,6 +1809,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  projectSetupReferences ProjectSetupReference[]
   boardCreationReceipts BoardCreationReceipt[]
   inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
@@ -2266,6 +2268,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
@@ -2388,6 +2391,7 @@ model BoardCreationReceipt {
 /// returns its tickets to the project's default board through Task.boardId's
 /// SetNull relation rather than deleting the work.
 model Board {
+  projectSetupReferences ProjectSetupReference[]
   id             String     @id @default(uuid()) @db.Uuid
   projectId      String     @map("project_id") @db.Uuid
   organizationId String     @map("organization_id") @db.Uuid
@@ -3193,6 +3197,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  projectSetupReferences ProjectSetupReference[]
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
   customDomain TeamCustomDomain?
@@ -4531,6 +4536,7 @@ model Favorite {
 }
 
 model Agent {
+  projectSetupReferences ProjectSetupReference[]
   sponsoredT3LaunchGrants T3PairedLaunchGrant[]
   outboxMutations OutboxAgentMutation[]
   crmRecordWatches CommsCrmRecordWatch[]
@@ -5398,7 +5404,9 @@ model AgentBinding {
 }
 
 model Run {
+  memoryConsolidationStartedAt DateTime? @map("memory_consolidation_started_at") @db.Timestamptz(6)
   teamPracticeReviews TeamPracticeReview[]
+  memoryProgress MemoryConsolidationProgress?
   independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
   authorizationOrigin Json? @map("authorization_origin")
@@ -6434,6 +6442,9 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// A terminal work consumes its guarded start generation without taking the ticket lock.
+  startGeneration Int? @map("start_generation")
+  pendingStartApproval Json? @map("pending_start_approval")
   /// Explicit sponsorship snapshot; ordinary ownerOrigin does not imply this authorization.
   boardResearchAuthorization Json? @map("board_research_authorization")
   researchReadyEventId String? @map("research_ready_event_id") @db.Uuid
@@ -7941,7 +7952,39 @@ model TemporaryContextSession {
   @@map("temporary_context_sessions")
 }
 
+/// A short-lived selection, never a grant, conversation or readiness snapshot.
+model ProjectSetupReference {
+  repositoryId String? @map("repository_id") @db.Uuid
+  computerId String? @map("computer_id") @db.Uuid
+  environmentId String? @map("environment_id") @db.Uuid
+  t3ProjectId String? @map("t3_project_id")
+  requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  board Board? @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  id             String   @id @default(uuid()) @db.Uuid
+  version        Int      @default(1)
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  requesterId    String   @map("requester_id") @db.Uuid
+  agentId        String   @map("agent_id") @db.Uuid
+  boardId        String?  @map("board_id") @db.Uuid
+  columnIds      String[] @map("column_ids") @db.Uuid
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("project_setup_references")
+}
+
 model Task {
+  briefRevision Int @default(0) @map("brief_revision")
+  startGeneration Int @default(0) @map("start_generation")
+  assignmentEventId String? @map("assignment_event_id") @db.Uuid
+  columnEventId String? @map("column_event_id") @db.Uuid
   assignmentTriggerIds Json? @map("assignment_trigger_ids")
   assignmentRevision Int @default(0) @map("assignment_revision")
   id                      String                   @id @default(uuid()) @db.Uuid
@@ -8021,7 +8064,7 @@ model Task {
   outcomeJobs              OutcomeJob[]
   documentLinks            TaskDocumentLink[]
   /// The Clients conversation this ticket was created from, if any.
-  clientConversation       CommsConversationTicket?
+  clientConversations      CommsConversationTicket[]
 
   @@index([agentId, status])
   @@index([organizationId, status])
@@ -16086,12 +16129,18 @@ model CommsConversationRead {
 /// A ticket a person created from a Clients conversation
 /// (docs/standards/clients-conversation-tickets.md). Ids only: neither side's
 /// content is copied here, and each side names the other only to a reader who
-/// may read it. A ticket has at most one source conversation.
+/// may read it. Support may link multiple reports to the same ticket.
 model CommsConversationTicket {
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   conversationId  String   @map("conversation_id") @db.Uuid
-  taskId          String   @unique @map("task_id") @db.Uuid
+  taskId          String?  @map("task_id") @db.Uuid
+  /// Only Support reports claim an inbound message. A dismissed report has a note instead of a ticket.
+  reportMessageId String?  @unique @map("report_message_id") @db.Uuid
+  reportSummary   String?  @map("report_summary")
+  triage          String?
+  triggerId       String?  @map("trigger_id") @db.Uuid
+  noteId          String?  @map("note_id") @db.Uuid
   /// The messages the report spans, as a hint for opening the conversation.
   fromMessageId   String?  @map("from_message_id") @db.Uuid
   toMessageId     String?  @map("to_message_id") @db.Uuid
@@ -16100,8 +16149,9 @@ model CommsConversationTicket {
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  task         Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task         Task?             @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
+  @@index([taskId])
   @@index([conversationId, createdAt])
   @@index([organizationId])
   @@map("comms_conversation_tickets")
@@ -21048,6 +21098,18 @@ model DevBuildSample {
   @@map("dev_build_samples")
 }
 
+model MemoryConsolidationProgress {
+  teamId String @map("team_id") @db.Uuid
+  runId String @id @map("run_id") @db.Uuid
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  stage String
+  candidates Json?
+  sourceDigest String @map("source_digest")
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+
+  @@map("memory_consolidation_progress")
+}
+
 /// Private, run-bound review receipts. Only the approved projection becomes a Thought.
 model TeamPracticeReview {
   id          String   @id @default(uuid()) @db.Uuid
@@ -21068,6 +21130,11 @@ model TeamPracticeReview {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
+  claimOwner      String?   @map("claim_owner") @db.Uuid
+  legacyDuplicateOf String? @map("legacy_duplicate_of") @db.Uuid
+  sourceDigest    String?   @map("source_digest")
+  expiresAt       DateTime? @map("expires_at") @db.Timestamptz(6)
+  retries         Int       @default(0)
   approvedBinding String?   @map("approved_binding")
   reviewedTools   String[]  @default([]) @map("reviewed_tools")
 

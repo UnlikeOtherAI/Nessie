@@ -48,7 +48,7 @@ const PATTERNS: SecretPattern[] = [
   { type: 'token_assignment', expression: /\b(?:hf|npm)_[A-Za-z0-9_-]{20,}\b/g },
   { type: 'token_assignment', expression: /\bAIza[A-Za-z0-9_-]{30,}\b/g },
   { type: 'aws_access_key', expression: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/g },
-  { type: 'database_url', expression: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqps?|https?):\/\/[^\s/:]+:[^\s@/]+@[^\s/]+/gi },
+  { type: 'database_url', expression: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqps?|https?):\/\/[^\s/:"',{}[\]\\]+:[^\s@/"',{}[\]\\]+@[^\s/:"',{}[\]\\]+/gi },
   { type: 'jwt', expression: /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g },
   // A webhook URL whose secret IS its path. Structural, so these beat the
   // entropy runs and are not subject to the URL-path exclusion below.

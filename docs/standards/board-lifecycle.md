@@ -21,11 +21,40 @@ an empty array when there are no matching boards; reading creates no boards.
 
 The Projects section exposes `nessie_board_create` to paired MCP clients.
 It checks `boards_write` and the same project access and modification rights
-as the New board dialog, including on retry. Both use `createBoard`.
+as the New board dialog, including on retry. The tool rejects channel roots,
+archived or deleted projects and projects the person cannot change before
+waiting for a key. After locking the key and project, it checks the project
+again and rereads the credential, active scopes, token generation, organisation
+blocks, selected team grant and pairing setting. Local membership and the
+organisation role come from current rows. For UOA teams, admission checks live
+roles before dispatch. The transaction verifies the selected team's exact
+proof and expiry without calling UOA. A withdrawn proof or lost access returns
+the same refusal as an unreachable project.
 Only `projectId`, `name`, a UUID `idempotencyKey` and optional `copyFromBoardId`
-are accepted. Channel roots cannot own new boards through this tool.
-Copying from an active board in the same project preserves column state bindings
-and ticket types. Tickets, source connections and external links stay put.
+are accepted. The tool requires an active source in the same project for a
+new copy. REST can still copy an archived board. Both preserve column state
+bindings and ticket types. Tickets, source connections and external links stay
+put. REST, worker and paired creates lock the project before reading a source
+or choosing the next board position.
+
+### Lock order
+
+- Paired creates take the receipt key first, then the project row for update.
+  REST, worker and paired creates lock the project before reading a source or
+  choosing the next board position. Removal locks the project before its
+  sources and tickets. Column editing locks the project before rechecking the
+  board and changing columns.
+- A paired create never takes the organisation audit-chain lock while it holds
+  the project row: `board.created` is written after commit. Channel approval
+  and ticket-work completion take the audit-chain lock before message writes
+  whose archive trigger shares the project lock, so the reverse order would
+  deadlock.
+- Known gap: Family list repair (`team-starting-set.ts`) chooses a position
+  without the project lock, so a repair racing a regular create can give two
+  boards the same position. Locking there first needs a channel/project lock
+  order that other paths do not yet share.
+
+### Retries and links
 
 The PostgreSQL advisory lock and receipt use the same organisation, team,
 person, paired credential and key. Other connections and teams can use the
@@ -33,10 +62,14 @@ same UUID independently. The receipt stores the board ID and a hash of the
 project ID, parsed name and optional copy source. UUID case makes no difference.
 Changing those inputs within the same scope returns a conflict.
 
-Creation writes the board, receipt and a single `board.created` audit event
-in one transaction. Both creation and a successful retry repaint the project.
-The response omits `boardUrl` if the team address is unavailable. An archived
-board returns its original ID with `archived: true` and no link. Deletion
+Creation writes the board and its receipt in one transaction, then records a
+single `board.created` audit event with the request's IP address and user
+agent. An audit failure is reported and does not undo the board, as for other
+audited writes. A retry republishes the project update even if the first
+publish failed after commit.
+The response omits `boardUrl` for unavailable addresses and all Family teams.
+The shared Family address cannot select the right family. An archived board
+returns its original ID with `archived: true` and no link. Deletion
 leaves the key spent and a retry reports that the board was deleted.
 
 ## Column editing and ordering

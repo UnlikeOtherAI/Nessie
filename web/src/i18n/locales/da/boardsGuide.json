@@ -112,7 +112,8 @@
     "title": "Kommentarer, filer, dokumenter og etiketter",
     "text": [
       "Klik på et kort for at åbne det. Hvert felt gemmes, når du ændrer det.",
-      "Et ticket viser hele sin beskrivelse, når du åbner det; en lang beskrivelse gør, at ticketet kan scrolles. Vælg <strong>Rediger beskrivelse</strong>, eller klik på teksten, for at ændre den."
+      "Et ticket viser hele sin beskrivelse, når du åbner det; en lang beskrivelse gør, at ticketet kan scrolles. Vælg <strong>Rediger beskrivelse</strong>, eller klik på teksten, for at ændre den.",
+      "Bed en delt agent med de rette tilladelser i projektkanalen om at finde en ticket ud fra nøgle eller tekst og knytte den aftalte plan til den. Hvis projektets medlemmer ikke kan læse dokumentet, bestemmer du, om der skal laves en kopi."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",

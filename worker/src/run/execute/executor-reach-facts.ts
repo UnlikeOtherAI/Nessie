@@ -18,7 +18,7 @@ import {
   type StandingPolicyRefusalReason,
 } from '@nessie/executor-manage'
 import {
-  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
+  EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, REPOSITORY_SETUP_SERVER,
   ExecutorCapabilityDescriptorSchema,
   ExecutorLocalMcpReportSchema,
   freshExecutorCodingModelCatalog,
@@ -66,6 +66,7 @@ export type ExecutorReachFacts =
     executorLabel: string | null
     kind: 'bound'
     leaseExpiresAt: Date | null
+    repositorySetup?: boolean
     pair?: false
     servers: string[] | null
     /** Bound through a standing policy: coding sessions only, never another program. */
@@ -175,6 +176,9 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
           : ' (its reviewed policy names no server)'
       const tools = LOCAL_APPS_TOOL_NAMES.map((name) => `\`${name}\``).join(' / ')
       const sentences = [
+        ...(facts.repositorySetup ? [
+          'This Computer offers repository setup through agent_trigger_create with config.repository.',
+        ] : []),
         ...(facts.pair === false ? [] : [`This turn you can use programs on ${machine} through ${tools}${servers}.`]),
         ...(facts.codingSessions
           ? [codingSentences(facts.codingSessions, facts.pair === false ? named : 'that machine')]
@@ -325,7 +329,8 @@ export const loadExecutorReachFacts = async (
     /** A `ticket.work` run's standing bind, when run setup made one. */
     standing?: TicketWorkMachine | undefined
     toolNames: ReadonlySet<string>
-    machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string> }>
+    repositorySetup?: boolean
+    machines?: Array<{ executorId: string; label: string; toolNames: ReadonlySet<string>; repositorySetup?: boolean }>
     executorId?: string
   },
 ): Promise<ExecutorReachFacts | null> => {
@@ -334,6 +339,7 @@ export const loadExecutorReachFacts = async (
     for (const machine of input.machines) {
       const facts = await loadExecutorReachFacts(prisma, {
         ...input, machines: undefined, executorId: machine.executorId, toolNames: machine.toolNames,
+        repositorySetup: machine.repositorySetup,
       })
       if (facts) machines.push({ executorId: machine.executorId, facts })
     }
@@ -355,7 +361,7 @@ export const loadExecutorReachFacts = async (
   const structured = [...STRUCTURED_CODING_SESSION_TOOL_NAMES].every((name) => input.toolNames.has(name))
   const terminal = [...TERMINAL_SESSION_TOOL_NAMES].every((name) => input.toolNames.has(name))
   const coding = structured || terminal
-  if (pair || coding) {
+  if (pair || coding || input.repositorySetup) {
     const [binding, ownDm] = await Promise.all([
       prisma.executorBinding.findFirst({
         where: {
@@ -401,8 +407,9 @@ export const loadExecutorReachFacts = async (
       executorLabel: ownDm && binding ? labelFor(binding.executor.label) : null,
       kind: 'bound',
       leaseExpiresAt: leaseSummary?.expiresAt ?? null,
+      ...(input.repositorySetup ? { repositorySetup: true } : {}),
       ...(pair ? {} : { pair: false as const }),
-      servers: servers && servers.filter((server) => !bridge.has(server)),
+      servers: servers && servers.filter((server) => !bridge.has(server) && server !== REPOSITORY_SETUP_SERVER),
       ...(standing ? { standing: true as const } : {}),
     }
   }

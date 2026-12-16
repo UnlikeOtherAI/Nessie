@@ -392,7 +392,9 @@
     "after": [
       "Uppgiften visar <strong>Skapad från en konversation i Clients</strong>, med <strong>Öppna konversation</strong> för personer som kan läsa den. Konversationen listar sina uppgifter under sin rubrik.",
       "Markerade filer kopieras till uppgiften. Alla som kan öppna projektet kan läsa uppgiften och filerna, även utan åtkomst till konversationen.",
-      "Om AI-utkastet inte är tillgängligt eller ditt team har slut på krediter skriver du uppgiften själv i samma dialogruta. Att skapa den kostar ingenting."
+      "Om AI-utkastet inte är tillgängligt eller ditt team har slut på krediter skriver du uppgiften själv i samma dialogruta. Att skapa den kostar ingenting.",
+      "Välj teknisk bedömning för supporten, en kundkanal, ett projekt och en tavla bland CTO-agentens utlösare. Supporten kan koppla återkommande rapporter till ett ärende. Kontrollera resultatet i inkorgen innan du svarar. Utveckling kräver ett separat godkännande.",
+      "Kopiera länken till konversationen från inkorgen till en intern chatt med projektets supportagent. Ange meddelandet och be agenten jämföra rapporten med befintliga ärenden. Agenten kan skapa ett ärende, koppla rapporten till ett matchande ärende eller avvisa den med en motivering i en intern anteckning."
     ]
   },
   "words": {
