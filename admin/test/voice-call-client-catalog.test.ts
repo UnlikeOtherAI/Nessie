@@ -106,7 +106,8 @@ test('Gemini 4 Live keeps capturing microphone audio during playback and flushes
   }
   const call = createVoiceCall({ api: api as never, onState() {} })
   try {
-    await call.start()
+    const starting = call.start()
+    await tick()
     const socket = Socket.instances[0]!
     assert.equal(socket.url, GEMINI_LIVE_URL + '?access_token=auth_tokens%2Finitial')
     const setup = socket.sent[0]!['setup'] as { model: string; generationConfig: { responseModalities: string[] } }
@@ -117,6 +118,7 @@ test('Gemini 4 Live keeps capturing microphone audio during playback and flushes
     audio.mic(frame)
     assert.equal(socket.sent.length, 1)
     socket.emit({ setupComplete: {} })
+    await starting
     socket.emit({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: 'AgE=' } }] } } })
     assert.equal(call.getState().assistantSpeaking, true)
     assert.equal(audio.played, 1)
@@ -268,7 +270,11 @@ test('an older catalog reply arriving last cannot roll back the selected voice t
 test('voice startup fails when the active socket never acknowledges setup', async (t) => {
   const restore = installBrowserFakes()
   const call = createVoiceCall({
-    api: { ensureInstallation: async () => 'installation-1', startSession: async () => credential } as never,
+    api: {
+      ensureInstallation: async () => 'installation-1',
+      startSession: async () => credential,
+      endSession: async () => undefined,
+    } as never,
     onState: () => undefined,
   })
   try {

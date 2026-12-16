@@ -299,7 +299,8 @@ focused gate, immutable migration and verification limits.
     cards, records an idempotent outcome keyed by `delegationId` in `VoiceToolCall`,
     and returns spoken commentary (`session.commentary.append` with `delegation_id`).
   - **Google `gemini-4-live` (`gemini-websocket`).** The browser waits for
-    Google's setup acknowledgement before sending microphone frames. The microphone
+    Google's setup acknowledgement before sending microphone frames. Setup fails
+    if the provider does not acknowledge it within 15 seconds. The microphone
     continues streaming during speech, and an interruption clears queued playback.
     When an agent
     configures a Gemini voice or requests `provider: 'gemini'`, Nessie asks Ledger

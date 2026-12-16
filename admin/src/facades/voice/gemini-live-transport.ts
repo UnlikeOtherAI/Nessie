@@ -5,7 +5,6 @@ import {
   buildSetupPayload,
   buildTextPayload,
   buildToolResponsePayload,
-  parseServerFrame,
   type GeminiServerEvent,
   type GeminiToolCall,
 } from './gemini-live-protocol'
@@ -17,7 +16,7 @@ import type { TranscriptCollector } from './voice-transcript-collector'
 import { enqueueUsageReport, drainUsageOutbox } from './voice-usage-outbox'
 import { createTranscriptBatchWriter } from './voice-transcript-stream'
 import { normaliseUsage } from './voice-usage-normalization'
-import { reportAdminFault } from '../../lib/error-reporting-client'
+import { openVoiceSocket, reportVoiceCallFailure } from './voice-socket'
 import type { TeamContentContext } from '../../lib/team-content-context'
 
 export type GeminiTransportHooks = {
@@ -55,8 +54,7 @@ export type GeminiCallTransport = {
 }
 
 export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCallTransport => {
-  let socket: WebSocket | null = null
-  let setupComplete = false
+  let socket: ReturnType<typeof openVoiceSocket> | null = null
   /** Kept strictly in closure memory during an active call; cleared on close. */
   let activeAccessToken: string | null = null
   let resumptionHandle: string | null = null
@@ -67,7 +65,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
 
   const sendFrame = (payload: Record<string, unknown>): void => {
     if (!hooks.isCurrentContext()) return
-    if (setupComplete && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
+    socket?.send(payload)
   }
 
   const flushBatch = createTranscriptBatchWriter(hooks)
@@ -163,7 +161,6 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     const cred = hooks.getCredential()
     switch (event.kind) {
       case 'setup-complete':
-        setupComplete = true
         if (!resumptionHandle && cred && cred.seedTurns.length > 0) {
           sendFrame(buildSeedPayload(cred.seedTurns))
         }
@@ -233,65 +230,44 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     }
   }
 
-  const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
-    new Promise((resolve, reject) => {
-      activeAccessToken = accessToken
-      const previousSocket = socket
-      const url = `${websocketUrl}?access_token=${encodeURIComponent(accessToken)}`
-      const next = new WebSocket(url)
-      next.binaryType = 'arraybuffer'
-      socket = next
-      setupComplete = false
-      let settled = false
-
-      next.onopen = () => {
-        const cred = hooks.getCredential()
-        if (socket !== next || !cred || hooks.isDisposed() || hooks.getState().phase === 'ending') {
-          next.close()
-          reject(new Error('The call ended before reconnecting.'))
-          return
-        }
-        next.send(JSON.stringify(buildSetupPayload({
-          model: cred.model,
-          voiceName: cred.voiceName,
-          systemInstruction: cred.systemInstruction,
-          functionDeclarations: cred.functionDeclarations,
-          ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
-        })))
-        if (previousSocket && previousSocket !== next) previousSocket.close()
-        settled = true
-        resolve()
-      }
-      next.onmessage = (message: MessageEvent<ArrayBuffer | string>) => {
-        if (socket !== next || hooks.isDisposed() || !hooks.isCurrentContext()) return
-        const raw = typeof message.data === 'string'
-          ? message.data
-          : new TextDecoder().decode(message.data)
-        const events = parseServerFrame(raw)
-        if (!events) {
-          reportAdminFault(undefined, 'voice', { faultCode: 'voice_malformed_frame' })
-          return
-        }
-        for (const event of events) handleEvent(event)
-      }
-      next.onerror = () => {
-        if (!settled) {
-          settled = true
-          reject(new Error('Could not reach the voice service.'))
-        }
-      }
-      next.onclose = () => {
-        if (socket !== next) return
-        if (!settled) {
-          settled = true
-          reject(new Error('The voice connection closed before it opened.'))
-          return
-        }
-        const phase = hooks.getState().phase
-        if (phase === 'live' && setupComplete) void reconnect()
-        else if (phase === 'connecting' || phase === 'live') hooks.onFail('The voice service closed the connection during setup.')
-      }
+  const openSocket = async (accessToken: string, websocketUrl: string): Promise<void> => {
+    const cred = hooks.getCredential()
+    if (!cred || hooks.isDisposed() || hooks.getState().phase === 'ending') {
+      throw new Error('The call ended before reconnecting.')
+    }
+    const previous = socket
+    const next = openVoiceSocket({
+      accessToken,
+      websocketUrl,
+      setup: buildSetupPayload({
+        model: cred.model,
+        voiceName: cred.voiceName,
+        systemInstruction: cred.systemInstruction,
+        functionDeclarations: cred.functionDeclarations,
+        ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
+      }),
+      onEvent: (event) => {
+        if (socket === next && !hooks.isDisposed() && hooks.isCurrentContext()
+          && hooks.getState().phase !== 'ending') handleEvent(event)
+      },
+      onClosed: () => {
+        if (socket === next && hooks.getState().phase === 'live') void reconnect()
+      },
+      onFrameError: reportVoiceCallFailure,
     })
+    socket = next
+    activeAccessToken = accessToken
+    previous?.close()
+    try {
+      await next.ready
+    } catch (error) {
+      if (socket === next) {
+        socket = null
+        next.close()
+      }
+      throw error
+    }
+  }
 
   return {
     open: (accessToken, websocketUrl) => openSocket(accessToken, websocketUrl),
@@ -322,7 +298,6 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     hasToolCallsInFlight: () => toolResponsesInFlight > 0,
     close: () => {
       activeAccessToken = null
-      setupComplete = false
       const closing = socket
       socket = null
       closing?.close()

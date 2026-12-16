@@ -13,8 +13,10 @@ const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadI
 
 function hasAllowedNativeQuery(path: string, search: string): boolean {
   // A Dev screen is the app's only on the tabs it draws; a computer's page with no tab named is its monitor.
-  const dev = nativeDevSectionOf(path)
-  if (dev) return nativeDevQueryAllowed(dev, search)
+  if (path === '/dev' || path.startsWith('/dev/')) {
+    const dev = nativeDevSectionOf(path)
+    return dev !== null && nativeDevQueryAllowed(dev, search)
+  }
   if (!search) return true
   // A native Clients screen reads its own query and ignores what it does not know.
   const clients = nativeClientsSectionOf(path)

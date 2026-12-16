@@ -127,7 +127,7 @@ const loadWorker = (cacheEntries = new Map<string, string>(), cacheRead?: Promis
 test('push failure rejects its lifetime promise and relays one fixed fault to the focused window', async () => {
   const messages: Array<{ client: string; message: unknown }> = []
   const error = new TypeError('private notification details')
-  const worker = loadWorker(undefined, undefined, {
+  const worker = loadWorker(undefined, undefined, '', {
     showNotificationError: error,
     clients: ['visible', 'focused', 'hidden'].map((client) => ({
       focused: client === 'focused',

@@ -52,6 +52,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/dev/work",
   "/dev/work/:taskId",
   "/dev/work/:taskId/sessions/:sessionId",
+  "/dev/builds/:buildId",
   "/dev/computers/:executorId",
   "/dev/t3/:executorId/:sessionId",
   "/dev/:executorId/:sessionId",

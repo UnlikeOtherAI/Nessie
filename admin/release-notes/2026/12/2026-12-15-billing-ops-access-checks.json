@@ -4,6 +4,7 @@
   "changes": [
     "Update CI tests for private AI plan funding, clone and model replacement behavior, and mail room access.",
     "Let ticket work record T3 thread requests and sync the conversation and computer heartbeat tests with their current contracts.",
-    "Restore browser diagnostics for handled failures and keep malformed voice frames from interrupting the receive loop."
+    "Restore browser diagnostics for handled failures and end voice startup if the provider does not acknowledge setup.",
+    "Keep build details in the web view on mobile and give their page assistant the correct route."
   ]
 }

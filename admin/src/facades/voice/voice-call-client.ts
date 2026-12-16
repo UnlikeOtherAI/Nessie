@@ -439,6 +439,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           }, micStream)
           await geminiTransport.open(credential.accessToken, credential.websocketUrl)
         }
+        if (!current()) return
         if (credential.transport !== 'fish-websocket') scheduleRotation()
       } catch (error) {
         if (current()) reportAdminFault(error, 'voice', { faultCode: 'voice_start_failed' })
