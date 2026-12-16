@@ -128,7 +128,8 @@ const get = async (context: McpToolContext, id: string) => {
 }
 
 const reconcile = async (
-  context: McpToolContext, agentId: string, body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>, paired: PairedCoreDecision,
+  context: McpToolContext, agentId: string,
+  body: z.infer<typeof ReconcileAgentCoreDocumentBodySchema>, paired: PairedCoreDecision,
 ) => {
   if (!context.approvalRuntime) {
     return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Approval decisions are unavailable.' }
