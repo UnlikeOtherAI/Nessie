@@ -253,5 +253,17 @@
       "<strong>Kasutust ja kulusid</strong> T3 Code'ist Nessies ei näidata. Limiit, mida Nessie Computer sinu kodeerimisrakendustest loeb, on kohas <strong>Live load</strong>."
     ],
     "more": "Agentide ja pileti töövoogude seadistamise kohta vaata <development>Arendus</development>. Arvutite endi kohta vaata <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Valige agentide eelistatud mudelid ja pingutustasemed",
+    "intro": "Avage <strong>Dev → Mudelieelistused</strong> — või klõpsake <strong>Mudelieelistused</strong> vaadete <strong>Töö</strong> või <strong>Masinad</strong> ülaosas — et määrata, millist mudelit ja pingutustaset meeskonna arendusagendid kasutavad. Muudatused salvestatakse automaatselt.",
+    "steps": [
+      "Vaadake ülaosas jaotist <strong>Saadaolevad mudelid</strong>, et näha ühendatud arvutite ja kohalike serverite teatatud mudeleid ning nende täpseid pingutustasemeid.",
+      "Järjestage <strong>Prioriteet</strong> tabel ridu lohistades või üles/alla nuppudega. Võrdse sobivuse korral võidab ülemine rida.",
+      "Valige mudel, sisseehitatud või oma töötüüp, pingutustase (valikulise <strong>kuni</strong> tasemega raskema töö jaoks) ja märkused.",
+      "Kasutage <strong>Lisa rida</strong> uute ridade lisamiseks või <strong>Taasta Nessie vaikeväärtused</strong> kohandatud ridade säilitamise või eemaldamisega.",
+      "Kontrollige allpool <strong>Viiba eelvaadet</strong>, et näha täpset Markdown-tabelit, mille meeskonna arendusagendid saavad."
+    ],
+    "rules": "Eelistused kehtivad rangelt valitud meeskonnale. Kõik liikmed saavad tabelit lugeda; muuta saavad ainult meeskonna haldurid. Meeskonna kirjutatud tekstid pannakse graaviste vahele andmetena ega tühista kunagi juurdepääsulube ega kinnitusi."
   }
 }

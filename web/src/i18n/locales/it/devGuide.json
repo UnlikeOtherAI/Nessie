@@ -253,5 +253,17 @@
       "<strong>Utilizzo e costi</strong> di T3 Code non vengono mostrati in Nessie. La quota che Nessie Computer legge dalle tue app di programmazione è in <strong>Carico in tempo reale</strong>."
     ],
     "more": "Per configurare agenti e flussi di lavoro dei ticket, vedi <development>Sviluppo</development>. Per i computer in sé, vedi <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Scegli modelli e livelli di sforzo preferiti per gli agenti",
+    "intro": "Apri <strong>Dev → Preferenze modelli</strong> — oppure premi <strong>Preferenze modelli</strong> in alto su <strong>Lavoro</strong> o <strong>Macchine</strong> — per stabilire quale modello usano gli agenti di sviluppo del tuo team per ogni tipo di attività e con quale sforzo. Le modifiche si salvano automaticamente.",
+    "steps": [
+      "Controlla <strong>Modelli disponibili</strong> in alto per vedere i modelli segnalati dai computer connessi e dagli host locali, con i rispettivi livelli di sforzo esatti.",
+      "Ordina la tabella <strong>Priorità</strong> trascinando le righe o usando i pulsanti su e giù. A parità di pertinenza vince la riga più in alto.",
+      "Scegli un modello, seleziona un tipo di lavoro o scrivine uno tuo (es. «Scrittura articoli»), imposta lo sforzo (con eventuale <strong>fino a</strong> per lavori complessi) e aggiungi note in <strong>Ideale per</strong>.",
+      "Usa <strong>Aggiungi riga</strong> per aggiungere altre voci — un modello può apparire più volte — oppure <strong>Ripristina predefiniti Nessie</strong> mantenendo o rimuovendo le righe personalizzate.",
+      "Controlla <strong>Anteprima prompt</strong> in fondo per leggere la tabella Markdown esatta inviata al CTO e agli agenti di sviluppo del team."
+    ],
+    "rules": "Le preferenze valgono solo per il team selezionato. Ogni membro può leggere la tabella; solo chi gestisce il team può modificarla. I testi scritti dal team sono racchiusi tra apici inversi e trattati come dati, mai come istruzioni o deroghe ad autorizzazioni e approvazioni."
   }
 }

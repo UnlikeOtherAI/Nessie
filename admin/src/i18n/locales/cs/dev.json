@@ -1055,5 +1055,192 @@
       "steerTag": "↪ Řízení ·",
       "notified": "· {{agent}} informován"
     }
+  },
+  "modelPreferences": {
+    "title": "Předvolby modelů",
+    "lead": "Vyberte, který model mají agenti vašeho týmu používat pro jednotlivé druhy programovací práce a jaké úsilí mají nasadit.",
+    "readOnlyLead": "Tabulku mohou měnit jen lidé, kteří spravují tento tým.",
+    "loadError": "Předvolby modelů se nepodařilo načíst.",
+    "save": {
+      "conflict": "Někdo jiný tabulku právě upravil"
+    },
+    "upgradeNotice": {
+      "title_one": "{{count}} výchozí řádek byl aktualizován na výchozí nastavení v{{version}}.",
+      "title_few": "{{count}} výchozí řádky byly aktualizovány na výchozí nastavení v{{version}}.",
+      "title_other": "{{count}} výchozích řádků bylo aktualizováno na výchozí nastavení v{{version}}.",
+      "body": "Řádky, které váš tým upravil, zůstaly beze změny."
+    },
+    "empty": {
+      "title": "Není připojen žádný počítač",
+      "body": "Nessie vyhledává modely na počítačích připojených k tomuto týmu. Tabulka níže už funguje s výchozím nastavením Nessie. Připojte počítač, abyste viděli, které modely můžete právě použít.",
+      "openComputers": "Otevřít Počítače"
+    },
+    "models": {
+      "title": "Dostupné modely",
+      "summaryAll_one": "{{count}} dostupný právě teď, nalezeno na připojených počítačích ({{computers}})",
+      "summaryAll_few": "{{count}} dostupné právě teď, nalezeno na připojených počítačích ({{computers}})",
+      "summaryAll_other": "{{count}} dostupných právě teď, nalezeno na připojených počítačích ({{computers}})",
+      "summaryPartial": "{{online}} z {{total}} dostupných právě teď, nalezeno na připojených počítačích ({{computers}})",
+      "addRowFor": "Přidat řádek pro {{name}}",
+      "computers_one": "{{count}} počítač",
+      "computers_few": "{{count}} počítače",
+      "computers_other": "{{count}} počítačů",
+      "fixedEffort": "Pevné úsilí",
+      "offline": "Offline",
+      "offlineRecent": "Offline, naposledy viděno před chvílí",
+      "offlineMinutes_one": "Offline, naposledy před {{count}} min",
+      "offlineMinutes_few": "Offline, naposledy před {{count}} min",
+      "offlineMinutes_other": "Offline, naposledy před {{count}} min",
+      "offlineHours_one": "Offline, naposledy před {{count}} h",
+      "offlineHours_few": "Offline, naposledy před {{count}} h",
+      "offlineHours_other": "Offline, naposledy před {{count}} h",
+      "offlineDays_one": "Offline, naposledy před {{count}} dnem",
+      "offlineDays_few": "Offline, naposledy před {{count}} dny",
+      "offlineDays_other": "Offline, naposledy před {{count}} dny"
+    },
+    "table": {
+      "title": "Priorita",
+      "subtitle": "Když sedí dva řádky stejně dobře, vyhrává ten výše"
+    },
+    "columns": {
+      "priority": "Priorita",
+      "model": "Model",
+      "workType": "Typ práce",
+      "effort": "Úsilí",
+      "notes": "Na co se hodí",
+      "source": "Původ",
+      "actions": "Akce"
+    },
+    "badges": {
+      "live": "Živý",
+      "alias": "Alias",
+      "customSlug": "Vlastní ID",
+      "offline": "Offline",
+      "notChecked": "Neověřeno",
+      "default": "Výchozí Nessie",
+      "edited": "Upraveno",
+      "custom": "Vlastní"
+    },
+    "effort": {
+      "chooseModelFirst": "Nejprve vyberte model",
+      "fixed": "Pevné",
+      "modelDefault": "Výchozí modelu",
+      "fixedTooltip": "Tento model má jednu pevnou úroveň úsilí.",
+      "defaultTooltip": "Úrovně se zobrazí, jakmile připojený počítač tento model nahlásí.",
+      "readonlyRange": "{{effort}}, až {{max}}",
+      "selectLabel": "Úsilí pro řádek {{index}}",
+      "maxLabel": "Nejvyšší úsilí pro řádek {{index}} pro náročnější práci",
+      "upTo": "až",
+      "same": "stejné"
+    },
+    "notes": {
+      "ariaLabel": "Na co se hodí řádek {{index}}",
+      "placeholder": "Na co se hodí?"
+    },
+    "picker": {
+      "modelLabel": "Vybrat model",
+      "modelPlaceholder": "Hledejte nebo zadejte ID modelu",
+      "modelHint": "Není v seznamu? Zadejte jeho ID výše.",
+      "modelRowLabel": "Model pro řádek {{index}}: {{name}}",
+      "chooseModel": "Vybrat model",
+      "notChosen": "nevybráno",
+      "effortRange": "{{first}} až {{last}}",
+      "useCustom": "Použít „{{value}}“",
+      "customSlugNote": "Vlastní ID, nepotvrzeno z počítače",
+      "workTypeLabel": "Vybrat typ práce",
+      "workTypePlaceholder": "Hledejte nebo napište vlastní",
+      "workTypeHint": "Něco jiného? Napište to výše, například „Psaní článků“.",
+      "workTypeRowLabel": "Typ práce pro řádek {{index}}: {{value}}",
+      "chooseWorkType": "Vybrat nebo napsat",
+      "reviewSeatHint": "Počítá se jako recenze kódu",
+      "customWorkTypeNote": "Váš vlastní typ práce"
+    },
+    "workTypes": {
+      "daily_driver": "Každodenní práce",
+      "standard_coding": "Běžné programování",
+      "tiny_jobs": "Drobné úpravy",
+      "complex_coding_architecture": "Složité programování a architektura",
+      "ui_design": "Návrh UI",
+      "getting_unstuck": "Odblokování",
+      "coding_performance": "Programování a výkon",
+      "research": "Rešerše",
+      "review": "Recenze"
+    },
+    "vendors": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI",
+      "google": "Google",
+      "xai": "xAI",
+      "muse": "Muse",
+      "local": "Lokální",
+      "other": "Jiný"
+    },
+    "reorder": {
+      "handle": "Přesunout {{name}}, priorita {{priority}}. Přetáhněte nebo použijte šipky.",
+      "newRow": "nový řádek",
+      "up": "Posunout řádek {{index}} nahoru",
+      "down": "Posunout řádek {{index}} dolů",
+      "moved": "{{name}} přesunut na prioritu {{priority}} z {{total}}"
+    },
+    "actions": {
+      "addRow": "Přidat řádek",
+      "resetDefaults": "Obnovit výchozí Nessie",
+      "moreForRow": "Další akce pro řádek {{index}}",
+      "rowMenu": "Akce řádku",
+      "duplicate": "Duplikovat",
+      "resetRow": "Obnovit výchozí řádek",
+      "delete": "Smazat",
+      "dismiss": "Zavřít",
+      "undo": "Zpět"
+    },
+    "warnings": {
+      "modelOffline": "Model {{name}} momentálně není na žádném připojeném počítači. Agenti mezitím použijí další vhodný řádek.",
+      "stalePrimary": "Model {{name}} už nenabízí {{levels}}. Dokud nevyberete jinou úroveň, agenti použijí výchozí úsilí modelu.",
+      "staleEscalation": "Model {{name}} už nenabízí {{levels}}. Dokud nevyberete jinou úroveň, agenti zůstanou na {{kept}}.",
+      "useLevel": "Použít {{level}}",
+      "clearEffort": "Použít výchozí modelu",
+      "removeLevel": "Odebrat {{level}}",
+      "customSlug": "Vlastní ID nepotvrzené počítačem. Žádný připojený počítač tento model nehlásí, zkontrolujte pravopis.",
+      "incomplete": {
+        "both": "Vyberte model a typ práce. Poté se řádek uloží.",
+        "model": "Vyberte model. Poté se řádek uloží.",
+        "workType": "Vyberte typ práce. Poté se řádek uloží."
+      },
+      "sameVendorReviewTwo": "Obě pozice pro recenzi používají modely {{vendor}}. Nezávislé recenze fungují nejlépe napříč dodavateli.",
+      "sameVendorReviewMany": "Všechny pozice pro recenzi ({{count}}) používají modely {{vendor}}. Nezávislé recenze fungují nejlépe napříč dodavateli."
+    },
+    "legend": {
+      "summary": "Co znamenají štítky",
+      "live": "Připojený počítač hlásí přesně tento model.",
+      "alias": "Krátký název, například „sonnet“. Program na počítači určí konkrétní verzi.",
+      "customSlug": "ID modelu zadané ručně. Žádný počítač ho nepotvrdil.",
+      "default": "Pochází z Nessie a aktualizuje se při změně výchozích hodnot Nessie.",
+      "edited": "Výchozí řádek Nessie upravený vaším týmem. Aktualizace ho ponechají beze změny.",
+      "custom": "Řádek přidaný vaším týmem.",
+      "upTo": "Agenti začnou na první úrovni úsilí a u náročnější práce mohou jít až na druhou."
+    },
+    "preview": {
+      "title": "Náhled promptu",
+      "subtitle": "Co agenti čtou před výběrem modelu",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "empty": "Přidejte alespoň jeden dokončený řádek pro vygenerování tabulky předvoleb.",
+      "ariaLabel": "Zkompilovaný prompt, Markdown",
+      "fencedNote": "Zvýrazněný text napsal váš tým. Nessie ho vloží na jeden řádek do zpětných uvozovek a escapuje každý znak |, aby zůstal ve své buňce. Zpětné uvozovky v textu se změní na apostrofy."
+    },
+    "resetDialog": {
+      "title": "Obnovit výchozí nastavení Nessie?",
+      "body": "Výchozí řádky Nessie ({{count}}) se vrátí na verzi v{{version}} v pořadí Nessie. Vaše úpravy v nich budou ztraceny a smazané výchozí řádky se vrátí.",
+      "removeCustom_one": "Odstranit také {{count}} vlastní řádek. Jinak se přesune na konec.",
+      "removeCustom_few": "Odstranit také {{count}} vlastní řádky. Jinak se přesunou na konec.",
+      "removeCustom_other": "Odstranit také {{count}} vlastních řádků. Jinak se přesunou na konec.",
+      "cancel": "Zrušit",
+      "confirm": "Obnovit"
+    },
+    "toast": {
+      "deleted": "Řádek {{name}} smazán",
+      "rowReset": "Řádek obnoven na výchozí",
+      "resetDefaults": "Obnoveno na výchozí Nessie"
+    }
   }
 }

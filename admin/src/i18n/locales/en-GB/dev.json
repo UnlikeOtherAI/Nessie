@@ -1049,5 +1049,185 @@
       "steerTag": "↪ Steer ·",
       "notified": "· {{agent}} notified"
     }
+  },
+  "modelPreferences": {
+    "title": "Model preferences",
+    "lead": "Choose which model your team’s agents use for each kind of coding work, and how much effort it puts in.",
+    "readOnlyLead": "Only people who manage this team can change the table.",
+    "loadError": "Model preferences could not be loaded.",
+    "save": {
+      "conflict": "Updated by someone else just now"
+    },
+    "upgradeNotice": {
+      "title_one": "{{count}} preset row upgraded to defaults v{{version}}.",
+      "title_other": "{{count}} preset rows upgraded to defaults v{{version}}.",
+      "body": "Rows your team edited did not change."
+    },
+    "empty": {
+      "title": "No computer is connected",
+      "body": "Nessie finds models on the computers connected to this team. The table below already works with Nessie’s defaults. Connect a computer to see which models you can use now.",
+      "openComputers": "Open Computers"
+    },
+    "models": {
+      "title": "Available models",
+      "summaryAll_one": "{{count}} available now, found on {{computers}} connected computers",
+      "summaryAll_other": "{{count}} available now, found on {{computers}} connected computers",
+      "summaryPartial": "{{online}} of {{total}} available now, found on {{computers}} connected computers",
+      "addRowFor": "Add a row for {{name}}",
+      "computers_one": "{{count}} computer",
+      "computers_other": "{{count}} computers",
+      "fixedEffort": "Fixed effort",
+      "offline": "Offline",
+      "offlineRecent": "Offline, last seen just now",
+      "offlineMinutes_one": "Offline, last seen {{count}} min ago",
+      "offlineMinutes_other": "Offline, last seen {{count}} min ago",
+      "offlineHours_one": "Offline, last seen {{count}} h ago",
+      "offlineHours_other": "Offline, last seen {{count}} h ago",
+      "offlineDays_one": "Offline, last seen {{count}} d ago",
+      "offlineDays_other": "Offline, last seen {{count}} d ago"
+    },
+    "table": {
+      "title": "Priority",
+      "subtitle": "When two rows fit equally well, the higher one wins"
+    },
+    "columns": {
+      "priority": "Priority",
+      "model": "Model",
+      "workType": "Work type",
+      "effort": "Effort",
+      "notes": "Good for",
+      "source": "Source",
+      "actions": "Actions"
+    },
+    "badges": {
+      "live": "Live",
+      "alias": "Alias",
+      "customSlug": "Custom slug",
+      "offline": "Offline",
+      "notChecked": "Not checked",
+      "default": "Nessie default",
+      "edited": "Edited",
+      "custom": "Custom"
+    },
+    "effort": {
+      "chooseModelFirst": "Choose a model first",
+      "fixed": "Fixed",
+      "modelDefault": "Model default",
+      "fixedTooltip": "This model has one fixed effort.",
+      "defaultTooltip": "Levels appear once a connected computer reports this model.",
+      "readonlyRange": "{{effort}}, up to {{max}}",
+      "selectLabel": "Effort for row {{index}}",
+      "maxLabel": "Highest effort for row {{index}}, for harder work",
+      "upTo": "up to",
+      "same": "same"
+    },
+    "notes": {
+      "ariaLabel": "What row {{index}} is good for",
+      "placeholder": "What is it good for?"
+    },
+    "picker": {
+      "modelLabel": "Choose a model",
+      "modelPlaceholder": "Search, or type a model ID",
+      "modelHint": "Not listed? Type its ID above.",
+      "modelRowLabel": "Model for row {{index}}: {{name}}",
+      "chooseModel": "Choose a model",
+      "notChosen": "not chosen",
+      "effortRange": "{{first}} to {{last}}",
+      "useCustom": "Use “{{value}}”",
+      "customSlugNote": "Custom slug, not live-confirmed",
+      "workTypeLabel": "Choose a work type",
+      "workTypePlaceholder": "Search, or type your own",
+      "workTypeHint": "Something else? Type it above, for example “Writing articles”.",
+      "workTypeRowLabel": "Work type for row {{index}}: {{value}}",
+      "chooseWorkType": "Choose or type",
+      "reviewSeatHint": "Counts as a review seat",
+      "customWorkTypeNote": "Your own work type"
+    },
+    "workTypes": {
+      "daily_driver": "Daily driver",
+      "standard_coding": "Standard coding",
+      "tiny_jobs": "Tiny jobs",
+      "complex_coding_architecture": "Complex coding and architecture",
+      "ui_design": "UI design",
+      "getting_unstuck": "Getting unstuck",
+      "coding_performance": "Coding and performance",
+      "research": "Research",
+      "review": "Review"
+    },
+    "vendors": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI",
+      "google": "Google",
+      "xai": "xAI",
+      "muse": "Muse",
+      "local": "Local",
+      "other": "Other"
+    },
+    "reorder": {
+      "handle": "Move {{name}}, priority {{priority}}. Drag, or press the arrow keys.",
+      "newRow": "new row",
+      "up": "Move row {{index}} up",
+      "down": "Move row {{index}} down",
+      "moved": "{{name}} moved to priority {{priority}} of {{total}}"
+    },
+    "actions": {
+      "addRow": "Add row",
+      "resetDefaults": "Reset to Nessie defaults",
+      "moreForRow": "More actions for row {{index}}",
+      "rowMenu": "Row actions",
+      "duplicate": "Duplicate",
+      "resetRow": "Reset row to default",
+      "delete": "Delete",
+      "dismiss": "Dismiss",
+      "undo": "Undo"
+    },
+    "warnings": {
+      "modelOffline": "{{name}} is not on any connected computer right now. Agents use the next row that fits until it is back.",
+      "stalePrimary": "{{name}} no longer offers {{levels}}. Until you choose another level, agents use the model’s default effort.",
+      "staleEscalation": "{{name}} no longer offers {{levels}}. Until you choose another level, agents stay on {{kept}}.",
+      "useLevel": "Use {{level}}",
+      "clearEffort": "Use model default",
+      "removeLevel": "Remove {{level}}",
+      "customSlug": "Custom slug, not live-confirmed. No connected computer reports this model, so check the spelling.",
+      "incomplete": {
+        "both": "Choose a model and a work type. The row is saved after that.",
+        "model": "Choose a model. The row is saved after that.",
+        "workType": "Choose a work type. The row is saved after that."
+      },
+      "sameVendorReviewTwo": "Both review seats are {{vendor}} models. Independent reviews work best across vendors.",
+      "sameVendorReviewMany": "All {{count}} review seats are {{vendor}} models. Independent reviews work best across vendors."
+    },
+    "legend": {
+      "summary": "What the labels mean",
+      "live": "A connected computer reports this exact model.",
+      "alias": "A short name, such as “sonnet”. The program on the computer decides which version it means.",
+      "customSlug": "A model ID someone typed. No computer has confirmed it.",
+      "default": "Comes from Nessie and is updated when Nessie’s defaults change.",
+      "edited": "A Nessie row your team changed. Updates leave it alone.",
+      "custom": "A row your team added.",
+      "upTo": "Agents start at the first effort and may go as high as the second for harder work."
+    },
+    "preview": {
+      "title": "Prompt preview",
+      "subtitle": "What agents read before they choose a model",
+      "copy": "Copy",
+      "copied": "Copied",
+      "empty": "Add at least one complete row to generate the preference table.",
+      "ariaLabel": "Compiled prompt, Markdown",
+      "fencedNote": "Highlighted text was written by your team. Nessie puts it on one line inside backticks and escapes every | so it stays in its cell. Backticks in the text become apostrophes."
+    },
+    "resetDialog": {
+      "title": "Reset to Nessie defaults?",
+      "body": "The {{count}} Nessie rows go back to defaults v{{version}}, in Nessie’s order. Your edits to them are lost, and Nessie rows you deleted come back.",
+      "removeCustom_one": "Also remove the {{count}} custom row. Otherwise it moves to the bottom.",
+      "removeCustom_other": "Also remove the {{count}} custom rows. Otherwise they move to the bottom.",
+      "cancel": "Cancel",
+      "confirm": "Reset"
+    },
+    "toast": {
+      "deleted": "{{name}} deleted",
+      "rowReset": "Row reset to default",
+      "resetDefaults": "Reset to Nessie defaults"
+    }
   }
 }

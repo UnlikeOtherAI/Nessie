@@ -1049,5 +1049,185 @@
       "steerTag": "↪ Piloter ·",
       "notified": "· {{agent}} informé"
     }
+  },
+  "modelPreferences": {
+    "title": "Préférences de modèles",
+    "lead": "Choisissez quel modèle les agents de votre équipe utilisent pour chaque type de tâche de code, et avec quel niveau d’effort.",
+    "readOnlyLead": "Seules les personnes qui gèrent cette équipe peuvent modifier ce tableau.",
+    "loadError": "Impossible de charger les préférences de modèles.",
+    "save": {
+      "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
+    },
+    "upgradeNotice": {
+      "title_one": "{{count}} ligne par défaut a été mise à jour vers la version v{{version}}.",
+      "title_other": "{{count}} lignes par défaut ont été mises à jour vers la version v{{version}}.",
+      "body": "Les lignes modifiées par votre équipe n’ont pas changé."
+    },
+    "empty": {
+      "title": "Aucun ordinateur connecté",
+      "body": "Nessie détecte les modèles sur les ordinateurs connectés à cette équipe. Le tableau ci-dessous fonctionne déjà avec les valeurs par défaut de Nessie. Connectez un ordinateur pour voir les modèles disponibles.",
+      "openComputers": "Ouvrir Ordinateurs"
+    },
+    "models": {
+      "title": "Modèles disponibles",
+      "summaryAll_one": "{{count}} disponible maintenant, trouvé sur {{computers}} ordinateurs connectés",
+      "summaryAll_other": "{{count}} disponibles maintenant, trouvés sur {{computers}} ordinateurs connectés",
+      "summaryPartial": "{{online}} sur {{total}} disponibles maintenant, trouvés sur {{computers}} ordinateurs connectés",
+      "addRowFor": "Ajouter une ligne pour {{name}}",
+      "computers_one": "{{count}} ordinateur",
+      "computers_other": "{{count}} ordinateurs",
+      "fixedEffort": "Effort fixe",
+      "offline": "Hors ligne",
+      "offlineRecent": "Hors ligne, vu à l’instant",
+      "offlineMinutes_one": "Hors ligne, vu il y a {{count}} min",
+      "offlineMinutes_other": "Hors ligne, vu il y a {{count}} min",
+      "offlineHours_one": "Hors ligne, vu il y a {{count}} h",
+      "offlineHours_other": "Hors ligne, vu il y a {{count}} h",
+      "offlineDays_one": "Hors ligne, vu il y a {{count}} j",
+      "offlineDays_other": "Hors ligne, vu il y a {{count}} j"
+    },
+    "table": {
+      "title": "Priorité",
+      "subtitle": "Lorsque deux lignes conviennent autant, la plus haute l’emporte"
+    },
+    "columns": {
+      "priority": "Priorité",
+      "model": "Modèle",
+      "workType": "Type de tâche",
+      "effort": "Effort",
+      "notes": "Adapté pour",
+      "source": "Source",
+      "actions": "Actions"
+    },
+    "badges": {
+      "live": "En direct",
+      "alias": "Alias",
+      "customSlug": "ID personnalisé",
+      "offline": "Hors ligne",
+      "notChecked": "Non vérifié",
+      "default": "Par défaut Nessie",
+      "edited": "Modifié",
+      "custom": "Personnalisé"
+    },
+    "effort": {
+      "chooseModelFirst": "Choisissez d’abord un modèle",
+      "fixed": "Fixe",
+      "modelDefault": "Défaut du modèle",
+      "fixedTooltip": "Ce modèle a un seul niveau d’effort fixe.",
+      "defaultTooltip": "Les niveaux apparaissent dès qu’un ordinateur connecté signale ce modèle.",
+      "readonlyRange": "{{effort}}, jusqu’à {{max}}",
+      "selectLabel": "Effort pour la ligne {{index}}",
+      "maxLabel": "Effort maximal pour la ligne {{index}} pour les tâches difficiles",
+      "upTo": "jusqu’à",
+      "same": "identique"
+    },
+    "notes": {
+      "ariaLabel": "À quoi sert la ligne {{index}}",
+      "placeholder": "À quoi est-ce adapté ?"
+    },
+    "picker": {
+      "modelLabel": "Choisir un modèle",
+      "modelPlaceholder": "Rechercher ou saisir un ID de modèle",
+      "modelHint": "Absent de la liste ? Saisissez son ID ci-dessus.",
+      "modelRowLabel": "Modèle pour la ligne {{index}} : {{name}}",
+      "chooseModel": "Choisir un modèle",
+      "notChosen": "non choisi",
+      "effortRange": "de {{first}} à {{last}}",
+      "useCustom": "Utiliser « {{value}} »",
+      "customSlugNote": "ID personnalisé, non confirmé en direct",
+      "workTypeLabel": "Choisir un type de tâche",
+      "workTypePlaceholder": "Rechercher ou saisir le vôtre",
+      "workTypeHint": "Autre chose ? Saisissez-le ci-dessus, par exemple « Rédaction d’articles ».",
+      "workTypeRowLabel": "Type de tâche pour la ligne {{index}} : {{value}}",
+      "chooseWorkType": "Choisir ou saisir",
+      "reviewSeatHint": "Compte comme poste de revue",
+      "customWorkTypeNote": "Votre propre type de tâche"
+    },
+    "workTypes": {
+      "daily_driver": "Usage quotidien",
+      "standard_coding": "Développement standard",
+      "tiny_jobs": "Petites tâches",
+      "complex_coding_architecture": "Développement complexe et architecture",
+      "ui_design": "Design UI",
+      "getting_unstuck": "Déblocage",
+      "coding_performance": "Code et performance",
+      "research": "Recherche",
+      "review": "Revue"
+    },
+    "vendors": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI",
+      "google": "Google",
+      "xai": "xAI",
+      "muse": "Muse",
+      "local": "Local",
+      "other": "Autre"
+    },
+    "reorder": {
+      "handle": "Déplacer {{name}}, priorité {{priority}}. Faites glisser ou utilisez les flèches.",
+      "newRow": "nouvelle ligne",
+      "up": "Monter la ligne {{index}}",
+      "down": "Descendre la ligne {{index}}",
+      "moved": "{{name}} déplacé à la priorité {{priority}} sur {{total}}"
+    },
+    "actions": {
+      "addRow": "Ajouter une ligne",
+      "resetDefaults": "Rétablir les valeurs par défaut",
+      "moreForRow": "Plus d’actions pour la ligne {{index}}",
+      "rowMenu": "Actions de la ligne",
+      "duplicate": "Dupliquer",
+      "resetRow": "Rétablir la ligne par défaut",
+      "delete": "Supprimer",
+      "dismiss": "Fermer",
+      "undo": "Annuler"
+    },
+    "warnings": {
+      "modelOffline": "{{name}} n’est présent sur aucun ordinateur connecté actuellement. Les agents utilisent la ligne suivante adaptée en attendant.",
+      "stalePrimary": "{{name}} ne propose plus {{levels}}. Tant que vous ne choisissez pas un autre niveau, les agents utilisent l’effort par défaut du modèle.",
+      "staleEscalation": "{{name}} ne propose plus {{levels}}. Tant que vous ne choisissez pas un autre niveau, les agents restent sur {{kept}}.",
+      "useLevel": "Utiliser {{level}}",
+      "clearEffort": "Utiliser le défaut du modèle",
+      "removeLevel": "Retirer {{level}}",
+      "customSlug": "ID personnalisé non confirmé en direct. Aucun ordinateur connecté ne signale ce modèle, vérifiez l’orthographe.",
+      "incomplete": {
+        "both": "Choisissez un modèle et un type de tâche. La ligne sera enregistrée ensuite.",
+        "model": "Choisissez un modèle. La ligne sera enregistrée ensuite.",
+        "workType": "Choisissez un type de tâche. La ligne sera enregistrée ensuite."
+      },
+      "sameVendorReviewTwo": "Les deux postes de revue utilisent des modèles {{vendor}}. Les revues indépendantes sont plus efficaces entre fournisseurs différents.",
+      "sameVendorReviewMany": "Les {{count}} postes de revue utilisent des modèles {{vendor}}. Les revues indépendantes sont plus efficaces entre fournisseurs différents."
+    },
+    "legend": {
+      "summary": "Signification des étiquettes",
+      "live": "Un ordinateur connecté signale exactement ce modèle.",
+      "alias": "Un nom court comme « sonnet ». Le programme sur l’ordinateur choisit la version.",
+      "customSlug": "Un ID de modèle saisi manuellement. Aucun ordinateur ne l’a confirmé.",
+      "default": "Vient de Nessie et se met à jour lorsque les valeurs par défaut évoluent.",
+      "edited": "Une ligne Nessie modifiée par votre équipe. Les mises à jour ne la modifient pas.",
+      "custom": "Une ligne ajoutée par votre équipe.",
+      "upTo": "Les agents commencent au premier effort et peuvent monter jusqu’au second pour un travail plus complexe."
+    },
+    "preview": {
+      "title": "Aperçu du prompt",
+      "subtitle": "Ce que les agents lisent avant de choisir un modèle",
+      "copy": "Copier",
+      "copied": "Copié",
+      "empty": "Ajoutez au moins une ligne complète pour générer le tableau de préférences.",
+      "ariaLabel": "Prompt compilé, Markdown",
+      "fencedNote": "Le texte surligné a été rédigé par votre équipe. Nessie le place sur une ligne entre accents graves et échappe chaque | pour qu’il reste dans sa cellule. Les accents graves deviennent des apostrophes."
+    },
+    "resetDialog": {
+      "title": "Rétablir les valeurs par défaut de Nessie ?",
+      "body": "Les {{count}} lignes Nessie reviennent aux valeurs par défaut v{{version}}, dans l’ordre de Nessie. Vos modifications dessus sont perdues et les lignes supprimées reviennent.",
+      "removeCustom_one": "Supprimer aussi la {{count}} ligne personnalisée. Sinon, elle est déplacée en bas.",
+      "removeCustom_other": "Supprimer aussi les {{count}} lignes personnalisées. Sinon, elles sont déplacées en bas.",
+      "cancel": "Annuler",
+      "confirm": "Rétablir"
+    },
+    "toast": {
+      "deleted": "{{name}} supprimé",
+      "rowReset": "Ligne rétablie par défaut",
+      "resetDefaults": "Valeurs par défaut Nessie rétablies"
+    }
   }
 }
