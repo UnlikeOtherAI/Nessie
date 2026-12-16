@@ -1,3 +1,4 @@
+import { runProjectSetupRead } from './project-setup.js'
 import { boardColumnDisplayName } from '@nessie/schemas'
 import { ensureProjectDocumentsSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
@@ -223,6 +224,7 @@ export const PROJECT_OPERATOR_TOOL_RUNNERS: Record<
   string,
   (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) => Promise<ToolExecutionResult>
 > = {
+  project_setup_read: runProjectSetupRead,
   kb_space_create: runKbSpaceCreateTool,
   ticket_board_column_create: runTicketBoardColumnCreateTool,
   ticket_board_column_update: runTicketBoardColumnUpdateTool,

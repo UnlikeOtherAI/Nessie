@@ -128,10 +128,12 @@ export const TicketChangedStoredConfigSchema = z
   .object({
     boardId: uuid.describe('The board whose tickets this trigger reacts to.'),
     boardResearch: BoardResearchPolicySchema.nullable().optional(),
+    admission: z.enum(['legacy', 'manual', 'assignment_and_column']).optional()
+      .describe('Manual requires Run now. Assignment and column requires both human actions, in either order.'),
     onAssignment: z.boolean().default(false)
       .describe('Start work when a person assigns the ticket to this trigger’s agent.'),
     typeIds: z.array(uuid).default([])
-      .describe('Ticket types this rule applies to. Empty means every type, including epics.'),
+      .describe('Ticket types this rule applies to. Empty selects all. Only legacy automatic rules can start epics.'),
     pickup: z
       .object({
         columnIds: z
@@ -143,7 +145,7 @@ export const TicketChangedStoredConfigSchema = z
       .strict()
       .nullable()
       .default(null)
-      .describe('Absent: the trigger only follows work, it never starts any.'),
+      .describe('Without pickup columns, only assignment or a confirmed manual start can begin work.'),
     follow: z
       .object({
         kinds: z

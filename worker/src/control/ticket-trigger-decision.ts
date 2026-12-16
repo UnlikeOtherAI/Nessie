@@ -45,6 +45,7 @@ export type TicketEventFacts = {
    */
   answeredWorkIds?: readonly string[]
   ticketTypeId?: string | null
+  pairedEventId?: string | null
   assignedAgentId?: string | null
 }
 
@@ -145,7 +146,16 @@ export const decideTicketTrigger = (
     || (event.ticketTypeId != null && trigger.config.typeIds.includes(event.ticketTypeId))
   if (!liveWork && !matchesType) return IGNORE
 
-  if (!liveWork && trigger.config.onAssignment
+  const combined = trigger.config.admission === 'assignment_and_column'
+  const requested = event.eventType === 'work_start_requested'
+  if (!liveWork && combined) {
+    if (!event.pairedEventId || requested || event.assignedAgentId !== trigger.agentId || event.eventType === 'created') return IGNORE
+    if (event.eventType === 'assigned') {
+      const refusal = originRuleRefusal(event, { admitSource: false })
+      return refusal ? skip('pickup', refusal) : { kind: 'pickup', source: 'pickup', wakeReason: 'pickup' }
+    }
+  }
+  if (!liveWork && (trigger.config.onAssignment || (requested && trigger.config.admission === 'manual'))
     && (event.eventType === 'assigned' || event.eventType === 'created' || event.eventType === 'work_start_requested')
     && event.assignedAgentId === trigger.agentId) {
     const refusal = originRuleRefusal(event, { admitSource: false })

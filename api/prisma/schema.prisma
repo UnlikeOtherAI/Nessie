@@ -7941,7 +7941,26 @@ model TemporaryContextSession {
   @@map("temporary_context_sessions")
 }
 
+/// A short-lived selection, never a grant, conversation or readiness snapshot.
+model ProjectSetupReference {
+  id             String   @id @default(uuid()) @db.Uuid
+  version        Int      @default(1)
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  projectId      String   @map("project_id") @db.Uuid
+  requesterId    String   @map("requester_id") @db.Uuid
+  agentId        String   @map("agent_id") @db.Uuid
+  boardId        String?  @map("board_id") @db.Uuid
+  columnIds      String[] @map("column_ids") @db.Uuid
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@index([expiresAt])
+  @@map("project_setup_references")
+}
+
 model Task {
+  assignmentEventId String? @map("assignment_event_id") @db.Uuid
+  columnEventId String? @map("column_event_id") @db.Uuid
   assignmentTriggerIds Json? @map("assignment_trigger_ids")
   assignmentRevision Int @default(0) @map("assignment_revision")
   id                      String                   @id @default(uuid()) @db.Uuid

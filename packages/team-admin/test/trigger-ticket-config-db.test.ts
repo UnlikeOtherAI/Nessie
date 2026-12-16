@@ -353,3 +353,24 @@ runDatabaseTest('type-specific To Do workflows may share a column, but overlappi
     assert.ok((await refusalsOf(create(prisma, s, retired))).some((value) => /Unrecognized key/.test(value)))
   }
 })
+
+runDatabaseTest('combined pickup refuses overlapping automatic rules across agents and allows disjoint types', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const type = (name: string) => prisma.taskType.create({ data: {
+    boardId: s.engineering.id, organizationId: s.organizationId, projectId: s.projectId,
+    name, normalizedName: name.toLowerCase(), icon: 'ticket', position: 0,
+  } })
+  const bug = await type('Bug')
+  const story = await type('Story')
+  const pickup = { columns: [{ category: 'in_progress' }], assignOnPickup: false }
+  const both = { onAssignment: true, admission: 'assignment_and_column', typeIds: [bug.id], pickup }
+  assert.ok((await refusalsOf(create(prisma, s, { ...both, pickup: { ...pickup, assignOnPickup: true } }))).length)
+  const combined = await create(prisma, s, both)
+  assert.equal(TicketChangedStoredConfigSchema.parse(combined?.config).admission, 'assignment_and_column')
+  for (const rule of [{ onAssignment: true }, { pickup }, both]) {
+    assert.ok((await refusalsOf(create(prisma, s, rule, {}, s.reviewerId))).length)
+  }
+  assert.ok(await create(prisma, s, { pickup, typeIds: [story.id] }, {}, s.reviewerId))
+})

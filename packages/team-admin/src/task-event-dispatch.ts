@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -42,21 +42,45 @@ export const taskDetailSha256 = (detail: string | null): string | null =>
 /** The ticket's organisation and project, when the caller already holds them. */
 export type TaskEventScope = { organizationId: string; projectId: string | null }
 
-const assignmentRules = async (tx: TaskEventWriter, taskId: string): Promise<string[]> => {
-  const task = await tx.task.findUnique({ where: { id: taskId },
-    select: { assigneeAgentId: true, organizationId: true, boardId: true, projectId: true, typeId: true } })
-  if (!task?.assigneeAgentId) return []
+// Each half of a combined start must have been authorised for the same active
+// rule version. Capture the opposite event *under the task lock*. Only the
+// second event can match both pointers, regardless of dispatch order.
+const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: string, id: string) => {
+  const assignment = eventType === 'assigned' || eventType === 'unassigned'
+  const created = eventType === 'created'
+  if (!assignment && !created && eventType !== 'column_entered') return {}
+  const task = await tx.task.update({ where: { id: taskId }, data: {
+    ...(assignment ? { assignmentRevision: { increment: 1 }, assignmentEventId: id } : { columnEventId: id }),
+  }, select: { assigneeAgentId: true, organizationId: true, boardId: true, projectId: true, typeId: true,
+    assignmentRevision: true, assignmentEventId: true, columnEventId: true, type: { select: { role: true } } } })
   const board = await resolveTaskHomeBoard(tx, task)
-  if (!board || board.organizationId !== task.organizationId) return []
-  const triggers = await tx.agentTrigger.findMany({
-    where: { type: 'ticket_changed', scopeBoardId: board.id, agentId: task.assigneeAgentId, retiredAt: null },
-    select: { id: true, config: true },
-  })
-  return triggers.filter(({ config }) => {
-    const parsed = TicketChangedStoredConfigSchema.safeParse(config)
-    return parsed.success && parsed.data.onAssignment
-      && (parsed.data.typeIds.length === 0 || Boolean(task.typeId && parsed.data.typeIds.includes(task.typeId)))
-  }).map(({ id }) => id)
+  const rules = board && board.organizationId === task.organizationId ? await tx.agentTrigger.findMany({
+    where: { type: 'ticket_changed', scopeBoardId: board.id, retiredAt: null },
+    select: { id: true, config: true, agentId: true, launchRevision: true, enabled: true, status: true },
+  }) : []
+  const assignmentTriggerIds: string[] = []
+  const combined: Record<string, string> = {}
+  const reviewedRules: string[] = []
+  for (const rule of rules) {
+    const parsed = TicketChangedStoredConfigSchema.safeParse(rule.config)
+    if (!parsed.success) continue
+    const config = parsed.data
+    if (config.admission === 'assignment_and_column' || config.admission === 'manual') reviewedRules.push(rule.id)
+    if (config.typeIds.length && (!task.typeId || !config.typeIds.includes(task.typeId))) continue
+    if (task.assigneeAgentId && task.assigneeAgentId === rule.agentId && config.onAssignment) {
+      assignmentTriggerIds.push(rule.id)
+    }
+    if (config.admission === 'assignment_and_column' && rule.enabled && rule.status === 'active'
+      && task.type?.role !== 'epic') combined[rule.id] = rule.launchRevision
+  }
+  if (assignment || created) await tx.task.update({ where: { id: taskId }, data: { assignmentTriggerIds },
+    select: { id: true } })
+  return {
+    ...(assignment || created ? { assignmentTriggerIds, assignmentRevision: task.assignmentRevision } : {}),
+    ...(reviewedRules.length ? { reviewedRules } : {}),
+    ...(Object.keys(combined).length ? { combined, assignmentRevision: task.assignmentRevision,
+      pairedEventId: assignment ? task.columnEventId : task.assignmentEventId } : {}),
+  }
 }
 
 export const recordTaskEvent = async (
@@ -68,20 +92,10 @@ export const recordTaskEvent = async (
     scope?: TaskEventScope
   },
 ): Promise<{ id: string }> => {
-  const changesAssignment = input.eventType === 'assigned' || input.eventType === 'unassigned'
-  const assignmentTriggerIds = changesAssignment || input.eventType === 'created'
-    ? await assignmentRules(tx, input.taskId) : null
-  const assignment = assignmentTriggerIds
-    ? await tx.task.update({ where: { id: input.taskId }, data: {
-        assignmentTriggerIds,
-        ...(changesAssignment ? { assignmentRevision: { increment: 1 } } : {}),
-      },
-        select: { assignmentRevision: true } })
-    : null
+  const id = randomUUID()
+  const stamp = await admissionStamp(tx, input.taskId, input.eventType, id)
   const event = await tx.taskEvent.create({
-    data: { taskId: input.taskId, eventType: input.eventType,
-      payload: assignment ? { ...input.payload, assignmentTriggerIds,
-        assignmentRevision: assignment.assignmentRevision } : input.payload },
+    data: { id, taskId: input.taskId, eventType: input.eventType, payload: { ...input.payload, ...stamp } },
     select: { id: true },
   })
   if (isTicketTriggerEventType(input.eventType)) {

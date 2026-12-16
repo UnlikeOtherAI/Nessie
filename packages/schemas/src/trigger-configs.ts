@@ -231,6 +231,7 @@ export const TicketChangedTriggerConfigSchema = z
       'Explicit human-sponsored serial research. Null keeps ordinary human-origin admission. '
       + 'Only a person can authorize the exact coordinator, receiving rule and CRM tools.',
     ),
+    admission: stored.admission,
     onAssignment: stored.onAssignment,
     typeIds: stored.typeIds,
     pickup: z
@@ -244,14 +245,15 @@ export const TicketChangedTriggerConfigSchema = z
       .strict()
       .nullable()
       .optional()
-      .describe('Leave out, or set null, when only assignment starts work.'),
+      .describe('Leave out or set null for assignment alone or manual starts.'),
     follow: stored.follow.describe('Which changes wake the agent while a ticket\'s work is live.'),
     endOn: stored.endOn,
     instructions: TicketTriggerInstructionsSchema,
   })
   .strict()
   .describe(
-    'Starts an agent\'s work when a board editor assigns a ticket to it (onAssignment), or moves it into a '
+    'Use manual for a single confirmed ticket, assignment_and_column for both human actions in either order. '
+    + 'By default work starts when a board editor assigns the ticket (onAssignment), moves it into a '
     + 'start-work column, or creates it there, and wakes the agent again while the work is live. '
     + 'A move by an agent, an API token or a connected board never starts work. Every ticket '
     + 'gets its own work thread in the target channel.',

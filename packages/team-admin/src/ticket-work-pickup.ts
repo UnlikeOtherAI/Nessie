@@ -65,7 +65,7 @@ export const resolvePickupAssignment = async (
     : input.typeId
   const trigger = triggers.flatMap((row) => {
     const config = TicketChangedStoredConfigSchema.safeParse(row.config)
-    if (!config.success
+    if (!config.success || config.data.admission === 'assignment_and_column'
       || (config.data.typeIds.length > 0 && (!typeId || !config.data.typeIds.includes(typeId)))) return []
     const pickup = config.data.pickup
     return row.agentId && pickup?.assignOnPickup === true && pickup.columnIds.includes(input.toColumnId)

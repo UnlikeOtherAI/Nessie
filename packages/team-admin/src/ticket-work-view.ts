@@ -7,13 +7,11 @@ import {
   parseTaskId,
   parseThreadId,
   standingPolicyRefusalSentence,
-  TICKET_WORK_ACTIVITY_EVENT_TYPES,
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_NOTICE_SKIP_REASONS,
   TicketChangedStoredConfigSchema,
   TicketTriggerBindingRefusalPayloadSchema,
   TicketTriggerDeliveryPayloadSchema,
-  TicketWorkActivityPayloadSchema,
   TicketWorkStateReasonSchema,
   TicketWorkStatusSchema,
   TicketWorkWakeReasonSchema,
@@ -21,7 +19,6 @@ import {
   type BoardTicketWorkRecord,
   type TaskTicketWorkRecord,
   type TicketWorkChipRecord,
-  type TicketWorkHistoryEntry,
   type TicketWorkSkipNotice,
   type TicketWorkStatus,
 } from '@nessie/schemas'
@@ -29,11 +26,13 @@ import type { LiveEntitlements } from '@nessie/runtime'
 
 import { assignmentRule, inactiveRuleStatus } from './ticket-assignment-rule-view.js'
 import { ticketInWorkFlow } from './ticket-work-lock.js'
-import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
+import { actorDisplays, loadWorkHistory, type WorkViewer } from './ticket-work-history.js'
+import { type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
 import { boardFilterWhere, boardTaskPoolWhere, resolveTaskHomeBoard } from './board-placement.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
 
+export { ticketStartSnapshot } from './ticket-start.js'
 export { loadTicketWorkThreadGate } from './ticket-work-thread-gate.js'
 
 /**
@@ -46,12 +45,6 @@ export { loadTicketWorkThreadGate } from './ticket-work-thread-gate.js'
  * never widen it. None of them names a machine, and a work thread is linked
  * only for a viewer who may open it.
  */
-
-type WorkViewer = { organizationId: string; teamId: string; viewerUserId?: string; personNames?: TicketPersonNames }
-
-const actorDisplays = (prisma: PrismaClient, input: WorkViewer, agentIds: readonly string[]) =>
-  readTicketActorDisplay(prisma, { organizationId: input.organizationId, teamId: input.teamId,
-    viewerUserId: input.viewerUserId ?? null, agentIds, personNames: input.personNames ?? (async () => new Map()) })
 
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
@@ -175,7 +168,7 @@ const loadLastSkip = async (
     const canAssign = input.offerAssignment && delivery.source === 'pickup' && !reentry
       && ['token_origin', 'agent_origin', 'source_origin', 'system_origin'].includes(payload.data.skipReason)
       && delivery.trigger.enabled && delivery.trigger.status === 'active' && input.assigneeAgentId !== agent.id
-      && scopeBoardId && config.success && config.data.onAssignment
+      && scopeBoardId && config.success && config.data.onAssignment && config.data.admission !== 'assignment_and_column'
       && (!config.data.typeIds.length || (input.typeId !== null && config.data.typeIds.includes(input.typeId)))
       && await ticketInWorkFlow(prisma, { boardId: scopeBoardId, config: config.data, taskId: input.taskId })
     return {
@@ -191,56 +184,6 @@ const loadLastSkip = async (
 }
 
 /** How many `work_*` rows the chip's history lists. */
-const HISTORY_LIMIT = 12
-
-/**
- * The ticket's `work_*` activity, newest first: each start, park, resume and
- * end, with its reason and who caused it — a person by name, an agent by its
- * name, or nobody when the platform acted on its own.
- */
-const loadWorkHistory = async (
-  prisma: PrismaClient, taskId: string, input: WorkViewer,
-): Promise<TicketWorkHistoryEntry[]> => {
-  const rows = await prisma.taskEvent.findMany({
-    where: { taskId, eventType: { in: [...TICKET_WORK_ACTIVITY_EVENT_TYPES] } },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    take: HISTORY_LIMIT,
-    select: { id: true, eventType: true, payload: true, createdAt: true },
-  })
-  const parsed = rows.flatMap((row) => {
-    const payload = TicketWorkActivityPayloadSchema.safeParse(row.payload)
-    const eventType = TICKET_WORK_ACTIVITY_EVENT_TYPES.find((type) => type === row.eventType)
-    return payload.success && eventType ? [{ row, eventType, payload: payload.data }] : []
-  })
-  const agentIds = new Set(parsed.map(({ payload }) => payload.agentId))
-  const userIds = new Set<string>()
-  for (const { payload } of parsed) {
-    if (payload.by?.startsWith('agent:')) agentIds.add(payload.by.slice('agent:'.length))
-    else if (payload.by && !payload.by.includes(':')) userIds.add(payload.by)
-  }
-  const actors = await actorDisplays(prisma, input, [...agentIds])
-  const userName = input.personNames ? await input.personNames([...userIds]) : new Map<string, string>()
-  return parsed.flatMap(({ row, eventType, payload }) => {
-    const actor = actors.get(payload.agentId)
-    if (!actor || actor.kind === 'unavailable') return []
-    const byActor = payload.by?.startsWith('agent:') ? actors.get(payload.by.slice('agent:'.length)) : undefined
-    const byName = byActor?.kind === 'agent' ? byActor.name
-      : byActor?.kind === 'delegated' ? byActor.owner.name
-        : payload.by?.startsWith('source:') ? 'The connected board'
-          : payload.by && !payload.by.includes(':') ? userName.get(payload.by) ?? null : null
-    return [{
-      id: row.id, eventType,
-      agentName: actor.kind === 'agent' ? actor.name : actor.owner.name ?? '',
-      ...(actor.kind === 'delegated' ? { delegatedOwner: actor.owner } : {}),
-      status: payload.status, reason: actor.kind === 'delegated' ? null : payload.reason,
-      ...(actor.kind === 'agent' && payload.previousReason ? { previousReason: payload.previousReason } : {}),
-      byName,
-      ...(byActor?.kind === 'delegated' ? { byDelegatedOwner: byActor.owner } : {}),
-      at: row.createdAt.toISOString(),
-    }]
-  })
-}
-
 /** `GET /api/v1/tasks/:taskId/work`, for a viewer the caller already let read the ticket. */
 export const loadTaskTicketWork = async (
   prisma: PrismaClient,
@@ -258,7 +201,7 @@ export const loadTaskTicketWork = async (
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true,
-      typeId: true, createdAt: true, archivedAt: true,
+      typeId: true, type: { select: { role: true } }, createdAt: true, archivedAt: true,
       agentWork: { where: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } }, take: 1, select: { id: true } },
     },
   })
@@ -317,9 +260,9 @@ export const loadTaskTicketWork = async (
   const assignmentTriggers = board && task.assigneeAgentId ? await prisma.agentTrigger.findMany({
     where: {
       agentId: task.assigneeAgentId, scopeBoardId: board.id, type: 'ticket_changed',
-      ...(binding ? { id: { in: binding.filter((id): id is string => typeof id === 'string') } }
+      OR: [{ retiredAt: null, config: { path: ['admission'], equals: 'manual' } }, binding ? { id: { in: binding.filter((id): id is string => typeof id === 'string') } }
         : { createdAt: { lte: lastAssignment?.createdAt ?? task.createdAt },
-          OR: [{ retiredAt: null }, { retiredAt: { gt: lastAssignment?.createdAt ?? task.createdAt } }] }),
+          OR: [{ retiredAt: null }, { retiredAt: { gt: lastAssignment?.createdAt ?? task.createdAt } }] }],
     },
     select: { id: true, name: true, config: true, enabled: true, status: true, retiredAt: true },
     orderBy: { createdAt: 'asc' },
@@ -331,8 +274,8 @@ export const loadTaskTicketWork = async (
     ? assignmentTriggers.flatMap((trigger) => assignmentRule(trigger, assignee.name, task.typeId, binding !== null))
     : []
   const inactiveAssignmentTriggers = matchingTriggers.filter((trigger) => !trigger.active)
-  const startableAssignmentTriggers = viewerCanEditBoard && !rows.some((row) => LIVE.has(row.status))
-    ? matchingTriggers.filter((trigger) => trigger.active && !trigger.research) : []
+  const startableAssignmentTriggers = viewerCanEditBoard && !task.archivedAt && !task.agentWork.length && task.type?.role !== 'epic'
+    ? matchingTriggers.filter((trigger) => trigger.active && !trigger.research && !trigger.combined) : []
   const selected = [...newest.values()].sort(byLiveThenNewest).slice(0, CHIP_RECORD_LIMIT)
   const delegated = selected.flatMap((row) => {
     const actor = actors.get(row.agent.id)
@@ -524,3 +467,5 @@ export const loadBoardTicketWork = async (
     viewerCanCreateTriggers: input.viewerCanCreateTriggers,
   }
 }
+
+export { projectSetupComputers, projectSetupRepositories } from './project-setup-resources.js'

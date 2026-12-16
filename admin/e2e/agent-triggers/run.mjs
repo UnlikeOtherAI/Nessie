@@ -1,3 +1,4 @@
+import { projectSetup } from './project-setup.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -113,7 +114,7 @@ const assertTargetLocked = async (dialog, label) => {
 
 /** Pick Ticket change and check what its form offers before anything is typed. */
 const openTicketForm = async (dialog, label) => {
-  await dialog.getByText('Ticket change', { exact: true }).click()
+  await dialog.locator('input[value="ticket_changed"]').check()
   const channel = dialog.locator('#trigger-channel')
   assert.deepEqual(
     await channel.locator('option').evaluateAll((nodes) => nodes.map((node) => node.textContent)),
@@ -159,7 +160,8 @@ try {
       await emailReceivedJourneys(browser, { name, options })
       await emailReplyConsentFlow(browser, { name, options })
       await socialCommentForm(browser, { name, options })
-      await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+      await projectSetup(browser, options)
+    await personalAssistantPanel(browser, { name, options, assertTargetLocked })
       continue
     }
     if (process.argv.includes('--timing-only')) {

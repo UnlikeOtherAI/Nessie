@@ -15,6 +15,7 @@ import {
   resolveTaskHomeBoard, ticketWorkThreadTitle,
 } from '@nessie/team-admin'
 
+import { combinedStartCurrent, confirmedStartCurrent } from './ticket-start-authority.js'
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { describeWakeEvent, type WakeEventSource } from './ticket-work-events.js'
 import {
@@ -129,6 +130,11 @@ const startTicketWork = async (
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
+  const confirmed = event.eventType === 'work_start_requested'
+  if ((confirmed && !await confirmedStartCurrent(tx, input))
+    || (trigger.config.admission === 'assignment_and_column' && !await combinedStartCurrent(tx, input, columnId))) {
+    return { outcome: 'refused', reason: 'no_longer_applies' }
+  }
   const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
   if (assignmentStart) {
     const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
@@ -149,7 +155,8 @@ const startTicketWork = async (
   }
   const binding = current?.assignmentTriggerIds
   const matchesBinding = Array.isArray(binding) ? binding.includes(trigger.id) : active.createdAt <= event.createdAt
-  const assigned = matchesBinding && trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
+  const assigned = (matchesBinding && trigger.config.onAssignment
+    || (confirmed && trigger.config.admission === 'manual')) && current?.assigneeAgentId === trigger.agentId
     && (assignmentStart || (event.eventType === 'created' && current.assignmentRevision === 0))
   // A delayed assignment must never start the former assignee, even when
   // the ticket also happens to be in that trigger's pickup column.
@@ -265,6 +272,8 @@ const settleMoveAgainstColumn = async (
   if (!input.resumes && !input.machineLess) return null
   const columnId = await lockTicketColumn(tx, input.task.id)
   if (input.resumes) {
+    if (input.trigger.config.admission === 'assignment_and_column'
+      && !await combinedStartCurrent(tx, input, columnId)) return { outcome: 'refused', reason: 'no_longer_applies' }
     return inColumns(columnId, input.trigger.config.pickup?.columnIds ?? [])
       ? null
       : { outcome: 'refused', reason: 'left_pickup_column' }

@@ -179,7 +179,7 @@ const triggerLabel = (trigger: { agent: { name: string } | null; name: string | 
 const checkPickupConflicts = async (
   tx: Prisma.TransactionClient,
   input: { board: Board; excludeTriggerId?: string; pickup: readonly PickupColumn[];
-    agentId: string; onAssignment: boolean; typeIds: readonly string[] },
+    agentId: string; admission?: TicketChangedTriggerConfig['admission']; onAssignment: boolean; typeIds: readonly string[] },
   refusals: TriggerConfigRefusal[],
 ): Promise<void> => {
   await lockBoardPickups(tx, input.board.id)
@@ -198,7 +198,15 @@ const checkPickupConflicts = async (
     const overlaps = input.typeIds.length === 0 || parsed.data.typeIds.length === 0
       || input.typeIds.some((id) => parsed.data.typeIds.includes(id))
     if (!overlaps) continue
-    if (input.onAssignment && parsed.data.onAssignment && other.agentId === input.agentId) {
+    const combined = input.admission === 'assignment_and_column'
+    const otherCombined = parsed.data.admission === 'assignment_and_column'
+    const manualConflict = input.admission === 'manual' || parsed.data.admission === 'manual'
+    if (manualConflict && (input.onAssignment || input.pickup.length || input.admission === 'manual')
+      && (parsed.data.onAssignment || parsed.data.pickup || parsed.data.admission === 'manual')) {
+      refusals.push({ path: 'admission', triggerId: other.id,
+        reason: 'Run now needs ticket types without another start rule on this board.' })
+    } else if (input.onAssignment && parsed.data.onAssignment
+      && (combined !== otherCombined || (!combined && other.agentId === input.agentId))) {
       refusals.push({ path: 'onAssignment', triggerId: other.id,
         reason: `Assignment to this agent already starts ${triggerLabel(other)} for these ticket types` })
     }
@@ -240,6 +248,13 @@ export const resolveTicketChangedTrigger = async (
   if (refusals.length > 0 || !parsed.success) throw new TriggerConfigRefusalError(refusals)
   const config = parsed.data
 
+  if (config.admission === 'assignment_and_column'
+    && (!config.onAssignment || !config.pickup || config.pickup.assignOnPickup)) {
+    return refuse('admission', 'Choose assignment and at least one column, and turn off automatic assignment.')
+  }
+  if (config.admission === 'manual' && (config.onAssignment || config.pickup)) {
+    return refuse('admission', 'Run now requires onAssignment off and no pickup columns.')
+  }
   const privateAgent = await tx.agent.findFirst({
     where: { id: input.agent.id, organizationId: input.agent.organizationId, visibility: 'private' },
     select: { id: true },
@@ -290,9 +305,10 @@ export const resolveTicketChangedTrigger = async (
     })
   }
   if (refusals.length > 0) throw new TriggerConfigRefusalError(refusals)
-  if (input.enabled && (pickup.length > 0 || config.onAssignment)) {
+  if (input.enabled && (pickup.length > 0 || config.onAssignment || config.admission === 'manual')) {
     await checkPickupConflicts(tx, { board, excludeTriggerId: input.excludeTriggerId, pickup,
-      agentId: input.agent.id, onAssignment: config.onAssignment, typeIds: config.typeIds }, refusals)
+      agentId: input.agent.id, admission: config.admission,
+      onAssignment: config.onAssignment, typeIds: config.typeIds }, refusals)
     if (refusals.length > 0) throw new TriggerConfigRefusalError(refusals)
   }
 
@@ -301,6 +317,7 @@ export const resolveTicketChangedTrigger = async (
     config: {
       boardId: board.id,
       ...(config.boardResearch === undefined ? {} : { boardResearch: config.boardResearch }),
+      ...(config.admission ? { admission: config.admission } : {}),
       onAssignment: config.onAssignment,
       typeIds: config.typeIds,
       pickup: config.pickup ? { assignOnPickup: config.pickup.assignOnPickup, columnIds } : null,
@@ -328,6 +345,7 @@ export const ticketChangedConfigAsInput = (stored: unknown): Record<string, unkn
   return {
     boardId,
     ...(boardResearch === undefined ? {} : { boardResearch }),
+    ...(parsed.data.admission ? { admission: parsed.data.admission } : {}),
     onAssignment,
     typeIds,
     endOn,
@@ -426,6 +444,7 @@ export const ticketTriggerPickupConflict = async (
   const agentId = (await tx.agentTrigger.findUnique({ where: { id: trigger.id }, select: { agentId: true } }))?.agentId
   if (!agentId) return null
   await checkPickupConflicts(tx, { board, excludeTriggerId: trigger.id, pickup,
-    agentId, onAssignment: parsed.data.onAssignment, typeIds: parsed.data.typeIds }, refusals)
+    agentId, admission: parsed.data.admission,
+    onAssignment: parsed.data.onAssignment, typeIds: parsed.data.typeIds }, refusals)
   return refusals.length > 0 ? refusals.map((refusal) => refusal.reason).join('; ') : null
 }

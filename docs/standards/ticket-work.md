@@ -12,17 +12,46 @@ Column headings have no configuration menu. Existing start-rule badges remain
 read-only context. The ordinary Triggers surface can inspect and edit saved
 rules, but there is no second board-specific setup dialog or machine-access form.
 
+## Project setup
+
+The CTO with Project operator access can use `project_setup_read` on the
+requester's own live turn. Project Manager can inspect setup too. The app's
+session-only read is `POST /api/v1/tasks/projects/:projectId/setup/read`.
+Both use the selected team and live board editor access. Read the native board,
+column and agent IDs, public room bindings and enabled ticket tools. If there is
+no board, offer the existing board creation flow. A connected GitHub repository
+identifies a source only. It grants no write access.
+
+A private CTO conversation can issue a 24-hour reference. Give the requester
+its ID and version. In the chosen project's room, pass those as `resume` with the
+project and agent IDs. Recheck the original person, team, grant, destination,
+board and columns. The reference stores IDs and expiry only. Never forward
+messages. A Computer owner assigns the agent in Computers. The requester grants
+T3 Code in Accounts. Check a specific environment and T3 project again after
+changes. The read never opens a thread. A visible test route, Computer or
+workspace does not authorise launch. Keep setup replies private.
+
 ## Configuration
 
 A `ticket_changed` rule has one board, a destination public project channel the
 agent is bound to, and these settings:
 
+- `admission` defaults to the existing independent starts. Saving a rule never
+  starts work. For `manual`, turn off assignment and omit pickup. For
+  `assignment_and_column`, turn on assignment, select at least one column and
+  turn off automatic assignment. A board editor must explicitly assign the
+  agent and a board editor must place the ticket in a selected column, in
+  either order. Both events must match the current rule revision and remain
+  current under the ticket lock. Changing the assignment or leaving the column
+  invalidates that pair. A competing assignment-only rule or overlapping
+  pickup for the same types is refused across agents.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
 - `pickup.columns`: a board editor creating or moving a ticket into these columns
   starts work. To Do is allowed. `assignOnPickup` assigns an unassigned ticket
   to the configured agent in the ticket mutation.
 - `typeIds`: optional ticket-type ids from that board; empty means every type,
-  including epics. Disjoint type rules may share a column. Overlapping column
+  including epics for legacy automatic rules only. Manual and combined starts
+  exclude epics. Disjoint type rules may share a column. Overlapping column
   rules, or assignment rules for the same agent and types, are refused under the
   board lock.
 - `follow`: changes that continue existing work, including optional source events.
@@ -376,9 +405,13 @@ identity and never receives the editor as its effective user.
 A resumed rule only admits events after its resume cutoff. An assignment start
 must also match the ticket’s current assignment revision, even when the same
 agent was assigned again. A board editor can open an assigned ticket and use
-**Run now** next to an active assignment trigger to request a single start.
-The worker rechecks the assignment, board, type and rule, and guards against
-duplicate live work. The request does not change the assignment or the rule.
+**Run now** next to a manual or active assignment rule. The signed-in editor
+reviews the server's preview and confirms one ticket. The ten-minute proof
+binds the person, team, board, rule revision, agent, assignment, column entry,
+type, title, purpose, detail and ordered Eval versions. A stale selection
+requires another review. A retry returns the original event. Dispatch checks
+the receipt and live selection again before creating a writer. No agent tool,
+paired MCP call or prepared card can issue or confirm this start.
 
 Deleting a ticket trigger retires it and ends its live work and standing machine
 access. Its deliveries and ticket work history retain their original trigger

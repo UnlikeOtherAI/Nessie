@@ -66,6 +66,7 @@ type LoadedEvent = {
   by: string | null
   boardId: string | null
   requestedTriggerId: string | null
+  reviewedRules: readonly string[]
   task: { id: string; projectId: string }
 }
 
@@ -123,18 +124,19 @@ const readEvent = async (
   } else {
     boardId = (await resolveTaskHomeBoard(prisma, row.task))?.id ?? null
   }
-  const request = row.payload as { triggerId?: unknown; assigneeAgentId?: string } | null
+  const request = row.payload as { triggerId?: unknown; pairedEventId?: string; reviewedRules?: unknown } | null
   const requestedTriggerId = row.eventType === 'work_start_requested' && typeof request?.triggerId === 'string'
     ? request.triggerId : null
   if (row.eventType === 'work_start_requested' && !requestedTriggerId) return null
   return {
+    reviewedRules: Array.isArray(request?.reviewedRules) ? request.reviewedRules : [],
     requestedTriggerId,
     id: row.id,
     eventType: row.eventType,
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
-      ticketTypeId: row.task.typeId,
+      ticketTypeId: row.task.typeId, pairedEventId: request?.pairedEventId,
       assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
         ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
         : row.task.assigneeAgentId,
@@ -320,6 +322,12 @@ export const dispatchTicketEvent = async (
       columnsByBoard.set(boardId, columns)
     }
     const work = await readWork(prisma, row.id, event)
+    // Editing a guarded rule into a legacy rule cannot reinterpret a queued
+    // half of a pair (or a manual assignment) as automatic permission.
+    if (!work && event.reviewedRules.includes(row.id) && config.data.admission !== 'assignment_and_column') {
+      await settleStaleRetry(prisma, options.retry)
+      continue
+    }
     if (config.data.boardResearch && !work && !event.requestedTriggerId) {
       await dispatchBoardResearch(prisma, { organizationId: job.organizationId, triggerId: row.id },
         options.humanAuthorityAdmission)

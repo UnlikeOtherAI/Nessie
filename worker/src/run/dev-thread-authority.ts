@@ -101,7 +101,8 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, proj
         members: { some: { userId }, every: { userId } }, agentBindings: { every: { agentId } },
       } : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
     } } })) throw denied()
-  return { organizationId, teamId, projectId, taskId: null, requesterId: userId }
+  return { organizationId, teamId, projectId, taskId: null, requesterId: userId,
+    privateChat: Boolean(facts.channel?.dmKey) }
 }
 
 export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,

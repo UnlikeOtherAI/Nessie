@@ -312,3 +312,22 @@ test('To Do can be the workflow start; a followed type change does not abandon e
   assert.equal(decideTicketTrigger(event('comment_added', { ticketTypeId: randomUUID() }),
     trigger({ typeIds: [randomUUID()] }), work()).kind, 'follow')
 })
+
+test('combined starts require a paired human event and the assigned agent, manual starts require a request', () => {
+  const combined = trigger({ admission: 'assignment_and_column', onAssignment: true,
+    pickup: { columnIds: [columns.inProgress], assignOnPickup: false } })
+  const manual = trigger({ admission: 'manual', onAssignment: false, pickup: null })
+  const pair = { assignedAgentId: AGENT, pairedEventId: randomUUID() }
+  for (const action of [event('assigned', pair), move(columns.inProgress, pair)]) {
+    assert.equal(decideTicketTrigger(action, combined, null).kind, 'pickup')
+    assert.equal(decideTicketTrigger({ ...action, pairedEventId: null }, combined, null).kind, 'ignore')
+    assert.equal(decideTicketTrigger({ ...action, assignedAgentId: OTHER_AGENT }, combined, null).kind, 'ignore')
+    for (const origin of Object.values(origins)) {
+      assert.equal(decideTicketTrigger({ ...action, origin }, combined, null).kind, 'skip')
+    }
+    assert.equal(decideTicketTrigger(action, manual, null).kind, 'ignore')
+  }
+  const request = event('work_start_requested', pair)
+  assert.equal(decideTicketTrigger(request, combined, null).kind, 'ignore')
+  assert.equal(decideTicketTrigger(request, manual, null).kind, 'pickup')
+})

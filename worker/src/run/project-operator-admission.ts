@@ -321,7 +321,7 @@ export const requesterTurnRefusal = (facts: ProjectOperatorFacts): ProjectOperat
 /** Only trigger management opens in an ordinary agent's direct conversation. */
 export const OWN_TRIGGER_TOOL_IDS: ReadonlySet<string> = new Set([
   'agent_trigger_create', 'agent_trigger_list', 'agent_trigger_update', 'agent_trigger_delete',
-  'project_list', 'project_structure_read',
+  'project_list', 'project_structure_read', 'project_setup_read',
 ])
 
 export const ownTriggerRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {

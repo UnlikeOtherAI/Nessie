@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose when the CTO starts a ticket",
+  "changes": [
+    "Check project access in a private chat and resume setup in the project room within 24 hours. Saving the plan starts no work.",
+    "Review the brief and Evals before starting one assigned ticket, or require both assignment and entry into a chosen column in either order."
+  ]
+}
