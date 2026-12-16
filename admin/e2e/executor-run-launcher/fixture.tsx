@@ -2,7 +2,8 @@ import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { useOpenRoute } from '../../src/navigation/useOpenRoute'
+import { BrowserRouter, useLocation } from 'react-router-dom'
 
 import { useExecutorRunLauncher } from '../../src/components/features/channels/workspace/useExecutorRunLauncher'
 import { ExecutorRunLauncherDialog } from '../../src/components/features/executors/ExecutorRunLauncherDialog'
@@ -42,11 +43,13 @@ const client = createApiClient({ baseUrl: '', token: 'executor-run-launcher-fixt
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const RepositoryLaunch = ({ agentId }: { agentId: string }) => {
-  const [reply, setReply] = useState('')
+  const open = useOpenRoute()
+  const reply = new URLSearchParams(useLocation().search).get('reply')
   const launcher = useExecutorRunLauncher({
     agents, message: 'Unrelated composer draft', projectId: PROJECT_ID, threadId: THREAD_ID,
     onLaunched: () => { throw new Error('Repository setup must open the bound reply thread') },
-    repository: { agentId, dismiss: () => setReply('dismissed'), reply: setReply },
+    repository: { agentId, dismiss: () => open('?dismissed'), reply: (id, options) =>
+      open('?reply=' + id, { replace: options?.replace }) },
   })
   return reply ? <p data-testid="reply-root">{reply}</p> : launcher.dialog
 }

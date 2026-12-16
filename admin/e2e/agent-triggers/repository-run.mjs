@@ -16,6 +16,11 @@ try {
     await assertNoSidewaysScroll(page, name)
     assert.deepEqual(errors, [])
     await context.close()
+    const dm = await openDialog(browser, options, 'create&private=1')
+    await dm.dialog.locator('input[type="radio"][value="webhook"]').check()
+    await dm.dialog.locator('#webhook-source').selectOption('repository')
+    assert.equal(await dm.dialog.getByRole('link', { name: 'Open project channel' }).count(), 0)
+    await dm.context.close()
     for (const state of ['waiting', 'verified']) {
       const view = await openPage(browser, options, 'visibility&repository=' + state)
       const row = view.page.getByTestId('agent-trigger-row').filter({ hasText: 'Repository test' })

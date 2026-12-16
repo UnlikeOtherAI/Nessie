@@ -2,7 +2,8 @@ import { createHash, publicEncrypt, randomBytes, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { createAgentTrigger, isAgentAccessibleToActor, repositoryDestinationLive } from '@nessie/team-admin'
 import {
-  buildEntityPath, REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified, RepositorySetupSchema,
+  buildEntityPath, EXECUTOR_MCP_CALL_TIMEOUT_MS, REPOSITORY_SIGNALS, readRepositoryRotation,
+  readRepositorySource, repositoryVerified, RepositorySetupSchema,
   type RepositoryReply, type RepositorySetup, type RepositorySource, type ScheduledTriggerLaunchOrigin,
 } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -21,7 +22,7 @@ const remedies = {
   repository: 'Confirm the exact host and owner/name with the Computer owner and allow that repository in the local app.',
   pr: 'Choose a readable pull request in this repository and check its base.',
   conflict: 'Check the saved repository, target and hook URL. Resolve duplicate matching hooks with the repository administrator. Use repair only for this sender.',
-  uncertain: 'No write was confirmed. Repeat connect to read both ends before retrying. If the signed test is missing, repair this sender.',
+  uncertain: 'No write was confirmed. Repeat connect after one minute to check both ends. If the signed test is missing, repair this sender.',
 }
 const remedy = (setup: RepositorySetup, reason: keyof typeof remedies) =>
   reason === 'signIn' && setup.provider === 'forgejo'
@@ -50,8 +51,16 @@ const lock = async (tx: Prisma.TransactionClient, key: string) => {
   await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`
 }
 
+// A pause on an already paused row can share both the timestamp and the
+// launch revision with setup. Compare PostgreSQL row versions instead.
+const lockedVersion = async (tx: Prisma.TransactionClient, id: string) => {
+  const [row] = await tx.$queryRaw<{ version: string }[]>`
+    SELECT xmin::text AS version FROM agent_triggers WHERE id = ${id}::uuid FOR UPDATE`
+  return row?.version
+}
+
 const reserve = async (
-  db: PrismaClient, scope: Scope, setup: RepositorySetup, identity: Identity, generation: string,
+  db: PrismaClient, scope: Scope, setup: RepositorySetup, identity: Identity, generation: string, origin: string,
 ) => {
   const { projectId, teamId, agentId, targetChannelId } = scope
   const { host, repository, provider, pr, ticketId } = setup
@@ -60,6 +69,7 @@ const reserve = async (
   ])).digest('hex')
   return db.$transaction(async tx => {
     await lock(tx, key)
+    await tx.$queryRaw`SELECT id FROM agent_triggers WHERE managed_source_key = ${key} FOR UPDATE`
     const existing = await tx.agentTrigger.findUnique({ where: { managedSourceKey: key } })
     const previous = readRepositorySource(existing?.config)
     if (!existing && setup.action !== 'connect') throw new Error('Connect this repository before repairing or rotating it.')
@@ -91,39 +101,42 @@ const reserve = async (
         }
       }
     }
-    // Recover locations, never intent. A new rotation always uses a new
-    // key, even if the last attempt had already rotated the host.
+    // Keep the confirmed key and location until readback. A timed-out
+    // rotation may have installed either one. Only the proposed key is
+    // sealed for a write. An unchanged Forgejo hook needs no write at all.
     const action = setup.action
-    const prior = previous?.pendingInstall
-    const candidates = prior ? [...prior.interrupted, prior.target] : previous?.recoveryIds ?? []
-    const interrupted = [...new Set(candidates.filter(id => id !== previous?.callbackId))].slice(-16)
-    const secret = !existing?.signingSecret || action === 'rotate'
-      ? randomBytes(32).toString('hex') : existing.signingSecret
+    const prior = existing?.signingSecret ? readRepositoryRotation(existing.signingSecret) : null
+    const confirmed = prior?.confirmed ?? existing?.signingSecret ?? randomBytes(32).toString('hex')
+    const secret = action === 'rotate' ? randomBytes(32).toString('hex') : prior?.proposed ?? confirmed
+    const interrupted = prior?.target ?? previous?.pendingInstall?.target ?? previous?.recoveryIds?.at(-1)
     const target = provider === 'github' || action === 'rotate' ? generation
-      : interrupted.at(-1) ?? (action === 'connect' ? previous?.callbackId : undefined) ?? generation
+      : interrupted && interrupted !== previous?.callbackId ? interrupted
+        : (action === 'connect' ? previous?.callbackId : undefined) ?? generation
+    const stored = confirmed === secret ? confirmed : JSON.stringify({ confirmed, proposed: secret, target })
     const source: RepositorySource = {
       provider, host, repository, pr, ticketId, projectId, teamId, ...identity,
       generation, testing: true, observed: [], subscribed: [],
-      pendingInstall: { action, target, interrupted },
+      callbackOrigin: origin, pendingInstall: { action, target },
       ...(previous?.callbackId ? { callbackId: previous.callbackId } : {}),
       ...(previous?.hookId ? { hookId: previous.hookId } : {}),
     }
     if (!await repositoryDestinationLive(tx, source, agentId, targetChannelId)) throw new Error(remedies.conflict)
     // The lease spans the external write, never a database transaction.
-    source.setupUntil = Date.now() + 120_000
+    source.setupUntil = Date.now() + EXECUTOR_MCP_CALL_TIMEOUT_MS - 5_000
     if (existing) {
       await tx.agentTrigger.update({ where: { id: existing.id }, data: {
-        enabled: false, status: 'paused', signingSecret: secret,
+        enabled: false, status: 'paused', signingSecret: stored,
         config: { ...existing.config as Prisma.InputJsonObject, repositorySource: source },
       } })
-      return { id: existing.id, source, secret, existing }
+      const reserved = await lockedVersion(tx, existing.id)
+      return { id: existing.id, source, secret, stored, confirmed, existing, reserved }
     }
     const trigger = await createAgentTrigger(tx as PrismaClient, agentId, {
       targetChannelId, type: 'webhook', visibility: 'team', enabled: false, webhookSigningSecret: secret,
       name: scope.name ?? host + '/' + repository,
     }, { launchOrigin: scope.launchOrigin, repository: { source, key } })
     if (!trigger) throw new Error('Bind the shared agent to the target channel before connecting.')
-    return { id: trigger.id, source, secret, existing: null }
+    return { id: trigger.id, source, secret, stored, confirmed, existing: null, reserved: null }
   })
 }
 
@@ -141,7 +154,8 @@ export const connectRepository = async (
   }
   if (inspection.kind !== 'inspected') return remedy(setup, inspection.kind === 'refused' ? inspection.reason : 'uncertain')
   await admit()
-  const { id, source, secret, existing } = await reserve(db, scope, setup, inspection.identity, attemptId)
+  const { id, source, secret, stored, confirmed, existing, reserved } =
+    await reserve(db, scope, setup, inspection.identity, attemptId, origin)
   const link = formatTriggerMarkdownLink({ name: 'Delivery history', id })
   const url = origin + '/api/triggers/' + id + '/webhook'
   let outcome: RepositoryReply = { kind: 'refused', reason: 'uncertain' }
@@ -157,52 +171,62 @@ export const connectRepository = async (
         generation: source.generation, expiresAt: source.setupUntil!, plan: source.pendingInstall!,
         callbackId: source.callbackId,
         repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
-      if (result.kind !== 'choose') outcome = result
+      if (result.kind === 'installed' || (result.kind === 'refused' && result.reason !== 'offline')) outcome = result
     } catch { signal?.throwIfAborted() }
   }
   const saved = await db.$transaction(async tx => {
-    await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${id}::uuid FOR UPDATE`
+    const version = await lockedVersion(tx, id)
     const row = await tx.agentTrigger.findUnique({ where: { id } })
     const live = readRepositorySource(row?.config)
     if (!row || !live || live.generation !== source.generation || live.setupUntil !== source.setupUntil
-      || row.signingSecret !== secret) throw new Error(remedies.conflict)
+      || row.signingSecret !== stored) throw new Error(remedies.conflict)
     if (refusal && existing) {
-      // Admission failed before dispatch. No secret or state changed on
-      // the host, so restore the exact previous configuration and pin.
+      // Restore only what setup still owns. An explicit pause while the
+      // grant was checked must survive even when the trigger was active.
+      const unchanged = version && version === reserved
       await tx.agentTrigger.update({ where: { id }, data: {
-        enabled: existing.enabled, status: existing.status, signingSecret: existing.signingSecret,
+        ...(unchanged ? { enabled: existing.enabled, status: existing.status } : {}),
+        signingSecret: existing.signingSecret,
         config: existing.config as Prisma.InputJsonObject,
       } })
       return live
     }
+    let signingSecret = stored
     if (outcome.kind === 'installed') {
+      const { callbackId } = outcome
+      const retained = callbackId === live.callbackId && outcome.hookId === live.hookId
+      if (!retained && callbackId !== live.pendingInstall!.target) throw new Error(remedies.conflict)
+      signingSecret = retained ? confirmed : secret
       live.hookId = outcome.hookId
-      live.callbackId = live.pendingInstall!.target
-      delete live.pendingInstall
+      live.callbackId = callbackId
       live.subscribed = outcome.subscribed
-    } else if (live.testing) {
-      // A late ping cannot authorize a sender whose write was never confirmed.
-      live.subscribed = []
-      delete live.proof
-      delete live.proofGeneration
-      delete live.proofHookId
-      if (refusal || (outcome.kind === 'refused' && outcome.reason !== 'uncertain')) {
-        // A refusal may have happened at the test request after a host
-        // write. Keep exact locations for readback, never the refused verb.
-        const plan = live.pendingInstall!
-        if (!refusal) live.recoveryIds = [...new Set([...plan.interrupted, plan.target])].slice(-16)
-        delete live.pendingInstall
+      delete live.pendingInstall
+      delete live.setupUntil
+      if ((live.proofCallbackId && live.proofCallbackId !== callbackId)
+        || (live.proofHookId && live.proofHookId !== live.hookId)) {
+        delete live.proof
+        delete live.proofGeneration
+        delete live.proofHookId
       }
+      delete live.proofCallbackId
+    } else if (refusal || (outcome.kind === 'refused' && outcome.reason !== 'uncertain')) {
+      // A terminal refusal can release its lease. Preserve the attempted
+      // location in case the host refused only the final test request.
+      if (!refusal) live.recoveryIds = [live.pendingInstall!.target]
+      delete live.pendingInstall
+      delete live.setupUntil
     }
-    delete live.setupUntil
+    // No receipt means the local app can still be alive. Its full lease
+    // stays in force independently of the daemon command's receipt state.
     await tx.agentTrigger.update({ where: { id }, data: {
-      config: { ...row.config as Prisma.InputJsonObject, repositorySource: live },
+      signingSecret, config: { ...row.config as Prisma.InputJsonObject, repositorySource: live },
     } })
     return live
   })
   if (refusal) throw refusal.cause
   if (outcome.kind !== 'installed') return link + ' ' + remedy(setup, outcome.kind === 'refused' ? outcome.reason : 'uncertain')
-  return link + ' Paused. ' + repositoryStatus(saved)
+  const kept = saved.callbackId === source.callbackId && saved.hookId === source.hookId
+  return link + (kept ? ' Reused the confirmed sender. ' : ' Sender confirmed. ') + 'Paused. ' + repositoryStatus(saved)
 }
 
 export const setupRepositoryTrigger = async (

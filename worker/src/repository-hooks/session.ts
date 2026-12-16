@@ -1,6 +1,6 @@
 import { generateKeyPairSync, privateDecrypt, type KeyObject } from 'node:crypto'
 import { z } from 'zod'
-import { RepositoryInstallSchema, RepositorySetupSchema, type RepositoryReply } from '@nessie/schemas'
+import { EXECUTOR_MCP_CALL_TIMEOUT_MS, RepositoryInstallSchema, RepositorySetupSchema, type RepositoryReply } from '@nessie/schemas'
 import { HostFailure, hostRequest, repositoryRefusal } from './host.js'
 import { inspect, install } from './sender.js'
 
@@ -32,7 +32,7 @@ export const openRepositorySession = (
         const identity = await inspect(request, setup)
         const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
         pending.set(attemptId, { key: privateKey, scope: JSON.stringify([setup, identity.actor, identity.repositoryId]),
-          expires: clock() + 120_000 })
+          expires: clock() + EXECUTOR_MCP_CALL_TIMEOUT_MS - 5_000 })
         return { kind: 'inspected', identity, publicKey: publicKey.export({ type: 'spki', format: 'pem' }).toString() }
       }
       const grant = pending.get(attemptId)

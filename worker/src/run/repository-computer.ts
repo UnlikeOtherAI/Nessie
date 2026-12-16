@@ -28,11 +28,15 @@ export const repositoryComputer = (
     return { kind: 'refused', reason: 'uncertain' }
   }
   const { result } = outcome
-  let reply: RepositoryReply = { kind: 'refused', reason: 'offline' }
+  let reply: RepositoryReply = { kind: 'refused', reason: input.sender ? 'uncertain' : 'offline' }
   try {
+    if (!result.success) throw new Error('No Computer receipt')
     const document = response.parse(JSON.parse(result.output))
     reply = RepositoryReplySchema.parse(JSON.parse(document.content[0].text))
   } catch { /* Never forward raw host output or schema errors. */ }
+  if (input.sender && (reply.kind === 'inspected' || (reply.kind === 'refused' && reply.reason === 'offline'))) {
+    reply = { kind: 'refused', reason: 'uncertain' }
+  }
   if (result.toolCallRecordId) await finish(result.toolCallRecordId, reply.kind !== 'refused')
   return reply
 }

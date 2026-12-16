@@ -51,6 +51,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     let hookId = 11
     let pingWhileInstalling: (() => Promise<void>) | undefined
     let refuseInstall = false
+    let lostBeforeWrite = false
     const request: HostRequest = async (path, method, body) => {
       if (path === '/user') return { login: 'owner' }
       if (path === '/repos/demo/team') return { id: 23, full_name: setup.repository }
@@ -88,6 +89,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     const computer: RepositoryComputer = async ({ setup, sender }) => {
       if (!sender) return { kind: 'inspected', identity: await inspect(request, setup),
         publicKey: publicKey.export({ type: 'spki', format: 'pem' }).toString() }
+      if (lostBeforeWrite) throw new Error('timeout before host write')
       if (refuseInstall) return { kind: 'refused', reason: 'rights' }
       const url = origin + '/api/triggers/' + sender.triggerId + '/webhook'
       const bytes = privateDecrypt({ key: privateKey, oaepLabel: Buffer.from(url), oaepHash: 'sha256' },
@@ -114,7 +116,20 @@ for (const provider of ['github', 'forgejo'] as const) {
     const first = await connect()
     assert.ok(secret && !first.includes(secret))
     assert.match(first, /Repeat connect/)
-    const second = await connect()
+    const afterLease = async (action: RepositorySetup['action'] = 'connect') => {
+      const row = await db.agentTrigger.findFirstOrThrow({ where: { agentId } })
+      const until = readRepositorySource(row.config)?.setupUntil ?? Date.now()
+      const clock = t.mock.method(Date, 'now', () => until + 1)
+      try { return await connect(action) } finally { clock.mock.restore() }
+    }
+    await t.test('an uncertain install holds the full lease against a second Computer', async () => {
+      const row = await db.agentTrigger.findFirstOrThrow({ where: { agentId } })
+      const live = readRepositorySource(row.config)!
+      assert.ok(live.pendingInstall && live.setupUntil && live.setupUntil > Date.now())
+      assert.ok(live.setupUntil - Date.now() < 60_000)
+      await assert.rejects(connect(), /in progress/)
+    })
+    const second = await afterLease()
     assert.ok(!second.includes(secret))
     assert.equal(hooks.length, 2)
     assert.ok(writes > 0)
@@ -173,6 +188,9 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.deepEqual(responses.map(r => r.json().data.existing).sort(), [false, true])
     const replay = await send(randomUUID(), { override: probe })
     assert.equal(replay.json().data.existing, true)
+    await t.test('fingerprint replay returns the original durable receipt key', () => {
+      assert.equal(replay.json().data.dedupeKey, 'repository:' + delivery)
+    })
     await assert.rejects(update(true))
     assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
     const source = readRepositorySource((await read()).config)!
@@ -223,6 +241,13 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.match(reconnect, /pending/i)
     assert.doesNotMatch(reconnect, /Signed delivery verified/)
     assert.equal((await read()).enabled, false)
+    if (!github) await t.test('Forgejo v15 review comments without a comment ID count as reviews', async () => {
+      await send(randomUUID(), { event: 'pull_request_review_comment', body: JSON.stringify({
+        action: 'reviewed', number: 7, pull_request: { number: 7 }, repository: { id: 23 },
+        review: { type: 'comment', content: 'do not store' },
+      }) })
+      assert.deepEqual(readRepositorySource((await read()).config)?.observed, ['reviews'])
+    })
     await send(randomUUID(), { body: oldProbe, event: probe })
     await assert.rejects(update(true))
     assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
@@ -233,6 +258,21 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.equal((await send(randomUUID(), { number: 53 })).statusCode, 409)
     const scope = { projectId, agentId, teamId, targetChannelId,
       launchOrigin: captureChatTriggerOrigin(chat, await resolveActingMember(chat)) }
+    await t.test('denied setup cannot roll back an explicit pause by another admin', async () => {
+      await update(true)
+      let calls = 0
+      await assert.rejects(connectRepository(db, scope, setup, computer, origin, async () => {
+        if (++calls === 2) {
+          const { updatedAt } = await read()
+          await pauseAgentTrigger(db, access)
+          // Model a pause in the same timestamp tick as setup. Neither
+          // enabled nor launchRevision changes when pausing a paused row.
+          await db.agentTrigger.update({ where: { id: triggerId }, data: { updatedAt } })
+          throw new Error('Project access revoked')
+        }
+      }), /Project access revoked/)
+      assert.equal((await read()).enabled, false)
+    })
     let admissions = 0
     const beforeDenial = writes
     await assert.rejects(connectRepository(db, scope, setup, computer, origin, async () => {
@@ -251,7 +291,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.match(await connect(retry === 'repair' ? 'repair' : 'rotate'), /Repeat connect/)
       const replacementId = hookId
       const afterWrite = secret
-      assert.match(await connect(retry), /pending/i)
+      assert.match(await afterLease(retry), /pending/i)
       await t.test('requested ' + retry + ' after an interrupted install', () => {
         assert.equal(secret === afterWrite, retry !== 'rotate')
         assert.equal(hookId, replacementId + (!github && retry === 'rotate' ? 1 : 0))
@@ -329,6 +369,33 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.match(await connect('rotate'), /pending/i)
       assert.ok(beforeRotation !== secret)
     })
+    if (github) await t.test('a signed ping for a different callback origin cannot verify this attempt', async () => {
+      const wrong = callback.replace(origin, 'https://wrong.example')
+      await send(randomUUID(), { event: 'ping', body: JSON.stringify({ repository: { id: 23 },
+        hook_id: hookId, hook: { id: hookId, config: { url: wrong } } }) })
+      await assert.rejects(update(true))
+    })
+    if (!github) for (const action of ['repair', 'rotate'] as const) {
+      for (const timeout of [false, true]) {
+        await t.test((timeout ? 'timed out ' : 'refused ') + action + ' before write keeps the confirmed sender', async () => {
+          const originalId = hookId
+          const originalKey = secret
+          const originalUrl = callback
+          refuseInstall = !timeout
+          lostBeforeWrite = timeout
+          const refused = await connect(action)
+          refuseInstall = lostBeforeWrite = false
+          assert.match(refused, timeout ? /Repeat connect/ : /webhook read and write/)
+          const result = await afterLease()
+          assert.match(result, /pending/i)
+          assert.equal(hookId, originalId)
+          assert.equal(callback, originalUrl)
+          assert.ok(originalKey === secret && (await read()).signingSecret === originalKey)
+          assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
+          assert.equal((await update(true)).enabled, true)
+        })
+      }
+    }
     assert.deepEqual(await db.board.findUnique({ where: { id: world.boardId } }), board)
     assert.deepEqual(hooks[0], other)
     assert.equal(hooks.length, 2)

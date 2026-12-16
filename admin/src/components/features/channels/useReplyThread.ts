@@ -23,7 +23,7 @@ import { focusComposerState } from '../../../facades/agents/conversations/conver
  * arrival (the bubble's reply control), or one message to scroll to and flash
  * (`?messageId=`, the panel's own message jump — the alert links' intent).
  */
-export type OpenThreadOptions = { focusComposer?: boolean; messageId?: string }
+export type OpenThreadOptions = { focusComposer?: boolean; messageId?: string; replace?: boolean }
 
 interface UseReplyThreadParams {
   activeChannel: ChannelRecord | null
@@ -110,7 +110,10 @@ export const useReplyThread = ({
       // wins over a close that same click just started.
       cancelPendingClose()
       const jump = options.messageId ? `?messageId=${encodeURIComponent(options.messageId)}` : ''
-      navigate(`${replyPath}/replies/${rootId}${jump}`, options.focusComposer ? { state: focusComposerState() } : undefined)
+      navigate(`${replyPath}/replies/${rootId}${jump}`, {
+        ...(options.focusComposer ? { state: focusComposerState() } : {}),
+        ...(options.replace ? { replace: true } : {}),
+      })
     },
     [activeThreadId, cancelPendingClose, channelId, navigate, replyPath],
   )

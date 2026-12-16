@@ -260,7 +260,7 @@ export const useChannelMessageSurface = ({
       && searchParams.has('repositorySetup') ? {
         agentId: searchParams.get('repositorySetup')!,
         dismiss: () => redirect(location.pathname),
-        reply: messageId => replyThread.openThread(messageId, { focusComposer: true }),
+        reply: replyThread.openThread,
       } : undefined,
     onLaunched: () => {
       composer.setMessage('')

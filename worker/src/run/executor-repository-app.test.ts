@@ -60,7 +60,7 @@ test('case-insensitive repository approval, interleaved one-use keys, replay and
   assert.equal((await call(first)).kind, 'installed')
   assert.equal((await call(first)).kind, 'refused')
   assert.equal((await call(second)).kind, 'installed')
-  now += 121_000
+  now += 60_000
   assert.equal((await call(expired)).kind, 'refused')
   assert.equal(hooks.length, 2)
 })
@@ -113,7 +113,7 @@ test('an expired Computer cannot create from a stale hook list after another Com
   }
   const first = start(true)
   await paused
-  now += 121_000
+  now += 60_000
   assert.equal((await start(false)).kind, 'installed')
   release()
   assert.equal((await first).kind, 'refused')

@@ -164,3 +164,54 @@ test('Forgejo authorisation failure tells the owner how to install an applicatio
   assert.match(result, /stdin/)
   assert.doesNotMatch(result, /fj auth login/)
 })
+
+test('a malformed daemon failure after install dispatch leaves the outcome uncertain', async () => {
+  const target = { bindingId: 'binding', operationKey: 'mcp.call', sessionId: null, sessionProfile: null,
+    codingSessionsServer: null }
+  const dispatch = async () => ({ kind: 'result' as const, result: {
+    output: JSON.stringify({ success: false, code: 'EXECUTOR_MCP_CALL_FAILED' }), inputSummary: '', success: false,
+  } })
+  const computer = repositoryComputer(target, 'computer', dispatch, async () => {})
+  const result = await computer({ setup, attemptId: actor.generation, sender: {
+    ...actor, sealed: '', triggerId: randomUUID(), expiresAt: Date.now() + 50_000,
+  } })
+  assert.deepEqual(result, { kind: 'refused', reason: 'uncertain' })
+})
+
+test('a timed-out Forgejo create landing during a retry leaves one exact callback and every neighbour intact', async () => {
+  const forge = { ...setup, provider: 'forgejo' as const, host: 'forge.example' }
+  const hook = (id: number, address: string) => ({ id, type: 'forgejo', active: true,
+    config: { url: address, content_type: 'json' }, events: ['pull_request', 'pull_request_comment'] })
+  const neighbours = [hook(3, url + '/other'), hook(4, url + '?other=1'),
+    hook(5, url.replace('api.example', 'another.example')), hook(6, url + '?attempt=x&other=1')]
+  const hooks: typeof neighbours = []
+  let delayed: ReturnType<typeof hook> | undefined
+  const request: HostRequest = async (path, method, data) => {
+    if (path.includes('/hooks?')) return path.endsWith('page=2') ? [] : [...hooks]
+    if (path.includes('/tests?')) return null
+    if (path.endsWith('/hooks') && method === 'POST') {
+      const address = (data as { config: { url: string } }).config.url
+      if (!delayed) { delayed = hook(11, address); throw new HostFailure(0) }
+      hooks.push(...neighbours, delayed, hook(12, address))
+      return null
+    }
+    if (path.includes('/hooks/')) {
+      const index = hooks.findIndex(row => path.endsWith('/' + row.id))
+      assert.ok(index >= 0)
+      if (!method) return hooks[index]
+      assert.equal(method, 'DELETE')
+      assert.ok(hooks[index]!.id > 10)
+      hooks.splice(index, 1)
+      return null
+    }
+    return read(path)
+  }
+  const first = await install(request, forge, actor, url, randomUUID()).catch(repositoryRefusal)
+  assert.deepEqual(first, { kind: 'refused', reason: 'uncertain' })
+  const retry = { ...actor, generation: randomUUID(), plan: { ...actor.plan, target: randomUUID() } }
+  const second = await install(request, forge, retry, url, randomUUID()).catch(repositoryRefusal)
+  assert.equal(second.kind, 'installed')
+  assert.equal(hooks.length, neighbours.length + 1)
+  assert.deepEqual(hooks.slice(0, neighbours.length), neighbours)
+  assert.equal(hooks.at(-1)?.id, 12)
+})

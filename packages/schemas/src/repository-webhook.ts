@@ -29,9 +29,23 @@ export const RepositoryIdentitySchema = z.object({
 export const RepositoryInstallSchema = z.object({
   action: RepositorySetupSchema.shape.action,
   target: z.string().uuid(),
-  interrupted: z.array(z.string().uuid()).max(16),
+  interrupted: z.array(z.string().uuid()).max(16).optional(), // pre-reconciliation records
 }).strict()
 export type RepositoryInstall = z.infer<typeof RepositoryInstallSchema>
+
+// During a rotation only, keep both values in the existing private secret
+// column. Public configuration stores callback identities, never credentials.
+// The selected key replaces this envelope after confirmed host readback.
+const rotation = z.object({
+  confirmed: z.string().regex(/^[a-f0-9]{64}$/),
+  proposed: z.string().regex(/^[a-f0-9]{64}$/),
+  target: z.string().uuid(),
+}).strict()
+export const readRepositoryRotation = (stored: string) => {
+  if (!stored.startsWith('{')) return null
+  try { return rotation.parse(JSON.parse(stored)) }
+  catch { throw new Error('Invalid repository signing state') }
+}
 
 export const FORGEJO_ACTION_EVENTS = ['action_run_failure', 'action_run_success', 'action_run_recover'] as const
 
@@ -49,6 +63,8 @@ export const RepositorySourceSchema = RepositorySetupSchema.omit({ action: true,
     teamId: z.string().uuid(),
     generation: z.string().uuid(),
     callbackId: z.string().uuid().optional(),
+    callbackOrigin: z.string().url().optional(),
+    proofCallbackId: z.string().uuid().optional(),
     pendingInstall: RepositoryInstallSchema.optional(),
     recoveryIds: z.array(z.string().uuid()).max(16).optional(),
     proofHookId: z.string().regex(/^[1-9]\d{0,19}$/).optional(),
@@ -76,7 +92,7 @@ export const RepositoryReplySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('refused'), reason: RepositoryRefusalSchema }).strict(),
   z.object({ kind: z.literal('inspected'), identity: RepositoryIdentitySchema,
     publicKey: z.string().max(1024) }).strict(),
-  z.object({ kind: z.literal('installed'), hookId: z.string().regex(/^[1-9]\d{0,19}$/),
+  z.object({ kind: z.literal('installed'), callbackId: z.string().uuid(), hookId: z.string().regex(/^[1-9]\d{0,19}$/),
     subscribed: z.array(RepositorySignalSchema).max(3) }).strict(),
 ])
 export type RepositoryReply = z.infer<typeof RepositoryReplySchema>

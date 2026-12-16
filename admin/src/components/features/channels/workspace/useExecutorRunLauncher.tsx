@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 
+import type { OpenThreadOptions } from '../useReplyThread'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 import type { AgentRecord } from '../../../../lib/api-client'
 
@@ -10,7 +11,7 @@ type ExecutorRunLauncherInput = {
   agents: AgentRecord[]
   message: string
   onLaunched: () => void
-  repository?: { agentId: string; dismiss: () => void; reply: (messageId: string) => void }
+  repository?: { agentId: string; dismiss: () => void; reply: (messageId: string, options: OpenThreadOptions) => void }
   projectId?: string
   threadId?: string
 }
@@ -38,7 +39,7 @@ export const useExecutorRunLauncher = ({
         initialContent={initialContent}
         repositoryAgentId={setup?.agentId}
         onClose={setup?.dismiss ?? (() => setOpen(false))}
-        onLaunched={setup?.reply ?? onLaunched}
+        onLaunched={setup ? id => setup.reply(id, { focusComposer: true, replace: true }) : onLaunched}
         open
         projectId={projectId}
         threadId={threadId}

@@ -323,8 +323,10 @@ transport. An earlier unguarded HTTP 401 is excluded from execution evidence.
 ## Project repository senders
 
 The home is **Automations → Triggers**. Choose Webhook → GitHub / Forgejo to
-open the selected agent's Local apps launcher in the project channel. The
-Computer owner confirms the launch and replies personally in its reply
+open the selected agent's Local apps launcher from a live project channel.
+Private conversations and non-project channels have no setup link. The reply
+thread replaces the launcher in history so Back skips the setup prompt.
+The Computer owner confirms the launch and replies personally in its reply
 thread after the agent responds. Only that reply combines a fresh Computer
 binding under the lease with project-operator authority. The server-authored
 launch itself and ordinary top-level channel posts cannot set up a sender.
@@ -362,28 +364,36 @@ sender. Only matching PR or head events count towards observed coverage.
 Use `agent_trigger_update` with `enabled: true` or Resume after verification.
 
 Each connect, repair or rotation pauses intake for verification and starts a
-new proof. GitHub signs the callback URL in its ping, so setup updates the
-attempt marker on the same hook. Forgejo signs the literal Git revision in
-its test push. For a replacement GitHub hook, proof waits until the host confirms the
-hook ID in the signed ping. The Forgejo app requests a unique spelling of HEAD using Git's
-equivalent zero-generation operators. No branch or commit changes. A signed
-review can confirm coverage but cannot replace that challenge. Delivery IDs
-and SHA-256 fingerprints of the authenticated bytes both suppress replay.
+new proof. GitHub signs the full callback URL in its ping. Its origin, path
+and attempt marker must match the URL reserved during setup. A ping can
+arrive before readback, but its signed hook ID must match the host's result.
+Forgejo signs the literal Git revision in its test push. The Computer requests
+a unique spelling of HEAD using Git's equivalent zero-generation operators.
+No branch or commit changes. A signed review can confirm coverage but cannot
+replace that challenge. Delivery IDs and SHA-256 fingerprints of the signed
+bytes both suppress replay and return the original receipt's key.
 
-Repeat the create request after a timeout. A short lease serializes setup.
-Nessie records the intended callback before contacting the sender. Recovery
-checks the exact callback and saved hook identity, including a replacement
-whose acknowledgement was lost. Duplicate or moved hooks require owner review.
-The Computer checks both its one-use key deadline and the lease before
-each write. Retry waits for any outstanding install command to finish or
-expire, then reads back the exact callback before writing. Set
-`config.repository.action` to `repair` or `rotate` in the same request.
-The requested action applies even after a lost response. Each rotation
-generates a new signing key.
-Repair can replace an archived proof ticket within this project. Forgejo v15
-ignores `config.secret` on edit, so only the pinned hook is replaced. Action
-checks use the run's own repository and commit. Count only events the host
-reports, since supported events differ across versions.
+Repeat the create request after a timeout. The one-use Computer key and
+setup lease each last at most 55 seconds, below the daemon's 60-second call
+timeout. Each write needs ten seconds left on both clocks. A missing or
+malformed install reply leaves the reservation in place until expiry. Retry
+also checks that the prior command has finished or expired before writing.
+A failed authority check cannot undo a concurrent administrator's pause.
+
+Set `config.repository.action` to `repair` or `rotate` in the same request.
+Repair can replace an archived proof ticket within this project. Rotation
+generates a new key and retains the confirmed key privately until readback.
+Reconnect checks which callback survived an interruption, keeps the matching
+key and requests a fresh proof. Forgejo v15 ignores `config.secret` on edit,
+so replacement requires an explicit repair or rotation. A delayed create can
+leave extra Forgejo hooks. Setup lists hooks before and after writes, keeps
+the pinned or current sender and rechecks each duplicate before removing it.
+Only the exact callback with no query or a single `attempt` parameter belongs
+to this trigger. Other hosts, paths and query parameters are left alone.
+
+Action checks use the run's own repository and commit. Forgejo review comments
+carrying a review type without a comment ID count towards review coverage.
+Count only events the host reports, since supported events differ across versions.
 
 Remove the app grant after setup if desired. Enabled receipts wait for routing
 as pending delivery rows. Intake creates no work or dispatch job. Current PR

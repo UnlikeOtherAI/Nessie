@@ -69,36 +69,66 @@ type Sender = {
 const locator = z.object({ id: numericId, config: z.object({ url: z.string() }) })
 const callback = (url: string, attempt?: string) => attempt ? url + '?attempt=' + attempt : url
 
-// Read every page before deciding. Only parse the settings of a matching
-// hook. A changed pinned URL, a duplicate, or an unknown marker stops setup.
-const findSender = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
-  const old = callback(url, expected.callbackId)
-  const attempts = new Set([expected.plan.target, ...expected.plan.interrupted].map(id => callback(url, id)))
-  let found: z.infer<typeof hookSchema> | undefined
+type Hook = z.infer<typeof hookSchema>
+
+// Only the canonical callback itself or its single attempt parameter belongs
+// to this trigger. A sibling path, different origin or extra query is foreign.
+const owns = (url: string, address: string) => address === url
+  || (address.startsWith(url + '?attempt=') && !/[&#?]/.test(address.slice(url.length + 9)))
+
+const recheck = async (request: HostRequest, root: string, hook: Hook) => {
+  const current = hookSchema.parse(await request(root + '/' + hook.id).catch(error => accessFailure(error, 403)))
+  if (current.id !== hook.id || current.config.url !== hook.config.url) throw new HostFailure(409)
+}
+
+const remove = async (request: HostRequest, root: string, hook: Hook) => {
+  await recheck(request, root, hook)
+  try { await request(root + '/' + hook.id, 'DELETE') } catch (error) {
+    if (error instanceof HostFailure && [401, 403].includes(error.status)) throw error
+    // A lost delete reply is reconciled by the caller's next full read.
+  }
+}
+
+const listOwned = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
+  const hooks = new Map<string, Hook>()
   for (let page = 1; page <= 100; page++) {
     const rows = z.array(z.unknown()).parse(await request(root + '?per_page=50&limit=50&page=' + page)
       .catch(error => accessFailure(error, 403)))
-    if (!rows.length) return found
+    if (!rows.length) return [...hooks.values()]
     for (const row of rows) {
       const location = locator.safeParse(row)
-      if (!location.success) {
+      if (!location.success || !owns(url, location.data.config.url)) {
         if (String((row as { id?: unknown } | null)?.id) === expected.hookId) throw new HostFailure(409)
         continue
       }
-      const { id, config } = location.data
-      const pinned = expected.hookId === id
-      if (config.url === old && !pinned) throw new HostFailure(409)
-      if (!attempts.has(config.url) && !(pinned && config.url === old)) {
-        if (pinned || config.url === url || config.url.startsWith(url + '?')) throw new HostFailure(409)
-        continue
-      }
       const hook = hookSchema.safeParse(row)
-      if (found || !hook.success || (github ? hook.data.name !== 'web'
+      if (!hook.success || (github ? hook.data.name !== 'web'
         : !['forgejo', 'gitea'].includes(hook.data.type ?? ''))) throw new HostFailure(409)
-      found = hook.data
+      hooks.set(hook.data.id, hook.data)
     }
   }
   throw new HostFailure(409)
+}
+
+// Forgejo does not enforce callback uniqueness. A POST may commit after
+// timeout, even between the retry's list and create. Reconcile both before
+// and after mutation and verify the surviving hook with one more full read.
+const findSender = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
+  const list = () => listOwned(request, root, expected, url, github)
+  const hooks = await list()
+  const target = callback(url, expected.plan.target)
+  const pinned = hooks.find(hook => hook.id === expected.hookId)
+  const keep = pinned ?? hooks.find(hook => hook.config.url === target) ?? hooks[0]
+  if (!keep) return undefined
+  if (hooks.length > 1) {
+    if (github) throw new HostFailure(409)
+    for (const hook of hooks) if (hook.id !== keep.id) await remove(request, root, hook)
+    const remaining = await list()
+    if (remaining.length !== 1 || remaining[0]?.id !== keep.id
+      || remaining[0].config.url !== keep.config.url) throw new HostFailure(0)
+    return remaining[0]
+  }
+  return keep
 }
 
 export const install = async (
@@ -108,7 +138,6 @@ export const install = async (
   const root = '/repos/' + setup.repository + '/hooks'
   const events = eventsFor(github)
   const { plan } = expected
-  const target = callback(url, plan.target)
   const find = () => findSender(request, root, expected, url, github)
   const repo = await getRepository(request, setup)
   const actor = z.object({ login: z.string() }).parse(await request('/user')).login
@@ -116,26 +145,27 @@ export const install = async (
   let hook = await find()
   const valid = (item: z.infer<typeof hookSchema>) => item.active && item.config.content_type === 'json'
     && item.events.includes('pull_request') && (!github || events.every(event => item.events.includes(event)))
-  if (plan.action === 'connect' && (hook ? !valid(hook) : expected.hookId && !plan.interrupted.length)) throw new HostFailure(409)
+  const pinned = hook && hook.id === expected.hookId && hook.config.url === callback(url, expected.callbackId)
+  // Reconnect adopts the location actually present. A refused or timed-out
+  // replacement may have left the original sender completely untouched.
+  const callbackId = !github && plan.action === 'connect' && pinned && expected.callbackId
+    ? expected.callbackId : plan.target
+  const target = callback(url, callbackId)
+  if (plan.action === 'connect' && hook && (!valid(hook)
+    || (!github && (hook.config.url !== target || (!pinned && callbackId === expected.callbackId))))) {
+    throw new HostFailure(409)
+  }
   if (hook?.config.url !== target || (plan.action === 'repair' && !valid(hook))) {
     const config = { url: target, content_type: 'json', secret, ...(github ? { insecure_ssl: '0' } : { http_method: 'post' }) }
     const data = { active: true, events: hook && plan.action === 'connect' ? hook.events : events, config }
-    if (hook) {
-      const current = hookSchema.parse(await request(root + '/' + hook.id).catch(error => accessFailure(error, 403)))
-      if (current.id !== hook.id || current.config.url !== hook.config.url) throw new HostFailure(409)
-      if (!github) {
-        // v15 ignores config.secret on edit. A new rotation must also
-        // replace a previous, uniquely reconciled but unacknowledged write.
-        const pinned = current.id === expected.hookId && current.config.url === callback(url, expected.callbackId)
-        const recovered = plan.interrupted.some(id => current.config.url === callback(url, id))
-        if (plan.action === 'connect' || !(pinned || recovered)) throw new HostFailure(409)
-        try { await request(root + '/' + hook.id, 'DELETE') } catch (error) {
-          if (error instanceof HostFailure && [401, 403].includes(error.status)) throw error
-        }
-        if (await find()) throw new HostFailure(0)
-        hook = undefined
-      }
-    }
+    if (hook && !github) {
+      // v15 ignores config.secret on edit. Only an explicit repair or
+      // rotation can replace the reconciled sender.
+      if (plan.action === 'connect') throw new HostFailure(409)
+      await remove(request, root, hook)
+      if (await find()) throw new HostFailure(0)
+      hook = undefined
+    } else if (hook) await recheck(request, root, hook)
     try {
       if (hook) await request(root + '/' + hook.id, 'PATCH', data)
       else await request(root, 'POST', { ...data, ...(github ? { name: 'web' } : { type: 'forgejo' }) })
@@ -156,5 +186,9 @@ export const install = async (
   if (github || FORGEJO_ACTION_EVENTS.some(event => hook.events.includes(event))) subscribed.push('checks')
   const test = github ? '/pings' : '/tests?ref=' + encodeURIComponent(forgejoTestRef(expected.generation))
   await request(root + '/' + hook.id + test, 'POST').catch(error => accessFailure(error, 403))
-  return { kind: 'installed', hookId: hook.id, subscribed }
+  if (!github) {
+    const final = await find()
+    if (!final || final.id !== hook.id || final.config.url !== target) throw new HostFailure(0)
+  }
+  return { kind: 'installed', callbackId, hookId: hook.id, subscribed }
 }

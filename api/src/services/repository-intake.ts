@@ -4,7 +4,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { verifyHmacSignature } from '@nessie/runtime'
 import {
-  FORGEJO_ACTION_EVENTS, forgejoTestRef, readRepositorySource, repositoryVerified,
+  FORGEJO_ACTION_EVENTS, forgejoTestRef, readRepositoryRotation, readRepositorySource, repositoryVerified,
   type RepositorySignal, type RepositorySource,
 } from '@nessie/schemas'
 
@@ -28,7 +28,9 @@ const signalFor = (
     case 'pull_request_review_comment':
     case 'pull_request_comment':
       if (id(comment.id)) return 'comments'
-      return !github && event === 'pull_request_comment' && typeof review.type === 'string' ? 'reviews' : undefined
+      // v15 maps pull_request_review_comment to pull_request_comment
+      // in the event header. Both forms carry a ReviewPayload.
+      return !github && event !== 'issue_comment' && typeof review.type === 'string' ? 'reviews' : undefined
     case 'pull_request_approved':
     case 'pull_request_rejected':
     case 'pull_request_review':
@@ -100,10 +102,9 @@ const matchesChallenge = (source: RepositorySource, triggerId: string, body: unk
   }
   const hook = record(data.hook)
   const url = record(hook.config).url
-  if (typeof url !== 'string' || !URL.canParse(url)) return false
-  const parsed = new URL(url)
-  return parsed.protocol === 'https:' && parsed.pathname === '/api/triggers/' + triggerId + '/webhook'
-    && parsed.search === '?attempt=' + source.generation && id(hook.id) !== undefined
+  if (!source.callbackOrigin) return false
+  const expected = source.callbackOrigin + '/api/triggers/' + triggerId + '/webhook?attempt=' + source.generation
+  return url === expected && id(hook.id) !== undefined
     && id(data.hook_id) === id(hook.id)
     && (source.pendingInstall?.target === source.generation || source.hookId === id(hook.id))
 }
@@ -112,14 +113,22 @@ export const receiveRepositoryDelivery = async (
   prisma: PrismaClient, triggerId: string, source: RepositorySource, secret: string,
   headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown,
 ) => {
-  const event = decodeRepositoryDelivery(source, secret, headers, raw, body)
+  const rotation = readRepositoryRotation(secret)
+  const proposed = rotation?.proposed ?? secret
+  const first = decodeRepositoryDelivery(source, proposed, headers, raw, body)
+  // A reconnect can find an unchanged Forgejo sender. Its test can race
+  // the install result, so tie proof to the actual key used for these bytes.
+  const retained = rotation && source.testing && source.provider === 'forgejo'
+    && source.pendingInstall?.action === 'connect' && 'error' in first && first.error === 401
+  const authenticated = retained ? rotation.confirmed : proposed
+  const event = retained ? decodeRepositoryDelivery(source, authenticated, headers, raw, body) : first
   if ('error' in event || 'ignored' in event) return event
   return prisma.$transaction(async tx => {
     // Serialize with pause, rotation and simultaneous proofs. The secret that
     // authenticated these bytes must still be the one installed on this row.
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
     const trigger = await tx.agentTrigger.findFirst({ where: {
-      id: triggerId, type: 'webhook', signingSecret: secret, retiredAt: null, scopeProjectId: source.projectId,
+      id: triggerId, type: 'webhook', signingSecret: { in: [secret, authenticated] }, retiredAt: null, scopeProjectId: source.projectId,
       agent: { OR: [{ teamId: source.teamId }, { teamId: null }] },
       targetChannel: { AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
         archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
@@ -139,7 +148,7 @@ export const receiveRepositoryDelivery = async (
     // may complete this attempt once, but must never produce a second row.
     if (prior && !(challenge && current.testing && !current.proof
       && record(prior.payload).fingerprint === event.fingerprint
-      && record(prior.payload).generation === current.generation)) return { dedupeKey, existing: true }
+      && record(prior.payload).generation === current.generation)) return { dedupeKey: prior.dedupeKey, existing: true }
     if (current.testing ? trigger.status !== 'paused' || trigger.enabled
       : trigger.status !== 'active' || !trigger.enabled || !repositoryVerified(current)) return { error: 409 } as const
     const test = current.testing || event.probe
@@ -163,6 +172,9 @@ export const receiveRepositoryDelivery = async (
     if (current.testing && challenge && !current.proof) {
       current.proof = prior?.dedupeKey?.slice('repository:'.length) ?? event.delivery
       if (current.provider === 'github') current.proofHookId = id(record(body).hook_id)
+      if (rotation && current.pendingInstall) {
+        current.proofCallbackId = retained ? current.callbackId : rotation.target
+      }
       current.proofGeneration = current.generation
     }
     if (event.known && event.signal && !current.observed.includes(event.signal)) current.observed.push(event.signal)
@@ -171,6 +183,6 @@ export const receiveRepositoryDelivery = async (
         config: { ...record(trigger.config), repositorySource: current } as Prisma.InputJsonValue,
       } })
     }
-    return { dedupeKey, existing: Boolean(prior) }
+    return { dedupeKey: prior?.dedupeKey ?? dedupeKey, existing: Boolean(prior) }
   })
 }
