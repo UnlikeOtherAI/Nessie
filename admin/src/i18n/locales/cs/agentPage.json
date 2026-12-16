@@ -185,7 +185,7 @@
     "published": "Agent používá {{file}} v{{version}}. Novější koncept čeká na kontrolu.",
     "userDraft": "Koncept v{{version}} uložil uživatel {{date}}.",
     "agentDraft": "Koncept v{{version}} uložil agent {{date}}.",
-    "draftOwner": "Požádejte o výběr verze někoho, kdo může upravovat agenta a číst koncept.",
+    "draftOwner": "O výběr verze požádejte někoho, kdo může upravovat tohoto agenta a číst všechny verze souboru.",
     "openDraft": "Otevřít koncept",
     "useDraft": "Použít koncept v{{version}}",
     "confirmChoice": "Potvrdit",

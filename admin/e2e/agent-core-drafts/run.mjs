@@ -22,6 +22,9 @@ const { ensureCanonicalAgentCore, readCanonicalAgentCore, createNativeKnowledgeP
   await import(pathToFileURL(require.resolve('@nessie/knowledge')).href)
 const { registerAgentConfigurationRoutes } = await fromRoot('api/src/routes/agent-configuration-routes.ts')
 const { createKnowledgeAccess } = await fromRoot('api/src/routes/knowledge-base-access.ts')
+const { seedDefaultPolicies } = await fromRoot('api/src/services/policy-seed.ts')
+const { registerKnowledgePageReadRoutes } = await fromRoot('api/src/routes/knowledge-page-reads.ts')
+const { registerKnowledgeBaseFileRoutes } = await fromRoot('api/src/routes/knowledge-base-files.ts')
 const { registerAgentDocumentRoutes } = await fromRoot('api/src/routes/agent-documents.ts')
 const { installDocumentFixtures, agentId, agentSpaceId, documentListing } =
   await fromRoot('admin/e2e/document-reader/fixtures.mjs')
@@ -78,17 +81,17 @@ try {
   const coreInput = { agentId, organizationId, authorId: owner.id, authorType: 'user', uploaderId: owner.id, attribution }
   const initial = await ensureCanonicalAgentCore(prisma, provider, files, coreInput)
   const { pageId } = initial.documents.find(document => document.role === 'identity')
-  const stage = async text => {
+  const manner = initial.documents.find(document => document.role === 'working_rules')
+  const stage = async (text, target = pageId) => {
     const stored = await files.store({ attribution, organizationId, uploaderId: owner.id,
-      filename: 'AGENTS.md', mime: 'text/markdown', body: Readable.from([Buffer.from(text)]),
+      filename: target === pageId ? 'AGENTS.md' : 'personality.md',
+      mime: 'text/markdown', body: Readable.from([Buffer.from(text)]),
       scope: { projectId: project.id, teamId: team.id, spaceId: agentSpaceId } })
-    return provider.addFileVersion({ ...coreInput, pageId, attachmentId: stored.attachment.id })
+    return provider.addFileVersion({ ...coreInput, pageId: target, attachmentId: stored.attachment.id })
   }
   const draft = await stage('Check the original sources before replying.')
   assert.equal(draft.versionNumber, 2)
-  await prisma.policyRule.create({ data: { organizationId, scope: 'organization', scopeId: organizationId,
-    resourceType: 'knowledge_page', action: 'approve', effect: 'allow', createdBy: owner.id,
-    bindings: { create: { actorType: 'user', actorId: owner.id } } } })
+  await prisma.$transaction(tx => seedDefaultPolicies(tx, organizationId, owner.id))
   const actors = []
   for (const user of people) {
     const admitted = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma),
@@ -101,6 +104,8 @@ try {
   const deps = { prisma, fileService: files, knowledgeProvider: provider,
     requireActorContext: () => actor, isAgentAccessibleToActor: async (_actor, id) => id === agentId }
   registerAgentDocumentRoutes(wire, deps)
+  registerKnowledgePageReadRoutes(wire, deps, createKnowledgeAccess(deps))
+  registerKnowledgeBaseFileRoutes(wire, deps)
   registerAgentConfigurationRoutes(wire, deps, createKnowledgeAccess(deps))
   await mkdir(output, { recursive: true })
   server = await startAdmin({ reuseExisting: false })
@@ -148,21 +153,16 @@ try {
       }
       if (path === agentPath) return json(visibleRecord)
       const pagePath = `/api/v1/knowledge/pages/${pageId}`
-      if (path.startsWith(pagePath + '/versions/') && path.endsWith('/download')) {
-        const version = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: path.split('/').at(-2) } })
-        assert.equal(version.pageId, pageId)
-        downloads.push(version.id)
-        const opened = await files.openStream(version.attachmentId, organizationId)
-        return route.fulfill({ contentType: 'text/markdown', body: await collectStream(opened.stream) })
+      if (path === pagePath || path === pagePath + '/versions' || path.startsWith(pagePath + '/versions/')) {
+        const response = await wire.inject({ method, url: path })
+        if (path.endsWith('/download')) downloads.push(path.split('/').at(-2))
+        return route.fulfill({ status: response.statusCode, contentType: response.headers['content-type'],
+          body: response.rawPayload })
       }
-      if (path === pagePath + '/versions') {
-        return json(await prisma.knowledgePageVersion.findMany({ where: { pageId }, orderBy: { versionNumber: 'desc' } }))
-      }
-      if (path === pagePath || path === `/api/v1/knowledge/directory/pages/${pageId}`
+      if (path === `/api/v1/knowledge/directory/pages/${pageId}`
         || path.startsWith(`/api/v1/knowledge/spaces/${agentSpaceId}/page`)) {
         const row = { ...await provider.getPage(organizationId, pageId), childPageIds: [],
           sourceRef: 'knowledge:' + pageId, visibilityReason: 'owner', policyChainTrace: [] }
-        if (path === pagePath) return json(row)
         if (path.includes('/directory/')) return json({ page: documentListing([row])[0], listInSpace: true, shared: null,
           home: { spaceId: agentSpaceId, spaceName: 'The Sales Guy — Documents', rootKind: 'agent',
             projectId: fixture.ids.project, projectName: null, ownerAgentId: agentId, parentPath: [] } })
@@ -262,6 +262,7 @@ try {
       'Check the original sources before replying.')
     await capture('kept')
     const reviewed = await stage('Review this newer change.')
+    await stage('A quieter manner.', manner.pageId)
     await instructions.fill('An unsaved edit.')
     await instructions.blur()
     await page.getByText('Your changes weren’t saved. Copy your edits before choosing a version.').waitFor()
@@ -269,22 +270,66 @@ try {
     assert.equal(await instructions.inputValue(), 'An unsaved edit.')
     assert.equal(await page.getByTestId('agent-save-status').getByRole('button').count(), 0)
     assert.deepEqual(updates, [409])
+    // Both fields are fenced. Resolving personality must not discard the
+    // local AGENTS.md text or its copy-before-choosing message.
+    await button('Use draft v2').click()
+    await button('Confirm').click()
+    await button('Use draft v2').waitFor({ state: 'hidden' })
+    const style = page.getByTestId('agent-manner').locator('textarea')
+    await page.waitForFunction(() =>
+      document.querySelector('[data-testid="agent-manner"] textarea')?.value === 'A quieter manner.')
+    assert.ok(await style.isEditable())
+    assert.equal(await instructions.inputValue(), 'An unsaved edit.')
+    await page.getByText('Your changes weren’t saved. Copy your edits before choosing a version.').waitFor()
     await capture('conflict')
     actor = actors[1]
     await page.reload({ waitUntil: 'domcontentloaded' })
     await fence(4, 5)
-    await page.getByText('Ask someone who can edit this agent and read the draft to choose a version.').waitFor()
+    const askEditor = page.getByText('Ask someone who can edit this agent and read every version of the file',
+      { exact: false })
+    await askEditor.waitFor()
     assert.equal(await button('Use draft v5').count(), 0)
     assert.equal(await button('Keep current version').count(), 0)
     await capture('reader')
     // A new upload between rendering About and opening its link must never
     // substitute different bytes for the reviewed version.
-    await stage('A later upload that was not shown on About.')
+    const later = await stage('A later upload that was not shown on About.')
     await button('Open draft').click()
     await page.waitForURL(url => url.searchParams.get('versionId') === reviewed.id)
     await page.getByTestId('markdown-file-preview').getByText('Review this newer change.').waitFor()
     assert.equal(downloads.at(-1), reviewed.id)
     await capture('historical')
+
+    // Keep a restricted draft. The next upload is readable in isolation,
+    // but the reader cannot open its history while v9 remains private.
+    actor = actors[0]
+    await prisma.knowledgePageVersion.update({ where: { id: later.id }, data: { versionNumber: 9 } })
+    await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId, versionId: later.id,
+      scopeType: 'user', scopeId: owner.id } })
+    await visit('about')
+    await fence(4, 9)
+    await decide('Keep current version')
+    const next = await stage('Check two sources.')
+    assert.equal(next.versionNumber, 11)
+    actor = actors[1]
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await askEditor.waitFor()
+    await page.getByText('The agent uses AGENTS.md v10.', { exact: false }).waitFor()
+    for (const name of ['Open draft', 'Use draft v11', 'Keep current version']) assert.equal(await button(name).count(), 0)
+    await capture('restricted-history')
+    actor = actors[0]
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await fence(10, 11)
+    await button('Open draft').click()
+    await page.getByTestId('markdown-file-preview').getByText('Check two sources.').waitFor()
+    assert.equal(downloads.at(-1), next.id)
+    await page.goBack()
+    await fence(10, 11)
+    await button('Use draft v11').click()
+    await button('Confirm').click()
+    await button('Open draft').waitFor({ state: 'hidden' })
+    assert.equal(await instructions.inputValue(), 'Check two sources.')
+    await capture('resolved-history')
     assert.deepEqual(errors, [])
     await context.close()
   }

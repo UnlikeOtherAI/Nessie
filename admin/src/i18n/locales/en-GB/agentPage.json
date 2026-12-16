@@ -185,7 +185,7 @@
     "published": "The agent uses {{file}} v{{version}}. A newer draft is waiting for review.",
     "userDraft": "A person saved draft v{{version}} on {{date}}.",
     "agentDraft": "An agent saved draft v{{version}} on {{date}}.",
-    "draftOwner": "Ask someone who can edit this agent and read the draft to choose a version.",
+    "draftOwner": "Ask someone who can edit this agent and read every version of the file to choose a version.",
     "openDraft": "Open draft",
     "useDraft": "Use draft v{{version}}",
     "confirmChoice": "Confirm",

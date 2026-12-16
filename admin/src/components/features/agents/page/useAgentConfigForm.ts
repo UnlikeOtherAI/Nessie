@@ -8,7 +8,7 @@ import { useModelTierOffers } from '../../../../facades/inference-models/tiers'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
-import type { AgentModelFundingSchema } from '@nessie/schemas'
+import type { AgentModelFundingSchema, PendingCoreFile } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
   findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
@@ -36,6 +36,7 @@ type AgentConfigFormInput = {
   /** `AGENTS.md` and `personality.md` as published, when this reader may read them. */
   coreDocuments?: readonly AgentCoreDocument[]
   instructionsReadable?: boolean
+  pendingFiles?: readonly PendingCoreFile[]
   /** The audience a new agent starts with, when the doorway already chose one. */
   initialVisibility?: AgentVisibilityValue
 }
@@ -56,7 +57,7 @@ export const useAgentConfigForm = ({
   agent,
   modelOnly = false,
   funding,
-  coreDocuments,
+  coreDocuments, pendingFiles,
   initialVisibility,
   instructionsReadable = true,
 }: AgentConfigFormInput) => {
@@ -198,7 +199,8 @@ export const useAgentConfigForm = ({
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
   const autosave = useAgentAutosave({
-    actions, agent, funding, localNeedsReselect, modelOnly, selectedModel, state, instructionsReadable,
+    actions, agent, coreDocuments, pendingFiles, funding, localNeedsReselect, modelOnly, selectedModel,
+    state, instructionsReadable,
   })
   const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
     : modelOptionsQuery.isError

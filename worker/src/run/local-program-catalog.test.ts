@@ -69,6 +69,26 @@ for (const kind of ['stop', 'pause'] as const) {
   }
 }
 
+test('repeated crash-checkpoint resumes use unique catalog-restore callIds', async () => {
+  const seenCallIds: string[] = []
+  const resume = { localProgramSources: [{ server: 'kelpie' }] } as LoopResumeState
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const toolset = fixture([tool(schema)])
+    toolset.mcpCatalog = async (server, callId) => {
+      seenCallIds.push(callId)
+      return { server, tools: [tool(schema)] }
+    }
+    const restored = await createLocalProgramRun({
+      catalog: new ToolCatalog([]), toolset, selectedOperationIds: null, resume,
+    })
+    assert.equal(restored.sources.length, 1)
+  }
+  assert.equal(seenCallIds.length, 2)
+  assert.notEqual(seenCallIds[0], seenCallIds[1])
+  assert.match(seenCallIds[0]!, /^catalog-restore-0-/u)
+  assert.match(seenCallIds[1]!, /^catalog-restore-0-/u)
+})
+
 test('cold program search returns copyable IDs and never activates unrelated tools', async () => {
   const catalog = new ToolCatalog([])
   const calls = new Map()

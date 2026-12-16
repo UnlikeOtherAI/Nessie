@@ -139,7 +139,8 @@ export const registerAgentDocumentRoutes = (
     }
 
     const canEdit = async () => {
-      if (actorContext.actor.actorType !== 'user') return false
+      if (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
+        || actorContext.actionContext.machinePurpose) return false
       try {
         await assertAgentFieldAuthority(prisma, { sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
