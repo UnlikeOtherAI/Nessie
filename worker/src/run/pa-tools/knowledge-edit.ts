@@ -24,11 +24,17 @@ import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MARKDOWN_MIME = 'text/markdown'
-const STALE_EDIT = 'The document changed. Nothing was saved. Read the latest version and reconcile the changes before editing.'
+const STALE_EDIT = 'The document changed or moved. Nothing was saved. Check access and re-read with kb_page_read. '
+  + 'If latestVersionId differs, use it as versionId in kb_page_read and reconcile before editing.'
+
+const refuseEdit = async (context: BuiltinToolRuntimeContext, message: string): Promise<never> => {
+  await context.documentStream?.finalizeOutstanding('save_failed')
+  throw new Error(message)
+}
 
 type EditInput = {
   pageId?: string
-  baseVersionId?: string
+  baseVersionId: string
   changeComment?: string
   edits?: { find?: string; replace?: string }[]
 }
@@ -54,6 +60,9 @@ export const runKbDocumentEditTool = async (
   const pageId = input.pageId?.trim()
   if (!pageId) {
     throw new Error('pageId is required.')
+  }
+  if (!input.baseVersionId?.trim()) {
+    return refuseEdit(context, 'baseVersionId is required. Read the document with kb_page_read first.')
   }
   const rawEdits = input.edits ?? []
   if (rawEdits.length === 0) {
@@ -111,8 +120,8 @@ export const runKbDocumentEditTool = async (
     )
   }
 
-  if (input.baseVersionId !== undefined && input.baseVersionId !== document.versionId) {
-    throw new Error(STALE_EDIT)
+  if (input.baseVersionId !== document.versionId || document.spaceId !== space.id) {
+    return refuseEdit(context, STALE_EDIT)
   }
 
   // Applied independently of the streaming preview, so the two agreeing is a
@@ -160,8 +169,7 @@ const saveDocumentEdit = async (
     ? await recorder?.settle(context.toolCallId) ?? null
     : null
   if (session && session.markdown !== applied) {
-    await recorder?.finalizeOutstanding('save_failed')
-    throw new Error(
+    return refuseEdit(context,
       'The edits shown live did not match the edits applied, so nothing was saved. '
       + 'Re-read the document and try again.',
     )
@@ -202,7 +210,7 @@ const saveDocumentEdit = async (
   try {
     const version = await provider.addFileVersion({
       ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
-      // Compare under the page lock, even for clients that supplied no base.
+      expectedSpaceId: space.id,
       expectedLatestVersionId: document.versionId,
       attachmentId: attachment.id,
       authorId: context.agentId,
@@ -212,19 +220,21 @@ const saveDocumentEdit = async (
       organizationId,
       pageId,
     })
-    if (!version) throw new Error('Document no longer available. Nothing was saved.')
+    if (!version) throw new KnowledgeFileVersionConflictError()
     const versionNumber = version.versionNumber
     // The saved version retains the run basis. A page that was already a draft
     // never becomes published here.
     const published = space.ownerAgentId !== null
       && page.status === 'published'
     if (published) {
-      await provider.publishPage({
+      const publication = await provider.publishPage({
         actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
+        expectedSpaceId: space.id,
         expectedVersionId: version.id,
         organizationId,
         pageId,
       })
+      if (!publication) throw new Error('Document no longer available. Nothing was published.')
     }
 
     // Fenced on the claim alone, never on the status: the new version exists by
@@ -274,7 +284,8 @@ const saveDocumentEdit = async (
     await fileService
       .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
-    if (error instanceof KnowledgeFileVersionConflictError) throw new Error(STALE_EDIT)
+    if (error instanceof KnowledgeFileVersionConflictError) return refuseEdit(context, STALE_EDIT)
+    await recorder?.finalizeOutstanding('save_failed')
     throw error
   }
 }

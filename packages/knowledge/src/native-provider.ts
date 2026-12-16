@@ -210,6 +210,9 @@ const publishPage = async (
 
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
+    if (input.expectedSpaceId !== undefined && page.spaceId !== input.expectedSpaceId) {
+      throw new KnowledgeConflictError('The document moved. Nothing was published.')
+    }
     if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
       throw new KnowledgePageRevisionConflictError(page.revision)
     }

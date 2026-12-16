@@ -349,6 +349,7 @@ test('a restricted edit keeps its full snapshot durable but publishes no edit si
     index: 0,
     invocationId: INVOCATION_ID,
     text: JSON.stringify({
+      baseVersionId: 'version-1',
       edits: [{ find: 'beta', replace: 'private replacement' }],
       pageId: PAGE_ID,
     }),
@@ -406,7 +407,7 @@ test('a private base document restricts an edit before its seed is durable or an
     id: TOOL_CALL_ID,
     index: 0,
     invocationId: INVOCATION_ID,
-    text: JSON.stringify({ edits: [{ find: 'base', replace: 'edited' }], pageId: PAGE_ID }),
+    text: JSON.stringify({ baseVersionId: 'version-1', edits: [{ find: 'base', replace: 'edited' }], pageId: PAGE_ID }),
     toolName: KB_DOCUMENT_EDIT_TOOL_ID,
   })
 

@@ -137,7 +137,7 @@ const makeHarness = (
 const edit = (harness: ReturnType<typeof makeHarness>) =>
   runKbDocumentEditTool(
     harness.context,
-    { edits: [{ find: 'old', replace: 'new' }], pageId: 'page-1' },
+    { edits: [{ find: 'old', replace: 'new' }], pageId: 'page-1', baseVersionId: 'version-1' },
     {
       files: harness.files,
       provider: harness.provider,

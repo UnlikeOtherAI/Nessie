@@ -98,7 +98,7 @@ export const buildAgentDocumentsBlock = (
     kb_draft_write: 'For kind=document draft complete revised HTML on the same pageId. Pass its publishedVersionId as baseVersionId; never inherit a pending draft.',
     kb_document_compose: 'Create a new Markdown file.',
     kb_folder_create: 'Create/reuse exact folder; returned pageId is parentPageId.',
-    kb_document_edit: 'Revise existing Markdown.',
+    kb_document_edit: 'Read the latest Markdown version first. Pass its versionId as baseVersionId.',
     kb_publish_request: 'Submit draft for human publication review.',
     sheet_create: 'Create a spreadsheet here.',
     sheet_describe: 'Inspect tabs before choosing a range.',

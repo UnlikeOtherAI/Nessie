@@ -195,18 +195,22 @@ export const runKbDocumentComposeTool = async (
       title: filename,
     })
 
+    const version = page.latestVersion
+    if (!version) throw new Error('The saved document has no readable version.')
     // The immutable version has the run's source basis, so publish remains safe
     // for the subset of this home that may read it.
     const published = space.visibility === 'private'
     if (published) {
       await provider.publishPage({
         actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
+        expectedSpaceId: space.id,
+        expectedVersionId: version.id,
         organizationId,
         pageId: page.id,
       })
     }
 
-    const versionNumber = page.latestVersion?.versionNumber ?? 1
+    const { versionNumber } = version
     // Deliberately NOT conditional on the session still being `saving`. The
     // document exists by now, so a status this executor lost a race over is the
     // stale fact, not this write — the fence is the claim alone. What a refusal
@@ -239,7 +243,7 @@ export const runKbDocumentComposeTool = async (
         `Saved ${formatNessieResourceLink({ kind: 'document', id: page.id, name: filename, spaceId })} `
         + `(${markdown.length} characters) to space "${space.name}"`
         + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
-        + `. pageId=${page.id}, version ${versionNumber}. `
+        + `. pageId=${page.id}, version ${versionNumber}, versionId=${version.id}. `
         + (published
           ? 'It is published in that private space.'
           : 'It is a draft; call kb_publish_request when it is ready for review.')

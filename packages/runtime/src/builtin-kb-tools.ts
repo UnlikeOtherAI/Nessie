@@ -58,7 +58,8 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   description:
     "Read a knowledge page's text. The result pins a versionId and returns a "
     + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
-    + 'Publication retains source restrictions. A person can review and share the exact published body '
+    + 'Defaults to the published version when available. Before editing Markdown, read any different '
+    + 'latestVersionId explicitly as versionId. Publication retains source restrictions. A person can review and share the exact published body '
     + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
     + DOCUMENT_READ_CONTROL_DESCRIPTION + repeatReadSentence('Reading the same exact versionId'),
   parameters: {
@@ -354,7 +355,8 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
       pageId: { type: 'string', description: 'Id of the .md document page to edit' },
       baseVersionId: {
         type: 'string',
-        description: 'Pass the versionId you read with kb_page_read. If it is no longer latest, nothing is saved.',
+        description: 'Required versionId from kb_page_read. If latestVersionId differs, read it explicitly with '
+          + 'kb_page_read(pageId, versionId=latestVersionId) and reconcile before editing. Stale edits are refused.',
       },
       changeComment: {
         type: 'string',
@@ -381,7 +383,7 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
         maxItems: 40,
       },
     },
-    required: ['pageId', 'edits'],
+    required: ['pageId', 'baseVersionId', 'edits'],
   },
   safe: false,
 }

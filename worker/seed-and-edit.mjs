@@ -4,8 +4,10 @@
 import { PrismaClient } from '@prisma/client'
 import { Readable } from 'node:stream'
 import pg from 'pg'
-import { PgRealtimeTransport, createFileService, getStorage } from '@nessie/runtime'
+import { PgRealtimeTransport, createFileService, getStorage, resolveDisclosureViewer } from '@nessie/runtime'
 import { loadConfig } from '@nessie/config'
+import { createConsumedSourceSink } from './dist/run/execute/disclosure-basis.js'
+import { persistRunBasis } from './dist/run/execute/agent-message.js'
 import { createDocumentStreamRecorder } from './dist/run/execute/document-stream.js'
 import { readMarkdownDocument } from './dist/run/pa-tools/knowledge-document-io.js'
 
@@ -205,11 +207,21 @@ if (!pageId) {
   console.log('created document pageId=', pageId)
 }
 
-const loaded = await readMarkdownDocument(prisma, fileService, ORG_ID, pageId)
+const { teamId } = await prisma.agent.findUniqueOrThrow({ where: { id: AGENT_ID }, select: { teamId: true } })
+const disclosure = {
+  consumedSources: createConsumedSourceSink(),
+  disclosureViewer: await resolveDisclosureViewer(prisma, ORG_ID, null, { agentId: AGENT_ID, teamId }),
+}
+const loaded = await readMarkdownDocument(prisma, fileService, ORG_ID, pageId, disclosure)
+if (!loaded) throw new Error('Read the current Markdown version before previewing an edit.')
 console.log('base document length:', loaded?.content.length)
 
 const recorder = createDocumentStreamRecorder({
-  loadDocument: async (id) => readMarkdownDocument(prisma, fileService, ORG_ID, id),
+  claimToken: () => null,
+  getRestrictionBasis: () => disclosure.consumedSources.list(),
+  isRestricted: () => disclosure.consumedSources.list().length > 0,
+  persistRestrictionBasis: basis => persistRunBasis(prisma, { basis, organizationId: ORG_ID, runId: RUN_ID }),
+  loadDocument: async (id) => readMarkdownDocument(prisma, fileService, ORG_ID, id, disclosure),
   prisma,
   realtimeTransport: transport,
   run: { agentId: AGENT_ID, id: RUN_ID, organizationId: ORG_ID, threadId: THREAD_ID },
@@ -217,6 +229,7 @@ const recorder = createDocumentStreamRecorder({
 
 const args = JSON.stringify({
   pageId,
+  baseVersionId: loaded.versionId,
   changeComment: 'tighten policies',
   edits: [
     {

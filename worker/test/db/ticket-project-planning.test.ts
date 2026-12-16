@@ -198,7 +198,8 @@ runDatabaseTest('a human saving after the worker read wins, including an unrelat
     await provider.addFileVersion({ organizationId, pageId, authorType: 'user', authorId: userId, attachmentId: attachment.id })
     return provider.addFileVersion(input)
   } }
-  await assert.rejects(runKbDocumentEditTool(chat.context, { pageId, edits }, { provider: race }),
+  await assert.rejects(runKbDocumentEditTool(chat.context, {
+    pageId, baseVersionId: original.id, edits }, { provider: race }),
     /changed.*Nothing was saved/)
   assert.match(await chat.call('kb_document_edit', { pageId, baseVersionId: original.id, edits }, false), /changed/)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
@@ -228,4 +229,43 @@ runDatabaseTest('an exact provider key finds a read-only mirror, which refuses t
   const result = await executeBuiltinTool('ticket_search', {}, unbound)
   assert.equal(result.success, false)
   assert.match(result.output, /bound project channel/)
+})
+
+runDatabaseTest('reading published text identifies the pending draft to reconcile before the next edit', async t => {
+  const { prisma, organizationId, open, compose } = await setup(t)
+  const chat = open()
+  const pageId = await compose(chat)
+  const { id: baseVersionId } = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId } })
+  await createWorkerKnowledgeProvider(chat.context).publishPage({
+    organizationId, pageId, expectedVersionId: baseVersionId })
+  const edit = { pageId, edits: [{ find: 'ten minutes.', replace: 'five minutes.' }] }
+  await chat.call('kb_document_edit', { pageId, baseVersionId,
+    edits: [{ find: '## Decisions', replace: 'Keep accessibility.\n\n## Decisions' }] })
+  const { call } = open()
+  const published = await call('kb_page_read', { pageId })
+  assert.ok(published.includes('versionId=' + baseVersionId))
+  assert.doesNotMatch(published, /Keep accessibility/)
+  assert.doesNotMatch(await call('kb_page_read', { pageId, publishedOnly: true }), /latestVersionId|Keep accessibility/)
+  const latest = /latestVersionId=([\da-f-]{36})/.exec(published)?.[1]
+  assert.ok(latest, published)
+  assert.notEqual(latest, baseVersionId)
+  assert.match(await call('kb_document_edit', { ...edit, baseVersionId }, false), /kb_page_read/)
+  const draft = await call('kb_page_read', { pageId, versionId: latest })
+  assert.match(draft, /Keep accessibility/)
+  const result = await call('kb_document_edit', { pageId, baseVersionId: latest,
+    edits: [{ find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' }] })
+  assert.match(result, /version 3/)
+  const versionId = /versionId=([\da-f-]{36})/.exec(result)?.[1]
+  assert.match(await call('kb_page_read', { pageId, versionId }), /five minutes[\s\S]*Keep accessibility/)
+})
+
+runDatabaseTest('an edit without a valid base is refused even if the replacement is unambiguous', async t => {
+  const { prisma, open, compose } = await setup(t)
+  const chat = open()
+  const pageId = await compose(chat)
+  for (const baseVersionId of [undefined, '', '   ', 1]) {
+    await chat.call('kb_document_edit', { pageId, baseVersionId,
+      edits: [{ find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' }] }, false)
+  }
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 1)
 })

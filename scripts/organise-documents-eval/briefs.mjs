@@ -73,7 +73,7 @@ When the JSON holds an apostrophe or several lines, pass it on standard input:
 | \`kb_page_read\` | \`pageId\`, optional \`offset\`, \`limit\` | Read one document (12,000 characters a call). |
 | \`kb_folder_create\` | \`spaceId\`, \`title\`, optional \`parentPageId\` | Create or reuse one folder. |
 | \`kb_document_compose\` | \`spaceId\`, \`title\`, \`markdown\`, optional \`parentPageId\`, \`taskId\` | Create a new Markdown document. The saved file is named "<title>.md", so give the title without an extension. |
-| \`kb_document_edit\` | \`pageId\`, \`edits\`: list of \`{find, replace}\` | Change an existing Markdown document; each \`find\` must match exactly once. |
+| \`kb_document_edit\` | \`pageId\`, \`baseVersionId\` from the latest \`kb_page_read\`, \`edits\`: list of \`{find, replace}\` | Change an existing Markdown document; each \`find\` must match exactly once. |
 | \`kb_file\` | \`pageId\`, optional \`parentPageId\`, \`title\` | Move or rename a page (pass \`parentPageId\` to move it under a folder). |
 | \`kb_publish_request\` | \`pageId\` | Ask a person to review and publish your draft. |
 | \`memory_save\` | \`text\` | Keep a short fact that returns by itself in later runs. |
