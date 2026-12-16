@@ -58,8 +58,10 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   await db.$queryRaw`SELECT id FROM projects WHERE id = ${work.projectId}::uuid FOR SHARE`
   const row = await db.devTicketIsolation.findUnique({ where: { projectId: work.projectId } })
   if (!row) {
-    if (input.ticketIsolation !== undefined || args.tool === 'session_start' && typeof input.root === 'string'
-      && await db.devTicketIsolation.count({ where: { machineId: binding.executorId, root: input.root } })) return deny()
+    if (input.ticketIsolation !== undefined) return deny()
+    if (args.tool === 'session_start' && typeof input.root === 'string' && await db.devTicketIsolation.count({
+      where: { machineId: binding.executorId, root: input.root },
+    })) return deny()
     return payload
   }
   const passive = ['session_close', 'session_interrupt', 'session_status', 'session_list']
@@ -69,7 +71,7 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId
     || !facts.success || facts.data.configDigest !== row.configDigest || !facts.data.rootNames.includes(row.root)
     || !row.secretRef?.startsWith('secret_mcp_') || !await currentIsolationTarget(db, row)) return deny()
-  if (args.tool === 'session_send' || args.tool === 'session_question_answer' || args.tool === 'session_question_status') {
+  if (['session_send', 'session_question_answer', 'session_question_status'].includes(String(args.tool))) {
     if (typeof input.sessionId !== 'string' || !await db.devTicketWriter.count({ where: {
       machineId: row.machineId, workId: binding.ticketWorkId, sessionId: input.sessionId, source: 'native',
       withdrawnAt: null, releasedAt: null, intent: { path: ['isolationRevision'], equals: row.revision },

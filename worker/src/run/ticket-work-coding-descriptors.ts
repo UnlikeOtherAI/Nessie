@@ -70,7 +70,8 @@ const startDescription = (
  */
 export const ticketWorkCodingDescriptors = (
   facts: ExecutorCodingSessionsFacts,
-  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents' | 'modelCatalog' | 'reviewer' | 'deliveryRequired'>,
+  scope: Pick<TicketWorkCodingScope, 'allowedRootNames' | 'codingAgents' | 'modelCatalog'
+    | 'reviewer' | 'deliveryRequired' | 'isolated'>,
 ): ToolSchemaDescriptor[] => {
   const delivery = Boolean(scope.reviewer || scope.deliveryRequired)
   const descriptions = delivery ? DELIVERY_DESCRIPTIONS : TICKET_DESCRIPTIONS
@@ -78,7 +79,8 @@ export const ticketWorkCodingDescriptors = (
   const roots = facts.rootNames.filter((root) => scope.allowedRootNames.includes(root))
   const live = scope.modelCatalog !== undefined
   const offered = codingSessionDescriptors(facts)
-    .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName))
+    .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName)
+      && !(scope.isolated && descriptor.toolName === CODING_SESSION_TOOL_NAMES.review))
   if (facts.ticketQuestions && agents.length) offered.push({
     toolName: CODING_SESSION_TOOL_NAMES.answer,
     description: 'Answer an ordinary engineering question from coding_session_wait on the same session and role. '
@@ -98,13 +100,18 @@ export const ticketWorkCodingDescriptors = (
         .filter(([key]) => key !== 'title' && key !== 'model' && key !== 'effort'))
       return {
         ...descriptor,
-        description: startDescription(facts, agents, roots, live, delivery),
+        description: scope.isolated
+          ? 'Start the isolated Codex implementer at the assigned root. Use coding_session_list for model choices. '
+            + 'Work on the checked-out ticket branch. Leave review and merge to the repository owner.'
+          : startDescription(facts, agents, roots, live, delivery),
         inputSchema: {
           ...schema,
           properties: {
             ...properties, agent: { enum: agents, type: 'string' }, ...codingChoiceProperties(facts, agents, live),
             role: { ...ROLE_PROPERTY, description: 'implementer (the default) works the ticket; reviewer is the one '
               + 'independent review of its pull request.' },
+            ...(scope.isolated ? { role: { enum: ['implementer'], type: 'string' },
+              path: { enum: ['.'], type: 'string' } } : {}),
             root: { enum: roots, type: 'string' },
           },
         },

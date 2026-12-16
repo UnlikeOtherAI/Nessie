@@ -11,7 +11,8 @@ const id = z.string().uuid()
 const policy = z.object({
   organizationId: id, teamId: id, projectId: id, machineId: id, environmentId: id, revision: id,
   configDigest: z.string().regex(/^sha256:[a-f0-9]{64}$/),
-  root: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/), host: RepositorySetupSchema.shape.host.refine(v => !v.includes(':')),
+  root: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/),
+  host: RepositorySetupSchema.shape.host.refine(v => !v.includes(':')),
   repository: RepositorySetupSchema.shape.repository, repositoryId: z.string().regex(/^[1-9]\d{0,18}$/),
   login: z.string().regex(/^[\w.-]{1,128}$/), kind: z.enum(['github', 'forgejo', 'ssh']),
   publicKey: z.string().max(256), git: z.string().min(12).max(12000), model: z.string().regex(/^[\w-]{12,512}$/),
