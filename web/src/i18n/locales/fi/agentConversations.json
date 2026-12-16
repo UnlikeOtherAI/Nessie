@@ -32,7 +32,8 @@
       "Lähetä viesti aloittaaksesi keskustelun. Aloita uusi keskustelu, kun vaihdat aihetta. Jos haluat jatkaa samassa asiayhteydessä, avaa aiempi keskustelu uudelleen ja mainitse viesti tai tiedosto, jota haluat agentin käyttävän.",
       "Tai paina kysymystä kohdassa <strong>Kokeile kysyä</strong> lähettääksesi sen ensimmäisenä viestinäsi. Ennen kuin olet puhunut agentille, se tarjoaa yhden kysymyksen; sen jälkeen kolme, jotka on valittu viimeisimmistä keskusteluistasi sen kanssa.",
       "Jatkaaksesi aiemmasta aiheesta valitse sen keskustelu luettelosta. <strong>Uusi keskustelu</strong> tässä luettelossa avaa tyhjän keskustelun.",
-      "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä."
+      "Agentti vastaa keskustelussa. Sen tila näkyy luettelossa jokaisen keskustelun vieressä.",
+      "Voit poistua, kun agentti selvittää asiaasi. Vastaus säilyy täällä, vaikka mykistäisit ilmoitukset. Jatka keskustelua tai soita agentille, jos soittopainike on käytettävissä."
     ]
   },
   "channels": {

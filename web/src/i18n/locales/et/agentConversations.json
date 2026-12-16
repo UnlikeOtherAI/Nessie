@@ -32,7 +32,8 @@
       "Saatke see, et alustada vestlust. Alustage uut, kui muudate teemasid. Et jätkata sama konteksti, taasavage varem vestlus ja mainige sõnumit või faili, mida agent peaks kasutama.",
       "Või vajuta küsimust jaotises <strong>Proovi küsida</strong>, et saata see esimese sõnumina. Enne kui oled agendiga rääkinud, pakub ta ühte küsimust; pärast seda kolme, mis on valitud sinu hiljutistest vestlustest temaga.",
       "Varasema teemaga jätkamiseks vali selle vestlus loendist. <strong>Uus vestlus</strong> selles loendis avab tühja vestluse.",
-      "Agent vastab vestluses. Tema olek kuvatakse iga vestluse kõrval loendis."
+      "Agent vastab vestluses. Tema olek kuvatakse iga vestluse kõrval loendis.",
+      "Võid lahkuda, kuni agent sinu küsimust uurib. Vastus jääb siia ka siis, kui vaigistad teavitused. Jätka vestluses või helista agendile, kui helistamisnupp on saadaval."
     ]
   },
   "channels": {

@@ -56,6 +56,14 @@ recipient preference shared by native and browser push. Turning it off retains
 the sender, context and deep link while replacing message text with generic
 wording. A DeepWater notice's already generic wording remains unchanged.
 
+A delegated answer queues one job for the original question's author when the
+coordinator saves its final message. `interactiveReply` controls foreground
+suppression only. The continuation still runs without interactive authority.
+For restricted returned evidence, `contentVisibility: generic`, an empty
+snippet and localised `genericBody` keep even a fresh summary off the lock
+screen. The dispatcher still checks current readership, mute, preferences
+and foreground presence. A muted conversation keeps its saved answer.
+
 ## Native APNs response handling
 
 The native sender in `@nessie/push` keeps HTTP/2 response chunks as bytes and
@@ -193,6 +201,7 @@ guaranteed" below. It takes two layers, because either alone is insufficient.
    upserts on it, so two enqueues for one notification collapse to one job:
    `push:<messageId>` from `api/src/services/message-delivery.ts`,
    `push:reply:<runId>` from a run's interactive reply,
+   `push:reply:<rootRunId>` from its final delegated conversation return,
    `attention:<alertId>`, `call:ring-dispatch:<callId>:<userId>`,
    `budget-alert:<scope>:<periodStart>:<kind>`. `enqueuePushDispatch` takes the
    key as a required argument so a caller cannot omit it.

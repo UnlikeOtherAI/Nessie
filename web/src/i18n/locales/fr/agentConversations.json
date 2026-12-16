@@ -32,7 +32,8 @@
       "Envoyez-le pour démarrer la conversation. Démarrez une nouvelle conversation lorsque vous changez de sujet. Pour poursuivre avec le même contexte, rouvrez la conversation précédente et mentionnez le message ou le fichier que vous voulez que l’agent utilise.",
       "Ou appuyez sur une question sous <strong>Essayez de demander</strong> pour l’envoyer comme premier message. Tant que vous n’avez pas échangé avec l’agent, il propose une seule question ; ensuite, trois questions tirées de vos conversations récentes avec lui.",
       "Pour reprendre un sujet antérieur, choisissez sa conversation dans la liste. <strong>Nouvelle conversation</strong> dans cette liste ouvre une conversation vide.",
-      "L’agent répond dans la conversation. Son statut s’affiche dans la liste, à côté de chaque conversation."
+      "L’agent répond dans la conversation. Son statut s’affiche dans la liste, à côté de chaque conversation.",
+      "Vous pouvez quitter la conversation pendant les recherches de l’agent. La réponse reste ici même si vous désactivez les notifications. Continuez par écrit ou appelez l’agent si le bouton d’appel est disponible."
     ]
   },
   "channels": {

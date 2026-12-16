@@ -32,7 +32,8 @@
       "Skicka det för att starta konversationen. Starta en ny när du byter ämne. Om du vill fortsätta med samma sammanhang öppnar du den tidigare konversationen igen och nämner meddelandet eller filen som du vill att agenten ska använda.",
       "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den.",
       "För att fortsätta ett tidigare ämne väljer du dess konversation från listan i stället. <strong>Ny konversation</strong> i listan öppnar en tom.",
-      "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation."
+      "Agenten svarar i konversationen. Dess status visas i listan bredvid varje konversation.",
+      "Du kan lämna chatten medan agenten undersöker din fråga. Svaret finns kvar här även om du tystar aviseringar. Fortsätt i chatten eller ring agenten om samtalsknappen är tillgänglig."
     ]
   },
   "channels": {

@@ -191,6 +191,19 @@ explicit catalogue choice; a name alone is not evidence that it is cheapest.
 
 ## Assignments and return
 
+A durable assignment from a human conversation answers the original question.
+The outer coordinator recovers the author and placement from the admitted
+start and checks them against the assignment. The return runs with
+`interactive: false`. Its message and `push:reply:<rootRunId>` commit together.
+Intermediate results, inner workers and independent scheduled wakes have no
+such notification. See [push delivery](../web-push.md).
+
+Recheck the original destination and source union at settlement, admission
+and publication. When a source is revoked, stop before returning evidence to
+the model and leave one localised access notice in the authorised conversation.
+Do not send a notification for that notice. Losing the destination prevents
+even the notice. A transient authority outage remains retryable.
+
 Ordinary agents discover their available roster with `agent_specialist_status`
 and assign work with `agent_specialist_delegate`. The roster names each
 sub-agent's level (`level=low`) when it runs on the organisation's models, and

@@ -32,7 +32,8 @@
       "Küldd el az üzenetet a beszélgetés elindításához. Téma váltásakor kezdj újat. Ha ugyanazzal a kontextussal folytatnád, nyisd meg újra a korábbi beszélgetést, és említsd meg azt az üzenetet vagy fájlt, amelyet az ügynöknek használnia kell.",
       "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
       "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
-      "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik."
+      "Az ügynök a beszélgetésben válaszol. Állapota minden beszélgetés mellett a listában látszik.",
+      "Kiléphetsz, amíg az ügynök utánajár a kérdésednek. A válasz akkor is itt marad, ha elnémítod az értesítéseket. Folytasd a csevegést, vagy hívd fel az ügynököt, ha elérhető a hívás gomb."
     ]
   },
   "channels": {
