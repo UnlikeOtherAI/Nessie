@@ -100,6 +100,7 @@ export const runTicketSearchTool = async (
     { ...filters, ...(parentTicketId ? { parentTaskId: parentTicketId } : {}) },
     {
       projectIds,
+      ...(context.agentKind === 'shared' ? { boardProjectId: projectIds[0]! } : {}),
       teamId: member.teamId,
       textMode: 'any',
       isReadable: async (task) => (

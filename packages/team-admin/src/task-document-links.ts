@@ -219,7 +219,8 @@ export const addTaskDocumentLink = async (
       organizationId: context.actor.organizationId, projectId: task.projectId, teamId: context.actor.teamId,
       actorType: 'user', actorId: context.actor.userId, requestId: context.actorContext.actionContext.requestId,
       action: 'kb.page.ticket_linked', resourceType: 'task', resourceId: taskId,
-      outcome: 'success', metadata: { documentLinked: pageId },
+      outcome: 'success', metadata: { documentLinked: pageId,
+        ...(context.actor.origin?.kind === 'agent' ? { origin: context.actor.origin } : {}) },
     })
   })
   return { status: 'linked' }

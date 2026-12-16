@@ -174,7 +174,9 @@ export const projectTicketFor = async (
   const privateWork = await privateTicketAuthorityFor(context)
   if (privateWork && privateWork.taskId !== ticketId) throw new Error('This work is limited to its assigned ticket.')
   const ticket = await getProjectTask(context.prisma, ticketId, member.organizationId)
-  if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
+  if (!ticket?.projectId
+    || (!privateWork && context.agentKind === 'shared' && ticket.projectId !== context.channel.projectId)
+    || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
     throw new Error('Ticket not found. Resolve it with ticket_list first.')
   }
   await projectFor(context, member, ticket.projectId)

@@ -14,6 +14,7 @@ import {
 } from './ticket-context.js'
 
 const Input = AddTaskDocumentLinkSchema.extend({ ticketId: IdSchema })
+const UNAVAILABLE = 'Nothing was linked. A person can open Documents on the ticket to link or copy a document they can access.'
 
 const documentLinkContext = async (
   context: BuiltinToolRuntimeContext, member: ActingMember, projectId: string,
@@ -73,11 +74,13 @@ export const runTicketDocumentLinkAddTool = async (
     link = await addTaskDocumentLink(access, ticketId, pageId)
   } catch (error) {
     if (!(error instanceof TaskDocumentLinkError)) throw error
+    if (context.agentKind === 'shared') throw new Error(UNAVAILABLE)
     if (error.code === 'DOCUMENT_NOT_FOUND') throw new Error('Document unavailable. Nothing was linked.')
     if (error.code === 'READ_ONLY') throw new Error('You cannot link documents here. Nothing was linked.')
     throw new Error('Project ticket unavailable. Nothing was linked.')
   }
   if (link.status === 'copy_required') {
+    if (context.agentKind === 'shared') throw new Error(UNAVAILABLE)
     return result('ticket_document_link_add', summary, JSON.stringify({
       status: link.status, linked: false, personStep: TASK_DOCUMENT_COPY_STEP,
     }))

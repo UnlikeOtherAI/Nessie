@@ -97,3 +97,9 @@ test('Checklist is a task-owned operation family with no private template argume
     assert.doesNotMatch(JSON.stringify(tool.parameters), /templateId|agentId/)
   }
 })
+
+test('reading a ticket describes how to find it and follow its linked pages', () => {
+  const read = SYSTEM_TOOL_DEFINITIONS.find(tool => tool.id === 'ticket_read')
+  assert.match(read!.description, /ticket_search/)
+  assert.match(read!.description, /pageId/)
+})
