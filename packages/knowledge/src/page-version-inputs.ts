@@ -9,6 +9,8 @@ import type { VersionIntent } from './version-collapse.js'
 export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
   /** Internal explicit indexing choice. Null retains deterministic projection but enqueues no AI indexing. */
   inferenceOrigin?: KnowledgeInferenceOrigin | null
+  /** A streamed run result will retain the exact bytes saved here. */
+  retainForRun?: boolean
   /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
   id?: string
   authorId: string
@@ -58,6 +60,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   expectedLatestVersionId?: string
   expectedDraftRevision?: number
   expectedRevision?: number
+  /** A streamed run result will retain the exact bytes saved here. */
+  retainForRun?: boolean
   /** Admit extraction in the same transaction before the draft is advanced. */
   onVersionWritten?: (tx: Prisma.TransactionClient, version: KnowledgePageVersionRecord) => Promise<void>
   /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */

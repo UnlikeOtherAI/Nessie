@@ -210,6 +210,7 @@ const saveDocumentEdit = async (
       expectedLatestVersionId: document.versionId,
       expectedDraftRevision: document.draftRevision ?? 0,
       attachmentId: attachment.id,
+      ...(session ? { retainForRun: true } : {}),
       authorId: context.agentId,
       authorType: 'agent',
       changeComment: input.changeComment ?? null,

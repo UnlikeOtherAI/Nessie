@@ -45,8 +45,8 @@ The last editor and inherited restrictions stay on the draft. The Documents
 change journal retains the editor and page revision for each write within its
 retention window.
 
-A durable reference, such as a run snapshot, a trigger review, or an annotation
-anchor, keeps its immutable revision and original blob. Its successor keeps
+A durable reference, such as a run snapshot, a streamed document, a trigger
+review or an annotation anchor, keeps its immutable revision and original blob. Its successor keeps
 the same display number and advances the revision counter. Unpinned drafts
 reuse the row and release replaced attachments through `FileService` after
 commit. The write queues a durable retry before it commits. An attachment stays available while any version or other owner still

@@ -184,13 +184,14 @@ export const addFileVersionInTransaction = async (
   const replaced = activeDraft(page, latest)
   const version = await writeDraft(tx, page, latest, {
     body: projection?.body ?? input.body ?? null,
+    ...(input.retainForRun ? { draftPinned: true } : {}),
     bodyRef: null,
     attachmentId: input.attachmentId,
     sourceContentHash: contentHash,
     authorType: input.authorType,
     authorId: input.authorId,
-    changeComment: input.changeComment ?? null,
-    origin: input.origin ?? 'user_authored',
+    changeComment: input.changeComment === undefined ? replaced?.changeComment ?? null : input.changeComment,
+    origin: input.origin ?? (input.authorType === 'agent' ? 'agent_authored' : 'user_authored'),
     trust: input.trust ?? 'unverified_import',
   })
   if (input.spreadsheetSnapshotSeq !== undefined) {
@@ -324,8 +325,9 @@ export const updatePageInTransaction = async (
       sourceContentHash: previous?.sourceContentHash ?? base?.sourceContentHash ?? null,
       authorType: input.authorType,
       authorId: input.authorId,
-      changeComment: input.changeComment ?? null,
-      origin: input.origin ?? 'user_authored',
+      changeComment: input.changeComment === undefined
+        ? activeDraft(existing, previous)?.changeComment ?? null : input.changeComment,
+      origin: input.origin ?? (input.authorType === 'agent' ? 'agent_authored' : 'user_authored'),
       trust: input.trust ?? 'unverified_import',
     })
     await persistVersionDisclosure(tx, {

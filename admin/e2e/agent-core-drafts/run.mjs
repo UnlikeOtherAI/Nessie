@@ -291,14 +291,17 @@ try {
     assert.equal(await button('Use draft v5').count(), 0)
     assert.equal(await button('Keep current version').count(), 0)
     await capture('reader')
-    // A new upload between rendering About and opening its link must never
-    // substitute different bytes for the reviewed version.
+    // The open link binds the displayed revision even when the same draft id
+    // has advanced since About loaded.
     const later = await stage('A later upload that was not shown on About.')
+    assert.equal(later.id, reviewed.id)
+    assert.equal(later.draftRevision, reviewed.draftRevision + 1)
     await button('Open draft').click()
-    await page.waitForURL(url => url.searchParams.get('versionId') === reviewed.id)
-    await page.getByTestId('markdown-file-preview').getByText('Review this newer change.').waitFor()
-    assert.equal(downloads.at(-1), reviewed.id)
-    await capture('historical')
+    await page.waitForURL(url => url.searchParams.get('versionId') === reviewed.id
+      && url.searchParams.get('draftRevision') === String(reviewed.draftRevision))
+    await page.getByText('Preview unavailable.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('markdown-file-preview').count(), 0)
+    await capture('stale-review')
 
     // Keep a restricted draft. The next upload is readable in isolation,
     // but the reader cannot open its history while v9 remains private.

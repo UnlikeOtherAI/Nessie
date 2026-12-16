@@ -174,6 +174,23 @@ dbTest('a file draft releases superseded bytes, keeps a run pin and rejects a st
   }), KnowledgeConflictError)
 })
 
+dbTest('a streamed run pins a file before its output receipt is written', async (t) => {
+  const s = await seed(t)
+  const original = await s.markdownAttachment('# Streamed')
+  const file = await s.provider.createPage({
+    ...s.as(s.alice), attachmentId: original, createdBy: s.alice.id, kind: 'file', retainForRun: true,
+    projectId: s.project.id, spaceId: s.space.id, title: 'notes.md',
+  })
+  const next = await s.provider.addFileVersion({
+    ...s.as(s.bob), pageId: file.id, expectedLatestVersionId: file.latestVersion!.id,
+    expectedDraftRevision: 0, attachmentId: await s.markdownAttachment('# New'),
+  })
+  assert.equal(next?.versionNumber, 1)
+  assert.equal(next?.draftRevision, 1)
+  assert.equal(next?.releasedAttachmentId, null)
+  assert.equal((await s.versions(file.id))[0]?.attachmentId, original)
+})
+
 dbTest('two file editors with the same draft revision cannot both save', async (t) => {
   const s = await seed(t)
   const file = await s.provider.createPage({

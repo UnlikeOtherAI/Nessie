@@ -18,11 +18,12 @@ test('native update retries append-only version creation after a version-number 
           findFirst: async (args: QueryArgs) =>
             args.include
               ? pageRow({ latestVersionNumber: createAttempts.at(-1) ?? latestVersionNumber })
-              : { id: pageId, spaceId, status: 'draft' },
+              : { id: pageId, spaceId, status: 'published', kind: 'document',
+                publishedVersionId: `version-${latestVersionNumber}` },
           updateMany: async () => ({ count: 1 }),
         },
         knowledgePageVersion: {
-          findFirst: async () => ({ versionNumber: latestVersionNumber }),
+          findFirst: async () => ({ id: `version-${latestVersionNumber}`, versionNumber: latestVersionNumber }),
           create: async (args: QueryArgs) => {
             const versionNumber = args.data?.['versionNumber']
             assert.equal(typeof versionNumber, 'number')

@@ -123,6 +123,7 @@ export const createPageInTransaction = async (
       data: {
         pageId: page.id,
         versionNumber: 1,
+        ...(input.retainForRun ? { draftPinned: true } : {}),
         body: projection?.body ?? input.body ?? null,
         bodyRef: projection ? null : input.bodyRef ?? null,
         attachmentId: input.attachmentId ?? null,

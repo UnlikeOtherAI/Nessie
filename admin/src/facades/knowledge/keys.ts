@@ -109,7 +109,7 @@ export const knowledgeKeys = {
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
   archive: (pageId?: string, versionId?: string) =>
-    ['knowledge-archive', pageId ?? 'none', versionId ?? 'none'] as const,
+    ['knowledge-page', pageId ?? 'none', 'archive', versionId ?? 'none'] as const,
   archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>
-    ['knowledge-archive-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
+    ['knowledge-page', pageId ?? 'none', 'archive', versionId ?? 'none', path ?? 'none'] as const,
 }

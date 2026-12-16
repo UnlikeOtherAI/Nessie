@@ -6120,6 +6120,7 @@ model RunDocumentSession {
   /// reaper's read. Prisma cannot express partial indexes, so it is managed
   /// purely in raw SQL and may be reported as drift — a known limitation, not a
   /// missing index.
+  /// A partial index on the saved page and attachment supports draft retention.
   @@map("run_document_sessions")
 }
 

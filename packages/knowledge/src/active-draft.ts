@@ -16,6 +16,9 @@ const isPinned = async (tx: Prisma.TransactionClient, id: string): Promise<boole
     SELECT (
       EXISTS (SELECT 1 FROM knowledge_page_versions WHERE id = ${id}::uuid AND draft_pinned)
       OR EXISTS (SELECT 1 FROM run_core_document_snapshots WHERE version_id = ${id}::uuid)
+      OR EXISTS (SELECT 1 FROM run_document_sessions s
+        JOIN knowledge_page_versions v ON v.page_id = s.page_id AND v.attachment_id = s.attachment_id
+        WHERE v.id = ${id}::uuid)
       OR EXISTS (SELECT 1 FROM disclosure_grants WHERE knowledge_version_id = ${id}::uuid)
       OR EXISTS (SELECT 1 FROM knowledge_document_evidence WHERE version_id = ${id}::uuid)
       OR EXISTS (SELECT 1 FROM knowledge_page_annotations WHERE anchor_version_id = ${id}::uuid)
@@ -28,7 +31,7 @@ const isPinned = async (tx: Prisma.TransactionClient, id: string): Promise<boole
 
 type Content = Pick<Prisma.KnowledgePageVersionUncheckedCreateInput,
   'attachmentId' | 'authorId' | 'authorType' | 'body' | 'bodyRef' | 'changeComment'
-  | 'origin' | 'sourceContentHash' | 'trust'>
+  | 'origin' | 'sourceContentHash' | 'trust' | 'draftPinned'>
 
 /**
  * Called under the page's write lock. Most edits advance the same row. A

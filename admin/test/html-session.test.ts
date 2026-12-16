@@ -37,3 +37,11 @@ test('a version saved after the viewer’s own still arrives', () => {
   assert.deepEqual(next.shown, version(3))
   assert.deepEqual([...next.passed].sort(), ['v1', 'v2'])
 })
+
+test('an in-place edit follows the same version id and refuses stale listing data', () => {
+  const before = { ...version(1), draftRevision: 0 }
+  const after = { ...before, draftRevision: 1, text: 'Changed' }
+  const session = adoptHtmlVersion(adoptHtmlVersion(emptyHtmlSession, before), after)
+  assert.deepEqual(session.shown, after)
+  assert.equal(adoptHtmlVersion(session, before), session)
+})

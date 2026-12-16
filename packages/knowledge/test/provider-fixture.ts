@@ -35,6 +35,7 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
       if (typeof delegate !== 'function') throw new Error(`Unexpected fixture statement: ${query.sql}`)
       return delegate.call(target, query)
     }
+    if (property === 'approvalRequest') return { updateManyAndReturn: async () => [] }
     if (property === '$queryRaw') return async (query: Prisma.Sql) => {
       if (journalStatement(query) === 'insert') return recordJournalInsert(query)
       const statement = query.sql.replace(/\s+/g, ' ').trim()

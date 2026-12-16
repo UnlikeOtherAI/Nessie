@@ -37,6 +37,7 @@ const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
       id: 'version-1',
       pageId: overrides.id ?? 'page-1',
       versionNumber: 1,
+      draftRevision: 0,
       body: '<p>Hello world</p>',
       bodyRef: null,
       attachmentId: null,
@@ -110,7 +111,7 @@ const buildApprovalRow = (row: { id: string } & Record<string, unknown>) => ({
   context: null,
   continuationToken: 'token-1',
   createdAt: now,
-  expiresAt: new Date(now.getTime() + 86_400_000),
+  expiresAt: new Date(Date.now() + 86_400_000),
   organizationId: 'org-1',
   projectId: 'project-1',
   requesterId: 'agent-1',
@@ -333,7 +334,8 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       deleteMany: async () => ({ count: 0 }),
       createMany: async () => ({ count: 0 }),
     },
-    $queryRaw: async () => [],
+    $queryRaw: async (sql?: TemplateStringsArray) =>
+      Array.isArray(sql) && sql.join('').includes('FROM approval_requests') ? [{ status: 'pending' }] : [],
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,
