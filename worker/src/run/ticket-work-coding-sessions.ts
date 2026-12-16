@@ -1,4 +1,5 @@
-import { nativeTicketReceipt } from './ticket-native-writer.js'
+import { deliveryReceipt } from './ticket-work-delivery.js'
+import { isTicketReviewer, nativeTicketReceipt } from './ticket-native-writer.js'
 import { safeDevT3Field } from '@nessie/mcp-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -259,6 +260,7 @@ export const ticketWorkCodingSessions = (
   base: ExecutorCodingSessions,
   scope: TicketWorkCodingScope,
   localBindingAvailable?: (tx: Prisma.TransactionClient) => Promise<boolean>,
+  delivery?: import('./ticket-work-delivery.js').DeliveryObservation,
 ): ExecutorCodingSessions => {
   let refreshed: ExecutorCodingModelCatalog | undefined
   const refusedChoices = new Map<TicketWorkSessionRole, Set<string>>()
@@ -266,7 +268,20 @@ export const ticketWorkCodingSessions = (
     const args = { ...rawArgs }
     const local = localBindingAvailable ? await localTicketSessions(prisma, scope, localBindingAvailable) : null
     if (localBindingAvailable && !local) return refusal(args, 'Ticket coding access is no longer available.')
-    const receipt = await nativeTicketReceipt(prisma, scope)
+    if (toolName === CODING_SESSION_TOOL_NAMES.wait && delivery && typeof args.sessionId === 'string'
+      && (args.delivery === 'authorize_merge' || args.delivery === 'done')) {
+      const work = await prisma.agentTicketWork.findUnique({ where: { id: scope.workId },
+        select: { deliveryReceipt: true } })
+      const { t3Review } = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+      if (t3Review?.sessionId === args.sessionId) {
+        const result = await delivery(args.sessionId, args.delivery, {})
+        return result ? { ...result, inputSummary: summarizeToolInput(args) } : refusal(args, 'Delivery checks unavailable.')
+      }
+    }
+    const review = toolName === CODING_SESSION_TOOL_NAMES.start ? args.role === 'reviewer'
+      : typeof args.sessionId === 'string' && await isTicketReviewer(prisma, scope, args.sessionId)
+    const original = review ? null : await nativeTicketReceipt(prisma, scope)
+    const receipt = toolName === CODING_SESSION_TOOL_NAMES.list && original?.kind === 'blocked' ? null : original
     if (receipt?.kind === 'blocked') {
       return refusal(args, 'Reconcile the original ticket writer before using another coding session.')
     }

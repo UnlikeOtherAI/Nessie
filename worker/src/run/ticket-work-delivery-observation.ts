@@ -44,7 +44,9 @@ export const reconcileDeliveryRead = (receipt: DeliveryReceipt, read: Readback, 
       receipt.consent.mergeCommit ??= merge.mergeCommit
     }
   }
-  if (generation !== receipt.generation) invalidateReview(receipt)
+  const firstT3Read = !receipt.generation && receipt.t3Review?.head === target.head
+    && receipt.t3Review.repositoryId === String(target.repositoryId) && receipt.t3Review.number === target.pullNumber
+  if (!firstT3Read && generation !== receipt.generation) invalidateReview(receipt)
   if (!checks?.proof || (receipt.approval && receipt.approval.checks !== checks.proof)) withdrawApproval(receipt)
   receipt.generation = generation
   receipt.repository = { repositoryId: target.repositoryId, pullNumber: target.pullNumber, sourceId: target.sourceId,

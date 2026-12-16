@@ -39,7 +39,7 @@ export const DEV_THREAD_TOOLS = [
       operation: { type: 'string', enum: ['install_dependency', 'install_sdk', 'provision_machine'] } },
     ['taskId', 'environmentId', 'machineId', 'operation', 'component', 'version'], false),
   tool('dev_thread_review', 'Review the published ticket head',
-    'Request an independent read-only review of the confirmed PR head under the ticket delivery policy. Repeat after each push.',
+    'Start an independent T3 review on a separate worktree pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' } }, ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
@@ -52,6 +52,6 @@ export const DEV_THREAD_TOOLS = [
     ['sessionId'], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.',
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),
-  tool('dev_thread_interrupt', 'Interrupt ticket thread', 'Interrupt the current run of a linked ticket thread.',
-    { sessionId, requestKey }, ['sessionId', 'requestKey'], false),
+  tool('dev_thread_interrupt', 'Interrupt ticket thread', 'Interrupt the current run. Set retire to permanently withdraw this writer and archive its thread.',
+    { sessionId, requestKey, retire: { type: 'boolean' } }, ['sessionId', 'requestKey'], false),
 ]

@@ -1,4 +1,3 @@
-import { shutdownWriter, type TicketHost } from '../run/dev-ticket-host.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
@@ -8,10 +7,13 @@ import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-worksp
 /** An interruption is a cleanup operation, never permission to read the conversation,
  * send a turn, publish a PR or accept a result under a former assignee's authority. */
 export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, resolver: SecretResolver,
-  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces,
-  host?: TicketHost, publicationHost = publisher) {
+  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db), publicationHost = publisher) {
   const writer = await readWriter(db, id)
-  if (!writer || writer.releasedAt) return
+  if (!writer) return
+  if (writer.releasedAt) {
+    if (writer.withdrawnAt) await reconcilePublication(db, writer, routes, publicationHost)
+    return
+  }
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link || writer.sessionId !== link.threadId || link.organizationId !== writer.organizationId
     || link.teamId !== writer.teamId || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return
@@ -25,7 +27,13 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     try {
       if (parked) await currentWorkspace(db, writer, link, routes)
       else await currentWriter(db, writer, link, routes)
-      return
+      if (!['closed', 'failed'].includes(link.state)) {
+        if (!writer.pendingTurn || !link.threadId) return
+        const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
+        if (remote.credentialDigest !== link.credentialDigest) return
+        const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
+        if (!thread.archived && !thread.settled && thread.status !== 'failed') return
+      }
     } catch (error) {
       if (!(error instanceof WriterWithdrawn)) throw error
     }
@@ -34,41 +42,76 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
   }
-  // A best-effort interrupt accelerates shutdown. Only the host that issued
-  // branch access can fence delayed launches, queued sends and credentials.
-  if (link.threadId && await db.devEnvironment.count({ where: { id: link.environmentId,
-    machineId: writer.machineId, teamId: writer.teamId, organizationId: writer.organizationId,
-    instanceId: writer.intent.instanceId } })) {
-    try {
-      const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
-      if (remote.credentialDigest === link.credentialDigest) {
-        await remote.client.interrupt(link.threadId, id + '/withdrawn/' + (writer.lastRunId ?? 'start'))
-      }
-    } catch { /* Removal of a personal sign-in never removes the host cleanup route. */ }
+  // A crash between reservation and dispatch is provably local. The launch
+  // CAS excludes withdrawn rows, so no host call can start after this point.
+  if (!writer.sessionId && await db.$transaction(async tx => {
+    if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET no_work = true, released_at = now(),
+        intent = intent - 'sealedStart' WHERE id = ${id}::uuid AND dispatched_at IS NULL
+        AND withdrawn_at IS NOT NULL AND released_at IS NULL AND session_id IS NULL`) return false
+    await tx.devThreadLink.update({ where: { id }, data: { state: 'failed', waitingKind: null } })
+    return true
+  })) return
+  // The immutable instance and credential bind cleanup even when the Dev
+  // registration has been removed. Never re-launch a withdrawn assignment.
+  const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
+  if (remote.credentialDigest !== link.credentialDigest) return
+  const { client } = remote
+  const threadId = link.threadId ?? await client.findLaunch(writer.intent.t3ProjectId, '[' + id + ']')
+  if (!threadId) return
+  const { thread } = await client.read(threadId, { limit: 1 }, 50)
+  if (thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
+  if (!thread.archived || thread.activeRunId) {
+    const stopped = await client.interrupt(threadId, id + '/withdrawn/' + (thread.activeRunId ?? 'idle'))
+    if (stopped.status === 'interrupt_requested') return
   }
-  const receipt = await shutdownWriter(writer, host)
-  if (!await reconcilePublication(db, writer, routes, publicationHost,
-    receipt.publicationNeverDispatched === true)) return
+  if (!thread.archived) await client.archive(threadId)
+  const archived = await client.read(threadId, { limit: 1 }, 50)
+  if (!archived.thread.archived || archived.thread.activeRunId) return
+  const receipt = { threadId, archived: true }
+  if (!await reconcilePublication(db, writer, routes, publicationHost)) return
   await db.$transaction(async tx => {
     if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now(),
-        pending_turn = NULL, pending_digest = NULL, intent = intent - 'sealedStart',
-        shutdown = ${JSON.stringify(receipt)}::jsonb, session_id = ${receipt.threadId}, no_work = ${receipt.noWork},
-        publication = NULL
+        pending_turn = NULL, intent = intent - 'sealedStart',
+        shutdown = ${JSON.stringify(receipt)}::jsonb, session_id = ${receipt.threadId}, pending_digest = NULL
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NOT NULL
         AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
-        AND (pr_attempt_at IS NULL OR pr_number IS NOT NULL)
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
     await tx.devThreadLink.update({ where: { id }, data: {
-      threadId: receipt.threadId, state: 'closed', waitingKind: null,
+      threadId: receipt.threadId, state: 'closed', fencedAt: new Date(), waitingKind: null,
     } })
   })
 }
 
+// Pre-upgrade closed/settled labels are observations, never archive receipts.
+export async function fenceLegacyThread(db: PrismaClient, id: string, resolver: SecretResolver,
+  connect = devT3Connection) {
+  const link = await db.devThreadLink.findFirst({ where: { id, fencedAt: null } })
+  if (!link?.threadId || await db.devTicketWriter.count({ where: { id } })) return
+  const env = await db.devEnvironment.findFirst({ where: { id: link.environmentId, teamId: link.teamId,
+    organizationId: link.organizationId } })
+  if (!env?.instanceId) return
+  const remote = await connect(db, resolver, link.organizationId, env.instanceId, null)
+  if (remote.credentialDigest !== link.credentialDigest) return
+  const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
+  if (thread.archived && !thread.activeRunId && thread.projectId === link.remoteProjectId) {
+    await db.devThreadLink.updateMany({ where: { id, threadId: link.threadId, credentialDigest: link.credentialDigest },
+      data: { fencedAt: new Date(), state: 'closed' } })
+  }
+}
+
 export async function reconcileTicketWriters(db: PrismaClient, resolver: SecretResolver) {
+  const legacy = await db.$queryRaw<{ id: string }[]>`WITH due AS (
+    SELECT l.id FROM dev_thread_links l WHERE l.fenced_at IS NULL AND l.thread_id IS NOT NULL
+      AND NOT EXISTS (SELECT FROM dev_ticket_writers w WHERE w.id = l.id)
+      AND (l.request_check_at IS NULL OR l.request_check_at < now() - interval '60 seconds')
+      ORDER BY l.request_check_at NULLS FIRST LIMIT 4 FOR UPDATE SKIP LOCKED
+  ) UPDATE dev_thread_links l SET request_check_at = now() FROM due WHERE l.id = due.id RETURNING l.id`
+  await Promise.allSettled(legacy.map(row => fenceLegacyThread(db, row.id, resolver)))
   const rows = await db.$queryRaw<{ id: string }[]>`
     WITH due AS (
-      SELECT id FROM dev_ticket_writers WHERE source = 't3' AND released_at IS NULL
+      SELECT id FROM dev_ticket_writers WHERE source = 't3' AND (released_at IS NULL OR
+        (withdrawn_at IS NOT NULL AND pr_attempt_at IS NOT NULL AND pr_number IS NULL AND publication IS NOT NULL))
         AND (checked_at IS NULL OR checked_at < now() - interval '30 seconds')
       ORDER BY checked_at NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
     ) UPDATE dev_ticket_writers w SET checked_at = now() FROM due WHERE w.id = due.id RETURNING w.id`

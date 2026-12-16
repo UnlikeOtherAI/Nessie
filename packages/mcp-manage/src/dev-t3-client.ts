@@ -77,6 +77,10 @@ const outputs = {
   })).max(50).optional(), items: z.array(timeline).max(100),
     nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
+  t3_thread_organize: z.object({ sequence: position }),
+  t3_thread_list: z.object({ projectId: id, threads: z.array(z.object({
+    threadId: id, title: z.string(), projectId: id,
+  })).max(100), nextCursor: position.nullable() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
       'interrupted', 'rolled_back']) }),
@@ -86,6 +90,29 @@ export class DevT3Error extends Error {
   constructor(readonly state: 'signed_out' | 'unreachable' | 'invalid_response') {
     super(`T3 Code: ${state}`)
   }
+}
+
+// Only explicit preflight errors prove that no launch was accepted.
+// A timeout, malformed success or orchestration failure is always ambiguous.
+export class DevT3Refusal extends Error {
+  constructor(readonly code: string) { super('T3 refused the operation: ' + code) }
+}
+const refusals = new Set(['invalid_request', 'capability_denied', 'provider_unavailable',
+  'model_unavailable', 'runtime_mode_escalation_denied', 'interaction_mode_escalation_denied',
+  'thread_credential_required', 'target_required'])
+function failureCode(result: McpToolResult) {
+  const values: unknown[] = [result.structuredContent]
+  for (const part of result.content) {
+    const item = z.object({ type: z.literal('text'), text: z.string().max(8192) }).safeParse(part)
+    if (!item.success) continue
+    try { values.push(JSON.parse(item.data.text)) } catch { /* unstructured failures are ambiguous */ }
+  }
+  for (const value of values) {
+    const body = z.object({ error: z.unknown() }).safeParse(value)
+    const error = z.object({ code: z.string(), message: z.string() }).safeParse(body.data?.error ?? value)
+    if (error.success) return error.data.code
+  }
+  return null
 }
 
 type Call = (tool: keyof typeof outputs, args: Record<string, unknown>) => Promise<McpToolResult>
@@ -117,6 +144,13 @@ export class DevT3Client {
         let detail: unknown
         try { detail = JSON.parse(item.text) } catch { continue }
         if (missingProject.safeParse(detail).success) throw new DevT3ProjectUnlisted()
+      }
+    }
+    if (result.isError) {
+      const code = failureCode(result)
+      if (code && (name === 't3_thread_launch' && refusals.has(code)
+        || name === 't3_thread_send' && ['thread_not_sendable', 'thread_not_found'].includes(code))) {
+        throw new DevT3Refusal(code)
       }
     }
     if (result.isError || result.resultType === 'input_required') throw new DevT3Error('unreachable')
@@ -197,12 +231,12 @@ export class DevT3Client {
     let page = await read(args.afterPosition)
     let items: typeof page.items = []
     let earlier = false
-    for (let n = 0; ; n++) {
+    for (;;) {
       if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
       items.push(...page.items.filter(row => args.beforePosition === undefined || row.position < args.beforePosition))
       if (items.length > args.limit) { earlier = true; items = items.slice(-args.limit) }
       if (!backwards || !page.hasMore || (page.nextPosition ?? -1) >= args.beforePosition!) break
-      if (page.nextPosition === null || n >= 99) throw new DevT3Error('invalid_response')
+      if (page.nextPosition === null) throw new DevT3Error('invalid_response')
       const cursor = page.nextPosition
       page = await read(cursor)
       if (page.hasMore && (page.nextPosition ?? -1) <= cursor) throw new DevT3Error('invalid_response')
@@ -224,6 +258,19 @@ export class DevT3Client {
       outputs.t3_thread_wait)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
+  }
+
+  archive(threadId: string) {
+    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize)
+  }
+
+  async findLaunch(projectId: string, marker: string) {
+    const page = await this.request('t3_thread_list', { projectId, titleContains: marker, cursor: 0, limit: 2 },
+      outputs.t3_thread_list)
+    const [match] = page.threads
+    if (page.projectId !== projectId || page.nextCursor !== null || page.threads.length !== 1
+      || !match || match.projectId !== projectId || !match.title.endsWith(marker)) return null
+    return match.threadId
   }
 
   async interrupt(threadId: string, clientRequestId: string) {

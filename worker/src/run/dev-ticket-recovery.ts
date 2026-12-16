@@ -1,4 +1,3 @@
-import type { TicketHost } from './dev-ticket-host.js'
 import { z } from 'zod'
 import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import type { devT3Connection } from '@nessie/mcp-manage'
@@ -13,7 +12,7 @@ const key = z.object({ taskId: z.string().uuid(), environmentId: z.string().uuid
 
 export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown,
   connect: typeof devT3Connection,
-  readRoutes: WorkspaceReader, host?: TicketHost) {
+  readRoutes: WorkspaceReader) {
   const request = key.parse(args)
   const { prisma, executorCommandEncryptionSecret: ring } = ctx
   const auth = await authorizeDevThread(ctx, request.environmentId, request.taskId)
@@ -36,5 +35,5 @@ export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: 
     || input.requestKey !== request.requestKey || digest({ ...input, observedAt: null }) !== link.requestDigest) {
     throw new Error('Ticket launch receipt changed.')
   }
-  return launchTicketThread(ctx, input, connect, readRoutes, host)
+  return launchTicketThread(ctx, input, connect, readRoutes)
 }

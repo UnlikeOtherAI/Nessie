@@ -391,7 +391,7 @@ export const buildExecutorToolset = async (
       input.actorContext && isLocalTicketAgent(input.actorContext) && codingOffer
         ? tx => localTicketCodingBindingAvailable(tx, input.actorContext!, { runId: input.runId,
             executorId: ticketWork.executorId, bindingId: codingOffer.bindingId })
-        : undefined)
+        : undefined, completeTicketWork ? (...args) => completeTicketWork(ticketWork, ...args) : undefined)
     : baseCodingSessions
   // The bridge is not a program the generic pair reaches. Asked for anyway,
   // the model is pointed at its own tools, or told why it has none.

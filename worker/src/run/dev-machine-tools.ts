@@ -1,5 +1,5 @@
 import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
-import { offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
@@ -12,7 +12,8 @@ import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surfa
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
-  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces): Promise<ToolExecutionResult> => {
+  connect = devT3Connection,
+    readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma)): Promise<ToolExecutionResult> => {
   const { executorCommandEncryptionSecret, consumedSources } = context
   if (!executorCommandEncryptionSecret || !consumedSources) throw new Error('Machine capacity is unavailable.')
   const teamId = devRunTeam(context)
@@ -31,7 +32,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
-      const workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === row.machineId)
+      let workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === row.machineId)
       const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [] }
       if (work) {
         const [active] = await context.prisma.$queryRaw<{ requestKey: string; sessionId: string }[]>`
@@ -53,6 +54,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
         if (work) {
           // Ticket work never consumes names from unrelated personal T3 projects.
+          if (workspaces.some(r => r.isolation === 'stock')) {
+            const ids = (await client.projects()).map(project => project.id)
+            workspaces = (await Promise.all(workspaces.map(r => matchingProjects(r, client, ids)))).flat()
+          }
           item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
           if (workspaces.length) {
             const capabilities = await client.capabilities()

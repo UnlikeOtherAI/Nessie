@@ -3,22 +3,24 @@ import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { hostReceipt, type TicketHost } from './dev-ticket-host.js'
+import type { DevT3Client } from '@nessie/mcp-manage'
+import { providersFor } from './dev-ticket-workspace.js'
+import { monitorProvider } from './dev-ticket-placement.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 
 export const reviewInput = z.object({ sessionId: z.string().uuid(), head: sha }).strict()
 const result = z.object({
-  readOnly: z.literal(true), isolated: z.literal(true), head: sha,
-  sessionId: z.string().uuid(), provider: z.string(), model: z.string(), turn: z.number().int().positive(),
+  key: z.string().uuid(), head: sha,
   verdict: z.enum(['approved', 'changes_requested']),
   findings: z.array(z.string().min(1).max(2000)).max(20),
 }).strict()
 const stale = () => new Error('The published ticket head or independent review policy changed.')
 
-/** Only the trusted host reads the source and supplies the verdict. The
- * writer and the calling agent may request a review but cannot submit one. */
+// A review starts immediately on stock T3. Polling the same request reuses
+// the launch key, including when the first reply was lost. No local shell or
+// caller-supplied verdict participates in a review.
 export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
-  runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, host?: TicketHost, forge = publisher) {
+  runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher) {
   const number = writer.prNumber
   if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
   const route = await currentWriter(db, writer, link, routes)
@@ -43,16 +45,50 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const pending = await transaction()
   const policy = pending.deliveryPolicy!
   const key = pending.reviewKey!
-  const verdict = await hostReceipt(writer, { action: 'review', head, number, key, url, policy,
-    findings: pending.openFindings ?? {} }, result, host)
-  const { sessionId, turn, provider, model, findings } = verdict
-  if ((verdict.verdict === 'approved') !== (findings.length === 0)) throw stale()
-  if (sessionId === writer.sessionId || sessionId === writer.id || verdict.head !== head
-    || provider !== policy.provider || model !== policy.model) throw stale()
+  const catalogue = await client.capabilities()
+  const allowed = providersFor(route, catalogue)
+  const candidates = catalogue.providers.filter(p => p && allowed.includes(p.providerInstanceId)
+    && monitorProvider(p.driverKind) === policy.provider && !p.constraints.length
+    && p.models.some(model => model?.id === policy.model))
+  const instanceId = candidates[0]?.providerInstanceId
+  if (!instanceId || candidates.length !== 1) throw stale()
+  const branch = 'nessie-review/' + key
+  await revalidate()
+  const launched = await client.launch({ projectId: writer.intent.t3ProjectId,
+    title: 'Review ticket ' + writer.taskId, clientRequestId: writer.id + '/review/' + key,
+    message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
+      + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
+      + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
+      + JSON.stringify({ key, head, verdict: 'changes_requested', findings: [] }),
+    runtimeMode: 'approval-required', modelSelection: { instanceId, model: policy.model, options: [] },
+    workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
+  if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
+    || launched.modelSelection.model !== policy.model) throw stale()
+  const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
+  const run = page.recentRuns?.find(r => r.runId === launched.runId)
+  if (page.thread.projectId !== writer.intent.t3ProjectId || page.thread.latestRunId !== launched.runId
+    || !run || run.model !== policy.model || run.providerInstanceId !== instanceId) throw stale()
+  const sessionId = key
+  if (['preparing', 'queued', 'starting', 'running', 'waiting'].includes(run.status)) {
+    return { sessionId, head, approved: false, pending: true }
+  }
+  if (run.status !== 'completed' || !run.startedAt || page.thread.branch !== branch
+    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree
+    || page.thread.runtimeMode !== 'approval-required') throw stale()
+  const item = page.items.findLast(i => i.runId === launched.runId && i.type === 'assistant_message')
+  if (!item?.text || item.textTruncated || item.status !== 'completed') throw stale()
+  const verdict = result.parse(JSON.parse(item.text))
+  const { findings } = verdict
+  const { provider, model } = policy
+  const turn = 1
+  if ((verdict.verdict === 'approved') !== (findings.length === 0) || verdict.head !== head
+    || verdict.key !== key) throw stale()
   await verify()
   const saved = await transaction(receipt => {
     if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)
       || receipt.reviews?.[sessionId]) throw stale()
+    receipt.t3Review = { writerId: writer.id, threadId: launched.threadId, runId: run.runId,
+      sessionId, head, repositoryId: route.repository.repositoryId, number }
     receipt.reviewSessionId = sessionId
     receipt.reviews = { ...receipt.reviews, [sessionId]: { turn, runId, key, terminal: true, provider, model,
       policy: policy.versionId, head: findings.length ? null : head } }

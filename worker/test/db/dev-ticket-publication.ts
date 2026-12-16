@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { digest } from '../../src/run/dev-ticket-workspace.js'
+import { DevT3Client } from '@nessie/mcp-manage'
+import { admittedT3Review } from '../../src/run/ticket-work-merged-pr.js'
 import { reviewTicket } from '../../src/run/dev-ticket-review.js'
 import { reviewBlocksDelivery, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import assert from 'node:assert/strict'
@@ -13,12 +14,12 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const repo = { id: 987, full_name: 'demo/app' }
   const root = '/repos/demo/app'
   const state = { posts: 0, head: 'a'.repeat(40), branchHead: 'a'.repeat(40), body: '', hidden: true,
-    reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
+    failRead: false, reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
   const url = 'https://' + route.repository.host + '/demo/app/' + (github ? 'pull/' : 'pulls/') + '7'
   const request = async (path: string, post?: Record<string, unknown>) => {
     if (path === '/user') return { login: 'ticket-bot' }
     if (path === root) return repo
-    if (path === root + '/branches/' + encodeURIComponent(writer.branch)) {
+    if (path === root + '/branches/' + (github ? encodeURIComponent(writer.branch) : writer.branch)) {
       return { name: writer.branch, commit: { [github ? 'sha' : 'id']: state.branchHead } }
     }
     if (path === root + '/pulls' && post) {
@@ -26,12 +27,16 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
       assert.equal(post.base, 'main')
       if (github) assert.equal(post.draft, true)
       else assert.match(String(post.title), /^WIP: /)
-      if (state.reject) throw new PublicationRejected()
+      if (state.reject) {
+        state.failRead = true
+        throw new PublicationRejected()
+      }
       state.posts++
       state.body = String(post.body)
       throw new Error('response lost after creation')
     }
-    if (!github && path === root + '/pulls/main/' + encodeURIComponent(writer.branch)) {
+    if (!github && path === root + '/pulls/main/' + writer.branch) {
+      if (state.failRead) throw new Error('Host read failed')
       return state.hidden ? { number: 6, head: { ref: writer.branch, repo: { ...repo, id: 55 } } }
         : { number: 7, head: { ref: writer.branch, repo } }
     }
@@ -57,10 +62,9 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   await assert.rejects(publish(undefined, url.replace('demo/app', 'demo/other')), /changed/)
   await assert.rejects(publish('b'.repeat(40)), /changed/)
   assert.equal(state.posts, 0)
-  await db.devTicketWriter.update({ where: { id: writer.id }, data: {
-    publication: { phase: 'prepared', head: state.head } } })
   state.reject = true
-  await assert.rejects(publish(), PublicationRejected)
+  await assert.rejects(publish(), /Host read failed/)
+  state.failRead = false
   assert.equal((await readWriter(db, writer.id))!.prAttemptAt, null)
   state.reject = false
   await assert.rejects(publish(), /unresolved/)
@@ -74,10 +78,19 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
       const where = { id: writer.id }
       await tx.devTicketWriter.update({ where, data: { withdrawnAt: new Date() } })
       const claim = (await readWriter(tx, writer.id))!
-      const reconcile = (confirmed = false) => reconcilePublication(tx, claim, async () => [route],
-        async () => request, confirmed)
-      if (!visible) await assert.rejects(reconcile(), /unresolved/)
-      assert.ok(await reconcile(!visible))
+      const policy = { ...route, revision: randomUUID() }
+      const reconcile = () => reconcilePublication(tx, claim, async () => [policy], async () => request)
+      if (visible) {
+        assert.ok(await reconcilePublication(tx, claim, async () => [], async () => assert.fail('No publisher')))
+        assert.ok((await readWriter(tx, writer.id))!.prAttemptAt)
+        await tx.devTicketWriter.update({ where, data: { releasedAt: new Date() } })
+        state.head = state.branchHead = 'b'.repeat(40)
+      }
+      state.failRead = true
+      await assert.rejects(reconcile(), /Host read failed/)
+      state.failRead = false
+      assert.ok(await reconcile())
+      state.head = state.branchHead = 'a'.repeat(40)
       const saved = (await readWriter(tx, writer.id))!
       if (visible) assert.equal(saved.prNumber, 7)
       else assert.equal(saved.prAttemptAt, null)
@@ -97,18 +110,44 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   await db.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: {
     deliveryPolicy: { versionId: 'v1', provider: 'codex', model: 'reviewer' } } } })
   const confirmed = await publish(undefined, url.replace('demo/app', 'DEMO/App'))
-  let readOnly = false
+  let wrong = true
+  let key = ''
+  let branch = ''
+  const reviewer = new DevT3Client(async (name, args) => {
+    const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
+    if (name === 'orchestrator_capabilities') return ok({ providers: [{ providerInstanceId: 'codex',
+      driverKind: 'codex', models: [{ id: 'reviewer' }], constraints: [], canRunChildTask: true }] })
+    if (name === 't3_thread_launch') {
+      key = String(args.clientRequestId).split('/').at(-1)!
+      branch = 'nessie-review/' + key
+      assert.deepEqual(args.workspaceStrategy, { type: 'worktree', branch, baseRef: state.head, startFromOrigin: false })
+      return ok({ threadId: 'review-' + key, projectId: 'demo', modelSelection: args.modelSelection,
+        runId: 'review-run', status: 'running' })
+    }
+    assert.equal(name, 't3_thread_read')
+    const now = new Date().toISOString()
+    const threadId = 'review-' + key
+    return ok({ thread: { threadId, projectId: 'demo', archived: false, title: 'Review', settled: false,
+      status: 'completed', pendingRequestCount: 0, latestRunId: 'review-run', activeRunId: null, branch,
+      worktreePath: '/review', providerInstanceId: 'codex', runtimeMode: 'approval-required', model: 'reviewer',
+      updatedAt: now }, recentRuns: [{ runId: 'review-run', providerInstanceId: 'codex', model: 'reviewer',
+        status: 'completed', startedAt: now }], items: [{ runId: 'review-run', status: 'completed',
+        sourceThreadId: threadId, itemId: 'answer', type: 'assistant_message', textTruncated: false,
+        updatedAt: now, position: 1, title: null, visibility: 'local', text: JSON.stringify({ key,
+          head: wrong ? 'e'.repeat(40) : state.head, verdict: 'approved', findings: [] }) }],
+      nextPosition: 1, hasMore: false })
+  }, async () => {})
   const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, link, state.head, link.runId,
-    async () => [route], async () => {}, async input => {
-      assert.ok(input.action === 'review')
-      assert.equal(input.head, state.head)
-      return { binding: digest(input), result: { readOnly, isolated: true, verdict: 'approved', provider: 'codex',
-        model: 'reviewer', sessionId: randomUUID(), turn: 1, findings: [], head: state.head } }
-    }, async () => request)
-  await assert.rejects(review(), /not confirmed/)
-  readOnly = true
+    async () => [route], async () => {}, reviewer, async () => request)
+  await assert.rejects(review(), /policy changed/)
+  wrong = false
   const first = await review()
   assert.ok(first.approved)
+  const result = deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
+    where: { id: writer.workId } })).deliveryReceipt)
+  const scope = { ...writer, reviewer: result.deliveryPolicy }
+  assert.ok(await admittedT3Review(db, scope, result))
+  assert.ok(!await admittedT3Review(db, { ...scope, taskId: randomUUID() }, result))
   const gate = async (id: string) => reviewBlocksDelivery(deliveryReceipt.parse(
     (await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })).deliveryReceipt), id, state.head, 1)
   assert.equal(await gate(first.sessionId), false)
@@ -119,6 +158,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   await assert.rejects(publish(), /changed/)
   assert.equal((await publish(state.head)).head, state.head)
   assert.equal(await gate(first.sessionId), true)
+  assert.ok(!await admittedT3Review(db, scope, result))
   assert.equal(deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
     where: { id: writer.workId } })).deliveryReceipt).reviewSessionId, undefined)
   const second = await review()

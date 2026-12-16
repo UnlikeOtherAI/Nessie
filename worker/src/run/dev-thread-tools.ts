@@ -1,5 +1,4 @@
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
-import type { TicketHost } from './dev-ticket-host.js'
 import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
@@ -10,7 +9,7 @@ import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-wr
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
-import { devT3Connection, linkedDevInterrupt, linkedThreadLog, t3State } from '@nessie/mcp-manage'
+import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3State } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
@@ -23,12 +22,12 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 })
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
-  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces, host?: TicketHost) {
+  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
   const { prisma, mcpSecrets } = ctx
-  if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
-  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes, host)
-  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes, host)
+  if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
+  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes)
+  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
   const { sessionId } = linkArgs.strip().parse(args)
   const link = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
     organizationId: ctx.actorContext.tenant.organizationId } })
@@ -61,6 +60,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
     const page = await client.read(link.threadId, { limit: 1 }, 50)
     await revalidate()
+    if (page.thread.archived || page.thread.settled) {
+      await prisma.devTicketWriter.updateMany({ where: { id: link.id, releasedAt: null },
+        data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null } })
+      throw new Error('This T3 thread was retired.')
+    }
     if (!page.thread.worktreePath || page.thread.branch !== writer.branch || page.thread.archived
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
       || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && page.thread.latestRunId !== writer.lastRunId) {
@@ -77,7 +81,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const page = await confirmWorkspace()
       if (page.thread.activeRunId !== null) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
-        revalidate, host)
+        revalidate, client)
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }
@@ -148,6 +152,13 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (prior) return prior
       await revalidate()
       const sent = await client.send(link.threadId, input.message, link.id + '/' + input.requestKey)
+        .catch(async error => {
+          if (error instanceof DevT3Refusal) await prisma.devTicketWriter.updateMany({
+            where: { id: link.id, releasedAt: null, pendingTurn: input.requestKey },
+            data: { withdrawnAt: new Date(), pendingTurn: null, pendingDigest: null },
+          })
+          throw error
+        })
       // Preserve only the returned run id if the grant changed while the message was in flight.
       // Cleanup can then wait for this exact turn without accepting a stale result.
       await prisma.$transaction(async tx => {
@@ -171,7 +182,17 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       return sent
     }
     case 'dev_thread_interrupt': {
-      const input = linkArgs.extend({ requestKey: id }).parse(args)
+      const input = linkArgs.extend({ requestKey: id, retire: z.boolean().optional() }).parse(args)
+      if (input.retire) {
+        if (!writer) throw new Error('No writer reservation for this session.')
+        await prisma.$transaction(async tx => {
+          await currentWriter(tx, writer, link, readRoutes, true)
+          await tx.devTicketWriter.update({ where: { id: sessionId }, data: {
+            withdrawnAt: new Date(), checkedAt: null, pendingTurn: null, pendingDigest: null,
+          } })
+        })
+        // The sweep retries interruption and confirms archival before release.
+      }
       return client.interrupt(link.threadId, link.id + '/' + input.requestKey)
     }
     default: throw new Error('Unknown Dev tool.')

@@ -1,5 +1,5 @@
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
-import { fixtureClaim, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
+import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -299,6 +299,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const client = new DevT3Client(async (tool, args) => {
       assert.equal(tool, 't3_thread_read')
       assert.equal(args.threadId, threadId)
+      if (reads === 1) assert.equal(args.afterPosition, 10_100)
       reads++
       const updatedAt = new Date().toISOString()
       return { isError: false, content: [], structuredContent: {
@@ -306,7 +307,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
           settled: false, pendingRequestCount, latestRunId: 'authorized', providerInstanceId: 'codex', model: 'fixture', updatedAt },
         items: [{ itemId, runId, position: 7, sourceThreadId: threadId, visibility, status: 'pending',
           type: 'approval_request', title: null, text: 'private request text', textTruncated: true, updatedAt }],
-        earlierPosition: null, nextPosition: null, hasMore: false,
+        nextPosition: 10_100 + reads - 1, hasMore: false,
       } }
     }, async () => {})
     const seam: TicketWorkSeam = {
@@ -470,10 +471,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     Object.assign(context, ticketWorkToolContext(prisma, seed, work))
     context.run.id = run.id
     const launch = () => fixtureStart(seed, otherTask.id, environmentId)
-    const link = await runDevThread('dev_thread_start', launch(), context, connect, routes, fixtureClaim)
+    const link = await runDevThread('dev_thread_start', launch(), context, connect, routes)
     assert.ok('sessionId' in link)
     assert.ok((await changeDevPause(prisma, secret, seed.actorContext, host.id, { until: null }))?.pause)
-    await assert.rejects(runDevThread('dev_thread_start', launch(), context, connect, routes, fixtureClaim), /work_paused/)
+    await assert.rejects(runDevThread('dev_thread_start', launch(), context, connect, routes), /work_paused/)
     await assert.rejects(runDevThread('dev_thread_send', { sessionId: link.sessionId,
       requestKey: randomUUID(), message: 'More' }, context, connect, routes), /work_paused/)
     await interruptPausedDevThreads(prisma, host.id, async () => { throw new Error('Connection lost') })

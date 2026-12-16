@@ -3,7 +3,7 @@ import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
-import { verifyChoice, type Choice, type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
+import { matchingProjects, providersFor, verifyChoice, type Choice, type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Machine = Awaited<ReturnType<typeof readDevAgentCapacity>>[number]
@@ -24,9 +24,12 @@ export function placementOrder(a: { machine: Machine; active: number }, b: typeo
 
 export const monitorProvider = (driver: string) => driver === 'claudeAgent' ? 'claude' : driver
 
-export function exhausted(driver: string, readings: DevAllowanceObservation[], all = readings, now = Date.now()) {
+export function exhausted(driver: string, source: string | undefined, readings: DevAllowanceObservation[],
+  all = readings, now = Date.now()) {
   const provider = monitorProvider(driver)
-  const matches = readings.filter(row => row.provider === provider)
+  if (!source) return false
+  const matches = readings.filter(row => row.provider === provider && row.sourceKey === source)
+  if (matches.length !== 1) return false
   const empty = (row: DevAllowanceObservation) => {
     const age = now - Date.parse(row.checkedAt)
     return age >= 0 && age <= 300_000 && !row.subscriptionsIncomplete && row.remainingPercent === 0
@@ -86,26 +89,31 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   const remote = await connect(prisma, mcpSecrets.resolver, route.organizationId, chosen.auth.env.instanceId,
     chosen.auth.triggerId)
   const spent = new Set<string>()
+  const limited = (workspace: TicketWorkspace, driver: string, instance: string, rows: DevAllowanceObservation[]) =>
+    exhausted(driver, workspace.quotaSources?.[instance] ?? instance, rows, readings)
   for (const choice of [input.modelSelection, ...input.alternatives]) {
     if (spent.has(choice.choiceId)) continue
     ctx.signal?.throwIfAborted()
     const checked = await verifyChoice(route, remote.client, input, choice, encryption)
-    if (!recovering && exhausted(checked.driver, chosen.readings, readings)) {
+    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.readings)) {
       spent.add(choice.choiceId)
       continue
     }
     for (const peer of places.filter(place => placementOrder(place, chosen) < 0).sort(placementOrder)) {
       const { other, auth } = peer
-      if (exhausted(checked.driver, peer.readings, readings)) continue
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)
       if (!client) continue
-      for (const instance of other.providers) {
+      const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
+      const projects = await matchingProjects(other, client.client, ids)
+      const capabilities = await client.client.capabilities()
+      for (const project of projects) for (const instance of providersFor(project, capabilities)) {
+        if (limited(project, checked.driver, instance, peer.readings)) continue
         const replacement: Choice = { ...choice, choiceId: devT3ChoiceId({ ...other, encryption }, instance) }
-        const available = await verifyChoice(other, client.client, { ...input, environmentId: other.environmentId,
-          t3ProjectId: other.t3ProjectId }, replacement, encryption).catch(() => null)
+        const available = await verifyChoice(project, client.client, { ...input, environmentId: other.environmentId,
+          t3ProjectId: project.t3ProjectId }, replacement, encryption).catch(() => null)
         if (available?.driver === checked.driver) throw new Error(JSON.stringify({ reason: 'prefer_available_computer',
-          environmentId: other.environmentId, t3ProjectId: other.t3ProjectId, modelSelection: replacement }))
+          environmentId: other.environmentId, t3ProjectId: project.t3ProjectId, modelSelection: replacement }))
       }
     }
     return { ...remote, checked, choice, exhausted: [...spent] }

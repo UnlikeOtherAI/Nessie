@@ -81,3 +81,17 @@ test('T3 activity uses forward positions only and retains run identities across 
   assert.equal(tail.earlierPosition, 2)
   assert.equal((await client.read('ticket', { beforePosition: 2, limit: 1 })).items[0]?.runId, 'r1')
 })
+
+test('stock T3 launch preflight failures are definitive, delivery failures remain ambiguous', async () => {
+  for (const code of ['invalid_request', 'model_unavailable', 'provider_unavailable', 'capability_denied',
+    'runtime_mode_escalation_denied', 'orchestration_error']) {
+    const failure = { _tag: 'OrchestratorMcpFailure', code, message: 'The launch was refused.' }
+    const client = new DevT3Client(async () => ({ isError: true,
+      content: [{ type: 'text', text: JSON.stringify(failure) }] }), async () => {})
+    await assert.rejects(client.launch({ clientRequestId: 'unique', projectId: 'fixture', message: 'One turn',
+      title: 'Ticket', modelSelection: { instanceId: 'codex', model: 'fixture', options: [] },
+      runtimeMode: 'approval-required', workspaceStrategy: { type: 'worktree', baseRef: 'origin/main',
+        branch: 'nessie/task/work', startFromOrigin: true } }),
+    code === 'orchestration_error' ? { state: 'unreachable' } : { code })
+  }
+})

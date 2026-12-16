@@ -165,6 +165,10 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
         'This local T3 session is read-only until linked to a Dev environment.',
       )
     }
+    // Only the ticket service can bind a send to the live assignment and turn receipt.
+    if (authorized.link.fencedAt || await deps.prisma.devTicketWriter.count({ where: { id: authorized.link.id } })) {
+      return sendApiError(reply, 409, 'SESSION_READ_ONLY', 'Use the ticket to continue this session.')
+    }
     const { client } = await devT3Connection(
       deps.prisma,
       createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),

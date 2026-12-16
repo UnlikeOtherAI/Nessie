@@ -18,7 +18,7 @@ export type TicketWriter = WriterFence & {
   withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string;
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
-  publication: { head: string; phase: 'prepared' | 'posting' } | null
+  publication: { head: string; phase: 'posting' } | null
   lastRunId: string | null; releasedAt: Date | null; observed: { model: string; effort: string | null } | null
 }
 export async function readWriter(db: Db, id: string) {
@@ -67,7 +67,8 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
 export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
-  const route = (await readRoutes(writer)).find(r => digest(r) === writer.intent.policy)
+  const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'
+    ? { ...r, t3ProjectId: writer.intent.t3ProjectId } : r).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,
     machineId: writer.machineId, instanceId: writer.intent.instanceId,

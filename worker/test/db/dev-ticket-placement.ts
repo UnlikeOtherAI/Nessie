@@ -9,13 +9,20 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
   const { prisma } = ctx
   const at = new Date()
   const capturedAt = at.toISOString()
-  const shared = { shared: 'team-key', provider: 'claude', remainingPercent: 0,
+  const shared = { sourceKey: 'first', shared: 'team-key', provider: 'claude', remainingPercent: 0,
     subscriptionsIncomplete: false, checkedAt: capturedAt }
   const peer = { ...shared, remainingPercent: 99 }
-  assert.ok(exhausted('claudeAgent', [shared]))
-  assert.ok(exhausted('claudeAgent', [peer], [peer, shared]))
-  assert.ok(!exhausted('claudeAgent', [peer], [{ ...shared, shared: 'other' }]))
-  assert.ok(!exhausted('codex', [shared]))
+  assert.ok(exhausted('claudeAgent', 'first', [shared]))
+  assert.ok(exhausted('claudeAgent', 'first', [peer], [peer, shared]))
+  assert.ok(!exhausted('claudeAgent', 'first', [peer], [{ ...shared, shared: 'other' }]))
+  assert.ok(!exhausted('codex', 'first', [shared]))
+  const second = { ...peer, shared: 'second-account', sourceKey: 'second' }
+  const sameLogin = { ...peer, sourceKey: 'other-computer' }
+  assert.ok(exhausted('claudeAgent', 'first', [shared, second]))
+  assert.ok(!exhausted('claudeAgent', 'second', [shared, second]))
+  assert.ok(!exhausted('claudeAgent', undefined, [shared]))
+  assert.ok(!exhausted('claudeAgent', 'first', [{ ...shared, sourceKey: undefined }]))
+  assert.ok(exhausted('claudeAgent', 'other-computer', [sameLogin], [shared, sameLogin]))
   const load = { capturedAt, cpu: 96, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 12 }
   assert.equal(pressure({ load }), 2)
   assert.equal(pressure({ load: { ...load, cpu: 10, memoryUsedBytes: 15 * 2 ** 30 } }), 2)
@@ -23,7 +30,7 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
   const monitorCiphertext = encryptExecutorCommandJson('dev-fixture', {
     ...load, os: 'linux', processor: 'fixture', gpu: null, history: [], processes: [],
     diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20,
-    subscriptions: [{ provider: 'codex', accountKey: 'test', account: 'fixture@example.test',
+    subscriptions: [{ provider: 'codex', sourceKey: 'codex', accountKey: 'test', account: 'fixture@example.test',
       plan: null, status: 'ready', checkedAt: capturedAt,
       windows: [{ id: 'a', kind: 'weekly', remainingPercent: 0, resetsAt: null }] }],
   })

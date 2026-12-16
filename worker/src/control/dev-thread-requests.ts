@@ -1,3 +1,4 @@
+import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
@@ -64,7 +65,7 @@ const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, cand
 }
 
 export async function checkDevThreadRequest(db: PrismaClient, candidate: Candidate, resolver: SecretResolver,
-  seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces) {
+  seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db)) {
   const { id, workId, triggerId, instanceId } = candidate
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link?.threadId) return
@@ -82,10 +83,10 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   if (writer && credentialDigest !== link.credentialDigest) return
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
-  const raw = await client.read(link.threadId, { limit: 100, beforePosition: Number.MAX_SAFE_INTEGER }, 50)
+  const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
   const page = await ticketTimeline(db, link, raw)
   const { snapshot, requestIds } = observeDevThread(link, page)
-  const finished = writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
+  const finished = !raw.hasMore && writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
     && page.recentRuns?.some(r => r.runId === writer.lastRunId
       && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status))
   if (finished) requestIds.push('turn:' + writer.lastRunId)
@@ -103,7 +104,9 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
       if (page.thread.latestRunId !== writer.lastRunId) return
       await recordThreadEvidence(tx, writer, page)
     }
-    const updated = await tx.devThreadLink.updateMany({ where: fence, data: snapshot })
+    const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
+      ...snapshot, pollPosition: raw.nextPosition ?? link.pollPosition,
+    } })
     if (!updated.count || !requestIds.length) return
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     // The delivery and the work-thread wake commit together. A failed dispatch
@@ -137,7 +140,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
-  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission'>) {
+  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport'>) {
   const { prisma, abortSignal } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
@@ -147,6 +150,7 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
     running = true
     try {
       await reconcileTicketWriters(prisma, resolver)
+      await retrySetupCards(deps)
       const batch = await claimDevThreadChecks(prisma, new Date())
       await Promise.all(batch.map(async row => {
         try { await checkDevThreadRequest(prisma, row, resolver, seam) }

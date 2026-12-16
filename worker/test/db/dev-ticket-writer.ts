@@ -1,9 +1,4 @@
-import { digest } from '../../src/run/dev-ticket-workspace.js'
-import type { TicketHost } from '../../src/run/dev-ticket-host.js'
-export const fixtureClaim: TicketHost = async input => {
-  assert.equal(input.action, 'claim')
-  return { binding: digest(input), result: { isolated: true, exclusive: true, branchOnly: true } }
-}
+import { checkReadOnlyHttp, checkLegacyLink } from './dev-ticket-http.js'
 import { checkSetupApproval } from './dev-ticket-approval.js'
 import { checkPlacement } from './dev-ticket-placement.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
@@ -55,6 +50,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   let credentialDigest = 'first'
   let online = false
   let stopped = false
+  let archived = false
   let latestRunId = 'run'
   let sends = 0
   const calls: string[] = []
@@ -62,6 +58,12 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     calls.push(tool)
     const read = fixtureRead(tool)
     if (read) return { isError: false, content: [], structuredContent: read }
+    if (tool === 't3_thread_organize') {
+      assert.equal(args.action, 'archive')
+      assert.equal(args.threadId, 'remote-thread')
+      archived = true
+      return { isError: false, content: [], structuredContent: { sequence: 45 } }
+    }
     if (tool === 't3_thread_interrupt') {
       if (!online) throw new Error('Computer disconnected')
       const status = stopped ? 'no_active_run' : 'interrupt_requested'
@@ -78,7 +80,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     if (tool === 't3_thread_read') {
       const at = new Date().toISOString()
       return { isError: false, content: [], structuredContent: { thread: {
-        threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived: false, settled: false,
+        threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived, settled: false,
         branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId, worktreePath: '/fixture/isolated',
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
@@ -104,7 +106,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const args = fixtureStart(seed, taskId, environmentId)
   await checkPlacement(ctx, route, args)
   args.modelSelection.options.push({ id: 'speed', value: 'normal' })
-  const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes, fixtureClaim)
+  const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
     /effort_unconfirmed/)
@@ -126,7 +128,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok(reserved.intent.sealedStart)
   assert.ok(!JSON.stringify(reserved.intent).includes(args.message))
   const recover = () => runDevThread('dev_thread_recover', { environmentId, taskId, requestKey: args.requestKey },
-    { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }, connect, routes, fixtureClaim)
+    { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }, connect, routes)
   const [one, two] = await Promise.all([recover(), start({ observedAt: new Date().toISOString() })])
   assert.deepEqual(one, two)
   assert.equal(seen.size, 1)
@@ -151,6 +153,8 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const checkOwnerCopy = await checkSetupApproval(ctx, setup, seed.editorId)
   await assert.rejects(runDevThread('dev_thread_provision', setup, ctx, connect, routes))
   const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })
+  await checkReadOnlyHttp(prisma, seed, machine.id, link)
+  await checkLegacyLink(prisma, live, link)
   latestRunId = 'unexpected-turn'
   const read = () => runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes)
   await assert.rejects(read(), /original T3 turn/)
@@ -183,28 +187,17 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
   const pendingTurn = randomUUID()
   await prisma.devTicketWriter.update({ where: { id }, data: { pendingTurn } })
-  let revoked = false
-  let queueDisabled = true
-  const control: TicketHost = async input => {
-    assert.ok(input.action === 'fence')
-    assert.equal(input.pendingTurn, pendingTurn)
-    assert.equal(input.threadId, 'remote-thread')
-    if (!online) throw new Error('Computer unreachable')
-    return { binding: digest(input), result: { stopped, threadId: input.threadId, noWork: false,
-      replayBlocked: true, queueDisabled, writesRevoked: revoked } }
-  }
-  const cleanup = () => reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect, routes, control)
+  const cleanup = () => reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect, routes)
   await assert.rejects(cleanup(), /unreachable/)
+  await checkReadOnlyHttp(prisma, seed, machine.id, link)
   assert.equal((await readWriter(prisma, id))?.releasedAt, null)
   await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
   online = true
-  await assert.rejects(cleanup(), /not confirmed/)
-  revoked = true
-  queueDisabled = false
-  await assert.rejects(cleanup(), /not confirmed/)
-  queueDisabled = true
-  assert.equal((await readWriter(prisma, id))?.releasedAt, null)
   await cleanup()
+  assert.equal((await readWriter(prisma, id))?.releasedAt, null)
+  assert.equal(archived, false)
+  await cleanup()
+  assert.ok(archived)
   assert.ok((await readWriter(prisma, id))?.releasedAt)
   assert.equal((await readWriter(prisma, id))?.pendingTurn, null)
   await checkTransfer()
