@@ -1,3 +1,5 @@
+import { coordinationSession, stopCoordination } from './dev-ticket-coordination.js'
+import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
 import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
@@ -42,6 +44,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (writer) await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
+  const coordinated = writer && await coordinationSession(prisma, writer)
   const { client, credentialDigest } = await connect(prisma, mcpSecrets.resolver, auth.organizationId,
     auth.env.instanceId,
     auth.triggerId)
@@ -72,6 +75,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     await recordThreadEvidence(prisma, writer, page)
     return page
+  }
+  if (name === 'dev_thread_coordinate' || name === 'dev_thread_send' && coordinated) {
+    if (!writer || !coordinated) throw new Error('This ticket thread has no coordinated assignment.')
+    return coordinateTicketThread(ctx, writer, link, coordinated, readRoutes, client, name, args)
   }
   switch (name) {
     case 'dev_thread_review': {
@@ -183,15 +190,17 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     case 'dev_thread_interrupt': {
       const input = linkArgs.extend({ requestKey: id, retire: z.boolean().optional() }).parse(args)
-      if (input.retire) {
+      if (input.retire || coordinated) {
         if (!writer) throw new Error('No writer reservation for this session.')
         await prisma.$transaction(async tx => {
           await currentWriter(tx, writer, link, readRoutes, true)
-          await tx.devTicketWriter.update({ where: { id: sessionId }, data: {
-            withdrawnAt: new Date(), checkedAt: null, pendingTurn: null, pendingDigest: null,
+          if (coordinated) await stopCoordination(tx, writer, input.requestKey)
+          if (input.retire) await tx.devTicketWriter.update({ where: { id: sessionId }, data: {
+            withdrawnAt: new Date(), checkedAt: null,
+            ...(!coordinated ? { pendingTurn: null, pendingDigest: null } : {}),
           } })
         })
-        // The sweep retries interruption and confirms archival before release.
+        // The sweep retries retirement and confirms archival before release.
       }
       return client.interrupt(link.threadId, link.id + '/' + input.requestKey)
     }

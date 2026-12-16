@@ -84,3 +84,28 @@ the verified head and asks for review only. Poll with the same head. Nessie chec
 thread, run, policy, model and verdict before saving the receipt. Stock T3 uses approval-required
 mode. Its review instructions alone do not enforce filesystem permissions. A repair push invalidates
 the review. The delivery gate accepts a current native or T3 review receipt.
+
+## Coordinated specialist turns
+
+For an agreed UI or backend ticket, the CTO can start an idle reserved writer
+with the corresponding coordination option. The assigned Nessie work run
+owns the coordination. A saved Fable specialist supplies one complete HTML
+mockup for UI work. A different developer works in the reserved T3 thread.
+Backend work starts with the architect. The CTO reads sourced research,
+resolves conflicts and approves the design, architectural questions and tester
+cases in the ticket work conversation. Only approved contributions enter the
+writer's queue, in that order. Results go back through the saved specialist
+assignment and retain the original disclosure rules.
+
+Use `dev_thread_coordinate` to check the queue, examine results and decide
+on a pending question. A routine engineering answer targets the exact T3
+user-input request. Permission, secret, spending and scope decisions go
+through the existing human doorways. An unclear question stays pending.
+No protected question text is copied into a wake. The existing Dev and
+ticket views show the same reservation through a process restart.
+
+The request sweep reconciles the writer's claimed turn before admitting
+another. A stopped queue stays stopped. Retirement releases its reservation
+after T3 confirms archival and no active run. A model change request may be
+recorded after a turn ends. The current Nessie transport defers the change and
+retains the same writer and original model receipt.

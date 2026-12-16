@@ -23,6 +23,8 @@ export const DEV_THREAD_TOOLS = [
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
       title: { type: 'string' }, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },
+      coordination: { type: 'string', enum: ['ui', 'backend'],
+        description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
       selectionReason: { type: 'string' }, observedAt: { type: 'string' },
       platform: { type: 'string', enum: ['linux', 'macos', 'windows'] }, requires: { type: 'array', items: { type: 'string' } },
       alternatives: { type: 'array', items: modelSelection, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' } },
@@ -45,6 +47,22 @@ export const DEV_THREAD_TOOLS = [
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
     ['sessionId', 'head'], false),
+  tool('dev_thread_coordinate', 'Coordinate ticket specialists',
+    'Use as the ticket coordinator. Assign saved specialists with a short role brief, selected team practices, '
+    + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
+    + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
+    + 'Use status and result to review their contributions, and release to queue approved guidance in order. '
+    + 'Use question to read the pending request. Use decide with engineering and answers only when the answer follows '
+    + 'from the existing brief. Use scope or spend for protected decisions and unknown when unsure. '
+    + 'Model requests record a live checked preference for a later supported launch.',
+    { sessionId,
+      action: { type: 'string', enum: ['assign', 'status', 'result', 'release', 'question', 'decide', 'model'] },
+      role: { type: 'string', enum: ['design', 'architect', 'tester', 'researcher'] },
+      agentId: requestKey, itemId: requestKey, evidence: { type: 'string', maxLength: 6500 },
+      verdict: { type: 'string', enum: ['engineering', 'scope', 'spend', 'unknown'] },
+      answers: { type: 'object', additionalProperties: { type: 'string' } },
+      requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
+    }, ['sessionId', 'action'], false),
   tool('dev_thread_send', 'Message ticket thread', 'Send instructions to a linked ticket thread.',
     { sessionId, requestKey, message }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',

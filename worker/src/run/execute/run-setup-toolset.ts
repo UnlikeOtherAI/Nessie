@@ -81,7 +81,7 @@ export const admitRunToolset = async (
   },
 ) => {
   const [explicitGoalIntent, { allowedBuiltinIds: admittedToolIds, selectedOperationIds }, agentRecord,
-    designInvocation] = await joinInOrder(
+    designInvocation, ticketDesign] = await joinInOrder(
     loadExplicitGoalIntent(deps.prisma, { payload, runId: context.run.id, threadId: context.run.threadId }),
     loadToolSelection(deps.prisma, context),
     deps.prisma.agent.findUnique({
@@ -99,6 +99,10 @@ export const admitRunToolset = async (
       ? deps.prisma.agentDelegation.findUnique({
           where: { id: context.run.delegationInvocationId }, select: { kind: true },
         }) : Promise.resolve(null),
+    context.run.delegationInvocationId ? deps.prisma.devTicketCoordination.count({ where: {
+      delegationId: context.run.delegationInvocationId, organizationId: context.channel.organizationId,
+      kind: 'specialist', verdict: 'design',
+    } }) : Promise.resolve(0),
   )
   context.sentryTriageScope = (context.run.triggerId || context.run.triggerDeliveryId
     || context.run.continuationOfRunId || payload.actorContext.actionContext.purpose === 'sentry:issue')
@@ -222,7 +226,8 @@ export const admitRunToolset = async (
         principalUserId: context.run.principalUserId,
         systemChannelType: context.channel.systemChannelType,
       }),
-      withheldToolIds: new Set([...(emailReplyWithheld ? ['email_trigger_reply'] : []),
+      withheldToolIds: new Set([...(ticketDesign ? BUILTIN_TOOL_DEFINITIONS.map(tool => tool.id) : []),
+        ...(emailReplyWithheld ? ['email_trigger_reply'] : []),
         ...emailReplyWithheldTools(context.emailTriggerReply),
         ...mailboxTools.withheldToolIds,
         ...(context.sentryTriageScope ? sentryTriageWithheldTools() : []),
@@ -288,8 +293,9 @@ export const admitRunToolset = async (
   // A customer's wake keeps its own confinement until it is fired as a
   // catalogue event; any other run is confined by its internal event, if any.
   const packageEditor = context.agent.systemSlug === 'wireframe-designer'
-  const foreignToolsets: typeof runForeignToolsets = voiceReadOnly
-    ? async () => confinedRunToolsets(VOICE_READ_ONLY)
+  const foreignToolsets: typeof runForeignToolsets = ticketDesign
+    ? async () => confinedRunToolsets('Return the mockup as a self-contained HTML document.')
+    : voiceReadOnly ? async () => confinedRunToolsets(VOICE_READ_ONLY)
     : packageEditor
     ? async () => confinedRunToolsets('This editor works only with the selected wireframe or HTML file.')
     : context.emailTriggerReply

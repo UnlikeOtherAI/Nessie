@@ -18,5 +18,9 @@
   {
     "migration": "20261216080000_ticket_writer_reservations",
     "reason": "Drain old workers and API replicas, including in-flight command pollers. Reconcile legacy dispatched starts and close existing write-capable sessions before admitting new ticket work. Older code cannot claim or fence the shared reservation."
+  },
+  {
+    "migration": "20261216190000_ticket_specialist_coordination",
+    "reason": "Drain old workers before coordinated ticket sessions are admitted. Old workers can send directly to a coordinated writer and bypass the durable queue and stop fence."
   }
 ]

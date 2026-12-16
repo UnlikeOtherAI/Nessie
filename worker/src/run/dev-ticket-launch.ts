@@ -9,16 +9,17 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 import { planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
+import { coordinationScope, registerCoordination } from './dev-ticket-coordination.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
   readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
   const input = startArgs.parse(args)
-  const { prisma, mcpSecrets } = ctx
+  const { prisma, mcpSecrets, executorCommandEncryptionSecret: ring } = ctx
   const { environmentId, taskId, requestKey } = input
   const auth = await authorizeDevThread(ctx, environmentId, taskId)
   const { organizationId, teamId, projectId, env, workId } = auth
-  if (!workId || !mcpSecrets || !ctx.executorCommandEncryptionSecret) throw new Error('A live ticket assignment is required.')
+  if (!workId || !mcpSecrets || !ring) throw new Error('A live ticket assignment is required.')
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
     || fence.taskId !== taskId || fence.organizationId !== organizationId) throw new Error('Ticket authority changed.')
@@ -54,7 +55,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     alternatives: [] } : input, route,
       [route, ...routes.filter(r => r.environmentId !== environmentId)], connect, !!prior)
   if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
-  const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ctx.executorCommandEncryptionSecret),
+  const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
   const branch = 'nessie/' + taskId + '/' + workId
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
@@ -63,13 +64,15 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
     provider: plan.checked.modelSelection.instanceId }
-  const reserved = await reserveDevThread(prisma, ctx.executorCommandEncryptionSecret,
+  const reserved = await reserveDevThread(prisma, ring,
     { id: env.id, organizationId, teamId, instanceId: env.instanceId }, auth.ownerUserId,
     { ...request, organizationId, teamId, projectId, runId: ctx.run.id, agentId: ctx.agentId, role: input.role,
       title: input.title, remoteProjectId: input.t3ProjectId, requestDigest, credentialDigest: plan.credentialDigest },
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
         machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
+      if (input.coordination) await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
+        input.coordination, ring, input.message)
     })
   // A retry observing another dispatch cannot release its reservation.
   let firstDispatch = false
@@ -93,7 +96,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
           choice: replay.original.intent.choice }
       }
-      const sent = await plan.client.launch({ clientRequestId: link.id, message: input.message,
+      const sent = await plan.client.launch({ clientRequestId: link.id,
+        ...(input.coordination ? {} : { message: input.message }),
         title: input.title.slice(0, 135) + ' [' + link.id + ']',
         projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
@@ -118,7 +122,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       const saved = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
       if (saved.threadId !== sent.threadId) throw new Error('Conflicting T3 launch receipt.')
       try {
-        if (!exact) throw new Error('T3 did not accept the exact model and options.')
+        if (!exact || input.coordination && sent.runId) throw new Error('T3 did not accept the reserved writer configuration.')
         await authorizeDevThread(ctx, environmentId, taskId)
         await currentWriter(prisma, { ...writer, sessionId: sent.threadId, lastRunId: sent.runId }, saved, readRoutes)
       } catch (error) {

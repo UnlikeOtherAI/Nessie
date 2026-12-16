@@ -1,0 +1,84 @@
+import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { canActorEditProjectBoards, createApprovalRequestOnce } from '@nessie/team-admin'
+import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, UiLanguageSchema } from '@nessie/schemas'
+import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
+  type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
+import { openApprovalCard } from './approval-card.js'
+import { ticketDecisionActor } from './dev-ticket-specialists.js'
+import { coordinationScope, lockedCoordination, validateCoordinator, type CoordinationRow } from './dev-ticket-coordination.js'
+import type { TicketWriter } from './dev-ticket-writer.js'
+import type { WorkspaceReader } from './dev-ticket-workspace.js'
+
+const decisionNotice = {
+  'en-GB': 'Open the linked T3 Code session to review the pending decision.',
+  'en-US': 'Open the linked T3 Code session to review the pending decision.',
+  cs: 'Otevřete propojenou relaci T3 Code a zkontrolujte čekající rozhodnutí.',
+  de: 'Öffnen Sie die verknüpfte T3-Code-Sitzung, um die ausstehende Entscheidung zu prüfen.',
+  es: 'Abre la sesión vinculada de T3 Code para revisar la decisión pendiente.',
+  fr: 'Ouvrez la session T3 Code associée pour examiner la décision en attente.',
+  it: 'Apri la sessione T3 Code collegata per esaminare la decisione in sospeso.',
+}
+
+type NoticeDeps = { prisma: PrismaClient; realtimeTransport?: PgRealtimeTransport;
+  humanAuthority?: HumanAuthorityAdmission }
+
+/** The protected question remains in T3. The durable card asks only the current eligible person to act there. */
+export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWriter, link: DevThreadLink,
+  session: CoordinationRow, routes: WorkspaceReader) {
+  const { prisma } = deps
+  if (session.status !== 'open') return
+  const scope = coordinationScope(writer)
+  const work = await validateCoordinator(prisma, session, link)
+  const items = await prisma.devTicketCoordination.findMany({ where: {
+    ...scope, kind: 'question', status: 'human', runId: writer.lastRunId,
+  }, take: 8, orderBy: { createdAt: 'asc' } })
+  for (const item of items) {
+    const scopeDecision = item.verdict === 'scope'
+    const connection = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
+      id: writer.intent.instanceId, organizationId: writer.organizationId, scopeType: 'user',
+    }, select: { installedBy: true } })
+    const userId = scopeDecision ? work.task.ownerUserId ?? work.startedByUserId : connection.installedBy
+    if (!userId) continue
+    const actor = await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority)
+    const person = await prisma.user.findUniqueOrThrow({ where: { id: userId },
+      select: { uoaSub: true, preferences: true } })
+    const prefs = person.preferences
+    const locale = !person.uoaSub && prefs && typeof prefs === 'object' && !Array.isArray(prefs)
+      ? UiLanguageSchema.safeParse(prefs['language']).data : undefined
+    const { approval } = await createApprovalRequestOnce(prisma, {
+      id: item.id, lockKey: 'ticket-coding-decisions:' + writer.teamId + ':' + link.agentId,
+      actorContext: { ...actor, actor: { actorType: 'agent', actorId: link.agentId, roles: [] } },
+      requester: { agentId: link.agentId }, requiredApproverUserId: userId,
+      action: APPROVAL_ACTIONS.ticketCodingDecision, reason: decisionNotice[locale ?? 'en-GB'],
+      taskId: writer.taskId, projectId: writer.projectId, teamId: writer.teamId, channelId: null,
+      context: { sessionId: link.id, ...(link.openUrl ? { openUrl: link.openUrl } : {}), kind: item.verdict },
+      findExisting: tx => tx.approvalRequest.findFirst({ where: { id: item.id, teamId: writer.teamId,
+        organizationId: writer.organizationId, requiredApproverUserId: userId } }),
+      matches: () => false,
+      prepare: async tx => {
+        await lockedCoordination(tx, writer, link, routes)
+        if (!await canActorEditProjectBoards(tx, actor, writer.projectId)) {
+          throw new Error('The named person is no longer eligible for this decision.')
+        }
+        if (!await tx.devTicketCoordination.count({ where: { ...scope, id: item.id, status: 'human',
+          runId: writer.lastRunId } })) throw new Error('The protected request is no longer pending.')
+        await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId: item.id } })
+      },
+    })
+    if (approval.status !== 'pending') continue
+    await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
+      actorAgentId: link.agentId, organizationId: writer.organizationId })
+    if (!deps.realtimeTransport) continue
+    const origin = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+    const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity
+      ? (await preparePrivateTicketOwnerGrant(deps.humanAuthority, { ownerUserId: userId, origin })).grant : undefined
+    const content = link.openUrl ? approval.reason + '\n\n[T3 Code](' + link.openUrl + ')' : approval.reason
+    await openApprovalCard({ prisma, realtimeTransport: deps.realtimeTransport }, {
+      organizationId: writer.organizationId, teamId: writer.teamId, agentId: link.agentId,
+      originChannelId: work.thread.channelId, originThreadId: work.threadId,
+      originSystemChannelType: work.thread.channel.systemChannelType,
+      approverUserIds: [userId], content, privateCopyOnly: true, ownerGrant,
+      gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId: approval.id, status: 'pending' },
+    })
+  }
+}

@@ -83,7 +83,7 @@ export async function matchingProjects(route: TicketWorkspace, client: DevT3Clie
 }
 
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
-const selection = z.object({
+export const writerSelection = z.object({
   choiceId: field, model: field, options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
@@ -92,13 +92,14 @@ const selection = z.object({
 export const startArgs = z.object({
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
-  modelSelection: selection, alternatives: z.array(selection).max(8).default([]),
+  modelSelection: writerSelection, alternatives: z.array(writerSelection).max(8).default([]),
   selectionReason: z.string().trim().min(1).max(300), observedAt: z.string().datetime().optional(),
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),
+  coordination: z.enum(['ui', 'backend']).optional(),
 }).strict()
 export type StartArgs = z.infer<typeof startArgs>
-export type Choice = z.infer<typeof selection>
+export type Choice = z.infer<typeof writerSelection>
 type Catalogue = Awaited<ReturnType<DevT3Client['capabilities']>>
 export const choiceScope = (route: TicketWorkspace, encryption: EncryptionKeyRingInput) => ({
   environmentId: route.environmentId, organizationId: route.organizationId, teamId: route.teamId, encryption,
@@ -115,8 +116,8 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
         efforts: m.efforts })) }))
 }
 
-export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, input: StartArgs,
-  choice: Choice, encryption: EncryptionKeyRingInput) {
+export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
+  input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput) {
   const scope = choiceScope(route, encryption)
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([

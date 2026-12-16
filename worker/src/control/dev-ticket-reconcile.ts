@@ -1,3 +1,4 @@
+import { coordinationSession } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, DevT3Refusal, type SecretResolver } from '@nessie/mcp-manage'
@@ -27,13 +28,25 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     try {
       if (parked) await currentWorkspace(db, writer, link, routes)
       else await currentWriter(db, writer, link, routes)
-      if (!['closed', 'failed'].includes(link.state)) {
+      const coordination = await coordinationSession(db, writer)
+      if (coordination?.status === 'stopped' && coordination.requestId && link.threadId && link.state !== 'closed') {
+        const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
+        if (remote.credentialDigest !== link.credentialDigest) return
+        const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
+        if (thread.activeRunId) await remote.client.interrupt(link.threadId,
+          id + '/' + coordination.requestId + '/' + thread.activeRunId)
+        else if (!writer.pendingTurn) await db.devTicketCoordination.updateMany({
+          where: { id: coordination.id, requestId: coordination.requestId }, data: { requestId: null },
+        })
+        return
+      }
+      if (link.state !== 'closed' && (coordination || link.state !== 'failed')) {
         if (!writer.pendingTurn || !link.threadId) return
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
         if (remote.credentialDigest !== link.credentialDigest) return
         try {
           const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
-          if (!thread.archived && !thread.settled && thread.status !== 'failed') return
+          if (!thread.archived && !thread.settled && (coordination || thread.status !== 'failed')) return
         } catch (readError) {
           if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
         }

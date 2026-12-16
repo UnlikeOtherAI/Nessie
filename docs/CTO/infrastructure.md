@@ -81,6 +81,13 @@ The external T3 launch creates a top-level thread. A parent ID is recorded only 
 
 **Build.** Tie each authorised start to the selected project and repository, workspace, role, current assignment and work generation. Keep one active writer across native and T3 work for that change. Reuse the original request identifier after an ambiguous launch. Reconcile the thread before failover. Carry questions, interruptions and results into the [durable ticket wake path](../../worker/src/control/ticket-work-session-wake.ts) once. Let the CTO answer ordinary engineering questions and route protected decisions to the person who can act.
 
+**Specialist turns.** The [coordinated writer](../standards/ticket-writers.md#coordinated-specialist-turns)
+keeps the Nessie CTO work assignment as the coordinator and the reserved T3
+thread as the developer. A saved design specialist supplies HTML for UI work.
+Architect and tester guidance can finish in either order and reaches the writer
+in the agreed order after the CTO releases it. Questions, decisions and turn
+outcomes use the same worker sweep and ticket wake after a restart.
+
 Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to combine scoped session evidence with independent reads from the repository host. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
 
 **Prove it.** Launch from a live granted T3 environment and observe the same thread in Dev and T3. Lose the response, restart and recover exactly one writer. Revoke the grant, then replay an old result. Check that a reviewer can report a broken recovery path on a green PR without writing to it. Push a fix and verify that the old approval and checks cannot satisfy the new head.
