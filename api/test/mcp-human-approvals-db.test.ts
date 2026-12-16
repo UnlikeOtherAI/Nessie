@@ -341,7 +341,9 @@ dbTest('legacy publication and elapsed approvals signal expiry without a success
     reconcile: async () => null,
   } }
   const legacy = await f.ask()
-  await f.prisma.approvalRequest.update({ where: { id: legacy }, data: { action: APPROVAL_ACTIONS.knowledgePagePublish } })
+  await f.prisma.approvalRequest.update({
+    where: { id: legacy }, data: { action: APPROVAL_ACTIONS.knowledgePagePublish },
+  })
   const expired = await f.ask()
   await f.prisma.approvalRequest.update({ where: { id: expired }, data: { expiresAt: new Date(0) } })
   for (const [id, status, code] of [[legacy, 409, 'DOCUMENT_REVIEW_REQUIRED'], [expired, 410, 'EXPIRED']] as const) {

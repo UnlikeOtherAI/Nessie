@@ -21,7 +21,8 @@ export const pairedApprovalActorWithRoles = (
   actor: AuthorizedActionContext, decision: Extract<HumanAuthorityDecision, { status: 'allowed' }>,
 ): AuthorizedActionContext | null => {
   const live = decision.entitlements
-  if (!liveEntitlementsMatchReader(live, actor.tenant.organizationId, actor.actor.actorId, actor.tenant.teamId)) return null
+  const { organizationId, teamId } = actor.tenant
+  if (!liveEntitlementsMatchReader(live, organizationId, actor.actor.actorId, teamId)) return null
   if (live.kind === 'local') return actor.actionContext.uoaIdentity ? null : actor
   if (!actor.actionContext.uoaIdentity) return null
   return { ...actor, actor: { ...actor.actor, roles: [live.organizationRole] },

@@ -64,7 +64,7 @@ const inspectPublication = async (
   return { versionId: review.versionId, versionHash }
 }
 
-export const claimPairedApproval = (
+export const claimPairedApproval = async (
   prisma: PrismaClient, initial: ApprovalRequest, actor: AuthorizedActionContext,
   resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
   data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId, files }: PairedApprovalDecision,
