@@ -1,13 +1,13 @@
 import type { Prisma, PrismaClient, TaskEval } from '@prisma/client'
 import {
-  EditTaskEvalsBodySchema, parseTaskId, TASK_EVAL_LIMIT, TaskEvalLinkSchema, taskEvalProgress,
+  EditTaskEvalsBodySchema, LiveVerificationEvalSchema, parseTaskId, TASK_EVAL_LIMIT, TaskEvalLinkSchema, taskEvalProgress,
   type EditTaskEvalsBody, type TaskEvalRecord, type TaskEvalsRecord,
 } from '@nessie/schemas'
 
 import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
-export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' }
+export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' | 'LIVE_EVAL_PERSON_REQUIRED' }
 export type TaskEvalsOutcome = { evals: TaskEvalsRecord; projectId: string | null } | TaskEvalsError
 
 const orderBy = { sequence: 'asc' } as const
@@ -24,6 +24,7 @@ const present = (taskId: string, rows: TaskEval[]): TaskEvalsRecord => ({
   taskId: parseTaskId(taskId),
   evals: rows.map((row) => ({
     id: row.id, title: row.title, description: row.description, links: links(row.links),
+    liveVerification: LiveVerificationEvalSchema.safeParse(row.liveVerification).data,
     checked: row.checkedAt !== null, checkedAt: row.checkedAt?.toISOString() ?? null,
   })),
   progress: taskEvalProgress(rows),
@@ -79,19 +80,22 @@ export const writeTaskEvals = async (
     if (!locked) return { error: 'NOT_FOUND' }
     const rows = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
+    if (target?.liveVerification && change.action !== 'reorder'
+      && (actor.origin?.kind !== 'session' || actor.agentId)) return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
     switch (change.action) {
       case 'add':
         if (rows.length >= TASK_EVAL_LIMIT) return { error: 'EVAL_LIMIT' }
         await tx.taskEval.create({ data: {
           taskId: task.id, organizationId: actor.organizationId, sequence: rows.length,
           title: change.title, description: change.description, links: change.links,
-          checkedAt: change.checked ? new Date() : null,
+          checkedAt: change.checked ? new Date() : null, liveVerification: change.liveVerification,
         } })
         break
       case 'update': {
         if (!target) return { error: 'EVAL_NOT_FOUND' }
-        const { title, description, links: nextLinks, checked } = change
+        const { title, description, links: nextLinks, checked, liveVerification } = change
         await tx.taskEval.update({ where: { id: target.id }, data: {
+          ...(liveVerification === undefined ? {} : { liveVerification }),
           ...(title === undefined ? {} : { title }),
           ...(description === undefined ? {} : { description }),
           ...(nextLinks === undefined ? {} : { links: nextLinks }),

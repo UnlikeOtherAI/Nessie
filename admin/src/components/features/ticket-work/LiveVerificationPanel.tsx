@@ -1,0 +1,77 @@
+import type { LiveVerificationProof, LiveVerificationState } from '@nessie/schemas'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { useAdmittedQuery, useApiMutation } from '../../../facades/shared/api-hooks'
+import { projectSettingsPath } from '../../../navigation/project-sections'
+import { Pill } from '../../primitives/Pill'
+import { Card } from '../../shared/Card'
+
+const tones = {
+  target_required: 'warning',
+  awaiting_deployment: 'info',
+  awaiting_verification: 'info',
+  failed: 'danger',
+  blocked: 'warning',
+  verified: 'success',
+} as const
+
+export function LiveVerificationPill({ state }: { state?: LiveVerificationState }) {
+  const { t } = useTranslation('projects')
+  return state ? <Pill tone={tones[state]} uppercase={false}>{t(`verification.states.${state}`)}</Pill> : null
+}
+
+type Verification = {
+  projectId: string
+  environment: string | null
+  state: LiveVerificationState
+  proof: LiveVerificationProof | null
+}
+
+export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: string; canCheck?: boolean }) {
+  const { t } = useTranslation('projects')
+  const path = `/api/v1/tasks/${taskId}/live-verification`
+  const verification = useAdmittedQuery<Verification | null>({
+    queryKey: generation => ['live-verification', generation, taskId],
+    path,
+  })
+  const check = useApiMutation({
+    mutationFn: api => api.post(`${path}/check`, {}),
+    onSuccess: () => { void verification.refetch() },
+  })
+  const result = verification.data
+  if (!result) return null
+  const { state, proof } = result
+  return <Card className="mb-4 grid min-w-0 gap-3 p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-medium">{t('verification.title')}</h3>
+      <LiveVerificationPill state={state} />
+    </div>
+    {state !== 'verified' ? <p className="text-sm text-[color:var(--tx2)]">{t(`verification.help.${state}`)}</p> : null}
+    {result.environment || proof ? <dl className="grid gap-2 text-sm">
+      {result.environment ? <div><dt className="text-[color:var(--tx2)]">{t('verification.environment')}</dt>
+        <dd className="break-all"><a href={result.environment} target="_blank" rel="noreferrer">{result.environment}</a></dd></div> : null}
+      {proof ? <div><dt className="text-[color:var(--tx2)]">{t('verification.merged')}</dt>
+        <dd><code title={proof.mergedSha}>{proof.mergedSha.slice(0, 12)}</code></dd></div> : null}
+      {proof?.deployedSha ? <div><dt className="text-[color:var(--tx2)]">{t('verification.deployed')}</dt>
+        <dd><code title={proof.deployedSha}>{proof.deployedSha.slice(0, 12)}</code></dd></div> : null}
+    </dl> : null}
+    {proof?.flows.length ? <ul className="grid gap-2">
+      {proof.flows.map(flow => <li key={flow.evalId} className="min-w-0 break-words text-sm">
+        <div className="flex flex-wrap items-center gap-2"><strong>{flow.title}</strong>
+          <Pill uppercase={false} tone={flow.outcome === 'passed' ? 'success' : tones[flow.outcome]}>
+            {t(`verification.outcomes.${flow.outcome}`)}
+          </Pill>
+        </div>
+        {flow.reason ? <div>{t(`verification.reasons.${flow.reason}`)}</div> : null}
+        <p className="whitespace-pre-wrap text-[color:var(--tx2)]">{flow.detail}</p>
+      </li>)}
+    </ul> : null}
+    {check.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('verification.checkError')}</p> : null}
+    {state === 'target_required' ? <Link to={projectSettingsPath(result.projectId, 'verification')}>
+      {t('verification.openSettings')}
+    </Link> : canCheck && state !== 'verified' ? <div>
+      <button className="admin-button admin-button-secondary" disabled={check.isPending}
+        onClick={() => check.mutate(undefined)} type="button">{t('verification.check')}</button>
+    </div> : null}
+  </Card>
+}

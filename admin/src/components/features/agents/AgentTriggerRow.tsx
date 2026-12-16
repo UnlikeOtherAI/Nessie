@@ -66,7 +66,7 @@ export const AgentTriggerRow = ({
   const title = managedName ? triggerText(managedName) : trigger.name ?? summary
   const stoppedTicketTrigger = trigger.type === 'ticket_changed' && (!trigger.enabled || trigger.status !== 'active')
   const healthMessage =
-    trigger.status === 'error' || trigger.status === 'needs_reauthorization'
+    trigger.status === 'error' || trigger.status === 'needs_reauthorization' || trigger.scheduledFailures?.lastError
       ? getTriggerHealthMessage(trigger)
       : null
   // What it does, in the words it was given: its description, or for somebody
@@ -105,6 +105,8 @@ export const AgentTriggerRow = ({
               </Link>
             )}
             <Pill title={state.sentence} tone={state.tone} uppercase={false}>{state.label}</Pill>
+            {trigger.scheduledFailures?.count
+              ? <span>{triggerText('circuit.count', { count: trigger.scheduledFailures.count })}</span> : null}
             {marksPrivate ? <TriggerVisibilityPill visibility={trigger.visibility} /> : null}
             {/* Configuration state and run state are two different answers —
                 a trigger turned off can still have a run finishing — so they

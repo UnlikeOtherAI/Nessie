@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { ConnectionContext, sourceFetchJson } from '@nessie/board-sources'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
-import { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
+import { checkTicketLiveVerification, boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
 import { applyDeliveryRead, reserveDeliveryRead } from '../run/ticket-work-delivery-observation.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import { PR_URL, readTicketPullRequest, repositorySource } from '../run/ticket-work-github-read.js'
@@ -30,12 +30,20 @@ export const syncTicketMerges = async (
       WITH batch AS (
         SELECT id FROM agent_ticket_work WHERE status = 'active' AND project_id = ${source.projectId}::uuid
           AND organization_id = ${source.organizationId}::uuid
-          AND (delivery_receipt ? 'deliveryPolicy' OR delivery_receipt ? 'hold')
+          AND (delivery_receipt ? 'deliveryPolicy' OR delivery_receipt ? 'hold'
+            OR EXISTS (SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id
+              WHERE t.id = agent_ticket_work.task_id AND (t.live_verification_required OR p.live_verification_required)))
           AND starts_with(lower(pull_request_url), lower(${'https://github.com/' + name + '/pull/'}))
           AND (delivery_receipt->'merge' IS NULL
             OR delivery_receipt->'repository'->>'epochId' IS DISTINCT FROM ${connection.authorityEpochId}
             OR delivery_receipt->'repository'->>'sourceId' IS DISTINCT FROM ${source.id}
-            OR delivery_receipt->'repository'->>'connectionId' IS DISTINCT FROM ${connection.connectionId})
+            OR delivery_receipt->'repository'->>'connectionId' IS DISTINCT FROM ${connection.connectionId}
+            OR EXISTS (SELECT 1 FROM tasks t JOIN projects p ON p.id = t.project_id
+              WHERE t.id = agent_ticket_work.task_id AND (t.live_verification_required OR p.live_verification_required)
+              AND p.live_verification_target IS NOT NULL AND t.status = 'review'
+              AND (t.live_verification->>'state' IS DISTINCT FROM 'verified'
+                OR t.live_verification->'targetRevision' IS DISTINCT FROM to_jsonb(p.live_verification_target_revision)
+                OR t.live_verification->'evalRevision' IS DISTINCT FROM to_jsonb(t.live_verification_revision))))
         ORDER BY delivery_receipt->>'polledAt' NULLS FIRST, id LIMIT 8 FOR UPDATE SKIP LOCKED
       )
       UPDATE agent_ticket_work w SET delivery_receipt = coalesce(delivery_receipt, '{}'::jsonb) || jsonb_build_object('polledAt', now())
@@ -71,7 +79,7 @@ export const syncTicketMerges = async (
     if (!serial) return
     const result = await readTicketPullRequest(connection, source, { ...work, pullRequestUrl: work.pullRequestUrl },
       deps.publicApiUrl ?? undefined, readGitHub).catch(() => undefined)
-    await prisma.$transaction(async tx => {
+    const updated = await prisma.$transaction(async tx => {
       await lockTicketForWork(tx, work.taskId)
       await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${id}::uuid FOR NO KEY UPDATE`
       await consumeBoardSourceResultAuthority(tx, { id: source.id, sourceAuthority })
@@ -88,7 +96,10 @@ export const syncTicketMerges = async (
       if (linked?.id !== source.id || linked.connectionId !== connection.connectionId) return
       const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
       await consumeTicketWorkOwner(tx, owner, work.projectId, work.id)
-      await applyDeliveryRead(tx, work, work.agentId, null, receipt, result, serial)
+      return applyDeliveryRead(tx, work, work.agentId, null, receipt, result, serial)
+    })
+    if (updated && result?.merge) await checkTicketLiveVerification(prisma, {
+      taskId: work.taskId, workId: work.id, expectedProjectId: work.projectId,
     })
   }
 }

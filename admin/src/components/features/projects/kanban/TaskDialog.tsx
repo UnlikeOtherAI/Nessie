@@ -1,3 +1,4 @@
+import { LiveVerificationPanel } from '../../ticket-work/LiveVerificationPanel'
 import './task-dialog.css'
 import { useProjects } from '../../../../facades/projects/hooks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -315,6 +316,7 @@ const TaskDialogEditor = ({
       {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
       {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab taskId={task.id} /> : null}
 
+      {isEdit && task && dialogTab === 'details' ? <LiveVerificationPanel canCheck={canEdit} taskId={task.id} /> : null}
       {sourceView ? source?.header(sourceView) : null}
 
       <form

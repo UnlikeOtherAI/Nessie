@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { Prisma, PrismaClient } from '@prisma/client'
+import {
+  checkTicketLiveVerification, liveVerificationSandboxWhere, moveProjectTaskToColumn, readTicketVerification,
+  transitionProjectTask, writeTaskEvals, type TaskActor,
+} from '../src/index.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('merge and observed deployment gate every Done write, with live failure, wake and retest', async () => {
+  const db = new PrismaClient()
+  const org = await db.organization.create({ data: { name: 'Live gate fixture' } })
+  try {
+    const project = await db.project.create({ data: { organizationId: org.id, name: 'Site' } })
+    const team = await db.team.create({ data: { projectId: project.id, name: 'Team' } })
+    const other = await db.project.create({ data: { organizationId: org.id, name: 'Other' } })
+    await db.team.create({ data: { projectId: other.id, name: 'Other team' } })
+    const user = await db.user.create({ data: { displayName: 'Tester' } })
+    await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+    await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+    await db.projectMember.create({ data: { projectId: project.id, userId: user.id } })
+    const board = await db.board.create({ data: { projectId: project.id, organizationId: org.id, name: 'Dev', position: 0,
+      columns: { create: { organizationId: org.id, name: 'Done', category: 'done', position: 0 } } },
+      include: { columns: true } })
+    const otherBoard = await db.board.create({ data: { projectId: other.id, organizationId: org.id, name: 'Sandbox', position: 0 } })
+    const actor: TaskActor = { organizationId: org.id, teamId: team.id, userId: user.id,
+      isOrganizationAdmin: true, origin: { kind: 'session' } }
+    const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id, boardId: board.id,
+      status: 'review', title: 'Release' } })
+    const freshTask = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'done' } })
+    assert.equal(freshTask.status, 'done', 'a genuinely unconfigured project still follows its ordinary transitions')
+    const added = await writeTaskEvals(db, actor, { taskId: task.id, change: {
+      action: 'add', title: 'Browse deliveries', checked: true,
+      liveVerification: { method: 'http_get', path: '/deliveries', expectedStatus: 200, expectedText: 'Delivery options' },
+    } })
+    assert.ok('evals' in added)
+    const observed = await writeTaskEvals(db, actor, { taskId: task.id, change: {
+      action: 'add', title: 'Sign in with security key',
+      liveVerification: { method: 'observed_flow', mutates: false, possibleBlock: 'hardware' },
+    } })
+    assert.ok('evals' in observed)
+    const manualEval = observed.evals.evals[1]!
+    assert.deepEqual(await writeTaskEvals(db, { ...actor, origin: { kind: 'system' } }, {
+      taskId: task.id, change: { action: 'remove', evalId: manualEval.id },
+    }), { error: 'LIVE_EVAL_PERSON_REQUIRED' })
+    const directDone = () => db.task.updateMany({ where: { id: task.id }, data: { status: 'done' } })
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
+    assert.deepEqual(await moveProjectTaskToColumn(db, { taskId: task.id, organizationId: org.id,
+      actorId: user.id, columnId: board.columns[0]!.id }), { error: 'LIVE_VERIFICATION_REQUIRED' })
+    assert.deepEqual(await transitionProjectTask(db, { taskId: task.id, organizationId: org.id,
+      actorId: user.id, status: 'done' }), { error: 'LIVE_VERIFICATION_REQUIRED' })
+    await assert.rejects(db.taskBoardPlacement.create({ data: {
+      taskId: task.id, boardId: board.id, columnId: board.columns[0]!.id,
+    } }), /LIVE_VERIFICATION_REQUIRED/)
+
+    const environment = 'https://staging.example.test'
+    const updateTarget = async (target: Prisma.InputJsonValue | typeof Prisma.DbNull) => db.project.update({
+      where: { id: project.id }, data: { liveVerificationRequired: true, liveVerificationTarget: target,
+        liveVerificationTargetRevision: { increment: 1 } },
+    })
+    await updateTarget({ url: environment, sandbox: { projectId: other.id, boardId: otherBoard.id } })
+    assert.equal(await db.board.count({ where: liveVerificationSandboxWhere(team.id, other.id, otherBoard.id) }), 0)
+    const sha = 'a'.repeat(40)
+    const agent = await db.agent.create({ data: { organizationId: org.id, teamId: team.id, name: 'Agent' } })
+    const channel = await db.channel.create({ data: {
+      organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Build', slug: randomUUID(),
+    } })
+    const thread = await db.thread.create({ data: { channelId: channel.id } })
+    const work = await db.agentTicketWork.create({ data: {
+      organizationId: org.id, projectId: project.id, taskId: task.id, agentId: agent.id,
+      threadId: thread.id, status: 'active', lastPrState: 'MERGED', deliveryReceipt: { merge: { mergeCommit: sha } },
+    } })
+    let revision = 'b'.repeat(40)
+    let content = 'Delivery options'
+    const credentials = { taskId: task.id, workId: work.id, expectedProjectId: project.id,
+      transport: async (url: URL | Request | string) => new Response(
+        String(url).endsWith('/api/health') ? 'healthy' : content, { headers: { 'x-nessie-source-revision': revision } }),
+    }
+    assert.equal(await checkTicketLiveVerification(db, credentials), 'target_required')
+    await updateTarget({ url: environment })
+    assert.equal(await checkTicketLiveVerification(db, { ...credentials, expectedTeamId: randomUUID() }), 'not_available')
+    assert.equal(await checkTicketLiveVerification(db, credentials), 'awaiting_deployment')
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
+    revision = sha
+    assert.equal(await checkTicketLiveVerification(db, credentials), 'awaiting_verification')
+    assert.equal((await readTicketVerification(db, task.id))?.status, 'review')
+
+    const observedFlow = { evalId: manualEval.id, detail: 'USB security key required at the WebAuthn prompt.' }
+    const check = (outcome: 'blocked' | 'passed', reason?: 'hardware' | 'external_credential') =>
+      checkTicketLiveVerification(db, { ...credentials, assertAuthorized: async () => true, observations: [
+        { ...observedFlow, outcome, reason },
+      ] })
+    assert.equal(await check('blocked', 'external_credential'), 'invalid_evidence')
+    assert.equal(await check('blocked', 'hardware'), 'blocked')
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
+    content = 'Incorrect page'
+    assert.equal(await check('passed'), 'failed')
+    const failed = await readTicketVerification(db, task.id)
+    assert.equal(failed?.status, 'in_progress')
+    const trace = 'GET /deliveries returned HTTP 200 (expected 200). Expected content was not present.'
+    assert.equal(failed?.proof?.flows[0]?.detail, trace)
+    assert.equal(await db.taskComment.count({ where: { taskId: task.id, body: { contains: trace } } }), 1)
+    assert.equal(await db.agentReminder.count({ where: { workId: work.id, note: { contains: trace } } }), 1)
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
+    await updateTarget(Prisma.DbNull)
+    await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
+    await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
+    await updateTarget({ url: environment })
+    content = 'Delivery options'
+    assert.equal(await check('passed'), 'verified')
+    assert.equal((await readTicketVerification(db, task.id))?.proof?.deployedSha, sha)
+    assert.equal((await directDone()).count, 1)
+    await db.user.delete({ where: { id: user.id } })
+  } finally {
+    await db.organization.delete({ where: { id: org.id } })
+    await db.$disconnect()
+  }
+})

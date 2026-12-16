@@ -72,7 +72,7 @@ export const formatRelativeTime = (value?: string): string | undefined => {
 }
 
 /** A trigger's state as shown: its stored status, unless it is a done one-off. */
-type TriggerState = Pick<AgentTriggerRecord, 'done' | 'status'>
+type TriggerState = Pick<AgentTriggerRecord, 'done' | 'status' | 'scheduledFailures'>
 
 /** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
 export const getTriggerTone = (trigger: TriggerState): PillTone =>
@@ -324,8 +324,10 @@ const TRIGGER_HEALTH_KEYS: Record<string, string> = {
 }
 
 export const getTriggerHealthMessage = (
-  trigger: Pick<AgentTriggerRecord, 'healthDetail' | 'healthReason'>,
+  trigger: Pick<AgentTriggerRecord, 'healthDetail' | 'healthReason' | 'scheduledFailures'>,
 ): string | null => {
+  const circuit = trigger.scheduledFailures
+  if (circuit?.lastError) return triggerText(`circuit.errors.${circuit.lastError}`)
   if (!trigger.healthReason) return null
   const key = TRIGGER_HEALTH_KEYS[trigger.healthReason]
   return key ? triggerText(key) : trigger.healthDetail ?? triggerText('health.stopped')

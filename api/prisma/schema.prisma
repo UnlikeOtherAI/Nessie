@@ -2268,6 +2268,9 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationTarget Json? @map("live_verification_target")
+  liveVerificationTargetRevision Int @default(0) @map("live_verification_target_revision")
   projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
@@ -7984,6 +7987,9 @@ model ProjectSetupReference {
 }
 
 model Task {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationRevision Int @default(0) @map("live_verification_revision")
+  liveVerification Json? @map("live_verification")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
@@ -8220,6 +8226,7 @@ model TaskChecklistStep {
 /// links (docs/standards/ticket-activity.md → "Ticket evals"). Ticking them all
 /// never moves the ticket; the board shows how many are ticked.
 model TaskEval {
+  liveVerification Json? @map("live_verification")
   id             String       @id @default(uuid()) @db.Uuid
   taskId         String       @map("task_id") @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -21205,4 +21212,23 @@ model TeamPracticeReview {
   @@unique([runId, slot, attempt], map: "team_practice_source_attempt")
   @@unique([teamId, version], map: "team_practice_team_version")
   @@map("team_practice_reviews")
+}
+
+
+/// One scoped, replay-safe challenge for a synthetic ticket in the configured live sandbox.
+model LiveVerificationChallenge {
+  keyHash String @id @map("key_hash")
+  taskId String @map("task_id") @db.Uuid
+  evalId String @map("eval_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  targetRevision Int @map("target_revision")
+  evalRevision Int @map("eval_revision")
+  deployedSha String @map("deployed_sha")
+  scratchId String @map("scratch_id") @db.Uuid
+  expiresAt DateTime @map("expires_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@index([expiresAt])
+  @@map("live_verification_challenges")
 }

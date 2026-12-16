@@ -47,6 +47,7 @@ export const runTicketEvalsUpdateTool = async (
     NOT_FOUND: 'Ticket not found.',
     EVAL_NOT_FOUND: 'Eval not found. Read the evals with ticket_evals_read first.',
     EVAL_ORDER_INVALID: 'List every current evalId once, in the order you want.',
+    LIVE_EVAL_PERSON_REQUIRED: 'A signed-in person must change an existing live verification Eval.',
     EVAL_LIMIT: 'A ticket may have at most 100 evals.',
   })
   recordProjectRead(context, member, ticket.projectId!)

@@ -5,6 +5,7 @@ import { createApiResponse } from '../lib/api.js'
 import { suppressApiResponseFault } from '../lib/api-faults.js'
 import { isDraining } from '../lifecycle.js'
 import { getOpsHealth, getReadiness } from '../services/ops-health.js'
+import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
 import type { RouteDeps } from './types.js'
 
 type HealthRouteDeps = Pick<RouteDeps,
@@ -12,6 +13,10 @@ type HealthRouteDeps = Pick<RouteDeps,
 
 export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps): void => {
   const { lifecycle, prisma } = deps
+  const revision = resolveRuntimeSourceRevision()
+  app.addHook('onRequest', async (_request, reply) => {
+    if (revision) reply.header('x-nessie-source-revision', revision)
+  })
 
   // Liveness: is this process still running? A flat 200 until the process
   // begins draining, at which point it answers 503 so an orchestrator that

@@ -1,0 +1,130 @@
+import { Prisma } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
+import { assertSafeUrl } from '@nessie/runtime'
+import { LiveVerificationFlowSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import {
+  checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
+  readTicketVerification, runSandboxTicketChallenge,
+} from '@nessie/team-admin'
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+
+import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createTaskActivityGate } from './task-activity-gate.js'
+import type { RouteDeps } from './types.js'
+
+const ProjectParams = z.object({ projectId: z.string().uuid() })
+const TicketParams = z.object({ taskId: z.string().uuid() })
+const TargetChange = z.object({ target: LiveVerificationTargetSchema.nullable() }).strict()
+const Observations = z.object({ observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional() }).strict()
+
+export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const { prisma } = deps
+  app.post('/api/v1/tasks/live-verification/sandbox-ticket', { config: { public: true } }, async (request, reply) => {
+    const key = request.headers['x-nessie-live-challenge']
+    const accepted = typeof key === 'string' && await runSandboxTicketChallenge(prisma, key, resolveRuntimeSourceRevision())
+    return reply.code(accepted ? 204 : 404).send()
+  })
+  const gate = createTaskActivityGate(deps)
+  app.get('/api/v1/tasks/projects/:projectId/live-verification', async (request, reply) => {
+    const params = parseInput(ProjectParams, request.params, reply)
+    const actor = deps.requireActorContext(request, reply)
+    if (!params || !actor || !deps.requireUserActor(actor, reply)) return reply
+    const visibility = await deps.taskVisibilityFor(actor)
+    if (!visibility.accessibleProjectIds.includes(params.projectId)) return sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const project = await prisma.project.findFirst({ where: {
+      id: params.projectId, organizationId: actor.tenant.organizationId, archivedAt: null, deletedAt: null,
+      AND: [projectInTeamWhere(teamId)],
+    }, select: { liveVerificationTarget: true, liveVerificationRequired: true } })
+    return project ? createApiResponse({
+      target: LiveVerificationTargetSchema.safeParse(project.liveVerificationTarget).data ?? null,
+      required: project.liveVerificationRequired,
+    }) : sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
+  })
+
+  app.put('/api/v1/tasks/projects/:projectId/live-verification', async (request, reply) => {
+    const params = parseInput(ProjectParams, request.params, reply)
+    const body = parseInput(TargetChange, request.body, reply)
+    const actor = deps.requireActorContext(request, reply)
+    if (!params || !body || !actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!await deps.requireProjectModifier(actor, params.projectId, reply)) return reply
+    const teamId = selectedTeamIdOf(actor.tenant)
+    if (!teamId) return sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
+    const target = body.target
+    const sandbox = target?.sandbox
+    if (sandbox && !await deps.requireProjectModifier(actor, sandbox.projectId, reply)) return reply
+    try {
+      if (target) await assertSafeUrl(target.url)
+    } catch {
+      return sendApiError(reply, 400, 'LIVE_TARGET_INVALID', 'Enter a reachable public HTTPS address.', 'url')
+    }
+
+    const result = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${params.projectId}::uuid FOR NO KEY UPDATE`
+      const where = { id: params.projectId, organizationId: actor.tenant.organizationId,
+        archivedAt: null, deletedAt: null, AND: [projectInTeamWhere(teamId)] }
+      const project = await tx.project.findFirst({
+        where, select: { id: true, liveVerificationRequired: true, liveVerificationTarget: true },
+      })
+      if (!project) return 'not_found'
+      if (sandbox && !await tx.board.count({ where: liveVerificationSandboxWhere(teamId, sandbox.projectId, sandbox.boardId) })) {
+        return 'sandbox_invalid'
+      }
+      const required = project.liveVerificationRequired || target !== null
+      if (JSON.stringify(LiveVerificationTargetSchema.safeParse(project.liveVerificationTarget).data ?? null)
+        !== JSON.stringify(target)) {
+        await tx.project.update({ where: { id: project.id }, data: {
+          liveVerificationTarget: target ?? Prisma.DbNull,
+          liveVerificationTargetRevision: { increment: 1 },
+          liveVerificationRequired: required,
+        } })
+      }
+      return { target, required }
+    })
+    if (result === 'not_found') return sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
+    if (result === 'sandbox_invalid') return sendApiError(reply, 400, 'LIVE_SANDBOX_INVALID', 'Choose an active native board in the selected team.', 'sandbox')
+    return createApiResponse(result)
+  })
+
+  app.get('/api/v1/tasks/:taskId/live-verification', async (request, reply) => {
+    const params = parseInput(TicketParams, request.params, reply)
+    if (!params || !await gate(request, reply, params.taskId)) return reply
+    const ticket = await readTicketVerification(prisma, params.taskId)
+    return createApiResponse(ticket ? {
+      projectId: ticket.projectId, environment: ticket.target?.url ?? null,
+      state: ticket.target ? ticket.proof?.state ?? 'awaiting_deployment' : 'target_required',
+      proof: ticket.proof ?? null,
+    } : null)
+  })
+
+  app.post('/api/v1/tasks/:taskId/live-verification/check', async (request, reply) => {
+    const params = parseInput(TicketParams, request.params, reply)
+    const body = parseInput(Observations, request.body, reply)
+    if (!params || !body) return reply
+    const access = await gate(request, reply, params.taskId)
+    if (!access) return reply
+    const task = await findAccessibleTask(prisma, access.actor, params.taskId)
+    if (!task?.projectId) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket not found')
+    if (!await deps.requireProjectModifier(access.actorContext, task.projectId, reply)) return reply
+    if (access.actor.origin?.kind !== 'session') return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Open the ticket in Nessie to check it.')
+    const outcome = await checkTicketLiveVerification(prisma, {
+      taskId: params.taskId, expectedProjectId: task.projectId,
+      expectedTeamId: selectedTeamIdOf(access.actorContext.tenant),
+      observations: body.observations,
+      assertAuthorized: async tx => {
+        const current = await findAccessibleTask(tx, access.actor, params.taskId)
+        if (current?.projectId !== task.projectId) return false
+        if (!body.observations?.length) return true
+        const userId = access.actor.userId
+        return !!userId && access.actor.isOrganizationAdmin && !await tx.agentTicketWork.count({
+          where: { taskId: params.taskId, startedByUserId: userId, status: 'active' },
+        })
+      },
+    })
+    if (outcome === 'invalid_evidence') return sendApiError(reply, 400, 'LIVE_EVIDENCE_INVALID', 'The observation does not match a declared live Eval.')
+    if (outcome === 'changed') return sendApiError(reply, 409, 'LIVE_VERIFICATION_CHANGED', 'The ticket, access or target changed. Open the ticket and check again.')
+    return createApiResponse({ state: outcome })
+  })
+}
