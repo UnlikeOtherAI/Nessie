@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { originalVoiceIdentity } from './voice-session-access.js'
@@ -18,11 +19,15 @@ export const sweepVoiceTranscripts = async (deps: VoiceRecoveryDeps, log: Transc
   })
   for (const session of rows) {
     const job = TranscriptJob.safeParse(session.transcriptClaim).data
-    if (!job?.teamId || job.published) continue
+    if (!job || job.published) continue
     try {
+      // Pre-upgrade claims only recorded a generation, lease and final
+      // flag. Use the session's exact room, never the user's active team.
+      const teamId = job.teamId ?? await resolveChannelOwningTeamId(deps.prisma, session)
+      if (!teamId) throw new Error('Voice conversation unavailable')
       const actor = AuthorizedActionContextSchema.parse({
         actor: { actorType: 'user', actorId: session.userId, roles: [] },
-        tenant: { organizationId: session.organizationId, teamId: job.teamId, channelId: session.channelId },
+        tenant: { organizationId: session.organizationId, teamId, channelId: session.channelId },
         actionContext: { requestId: randomUUID(), threadId: session.threadId,
           ...(session.uoaSubject ? { uoaIdentity: originalVoiceIdentity(session) } : {}) },
       })
@@ -30,7 +35,7 @@ export const sweepVoiceTranscripts = async (deps: VoiceRecoveryDeps, log: Transc
       if (auth.decision.status !== 'allowed' || !auth.actorContext) throw new Error('Voice caller unavailable')
       const actorContext = auth.actorContext
       await requireVoiceThreadWriteAccess(deps.prisma, actorContext, session, 'assistant')
-      const snapshot = await claimTranscript(deps.prisma, session.id, job.teamId, undefined, job.id)
+      const snapshot = await claimTranscript(deps.prisma, session.id, teamId, undefined, job.id)
       if (snapshot.claim) await saveSnapshot(deps, snapshot, { actorContext, log })
     } catch (err) {
       // Rotate a blocked job so it cannot starve the rest of the sweep.

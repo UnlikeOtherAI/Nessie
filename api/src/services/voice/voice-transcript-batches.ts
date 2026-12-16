@@ -358,7 +358,7 @@ export const recordVoiceTranscriptBatch = async (
   const persisted = await saveSnapshot(deps, state, input)
   return {
     batchNumber: input.batchNumber,
-    complete: persisted.complete,
+    complete: persisted.complete && state.claim?.final === true,
     partial: persisted.partial,
     messageId: persisted.messageId,
   }

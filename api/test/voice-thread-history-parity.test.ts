@@ -258,9 +258,13 @@ dbTest('a final batch supersedes a disconnect during compaction and preserves th
   }
 })
 
-for (const recovery of [false, true]) {
-  dbTest(recovery ? 'two sweepers recover an expired final claim without an online caller'
-    : 'a late final batch replaces a committed disconnect on the same message', async () => {
+for (const [mode, name] of [
+  ['late', 'a late final batch replaces a committed disconnect on the same message'],
+  ['progress', 'a late non-final batch keeps the disconnected transcript open for final speech'],
+  ['recovery', 'two sweepers recover an expired final claim without an online caller'],
+  ['legacy', 'an expired pre-upgrade claim recovers from the original voice room'],
+] as const) {
+  dbTest(name, async () => {
     const { createFileService, getStorage, createUoaHumanAdmission } = await import('@nessie/runtime')
     const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
     const { readVoiceCallRecord } = await import('@nessie/schemas')
@@ -285,15 +289,24 @@ for (const recovery of [false, true]) {
         lines: [{ speaker: 'user', text: 'First', startMs: 0, endMs: 100 }] })
       const batch = { batchNumber: 2, final: true, durationMs: 3000, endedFor: 'credits_exhausted' as const,
         lines: [{ speaker: 'assistant' as const, text: 'Last answer', startMs: 110, endMs: 200 }] }
-      if (recovery) {
+      if (mode === 'recovery' || mode === 'legacy') {
         const pending = await claimTranscript(prisma, session.id, teamId, batch)
         assert(pending.claim)
+        const { id, generation, final } = pending.claim
+        const stored = mode === 'legacy' ? { id, generation, final } : pending.claim
         await prisma.voiceSession.update({ where: { id: session.id },
-          data: { transcriptClaim: { ...pending.claim, expires: 0 } } })
+          data: { transcriptClaim: { ...stored, expires: 0 } } })
         await Promise.all([sweepVoiceTranscripts(deps, log), sweepVoiceTranscripts(deps, log)])
         await sweepVoiceTranscripts(deps, log)
       } else {
         assert((await finalizeInterruptedVoiceTranscript(deps, { actorContext, sessionId: session.id, log })).finalized)
+        if (mode === 'progress') {
+          const progress = await recordVoiceTranscriptBatch(deps, { actorContext, session, log, batchNumber: 2,
+            lines: [{ speaker: 'user', text: 'One more thing', startMs: 101, endMs: 109 }] })
+          assert.equal(progress.complete, false)
+          assert.equal(progress.messageId, first.messageId)
+          batch.batchNumber++
+        }
         for (let i = 0; i < 2; i++) {
           const ack = await recordVoiceTranscriptBatch(deps, { actorContext, session, log, ...batch })
           assert.equal(ack.messageId, first.messageId)
@@ -304,8 +317,10 @@ for (const recovery of [false, true]) {
       assert.deepEqual(messages.map(row => row.id), [first.messageId])
       const record = readVoiceCallRecord(messages[0]!.metadata)
       assert.equal(record?.partial, false)
-      assert.equal(record?.endedFor, 'credits_exhausted')
-      assert.equal((messages[0]!.metadata as { voiceCall: { durationMs: number } }).voiceCall.durationMs, 3000)
+      if (mode !== 'legacy') {
+        assert.equal(record?.endedFor, 'credits_exhausted')
+        assert.equal((messages[0]!.metadata as { voiceCall: { durationMs: number } }).voiceCall.durationMs, 3000)
+      }
       assert.match(messages[0]!.content, /Last answer/)
       const attachments = await prisma.attachment.findMany({ where: { organizationId, removedAt: null } })
       assert.deepEqual(attachments.map(a => [a.id, a.messageId]), [[record?.transcriptAttachmentId, first.messageId]])
