@@ -366,7 +366,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
     taskId: uuid,
     eventType: z.enum([
       ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online',
-      'research_resumed', 't3_request', 'work_start_requested', // Read historical receipts only.
+      'research_resumed', 't3_request', 'repository_feedback', 'work_start_requested', // Read historical receipts only.
     ]),
     originKind: z.enum(['session', 'token', 'agent', 'source', 'system']),
     outcome: TicketTriggerDispatchOutcomeSchema,
@@ -398,7 +398,8 @@ export const TicketTriggerDeliveryPayloadSchema = z
         message: 'A skipped delivery says why, and only a skipped one does.',
       })
     }
-    const named = payload.eventType === 't3_request' ? 'devThreadLinkId' : payload.eventType === 'thread_message'
+    const named = payload.eventType === 't3_request' || payload.eventType === 'repository_feedback'
+      ? 'devThreadLinkId' : payload.eventType === 'thread_message'
       ? 'messageId'
       : payload.eventType === 'reminder'
         ? 'reminderId'
@@ -411,7 +412,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
         code: z.ZodIssueCode.custom,
         path: [named ?? 'eventType'],
         message: 'A thread message names its messageId, a reminder its reminderId, a coding session its session, a '
-          + 'T3 request its devThreadLinkId, a quiet wake, dequeue or machine back online none, '
+          + 'T3 request or repository feedback its devThreadLinkId, a quiet wake, dequeue or machine back online none, '
           + 'and every other event its taskEventId.',
       })
     }

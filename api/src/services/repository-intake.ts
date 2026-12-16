@@ -79,7 +79,6 @@ export const decodeRepositoryDelivery = (
   const sha = hash(run ? run.commit_sha : record(pull.head).sha ?? record(data[event]).head_sha
     ?? record(data.workflow_run).head_sha ?? data.sha ?? data.after)
   const probe = github ? event === 'ping' : event === 'push' || event === 'ping'
-  if (signal === undefined) return { ignored: true } as const
   if (!probe && signal === null && event !== 'pull_request') return { ignored: true } as const
   if (signal === 'comments' && !number) return { ignored: true } as const
   const known = signal === 'checks' ? sha === source.head : (Boolean(signal) || event === 'pull_request')
@@ -139,7 +138,6 @@ export const receiveRepositoryDelivery = async (
     } })
     const current = readRepositorySource(trigger?.config)
     if (!trigger?.agentId || !trigger.targetChannelId || !current
-      || (launchRevision !== undefined && trigger.launchRevision !== launchRevision)
       || current.generation !== source.generation || current.teamId !== source.teamId
       || current.projectId !== source.projectId || current.provider !== source.provider || current.host !== source.host
       || current.head !== source.head || current.repositoryId !== source.repositoryId
@@ -170,6 +168,7 @@ export const receiveRepositoryDelivery = async (
     if (prior && !(challenge && current.testing && !current.proof
       && record(prior.payload).fingerprint === event.fingerprint
       && record(prior.payload).generation === current.generation)) return { dedupeKey: prior.dedupeKey, existing: true }
+    if (launchRevision !== undefined && trigger.launchRevision !== launchRevision) return { error: 409 } as const
     if (current.testing ? trigger.status !== 'paused' || trigger.enabled
       : trigger.status !== 'active' || !trigger.enabled || !repositoryVerified(current)) return { error: 409 } as const
     const test = current.testing || event.probe
@@ -196,7 +195,7 @@ export const receiveRepositoryDelivery = async (
       current.proofCallbackId = callbackId
       current.proofGeneration = current.generation
     }
-    if (!retiring && event.known && event.signal && !current.observed.includes(event.signal)) {
+    if (current.testing && !retiring && event.known && event.signal && !current.observed.includes(event.signal)) {
       current.observed.push(event.signal)
     }
     if (current.proof !== proof || current.observed.length !== count) {

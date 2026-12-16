@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission, liveDevThreadStates } from '@nessie/executor-manage'
 import { createMcpSecretResolver, devT3Connection, DevT3Refusal } from '@nessie/mcp-manage'
-import type { RepositoryFeedbackHistory } from '@nessie/schemas'
+import type { RepositoryFeedbackHistory, TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { z } from 'zod'
 import { publisher } from '../run/dev-ticket-pull-request.js'
 import { settleDevThreadSend } from '../run/dev-thread-send-receipt.js'
@@ -21,7 +21,7 @@ import {
 const uuid = z.string().uuid()
 const request = z.object({ key: uuid, historyId: uuid, triggerId: uuid, generation: uuid, launchRevision: z.string(),
   workRevision: z.string(), dispatching: z.boolean().optional(), message: z.string().max(20_000),
-  snapshot: repositoryFeedbackSnapshot })
+  snapshot: repositoryFeedbackSnapshot, deliveredSnapshot: repositoryFeedbackSnapshot })
 const stateSchema = z.object({ snapshot: repositoryFeedbackSnapshot.optional(),
   notified: repositoryFeedbackSnapshot.optional(), outbox: request.optional(),
   historyId: uuid.optional(), generation: uuid.optional(), launchRevision: z.string().optional(),
@@ -93,9 +93,10 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     const snapshot = retainUnverified(remote, state.snapshot)
     const previous = state.snapshot
     const changes = feedbackChanges(snapshot, state.notified, live.writer.prHead, claim.createdAt)
+    const deliveredSnapshot = retainUnverified(remote, state.notified)
     // Establish a quiet baseline for healthy new work. A later status transition
     // is still actionable even when the baseline never needed a T3 turn.
-    if (changes.count === 0 && !state.outbox) state.notified = snapshot
+    if (changes.count === 0 && !state.outbox) state.notified = deliveredSnapshot
     const changed = !previous || observationDigest(previous) !== observationDigest(snapshot)
     if (changed || !sameConnection || state.status !== 'confirmed') {
       await addHistory(history(live, snapshot.incomplete.length ? 'partial' : changes.count ? 'waiting' : 'observed',
@@ -120,7 +121,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
       || snapshot.incomplete.some(lane => lane !== 'queue' || live.source.provider === 'github')
     await save(tx, claim, state)
     await settleRepositoryHints(tx, claim, live, snapshot.head, snapshot.incomplete.length > 0)
-    return { live, state, changes }
+    return { live, state, changes, deliveredSnapshot }
   })
 }
 
@@ -136,13 +137,13 @@ async function admitFeedbackMachine(tx: Prisma.TransactionClient, deps: Feedback
 }
 
 async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope, historyId: string,
-  snapshot: RepositoryFeedbackSnapshot, message: string,
+  snapshot: RepositoryFeedbackSnapshot, deliveredSnapshot: RepositoryFeedbackSnapshot, message: string,
   prepared: Awaited<ReturnType<NonNullable<TicketWorkSeam['prepare']>>>) {
   const { writer } = scope
   const key = randomUUID()
   message += `\nNessie delivery reference ${key}.`
   const outbox = { key, historyId, triggerId: claim.repositoryTriggerId, generation: scope.source.generation,
-    launchRevision: scope.launchRevision, workRevision: scope.workRevision, snapshot, message }
+    launchRevision: scope.launchRevision, workRevision: scope.workRevision, snapshot, deliveredSnapshot, message }
   return deps.db.$transaction(async tx => {
     if (!await admitFeedbackMachine(tx, deps, scope)) return
     await lockFeedback(tx, claim, writer)
@@ -153,8 +154,16 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
       triggerId: claim.repositoryTriggerId, status: 'pending' }, select: { id: true } })
     if (!delivery || state.historyId !== historyId || state.outbox || state.status !== 'confirmed' || !state.snapshot
       || observationDigest(state.snapshot) !== observationDigest(snapshot)) return
+    // The repository delivery records the host observation. The work trigger
+    // owns the wake receipt and all authority for the queued ticket turn.
+    const payload: TicketTriggerDeliveryPayload = { eventType: 'repository_feedback', devThreadLinkId: writer.id,
+      taskId: writer.taskId, workId: writer.workId, originKind: 'system', wakeReason: 'repository_feedback',
+      outcome: 'follow', untrusted: true }
+    const wake = await tx.agentTriggerDelivery.create({ data: { triggerId: claim.workTriggerId,
+      launchRevision: live.workRevision, source: feedbackSource, payload, dedupeKey: `feedback-wake:${historyId}`,
+      status: 'pending' }, select: { id: true } })
     const outcome = await deps.seam.wakeTicketWork(tx, {
-      trigger: prepared, deliveryTriggerId: claim.repositoryTriggerId, deliveryId: historyId,
+      trigger: prepared, deliveryId: wake.id,
       workId: writer.workId, task: { id: writer.taskId, projectId: writer.projectId },
       reason: 'repository_feedback', untrusted: true, machineLess: false, resumes: false,
       event: { id: historyId, eventType: 'repository_feedback', kind: 'workflow', createdAt: new Date(), described: {
@@ -163,7 +172,8 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
           + 'The repository trigger has the delivery record. This wake supplies no approval or new work authority.',
       } },
     })
-    if (outcome.outcome === 'refused') return
+    if (outcome.outcome === 'refused') throw new Error('Ticket feedback wake no longer applies')
+    await tx.agentTriggerDelivery.update({ where: { id: wake.id }, data: { status: 'delivered', deliveredAt: new Date() } })
     await tx.devTicketWriter.update({ where: { id: writer.id }, data: { pendingTurn: outbox.key,
       pendingDigest: digest({ sessionId: writer.id, requestKey: outbox.key, message }) } })
     await save(tx, claim, { ...state, retry: true, outbox })
@@ -178,7 +188,7 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
     .catch(() => undefined)
   const observation = await recordFeedbackObservation(deps, claim, scope, remote)
   if (!observation || !remote || observation.live.parked || deps.abort.aborted) return
-  const { state, live, changes } = observation
+  const { state, live, changes, deliveredSnapshot } = observation
   if (!state.outbox && (!state.historyId || !changes.count || live.writer.pendingTurn)) return
   const { writer, link } = live
   const prepared = await deps.seam.prepare?.({ trigger: live.workTrigger, workId: writer.workId }) ?? live.workTrigger
@@ -209,7 +219,7 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
     || ['preparing', 'queued', 'starting', 'running', 'waiting', 'interrupted', 'failed', 'cancelled', 'rolled_back']
       .includes(thread.status))) return
   const pending = state.outbox ?? await armFeedbackRequest(deps, claim, live, state.historyId!, state.snapshot!,
-    repositoryFeedbackMessage(writer, state.snapshot!, changes), prepared)
+    deliveredSnapshot, repositoryFeedbackMessage(writer, state.snapshot!, changes), prepared)
   if (!pending || deps.abort.aborted) return
   const sendDigest = digest({ sessionId: writer.id, requestKey: pending.key, message: pending.message })
   const effect = known || await deps.db.$transaction(async tx => {
@@ -258,7 +268,7 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
         payload: { origin: { kind: 'system' }, ...history(live, 'sent'), triggerId: pending.triggerId } } })
       await tx.agentTrigger.updateMany({ where: { id: pending.triggerId, launchRevision: pending.launchRevision },
         data: { lastFiredAt: new Date() } })
-      current.notified = pending.snapshot
+      current.notified = pending.deliveredSnapshot
       delete current.outbox
     }
     // A newer observation made while the result was uncertain still has its own turn due.

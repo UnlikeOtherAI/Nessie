@@ -7,7 +7,8 @@ checks before API database checks when sharing the test database.
 ```sh
 pnpm --dir worker exec node --test --test-concurrency=1 --import tsx \
   test/repository-feedback.test.ts test/db/repository-feedback-routing.test.ts \
-  test/db/trigger-repository.test.ts test/db/trigger-webhook-dispatch.test.ts
+  test/db/trigger-repository.test.ts test/db/trigger-webhook-dispatch.test.ts \
+  test/db/board-issue-triage.test.ts
 ```
 
 The adapter fixture exercises the host-specific pages and binds every read to

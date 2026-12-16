@@ -50,6 +50,12 @@ for (const provider of ['forgejo', 'github'] as const) {
     host.state.pull.base.repo.id++
     await assert.rejects(readRepositoryFeedback(writer, host.request), /ownership/)
     host.state.pull.base.repo.id--
+    host.state.pull.base.sha = OTHER_HEAD
+    host.state.pull.mergeable = false
+    const moved = await readRepositoryFeedback(writer, host.request)
+    assert.equal(moved.conflicts, 'present')
+    assert.equal(moved.base, OTHER_HEAD)
+    assert.ok(feedbackChanges(moved, baseline, HEAD, new Date()).candidate)
     host.state.pull.state = 'closed'
     const closed = await readRepositoryFeedback(writer, host.request)
     assert.equal(closed.state, 'closed')

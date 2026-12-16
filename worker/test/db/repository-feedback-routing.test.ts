@@ -3,11 +3,11 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, DevT3Error, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { RepositorySource } from '@nessie/schemas'
 import { receiveRepositoryDelivery } from '../../../api/src/services/repository-intake.js'
-import { repositoryFeedbackDependencies, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
+import { reconcileRepositoryFeedback, repositoryFeedbackDependencies, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
 import { claimRepositoryFeedback } from '../../src/control/repository-feedback-scope.js'
 import { launchGrant, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
@@ -64,7 +64,9 @@ for (const provider of ['github', 'forgejo'] as const) {
         credentialDigest: 'fixture', agentId, runId: run.id, role: 'implementer', title: 'Writer',
         threadId: remoteThread, state: 'idle' } })
       const generation = randomUUID()
-      const source: RepositorySource = { ...route.repository, projectId, teamId, ticketId: proof.id, pr: 7,
+      const { host: hostname, repository: slug, repositoryId, base } = route.repository
+      const source: RepositorySource = { provider, host: hostname, repository: slug, repositoryId, base,
+        projectId, teamId, ticketId: proof.id, pr: 7,
         actor: route.repository.publisher, head: HEAD, generation, callbackId: generation, proofCallbackId: generation,
         proofGeneration: generation, hookId: '1', proofHookId: '1', proof: 'test', subscribed: ['comments'],
         observed: ['comments'], readable: ['comments'], testing: false }
@@ -126,7 +128,19 @@ for (const provider of ['github', 'forgejo'] as const) {
         } })
       const from = Date.now()
       let elapsed = 0
-      const sweep = async () => sweepRepositoryFeedback(deps(), new Date(from + (elapsed += 11 * 60_000)))
+      const nextCheck = () => new Date(from + (elapsed += 11 * 60_000))
+      const sweep = async () => {
+        const claims = await claimRepositoryFeedback(db, nextCheck())
+        for (const claim of claims) {
+          assert.equal(claim.id, writer.id)
+          try { await reconcileRepositoryFeedback(deps(), claim) }
+          catch (error) {
+            if (!connected && error instanceof Error && error.message === 'Writer disconnected') continue
+            if (accepted.size && error instanceof DevT3Error && error.state === 'unreachable') continue
+            throw error
+          }
+        }
+      }
       const send = async (delivery: string, repo: number, key = signingKey, number = 12) => {
         const body = {
           repository: { id: repo }, issue: { number, pull_request: {} }, comment: { id: 90, body: injection },
@@ -147,7 +161,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       const claimNow = new Date(from)
       const claims = await Promise.all([claimRepositoryFeedback(db, claimNow), claimRepositoryFeedback(db, claimNow)])
       assert.equal(claims.flat().filter(claim => claim.id === writer.id).length, 1)
-      await sweep()
+      await sweepRepositoryFeedback(deps(), nextCheck())
       assert.equal(notices.length, 0)
       assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
 
@@ -159,6 +173,10 @@ for (const provider of ['github', 'forgejo'] as const) {
       Object.assign(host.state, { comment: injection, review: 'Bot report', inline: true, check: 'failure' })
       await sweep()
       assert.equal((await acceptedRows())[0]?.status, 'delivered')
+      assert.equal(notices.length, 0)
+      host.state.partial = true
+      await sweep()
+      host.state.partial = false
       assert.equal(notices.length, 0)
       // No webhook for the edit. A new worker dependency set keeps the same durable observation.
       host.state.comment = 'Edited request. ' + injection

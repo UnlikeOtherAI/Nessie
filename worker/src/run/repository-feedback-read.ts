@@ -102,7 +102,8 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
     }
     throw new Error('Repository list exceeds the verification budget')
   }
-  const parseList = <T>(schema: z.ZodType<T>) => (wire: unknown) => z.array(schema).parse(wire)
+  const parseList = <S extends z.ZodTypeAny>(schema: S) => (wire: unknown): z.output<S>[] =>
+    z.array(schema).parse(wire)
   const incomplete: RepositoryFeedbackSnapshot['incomplete'] = []
   const group = async <T>(name: typeof incomplete[number], readGroup: () => Promise<T>) => {
     try { return await readGroup() } catch { incomplete.push(name); return undefined }
