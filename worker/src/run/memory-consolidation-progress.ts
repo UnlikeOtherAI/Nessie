@@ -38,26 +38,41 @@ export const consolidationCheckpoint = (pool: Pool, { runId, source }: RunMemory
 NonNullable<ConsolidationConfig['checkpoint']> => ({
   async select(messages, build) {
     const digest = practiceSourceDigest(messages)
-    const reserved = await pool.query(`WITH claimed AS (
-      UPDATE runs SET memory_consolidation_started_at = now() WHERE id = $1::uuid AND agent_id = $2::uuid
-        AND thread_id = $3::uuid AND memory_consolidation_started_at IS NULL RETURNING id
-      ), bound AS (
-        UPDATE team_practice_reviews SET expires_at=now() + interval '15 minutes'
-        WHERE run_id IN (SELECT id FROM claimed) AND decision='pending' AND source_digest IS NULL
-          AND expires_at > now()
-      ) INSERT INTO memory_consolidation_progress(run_id, stage, source_digest)
-        SELECT id, 'reserved', $4 FROM claimed`, [runId, source.agentId, source.threadId, digest])
+    const reserved = await withTransaction(pool, async db => {
+      await lockPracticeMemory(db, source.teamId)
+      const result = await db.query(`WITH claimed AS (
+        UPDATE runs SET memory_consolidation_started_at = now() WHERE id = $1::uuid AND agent_id = $2::uuid
+          AND thread_id = $3::uuid AND memory_consolidation_started_at IS NULL RETURNING id
+        ) INSERT INTO memory_consolidation_progress(run_id, stage, source_digest, team_id)
+          SELECT id, 'reserved', $4, $5::uuid FROM claimed`,
+      [runId, source.agentId, source.threadId, digest, source.teamId])
+      if (!result.rowCount) return result
+      // Lock every affected receipt first. Predicates on a locking statement
+      // can be evaluated before it waits, and now() is the transaction start.
+      const drafts = [runId, source.teamId]
+      await db.query(`SELECT id FROM team_practice_reviews WHERE run_id=$1 AND team_id=$2
+        AND decision='pending' AND source_digest IS NULL AND attempt=0 ORDER BY id FOR UPDATE`, drafts)
+      await db.query(`UPDATE team_practice_reviews SET expires_at=clock_timestamp() + interval '15 minutes'
+        WHERE run_id=$1 AND team_id=$2 AND decision='pending' AND source_digest IS NULL AND attempt=0
+          AND expires_at > clock_timestamp()`, drafts)
+      await db.query(`DELETE FROM team_practice_reviews WHERE run_id=$1 AND team_id=$2
+        AND decision='pending' AND source_digest IS NULL AND attempt=0
+        AND (expires_at IS NULL OR expires_at <= clock_timestamp())`, drafts)
+      return result
+    })
     if (!reserved.rowCount) await awaitSelection(pool, runId, digest)
     const plan = await withTransaction(pool, async db => {
+      await lockPracticeMemory(db, source.teamId)
       const { rows: [progress] } = await db.query<Progress>(
-        'SELECT stage, candidates, source_digest FROM memory_consolidation_progress WHERE run_id=$1 FOR UPDATE', [runId])
+        `SELECT stage, candidates, source_digest FROM memory_consolidation_progress
+          WHERE run_id=$1 AND team_id=$2 FOR UPDATE`, [runId, source.teamId])
       // Completed pre-upgrade runs have a reservation without a progress record.
       if (!progress || progress.stage === 'complete' || progress.stage === 'sealed') return selectedPlan(progress)
       if (progress.source_digest !== digest) {
         if (progress.stage !== 'reserved') return { ...complete, stage: 'changed' }
         await lockSource(db, source.threadId, messages)
-        await db.query(`DELETE FROM team_practice_reviews WHERE run_id=$1
-          AND decision='pending' AND source_digest IS NULL`, [runId])
+        await db.query(`DELETE FROM team_practice_reviews WHERE run_id=$1 AND team_id=$2
+          AND decision='pending' AND source_digest IS NULL AND attempt=0`, [runId, source.teamId])
         await db.query(`UPDATE memory_consolidation_progress SET source_digest=$2, candidates=NULL
           WHERE run_id=$1`, [runId, digest])
         return false
@@ -68,13 +83,21 @@ NonNullable<ConsolidationConfig['checkpoint']> => ({
     if (typeof plan !== 'boolean') return plan
     const candidates = await build(pool, plan)
     return withTransaction(pool, async db => {
+      await lockPracticeMemory(db, source.teamId)
       await lockSource(db, source.threadId, messages)
       const { rows: [winner] } = await db.query<Progress>(`UPDATE memory_consolidation_progress
         SET candidates=COALESCE(candidates, $2::jsonb)
-        WHERE run_id=$1 AND stage='reserved' AND source_digest=$3 RETURNING stage, candidates`,
-      [runId, JSON.stringify(candidates), digest])
-      if (!winner) throw new Error('Consolidation advanced during selection. Retry from checkpoint.')
-      return selectedPlan(winner)
+        WHERE run_id=$1 AND stage='reserved' AND source_digest=$3 AND team_id=$4 RETURNING stage, candidates`,
+      [runId, JSON.stringify(candidates), digest, source.teamId])
+      if (winner) return selectedPlan(winner)
+      // Discard may finish between resetting an edited snapshot and saving
+      // its deterministic episode. A closed run needs no further filing.
+      if (!plan) {
+        const closed = await db.query(`SELECT 1 FROM memory_consolidation_progress
+          WHERE run_id=$1 AND team_id=$2 AND stage='complete'`, [runId, source.teamId])
+        if (closed.rowCount) return complete
+      }
+      throw new Error('Consolidation advanced during selection. Retry from checkpoint.')
     })
   },
   file: (messages, write) => withTransaction(pool, async db => {
@@ -88,8 +111,8 @@ NonNullable<ConsolidationConfig['checkpoint']> => ({
     await lockSource(db, source.threadId, messages)
     // All candidates for this snapshot commit together with the filed marker.
     const filed = await db.query(`UPDATE memory_consolidation_progress SET stage='filed'
-      WHERE run_id=$1 AND stage='reserved' AND source_digest=$2 RETURNING run_id`,
-    [runId, practiceSourceDigest(messages)])
+      WHERE run_id=$1 AND stage='reserved' AND source_digest=$2 AND team_id=$3 RETURNING run_id`,
+    [runId, practiceSourceDigest(messages), source.teamId])
     if (!filed.rowCount) return empty
     return write(db)
   }),

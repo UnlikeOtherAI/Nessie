@@ -34,7 +34,7 @@ import { admitWaitingMemories } from './memory-admission.js'
 import type { WorkerCoreSubscriptionDeps } from '../worker-runtime-types.js'
 import type { WorkerHumanAuthorityDeps } from './human-authority.js'
 import { consolidationCheckpoint } from './memory-consolidation-progress.js'
-import { discardUnsealed, PRACTICE_REVIEW_TOPIC, savePracticeBatch } from './team-practice-batch.js'
+import { completeConsolidation, discardUnsealed, PRACTICE_REVIEW_TOPIC, savePracticeBatch } from './team-practice-batch.js'
 import { drainPracticeBatch, type PracticeInference } from './team-practice.js'
 import { createMemoryCandidateExtractor, createPracticeInference } from './memory-candidate-extraction.js'
 
@@ -250,8 +250,6 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
     )
     return
   }
-  const completed = await deps.prisma.memoryConsolidationProgress.updateMany({
-    where: { runId: parsed.runId, stage: 'sealed' }, data: { stage: 'complete' },
-  })
+  const completed = await completeConsolidation(deps.prisma, parsed)
   if (completed.count) await admit(deps, parsed, person, false)
 }

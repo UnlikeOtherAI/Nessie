@@ -1,4 +1,4 @@
-import type { ConsolidationConfig } from '@nessie/memory'
+import { lockPracticeMemory, recallLedgerDbOf, type ConsolidationConfig } from '@nessie/memory'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -33,12 +33,23 @@ const unsealed = (payload: RunMemoryConsolidateJobPayload) =>
 
 export const discardUnsealed = (prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload) =>
   prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), payload.source.teamId)
+    await tx.memoryConsolidationProgress.updateMany({ where: {
+      runId: payload.runId, teamId: payload.source.teamId, stage: { in: ['reserved', 'filed'] },
+    }, data: { stage: 'complete', candidates: Prisma.DbNull } })
     await tx.teamPracticeReview.deleteMany({ where: unsealed(payload) })
-    await tx.memoryConsolidationProgress.updateMany({ where: { runId: payload.runId, stage: { in: ['reserved', 'filed'] } },
-      data: { stage: 'complete', candidates: Prisma.DbNull } })
+  })
+
+export const completeConsolidation = (prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload) =>
+  prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), payload.source.teamId)
+    return tx.memoryConsolidationProgress.updateMany({ where: {
+      runId: payload.runId, teamId: payload.source.teamId, stage: 'sealed',
+    }, data: { stage: 'complete' } })
   })
 
 const enqueueExplicit = (prisma: PrismaClient, proposal: Proposal) => prisma.$transaction(async tx => {
+  await lockPracticeMemory(recallLedgerDbOf(tx), proposal.teamId)
   const [run] = await tx.$queryRaw<{ expires: Date }[]>`SELECT clock_timestamp() + interval '24 hours' AS expires
     FROM runs WHERE id = ${proposal.runId}::uuid
     AND memory_consolidation_started_at IS NULL FOR UPDATE`
@@ -97,8 +108,9 @@ NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candid
   })
   const sourceDigest = practiceSourceDigest(messages)
   await retryPracticeTransaction(() => prisma.$transaction(async tx => {
+    await lockPracticeMemory(recallLedgerDbOf(tx), binding.teamId)
     const sealed = await tx.memoryConsolidationProgress.updateMany({ where: {
-      runId: payload.runId, stage: 'filed', sourceDigest,
+      runId: payload.runId, teamId: binding.teamId, stage: 'filed', sourceDigest,
     }, data: { stage: 'sealed', candidates: Prisma.DbNull } })
     if (!sealed.count) return
     if (!eligible) {
@@ -106,14 +118,15 @@ NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candid
       return
     }
     await tx.$executeRaw`DELETE FROM team_practice_reviews WHERE run_id=${binding.runId}::uuid
-      AND decision='pending' AND source_digest IS NULL AND expires_at <= clock_timestamp()`
+      AND team_id=${binding.teamId}::uuid AND decision='pending' AND source_digest IS NULL AND attempt=0
+      AND expires_at <= clock_timestamp()`
     let count = await tx.teamPracticeReview.count({ where: { ...binding, attempt: 0 } })
     for (const proposal of suggestions) {
       if (count >= nominationCap) break
       count += (await tx.teamPracticeReview.createMany({ data: [proposal], skipDuplicates: true })).count
     }
     if (!count) return
-    await tx.teamPracticeReview.updateMany({ where: { ...binding, decision: 'pending', sourceDigest: null },
+    await tx.teamPracticeReview.updateMany({ where: unsealed(payload),
       data: { sourceDigest } })
     await tx.$executeRaw`UPDATE team_practice_reviews SET expires_at=now() + interval '15 minutes'
       WHERE run_id=${binding.runId}::uuid AND decision='pending' AND expires_at IS NULL

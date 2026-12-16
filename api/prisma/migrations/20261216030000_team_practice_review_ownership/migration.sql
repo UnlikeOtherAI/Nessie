@@ -6,6 +6,8 @@ ALTER TABLE runs ADD COLUMN memory_consolidation_started_at TIMESTAMPTZ(6);
 -- reservation so that an old delivery cannot start inference again.
 CREATE TABLE memory_consolidation_progress (
   run_id UUID PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  -- The sweep must take the original team fence even for a run with no receipts.
+  team_id UUID NOT NULL,
   stage TEXT NOT NULL CHECK (stage IN ('reserved','filed','sealed','complete')),
   candidates JSONB,
   source_digest TEXT NOT NULL,

@@ -1,3 +1,4 @@
+import { recallLedgerDbOf, tryLockPracticeMemory } from '@nessie/memory'
 import { Prisma, type PrismaClient, type TeamPracticeReview } from '@prisma/client'
 
 type Claim = Pick<TeamPracticeReview, 'id' | 'claimOwner'>
@@ -33,32 +34,45 @@ export const transitionPractice = (prisma: PrismaClient, row: TeamPracticeReview
   return tx.teamPracticeReview.update({ where: { id, version, claimOwner, decision }, data })
 })
 
-/** Expiry is independent of deliveries and their retry budgets. Multiple
- * workers can sweep in parallel, skipping any rows another writer owns. */
+// Discovery takes no locks. Recheck eligibility inside the team fence so
+// another replica can safely seal or discard the same batch in the meantime.
+const deadConsolidation = Prisma.sql`SELECT idempotency_key FROM queue_jobs
+  WHERE topic='memory.run.consolidate' AND status='dead'`
+const abandoned = Prisma.sql`stage IN ('reserved','filed') AND started_at <= now() - interval '15 minutes'
+  AND 'memory-run-consolidate:' || run_id::text IN (${deadConsolidation})`
+const unassessed = Prisma.sql`decision='pending' AND source_digest IS NULL AND attempt=0
+  AND (expires_at <= now() OR 'memory-run-consolidate:' || run_id::text IN (${deadConsolidation}))`
+const overdue = Prisma.sql`decision IN ('pending','checking','requested','rewriting','approved')
+  AND source_digest IS NOT NULL AND expires_at <= now()`
+
 export const sweepExpiredPracticeReviews = async (prisma: PrismaClient) => {
-  // Unsealed drafts have no verdict to preserve. Their key must be reusable
-  // even if the source run died before enqueueing consolidation.
-  await prisma.$executeRaw`WITH stranded AS (
-    SELECT t.id FROM team_practice_reviews t
-    WHERE t.decision='pending' AND t.source_digest IS NULL AND t.attempt=0
-      AND (t.expires_at <= now() OR EXISTS (SELECT 1 FROM queue_jobs q
-        WHERE q.idempotency_key='memory-run-consolidate:' || t.run_id::text
-          AND q.topic='memory.run.consolidate' AND q.status='dead'))
-    LIMIT 100 FOR UPDATE OF t SKIP LOCKED
-  ) DELETE FROM team_practice_reviews WHERE id IN (SELECT id FROM stranded)`
-  await prisma.$executeRaw`WITH abandoned AS (
-    SELECT p.run_id FROM memory_consolidation_progress p
-    JOIN queue_jobs q ON q.idempotency_key='memory-run-consolidate:' || p.run_id::text
-    WHERE p.stage IN ('reserved','filed') AND p.started_at <= now() - interval '15 minutes'
-      AND q.topic='memory.run.consolidate' AND q.status='dead'
-    LIMIT 100 FOR UPDATE OF p SKIP LOCKED
-  ) UPDATE memory_consolidation_progress SET stage='complete', candidates=NULL
-    WHERE run_id IN (SELECT run_id FROM abandoned)`
-  return prisma.$executeRaw`WITH due AS (
-    SELECT id FROM team_practice_reviews
-    WHERE decision IN ('pending','checking','requested','rewriting','approved')
-      AND source_digest IS NOT NULL AND expires_at <= now()
-    ORDER BY expires_at, id LIMIT 100 FOR UPDATE SKIP LOCKED
-  ) UPDATE team_practice_reviews SET decision='private', reason='deadline_elapsed',
-    claimed_at=NULL, claim_owner=NULL WHERE id IN (SELECT id FROM due)`
+  const work = await prisma.$queryRaw<{ team_id: string; run_id: string }[]>`
+    SELECT team_id, run_id FROM memory_consolidation_progress WHERE ${abandoned}
+    UNION
+    SELECT team_id, run_id FROM team_practice_reviews WHERE ${unassessed} OR ${overdue}
+    LIMIT 100`
+  const teams = new Map<string, string[]>()
+  for (const { team_id, run_id } of work) {
+    const runs = teams.get(team_id) ?? []
+    runs.push(run_id)
+    teams.set(team_id, runs)
+  }
+  let closed = 0
+  for (const [teamId, runs] of teams) {
+    closed += await prisma.$transaction(async tx => {
+      if (!await tryLockPracticeMemory(recallLedgerDbOf(tx), teamId)) return 0
+      const scope = Prisma.sql`team_id=${teamId}::uuid AND run_id=ANY(${runs}::uuid[])`
+      await tx.$queryRaw`SELECT run_id FROM memory_consolidation_progress WHERE ${scope} ORDER BY run_id FOR UPDATE`
+      await tx.$executeRaw`UPDATE memory_consolidation_progress SET stage='complete', candidates=NULL
+        WHERE ${scope} AND ${abandoned}`
+      await tx.$executeRaw`WITH stranded AS (
+        SELECT id FROM team_practice_reviews WHERE ${scope} AND ${unassessed} ORDER BY id FOR UPDATE SKIP LOCKED
+      ) DELETE FROM team_practice_reviews WHERE id IN (SELECT id FROM stranded)`
+      return tx.$executeRaw`WITH due AS (
+        SELECT id FROM team_practice_reviews WHERE ${scope} AND ${overdue} ORDER BY id FOR UPDATE SKIP LOCKED
+      ) UPDATE team_practice_reviews SET decision='private', reason='deadline_elapsed',
+        claimed_at=NULL, claim_owner=NULL WHERE id IN (SELECT id FROM due)`
+    })
+  }
+  return closed
 }

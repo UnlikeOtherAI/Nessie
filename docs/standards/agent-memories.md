@@ -460,6 +460,12 @@ Consolidation reserves the run once and saves a private filing plan. A retry
 resumes at the first unfinished stage. If the source changed before filing,
 the worker discards the proposals and rebuilds the episode from current
 eligible messages without asking the model again.
+
+A known limitation applies after 30 seconds from reservation. A duplicate delivery
+can file the deterministic episode even if the original selector is still
+running. The late extraction is discarded. No practice from that late
+answer is published. Explicit nominations are independent of extraction.
+
 Room memories and the episode commit in one transaction. Nominations and a
 separate review job commit together before the worker clears the plan.
 Review retries cannot repeat extraction, room filing, admission or a repeat

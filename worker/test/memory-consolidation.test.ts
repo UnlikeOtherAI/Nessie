@@ -71,6 +71,7 @@ const embeddingStub = (embed: ModelClient['embed']): ModelClient => ({
 })
 
 const checkpoint = {
+  $queryRawUnsafe: async () => [],
   memoryConsolidationProgress: { updateMany: async () => ({ count: 1 }) },
   teamPracticeReview: { deleteMany: async () => ({ count: 0 }) },
   $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(checkpoint),
@@ -84,7 +85,7 @@ const createPoolStub = (
 ): Pool => {
   let digest: unknown
   const query = async (sql: string, params?: unknown[]) => {
-    if (sql.includes('pg_advisory')) return { rows: [] }
+    if (sql.includes('pg_advisory') || sql.includes('team_practice_reviews')) return { rows: [] }
     if (sql.includes('INSERT INTO memory_consolidation_progress')) digest = params?.[3]
     if (sql.includes('RETURNING stage, candidates')) return { rowCount: 1,
       rows: [{ stage: 'reserved', candidates: JSON.parse(String(params?.[1])) as unknown }] }

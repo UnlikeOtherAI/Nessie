@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
 import type { DecisionModelClient } from '@nessie/runtime'
 import { captureActorAuthorityReference, EMBEDDING_DIMENSIONS } from '@nessie/schemas'
@@ -26,16 +27,17 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
   const channelId = s.financeRoomId
   const { agentId, organizationId, teamId } = s
   await prisma.agent.update({ where: { id: agentId }, data: { memoryEnabled: true } })
-  const thread = await prisma.thread.create({ data: { channelId, title: 'Synthetic practice' } })
+  const ids = { id: randomUUID(), threadId: randomUUID() }
+  const thread = await prisma.thread.create({ data: { id: ids.threadId, channelId, title: 'Synthetic practice' } })
   const message = await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: s.ceoId,
     content: original, createdAt: new Date(Date.now() - 1000) } })
-  const run = await prisma.run.create({ data: { agentId, threadId: thread.id, status: 'completed',
+  const run = await prisma.run.create({ data: { id: ids.id, agentId, threadId: thread.id, status: 'completed',
     finishedAt: new Date(), triggerMessageId: message.id } })
   const task = await prisma.task.create({ data: { agentId, organizationId, projectId: s.financeProjectId,
     runId: run.id, title: 'Synthetic case' } })
   const fixture = await toolRun(prisma, pool, s, { agentKind: 'shared', channelId, systemChannelType: null },
     { live: true, userId: s.ceoId, messageId: message.id })
-  fixture.run.run = { id: run.id, threadId: thread.id }
+  fixture.run.run = ids
   const actor = fixture.context.actorContext
   if (!deferOrigin) await prisma.run.update({ where: { id: run.id }, data: {
     authorizationOrigin: captureActorAuthorityReference(actor), authorityCapturePending: false,
@@ -55,6 +57,7 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
   const reviews = () => prisma.teamPracticeReview.findMany({ where: { runId: run.id }, orderBy: { attempt: 'asc' } })
   const shared = () => prisma.thought.findMany({ where: { organizationId, audienceType: 'team', deletedAt: null } })
   const execute = async (choices: string[], options: {
+    beforeExtraction?: () => Promise<void>
     extractionFailure?: boolean; phase?: 'review' | 'consolidate'; automaticTools?: string[]
     automatic?: Entry; additional?: Entry[]; client?: PrismaClient; about?: string; beforeSave?: () => Promise<unknown>
     revision?: Entry; beforeEmbed?: () => Promise<void>; infer?: PracticeInference; replaces?: string[]
@@ -93,6 +96,7 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
     }),
     candidateExtractor: async () => {
       stages.extracted++
+      await options.beforeExtraction?.()
       if (options.extractionFailure) throw new Error('Extraction unavailable')
       return { candidates: options.automatic
       ? [options.automatic, ...options.additional ?? []].map(entry => ({

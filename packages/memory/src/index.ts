@@ -126,4 +126,4 @@ export { isLearnedRole, learningMetadataOf, learningManifest, validateLearningCa
   type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
 export { applyLocalLearningEvent } from './learning-lifecycle.js'
 export { mirrorRememberLearningState } from './learning-mirror.js'
-export { lockPracticeMemory, retireMemoryDerivations } from './forget-derivations.js'
+export { lockPracticeMemory, tryLockPracticeMemory, retireMemoryDerivations } from './forget-derivations.js'

@@ -1,11 +1,18 @@
 import { THOUGHT_TEAM_JOINS_SQL, thoughtInTeamSql } from './scopes.js'
 import type { RecallLedgerDb } from './recalls.js'
 
-// Always acquire this before touching a thought row. Publication and Forget
-// take their read-committed snapshots in subsequent statements.
+// Global order for practice writes: team advisory lock first, then the
+// consolidation progress row, then review receipts. Skip resources a write
+// does not need. Never acquire the team fence while holding a row lock.
+// Publication and Forget take this fence before touching a thought row.
+const practiceKeys = "hashtext('team_practice_memory'), hashtext($1::uuid::text)"
+export const tryLockPracticeMemory = async (db: RecallLedgerDb, teamId: string): Promise<boolean> => {
+  const result = await db.query(`SELECT 1 WHERE pg_try_advisory_xact_lock(${practiceKeys})`, [teamId])
+  return result.rows.length === 1
+}
+
 export const lockPracticeMemory = async (db: RecallLedgerDb, teamId: string): Promise<void> => {
-  await db.query(`SELECT 1 FROM pg_advisory_xact_lock(hashtext('team_practice_memory'),
-    hashtext($1::uuid::text))`, [teamId])
+  await db.query(`SELECT 1 FROM pg_advisory_xact_lock(${practiceKeys})`, [teamId])
 }
 
 /** Called after authorized retirement, in its transaction. Source atoms, never matching prose, name derivatives. */

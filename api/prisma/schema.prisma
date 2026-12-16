@@ -21051,6 +21051,7 @@ model DevBuildSample {
 }
 
 model MemoryConsolidationProgress {
+  teamId String @map("team_id") @db.Uuid
   runId String @id @map("run_id") @db.Uuid
   run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
   stage String
