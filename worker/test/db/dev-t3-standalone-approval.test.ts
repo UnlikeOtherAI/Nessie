@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { recordManualStartDelivery } from '@nessie/db'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { launchLocalApps, leaseTestPrisma, seedLeaseWorld } from '../../../packages/executor-manage/test/lease-fixture.js'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
@@ -34,9 +34,11 @@ test('standalone setup parks, accepts the pairing owner approval, and resumes wi
       const run = await prisma.$transaction(async tx => {
         const origin = await recordManualStartDelivery(tx, actorContext, { agentId },
           { kind: 'computer_launch', subjectId: threadId, actionKey: messageId })
-        return tx.run.update({ where: { id: original.id }, data: { status: 'running',
+        const admitted = await tx.run.update({ where: { id: original.id }, data: { status: 'running',
           triggerDeliveryId: origin.triggerDeliveryId,
           authorizationOrigin: world.holderContext, authorityCapturePending: false } })
+        await assertRunAdmission(tx, { runId: admitted.id, agentId, threadId, messageId, actorContext })
+        return admitted
       })
       const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review .NET setup', runId: run.id } })
       const consumedSources = createConsumedSourceSink()
