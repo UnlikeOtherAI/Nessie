@@ -6,7 +6,7 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { emitAuditEventInTransaction } from '../../services/audit.js'
+import { emitAuditEvent } from '../../services/audit.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { requireScope } from '../scopes.js'
@@ -88,20 +88,19 @@ export const boardCreateTool: McpToolDefinition = {
       if (!board) return { error: 'The board created with this key was deleted. Use a new UUID to create another board.' }
       if (isBoardMutationError(board)) return { error: boardUnavailable }
       const types = await listBoardTaskTypes(tx, board.id)
-      if (!receipt) {
-        await tx.boardCreationReceipt.create({ data: { ...scope, inputHash, boardId: board.id } })
-        await emitAuditEventInTransaction(tx, {
-          ...context.auditRequest,
-          actorContext: {
-            ...current,
-            tenant: { ...current.tenant, projectId: parseProjectId(project.id) },
-          },
-          action: 'board.created', resourceType: 'board', resourceId: board.id, outcome: 'success',
-        })
-      }
-      return { board, types }
+      if (!receipt) await tx.boardCreationReceipt.create({ data: { ...scope, inputHash, boardId: board.id } })
+      return { board, types, created: receipt ? null : current }
     })
     if ('error' in result) return result
+    // Audit after commit, like other audited writes: the audit chain lock must
+    // never be taken while this transaction holds the project row.
+    if (result.created) {
+      await emitAuditEvent(context.prisma, {
+        ...context.auditRequest,
+        actorContext: { ...result.created, tenant: { ...result.created.tenant, projectId: parseProjectId(project.id) } },
+        action: 'board.created', resourceType: 'board', resourceId: result.board.id, outcome: 'success',
+      })
+    }
     if (context.realtime) await repaintProjectBoards(context.prisma, context.realtime, project)
     const { board, types } = result
     const path = buildEntityPath('board', { projectId: project.id, id: board.id })!

@@ -361,16 +361,18 @@ dbTest('expired grants or access tokens cannot replay an earlier success', async
   assert.equal(f.published.length, 1)
 })
 
-dbTest('an audit writer failure rolls back both board and receipt', async t => {
+// Audit runs after commit, as for other audited writes, so it never takes the
+// audit chain lock while the project row is held. Its failure is reported, not fatal.
+dbTest('an audit writer failure after commit keeps the board and its receipt', async t => {
   const f = await fixture(t)
   const prisma = f.prisma.$extends({
     query: { auditLog: { async create() { throw new Error('Audit unavailable') } } },
   }) as unknown as typeof f.prisma
-  await assert.rejects(tool.run({ ...f.context, prisma }, f.input), /Audit unavailable/)
-  assert.equal(await f.count(), 1)
-  assert.deepEqual(await f.receipts(), [])
+  const created = await tool.run({ ...f.context, prisma }, f.input) as Created
+  assert.ok(created.board.id)
+  assert.equal(await f.count(), 2)
+  assert.deepEqual((await f.receipts()).map(row => row.boardId), [created.board.id])
   assert.deepEqual(await f.audits(), [])
-  assert.deepEqual(f.published, [])
 })
 
 dbTest('a failed repaint after commit can be retried through the write runner', async t => {

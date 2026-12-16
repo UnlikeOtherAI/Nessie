@@ -3,7 +3,6 @@
   "title": "Paired programs recheck access before creating a board",
   "changes": [
     "If a program waits to create a board and loses access in the meantime, Nessie stops the request.",
-    "Creating a board and approving a channel request in the same project can now finish together.",
     "Nessie Family omits board links that could open the wrong family."
   ]
 }

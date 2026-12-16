@@ -65,10 +65,6 @@ export const defaultBoardCreateData = (organizationId: string) => ({
   columns: { create: defaultColumnRows(organizationId) },
 })
 
-export const lockBoardProject = async (tx: Prisma.TransactionClient, projectId: string): Promise<void> => {
-  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
-}
-
 /**
  * Give an existing project its default board when it has none, with the
  * board's ticket types in the same transaction. Idempotent, so project
@@ -249,7 +245,6 @@ export const createBoardInTransaction = async (
         ...(column.stateBindings === undefined ? {} : { stateBindings: column.stateBindings }),
       }))
     : defaultColumnRows(project.organizationId)
-  await lockBoardProject(tx, project.id)
   const last = await tx.board.aggregate({ where: { projectId: project.id }, _max: { position: true } })
   const position = (last._max.position ?? -1) + 1
   const created = await tx.board.create({
@@ -280,9 +275,10 @@ export const createBoard = async (
   },
 ): Promise<BoardRecord | BoardMutationError> => {
   if ('$transaction' in prisma) return prisma.$transaction(tx => createBoard(tx, project, input))
+  // Serialize the source snapshot and next position with other creates and board removal.
+  await prisma.$queryRaw`SELECT id FROM projects WHERE id = ${project.id}::uuid FOR UPDATE`
   let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
-    await lockBoardProject(prisma, project.id)
     const source = await prisma.board.findFirst({
       where: { id: input.copyColumnsFromBoardId, projectId: project.id },
       include: boardInclude,

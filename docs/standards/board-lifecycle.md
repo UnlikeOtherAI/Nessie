@@ -39,17 +39,20 @@ or choosing the next board position.
 
 ### Lock order
 
-- Paired creates take the receipt key first. Every create takes the project
-  row for update before reading the next position, including Family repair.
-  Removal locks the project before its sources and tickets. Column editing
-  locks the project before rechecking the board and changing columns.
-- Family setup writes the interface setting when requested. If an existing
-  chat needs a topic, it locks that channel first, then locks the home project
-  before writing the chat or inspecting and repairing lists. This avoids
-  upgrading the shared project lock that a channel write would otherwise take.
-- Channel approval locks the channel, adds the member and closes the request.
-  Message writes take a shared project lock through the archive trigger.
-  Append to the organisation audit chain after all project-dependent writes.
+- Paired creates take the receipt key first, then the project row for update.
+  REST, worker and paired creates lock the project before reading a source or
+  choosing the next board position. Removal locks the project before its
+  sources and tickets. Column editing locks the project before rechecking the
+  board and changing columns.
+- A paired create never takes the organisation audit-chain lock while it holds
+  the project row: `board.created` is written after commit. Channel approval
+  and ticket-work completion take the audit-chain lock before message writes
+  whose archive trigger shares the project lock, so the reverse order would
+  deadlock.
+- Known gap: Family list repair (`team-starting-set.ts`) chooses a position
+  without the project lock, so a repair racing a regular create can give two
+  boards the same position. Locking there first needs a channel/project lock
+  order that other paths do not yet share.
 
 ### Retries and links
 
@@ -59,9 +62,11 @@ same UUID independently. The receipt stores the board ID and a hash of the
 project ID, parsed name and optional copy source. UUID case makes no difference.
 Changing those inputs within the same scope returns a conflict.
 
-Creation writes the board, receipt and a single `board.created` audit event
-in one transaction. An audit failure rolls back the write. A retry republishes
-the project update even if the first publish failed after commit.
+Creation writes the board and its receipt in one transaction, then records a
+single `board.created` audit event with the request's IP address and user
+agent. An audit failure is reported and does not undo the board, as for other
+audited writes. A retry republishes the project update even if the first
+publish failed after commit.
 The response omits `boardUrl` for unavailable addresses and all Family teams.
 The shared Family address cannot select the right family. An archived board
 returns its original ID with `archived: true` and no link. Deletion

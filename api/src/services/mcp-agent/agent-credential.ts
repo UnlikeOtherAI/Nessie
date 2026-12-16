@@ -351,7 +351,8 @@ export const verifyAgentAccessCredential = async (
     }),
     credential,
     ok: true,
-    ...state.policy,
+    // Read the policy after UOA answers, so a change made meanwhile applies to this call.
+    ...await readMcpAccessPolicy(prisma, credential),
   }
 }
 
