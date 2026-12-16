@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { it } from 'node:test'
 import { DevT3Client } from '@nessie/mcp-manage'
+import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 import { ensureSharedAgentDm } from '@nessie/team-admin'
+import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
@@ -50,6 +52,33 @@ export function approvedProjectChecks(fixture: () => Fixture) {
     } finally {
       await grant(false)
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+      await prisma.executor.delete({ where: { id: host.id } })
+    }
+  })
+
+  it('retains Dev and owner disclosure for Computer capacity without a T3 registration grant', async () => {
+    const { prisma, seed, setup } = fixture()
+    const { organizationId, teamId, editorId: userId, agentId } = seed
+    const policy = (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).toolPolicy
+    const tool = (await ensureExecutorLogicalTools(prisma, organizationId)).get('mcp.call')!
+    const host = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+      pairingOwnerUserId: userId, scopeKind: 'private', status: 'online', label: 'Fixture host', lastSeenAt: new Date(),
+      operationGrants: { create: { agentId, operationKey: 'mcp.call', state: 'allowed',
+        authorizationRevision: 1, updatedByUserId: userId } },
+      privateAssignments: { create: { principalKind: 'agent', agentId, role: 'use' } },
+    } })
+    try {
+      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ...(policy as object), [tool]: true } } })
+      const channelId = await ensureSharedAgentDm(prisma, { ...seed, userId })
+      const turn = { ...await setup(userId, channelId), resolvedBuiltinToolIds: new Set<string>() }
+      const report = JSON.parse((await runDevMachines(turn)).outputPreview!)
+      assert.deepEqual(report.machines.map((row: { id: string }) => row.id), [host.id])
+      assert.deepEqual(turn.consumedSources!.list(), [
+        { scopeType: 'dev_section', scopeId: teamId }, { scopeType: 'user', scopeId: userId },
+        { scopeType: 'channel', scopeId: channelId },
+      ])
+    } finally {
+      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: policy as Record<string, boolean> } })
       await prisma.executor.delete({ where: { id: host.id } })
     }
   })
