@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
-  compareEffortLevels,
   DEV_MODEL_PRESET_DISPLAY_NAMES,
   devModelRowOrigin,
   inferDevModelVendor,
@@ -19,6 +18,7 @@ import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { ModelPickerPopover, RowActionsPopover, WorkTypePickerPopover } from './ModelPickerPopovers'
 import { ModelVendorLogo } from './ModelVendorLogo'
+import { PriorityRowEffortCell } from './PriorityRowEffortCell'
 
 const quietField = [
   'w-full min-h-11 md:min-h-9 rounded-lg border border-[color:var(--sep)] md:border-transparent bg-transparent',
@@ -141,10 +141,6 @@ export const PriorityRowItem = ({
     return <Pill size="sm" tone="outline">{t('modelPreferences.badges.custom')}</Pill>
   }
 
-  const higherLevels = row.effort
-    ? levels.filter((lvl) => compareEffortLevels(lvl, row.effort!, levels) > 0)
-    : []
-
   const notes: React.ReactNode[] = []
   if (!noComputers && model && !model.online) {
     notes.push(
@@ -206,86 +202,6 @@ export const PriorityRowItem = ({
           ? t('modelPreferences.warnings.sameVendorReviewTwo', { vendor: vendorName })
           : t('modelPreferences.warnings.sameVendorReviewMany', { count: reviewHint.count, vendor: vendorName })}
       </RowInlineNote>,
-    )
-  }
-
-  const renderEffortControl = () => {
-    if (!row.modelSlug) {
-      return <span className="col-span-3 py-2 text-sm text-[color:var(--tx3)]">{t('modelPreferences.effort.chooseModelFirst')}</span>
-    }
-    if (levels.length === 0) {
-      if (!model && row.presetKey && row.effort) {
-        return (
-          <span className="col-span-3 py-2 text-sm text-[color:var(--tx)]">
-            {row.maxEffort
-              ? t('modelPreferences.effort.readonlyRange', { effort: row.effort, max: row.maxEffort })
-              : row.effort}
-          </span>
-        )
-      }
-      return (
-        <span
-          className="col-span-3 py-2 text-sm text-[color:var(--tx3)]"
-          title={model ? t('modelPreferences.effort.fixedTooltip') : t('modelPreferences.effort.defaultTooltip')}
-        >
-          {model ? t('modelPreferences.effort.fixed') : t('modelPreferences.effort.modelDefault')}
-        </span>
-      )
-    }
-    if (!canEdit) {
-      return (
-        <span className="col-span-3 py-2 text-sm text-[color:var(--tx)]">
-          {row.effort
-            ? (row.maxEffort
-              ? t('modelPreferences.effort.readonlyRange', { effort: row.effort, max: row.maxEffort })
-              : row.effort)
-            : t('modelPreferences.effort.modelDefault')}
-        </span>
-      )
-    }
-    return (
-      <>
-        <select
-          aria-label={t('modelPreferences.effort.selectLabel', { index: index + 1 })}
-          className={`${quietField} h-11 md:h-9 cursor-pointer pr-6 ${
-            row.effort && stale.includes(row.effort) ? 'border-[color:var(--warning-border)]' : ''
-          }`}
-          onChange={(e) => onChangeEffort(e.target.value)}
-          value={row.effort ?? ''}
-        >
-          {row.effort && stale.includes(row.effort) ? (
-            <option disabled value={row.effort}>{row.effort}</option>
-          ) : null}
-          {!row.effort ? <option value="">{t('modelPreferences.effort.modelDefault')}</option> : null}
-          {levels.map((level) => (
-            <option className="bg-[color:var(--panel)] text-[color:var(--tx)]" key={level} value={level}>
-              {level}
-            </option>
-          ))}
-        </select>
-        <span className="px-1 text-xs text-[color:var(--tx3)]">{t('modelPreferences.effort.upTo')}</span>
-        <select
-          aria-label={t('modelPreferences.effort.maxLabel', { index: index + 1 })}
-          className={`${quietField} h-11 md:h-9 cursor-pointer pr-6 ${
-            row.maxEffort && stale.includes(row.maxEffort) ? 'border-[color:var(--warning-border)]' : ''
-          } ${row.maxEffort ? '' : 'text-[color:var(--tx3)]'}`}
-          disabled={higherLevels.length === 0 && !row.maxEffort}
-          onChange={(e) => onChangeMaxEffort(e.target.value || null)}
-          value={row.maxEffort ?? ''}
-        >
-          <option className="bg-[color:var(--panel)] text-[color:var(--tx)]" value="">
-            {t('modelPreferences.effort.same')}
-          </option>
-          {row.maxEffort && stale.includes(row.maxEffort) ? (
-            <option disabled value={row.maxEffort}>{row.maxEffort}</option>
-          ) : null}
-          {higherLevels.map((level) => (
-            <option className="bg-[color:var(--panel)] text-[color:var(--tx)]" key={level} value={level}>
-              {level}
-            </option>
-          ))}
-        </select>
-      </>
     )
   }
 
@@ -470,7 +386,18 @@ export const PriorityRowItem = ({
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
             {t('modelPreferences.columns.effort')}
           </span>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">{renderEffortControl()}</div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+            <PriorityRowEffortCell
+              canEdit={canEdit}
+              index={index}
+              model={model}
+              onChangeEffort={onChangeEffort}
+              onChangeMaxEffort={onChangeMaxEffort}
+              quietFieldClass={quietField}
+              row={row}
+              stale={stale}
+            />
+          </div>
         </td>
 
         {/* Good for / Notes */}
