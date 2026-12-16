@@ -48,6 +48,11 @@ const configuredRoutes: WorkspaceReader = async scope => {
 // credential. Stock routes discover their project and catalogue through T3.
 export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async scope => {
   const { organizationId, teamId, projectId } = scope
+  const restricted = await db.devTicketIsolation.findMany({
+    where: { OR: [{ projectId }, { organizationId, teamId }] },
+    select: { projectId: true, environmentId: true, host: true, repositoryId: true },
+  })
+  if (restricted.some(r => r.projectId === projectId)) return []
   const configured = await configuredRoutes(scope)
   const [triggers, environments] = await Promise.all([
     db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId, agent: { organizationId, deletedAt: null },
@@ -70,7 +75,8 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
         revision: source.generation, t3ProjectId: '', repository: repo.data, providers: [], installed: [], isolation: 'stock' })
     }
   }
-  return routes
+  return routes.filter(route => !restricted.some(r => r.environmentId === route.environmentId
+    || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
 }
 
 export async function matchingProjects(route: TicketWorkspace, client: DevT3Client, ids: string[]) {

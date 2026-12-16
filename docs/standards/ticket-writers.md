@@ -5,6 +5,56 @@ The configured model comes from the launch receipt. A started run with the match
 the last run's model. Missing effort stays unknown. A T3 thread can have no parent. The external
 launch endpoint creates a top-level thread and cannot guarantee a separate child.
 
+## Client tenancy and isolated writers
+
+Use one Nessie team per client when stakeholders, billing or agents differ. Within an agency
+team, separate each client's project, practices, agents' grants, repository credential and
+sandbox. Restrict practice documents and examples to the project. Never put client material
+in a shared team practice. Reserve a dedicated Computer account and Dev environment for
+the client. Keep publishing, deployment, signing and protected-branch permissions elsewhere.
+
+The [isolated Computer profile](executor-local-mcp.md#isolated-ticket-starts) is machine-only.
+An operator provisions it outside prompts, tools and pages. People use the existing board ticket
+and Dev Work. The ticket agent uses `coding_session_start` on its authorised Computer.
+An isolated project has no stock T3 route. The external launch contract accepts worktree
+options but cannot attest to confinement. A separate worktree, command allowlist or approval
+prompt does not confine host reads. The ordinary non-isolated journey remains below.
+
+### Provision a project
+
+1. Drain previous sessions, commands and writers, including any reviewer, before enrollment
+   or rotation. Upgrade all API, worker and Computer replicas. Connect the repository webhook
+   and verify it. Register the dedicated Dev environment and select its Computer.
+2. Follow the [Computer root contract](../../executor/docs/ticket-isolation.md). Use a
+   dedicated clean clone on the issued ticket branch. Remove personal Git configuration.
+   Review the named root, pin its configuration digest and restrict the ticket agent's
+   machine access to it. Do not offer general host tools, personal credentials or access to
+   untrusted users on the Computer. Isolated starts support Codex on Linux only.
+3. Issue a short-lived fine-grained GitHub token, Forgejo token or SSH deploy key. Use a
+   dedicated identity. At the forge verify the numeric repository ID, push to the assigned
+   `nessie/<ticket>/<work>` branch, and refusal on other refs, protected branches, merge,
+   bypass and administration. Test direct API access too. If the forge cannot enforce this
+   policy for the credential, do not enroll it. Nessie cannot infer permissions from token
+   bytes. The operator's verification is an explicit trust boundary.
+4. From a trusted deployment checkout with built workspace packages and the worker's normal
+   configuration, pipe one JSON object from the secret manager to
+   `pnpm --dir worker exec tsx scripts/provision-ticket-isolation.ts`. Never supply secrets in
+   command arguments, tickets, files or shell history. Use the following fields.
+
+| Fields | Values |
+| --- | --- |
+| `organizationId`, `teamId`, `projectId`, `machineId`, `environmentId` | IDs from the selected project and registered Computer |
+| `revision`, `root`, `configDigest`, `publicKey` | Root isolation UUID, reviewed name, sha256 digest and SPKI public key |
+| `host`, `repository`, `repositoryId`, `login` | Forge DNS name, owner/name, numeric ID as text, dedicated Git username |
+| `kind`, `git`, `model` | github, forgejo or ssh, corresponding token or OpenSSH key, dedicated Codex API key |
+| `verifiedPermissions` | `one-repository-ticket-branch-only-no-merge-or-admin` after step 3 |
+
+The binding stores an opaque reference to an encrypted MCP secret. The Computer's public
+key seals the contents to the reviewed profile before storage. Removing the secret or
+environment leaves the project restricted. Rotate by draining, revoking at the issuer,
+and repeating setup with a fresh UUID and key pair. Revoke immediately if a session or
+Computer loses trust. Removing a grant cannot revoke a credential a process has already read.
+
 ## Operator setup
 
 Drain old API and worker replicas before admitting work. Register the Computer and the developer's

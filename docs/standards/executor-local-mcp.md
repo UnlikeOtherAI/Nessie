@@ -1,5 +1,20 @@
 # Executor-fronted local MCP servers
 
+## Isolated ticket starts
+
+The machine-only [ticket writer profile](ticket-writers.md#client-tenancy-and-isolated-writers)
+uses the existing Computer session bridge. Command creation stamps the sealed ticket profile
+after tool input summarisation. A model cannot supply it. Delivery checks the current
+project, verified remote, registration, Computer, root and configuration digest again.
+No raw credentials belong in tool arguments, grants, events or receipts.
+
+The Linux Computer opens the envelope for that root and starts Codex under Bubblewrap.
+The only writable host mount is the assigned clone. The runtime image is read-only.
+The session has private temporary files and no host home, SSH agent, personal CLI profile,
+Git helper or host-side Git review. Unsupported profiles fail closed. Network access is
+shared and requires operator egress controls. See the [runtime requirements](../../executor/docs/ticket-isolation.md).
+
+
 A paired executor can front MCP servers installed on its own host and reachable
 from nowhere else — a browser automation server bound to loopback, a tool that
 drives hardware on that desk. Nessie never speaks to those servers. It names one

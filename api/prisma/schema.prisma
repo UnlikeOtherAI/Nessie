@@ -20978,6 +20978,29 @@ model FinancePeriodEvidence {
   @@map("finance_period_evidence")
 }
 
+/// Presence requires an isolated ticket writer, including during key rotation or suspension.
+/// The credential itself lives in the existing encrypted MCP store.
+model DevTicketIsolation {
+  projectId      String @id @map("project_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  environmentId  String @unique @map("environment_id") @db.Uuid
+  machineId      String @map("machine_id") @db.Uuid
+  revision       String @unique @db.Uuid
+  configDigest   String @map("config_digest")
+  root           String
+  host           String
+  repository     String
+  repositoryId   String @map("repository_id")
+  kind           String
+  login          String
+  secretRef      String? @unique @map("secret_ref")
+
+  @@unique([machineId, root])
+  @@unique([host, repositoryId])
+  @@map("dev_ticket_isolations")
+}
+
 model DevEnvironment {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid

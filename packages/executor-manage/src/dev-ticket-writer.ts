@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { allowsExternalTicketLaunch } from './dev-ticket-isolation.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
@@ -44,6 +45,9 @@ export async function lockWriterFence(tx: Db, fence: WriterFence) {
  * Keep old sessions in the exclusion set during rollout, without inventing a receipt. */
 export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (!await lockWriterFence(tx, start)) return false
+  if (start.source === 't3' && !await allowsExternalTicketLaunch(tx, start.projectId,
+    'environmentId' in start.intent && typeof start.intent.environmentId === 'string'
+      ? start.intent.environmentId : undefined)) return false
   const prior = await tx.$queryRaw<{ id: string; workId: string; released: boolean }[]>`
     SELECT id, work_id AS "workId", released_at IS NOT NULL AS released FROM dev_ticket_writers
     WHERE task_id = ${start.taskId}::uuid AND (released_at IS NULL OR request_key = ${start.requestKey}::uuid)`
@@ -128,6 +132,8 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
   return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: command.toolCallId,
     machineId: executorId, intent: { digest: command.argumentDigest, role: command.ticketStartRole ?? 'implementer',
       runId: command.binding.runId,
+      ...(args.ticketIsolation && typeof args.ticketIsolation === 'object' && 'revision' in args.ticketIsolation
+        ? { isolationRevision: args.ticketIsolation.revision } : {}),
       root: text('root'), agent: text('agent'),
       model: text('model'), effort: text('effort') } })
 }

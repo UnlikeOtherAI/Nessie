@@ -410,4 +410,5 @@ export { liveDevThreadStates } from './dev-machine-state.js'
 export { approveT3PairedLaunchGrant, listT3PairedLaunchGrantChoices, revokeT3PairedLaunchGrant }
   from './t3-session/authorization/paired-launch-grants.js'
 
+export { allowsExternalTicketLaunch, currentIsolationTarget, ticketIsolationBinding } from './dev-ticket-isolation.js'
 export { ticketWriterFence, lockWriterFence, sameWriterFence, reserveTicketWriter, type WriterFence } from './dev-ticket-writer.js'

@@ -1,6 +1,7 @@
+import { checkTicketIsolation } from './dev-ticket-isolation.js'
 import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
-import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
+import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -92,16 +93,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     return { ...ctx, actorContext, channel: { ...ctx.channel, id: channelId }, consumedSources,
       run: { id, threadId, messageId, interactive: true } }
   }
-  const catalog = (calls: unknown[]) => async () => new DevT3Client(async (tool, args) => {
-    calls.push([tool, args])
-    if (tool === 't3_project_read' && args.projectId !== 'demo') return { isError: true, content: [],
-      structuredContent: { code: 'invalid_request', message: 'The project was not found.' } }
-    const structuredContent = tool === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
-      : tool === 't3_project_read' ? { id: 'demo', defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
-      : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', models: [{ id: 'fixture' }],
-        canRunChildTask: true, constraints: [] }] }
-    return { isError: false, content: [], structuredContent }
-  }, async () => {})
   const readiness = async (context: typeof ctx, args: Record<string, unknown>, calls: unknown[]) =>
     JSON.parse((await runDevT3Readiness(context, args, catalog(calls))).outputPreview!)
   it('offers the setup route without launch access and hides a missing grant', async () => {
@@ -130,6 +121,11 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const result = await executeBuiltinTool('dev_thread_start', start(), ctx)
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
+  })
+  it('checks project isolation at ticket launch and again at Computer delivery', { timeout: 5000 }, async () => {
+    await grant(true)
+    try { await checkTicketIsolation(seed, ctx, taskId, environmentId) }
+    finally { await grant(false) }
   })
   it('retains a traceable delegated project receipt on the next ticket turn', async () => {
     await grant(true)

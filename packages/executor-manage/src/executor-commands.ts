@@ -22,6 +22,7 @@ export type ExecutorCommandCreateInput = {
   expiresAt: Date
   queueJobId: string
   toolCallId: string
+  resolveTicketSecret?: (ref: string) => Promise<string | null>
   ticketStartRole?: 'implementer' | 'reviewer'
   payload: Record<string, unknown>
 }
@@ -44,7 +45,7 @@ export const createExecutorCommand = async (
 ): Promise<void> => {
   await assertExecutorMcpCallPayload(prisma, input.bindingId, input.payload, input.actorContext)
   const payload = await stampExecutorSessionCommandAuthority(prisma, input.bindingId, input.commandId,
-    input.payload, input.actorContext)
+    input.payload, input.actorContext, { resolve: input.resolveTicketSecret, reviewer: input.ticketStartRole === 'reviewer' })
   await touchExecutorConversationLeaseForBinding(prisma, input.bindingId)
   await prisma.executorCommand.create({
     data: {

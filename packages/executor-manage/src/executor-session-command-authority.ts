@@ -1,4 +1,5 @@
 import { IndependentRunAdmissionError, lockRunTriggerContributors, projectOwningTeamId } from '@nessie/db'
+import { isolatedTicketPayload } from './dev-ticket-isolation.js'
 import { resolveTicketMachineWork } from './executor-ticket-binding.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -83,12 +84,14 @@ const requireCodingStartAdmission = async (
 /** Creation alone chooses a page. Delivery must validate that original selection without replacing it. */
 export const stampExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
+  isolation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean },
 ): Promise<Record<string, unknown>> => {
   const binding = await bindingFor(db, bindingId)
   if (!codingPayload(binding, payload) || !binding) return payload
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   if (payload.codingSessionAuthority !== undefined) throw denied()
+  payload = await isolatedTicketPayload(db, binding, payload, isolation ?? { reviewer: false })
   if (binding.executor.organization.externalOrgId === null) return payload
   const owner = actor ? await executorPrivateSessionOwnerScope(db, actor, binding.executorId) : null
   if (!owner?.generationId || binding.originalOwnerGeneration !== owner.generationId
@@ -158,6 +161,7 @@ export const verifyExecutorSessionCommandAuthority = async (
   if (!codingPayload(binding, payload) || !binding) return null
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
+  await isolatedTicketPayload(db, binding, payload)
   if (binding.executor.organization.externalOrgId === null) {
     if (payload.codingSessionAuthority !== undefined) throw denied()
     return null
