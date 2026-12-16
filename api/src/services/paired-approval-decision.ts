@@ -23,7 +23,8 @@ type PairedApprovalClaim = { count: number } | { error: PairedApprovalError }
 type PublicationReview = { versionId: string; versionHash: string } | { error: PairedApprovalError }
 
 export const approvalPolicyAllows = async (
-  tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  approval: Pick<ApprovalRequest, 'agentId' | 'channelId' | 'projectId'>,
   action: 'read' | 'resolve',
 ) => {
   const policy = await checkPolicy(tx, { ...actor, tenant: { ...actor.tenant,

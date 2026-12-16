@@ -14,6 +14,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { reconcileAgentCoreForPerson } from '../src/services/agent-core-reconcile.js'
 import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
+import { checkPolicy } from '../src/services/policy.js'
 import { requestedScopesOf } from '../src/services/mcp-agent/authorization-code.js'
 import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 import { draftFixture, waitForBlockedWriter } from './agent-core-fixture.js'
@@ -215,22 +216,28 @@ dbTest('general approval uses the same decision and chained audit receipt', asyn
   }
 })
 
+const coreApprovalContext = async (t: TestContext, granted = scopes) => {
+  const f = await draftFixture(t, true)
+  const human = { ...f.actor, tenant: { ...f.actor.tenant, projectId: parseProjectId(f.project.id) } }
+  const deps = { prisma: f.prisma, fileService: f.files, knowledgeProvider: f.provider,
+    isAgentAccessibleToActor: (actor: typeof f.actor, id: string) => isAgentAccessibleToActor(f.prisma, actor, id),
+  } as unknown as RouteDeps
+  const context: McpToolContext = {
+    ...await paired(f.prisma, human, granted),
+    knowledge: createKnowledgeAccess(deps),
+    checkPolicy,
+    encryptionKeyRing: 'mcp-approval-test-key',
+    getTask: async () => null, isProjectAccessibleToActor: async () => true, spreadsheet: null,
+    approvalRuntime: { announce: async () => {},
+      reconcile: (actor, id, body, paired) => reconcileAgentCoreForPerson(deps, actor, id, body, paired) },
+  }
+  return { ...f, context }
+}
+
 for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_decline'] as const) {
   dbTest(`a paired editor can resolve an instruction draft with ${action}`, async t => {
-    const f = await draftFixture(t, true)
-    const human = { ...f.actor, tenant: { ...f.actor.tenant, projectId: parseProjectId(f.project.id) } }
-    const deps = { prisma: f.prisma, fileService: f.files, knowledgeProvider: f.provider,
-      isAgentAccessibleToActor: (actor: typeof f.actor, id: string) => isAgentAccessibleToActor(f.prisma, actor, id),
-    } as unknown as RouteDeps
-    const context: McpToolContext = {
-      ...await paired(f.prisma, human, action.startsWith('decide_') ? ['approvals_read', 'approvals_write'] : scopes),
-      knowledge: createKnowledgeAccess(deps),
-      checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-      encryptionKeyRing: 'mcp-approval-test-key',
-      getTask: async () => null, isProjectAccessibleToActor: async () => true, spreadsheet: null,
-      approvalRuntime: { announce: async () => {},
-        reconcile: (actor, id, body, paired) => reconcileAgentCoreForPerson(deps, actor, id, body, paired) },
-    }
+    const f = await coreApprovalContext(t, action.startsWith('decide_') ? ['approvals_read', 'approvals_write'] : scopes)
+    const { context } = f
     const found = (await list(context)).approvals.find(row => row.id === f.draft.id)
     assert.equal(found?.status, 'draft_pending')
     const detail = await get(context, f.draft.id) as { approval: { draft: { summary: string } } }
@@ -336,4 +343,28 @@ dbTest('paired readers cannot see the advertising handoff, even as its named app
   assert.ok(result.approval.context)
   assert.equal('advertisingAuthorizationUrl' in result.approval.context, false)
   assert.equal('advertisingUploadReady' in result.approval.context, false)
+})
+
+
+dbTest('core draft disclosure uses its project and agent policies', async t => {
+  const f = await coreApprovalContext(t)
+  const id = f.draft.id
+  assert.ok((await list(f.context)).approvals.some(row => row.id === id))
+  const rule = (resourceType: 'approval' | 'knowledge_page', action: 'read' | 'resolve') =>
+    f.prisma.policyRule.create({ data: { organizationId: f.org.id,
+      scope: resourceType === 'approval' ? 'project' : 'agent',
+      scopeId: resourceType === 'approval' ? f.project.id : f.agent.id,
+      resourceType, action, effect: 'deny', priority: 1000, createdBy: f.owner.id,
+      bindings: { create: { actorType: 'user', actorId: f.owner.id } } } })
+  const resolveDeny = await rule('approval', 'resolve')
+  const readable = await get(f.context, id) as { approval: { canDecide: boolean } }
+  assert.equal(readable.approval.canDecide, false)
+  assert.equal((await decide(f.context, id) as { status: number }).status, 403)
+  await f.prisma.policyRule.delete({ where: { id: resolveDeny.id } })
+  for (const resourceType of ['approval', 'knowledge_page'] as const) {
+    const deny = await rule(resourceType, 'read')
+    assert.equal((await get(f.context, id) as { status: number }).status, 404)
+    assert.ok(!(await list(f.context)).approvals.some(row => row.id === id))
+    await f.prisma.policyRule.delete({ where: { id: deny.id } })
+  }
 })

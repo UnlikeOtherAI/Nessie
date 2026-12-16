@@ -1,12 +1,12 @@
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { AgentCoreConflictError, KnowledgeConflictError, reconcileAgentCoreDocument } from '@nessie/knowledge'
 import { AgentEditAuthorityError } from '@nessie/runtime'
-import { parseProjectId, type AuthorizedActionContext, type ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
+import { type AuthorizedActionContext, type ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
 import { documentPublicationPolicy } from './knowledge-document-policy.js'
 import type { RouteDeps } from '../routes/types.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import { withKnowledgeInferenceActorContext } from './knowledge-inference-origin.js'
-import { checkPolicy } from './policy.js'
+import { approvalPolicyAllows } from './paired-approval-decision.js'
 import { lockPairedApprovalActor, pairedApprovalPerson, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 
 export type PairedCoreDecision = { entryPoint: 'approval' | 'reconcile'; note?: string }
@@ -34,9 +34,9 @@ export const reconcileAgentCoreForPerson = async (
           const current = paired.entryPoint === 'reconcile'
             ? await lockPairedApprovalActor(tx, actor, 'agents_write')
             : await lockPairedApprovalActor(tx, actor)
-          const target = { ...current, tenant: { ...current.tenant, projectId: parseProjectId(projectId) } }
-          const policy = await checkPolicy(tx, target, 'approval', 'resolve', { agentId })
-          if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') throw new PairedApprovalAuthorityError()
+          if (!await approvalPolicyAllows(tx, current, { projectId, agentId, channelId: null }, 'resolve')) {
+            throw new PairedApprovalAuthorityError()
+          }
           return current
         } : undefined,
         assertPublicationAllowed: async (tx, projectId, current) => {
