@@ -191,11 +191,22 @@ try {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       }
       if (path.includes('/models') || path === '/api/v1/integrations/tools' || path === '/api/v1/integrations/mcp/tools') return json([])
-      if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
+      if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global',
+        tiers: [{ access: 'everyone', selectable: true, tier: 'medium', effort: 'medium', estimate: null,
+          model: 'fixture', displayName: 'Research model', provider: 'fixture', providerDisplayName: 'Fixture' }] })
       if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       return route.fallback()
     })
+    // On a cold checkout Vite discovers more dependencies when Documents
+    // first loads. Let it finish both routes before one React tree spans them.
+    const warm = await context.newPage()
+    for (const path of [`/admin/agents/${agentId}?tab=about`,
+      `/knowledge-base/spaces/${agentSpaceId}/items/${pageId}?versionId=${draft.id}`]) {
+      await warm.goto(ADMIN_URL + path, { waitUntil: 'networkidle', timeout: 180_000 })
+    }
+    await warm.close()
+    downloads.length = 0
     const page = await context.newPage()
     currentPage = page
     page.setDefaultTimeout(60_000)
@@ -231,7 +242,7 @@ try {
     await capture('pending')
     await button('Open draft').click()
     await page.waitForURL(url => url.searchParams.get('versionId') === draft.id)
-    await page.getByText('Check the original sources before replying.', { exact: true }).first().waitFor()
+    await page.getByTestId('markdown-file-preview').getByText('Check the original sources before replying.').waitFor()
     assert.equal(downloads.at(-1), draft.id)
     await capture('version')
     await page.goBack()
