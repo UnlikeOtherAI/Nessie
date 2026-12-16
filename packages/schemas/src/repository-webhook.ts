@@ -120,3 +120,14 @@ export const repositoryCallbackLabel = (source: RepositorySource, triggerId: str
   const urls = [...issued].filter(Boolean).map(marker => endpoint + '?attempt=' + marker)
   return (source.hookId ? '#' + source.hookId + ' ' : '') + (urls.join(' / ') || endpoint)
 }
+
+/** Metadata safe to expose in the selected project's trigger history. */
+export const RepositoryFeedbackHistorySchema = z.object({
+  kind: z.literal('repositoryFeedback'),
+  number: z.number().int().positive().optional(),
+  status: z.enum(['observed', 'partial', 'unverified', 'waiting', 'sent', 'superseded', 'unmatched']),
+  state: z.enum(['open', 'closed', 'merged']).optional(),
+  changed: z.number().int().nonnegative().optional(),
+  objections: z.number().int().nonnegative().optional(),
+}).strict()
+export type RepositoryFeedbackHistory = z.infer<typeof RepositoryFeedbackHistorySchema>

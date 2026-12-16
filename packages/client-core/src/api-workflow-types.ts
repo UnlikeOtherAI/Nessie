@@ -1,5 +1,6 @@
 export type AgentTriggerRecord = {
   privateManualStart?: boolean | undefined
+  repositoryFeedbackOnly?: true | undefined
   scopeProjectId?: string
   id: string
   agentId?: string

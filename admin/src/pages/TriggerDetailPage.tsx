@@ -94,13 +94,14 @@ export const TriggerDetailPage = () => {
     )
   }
 
-  const readOnly = !isOrganizationAdmin || manualStart
+  const feedbackOnly = trigger.repositoryFeedbackOnly === true
+  const readOnly = !isOrganizationAdmin || manualStart || feedbackOnly
     || Boolean(trigger.config?.managedMailSource) || Boolean(trigger.retiredAt)
   const canTakeOver = !readOnly && Boolean(trigger.agentId)
     && trigger.visibility === 'team' && trigger.status === 'needs_reauthorization'
   const managedName = managedTriggerNameKey(trigger)
   const typeLabel = trigger.type === 'manual' ? t('typeLabels.manual') : getTriggerTypeLabel(trigger)
-  const title = manualStart ? t('detail.privateManualStart')
+  const title = feedbackOnly ? t('repository.name') : manualStart ? t('detail.privateManualStart')
     : managedName ? t(managedName) : trigger.name ?? (trigger.type === 'manual' ? typeLabel : trigger.type)
   const status = manualStart ? deliveryStatusSentence('delivered') : triggerStateSentence(trigger)
 
@@ -231,15 +232,15 @@ export const TriggerDetailPage = () => {
 
       <PageBody>
         <div className="grid gap-4">
-          <div className="flex flex-wrap items-center gap-2">
+          {feedbackOnly ? null : <div className="flex flex-wrap items-center gap-2">
             <Pill height="control" tone={manualStart ? status.tone : getTriggerTone(trigger)} uppercase={false}>
               {trigger.retiredAt ? t('detail.ticketTriggerRemoved') : status.label}
             </Pill>
             <p className="text-sm text-[color:var(--tx3)]">
               {manualStart ? t('detail.privateManualStartDescription') : typeLabel}
             </p>
-          </div>
-          {!isOrganizationAdmin && !manualStart ? (
+          </div>}
+          {!isOrganizationAdmin && !manualStart && !feedbackOnly ? (
             <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid="trigger-read-only">
               {t('detail.readOnly')}
             </p>
@@ -280,7 +281,7 @@ export const TriggerDetailPage = () => {
               {actionError}
             </Notice>
           ) : null}
-          <TriggerDetail canManage={!readOnly} registry={registry} trigger={trigger} />
+          {feedbackOnly ? null : <TriggerDetail canManage={!readOnly} registry={registry} trigger={trigger} />}
           <TriggerDeliveryTable history={history} />
         </div>
       </PageBody>

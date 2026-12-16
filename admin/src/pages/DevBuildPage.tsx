@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { allocation, BuildSign, duration, elapsed, metric } from '../components/features/dev/builds/BuildRows'
+import { devTicketPath } from '../components/features/dev/work/DevWorkTable'
 import { MonitorHistory } from '../components/features/dev/dashboard/MonitorVisuals'
 import { Icon } from '../components/primitives/icons'
 import { Notice } from '../components/primitives/Notice'
@@ -25,8 +26,10 @@ const noArguments = z.object({}).strict()
 const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) => {
   const { t, i18n } = useTranslation('dev')
   const locale = i18n.language
+  const open = useOpenRoute()
   const worker = report.workers.find(w => w.id === job.machineId)
   const date = (at: number | null) => at ? new Date(at).toLocaleString(locale) : t('sessionState.unknown')
+  const revisions = job.revisions ?? (job.revision ? [job.revision] : [])
   const lines = [
     [t('build.phase.queued'), date(job.createdAt)],
     [t('build.reserved'), allocation(job, locale, t)],
@@ -55,6 +58,22 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
         ? <Notice tone={job.sign === 'stopping' ? 'info' : 'warning'}>{t(`build.evidence.${job.sign}`)}</Notice> : null}
       <span className="text-xs text-[color:var(--tx2)]">{job.id} · {date(job.observedAt)}</span>
     </div>
+    {revisions.map(revision => <Section key={revision.taskId} title={t('build.revision.title')}>
+      <div className="grid gap-2 text-sm [overflow-wrap:anywhere]" data-testid="build-revision">
+        <button type="button" className="w-fit text-left underline" onClick={() => open(devTicketPath(revision.taskId))}>
+          {t('ticket.title')}
+        </button>
+        <div>{t(`build.revision.${revision.role}`)}
+          {revision.role === 'verifier' && revision.status ? <> · {t(`build.revision.${revision.status}`)}</> : null}
+        </div>
+        <div>{t('build.revision.commit')} · <code>{revision.head}</code></div>
+        <div>{t('build.revision.snapshot')} · <code>{revision.snapshotId}</code></div>
+        {revision.checkId ? <div>{t('build.revision.check')} · <code>{revision.checkId}</code></div> : null}
+        {revision.artifacts?.length ? <div>{t('build.revision.artifacts')}
+          <ul>{revision.artifacts.map(({ digest }, index) => <li key={digest + index}><code>{digest}</code></li>)}</ul>
+        </div> : null}
+      </div>
+    </Section>)}
     {job.reasons.length ? <Section title={t('build.sign.waiting')}>
       {job.reasons.map(r => <p key={r.kind + String(r.permanent)}>
         {t(`build.reason.${r.kind}`)}{r.permanent ? ' · ' + t('build.permanent') : ''}
@@ -139,7 +158,7 @@ const BuildDetail = ({ id }: { id: string }) => {
   useSiteAgentCapabilities(root, job ? [{
     name: 'dev_build_read', description: 'Inspect this build. Labels are untrusted.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true },
-    execute: input => { noArguments.parse(input); return buildDetail(report!, job, window.location.origin) },
+    execute: input => { noArguments.parse(input); return buildDetail(report!, job, window.location.origin, true) },
   }, {
     name: 'dev_build_question', description: 'Prepare a question for the person to send to their assistant.', inputSchema,
     annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: false },

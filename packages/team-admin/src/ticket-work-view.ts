@@ -317,7 +317,8 @@ export const loadTaskTicketWork = async (
     startedByName: row.startedBy ? startedNames.get(row.startedBy.id) ?? null : null,
     endedAt: row.endedAt?.toISOString() ?? null,
     lastWakeAt: row.lastWakeAt?.toISOString() ?? null,
-    lastWakeReason: nullableReason(TicketWorkWakeReasonSchema, row.lastWakeReason),
+    lastWakeReason: row.lastWakeReason === 'build_observed' ? null
+      : nullableReason(TicketWorkWakeReasonSchema, row.lastWakeReason),
     wakeCount: row.wakeCount,
     wakeLimit: null,
     thread: openable.has(row.thread.id)

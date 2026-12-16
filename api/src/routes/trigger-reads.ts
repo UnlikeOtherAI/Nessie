@@ -11,6 +11,8 @@ import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createManagedRunSourceReader } from '../services/managed-run-source.js'
 import { createTriggerReader } from './trigger-readable.js'
+import { readRepositoryFeedbackTrigger } from '../services/repository-feedback-history.js'
+import { triggerOperationScope } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -21,7 +23,19 @@ import type { RouteDeps } from './types.js'
 export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const reader = createTriggerReader(deps)
   const readableTrigger = async (actor: AuthorizedActionContext, id: string, reply: FastifyReply) => {
-    try { return await reader(actor, id) }
+    try {
+      const ordinary = await reader(actor, id)
+      if (ordinary) return { ...ordinary, repository: undefined }
+      if (!z.string().uuid().safeParse(id).success) return null
+      const feedback = await readRepositoryFeedbackTrigger(deps.prisma, actor, id)
+      if (!feedback) return null
+      const { trigger, where } = feedback
+      return { scope: triggerOperationScope(actor, id), repository: where, record: AgentTriggerRecordSchema.parse({
+        id, type: 'webhook', status: trigger.status, enabled: trigger.enabled, visibility: 'team', config: {},
+        repositoryFeedbackOnly: true,
+        createdAt: trigger.createdAt.toISOString(), updatedAt: trigger.updatedAt.toISOString(),
+      }) }
+    }
     catch (error) {
       if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
         sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Your team access could not be confirmed. Try again.')
@@ -100,7 +114,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
     }
-    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
+    if (readable.record.privateManualStart || readable.repository) reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
   })
 
@@ -116,8 +130,8 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
     if (!query) return reply
-    if (readable.record.privateManualStart) reply.header('Cache-Control', 'private, no-store')
-    const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query)
+    if (readable.record.privateManualStart || readable.repository) reply.header('Cache-Control', 'private, no-store')
+    const page = await listTriggerDeliveryHistory(deps.prisma, readable.scope, query, readable.repository)
     if (!page) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply

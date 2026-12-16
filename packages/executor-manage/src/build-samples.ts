@@ -46,7 +46,10 @@ export const storeBuildSamples = async (db: Store, points: (BuildPoint & { strea
 
 export const expiredBuildSamples = (now: number) => ({ at: { lt: now - 120_000 } })
 
-const sampleConnection = async (db: Store, connection: BellaConnection) => {
+type Reconcile = (connection: BellaConnection, binding: NonNullable<BellaConnection['revisions']>[number],
+  job: BellaJob, fleet: BellaFleet) => Promise<void>
+
+const sampleConnection = async (db: Store, connection: BellaConnection, reconcile?: Reconcile) => {
   const client = await builderellaController(connection, connection.reader)
   const [jobs, fleet, reports] = await Promise.all([client.jobs(), client.fleet(), client.findings()])
   const data = jobs.flatMap(job => {
@@ -56,16 +59,27 @@ const sampleConnection = async (db: Store, connection: BellaConnection) => {
     return [point]
   })
   await storeBuildSamples(db, data)
+  if (!reconcile || fleet.reconciling) return
+  const subscribed = connection.revisions?.filter(row => row.wakeAgentId) ?? []
+  let failed = false
+  for (let offset = 0; offset < subscribed.length; offset += 4) {
+    const batch = await Promise.allSettled(subscribed.slice(offset, offset + 4).map(async row => {
+      const job = await client.job(row.jobId)
+      await reconcile(connection, row, job, fleet)
+    }))
+    if (batch.some(result => result.status === 'rejected')) failed = true
+  }
+  if (failed) throw new Error('Could not reconcile linked builds.')
 }
 
 /** One bounded window per configured attempt. No job metadata or controller credentials are retained. */
-export const sampleBuilds = async (db: Store) => {
+export const sampleBuilds = async (db: Store, reconcile?: Reconcile) => {
   await db.devBuildSample.deleteMany({ where: expiredBuildSamples(Date.now()) })
   const connections = await readBuilderellaConnections()
   let failed = false
   for (let offset = 0; offset < connections.length; offset += 4) {
     const batch = connections.slice(offset, offset + 4)
-    const results = await Promise.allSettled(batch.map(connection => sampleConnection(db, connection)))
+    const results = await Promise.allSettled(batch.map(connection => sampleConnection(db, connection, reconcile)))
     if (results.some(r => r.status === 'rejected')) failed = true
   }
   if (failed) throw new Error('Builderella sampling unavailable.')

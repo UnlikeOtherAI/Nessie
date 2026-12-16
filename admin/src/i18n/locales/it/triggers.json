@@ -17,7 +17,16 @@
     "comments": "Commenti",
     "reviews": "Revisioni",
     "checks": "Controlli",
-    "limit": "Anche dopo l’attivazione, gli eventi restano in attesa di instradamento e non avviano il lavoro sul ticket. Per leggere la PR attuale serve un accesso separato.",
+    "limit": "Nessie verifica la pull request attuale e inoltra i commenti alla sessione T3 Code originale. Il progetto deve essere collegato al repository.",
+    "feedback": {
+      "observed": "Pull request verificata",
+      "partial": "Impossibile verificare alcuni dati del repository",
+      "unverified": "Impossibile verificare la pull request",
+      "waiting": "In attesa della sessione originale",
+      "sent": "Inviato alla sessione originale",
+      "superseded": "Sostituito da una verifica più recente",
+      "unmatched": "Nessuna sessione autorizzata trovata"
+    },
     "repair": "Chiedi al CTO di ripristinare il mittente o cambiare la chiave segreta"
   },
   "types": {
@@ -644,6 +653,7 @@
         "not_board_editor": "Riportato da una persona senza permesso di modificare il board, il lavoro non è ripreso."
       },
       "wakeReasons": {
+        "build_observed": "una build collegata ha segnalato una modifica",
         "pickup": "lavoro avviato",
         "dequeued": "è arrivato il suo turno",
         "queued": "messo in coda",
@@ -655,6 +665,7 @@
         "ticket_moved": "uno spostamento",
         "thread_message": "un messaggio nel thread di lavoro",
         "document_changed": "un documento modificato",
+        "repository_feedback": "Pull request verificata",
         "t3_request": "T3 Code attende una risposta",
         "session_turn_ended": "una sessione di programmazione ha terminato un turno",
         "session_interrupted": "una sessione di programmazione è stata interrotta",

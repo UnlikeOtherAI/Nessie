@@ -249,3 +249,17 @@ const isLegacyDmManager = async (
   })
   return isAdminRole(teamMember?.role)
 }
+
+export async function mayReviewTicketDecision(db: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  projectId: string, projectDecision: boolean) {
+  if (projectDecision) return canActorEditProjectBoards(db, actor, projectId)
+  const { teamId, organizationId } = actor.tenant
+  if (!teamId) return false
+  if (actor.actionContext.uoaIdentity) {
+    const current = await consumeActorHumanAuthority(db, actor)
+    return current.status === 'allowed' && current.entitlements.kind === 'uoa' && current.entitlements.teamIds.includes(teamId)
+  }
+  return !!await db.teamMember.count({ where: { teamId, userId: actor.actor.actorId, user: {
+    uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } },
+  } } })
+}

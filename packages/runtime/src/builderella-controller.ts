@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { Client } from 'undici'
 import { isIP } from 'node:net'
 import { isAbsolute } from 'node:path'
-import { BellaConnections, BellaCredential, BellaFindings, BellaFleet, BellaIdentity, BellaJob,
+import { BellaArtifact, BellaConnections, BellaCredential, BellaFindings, BellaFleet, BellaIdentity, BellaJob,
   DevBuildId, type BellaConnection } from '@nessie/schemas'
 
 const contents = async (path: string) => {
@@ -49,7 +49,11 @@ export const builderellaController = async (config: BellaConnection, credentials
     }
   }
   const identity = BellaIdentity.parse(await call('whoami'))
-  if (identity.fleet_id !== config.fleetId) throw new Error('Wrong fleet')
+  if (identity.fleet_id !== config.fleetId
+    || (credentials === config.reader && config.readerPrincipalId
+      && (identity.principal_id !== config.readerPrincipalId || identity.role !== 'viewer'))) {
+    throw new Error('Wrong Builderella identity')
+  }
   return {
     identity,
     async fleet() {
@@ -64,6 +68,9 @@ export const builderellaController = async (config: BellaConnection, credentials
       const job = BellaJob.parse(await call('jobs/' + DevBuildId.parse(id)))
       if (job.id !== id) throw new Error('Invalid job')
       return job
+    },
+    async artifacts(id: string) {
+      return BellaArtifact.array().parse(await call('jobs/' + DevBuildId.parse(id) + '/artifacts'))
     },
     async cancel(id: string, key?: string) {
       // The ledger refuses bare cancellation of subscribed jobs. Never retry a denial

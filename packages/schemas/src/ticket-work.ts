@@ -126,6 +126,8 @@ export const TicketWorkWakeReasonSchema = z.enum([
   'document_changed',
   'session_turn_ended',
   't3_request',
+  'build_observed',
+  'repository_feedback',
   'session_interrupted',
   'session_failed',
   'session_closed',

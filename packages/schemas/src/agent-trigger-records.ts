@@ -31,6 +31,7 @@ export const ScheduledTriggerFailureSchema = z.enum([
 
 export const AgentTriggerRecordSchema = z.object({
   privateManualStart: z.boolean().optional(),
+  repositoryFeedbackOnly: z.literal(true).optional(),
   scopeProjectId: z.string().uuid().optional(),
   id: z.string().uuid(),
   agentId: AgentIdSchema.optional(),

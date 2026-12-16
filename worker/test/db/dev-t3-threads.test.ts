@@ -1,3 +1,4 @@
+import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
 import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import assert from 'node:assert/strict'
@@ -22,7 +23,6 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { authorizeDevThread } from '../../src/run/dev-thread-authority.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
-
 describe('ticket thread admission and launch replay', { skip: !process.env.DATABASE_URL }, () => {
   const prisma = new PrismaClient()
   let seed: Awaited<ReturnType<typeof seedTicketWork>>
@@ -104,7 +104,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   }, async () => {})
   const readiness = async (context: typeof ctx, args: Record<string, unknown>, calls: unknown[]) =>
     JSON.parse((await runDevT3Readiness(context, args, catalog(calls))).outputPreview!)
-
   it('offers the setup route without launch access and hides a missing grant', async () => {
     const calls: unknown[] = []
     const owner = await setup()
@@ -334,6 +333,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await Promise.all([check(), check()])
     await check()
     assert.equal(wakes, 1)
+    assert.equal(await prisma.devTicketCoordination.count({ where: { writerId: link.id } }), 0)
     pendingRequestCount = 0
     itemId = 'second'
     await check()
@@ -399,7 +399,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId } })
     const hidden = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: unregistered.id } })
     const secret = 'dev-fixture'
-    const context = { ...ctx, executorCommandEncryptionSecret: secret,
+    const context = { ...ctx, executorCommandEncryptionSecret: secret, consumedSources: createConsumedSourceSink(),
       resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
     const route = fixtureRoute(seed, environmentId, host.id)
     const routes = async () => [route]
@@ -494,5 +494,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       await grant(true)
       await checkWithdrawnLaunch(ctx, seed, environmentId)
     })
+  registerTicketSpecialistTests(() => ({ ctx, seed }))
   it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })

@@ -13,9 +13,9 @@ export const devBuildTools: McpToolDefinition[] = BUILD_READS.map(({ name, title
     const args = schema.parse(input)
     const id = 'buildId' in args ? args.buildId : undefined
     const report = await readDevBuilds({ db: context.prisma, actor: context.actorContext,
-      encryption: context.encryptionKeyRing }, id)
+      encryption: context.encryptionKeyRing, ...('taskId' in args && args.taskId ? { taskId: args.taskId } : {}) }, id)
     if (!id) return buildListPage(report, args)
     const job = report.jobs[0]
-    return job ? buildDetail(report, job, context.adminOrigin ?? null) : { error: 'Build unavailable.' }
+    return job ? buildDetail(report, job, context.adminOrigin ?? null, args.buildEvidence) : { error: 'Build unavailable.' }
   },
 }))

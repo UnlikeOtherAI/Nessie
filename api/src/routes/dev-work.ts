@@ -1,3 +1,5 @@
+import { readDevBuilds } from '@nessie/executor-manage'
+import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
@@ -8,6 +10,7 @@ import type { FastifyInstance } from 'fastify'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readDevWork, readDevDetail } from '../services/dev-work.js'
 import { getTask } from '../services/tasks.js'
+import { wantsBuildEvidence } from './dev-builds.js'
 import type { RouteDeps } from './types.js'
 
 export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
@@ -33,7 +36,13 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
     const detail = isUuid(taskId) && await readDevDetail(prisma, resolver, actor,
       await taskVisibilityFor(actor), taskId)
     if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
-    return createApiResponse(DevWorkDetailSchema.parse(detail))
+    reply.header('Cache-Control', 'no-store')
+    const builds = wantsBuildEvidence(request.headers) && process.env.NESSIE_BUILDERELLA_CONFIG ? await readDevBuilds({
+      db: prisma, encryption: deps.encryptionKeyRing, actor, projectId: detail.project.id, taskId: detail.taskId,
+    }) : undefined
+    return createApiResponse(DevWorkDetailSchema.parse({ ...detail,
+      ...(builds && (builds.jobs.length || builds.coverage) ? { builds } : {}),
+    }))
   })
   app.get('/api/v1/executors/dev/sessions/:sessionId/log', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -47,6 +56,13 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       organizationId, teamId } }) : null
     if (!link || !await getTask(prisma, link.taskId, organizationId, await taskVisibilityFor(actor),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)) {
+      return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
+    }
+    const basis = [{ scopeType: 'project', scopeId: link.projectId }]
+    const viewer = await resolveDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
+      teamId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor, requiredScopes: basis,
+    })
+    if (!viewerSatisfiesBasis(basis, viewer)) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
     }
     if (!link.threadId) return sendApiError(reply, 409, 'SESSION_STARTING',

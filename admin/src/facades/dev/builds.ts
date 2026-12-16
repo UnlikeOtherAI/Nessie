@@ -1,4 +1,4 @@
-import { DevBuildReportSchema, DevBuildStopResult, type DevBuildStop } from '@nessie/schemas'
+import { BUILD_EVIDENCE_HEADER, DevBuildReportSchema, DevBuildStopResult, type DevBuildStop } from '@nessie/schemas'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useApiMutation, useAdmittedQuery } from '../shared/api-hooks'
 import { devKeys } from './keys'
@@ -8,7 +8,8 @@ export const useBuildReport = (id?: string, enabled = true) => {
   return useAdmittedQuery({
     enabled,
     queryKey: generation => devKeys.builds(String(generation), id),
-    queryFn: api => api.get(id ? root + '/' + encodeURIComponent(id) : root, DevBuildReportSchema),
+    queryFn: api => api.get(id ? root + '/' + encodeURIComponent(id) : root, DevBuildReportSchema,
+      { [BUILD_EVIDENCE_HEADER]: '1' }),
     refetchInterval: 5000, refetchIntervalInBackground: false, retry: false, staleTime: 2000,
   })
 }

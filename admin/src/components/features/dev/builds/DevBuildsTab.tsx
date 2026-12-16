@@ -57,7 +57,7 @@ const Fleet = ({ report }: { report: DevBuildReport }) => {
   return <div ref={root} className="grid min-w-0 gap-7" data-testid="dev-builds">
     {report.status !== 'live' ? <Notice tone={report.status === 'unconfigured' ? 'neutral' : 'warning'}>
       <div className="grid gap-2">
-        {t(`build.${report.status}`)}
+        {report.setupNeed ? t(`build.setupNeed.${report.setupNeed}`) : t(`build.${report.status}`)}
         <GuideLink href="https://nessie.works/docs/dev#builderella" testId="build-guide" />
       </div>
     </Notice> : null}

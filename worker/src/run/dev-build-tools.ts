@@ -165,10 +165,10 @@ export const runDevBuildTool = async (context: BuiltinToolRuntimeContext, toolNa
   const access = await authority(context, toolName)
   const teamId = access.actor.tenant.teamId
   if (!teamId) throw denied()
-  const report = await read(access, id)
+  const report = await read({ ...access, ...('taskId' in input && input.taskId ? { taskId: input.taskId } : {}) }, id)
   const job = report.jobs[0]
   if (id && (!job || job.id !== id)) throw new Error('Build unavailable.')
-  const result = id && job ? buildDetail(report, job, 'internal') : buildListPage(report, input)
+  const result = id && job ? buildDetail(report, job, 'internal', input.buildEvidence) : buildListPage(report, input)
   // A person's machine and principal grants are private even in a shared room.
   // Do not turn that access into consent to share with the entire room.
   const sink = context.consumedSources!.assembled()

@@ -44,19 +44,24 @@ export const BuildSign = ({ job }: { job: DevBuild }) => {
 export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
   const { t, i18n } = useTranslation('dev')
   const locale = i18n.language
+  const enrollment = worker?.enrollment
+  const disconnected = enrollment === 'offline' || enrollment === 'stale'
   return <span className="inline-flex flex-wrap gap-x-2">
     {worker?.reserved && worker.ceiling ? <span className="tabular-nums">
       {metric(worker.reserved.cpu, locale)} / {metric(worker.ceiling.cpu, locale)} {t('monitor.cpu')}</span> : null}
     {worker?.visibleBuilds ? <span>{t('machines.columns.builds')} · {worker.visibleBuilds}</span> : null}
     <span>{worker?.free && (!worker.free.cpu || !worker.free.memory)
-      ? t('build.full') : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
+      ? t('build.full') : disconnected ? t(`build.enrollment.${enrollment}`)
+        : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
+    {enrollment && !disconnected
+      ? <span>{t(`build.enrollment.${enrollment}`)}</span> : null}
     {worker?.reportedAt && ['offline', 'silent', 'unknown', 'stopped', 'absent', 'unjoined'].includes(worker.state)
       ? <span>{new Date(worker.reportedAt).toLocaleString(locale)}</span> : null}
   </span>
 }
 
-export const BuildRows = ({ jobs, title, highlight }: {
-  jobs: DevBuild[]; title: string; highlight?: (id: string | null) => void
+export const BuildRows = ({ jobs, title, highlight, revisionStatus = false }: {
+  jobs: DevBuild[]; title: string; highlight?: (id: string | null) => void; revisionStatus?: boolean
 }) => {
   const { t, i18n } = useTranslation('dev')
   const open = useOpenRoute()
@@ -82,6 +87,10 @@ export const BuildRows = ({ jobs, title, highlight }: {
       { key: 'job', header: t('build.name'), render: j => <span className="grid min-w-0 gap-1 py-1 [overflow-wrap:anywhere]">
         <strong className="font-semibold">{name(j)}</strong>
         <span className="text-xs text-[color:var(--tx2)]">{j.project}</span>
+        {j.revision ? <span className="text-xs text-[color:var(--tx2)]">
+          {t(`build.revision.${j.revision.role}`)} · <code>{j.revision.head.slice(0, 12)}</code>
+          {revisionStatus && j.revision.role === 'verifier' && j.revision.status ? <> · {t(`build.revision.${j.revision.status}`)}</> : null}
+        </span> : null}
         <span className="grid gap-1 text-xs @3xl:hidden">
           <span>{step(j)}</span>{activity(j)}
           <span>{elapsed(j, t)} · {allocation(j, i18n.language, t)}</span>

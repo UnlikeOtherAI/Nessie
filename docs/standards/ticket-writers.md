@@ -84,3 +84,46 @@ the verified head and asks for review only. Poll with the same head. Nessie chec
 thread, run, policy, model and verdict before saving the receipt. Stock T3 uses approval-required
 mode. Its review instructions alone do not enforce filesystem permissions. A repair push invalidates
 the review. The delivery gate accepts a current native or T3 review receipt.
+
+## Linked builds
+
+[Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks)
+name the writer, work, assignment and generation, repository and exact published
+head. The controller proves the attempt result and snapshot identity. A deployment
+operator supplies the independently verified source binding and check policy.
+Writer runs cannot add either. Dev Work shows earlier revision receipts for
+investigation. The forge's delivery checks and approval remain independent.
+
+## Coordinated specialist turns
+
+For an agreed UI or backend ticket, the CTO can start an idle reserved writer
+with the corresponding coordination option. The assigned Nessie work run
+owns the coordination. A saved Fable specialist supplies one complete HTML
+mockup for UI work. A different developer works in the reserved T3 thread.
+Backend work starts with the architect. The CTO reads sourced research,
+resolves conflicts and approves the design, architectural questions and tester
+cases in the ticket work conversation. Only approved contributions enter the
+writer's queue, in that order. Results go back through the saved specialist
+assignment and retain the original disclosure rules.
+
+Use `dev_thread_coordinate` to check the queue, examine results and decide
+on a pending question. A separate classifier decides whether an exact T3 user-input request can
+receive an engineering answer. A question that changes or lacks an engineering
+verdict stays outside the coordinator's answer tool. The existing human
+doorways handle permissions, secrets, spending and scope changes. Ticket
+activity shows request status and omits the associated question tool activity.
+All ticket-linked launches and sends require sources shareable with the ticket's
+project audience. Transcript entries require evidence that the outgoing turn
+passed that check. When a brief, instruction or answer uses a specialist
+result, declare its `sourceDelegationId` in `sourceDelegationIds`. Declare
+an empty set for messages that use no specialist result. Nessie verifies the
+CTO read each cited result in this assignment and checks current grants
+through any derived specialist result before release and delivery.
+The existing Dev and ticket views show the same reservation through a process restart.
+Fable stays reserved for design when selecting a writer in T3 or native coding sessions.
+
+The request sweep reconciles the writer's claimed turn before admitting
+another. A stopped queue stays stopped. Retirement releases its reservation
+after T3 confirms archival and no active run. A model change request may be
+recorded after a turn ends. The current Nessie transport defers the change and
+retains the same writer and original model receipt.

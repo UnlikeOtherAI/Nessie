@@ -17,7 +17,16 @@
     "comments": "Komentáře",
     "reviews": "Recenze",
     "checks": "Kontroly",
-    "limit": "I po aktivaci čekají události na směrování a nespustí práci na tiketu. Čtení aktuálního PR vyžaduje samostatný přístup.",
+    "limit": "Nessie ověřuje aktuální pull request a předává zpětnou vazbu do jeho původní relace T3 Code. Je k tomu potřeba připojení repozitáře k projektu.",
+    "feedback": {
+      "observed": "Pull request ověřen",
+      "partial": "Některé údaje z repozitáře nebylo možné ověřit",
+      "unverified": "Pull request se nepodařilo ověřit",
+      "waiting": "Čeká na původní relaci",
+      "sent": "Odesláno do původní relace",
+      "superseded": "Nahrazeno novější kontrolou",
+      "unmatched": "Nebyla nalezena vhodná relace"
+    },
     "repair": "Požádat CTO o opravu odesílatele nebo výměnu tajného klíče"
   },
   "types": {
@@ -644,6 +653,7 @@
         "not_board_editor": "Přesun zpět provedla osoba bez práva upravovat panel, práce se proto neobnovila."
       },
       "wakeReasons": {
+        "build_observed": "propojené sestavení ohlásilo změnu",
         "pickup": "práce začala",
         "dequeued": "přišla na řadu",
         "queued": "zařazena do fronty",
@@ -655,6 +665,7 @@
         "ticket_moved": "přesun",
         "thread_message": "zpráva ve vlákně práce",
         "document_changed": "upravený dokument",
+        "repository_feedback": "Pull request ověřen",
         "t3_request": "T3 Code čeká na odpověď",
         "session_turn_ended": "relace kódování ukončila tah",
         "session_interrupted": "relace kódování byla přerušena",

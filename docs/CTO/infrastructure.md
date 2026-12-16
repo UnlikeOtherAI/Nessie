@@ -59,7 +59,7 @@ choices in `coding_session_list`.
 | Official release notes and model documentation | A provider announced a model, its intended use and the terms it publishes. |
 | [Personal subscription adapters](../../packages/model-subscriptions/src/adapters.ts) for Kimi and GLM | An eligible owner can fund agent inference through supported subscriptions. This alone grants no coding-session access. |
 | [Computer quota data](../../packages/executor-manage/src/executor-monitor.ts) | Some owners can inspect remaining allowance. The same account on two machines still has one allowance. An unknown allowance stays unknown. |
-| [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
+| [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. An explicit or default Fable selection is refused for the writer. |
 | [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | Sends the project, exact selection, isolated worktree and receipt ID. A started run supplies separate model evidence. Current T3 reports no run effort. |
 
 **C2.** Dev dispatch records the exact provider choice, [reason](../../worker/src/run/ticket-coding-model-guidance.ts) and configured selection separately from started-run evidence. Live verification remains open. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
@@ -81,6 +81,17 @@ The external T3 launch creates a top-level thread. A parent ID is recorded only 
 
 **Build.** Tie each authorised start to the selected project and repository, workspace, role, current assignment and work generation. Keep one active writer across native and T3 work for that change. Reuse the original request identifier after an ambiguous launch. Reconcile the thread before failover. Carry questions, interruptions and results into the [durable ticket wake path](../../worker/src/control/ticket-work-session-wake.ts) once. Let the CTO answer ordinary engineering questions and route protected decisions to the person who can act.
 
+**Specialist turns.** The [coordinated writer](../standards/ticket-writers.md#coordinated-specialist-turns)
+keeps the Nessie CTO work assignment as the coordinator and the reserved T3
+thread as the developer. A saved design specialist supplies HTML for UI work.
+Architect and tester guidance can finish in either order and reaches the writer
+in the agreed order after the CTO releases it. Questions, decisions and turn
+outcomes use the same worker sweep and ticket wake after a restart. The sweep
+classifies questions independently before the CTO can answer. An interrupted
+writer retains its reservation until the sweep can account for an in-flight
+send. A released writer's queue belongs to that reservation, so a replacement
+can use the same ticket generation.
+
 Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to combine scoped session evidence with independent reads from the repository host. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
 
 **Prove it.** Launch from a live granted T3 environment and observe the same thread in Dev and T3. Lose the response, restart and recover exactly one writer. Revoke the grant, then replay an old result. Check that a reviewer can report a broken recovery path on a green PR without writing to it. Push a fix and verify that the old approval and checks cannot satisfy the new head.
@@ -96,6 +107,12 @@ In read-only checks on Maxis, Builderella returned nine enrolled workers and a q
 **Build.** Project the authorised data into Dev and MCP through the same narrow interface. Bind a controller and stable worker ID to the correct Nessie Computer. Verify visibility for the selected team, computer and build project before returning rows or totals. Keep controller credentials, command lines, environment and unrestricted logs out of the agent context. A matching host name grants nothing. Show queue time separately from the current attempt, timestamp observations and keep stale data out of live availability.
 
 Support a deliberate stop and a separate request to investigate. Validate the current attempt and caller's authority for the job. For shared work, distinguish releasing one consumer from stopping everyone's build. Track cancellation, cleanup and reservation release separately. Pausing Dev or ending an MCP wait cannot confirm a stopped build. Let the agent [check back](../../packages/runtime/src/builtin-schedule-tools.ts) on a known job. For unattended follow-up, persist the job, snapshot, work generation and consumer reference. Reconcile after reconnect and wake the existing ticket once per meaningful transition.
+
+**Revision evidence.** Dev Work and Builds show deployment-bound job receipts,
+including finished attempts. Apply the [setup and recovery guide](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks)
+for an independently verified export, frozen check and live PR head. Operator
+submission and source attestation are required with the current controller.
+The build sweep can wake the original work after a result or release.
 
 **Prove it.** Render two five-hour builds with different last-output times. Ask an agent about the quiet one and check that neither stops. With two consumers, release one and confirm the other continues. Exercise a permitted cancellation on disposable work, observe cleanup and confirm that resources return. Replay old events after a restart. Repeat from another team and a machine with the same name but a different ID. Neither may reveal the build or act on it.
 

@@ -21038,10 +21038,14 @@ model DevTicketWriter {
   publication        Json?
   shutdown           Json?
   noWork             Boolean   @default(false) @map("no_work")
+  feedbackCheckedAt  DateTime? @map("feedback_checked_at")
+  feedbackClaim      String?   @map("feedback_claim") @db.Uuid
+  feedbackState      Json?     @map("feedback_state")
   checkedAt          DateTime? @map("checked_at")
   createdAt          DateTime  @default(now()) @map("created_at")
   releasedAt         DateTime? @map("released_at")
   turns              DevTicketTurn[]
+  coordination       DevTicketCoordination[]
   @@unique([taskId, requestKey])
   @@map("dev_ticket_writers")
 }
@@ -21055,6 +21059,39 @@ model DevTicketTurn {
   receipt    Json
   @@id([writerId, requestKey])
   @@map("dev_ticket_turns")
+}
+
+/// One scoped queue and observation ledger for a ticket's reserved writer.
+model DevTicketCoordination {
+  id                 String @id @default(uuid()) @db.Uuid
+  writerId           String @map("writer_id") @db.Uuid
+  writer             DevTicketWriter @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  workId             String @map("work_id") @db.Uuid
+  organizationId     String @map("organization_id") @db.Uuid
+  teamId             String @map("team_id") @db.Uuid
+  projectId          String @map("project_id") @db.Uuid
+  generation         Int
+  coordinatorRunId   String @map("coordinator_run_id") @db.Uuid
+  key                String
+  kind               String
+  status             String
+  position           Int @default(0)
+  runId              String? @map("run_id")
+  delegationId       String? @map("delegation_id") @db.Uuid
+  approvalId         String? @map("approval_id") @db.Uuid
+  requestId          String? @map("request_id")
+  verdict            String?
+  digest             String?
+  leaseUntil         DateTime? @map("lease_until")
+  sealed             Json?
+  createdAt          DateTime @default(now()) @map("created_at")
+  questionDigest     String? @map("question_digest")
+  lineage            Json?
+  readAt             DateTime? @map("read_at")
+  @@unique([teamId, workId, generation, writerId, key], map: "dev_ticket_coordination_identity")
+  @@index([delegationId], map: "dev_ticket_coordination_delegation")
+  @@index([writerId, kind, position], map: "dev_ticket_coordination_queue")
+  @@map("dev_ticket_coordination")
 }
 
 model DevThreadLink {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DevBuildReportSchema } from './dev-builds.js'
 
 /**
  * Dev › Work: the tickets being developed, each with the coding sessions that
@@ -137,6 +138,8 @@ export const DevWorkEventSchema = z.object({
   /** A session id from `sessions` when the event is about one. */
   sessionId: z.string().max(200).nullable(),
   detail: z.string().max(500).nullable(),
+  repositoryTriggerId: z.string().uuid().optional(),
+  repositoryFeedbackStatus: z.enum(['observed', 'partial', 'unverified', 'waiting', 'sent', 'superseded', 'unmatched']).optional(),
 }).strict()
 export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
@@ -147,6 +150,7 @@ export const DevWorkDetailSchema = DevWorkItemSchema.extend({
   /** The ticket's work conversation, when the reader may open it. */
   threadPath: z.string().max(300).nullable(),
   events: z.array(DevWorkEventSchema).max(200),
+  builds: DevBuildReportSchema.optional(),
 }).strict()
 export type DevWorkDetail = z.infer<typeof DevWorkDetailSchema>
 
