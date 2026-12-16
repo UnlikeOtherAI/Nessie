@@ -378,8 +378,8 @@ export const ticketWorkCodingSessions = (
         const current = freshExecutorCodingModelCatalog(refreshed, scope.modelCatalog.configDigest)
         if (!current) return refusal(args, 'Read coding_session_list for current model choices before starting this role.')
         const provider = current.providers[agent]
-        const choice = provider?.status === 'listed' && provider.models.find(model =>
-          requestedModel ? model.selectable && model.id === requestedModel : model.isDefault)
+        const choice = provider?.status === 'listed' ? provider.models.find(model =>
+          requestedModel ? model.selectable && model.id === requestedModel : model.isDefault) : undefined
         if (role === 'implementer' && (isFableModel(choice?.id) || isFableModel(choice?.resolvedModel))) {
           return refusal(args, designModel)
         }
