@@ -3,6 +3,6 @@
   "title": "iPhone app builds again; T3 Code discovery rule documented",
   "changes": [
     "The iPhone app compiles again. A merge had left the voice call module referring to an older call-state format.",
-    "The Dev section's standard now states when a Nessie Computer reports T3 Code: under All installed apps, or under Only apps you list when the list names T3 Code."
+    "The Dev section's standard now states when a Nessie Computer reports T3 Code: under All installed apps, or under Only apps you list when the list names T3 Code. It also notes that current Windows releases miss a T3 Code started elevated; the fix ships in the next Nessie Computer release."
   ]
 }
