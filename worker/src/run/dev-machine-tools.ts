@@ -100,7 +100,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             return matches.filter(match => !t3ProjectId || t3ProjectId === match.t3ProjectId)
               .map(match => ({ ...route, t3ProjectId: match.t3ProjectId }))
           }))).flat()
-          item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
+          item.projects = workspaces.slice(0, 200).map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
+          if (workspaces.length > item.projects.length) item.projectsOmitted = workspaces.length - item.projects.length
           if (workspaces.length) {
             const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,

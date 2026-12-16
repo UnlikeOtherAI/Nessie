@@ -15,6 +15,7 @@ test('ticket capacity keeps the active writer on every page and reports omitted 
           values: Array.from({ length: 32 }, (_, value) => `value-${value}-${'a'.repeat(70)}`) })) }] }] }
     return { id: randomUUID(), platform: 'linux', now: { sessions: admission, builds: admission },
       environments: [{ id: randomUUID(), projects: [{ id: 'workspace', title: 'team/project' }],
+        projectsOmitted: index === 199 ? 2 : undefined,
         workspaces: [workspace], writer: index === 199 ? writer : undefined }] }
   })
   const full = TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1',
@@ -31,6 +32,8 @@ test('ticket capacity keeps the active writer on every page and reports omitted 
     const report = parse(devMachineReport(full, machineOffset))
     const pinned = report.machines.find(machine => machine.id === machines[199]!.id)!
     assert.deepEqual(pinned.environments[0]!.writer, writer)
+    const pinnedEnv = pinned.environments[0]!
+    assert.equal(pinnedEnv.projects.length + (pinnedEnv.projectsOmitted ?? 0), 3)
     assert.equal(report.placement?.pinnedMachineId, pinned.id)
     assert.ok(report.machines.length > 1)
     assert.equal(report.machines.length + (report.machinesOmitted ?? 0), 200)

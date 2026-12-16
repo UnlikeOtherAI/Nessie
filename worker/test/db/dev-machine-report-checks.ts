@@ -88,7 +88,8 @@ export function machineReportChecks(fixture: () => Fixture) {
     const now = new Date(), capturedAt = now.toISOString()
     const monitorCiphertext = encryptExecutorCommandJson('dev-fixture', {
       capturedAt, os: 'windows', processor: 'fixture', cpu: 4, gpu: null, history: [], memoryUsedBytes: 8,
-      memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45, processes: [], subscriptions: [],
+      memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45,
+      processes: [], subscriptions: [],
     })
     const ids = Array.from({ length: 200 }, () => randomUUID())
     try {
@@ -103,7 +104,8 @@ export function machineReportChecks(fixture: () => Fixture) {
         executorId, agentId, operationKey: 'mcp.call', state: 'allowed', authorizationRevision: 1,
         updatedByUserId: editorId,
       })) })
-      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ...(policy as object), [tool]: true } } })
+      await prisma.agent.update({ where: { id: agentId },
+        data: { toolPolicy: { ...(policy as object), [tool]: true } } })
       const dm = await ensureSharedAgentDm(prisma, { ...seed, userId: editorId })
       const turn = { ...await setup(editorId, dm), resolvedBuiltinToolIds: new Set<string>() }
       const seen: string[] = []

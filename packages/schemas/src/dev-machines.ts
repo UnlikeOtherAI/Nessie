@@ -251,7 +251,7 @@ export const DevMachinesInputSchema = z.object({
   machineOffset: z.number().int().min(0).max(200).optional()
     .describe('Use nextMachineOffset from the previous dev_machines report.'),
   machineId: z.string().uuid().optional().describe('Inspect the launch details for one listed Computer.'),
-  environmentId: z.string().uuid().optional().describe('Inspect one granted environment when its catalogue was shortened.'),
+  environmentId: z.string().uuid().optional().describe('Inspect one granted environment after catalogue shortening.'),
   t3ProjectId: z.string().min(1).max(200).optional().describe('Inspect one T3 project within environmentId.'),
 }).strict()
 export type DevMachinesInput = z.infer<typeof DevMachinesInputSchema>
@@ -284,7 +284,8 @@ export const DevAgentCapacitySchema = z.object({
   ...capacityOmissions,
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
-    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted, repositoryCheckout, environmentsOmitted: omitted,
+    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted,
+    repositoryCheckout, environmentsOmitted: omitted,
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),

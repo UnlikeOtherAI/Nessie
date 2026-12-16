@@ -20,7 +20,7 @@ const encode = (value: unknown) => escapeDevT3Json(JSON.stringify(value, (_, fie
   typeof field === 'string' && !safeDevT3Field(field) ? '[redacted]' : field))
 
 const environmentShell = (env: Environment): Environment => ({
-  ...env, projects: [], projectsOmitted: env.projects.length || undefined,
+  ...env, projects: [], projectsOmitted: env.projects.length + (env.projectsOmitted ?? 0) || undefined,
   workspaces: env.workspaces ? [] : undefined, workspacesOmitted: env.workspaces?.length || undefined,
 })
 const machineShell = (machine: Machine): Machine => ({
@@ -96,7 +96,7 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
   }
   for (const { source, item } of visible) {
     for (const project of source.projects) if (!append(item.projects, project)) break
-    item.projectsOmitted = source.projects.length - item.projects.length || undefined
+    item.projectsOmitted = (source.projectsOmitted ?? 0) + source.projects.length - item.projects.length || undefined
   }
   if (standaloneRepository && guide) {
     for (const repository of guide.repositories) {

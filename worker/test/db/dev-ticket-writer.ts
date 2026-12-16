@@ -9,8 +9,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { reserveTicketWriter, ticketWriterFence } from '@nessie/executor-manage'
+import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
+import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
@@ -137,6 +140,10 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.equal(seen.size, 1)
   assert.deepEqual(await start(), one)
   assert.deepEqual(await recover(), one)
+  const focused = await runDevMachines({ ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) },
+    connect, routes, undefined, { machineId: randomUUID() })
+  const report = TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(focused.outputPreview)))
+  assert.deepEqual(report.machines[0]?.environments[0]?.writer, { requestKey: args.requestKey, sessionId: id })
   assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
   const fence = await ticketWriterFence(prisma, original.ticketWorkId!)
