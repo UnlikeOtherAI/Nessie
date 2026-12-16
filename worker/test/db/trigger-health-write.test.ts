@@ -221,3 +221,42 @@ runDatabaseTest('the alert job commits with the transition, not after it', async
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('replaying a circuit job writes one bell alert to a person in its selected team', async () => {
+  const { handleTriggerHealthAlert } = await import('../../src/control/trigger-health-dispatch.js')
+  const { TriggerHealthAlertJobPayloadSchema } = await import('@nessie/schemas')
+  const prisma = new PrismaClient()
+  const seed = await seedActiveTrigger(prisma)
+  const ids = [randomUUID(), randomUUID()]
+  try {
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId },
+      select: { launchRevision: true, targetChannel: { select: { teamId: true } } } })
+    assert.ok(row.targetChannel)
+    for (const id of ids) {
+      await prisma.user.create({ data: { id, displayName: 'Schedule owner' } })
+      await prisma.organizationMember.create({ data: {
+        userId: id, organizationId: seed.organizationId, role: 'owner',
+      } })
+    }
+    await prisma.teamMember.create({ data: { userId: ids[0]!, teamId: row.targetChannel.teamId, role: 'admin' } })
+    await prisma.agentTriggerDelivery.createMany({ data: [1, 2, 3].map(() => ({
+      triggerId: seed.triggerId, launchRevision: row.launchRevision, source: 'scheduler', status: 'failed',
+    })) })
+    const [job] = await prisma.$queryRaw<{ payload: unknown }[]>`
+      SELECT payload FROM queue_jobs WHERE topic = 'trigger.circuit-alert' AND payload->>'triggerId' = ${seed.triggerId}
+    `
+    const payload = TriggerHealthAlertJobPayloadSchema.parse(job?.payload)
+    await Promise.all([1, 2, 3].map(() => handleTriggerHealthAlert({
+      prisma, encryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'test-only' } },
+    }, payload)))
+    const alerts = await prisma.userAlert.findMany({
+      where: { triggerId: seed.triggerId }, select: { userId: true, metadata: true },
+    })
+    assert.deepEqual(alerts, [{ userId: ids[0], metadata: { scheduledFailure: 'delivery_failed' } }])
+  } finally {
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE idempotency_key LIKE ${'trigger-health:' + seed.triggerId + ':%'}`
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: ids } } })
+    await prisma.$disconnect()
+  }
+})

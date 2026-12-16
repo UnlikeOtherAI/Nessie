@@ -200,6 +200,33 @@ const resolveRecipients = async (
   return { userIds: await resolveRecipientUserIds(prisma, context), commsEndpointId: null, path: TRIGGERS_PATH }
 }
 
+async function resolveCircuitRecipient(
+  prisma: TriggerHealthDispatchPrisma, triggerId: string, context: TriggerContext,
+): Promise<Recipients> {
+  const path = `/admin/automations/triggers/${triggerId}`
+  const teamId = context.teamId
+  if (!teamId) return { userIds: [], commsEndpointId: null, path }
+  const personal = context.triggerVisibility === 'private' || context.agentVisibility === 'private'
+  const owner = context.triggerVisibility === 'private' ? context.triggerOwnerUserId : context.agentOwnerUserId
+  if (personal && (!owner || (context.agentVisibility === 'private' && owner !== context.agentOwnerUserId))) {
+    return { userIds: [], commsEndpointId: null, path }
+  }
+  // The bell does not require a push subscription. An author who has lost
+  // their team cannot receive it. The fallback is an active admin in that team.
+  const members = await prisma.organizationMember.findMany({
+    where: {
+      organizationId: context.organizationId, deactivatedAt: null,
+      ...(personal ? { userId: owner! } : { role: { in: ['owner', 'admin'] } }),
+    },
+    select: { userId: true },
+  })
+  const eligible = await prisma.teamMember.findMany({ where: {
+    teamId, userId: { in: members.map(member => member.userId) },
+  }, select: { userId: true }, orderBy: { userId: 'asc' } })
+  const responsible = eligible.find(member => member.userId === context.configuredBy) ?? eligible[0]
+  return { userIds: responsible ? [responsible.userId] : [], commsEndpointId: null, path }
+}
+
 const buildAlertPayload = (
   payload: TriggerHealthAlertJobPayload,
   context: TriggerContext,
@@ -235,17 +262,10 @@ export const handleTriggerHealthAlert = async (
     return summary
   }
 
-  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context)
-  let recipientIds = [...new Set(recipients.userIds)]
-  if (payload.scheduledFailure) {
-    if (!context.teamId) return summary
-    const members = await deps.prisma.teamMember.findMany({ where: {
-      teamId: context.teamId, userId: { in: recipientIds },
-    }, select: { userId: true }, orderBy: { userId: 'asc' } })
-    const responsible = members.find(member => member.userId === context.configuredBy) ?? members[0]
-    recipientIds = responsible ? [responsible.userId] : []
-    recipients.path = `/admin/automations/triggers/${payload.triggerId}`
-  }
+  const recipients = payload.scheduledFailure
+    ? await resolveCircuitRecipient(deps.prisma, payload.triggerId, context)
+    : await resolveRecipients(deps.prisma, payload.triggerId, context)
+  const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
     return summary
   }
