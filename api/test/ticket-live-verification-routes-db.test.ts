@@ -88,6 +88,12 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     assert.equal(scratch.boardId, mine.board.id)
     assert.ok(scratch.archivedAt)
 
+    await db.task.update({ where: { id: ticket.id }, data: { liveVerification: {
+      state: 'verified', projectId: project.id, workId: randomUUID(), deployedSha: revision, mergedSha: revision,
+      targetRevision: project.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
+    } } })
+    await db.board.update({ where: { id: mine.board.id }, data: { archivedAt: new Date() } })
+    await assert.rejects(db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
     assert.equal((await put(null)).statusCode, 200)
     assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target: null })
     assert.equal((await app.inject({ method: 'GET', url: `/api/v1/tasks/${ticket.id}/live-verification` })).json().data.state, 'target_required')

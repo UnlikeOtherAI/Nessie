@@ -123,6 +123,8 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
     && ticket.proof.mergedSha === work.mergedSha && ticket.proof.workId === work.id
   if (deployedSha && (deployedSha === work.mergedSha || previouslyObserved
     || await input.includesMerge?.(deployedSha, work.mergedSha))) {
+    if (previouslyObserved && ticket.proof?.state === 'awaiting_verification'
+      && !input.assertAuthorized && ticket.proof.flows.length) return ticket.proof.state
     proof.deployedSha = deployedSha
     proof.observedAt = new Date().toISOString()
     proof.state = 'awaiting_verification'
