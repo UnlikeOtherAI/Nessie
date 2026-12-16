@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { hashJsonValue, type FileService } from '@nessie/runtime'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
+import { createAgentTrigger, createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
 import type { AgentAccessScope } from '@prisma/client'
 import Fastify from 'fastify'
 
@@ -187,11 +187,30 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal(readCount, 0)
       assert.deepEqual(history, await get(`/sender?identityId=${identity.id}&endpointId=${endpointId}`))
       assert.equal((await noClients('conversation_tickets_list', { conversationId })).scope, 'clients_read')
+      const intake = { conversationId, messageId: message.id, action: 'compare' }
+      assert.equal((await call('support_report', intake)).scope, 'boards_read')
+      const support = await connect(['clients_read', 'clients_write', 'boards_read', 'boards_write'])
+      assert.equal((await support('support_report', intake)).code, 'NOT_FOUND')
       const linked = await call('conversation_tickets_list', { conversationId })
       assert.deepEqual(linked, await get('/tickets'))
       assert.equal(linked.tickets[0]?.taskId, ticket.id, JSON.stringify(linked))
       assert.equal((await call('conversation_tickets_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
       assert.equal((await call('conversation_get', { conversationId: randomUUID() })).code, 'NOT_FOUND')
+      const board = await prisma.board.create({ data: { organizationId, projectId, name: 'Triage', position: 1 } })
+      const target = await prisma.channel.create({ data: { organizationId, projectId, teamId,
+        slug: randomUUID(), label: 'Engineering', visibility: 'public' } })
+      const cto = await prisma.agent.create({ data: { organizationId, teamId, projectId, agentKind: 'shared',
+        visibility: 'team', name: 'CTO', toolPolicy: { ticket_read: true } } })
+      await prisma.agentBinding.create({ data: { agentId: cto.id, channelId: target.id } })
+      await createAgentTrigger(prisma, cto.id, { type: 'event', name: 'Support', targetChannelId: target.id,
+        config: { event: 'clients.support_triage', projectId, boardId: board.id, endpointId } },
+      { authorUserId: memberId })
+      const handoff = { ...intake, action: 'create', title: 'Printer offline', reason: 'Cannot print invoices' }
+      const created = await support('support_report', handoff)
+      assert.equal(created.triage, 'pending', JSON.stringify(created))
+      assert.deepEqual(await support('support_report', handoff), created)
+      assert.equal((await get('/tickets')).tickets.find((row: { taskId: string }) => row.taskId === created.taskId)
+        ?.triage, 'pending')
       const reader = await get()
       assert.deepEqual(detail.conversation.streams[0].replyWindow, reader.conversation.streams[0].replyWindow)
       assert.deepEqual(detail.translation, reader.translation)

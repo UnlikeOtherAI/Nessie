@@ -22,6 +22,9 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
 }) => {
   const { t } = useTranslation('triggers')
   const { t: commonText } = useTranslation('common')
+  const event = form.triggerType === 'event' ? form.internalEvent : undefined
+  const incomplete = event?.event === 'clients.support_triage'
+    && ['endpointId', 'projectId', 'boardId'].some(key => !event.values[key])
   const joinLink = useRef<HTMLAnchorElement>(null)
   useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
   const join = joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
@@ -58,7 +61,8 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
         <button className="admin-button admin-button-secondary" disabled={submitting} onClick={onCancel} type="button">
           {t('editor.cancel')}
         </button>
-        <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked} type="submit">
+        <button className="admin-button admin-button-primary" disabled={submitting || saveBlocked || incomplete}
+          type="submit">
           {submitting ? t('editor.creating') : t('editor.createTrigger')}
         </button>
       </div>}

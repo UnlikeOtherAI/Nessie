@@ -52,6 +52,7 @@ import {
   BOARD_RESEARCH_DISPATCH_TOPIC,
   BoardResearchDispatchJobSchema,
   TriggerDocumentDispatchJobPayloadSchema,
+  SupportDispatch,
   TriggerTicketDispatchJobPayloadSchema,
 } from '@nessie/schemas'
 import {
@@ -74,6 +75,7 @@ import {
   type AgentEmailJobDeps,
 } from './control/agent-email/jobs.js'
 import { dispatchDocumentChange } from './control/document-trigger-dispatch.js'
+import { dispatchSupportReport } from './control/support-triage.js'
 import { dispatchBoardIssueArrived } from './control/board-issue-arrived.js'
 import { dispatchTicketEvent } from './control/ticket-trigger-dispatch.js'
 import { dispatchBoardResearch } from './control/board-research-dispatch.js'
@@ -212,6 +214,11 @@ subscribe(TICKET_PRIORITY_NOTIFY_TOPIC, job => deliverTicketPriorityNotification
 subscribe(
   TRIGGER_TICKET_DISPATCH_TOPIC,
   async (job) => {
+    const report = SupportDispatch.safeParse(job.payload)
+    if (report.success) {
+      await dispatchSupportReport(prisma, report.data, deps.humanAuthorityAdmission)
+      return
+    }
     const payload = TriggerTicketDispatchJobPayloadSchema.parse(job.payload)
     await dispatchBoardIssueArrived(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
     await dispatchTicketEvent(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })

@@ -56,6 +56,8 @@ import { ticketRecipientsForActor, type ProjectTaskAssignmentAttention } from '.
 export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProjectTaskUser,
   type ProjectTaskAssignmentAttention, type ProjectTaskAssignError } from './project-task-assignment.js'
 
+export * from './support-triage-access.js'
+export * from './support-triage-intake.js'
 export { updateProjectTask, type ProjectTaskUpdateFields } from './project-task-update.js'
 
 export {

@@ -392,7 +392,8 @@
     "after": [
       "Het ticket toont <strong>Gemaakt vanuit een Clients-gesprek</strong>, met <strong>Gesprek openen</strong> voor mensen die het kunnen lezen. Het gesprek toont zijn tickets onder de kop.",
       "Aangevinkte bestanden worden naar het ticket gekopieerd. Iedereen die het project kan openen, kan het ticket en die bestanden lezen, ook zonder toegang tot het gesprek.",
-      "Als het AI-concept niet beschikbaar is of je team geen tegoed meer heeft, schrijf het ticket dan zelf in dezelfde dialoog. Aanmaken kost niets."
+      "Als het AI-concept niet beschikbaar is of je team geen tegoed meer heeft, schrijf het ticket dan zelf in dezelfde dialoog. Aanmaken kost niets.",
+      "Kies bij de triggers van de CTO-agent voor technische beoordeling voor support, een klantkanaal, een project en een bord. Support kan herhaalde meldingen aan één ticket koppelen. Bekijk de uitkomst in de inbox voordat je antwoordt. Voor de start van de ontwikkeling is aparte goedkeuring nodig."
     ]
   },
   "words": {

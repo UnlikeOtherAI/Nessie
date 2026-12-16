@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TriageState } from './internal-events/clients-support-triage.js'
 import { ClientTaskReferenceSchema } from './client-tasks.js'
 
 import {
@@ -178,7 +179,12 @@ export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   parent: EpicSummarySchema.nullable().default(null),
   /** For an epic: how far along its tickets are, as the viewer may read them. */
   progress: EpicProgressSchema.nullable().default(null),
-  /** The Clients conversation it was created from, and whether this viewer may open it. */
+  /** Support shows only conversations this reader can open and counts the rest. */
+  supportSources: z.object({
+    sources: z.array(z.object({ conversationId: z.string().uuid(), channel: z.string() }).strict()),
+    restricted: z.number().int().nonnegative(),
+    triage: TriageState,
+  }).strict().optional(),
   clientConversation: TaskClientConversationSchema.nullable().default(null),
 })
 export type TaskDetailRecord = z.infer<typeof TaskDetailRecordSchema>

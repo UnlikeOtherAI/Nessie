@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { SUPPORT_EVENT } from './internal-events/clients-support-triage.js'
 import { BOARD_ISSUE_ARRIVED_EVENT } from './internal-events/board-issue-arrived.js'
 
 import {
@@ -33,6 +34,7 @@ export const INTERNAL_EVENTS = [
   SOCIAL_PAGE_COMMENT_EVENT,
   NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
   BOARD_ISSUE_ARRIVED_EVENT,
+  SUPPORT_EVENT,
 ] as const satisfies readonly InternalEventDefinition[]
 
 /** A shipped entry, for the typed payload of a source's fire. */

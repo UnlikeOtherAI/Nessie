@@ -392,7 +392,8 @@
     "after": [
       "Il ticket mostra <strong>Creato da una conversazione in Clienti</strong>, con <strong>Apri conversazione</strong> per chi può leggerla. La conversazione elenca i suoi ticket sotto la propria intestazione.",
       "I file selezionati vengono copiati nel ticket. Chiunque possa aprire il progetto può leggere il ticket e quei file, anche senza accesso alla conversazione.",
-      "Se la bozza dell’IA non è disponibile o il tuo team non ha più crediti, scrivi il ticket tu stesso nello stesso dialogo. Crearlo non costa nulla."
+      "Se la bozza dell’IA non è disponibile o il tuo team non ha più crediti, scrivi il ticket tu stesso nello stesso dialogo. Crearlo non costa nulla.",
+      "Nei trigger dell’agente del direttore tecnico scegli Valutazione tecnica per l’assistenza, un canale Clienti, un progetto e una bacheca. L’assistenza può collegare più segnalazioni dello stesso problema a un ticket. Controlla l’esito nella posta in arrivo prima di rispondere. L’avvio dello sviluppo richiede un’autorizzazione separata."
     ]
   },
   "words": {

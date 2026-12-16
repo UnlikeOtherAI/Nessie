@@ -17,7 +17,8 @@ import {
   CLIENTS_TASKS_TOOL_ID,
   CLIENTS_TASKS_READ_TOOL_ID,
 } from '@nessie/runtime'
-import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+import { runSupportReport } from './pa-tools/support-report.js'
+import { SUPPORT_INTAKE, CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
   CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
   CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID,
   CLIENTS_CRM_WATCH_TOOL_ID, CLIENTS_OUTREACH_MANAGE_TOOL_ID, CLIENTS_TEMPLATE_MANAGE_TOOL_ID,
@@ -61,6 +62,8 @@ export const dispatchClientsTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case SUPPORT_INTAKE:
+      return wrapTool(inputSummary, () => runSupportReport(context, args))
     case CLIENTS_CRM_WATCH_TOOL_ID:
     case CLIENTS_EMAIL_ACCOUNT_MANAGE_TOOL_ID:
     case CLIENTS_WORKSPACE_READ_TOOL_ID:

@@ -6,9 +6,13 @@ import {
   type CommsTicketDraftInput,
   type CreateCommsConversationTicket,
   type TaskEventOrigin,
+  type SupportReport,
   type TaskRecord,
 } from '@nessie/schemas'
 
+import { canActorEditProjectBoards, handleSupportReport, SupportUnavailable } from '@nessie/team-admin'
+import { loadCommsConversationAccess } from './access.js'
+import { CommsTicketError } from './conversation-ticket-context.js'
 import type { RouteDeps } from '../../routes/types.js'
 import { getTask } from '../tasks.js'
 import { createContactServiceDeps } from './contacts/deps.js'
@@ -45,6 +49,20 @@ export const createConversationTicketActions = (deps: RouteDeps, logger: Logger)
     return { model, ...(uoaIdentity ? { origin: { userId: actor.actor.actorId, uoaIdentity } } : {}) }
   }
   return {
+    support: async (actor: AuthorizedActionContext, body: SupportReport, origin: TaskEventOrigin) => {
+      try {
+        return await handleSupportReport(prisma, {
+          actor, origin, teamId: actor.tenant.teamId ?? '', admission: deps.humanAuthority,
+          authorize: async (tx, projectId) => {
+            const access = await loadCommsConversationAccess(tx, actor, body.conversationId)
+            return Boolean(access?.permissions.canNote) && await canActorEditProjectBoards(tx, actor, projectId)
+          },
+        }, body)
+      } catch (error) {
+        if (error instanceof SupportUnavailable) throw new CommsTicketError(404, 'NOT_FOUND', error.message)
+        throw error
+      }
+    },
     /** Writes nothing: the person reviews the draft and creates through `create`. */
     draft: async (actor: AuthorizedActionContext, conversationId: string,
       body: CommsTicketDraftInput): Promise<CommsTicketDraft> => CommsTicketDraftSchema.parse(

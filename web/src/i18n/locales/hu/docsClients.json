@@ -392,7 +392,8 @@
     "after": [
       "A ticketen a <strong>Clients-beszélgetésből létrehozva</strong> felirat látszik, a beszélgetést olvasni jogosultak számára pedig a <strong>Beszélgetés megnyitása</strong> gomb. A beszélgetés a fejléce alatt sorolja fel a ticketjeit.",
       "A bejelölt fájlok a ticketbe másolódnak. Mindenki, aki megnyithatja a projektet, olvashatja a ticketet és ezeket a fájlokat, még a beszélgetéshez való hozzáférés nélkül is.",
-      "Ha az AI-piszkozat nem elérhető, vagy a csapatának elfogytak a kreditjei, ugyanebben a párbeszédablakban írja meg a ticketet maga. A létrehozása nem kerül semmibe."
+      "Ha az AI-piszkozat nem elérhető, vagy a csapatának elfogytak a kreditjei, ugyanebben a párbeszédablakban írja meg a ticketet maga. A létrehozása nem kerül semmibe.",
+      "A műszaki igazgató ügynökének indítófeltételeinél válassza ki az ügyfélszolgálati műszaki értékelést, egy ügyfélcsatornát, egy projektet és egy táblát. Az ügyfélszolgálat az ismételt bejelentéseket egy jegyhez kapcsolhatja. Válasz előtt ellenőrizze az eredményt a beérkező üzenetek között. A fejlesztés megkezdéséhez külön jóváhagyás kell."
     ]
   },
   "words": {

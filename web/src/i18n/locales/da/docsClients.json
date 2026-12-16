@@ -392,7 +392,8 @@
     "after": [
       "Ticket’en viser <strong>Oprettet fra en samtale i Clients</strong>, med <strong>Åbn samtale</strong> til personer, der kan læse den. Samtalen viser sine tickets under sin overskrift.",
       "Markerede filer kopieres ind i ticket’en. Alle, der kan åbne projektet, kan læse ticket’en og filerne, også uden adgang til samtalen.",
-      "Hvis AI-udkastet ikke er tilgængeligt, eller dit team er løbet tør for kreditter, skriver du ticket’en selv i samme dialog. Det koster intet at oprette den."
+      "Hvis AI-udkastet ikke er tilgængeligt, eller dit team er løbet tør for kreditter, skriver du ticket’en selv i samme dialog. Det koster intet at oprette den.",
+      "Vælg teknisk vurdering for support, en kanal i Kunder, et projekt og en tavle i CTO-agentens udløsere. Support kan knytte gentagne meldinger til samme sag. Se resultatet i indbakken, før du svarer. Udvikling kræver særskilt godkendelse."
     ]
   },
   "words": {

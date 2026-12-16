@@ -20,7 +20,8 @@ export const agentsSkill: SectionSkill = {
     'Changes need the standing the agent’s page asks: editing needs an agent this account may edit; explicit '
       + 'grants, the cloud browser and team rooms need an organisation owner or admin; a computer needs someone '
       + 'who manages it.',
-    'A private agent stays its owner’s and can never become the team’s.',
+    'A private agent stays its owner’s. For Support triage, configure a shared agent with Read Ticket, a managed '
+      + 'Clients channel and a native project board.',
     'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
       + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
       + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
@@ -33,5 +34,5 @@ export const agentsSkill: SectionSkill = {
     { section: 'documents', for: 'An agent’s instruction files' },
     { section: 'clients-channels', for: 'The customer channels an agent answers' },
   ],
-  toolSetHash: '6fe7b8d8d1888a24',
+  toolSetHash: '55aa4b3edfe3ecf6',
 }

@@ -1285,5 +1285,16 @@
     "hidden_one": "{{count}} ticket que vous ne pouvez pas ouvrir",
     "hidden_other": "{{count}} tickets que vous ne pouvez pas ouvrir",
     "hidden": "{{count}} tickets que vous ne pouvez pas ouvrir"
+  },
+  "triage": {
+    "pending": "En attente d’analyse",
+    "needs_info": "Informations requises",
+    "assessed": "Analysé",
+    "dismissed": "Écarté",
+    "pendingHelp": "En attente de l’analyse technique.",
+    "needs_infoHelp": "Vérifiez les informations manquantes dans le ticket avant de recontacter le client.",
+    "assessedHelp": "Lisez l’analyse avant de répondre. Les travaux nécessitent une autorisation distincte.",
+    "dismissedHelp": "Consultez le motif dans le ticket avant de recontacter le client.",
+    "restricted": "Vous ne pouvez pas ouvrir {{count}} des sources."
   }
 }

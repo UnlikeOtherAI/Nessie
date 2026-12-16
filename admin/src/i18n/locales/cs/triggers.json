@@ -999,6 +999,16 @@
           "issue_unavailable": "Issue už na této nástěnce není otevřené."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Technické posouzení pro podporu",
+        "description": "Posuďte problémy, které podpora propojila s úkolem. Zákazníkům odpovídá podpora.",
+        "subject": "úkol",
+        "skip": {
+          "unavailable": "Úkol nebo hlášení už není k dispozici."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1118,5 +1128,14 @@
     "description": "{{cron}} ({{zone}}). V chráněném kanálu {{channel}} se zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
     "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
     "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
+  },
+  "support": {
+    "chooseChannel": "Vyberte kanál",
+    "noChannel": "Potřebujete připojený týmový kanál, který spravujete.",
+    "channelHelp": "Z tohoto kanálu může podpora hlásit problémy.",
+    "chooseBoard": "Vyberte nástěnku",
+    "noBoard": "Projekt nemá vlastní nástěnku. Vytvořte ji nebo vyberte jiný projekt.",
+    "boardHelp": "Hlášení se uloží na tuto nástěnku. Zahájení vývoje vyžaduje samostatné schválení.",
+    "example": "Popište, jak problém zopakovat a co zatím nevíte."
   }
 }

@@ -1,6 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
-  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
+  BOARD_ISSUE_ARRIVED_PURPOSE, SUPPORT_TRIAGE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
   ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
@@ -55,7 +55,7 @@ export const isProjectDelegatedRun = (run: {
   ticketWorkProjectId?: string | null
   privateTicketWorkAuthority?: boolean
 }): boolean => {
-  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE) {
+  if (run.purpose === BOARD_ISSUE_ARRIVED_PURPOSE || run.purpose === SUPPORT_TRIAGE) {
     return run.agentKind === 'shared' && run.actorType === 'agent' && run.channelProjectId !== null
   }
   if (run.purpose === TICKET_WORK_PURPOSE) {

@@ -392,7 +392,8 @@
     "after": [
       "Saken viser <strong>Opprettet fra en Clients-samtale</strong>, med <strong>Åpne samtalen</strong> for personer som kan lese den. Samtalen lister sakene sine under overskriften.",
       "Avkryssede filer kopieres inn i saken. Alle som kan åpne prosjektet, kan lese saken og filene, selv uten tilgang til samtalen.",
-      "Hvis KI-utkastet ikke er tilgjengelig, eller teamet ditt er tomt for kreditter, skriv saken selv i samme dialog. Det koster ingenting å opprette den."
+      "Hvis KI-utkastet ikke er tilgjengelig, eller teamet ditt er tomt for kreditter, skriv saken selv i samme dialog. Det koster ingenting å opprette den.",
+      "Velg teknisk vurdering for kundestøtte, en kundekanal, et prosjekt og en tavle i utløserne til CTO-agenten. Kundestøtte kan knytte gjentatte meldinger til samme sak. Sjekk resultatet i innboksen før du svarer. Utvikling krever egen godkjenning."
     ]
   },
   "words": {

@@ -90,7 +90,9 @@ export const readCustomerTicketRows = async (
   )
   const batchSize = Math.min(Math.max(query.take * 2, 20), 200)
   const result: CustomerTicketRow[] = []
-  let nextCursor: Prisma.CommsConversationTicketWhereInput = cursor
+  // Apply the cursor after choosing the latest authorised link per ticket.
+  const seen = new Set<string>()
+  let nextCursor: Prisma.CommsConversationTicketWhereInput = {}
   for (;;) {
     const batch = await prisma.commsConversationTicket.findMany({
       where: { AND: [
@@ -105,6 +107,9 @@ export const readCustomerTicketRows = async (
     })
     if (batch.length === 0) break
     for (const row of batch) {
+      if (!row.task || !row.taskId || seen.has(row.taskId)) continue
+      seen.add(row.taskId)
+      if (query.after && positionOf(row) >= query.after) continue
       if (await isTicketReadable(row.task)) {
         result.push({ taskId: row.taskId, position: positionOf(row) })
         if (result.length >= query.take) return result

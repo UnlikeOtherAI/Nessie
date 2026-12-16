@@ -392,7 +392,8 @@
     "after": [
       "Ticketil on märge <strong>Loodud Clients-vestlusest</strong> ja neile, kes seda lugeda saavad, nupp <strong>Ava vestlus</strong>. Vestlus loetleb oma ticketid päise all.",
       "Märgitud failid kopeeritakse ticketisse. Kõik, kes projekti avada saavad, saavad ticketit ja neid faile lugeda, isegi ilma juurdepääsuta vestlusele.",
-      "Kui AI-mustand pole saadaval või meeskonnal pole krediite, kirjuta ticket ise samas dialoogis. Loomine ei maksa midagi."
+      "Kui AI-mustand pole saadaval või meeskonnal pole krediite, kirjuta ticket ise samas dialoogis. Loomine ei maksa midagi.",
+      "Vali tehnoloogiajuhi agendi päästikutes tehniline hinnang klienditoele, kliendikanal, projekt ja tahvel. Klienditugi saab siduda korduvad teated ühe piletiga. Enne vastamist vaata tulemust postkastis. Arenduse alustamiseks on vaja eraldi luba."
     ]
   },
   "words": {

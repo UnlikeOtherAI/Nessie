@@ -392,7 +392,8 @@
     "after": [
       "Le ticket affiche <strong>Créé à partir d’une conversation Clients</strong>, avec <strong>Ouvrir la conversation</strong> pour les personnes qui peuvent la lire. La conversation liste ses tickets sous son en-tête.",
       "Les fichiers cochés sont copiés dans le ticket. Toute personne pouvant ouvrir le projet peut lire le ticket et ces fichiers, même sans accès à la conversation.",
-      "Si le brouillon IA est indisponible ou si votre équipe n’a plus de crédits, rédigez le ticket vous-même dans le même dialogue. Le créer ne coûte rien."
+      "Si le brouillon IA est indisponible ou si votre équipe n’a plus de crédits, rédigez le ticket vous-même dans le même dialogue. Le créer ne coûte rien.",
+      "Dans les déclencheurs de l’agent du directeur technique, choisissez Analyse technique pour l’assistance, un canal Clients, un projet et un tableau. L’assistance peut rattacher les signalements répétés à un seul ticket. Consultez le résultat dans la boîte de réception avant de répondre. Le lancement du développement nécessite une autorisation distincte."
     ]
   },
   "words": {

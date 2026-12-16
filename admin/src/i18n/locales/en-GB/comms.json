@@ -1285,5 +1285,16 @@
     "hidden_one": "{{count}} ticket you can’t open",
     "hidden_other": "{{count}} tickets you can’t open",
     "hidden": "{{count}} tickets you can’t open"
+  },
+  "triage": {
+    "pending": "Awaiting triage",
+    "needs_info": "Needs information",
+    "assessed": "Assessed",
+    "dismissed": "Dismissed",
+    "pendingHelp": "Waiting for technical triage.",
+    "needs_infoHelp": "Check the ticket for missing details before following up.",
+    "assessedHelp": "Read the assessment before replying. Work needs separate approval.",
+    "dismissedHelp": "Check the reason on the ticket before following up.",
+    "restricted": "You cannot open {{count}} of the sources."
   }
 }

@@ -392,7 +392,8 @@
     "after": [
       "Zgłoszenie pokazuje <strong>Utworzone z rozmowy w Clients</strong>, a osoby, które mogą je przeczytać, zobaczą przycisk <strong>Otwórz rozmowę</strong>. Rozmowa wypisuje swoje zgłoszenia pod nagłówkiem.",
       "Zaznaczone pliki są kopiowane do zgłoszenia. Każdy, kto może otworzyć projekt, może przeczytać zgłoszenie i te pliki, nawet bez dostępu do rozmowy.",
-      "Jeśli szkic AI jest niedostępny albo Twój zespół wykorzystał wszystkie kredyty, napisz zgłoszenie samodzielnie w tym samym oknie. Utworzenie go nic nie kosztuje."
+      "Jeśli szkic AI jest niedostępny albo Twój zespół wykorzystał wszystkie kredyty, napisz zgłoszenie samodzielnie w tym samym oknie. Utworzenie go nic nie kosztuje.",
+      "W wyzwalaczach agenta dyrektora technicznego wybierz ocenę techniczną dla wsparcia, kanał klientów, projekt i tablicę. Zespół wsparcia może powiązać powtarzające się zgłoszenia z jednym zadaniem. Przed odpowiedzią sprawdź wynik w skrzynce odbiorczej. Rozpoczęcie prac wymaga osobnej zgody."
     ]
   },
   "words": {

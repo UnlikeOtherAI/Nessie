@@ -1,5 +1,9 @@
 [
   {
+    "migration": "20261216173000_support_triage",
+    "reason": "Drain old replicas because they expect a unique, non-null ticket ID on every conversation link. A Support dismissal has no ticket and multiple reports can now share a ticket."
+  },
+  {
     "migration": "20261212210000_reduce_counters_and_sender_rules",
     "reason": "Drain API and worker replicas before replacing the push and journal counters and both mailbox sender lists. Old clients still read and update those tables."
   },

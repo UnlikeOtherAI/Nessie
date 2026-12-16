@@ -7,6 +7,7 @@ import {
   type InternalEventName,
 } from '@nessie/schemas'
 
+import { supportInstall } from './support-triage-access.js'
 import { boardIssueArrivedInstallHooks } from './board-issue-arrived-install.js'
 import { newsletterActivityInstallHooks } from './newsletter-follow-up-install.js'
 import { socialPageCommentInstallHooks } from './social-page-comment-install.js'
@@ -59,6 +60,7 @@ export type InternalEventInstallHooks = {
  */
 export const INTERNAL_EVENT_INSTALL_HOOKS: Readonly<Partial<Record<InternalEventName, InternalEventInstallHooks>>> = {
   [SOCIAL_PAGE_COMMENT_EVENT.name]: socialPageCommentInstallHooks,
+  'clients.support_triage': supportInstall,
   'board.issue_arrived': boardIssueArrivedInstallHooks,
   [NEWSLETTER_ACTIVITY_EVENT]: newsletterActivityInstallHooks,
 }

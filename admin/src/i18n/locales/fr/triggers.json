@@ -999,6 +999,16 @@
           "issue_unavailable": "L’issue n’est plus ouverte sur ce tableau."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Analyse technique pour l’assistance",
+        "description": "Analysez les problèmes associés à un ticket par l’assistance. Celle-ci répond aux clients.",
+        "subject": "ticket",
+        "skip": {
+          "unavailable": "Le ticket ou le signalement n’est plus disponible."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1118,5 +1128,14 @@
     "description": "{{cron}} ({{zone}}). Publier dans le canal protégé {{channel}} uniquement le nombre d’événements de mon calendrier personnel qui ont commencé au cours des 168 heures précédentes. Cette publication remplace l’exécution prévue. La désactivation arrête les publications futures. Les précédentes restent dans le canal.",
     "stale": "Cette autorisation ne correspond plus à la tâche. Désactivez-la avant de la renouveler.",
     "error": "Impossible de modifier l’autorisation. Vérifiez la tâche et réessayez."
+  },
+  "support": {
+    "chooseChannel": "Choisir un canal",
+    "noChannel": "Vous devez gérer un canal d’équipe connecté.",
+    "channelHelp": "L’assistance peut signaler des problèmes depuis ce canal.",
+    "chooseBoard": "Choisir un tableau",
+    "noBoard": "Ce projet n’a pas de tableau natif. Créez-en un ou choisissez un autre projet.",
+    "boardHelp": "Les signalements arrivent sur ce tableau. Le lancement du développement nécessite une autorisation distincte.",
+    "example": "Décrivez comment reproduire le problème et ce qui reste à éclaircir."
   }
 }

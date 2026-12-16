@@ -1,7 +1,7 @@
 import {
   APPROVAL_ACTIONS, CommsRecordApprovalContextSchema,
   CommsConversationTicketsSchema, CommsSenderRequestSchema, CommsTicketDraftInputSchema,
-  CreateCommsConversationTicketSchema,
+  CreateCommsConversationTicketSchema, SupportReportSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -12,7 +12,7 @@ import { retryReceivedCommsAttachments } from '../../services/comms/message-atta
 import { setCommsMessageNoReplyNeeded } from '../../services/comms/message-disposition.js'
 import { CommsSenderQuerySchema, CommsSenderReadError, readCommsSender } from '../../services/comms/sender-reader.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
-import { requireScope } from '../scopes.js'
+import { requireScope, requireScopes } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { withClientsPerson } from './clients-person.js'
 import { ConversationIdSchema, RevisionSchema } from './clients-conversations.js'
@@ -124,6 +124,23 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
       return clientsCall(async () => CommsConversationTicketsSchema.parse(
         await listConversationTickets(context.prisma, context.actorContext, input.conversationId as string),
       ))
+    },
+  },
+  {
+    name: 'nessie_clients_support_report',
+    title: 'Hand a Support report to technical triage',
+    description: 'Compare authorised Support tickets first. Attach the same symptom by taskId or create with a '
+      + 'technical title. Give a reason for create, attach or dismiss. Omit names, quotes and contact details. '
+      + 'Use only project-shareable Sentry or PostHog reference IDs. No customer reply or engineering start.',
+    effect: 'write',
+    inputSchema: SupportReportSchema.shape,
+    run: async (context, input) => {
+      requireScopes(context.scopes, 'clients_read', 'clients_write', 'boards_read', 'boards_write')
+      const tickets = context.clients?.tickets
+      const origin = context.taskEventOrigin
+      if (!tickets || origin?.kind !== 'token') return CLIENTS_UNAVAILABLE
+      return clientsCall(() => withClientsPerson(context, actor => tickets.support(actor,
+        SupportReportSchema.parse(input), origin)))
     },
   },
   {

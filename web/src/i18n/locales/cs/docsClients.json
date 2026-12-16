@@ -392,7 +392,8 @@
     "after": [
       "Tiket ukazuje <strong>Vytvořeno z konverzace v sekci Klienti</strong> a lidem, kteří ji mohou číst, nabízí <strong>Otevřít konverzaci</strong>. Konverzace pod svou hlavičkou vypisuje své tikety.",
       "Zaškrtnuté soubory se zkopírují do tiketu. Každý, kdo může otevřít projekt, může tiket a tyto soubory číst, i bez přístupu ke konverzaci.",
-      "Pokud není návrh AI k dispozici nebo váš tým nemá žádné kredity, napište tiket sami ve stejném dialogu. Vytvoření nic nestojí."
+      "Pokud není návrh AI k dispozici nebo váš tým nemá žádné kredity, napište tiket sami ve stejném dialogu. Vytvoření nic nestojí.",
+      "Ve spouštěčích agenta technického ředitele vyberte Technické posouzení pro podporu, kanál v Klientech, projekt a nástěnku. Podpora může k jednomu úkolu připojit opakovaná hlášení. Před odpovědí zkontrolujte výsledek v doručené poště. Zahájení vývoje vyžaduje samostatné schválení."
     ]
   },
   "words": {
