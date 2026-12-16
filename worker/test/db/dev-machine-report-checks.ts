@@ -31,14 +31,14 @@ export function machineReportChecks(fixture: () => Fixture) {
           installedBy: editorId, accountLabel: `Fleet instance ${index}`, lifecycleState: 'active',
         } })
         instanceIds.push(instance.id)
+        const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
+        environmentIds.push(env.id)
         await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
           descriptors: [DEV_T3_GRANT],
           classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
         const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
         await setAgentToolPolicyForRegistryEntry(prisma, { actorUserId: editorId, actorTeamId: teamId, agentId,
           organizationId, toolRegistryEntryId: tool.id, enabled: true })
-        const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
-        environmentIds.push(env.id)
         const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
           pairingOwnerUserId: editorId, label: `Fleet Computer ${index}`, scopeKind: 'private', status: 'online' } })
         machineIds.push(machine.id)
