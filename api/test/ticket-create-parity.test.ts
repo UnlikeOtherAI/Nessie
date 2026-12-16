@@ -416,18 +416,20 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
   assert.ok(viaMcp.task, JSON.stringify(viaMcp))
   const mcpTaskId = viaMcp.task.id
 
-  // The same row, apart from what a door owns: its id, its timestamps and the
-  // route's uploads (attachments are rows of their own, compared below).
+  // Each ticket has its own creation event. Verify both admission pointers
+  // before comparing the fields the two entry points should store identically.
   const row = async (taskId: string) => {
-    const found: Record<string, unknown> = { ...(await prisma.task.findUniqueOrThrow({ where: { id: taskId } })) }
-    const rest = Object.fromEntries(
-      Object.entries(found).filter(([name]) => !['id', 'createdAt', 'updatedAt'].includes(name)))
-
-    return JSON.parse(JSON.stringify(rest,
-      (_key, value: unknown) => (value instanceof Date ? value.toISOString() : value)))
+    const { id, createdAt, updatedAt, assignmentEventId, columnEventId, ...rest } =
+      await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
+    const created = await prisma.taskEvent.findFirstOrThrow({
+      where: { taskId, eventType: 'created' }, select: { id: true },
+    })
+    assert.equal(assignmentEventId, created.id, 'assignment points to this ticket’s creation event')
+    assert.equal(columnEventId, created.id, 'column points to this ticket’s creation event')
+    return JSON.parse(JSON.stringify(rest))
   }
-  assert.deepEqual(await row(mcpTaskId), await row(routeTaskId))
   const stored = await row(mcpTaskId)
+  assert.deepEqual(stored, await row(routeTaskId))
   for (const [field, expected] of Object.entries({
     title: 'Payments revamp', purpose: 'Why', detail: 'How', projectId, boardId: h.ids.defaultBoardId, parentTaskId: epic, typeId,
     priority: 'high', dueDate: '2026-12-24T10:00:00.000Z', assigneeUserId: h.ids.secondMemberId, assigneeAgentId: agent.id,

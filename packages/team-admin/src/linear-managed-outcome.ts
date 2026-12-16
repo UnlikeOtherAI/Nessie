@@ -38,8 +38,8 @@ export const readManagedOutcome = (link: LockedSourceLink, source: LockedBoardSo
 export const reconcileManagedOutcome = async (
   tx: Prisma.TransactionClient, taskId: string, evidence: ManagedWriteOutcome,
 ): Promise<void> => {
-  const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId },
-    include: { task: { include: { board: { select: { archivedAt: true } } } } } })
+  const include = { task: { include: { board: { select: { archivedAt: true } } } } } as const
+  const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId }, include })
   const scope = { organizationId: link.organizationId, projectId: evidence.projectId }
   if (evidence.beforeStatus !== link.task.status) await recordTaskEvent(tx, { taskId, scope,
     eventType: 'status_changed', payload: { ...evidence.authorship, from: evidence.beforeStatus,
@@ -49,9 +49,10 @@ export const reconcileManagedOutcome = async (
   // Only committed local apply earns an echo marker. Retain evidence until a newer change/attempt.
   const marked = await tx.taskExternalLink.update({ where: { id: link.id }, data: {
     outboundFingerprint: evidence.fingerprint, lastOutboundAt: new Date(),
-  } })
+  }, include })
+  // Recording the column event updates the task's admission pointer.
   await tx.taskExternalLink.update({ where: { id: link.id }, data: {
-    managedWriteOutcome: { ...evidence, reconciledPin: managedLocalPin({ ...marked, task: link.task }) },
+    managedWriteOutcome: { ...evidence, reconciledPin: managedLocalPin(marked) },
     updatedAt: marked.updatedAt,
   } })
 }

@@ -279,7 +279,9 @@ The shared inbound writer validates the owner's snapshot once, then runs the
 managed actor, readable-pool and exact-column checks through its `beforeApply`
 callback before any mutation. Ordinary inbound callers retain their existing
 owner gate. An already reconciled echo instead validates authority directly
-before the same checks and ordering-only update. No unchecked authority skip
+before the same checks and ordering-only update. The reconciliation receipt
+captures the ticket after its column event updates the admission pointer.
+No unchecked authority skip
 or renewed snapshot timestamp is used.
 
 `linear-managed-move-db.test.ts` covers delayed ordering discovery and a held
