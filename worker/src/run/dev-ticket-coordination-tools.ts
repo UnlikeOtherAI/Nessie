@@ -5,8 +5,8 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
 import {
-  coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles, validateCoordinator,
-  type CoordinationRow,
+  coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles,
+  ticketSpecialistDependencies, validateCoordinator, type CoordinationRow,
 } from './dev-ticket-coordination.js'
 import { requestTicketSpecialist, ticketSpecialistResult } from './dev-ticket-specialists.js'
 import { outgoingTicketLineage, writerQuestionScope } from './dev-ticket-audience.js'
@@ -64,12 +64,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         if (prior.writerId !== writer.id || prior.verdict !== hash) throw new Error('The instruction key is already in use.')
         return { itemId: prior.id, status: prior.status }
       }
-      const priorResults = await tx.devTicketCoordination.findMany({
-        where: { ...scope, kind: 'specialist', OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
-        select: { delegationId: true },
-      })
-      const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources,
-        priorResults.flatMap(result => result.delegationId ? [result.delegationId] : []))
+      const dependencies = await ticketSpecialistDependencies(tx, writer)
+      const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, dependencies)
       const order = await tx.devTicketCoordination.aggregate({ where: { ...scope, kind: 'instruction' },
         _max: { position: true } })
       const row = await tx.devTicketCoordination.create({ data: { ...base, key,
@@ -161,7 +157,9 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       if (!isTicketAudienceLineage(session.lineage, writer.projectId)) {
         throw new Error('The implementation brief cannot be shared with the ticket writer.')
       }
-      manifest.basis.push(...ticketAudienceLineage.parse(session.lineage).basis)
+      const brief = ticketAudienceLineage.parse(session.lineage)
+      manifest.basis.push(...brief.basis)
+      manifest.delegationIds = [...new Set([...manifest.delegationIds, ...brief.delegationIds])]
     }
     const body = guidanceBody(item.verdict, record.resultText, session, ring)
     if (body.length > 20_000) throw new Error('Shorten the approved coding brief.')
@@ -193,12 +191,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     throw new Error('Supply one eligible answer for each question in the pending request.')
   }
   return transact(async tx => {
-    const priorResults = await tx.devTicketCoordination.findMany({
-      where: { ...scope, kind: 'specialist', OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
-      select: { delegationId: true },
-    })
-    const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources,
-      priorResults.flatMap(result => result.delegationId ? [result.delegationId] : []), item.id)
+    const dependencies = await ticketSpecialistDependencies(tx, writer)
+    const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources, dependencies, item.id)
     const result = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
       status: 'open', verdict: 'engineering', questionDigest: item.questionDigest },
     data: { status: 'ready', digest: digest([item.key, input.answers]),

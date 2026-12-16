@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { linkedThreadLog } from '@nessie/mcp-manage'
@@ -69,6 +70,14 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     const researcher = await f.assign('researcher')
     await researcher.finish('Research to consider')
     await f.tool({ action: 'result', itemId: researcher.item.id })
+    const historicalId = randomUUID()
+    await f.prisma.$executeRaw`INSERT INTO dev_ticket_writers (
+      id, task_id, work_id, agent_id, project_id, team_id, organization_id, assignment_revision,
+      generation, source, machine_id, request_key, intent, released_at, withdrawn_at
+    ) SELECT ${historicalId}::uuid, task_id, work_id, agent_id, project_id, team_id, organization_id,
+      assignment_revision, generation, source, machine_id, ${randomUUID()}::uuid, intent, now(), now()
+      FROM dev_ticket_writers WHERE id = ${f.sessionId}::uuid`
+    await f.prisma.devTicketCoordination.update({ where: { id: researcher.item.id }, data: { writerId: historicalId } })
     const queued = await f.send('Use the research finding')
     assert.ok('itemId' in queued)
     const pendingTurn = String(queued.itemId)

@@ -104,7 +104,8 @@ verdict stays outside the coordinator's answer tool. The existing human
 doorways handle permissions, secrets, spending and scope changes. Ticket
 activity shows request status without the request text. Outgoing guidance
 uses ticket-wide sources, and delivery checks the current grants for any
-specialist results the guidance draws on. The existing Dev and
+specialist results the guidance draws on, including reads from an earlier
+writer in the same assignment. The existing Dev and
 ticket views show the same reservation through a process restart.
 
 The request sweep reconciles the writer's claimed turn before admitting

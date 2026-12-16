@@ -17,11 +17,26 @@ export type SpecialistRole = typeof specialistRoles[number]
 export const roleOrder = (session: CoordinationRow): readonly SpecialistRole[] =>
   session.verdict === 'ui' ? ['design', 'architect', 'tester'] : ['architect', 'tester']
 
-export const coordinationScope = (writer: Pick<TicketWriter,
-  'id' | 'teamId' | 'workId' | 'projectId' | 'organizationId' | 'generation'>) => ({
-  writerId: writer.id, workId: writer.workId, teamId: writer.teamId, projectId: writer.projectId,
+type Assignment = Pick<TicketWriter, 'teamId' | 'workId' | 'projectId' | 'organizationId' | 'generation'>
+
+export const coordinationAssignment = (writer: Assignment) => ({
+  workId: writer.workId, teamId: writer.teamId, projectId: writer.projectId,
   organizationId: writer.organizationId, generation: writer.generation,
 })
+
+export const coordinationScope = (writer: Assignment & { id: string }) => ({
+  ...coordinationAssignment(writer), writerId: writer.id,
+})
+
+/** A replacement writer can still receive instructions derived from the same coordinator's prior reads. */
+export async function ticketSpecialistDependencies(db: CoordinationDb, writer: Assignment) {
+  const sources = await db.devTicketCoordination.findMany({
+    where: { ...coordinationAssignment(writer), kind: 'specialist',
+      OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
+    select: { delegationId: true },
+  })
+  return [...new Set(sources.flatMap(source => source.delegationId ? [source.delegationId] : []))]
+}
 
 export const coordinationSession = (db: CoordinationDb, writer: TicketWriter) =>
   db.devTicketCoordination.findFirst({ where: { ...coordinationScope(writer), key: 'session', kind: 'session' } })

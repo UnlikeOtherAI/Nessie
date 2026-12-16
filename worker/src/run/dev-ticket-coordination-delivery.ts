@@ -9,7 +9,7 @@ import { DelegationReadDenied } from './delegation/records.js'
 import { ticketSpecialistResult } from './dev-ticket-specialists.js'
 import { delegationAccessDenied } from './delegation/specialist-authority.js'
 import {
-  coordinationScope, lockedCoordination, roleOrder, unsealCoordination, validateCoordinator,
+  coordinationAssignment, coordinationScope, lockedCoordination, roleOrder, unsealCoordination, validateCoordinator,
   type CoordinationRow, type CoordinationPage,
 } from './dev-ticket-coordination.js'
 
@@ -47,7 +47,7 @@ async function verifyContribution(deps: ContributionAuthority, item: Coordinatio
     }
     if (!lineage.data.delegationIds.length && item.kind !== 'specialist') return null
     const work = await validateCoordinator(prisma, session, link)
-    const sources = await prisma.devTicketCoordination.findMany({ where: { ...coordinationScope(writer),
+    const sources = await prisma.devTicketCoordination.findMany({ where: { ...coordinationAssignment(writer),
       kind: 'specialist', delegationId: { in: lineage.data.delegationIds },
     } })
     if (sources.length !== lineage.data.delegationIds.length
