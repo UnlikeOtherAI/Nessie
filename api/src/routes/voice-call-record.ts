@@ -18,6 +18,7 @@ import {
   finalizeInterruptedVoiceTranscript,
   recordVoiceTranscriptBatch,
 } from '../services/voice/voice-transcript-batches.js'
+import { legacyDisconnect } from '../services/voice/voice-transcript-claim.js'
 import { sendVoiceError } from './voice-route-errors.js'
 
 import type { RouteDeps } from './types.js'
@@ -61,7 +62,8 @@ export const registerVoiceCallRecordRoute = (
         await requireVoiceThreadWriteAccess(prisma, actorContext, session, 'assistant')
       }
       await authorizeWrite()
-      if (session.transcriptComplete || (session.transcriptMessageId && session.lastTranscriptBatch === 0)) {
+      if ((session.transcriptComplete && !await legacyDisconnect(prisma, session))
+        || (session.transcriptMessageId && session.lastTranscriptBatch === 0)) {
         throw new VoiceSessionError('VOICE_TRANSCRIPT_ALREADY_RECORDED', 'This call already has a record.', 409)
       }
       assertTranscriptPlausible(session, body.lines)

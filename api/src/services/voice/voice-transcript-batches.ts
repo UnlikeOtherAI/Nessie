@@ -277,10 +277,21 @@ const persistTranscriptRecord = async (
       }
     })
   } catch (error) {
-    if (attachmentId) {
-      await fileService.delete(attachmentId, session.organizationId, attribution).catch(() => undefined)
+    if (!attachmentId) throw error
+    // A dropped COMMIT acknowledgement is indistinguishable from rollback
+    // until the publishing transaction releases its session lock. Leave the
+    // bytes intact if readback itself fails or ownership is ambiguous.
+    const upload = attachmentId
+    const binding = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
+      return tx.attachment.findFirst({
+        where: { id: upload, organizationId: session.organizationId }, select: { messageId: true },
+      })
+    })
+    if (binding?.messageId === null) {
+      await fileService.delete(upload, session.organizationId, attribution).catch(() => undefined)
     }
-    throw error
+    if (!messageId || binding?.messageId !== messageId) throw error
   }
 
   // Files are immutable. Keep the previous attachment readable until its

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient, type VoiceSession } from '@prisma/client'
-import type { VoiceTranscriptFragment } from '@nessie/schemas'
+import { readVoiceCallRecord, type VoiceTranscriptFragment } from '@nessie/schemas'
 import { z } from 'zod'
 
 export const TranscriptJob = z.object({
@@ -18,6 +18,19 @@ export type Snapshot = {
   compact: boolean
 }
 
+/** Older servers marked a disconnect complete. Only an explicitly partial
+ * record bound to this numbered session can be replaced by final speech. */
+export const legacyDisconnect = async (db: Prisma.TransactionClient, session: VoiceSession) => {
+  if (!session.transcriptComplete || !session.transcriptMessageId || !session.lastTranscriptBatch) return null
+  const message = await db.message.findFirst({
+    where: { id: session.transcriptMessageId, threadId: session.threadId, agentId: session.agentId,
+      role: 'assistant', deletedAt: null, metadata: { path: ['voiceCall', 'voiceSessionId'], equals: session.id } },
+    select: { metadata: true },
+  })
+  const record = readVoiceCallRecord(message?.metadata)
+  return record?.partial ? record : null
+}
+
 /** Append-only, numbered batches make their count an exact generation even
  * when a device backfills a gap below lastTranscriptBatch. Never hold a row
  * lock during a model request or attachment upload. */
@@ -28,7 +41,8 @@ export const claimTranscript = (db: PrismaClient, sessionId: string, teamId: str
     const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: sessionId } })
     const skip = { session, batches: [], claim: null, compact: false }
     const prior = TranscriptJob.safeParse(session.transcriptClaim).data
-    if (session.transcriptComplete || (!batch && prior?.published)) return skip
+    const legacy = batch?.final ? await legacyDisconnect(tx, session) : null
+    if ((session.transcriptComplete && !legacy) || (!batch && prior?.published)) return skip
     if (expiredId && (prior?.id !== expiredId || prior.expires > Date.now())) return skip
     if (batch) await tx.voiceTranscriptBatch.upsert({
       where: { voiceSessionId_batchNumber: { voiceSessionId: sessionId, batchNumber: batch.batchNumber } },
@@ -53,13 +67,14 @@ export const claimTranscript = (db: PrismaClient, sessionId: string, teamId: str
     const claim = !batch || final || prior
       ? { id: randomUUID(), generation: batches.length, final, teamId, expires: Date.now() + 120_000,
         durationMs: batch?.durationMs ?? prior?.durationMs,
-        endedFor: batch?.endedFor ?? prior?.endedFor, attachmentId: prior?.attachmentId ?? null }
+        endedFor: batch?.endedFor ?? prior?.endedFor,
+        attachmentId: prior?.attachmentId ?? legacy?.transcriptAttachmentId ?? null }
       : null
     const updated = await tx.voiceSession.update({ where: { id: sessionId }, data: {
       lastTranscriptBatch: Math.max(session.lastTranscriptBatch, batch?.batchNumber ?? 0),
-      transcriptClaim: claim ?? Prisma.DbNull,
+      transcriptClaim: claim ?? Prisma.DbNull, transcriptComplete: false,
     } })
-    return { session: updated, batches, claim, compact: !prior }
+    return { session: updated, batches, claim, compact: !prior && !legacy }
   })
 
 /** Called under the same session lock as admission. An older upload cannot

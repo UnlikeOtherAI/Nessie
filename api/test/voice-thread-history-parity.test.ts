@@ -259,6 +259,8 @@ dbTest('a final batch supersedes a disconnect during compaction and preserves th
 })
 
 for (const [mode, name] of [
+  ['upgrade', 'final speech replaces a legacy completed disconnect during a rolling upgrade'],
+  ['commit', 'lost publication acknowledgement preserves the committed transcript download on retry'],
   ['late', 'a late final batch replaces a committed disconnect on the same message'],
   ['progress', 'a late non-final batch keeps the disconnected transcript open for final speech'],
   ['recovery', 'two sweepers recover an expired final claim without an online caller'],
@@ -300,6 +302,28 @@ for (const [mode, name] of [
         await sweepVoiceTranscripts(deps, log)
       } else {
         assert((await finalizeInterruptedVoiceTranscript(deps, { actorContext, sessionId: session.id, log })).finalized)
+        if (mode === 'upgrade') {
+          const { Prisma } = await import('@prisma/client')
+          await prisma.voiceSession.update({ where: { id: session.id },
+            data: { transcriptComplete: true, transcriptClaim: Prisma.DbNull } })
+        }
+        let lostAck = false
+        if (mode === 'commit') {
+          let txCount = 0
+          Object.assign(deps, { prisma: new Proxy(prisma, {
+            get(target, key) {
+              if (key !== '$transaction') return Reflect.get(target, key)
+              return async (fn: Parameters<typeof target.$transaction>[0]) => {
+                const result = await target.$transaction(fn)
+                if (++txCount === 2) {
+                  lostAck = true
+                  throw new Error('COMMIT response lost')
+                }
+                return result
+              }
+            },
+          }) })
+        }
         if (mode === 'progress') {
           const progress = await recordVoiceTranscriptBatch(deps, { actorContext, session, log, batchNumber: 2,
             lines: [{ speaker: 'user', text: 'One more thing', startMs: 101, endMs: 109 }] })
@@ -312,6 +336,7 @@ for (const [mode, name] of [
           assert.equal(ack.messageId, first.messageId)
           assert.equal(ack.complete, true)
         }
+        if (mode === 'commit') assert(lostAck)
       }
       const messages = await prisma.message.findMany({ where: { threadId, role: 'assistant' } })
       assert.deepEqual(messages.map(row => row.id), [first.messageId])

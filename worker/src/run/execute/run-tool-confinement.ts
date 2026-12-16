@@ -41,7 +41,7 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
   if (context.voiceHandoff && context.agent.agentKind === 'shared' && (
-    !VOICE_READ_TOOLS.has(toolName) || (toolName === 'web_search' && args.present === true)
+    !VOICE_READ_TOOLS.has(toolName) || args.present === true
   )) {
     return { message: VOICE_READ_ONLY, source: 'voice_handoff', reason: 'tool_not_granted' as const }
   }
