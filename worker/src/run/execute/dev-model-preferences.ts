@@ -1,10 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import { isSelectedTeam } from '@nessie/db'
 import {
+  aggregateCatalogModels,
   applyDevModelDefaultsUpgrade,
   compileDevModelPreferencesPrompt,
   createDefaultStoredDevModelPreferences,
+  DEV_MODEL_CATALOG_SETTING_KEY,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
+  StoredDevModelCatalogSchema,
   StoredDevModelPreferencesSchema,
 } from '@nessie/schemas/dev-model-preferences'
 
@@ -29,13 +32,13 @@ const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): b
 }
 
 /**
- * True when this run drives Dev / coding sessions or ticket coding work and
- * should receive the selected team's compiled model & effort preference table.
+ * True ONLY when this run has explicit CTO / Dev coding-session tools or bound
+ * coding-session executor reach. Ordinary ticket work (e.g. Sales/Marketing)
+ * or non-coding executor reach never qualifies.
  */
 export const shouldInjectDevModelPreferences = (input: {
   resolvedToolIds: ReadonlySet<string>
   executorHandledNames: Iterable<string>
-  hasTicketWork: boolean
   executorReach: ExecutorReachFacts | null | undefined
   isHandoffTurn: boolean
   clientsReply: boolean
@@ -52,7 +55,6 @@ export const shouldInjectDevModelPreferences = (input: {
   ) {
     return false
   }
-  if (input.hasTicketWork) return true
   if (hasCodingExecutorReach(input.executorReach)) return true
   for (const id of DEV_PREFERENCE_TOOL_IDS) {
     if (input.resolvedToolIds.has(id)) return true
@@ -66,27 +68,73 @@ export const shouldInjectDevModelPreferences = (input: {
 }
 
 /**
- * Loads and compiles the selected team's Dev model & effort preference prompt.
- * Strictly team-scoped: a missing or non-selected teamId returns null so no
- * cross-team preference table can ever leak into another team's run.
+ * Loads and compiles the selected team's Dev model & effort preference prompt
+ * from the exact persisted rows + persisted catalog evidence.
+ * - Strictly team-scoped: missing/non-selected teamId returns null.
+ * - Corrupt stored preferences NEVER silently fall back to defaults: logs and skips injection.
+ * - DB / read errors NEVER fail a run: logs and returns null.
  */
 export const loadDevModelPreferencesPrompt = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string | null | undefined },
+  input: {
+    organizationId: string
+    teamId: string | null | undefined
+    onError?: (message: string, details?: unknown) => void
+  },
 ): Promise<string | null> => {
-  if (!isSelectedTeam(input.teamId)) return null
-  const row = await prisma.scopedSetting.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      scope: 'team',
-      teamId: input.teamId,
-      key: DEV_MODEL_PREFERENCES_SETTING_KEY,
-    },
-    select: { value: true },
+  const logWarn = input.onError ?? ((message, details) => {
+    console.warn(`[dev-model-preferences] ${message}`, details)
   })
-  const parsed = StoredDevModelPreferencesSchema.safeParse(row?.value)
-  const stored = parsed.success ? parsed.data : createDefaultStoredDevModelPreferences()
-  const { state } = applyDevModelDefaultsUpgrade(stored)
-  const compiled = compileDevModelPreferencesPrompt(state.rows, state.lastKnownModels)
-  return compiled.prompt || null
+  if (!isSelectedTeam(input.teamId)) return null
+  try {
+    const rows = await prisma.scopedSetting.findMany({
+      where: {
+        organizationId: input.organizationId,
+        scope: 'team',
+        teamId: input.teamId,
+        key: { in: [DEV_MODEL_PREFERENCES_SETTING_KEY, DEV_MODEL_CATALOG_SETTING_KEY] },
+      },
+      select: { key: true, value: true },
+    })
+    const prefsRow = rows.find((r) => r.key === DEV_MODEL_PREFERENCES_SETTING_KEY)
+    const catalogRow = rows.find((r) => r.key === DEV_MODEL_CATALOG_SETTING_KEY)
+
+    let stored = createDefaultStoredDevModelPreferences()
+    if (prefsRow) {
+      const parsed = StoredDevModelPreferencesSchema.safeParse(prefsRow.value)
+      if (!parsed.success) {
+        logWarn('Stored Dev model preferences failed validation; skipping prompt injection.', {
+          organizationId: input.organizationId,
+          teamId: input.teamId,
+        })
+        return null
+      }
+      stored = parsed.data
+    }
+
+    let catalogSources: Record<string, never> | ReturnType<typeof StoredDevModelCatalogSchema.parse>['sources'] = {}
+    if (catalogRow) {
+      const parsedCatalog = StoredDevModelCatalogSchema.safeParse(catalogRow.value)
+      if (parsedCatalog.success) {
+        catalogSources = parsedCatalog.data.sources
+      } else {
+        logWarn('Stored Dev model catalog failed validation; compiling without catalog evidence.', {
+          organizationId: input.organizationId,
+          teamId: input.teamId,
+        })
+      }
+    }
+
+    const { state } = applyDevModelDefaultsUpgrade(stored)
+    const { bySlug } = aggregateCatalogModels(catalogSources)
+    const compiled = compileDevModelPreferencesPrompt(state.rows, bySlug)
+    return compiled.prompt || null
+  } catch (error) {
+    logWarn('Failed to load Dev model preferences; continuing run without preference injection.', {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      error: error instanceof Error ? error.message : String(error),
+    })
+    return null
+  }
 }

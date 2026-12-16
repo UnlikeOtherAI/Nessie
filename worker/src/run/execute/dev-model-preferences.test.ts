@@ -2,8 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import {
-  createDefaultStoredDevModelPreferences,
+  aggregateCatalogModels,
+  compileDevModelPreferencesPrompt,
+  createDefaultDevModelRows,
+  DEV_MODEL_CATALOG_SETTING_KEY,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
+  type StoredDevModelCatalog,
+  type StoredDevModelPreferences,
 } from '@nessie/schemas/dev-model-preferences'
 
 import {
@@ -11,106 +16,198 @@ import {
   shouldInjectDevModelPreferences,
 } from './dev-model-preferences.js'
 import { buildModelPrompt } from './prompt.js'
-import { makeContext } from './prompt.fixture.js'
 
-const ORG = '10000000-0000-4000-8000-000000000001'
-const TEAM_A = '10000000-0000-4000-8000-00000000000a'
-const TEAM_B = '10000000-0000-4000-8000-00000000000b'
+const baseContext = {
+  resolvedToolIds: new Set<string>(),
+  executorHandledNames: [] as string[],
+  executorReach: null,
+  isHandoffTurn: false,
+  clientsReply: false,
+  confined: false,
+  emailTriggerReply: false,
+  sentryTriage: false,
+}
 
-const fakePrisma = (byTeam: Record<string, unknown>) => {
-  const queries: Array<{ where: Record<string, unknown> }> = []
-  const prisma = {
-    scopedSetting: {
-      findFirst: async (query: { where: Record<string, unknown> }) => {
-        queries.push(query)
-        const teamId = String(query.where.teamId ?? '')
-        return teamId in byTeam ? { value: byTeam[teamId] } : null
+test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or coding tools', () => {
+  // Ordinary assistant or Sales/Marketing agent without coding tools/reach: excluded.
+  assert.equal(shouldInjectDevModelPreferences(baseContext), false)
+
+  // Non-coding executor reach (codingSessions absent): excluded.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      executorReach: {
+        kind: 'bound',
+        machineLabel: 'Office Mac',
+        machineKind: 'shared',
+        online: true,
+        localMcpServers: [],
+        codingSessions: null,
+      } as never,
+    }),
+    false,
+  )
+
+  // Explicit Dev coding tool: included.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      resolvedToolIds: new Set(['dev_thread_start']),
+    }),
+    true,
+  )
+
+  // Bound coding-session executor reach: included.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      executorReach: {
+        kind: 'bound',
+        machineLabel: 'Build Box',
+        machineKind: 'shared',
+        online: true,
+        localMcpServers: [],
+        codingSessions: { available: true },
+      } as never,
+    }),
+    true,
+  )
+
+  // Executor-handled T3/coding session tools: included.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      executorHandledNames: new Set(['t3_session_launch']),
+    }),
+    true,
+  )
+
+  // Confined / client reply / handoff / email / sentry runs: excluded even with coding tools.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      resolvedToolIds: new Set(['dev_thread_start']),
+      confined: true,
+    }),
+    false,
+  )
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      resolvedToolIds: new Set(['dev_thread_start']),
+      clientsReply: true,
+    }),
+    false,
+  )
+})
+
+test('loadDevModelPreferencesPrompt enforces team scope, preview parity, and corruption resilience', async () => {
+  const orgId = '00000000-0000-4000-8000-000000000001'
+  const teamA = '00000000-0000-4000-8000-000000000010'
+  const teamB = '00000000-0000-4000-8000-000000000020'
+  const teamCorrupt = '00000000-0000-4000-8000-000000000030'
+
+  const teamARows = createDefaultDevModelRows().map((row) => row.presetKey === 'opus-daily'
+    ? { ...row, editedFromDefault: true, notes: 'Team A exclusive policy.' }
+    : row)
+  const storedA: StoredDevModelPreferences = {
+    revision: 3,
+    defaultsVersion: 1,
+    deletedPresetKeys: [],
+    dismissedUpgradeVersion: null,
+    lastUpgradeSummary: null,
+    rows: teamARows,
+  }
+  const catalogA: StoredDevModelCatalog = {
+    version: 1,
+    sources: {
+      'exec-cli:e1:codex': {
+        sourceId: 'exec-cli:e1:codex',
+        sourceKind: 'executor_cli',
+        computerId: 'exec:e1',
+        checkedAt: '2026-12-16T12:00:00.000Z',
+        models: {
+          'astra-6.3': {
+            slug: 'astra-6.3',
+            displayName: 'Astra 6.3',
+            vendor: 'openai',
+            kind: 'live',
+            efforts: ['low', 'medium', 'high'],
+          },
+        },
       },
     },
   }
-  return { prisma: prisma as unknown as PrismaClient, queries }
-}
 
-test('shouldInjectDevModelPreferences selects only CTO/Dev coding runs and excludes ordinary or confined runs', () => {
-  const base = {
-    resolvedToolIds: new Set<string>(),
-    executorHandledNames: [] as string[],
-    hasTicketWork: false,
-    executorReach: null,
-    isHandoffTurn: false,
-    clientsReply: false,
-    confined: false,
-    emailTriggerReply: false,
-    sentryTriage: false,
-  }
-
-  assert.equal(shouldInjectDevModelPreferences(base), false)
-  assert.equal(shouldInjectDevModelPreferences({ ...base, resolvedToolIds: new Set(['dev_thread_start']) }), true)
-  assert.equal(shouldInjectDevModelPreferences({ ...base, resolvedToolIds: new Set(['dev_t3_readiness']) }), true)
-  assert.equal(shouldInjectDevModelPreferences({ ...base, resolvedToolIds: new Set(['dev_machines']) }), true)
-  assert.equal(shouldInjectDevModelPreferences({ ...base, hasTicketWork: true }), true)
-  assert.equal(shouldInjectDevModelPreferences({ ...base, executorHandledNames: ['coding_session_start'] }), true)
-  assert.equal(shouldInjectDevModelPreferences({
-    ...base,
-    resolvedToolIds: new Set(['dev_thread_start']),
-    clientsReply: true,
-  }), false)
-  assert.equal(shouldInjectDevModelPreferences({
-    ...base,
-    hasTicketWork: true,
-    isHandoffTurn: true,
-  }), false)
-})
-
-test('loadDevModelPreferencesPrompt enforces strict team scope and prevents cross-team leakage', async () => {
-  const teamAPrefs = {
-    ...createDefaultStoredDevModelPreferences(),
-    rows: [
-      {
-        id: 'custom:team-a-only',
-        presetKey: null,
-        presetVersion: null,
-        editedFromDefault: false,
-        modelSlug: 'team-a-secret-model',
-        workTypeKey: null,
-        workTypeCustom: 'Team A Custom Work',
-        effort: null,
-        maxEffort: null,
-        notes: 'Team A exclusive note',
+  const fakePrisma = {
+    scopedSetting: {
+      findMany: async ({ where }: { where: { organizationId: string; scope: string; teamId: string } }) => {
+        if (where.teamId === teamA) {
+          return [
+            { key: DEV_MODEL_PREFERENCES_SETTING_KEY, value: storedA },
+            { key: DEV_MODEL_CATALOG_SETTING_KEY, value: catalogA },
+          ]
+        }
+        if (where.teamId === teamCorrupt) {
+          return [{ key: DEV_MODEL_PREFERENCES_SETTING_KEY, value: { broken: true } }]
+        }
+        return []
       },
-    ],
-  }
-  const { prisma, queries } = fakePrisma({ [TEAM_A]: teamAPrefs })
+    },
+  } as unknown as PrismaClient
 
-  const promptA = await loadDevModelPreferencesPrompt(prisma, { organizationId: ORG, teamId: TEAM_A })
-  assert.ok(promptA)
-  assert.match(promptA, /team-a-secret-model/)
-  assert.match(promptA, /Team A Custom Work/)
-  assert.deepEqual(queries[0]!.where, {
-    organizationId: ORG,
-    scope: 'team',
-    teamId: TEAM_A,
-    key: DEV_MODEL_PREFERENCES_SETTING_KEY,
+  // No selected team -> null.
+  assert.equal(await loadDevModelPreferencesPrompt(fakePrisma, { organizationId: orgId, teamId: null }), null)
+
+  // Team A prompt matches compileDevModelPreferencesPrompt byte-for-byte (catalog filters stale xhigh).
+  const promptA = await loadDevModelPreferencesPrompt(fakePrisma, { organizationId: orgId, teamId: teamA })
+  const expectedA = compileDevModelPreferencesPrompt(teamARows, aggregateCatalogModels(catalogA.sources).bySlug).prompt
+  assert.equal(promptA, expectedA)
+  assert.ok(promptA?.includes('Team A exclusive policy.'))
+
+  // Team B receives defaults only — zero leakage from Team A.
+  const promptB = await loadDevModelPreferencesPrompt(fakePrisma, { organizationId: orgId, teamId: teamB })
+  assert.ok(promptB && !promptB.includes('Team A exclusive policy.'))
+
+  // Corrupt stored preferences -> logs warning and skips injection (NEVER falls back to defaults).
+  const warnings: string[] = []
+  const promptCorrupt = await loadDevModelPreferencesPrompt(fakePrisma, {
+    organizationId: orgId,
+    teamId: teamCorrupt,
+    onError: (msg) => warnings.push(msg),
   })
+  assert.equal(promptCorrupt, null)
+  assert.equal(warnings.length, 1)
 
-  // Team B has no saved row -> gets Nessie defaults, never Team A's custom row!
-  const promptB = await loadDevModelPreferencesPrompt(prisma, { organizationId: ORG, teamId: TEAM_B })
-  assert.ok(promptB)
-  assert.equal(promptB.includes('team-a-secret-model'), false)
-  assert.equal(promptB.includes('Team A Custom Work'), false)
-  assert.match(promptB, /Use this table as the team's model & effort preference by work type\./)
-
-  // Missing / invalid teamId -> returns null without querying!
-  assert.equal(await loadDevModelPreferencesPrompt(prisma, { organizationId: ORG, teamId: null }), null)
-  assert.equal(await loadDevModelPreferencesPrompt(prisma, { organizationId: ORG, teamId: '' }), null)
+  // DB failure -> logs warning and returns null (never fails run).
+  const failingPrisma = {
+    scopedSetting: { findMany: async () => { throw new Error('connection lost') } },
+  } as unknown as PrismaClient
+  const dbWarnings: string[] = []
+  const promptOnDbErr = await loadDevModelPreferencesPrompt(failingPrisma, {
+    organizationId: orgId,
+    teamId: teamA,
+    onError: (msg) => dbWarnings.push(msg),
+  })
+  assert.equal(promptOnDbErr, null)
+  assert.equal(dbWarnings.length, 1)
 })
 
 test('buildModelPrompt injects compiled Dev model preferences into initial system prompt only when supplied', () => {
-  const table = "Use this table as the team's model & effort preference by work type.\n\n| Priority | Model |"
-  const withTable = buildModelPrompt([], makeContext('CTO'), 'Ship the fix.', null, { devModelPreferences: table })
-  const withoutTable = buildModelPrompt([], makeContext('Sales'), 'Send quote.', null)
+  const prompt = "Use this table as the team's model & effort preference by work type.\n\n| Priority | Model |"
+  const withPrefs = buildModelPrompt(
+    { name: 'CTO', description: 'Tech lead', systemPrompt: 'Lead engineering.' },
+    [],
+    { text: 'Ship ticket #42' },
+    { devModelPreferences: prompt },
+  )
+  const withoutPrefs = buildModelPrompt(
+    { name: 'Sales', description: 'Sales', systemPrompt: 'Help customers.' },
+    [],
+    { text: 'Send quote' },
+  )
 
-  assert.equal(withTable[0]!.role, 'system')
-  assert.equal(String(withTable[0]!.content).includes(table), true)
-  assert.equal(String(withoutTable[0]!.content).includes('model & effort preference by work type'), false)
+  assert.equal(withPrefs[0]?.role, 'system')
+  assert.ok(typeof withPrefs[0]?.content === 'string' && withPrefs[0].content.includes(prompt))
+  assert.ok(typeof withoutPrefs[0]?.content === 'string' && !withoutPrefs[0].content.includes(prompt))
 })

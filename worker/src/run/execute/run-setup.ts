@@ -265,7 +265,6 @@ export const prepareRunExecution = async (
   const injectDevModelPreferences = shouldInjectDevModelPreferences({
     resolvedToolIds,
     executorHandledNames: executorToolset.handledNames,
-    hasTicketWork: Boolean(ticketWork),
     executorReach: admission.executorReach,
     isHandoffTurn: input.isHandoffTurn,
     clientsReply: admission.clientsReply,
@@ -273,9 +272,14 @@ export const prepareRunExecution = async (
     emailTriggerReply: Boolean(context.emailTriggerReply),
     sentryTriage: Boolean(context.sentryTriageScope),
   })
+  const devModelPreferencesPromise = injectDevModelPreferences
+    ? loadDevModelPreferencesPrompt(deps.prisma, {
+      organizationId: context.channel.organizationId,
+      teamId: runTeamId,
+    })
+    : Promise.resolve(null)
   const [
     { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
-    devModelPreferences,
   ] = await joinInOrder(
     recallAndMark(),
     // Admission or the canonical resumer already claimed this exact checkpoint
@@ -308,13 +312,8 @@ export const prepareRunExecution = async (
     loadFinanceRoutingFacts(deps.prisma, {
       actorContext: payload.actorContext, agentId: context.agent.id, toolIds: resolvedToolIds,
     }),
-    injectDevModelPreferences
-      ? loadDevModelPreferencesPrompt(deps.prisma, {
-        organizationId: context.channel.organizationId,
-        teamId: runTeamId,
-      })
-      : Promise.resolve(null),
   )
+  const devModelPreferences = await devModelPreferencesPromise
   // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
   context.hasProcedureIndex = memorySection.hasProcedureIndex

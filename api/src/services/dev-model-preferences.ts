@@ -3,21 +3,26 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  aggregateCatalogModels,
   applyDevModelDefaultsUpgrade,
   compileDevModelPreferencesPrompt,
   createDefaultDevModelRows,
   createDefaultStoredDevModelPreferences,
+  deriveDeletedPresetKeys,
+  DEV_MODEL_CATALOG_SETTING_KEY,
   DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
+  DEV_MODEL_PREFERENCES_MAX_ROWS,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
   DEV_MODEL_PRESET_DEFAULTS,
   DevModelPreferencesResponseSchema,
   matchesDevModelPreset,
+  StoredDevModelCatalogSchema,
   StoredDevModelPreferencesSchema,
-  type DevModelAvailable,
-  type DevModelLastKnown,
+  type DevModelDiscoverySource,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
   type DevModelPreferencesUpdateBody,
+  type StoredDevModelCatalog,
   type StoredDevModelPreferences,
 } from '@nessie/schemas/dev-model-preferences'
 import { resolveSelectedTeamManagement, SelectedTeamManagementError } from '@nessie/team-admin'
@@ -25,7 +30,6 @@ import { resolveSelectedTeamManagement, SelectedTeamManagementError } from '@nes
 import { emitAuditEvent } from './audit.js'
 import {
   discoverTeamDevModels,
-  type DiscoveredEntry,
   type DiscoverySnapshot,
 } from './dev-model-discovery.js'
 
@@ -39,7 +43,7 @@ export type DevModelPreferencesDeps = {
 
 export class DevModelPreferencesError extends Error {
   constructor(
-    readonly code: 'FORBIDDEN' | 'CONFLICT' | 'TEAM_REQUIRED' | 'NOT_FOUND',
+    readonly code: 'FORBIDDEN' | 'CONFLICT' | 'TEAM_REQUIRED' | 'NOT_FOUND' | 'VALIDATION_ERROR' | 'STORAGE_CORRUPT',
     readonly status: number,
     message: string,
     readonly current?: DevModelPreferencesResponse,
@@ -48,170 +52,213 @@ export class DevModelPreferencesError extends Error {
   }
 }
 
-const advisoryLockKey = (organizationId: string, teamId: string): bigint => {
+const advisoryLockKey = (namespace: 'prefs' | 'catalog', organizationId: string, teamId: string): bigint => {
   const hash = createHash('sha256')
-    .update(`dev.modelPreferences:${organizationId}:${teamId}`)
+    .update(`dev.modelPreferences:${namespace}:${organizationId}:${teamId}`)
     .digest()
   return hash.readBigInt64BE(0)
 }
 
-const mergeLastKnownModels = (
-  existing: Record<string, DevModelLastKnown>,
-  live: Map<string, DiscoveredEntry>,
-): { merged: Record<string, DevModelLastKnown>; changed: boolean } => {
-  const merged: Record<string, DevModelLastKnown> = { ...existing }
-  let changed = false
-  for (const entry of live.values()) {
-    const prev = merged[entry.slug]
-    const next: DevModelLastKnown = {
-      slug: entry.slug,
-      displayName: entry.displayName,
-      vendor: entry.vendor,
-      kind: entry.kind,
-      efforts: entry.efforts,
-      lastSeenAt: entry.lastSeenAt,
-      ...(entry.where ? { where: entry.where } : {}),
-    }
-    if (!prev
-      || prev.displayName !== next.displayName
-      || prev.vendor !== next.vendor
-      || prev.kind !== next.kind
-      || prev.where !== next.where
-      || prev.efforts.join(',') !== next.efforts.join(',')
-      || (entry.onlineSources.size > 0 && prev.lastSeenAt !== next.lastSeenAt)) {
-      merged[entry.slug] = next
-      changed = true
-    }
-  }
-  return { merged, changed }
-}
-
-const buildAvailableModels = (
-  lastKnown: Record<string, DevModelLastKnown>,
-  live: Map<string, DiscoveredEntry>,
-): DevModelAvailable[] => {
-  const items: DevModelAvailable[] = []
-  for (const model of Object.values(lastKnown)) {
-    const onlineCount = live.get(model.slug)?.onlineSources.size ?? 0
-    items.push({
-      ...model,
-      onlineComputers: onlineCount,
-      online: onlineCount > 0,
-    })
-  }
-  items.sort((a, b) => Number(b.online) - Number(a.online)
-    || a.vendor.localeCompare(b.vendor)
-    || a.displayName.localeCompare(b.displayName))
-  return items
-}
-
-const parseStoredOrDefault = (raw: Prisma.JsonValue | null | undefined): StoredDevModelPreferences => {
+const parseStoredPreferences = (raw: unknown): StoredDevModelPreferences => {
+  if (raw === undefined || raw === null) return createDefaultStoredDevModelPreferences()
   const parsed = StoredDevModelPreferencesSchema.safeParse(raw)
-  return parsed.success ? parsed.data : createDefaultStoredDevModelPreferences()
+  if (!parsed.success) {
+    throw new DevModelPreferencesError(
+      'STORAGE_CORRUPT',
+      500,
+      'Stored Dev model preferences failed schema validation and were not overwritten.',
+    )
+  }
+  return parsed.data
 }
 
-const normalizeRowsForSave = (rows: readonly DevModelPreferenceRow[]): {
-  rows: DevModelPreferenceRow[]
-  deletedPresetKeys: string[]
-} => {
+const parseStoredCatalog = (raw: unknown): StoredDevModelCatalog => {
+  if (raw === undefined || raw === null) return { version: 1, sources: {} }
+  const parsed = StoredDevModelCatalogSchema.safeParse(raw)
+  return parsed.success ? parsed.data : { version: 1, sources: {} }
+}
+
+const mergeCatalogSources = (
+  existing: StoredDevModelCatalog,
+  discovery: DiscoverySnapshot,
+): { next: StoredDevModelCatalog; changed: boolean } => {
+  const nextSources: Record<string, DevModelDiscoverySource> = {}
+  for (const [sourceId, source] of Object.entries(discovery.observedSources)) {
+    nextSources[sourceId] = source
+  }
+  for (const [sourceId, prev] of Object.entries(existing.sources)) {
+    if (nextSources[sourceId]) continue
+    // Preserve last-known evidence when a source was unreachable or discovery was partial;
+    // drop a source only when it is confirmed removed/revoked from the team.
+    if (
+      discovery.incomplete
+      || discovery.unreachableSourceIds.has(sourceId)
+      || discovery.activeSourceIds.has(sourceId)
+    ) {
+      nextSources[sourceId] = prev
+    }
+  }
+  const validated = StoredDevModelCatalogSchema.parse({ version: 1, sources: nextSources })
+  const changed = JSON.stringify(validated.sources) !== JSON.stringify(existing.sources)
+  return { next: validated, changed }
+}
+
+/**
+ * Merges fresh discovery evidence into the separate `dev.modelPreferences.catalog`
+ * setting under its own advisory lock. Never reads or writes `dev.modelPreferences`
+ * (rows/revision), eliminating any GET/PUT overwrite race.
+ */
+const syncTeamCatalog = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  teamId: string,
+  actorId: string,
+  discovery: DiscoverySnapshot,
+): Promise<StoredDevModelCatalog> => {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${advisoryLockKey('catalog', organizationId, teamId)})`
+    const existingRow = await tx.scopedSetting.findFirst({
+      where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
+      select: { id: true, value: true },
+    })
+    const existingCatalog = parseStoredCatalog(existingRow?.value)
+    const { next, changed } = mergeCatalogSources(existingCatalog, discovery)
+    if (!changed) return existingCatalog
+
+    if (existingRow) {
+      await tx.scopedSetting.update({
+        where: { id: existingRow.id },
+        data: {
+          value: next as unknown as Prisma.InputJsonObject,
+          updatedByUserId: actorId,
+        },
+      })
+    } else {
+      await tx.scopedSetting.create({
+        data: {
+          organizationId,
+          scope: 'team',
+          teamId,
+          key: DEV_MODEL_CATALOG_SETTING_KEY,
+          value: next as unknown as Prisma.InputJsonObject,
+          locked: false,
+          updatedByUserId: actorId,
+        },
+      })
+    }
+    return next
+  })
+}
+
+const normalizeRowsForSave = (rows: readonly DevModelPreferenceRow[]): DevModelPreferenceRow[] => {
   const presetByKey = new Map(DEV_MODEL_PRESET_DEFAULTS.map((p) => [p.presetKey, p]))
-  const presentPresets = new Set<string>()
-  const normalized = rows.map((row): DevModelPreferenceRow => {
+  return rows.map((row): DevModelPreferenceRow => {
     const preset = row.presetKey ? presetByKey.get(row.presetKey) : undefined
-    if (preset) presentPresets.add(preset.presetKey)
     const cleanedRow: DevModelPreferenceRow = {
       id: row.id.trim(),
-      presetKey: preset ? preset.presetKey : null,
-      presetVersion: preset ? (row.presetVersion ?? DEV_MODEL_PREFERENCES_DEFAULTS_VERSION) : null,
+      presetKey: preset ? preset.presetKey : row.presetKey ? row.presetKey.trim() : null,
+      presetVersion: preset ? (row.presetVersion ?? DEV_MODEL_PREFERENCES_DEFAULTS_VERSION) : row.presetVersion,
       editedFromDefault: false,
-      modelSlug: row.modelSlug.trim().slice(0, 120),
+      modelSlug: row.modelSlug.trim(),
       workTypeKey: row.workTypeKey,
-      workTypeCustom: row.workTypeKey ? '' : row.workTypeCustom.trim().slice(0, 120),
-      effort: row.effort ? row.effort.trim().slice(0, 64) : null,
-      maxEffort: row.maxEffort ? row.maxEffort.trim().slice(0, 64) : null,
-      notes: row.notes.slice(0, 280),
+      workTypeCustom: row.workTypeKey === null ? row.workTypeCustom.trim() : '',
+      effort: row.effort ? row.effort.trim().toLowerCase() : null,
+      maxEffort: row.maxEffort ? row.maxEffort.trim().toLowerCase() : null,
+      notes: row.notes,
     }
     cleanedRow.editedFromDefault = preset ? !matchesDevModelPreset(cleanedRow, preset) : false
     return cleanedRow
   })
-  const deletedPresetKeys = DEV_MODEL_PRESET_DEFAULTS
-    .map((p) => p.presetKey)
-    .filter((key) => !presentPresets.has(key))
-  return { rows: normalized, deletedPresetKeys }
 }
 
-const toResponse = (
-  state: StoredDevModelPreferences,
-  discovery: DiscoverySnapshot,
-  canEdit: boolean,
-): DevModelPreferencesResponse => {
-  const { merged } = mergeLastKnownModels(state.lastKnownModels, discovery.live)
-  const upgradeNotice = state.lastUpgradeSummary
-    && state.dismissedUpgradeVersion !== state.lastUpgradeSummary.toVersion
-    ? state.lastUpgradeSummary
-    : null
-  return DevModelPreferencesResponseSchema.parse({
-    revision: state.revision,
-    defaultsVersion: state.defaultsVersion,
-    canEdit,
-    connectedComputers: discovery.connectedComputers,
-    onlineComputers: discovery.onlineComputers,
-    availableModels: buildAvailableModels(merged, discovery.live),
-    rows: state.rows,
-    deletedPresetKeys: state.deletedPresetKeys,
-    upgradeNotice,
-    compiled: compileDevModelPreferencesPrompt(state.rows, merged),
-  })
-}
-
-const authorizeTeamAccess = async (deps: DevModelPreferencesDeps, actor: AuthorizedActionContext) => {
+const authorizeTeamAccess = async (
+  deps: DevModelPreferencesDeps,
+  actor: AuthorizedActionContext,
+): Promise<{ teamId: string; canManageTeam: boolean }> => {
   try {
-    const access = await resolveSelectedTeamManagement(deps.prisma, actor, {
+    const scope = await resolveSelectedTeamManagement(deps.prisma, actor, {
       assuranceResolver: deps.uoaAssuranceResolver,
     })
-    if (!access.isTeamMember && !access.canManageTeam && !access.canManageOrganization) {
-      throw new DevModelPreferencesError('FORBIDDEN', 403, 'Selected team membership is required.')
-    }
-    return access
+    return { teamId: scope.teamId, canManageTeam: scope.canManageTeam }
   } catch (error) {
     if (error instanceof SelectedTeamManagementError) {
-      throw new DevModelPreferencesError(error.code, error.status, error.message)
+      if (error.code === 'TEAM_NOT_FOUND') {
+        throw new DevModelPreferencesError('NOT_FOUND', 404, error.message)
+      }
+      if (error.code === 'TEAM_REQUIRED') {
+        throw new DevModelPreferencesError('TEAM_REQUIRED', 400, error.message)
+      }
+      throw new DevModelPreferencesError('FORBIDDEN', error.status, error.message)
     }
     throw error
   }
 }
 
+const toResponse = (
+  stored: StoredDevModelPreferences,
+  persistedCatalog: StoredDevModelCatalog,
+  discovery: DiscoverySnapshot,
+  canEdit: boolean,
+  displayCatalog: StoredDevModelCatalog = persistedCatalog,
+): DevModelPreferencesResponse => {
+  // Compile from persisted catalog evidence independent of live online/offline state so
+  // REST/page preview and worker prompt injection are byte-identical and offline-invariant.
+  const { bySlug } = aggregateCatalogModels(persistedCatalog.sources)
+  const { available } = aggregateCatalogModels(displayCatalog.sources, discovery.onlineSourceIds)
+  const compiled = compileDevModelPreferencesPrompt(stored.rows, bySlug)
+  const showUpgrade = Boolean(
+    stored.lastUpgradeSummary
+    && stored.lastUpgradeSummary.upgradedKeys.length > 0
+    && stored.dismissedUpgradeVersion !== stored.lastUpgradeSummary.toVersion,
+  )
+  return DevModelPreferencesResponseSchema.parse({
+    revision: stored.revision,
+    defaultsVersion: Math.max(1, stored.defaultsVersion),
+    canEdit,
+    connectedComputers: discovery.connectedComputers,
+    onlineComputers: discovery.onlineComputers,
+    discoveryIncomplete: discovery.incomplete,
+    availableModels: available,
+    rows: stored.rows,
+    deletedPresetKeys: stored.deletedPresetKeys,
+    upgradeNotice: showUpgrade ? stored.lastUpgradeSummary : null,
+    compiled,
+  })
+}
+
 export const readDevModelPreferences = async (
   deps: DevModelPreferencesDeps,
   actor: AuthorizedActionContext,
-  options: { discover?: typeof discoverTeamDevModels } = {},
+  options: { discover?: typeof discoverTeamDevModels; persistCatalog?: boolean } = {},
 ): Promise<DevModelPreferencesResponse> => {
   const access = await authorizeTeamAccess(deps, actor)
   const organizationId = actor.tenant.organizationId
   const teamId = access.teamId
   const discover = options.discover ?? discoverTeamDevModels
-  const [row, discovery] = await Promise.all([
-    deps.prisma.scopedSetting.findFirst({
-      where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
-      select: { id: true, value: true },
-    }),
-    discover(deps, actor, teamId),
-  ])
 
-  const parsed = parseStoredOrDefault(row?.value)
-  const { state: upgraded, upgradedKeys } = applyDevModelDefaultsUpgrade(parsed)
-  const { merged, changed } = mergeLastKnownModels(upgraded.lastKnownModels, discovery.live)
-  const effective: StoredDevModelPreferences = { ...upgraded, lastKnownModels: merged }
-
-  // Persist upgraded defaults or newly observed model effort catalogs without bumping revision.
-  if (row && (changed || upgradedKeys.length > 0)) {
-    await deps.prisma.scopedSetting.update({
-      where: { id: row.id },
-      data: { value: effective as unknown as Prisma.InputJsonObject },
-    }).catch(() => undefined)
+  const discovery = await discover(deps, actor, teamId)
+  // Sync ONLY the separate catalog key when permitted (never touches `dev.modelPreferences` rows/revision).
+  let persistedCatalog: StoredDevModelCatalog
+  let displayCatalog: StoredDevModelCatalog
+  if (options.persistCatalog === false) {
+    const existingCatalogRow = await deps.prisma.scopedSetting.findFirst({
+      where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
+      select: { value: true },
+    })
+    persistedCatalog = parseStoredCatalog(existingCatalogRow?.value)
+    displayCatalog = mergeCatalogSources(persistedCatalog, discovery).next
+  } else {
+    persistedCatalog = await syncTeamCatalog(deps.prisma, organizationId, teamId, actor.actor.actorId, discovery)
+    displayCatalog = persistedCatalog
   }
 
-  return toResponse(effective, discovery, access.canManageTeam)
+  const row = await deps.prisma.scopedSetting.findFirst({
+    where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+    select: { value: true },
+  })
+  const stored = parseStoredPreferences(row?.value)
+  const { state: effective } = applyDevModelDefaultsUpgrade(stored)
+  return toResponse(effective, persistedCatalog, discovery, access.canManageTeam, displayCatalog)
 }
 
 export const writeDevModelPreferences = async (
@@ -232,24 +279,24 @@ export const writeDevModelPreferences = async (
   const teamId = access.teamId
   const discover = options.discover ?? discoverTeamDevModels
   const discovery = await discover(deps, actor, teamId)
+  const catalog = await syncTeamCatalog(deps.prisma, organizationId, teamId, actor.actor.actorId, discovery)
 
-  const saved = await deps.prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${advisoryLockKey(organizationId, teamId)})`
+  return deps.prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${advisoryLockKey('prefs', organizationId, teamId)})`
     const existingRow = await tx.scopedSetting.findFirst({
       where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
       select: { id: true, value: true },
     })
-    const { state: current } = applyDevModelDefaultsUpgrade(parseStoredOrDefault(existingRow?.value))
-    if (input.expectedRevision !== undefined && input.expectedRevision !== current.revision) {
+    const { state: current } = applyDevModelDefaultsUpgrade(parseStoredPreferences(existingRow?.value))
+    if (input.expectedRevision !== current.revision) {
       throw new DevModelPreferencesError(
         'CONFLICT',
         409,
         'Dev model preferences were updated by someone else.',
-        toResponse(current, discovery, true),
+        toResponse(current, catalog, discovery, true),
       )
     }
 
-    const { merged } = mergeLastKnownModels(current.lastKnownModels, discovery.live)
     let nextRows = current.rows
     let nextDeleted = current.deletedPresetKeys
     let nextUpgradeSummary = current.lastUpgradeSummary
@@ -260,29 +307,37 @@ export const writeDevModelPreferences = async (
       const keptCustom = input.resetToDefaults.removeCustomRows
         ? []
         : current.rows.filter((row) => row.presetKey === null)
+      if (defaults.length + keptCustom.length > DEV_MODEL_PREFERENCES_MAX_ROWS) {
+        throw new DevModelPreferencesError(
+          'VALIDATION_ERROR',
+          400,
+          `Resetting defaults while keeping ${keptCustom.length} custom rows exceeds the `
+            + `${DEV_MODEL_PREFERENCES_MAX_ROWS}-row limit. Remove custom rows or delete some rows first.`,
+        )
+      }
       nextRows = [...defaults, ...keptCustom]
       nextDeleted = []
       nextUpgradeSummary = null
       nextDismissed = DEV_MODEL_PREFERENCES_DEFAULTS_VERSION
     } else if (input.rows !== undefined) {
-      const normalized = normalizeRowsForSave(input.rows)
-      nextRows = normalized.rows
-      nextDeleted = input.deletedPresetKeys ?? normalized.deletedPresetKeys
+      nextRows = normalizeRowsForSave(input.rows)
+      nextDeleted = deriveDeletedPresetKeys(current.rows, current.deletedPresetKeys, nextRows)
     }
 
     if (input.dismissUpgradeNotice) {
-      nextDismissed = current.defaultsVersion
+      nextDismissed = Math.max(1, current.defaultsVersion)
     }
 
-    const nextStored: StoredDevModelPreferences = {
+    // Validate the complete next stored state AND final response BEFORE committing.
+    const nextStored = StoredDevModelPreferencesSchema.parse({
       revision: current.revision + 1,
       defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
       deletedPresetKeys: nextDeleted,
       dismissedUpgradeVersion: nextDismissed,
       lastUpgradeSummary: nextUpgradeSummary,
       rows: nextRows,
-      lastKnownModels: merged,
-    }
+    })
+    const response = toResponse(nextStored, catalog, discovery, true)
 
     if (existingRow) {
       await tx.scopedSetting.update({
@@ -322,8 +377,6 @@ export const writeDevModelPreferences = async (
       },
     })
 
-    return nextStored
+    return response
   })
-
-  return toResponse(saved, discovery, true)
 }

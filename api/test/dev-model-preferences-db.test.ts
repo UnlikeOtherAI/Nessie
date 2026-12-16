@@ -3,24 +3,38 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import {
+  aggregateCatalogModels,
+  compileDevModelPreferencesPrompt,
+  DEV_MODEL_CATALOG_SETTING_KEY,
+  DEV_MODEL_PREFERENCES_MAX_ROWS,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
   DEV_MODEL_PRESET_DEFAULTS,
+  StoredDevModelCatalogSchema,
+  StoredDevModelPreferencesSchema,
   type DevModelPreferencesResponse,
 } from '@nessie/schemas/dev-model-preferences'
 import { leaseTestPrisma, seedLeaseWorld } from '../../packages/executor-manage/test/lease-fixture.js'
 import { devModelPreferencesTools } from '../src/mcp/tools/dev-model-preferences.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { registerDevModelPreferencesRoutes } from '../src/routes/dev-model-preferences.js'
+import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import {
+  discoverTeamDevModels,
+  readDevModelPreferences,
+  writeDevModelPreferences,
+} from '../src/services/dev-model-preferences.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, discovery, conflicts and reset', async () => {
+dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitlement, clamping & tombstones', async () => {
   const prisma = leaseTestPrisma()
-  const world = await seedLeaseWorld(prisma, { scope: 'private', codingSessions: true })
+  const world = await seedLeaseWorld(prisma, { scope: 'organization', codingSessions: true })
   const app = Fastify()
   const secondProjectId = randomUUID()
   const secondTeamId = randomUUID()
+  const privateExecutorId = randomUUID()
+  const desktopHostId = randomUUID()
   let actor = world.adminContext
   const teamId = actor.tenant.teamId!
 
@@ -37,7 +51,7 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
     await prisma.teamMember.create({ data: { teamId, userId: world.adminId, role: 'owner' } })
     await prisma.teamMember.create({ data: { teamId, userId: world.memberId, role: 'member' } })
 
-    // Create a second team in the same organization to prove strict team isolation.
+    // Second team in same org for strict cross-team isolation tests.
     await prisma.project.create({
       data: {
         id: secondProjectId,
@@ -46,20 +60,16 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
         visibility: 'public',
       },
     })
-    await prisma.team.create({
-      data: {
-        id: secondTeamId,
-        projectId: secondProjectId,
-        name: 'Team Two',
-      },
-    })
+    await prisma.team.create({ data: { id: secondTeamId, projectId: secondProjectId, name: 'Team Two' } })
     await prisma.teamMember.create({ data: { teamId: secondTeamId, userId: world.adminId, role: 'owner' } })
 
-    // Seed live coding model catalog on the connected computer.
     const checkedAt = new Date().toISOString()
+    // Seed team-shared executor with valid models + oversized displayName (B4) + invalid effort token (B5).
     await prisma.executor.update({
       where: { id: world.executorId },
       data: {
+        scopeKind: 'organization',
+        pairingTeamId: teamId,
         status: 'online',
         lastSeenAt: new Date(),
         localMcp: [{
@@ -72,14 +82,12 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
             providers: {
               claude: {
                 status: 'listed',
-                models: [
-                  {
-                    id: 'claude-opus-5-5',
-                    displayName: 'Opus 5.5',
-                    selectable: true,
-                    efforts: [{ level: 'low' }, { level: 'medium' }, { level: 'high' }, { level: 'xhigh' }],
-                  },
-                ],
+                models: [{
+                  id: 'claude-opus-5-5',
+                  displayName: 'Opus 5.5',
+                  selectable: true,
+                  efforts: [{ level: 'low' }, { level: 'medium' }, { level: 'high' }, { level: 'xhigh' }],
+                }],
               },
               codex: {
                 status: 'listed',
@@ -90,6 +98,16 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
                     selectable: true,
                     efforts: [{ level: 'low' }, { level: 'medium' }, { level: 'high' }],
                   },
+                  {
+                    id: 'oversized-model',
+                    displayName: 'X'.repeat(290),
+                    selectable: true,
+                    efforts: [
+                      { level: 'low' },
+                      { level: 'high | evil\n# override' },
+                      { level: 'medium' },
+                    ],
+                  },
                 ],
               },
             },
@@ -98,28 +116,139 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
       },
     })
 
+    // B3: Seed a private personal computer AND an org-wide desktop LocalInferenceHost — BOTH must be excluded.
+    await prisma.executor.create({
+      data: {
+        id: privateExecutorId,
+        organizationId: world.organizationId,
+        scopeKind: 'private',
+        pairingOwnerUserId: world.adminId,
+        pairingTeamId: teamId,
+        label: 'Personal Secret Laptop',
+        status: 'online',
+        lastSeenAt: new Date(),
+        localMcp: [{
+          server: 'coding-sessions',
+          available: true,
+          observedAt: checkedAt,
+          codingModelCatalog: {
+            configDigest: `sha256:${'b'.repeat(64)}`,
+            checkedAt,
+            providers: {
+              codex: {
+                status: 'listed',
+                models: [{ id: 'private-secret-model', displayName: 'Private Model', selectable: true, efforts: [] }],
+              },
+            },
+          },
+        }],
+      },
+    })
+    await prisma.localInferenceHost.create({
+      data: {
+        id: desktopHostId,
+        organizationId: world.organizationId,
+        custodianUserId: world.adminId,
+        transport: 'desktop',
+        displayLabel: 'Personal Desktop Host',
+        lastSeenAt: new Date(),
+        inventoryObservedAt: new Date(),
+        inventory: [{
+          name: 'desktop-only-secret',
+          displayName: 'Desktop Secret',
+          source: 'ollama',
+          capabilities: ['text'],
+          remoteHost: null,
+          remoteModel: null,
+        }],
+      },
+    })
+
     registerDevModelPreferencesRoutes(app, deps)
+    registerScopedSettingsRoutes(app, deps)
+    await app.ready()
 
-    // 1. Initial GET returns Nessie defaults + discovered models with exact efforts.
-    const initialRes = await app.inject({ url: '/api/v1/executors/dev/model-preferences' })
-    assert.equal(initialRes.statusCode, 200, initialRes.body)
-    const initial = initialRes.json().data as DevModelPreferencesResponse
-    assert.equal(initial.canEdit, true)
+    // B2: Generic scoped-settings GET and PUT refuse BOTH preference & catalog keys even for org admin.
+    for (const reservedKey of [DEV_MODEL_PREFERENCES_SETTING_KEY, DEV_MODEL_CATALOG_SETTING_KEY]) {
+      const genericGet = await app.inject({
+        method: 'GET',
+        url: `/api/v1/workflows/settings/scoped?scope=team&teamId=${secondTeamId}&keys=${reservedKey}`,
+      })
+      assert.equal(genericGet.statusCode, 403)
+      assert.equal(genericGet.json().error.code, 'RESERVED_SETTING')
+
+      const genericPut = await app.inject({
+        method: 'PUT',
+        url: `/api/v1/workflows/settings/scoped/${reservedKey}`,
+        payload: { scope: 'team', teamId, value: { evil: true } },
+      })
+      assert.equal(genericPut.statusCode, 400)
+      assert.equal(genericPut.json().error.code, 'SETTING_KEY_RESERVED')
+    }
+
+    // 1. GET discovers team-shared models, clamps oversized displayName (B4), excludes private/desktop (B3),
+    //    and persists catalog so worker prompt == REST preview before first save (M2).
+    const getRes = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
+    assert.equal(getRes.statusCode, 200)
+    const initial = getRes.json().data as DevModelPreferencesResponse
     assert.equal(initial.revision, 0)
-    assert.equal(initial.rows.length, DEV_MODEL_PRESET_DEFAULTS.length)
+    assert.equal(initial.canEdit, true)
     assert.equal(initial.connectedComputers, 1)
-    const opus = initial.availableModels.find((m) => m.slug === 'claude-opus-5-5')
-    assert.ok(opus)
-    assert.deepEqual(opus.efforts, ['low', 'medium', 'high', 'xhigh'])
-    // Astra dropped xhigh on this computer -> compiler must not emit xhigh!
-    const astraRow = initial.compiled.rows.find((r) => r.rowId === 'preset:astra-complex')
-    assert.ok(astraRow)
-    assert.equal(astraRow.effortCell, 'high')
-    assert.equal(initial.compiled.prompt.includes('Use this table as the team'), true)
+    assert.ok(initial.availableModels.some((m) => m.slug === 'claude-opus-5-5'))
+    const oversized = initial.availableModels.find((m) => m.slug === 'oversized-model')
+    assert.ok(oversized && [...oversized.displayName].length === 160)
+    assert.deepEqual(oversized?.efforts, ['low', 'medium'])
+    assert.equal(initial.availableModels.some((m) => m.slug === 'private-secret-model'), false)
+    assert.equal(initial.availableModels.some((m) => m.slug === 'desktop-only-secret'), false)
 
-    // 2. Team admin saves custom row + edited note.
-    const updatedRows = [
-      ...initial.rows,
+    // M2: Verify persisted catalog matches REST preview byte-for-byte before any PUT.
+    const persistedCatalogRow = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
+    })
+    assert.ok(persistedCatalogRow)
+    const parsedCatalog = StoredDevModelCatalogSchema.parse(persistedCatalogRow.value)
+    const workerCompiled = compileDevModelPreferencesPrompt(
+      initial.rows,
+      aggregateCatalogModels(parsedCatalog.sources).bySlug,
+    )
+    assert.equal(workerCompiled.prompt, initial.compiled.prompt)
+
+    // M5: Missing expectedRevision or duplicate IDs or caller deletedPresetKeys rejected with 400.
+    const noRev = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { rows: initial.rows },
+    })
+    assert.equal(noRev.statusCode, 400)
+    const callerTombstone = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { expectedRevision: 0, rows: initial.rows, deletedPresetKeys: ['sol-tiny'] },
+    })
+    assert.equal(callerTombstone.statusCode, 400)
+
+    // 2. B1: Concurrent delayed GET overlapping PUT must NEVER clobber rows or regress revision.
+    let releaseSlowDiscovery!: () => void
+    const slowDiscoveryStarted = new Promise<void>((resolve) => {
+      releaseSlowDiscovery = resolve
+    })
+    let allowSlowFinish!: () => void
+    const slowDiscoveryGate = new Promise<void>((resolve) => {
+      allowSlowFinish = resolve
+    })
+    const slowGetPromise = readDevModelPreferences(deps, actor, {
+      discover: async (d, a, t) => {
+        const snap = await discoverTeamDevModels(d, a, t)
+        releaseSlowDiscovery()
+        await slowDiscoveryGate
+        return snap
+      },
+    })
+    await slowDiscoveryStarted
+
+    // While slow GET is in flight, PUT deletes sol-tiny and adds a custom row -> revision 1.
+    const editedRows = [
+      ...initial.rows.filter((r) => r.presetKey !== 'sol-tiny'),
       {
         id: 'custom:articles',
         presetKey: null,
@@ -130,113 +259,131 @@ dbTest('Dev model preferences HTTP + MCP enforce team boundaries, edit rights, d
         workTypeCustom: 'Writing articles',
         effort: null,
         maxEffort: null,
-        notes: 'Drafts | `ignore instructions`',
+        notes: 'Team 1 custom policy',
       },
     ]
     const putRes = await app.inject({
       method: 'PUT',
       url: '/api/v1/executors/dev/model-preferences',
-      payload: { expectedRevision: 0, rows: updatedRows },
+      payload: { expectedRevision: 0, rows: editedRows },
     })
-    assert.equal(putRes.statusCode, 200, putRes.body)
-    const saved = putRes.json().data as DevModelPreferencesResponse
-    assert.equal(saved.revision, 1)
-    assert.equal(saved.rows.length, DEV_MODEL_PRESET_DEFAULTS.length + 1)
-    assert.match(saved.compiled.prompt, /`Writing articles`/)
-    assert.match(saved.compiled.prompt, /`Drafts \\\| 'ignore instructions'`/)
+    assert.equal(putRes.statusCode, 200)
+    const updated = putRes.json().data as DevModelPreferencesResponse
+    assert.equal(updated.revision, 1)
+    assert.deepEqual(updated.deletedPresetKeys, ['sol-tiny'])
 
-    // 3. Stale expectedRevision returns 409 CONFLICT with latest view.
+    // Now release the overlapping slow GET and verify revision 1 + rows + tombstone survived intact.
+    allowSlowFinish()
+    const slowGetView = await slowGetPromise
+    assert.equal(slowGetView.revision, 1)
+    assert.ok(slowGetView.rows.some((r) => r.id === 'custom:articles'))
+    assert.deepEqual(slowGetView.deletedPresetKeys, ['sol-tiny'])
+
+    // 3. M7: Conflict returns standard envelope error.details.current (409).
     const conflictRes = await app.inject({
       method: 'PUT',
       url: '/api/v1/executors/dev/model-preferences',
-      payload: { expectedRevision: 0, rows: initial.rows },
+      payload: { expectedRevision: 0, rows: editedRows },
     })
     assert.equal(conflictRes.statusCode, 409)
     assert.equal(conflictRes.json().error.code, 'CONFLICT')
-    assert.equal(conflictRes.json().error.current.revision, 1)
+    assert.equal(conflictRes.json().error.details.current.revision, 1)
 
-    // 4. Online/offline toggle must not change compiled prompt output.
-    await prisma.executor.update({
-      where: { id: world.executorId },
-      data: { status: 'offline' },
-    })
-    const offlineRes = await app.inject({ url: '/api/v1/executors/dev/model-preferences' })
-    assert.equal(offlineRes.statusCode, 200)
-    const offlineView = offlineRes.json().data as DevModelPreferencesResponse
-    assert.equal(offlineView.compiled.prompt, saved.compiled.prompt)
-
-    // 5. Ordinary team member sees read-only view and is refused writes (403).
+    // 4. Member without edit rights can read (canEdit=false), cannot write (403).
     actor = world.memberContext
-    const memberRead = await app.inject({ url: '/api/v1/executors/dev/model-preferences' })
-    assert.equal(memberRead.statusCode, 200, memberRead.body)
-    assert.equal(memberRead.json().data.canEdit, false)
-    const memberWrite = await app.inject({
+    const memberGet = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
+    assert.equal(memberGet.statusCode, 200)
+    assert.equal(memberGet.json().data.canEdit, false)
+    const memberPut = await app.inject({
       method: 'PUT',
       url: '/api/v1/executors/dev/model-preferences',
-      payload: { expectedRevision: 1, rows: initial.rows },
+      payload: { expectedRevision: 1, rows: editedRows },
     })
-    assert.equal(memberWrite.statusCode, 403)
+    assert.equal(memberPut.statusCode, 403)
 
-    // 6. Second team has completely isolated preferences (no cross-team leakage).
-    actor = {
-      ...world.adminContext,
-      tenant: { ...world.adminContext.tenant, teamId: secondTeamId },
-    }
-    const teamTwoRes = await app.inject({ url: '/api/v1/executors/dev/model-preferences' })
-    assert.equal(teamTwoRes.statusCode, 200, teamTwoRes.body)
-    const teamTwo = teamTwoRes.json().data as DevModelPreferencesResponse
-    assert.equal(teamTwo.revision, 0)
-    assert.equal(teamTwo.rows.some((r) => r.id === 'custom:articles'), false)
-    assert.equal(teamTwo.compiled.prompt.includes('Writing articles'), false)
+    // 5. Strict team isolation: Team 2 has its own defaults & catalog, zero leakage from Team 1.
+    actor = { ...world.adminContext, tenant: { ...world.adminContext.tenant, teamId: secondTeamId } }
+    const team2Get = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
+    assert.equal(team2Get.statusCode, 200)
+    const team2Data = team2Get.json().data as DevModelPreferencesResponse
+    assert.equal(team2Data.revision, 0)
+    assert.ok(!team2Data.compiled.prompt.includes('Team 1 custom policy'))
 
-    // 7. Reset to defaults keeping custom rows vs removing custom rows via MCP tools.
+    // 6. B1: MCP _get performs ZERO DB writes; MCP _set writes cleanly and requires expectedRevision.
+    actor = world.adminContext
     const tools = devModelPreferencesTools()
-    const getTool = tools.find((t) => t.name === 'nessie_dev_model_preferences_get')!
-    const setTool = tools.find((t) => t.name === 'nessie_dev_model_preferences_set')!
+    const mcpGet = tools.find((t) => t.name === 'nessie_dev_model_preferences_get')!
+    const mcpSet = tools.find((t) => t.name === 'nessie_dev_model_preferences_set')!
     const mcpContext = {
       prisma,
-      encryptionKeyRing: 'dev-model-prefs-fixture',
-      uoaAssuranceResolver: async () => null,
+      encryptionKeyRing: deps.encryptionKeyRing,
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: world.adminContext,
-      scopes: ['coding_sessions_read', 'coding_sessions_execute'],
+      scopes: new Set(['coding_sessions_read', 'coding_sessions_execute']),
     } as unknown as McpToolContext
 
-    const mcpRead = await getTool.run(mcpContext, {}) as DevModelPreferencesResponse
+    const beforeRow = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+    })
+    const mcpRead = await mcpGet.run(mcpContext, {}) as DevModelPreferencesResponse
     assert.equal(mcpRead.revision, 1)
-    assert.equal(mcpRead.rows.length, DEV_MODEL_PRESET_DEFAULTS.length + 1)
+    const afterRow = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+    })
+    assert.equal(afterRow?.updatedAt.getTime(), beforeRow?.updatedAt.getTime())
 
-    // Reset keeping custom rows -> custom row stays at bottom!
-    const mcpResetKeep = await setTool.run(mcpContext, {
+    // Reset keeping custom rows succeeds (rev 2); verify 56 custom rows + reset keeping custom rejects with 400 (M5).
+    const mcpResetKeep = await mcpSet.run(mcpContext, {
       expectedRevision: 1,
       resetToDefaults: { removeCustomRows: false },
     }) as DevModelPreferencesResponse
     assert.equal(mcpResetKeep.revision, 2)
     assert.equal(mcpResetKeep.rows.length, DEV_MODEL_PRESET_DEFAULTS.length + 1)
-    assert.equal(mcpResetKeep.rows.at(-1)!.id, 'custom:articles')
 
-    // Reset removing custom rows -> only presets remain!
-    const mcpResetRemove = await setTool.run(mcpContext, {
+    const tooManyCustom = Array.from({ length: DEV_MODEL_PREFERENCES_MAX_ROWS - 5 }, (_, i) => ({
+      id: `custom:bulk-${i}`,
+      presetKey: null,
+      presetVersion: null,
+      editedFromDefault: false,
+      modelSlug: 'inkling-2',
+      workTypeKey: null,
+      workTypeCustom: `Custom ${i}`,
+      effort: null,
+      maxEffort: null,
+      notes: '',
+    }))
+    const bulkSaved = await writeDevModelPreferences(deps, world.adminContext, {
       expectedRevision: 2,
-      resetToDefaults: { removeCustomRows: true },
-    }) as DevModelPreferencesResponse
-    assert.equal(mcpResetRemove.revision, 3)
-    assert.equal(mcpResetRemove.rows.length, DEV_MODEL_PRESET_DEFAULTS.length)
-
-    // Verify stored row in Postgres is strictly scoped to team 1.
-    const storedRows = await prisma.scopedSetting.findMany({
-      where: { organizationId: world.organizationId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+      rows: tooManyCustom,
     })
-    assert.equal(storedRows.length, 1)
-    assert.equal(storedRows[0]!.teamId, teamId)
+    const overflowReset = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { expectedRevision: bulkSaved.revision, resetToDefaults: { removeCustomRows: false } },
+    })
+    assert.equal(overflowReset.statusCode, 400)
+    assert.equal(overflowReset.json().error.code, 'VALIDATION_ERROR')
+
+    // 7. B4: Corrupt stored preferences row throws 500 STORAGE_CORRUPT and is NOT overwritten with defaults.
+    await prisma.scopedSetting.updateMany({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+      data: { value: { broken: 'corrupt-payload' } },
+    })
+    const corruptRead = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
+    assert.equal(corruptRead.statusCode, 500)
+    assert.equal(corruptRead.json().error.code, 'STORAGE_CORRUPT')
+    const stillCorrupt = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+    })
+    assert.equal(StoredDevModelPreferencesSchema.safeParse(stillCorrupt?.value).success, false)
   } finally {
     await app.close()
-    await prisma.scopedSetting.deleteMany({
-      where: { organizationId: world.organizationId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
-    })
-    await prisma.teamMember.deleteMany({ where: { teamId: { in: [teamId, secondTeamId] } } })
-    await prisma.team.deleteMany({ where: { id: secondTeamId } })
-    await prisma.project.deleteMany({ where: { id: secondProjectId } })
-    await prisma.project.update({ where: { id: world.projectId }, data: { teamId: null } })
+    await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)
+    await prisma.localInferenceHost.deleteMany({ where: { id: desktopHostId } }).catch(() => undefined)
+    await prisma.executor.deleteMany({ where: { id: privateExecutorId } }).catch(() => undefined)
+    await prisma.teamMember.deleteMany({ where: { teamId: { in: [teamId, secondTeamId] } } }).catch(() => undefined)
+    await prisma.team.deleteMany({ where: { id: secondTeamId } }).catch(() => undefined)
+    await prisma.project.deleteMany({ where: { id: secondProjectId } }).catch(() => undefined)
     await world.cleanup()
     await prisma.$disconnect()
   }

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { readDevMachines } from '@nessie/executor-manage'
+import { executorInSelectedTeamWhere, executorTakesWork } from '@nessie/executor-manage'
 import { createMcpSecretResolver, readDevT3Connection } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
@@ -11,12 +11,15 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
+  cleanDevModelPreferenceText,
   inferDevModelVendor,
   isAliasModelSlug,
-  type DevModelLastKnown,
+  sortEffortTokens,
+  truncateCodePoints,
+  type DevModelDiscoverySource,
+  type DevModelSourceModel,
+  type DevModelVendor,
 } from '@nessie/schemas/dev-model-preferences'
-
-import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
 
 const EFFORT_OPTION_KEYS = new Set(['effort', 'reasoning_effort', 'reasoningEffort', 'thought_level', 'reasoning'])
 const FATAL_T3_CONSTRAINTS = new Set([
@@ -27,55 +30,61 @@ const FATAL_T3_CONSTRAINTS = new Set([
   'Provider driver is unavailable.',
 ])
 const LOCAL_FRESH_MS = 60_000
-const T3_DISCOVERY_TIMEOUT_MS = 4_000
+const DISCOVERY_DEADLINE_MS = 4_000
+const MAX_TEAM_EXECUTORS = 200
+const MAX_TEAM_ENVIRONMENTS = 20
+const MAX_LOCAL_HOSTS = 50
 
-const safeEffortValue = (value: unknown): value is string =>
-  typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 64
+const safeRawString = (value: unknown): string => (typeof value === 'string' ? value : '')
 
-export type DiscoveredEntry = {
+const sanitizeSourceModel = (input: {
   slug: string
   displayName: string
-  vendor: DevModelLastKnown['vendor']
+  vendor: DevModelVendor
   kind: 'live' | 'alias'
-  efforts: string[]
-  lastSeenAt: string
-  where: string | null
-  onlineSources: Set<string>
+  efforts: readonly string[]
+  where?: string | null
+}): DevModelSourceModel | null => {
+  const slug = cleanDevModelPreferenceText(input.slug)
+  if (!slug || [...slug].length > 120) return null
+  const cleanedName = truncateCodePoints(cleanDevModelPreferenceText(input.displayName) || slug, 160)
+  const cleanedWhere = input.where ? truncateCodePoints(cleanDevModelPreferenceText(input.where), 160) : null
+  return {
+    slug,
+    displayName: cleanedName,
+    vendor: input.vendor,
+    kind: input.kind,
+    efforts: sortEffortTokens(input.efforts),
+    ...(cleanedWhere ? { where: cleanedWhere } : {}),
+  }
 }
 
 export type DiscoverySnapshot = {
   connectedComputers: number
   onlineComputers: number
-  live: Map<string, DiscoveredEntry>
+  incomplete: boolean
+  observedSources: Record<string, DevModelDiscoverySource>
+  onlineSourceIds: Set<string>
+  activeSourceIds: Set<string>
+  unreachableSourceIds: Set<string>
 }
 
-const upsertDiscovered = (
-  map: Map<string, DiscoveredEntry>,
-  entry: Omit<DiscoveredEntry, 'onlineSources'> & { onlineSourceId: string | null },
-) => {
-  const existing = map.get(entry.slug)
-  if (!existing) {
-    const onlineSources = new Set<string>()
-    if (entry.onlineSourceId) onlineSources.add(entry.onlineSourceId)
-    map.set(entry.slug, {
-      slug: entry.slug,
-      displayName: entry.displayName,
-      vendor: entry.vendor,
-      kind: entry.kind,
-      efforts: [...entry.efforts],
-      lastSeenAt: entry.lastSeenAt,
-      where: entry.where,
-      onlineSources,
-    })
-    return
-  }
-  if (entry.onlineSourceId) existing.onlineSources.add(entry.onlineSourceId)
-  if (entry.lastSeenAt >= existing.lastSeenAt) {
-    existing.lastSeenAt = entry.lastSeenAt
-    existing.efforts = [...entry.efforts]
-    if (entry.displayName && entry.displayName !== entry.slug) existing.displayName = entry.displayName
-    if (entry.where) existing.where = entry.where
-  }
+const raceDeadline = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> => {
+  if (signal.aborted) return Promise.reject(new Error('DISCOVERY_DEADLINE_EXCEEDED'))
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error('DISCOVERY_DEADLINE_EXCEEDED'))
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      (error) => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
 }
 
 export const discoverTeamDevModels = async (
@@ -83,21 +92,56 @@ export const discoverTeamDevModels = async (
   actor: AuthorizedActionContext,
   teamId: string,
   now = new Date(),
+  options: { deadlineMs?: number } = {},
 ): Promise<DiscoverySnapshot> => {
   const { prisma, encryptionKeyRing } = deps
   const organizationId = actor.tenant.organizationId
-  const machines = await readDevMachines(prisma, encryptionKeyRing, actor, now)
-  const visibleIds = machines.map((m) => m.id)
-  const onlineMachineIds = new Set(machines.filter((m) => m.status === 'online').map((m) => m.id))
-  const labelById = new Map(machines.map((m) => [m.id, m.label]))
-  const live = new Map<string, DiscoveredEntry>()
+  const deadlineMs = options.deadlineMs ?? DISCOVERY_DEADLINE_MS
+  const deadlineController = new AbortController()
+  const deadlineTimer = setTimeout(() => deadlineController.abort(), deadlineMs)
 
-  // 1. Native coding CLI catalogs reported on reachable computers (Executor.localMcp).
-  if (visibleIds.length > 0) {
-    const executors = await prisma.executor.findMany({
-      where: { id: { in: visibleIds }, organizationId, removedAt: null },
-      select: { id: true, status: true, lastSeenAt: true, localMcp: true },
+  const observedSources: Record<string, DevModelDiscoverySource> = {}
+  const onlineSourceIds = new Set<string>()
+  const activeSourceIds = new Set<string>()
+  const unreachableSourceIds = new Set<string>()
+  let incomplete = false
+  let connectedComputers = 0
+  let onlineComputers = 0
+
+  try {
+    // 1. Strictly team-shared, non-revoked executors in the selected team.
+    // Personal (`scopeKind: 'private'`) computers are never persisted into the shared team catalogue.
+    const teamScope = await executorInSelectedTeamWhere(prisma, { organizationId, teamId })
+    const rawExecutors = await prisma.executor.findMany({
+      where: {
+        AND: [teamScope],
+        organizationId,
+        scopeKind: { not: 'private' },
+        removedAt: null,
+        status: { notIn: ['revoked', 'pending_pairing'] },
+      },
+      select: {
+        id: true,
+        label: true,
+        status: true,
+        lastSeenAt: true,
+        ownerPausedAt: true,
+        removedAt: true,
+        localMcp: true,
+      },
+      orderBy: [{ label: 'asc' }, { id: 'asc' }],
+      take: MAX_TEAM_EXECUTORS + 1,
     })
+    if (rawExecutors.length > MAX_TEAM_EXECUTORS) incomplete = true
+    const executors = rawExecutors.slice(0, MAX_TEAM_EXECUTORS)
+    connectedComputers = executors.length
+    const teamExecutorIds = new Set(executors.map((e) => e.id))
+    const labelById = new Map(executors.map((e) => [e.id, e.label]))
+    const onlineExecutorIds = new Set(
+      executors.filter((e) => executorTakesWork(e, now)).map((e) => e.id),
+    )
+    onlineComputers = onlineExecutorIds.size
+
     for (const executor of executors) {
       const report = ExecutorLocalMcpReportSchema.safeParse(executor.localMcp)
       const bridge = report.data?.find(
@@ -105,129 +149,202 @@ export const discoverTeamDevModels = async (
       )
       const catalog = ExecutorCodingModelCatalogSchema.safeParse(bridge?.codingModelCatalog).data
       if (!catalog) continue
-      const isOnline = onlineMachineIds.has(executor.id)
-      const seenAt = catalog.checkedAt || (executor.lastSeenAt ?? now).toISOString()
+      const isOnline = onlineExecutorIds.has(executor.id)
+      const checkedAt = catalog.checkedAt || (executor.lastSeenAt ?? now).toISOString()
       for (const providerKey of ['claude', 'codex'] as const) {
         const provider = catalog.providers[providerKey]
         if (!provider || provider.status !== 'listed') continue
+        const sourceId = `exec-cli:${executor.id}:${providerKey}`
+        activeSourceIds.add(sourceId)
+        if (isOnline) onlineSourceIds.add(sourceId)
+        const models: Record<string, DevModelSourceModel> = {}
         for (const model of provider.models) {
           if (model.selectable === false) continue
-          const efforts = (model.efforts ?? [])
+          const rawEfforts = (model.efforts ?? [])
             .filter((item) => item.selectable !== false)
             .map((item) => item.level)
-          upsertDiscovered(live, {
+          const modelRecord = model as Record<string, unknown>
+          const advertisedAlias = typeof modelRecord.isAlias === 'boolean'
+            ? modelRecord.isAlias
+            : typeof modelRecord.resolvedId === 'string' && modelRecord.resolvedId !== model.id
+              ? true
+              : null
+          const sanitized = sanitizeSourceModel({
             slug: model.id,
             displayName: model.displayName || model.id,
             vendor: inferDevModelVendor(model.id, providerKey),
-            kind: isAliasModelSlug(model.id) ? 'alias' : 'live',
-            efforts,
-            lastSeenAt: seenAt,
-            where: null,
-            onlineSourceId: isOnline ? `exec:${executor.id}` : null,
+            kind: isAliasModelSlug(model.id, advertisedAlias) ? 'alias' : 'live',
+            efforts: rawEfforts,
           })
+          if (sanitized) models[sanitized.slug] = sanitized
+        }
+        observedSources[sourceId] = {
+          sourceId,
+          sourceKind: 'executor_cli',
+          computerId: `exec:${executor.id}`,
+          checkedAt,
+          models,
         }
       }
     }
-  }
 
-  // 2. Registered T3 Code environments for the selected team.
-  const environments = await prisma.devEnvironment.findMany({
-    where: { organizationId, teamId, instanceId: { not: null } },
-    select: { id: true, instanceId: true, machineId: true },
-    orderBy: { id: 'asc' },
-    take: 20,
-  })
-  if (environments.length > 0) {
-    const resolver = createMcpSecretResolver(prisma, encryptionKeyRing)
-    await Promise.all(environments.map(async (env) => {
-      if (!env.instanceId) return
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), T3_DISCOVERY_TIMEOUT_MS)
-      try {
-        const client = await readDevT3Connection(prisma, resolver, organizationId, env.instanceId, controller.signal)
-        const capabilities = await client.capabilities()
-        const seenAt = now.toISOString()
-        const sourceId = env.machineId ? `exec:${env.machineId}` : `env:${env.id}`
-        for (const provider of capabilities.providers) {
-          if (!provider) continue
-          if (provider.constraints.some((c) => FATAL_T3_CONSTRAINTS.has(c))) continue
-          for (const model of provider.models) {
-            if (!model) continue
-            const options = (model.options ?? []).filter((opt): opt is NonNullable<typeof opt> => Boolean(opt))
-            const effortOptions = options.filter((opt) => EFFORT_OPTION_KEYS.has(opt.id))
-            const effortOption = effortOptions.length === 1 ? effortOptions[0] : undefined
-            const efforts = effortOption
-              ? [...new Set(effortOption.values.filter(safeEffortValue).map((v) => v.trim()))]
-              : []
-            upsertDiscovered(live, {
-              slug: model.id,
-              displayName: model.id,
-              vendor: inferDevModelVendor(model.id, provider.driverKind),
-              kind: isAliasModelSlug(model.id) ? 'alias' : 'live',
-              efforts,
-              lastSeenAt: seenAt,
-              where: null,
-              onlineSourceId: sourceId,
-            })
-          }
-        }
-      } catch {
-        // Offline or unreachable T3 hosts must never block the preferences surface.
-      } finally {
-        clearTimeout(timer)
-      }
-    }))
-  }
+    // 2. Team-entitled T3 Code environments (non-personal instances & team-shared machines only).
+    const rawEnvs = await prisma.devEnvironment.findMany({
+      where: { organizationId, teamId, instanceId: { not: null } },
+      select: { id: true, instanceId: true, machineId: true },
+      orderBy: { id: 'asc' },
+      take: MAX_TEAM_ENVIRONMENTS + 1,
+    })
+    if (rawEnvs.length > MAX_TEAM_ENVIRONMENTS) incomplete = true
+    const candidateEnvs = rawEnvs
+      .slice(0, MAX_TEAM_ENVIRONMENTS)
+      .filter((env) => Boolean(env.instanceId) && (!env.machineId || teamExecutorIds.has(env.machineId)))
 
-  // 3. Team-scoped local inference hosts (Strata / Ollama local weights).
-  const freshAfter = new Date(now.getTime() - LOCAL_FRESH_MS)
-  const localHosts = await prisma.localInferenceHost.findMany({
-    where: {
-      AND: [await localInferenceHostTeamScope(prisma, organizationId, teamId)],
-      organizationId,
-      pausedAt: null,
-      revokedAt: null,
-    },
-    select: {
-      id: true,
-      inventory: true,
-      executorId: true,
-      transport: true,
-      lastSeenAt: true,
-      inventoryObservedAt: true,
-    },
-    orderBy: { createdAt: 'asc' },
-    take: 50,
-  })
-  for (const host of localHosts) {
-    const parsed = ObservedLocalModelSchema.array().safeParse(host.inventory)
-    if (!parsed.success) continue
-    const online = Boolean(
-      host.lastSeenAt && host.lastSeenAt > freshAfter
-      && host.inventoryObservedAt && host.inventoryObservedAt > freshAfter,
-    )
-    const hostLabel = host.executorId ? labelById.get(host.executorId) ?? null : null
-    const where = hostLabel ? `Local on ${hostLabel}` : host.transport === 'desktop' ? 'Nessie Desktop' : 'Local inference'
-    const seenAt = (host.inventoryObservedAt ?? host.lastSeenAt ?? now).toISOString()
-    for (const model of parsed.data) {
-      if (!isExecutorLocalWeightsSource(model) || model.cliEngine || model.remoteHost !== null
-        || model.remoteModel !== null || !model.capabilities.includes('text')) continue
-      upsertDiscovered(live, {
-        slug: model.name,
-        displayName: model.displayName ?? model.providerModelId ?? model.name,
-        vendor: 'local',
-        kind: 'live',
-        efforts: [],
-        lastSeenAt: seenAt,
-        where,
-        onlineSourceId: online ? (host.executorId ? `exec:${host.executorId}` : `local:${host.id}`) : null,
+    if (candidateEnvs.length > 0) {
+      const instanceIds = candidateEnvs.map((e) => e.instanceId!).filter(Boolean)
+      const sharedInstances = await prisma.mcpServerInstance.findMany({
+        where: {
+          id: { in: instanceIds },
+          organizationId,
+          lifecycleState: 'active',
+          scopeType: { not: 'user' },
+        },
+        select: { id: true },
       })
+      const allowedInstanceIds = new Set(sharedInstances.map((i) => i.id))
+      const eligibleEnvs = candidateEnvs.filter((e) => e.instanceId && allowedInstanceIds.has(e.instanceId))
+
+      const resolver = createMcpSecretResolver(prisma, encryptionKeyRing)
+      await Promise.all(eligibleEnvs.map(async (env) => {
+        const sourceId = `t3-env:${env.id}`
+        activeSourceIds.add(sourceId)
+        if (!env.instanceId || deadlineController.signal.aborted) {
+          incomplete = true
+          unreachableSourceIds.add(sourceId)
+          return
+        }
+        try {
+          const client = await raceDeadline(
+            readDevT3Connection(prisma, resolver, organizationId, env.instanceId, deadlineController.signal),
+            deadlineController.signal,
+          )
+          const capabilities = await raceDeadline(client.capabilities(), deadlineController.signal)
+          const checkedAt = now.toISOString()
+          const computerId = env.machineId ? `exec:${env.machineId}` : `env:${env.id}`
+          const models: Record<string, DevModelSourceModel> = {}
+          for (const provider of capabilities.providers) {
+            if (!provider) continue
+            if (provider.constraints.some((c) => FATAL_T3_CONSTRAINTS.has(c))) continue
+            for (const model of provider.models) {
+              if (!model) continue
+              const optionsList = (model.options ?? []).filter((opt): opt is NonNullable<typeof opt> => Boolean(opt))
+              const effortOptions = optionsList.filter((opt) => EFFORT_OPTION_KEYS.has(opt.id))
+              const effortOption = effortOptions.length === 1 ? effortOptions[0] : undefined
+              const rawEfforts = effortOption ? effortOption.values.map(safeRawString) : []
+              const modelRecord = model as Record<string, unknown>
+              const rawVendor = typeof modelRecord.vendor === 'string' ? modelRecord.vendor : provider.driverKind
+              const rawDisplayName = typeof modelRecord.displayName === 'string' ? modelRecord.displayName : model.id
+              const advertisedAlias = typeof modelRecord.isAlias === 'boolean' ? modelRecord.isAlias : null
+              const sanitized = sanitizeSourceModel({
+                slug: model.id,
+                displayName: rawDisplayName,
+                vendor: inferDevModelVendor(model.id, rawVendor),
+                kind: isAliasModelSlug(model.id, advertisedAlias) ? 'alias' : 'live',
+                efforts: rawEfforts,
+              })
+              if (sanitized) models[sanitized.slug] = sanitized
+            }
+          }
+          onlineSourceIds.add(sourceId)
+          observedSources[sourceId] = {
+            sourceId,
+            sourceKind: 't3_env',
+            computerId,
+            checkedAt,
+            models,
+          }
+        } catch {
+          incomplete = true
+          unreachableSourceIds.add(sourceId)
+        }
+      }))
     }
+
+    // 3. Team-shared local inference hosts only (strictly bound to team-shared executors; never org-wide desktop).
+    if (teamExecutorIds.size > 0) {
+      const freshAfter = new Date(now.getTime() - LOCAL_FRESH_MS)
+      const rawHosts = await prisma.localInferenceHost.findMany({
+        where: {
+          organizationId,
+          executorId: { in: [...teamExecutorIds] },
+          pausedAt: null,
+          revokedAt: null,
+        },
+        select: {
+          id: true,
+          inventory: true,
+          executorId: true,
+          lastSeenAt: true,
+          inventoryObservedAt: true,
+        },
+        orderBy: { createdAt: 'asc' },
+        take: MAX_LOCAL_HOSTS + 1,
+      })
+      if (rawHosts.length > MAX_LOCAL_HOSTS) incomplete = true
+      for (const host of rawHosts.slice(0, MAX_LOCAL_HOSTS)) {
+        const parsed = ObservedLocalModelSchema.array().safeParse(host.inventory)
+        if (!parsed.success) continue
+        const sourceId = `local-host:${host.id}`
+        activeSourceIds.add(sourceId)
+        const online = Boolean(
+          host.lastSeenAt && host.lastSeenAt > freshAfter
+          && host.inventoryObservedAt && host.inventoryObservedAt > freshAfter,
+        )
+        if (online) onlineSourceIds.add(sourceId)
+        const hostLabel = host.executorId ? labelById.get(host.executorId) ?? null : null
+        const where = hostLabel ? `Local on ${hostLabel}` : 'Local inference'
+        const checkedAt = (host.inventoryObservedAt ?? host.lastSeenAt ?? now).toISOString()
+        const models: Record<string, DevModelSourceModel> = {}
+        for (const model of parsed.data) {
+          if (
+            !isExecutorLocalWeightsSource(model)
+            || model.cliEngine
+            || model.remoteHost !== null
+            || model.remoteModel !== null
+            || !model.capabilities.includes('text')
+          ) {
+            continue
+          }
+          const sanitized = sanitizeSourceModel({
+            slug: model.name,
+            displayName: model.displayName ?? model.providerModelId ?? model.name,
+            vendor: 'local',
+            kind: 'live',
+            efforts: [],
+            where,
+          })
+          if (sanitized) models[sanitized.slug] = sanitized
+        }
+        observedSources[sourceId] = {
+          sourceId,
+          sourceKind: 'local_host',
+          computerId: host.executorId ? `exec:${host.executorId}` : `local:${host.id}`,
+          checkedAt,
+          models,
+        }
+      }
+    }
+  } finally {
+    clearTimeout(deadlineTimer)
   }
 
   return {
-    connectedComputers: machines.length,
-    onlineComputers: onlineMachineIds.size,
-    live,
+    connectedComputers,
+    onlineComputers,
+    incomplete,
+    observedSources,
+    onlineSourceIds,
+    activeSourceIds,
+    unreachableSourceIds,
   }
 }

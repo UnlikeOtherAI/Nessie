@@ -71,7 +71,7 @@ export const devModelPreferencesTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'coding_sessions_read')
       return handlePreferencesCall(async () => {
         const actor = await prepareActor(context, false)
-        return readDevModelPreferences(serviceDepsOf(context), actor)
+        return readDevModelPreferences(serviceDepsOf(context), actor, { persistCatalog: false })
       })
     },
   },
