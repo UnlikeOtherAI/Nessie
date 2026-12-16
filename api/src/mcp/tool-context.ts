@@ -47,7 +47,8 @@ export type McpToolContext = {
   }>
   personDisplays?: LivePersonDisplayResolver
   adminOrigin?: string | null
-  teamUrl?: (path: string) => Promise<string | undefined>
+  /** Pass null when the family app cannot open this particular resource. */
+  teamUrl?: (path: string, familyPath?: string | null) => Promise<string | undefined>
   actorContext: AuthorizedActionContext
   /** Account preference resolved by credential verification for this request. */
   mcpAccessInheritanceEnabled?: boolean

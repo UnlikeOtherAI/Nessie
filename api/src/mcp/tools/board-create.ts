@@ -6,7 +6,7 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { emitAuditEvent } from '../../services/audit.js'
+import { emitAuditEventInTransaction } from '../../services/audit.js'
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -26,7 +26,7 @@ export const boardCreateTool: McpToolDefinition = {
   name: 'nessie_board_create',
   title: 'Create a project board',
   description: 'Create an empty board in a project you can change. Copying leaves tickets and external sources in place. '
-    + 'Returns the board, columns and ticket types. Includes boardUrl when the team address resolves. '
+    + 'Returns the board, columns and ticket types. Includes boardUrl when the app can open that board or family list. '
     + 'An archived board returns archived: true and no link on retry. A deleted board cannot be recreated with the same key.',
   effect: 'write',
   requiredScope: 'boards_write',
@@ -41,12 +41,14 @@ export const boardCreateTool: McpToolDefinition = {
     const { projectId, name, idempotencyKey } = parsed.data
     const copyFromBoardId = parsed.data.copyFromBoardId?.toLowerCase()
     const actor = taskActorFromContext(context.actorContext, context.taskEventOrigin)
-    const credentialId = context.actorContext.actionContext.agentCredentialId
-    if (!credentialId || context.actorContext.actor.actorType !== 'user' || !actor.userId || !isSelectedTeam(actor.teamId)) {
+    const { agentCredentialId: credentialId, agentId, machinePurpose } = context.actorContext.actionContext
+    if (!credentialId || agentId || machinePurpose || context.actorContext.actor.actorType !== 'user'
+      || !actor.userId || !isSelectedTeam(actor.teamId)) {
       return { error: PROJECT_NOT_REACHABLE }
     }
-    const project = await projectAccess(context, projectId)
-    if (!project) return { error: PROJECT_NOT_REACHABLE }
+    // An inaccessible target must never wait on a key used in another project.
+    const project = await projectAccess(context, projectId, 'board-create')
+    if (!project || !await canModifyProject(context.prisma, actor, project.id)) return { error: PROJECT_NOT_REACHABLE }
 
     const scope = {
       organizationId: actor.organizationId, teamId: actor.teamId, userId: actor.userId,
@@ -59,14 +61,28 @@ export const boardCreateTool: McpToolDefinition = {
       // then take the same project lock as board removal and column editing.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))`
       const rows = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM projects WHERE id = ${project.id}::uuid AND NOT channel_root FOR UPDATE`
+        SELECT id FROM projects WHERE id = ${project.id}::uuid AND NOT channel_root
+          AND archived_at IS NULL AND deleted_at IS NULL FOR UPDATE`
       if (!rows.length || !await canModifyProject(tx, actor, project.id)) return { error: PROJECT_NOT_REACHABLE }
+      // Admission checked the token and scopes. The grant or access token can expire while waiting.
+      const now = new Date()
+      const credential = await tx.agentAccessCredential.findFirst({
+        where: {
+          id: credentialId, userId: scope.userId, revokedAt: null, expiresAt: { gt: now },
+          OR: [{ accessExpiresAt: null }, { accessExpiresAt: { gt: now } }],
+        },
+        select: { id: true },
+      })
+      if (!credential) return { error: PROJECT_NOT_REACHABLE }
       const receipt = await tx.boardCreationReceipt.findUnique({ where: { scope } })
       if (receipt && receipt.inputHash !== inputHash) {
         return { error: 'This idempotency key is already in use. Choose a new UUID for a new board.' }
       }
 
-      // Project access covers all its boards. createBoard looks up the source by both ids.
+      // Only a new MCP copy needs a live source. A replay reads the board it already created.
+      if (!receipt && copyFromBoardId && !await tx.board.findFirst({
+        where: { id: copyFromBoardId, projectId: project.id, archivedAt: null }, select: { id: true },
+      })) return { error: boardUnavailable }
       const board = receipt
         ? await findBoard(tx, project.id, receipt.boardId)
         : await createBoard(tx, project, {
@@ -76,7 +92,8 @@ export const boardCreateTool: McpToolDefinition = {
       if (isBoardMutationError(board)) return { error: boardUnavailable }
       if (!receipt) {
         await tx.boardCreationReceipt.create({ data: { ...scope, inputHash, boardId: board.id } })
-        await emitAuditEvent(tx, {
+        await emitAuditEventInTransaction(tx, {
+          ...context.auditRequest,
           actorContext: {
             ...context.actorContext,
             tenant: { ...context.actorContext.tenant, projectId: parseProjectId(project.id) },
@@ -91,7 +108,9 @@ export const boardCreateTool: McpToolDefinition = {
     if (context.realtime) await repaintProjectBoards(context.prisma, context.realtime, project)
     const { board, types } = result
     const path = buildEntityPath('board', { projectId: project.id, id: board.id })!
-    const boardUrl = board.archivedAt ? undefined : await context.teamUrl?.(path)
+    // Family Lists only shows the admitted team's own project.
+    const familyPath = project.id === context.actorContext.tenant.projectId ? `/family/lists/${board.id}` : null
+    const boardUrl = board.archivedAt ? undefined : await context.teamUrl?.(path, familyPath)
     return {
       board: {
         id: board.id, name: board.name,

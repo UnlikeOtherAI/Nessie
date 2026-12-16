@@ -49,6 +49,13 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   const archived = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${s.projectId}/boards?archived=true` })
   assert.deepEqual(archived.json().data.map((board: { id: string }) => board.id), [s.devBoard.id])
   assert.ok(archived.json().data[0].archivedAt)
+  const copy = await app.inject({
+    method: 'POST', url: `/api/v1/tasks/projects/${s.projectId}/boards`,
+    payload: { name: 'Copy', copyColumnsFromBoardId: s.devBoard.id },
+  })
+  assert.equal(copy.statusCode, 201, copy.body)
+  assert.deepEqual(copy.json().data.columns.map((column: { name: string }) => column.name),
+    archived.json().data[0].columns.map((column: { name: string }) => column.name))
   const emptyProject = await prisma.project.create({
     data: { name: 'No boards', organizationId: s.organizationId, teamId, visibility: 'public' },
   })
@@ -59,7 +66,7 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'public' } })
   const publicBoards = await list(s.projectId)
   assert.equal(publicBoards.statusCode, 200, publicBoards.body)
-  assert.deepEqual(publicBoards.json().data.map((board: { id: string }) => board.id), [s.board.id])
+  assert.deepEqual(publicBoards.json().data.map((board: { id: string }) => board.id), [s.board.id, copy.json().data.id])
   const empty = await list(emptyProject.id)
   assert.equal(empty.statusCode, 200, empty.body)
   assert.deepEqual(empty.json().data, [])

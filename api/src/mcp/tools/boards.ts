@@ -109,6 +109,7 @@ const createTicketFields = createTicketFieldsFor('mcp', CREATE_TICKET_DESCRIPTIO
 export const projectAccess = async (
   context: McpToolContext,
   projectId: string,
+  target?: 'board-create',
 ): Promise<{ id: string; organizationId: string } | null> => {
   if (!(await context.isProjectAccessibleToActor(context.actorContext, projectId))) {
     return null
@@ -119,6 +120,7 @@ export const projectAccess = async (
       id: projectId,
       organizationId: context.actorContext.tenant.organizationId,
       deletedAt: null,
+      ...(target === 'board-create' ? { channelRoot: false, archivedAt: null } : {}),
     },
   })
 }

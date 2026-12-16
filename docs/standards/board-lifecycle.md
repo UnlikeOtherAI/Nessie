@@ -21,11 +21,16 @@ an empty array when there are no matching boards; reading creates no boards.
 
 The Projects section exposes `nessie_board_create` to paired MCP clients.
 It checks `boards_write` and the same project access and modification rights
-as the New board dialog, including on retry. Both use `createBoard`.
+as the New board dialog, including on retry. The tool rejects channel roots,
+archived or deleted projects and projects the person cannot change before
+waiting for a key. After locking the key and project, it checks the project
+again and verifies that the credential still belongs to the person and is live.
 Only `projectId`, `name`, a UUID `idempotencyKey` and optional `copyFromBoardId`
-are accepted. Channel roots cannot own new boards through this tool.
-Copying from an active board in the same project preserves column state bindings
-and ticket types. Tickets, source connections and external links stay put.
+are accepted. The tool requires an active source in the same project for a
+new copy. REST can still copy an archived board. Both preserve column state
+bindings and ticket types. Tickets, source connections and external links stay
+put. REST, worker and paired creates lock the project before reading a source
+or choosing the next board position.
 
 The PostgreSQL advisory lock and receipt use the same organisation, team,
 person, paired credential and key. Other connections and teams can use the
@@ -34,8 +39,11 @@ project ID, parsed name and optional copy source. UUID case makes no difference.
 Changing those inputs within the same scope returns a conflict.
 
 Creation writes the board, receipt and a single `board.created` audit event
-in one transaction. Both creation and a successful retry repaint the project.
-The response omits `boardUrl` if the team address is unavailable. An archived
+in one transaction. An audit failure rolls back the write. A retry republishes
+the project update even if the first publish failed after commit.
+Family links open `/family/lists/<boardId>` in the team's own project.
+The response omits `boardUrl` for other family projects or an unavailable
+team address. An archived
 board returns its original ID with `archived: true` and no link. Deletion
 leaves the key spent and a retry reports that the board was deleted.
 

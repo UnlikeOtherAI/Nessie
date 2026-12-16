@@ -275,10 +275,12 @@ export const createBoard = async (
   },
 ): Promise<BoardRecord | BoardMutationError> => {
   if ('$transaction' in prisma) return prisma.$transaction(tx => createBoard(tx, project, input))
+  // Serialize the source snapshot and next position with other creates and board removal.
+  await prisma.$queryRaw`SELECT id FROM projects WHERE id = ${project.id}::uuid FOR UPDATE`
   let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
-      where: { id: input.copyColumnsFromBoardId, projectId: project.id, archivedAt: null },
+      where: { id: input.copyColumnsFromBoardId, projectId: project.id },
       include: boardInclude,
     })
     if (!source) return { error: 'BOARD_NOT_FOUND' }

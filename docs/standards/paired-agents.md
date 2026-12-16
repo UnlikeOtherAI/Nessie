@@ -755,8 +755,10 @@ with `projectId`, `name` and a new UUID as `idempotencyKey`. The paired person
 needs `boards_write` and permission to change that project in the selected team.
 Optional `copyFromBoardId` copies columns and ticket types from an active board
 in the same project. The answer contains `board.id`, `board.name`, `board.columns`,
-`types` (use `role: "epic"` for an epic) and, when the team address resolves,
-`boardUrl`. After a lost reply, repeat the same call on the same connection
+`types` (use `role: "epic"` for an epic) and `boardUrl` when the app can open
+the board. In Nessie Family the link opens the new list. Only boards in the
+family's own project have list links. After a lost reply or a failed update
+notification, repeat the same call on the same connection
 in the same team. OAuth refresh keeps the credential ID. Keys are independent
 across organisations, teams, people and credentials. Within that scope, changing
 the project, name or copy source returns a conflict. An archived board returns
