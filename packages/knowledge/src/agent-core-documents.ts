@@ -44,6 +44,7 @@ export type ActiveCoreDocumentSource = {
   attachmentId: string
   document: Omit<ActiveCoreDocument, 'markdown'>
   projectId: string
+  teamId: string | null
   sourceContentHash: string
 }
 
@@ -71,6 +72,7 @@ export const readActiveAgentCoreSources = async (
             id: true,
             parentPageId: true,
             projectId: true,
+            teamId: true,
             sensitivityTier: true,
             title: true,
             visibility: true,
@@ -148,7 +150,7 @@ export const readActiveAgentCoreSources = async (
       versionId: version.id,
       versionNumber: version.versionNumber,
     }
-    return { document, projectId: row.page.projectId,
+    return { document, projectId: row.page.projectId, teamId: row.page.teamId,
       sourceContentHash: version.sourceContentHash, attachmentId: version.attachmentId }
   })
   const archivedIds = new Set(rows.filter(row => row.page.status === 'archived').map(row => row.page.id))

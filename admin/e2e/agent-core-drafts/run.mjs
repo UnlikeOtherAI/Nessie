@@ -242,7 +242,7 @@ try {
     assert.equal((await readCanonicalAgentCore(prisma, files, coreInput)).systemPrompt,
       'Check the original sources before replying.')
     await capture('kept')
-    await stage('Review this newer change.')
+    const reviewed = await stage('Review this newer change.')
     await instructions.fill('An unsaved edit.')
     await instructions.blur()
     await page.getByText('Your changes weren’t saved. Copy your edits before choosing a version.').waitFor()
@@ -258,6 +258,14 @@ try {
     assert.equal(await button('Use draft v5').count(), 0)
     assert.equal(await button('Keep current version').count(), 0)
     await capture('reader')
+    // A new upload between rendering About and opening its link must never
+    // substitute different bytes for the reviewed version.
+    await stage('A later upload that was not shown on About.')
+    await button('Open draft').click()
+    await page.waitForURL(url => url.searchParams.get('versionId') === reviewed.id)
+    await page.getByTestId('markdown-file-preview').getByText('Review this newer change.').waitFor()
+    assert.equal(downloads.at(-1), reviewed.id)
+    await capture('historical')
     assert.deepEqual(errors, [])
     await context.close()
   }

@@ -68,7 +68,7 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
     throw stale()
   }
   if (published !== expectedPublishedVersionId || latest.id !== expectedLatestVersionId) throw stale()
-  return { source, latest, teamId: space.teamId }
+  return { source, latest }
 }
 
 export const reconcileAgentCoreDocument = async (
@@ -82,7 +82,7 @@ export const reconcileAgentCoreDocument = async (
   const initial = await inspect(prisma, input)
   if (!initial) return false
   const attribution = attributionFromActorContext(context)
-  const scope = { projectId: initial.source.projectId, spaceId: initial.source.document.spaceId, teamId: initial.teamId }
+  const scope = { projectId: initial.source.projectId, spaceId: initial.source.document.spaceId, teamId: initial.source.teamId }
   let copy: string | undefined
   let committed = false
   try {
@@ -119,6 +119,7 @@ export const reconcileAgentCoreDocument = async (
       if (!page) throw stale()
       const locked = await inspect(tx, input)
       if (!locked) return false
+      if (copy && (page.teamId !== scope.teamId || page.projectId !== scope.projectId || page.spaceId !== scope.spaceId)) throw stale()
       const { source, latest } = locked
       if (!copy && latest.attachmentId !== attachmentId) throw stale()
       // General Knowledge uploads need not have a drawer binding yet.
