@@ -164,7 +164,7 @@ public final class VoiceCallController: ObservableObject {
 
     private func publish() {
         let snapshot = snapshot()
-        latestVoiceCallSnapshot.write(snapshot.dictionary)
+        latestVoiceCallSnapshot.write(snapshot)
         setLiveSnapshot(snapshot)
         onSnapshot?(snapshot)
         // The call is over and reported; drop the objects so the next call
@@ -178,7 +178,7 @@ public final class VoiceCallController: ObservableObject {
         // The failure has already gone out as an event by the time this runs.
         // What a *later* reader must see is that there is no call, so the box
         // goes back to idle rather than keeping a stale error alive.
-        latestVoiceCallSnapshot.write(VoiceCallSnapshot.idle.dictionary)
+        latestVoiceCallSnapshot.write(.idle)
         setLiveSnapshot(.idle)
         session?.onChange = nil
         coordinator?.onChange = nil

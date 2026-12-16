@@ -178,6 +178,8 @@ export const createMailFixtures = ({
     if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/workflow-runs') return []
+    // The shell reads the person's scoped settings (time zone) on every page; none are saved.
+    if (pathname === '/api/v1/workflows/settings/scoped') return { settings: [] }
     if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/v1/messaging/personal-assistant') return null
     if (pathname === '/api/v1/messaging/alerts') return []

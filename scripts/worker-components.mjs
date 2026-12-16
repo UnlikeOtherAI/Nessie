@@ -200,7 +200,7 @@ const prefixRe = (...patterns) => new RegExp(`^(?:${patterns.join('|')})`)
 const DB_SESSION_RE = prefixRe(
   'executor-', 'browser-', 'kelpie-', 'local-inference-', 'local-review-',
   'local-usage-', 'local-personal-', 'personal-inference-', 'standing-policy-',
-  'ticket-work-session-', 'dev-',
+  'ticket-work-session-', 'dev-', 'builderella-',
 )
 const DB_COMMS_RE = prefixRe(
   'agent-email-', 'agent-mailbox-', 'mail-', 'mailbox-', 'gmail-',
@@ -1299,6 +1299,7 @@ export const WORKER_COMPONENTS = [
     timeout: 180_000,
     timeoutMs: 180_000,
     testPatterns: [
+      'test/db/builderella-*.test.ts',
       'test/db/dev-*.test.ts',
       'test/db/executor-*.test.ts',
       'test/db/browser-*.test.ts',

@@ -18,7 +18,12 @@ shows its log read-only. **Nessie Computer's own sessions** (`native`) keep
 the session screen Dev has always had, where their owner answers requests.
 
 Dev can discover T3 Code on a paired private Nessie Computer in the selected
-team. When the pairing owner turns off local session listing, Dev remembers
+team. The computer reports its T3 Connect host only when that connection allows
+T3 Code as an app: **All installed apps**, or **Only apps you list** with
+`t3-code` (or `t3`) among the owner's entries, and the connection's command rules
+allow `t3 status --json`. Releases up to 1.1.25 report it only under **All
+installed apps** (fixed in nessie-computer PR 8 on build1). Without a reported host no session feed is created, so
+Dev shows no T3 sessions for that computer. When the pairing owner turns off local session listing, Dev remembers
 that choice and clears cached titles. Turning listing back on starts a fresh
 read lease.
 
