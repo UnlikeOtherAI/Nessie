@@ -52,7 +52,7 @@ const toolset = (input: {
       ticketQuestions: input.ticketQuestions,
       agents: input.agents ?? facts.agents,
       permissionMode: Object.fromEntries((input.agents ?? facts.agents).map((agent) => [
-        agent, agent === 'terminal' ? 'hostUser' : facts.permissionMode[agent],
+        agent, agent === 'terminal' ? 'hostUser' : facts.permissionMode[agent] ?? 'default',
       ])),
       ...((input.agents ?? facts.agents).includes('terminal') ? { terminalCommands: 'commandRules' } : {}),
     } }),
@@ -223,6 +223,15 @@ test('ticket work gets the coding tools and other programs already granted in Co
   assert.ok(offered.handledNames.has('executor_mcp_call'))
   assert.ok(offered.handledNames.has('executor_mcp_tools'))
   assert.deepEqual(serverEnum(offered.descriptors, 'executor_mcp_call'), ['kelpie'])
+  const isolated = await toolset({ agents: ['codex'], ticketWork: {
+    ...ticketWork, isolated: true, codingAgents: ['codex'],
+  } }).built
+  assert.ok(isolated.handledNames.has('coding_session_start'))
+  assert.equal(isolated.repositorySetup, undefined)
+  for (const name of ['executor_mcp_call', 'executor_mcp_tools', 'coding_session_push',
+    'coding_session_steer', 'coding_session_queue', 'coding_session_review']) {
+    assert.ok(!isolated.handledNames.has(name), name)
+  }
   const withoutQuestions = await toolset({ ticketWork }).built
   assert.ok(!withoutQuestions.descriptors.some(({ toolName }) => toolName === CODING_SESSION_TOOL_NAMES.answer))
 })

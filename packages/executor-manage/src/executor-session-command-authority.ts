@@ -87,7 +87,11 @@ export const stampExecutorSessionCommandAuthority = async (
   isolation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean },
 ): Promise<Record<string, unknown>> => {
   const binding = await bindingFor(db, bindingId)
-  if (!codingPayload(binding, payload) || !binding) return payload
+  if (!binding) return payload
+  if (!codingPayload(binding, payload)) {
+    await isolatedTicketPayload(db, binding, payload)
+    return payload
+  }
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   if (payload.codingSessionAuthority !== undefined) throw denied()
@@ -158,7 +162,11 @@ export const verifyExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
 ): Promise<ExecutorCodingSessionAuthority | null> => {
   const binding = await bindingFor(db, bindingId)
-  if (!codingPayload(binding, payload) || !binding) return null
+  if (!binding) return null
+  if (!codingPayload(binding, payload)) {
+    await isolatedTicketPayload(db, binding, payload)
+    return null
+  }
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   await isolatedTicketPayload(db, binding, payload)

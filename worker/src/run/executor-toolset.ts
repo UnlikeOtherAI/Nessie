@@ -265,7 +265,7 @@ export const buildExecutorToolset = async (
     ))
     && commandSessionLive,
   )
-  const entries = standing ? [] : bindings.flatMap((binding): ExecutorEntry[] => {
+  const entries = standing || ticketWork?.isolated ? [] : bindings.flatMap((binding): ExecutorEntry[] => {
     // Connected-browser operations stay unavailable until their private-run
     // disclosure gate lands. In particular, their session must never be
     // exposed through an isolated browser, coding, or command entry.
@@ -350,7 +350,7 @@ export const buildExecutorToolset = async (
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
   const codingBinding = bindings.find(binding => binding.id === codingOffer?.bindingId)
-  const liveModelCatalog = codingOffer !== null && Boolean(reportedCodingModelCatalog(
+  const liveModelCatalog = !ticketWork?.isolated && codingOffer !== null && Boolean(reportedCodingModelCatalog(
     codingBinding?.executor.localMcp, codingOffer.facts.configDigest,
   ))
   const completeTicketWork = input.completeTicketWork
@@ -462,7 +462,7 @@ export const buildExecutorToolset = async (
       ?? (codingSessions && isCodingSessionToolName(toolName) ? 'mcp.call' : undefined),
     (providerToolCallId) => recordIdByProviderCall.get(providerToolCallId),
   )
-  const setup = !standing && mcpCallToolId && input.agentToolPolicy?.[mcpCallToolId] === true
+  const setup = !ticketWork?.isolated && !standing && mcpCallToolId && input.agentToolPolicy?.[mcpCallToolId] === true
     ? offerRepositoryComputer(bindings, input.actorContext?.actor.actorId, reviewedMcpServers, dispatchCommand,
       async (id, success) => { await prisma.toolCall.updateMany({ where: { id, runId: input.runId },
         data: { endedAt: new Date(), outputPreview: 'Repository setup', success } }) }) : undefined

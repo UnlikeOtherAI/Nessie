@@ -13,8 +13,19 @@ No raw credentials belong in tool arguments, grants, events or receipts.
 The Linux Computer opens the envelope for that root and starts Codex under Bubblewrap.
 The only writable host mount is the assigned clone. The runtime image is read-only.
 The session has private temporary files and no host home, SSH agent, personal CLI profile,
-Git helper or host-side Git review. Unsupported profiles fail closed. Network access is
-shared and requires operator egress controls. See the [runtime requirements](../../executor/docs/ticket-isolation.md).
+Git helper or host-side Git review. Unsupported profiles fail closed. A private network namespace
+blocks host loopback and abstract Unix sockets. Mount only the operator's two fixed-destination
+streams for Git and the model. See the [runtime requirements](../../executor/docs/ticket-isolation.md).
+
+Reserve the entire Computer for isolation. Every root needs an isolation ID. Use a dedicated
+unprivileged OS account with no personal credentials, terminals, other programs or local
+users sharing that identity. A process outside the sandbox with the same UID can read
+recipient keys and process data. A session can inspect its own Git and model credentials,
+including GH_TOKEN, FJ_TOKEN and NESSIE_MODEL_KEY through /proc. Both credentials must be
+short lived, revocable and dedicated to one client. Use reviewed static Codex choices.
+Host sign-in and live model discovery are outside this profile. A status read never starts
+an isolated host. Removing the sealed secret fences starts, sends, questions and status.
+Close and interrupt remain available for cleanup.
 
 ## Local servers
 

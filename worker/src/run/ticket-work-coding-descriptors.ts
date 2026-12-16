@@ -78,7 +78,7 @@ export const ticketWorkCodingDescriptors = (
   const agents = structuredCodingAgents(facts).filter((agent) => scope.codingAgents.includes(agent))
   const roots = facts.rootNames.filter((root) => scope.allowedRootNames.includes(root))
   const live = scope.modelCatalog !== undefined
-  const offered = codingSessionDescriptors(facts)
+  const offered = codingSessionDescriptors(scope.isolated ? { ...facts, existingSessions: undefined } : facts)
     .filter((descriptor) => !TERMINAL_SESSION_TOOL_NAMES.has(descriptor.toolName)
       && !(scope.isolated && descriptor.toolName === CODING_SESSION_TOOL_NAMES.review))
   if (facts.ticketQuestions && agents.length) offered.push({
@@ -101,7 +101,8 @@ export const ticketWorkCodingDescriptors = (
       return {
         ...descriptor,
         description: scope.isolated
-          ? 'Start the isolated Codex implementer at the assigned root. Use coding_session_list for model choices. '
+          ? 'Start the isolated Codex implementer at the assigned root. '
+            + 'Select a reviewed model and effort from the assigned Computer configuration. '
             + 'Work on the checked-out ticket branch. Leave review and merge to the repository owner.'
           : startDescription(facts, agents, roots, live, delivery),
         inputSchema: {

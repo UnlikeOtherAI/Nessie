@@ -6,7 +6,7 @@ import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
 import { changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
-  readDevAgentCapacity } from '@nessie/executor-manage'
+  allowsExternalTicketLaunch, readDevAgentCapacity } from '@nessie/executor-manage'
 import { launchConversationScope } from './executor-host-output.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
@@ -29,6 +29,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
+      if (!await allowsExternalTicketLaunch(context.prisma, work?.projectId ?? context.channel.projectId,
+        row.id, row.machineId)) continue
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }

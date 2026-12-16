@@ -66,7 +66,7 @@ export const loadTicketWorkCodingScopes = async (
       || !facts.rootNames.includes(isolated.root) || !facts.agents.includes('codex'))) continue
     // Existing sessions retain their namespace through the configuration migration.
     const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
-    const modelCatalog = reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
+    const modelCatalog = isolated ? undefined : reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
     scopes.push({
       deliveryRequired: Boolean(deliveryReceipt.parse(work.deliveryReceipt ?? {}).deliveryPolicy),
       agentId: work.agentId,

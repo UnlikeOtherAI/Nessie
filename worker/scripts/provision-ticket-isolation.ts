@@ -3,8 +3,9 @@ import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { createPgSecretStore } from '@nessie/mcp-manage'
-import { currentIsolationTarget, ticketIsolationBinding } from '@nessie/executor-manage'
+import { requireIsolationDrain, ticketIsolationBinding } from '@nessie/executor-manage'
 import { RepositorySetupSchema } from '@nessie/schemas'
+import { ticketCredentialContext, validTicketCredential } from '../../executor/src/coding-session/ticket-credential.js'
 import { sealAnswer } from '../../executor/src/coding-session/answer-seal.js'
 
 const id = z.string().uuid()
@@ -28,7 +29,8 @@ async function provision() {
     if (json.length > 32768) throw new Error()
   }
   const { git, model, publicKey, verifiedPermissions: _, ...row } = policy.parse(JSON.parse(json))
-  const box = sealAnswer(publicKey, 'ticket-git-v1:' + JSON.stringify(ticketIsolationBinding(row)),
+  if (!validTicketCredential(row.kind, git, model)) throw new Error()
+  const box = sealAnswer(publicKey, ticketCredentialContext(ticketIsolationBinding(row)),
     { secret: JSON.stringify({ git, model }) })
   const config = loadConfig()
   const ring = resolveEncryptionKeyRing(config, config.auth.secret)
@@ -36,10 +38,7 @@ async function provision() {
   try {
     await db.$transaction(async tx => {
       const { projectId } = row
-      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
-      if (!await currentIsolationTarget(tx, row)
-        || await tx.devTicketWriter.count({ where: { projectId, releasedAt: null } })
-        || await tx.devThreadLink.count({ where: { projectId, fencedAt: null } })) throw new Error()
+      await requireIsolationDrain(tx, row)
       const prior = await tx.devTicketIsolation.findUnique({ where: { projectId } })
       if (prior?.revision === row.revision) throw new Error()
       const secretRef = await createPgSecretStore(tx, ring, { refPrefix: 'secret_mcp_' })

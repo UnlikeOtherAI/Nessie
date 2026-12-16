@@ -20,13 +20,23 @@ An isolated project has no stock T3 route. The external launch contract accepts 
 options but cannot attest to confinement. A separate worktree, command allowlist or approval
 prompt does not confine host reads. The ordinary non-isolated journey remains below.
 
+A manually created ticket inherits the project's sole verified repository. The setup
+verification ticket ID identifies the webhook test. Other tickets need the same owning team
+and project. Conflicting external board links, repository triggers, retained delivery receipts,
+prior writer repositories or a second verified repository block credential delivery.
+The Computer, its sibling Dev environments and repository are reserved across teams.
+The broker rechecks its registered route, original targets, parent run and retained project
+links when admitting and offering a queued launch. Opaque T3 labels alone cannot prove
+repository identity. Never register a second unmanaged copy of a client repository.
+
 ### Provision a project
 
 1. Drain previous sessions, commands and writers, including any reviewer, before enrollment
    or rotation. Upgrade all API, worker and Computer replicas. Connect the repository webhook
    and verify it. Register the dedicated Dev environment and select its Computer.
 2. Follow the [Computer root contract](../../executor/docs/ticket-isolation.md). Use a
-   dedicated clean clone on the issued ticket branch. Remove personal Git configuration.
+   dedicated credential-free OS account. Same-account processes outside the namespace
+   can read keys and process data. Install the two fixed egress sockets. Use a dedicated clean clone on the issued ticket branch. Remove personal Git configuration.
    Review the named root, pin its configuration digest and restrict the ticket agent's
    machine access to it. Do not offer general host tools, personal credentials or access to
    untrusted users on the Computer. Isolated starts support Codex on Linux only.
@@ -35,7 +45,8 @@ prompt does not confine host reads. The ordinary non-isolated journey remains be
    `nessie/<ticket>/<work>` branch, and refusal on other refs, protected branches, merge,
    bypass and administration. Test direct API access too. If the forge cannot enforce this
    policy for the credential, do not enroll it. Nessie cannot infer permissions from token
-   bytes. The operator's verification is an explicit trust boundary.
+   bytes. Use a revocable, client-scoped model key too. Code inside the session can read
+   both credentials, including through process environments. The operator's verification is an explicit trust boundary.
 4. From a trusted deployment checkout with built workspace packages and the worker's normal
    configuration, pipe one JSON object from the secret manager to
    `pnpm --dir worker exec tsx scripts/provision-ticket-isolation.ts`. Never supply secrets in

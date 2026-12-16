@@ -13,7 +13,7 @@ const object = (v: unknown): v is Data => !!v && typeof v === 'object' && !Array
 const deny = (): never => { throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
   'Ticket coding access is no longer available.') }
 
-// This ordered tuple is authenticated by the Computer's existing sealed answer codec.
+// This canonical binding is authenticated by the Computer's existing sealed answer codec.
 export function ticketIsolationBinding(row: Omit<DevTicketIsolation, 'secretRef'>) {
   const { revision, projectId, machineId, environmentId, root, configDigest, host, repository,
     repositoryId, kind, login } = row
@@ -21,57 +21,156 @@ export function ticketIsolationBinding(row: Omit<DevTicketIsolation, 'secretRef'
     repositoryId, kind, login }
 }
 
-export async function currentIsolationTarget(db: Db, row: Omit<DevTicketIsolation, 'secretRef'>) {
+type Policy = Omit<DevTicketIsolation, 'secretRef'>
+
+function reviewedProfile(descriptor: unknown, row: Policy) {
+  const parsed = ExecutorCodingSessionsFactsSchema.safeParse(object(descriptor) ? descriptor.codingSessions : undefined)
+  return parsed.success && parsed.data.configDigest === row.configDigest && parsed.data.rootNames.includes(row.root)
+    && !parsed.data.terminalCommands && !parsed.data.existingSessions
+    && parsed.data.agents.length === 1 && parsed.data.agents[0] === 'codex'
+}
+
+export async function currentIsolationTarget(db: Db, row: Policy) {
   const { organizationId, teamId, projectId, machineId, environmentId, host, repository, repositoryId } = row
-  if (await projectOwningTeamId(db, projectId) !== teamId || !await db.devEnvironment.count({
-    where: { id: environmentId, machineId, teamId, organizationId, instanceId: { not: null } },
-  })) return false
+  if (await projectOwningTeamId(db, projectId) !== teamId
+    || !await db.project.count({ where: { id: projectId, organizationId, archivedAt: null, deletedAt: null } })
+    || !await db.devEnvironment.count({ where: { id: environmentId, machineId, teamId, organizationId,
+      instanceId: { not: null } } })) return false
+  const reviewed = await db.executorCapabilityRevision.findFirst({
+    where: { executorId: machineId, reviewStatus: 'active', executor: { organizationId, pairingTeamId: teamId,
+      removedAt: null, scopeKind: 'private', status: 'online', OR: [{ projectId: null }, { projectId }] } },
+    select: { descriptor: true }, orderBy: { revision: 'desc' },
+  })
+  if (!reviewed || !reviewedProfile(reviewed.descriptor, row)) return false
   const triggers = await db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId,
-    agent: { organizationId, deletedAt: null }, enabled: true, status: 'active',
+    agent: { organizationId, deletedAt: null }, enabled: true, status: 'active', retiredAt: null,
     targetChannel: { organizationId, projectId } }, select: { config: true } })
-  return triggers.some(({ config }) => {
+  const sources = triggers.map(({ config }) => readRepositorySource(config)).filter(s => s && repositoryVerified(s))
+  // A manual ticket inherits only an unambiguous, verified project repository.
+  return sources.length > 0 && sources.every(source => source && source.projectId === projectId && source.teamId === teamId
+    && source.repository === repository && source.host === host && source.repositoryId === repositoryId
+    && (row.kind === 'ssh' || source.provider === row.kind))
+}
+
+async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
+  const work = await db.agentTicketWork.findUniqueOrThrow({ where: { id: workId }, select: {
+    deliveryReceipt: true, trigger: { select: { config: true } },
+    task: { select: { id: true, organizationId: true, teamId: true, projectId: true, externalLink: {
+      select: { organizationId: true, remoteDeletedAt: true, source: { select: {
+        organizationId: true, projectId: true, container: true, provider: true, healthState: true,
+      } } } } } },
+  } })
+  const { task, deliveryReceipt } = work
+  if (task.organizationId !== row.organizationId || task.projectId !== row.projectId
+    || task.teamId !== null && task.teamId !== row.teamId) return false
+  const trigger = readRepositorySource(work.trigger?.config)
+  if (trigger && (!repositoryVerified(trigger) || trigger.teamId !== row.teamId || trigger.projectId !== row.projectId
+    || trigger.repositoryId !== row.repositoryId || trigger.host !== row.host)) return false
+  if (task.externalLink) {
+    const { source, organizationId, remoteDeletedAt } = task.externalLink
+    const repo = source.container
+    if (remoteDeletedAt || organizationId !== row.organizationId || source.organizationId !== row.organizationId
+      || source.projectId !== row.projectId || source.provider !== 'github' || source.healthState !== 'active'
+      || row.host !== 'github.com' || !object(repo) || repo.kind !== 'repository'
+      || (repo.owner + '/' + repo.repo).toLowerCase() !== row.repository.toLowerCase()) return false
+  }
+  if (object(deliveryReceipt)) {
+    for (const key of ['repository', 'approval', 'merge', 't3Review']) {
+      const retained = deliveryReceipt[key]
+      if (retained !== undefined && (!object(retained) || String(retained.repositoryId) !== row.repositoryId
+        || key !== 't3Review' && row.host !== 'github.com')) return false
+    }
+  }
+  const prior = await db.devTicketWriter.findMany({ where: { taskId: task.id }, select: { intent: true, teamId: true } })
+  return prior.every(({ intent, teamId }) => teamId === row.teamId && (!object(intent) || !intent.repository
+    || object(intent.repository) && intent.repository.host === row.host && intent.repository.repositoryId === row.repositoryId))
+}
+
+export async function allowsExternalTicketLaunch(db: Db, projectId?: string | null, environmentId?: string,
+  machineId?: string | null, repository?: unknown) {
+  const env = environmentId && await db.devEnvironment.findUnique({ where: { id: environmentId },
+    select: { machineId: true } })
+  const restricted = await db.devTicketIsolation.findMany({ select: {
+    projectId: true, environmentId: true, machineId: true, host: true, repositoryId: true,
+  } })
+  if (restricted.some(r => r.projectId === projectId || r.environmentId === environmentId
+    || r.machineId === machineId || env && r.machineId === env.machineId
+    || object(repository) && repository.host === r.host && repository.repositoryId === r.repositoryId)) return false
+  if (!projectId || !restricted.length) return true
+  const sources = await db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId },
+    select: { config: true } })
+  return !sources.some(({ config }) => {
     const source = readRepositorySource(config)
-    return source && repositoryVerified(source) && source.projectId === projectId && source.teamId === teamId
-      && source.repository === repository && source.host === host && source.repositoryId === repositoryId
-      && (row.kind === 'ssh' || source.provider === row.kind)
+    return source && repositoryVerified(source) && restricted.some(r =>
+      r.host === source.host && r.repositoryId === source.repositoryId)
   })
 }
 
-export async function allowsExternalTicketLaunch(db: Db, projectId: string, environmentId?: string) {
-  return !await db.devTicketIsolation.count({ where: { OR: [{ projectId },
-    ...(environmentId ? [{ environmentId }] : [])] } })
+export async function requireIsolationDrain(tx: Db, row: Policy) {
+  const { projectId, machineId, environmentId } = row
+  await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${environmentId}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
+  await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE ROW EXCLUSIVE MODE`
+  const siblings = await tx.devEnvironment.findMany({ where: { machineId }, select: { id: true } })
+  if (!await currentIsolationTarget(tx, row)
+    || await tx.devTicketWriter.count({ where: { releasedAt: null, OR: [{ projectId }, { machineId },
+      { intent: { path: ['environmentId'], equals: environmentId } }] } })
+    || await tx.devThreadLink.count({ where: { fencedAt: null, OR: [{ projectId }, { environmentId },
+      { environmentId: { in: siblings.map(env => env.id) } }] } })
+    || await tx.executorCommand.count({ where: { state: { in: ['leased', 'accepted', 'started', 'unknown_outcome'] },
+      binding: { OR: [{ executorId: machineId }, { ticketWork: { projectId } },
+        { run: { thread: { channel: { projectId } } } }] } } })
+    || await tx.executorHostSession.count({ where: { executorId: machineId, status: { not: 'closed' } } })
+    || await tx.executorT3Relay.count({ where: { OR: [{ executorId: machineId }, { environmentId }],
+      state: 'offered', final: false, expiresAt: { gt: new Date() } } })) return deny()
+  const [active] = await tx.$queryRaw`SELECT 1 FROM executor_commands c
+    JOIN executor_bindings b ON b.id=c.binding_id
+    JOIN agent_ticket_work w ON w.id=b.ticket_work_id
+    LEFT JOIN dev_session_slots s ON s.command_id=c.id
+    LEFT JOIN executor_host_sessions h ON h.executor_id=b.executor_id
+      AND (h.session_id::text=ANY(w.session_ids) OR h.session_id::text=c.ticket_reviewer_fence->>'sessionId')
+    WHERE (w.project_id=${projectId}::uuid OR b.executor_id=${machineId}::uuid)
+      AND (s.command_id IS NOT NULL OR h.status <> 'closed'
+        OR c.ticket_reviewer_fence ? 'sessionId' AND h.status IS NULL) LIMIT 1` as unknown[]
+  if (active) return deny()
 }
 
 // Only creation supplies a resolver. The API rechecks the exact sealed selection
 // at delivery under the ordinary command transaction, without resolving another secret.
 export async function isolatedTicketPayload(db: Db, binding: Binding, payload: Data,
   creation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean }) {
-  const args = payload.args
-  if (!object(args) || binding.operationKey !== 'mcp.call'
-    || args.server !== reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)) return payload
+  const args = object(payload.args) ? payload.args : {}
   const input = object(args.arguments) ? args.arguments : {}
-  if (creation && Object.hasOwn(input, 'ticketIsolation')) return deny()
-  if (!binding.ticketWorkId) return payload
+  const supplied = Object.hasOwn(input, 'ticketIsolation')
+  if (supplied && (creation || !binding.ticketWorkId || args.tool !== 'session_start')) return deny()
+  const reserved = await db.devTicketIsolation.count({ where: { machineId: binding.executorId } })
+  if (binding.operationKey !== 'mcp.call'
+    || args.server !== reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)) {
+    if (reserved || supplied) return deny()
+    return payload
+  }
+  if (!binding.ticketWorkId) {
+    if (reserved) return deny()
+    return payload
+  }
   const work = await db.agentTicketWork.findUnique({ where: { id: binding.ticketWorkId },
     select: { projectId: true, organizationId: true, taskId: true } })
   if (!work) return deny()
   await db.$queryRaw`SELECT id FROM projects WHERE id = ${work.projectId}::uuid FOR SHARE`
   const row = await db.devTicketIsolation.findUnique({ where: { projectId: work.projectId } })
   if (!row) {
-    if (input.ticketIsolation !== undefined) return deny()
-    if (args.tool === 'session_start' && typeof input.root === 'string' && await db.devTicketIsolation.count({
-      where: { machineId: binding.executorId, root: input.root },
-    })) return deny()
+    if (supplied || reserved) return deny()
     return payload
   }
-  const passive = ['session_close', 'session_interrupt', 'session_status', 'session_list']
+  if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId) return deny()
+  const passive = ['session_close', 'session_interrupt', 'session_list']
   if (passive.includes(String(args.tool))) return payload
-  const descriptor = binding.capabilityRevision.descriptor
-  const facts = ExecutorCodingSessionsFactsSchema.safeParse(object(descriptor) ? descriptor.codingSessions : undefined)
-  if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId
-    || !facts.success || facts.data.configDigest !== row.configDigest || !facts.data.rootNames.includes(row.root)
-    || !row.secretRef?.startsWith('secret_mcp_') || !await currentIsolationTarget(db, row)) return deny()
-  if (['session_send', 'session_question_answer', 'session_question_status'].includes(String(args.tool))) {
+  if (!reviewedProfile(binding.capabilityRevision.descriptor, row)
+    || !row.secretRef?.startsWith('secret_mcp_') || !await currentIsolationTarget(db, row)
+    || !await retainedSourceMatches(db, row, binding.ticketWorkId)
+    || !await db.mcpOAuthSecret.count({ where: { ref: row.secretRef } })) return deny()
+  if (['session_send', 'session_status', 'session_question_answer', 'session_question_status'].includes(String(args.tool))) {
     if (typeof input.sessionId !== 'string' || !await db.devTicketWriter.count({ where: {
       machineId: row.machineId, workId: binding.ticketWorkId, sessionId: input.sessionId, source: 'native',
       withdrawnAt: null, releasedAt: null, intent: { path: ['isolationRevision'], equals: row.revision },
@@ -84,8 +183,7 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   if (!creation) {
     if (!object(input.ticketIsolation)) return deny()
     const { box, ...selected } = input.ticketIsolation
-    if (!object(box) || !isDeepStrictEqual(selected, target)
-      || !await db.mcpOAuthSecret.count({ where: { ref: row.secretRef } })) return deny()
+    if (!object(box) || !isDeepStrictEqual(selected, target)) return deny()
     return payload
   }
   try {

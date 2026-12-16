@@ -49,8 +49,7 @@ const configuredRoutes: WorkspaceReader = async scope => {
 export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async scope => {
   const { organizationId, teamId, projectId } = scope
   const restricted = await db.devTicketIsolation.findMany({
-    where: { OR: [{ projectId }, { organizationId, teamId }] },
-    select: { projectId: true, environmentId: true, host: true, repositoryId: true },
+    select: { machineId: true, projectId: true, environmentId: true, host: true, repositoryId: true },
   })
   if (restricted.some(r => r.projectId === projectId)) return []
   const configured = await configuredRoutes(scope)
@@ -75,7 +74,7 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
         revision: source.generation, t3ProjectId: '', repository: repo.data, providers: [], installed: [], isolation: 'stock' })
     }
   }
-  return routes.filter(route => !restricted.some(r => r.environmentId === route.environmentId
+  return routes.filter(route => !restricted.some(r => r.machineId === route.machineId || r.environmentId === route.environmentId
     || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
 }
 

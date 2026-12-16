@@ -1,3 +1,4 @@
+import { requireUnisolatedLaunch } from './ticket-isolation.js'
 import { createHash } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -78,6 +79,8 @@ const consumeOriginalTargets = async (tx: T3CredentialDb, source: T3OperationSou
 ) => {
   if (request.kind === 'request' && request.method === 'orchestration.launchThread') {
     requireT3InspectionTargets(request.environmentId, targets)
+    await requireUnisolatedLaunch(tx, request, targets,
+      initiation && 'launchOrigin' in initiation ? initiation.launchOrigin?.parentRunId : undefined)
     await resolveT3ExecutionGraphTargets(tx, source, { request, targets, reference, initiation,
       requestDigest: digest(request) })
   } else await consumeT3OperationTargets(tx, source, targets)
@@ -143,6 +146,7 @@ const prepareCredentialOperation = async (
   }
   await services.prisma.$transaction(async tx => {
     await lockT3HumanAuthorityRows(tx, [credential.actor])
+    if (mode === 'inspection') await requireUnisolatedLaunch(tx, request, targets)
     if (mode === 'operation') {
       await consumeOriginalTargets(tx, { actor: credential.actor, admissions: [credential.admission] }, request,
         targets, captureT3CredentialReference(credential), initiation ? captureT3InitiationReference(initiation) : null)
@@ -275,6 +279,8 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
   }
   const source = await services.prisma.$transaction(async tx => {
     const current = await consumeT3ActorReference(tx, reference, prepared)
+    if (mode === 'inspection') await requireUnisolatedLaunch(tx, request, targets,
+      reference.initiation.launchOrigin?.parentRunId)
     if (mode === 'operation') {
       await consumeOriginalTargets(tx, current, request, targets, reference, reference.initiation)
     }
@@ -342,6 +348,8 @@ const consumeOperationSource = async (
   }
   else {
     requireT3LaunchInspection(admission.request)
+    await requireUnisolatedLaunch(tx, admission.request, admission.targets,
+      admission.reference.kind === 'actor' ? admission.reference.initiation.launchOrigin?.parentRunId : undefined)
     requireT3InspectionTargets(admission.request.environmentId, admission.targets)
     if (source.admissions.length !== 1 || source.admissions[0]!.scope.kind !== 'environment'
       || source.admissions[0]!.purpose !== 'command') throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')

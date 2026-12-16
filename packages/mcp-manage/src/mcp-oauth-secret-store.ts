@@ -76,15 +76,18 @@ const MCP_SECRET_LOCK_TIMEOUT_MS = 15_000
  * re-encryption cannot win the ciphertext CAS and discard that new credential.
  */
 export const withMcpOAuthSecretLock = async <T>(
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   ref: string,
   work: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> => prisma.$transaction(async (tx) => {
-  await tx.$executeRaw(
-    Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-oauth-secret:${ref}`}, 0))`,
-  )
-  return work(tx)
-}, { timeout: MCP_SECRET_LOCK_TIMEOUT_MS })
+): Promise<T> => {
+  const locked = async (tx: Prisma.TransactionClient) => {
+    await tx.$executeRaw(
+      Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-oauth-secret:${ref}`}, 0))`,
+    )
+    return work(tx)
+  }
+  return '$transaction' in prisma ? prisma.$transaction(locked, { timeout: MCP_SECRET_LOCK_TIMEOUT_MS }) : locked(prisma)
+}
 
 /**
  * Build a Postgres-backed, encrypted {@link SecretStore}. Inject the result as
@@ -301,7 +304,7 @@ const replaceCurrentBundle = async (
  * through to other resolvers.
  */
 export const createPgSecretResolver = (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   encryption: EncryptionKeyRingInput,
   options: { fetchImpl?: typeof fetch } = {},
 ): SecretResolver => {

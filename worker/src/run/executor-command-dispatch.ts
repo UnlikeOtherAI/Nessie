@@ -247,7 +247,7 @@ export const createExecutorCommandDispatch = (input: {
         encryptionSecret,
         expiresAt,
         payload: executorCommandPayload(target, args, input.runId, binding),
-        resolveTicketSecret: ref => createPgSecretResolver(prisma, encryptionSecret).resolve(ref),
+        resolveTicketSecret: ref => createPgSecretResolver(tx, encryptionSecret).resolve(ref),
         ticketStartRole: options.ticketStartRole,
         queueJobId: queueJob.id,
         toolCallId: toolCall.id,

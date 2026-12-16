@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { allowsExternalTicketLaunch } from './dev-ticket-isolation.js'
+import { allowsExternalTicketLaunch, isolatedTicketPayload } from './dev-ticket-isolation.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
@@ -48,7 +48,8 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${start.projectId}::uuid FOR SHARE`
   if (start.source === 't3' && !await allowsExternalTicketLaunch(tx, start.projectId,
     'environmentId' in start.intent && typeof start.intent.environmentId === 'string'
-      ? start.intent.environmentId : undefined)) return false
+      ? start.intent.environmentId : undefined, start.machineId,
+    'repository' in start.intent ? start.intent.repository : undefined)) return false
   const prior = await tx.$queryRaw<{ id: string; workId: string; released: boolean }[]>`
     SELECT id, work_id AS "workId", released_at IS NOT NULL AS released FROM dev_ticket_writers
     WHERE task_id = ${start.taskId}::uuid AND (released_at IS NULL OR request_key = ${start.requestKey}::uuid)`
@@ -115,9 +116,16 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
 export async function nativeWriter(tx: Db, workId: string, executorId: string, commandId: string,
   input: unknown) {
   const command = await tx.executorCommand.findUniqueOrThrow({ where: { id: commandId },
-    select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { select: { runId: true } } } })
+    select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { include: { capabilityRevision: true } } } })
   const fence = await ticketWriterFence(tx, workId)
-  if (!fence) return false
+  if (!fence || command.binding.ticketWorkId !== workId || command.binding.executorId !== executorId) return false
+  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${fence.projectId}::uuid FOR SHARE`
+  if (await tx.devTicketIsolation.count({ where: { OR: [{ projectId: fence.projectId }, { machineId: executorId }] } })) {
+    if (command.ticketStartRole === 'reviewer') return false
+    await isolatedTicketPayload(tx, command.binding, { args: {
+      server: 'coding-sessions', tool: 'session_start', arguments: input,
+    } })
+  }
   if (command.ticketStartRole === 'reviewer') {
     if (!await lockWriterFence(tx, fence)) return false
     // Bind the read-only role to this command, independently of any writer

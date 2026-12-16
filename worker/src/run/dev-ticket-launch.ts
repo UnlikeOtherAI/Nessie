@@ -51,6 +51,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const routes = await readRoutes(fence)
   const matches = []
   for (const r of routes.filter(r => r.environmentId === environmentId && r.machineId === env.machineId)) {
+    if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, r.machineId, r.repository)) continue
     if (r.isolation === 'stock') {
       const remote = await connect(prisma, mcpSecrets.resolver, organizationId, env.instanceId, auth.triggerId)
       matches.push(...await matchingProjects(r, remote.client, [input.t3ProjectId]))
@@ -108,7 +109,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
           choice: replay.original.intent.choice }
       }
-      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
+      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) throw new Error('Ticket authority changed.')
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: input.message }),
         title: input.title.slice(0, 135) + ' [' + link.id + ']',
