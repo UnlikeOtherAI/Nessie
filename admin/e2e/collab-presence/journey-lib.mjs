@@ -70,7 +70,10 @@ export const seedJourney = async (api) => {
     token: seed.ownerToken,
   })
   if (!forecast.id || !forecast.latestVersion?.id) throw new Error('Forecast upload returned no page or version ID')
-  return { ...seed, alex, budgetId: budget.id, dana, forecastId: forecast.id, forecastVersionId: forecast.latestVersion.id, mira }
+  return {
+    ...seed, alex, budgetId: budget.id, dana, mira,
+    forecastId: forecast.id, forecastVersionId: forecast.latestVersion.id,
+  }
 }
 
 /**
