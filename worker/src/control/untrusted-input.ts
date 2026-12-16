@@ -5,7 +5,7 @@ import {
   type UntrustedInputSettings, type UntrustedInputReceipt,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import type { DeepCrmConnection } from '../run/deepcrm-transport.js'
+import type { DeepCrmConnection, DeepCrmToolCaller } from '../run/deepcrm-transport.js'
 import { assertTriggerRunAdmission } from './trigger-run-admission.js'
 import { screenUntrustedInput } from './untrusted-input-screen.js'
 import { crmCaptureDeepCrmCall, requireCrmCapturePerson } from './website-chat-crm-identity.js'
@@ -15,6 +15,7 @@ type IntakeDeps = {
   decisionClient?: DecisionModelClient
   humanAuthorityAdmission: HumanAuthorityAdmission
   deepCrm: DeepCrmConnection
+  callTool?: DeepCrmToolCaller
 }
 
 /** Each field is a server-issued reference or a label from the owner's closed list. */
@@ -106,7 +107,7 @@ export const processUntrustedInput = async (deps: IntakeDeps, payload: unknown):
   const crm = settings.crm
   let recordId: string
   try {
-    const call = crmCaptureDeepCrmCall({ connection: deps.deepCrm, person,
+    const call = crmCaptureDeepCrmCall({ connection: deps.deepCrm, person, callTool: deps.callTool,
       team: { externalOrgId: authority.externalOrgId, externalTeamId: authority.externalTeamId },
       requestPrefix: 'untrusted-input:' + deliveryId })
     const result = await call('crm_record_create', intakeRecord(deliveryId, settings, category))
