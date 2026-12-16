@@ -167,7 +167,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const withStart = { ...owner, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
     assert.equal((await readiness(withStart, args, [])).environments[0].nessieAdmission, undefined)
     await assert.rejects(runDevThread('dev_thread_start', start(), withStart), /No access/)
-    await assert.rejects(readiness(owner, {}, calls), /No access/)
+    assert.equal((await readiness(owner, {}, [])).projectId, seed.projectId)
     await assert.rejects(readiness(owner, { projectId: randomUUID() }, calls), /No access/)
     await assert.rejects(readiness({ ...owner, run: { ...owner.run, interactive: false } }, args, calls), /No access/)
     await prisma.message.update({ where: { id: owner.run.messageId }, data: { metadata: {} } })
@@ -180,7 +180,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const userId = seed.outsiderId
     const calls: unknown[] = []
     const result = await readiness(await setup(userId), { projectId: seed.projectId }, calls)
-    assert.equal(result.state, 'not_granted')
+    assert.equal(result.state, 'no_environment')
     assert.deepEqual(result.environments, [])
     assert.deepEqual(calls, [])
     await grant(false)

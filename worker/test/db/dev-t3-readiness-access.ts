@@ -85,6 +85,18 @@ export function readinessAccessChecks(fixture: () => Fixture) {
       }
       assert.equal(result.projectId, null)
       assert.deepEqual(result.environments.map(env => env.environmentId), [environmentId])
+      const otherTeam = await prisma.team.create({ data: { projectId: seed.projectId, name: 'Foreign team fixture' } })
+      try {
+        await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId: otherTeam.id } })
+        const calls: unknown[] = []
+        const foreign = await readiness(turn, { environmentId }, calls)
+        const absent = await readiness(turn, { environmentId: randomUUID() }, calls)
+        assert.deepEqual(foreign, absent)
+        assert.deepEqual(calls, [])
+      } finally {
+        await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId: seed.teamId } })
+        await prisma.team.delete({ where: { id: otherTeam.id } })
+      }
       const projectRoom = await readiness(await setup(), { environmentId }, []) as { projectId: string }
       assert.equal(projectRoom.projectId, seed.projectId)
     } finally { await grant(false) }
