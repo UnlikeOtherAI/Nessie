@@ -226,7 +226,7 @@ export const runKbDocumentComposeTool = async (
         finishedAt: new Date(),
         pageId: page.id,
         parentPageId,
-        published,
+        ...(published !== undefined ? { published } : {}),
         spaceId,
         status: 'saved',
         title: filename,

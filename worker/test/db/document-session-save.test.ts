@@ -7,6 +7,7 @@ import { createDocumentStreamRecorder } from '../../src/run/execute/document-str
 import { fileServiceFor } from '../../src/run/file-service.js'
 import { runKbDocumentComposeTool } from '../../src/run/pa-tools/knowledge-compose.js'
 import { runKbDocumentEditTool } from '../../src/run/pa-tools/knowledge-edit.js'
+import { createWorkerKnowledgeProvider } from '../../src/run/pa-tools/knowledge-provider.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { cleanup, contextFor, holdRun, seed, sessionFor } from './document-session-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -92,3 +93,35 @@ for (const stop of [false, true]) {
     assert.equal(await f.prisma.knowledgePageVersion.count({ where: { pageId: edit.pageId } }), stop ? 1 : 2)
   })
 }
+
+runDatabaseTest('a person publishes the saved version then adds a draft before auto-publication', async t => {
+  const { f, compose, stream, edit } = await setup(t)
+  const other = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edit.baseVersionId } })
+  const { attachmentId } = other
+  assert.ok(attachmentId)
+  const { context, session } = await stream(compose)
+  const provider = createWorkerKnowledgeProvider(context)
+  const result = await runKbDocumentComposeTool(context, compose, { provider: {
+    ...provider,
+    publishPage: async input => {
+      const published = await provider.publishPage({ ...input, actorUserId: f.userId })
+      assert.equal(published?.publishedVersionId, input.expectedVersionId)
+      await provider.addFileVersion({
+        pageId: input.pageId, organizationId: f.organizationId, attachmentId,
+        authorId: f.userId, authorType: 'user',
+      })
+      return provider.publishPage(input)
+    },
+  } })
+  const saved = await session()
+  assert.equal(saved.status, 'saved')
+  assert.equal(saved.versionNumber, 1)
+  const page = await provider.getPage(f.organizationId, saved.pageId!)
+  assert.equal(page?.latestVersion?.versionNumber, 2)
+  assert.equal(page?.publishedVersion?.versionNumber, 1)
+  assert.equal(page?.latestVersion?.attachmentId, attachmentId)
+  assert.equal(page?.publishedVersion?.attachmentId, saved.attachmentId)
+  assert.equal(saved.published, true)
+  assert.match(result.outputPreview, /is (already )?published/i)
+  assert.doesNotMatch(result.outputPreview, /not published|could not be confirmed/i)
+})

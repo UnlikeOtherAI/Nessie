@@ -249,7 +249,7 @@ const saveDocumentEdit = async (
         chars: applied.length,
         finishedAt: new Date(),
         pageId,
-        ...(space.ownerAgentId !== null ? { published } : {}),
+        ...(space.ownerAgentId !== null && published !== undefined ? { published } : {}),
         status: 'saved',
         versionNumber,
       },

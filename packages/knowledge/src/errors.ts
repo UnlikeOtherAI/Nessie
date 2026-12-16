@@ -5,6 +5,15 @@ export class KnowledgeConflictError extends Error {
   }
 }
 
+// Preserve only the outcome for the requested version, never a different
+// version's ID or any content from a destination the caller may not see.
+export class KnowledgePublicationConflictError extends KnowledgeConflictError {
+  constructor(message: string, readonly expectedVersionPublished: boolean) {
+    super(message)
+    this.name = 'KnowledgePublicationConflictError'
+  }
+}
+
 export class KnowledgeFileVersionConflictError extends KnowledgeConflictError {
   constructor() {
     super('The file changed after this editor opened')

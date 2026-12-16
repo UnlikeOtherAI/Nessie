@@ -233,3 +233,11 @@ test('ordinary private spaces retain their existing auto-publish result', async 
   assert.equal(harness.publishCalls.length, 1)
   assert.match(result.outputPreview, /It is published in that private space\.$/)
 })
+
+test('an unavailable publication result does not prove the saved version is unpublished', async () => {
+  const harness = makeHarness(agentSpace('agent-1'))
+  harness.provider.publishPage = async () => null
+  const result = await compose(harness)
+  assert.match(result.outputPreview, /publication could not be confirmed/i)
+  assert.doesNotMatch(result.outputPreview, /not published|is published|remains a draft/i)
+})

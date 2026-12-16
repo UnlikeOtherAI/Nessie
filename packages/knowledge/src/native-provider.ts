@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { KnowledgeConflictError } from './errors.js'
+import { KnowledgeConflictError, KnowledgePublicationConflictError } from './errors.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
@@ -211,7 +211,9 @@ const publishPage = async (
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
     if (input.expectedSpaceId !== undefined && page.spaceId !== input.expectedSpaceId) {
-      throw new KnowledgeConflictError('The document moved. Nothing was published.')
+      throw new KnowledgePublicationConflictError(
+        'The document moved. Nothing was published.', page.publishedVersionId === input.expectedVersionId,
+      )
     }
     if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
       throw new KnowledgePageRevisionConflictError(page.revision)
@@ -228,7 +230,10 @@ const publishPage = async (
     })
     if (!latest) return null
     if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
-      throw new KnowledgeConflictError('The draft changed since you reviewed it. Review the current draft before publishing.')
+      throw new KnowledgePublicationConflictError(
+        'The draft changed since you reviewed it. Review the current draft before publishing.',
+        page.publishedVersionId === input.expectedVersionId,
+      )
     }
     await indexVersionChunks(tx, options, page, latest)
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
