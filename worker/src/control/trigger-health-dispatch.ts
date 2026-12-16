@@ -229,7 +229,7 @@ async function resolveCircuitRecipient(
     select: { externalOrgId: true } })
   if (!organization) return empty
   if (organization.externalOrgId) {
-    if (context.workflow && !context.authorizer) {
+    if (context.workflow) {
       const userId = await resolveWorkflowCircuitRecipient(deps, context, teamId, organization.externalOrgId)
       return { ...empty, userIds: userId ? [userId] : [] }
     }

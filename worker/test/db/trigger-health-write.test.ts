@@ -366,6 +366,9 @@ runDatabaseTest('a bound circuit alert uses the saved authorizer and live select
       subject: creatorSubject, organizationId: uoaIdentity.organizationId, teamId: uoaIdentity.teamId,
       tokenVersion: uoaIdentity.tokenVersion, ciphertext: 'fixture', iv: 'fixture', authTag: 'fixture',
       expiresAt: new Date(Date.now() + 60_000) } })).id
+    await prisma.agentTrigger.update({ where: { id: workflow.id }, data: { config: { authorUserId: userId,
+      authorizerOrigin: { ...origin, uoaIdentity: { ...uoaIdentity, assuranceCredentialId: randomUUID() } },
+    } } })
     eligible = true
     await Promise.all([handleTriggerHealthAlert(deps, workflowPayload), handleTriggerHealthAlert(deps, workflowPayload)])
     assert.deepEqual(await prisma.userAlert.findMany({ where: { triggerId: workflow.id }, select: { userId: true } }), [{ userId }])
