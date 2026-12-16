@@ -45,7 +45,7 @@
     "steps": [
       "Ava tahvel ja seejärel <strong>Seadista → Tahvli seaded…</strong> ning vajuta <strong>Seadista projektijuhiga</strong>.",
       "Ütle projektijuhile, mis peaks juhtuma — näiteks „Kui pilet määratakse CTO-le, ehita see arvutis, ava pull request ja liiguta pilet ülevaatusse“. Ta seadistab töövoo ja loeb selle sulle ette.",
-      "Palu CTO-l privaatselt juurdepääsu kontrollida. Jätkamiseks kasuta viidet 24 tunni jooksul projekti jututoas. Salvestamine ei käivita tööd. Ühe määratud pileti puhul vaata jaotises <strong>Käivita kohe</strong> üle kirjeldus ja hinnangud ning kinnita.",
+      "Palu CTO-l privaatselt juurdepääsu kontrollida. Jätkamiseks kasuta viidet 24 tunni jooksul projekti jututoas. Salvestamine ei käivita tööd. Ühe määratud pileti puhul vaata jaotises <strong>Käivita kohe</strong> üle kirjeldus ja hinnangud ning kinnita. Käsitsi või mõlema tingimuse täitumisel käivitamiseks kasuta Nessies loodud piletit. Kui ülesande kirjeldus või hindamised enne töö algust muutuvad, vaata pilet uuesti üle.",
       "Jälgi piletit kohas <strong>Dev → Work</strong>. Selle leht loetleb kõik sellega töötavad kodeerimisseansid ja kus see tohib töötada."
     ],
     "rules": "Automaatreegel võib nõuda määramist, valitud veergu jõudmist või mõlemat suvalises järjekorras. Kombineeritud reegel ja käsitsi käivitamine ei hõlma eeposeid. Piletid, mille agent ise loob või liigutab, ei käivita tööd, seega plaan, mille CTO kirjutab, ootab sind. Pileti liigutamine valmis — või töövoo nimetatud lõppveergu — lõpetab töö. Töövoo saad seadistada ka agendi lehelt: <strong>Ajastus → Lisa päästik ise → Pileti muutus</strong>.",

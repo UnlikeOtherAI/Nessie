@@ -201,6 +201,7 @@ export const loadTaskTicketWork = async (
     where: { id: input.taskId, organizationId: input.organizationId },
     select: {
       projectId: true, boardId: true, assigneeAgentId: true, assignmentTriggerIds: true,
+      externalLink: { select: { id: true } },
       typeId: true, type: { select: { role: true } }, createdAt: true, archivedAt: true,
       agentWork: { where: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } }, take: 1, select: { id: true } },
     },
@@ -275,9 +276,18 @@ export const loadTaskTicketWork = async (
     ? assignmentTriggers.flatMap((trigger) => assignmentRule(trigger, assignee.name, task.typeId, binding !== null))
     : []
   const inactiveAssignmentTriggers = matchingTriggers.filter((trigger) => !trigger.active)
-  const startableAssignmentTriggers = viewerCanEditBoard && !task.archivedAt
-    && !task.agentWork.length && task.type?.role !== 'epic'
-    ? matchingTriggers.filter((trigger) => trigger.active && !trigger.research && !trigger.combined) : []
+  const startableAssignmentTriggers = []
+  if (viewerCanEditBoard && board && !task.archivedAt && !task.externalLink
+    && !task.agentWork.length && task.type?.role !== 'epic' && matchingTriggers.length
+    && await prisma.board.count({ where: { id: board.id, managedSourceId: null } })) {
+    for (const trigger of matchingTriggers) {
+      if (!trigger.active || trigger.research || trigger.combined) continue
+      const config = assignmentTriggers.find(rule => rule.id === trigger.id)?.config
+      if (await ticketInWorkFlow(prisma, { taskId: input.taskId, boardId: board.id, config })) {
+        startableAssignmentTriggers.push(trigger)
+      }
+    }
+  }
   const selected = [...newest.values()].sort(byLiveThenNewest).slice(0, CHIP_RECORD_LIMIT)
   const delegated = selected.flatMap((row) => {
     const actor = actors.get(row.agent.id)

@@ -30,7 +30,7 @@ const optionTexts = (select) => select.locator('option').evaluateAll((nodes) => 
 export const internalEventForm = async (browser, { name, options }) => {
   const width = options.viewport.width
   const { context, dialog, errors, page } = await openDialog(browser, options, 'event')
-  await dialog.getByText('Event', { exact: true }).click()
+  await dialog.locator('input[value="event"]').check()
   const what = dialog.locator('#trigger-internal-event')
   await what.waitFor()
   const labels = await optionTexts(what)

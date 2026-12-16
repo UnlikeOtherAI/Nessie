@@ -45,7 +45,7 @@
     "steps": [
       "Avaa taulu, valitse <strong>Määritä → Taulun asetukset…</strong> ja paina <strong>Aseta Project Managerilla</strong>.",
       "Kerro Project Managerille, mitä pitäisi tapahtua — esimerkiksi ”Kun tiketti annetaan CTO:lle, rakenna se koneella, avaa pull request ja siirrä tiketti Tarkistukseen.” Se asettaa työnkulun ja lukee sen sinulle takaisin.",
-      "Pyydä CTO:ta tarkistamaan käyttöoikeudet yksityisesti. Jatka projektihuoneessa viitteen avulla 24 tunnin kuluessa. Tallennus ei käynnistä työtä. Tarkista yhden osoitetun tiketin kuvaus ja arvioinnit kohdassa <strong>Suorita nyt</strong> ja vahvista.",
+      "Pyydä CTO:ta tarkistamaan käyttöoikeudet yksityisesti. Jatka projektihuoneessa viitteen avulla 24 tunnin kuluessa. Tallennus ei käynnistä työtä. Tarkista yhden osoitetun tiketin kuvaus ja arvioinnit kohdassa <strong>Suorita nyt</strong> ja vahvista. Käytä manuaaliseen tai molempia ehtoja edellyttävään aloitukseen Nessiessä luotua tikettiä. Jos tehtävänanto tai arvioinnit muuttuvat ennen työn alkua, tarkista tiketti uudelleen.",
       "Seuraa tikettiä kohdassa <strong>Dev → Työ</strong>. Sen sivu luettelee jokaisen sitä työstävän koodausistunnon ja sen, missä se saa pyöriä."
     ],
     "rules": "Automaattinen sääntö voi vaatia osoittamisen, siirtymisen valittuun sarakkeeseen tai molemmat missä tahansa järjestyksessä. Yhdistelmäsääntö ja manuaalinen käynnistys eivät koske eeppisiä tehtäviä. Tiketit, jotka agentti luo tai siirtää itse, eivät aloita työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen Valmis-sarakkeeseen — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit asettaa työnkulun myös agentin sivulta: <strong>Aikataulu → Lisää triggeri itse → Tiketin muutos</strong>.",

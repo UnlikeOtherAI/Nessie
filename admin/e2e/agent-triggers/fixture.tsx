@@ -316,6 +316,9 @@ const client = {
     if (scenario === 'research') return researchPost(path, body, params, fixture, ticketTrigger)
     // Only a trigger create is the runner's business; the docs tab's own writes are not.
     if (!path.endsWith('/triggers')) return { ok: true }
+    if (body.name === 'Overlapping rule') throw new ApiClientError('Overlap', 'TRIGGER_CONFIG_REFUSED', 400, {
+      refusals: [{ path: 'admission', code: 'assignmentConflict', reason: 'Overlap' }],
+    })
     fixture.posted.push({ body, path })
     refuseDocumentCreate(body as never)
     refuseFinanceCreate(body as never)

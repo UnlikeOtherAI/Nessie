@@ -131,7 +131,8 @@ const startTicketWork = async (
     },
   })
   const confirmed = event.eventType === 'work_start_requested'
-  if ((confirmed && !await confirmedStartCurrent(tx, input))
+  const approval = confirmed ? await confirmedStartCurrent(tx, input) : null
+  if ((confirmed && !approval)
     || (trigger.config.admission === 'assignment_and_column' && !await combinedStartCurrent(tx, input, columnId))) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
@@ -209,6 +210,7 @@ const startTicketWork = async (
       taskId: task.id,
       projectId: task.projectId,
       threadId: thread.id,
+      pendingStartApproval: approval || undefined,
       startedByUserId: input.startedByUserId,
       startedByEventId: event.kind === 'thread_message' ? null : event.id,
       status: 'active',

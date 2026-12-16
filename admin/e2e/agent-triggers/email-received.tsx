@@ -29,7 +29,8 @@ const root = { defaultAction: 'none' as const, inboxFolderAction: 'inherit' as c
   inboxEffectiveAction: 'none' as const, inboxReaderHasTrigger: false }
 
 const legacy = (): AgentTriggerRecord => ({ id: EMAIL_TRIGGER, agentId: PA_ID, type: 'event',
-  targetChannelId: PA_DM, targetThreadId: EMAIL_CHILD, enabled: true, status: 'active', name: 'Business notifications',
+  visibility: 'private', targetChannelId: PA_DM, targetThreadId: EMAIL_CHILD, enabled: true, status: 'active',
+  name: 'Business notifications',
   createdAt: '2026-10-14T09:00:00Z', updatedAt: '2026-10-14T09:00:00Z',
   config: { events: ['comms.email.received'], filter: { source: 'mailbox', connectionId: EMAIL_PERSONAL },
     prompt: 'Keep the existing business notification instructions.' } }) as AgentTriggerRecord
@@ -119,7 +120,8 @@ export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchPa
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
   const result = EmailTriggerSetupResultSchema.parse(clients
     ? { kind: 'clients', source: source(agentId), incomingMailActions: root }
-    : { kind: 'trigger', trigger: { ...legacy(), agentId, name: input.name,
+    : { kind: 'trigger', trigger: { ...legacy(), agentId, visibility: agentId === PA_ID ? 'private' : 'team',
+      name: input.name,
       targetChannelId: input.targetChannelId ?? PA_DM, targetThreadId: input.targetThreadId ?? EMAIL_CHILD,
       config: { events: ['comms.email.received'], filter: { connectionId: input.account.id }, prompt: input.instructions,
         emailSource: { version: 1, account: input.account, senderAccount: input.senderAccount },

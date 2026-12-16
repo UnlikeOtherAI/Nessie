@@ -39,6 +39,8 @@ export const confirmedStartCurrent = async (tx: Prisma.TransactionClient, input:
     userId: event.by, taskId: task.id, projectId: task.projectId, triggerId: trigger.id, agentId: trigger.agentId })
   return snapshot && parsed.data.digest === snapshot.digest && parsed.data.launchRevision === snapshot.launchRevision
     && parsed.data.assignmentRevision === snapshot.assignmentRevision
+    ? { teamId, userId: event.by, digest: snapshot.digest, assignmentRevision: snapshot.assignmentRevision,
+        launchRevision: snapshot.launchRevision } : null
 }
 
 /** lockTicketColumn and lockTriggerLaunchRevision are held. Both proofs must
@@ -56,13 +58,14 @@ export const combinedStartCurrent = async (tx: Prisma.TransactionClient, input: 
   if (!current?.assignmentEventId || !current.columnEventId || current.type?.role === 'epic'
     || (await resolveTaskHomeBoard(tx, current))?.id !== trigger.config.boardId) return false
   const rule = await tx.agentTrigger.findFirst({ where: { id: trigger.id, enabled: true, status: 'active',
-    retiredAt: null, scopeBoardId: trigger.config.boardId, agentId: trigger.agentId },
+    retiredAt: null, scopeBoard: { managedSourceId: null }, scopeBoardId: trigger.config.boardId,
+    agentId: trigger.agentId },
     select: { launchRevision: true, ticketEventsAfter: true } })
   if (!rule) return false
   const ids = [current.assignmentEventId, current.columnEventId]
   if (!ids.includes(event.id)) return false
   const rows = await tx.taskEvent.findMany({ where: { taskId: task.id, id: { in: ids } } })
-  if (rows.length !== 2) return false
+  if (rows.length !== new Set(ids).size) return false
   for (const row of rows) {
     const proof = stamp.safeParse(row.payload)
     if (!proof.success || proof.data.combined[trigger.id] !== rule.launchRevision
@@ -72,10 +75,11 @@ export const combinedStartCurrent = async (tx: Prisma.TransactionClient, input: 
     if (row.id === event.id && proof.data.pairedEventId !== (assignment
       ? current.columnEventId : current.assignmentEventId)) return false
     if (assignment) {
-      if (row.eventType !== 'assigned' || proof.data.assigneeAgentId !== trigger.agentId
+      if (!['assigned', 'created'].includes(row.eventType) || proof.data.assigneeAgentId !== trigger.agentId
         || proof.data.assignmentRevision !== current.assignmentRevision) return false
-    } else {
-      const revision = current.assignmentRevision - (event.id === current.assignmentEventId ? 1 : 0)
+    }
+    if (row.id === current.columnEventId) {
+      const revision = current.assignmentRevision - (!assignment && event.id === current.assignmentEventId ? 1 : 0)
       if (proof.data.assignmentRevision !== revision
         || (row.eventType !== 'created' && row.eventType !== 'column_entered')
         || (row.eventType === 'created' ? proof.data.columnId : proof.data.toColumnId) !== columnId) return false

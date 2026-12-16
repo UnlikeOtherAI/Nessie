@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import Fastify from 'fastify'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
+import { registerAgentIndexRoutes } from '../../src/routes/agent-index.js'
 import { registerTicketWorkRoutes } from '../../src/routes/ticket-work.js'
 
 const seed = async (prisma: PrismaClient) => {
@@ -125,7 +126,7 @@ export const withRoutes = async (
     },
   }) : prisma
   const authority = createLocalHumanAuthorityFixture(prisma)
-  registerTicketWorkRoutes(app, {
+  const deps = {
     ...authority, authSecret: randomUUID(),
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
@@ -139,7 +140,9 @@ export const withRoutes = async (
       tenant: { organizationId: s.organization.id, teamId: viewer.teamId },
     }),
     requireUserActor: () => true,
-  } as never)
+  } as never
+  registerAgentIndexRoutes(app, deps)
+  registerTicketWorkRoutes(app, deps)
   await app.ready()
   try {
     await run({ app, as: (id, roles = ['member'], teamId = s.teamId) => { viewer = { id, roles, teamId } }, s, prisma })

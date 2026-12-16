@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { executorInSelectedTeamWhere, readDevAgentCapacity } from '@nessie/executor-manage'
+import { devAgentComputers, executorInSelectedTeamWhere, readDevAgentCapacity } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -8,19 +8,25 @@ import { BoardSourceAuthorityError, prepareBoardSourceAuthority } from './board-
 /** Only disclose the presence of assignments and a usable test route. A
  * machine name, pairing identity, load and account data stay in Computers. */
 export async function projectSetupComputers(db: PrismaClient, actor: AuthorizedActionContext,
-  agentId: string, encryption?: EncryptionKeyRingInput) {
-  const assigned = await db.executor.findMany({ where: {
+  agentId: string, encryption?: EncryptionKeyRingInput, environmentMachine?: string, computerId?: string) {
+  const personal = await db.executor.findMany({ where: {
     organizationId: actor.tenant.organizationId, scopeKind: 'private', removedAt: null,
     status: { notIn: ['pending_pairing', 'revoked'] }, AND: [await executorInSelectedTeamWhere(db, actor.tenant)],
     privateAssignments: { some: { principalKind: 'agent', agentId, invalidatedAt: null } },
   }, select: { id: true } })
-  const capacity = encryption && assigned.length
-    ? await readDevAgentCapacity(db, encryption, actor, agentId, new Date(), [],
+  // Ticket bindings include explicitly assigned private Computers. An
+  // organisation Computer needs the native operation grant or a granted T3
+  // environment. Use the same selected-team and capacity gates as Dev.
+  const environment = environmentMachine ? [environmentMachine] : []
+  const shared = await devAgentComputers(db, actor, agentId, environment, 'team')
+  const ids = [...personal, ...shared].map(machine => machine.id)
+  const assignedIds = computerId ? ids.filter(id => id === computerId) : ids
+  const capacity = encryption && assignedIds.length
+    ? await readDevAgentCapacity(db, encryption, actor, agentId, new Date(), assignedIds,
         { platform: null, pinnedMachineId: null }) : []
-  const buildMachines = capacity.filter(machine => machine.now.builds.available
-    && assigned.some(item => item.id === machine.id))
-  return { assigned: assigned.length > 0, testRoute: buildMachines.length > 0,
-    assignedIds: assigned.map(item => item.id) }
+  const testRoute = capacity.some(machine => assignedIds.includes(machine.id) && machine.now.builds.available
+    && (!environmentMachine || machine.id === environmentMachine))
+  return { assigned: assignedIds.length > 0, testRoute, assignedIds }
 }
 
 const repository = z.object({ kind: z.literal('repository'), owner: z.string().min(1), repo: z.string().min(1) })

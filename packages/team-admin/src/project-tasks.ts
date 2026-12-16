@@ -288,6 +288,7 @@ export const createProjectTask = async (
       payload: {
         ...authorship,
         assigneeUserId: input.assigneeUserId ?? null,
+        assigneeAgentId: input.assigneeAgentId ?? null,
         boardId: placement?.boardId ?? null,
         columnId: placement?.columnId ?? null,
         typeId: input.typeId ?? null,

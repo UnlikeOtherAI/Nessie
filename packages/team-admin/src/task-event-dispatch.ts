@@ -45,12 +45,15 @@ export type TaskEventScope = { organizationId: string; projectId: string | null 
 // Each half of a combined start must have been authorised for the same active
 // rule version. Capture the opposite event *under the task lock*. Only the
 // second event can match both pointers, regardless of dispatch order.
-const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: string, id: string) => {
+const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: string, id: string,
+  payload: Prisma.InputJsonObject) => {
   const assignment = eventType === 'assigned' || eventType === 'unassigned'
   const created = eventType === 'created'
+  const assignedAtCreation = created && typeof payload.assigneeAgentId === 'string'
   if (!assignment && !created && eventType !== 'column_entered') return {}
   const task = await tx.task.update({ where: { id: taskId }, data: {
-    ...(assignment ? { assignmentRevision: { increment: 1 }, assignmentEventId: id } : { columnEventId: id }),
+    ...(assignment ? { assignmentRevision: { increment: 1 }, assignmentEventId: id }
+      : { columnEventId: id, ...(assignedAtCreation ? { assignmentEventId: id } : {}) }),
   }, select: { assigneeAgentId: true, organizationId: true, boardId: true, projectId: true, typeId: true,
     assignmentRevision: true, assignmentEventId: true, columnEventId: true, type: { select: { role: true } } } })
   const board = await resolveTaskHomeBoard(tx, task)
@@ -93,7 +96,7 @@ export const recordTaskEvent = async (
   },
 ): Promise<{ id: string }> => {
   const id = randomUUID()
-  const stamp = await admissionStamp(tx, input.taskId, input.eventType, id)
+  const stamp = await admissionStamp(tx, input.taskId, input.eventType, id, input.payload)
   const event = await tx.taskEvent.create({
     data: { id, taskId: input.taskId, eventType: input.eventType, payload: { ...input.payload, ...stamp } },
     select: { id: true },

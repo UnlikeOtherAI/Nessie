@@ -15,9 +15,11 @@ rules, but there is no second board-specific setup dialog or machine-access form
 ## Project setup
 
 The CTO with Project operator access can use `project_setup_read` on the
-requester's own live turn. Project Manager can inspect setup too. The app's
-session-only read is `POST /api/v1/tasks/projects/:projectId/setup/read`.
-Both use the selected team and live board editor access. Read the native board,
+requester's own live turn. This read is machine-only through the CTO,
+Project Manager and Agent Designer tools. The board settings conversation
+is the app doorway. There is no separate HTTP setup endpoint. Background,
+restart, resume-run and continuation calls are refused. All three tools
+use the selected team and live board editor access. Read the native board,
 column and agent IDs, public room bindings and enabled ticket tools. If there is
 no board, offer the existing board creation flow. A connected GitHub repository
 identifies a source only. It grants no write access.
@@ -25,8 +27,13 @@ identifies a source only. It grants no write access.
 A private CTO conversation can issue a 24-hour reference. Give the requester
 its ID and version. In the chosen project's room, pass those as `resume` with the
 project and agent IDs. Recheck the original person, team, grant, destination,
-board and columns. The reference stores IDs and expiry only. Never forward
-messages. A Computer owner assigns the agent in Computers. The requester grants
+board, columns, chosen repository source, environment, T3 project and Computer.
+Only selection IDs, scope, version and expiry are stored. Never forward messages.
+The selected Computer must still match its environment. For a selected GitHub
+source, compare the fresh T3 project’s Git remote to that repository without
+returning its URL. A plan or manual rule needs no start column. Check private
+assignments and organisation Computer grants in the selected team, then use
+Dev’s build admission for the selected machine. A Computer owner assigns the agent in Computers. The requester grants
 T3 Code in Accounts. Check a specific environment and T3 project again after
 changes. The read never opens a thread. A visible test route, Computer or
 workspace does not authorise launch. Keep setup replies private.
@@ -41,17 +48,22 @@ agent is bound to, and these settings:
   `assignment_and_column`, turn on assignment, select at least one column and
   turn off automatic assignment. A board editor must explicitly assign the
   agent and a board editor must place the ticket in a selected column, in
-  either order. Both events must match the current rule revision and remain
+  either order. Explicit assignment on creation counts, including creation
+  directly in the selected set. Store the column IDs in `combinedColumnIds`
+  with `onAssignment: false` and `pickup: null` so older dispatchers cannot
+  start from either half. Both events must match the current rule revision and remain
   current under the ticket lock. Changing the assignment or leaving the column
-  invalidates that pair. A competing assignment-only rule or overlapping
-  pickup for the same types is refused across agents.
+  invalidates that pair. The latest human move within the set may complete
+  the pair before delayed dispatch. A competing assignment-only rule or
+  overlapping pickup for the same types is refused across shared agents.
+  A different agent’s private assignment rule cannot block or identify itself.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
 - `pickup.columns`: a board editor creating or moving a ticket into these columns
   starts work. To Do is allowed. `assignOnPickup` assigns an unassigned ticket
   to the configured agent in the ticket mutation.
 - `typeIds`: optional ticket-type ids from that board; empty means every type,
   including epics for legacy automatic rules only. Manual and combined starts
-  exclude epics. Disjoint type rules may share a column. Overlapping column
+  exclude epics, externally linked tickets and managed boards. Disjoint type rules may share a column. Overlapping column
   rules, or assignment rules for the same agent and types, are refused under the
   board lock.
 - `follow`: changes that continue existing work, including optional source events.
@@ -410,7 +422,11 @@ reviews the server's preview and confirms one ticket. The ten-minute proof
 binds the person, team, board, rule revision, agent, assignment, column entry,
 type, title, purpose, detail and ordered Eval versions. A stale selection
 requires another review. A retry returns the original event. Dispatch checks
-the receipt and live selection again before creating a writer. No agent tool,
+the receipt and live selection again before creating a writer. The work keeps
+its approval until the first execution claim, where the worker checks it under
+the ticket lock. Brief and Eval edits advance a revision even when the old
+content is restored. Changed approvals cancel pending work. Both buttons are
+excluded from the page tools and ignore synthetic clicks. No agent tool,
 paired MCP call or prepared card can issue or confirm this start.
 
 Deleting a ticket trigger retires it and ends its live work and standing machine

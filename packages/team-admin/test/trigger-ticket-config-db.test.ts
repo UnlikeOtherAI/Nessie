@@ -369,8 +369,55 @@ runDatabaseTest('combined pickup refuses overlapping automatic rules across agen
   assert.ok((await refusalsOf(create(prisma, s, { ...both, pickup: { ...pickup, assignOnPickup: true } }))).length)
   const combined = await create(prisma, s, both)
   assert.equal(TicketChangedStoredConfigSchema.parse(combined?.config).admission, 'assignment_and_column')
+  const raw = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: combined!.id } })).config as {
+    onAssignment: boolean; pickup: { columnIds: string[] } | null; combinedColumnIds: string[]
+  }
+  // d9109025de: the worker knows only onAssignment and pickup.columnIds.
+  const legacyStart = (event: string) => (event !== 'column_entered' && raw.onAssignment)
+    || (event !== 'assigned' && Boolean(raw.pickup?.columnIds.includes(s.engineering.inProgress)))
+  for (const event of ['assigned', 'created', 'column_entered']) assert.equal(legacyStart(event), false, event)
+  assert.deepEqual(raw.combinedColumnIds, [s.engineering.inProgress])
+  assert.equal(raw.pickup, null)
+  assert.equal(raw.onAssignment, false)
+  const conflict = await refusalsOf(create(prisma, s, { onAssignment: true }, {}, s.reviewerId))
+  assert.match(conflict[0]!, /^admission: Another assignment rule/)
   for (const rule of [{ onAssignment: true }, { pickup }, both]) {
     assert.ok((await refusalsOf(create(prisma, s, rule, {}, s.reviewerId))).length)
   }
   assert.ok(await create(prisma, s, { pickup, typeIds: [story.id] }, {}, s.reviewerId))
+})
+
+runDatabaseTest('a private assignment never blocks or discloses itself to a shared manual or combined rule', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  await prisma.agent.update({ where: { id: s.reviewerId }, data: { visibility: 'private', ownerUserId: s.ownerId } })
+  await prisma.agentTrigger.create({ data: { agentId: s.reviewerId, name: 'Private rule',
+    scopeBoardId: s.engineering.id, type: 'ticket_changed', scopeProjectId: s.projectId,
+    config: { boardId: s.engineering.id, onAssignment: true } } })
+  const manual = await create(prisma, s, { admission: 'manual' })
+  assert.ok(manual)
+  await updateAgentTrigger(prisma, { organizationId: s.organizationId, triggerId: manual.id }, { enabled: false })
+  assert.ok(await create(prisma, s, { admission: 'assignment_and_column', onAssignment: true,
+    pickup: { columns: [{ category: 'todo' }], assignOnPickup: false } }))
+})
+
+runDatabaseTest('guarded rules refuse epic type IDs and managed boards server side', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const { organizationId, projectId, ownerId } = s
+  const epic = await prisma.taskType.create({ data: { organizationId, projectId, boardId: s.engineering.id,
+    name: 'Epic', normalizedName: 'epic', icon: 'ticket', role: 'epic', position: 0 } })
+  const guarded = [{ admission: 'manual' }, { admission: 'assignment_and_column', onAssignment: true,
+    pickup: { columns: [{ category: 'todo' }], assignOnPickup: false } }]
+  for (const rule of guarded) {
+    assert.match((await refusalsOf(create(prisma, s, { ...rule, typeIds: [epic.id] })))[0]!, /^typeIds:/)
+  }
+  const connection = await prisma.boardSourceConnection.create({ data: { organizationId, ownerUserId: ownerId,
+    provider: 'linear', externalAccountId: randomUUID() } })
+  const source = await prisma.boardSource.create({ data: { organizationId, projectId, provider: 'linear',
+    createdByUserId: ownerId, connectionId: connection.id, name: 'External', container: {}, containerKey: randomUUID() } })
+  await prisma.board.update({ where: { id: s.engineering.id }, data: { managedSourceId: source.id } })
+  for (const rule of guarded) assert.match((await refusalsOf(create(prisma, s, rule)))[0]!, /^boardId:/)
 })

@@ -175,3 +175,18 @@ test('the chip says when the agent checks back, and what it waits on', () => {
     `Waiting for an answer on the ticket since ${at}`,
   )
 })
+
+test('combined storage reopens with both conditions and renders the admission refusal', () => {
+  const state = ticketStateFromConfig({ boardId: BOARD, admission: 'assignment_and_column', onAssignment: false,
+    pickup: null, combinedColumnIds: [DOING], instructions: { general: 'Check this.' } })
+  assert.equal(state.onAssignment, true)
+  assert.deepEqual(state.pickupColumnIds, [DOING])
+  assert.equal(state.assignOnPickup, false)
+  const result = groupTicketRefusals({ refusals: [
+    { path: 'admission', code: 'assignmentConflict', reason: 'Internal' },
+    { path: 'boardId', code: 'nativeOnly', reason: 'Internal' },
+    { path: 'typeIds', code: 'noEpicTypes', reason: 'Internal' },
+  ] })
+  assert.deepEqual(result.fields, { admission: 'Another assignment rule covers these ticket types. Choose different types.',
+    boardId: 'Choose a native board for this start rule.', typeIds: 'Choose ticket types other than epics.' })
+})

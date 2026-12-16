@@ -45,7 +45,7 @@
     "steps": [
       "Panoyu açın, ardından <strong>Yapılandır → Pano ayarları…</strong> seçin ve <strong>Project Manager ile kur</strong>’a basın.",
       "Project Manager’e ne olması gerektiğini söyleyin — örneğin, “Bir görev CTO’ya atandığında, bir bilgisayarda derle, bir çekme isteği aç ve görevi İnceleme’ye taşı.” İş akışını kurar ve size geri okur.",
-      "CTO’dan özel sohbette erişimi kontrol etmesini isteyin. Devam etmek için referansı 24 saat içinde proje odasında kullanın. Kaydetmek işi başlatmaz. Atanmış tek bir görev için <strong>Şimdi çalıştır</strong> altında açıklamayı ve değerlendirmeleri inceleyip onaylayın.",
+      "CTO’dan özel sohbette erişimi kontrol etmesini isteyin. Devam etmek için referansı 24 saat içinde proje odasında kullanın. Kaydetmek işi başlatmaz. Atanmış tek bir görev için <strong>Şimdi çalıştır</strong> altında açıklamayı ve değerlendirmeleri inceleyip onaylayın. Elle başlatmak veya iki koşul da karşılandığında başlatmak için Nessie’de oluşturulmuş bir kayıt kullanın. İş başlamadan önce görev tanımı ya da değerlendirmeler değişirse kaydı yeniden inceleyin.",
       "Görevi <strong>Dev → Work</strong>’te izleyin. Sayfası, üzerinde çalışan her kodlama oturumunu ve nerede çalışabileceğini listeler."
     ],
     "rules": "Otomatik kurallar atama, seçilen sütuna giriş veya herhangi bir sırada her ikisini gerektirebilir. Birleşik kural ve elle başlatma epikleri kapsamaz. Bir ajanın kendisinin oluşturduğu ya da taşıdığı görevler iş başlatmaz; bu yüzden CTO’nun yazdığı bir plan sizi bekler. Görevi Tamamlandı’ya — ya da iş akışının adını verdiği son sütuna — taşımak işi bitirir. Bir iş akışını ajanın sayfasından da kurabilirsiniz: <strong>Zamanlama → Tetikleyiciyi kendiniz ekleyin → Görev değişikliği</strong>.",

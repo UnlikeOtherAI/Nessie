@@ -45,7 +45,7 @@
     "steps": [
       "Åbn tavlen, vælg derefter <strong>Konfigurér → Tavleindstillinger…</strong>, og tryk på <strong>Opsæt med Projektlederen</strong>.",
       "Fortæl Projektlederen, hvad der skal ske — fx „Når et ticket tildeles CTO, byg det på en computer, åbn en pull request, og flyt ticketet til Review.“ Den opsætter workflowet og læser det op for dig.",
-      "Bed CTO om at tjekke adgang privat. Brug referencen i projektrummet inden for 24 timer for at fortsætte. Arbejdet starter ikke, når du gemmer. For en enkelt tildelt opgave skal du læse beskrivelsen og evalueringerne under <strong>Kør nu</strong> og bekræfte.",
+      "Bed CTO om at tjekke adgang privat. Brug referencen i projektrummet inden for 24 timer for at fortsætte. Arbejdet starter ikke, når du gemmer. For en enkelt tildelt opgave skal du læse beskrivelsen og evalueringerne under <strong>Kør nu</strong> og bekræfte. Brug en sag oprettet i Nessie ved manuel start eller start med begge betingelser. Gennemgå sagen igen, hvis opgavebeskrivelsen eller evalueringerne ændres, før arbejdet begynder.",
       "Følg ticketet under <strong>Dev → Arbejde</strong>. Dets side viser hver kodesession, der arbejder på det, og hvor det må køre."
     ],
     "rules": "Automatiske regler kan kræve tildeling, placering i en valgt kolonne eller begge dele i vilkårlig rækkefølge. Den kombinerede regel og manuel start udelukker epics. Tickets, en agent opretter eller flytter selv, starter ikke arbejde, så en plan, CTO’en skriver, venter på dig. Flytter du ticketet til Færdig — eller den sluttekolonne, workflowet navngiver — stopper arbejdet. Du kan også opsætte et workflow fra agentens side: <strong>Plan → Tilføj selv en trigger → Ticketændring</strong>.",

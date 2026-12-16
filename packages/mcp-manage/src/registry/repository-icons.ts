@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import { renderImageThumbnail, safeFetch, type StoreFileInput } from '@nessie/runtime'
 import { z } from 'zod'
 
+import { parseGitHubRepository } from '../github-repository.js'
 import { normalizeEndpoint } from './registry-mapper.js'
 import { sniffImageMime, type IconFetch, type IconFileService, type RegistryIconResult } from './registry-icons.js'
 
@@ -13,7 +14,6 @@ const MAX_ASSET_BYTES = 512 * 1024
 const FETCH_TIMEOUT_MS = 10_000
 const MAX_REDIRECTS = 2
 
-type GitHubRepository = { owner: string; repository: string }
 
 const GitHubMetadataSchema = z.object({ default_branch: z.string().min(1).max(200) })
 
@@ -36,25 +36,6 @@ export type RepositoryIconCacheContext = {
   organizationId: string
   actorId: string
   fetch?: IconFetch
-}
-
-const validRepositorySegment = (value: string): boolean => /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(value)
-
-/** A repository URL is data, not a fetch target; only canonical GitHub repos work here. */
-const parseGitHubRepository = (repositoryUrl: string | null): GitHubRepository | null => {
-  if (!repositoryUrl) return null
-  try {
-    const url = new URL(repositoryUrl)
-    if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'github.com') return null
-    if (url.search || url.hash) return null
-    const [owner, rawRepository, ...rest] = url.pathname.split('/').filter(Boolean)
-    const repository = rawRepository?.replace(/\.git$/i, '')
-    if (rest.length > 0 || !owner || !repository) return null
-    if (!validRepositorySegment(owner) || !validRepositorySegment(repository)) return null
-    return { owner, repository }
-  } catch {
-    return null
-  }
 }
 
 /** Reject a path escape before it is made part of a raw GitHub URL. */

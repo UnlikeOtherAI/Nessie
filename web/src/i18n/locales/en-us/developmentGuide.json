@@ -45,7 +45,7 @@
     "steps": [
       "Open the board, then <strong>Configure → Board settings…</strong>, and press <strong>Set up with Project Manager</strong>.",
       "Tell Project Manager what should happen — for example, “When a ticket is assigned to CTO, build it on a computer, open a pull request and move the ticket to Review.” It sets up the workflow and reads it back to you.",
-      "Ask the CTO privately to check access. Use the reference in the project room within 24 hours to resume. Saving starts nothing. For one assigned ticket, review the brief and Evals under <strong>Run now</strong> and confirm.",
+      "Ask the CTO privately to check access. Use the reference in the project room within 24 hours to resume. Saving starts nothing. For one assigned ticket, review the brief and Evals under <strong>Run now</strong> and confirm. Use a native ticket for manual or combined starts. If the brief or Evals change before work begins, review the ticket again.",
       "Follow the ticket in <strong>Dev → Work</strong>. Its page lists every coding session working on it and where it may run."
     ],
     "rules": "Automatic rules can require assignment, entry into a chosen column, or both in either order. The combined rule and manual starts exclude epics. Tickets an agent creates or moves itself do not start work, so a plan the CTO writes waits for you. Moving the ticket into Done — or the end column the workflow names — ends the work. You can also set a workflow up from the agent’s page: <strong>Schedule → Add a trigger yourself → Ticket change</strong>.",

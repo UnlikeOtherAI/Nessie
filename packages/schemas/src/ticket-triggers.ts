@@ -124,10 +124,11 @@ export const TicketAssignOnPickupSchema = z
   .default(true)
   .describe('Assign an unassigned ticket to the agent when a person starts its work.')
 
-export const TicketChangedStoredConfigSchema = z
+export const TicketChangedStorageSchema = z
   .object({
     boardId: uuid.describe('The board whose tickets this trigger reacts to.'),
     boardResearch: BoardResearchPolicySchema.nullable().optional(),
+    combinedColumnIds: z.array(uuid).min(1).optional(),
     admission: z.enum(['legacy', 'manual', 'assignment_and_column']).optional()
       .describe('Manual requires Run now. Assignment and column requires both human actions, in either order.'),
     onAssignment: z.boolean().default(false)
@@ -168,6 +169,14 @@ export const TicketChangedStoredConfigSchema = z
       .describe('Columns that end the work when the ticket enters one.'),
   })
   .passthrough()
+// Old workers see only a follow rule. Only readers that understand both
+// conditions may reconstruct the effective start fields.
+export const effectiveTicketRule = <T extends z.infer<typeof TicketChangedStorageSchema>>(rule: T): T => {
+  if (rule.admission !== 'assignment_and_column') return rule
+  return { ...rule, onAssignment: Boolean(rule.combinedColumnIds),
+    pickup: rule.combinedColumnIds ? { columnIds: rule.combinedColumnIds, assignOnPickup: false } : null }
+}
+export const TicketChangedStoredConfigSchema = TicketChangedStorageSchema.transform(effectiveTicketRule)
 export type TicketChangedStoredConfig = z.infer<typeof TicketChangedStoredConfigSchema>
 
 /**

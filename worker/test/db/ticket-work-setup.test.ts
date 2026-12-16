@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
-import { assignProjectTask, recordTaskEvent, ticketStartSnapshot } from '@nessie/team-admin'
+import { assignProjectTask, createProjectTask, recordTaskEvent, ticketStartSnapshot, updateAgentTrigger } from '@nessie/team-admin'
+import { claimRunJobExecution } from '../../src/run/execute/ticket-question-claim.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
 
-const setup = async (t: TestContext, manual = false) => {
+const setup = async (t: TestContext, manual = false, extraColumns = false) => {
   const db = new PrismaClient()
   const s = await seedTicketWork(db)
   t.after(async () => { await s.cleanup(); await db.$disconnect() })
@@ -14,8 +16,9 @@ const setup = async (t: TestContext, manual = false) => {
   const rule = await db.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
   await db.agentTrigger.update({ where: { id: triggerId }, data: { config: {
     ...(rule.config as Prisma.InputJsonObject), endOn: [{ category: 'done' }],
-    admission: manual ? 'manual' : 'assignment_and_column', onAssignment: !manual,
-    pickup: manual ? null : { columnIds: [s.columns.inProgress], assignOnPickup: false },
+    admission: manual ? 'manual' : 'assignment_and_column', onAssignment: false, pickup: null,
+    ...(manual ? {} : { combinedColumnIds: [s.columns.inProgress,
+      ...(extraColumns ? [s.columns.review, s.columns.backlog] : [])] }),
   } } })
   const assign = async (taskId: string, assigneeAgentId: string | null = agentId, origin = SESSION) => {
     const result = await assignProjectTask(db, { organizationId, taskId, actorContext, assigneeAgentId, origin })
@@ -122,7 +125,8 @@ runDatabaseTest('Reject stale or borrowed authority — changing to a legacy rul
   await enter(id)
   const rule = await db.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
   await db.agentTrigger.update({ where: { id: s.triggerId }, data: {
-    config: { ...(rule.config as Prisma.InputJsonObject), admission: 'legacy', onAssignment: false },
+    config: { ...(rule.config as Prisma.InputJsonObject), admission: 'legacy', onAssignment: false,
+      pickup: { columnIds: [s.columns.inProgress], assignOnPickup: false } },
   } })
   await replay()
   assert.equal(await count(), 0)
@@ -130,4 +134,130 @@ runDatabaseTest('Reject stale or borrowed authority — changing to a legacy rul
   await enter(fresh)
   await replay()
   assert.equal(await count(fresh), 1)
+})
+
+runDatabaseTest('human creation proves assignment, directly in the set or before a move, with no false banner', async t => {
+  for (const direct of [false, true]) {
+    const { db, s, replay, count, enter, task, assign } = await setup(t, false, direct)
+    const created = await createProjectTask(db, { organizationId: s.organizationId, projectId: s.projectId,
+      actorContext: s.actorContext, createdByUserId: s.editorId, title: 'Preassigned', assigneeAgentId: s.agentId,
+      origin: SESSION })
+    assert.ok(!('error' in created))
+    await replay()
+    assert.equal(await count(created.id), direct ? 1 : 0)
+    if (!direct) {
+      const waiting = await task()
+      await assign(waiting)
+      await replay()
+      assert.equal(await db.agentTriggerDelivery.count({ where: { triggerId: s.triggerId } }), 0)
+      await enter(created.id)
+    }
+    await replay()
+    await replay()
+    assert.equal(await count(created.id), 1)
+  }
+})
+
+runDatabaseTest('delayed dispatch between two selected columns admits the latest pair once', async t => {
+  const { db, s, assign, enter, replay, count, task } = await setup(t, false, true)
+  const id = await task()
+  await assign(id)
+  await enter(id)
+  await move(db, s, id, s.columns.review)
+  await replay()
+  await replay()
+  assert.equal(await count(id), 1)
+  const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
+  const current = await db.task.findUniqueOrThrow({ where: { id } })
+  assert.equal(work.startedByEventId, current.columnEventId)
+})
+
+runDatabaseTest('manual settlement refuses legacy requests, Eval edits and reassignment to the same CTO', async t => {
+  const { db, s, assign, request, replay, count, task } = await setup(t, true)
+  const legacy = await task()
+  await assign(legacy)
+  await recordTaskEvent(db, { taskId: legacy, eventType: 'work_start_requested', payload: {
+    by: s.editorId, origin: SESSION, assigneeAgentId: s.agentId, triggerId: s.triggerId, assignmentRevision: 1,
+  } })
+  const edited = await task()
+  await assign(edited)
+  await request(edited)
+  await db.taskEval.create({ data: { organizationId: s.organizationId, taskId: edited, sequence: 1, title: 'New' } })
+  const assigned = await task()
+  await assign(assigned)
+  await request(assigned)
+  await assign(assigned, null)
+  await assign(assigned)
+  await replay()
+  for (const id of [legacy, edited, assigned]) assert.equal(await count(id), 0, id)
+})
+
+runDatabaseTest('first execution claim cancels a changed approval even after successful settlement', async t => {
+  const { db, s, task, assign, request, replay } = await setup(t, true)
+  for (const edit of ['brief', 'eval', 'unchanged']) {
+    const id = await task()
+    await assign(id)
+    await request(id)
+    await replay()
+    const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
+    const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
+    assert.ok(work.pendingStartApproval)
+    if (edit === 'brief') {
+      await db.task.update({ where: { id }, data: { title: 'Changed after settlement' } })
+      await db.task.update({ where: { id }, data: { title: 'Fix login redirect' } })
+    }
+    if (edit === 'eval') await db.taskEval.create({ data: { organizationId: s.organizationId,
+      taskId: id, sequence: 1, title: 'Different acceptance criteria' } })
+    const { claim } = await claimRunJobExecution({ prisma: db } as ExecutionDependencies,
+      { run } as unknown as RunContext, run.triggerMessageId!)
+    const current = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.equal(claim?.claimed, edit === 'unchanged', edit)
+    if (edit === 'unchanged') assert.equal(current.pendingStartApproval, null)
+    else {
+      assert.equal(current.status, 'cancelled')
+      assert.equal((await db.run.findUniqueOrThrow({ where: { id: run.id } })).startedAt, null)
+    }
+  }
+})
+
+runDatabaseTest('pausing a manual or combined rule ends only its work and replay cannot revive it', async t => {
+  for (const manual of [true, false]) {
+    const { db, s, task, assign, request, enter, replay, count } = await setup(t, manual)
+    const unrelated = await seedTicketWork(db)
+    try {
+      const other = await newTask(db, unrelated)
+      await move(db, unrelated, other.id, unrelated.columns.inProgress)
+      const id = await task()
+      await assign(id)
+      if (manual) await request(id)
+      else await enter(id)
+      await replay()
+      assert.equal(await count(id), 1)
+      await updateAgentTrigger(db, { organizationId: s.organizationId, triggerId: s.triggerId }, { enabled: false })
+      await replay()
+      assert.equal(await count(id), 1)
+      assert.equal((await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })).endedReason, 'trigger_disabled')
+      await drainTicketJobs(db, unrelated, new Set())
+      assert.equal((await db.agentTicketWork.findFirstOrThrow({ where: { taskId: other.id } })).status, 'active')
+    } finally { await unrelated.cleanup() }
+  }
+})
+
+runDatabaseTest('combined settlement rejects a ticket linked externally or a board made managed after entry', async t => {
+  const { db, s, task, assign, enter, replay, count } = await setup(t)
+  const { organizationId, projectId, editorId } = s
+  const connection = await db.boardSourceConnection.create({ data: { organizationId, ownerUserId: editorId,
+    provider: 'linear', externalAccountId: randomUUID() } })
+  const source = await db.boardSource.create({ data: { organizationId, projectId, provider: 'linear',
+    createdByUserId: editorId, connectionId: connection.id, name: 'External', container: {}, containerKey: randomUUID() } })
+  for (const managed of [false, true]) {
+    const id = await task()
+    await assign(id)
+    await enter(id)
+    if (managed) await db.board.update({ where: { id: s.boardId }, data: { managedSourceId: source.id } })
+    else await db.taskExternalLink.create({ data: { organizationId, taskId: id, sourceId: source.id,
+      externalId: 'remote', externalKey: 'EXT-1', externalUrl: 'https://example.test/EXT-1' } })
+    await replay()
+    assert.equal(await count(id), 0)
+  }
 })

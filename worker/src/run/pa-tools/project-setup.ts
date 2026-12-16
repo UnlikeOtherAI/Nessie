@@ -1,7 +1,7 @@
 import { ProjectSetupInput, readProjectSetup } from '@nessie/mcp-manage'
 import { DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { authorizeDevReadiness } from '../dev-thread-authority.js'
+import { authorizeDevReadiness, isManagerSetupTurn } from '../dev-thread-authority.js'
 import { liveRequesterOf } from '../execute/requester-authority.js'
 import { launchConversationScope } from '../executor-host-output.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -25,11 +25,11 @@ export const runProjectSetupRead = async (ctx: BuiltinToolRuntimeContext, args: 
     const live = await authorizeDevReadiness(ctx, input.projectId)
     if (live.taskId || live.requesterId !== member.userId) throw denied()
     privateChat = live.privateChat === true
-  } else if (ctx.runContext?.agent.systemSlug !== 'project-manager' || input.resume) throw denied()
+  } else if (face !== 'global_agent' || input.resume || !await isManagerSetupTurn(ctx, asker)) throw denied()
   if (input.resume && (privateChat || !operatorProjectId)) throw denied()
   const setup = await readProjectSetup({ db: ctx.prisma, actor: member.actorContext, resolver: ctx.mcpSecrets?.resolver,
     encryption: ctx.executorCommandEncryptionSecret, humanAuthority: ctx.humanAuthorityAdmission }, input,
-    privateChat ? 'private' : operator ? 'project' : 'app')
+    privateChat ? 'private' : operator ? 'project' : 'manager')
   if (!setup) throw denied()
   const sink = sources.assembled()
   sink.add({ scopeType: 'project', scopeId: input.projectId })

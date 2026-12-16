@@ -45,7 +45,7 @@
     "steps": [
       "Otevřete nástěnku, pak <strong>Konfigurovat → Nastavení nástěnky…</strong> a stiskněte <strong>Nastavit s Project Managerem</strong>.",
       "Řekněte Project Managerovi, co se má stát — například „Když je úkol přiřazen CTO, sestav ho na počítači, otevři pull request a přesuň úkol do Kontroly“. Workflow nastaví a přečte vám ho zpět.",
-      "Požádejte CTO v soukromém chatu o kontrolu přístupu. Do 24 hodin můžete pokračovat v místnosti projektu pomocí získaného odkazu. Uložením se práce nespustí. U jednoho přiřazeného úkolu zvolte <strong>Spustit nyní</strong>, zkontrolujte zadání a hodnocení a potvrďte.",
+      "Požádejte CTO v soukromém chatu o kontrolu přístupu. Do 24 hodin můžete pokračovat v místnosti projektu pomocí získaného odkazu. Uložením se práce nespustí. U jednoho přiřazeného úkolu zvolte <strong>Spustit nyní</strong>, zkontrolujte zadání a hodnocení a potvrďte. Pro ruční spuštění nebo spuštění při splnění obou podmínek použijte úkol vytvořený v Nessie. Pokud se před zahájením práce změní zadání nebo hodnocení, zkontrolujte úkol znovu.",
       "Tiket sledujte ve <strong>Vývoj → Práce</strong>. Jeho stránka vypisuje každou programovací relaci, která na něm pracuje, a kde smí běžet."
     ],
     "rules": "Automatické pravidlo může vyžadovat přiřazení, přesun do vybraného sloupce nebo obojí v libovolném pořadí. Kombinované pravidlo ani ruční spuštění se nevztahují na epiky. Úkoly, které agent vytvoří nebo přesune sám, práci nespouštějí, takže plán, který CTO napíše, počká na vás. Přesunutím úkolu do Hotovo — nebo do koncového sloupce, který workflow určí — práce skončí. Workflow můžete nastavit i ze stránky agenta: <strong>Plán → Přidat spouštěč sám → Změna úkolu</strong>.",

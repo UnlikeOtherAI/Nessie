@@ -45,7 +45,7 @@
     "steps": [
       "Atveriet dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi…</strong> un nospiediet <strong>Iestatīt ar Projektu vadītāju</strong>.",
       "Pasakiet Projektu vadītājam, kas jānotiek — piemēram, “Kad uzdevums tiek piešķirts CTO, būvē to datorā, atver pull request un pārvieto uzdevumu uz Pārskatīšanu”. Tas iestata darbplūsmu un jums to atkārto.",
-      "Privāti lūdziet CTO pārbaudīt piekļuvi. Lai turpinātu, 24 stundu laikā projekta telpā izmantojiet atsauci. Saglabāšana nesāk darbu. Vienam piešķirtam uzdevumam sadaļā <strong>Palaist tagad</strong> pārskatiet aprakstu un novērtējumus un apstipriniet.",
+      "Privāti lūdziet CTO pārbaudīt piekļuvi. Lai turpinātu, 24 stundu laikā projekta telpā izmantojiet atsauci. Saglabāšana nesāk darbu. Vienam piešķirtam uzdevumam sadaļā <strong>Palaist tagad</strong> pārskatiet aprakstu un novērtējumus un apstipriniet. Lai sāktu manuāli vai pēc abu nosacījumu izpildes, izmantojiet Nessie izveidotu pieteikumu. Ja pirms darba sākšanas mainās uzdevuma apraksts vai vērtējumi, pārskatiet pieteikumu vēlreiz.",
       "Sekojiet uzdevumam sadaļā <strong>Dev → Work</strong>. Tā lapā uzskaitītas visas ar to strādājošās kodēšanas sesijas un kur tas drīkst darboties."
     ],
     "rules": "Automātiskās kārtulas var prasīt piešķiršanu, ievietošanu izvēlētajā kolonnā vai abas darbības jebkurā secībā. Apvienotā kārtula un manuāla palaišana neattiecas uz epopejām. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",

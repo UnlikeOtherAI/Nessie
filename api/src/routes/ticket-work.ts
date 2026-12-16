@@ -1,5 +1,3 @@
-import { createMcpSecretResolver, ProjectSetupInput, readProjectSetup } from '@nessie/mcp-manage'
-import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { routeParams } from '../lib/request-input.js'
 import { isAdminActor } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -82,21 +80,6 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
   })
 
   registerTicketStart(app, deps)
-
-  app.post('/api/v1/tasks/projects/:projectId/setup/read', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor || !requireUserActor(actor, reply)) return reply
-    reply.header('Cache-Control', 'no-store')
-    const { projectId } = routeParams(request.params, 'projectId')
-    const body = ProjectSetupInput.omit({ projectId: true, resume: true }).safeParse(request.body)
-    if (!isUuid(projectId) || !body.success || taskEventOriginFor(request).kind !== 'session') {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Project setup is unavailable')
-    }
-    const setup = await readProjectSetup({ db: prisma, actor, encryption: deps.encryptionKeyRing,
-      resolver: createMcpSecretResolver(prisma, deps.encryptionKeyRing), humanAuthority: deps.humanAuthority },
-    { projectId, ...body.data }, 'app')
-    return setup ? createApiResponse(setup) : sendApiError(reply, 404, 'NOT_FOUND', 'Project setup is unavailable')
-  })
 
   /**
    * Cancel the agent's pending `check_back_in` on this ticket's live work: the

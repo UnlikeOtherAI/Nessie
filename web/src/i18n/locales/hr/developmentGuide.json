@@ -45,7 +45,7 @@
     "steps": [
       "Otvorite ploču, zatim <strong>Konfiguriraj → Postavke ploče…</strong>, i pritisnite <strong>Postavi s Project Managerom</strong>.",
       "Recite Project Manageru što treba da se dogodi — primjerice: „Kad se zadatak dodijeli CTO-u, izgradi ga na računalu, otvori pull request i premjesti zadatak u Review.” On postavlja tijek rada i ponavlja vam ga.",
-      "Zamolite CTO-a da privatno provjeri pristup. Za nastavak upotrijebite referencu u projektnoj sobi u roku od 24 sata. Spremanje ne pokreće rad. Za jedan dodijeljeni zadatak pregledajte opis i procjene pod <strong>Pokreni sada</strong> i potvrdite.",
+      "Zamolite CTO-a da privatno provjeri pristup. Za nastavak upotrijebite referencu u projektnoj sobi u roku od 24 sata. Spremanje ne pokreće rad. Za jedan dodijeljeni zadatak pregledajte opis i procjene pod <strong>Pokreni sada</strong> i potvrdite. Za ručno pokretanje ili pokretanje uz oba uvjeta upotrijebite tiket izrađen u Nessieju. Ako se opis zadatka ili evaluacije promijene prije početka rada, ponovno pregledajte tiket.",
       "Pratite zadatak u <strong>Dev → Rad</strong>. Njegova stranica navodi svaku programsku sesiju koja radi na njemu i gdje se smije izvršavati."
     ],
     "rules": "Automatska pravila mogu zahtijevati dodjelu, ulazak u odabrani stupac ili oboje bilo kojim redoslijedom. Kombinirano pravilo i ručno pokretanje isključuju epove. Zadaci koje agent sam stvara ili premješta ne pokreću rad, pa plan koji CTO napiše čeka vas. Premještanje zadatka u Gotovo — ili krajnji stupac koji tijek rada navodi — završava rad. Tijek rada možete postaviti i sa stranice agenta: <strong>Raspored → Sami dodajte okidač → Promjena zadatka</strong>.",

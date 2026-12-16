@@ -314,10 +314,10 @@ test('To Do can be the workflow start; a followed type change does not abandon e
 })
 
 test('combined starts require a paired human event and the assigned agent, manual starts require a request', () => {
-  const combined = trigger({ admission: 'assignment_and_column', onAssignment: true,
-    pickup: { columnIds: [columns.inProgress], assignOnPickup: false } })
+  const combined = trigger({ admission: 'assignment_and_column', onAssignment: false,
+    pickup: null, combinedColumnIds: [columns.inProgress] })
   const manual = trigger({ admission: 'manual', onAssignment: false, pickup: null })
-  const pair = { assignedAgentId: AGENT, pairedEventId: randomUUID() }
+  const pair = { currentColumnId: columns.inProgress, assignedAgentId: AGENT, pairedEventId: randomUUID() }
   for (const action of [event('assigned', pair), move(columns.inProgress, pair)]) {
     assert.equal(decideTicketTrigger(action, combined, null).kind, 'pickup')
     assert.equal(decideTicketTrigger({ ...action, pairedEventId: null }, combined, null).kind, 'ignore')

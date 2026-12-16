@@ -11,7 +11,7 @@ import {
 import { InternalEventTriggerConfigSchema, internalEventConfigArm, internalEvents } from './internal-events.js'
 import type { AgentTriggerType } from './lifecycle.js'
 import { describeObjectFields } from './schema-prose.js'
-import { TicketAssignOnPickupSchema, TicketChangedStoredConfigSchema } from './ticket-triggers.js'
+import { effectiveTicketRule, TicketAssignOnPickupSchema, TicketChangedStorageSchema } from './ticket-triggers.js'
 
 /**
  * What each agent trigger type is configured with, as one discriminated union
@@ -214,7 +214,7 @@ export const TicketPickupColumnSchema = z.union(
 )
 export type TicketPickupColumn = z.infer<typeof TicketPickupColumnSchema>
 
-const stored = TicketChangedStoredConfigSchema.shape
+const stored = TicketChangedStorageSchema.shape
 
 /**
  * The `ticket_changed` config as a person or the Designer writes it. The
@@ -266,9 +266,9 @@ export type TicketChangedTriggerConfig = z.infer<typeof TicketChangedTriggerConf
  * optional: a trigger migrated from a board watcher has none until a person
  * writes them.
  */
-export const TicketChangedWorkConfigSchema = TicketChangedStoredConfigSchema.extend({
+export const TicketChangedWorkConfigSchema = TicketChangedStorageSchema.extend({
   instructions: TicketTriggerInstructionsSchema.optional(),
-})
+}).transform(effectiveTicketRule)
 export type TicketChangedWorkConfig = z.infer<typeof TicketChangedWorkConfigSchema>
 
 /** Why the target channel of a ticket trigger is constrained, said once. */

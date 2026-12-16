@@ -171,7 +171,9 @@ export type TicketFieldErrors = TriggerFieldErrors<TicketFormField>
  * lands on, with whatever the editor cannot place kept for the form's banner.
  */
 export const groupTicketRefusals = (details: unknown): { fields: TicketFieldErrors; rest: string[] } =>
-  groupTriggerRefusals(details, ticketRefusalField)
+  groupTriggerRefusals(details, ticketRefusalField, code =>
+    code === 'assignmentConflict' || code === 'manualConflict' || code === 'nativeOnly' || code === 'noEpicTypes'
+      ? triggerText(`ticket.${code}`) : undefined)
 
 /**
  * A channel a ticket or document trigger may work in: an ordinary, live,

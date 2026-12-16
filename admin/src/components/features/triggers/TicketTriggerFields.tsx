@@ -146,8 +146,9 @@ export const TicketTriggerFields = ({
           <option value="manual">{t('ticket.manual')}</option>
           <option value="assignment_and_column">{t('ticket.both')}</option>
         </select>
-        <FieldError field="admission" message={errors.admission} />
       </div>}
+      <FieldError field="admission" message={errors.admission} />
+      <FieldError field="onAssignment" message={errors.onAssignment} />
       {types.length > 0 ? (
         <Section error={errors.typeIds} errorField="typeIds" title={t('ticket.typesTitle')} hint={t(legacy ? 'ticket.typesHint' : 'ticket.noEpics')}>
           {types.filter(type => legacy || type.role !== 'epic').map((type) => (

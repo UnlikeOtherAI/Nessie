@@ -18,7 +18,7 @@ import {
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
 import { lockTriggerLaunchRevision } from '@nessie/db'
-import { lockBoardResearchAgent, resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockBoardResearchAgent, resolveProjectTaskDetailPlacement, resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -91,7 +91,7 @@ const readEvent = async (
         select: {
           id: true, organizationId: true, projectId: true, boardId: true,
           // An epic starts no work (`epic_ticket`); its type as it stands now.
-          typeId: true, assigneeAgentId: true,
+          typeId: true, assigneeAgentId: true, status: true, archivedAt: true,
         },
       },
     },
@@ -136,6 +136,8 @@ const readEvent = async (
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
+      currentColumnId: row.eventType === 'assigned'
+        ? (await resolveProjectTaskDetailPlacement(prisma, row.task))?.columnId ?? null : null,
       ticketTypeId: row.task.typeId, pairedEventId: request?.pairedEventId,
       assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
         ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)

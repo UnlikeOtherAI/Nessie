@@ -45,7 +45,7 @@
     "steps": [
       "Odprite tablo, nato <strong>Nastavi → Nastavitve table…</strong> in pritisnite <strong>Nastavi z Vodjo projekta</strong>.",
       "Vodji projekta povejte, kaj naj se zgodi – na primer: „Ko je nalogo dodeljena CTO-ju, jo zgradi na računalniku, odpri zahtevo za spremembo in premakni nalogo v Pregled.“ Nastavi delovni tok in vam ga prebere nazaj.",
-      "Prosite CTO v zasebnem klepetu, da preveri dostop. Za nadaljevanje uporabite kodo v projektni sobi v 24 urah. Shranjevanje ne začne dela. Za eno dodeljeno nalogo v razdelku <strong>Zaženi zdaj</strong> preglejte opis in ocene ter potrdite.",
+      "Prosite CTO v zasebnem klepetu, da preveri dostop. Za nadaljevanje uporabite kodo v projektni sobi v 24 urah. Shranjevanje ne začne dela. Za eno dodeljeno nalogo v razdelku <strong>Zaženi zdaj</strong> preglejte opis in ocene ter potrdite. Za ročni zagon ali zagon ob izpolnitvi obeh pogojev uporabite zahtevek, ustvarjen v Nessieju. Če se pred začetkom dela spremenijo navodila ali ocene, znova preglejte zahtevek.",
       "Spremljajte nalogo v <strong>Dev → Delo</strong>. Njena stran našteje vsako programersko sejo, ki dela na njej, in kje se sme izvajati."
     ],
     "rules": "Samodejna pravila lahko zahtevajo dodelitev, vstop v izbrani stolpec ali oboje v poljubnem vrstnem redu. Združeno pravilo in ročni zagon izključujeta epike. Naloge, ki jih agent ustvari ali premakne sam, ne sprožijo dela, zato načrt, ki ga napiše CTO, počaka na vas. Premik naloge v Opravljeno – ali končni stolpec, ki ga navede delovni tok – konča delo. Delovni tok lahko nastavite tudi na strani agenta: <strong>Urnik → Dodaj sprožilec sami → Sprememba naloge</strong>.",
