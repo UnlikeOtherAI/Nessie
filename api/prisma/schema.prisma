@@ -13172,6 +13172,7 @@ model VoiceSession {
   transcriptMessageId  String? @unique @map("transcript_message_id") @db.Uuid
   lastTranscriptBatch  Int     @default(0) @map("last_transcript_batch")
   transcriptComplete   Boolean @default(false) @map("transcript_complete")
+  transcriptClaim      Json?   @map("transcript_claim")
 
   startedAt DateTime  @default(now()) @map("started_at")
   endedAt   DateTime? @map("ended_at")

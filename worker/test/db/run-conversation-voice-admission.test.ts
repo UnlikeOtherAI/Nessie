@@ -73,10 +73,14 @@ databaseTest('voice handoff keeps the admitted call across queue retention, defe
   assert.deepEqual(proof, { parent: delivery.id, root: parent.id })
   const voiceHandoff = await assertConversationVoiceAuthority({ prisma: db }, child.id)
   assert.equal(voiceHandoff, true)
-  for (const toolName of ['kb_document_compose', 'kb_document_edit', 'ticket_update', 'ticket_transition',
+  const context = { voiceHandoff, agent: { id: agentId, agentKind: 'shared' }, run: child, channel } as never
+  for (const toolName of ['tool_catalog', 'context_view', 'kb_page_read']) {
+    assert.equal(await runToolConfinement(db, { context, actorContext: actor, toolName, args: {} }), null, toolName)
+  }
+  for (const toolName of ['system_tool_feedback', 'agent_specialist_delegate', 'kb_document_compose', 'kb_document_edit', 'ticket_update', 'ticket_transition',
     'outcome_job_start', 'spawn_subtask', 'connector_write']) {
     const denial = await runToolConfinement(db, { actorContext: actor, toolName, args: {},
-      context: { voiceHandoff, agent: { agentKind: 'shared' } } as never })
+      context })
     assert.equal(denial?.source, 'voice_handoff', toolName)
   }
   // Agent retirement withdraws conversation access while retaining the historical delivery.
