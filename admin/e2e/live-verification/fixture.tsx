@@ -8,7 +8,7 @@ import { TriggersTable } from '../../src/components/features/triggers/TriggersTa
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { ProjectVerificationSection } from '../../src/pages/project/settings/ProjectVerificationSection'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 
 const projectId = '76000000-0000-4000-8000-000000000001'
@@ -53,7 +53,7 @@ await initializeLocalization()
 activateTeamContent({ apiOrigin: location.origin, organizationId: projectId, teamId: projectId, userId: projectId })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={{ me: null, token: null } as AuthSessionContextValue}>
       <ApiClientProvider client={client}>
         <MemoryRouter>
           <main className="grid gap-5 p-4">
@@ -68,6 +68,6 @@ createRoot(document.getElementById('root')!).render(
           </main>
         </MemoryRouter>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )
