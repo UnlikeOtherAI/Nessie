@@ -364,7 +364,8 @@ test('legacy build tool arguments keep evidence fields out of list and detail re
   }
   const legacyList = buildListPage(report, {})
   const legacyDetail = buildDetail(report, job, null)
-  assert.doesNotMatch(JSON.stringify([legacyList, legacyDetail]), /"revision"|"revisions"|"enrollment"|"setupNeed"|"coverage"/)
+  const evidenceFields = /"revision"|"revisions"|"enrollment"|"setupNeed"|"coverage"/
+  assert.doesNotMatch(JSON.stringify([legacyList, legacyDetail]), evidenceFields)
   const optedIn = buildListPage(report, { buildEvidence: true })
   assert.equal(optedIn.jobs[0]?.revision?.status, 'verified')
   assert.equal(optedIn.workers[0]?.enrollment, 'enrolled')

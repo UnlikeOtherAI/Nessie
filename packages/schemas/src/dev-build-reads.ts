@@ -81,7 +81,8 @@ export const buildListPage = (report: DevBuildReport, args: unknown) => {
   const page = {
     ...base(report, evidence), matchingJobs: jobs.length,
     jobs: remainingJobs.slice(0, limit).map(job => summary(job, byId.get(job.machineId ?? ''), evidence)),
-    workers: remainingWorkers.slice(0, limit).map(worker => workerSummary(worker, evidence)), nextCursor: null as string | null,
+    workers: remainingWorkers.slice(0, limit).map(worker => workerSummary(worker, evidence)),
+    nextCursor: null as string | null,
   }
   for (;;) {
     const last = page.jobs.at(-1)
