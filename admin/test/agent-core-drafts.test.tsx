@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { PendingCoreFile } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -8,22 +8,31 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { AgentCoreDrafts } from '../src/components/features/agents/page/AgentCoreDrafts'
+import { useAgentDesigner } from '../src/components/features/agents/designer/useAgentDesigner'
+import { useAgentAutosave } from '../src/components/features/agents/page/useAgentAutosave'
+import { agentKeys } from '../src/facades/agents/keys'
+import type { AgentRecord } from '../src/lib/api-client'
 import { installTestGlobals } from './support/install-test-globals'
 
-test('a draft reader may open it, but only an editor may choose the reviewed pair', async t => {
+const mount = (t: TestContext) => {
   const dom = new JSDOM('<main></main>', { url: 'http://localhost/' })
   const { window } = dom
   const restore = installTestGlobals({ window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true,
     HTMLElement: window.HTMLElement, Element: window.Element, navigator: window.navigator })
   const host = window.document.querySelector('main')!
   const root = createRoot(host)
-  const query = new QueryClient({ defaultOptions: { mutations: { gcTime: 0, retry: false } } })
+  const query = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity, retry: false } } })
   t.after(async () => {
     await act(async () => root.unmount())
     query.clear()
     restore()
     window.close()
   })
+  return { host, root, query }
+}
+
+test('a draft reader may open it, but only an editor may choose the reviewed pair', async t => {
+  const { host, root, query } = mount(t)
   const requests: unknown[] = []
   let failure = 0
   const api = { post: async (path: string, body: unknown) => {
@@ -63,6 +72,10 @@ test('a draft reader may open it, but only an editor may choose the reviewed pai
   await show(true, { ...file, draft: { ...file.draft!, versionNumber: 10, versionId: 'v10' } })
   assert.deepEqual(labels(), ['Open draft', 'Use draft v10', 'Keep current version'])
   assert.equal(requests.length, 0, 'refresh invalidates an open confirmation')
+  await click(1)
+  await show(true, { ...file, draft: { ...file.draft!, versionNumber: 10, versionId: 'another-v10' } })
+  assert.deepEqual(labels(), ['Open draft', 'Use draft v10', 'Keep current version'],
+    'a collapsed autosave may reuse the same number with a new version ID')
   await show(true)
   for (const [i, action] of ['publish_draft', 'keep_published'].entries()) {
     await click(i + 1)
@@ -82,3 +95,40 @@ test('a draft reader may open it, but only an editor may choose the reviewed pai
   assert.deepEqual(requests.at(-1), requests[0])
   assert.equal(host.querySelector('[role=alert]'), null)
 })
+
+for (const code of ['AGENT_CORE_STALE', 'AGENT_CORE_DRAFT_PENDING']) {
+  test(`About invalidates the documents and withholds Retry after ${code}`, async t => {
+    const { root, host, query } = mount(t)
+    const agent = { id: 'agent' } as AgentRecord
+    const key = agentKeys.documents(agent.id)
+    query.setQueryData(key, {})
+    let attempts = 0
+    const api = { put: async () => {
+      attempts++
+      throw new ApiClientError('Conflict', code, 409)
+    } } as unknown as ApiClient
+    const Editor = () => {
+      const { actions, state } = useAgentDesigner(undefined, [], agent.id)
+      const { edit, status } = useAgentAutosave({ actions, state, agent, modelOnly: false, selectedModel: undefined })
+      return <>
+        <button onClick={() => { edit.systemPrompt('Keep these words'); edit.commitText() }}>Edit</button>
+        <output>{status.error}</output>
+        {status.onRetry && <button onClick={status.onRetry}>Retry</button>}
+      </>
+    }
+    await act(async () => root.render(
+      <QueryClientProvider client={query}>
+        <ApiClientProvider client={api}><Editor /></ApiClientProvider>
+      </QueryClientProvider>,
+    ))
+    await act(async () => {
+      host.querySelector('button')!.click()
+      await new Promise(resolve => setTimeout(resolve, 20))
+    })
+    assert.equal(attempts, 1)
+    assert.equal(query.getQueryState(key)?.isInvalidated, true)
+    assert.match(host.querySelector('output')!.textContent!, code === 'AGENT_CORE_STALE'
+      ? /file may have changed/ : /Copy your edits/)
+    assert.equal(host.querySelectorAll('button').length, 1)
+  })
+}
