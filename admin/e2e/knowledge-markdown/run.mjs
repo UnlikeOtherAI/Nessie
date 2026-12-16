@@ -131,6 +131,24 @@ const main = async () => {
     )
     await mkdir(screenshots, { recursive: true })
     await staleEditor.screenshot({ path: screenshot, fullPage: true })
+
+    await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}`, { waitUntil: 'domcontentloaded' })
+    await page.locator('[data-finder-tree-row], [data-finder-row]')
+      .filter({ hasText: 'renamed-without-extension' }).filter({ visible: true }).first().click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Publish', exact: true }).click()
+    const published = await latestAfter((current) => current.publishedVersionId === afterConflict.latestVersion.id,
+      'the Finder publishes the reviewed draft')
+    assert.equal(published.publishedVersion.versionNumber, 1)
+
+    await openMarkdownEditor(page)
+    await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nafter publishing')
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    const next = await latestAfter((current) =>
+      current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nafter publishing'), 'a new draft saves')
+    assert.equal(next.latestVersion.versionNumber, 2)
+    assert.equal(next.publishedVersionId, published.publishedVersion.id)
+    assert.equal(next.publishedVersion.sourceContentHash, afterConflict.latestVersion.sourceContentHash)
+    console.log('knowledge-markdown e2e: Finder published v1 and the next edit opened v2')
     console.log('knowledge-markdown e2e: passed')
   } finally {
     await browser?.close()
