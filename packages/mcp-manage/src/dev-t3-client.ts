@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseGitHubRepository, type GitHubRepository } from './github-repository.js'
+import type { GitHubRepository } from './github-repository.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -47,6 +47,8 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
+  branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
+  latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 const timeline = z.object({
@@ -65,11 +67,14 @@ const outputs = {
   }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
-    modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),
+    modelSelection: z.object({ instanceId: id, model: id, options: selectionOptions.optional() }), runId: id.nullable(),
       status: runStatus.nullable() }),
   t3_thread_send: z.object({ threadId: id, runId: id, messageId: id, status: runStatus,
     delivery: z.enum(['started', 'queued', 'steered', 'restarted']) }),
-  t3_thread_read: z.object({ thread, items: z.array(timeline).max(100),
+  t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
+    runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
+    providerInstanceId: id, model: id, effort: id.nullish(),
+  })).max(1).optional(), items: z.array(timeline).max(100),
     earlierPosition: position.nullable(), nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
@@ -124,7 +129,7 @@ export class DevT3Client {
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 
-  async projectRead(projectId: string, expected?: GitHubRepository) {
+  async projectRead(projectId: string, expected?: GitHubRepository & { host?: string }) {
     // Only the comparison leaves this client. A Git remote can contain a
     // credential, a local path or another team's repository.
     const schema = outputs.t3_project_read.extend({
@@ -132,11 +137,14 @@ export class DevT3Client {
         locator: z.object({ source: z.literal('git-remote'), remoteUrl: wireString }),
       }).nullable().catch(null),
     }).transform(({ repositoryIdentity, ...project }) => {
-      const remote = repositoryIdentity?.locator.remoteUrl.replace(/^(?:ssh:\/\/git@github\.com\/|git@github\.com:)/i,
-        'https://github.com/')
-      const found = expected && remote ? parseGitHubRepository(remote) : null
-      const repositoryMatches = Boolean(expected && found && found.owner.toLowerCase() === expected.owner.toLowerCase()
-        && found.repository.toLowerCase() === expected.repository.toLowerCase())
+      const host = expected?.host ?? 'github.com'
+      const remote = repositoryIdentity?.locator.remoteUrl
+      const url = remote ? URL.parse(remote.replace(/^git@([^/:]+):/, 'https://$1/')
+        .replace(/^ssh:\/\/git@/, 'https://')) : null
+      const repositoryMatches = Boolean(expected && url && url.protocol === 'https:' && url.host === host
+        && !url.search && !url.hash && !url.username && !url.password
+        && url.pathname.replace(/\.git$/i, '').toLowerCase() ===
+          ('/' + expected.owner + '/' + expected.repository).toLowerCase())
       return { ...project, repositoryMatches }
     })
     const result = await this.request('t3_project_read', { projectId }, schema)
@@ -167,7 +175,11 @@ export class DevT3Client {
     return projects.slice(0, 200)
   }
 
-  async launch(args: { projectId: string; clientRequestId: string; title: string; message: string }) {
+  async launch(args: { projectId: string; clientRequestId: string; title: string; message: string
+    modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
+    runtimeMode: 'approval-required'
+    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: true }
+  }) {
     const result = await this.request('t3_thread_launch', args, outputs.t3_thread_launch)
     if (result.projectId !== args.projectId) throw new DevT3Error('invalid_response')
     return result

@@ -10,5 +10,9 @@
   {
     "migration": "20261216030000_team_practice_review_ownership",
     "reason": "Drain API and worker replicas before enforcing claim_owner alongside claimed_at on team_practice_reviews. Old workers still write claimed_at without claim_owner."
+  },
+  {
+    "migration": "20261216080000_ticket_writer_reservations",
+    "reason": "Drain old workers and API replicas before accepting session starts. Old admission paths do not claim the shared ticket writer reservation."
   }
 ]

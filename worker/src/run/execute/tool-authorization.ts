@@ -470,7 +470,8 @@ export const authorizeToolExecution = async (
     }
     // Preserve approved-send shapes. A write's own handler still decides what its sources may release.
     return {
-      decision: 'allow', executionArgs, toolActorContext,
+      decision: 'allow', toolActorContext,
+      executionArgs: toolName === 'dev_thread_provision' ? { ...executionArgs, approvalId: verifiedApprovalId } : executionArgs,
       ...(fileTool?.advertisingApproverId ? { approvedAdvertisingWrite: true as const } : {}),
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),

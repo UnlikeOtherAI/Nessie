@@ -1,3 +1,4 @@
+import { offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
@@ -10,7 +11,7 @@ import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surfa
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
-  connect = devT3Connection): Promise<ToolExecutionResult> => {
+  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces): Promise<ToolExecutionResult> => {
   const { executorCommandEncryptionSecret, consumedSources } = context
   if (!executorCommandEncryptionSecret || !consumedSources) throw new Error('Machine capacity is unavailable.')
   const teamId = devRunTeam(context)
@@ -21,19 +22,29 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   if (context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
+    const routes = work ? await readRoutes({ organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
-      let projects: { id: string; title: string }[] = []
+      const workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === row.machineId)
+      const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [] }
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
-        projects = await client.projects()
+        if (work) {
+          // Ticket work never consumes names from unrelated personal T3 projects.
+          item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
+          if (workspaces.length) {
+            const capabilities = await client.capabilities()
+            item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
+              choices: offeredModels(w, capabilities, executorCommandEncryptionSecret) }))
+          }
+        } else item.projects = await client.projects()
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
-      environments.push({ machineId: auth.env.machineId, item: { id: row.id, projects } })
+      environments.push({ machineId: auth.env.machineId, item })
     }
   }
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, actor, context.agentId,

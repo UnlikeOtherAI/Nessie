@@ -1,3 +1,4 @@
+import { nativeResultCurrent } from './dev-ticket-writer.js'
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { canonicalExecutorJson, CODING_MODEL_UNAVAILABLE, CODING_MODEL_UNAVAILABLE_MESSAGE,
@@ -26,6 +27,9 @@ export const validateExecutorSessionResult = async (
       select: { organization: { select: { externalOrgId: true } } },
     } } } } })
   if (!command || command.binding.operationKey !== 'mcp.call') return result
+  if (command.binding.ticketWorkId && !await nativeResultCurrent(tx, command.binding.ticketWorkId, executorId, commandId)) {
+    return WITHHELD_EXECUTOR_SESSION_RESULT
+  }
   if (command.binding.executor.organization.externalOrgId === null) {
     if (command.binding.ticketWorkId && !command.binding.standingPolicyId && !command.binding.originalOwnerGeneration
       && command.deliveryPayloadCiphertext && result.success === true && result.isError !== true) {

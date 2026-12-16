@@ -1,3 +1,4 @@
+import { provisionOwner } from '../dev-ticket-provision.js'
 import type { PrismaClient } from '@prisma/client'
 import { CONDITIONALLY_APPROVAL_GATED_TOOL_IDS, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { recordSendDecision, resolveStandingConsentForToolCall } from '@nessie/team-admin'
@@ -21,6 +22,18 @@ export const applyToolStandingConsent = async (input: {
   let structuralApprover: string | null = null
   let structuralContext: Record<string, unknown> | null = null
   const policyDecision = await (async () => {
+    if (toolName === 'dev_thread_provision' && !verifiedApprovalId
+      && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+      const { owner, label, target } = await provisionOwner(prisma, toolActorContext, context.agent.id, args)
+      structuralApprover = owner
+      boundaryReason = 'The Computer owner must approve this setup. Only an operator can perform it.'
+      const action = target.operation === 'provision_machine' ? 'Provision' : 'Install'
+      structuralContext = { headline: action + ' ' + target.component + ' ' + target.version + ' on ' + label + '?',
+        inputSummary: JSON.stringify(target) }
+      return { ...rawPolicyDecision, allowed: false as const,
+        approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+        reason: 'approval_required' as const }
+    }
     if (isPersonalGuestBookingPurpose(toolActorContext.actionContext.purpose)
       && toolName === 'calendar_event_create' && !verifiedApprovalId
       && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {

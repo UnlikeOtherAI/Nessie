@@ -241,14 +241,14 @@ export const createToolApprovalRequest = async (
       lockKey: `tool-invoke:${input.context.channel.organizationId}:${input.context.agent.id}`,
       matches: (pending) => pending.toolCallId === input.toolCallId,
       projectId: input.context.channel.projectId,
-      teamId: input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
+      teamId: input.toolName === 'dev_thread_provision' || input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
       reason: input.toolName === 'mailbox_send'
         ? 'Approval is required before sending from a connected mailbox.'
         : input.toolName === CLIENTS_REPLY_TOOL_ID
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
+        input.toolName === 'dev_thread_provision' || input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null

@@ -32,7 +32,7 @@ export const linkedSession = (row: DevThreadLink, machine: { id: string; label: 
     id: row.id, source: 't3', role: row.role, title: row.title, state: row.state,
     waiting: row.waitingKind && row.waitingKind !== 'pending'
       ? { kind: row.waitingKind, answerableHere: false } : null,
-    machine, provider: row.provider, model: row.model, parentId: row.parentId,
+    machine, provider: row.provider?.slice(0, 60) ?? null, model: row.model?.slice(0, 120) ?? null, parentId: row.parentId,
     startedAt: row.startedAt.toISOString(), updatedAt: row.updatedAt.toISOString(), openUrl: row.openUrl,
       watchPath: null,
   })
@@ -58,7 +58,7 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
   const snapshot = { title: page.thread.title.slice(0, 300),
     state: closed ? 'closed' : waiting ? 'waiting' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
-    provider: page.thread.providerInstanceId.slice(0, 60), model: page.thread.model.slice(0, 120),
+    // The thread's current settings can change between turns. Never overwrite the launch configuration.
     openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
   return { snapshot, requestIds: requests.map(item => item.itemId) }
 }

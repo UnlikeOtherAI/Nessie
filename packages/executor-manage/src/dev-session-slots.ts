@@ -1,3 +1,4 @@
+import { nativeWriter, observeNativeWriter, releaseClosedNativeWriters } from './dev-ticket-writer.js'
 import { lockedDevPlacement, recordDevAdmission } from './dev-ticket-admission.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -54,14 +55,19 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     placement?.platform ? DevPlatformSchema.parse(placement.platform) : null, placement?.pinnedMachineId)
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
+  if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
+    return 'ticket_writer_reserved'
+  }
   await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id) VALUES (${id}::uuid, ${commandId}::uuid)
     ON CONFLICT (command_id) DO NOTHING`
   return null
 }
 
-export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, executorId: string) =>
-  tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_host_sessions h
+export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, executorId: string) => {
+  await releaseClosedNativeWriters(tx, executorId)
+  return tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_host_sessions h
     WHERE s.executor_id = ${executorId}::uuid AND h.executor_id = s.executor_id AND h.session_id::text = s.session_id`
+}
 
 export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId: string, commandId: string,
   result: Record<string, unknown>) => {
@@ -69,8 +75,15 @@ export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId
   if (answer.kind === 'answer' && typeof answer.body.sessionId === 'string') {
     const updated = await tx.$executeRaw`UPDATE dev_session_slots SET session_id = ${answer.body.sessionId}
       WHERE command_id = ${commandId}::uuid`
-    if (updated) await retireIndexedDevSlots(tx, executorId)
+    if (updated) {
+      await observeNativeWriter(tx, executorId, commandId, answer.body)
+      await retireIndexedDevSlots(tx, executorId)
+    }
   } else if (result.requiresReconciliation !== true && (answer.kind === 'bridge_error' || result.success === false)) {
+    if (answer.kind === 'bridge_error' && answer.code === 'coding_session_model_unavailable') {
+      await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now() WHERE source = 'native'
+        AND id = ${commandId}::uuid AND session_id IS NULL`
+    }
     await tx.$executeRaw`DELETE FROM dev_session_slots WHERE command_id = ${commandId}::uuid`
   }
 }
