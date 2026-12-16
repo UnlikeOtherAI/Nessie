@@ -17,8 +17,9 @@ const STATES = [
   { name: 'nocomputers', query: 'state=nocomputers&theme=nessie', expectText: 'No computer is connected', widths: [1280] },
   { name: 'stale', query: 'state=stale&theme=nessie', expectText: 'no longer offers', widths: [1280] },
   { name: 'review', query: 'state=review&theme=nessie', expectText: 'Both review seats are OpenAI models', widths: [1280] },
-  { name: 'quoted', query: 'state=quoted&theme=nessie', expectText: "Drafts \\| outlines", widths: [1280] },
+  { name: 'quoted', query: 'state=quoted&theme=nessie', expectText: 'Drafts \\| outlines', widths: [1280] },
   { name: 'readonly', query: 'state=readonly&theme=nessie', expectText: 'Only people who manage this team can change the table', widths: [1280] },
+  { name: 'partial-report', query: 'state=partial-report&theme=nessie', expectText: 'Nessie default — not reported by a connected computer', widths: [1280] },
 ]
 
 const urlFor = (query) => `${ADMIN_URL}/e2e/dev-model-preferences/index.html?${query}`
@@ -45,6 +46,12 @@ try {
       await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
       await page.getByText(item.expectText, { exact: false }).first().waitFor({ timeout: 30_000 })
       await page.waitForTimeout(250)
+      if (item.name === 'partial-report') {
+        // T3: Preset rows not reported by a computer must NEVER show the custom-slug spelling warning.
+        const row1Text = await page.getByTestId('model-pref-row-1').innerText()
+        assert.match(row1Text, /NOT REPORTED/i)
+        assert.equal(/check the spelling/i.test(row1Text), false)
+      }
       const shotPath = resolve(output, `${item.name}-${width}.png`)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: shotPath })
       screenshots.push(shotPath)
@@ -54,29 +61,128 @@ try {
     await context.close()
   }
 
-  // Interactive check: reorder row down, edit notes, open reset dialog, confirm reset.
-  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', (err) => errors.push(String(err)))
-  await page.goto(urlFor('state=normal&theme=nessie'), { timeout: 120_000 })
-  await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+  // T2: Realistic shell width (with 320px sidebars) at 1280, 1440, 1920 — "Good for" textarea >= 220px & unclipped.
+  for (const width of [1280, 1440, 1920]) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    await page.goto(urlFor('state=long-notes&theme=nessie&shell=1'), { timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+    await page.waitForTimeout(250)
+    const metrics = await page.locator('textarea[aria-label="Good for on row 1"]').evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      return { width: rect.width, clientHeight: el.clientHeight, scrollHeight: el.scrollHeight }
+    })
+    assert.ok(metrics.width >= 220, `Good for textarea too narrow at ${width}px with shell: ${metrics.width}px`)
+    assert.ok(
+      metrics.scrollHeight <= metrics.clientHeight + 4,
+      `Good for textarea clipped at ${width}px: scroll=${metrics.scrollHeight} client=${metrics.clientHeight}`,
+    )
+    if (width === 1280) {
+      const shellShot = resolve(output, 'shell-1280.png')
+      await page.screenshot({ animations: 'disabled', fullPage: true, path: shellShot })
+      screenshots.push(shellShot)
+    }
+    assert.deepEqual(errors, [], `no shell layout errors at ${width}`)
+    await context.close()
+  }
 
-  // Move row 1 down -> row 1 becomes Sol 6.2
-  await page.getByRole('button', { name: 'Move row 1 down' }).click()
-  await page.waitForTimeout(200)
-  const firstRowText = await page.getByTestId('model-pref-row-1').innerText()
-  assert.match(firstRowText, /Sol 6\.2/)
+  // T1: Add custom row ("my-local-llm" + "Writing articles"), fill notes, verify persistence across reload!
+  {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    const persistUrl = urlFor('state=normal&theme=nessie&persist=t1-add-row')
+    await page.goto(persistUrl, { timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+    const initialCount = await page.locator('tbody[data-row-id]').count()
 
-  // Open reset dialog and confirm keeping custom rows
-  await page.getByTestId('dev-model-prefs-reset-btn').click()
-  await page.getByTestId('dev-model-prefs-confirm-reset').waitFor({ timeout: 10_000 })
-  await page.getByTestId('dev-model-prefs-confirm-reset').click()
-  await page.waitForTimeout(200)
-  const restoredFirst = await page.getByTestId('model-pref-row-1').innerText()
-  assert.match(restoredFirst, /Opus 5\.5/)
-  assert.deepEqual(errors, [], 'no interactive page errors')
-  await context.close()
+    await page.getByRole('button', { name: 'Add row' }).click()
+    await page.waitForTimeout(150)
+    assert.equal(await page.locator('tbody[data-row-id]').count(), initialCount + 1)
+
+    // Enter custom slug "my-local-llm" and pick it — draft row must stay visible!
+    const customInput = page.getByPlaceholder('e.g. my-local-model')
+    await customInput.waitFor({ timeout: 10_000 })
+    await customInput.fill('my-local-llm')
+    await customInput.press('Enter')
+    await page.waitForTimeout(200)
+    assert.equal(await page.locator('tbody[data-row-id]').count(), initialCount + 1)
+
+    // Pick custom work type "Writing articles"
+    const customWorkInput = page.getByPlaceholder('e.g. Writing articles')
+    await customWorkInput.waitFor({ timeout: 10_000 })
+    await customWorkInput.fill('Writing articles')
+    await customWorkInput.press('Enter')
+    await page.waitForTimeout(250)
+
+    // Fill notes and blur so autosave flushes
+    const newRowIdx = initialCount + 1
+    const notesBox = page.locator(`textarea[aria-label="Good for on row ${newRowIdx}"]`)
+    await notesBox.fill('Local drafts on studio Mac')
+    await notesBox.blur()
+    await page.waitForTimeout(400)
+
+    // Reload page and confirm custom row persisted!
+    await page.reload({ timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+    await page.waitForTimeout(250)
+    assert.equal(await page.locator('tbody[data-row-id]').count(), initialCount + 1)
+    const persistedRowText = await page.getByTestId(`model-pref-row-${newRowIdx}`).innerText()
+    assert.match(persistedRowText, /my-local-llm/)
+    assert.match(persistedRowText, /Writing articles/)
+    assert.equal(
+      await page.locator(`textarea[aria-label="Good for on row ${newRowIdx}"]`).inputValue(),
+      'Local drafts on studio Mac',
+    )
+    assert.deepEqual(errors, [], 'no T1 add-row errors')
+    await context.close()
+  }
+
+  // T4: Mobile 390px reorder row 2 to top -> focus stays on that row's remaining enabled button (not document.body).
+  {
+    const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 900, width: 390 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    await page.goto(urlFor('state=normal&theme=nessie'), { timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+    const movedRowId = await page.getByTestId('model-pref-row-2').getAttribute('data-row-id')
+    await page.getByRole('button', { name: 'Move row 2 up' }).click()
+    await page.waitForTimeout(200)
+    const activeFocus = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      focusKey: document.activeElement?.getAttribute('data-row-focus'),
+    }))
+    assert.equal(activeFocus.tag, 'BUTTON', 'focus must stay on an interactive button, never drop to body')
+    assert.equal(activeFocus.focusKey, `down:${movedRowId}`, 'focus should land on the enabled down button of row 1')
+    assert.deepEqual(errors, [], 'no T4 mobile focus errors')
+    await context.close()
+  }
+
+  // Reorder + Reset interactive flow
+  {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    await page.goto(urlFor('state=normal&theme=nessie'), { timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+
+    await page.getByRole('button', { name: 'Move row 1 down' }).click()
+    await page.waitForTimeout(200)
+    assert.match(await page.getByTestId('model-pref-row-1').innerText(), /Sol 6\.2/)
+
+    await page.getByTestId('dev-model-prefs-reset-btn').click()
+    await page.getByTestId('dev-model-prefs-confirm-reset').waitFor({ timeout: 10_000 })
+    await page.getByTestId('dev-model-prefs-confirm-reset').click()
+    await page.waitForTimeout(200)
+    assert.match(await page.getByTestId('model-pref-row-1').innerText(), /Opus 5\.5/)
+    assert.deepEqual(errors, [], 'no interactive page errors')
+    await context.close()
+  }
 
   console.log(`dev-model-preferences: PASS (${screenshots.length} screenshots in ${output})`)
   for (const p of screenshots) console.log(`  ${p}`)

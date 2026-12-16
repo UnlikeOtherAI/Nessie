@@ -89,15 +89,15 @@ export const PriorityTableSection = ({
   const rowIds = useMemo(() => rows.map((r) => r.id), [rows])
 
   const headerCells = (
-    <thead className="hidden md:table-header-group">
+    <thead className="hidden @[1040px]:table-header-group">
       <tr className="border-b border-[color:var(--sep)] bg-[color:var(--main-hover)] text-left text-xs font-semibold text-[color:var(--tx3)]">
-        <th className="w-[94px] py-2 pl-2.5 pr-4">{t('modelPreferences.columns.priority')}</th>
-        <th className="w-[202px] px-4 py-2">{t('modelPreferences.columns.model')}</th>
-        <th className="w-[170px] px-4 py-2">{t('modelPreferences.columns.workType')}</th>
-        <th className="w-[262px] px-4 py-2">{t('modelPreferences.columns.effort')}</th>
-        <th className="px-4 py-2">{t('modelPreferences.columns.notes')}</th>
-        <th className="w-[132px] px-4 py-2">{t('modelPreferences.columns.source')}</th>
-        <th className="w-12 px-2 py-2"><span className="sr-only">{t('modelPreferences.columns.actions')}</span></th>
+        <th className="w-[78px] py-2 pl-2.5 pr-3">{t('modelPreferences.columns.priority')}</th>
+        <th className="w-[188px] px-3 py-2">{t('modelPreferences.columns.model')}</th>
+        <th className="w-[154px] px-3 py-2">{t('modelPreferences.columns.workType')}</th>
+        <th className="w-[224px] px-3 py-2">{t('modelPreferences.columns.effort')}</th>
+        <th className="px-3 py-2">{t('modelPreferences.columns.notes')}</th>
+        <th className="w-[118px] px-3 py-2">{t('modelPreferences.columns.source')}</th>
+        <th className="w-10 px-2 py-2"><span className="sr-only">{t('modelPreferences.columns.actions')}</span></th>
       </tr>
     </thead>
   )
@@ -158,7 +158,7 @@ export const PriorityTableSection = ({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-[14px] border border-[color:var(--sep)] bg-[color:var(--panel)]">
+      <div className="@container overflow-hidden rounded-[14px] border border-[color:var(--sep)] bg-[color:var(--panel)]">
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={({ active, over }) => {
@@ -167,7 +167,7 @@ export const PriorityTableSection = ({
           sensors={sensors}
         >
           <SortableContext items={rowIds} strategy={verticalListSortingStrategy}>
-            <table className="block w-full border-collapse text-sm md:table md:table-fixed">
+            <table className="block w-full border-collapse text-sm @[1040px]:table @[1040px]:table-fixed">
               {headerCells}
               {rows.map((row, index) => (
                 <PriorityRowItem

@@ -1120,7 +1120,8 @@
       "notChecked": "Neověřeno",
       "default": "Výchozí Nessie",
       "edited": "Upraveno",
-      "custom": "Vlastní"
+      "custom": "Vlastní",
+      "notReported": "Nenahlášeno"
     },
     "effort": {
       "chooseModelFirst": "Nejprve vyberte model",
@@ -1208,7 +1209,8 @@
         "workType": "Vyberte typ práce. Poté se řádek uloží."
       },
       "sameVendorReviewTwo": "Obě pozice pro recenzi používají modely {{vendor}}. Nezávislé recenze fungují nejlépe napříč dodavateli.",
-      "sameVendorReviewMany": "Všechny pozice pro recenzi ({{count}}) používají modely {{vendor}}. Nezávislé recenze fungují nejlépe napříč dodavateli."
+      "sameVendorReviewMany": "Všechny pozice pro recenzi ({{count}}) používají modely {{vendor}}. Nezávislé recenze fungují nejlépe napříč dodavateli.",
+      "presetNotReported": "Výchozí volba Nessie — připojený počítač tento model nenahlásil."
     },
     "legend": {
       "summary": "Co znamenají štítky",

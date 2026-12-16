@@ -37,6 +37,8 @@ const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): b
  * or non-coding executor reach never qualifies.
  */
 export const shouldInjectDevModelPreferences = (input: {
+  agentKind?: string | null
+  systemSlug?: string | null
   resolvedToolIds: ReadonlySet<string>
   executorHandledNames: Iterable<string>
   executorReach: ExecutorReachFacts | null | undefined
@@ -47,7 +49,9 @@ export const shouldInjectDevModelPreferences = (input: {
   sentryTriage: boolean
 }): boolean => {
   if (
-    input.isHandoffTurn
+    input.agentKind === 'personal_assistant'
+    || (input.systemSlug && input.systemSlug !== 'cto')
+    || input.isHandoffTurn
     || input.clientsReply
     || input.confined
     || input.emailTriggerReply

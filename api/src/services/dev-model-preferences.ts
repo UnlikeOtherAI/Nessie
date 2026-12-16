@@ -182,7 +182,7 @@ const authorizeTeamAccess = async (
     return { teamId: scope.teamId, canManageTeam: scope.canManageTeam }
   } catch (error) {
     if (error instanceof SelectedTeamManagementError) {
-      if (error.code === 'TEAM_NOT_FOUND') {
+      if (error.code === 'NOT_FOUND') {
         throw new DevModelPreferencesError('NOT_FOUND', 404, error.message)
       }
       if (error.code === 'TEAM_REQUIRED') {

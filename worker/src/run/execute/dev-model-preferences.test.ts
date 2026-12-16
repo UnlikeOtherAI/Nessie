@@ -19,6 +19,8 @@ import { buildModelPrompt } from './prompt.js'
 import { makeContext } from './prompt.fixture.js'
 
 const baseContext = {
+  agentKind: 'shared' as string,
+  systemSlug: null as string | null,
   resolvedToolIds: new Set<string>(),
   executorHandledNames: [] as string[],
   executorReach: null,
@@ -81,6 +83,32 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
       executorHandledNames: new Set(['t3_session_launch']),
     }),
     true,
+  )
+
+  // Personal Assistant and non-CTO global specialists NEVER get Dev model preferences even with coding reach/tools.
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      agentKind: 'personal_assistant',
+      resolvedToolIds: new Set(['dev_thread_start', 'coding_session_list']),
+      executorReach: {
+        kind: 'bound',
+        machineLabel: 'Personal Mac',
+        machineKind: 'private',
+        online: true,
+        localMcpServers: [],
+        codingSessions: { available: true },
+      } as never,
+    }),
+    false,
+  )
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      systemSlug: 'cfo',
+      resolvedToolIds: new Set(['dev_thread_start']),
+    }),
+    false,
   )
 
   // Confined / client reply / handoff / email / sentry runs: excluded even with coding tools.

@@ -381,6 +381,7 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)
     await prisma.localInferenceHost.deleteMany({ where: { id: desktopHostId } }).catch(() => undefined)
     await prisma.executor.deleteMany({ where: { id: privateExecutorId } }).catch(() => undefined)
+    await prisma.project.update({ where: { id: world.projectId }, data: { teamId: null } }).catch(() => undefined)
     await prisma.teamMember.deleteMany({ where: { teamId: { in: [teamId, secondTeamId] } } }).catch(() => undefined)
     await prisma.team.deleteMany({ where: { id: secondTeamId } }).catch(() => undefined)
     await prisma.project.deleteMany({ where: { id: secondProjectId } }).catch(() => undefined)

@@ -263,6 +263,8 @@ export const prepareRunExecution = async (
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
   const injectDevModelPreferences = shouldInjectDevModelPreferences({
+    agentKind: context.agent.agentKind,
+    systemSlug: context.agent.systemSlug,
     resolvedToolIds,
     executorHandledNames: executorToolset.handledNames,
     executorReach: admission.executorReach,

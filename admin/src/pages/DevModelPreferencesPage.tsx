@@ -33,12 +33,21 @@ export const DevModelPreferencesPage = ({
 
   const focusRowControl = (rowId: string, focusKey: 'grip' | 'up' | 'down') => {
     window.requestAnimationFrame(() => {
-      const target = rootRef.current?.querySelector<HTMLElement>(`[data-row-focus="${focusKey}:${rowId}"]`)
-      if (target && !(target as HTMLButtonElement).disabled) {
-        target.focus({ preventScroll: true })
-        return
+      const root = rootRef.current
+      if (!root) return
+      const order: Array<'grip' | 'up' | 'down' | 'model'> = focusKey === 'up'
+        ? ['up', 'down', 'grip', 'model']
+        : focusKey === 'down'
+          ? ['down', 'up', 'grip', 'model']
+          : ['grip', 'up', 'down', 'model']
+      for (const key of order) {
+        const el = root.querySelector<HTMLElement>(`[data-row-focus="${key}:${rowId}"]`)
+        const disabled = Boolean(el && 'disabled' in el && (el as HTMLButtonElement).disabled)
+        if (el && !disabled && el.offsetParent !== null) {
+          el.focus({ preventScroll: true })
+          return
+        }
       }
-      rootRef.current?.querySelector<HTMLElement>(`[data-row-focus="grip:${rowId}"]`)?.focus({ preventScroll: true })
     })
   }
 

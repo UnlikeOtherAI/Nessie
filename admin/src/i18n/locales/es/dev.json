@@ -1108,7 +1108,8 @@
       "notChecked": "Sin comprobar",
       "default": "Predeterminado de Nessie",
       "edited": "Editado",
-      "custom": "Personalizado"
+      "custom": "Personalizado",
+      "notReported": "No informado"
     },
     "effort": {
       "chooseModelFirst": "Elige primero un modelo",
@@ -1196,7 +1197,8 @@
         "workType": "Elige un tipo de trabajo. La fila se guarda después."
       },
       "sameVendorReviewTwo": "Ambos puestos de revisión usan modelos de {{vendor}}. Las revisiones independientes funcionan mejor combinando proveedores.",
-      "sameVendorReviewMany": "Los {{count}} puestos de revisión usan modelos de {{vendor}}. Las revisiones independientes funcionan mejor combinando proveedores."
+      "sameVendorReviewMany": "Los {{count}} puestos de revisión usan modelos de {{vendor}}. Las revisiones independientes funcionan mejor combinando proveedores.",
+      "presetNotReported": "Valor predeterminado de Nessie — ningún ordenador conectado informó este modelo."
     },
     "legend": {
       "summary": "Qué significan las etiquetas",

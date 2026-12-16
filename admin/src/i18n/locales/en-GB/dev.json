@@ -1108,7 +1108,8 @@
       "notChecked": "Not checked",
       "default": "Nessie default",
       "edited": "Edited",
-      "custom": "Custom"
+      "custom": "Custom",
+      "notReported": "Not reported"
     },
     "effort": {
       "chooseModelFirst": "Choose a model first",
@@ -1196,7 +1197,8 @@
         "workType": "Choose a work type. The row is saved after that."
       },
       "sameVendorReviewTwo": "Both review seats are {{vendor}} models. Independent reviews work best across vendors.",
-      "sameVendorReviewMany": "All {{count}} review seats are {{vendor}} models. Independent reviews work best across vendors."
+      "sameVendorReviewMany": "All {{count}} review seats are {{vendor}} models. Independent reviews work best across vendors.",
+      "presetNotReported": "Nessie default — not reported by a connected computer."
     },
     "legend": {
       "summary": "What the labels mean",

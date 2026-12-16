@@ -1108,7 +1108,8 @@
       "notChecked": "Nicht geprüft",
       "default": "Nessie-Standard",
       "edited": "Bearbeitet",
-      "custom": "Benutzerdefiniert"
+      "custom": "Benutzerdefiniert",
+      "notReported": "Nicht gemeldet"
     },
     "effort": {
       "chooseModelFirst": "Zuerst Modell wählen",
@@ -1196,7 +1197,8 @@
         "workType": "Wählen Sie einen Arbeitstyp. Danach wird die Zeile gespeichert."
       },
       "sameVendorReviewTwo": "Beide Review-Plätze nutzen Modelle von {{vendor}}. Unabhängige Reviews funktionieren anbieterübergreifend am besten.",
-      "sameVendorReviewMany": "Alle {{count}} Review-Plätze nutzen Modelle von {{vendor}}. Unabhängige Reviews funktionieren anbieterübergreifend am besten."
+      "sameVendorReviewMany": "Alle {{count}} Review-Plätze nutzen Modelle von {{vendor}}. Unabhängige Reviews funktionieren anbieterübergreifend am besten.",
+      "presetNotReported": "Nessie-Standard — von keinem verbundenen Computer gemeldet."
     },
     "legend": {
       "summary": "Bedeutung der Kennzeichnungen",

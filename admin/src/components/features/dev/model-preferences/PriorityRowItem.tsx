@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
+  DEV_MODEL_PRESET_DEFAULTS,
   DEV_MODEL_PRESET_DISPLAY_NAMES,
   devModelRowOrigin,
   inferDevModelVendor,
@@ -19,33 +20,14 @@ import { Pill } from '../../../primitives/Pill'
 import { ModelPickerPopover, RowActionsPopover, WorkTypePickerPopover } from './ModelPickerPopovers'
 import { ModelVendorLogo } from './ModelVendorLogo'
 import { PriorityRowEffortCell } from './PriorityRowEffortCell'
+import { PriorityRowInlineNotes } from './PriorityRowInlineNotes'
 
 const quietField = [
-  'w-full min-h-11 md:min-h-9 rounded-lg border border-[color:var(--sep)] md:border-transparent bg-transparent',
-  'px-2 py-2 md:py-1.5 text-left text-sm leading-5 text-[color:var(--tx)] outline-none',
-  'hover:border-[color:var(--border-strong)] focus:border-[color:var(--accent)] focus:ring-2 focus:ring-[color:var(--accent-soft)]',
+  'w-full min-h-11 @[1040px]:min-h-9 rounded-lg border border-[color:var(--sep)] @[1040px]:border-transparent',
+  'bg-transparent px-2 py-2 @[1040px]:py-1.5 text-left text-sm leading-5 text-[color:var(--tx)] outline-none',
+  'hover:border-[color:var(--border-strong)] focus:border-[color:var(--accent)]',
+  'focus:ring-2 focus:ring-[color:var(--accent-soft)]',
 ].join(' ')
-
-const RowInlineNote = ({
-  tone,
-  children,
-}: {
-  tone: 'warning' | 'info'
-  children: React.ReactNode
-}) => (
-  <div
-    className={`flex items-start gap-2 rounded-lg px-2.5 py-1.5 text-[13px] leading-[19px] ${
-      tone === 'warning'
-        ? 'bg-[color:var(--warning-soft)] text-[color:var(--warning-text)]'
-        : 'bg-[color:var(--overlay-weak)] text-[color:var(--tx2)]'
-    }`}
-  >
-    <span className="mt-0.5 shrink-0">
-      <Icon name={tone === 'warning' ? 'triangleAlert' : 'circleInfo'} size="sm" />
-    </span>
-    <div className="min-w-0 flex-1">{children}</div>
-  </div>
-)
 
 export const PriorityRowItem = ({
   row,
@@ -99,11 +81,27 @@ export const PriorityRowItem = ({
   const modelBtnRef = useRef<HTMLButtonElement>(null)
   const workBtnRef = useRef<HTMLButtonElement>(null)
   const actionsBtnRef = useRef<HTMLButtonElement>(null)
+  const notesRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (openPickerOnMount) setOpenMenu(openPickerOnMount)
+  }, [openPickerOnMount])
+
+  useEffect(() => {
+    const el = notesRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.max(44, el.scrollHeight)}px`
+  }, [row.notes])
 
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } =
     useSortable({ id: row.id, disabled: !canEdit })
 
   const model = row.modelSlug ? knownBySlug[row.modelSlug] : undefined
+  const presetDefault = row.presetKey
+    ? DEV_MODEL_PRESET_DEFAULTS.find((p) => p.presetKey === row.presetKey)
+    : undefined
+  const isPresetDefaultSlug = Boolean(presetDefault && presetDefault.modelSlug === row.modelSlug)
   const displayName = model?.displayName
     || (row.modelSlug ? DEV_MODEL_PRESET_DISPLAY_NAMES[row.modelSlug] ?? row.modelSlug : '')
   const vendor = model?.vendor ?? (row.modelSlug ? inferDevModelVendor(row.modelSlug) : 'other')
@@ -123,8 +121,12 @@ export const PriorityRowItem = ({
   const slugBadge = () => {
     if (!row.modelSlug) return null
     if (!model) {
-      if (noComputers && row.presetKey) {
-        return <Pill radius="chip" size="sm" tone="muted">{t('modelPreferences.badges.notChecked')}</Pill>
+      if (isPresetDefaultSlug) {
+        return (
+          <Pill radius="chip" size="sm" tone="muted">
+            {noComputers ? t('modelPreferences.badges.notChecked') : t('modelPreferences.badges.notReported')}
+          </Pill>
+        )
       }
       return <Pill radius="chip" size="sm" tone="warning">{t('modelPreferences.badges.customSlug')}</Pill>
     }
@@ -141,73 +143,9 @@ export const PriorityRowItem = ({
     return <Pill size="sm" tone="outline">{t('modelPreferences.badges.custom')}</Pill>
   }
 
-  const notes: React.ReactNode[] = []
-  if (!noComputers && model && !model.online) {
-    notes.push(
-      <RowInlineNote key="offline" tone="warning">
-        {t('modelPreferences.warnings.modelOffline', { name: model.displayName })}
-      </RowInlineNote>,
-    )
-  }
-  if (stale.length > 0 && model) {
-    const primaryBad = Boolean(row.effort && stale.includes(row.effort))
-    const fixLabel = primaryBad
-      ? (levels.length > 0
-        ? t('modelPreferences.warnings.useLevel', { level: levels.at(-1) })
-        : t('modelPreferences.warnings.clearEffort'))
-      : t('modelPreferences.warnings.removeLevel', { level: stale[0] })
-    notes.push(
-      <RowInlineNote key="stale" tone="warning">
-        {primaryBad
-          ? t('modelPreferences.warnings.stalePrimary', { name: model.displayName, levels: stale.join(', ') })
-          : t('modelPreferences.warnings.staleEscalation', {
-            name: model.displayName, levels: stale.join(', '), kept: row.effort ?? '',
-          })}{' '}
-        {canEdit ? (
-          <button
-            className="font-semibold underline underline-offset-2"
-            onClick={onFixStaleEffort}
-            type="button"
-          >
-            {fixLabel}
-          </button>
-        ) : null}
-      </RowInlineNote>,
-    )
-  }
-  if (row.modelSlug && !model && !(noComputers && row.presetKey)) {
-    notes.push(
-      <RowInlineNote key="custom-slug" tone="warning">
-        {t('modelPreferences.warnings.customSlug')}
-      </RowInlineNote>,
-    )
-  }
-  if (!complete) {
-    const missingKey = !row.modelSlug && !workLabel
-      ? 'both'
-      : !row.modelSlug
-        ? 'model'
-        : 'workType'
-    notes.push(
-      <RowInlineNote key="incomplete" tone="info">
-        {t(`modelPreferences.warnings.incomplete.${missingKey}`)}
-      </RowInlineNote>,
-    )
-  }
-  if (reviewHint && reviewHint.afterRowId === row.id) {
-    const vendorName = t(`modelPreferences.vendors.${reviewHint.vendor}`)
-    notes.push(
-      <RowInlineNote key="review-hint" tone="warning">
-        {reviewHint.count === 2
-          ? t('modelPreferences.warnings.sameVendorReviewTwo', { vendor: vendorName })
-          : t('modelPreferences.warnings.sameVendorReviewMany', { count: reviewHint.count, vendor: vendorName })}
-      </RowInlineNote>,
-    )
-  }
-
   return (
     <tbody
-      className={`block border-t border-[color:var(--sep)] first:border-t-0 md:table-row-group ${
+      className={`block border-t border-[color:var(--sep)] first:border-t-0 @[1040px]:table-row-group ${
         isDragging ? 'opacity-45' : ''
       }`}
       data-row-id={row.id}
@@ -220,10 +158,10 @@ export const PriorityRowItem = ({
         zIndex: isDragging ? 2 : undefined,
       }}
     >
-      <tr className="grid grid-cols-[1fr_auto] gap-2 p-3 md:table-row md:p-0">
+      <tr className="grid grid-cols-[1fr_auto] gap-2 p-3 @[1040px]:table-row @[1040px]:p-0">
         {/* Priority + reorder */}
-        <td className="order-1 block p-0 md:table-cell md:w-[94px] md:py-2 md:pl-2.5 md:pr-2 md:align-top">
-          <div className="flex h-11 md:h-10 items-center gap-1">
+        <td className="order-1 block p-0 @[1040px]:table-cell @[1040px]:w-[78px] @[1040px]:py-2 @[1040px]:pl-2.5 @[1040px]:pr-1 @[1040px]:align-top">
+          <div className="flex h-11 @[1040px]:h-10 items-center gap-1">
             {canEdit ? (
               <button
                 {...attributes}
@@ -232,7 +170,7 @@ export const PriorityRowItem = ({
                   name: displayName || t('modelPreferences.reorder.newRow'),
                   priority: index + 1,
                 })}
-                className="hidden h-9 w-6 shrink-0 cursor-grab touch-none place-items-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] active:cursor-grabbing md:inline-grid"
+                className="hidden h-9 w-5 shrink-0 cursor-grab touch-none place-items-center rounded-md text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] active:cursor-grabbing @[1040px]:inline-grid"
                 data-row-focus={`grip:${row.id}`}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowUp' && index > 0) {
@@ -249,14 +187,14 @@ export const PriorityRowItem = ({
                 <Icon name="grip" size="sm" />
               </button>
             ) : null}
-            <span className="min-w-6 text-left text-[15px] font-semibold tabular-nums text-[color:var(--tx)] md:w-5 md:min-w-0 md:text-center md:text-sm md:text-[color:var(--tx2)]">
+            <span className="min-w-6 text-left text-[15px] font-semibold tabular-nums text-[color:var(--tx)] @[1040px]:w-5 @[1040px]:min-w-0 @[1040px]:text-center @[1040px]:text-sm @[1040px]:text-[color:var(--tx2)]">
               {index + 1}
             </span>
             {canEdit ? (
-              <span className="flex md:grid">
+              <span className="flex @[1040px]:grid">
                 <button
                   aria-label={t('modelPreferences.reorder.up', { index: index + 1 })}
-                  className="inline-grid h-11 w-11 md:h-5 md:w-6 place-items-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] disabled:opacity-30"
+                  className="inline-grid h-11 w-11 @[1040px]:h-5 @[1040px]:w-5 place-items-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] disabled:opacity-30"
                   data-row-focus={`up:${row.id}`}
                   disabled={index === 0}
                   onClick={() => onMove(-1, 'up')}
@@ -266,7 +204,7 @@ export const PriorityRowItem = ({
                 </button>
                 <button
                   aria-label={t('modelPreferences.reorder.down', { index: index + 1 })}
-                  className="inline-grid h-11 w-11 md:h-5 md:w-6 place-items-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] disabled:opacity-30"
+                  className="inline-grid h-11 w-11 @[1040px]:h-5 @[1040px]:w-5 place-items-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)] disabled:opacity-30"
                   data-row-focus={`down:${row.id}`}
                   disabled={index === total - 1}
                   onClick={() => onMove(1, 'down')}
@@ -280,8 +218,8 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Model */}
-        <td className="order-3 col-span-2 block p-0 md:table-cell md:w-[202px] md:p-2 md:align-top">
-          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
+        <td className="order-3 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1040px]:p-2 @[1040px]:align-top">
+          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.model')}
           </span>
           {canEdit ? (
@@ -294,6 +232,7 @@ export const PriorityRowItem = ({
                   name: displayName || t('modelPreferences.picker.notChosen'),
                 })}
                 className={`${quietField} flex items-start gap-2`}
+                data-row-focus={`model:${row.id}`}
                 onClick={() => setOpenMenu(openMenu === 'model' ? null : 'model')}
                 ref={modelBtnRef}
                 type="button"
@@ -345,8 +284,8 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 md:table-cell md:w-[170px] md:p-2 md:align-top">
-          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
+        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[154px] @[1040px]:p-2 @[1040px]:align-top">
+          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
           {canEdit ? (
@@ -386,11 +325,11 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Effort */}
-        <td className="order-5 col-span-2 block p-0 md:table-cell md:w-[262px] md:p-2 md:align-top">
-          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
+        <td className="order-5 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[224px] @[1040px]:p-2 @[1040px]:align-top">
+          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.effort')}
           </span>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+          <div className="grid grid-cols-[minmax(76px,1fr)_auto_minmax(76px,1fr)] items-center gap-1">
             <PriorityRowEffortCell
               canEdit={canEdit}
               index={index}
@@ -405,18 +344,19 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Good for / Notes */}
-        <td className="order-6 col-span-2 block p-0 md:table-cell md:p-2 md:align-top">
-          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
+        <td className="order-6 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:p-2 @[1040px]:align-top">
+          <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.notes')}
           </span>
           {canEdit ? (
             <textarea
               aria-label={t('modelPreferences.notes.ariaLabel', { index: index + 1 })}
-              className={`${quietField} block resize-none text-[color:var(--tx2)]`}
+              className={`${quietField} block min-h-11 resize-none overflow-hidden text-[color:var(--tx2)] [field-sizing:content]`}
               maxLength={280}
               onBlur={onBlurNotes}
               onChange={(e) => onChangeNotes(e.target.value)}
               placeholder={t('modelPreferences.notes.placeholder')}
+              ref={notesRef}
               rows={2}
               value={row.notes}
             />
@@ -426,19 +366,19 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Source badge */}
-        <td className="order-7 col-span-2 block p-0 md:table-cell md:w-[132px] md:whitespace-nowrap md:p-2 md:pt-3.5 md:align-top">
+        <td className="order-7 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[118px] @[1040px]:whitespace-nowrap @[1040px]:p-2 @[1040px]:pt-3.5 @[1040px]:align-top">
           {originBadge()}
         </td>
 
         {/* Actions */}
-        <td className="order-2 block p-0 md:table-cell md:w-12 md:p-2 md:align-top">
+        <td className="order-2 block p-0 @[1040px]:table-cell @[1040px]:w-10 @[1040px]:p-2 @[1040px]:align-top">
           {canEdit ? (
             <>
               <button
                 aria-expanded={openMenu === 'actions'}
                 aria-haspopup="menu"
                 aria-label={t('modelPreferences.actions.moreForRow', { index: index + 1 })}
-                className="inline-grid h-11 w-11 md:h-8 md:w-8 place-items-center rounded-lg text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)]"
+                className="inline-grid h-11 w-11 @[1040px]:h-8 @[1040px]:w-8 place-items-center rounded-lg text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)]"
                 onClick={() => setOpenMenu(openMenu === 'actions' ? null : 'actions')}
                 ref={actionsBtnRef}
                 type="button"
@@ -459,13 +399,19 @@ export const PriorityRowItem = ({
           ) : null}
         </td>
       </tr>
-      {notes.length > 0 ? (
-        <tr className="block md:table-row">
-          <td className="block px-3 pb-3 md:table-cell md:pb-2.5 md:pl-[104px] md:pr-3" colSpan={7}>
-            <div className="grid gap-1.5">{notes}</div>
-          </td>
-        </tr>
-      ) : null}
+      <PriorityRowInlineNotes
+        canEdit={canEdit}
+        complete={complete}
+        isPresetDefaultSlug={isPresetDefaultSlug}
+        levels={levels}
+        model={model}
+        noComputers={noComputers}
+        onFixStaleEffort={onFixStaleEffort}
+        reviewHint={reviewHint}
+        row={row}
+        stale={stale}
+        workLabel={workLabel}
+      />
     </tbody>
   )
 }

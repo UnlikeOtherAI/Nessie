@@ -85,11 +85,15 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   const hasSyncedOnce = useRef<boolean>(Boolean(serverData))
   const rowsRef = useRef<DevModelPreferenceRow[]>(rows)
   rowsRef.current = rows
+  const lastCommittedRowsJson = useRef<string>(
+    JSON.stringify((serverData?.rows ?? []).filter(isDevModelRowComplete)),
+  )
   const undoTimer = useRef<number | null>(null)
 
   const applyServerView = useCallback((next: DevModelPreferencesResponse, preserveDrafts: boolean) => {
     syncedRevision.current = next.revision
     hasSyncedOnce.current = true
+    lastCommittedRowsJson.current = JSON.stringify(next.rows.filter(isDevModelRowComplete))
     setRevision(next.revision)
     setRows((prev) => (preserveDrafts ? mergeServerRowsWithDrafts(next.rows, prev) : next.rows))
     setUpgradeNotice(next.upgradeNotice)
@@ -175,7 +179,7 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
       }
       throw error
     }
-  }, [announce, applyServerView, autosave, sendUpdate])
+  }, [announce, applyServerView, autosave, sendUpdate, t])
 
   const effectiveSaveState: AutosaveState = fixture?.initialSaveState && autosave.state === 'idle'
     ? fixture.initialSaveState
@@ -201,6 +205,9 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
     setRows(next)
     setConflictMsg(null)
     const persistable = next.filter(isDevModelRowComplete)
+    const nextJson = JSON.stringify(persistable)
+    if (nextJson === lastCommittedRowsJson.current) return
+    lastCommittedRowsJson.current = nextJson
     if (defer) autosave.saveAfterRest({ rows: persistable })
     else autosave.save({ rows: persistable })
   }, [autosave])
@@ -243,12 +250,15 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
 
   const handleSelectModel = useCallback((rowId: string, slug: string) => {
     const levels = knownBySlug[slug]?.efforts ?? []
+    let needsWorkType = false
     const next = rows.map((row) => {
       if (row.id !== rowId) return row
       const nextEffort = effortForChangedModel(row.effort, row.maxEffort, levels)
+      if (row.workTypeKey === null && row.workTypeCustom.trim().length === 0) needsWorkType = true
       return { ...row, modelSlug: slug, effort: nextEffort.effort, maxEffort: nextEffort.maxEffort }
     })
     commitRows(next)
+    if (needsWorkType) setAutoOpenTarget({ rowId, picker: 'work' })
   }, [commitRows, knownBySlug, rows])
 
   const handleSelectWorkType = useCallback(

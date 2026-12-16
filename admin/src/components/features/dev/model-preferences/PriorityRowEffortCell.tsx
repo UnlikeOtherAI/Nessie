@@ -74,7 +74,7 @@ export const PriorityRowEffortCell = ({
     <>
       <select
         aria-label={t('modelPreferences.effort.selectLabel', { index: index + 1 })}
-        className={`${quietFieldClass} h-11 md:h-9 cursor-pointer !px-1.5 ${
+        className={`${quietFieldClass} h-11 @[1040px]:h-9 cursor-pointer !px-1.5 ${
           row.effort && stale.includes(row.effort) ? 'border-[color:var(--warning-border)]' : ''
         }`}
         onChange={(e) => onChangeEffort(e.target.value)}
@@ -93,7 +93,7 @@ export const PriorityRowEffortCell = ({
       <span className="px-0.5 text-[11px] whitespace-nowrap text-[color:var(--tx3)]">{t('modelPreferences.effort.upTo')}</span>
       <select
         aria-label={t('modelPreferences.effort.maxLabel', { index: index + 1 })}
-        className={`${quietFieldClass} h-11 md:h-9 cursor-pointer !px-1.5 ${
+        className={`${quietFieldClass} h-11 @[1040px]:h-9 cursor-pointer !px-1.5 ${
           row.maxEffort && stale.includes(row.maxEffort) ? 'border-[color:var(--warning-border)]' : ''
         } ${row.maxEffort ? '' : 'text-[color:var(--tx3)]'}`}
         disabled={higherLevels.length === 0 && !row.maxEffort}
