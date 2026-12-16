@@ -14,4 +14,5 @@ export const devKeys = {
   machineSettings: (context: string, machineId: string) => ['dev', context, 'machines', machineId, 'settings'] as const,
   placement: (context: string, taskId: string) => ['dev', context, 'placement', taskId] as const,
   environments: (context: string) => ['dev', context, 'environments'] as const,
+  modelPreferences: (context: string) => ['dev', context, 'model-preferences'] as const,
 }
