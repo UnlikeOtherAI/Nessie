@@ -150,7 +150,7 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
     await tx.projectSetupReference.deleteMany({ where: { expiresAt: { lte: new Date() } } })
     return tx.projectSetupReference.create({ data: { ...scope, boardId: board?.id, columnIds,
       repositoryId: repository?.sourceId,
-      computerId: selection.computerId ?? (paired ? target.machineId : undefined),
+      computerId: selection.computerId ?? (t3.paired ? target.machineId : undefined),
       environmentId: target.environmentId, t3ProjectId: selection.t3ProjectId,
       expiresAt: new Date(Date.now() + 86_400_000) }, select: { id: true, version: true, expiresAt: true } })
   }) : undefined
