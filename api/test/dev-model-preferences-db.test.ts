@@ -326,18 +326,25 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
       encryptionKeyRing: deps.encryptionKeyRing,
       uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: world.adminContext,
-      scopes: new Set(['coding_sessions_read', 'coding_sessions_execute']),
+      scopes: ['coding_sessions_read', 'coding_sessions_execute'],
     } as unknown as McpToolContext
 
     const beforeRow = await prisma.scopedSetting.findFirst({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+    })
+    const beforeCatalog = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
     })
     const mcpRead = await mcpGet.run(mcpContext, {}) as DevModelPreferencesResponse
     assert.equal(mcpRead.revision, 1)
     const afterRow = await prisma.scopedSetting.findFirst({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
     })
+    const afterCatalog = await prisma.scopedSetting.findFirst({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
+    })
     assert.equal(afterRow?.updatedAt.getTime(), beforeRow?.updatedAt.getTime())
+    assert.equal(afterCatalog?.updatedAt.getTime(), beforeCatalog?.updatedAt.getTime())
 
     // Reset keeping custom rows succeeds (rev 2); verify 56 custom rows + reset keeping custom rejects with 400 (M5).
     const mcpResetKeep = await mcpSet.run(mcpContext, {
