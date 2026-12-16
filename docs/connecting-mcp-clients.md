@@ -169,6 +169,14 @@ Scripts can also call a tool by its own name. See
   documents you can read. Results come 25 at a time (up to 50); pass
   `nextCursor` back to read the next page. A cursor works only for the
   connection that received it.
+- **New board.** In a project you can change, ask your paired app to create
+  a board or copy another board’s columns and ticket types. On `/mcp`, run
+  `nessie_board_create` with `nessie_tool_run_write` and `boards_write`.
+  Pass `projectId`, `name`, a fresh UUID as `idempotencyKey` and optionally
+  `copyFromBoardId` from an active board in the same project. If the reply is
+  lost, retry with the same arguments, connection and team. The result includes
+  a link when the board is active and the team address resolves. A retry
+  reports if the board was archived or deleted.
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get` for a board's columns, ticket types and epics. It lists
   no tickets; `nessie_task_search` finds them, by board or by words. Then

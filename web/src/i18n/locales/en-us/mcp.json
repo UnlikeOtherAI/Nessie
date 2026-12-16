@@ -387,7 +387,7 @@
       "archiveUpload": "Ask your connected assistant to upload a ZIP to Documents. It can keep the archive, unpack it into a folder, or import a <code>.wf.zip</code> as an editable wireframe.",
       "rows": {
         "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
-        "boardsWrite": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists.",
+        "boardsWrite": "Create boards in projects you can edit. Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists.",
         "documentsRead": "Read accessible knowledge spaces, documents, spreadsheets and tables.",
         "documentsWrite": "Create team document spaces and edit documents and spreadsheets. Change tables and delete rows, columns or tables. Manage sharing policy and revoke public links where permitted.",
         "clientsRead": "Read conversations, contacts, newsletters, delivery reports and channel settings you can access.",

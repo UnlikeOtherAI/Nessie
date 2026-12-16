@@ -387,7 +387,7 @@
       "archiveUpload": "Prosite povezanega pomočnika, naj naloži datoteko ZIP v Dokumente. Arhiv lahko shrani, ga razširi v mapo ali uvozi <code>.wf.zip</code> kot osnutek vmesnika, ki ga je mogoče urejati.",
       "rows": {
         "boardsRead": "Projekte, table in naloge z njihovimi komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami",
-        "boardsWrite": "Ustvarjajte, urejajte in premikajte karte. Trajno izbrišite karte v Nessie ter odstranite postavke ali cele kontrolne sezname.",
+        "boardsWrite": "Ustvarjajte table v projektih, ki jih lahko urejate. Ustvarjajte, urejajte in premikajte karte. Trajno izbrišite karte v Nessie ter odstranite postavke ali cele kontrolne sezname.",
         "documentsRead": "Branje dostopnih prostotov znanja, dokumentov, preglednic in tabel.",
         "documentsWrite": "Ustvarjanje dokumentnih prostorov ekipe ter urejanje dokumentov in preglednic. Spreminjanje tabel ter brisanje vrstic, stolpcev ali tabel. Upravljanje politike souporabe in preklic javnih povezav, kjer je to dovoljeno.",
         "clientsRead": "Preberite pogovore, stike, novice, poročila o dostavi in nastavitve kanalov, do katerih imate dostop.",

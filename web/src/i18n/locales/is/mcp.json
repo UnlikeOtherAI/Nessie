@@ -387,7 +387,7 @@
       "archiveUpload": "Biddu tengda aðstoðarmanninn um að hlaða ZIP-skrá upp í Skjöl. Hann getur geymt safnskrána, afþjappað henni í möppu eða flutt <code>.wf.zip</code> inn sem breytanlega viðmótsteikningu.",
       "rows": {
         "boardsRead": "Verkefni, borð og verkmiðar, með athugasemdum þeirra, skrám, merkimiðum, gerðum og gátlistum",
-        "boardsWrite": "Búa til, breyta og færa miða. Eyða Nessie-miðum varanlega og fjarlægja athugasemdaatriði eða heila athugasemdafylki.",
+        "boardsWrite": "Búa til borð í verkefnum sem þú getur breytt. Búa til, breyta og færa miða. Eyða Nessie-miðum varanlega og fjarlægja athugasemdaatriði eða heila athugasemdafylki.",
         "documentsRead": "Lesa aðgengileg þekkingarsvæði, gögn, töflureikna og taflna.",
         "documentsWrite": "Býr til gögnumssvæði teymis og breytir gögnum og töflureiknum. Breytir töflum og eyðir línum, dálkum eða töflum. Sýslar deilistefnu og afturkallar opnar tenglar þar sem leyft er.",
         "clientsRead": "Lesa spjallsumræður, tengiliði, fréttabréf, afhendingarskýrslur og rásastillinga sem þú hefur aðgang að.",

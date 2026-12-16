@@ -387,7 +387,7 @@
       "archiveUpload": "Vraag je verbonden assistent om een ZIP-bestand naar Documenten te uploaden. De assistent kan het archief bewaren, het uitpakken in een map of een <code>.wf.zip</code> importeren als bewerkbaar wireframe.",
       "rows": {
         "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",
-        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen. Nessie-tickets permanent verwijderen en checklistitems of volledige checklists verwijderen.",
+        "boardsWrite": "Borden aanmaken in projecten die je mag bewerken. Tickets aanmaken, bewerken en verplaatsen. Nessie-tickets permanent verwijderen en checklistitems of volledige checklists verwijderen.",
         "documentsRead": "Lees toegankelijke kennisruimtes, documenten, spreadsheets en tabellen.",
         "documentsWrite": "Maak documentruimtes voor teams en bewerk documenten en spreadsheets. Wijzig tabellen en verwijder rijen, kolommen of tabellen. Beheer het deelbeleid en trek openbare links in waar dit is toegestaan.",
         "clientsRead": "Gesprekken, contacten, nieuwsbrieven, leveringsrapporten en kanaalinstellingen lezen waartoe u toegang hebt.",
