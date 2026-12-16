@@ -1,4 +1,4 @@
-import { type Prisma, type PrismaClient, type DevThreadLink } from '@prisma/client'
+import { type Prisma, type DevThreadLink } from '@prisma/client'
 import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -99,22 +99,22 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     if (ctx.consumedSources?.hostOutputScopes().length) {
       throw new Error('A specialist brief cannot include the coding session output.')
     }
+    const sources = await readTicketSpecialistSources(prisma, writer, input.sourceDelegationIds, true)
+    const brief = new Set(input.sourceDelegationIds)
+    for (const source of sources) {
+      const result = await ticketSpecialistResult(prisma, source, work, ctx.agentId, ctx.humanAuthorityAdmission)
+      if (result.record.status !== 'completed') throw new Error('Cite only completed specialist results.')
+      for (const id of result.sourceDelegationIds) brief.add(id)
+      ctx.consumedSources?.addAll(result.lineage.basis)
+      for (const origin of result.lineage.privateSources) ctx.consumedSources?.addPrivateConversationSource(origin)
+    }
     return requestTicketSpecialist(ctx, session, work, input.role, input.agentId, input.evidence, fn =>
       transact(async tx => {
         const prior = await tx.devTicketCoordination.findFirst({ where: { ...scope, key: 'role:' + input.role } })
         if (prior?.delegationId) return tx.agentDelegation.findFirstOrThrow({ where: {
           id: prior.delegationId, targetAgentId: input.agentId, coordinatorAgentId: ctx.agentId,
         } })
-        const sources = await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
-        const brief = new Set(input.sourceDelegationIds)
-        for (const source of sources) {
-          const result = await ticketSpecialistResult(tx as PrismaClient, source, work,
-            ctx.agentId, ctx.humanAuthorityAdmission)
-          if (result.record.status !== 'completed') throw new Error('Cite only completed specialist results.')
-          for (const id of result.sourceDelegationIds) brief.add(id)
-          ctx.consumedSources?.addAll(result.lineage.basis)
-          for (const origin of result.lineage.privateSources) ctx.consumedSources?.addPrivateConversationSource(origin)
-        }
+        await readTicketSpecialistSources(tx, writer, input.sourceDelegationIds, true)
         const assigned = await fn(tx)
         const previous = await tx.devTicketCoordination.findMany({
           where: { ...scope, kind: 'specialist' }, select: { delegationId: true },

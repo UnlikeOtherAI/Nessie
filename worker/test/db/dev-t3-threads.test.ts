@@ -399,7 +399,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId } })
     const hidden = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: unregistered.id } })
     const secret = 'dev-fixture'
-    const context = { ...ctx, executorCommandEncryptionSecret: secret,
+    const context = { ...ctx, executorCommandEncryptionSecret: secret, consumedSources: createConsumedSourceSink(),
       resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
     const route = fixtureRoute(seed, environmentId, host.id)
     const routes = async () => [route]

@@ -24,7 +24,7 @@ test('ticket selection uses scoped provider evidence, refreshes a refused select
     organizationId: 'org', ownerKey: 'key', runId: 'run', taskId: 'task', title: 'Fix a typo', workId: 'work' }
   const sessionIds: string[] = []
   const prisma = {
-    $queryRaw: async () => [],
+    $queryRaw: async () => [], $executeRaw: async () => 0,
     agentTicketWork: { findUnique: async () => ({ sessionIds, sessionOrigins: {},
       pullRequestUrl: 'https://github.com/example/example/pull/1' }) },
     executor: { findUnique: async () => null },

@@ -164,7 +164,8 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkReadOnlyHttp(prisma, seed, machine.id, link)
   await checkLegacyLink(prisma, live, link)
   latestRunId = 'unexpected-turn'
-  const read = () => runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes)
+  const reading = { ...ctx, consumedSources: createConsumedSourceSink() }
+  const read = () => runDevThread('dev_thread_read', { sessionId: id }, reading, connect, routes)
   await assert.rejects(read(), /original T3 turn/)
   await assert.rejects(runDevThread('dev_thread_wait', { sessionId: id }, ctx, connect, routes), /different T3 turn/)
   latestRunId = 'run'
@@ -172,7 +173,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok('entries' in log && Array.isArray(log.entries))
   assert.deepEqual(log.entries.map(item => item.text), ['run'])
   assert.equal((log.session as {provider: unknown}).provider, null)
-  assert.ok(ctx.consumedSources!.hostOutputScopes().length)
+  assert.ok(reading.consumedSources.hostOutputScopes().length)
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
   assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
@@ -181,9 +182,8 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
   const beforeRestrictedSend = calls.length
-  await assert.rejects(send(a), /cannot be shared/)
+  await assert.rejects(runDevThread('dev_thread_send', a, reading, connect, routes), /cannot be shared/)
   assert.equal(calls.length, beforeRestrictedSend)
-  ctx.consumedSources = createConsumedSourceSink()
   const first = await send(a)
   await send({ ...a, requestKey: randomUUID(), message: 'B' })
   assert.deepEqual(await send(a), first)

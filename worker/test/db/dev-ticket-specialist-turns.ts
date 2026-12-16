@@ -69,7 +69,8 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.equal(actor.actionContext.ticketWorkId, f.work.id)
   await f.prisma.run.update({ where: { id: resumed.id }, data: { status: 'running' } })
   f.ctx.run.id = resumed.id
-  assert.deepEqual(await f.tool({ action: 'result', itemId: design.item.id }), { status: 'completed', result: html })
+  assert.deepEqual(await f.tool({ action: 'result', itemId: design.item.id }),
+    { status: 'completed', result: html, sourceDelegationId: design.item.delegationId })
   await f.release(design.item.id)
   await f.check()
   assert.equal(f.messages.size, 1)
