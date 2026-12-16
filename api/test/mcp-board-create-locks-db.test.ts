@@ -8,6 +8,7 @@ import { applyTeamInterface, createBoard, seedDefaultBoard } from '@nessie/team-
 import { nessieMcpTools } from '../src/mcp/server.js'
 import { PROJECT_NOT_REACHABLE } from '../src/mcp/tools/boards.js'
 import { changeChannelAccess } from '../src/services/channel-access-requests.js'
+import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
 import { retireArchivedTeamAccess } from '../src/services/team-archive.js'
 import { boardCreationFixture as fixture, contendForProjects, singleConnection } from './mcp-board-create-fixture.js'
@@ -102,8 +103,27 @@ const refuseWhileBlocked = async (t: TestContext, f: Fixture, change: () => Prom
 
 dbTest('blocking the selected organisation during the project wait prevents creation', async t => {
   const f = await fixture(t)
-  await refuseWhileBlocked(t, f, () => f.prisma.agentAccessCredential.update({
-    where: { id: f.credential.id }, data: { blockedOrgIds: [f.org.id] },
+  // A destination admin can block a visiting connection without revoking its home grant.
+  const { prisma, user, team } = f
+  const home = await prisma.organization.create({ data: { name: 'Approving organisation' } })
+  t.after(async () => { await prisma.organization.delete({ where: { id: home.id } }); await prisma.$disconnect() })
+  await prisma.organizationMember.create({ data: { organizationId: home.id, userId: user.id } })
+  const project = await prisma.project.create({ data: { organizationId: home.id, name: 'Home' } })
+  const origin = await prisma.team.create({ data: { projectId: project.id, name: 'Home' } })
+  const { token, credential } = await mintAgentAccessCredential(prisma, {
+    organizationId: home.id, userId: user.id, teamId: origin.id, projectId: project.id,
+    allTeams: true, scopes: ['boards_write'], label: 'All teams',
+  })
+  const verified = await verifyAgentAccessCredential(prisma, token)
+  assert.ok(verified.ok)
+  const admitted = await admitAgentTeam(prisma, { base: verified.actorContext, team: {
+    home: false, name: 'Selected', teamId: team.id, projectId: team.projectId,
+  } })
+  assert.ok(admitted.ok)
+  f.context.actorContext = admitted.actorContext
+  assert.ok((await tool.run(f.context, f.fresh()) as Created).board.id)
+  await refuseWhileBlocked(t, f, () => prisma.agentAccessCredential.update({
+    where: { id: credential.id }, data: { blockedOrgIds: { push: f.org.id } },
   }))
 })
 
@@ -193,14 +213,18 @@ for (const action of ['archive', 'revoke'] as const) {
     assert.ok(created.board?.id)
     await refuseWhileBlocked(t, f, () => action === 'archive'
       ? retireArchivedTeamAccess(prisma, { externalOrgId, externalTeamId })
-      : prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId }, data: { revokedAt: new Date() } }))
-    assert.equal((await prisma.agentAccessCredential.findUniqueOrThrow({ where: { id: credential.id } })).revokedAt, null)
+      : prisma.uoaAssuranceCredential.update({
+        where: { id: identity.assuranceCredentialId }, data: { revokedAt: new Date() },
+      }))
+    const connection = await prisma.agentAccessCredential.findUniqueOrThrow({ where: { id: credential.id } })
+    assert.equal(connection.revokedAt, null)
   })
 }
 
 // Pause the first writer inside its transaction. Observe the second backend
 // waiting on that exact writer before allowing the first one to finish.
-const overlap = async (t: TestContext, f: Fixture, first: (db: PrismaClient, pause: () => Promise<void>) => Promise<unknown>,
+const overlap = async (t: TestContext, f: Fixture,
+  first: (db: PrismaClient, pause: () => Promise<void>) => Promise<unknown>,
   second: (db: PrismaClient, signal: () => void) => Promise<unknown>) => {
   const a = singleConnection(t)
   const b = singleConnection(t)
