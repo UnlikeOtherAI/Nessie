@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pick up research in the conversation where you asked",
+  "changes": [
+    "When an agent finishes a research subtask, the answer appears under your original question. You can leave and get a notification when it’s ready, unless you’ve muted the conversation or turned off notifications.",
+    "Private findings stay out of notifications. If you lose access to a source, the agent tells you why it can’t share the result.",
+    "When you call an agent, it can follow recent replies in the conversation. Ask for project changes in writing."
+  ]
+}

@@ -32,7 +32,8 @@
       "Send it to start the conversation. Start a new one when you change subjects. To carry on with the same context, reopen the earlier conversation and mention the message or file you want the agent to use.",
       "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
       "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
-      "The agent answers in the conversation. Its status shows in the list beside each conversation."
+      "The agent answers in the conversation. Its status shows in the list beside each conversation.",
+      "You can leave while the agent researches your question. The reply stays here even if you mute notifications. Continue in chat or call the agent if the call button is available."
     ]
   },
   "channels": {

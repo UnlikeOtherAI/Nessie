@@ -122,6 +122,8 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  conversationReturn?: import('../delegation/conversation-return.js').PendingConversationReturn
+  voiceHandoff?: boolean
   authorizePresencePost?: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<void>
   /** Re-admit one settled card in this run's conversation at the time of the read. */
   readSettledCard?: (input: {

@@ -323,3 +323,25 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
     assert.deepEqual([retired.appliedCount, retired.passedCount, retired.failedCount], [0, 0, 0])
   }))
+
+dbTest('team learned details identify the team and reserve review only for practices', () => fixture(async (f, d) => {
+  for (const practice of [true, false]) {
+    const markdown = renderProcedureMarkdown({ applicability: 'Reviewing reports.', steps: 'Confirm the total.',
+      'evidence-and-limitations': practice ? 'Validated once.' : 'Checked twice.' })
+    const saved = await f.save(markdown)
+    await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
+      audienceType: 'team', audienceId: f.a.id, memoryType: 'procedural', memoryCategory: 'fact',
+      metadata: { kind: 'example', memory_origin: practice ? 'team_practice' : 'post_run_consolidation',
+        learning: { kind: 'example', state: 'candidate', descriptor: 'Check report totals',
+          applicability: 'Reviewing reports.', toolNames: [], evidence: { runIds: [], toolCallIds: [] },
+          supersedes: [], uncertainty: 0.5, provenance: 'observed' } } } })
+    const path = `/learned.${saved.id}`
+    const detail = (await d.call('GET', path)).json().data
+    assert.equal(detail.sources[0].kind, 'team')
+    assert.equal(detail.canEdit, !practice)
+    const edit = await d.call('POST', path + '/revisions', {
+      markdown: markdown.replace('the total', 'every total'), requestId: randomUUID(),
+    })
+    assert.equal(edit.statusCode, practice ? 403 : 200, edit.body)
+  }
+}))

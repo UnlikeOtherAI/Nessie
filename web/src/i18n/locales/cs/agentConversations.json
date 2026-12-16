@@ -32,7 +32,8 @@
       "Odešlete zprávu a začněte konverzaci. Když změníte téma, začněte novou. Chcete-li pokračovat ve stejném kontextu, znovu otevřete dřívější konverzaci a uveďte zprávu nebo soubor, který má agent použít.",
       "Nebo stiskněte otázku pod <strong>Zkuste se zeptat</strong> a pošlete ji jako první zprávu. Dokud s agentem nemluvíte, nabízí jednu otázku; potom tři z vašich nedávných konverzací s ním.",
       "Chcete-li pokračovat v dřívějším tématu, vyberte jeho konverzaci ze seznamu. <strong>Nová konverzace</strong> v tomto seznamu otevře prázdnou.",
-      "Agent odpovídá v konverzaci. Jeho stav se zobrazuje v seznamu vedle každé konverzace."
+      "Agent odpovídá v konverzaci. Jeho stav se zobrazuje v seznamu vedle každé konverzace.",
+      "Zatímco agent hledá odpověď na vaši otázku, můžete odejít. Odpověď tu najdete, i když ztlumíte oznámení. Pokračujte v chatu nebo agentovi zavolejte, pokud je k dispozici tlačítko pro volání."
     ]
   },
   "channels": {

@@ -353,6 +353,7 @@
     "intro": "Agendid õpivad töötades: kuidas sa soovid, et sind kutsutaks, hea töö sammud, faktid sinu töö kohta. <strong>Täpsemalt</strong> → <strong>Mälestused</strong> näitab, mida agent on õppinud.",
     "items": [
       "<strong>Sinu</strong> hoiab seda, kuidas sa soovid, et sinuga käitutaks, ja mida agent on sinuga koos õppinud. <strong>Jagatud meeskonnaga</strong> hoiab seda, mida ta kõigile hoiab.",
+      "Paluge agendil pakkuda välja või muuta meeskonna töövõtet. Jev kontrollib iga versiooni enne jagamist. Algne vestlus jääb privaatseks.",
       "Midagi, mida mainid enda kohta möödaminnes, näiteks toitumisviis, tunnid, mil sa ära oled, või kulupiirang, jäetakse meelde eraldi ülesandest, mille kohta küsisid. Agent peab seda seejärel silmas, kui küsid millegi muu kohta, ja ainult siis, kui küsid sina.",
       "Vali mälestus, et näha, kus see õpiti. Õpitud mälestuse puhul salvestab <strong>Correct</strong> tavaliselt mustandi, samal ajal kui praegune versioon jääb kasutusse. Kontrollimata kohaliku protseduuri parandust tuleb uuesti kontrollida. Mälestuse puhul, mille salvestamist agendilt selgesõnaliselt palusid, asendab <strong>Update memory</strong> salvestatud versiooni.",
       "Lülita <strong>Keep memories for this agent</strong> välja, et agent lõpetaks taaskasutatavate protseduuride õppimise ja mäluteenuse kasutamise. Olemasolevaid mälestusi saad endiselt lugeda või unustada. <strong>Saved memories</strong>, millel palusid alles jääda, on saadaval ka siis, kui õpitud mälu on välja lülitatud või ühenduseta.",

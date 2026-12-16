@@ -8,15 +8,13 @@ import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
 import { expireDeadQueueJobs } from '@nessie/runtime'
 import { DASHBOARD_REFRESH_TOPIC } from '@nessie/dashboard'
-import {
-  BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
-  COMMS_ENDPOINT_SWEEP_TOPIC,
-} from '@nessie/schemas'
+import { BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC } from '@nessie/schemas'
 import {
   PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS,
   sweepExpiredPushSendClaims,
 } from './control/push-claim-sweep.js'
-import { sweepDueGmailSends } from './control/gmail-send-sweep.js'
+import { startWorkerMailSweeps } from './worker-mail-sweeps.js'
+import { startWorkerCommsSweeps } from './worker-comms-sweeps.js'
 import {
   DOCUMENT_SESSION_REAP_INTERVAL_MS,
   DOCUMENT_SESSION_REAP_LOCK,
@@ -35,9 +33,6 @@ import {
 } from './control/automatic-membership/revalidate.js'
 import { sweepDueBoardSources } from './control/board-source-sync.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
-import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './control/mailbox.js'
-import { sweepStaleCommsReplies } from '@nessie/team-admin'
-import { sweepAgentDelegations } from './run/delegation/reconcile.js'
 import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
 import {
   expireExecutionLeases,
@@ -47,8 +42,7 @@ import {
 } from './control/execution.js'
 import { startDeadQueueJobSweep } from './lifecycle.js'
 import { sweepPendingThreadMessages } from './run/thread-serialization.js'
-import { enqueueBoardSourceSync, enqueueCommsIncrementalSweep, enqueueCommsSubscriptionsRenew, enqueueQueueJob } from './queue.js'
-import { listIncrementalPollingConnectors } from '@nessie/comms-connect'
+import { enqueueBoardSourceSync, enqueueQueueJob } from './queue.js'
 import { maybeSyncRegistry } from './control/registry-sync-sweep.js'
 import { captureWorkerFault } from './instrument.js'
 import {
@@ -74,6 +68,8 @@ export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
   const mailArrivalEvents = startMailArrivalEvents({ ...deps, onArrival: dispatchMailboxArrival })
+  const stopMailSweeps = startWorkerMailSweeps(deps)
+  const stopCommsSweeps = startWorkerCommsSweeps(deps)
   const stopBuildSampling = startBuildSampling(deps)
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopExecutorSessionAnswerSweep = startExecutorSessionAnswerSweep(deps)
@@ -121,22 +117,6 @@ const triggerSweepInterval = setInterval(async () => {
     triggerSweepInFlight = false
   }
 }, 15_000)
-
-// The undo window only means anything if something eventually dispatches the
-// held send. 5s so the wait a person sees is close to the window they were
-// promised, not the window plus a sweep tick.
-let gmailSendSweepInFlight = false
-const gmailSendSweepInterval = setInterval(async () => {
-  if (gmailSendSweepInFlight || abortSignal.aborted) return
-  gmailSendSweepInFlight = true
-  try {
-    await sweepDueGmailSends(prisma, { encryptionSecret: encryptionKeyRing })
-  } catch (error) {
-    console.error('[worker.gmail-send-sweep] failed', error)
-  } finally {
-    gmailSendSweepInFlight = false
-  }
-}, 5_000)
 
 const maxActiveCallHours = (() => {
   const configured = Number(process.env.NESSIE_CALL_MAX_ACTIVE_HOURS)
@@ -359,35 +339,6 @@ const deliveryRetryInterval = setInterval(async () => {
   }
 }, 15_000)
 
-let mailboxSweepInFlight = false
-let lastCommsReplyRecoveryAt = 0
-const mailboxSweepInterval = setInterval(async () => {
-  if (mailboxSweepInFlight || abortSignal.aborted) {
-    return
-  }
-
-  mailboxSweepInFlight = true
-  try {
-    await reclaimExpiredMailboxMessages(prisma)
-    if (Date.now() - lastCommsReplyRecoveryAt >= 60_000) {
-      await sweepStaleCommsReplies(prisma)
-      lastCommsReplyRecoveryAt = Date.now()
-    }
-    await sweepAgentDelegations(prisma, 32, deps.humanAuthorityAdmission)
-
-    let dispatched = true
-    let iterations = 0
-    while (dispatched && iterations < 10) {
-      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport, deps.humanAuthorityAdmission)
-      iterations += 1
-    }
-  } catch (error) {
-    console.error('[worker.mailbox-sweep] failed', error)
-  } finally {
-    mailboxSweepInFlight = false
-  }
-}, 5_000)
-
 const runnerHeartbeatInterval = setInterval(async () => {
   if (abortSignal.aborted) {
     return
@@ -442,64 +393,6 @@ const pendingBatchSweepInterval = setInterval(async () => {
     pendingBatchSweepInFlight = false
   }
 }, 10_000)
-
-// Enqueue the communications subscription-renewal sweep on a fixed cadence.
-// The idempotency key is bucketed to the interval so multiple worker replicas
-// ticking together enqueue at most one sweep per window.
-const COMMS_RENEW_INTERVAL_MS = 5 * 60 * 1000
-const commsRenewInterval = setInterval(async () => {
-  if (abortSignal.aborted) {
-    return
-  }
-
-  try {
-    const bucket = Math.floor(Date.now() / COMMS_RENEW_INTERVAL_MS)
-    await enqueueCommsSubscriptionsRenew(
-      prisma,
-      {},
-      `comms-subscriptions-renew:${bucket}`,
-    )
-  } catch (error) {
-    console.error('[worker.comms-renew] enqueue failed', error)
-  }
-}, COMMS_RENEW_INTERVAL_MS)
-
-// Both push-backed mail providers opt in; each connection retains its own
-// independent recovery cadence, checked by this bounded minute sweep.
-const COMMS_INCREMENTAL_SWEEP_INTERVAL_MS = 60 * 1000
-const commsIncrementalSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) return
-  try {
-    const now = Date.now()
-    for (const polling of listIncrementalPollingConnectors()) {
-      const bucket = Math.floor(now / COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
-      await enqueueCommsIncrementalSweep(
-        prisma,
-        { provider: polling.provider, bucket },
-        `comms-incremental-sweep:${polling.provider}:${bucket}:start`,
-      )
-    }
-  } catch (error) {
-    console.error('[worker.comms-incremental-sweep] enqueue failed', error)
-  }
-}, COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
-
-// The enrolled shared-mailbox lane shares this queue cadence but has its own
-// receive-only endpoint identity and named monitor admission.
-const COMMS_ENDPOINT_SWEEP_INTERVAL_MS = 60 * 1000
-const commsEndpointSweepInterval = setInterval(async () => {
-  if (abortSignal.aborted) return
-  try {
-    const bucket = Math.floor(Date.now() / COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
-    await enqueueQueueJob(prisma, {
-      topic: COMMS_ENDPOINT_SWEEP_TOPIC,
-      payload: { bucket },
-      idempotencyKey: `comms-endpoint-sweep:${bucket}:start`,
-    })
-  } catch (error) {
-    console.error('[worker.comms-endpoint-sweep] enqueue failed', error)
-  }
-}, COMMS_ENDPOINT_SWEEP_INTERVAL_MS)
 
 // Public catalog: six hours since the last complete application, retrying failed attempts each tick.
 // A startup attempt fills an empty install. The shared importer locks the projection transaction;
@@ -567,7 +460,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       stopExecutorOwnerGrantSweep()
       stopEntityLinkBackfill()
       clearInterval(triggerSweepInterval)
-      clearInterval(gmailSendSweepInterval)
+      stopMailSweeps()
       clearInterval(activeCallExpiryInterval)
       clearInterval(dashboardSweepInterval)
       clearInterval(boardSourceSweepInterval)
@@ -578,14 +471,11 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(cloudBrowserReapInterval)
       clearInterval(deliveryRetryInterval)
       mailArrivalEvents.stop()
-      clearInterval(mailboxSweepInterval)
       clearInterval(runnerHeartbeatInterval)
       clearInterval(executionLeaseSweepInterval)
       clearInterval(deadQueueSweepInterval)
       clearInterval(pendingBatchSweepInterval)
-      clearInterval(commsRenewInterval)
-      clearInterval(commsIncrementalSweepInterval)
-      clearInterval(commsEndpointSweepInterval)
+      stopCommsSweeps()
       clearInterval(registrySyncSweepInterval)
       clearInterval(searchEmbeddingSweepInterval)
       clearInterval(executorLeaseExpiryInterval)

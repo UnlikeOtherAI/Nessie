@@ -16,8 +16,6 @@ import {
 import {
   decideMemoryMerge,
   filingForKind,
-  mentionsPrivateSource,
-  privateSourceIdentifiers,
   refreshRepeatedMemory,
   supersedeMemory,
   teamShareableText,
@@ -31,7 +29,6 @@ import {
   isSharedAgent,
   memoryMetadata,
   planMemoryWrites,
-  sourceNames,
   type MemoryWrite,
 } from './consolidation-writes.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
@@ -101,6 +98,13 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
+  /** Only the review service can publish. No team target exists in ordinary filing. */
+  reviewPractice?: (input: {
+    run: ConsolidationRunContext
+    messages: ConsolidationThreadMessage[]
+    candidate?: ConsolidationMemoryCandidate
+    text?: string
+  }) => Promise<{ published: number; outcome: 'as_is' | 'revised' | 'unshared' }>
   observe?: ObserveConsolidation
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
@@ -159,7 +163,10 @@ export const selectConsolidationCandidates = (
 
   const byKey = new Map<string, ConsolidationMemoryCandidate>()
   for (const candidate of candidates) {
-    const key = normalizeConsolidationCandidateKey(candidate.content)
+    const key = candidate.learning
+      ? JSON.stringify([candidate.kind, candidate.learning.descriptor,
+        candidate.learning.applicability, candidate.content])
+      : normalizeConsolidationCandidateKey(candidate.content)
     if (!key || byKey.has(key)) {
       continue
     }
@@ -314,6 +321,11 @@ export const consolidateRunMemories = async (
   // A shared (team) agent's run is classified in the same one answer; a
   // private agent's memories all stay with its owner, so nothing is asked.
   const shared = isSharedAgent(run)
+  const teamId = run.owning_team_id ?? run.team_id
+  const review = shared && !unsuccessful && config.learnedDocumentsEnabled === true && teamId === source.teamId
+    ? config.reviewPractice : undefined
+  // Explicit nominations are independent of the extraction-worthiness gate.
+  let teamShared = review ? (await review({ run, messages })).published : 0
   // A failed or cancelled run files only its deterministic episode: no
   // extraction call learns from it in this wave.
   const selected = unsuccessful
@@ -334,30 +346,19 @@ export const consolidateRunMemories = async (
     }
     config.observe({ stage: 'admission', code: 'complete', learnedCandidateCount })
   }
-  const teamId = run.owning_team_id ?? run.team_id
-  const names = shared ? await sourceNames(config, run, messages) : null
-  const identifiers = names
-    ? privateSourceIdentifiers({
-      ...names,
-      texts: messages.map((message) => message.content),
-    })
-    : null
-
   const writes: MemoryWrite[] = []
   let refusedWidenings = 0
   for (const candidate of candidates) {
     const planned = planMemoryWrites(candidate, messages)
-    if (shared && candidate.classification && planned.widen) {
+    if (shared && candidate.classification && planned.widen && candidate.learning) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
-      const labels = [candidate.about ?? '', candidate.learning?.descriptor ?? '',
-        candidate.learning?.applicability ?? ''].join('\n')
-      if (text && names?.complete && identifiers && !mentionsPrivateSource(text, identifiers)
-        && !mentionsPrivateSource(labels, identifiers)) {
-        writes.push({ candidate, target: { kind: 'team' }, text, widenedAs: text === candidate.content ? 'as_is' : 'obscured' })
-        // Shared as it is, the team audience already holds the room's: no second copy.
-        if (text === candidate.content) continue
-      } else if (text) {
-        refusedWidenings += 1
+      if (text) {
+        const result = await review?.({ run, messages, candidate, text })
+        teamShared += result?.published ?? 0
+        if (!result || result.outcome === 'unshared') refusedWidenings++
+        // The source document always keeps its original audience and disclosure basis.
+        // No revision, review feedback or team receipt belongs in this copy.
+        for (const write of planned.writes) write.privatePracticeSource = true
       }
     }
     writes.push(...planned.writes)
@@ -370,11 +371,10 @@ export const consolidateRunMemories = async (
   let duplicateCount = 0
   let repeatsUpdated = 0
   let supersededCount = 0
-  let teamShared = 0
   let learnedSaved = 0
 
   for (const [index, write] of writes.entries()) {
-    const audience = audienceOf(write, run, teamId)
+    const audience = audienceOf(write, run)
     const embedding = embeddings[index] ?? null
     const merge = await decideMemoryMerge(config.pool, {
       about: write.candidate.about,
@@ -447,7 +447,6 @@ export const consolidateRunMemories = async (
         supersededCount += 1
       }
     }
-    if (write.target.kind === 'team') teamShared += 1
     if (write.candidate.learning && !thought.isDuplicate) learnedSaved += 1
 
     captured.push({

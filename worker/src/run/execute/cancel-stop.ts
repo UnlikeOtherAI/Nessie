@@ -1,3 +1,4 @@
+import { stopReturningRun } from '../delegation/stop-return.js'
 import { hasInvestigation } from './investigation-receipts.js'
 import { PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
 import type { AgentRunNotice } from '@nessie/schemas'
@@ -32,8 +33,8 @@ import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 // `POST /api/v1/agents/runs/:id/cancel`. The cooperative flag on the Run row is polled by
 // the agentic loop between iterations and tool-call batches; when it exits, this
 // module gives the run a stable, user-facing outcome — mirroring the budget-stop
-// framing — instead of a silent empty reply. Partial assistant text is always
-// delivered with the notice appended.
+// framing. Ordinary replies can include partial text. A research return
+// can only leave a fixed notice after rechecking the requester.
 
 // Human-readable notice appended to (or standing in for) the run's reply so the
 // user always sees why the run stopped. `hadPartialText` switches between "the
@@ -100,56 +101,59 @@ export const finalizeCancelledRun = async (
   })
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
-  const terminalContent = input.hadPartialText
-    ? input.responseText
-    : input.notice.key
+  let replyPushMessage: { content: string; contentVisibility: 'generic'; id: string } | undefined
+  if (!await stopReturningRun(deps, context, 'cancelled')) {
+    const terminalContent = input.hadPartialText
+      ? input.responseText
+      : input.notice.key
 
-  // Partial text is drawn from the same context the completed reply would have
-  // used, so cancellation stamps exactly like completion.
-  await context.assertInvestigationCurrent?.()
-  const message = await createAgentMessage(deps.prisma, context, {
-    agentId: context.agent.id,
-    content: terminalContent,
-    metadata: { runStop: { notice: input.notice } },
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(context.replyRootMessageId
-      ? { rootMessageId: context.replyRootMessageId }
-      : {}),
-  })
+    // Partial text is drawn from the same context the completed reply would have
+    // used, so cancellation stamps exactly like completion.
+    await context.assertInvestigationCurrent?.()
+    const message = await createAgentMessage(deps.prisma, context, {
+      agentId: context.agent.id,
+      content: terminalContent,
+      metadata: { runStop: { notice: input.notice } },
+      role: 'assistant',
+      threadId: context.run.threadId,
+      ...(context.replyRootMessageId
+        ? { rootMessageId: context.replyRootMessageId }
+        : {}),
+    })
 
-  const reply = await applyRunReplyBookkeeping(deps.prisma, context, message.createdAt)
+    const reply = await applyRunReplyBookkeeping(deps.prisma, context, message.createdAt)
 
-  // Partial text is drawn from the same context the completed reply would have
-  // used, so cancellation publishes exactly like completion: a restricted
-  // partial answer closes the stream without its content, and the WS event
-  // carries no preview. Neither wire can be filtered per viewer.
-  const restricted = hasInvestigation(context) || message.basis.length > 0
+    // Partial text is drawn from the same context the completed reply would have
+    // used, so cancellation publishes exactly like completion: a restricted
+    // partial answer closes the stream without its content, and the WS event
+    // carries no preview. Neither wire can be filtered per viewer.
+    const restricted = hasInvestigation(context) || message.basis.length > 0
 
-  await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
-    agentId: parseAgentId(context.agent.id),
-    content: restricted ? '' : terminalContent,
-    ...(restricted ? {} : { metadata: { runStop: { notice: input.notice } } }),
-    createdAt: message.createdAt.toISOString(),
-    messageId: message.id,
-    runId: parseRunId(context.run.id),
-    ...(restricted ? { restricted: true } : {}),
-  })
-  await publishMessageCreated(deps.realtimeTransport, context, {
-    content: input.hadPartialText ? terminalContent : '',
-    messageId: message.id,
-    role: 'assistant',
-    ...(restricted ? { restricted: true } : {}),
-    ...(reply ? { reply } : {}),
-  })
-  const replyPushMessage = {
-    content: '',
-    contentVisibility: 'generic' as const,
-    id: message.id,
+    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
+      agentId: parseAgentId(context.agent.id),
+      content: restricted ? '' : terminalContent,
+      ...(restricted ? {} : { metadata: { runStop: { notice: input.notice } } }),
+      createdAt: message.createdAt.toISOString(),
+      messageId: message.id,
+      runId: parseRunId(context.run.id),
+      ...(restricted ? { restricted: true } : {}),
+    })
+    await publishMessageCreated(deps.realtimeTransport, context, {
+      content: input.hadPartialText ? terminalContent : '',
+      messageId: message.id,
+      role: 'assistant',
+      ...(restricted ? { restricted: true } : {}),
+      ...(reply ? { reply } : {}),
+    })
+    replyPushMessage = {
+      content: '',
+      contentVisibility: 'generic' as const,
+      id: message.id,
+    }
+
+    await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
+    await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
   }
-
-  await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
-  await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
   if (planContext) {
     await markRunPlanFinished(deps.prisma, {
       artifacts: { cancelled: true },
@@ -198,7 +202,7 @@ export const finalizeCancelledRun = async (
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
-  await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
+  if (replyPushMessage) await enqueueInteractiveReplyPush(deps, payload, context, replyPushMessage)
 }
 
 // The whole cancel outcome, from the loop's `cancelled` exit to a terminalized

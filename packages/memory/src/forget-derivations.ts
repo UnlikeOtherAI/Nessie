@@ -2,6 +2,10 @@ import type { RecallLedgerDb } from './recalls.js'
 
 /** Called after authorized retirement, in its transaction. Source atoms, never matching prose, name derivatives. */
 export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: string): Promise<void> => {
+  // Publication takes the same team lock first. Under READ COMMITTED the next
+  // statement gets a fresh snapshot even if this one waited for publication.
+  await db.query(`SELECT team.id FROM teams team JOIN thoughts t ON t.team_id = team.id
+    WHERE t.id = $1::uuid AND t.deleted_at IS NOT NULL FOR NO KEY UPDATE OF team`, [thoughtId])
   await db.query(`WITH RECURSIVE root AS (
     SELECT id, organization_id, team_id, metadata->>'source_run_id' AS source_run,
       CASE WHEN jsonb_typeof(metadata->'memory_forgotten_run_ids') = 'array'
@@ -14,7 +18,11 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
   ), affected(id) AS (
     SELECT t.id FROM thoughts t CROSS JOIN root
     WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
-      AND (t.id = root.id OR (t.deleted_at IS NULL AND (
+      AND (t.id = root.id OR (t.deleted_at IS NULL AND EXISTS (
+        SELECT 1 FROM team_practice_reviews review WHERE review.thought_id = t.id AND review.team_id = root.team_id
+          AND (review.run_id::text = root.source_run
+            OR review.evidence->'messageIds' ?| array_remove(root.source_messages, NULL))
+      )) OR (t.deleted_at IS NULL AND (
         t.metadata->>'memory_origin' = 'user_authored_team_message'
         OR (t.metadata->>'memory_origin' = 'post_run_consolidation'
           AND t.memory_type <> 'procedural')) AND (
@@ -25,16 +33,23 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
     SELECT t.id FROM affected a
       JOIN thought_recalls r ON r.thought_id = a.id
         AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
-      JOIN thoughts t ON t.metadata->>'source_run_id' = r.run_id::text
       CROSS JOIN root
+      JOIN LATERAL (
+        SELECT d.id FROM thoughts d WHERE d.metadata->>'source_run_id' = r.run_id::text
+          AND d.metadata->>'memory_origin' IN ('post_run_consolidation', 'private_practice_source')
+        UNION ALL
+        SELECT review.thought_id FROM team_practice_reviews review
+          WHERE review.run_id = r.run_id AND review.team_id = root.team_id AND review.decision = 'share'
+      ) derivative ON true
+      JOIN thoughts t ON t.id = derivative.id
     WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
-      AND t.metadata->>'memory_origin' = 'post_run_consolidation'
   ), affected_runs AS (
     SELECT DISTINCT r.run_id::text AS id FROM thought_recalls r JOIN affected a ON a.id = r.thought_id
     WHERE r.run_id IS NOT NULL AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
     UNION SELECT jsonb_array_elements_text(root.forgotten_runs) FROM root
   ), retired AS (
     UPDATE thoughts t SET deleted_at = COALESCE(t.deleted_at, now()),
+      embedding = NULL, embedding_model = NULL, dims = NULL,
       applied_count = 0, passed_count = 0, failed_count = 0,
       metadata = COALESCE(t.metadata, '{}'::jsonb)
         || '{"remember_admission":"forgotten","memory_source_forgotten":true}'::jsonb

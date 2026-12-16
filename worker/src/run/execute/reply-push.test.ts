@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { parseTeamId, type RunExecuteJobPayload } from '@nessie/schemas'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -161,4 +161,16 @@ test('a required completion push propagates enqueue failure for replay', async (
     ),
     /db down/,
   )
+})
+
+test('a UOA return ignores stale local language when choosing its generic push', async () => {
+  const { enqueueReturnPush } = await import('./reply-push.js')
+  const calls: unknown[] = []
+  const db = { user: { findUnique: async () => ({ uoaSub: 'fixture', preferences: { language: 'de' } }) },
+    $executeRaw: async (query: unknown) => { calls.push(query); return 1 } }
+  await enqueueReturnPush(db as never, { agentId: 'agent', authorName: 'CTO', channelId: CHANNEL_ID,
+    organizationId: ORGANIZATION_ID, userId: USER_ID, rootRunId: 'run', threadId: THREAD_ID,
+    teamId: parseTeamId(CHANNEL_ID),
+    questionId: ROOT_MESSAGE_ID, rootMessageId: ROOT_MESSAGE_ID }, { id: MESSAGE_ID, content: 'Private' }, true)
+  assert.equal(queuedPayload(calls).genericBody, 'An agent reply is ready.')
 })

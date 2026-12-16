@@ -32,7 +32,8 @@
       "Trimiteți mesajul pentru a începe conversația. Începeți una nouă când schimbați subiectul. Pentru a continua cu același context, redeschideți conversația anterioară și menționați mesajul sau fișierul pe care doriți să îl folosească agentul.",
       "Sau apăsați o întrebare de sub <strong>Încercați să întrebați</strong> ca să o trimiteți ca prim mesaj. Până vorbiți cu agentul, el oferă o singură întrebare; după aceea, trei, alese din conversațiile dvs. recente cu el.",
       "Ca să continuați un subiect mai vechi, alegeți conversația lui din listă. <strong>Conversație nouă</strong> din listă deschide una goală.",
-      "Agentul răspunde în conversație. Starea lui apare în listă, lângă fiecare conversație."
+      "Agentul răspunde în conversație. Starea lui apare în listă, lângă fiecare conversație.",
+      "Poți ieși cât timp agentul îți cercetează întrebarea. Răspunsul rămâne aici chiar dacă dezactivezi notificările. Continuă în chat sau sună agentul dacă este disponibil butonul de apel."
     ]
   },
   "channels": {

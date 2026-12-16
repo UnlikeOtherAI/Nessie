@@ -112,7 +112,7 @@ export const admitRunJob = async (
   await deps.assertHumanAuthority?.()
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
-      { humanAuthority: deps.humanAuthorityAdmission })) return null
+      { humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport })) return null
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
     if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
       await failDelegationSetup(deps.prisma, payload.runId)
@@ -234,12 +234,15 @@ export const resolveRunJobPlacement = async (
   context.oneOnOnePlan = readOneOnOnePlan(message.channelDecision, {
     agentId: context.agent.id, principalUserId: context.run.principalUserId,
   })
-  context.replyRootMessageId = resolveReplyRootMessageId(
-    { id: payload.messageId, rootMessageId: message.rootMessageId },
-    handoffLocator,
-    context.run.replyPlacement,
-    earlierThreadRoot(context.oneOnOnePlan),
-  )
+  // A hidden fan-in prompt is never the destination of a person's reply.
+  context.replyRootMessageId = context.conversationReturn
+    ? context.conversationReturn.target.rootMessageId
+    : resolveReplyRootMessageId(
+        { id: payload.messageId, rootMessageId: message.rootMessageId },
+        handoffLocator,
+        context.run.replyPlacement,
+        earlierThreadRoot(context.oneOnOnePlan),
+      )
   await persistResolvedReplyAnchor(deps.prisma, context.run.id, context.replyRootMessageId)
   return { handoffLocator, handoffMarker }
 }
