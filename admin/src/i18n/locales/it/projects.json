@@ -1226,6 +1226,9 @@
   },
   "verification": {
     "authority": {
+      "repository": "Repository Forgejo",
+      "recordedBy": "Unione registrata da {{name}}",
+      "recorded": "Unione registrata da un amministratore",
       "title": "Registro di unione e tester",
       "pullRequest": "Richiesta di modifica unita in Forgejo",
       "recordMerge": "Registra unione",
@@ -1245,7 +1248,7 @@
       "blocked": "Verifica bloccata",
       "verified": "Verificato dal vivo"
     },
-    "settingsHelp": "Scegli il sito HTTPS distribuito e, per i controlli che creano ticket, una bacheca di questo team.",
+    "settingsHelp": "Scegli il sito HTTPS distribuito e, per i controlli che creano ticket, una bacheca di questo team. Inserisci l’indirizzo dell’API distribuita, per esempio https://api.nessie.works. Per le registrazioni manuali di Forgejo, inserisci l’URL del repository.",
     "required": "Questo progetto richiede una verifica dal vivo.",
     "environment": "Sito distribuito",
     "sandboxProject": "Progetto di test (facoltativo)",

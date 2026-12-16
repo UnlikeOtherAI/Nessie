@@ -14,7 +14,8 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     await db.organizationMember.create({ data: { organizationId: org.id, userId: person.id, role: 'owner' } })
     const home = async (name: string) => {
       const project = await db.project.create({ data: { organizationId: org.id, name,
-        liveVerificationRequired: true, liveVerificationTarget: { url: 'https://live.example.test' } } })
+        liveVerificationRequired: true, liveVerificationTarget: { url: 'https://live.example.test',
+          forgejoRepository: 'https://build1.example.test/team/project' } } })
       const team = await db.team.create({ data: { projectId: project.id, name } })
       await db.teamMember.create({ data: { teamId: team.id, userId: person.id, role: 'admin' } })
       const channel = await db.channel.create({ data: { label: name, organizationId: org.id,
@@ -43,12 +44,13 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     let deployedSha = 'b'.repeat(40)
     const pullRequestUrl = 'https://build1.example.test/team/project/pulls/34'
     const receipt = { action: 'record_merge', mergedSha, pullRequestUrl } as const
-    const confirm = () => changeTicketLiveVerificationAuthority(db, actor, task.id, receipt)
+    const confirm = () => changeTicketLiveVerificationAuthority(db, actor, task.id, receipt,
+      { organizationId: org.id, teamId: team.id, userId: person.id })
     const done = () => db.task.update({ where: { id: task.id }, data: { status: 'done' } })
-    const check = (tester?: typeof writer, submit = false) => checkTicketLiveVerification(db, {
+    const check = (tester?: typeof writer, submit = false, outcome: 'passed' | 'failed' = 'passed') => checkTicketLiveVerification(db, {
       taskId: task.id, expectedTeamId: team.id, tester,
       ...(submit ? { expectedDeployedSha: mergedSha, observations: [
-        { evalId: evalRow.id, outcome: 'passed', detail: 'Delivery choices appeared in the deployed site.' },
+        { evalId: evalRow.id, outcome, detail: 'Delivery choices were checked on the deployed site.' },
       ] } : {}),
       transport: async () => new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } }),
       includesMerge: async () => { throw new Error('A human merge record must require an exact SHA') },
@@ -58,6 +60,8 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
       task.id, receipt), 'forbidden')
     assert.equal(await changeTicketLiveVerificationAuthority(db, { ...actor, agentId: writer.agentId }, task.id, receipt), 'forbidden')
     assert.equal(await changeTicketLiveVerificationAuthority(db, { ...actor, teamId: foreign.team.id }, task.id, receipt), 'not_available')
+    assert.equal(await changeTicketLiveVerificationAuthority(db, actor, task.id, { ...receipt,
+      pullRequestUrl: 'https://build1.example.test/team/other/pulls/34' }), 'repository_invalid')
     assert.equal(await confirm(), 'saved')
     assert.equal(await db.agentTicketWork.count({ where: { taskId: task.id } }), 0)
     const evidence = (await readTicketVerification(db, task.id))?.authority?.merge
@@ -78,18 +82,25 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     assert.equal(await check(unassigned, true), 'tester_forbidden')
     assert.equal(await check({ ...independent, runId: writer.runId }, true), 'tester_forbidden')
     await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/)
+    assert.equal(await check(independent, true, 'failed'), 'failed')
+    assert.equal(await db.agentReminder.count({ where: { agentId: writer.agentId, workId: null,
+      note: { contains: task.id } } }), 1)
+    assert.equal(await db.taskEvent.count({ where: { taskId: task.id, eventType: 'status_changed' } }), 1)
+    assert.equal(await check(independent), 'awaiting_verification')
     assert.equal(await check(independent, true), 'verified')
     const proof = (await readTicketVerification(db, task.id))?.proof
     assert.deepEqual(proof?.tester, independent)
     assert.equal(proof?.mergeAttestationId, evidence?.id)
     assert.equal(proof?.deployedSha, mergedSha)
-    const event = await db.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'live_verification_checked' } })
+    const event = await db.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'live_verification_checked',
+      payload: { path: ['state'], equals: 'verified' } } })
     assert.deepEqual(event.payload, proof)
 
     assert.equal(await changeTicketLiveVerificationAuthority(db, actor, task.id, { action: 'remove_tester' }), 'saved')
     await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/, 'withdrawing the assignment invalidates current proof')
     assert.equal(await check(independent, true), 'tester_forbidden')
     assert.equal(await assign(independent.agentId), 'saved')
+    await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
     assert.equal(await check(independent), 'awaiting_verification')
     assert.equal(await check(independent, true), 'verified')
     assert.equal((await done()).status, 'done')

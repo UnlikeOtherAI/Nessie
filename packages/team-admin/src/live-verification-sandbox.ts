@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { pinnedFetch } from '@nessie/runtime'
 import { LiveVerificationEvalSchema, type LiveVerificationTarget } from '@nessie/schemas'
 
-import { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
+import { isLiveVerificationCheckStatus, liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 const challengeHash = (key: string) => createHash('sha256').update(key).digest('hex')
@@ -63,7 +63,7 @@ export async function runSandboxTicketChallenge(prisma: PrismaClient, key: strin
     const sandbox = ticket?.target?.sandbox
     if (!sandbox || ticket.projectId !== challenge.projectId
       || ticket.targetRevision !== challenge.targetRevision || ticket.liveVerificationRevision !== challenge.evalRevision
-      || ticket.archivedAt || ticket.status !== 'review') return false
+      || ticket.archivedAt || !isLiveVerificationCheckStatus(ticket)) return false
     const declaration = await tx.taskEval.findFirst({ where: { id: challenge.evalId, taskId: challenge.taskId },
       select: { liveVerification: true } })
     if (LiveVerificationEvalSchema.safeParse(declaration?.liveVerification).data?.method !== 'sandbox_ticket') return false

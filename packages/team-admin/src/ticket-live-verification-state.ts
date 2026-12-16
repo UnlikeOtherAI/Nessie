@@ -1,11 +1,25 @@
 import type { Prisma } from '@prisma/client'
-import { LiveVerificationAuthoritySchema, LiveVerificationProofSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import { DeliveryShaSchema, LiveVerificationAuthoritySchema, LiveVerificationProofSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import { z } from 'zod'
 import { projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
 
 export const liveVerificationSandboxWhere = (teamId: string, projectId: string, boardId: string) => ({
   id: boardId, projectId, archivedAt: null, managedSourceId: null,
   project: { id: projectId, deletedAt: null, archivedAt: null, AND: [projectInTeamWhere(teamId)] },
 }) satisfies Prisma.BoardWhereInput
+
+const mergeReceipt = z.object({ merge: z.object({ mergeCommit: DeliveryShaSchema }).optional(),
+  forgejoLiveMerge: z.object({ sha: DeliveryShaSchema }).optional() })
+
+export async function readLiveDeliveryWork(db: Prisma.TransactionClient, taskId: string, projectId: string) {
+  const work = await db.agentTicketWork.findFirst({ where: { taskId, projectId },
+    orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
+    select: { id: true, agentId: true, threadId: true, status: true, endedReason: true, lastPrState: true, deliveryReceipt: true },
+  })
+  const receipt = work?.lastPrState === 'MERGED' && (work.status === 'active' || work.status === 'done' && work.endedReason === 'merged')
+    ? mergeReceipt.safeParse(work.deliveryReceipt).data : undefined
+  return { work, sha: receipt?.forgejoLiveMerge?.sha ?? receipt?.merge?.mergeCommit }
+}
 
 export const readTicketVerification = async (db: Prisma.TransactionClient, taskId: string) => {
   const ticket = await db.task.findUnique({
@@ -33,10 +47,14 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
   const authority = LiveVerificationAuthoritySchema.safeParse(ticket.liveVerificationAuthority).data
   const current = proof?.projectId === ticket.projectId && proof.evalRevision === ticket.liveVerificationRevision
     && proof.targetRevision === project.liveVerificationTargetRevision
+  const delivery = current ? await readLiveDeliveryWork(db, ticket.id, ticket.projectId) : undefined
+  const applicable = current && proof.workId === delivery?.work?.id && (proof.mergeAttestationId
+    ? !delivery?.sha && proof.mergeAttestationId === authority?.merge?.id && proof.mergedSha === authority?.merge?.mergedSha
+    : proof.mergedSha === delivery?.sha)
   return {
     ...ticket, projectId: ticket.projectId, target, targetRevision: project.liveVerificationTargetRevision,
     authority: authority?.projectId === ticket.projectId ? authority : undefined,
-    proof: current ? proof : undefined,
+    proof: applicable ? proof : undefined,
   }
 }
 
@@ -44,3 +62,7 @@ export const isLiveCompletionDenied = async (db: Prisma.TransactionClient, taskI
   const ticket = await readTicketVerification(db, taskId)
   return !!ticket && ticket.status !== 'done' && (!ticket.target || ticket.proof?.state !== 'verified')
 }
+
+export const isLiveVerificationCheckStatus = (ticket: NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>) =>
+  ticket.status === 'review' || ticket.status === 'in_progress'
+    && !!(ticket.proof?.state === 'failed' || ticket.proof?.retest)

@@ -270,13 +270,15 @@ export const applyInboundItemInTransaction = async (
   }
 
   const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
+  if (existing) await lockTicketForWork(tx, existing.taskId)
   let status = statusForItem(category, identity !== null)
   const projectedDone = status === 'done'
   const completionHeld = projectedDone && (existing
     ? await isLiveCompletionDenied(tx, existing.taskId)
     : Boolean(await tx.project.findFirst({ where: { id: source.projectId, liveVerificationRequired: true },
       select: { id: true } })))
-  if (completionHeld) status = existing?.task.status ?? 'in_progress'
+  if (completionHeld) status = existing ? (await tx.task.findUniqueOrThrow({ where: { id: existing.taskId },
+    select: { status: true } })).status : 'in_progress'
 
   const base = {
     title: item.title,
@@ -302,7 +304,6 @@ export const applyInboundItemInTransaction = async (
   let boardId: string | null = route?.boardId ?? currentSource.boardId
   let localAgentAssignment = false
   if (id) {
-    await lockTicketForWork(tx, id)
     const previous = await tx.task.findUnique({
       where: { id },
       select: {

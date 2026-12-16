@@ -13574,8 +13574,6 @@ model LocalInferenceHost {
   revokedAt                DateTime?                 @map("revoked_at")
   healthReason             String?                   @map("health_reason")
   healthRevision           Int                       @default(0) @map("health_revision")
-  consecutiveFailures      Int                       @default(0) @map("consecutive_failures")
-  lastScheduledFailure     String?                   @map("last_scheduled_failure")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")

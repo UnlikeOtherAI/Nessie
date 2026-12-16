@@ -1,6 +1,9 @@
 # Live verification
 
-The HTTPS target belongs to **Project → Settings → Live verification**. A
+The HTTPS target belongs to **Project → Settings → Live verification**. Enter
+the deployed API origin, for example `https://api.nessie.works`. The API must
+return its source revision on `/api/health` and on the live Eval response. A
+signed-in team owner or administrator manages these settings. A
 project can designate a native test board in its selected team. Ticket Details
 and Dev show the evidence. Waiting keeps the current board column.
 
@@ -29,21 +32,24 @@ Live-blocked tickets stay open. A tick in the Eval list cannot provide a pass.
 - Dev work follows AgentTicketWork and DevTicketWriter. The scoped GitHub
   connection reads the PR and records the merged SHA in the delivery receipt.
   The existing board source sweep can check deployment and use the same
-  repository’s compare endpoint to verify ancestry. Forgejo’s signed sender
-  does not supply a read credential. The scoped publisher token belongs to
-  dedicated writer workspaces and is unavailable to standalone tickets. For
-  Forgejo, a signed-in administrator records the merged PR URL and full SHA
-  on the ticket. The recording stores the person and time. It does not return
-  deploy evidence. Nessie requires an exact match from the deployed API as
-  well as passing live Evals. This path works without an AgentTicketWork.
+  repository’s compare endpoint to verify ancestry. Forgejo's repository
+  feedback read confirms the repository, published writer, PR state and merge
+  SHA through its scoped publisher grant. For a standalone Forgejo ticket,
+  set the repository URL in Project Settings. A signed-in team administrator
+  records the merged PR URL in that repository and the full SHA. The ticket
+  labels this evidence with the person who recorded it. Both Forgejo paths
+  require the exact SHA from the deployed API and passing live Evals.
 - Compose copies the revision from the deployed image. The API returns it
   in the X-Nessie-Source-Revision header. A pinned HTTPS probe checks that
   value. Every HTTP Eval checks the revision on its own response.
 - Existing ticket Evals hold the declaration. The ticket holds its current
   proof and activity retains finished observations. Project settings and
-  Eval edits invalidate stale proof. The normal status and placement writes
-  have a database guard. The existing work reminder wakes the CTO and writer
-  when a flow fails.
+  Eval edits invalidate stale proof, as do a new delivery, a changed merge,
+  leaving Review for rework and reopening Done. Status and placement writes
+  have a database guard. A failed check leaves the ticket in In progress and
+  can be retried there. Existing work wakes through its work reminder. A
+  standalone failure uses the saved authorization and an existing project
+  room of the known writer to schedule the normal conversation reminder.
 - The sandbox API redeems a short-lived scoped challenge in the deployed
   instance. It checks the revision, team, project, designated board and
   exact Eval. Creation, readback, archival and the receipt share one
@@ -72,3 +78,9 @@ queue retry. Check the count, safe error and one bell alert, and read the trigge
 through MCP. Resume, observe a success and check the reset. Remove the disposable
 schedule. Keep this deployment evidence separate from the pre-review database
 tests.
+
+## Follow-ups
+
+- Check the lock order between scheduled delivery completion and Resume.
+- Exercise the complete browser journey with an authenticated deployment.
+- Localize automated evidence text displayed in translated interfaces.

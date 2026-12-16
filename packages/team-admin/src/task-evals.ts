@@ -5,6 +5,8 @@ import {
 } from '@nessie/schemas'
 
 import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
+import { canModifyProject } from './resource-authority.js'
+import { canManageLiveVerification } from './ticket-live-verification-authority.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' | 'LIVE_EVAL_PERSON_REQUIRED' | 'LIVE_EVAL_REOPEN_REQUIRED' }
@@ -80,10 +82,13 @@ export const writeTaskEvals = async (
     if (!locked) return { error: 'NOT_FOUND' }
     const rows = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
+    const newLiveCriterion = 'liveVerification' in change && change.liveVerification && !target?.liveVerification
+    if (newLiveCriterion && (!actor.userId || !locked.projectId || !await canModifyProject(tx, { ...actor, userId: actor.userId }, locked.projectId))) {
+      return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
+    }
     if (target?.liveVerification && change.action !== 'reorder'
-      && (actor.origin?.kind !== 'session' || actor.agentId)) return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
+      && !await canManageLiveVerification(tx, actor)) return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
     if ((target?.liveVerification || ('liveVerification' in change && change.liveVerification))
-      && change.action !== 'remove'
       && await tx.task.count({ where: { id: task.id, status: 'done' } })) {
       return { error: 'LIVE_EVAL_REOPEN_REQUIRED' }
     }
@@ -135,6 +140,6 @@ export const writeTaskEvals = async (
 }
 
 export { checkTicketLiveVerification } from './ticket-live-verification.js'
-export { changeTicketLiveVerificationAuthority } from './ticket-live-verification-authority.js'
+export { canManageLiveVerification, changeTicketLiveVerificationAuthority } from './ticket-live-verification-authority.js'
 export { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
 export { runSandboxTicketChallenge } from './live-verification-sandbox.js'

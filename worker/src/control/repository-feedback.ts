@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { RepositoryFeedbackHistory } from '@nessie/schemas'
+import { DeliveryShaSchema } from '@nessie/schemas'
+import { checkTicketLiveVerification } from '@nessie/team-admin'
 import { readWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import { feedbackChanges, observationDigest, retainNotifiedFeedback, retainUnverified,
@@ -16,6 +18,17 @@ import {
 
 export { repositoryFeedbackDependencies } from './repository-feedback-records.js'
 export { lockFeedbackAdmission } from './repository-feedback-delivery.js'
+
+async function forgejoDeliveryReceipt(tx: Prisma.TransactionClient, writer: TicketWriter, remote: RepositoryFeedbackSnapshot) {
+  if (writer.intent.repository.provider !== 'forgejo') return {}
+  const { deliveryReceipt } = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId },
+    select: { deliveryReceipt: true } })
+  const receipt = deliveryReceipt && !Array.isArray(deliveryReceipt) && typeof deliveryReceipt === 'object' ? deliveryReceipt : {}
+  const { forgejoLiveMerge: _previous, ...retained } = receipt
+  const sha = remote.state === 'merged' && DeliveryShaSchema.safeParse(remote.mergeCommit).data
+  return { deliveryReceipt: { ...retained,
+    ...(sha ? { forgejoLiveMerge: { sha, pullRequestUrl: writerPullRequestUrl(writer) } } : {}) } }
+}
 
 export async function recordFeedbackObservation(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope,
   remote: RepositoryFeedbackSnapshot | undefined, readAfter?: string) {
@@ -61,7 +74,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
       await addHistory(history(live, snapshot.incomplete.length ? 'partial' : changes.count ? 'waiting' : 'observed',
         { snapshot, changed: changes.count, objections: changes.objections.length }), changes.count > 0)
     }
-    if (changed || state.status !== 'confirmed') {
+    if (changed || state.status !== 'confirmed' || (live.writer.intent.repository.provider === 'forgejo' && remote.state === 'merged')) {
       const verified = Object.values(remote.checks)
       const counts = {
         passed: verified.filter(check => check.state === 'passed').length,
@@ -72,6 +85,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
       await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
         lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
         lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
+        ...await forgejoDeliveryReceipt(tx, live.writer, remote),
       } })
     }
     state.status = 'confirmed'
@@ -123,7 +137,7 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
       await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
       await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
         pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
-        prSeenAt: new Date() } })
+        prSeenAt: new Date(), ...await forgejoDeliveryReceipt(tx, writer, remote) } })
       state.snapshot = remote
     }
     await save(tx, claim, state)
@@ -145,6 +159,10 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
   }
   if (deps.abort.aborted) return
   await handleFeedbackDelivery(deps, claim, writer, observation)
+  if (observation && writer.intent.repository.provider === 'forgejo' && observation.state.snapshot?.state === 'merged') {
+    await checkTicketLiveVerification(deps.db, { taskId: writer.taskId, workId: writer.workId,
+      expectedTeamId: writer.teamId, expectedProjectId: writer.projectId })
+  }
   if (!scope && (writer.releasedAt || writer.withdrawnAt)) await reconcileRetiredFeedback(deps, claim, writer)
 }
 

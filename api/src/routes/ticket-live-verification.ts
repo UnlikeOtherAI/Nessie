@@ -1,10 +1,10 @@
 import { Prisma } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
-import { assertSafeUrl } from '@nessie/runtime'
-import { LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
+import { pinnedFetch } from '@nessie/runtime'
+import { DeliveryShaSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
-  changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
+  canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
   readTicketVerification, runSandboxTicketChallenge,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -12,6 +12,8 @@ import { z } from 'zod'
 
 import { resolveRuntimeSourceRevision } from '../lib/runtime-source-revision.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import { taskActorFromContext } from '../services/task-labels.js'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import type { RouteDeps } from './types.js'
 
@@ -19,8 +21,16 @@ const ProjectParams = z.object({ projectId: z.string().uuid() })
 const TicketParams = z.object({ taskId: z.string().uuid() })
 const TargetChange = z.object({ target: LiveVerificationTargetSchema.nullable() }).strict()
 
+export async function confirmRevisionContract(url: string, transport = pinnedFetch) {
+  const reply = await transport(new URL(url + '/api/health'), { signal: AbortSignal.timeout(8_000) })
+  await reply.body?.cancel().catch(() => undefined)
+  if (!reply.ok || !DeliveryShaSchema.safeParse(reply.headers.get('x-nessie-source-revision')).success) {
+    throw new Error('The target does not expose a deployed revision.')
+  }
+}
+
 export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps,
-  validateTarget = assertSafeUrl) {
+  validateTarget: (url: string) => Promise<unknown> = confirmRevisionContract) {
   const { prisma } = deps
   app.post('/api/v1/tasks/live-verification/sandbox-ticket', { config: { public: true } }, async (request, reply) => {
     const key = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/u)?.[1]
@@ -42,6 +52,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     return project ? createApiResponse({
       target: LiveVerificationTargetSchema.safeParse(project.liveVerificationTarget).data ?? null,
       required: project.liveVerificationRequired,
+      canManage: await canManageLiveVerification(prisma, taskActorFromContext(actor, taskEventOriginFor(request))),
     }) : sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
   })
 
@@ -50,6 +61,10 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const body = parseInput(TargetChange, request.body, reply)
     const actor = deps.requireActorContext(request, reply)
     if (!params || !body || !actor || !deps.requireUserActor(actor, reply)) return reply
+    const owner = taskActorFromContext(actor, taskEventOriginFor(request))
+    if (!await canManageLiveVerification(prisma, owner)) {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'A signed-in owner or administrator must change the target.')
+    }
     if (!await deps.requireProjectModifier(actor, params.projectId, reply)) return reply
     const teamId = selectedTeamIdOf(actor.tenant)
     if (!teamId) return sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
@@ -59,7 +74,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     try {
       if (target) await validateTarget(target.url)
     } catch {
-      return sendApiError(reply, 400, 'LIVE_TARGET_INVALID', 'Enter a reachable public HTTPS address.', 'url')
+      return sendApiError(reply, 400, 'LIVE_TARGET_INVALID', 'Enter the deployed Nessie API HTTPS address that serves the revision header.', 'url')
     }
 
     const result = await prisma.$transaction(async tx => {
@@ -70,6 +85,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
         where, select: { id: true, liveVerificationRequired: true, liveVerificationTarget: true },
       })
       if (!project) return 'not_found'
+      if (!await canManageLiveVerification(tx, owner)) return 'forbidden'
       if (sandbox && !await tx.board.count({ where: liveVerificationSandboxWhere(teamId, sandbox.projectId, sandbox.boardId) })) {
         return 'sandbox_invalid'
       }
@@ -82,9 +98,10 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
           liveVerificationRequired: required,
         } })
       }
-      return { target, required }
+      return { target, required, canManage: true }
     })
     if (result === 'not_found') return sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
+    if (result === 'forbidden') return sendApiError(reply, 403, 'LIVE_TARGET_FORBIDDEN', 'Team owner or administrator access is required.')
     if (result === 'sandbox_invalid') return sendApiError(reply, 400, 'LIVE_SANDBOX_INVALID', 'Choose an active native board in the selected team.', 'sandbox')
     return createApiResponse(result)
   })
@@ -97,7 +114,12 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const ticket = await readTicketVerification(prisma, params.taskId)
     if (!ticket) return createApiResponse(null)
     const teamId = access.actor.teamId
-    const testingAgents = teamId && access.actor.isOrganizationAdmin && access.actor.origin?.kind === 'session'
+    const merge = ticket.authority?.merge
+    const mergeRecorder = teamId && merge ? (await deps.personDisplays.resolve(prisma, {
+      organizationId: ticket.organizationId, teamId, userIds: [merge.recordedByUserId],
+      identity: access.actorContext.actionContext.uoaIdentity,
+    }))[0]?.displayName : undefined
+    const testingAgents = teamId && await canManageLiveVerification(prisma, access.actor)
       && ticket.status !== 'done' && !ticket.archivedAt ? await prisma.agent.findMany({
         where: { organizationId: ticket.organizationId, visibility: 'team', agentKind: 'shared', deletedAt: null,
           OR: [{ teamId }, { teamId: null }], bindings: { some: { channel: { projectId: ticket.projectId,
@@ -110,7 +132,9 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       projectId: ticket.projectId, environment: ticket.target?.url ?? null,
       state: ticket.target ? ticket.proof?.state ?? 'awaiting_deployment' : 'target_required',
       proof: ticket.proof ?? null,
-      authority: ticket.authority ?? null,
+      authority: ticket.authority ? { projectId: ticket.authority.projectId,
+        merge, tester: ticket.authority.tester } : null,
+      mergeRecorder,
       testingAgents,
       observations: evals.flatMap(entry => {
         const declaration = LiveVerificationEvalSchema.safeParse(entry.liveVerification).data
@@ -126,10 +150,13 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     if (!params || !change) return reply
     const access = await gate(request, reply, params.taskId)
     if (!access) return reply
-    const outcome = await changeTicketLiveVerificationAuthority(prisma, access.actor, params.taskId, change)
+    const { teamId, userId, organizationId } = access.actor
+    const outcome = await changeTicketLiveVerificationAuthority(prisma, access.actor, params.taskId, change,
+      userId && teamId ? { userId, teamId, organizationId, uoaIdentity: access.actorContext.actionContext.uoaIdentity } : undefined)
     if (outcome === 'forbidden') return sendApiError(reply, 403, 'SESSION_REQUIRED', 'A signed-in project administrator must record this evidence.')
     if (outcome === 'not_available') return sendApiError(reply, 404, 'NOT_FOUND', 'Open live verification ticket not found.')
     if (outcome === 'tester_invalid') return sendApiError(reply, 400, 'LIVE_TESTER_INVALID', 'Choose an independent agent bound to this project.')
+    if (outcome === 'repository_invalid') return sendApiError(reply, 400, 'LIVE_MERGE_REPOSITORY_INVALID', 'Use the Forgejo repository configured in project settings.')
     return createApiResponse({ saved: true })
   })
 
@@ -147,14 +174,16 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       taskId: params.taskId, expectedProjectId: task.projectId,
       expectedTeamId: selectedTeamIdOf(access.actorContext.tenant),
       observations: body.observations, expectedDeployedSha: body.expectedDeployedSha,
-      tester: body.observations?.length && access.actor.userId ? { kind: 'user', userId: access.actor.userId } : undefined,
+      tester: access.actor.userId ? { kind: 'user', userId: access.actor.userId } : undefined,
       assertAuthorized: async tx => {
         const current = await findAccessibleTask(tx, access.actor, params.taskId)
         if (current?.projectId !== task.projectId) return false
-        return !body.observations?.length || access.actor.isOrganizationAdmin
+        return !body.observations?.length || await canManageLiveVerification(tx, access.actor)
       },
     })
     if (outcome === 'tester_forbidden') return sendApiError(reply, 403, 'LIVE_TESTER_INVALID', 'Only an independent tester can record observations.')
+    if (outcome === 'review_required') return sendApiError(reply, 409, 'LIVE_VERIFICATION_REVIEW_REQUIRED', 'Move the reviewed ticket to Review before checking its delivery.')
+    if (outcome === 'merge_required') return sendApiError(reply, 409, 'LIVE_VERIFICATION_MERGE_REQUIRED', 'Confirm the merge or record the merged Forgejo pull request first.')
     if (outcome === 'invalid_evidence') return sendApiError(reply, 400, 'LIVE_EVIDENCE_INVALID', 'The observation does not match a declared live Eval.')
     if (outcome === 'changed') return sendApiError(reply, 409, 'LIVE_VERIFICATION_CHANGED', 'The ticket, access or target changed. Open the ticket and check again.')
     return createApiResponse({ state: outcome })

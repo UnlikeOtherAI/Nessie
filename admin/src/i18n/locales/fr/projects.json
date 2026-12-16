@@ -1226,6 +1226,9 @@
   },
   "verification": {
     "authority": {
+      "repository": "Dépôt Forgejo",
+      "recordedBy": "Fusion enregistrée par {{name}}",
+      "recorded": "Fusion enregistrée par un administrateur",
       "title": "Fusion et responsable des tests",
       "pullRequest": "Demande de fusion intégrée dans Forgejo",
       "recordMerge": "Enregistrer la fusion",
@@ -1245,7 +1248,7 @@
       "blocked": "Vérification bloquée",
       "verified": "Vérifié en conditions réelles"
     },
-    "settingsHelp": "Choisissez le site HTTPS déployé et, pour les vérifications qui créent des tickets, un tableau de cette équipe.",
+    "settingsHelp": "Choisissez le site HTTPS déployé et, pour les vérifications qui créent des tickets, un tableau de cette équipe. Saisissez l’adresse de l’API déployée, par exemple https://api.nessie.works. Pour les enregistrements manuels de Forgejo, saisissez l’URL du dépôt.",
     "required": "Ce projet exige une vérification en conditions réelles.",
     "environment": "Site déployé",
     "sandboxProject": "Projet de test (facultatif)",

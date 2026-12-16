@@ -4,7 +4,7 @@ import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { HumanAuthorizationOriginSchema, isAdminRole, type HumanAuthorizationOrigin, type TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
-import { privateTriggerOwnerOf, triggerVisibilityOf, channelRoomTeamId } from '@nessie/db'
+import { privateTriggerOwnerOf, triggerVisibilityOf, channelRoomTeamId, projectOwningTeamId } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -32,7 +32,7 @@ import {
  */
 
 export type TriggerHealthDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'teamMember' | 'user' | 'userAlert'>
+  Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'teamMember' | 'user' | 'userAlert' | 'team' | 'project' | 'uoaAssuranceCredential'>
 
 export type TriggerHealthDispatchDeps = PushAuthorityDeps & {
   prisma: TriggerHealthDispatchPrisma
@@ -52,6 +52,7 @@ type TriggerContext = {
   organizationId: string
   teamId: string | null
   authorizer: HumanAuthorizationOrigin | undefined
+  workflow: boolean
   configuredBy: string | null
   triggerOwnerUserId: string | null
   triggerVisibility: 'private' | 'team'
@@ -94,7 +95,10 @@ const loadTriggerContext = async (
       status: true,
       targetChannel: { select: { organizationId: true, teamId: true, project: { select: { teamId: true } } } },
       type: true,
-      workflowInstallation: { select: { organizationId: true, teamId: true } },
+      workflowInstallation: { select: { organizationId: true, teamId: true, projectId: true,
+        createdByActorType: true, createdByActorId: true,
+        channel: { select: { organizationId: true, teamId: true, project: { select: { teamId: true } } } },
+      } },
     },
   })
   if (!trigger) return null
@@ -112,11 +116,15 @@ const loadTriggerContext = async (
   const settings = config && typeof config === 'object' && !Array.isArray(config) ? config : {}
   const authorizer = HumanAuthorizationOriginSchema.safeParse(settings['authorizerOrigin'] ?? settings['launchOrigin']).data
   const owner = settings['installedByUserId']
+  const workflow = trigger.workflowInstallation
+  const channel = workflow?.channel ?? trigger.targetChannel
   return {
-    teamId: trigger.workflowInstallation?.teamId ?? trigger.agent?.teamId
-      ?? (trigger.targetChannel ? channelRoomTeamId(trigger.targetChannel) : null),
+    teamId: workflow?.teamId ?? trigger.agent?.teamId
+      ?? (channel ? channelRoomTeamId(channel) : null)
+      ?? (workflow?.projectId ? await projectOwningTeamId(prisma, workflow.projectId) : null),
     authorizer,
-    configuredBy: authorizer?.userId ?? (typeof owner === 'string' ? owner : null),
+    workflow: !!workflow,
+    configuredBy: authorizer?.userId ?? (typeof owner === 'string' ? owner : workflow?.createdByActorType === 'user' ? workflow.createdByActorId : null),
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
     agentVisibility: trigger.agent?.visibility ?? null,
     internalEvent: trigger.eventName && trigger.scopeRef
@@ -218,6 +226,10 @@ async function resolveCircuitRecipient(
     select: { externalOrgId: true } })
   if (!organization) return empty
   if (organization.externalOrgId) {
+    if (context.workflow && !context.authorizer) {
+      const userId = await resolveWorkflowCircuitRecipient(deps, context, teamId, organization.externalOrgId)
+      return { ...empty, userIds: userId ? [userId] : [] }
+    }
     const origin = context.authorizer
     if (!origin?.uoaIdentity?.assuranceCredentialId || origin.uoaIdentity.organizationId !== organization.externalOrgId
       || origin.organizationId !== context.organizationId || origin.teamId !== teamId
@@ -246,6 +258,38 @@ async function resolveCircuitRecipient(
   }, select: { userId: true }, orderBy: { userId: 'asc' } })
   const responsible = eligible.find(member => member.userId === context.configuredBy) ?? eligible[0]
   return { userIds: responsible ? [responsible.userId] : [], commsEndpointId: null, path }
+}
+
+async function resolveWorkflowCircuitRecipient(deps: TriggerHealthDispatchDeps,
+  context: TriggerContext, teamId: string, externalOrgId: string) {
+  const team = await deps.prisma.team.findFirst({ where: { id: teamId, externalOrgId,
+    systemManaged: false, project: { organizationId: context.organizationId } }, select: { externalTeamId: true } })
+  if (!team?.externalTeamId) return null
+  const installer = context.configuredBy && await deps.prisma.user.findUnique({ where: { id: context.configuredBy },
+    select: { uoaSub: true } })
+  const where = { organizationId: externalOrgId, teamId: team.externalTeamId, kind: 'session',
+    revokedAt: null, expiresAt: { gt: new Date() } }
+  const select = { id: true, subject: true, tokenVersion: true } as const
+  const newest = await deps.prisma.uoaAssuranceCredential.findMany({ where, select,
+    distinct: ['subject'], orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 32 })
+  const original = installer && installer.uoaSub && await deps.prisma.uoaAssuranceCredential.findFirst({
+    where: { ...where, subject: installer.uoaSub }, select, orderBy: { createdAt: 'desc' },
+  })
+  const candidates = original ? [original, ...newest.filter(row => row.subject !== original.subject)] : newest
+  if (candidates.length && !deps.humanAuthorityAdmission) throw new HumanAuthorityDeferredError('unavailable')
+  for (const proof of candidates) {
+    const user = await deps.prisma.user.findUnique({ where: { uoaSub: proof.subject }, select: { id: true } })
+    if (!user) continue
+    const decision = await deps.humanAuthorityAdmission!({ organizationId: context.organizationId, teamId, userId: user.id,
+      uoaIdentity: { subject: proof.subject, organizationId: externalOrgId, teamId: team.externalTeamId,
+        tokenVersion: proof.tokenVersion, assuranceCredentialId: proof.id } })
+    if (decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(teamId) || !isAdminRole(decision.entitlements.organizationRole)) continue
+    if (!decision.recheckBy || decision.recheckBy.getTime() <= Date.now()) throw new HumanAuthorityDeferredError('unavailable')
+    return user.id
+  }
+  return null
 }
 
 const buildAlertPayload = (

@@ -162,6 +162,6 @@
   },
   "liveVerification": {
     "title": "Live verification",
-    "text": "Choose the deployed HTTPS site and an optional test board in your team in Project Settings. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
+    "text": "In Project Settings, enter the deployed API address, such as https://api.nessie.works, and select an optional test board in your team. For a manual Forgejo merge record, also set that project’s Forgejo repository URL. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
   }
 }

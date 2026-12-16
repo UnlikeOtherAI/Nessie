@@ -7,7 +7,6 @@ import { Pill } from '../../primitives/Pill'
 import { Card } from '../../shared/Card'
 import { LiveVerificationPill } from './LiveVerificationPill'
 import { LiveObservedFlows, type ObservedFlow } from './LiveObservedFlows'
-import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { LiveVerificationAuthority } from './LiveVerificationAuthority'
 
 type Verification = {
@@ -16,13 +15,13 @@ type Verification = {
   state: LiveVerificationState
   proof: LiveVerificationProof | null
   authority: Authority | null
+  mergeRecorder?: string
   testingAgents?: { id: string; name: string }[]
   observations: ObservedFlow[]
 }
 
 export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: string; canCheck?: boolean }) {
   const { t } = useTranslation('projects')
-  const isAdmin = useIsOrganizationAdmin()
   const path = `/api/v1/tasks/${taskId}/live-verification`
   const verification = useAdmittedQuery<Verification | null>({
     queryKey: generation => ['live-verification', generation, taskId],
@@ -42,8 +41,11 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
       <LiveVerificationPill state={state} />
     </div>
     {state !== 'verified' ? <p className="text-sm text-[color:var(--tx2)]">{t(`verification.help.${state}`)}</p> : null}
-    {canCheck && isAdmin && result.testingAgents ? <LiveVerificationAuthority key={path} path={path} settings={result.authority}
+    {canCheck && result.testingAgents ? <LiveVerificationAuthority key={path} path={path} settings={result.authority}
       agents={result.testingAgents} refresh={() => { void verification.refetch() }} /> : null}
+    {result.authority?.merge && (!proof || proof.mergeAttestationId) ? <p className="text-sm text-[color:var(--tx2)]">
+      {result.mergeRecorder ? t('verification.authority.recordedBy', { name: result.mergeRecorder })
+        : t('verification.authority.recorded')}</p> : null}
     {result.environment || proof ? <dl className="grid gap-2 text-sm">
       {result.environment ? <div><dt className="text-[color:var(--tx2)]">{t('verification.environment')}</dt>
         <dd className="break-all"><a href={result.environment} target="_blank" rel="noreferrer">{result.environment}</a></dd></div> : null}
@@ -63,7 +65,7 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
         <p className="whitespace-pre-wrap text-[color:var(--tx2)]">{flow.detail}</p>
       </li>)}
     </ul> : null}
-    {canCheck && isAdmin && proof?.deployedSha && state !== 'verified' && result.observations?.length
+    {canCheck && result.testingAgents && proof?.deployedSha && state !== 'verified' && result.observations?.length
       ? <LiveObservedFlows flows={result.observations} key={proof.deployedSha} pending={check.isPending}
           submit={check.mutate} /> : null}
     {check.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('verification.checkError')}</p> : null}

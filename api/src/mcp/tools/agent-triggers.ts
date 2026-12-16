@@ -5,6 +5,7 @@ import {
   TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
 } from '@nessie/schemas'
 import { getAgentTriggerForHolder, listAgentTriggers } from '@nessie/team-admin'
+import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 
 import { UpdateAgentTriggerBodySchema } from '../../contracts/triggers.js'
@@ -15,6 +16,8 @@ import {
 import { listTriggerDeliveryHistory } from '../../services/trigger-history.js'
 import { readRepositoryFeedbackTrigger } from '../../services/repository-feedback-history.js'
 import { triggerOperationScope } from '../../services/trigger-operation-scope.js'
+import { listTriggerIndex, triggerIndexWhere } from '../../services/trigger-index.js'
+import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '../../services/trigger-shared.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { agentId, withAgents } from './agents.js'
 
@@ -33,22 +36,50 @@ const TriggerActionSchema = z.enum(['create', 'update', 'delete'])
 const CONFIG_HELP = '`config` is the trigger type\'s own settings, the object the Triggers tab saves; read an existing '
   + 'trigger with nessie_agent_triggers_list for its shape. A refused field is named in details.refusals.'
 
+type TriggerActor = import('@nessie/schemas').AuthorizedActionContext
+const viewerFor = (actor: TriggerActor) => ({ organizationId: actor.tenant.organizationId,
+  userId: actor.actor.actorId, teamId: selectedTeamIdOf(actor.tenant) })
+
 export const agentTriggerTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_trigger_get', title: 'Read a trigger', effect: 'read',
     description: 'Read a visible trigger on the named agent in the selected team, including its scheduled failures.',
-    inputSchema: { agentId, triggerId },
+    inputSchema: { agentId: agentId.optional(), triggerId },
     outputSchema: { trigger: TriggerResultSchema },
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
-      const id = agentId.parse(input.agentId)
       const requested = triggerId.parse(input.triggerId)
+      if (!input.agentId) {
+        const row = await context.prisma.agentTrigger.findFirst({ where: { id: requested, agentId: null,
+          workflowInstallationId: { not: null }, AND: [triggerIndexWhere(viewerFor(actor))] } })
+        return row ? { trigger: triggerResult(mapTriggerRecord(row, TRIGGER_ADMIN_AUDIENCE)) }
+          : { code: 'NOT_FOUND', error: 'Trigger not found' }
+      }
+      const id = agentId.parse(input.agentId)
       const holder = await admitAgentTriggerRead(runtime.triggers, actor, id)
       const trigger = await getAgentTriggerForHolder(context.prisma, id, requested, holder)
       return trigger ? { trigger: triggerResult(trigger) } : { code: 'NOT_FOUND', error: 'Trigger not found' }
     }),
   },
-  ...(['nessie_agent_triggers_list', 'nessie_trigger_list'] as const).map((name): McpToolDefinition => ({
-    name, title: 'List an agent\'s triggers', effect: 'read',
+  {
+    name: 'nessie_trigger_list', title: 'List selected-team triggers', effect: 'read',
+    description: 'List agent and workflow triggers in the selected team, including consecutive failures.',
+    inputSchema: { agentId: agentId.optional(), live: z.boolean().optional(), limit: PaginationParamsSchema.shape.limit,
+      cursor: PaginationParamsSchema.shape.cursor },
+    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
+      if (input.agentId) {
+        const id = agentId.parse(input.agentId)
+        const holder = await admitAgentTriggerRead(runtime.triggers, actor, id)
+        const query = AgentTriggerListQuerySchema.parse(input.live === true ? { state: 'live' } : {})
+        const records = await listAgentTriggers(context.prisma, id, holder, query)
+        return { agentId: id, triggers: records.map(triggerResult) }
+      }
+      const page = await listTriggerIndex(context.prisma, viewerFor(actor),
+        PaginationParamsSchema.parse({ limit: input.limit, cursor: input.cursor }), actor)
+      return { triggers: page.data.map(triggerResult), pagination: page.meta }
+    }),
+  },
+  {
+    name: 'nessie_agent_triggers_list', title: 'List an agent\'s triggers', effect: 'read',
     description: 'List the selected team’s visible agent triggers, timing and consecutive failures. '
       + 'Set live to leave out finished one-off schedules.',
     inputSchema: { agentId, live: z.boolean().optional() },
@@ -60,7 +91,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
       const records = await listAgentTriggers(context.prisma, id, holder, query)
       return { agentId: id, triggers: records.map(triggerResult) }
     }),
-  })),
+  },
   {
     name: 'nessie_repository_feedback_history', title: 'Read repository feedback history', effect: 'read',
     description: 'Read the delivery status of a connected repository trigger in the selected team. '

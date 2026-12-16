@@ -1,18 +1,18 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { pinnedFetch } from '@nessie/runtime'
 import {
-  DeliveryShaSchema, LiveVerificationEvalSchema,
+  DeliveryShaSchema, LiveVerificationEvalSchema, redactDetectedSecrets,
   type LiveVerificationFlow, type LiveVerificationProof,
 } from '@nessie/schemas'
-import { z } from 'zod'
 
 import { executeSandboxTicketEval } from './live-verification-sandbox.js'
 import { projectOwningTeamId } from './project-structure.js'
 import { canRecordLiveVerification } from './ticket-live-verification-authority.js'
-import { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
+import { isLiveVerificationCheckStatus, liveVerificationSandboxWhere, readLiveDeliveryWork, readTicketVerification } from './ticket-live-verification-state.js'
+import { recordTaskEvent } from './task-event-dispatch.js'
+import { wakeStandaloneVerification } from './ticket-live-verification-wake.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
-const MergeReceiptSchema = z.object({ merge: z.object({ mergeCommit: DeliveryShaSchema }) })
 const revisionHeader = 'x-nessie-source-revision'
 
 /** Use the same durable ticket reminder as a recorded merge. The caller holds the ticket lock. */
@@ -27,15 +27,13 @@ export async function wakeTicketVerification(tx: Prisma.TransactionClient,
 
 async function deliveryBasis(db: Prisma.TransactionClient,
   ticket: NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>, workId?: string) {
-  const work = await db.agentTicketWork.findFirst({
-    where: { ...(workId ? { id: workId } : {}), taskId: ticket.id, projectId: ticket.projectId, status: 'active' },
-    orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
-    select: { id: true, agentId: true, threadId: true, lastPrState: true, deliveryReceipt: true },
-  })
-  const merge = work?.lastPrState === 'MERGED' ? MergeReceiptSchema.safeParse(work.deliveryReceipt).data?.merge : undefined
-  if (work && merge) return { work, workId: work.id, mergedSha: merge.mergeCommit, mergeAttestationId: undefined }
+  const { work, sha } = await readLiveDeliveryWork(db, ticket.id, ticket.projectId)
+  if (workId && work?.id !== workId) return null
+  if (work && sha) return { work: work.status === 'active' ? work : null, workId: work.id, mergedSha: sha, mergeAttestationId: undefined }
   const attestation = workId ? undefined : ticket.authority?.merge
-  return attestation ? { work, workId: work?.id, mergedSha: attestation.mergedSha, mergeAttestationId: attestation.id } : null
+  return attestation && ticket.target?.forgejoRepository && attestation.pullRequestUrl.toLowerCase().startsWith(
+    ticket.target.forgejoRepository.toLowerCase() + '/pulls/',
+  ) ? { work: work?.status === 'active' ? work : null, workId: work?.id, mergedSha: attestation.mergedSha, mergeAttestationId: attestation.id } : null
 }
 
 async function fetchVerification(url: URL, request: typeof pinnedFetch) {
@@ -91,6 +89,7 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
   if (!teamId || (input.expectedTeamId && teamId !== input.expectedTeamId)) return 'not_available'
   const tester = input.tester
   if (tester && !await canRecordLiveVerification(prisma, ticket, teamId, tester)) return 'tester_forbidden'
+  if (!isLiveVerificationCheckStatus(ticket)) return 'review_required'
   const sandbox = target.sandbox
   const sandboxWhere = sandbox && liveVerificationSandboxWhere(teamId, sandbox.projectId, sandbox.boardId)
   if (sandboxWhere && !await prisma.board.count({ where: sandboxWhere })) return 'target_required'
@@ -123,13 +122,14 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
     targetRevision: ticket.targetRevision, evalRevision: ticket.liveVerificationRevision,
     mergedSha: basis.mergedSha, environment: target.url, flows: [],
     ...(tester && observations.size ? { tester } : {}),
+    ...(ticket.status === 'in_progress' ? { retest: true as const } : {}),
   }
   const request = input.transport ?? pinnedFetch
   const deployed = await fetchVerification(new URL(target.url + '/api/health'), request).catch(() => undefined)
   await deployed?.body?.cancel().catch(() => undefined)
   const deployedSha = deployed?.ok ? DeliveryShaSchema.safeParse(deployed.headers.get(revisionHeader)).data : undefined
 
-  if (observations.size && deployedSha !== input.expectedDeployedSha) return 'changed'
+  if (observations.size && deployedSha && deployedSha !== input.expectedDeployedSha) return 'changed'
   const previouslyObserved = deployedSha && sameBasis && ticket.proof?.deployedSha === deployedSha
   if (deployedSha && (deployedSha === basis.mergedSha || (!basis.mergeAttestationId && (previouslyObserved
     || await input.includesMerge?.(deployedSha, basis.mergedSha))))) {
@@ -152,7 +152,7 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       }
       if (declaration?.method !== 'http_get') {
         const observation = observations.get(evalRow.id)
-        if (observation) proof.flows.push({ ...observation, title: evalRow.title })
+          if (observation) proof.flows.push({ ...observation, title: evalRow.title, detail: redactDetectedSecrets(observation.detail) })
         else complete = false
         continue
       }
@@ -162,11 +162,9 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       try {
         const response = await fetchVerification(url, request)
         if (response.headers.get(revisionHeader) !== deployedSha) {
-          await response.body?.cancel()
-          proof.state = 'awaiting_deployment'
-          proof.flows = []
-          delete proof.deployedSha
-          break
+          await response.body?.cancel().catch(() => undefined)
+          proof.flows.push({ ...flow, detail: `GET ${url.pathname} returned HTTP ${response.status} without the confirmed deployed revision.` })
+          continue
         }
         const body = await readLimitedBody(response)
         if (response.status === declaration.expectedStatus && body.includes(declaration.expectedText)) {
@@ -183,6 +181,12 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       else if (proof.flows.some(flow => flow.outcome === 'blocked')) proof.state = 'blocked'
       else if (complete) proof.state = 'verified'
     }
+  } else if (!deployedSha && sameBasis && ticket.proof?.deployedSha && plan.length) {
+    proof.state = 'failed'
+    proof.deployedSha = ticket.proof.deployedSha
+    if (ticket.proof.observedAt) proof.observedAt = ticket.proof.observedAt
+    proof.flows = plan.map(row => ({ evalId: row.id, title: row.title, outcome: 'failed',
+      detail: 'The deployment did not return its previously confirmed revision. No live flow could be checked.' }))
   }
 
   return prisma.$transaction(async tx => {
@@ -199,10 +203,10 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       || (sandboxWhere && !await tx.board.count({ where: sandboxWhere }))
       || (input.assertAuthorized && !await input.assertAuthorized(tx))) return 'changed'
     if (tester && !await canRecordLiveVerification(tx, current, teamId, tester)) return 'tester_forbidden'
-    if (proof.state !== 'awaiting_deployment' && current.status !== 'review'
-      && !(current.proof?.state === 'failed' && sameBasis)) return 'review_required'
+    if (!isLiveVerificationCheckStatus(current) || current.status === 'in_progress' && !sameBasis) return 'review_required'
 
     await input.validateSource?.(tx)
+    proof.flows = proof.flows.map(flow => ({ ...flow, title: redactDetectedSecrets(flow.title), detail: redactDetectedSecrets(flow.detail) }))
     const note = proof.flows.filter(flow => flow.outcome === 'failed').map(flow => `${flow.title}\n${flow.detail}`).join('\n\n')
     await tx.task.update({ where: { id: ticket.id }, data: {
       liveVerificationRequired: true, liveVerification: proof,
@@ -220,11 +224,12 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
           : tester?.kind === 'user' ? { authorUserId: tester.userId }
           : currentBasis.work ? { authorAgentId: currentBasis.work.agentId } : {}),
       } })
-      if (current.status !== 'in_progress') await tx.taskEvent.create({
-        data: { taskId: ticket.id, eventType: 'status_changed',
-          payload: { from: current.status, to: 'in_progress', by: 'system', origin: { kind: 'system' } } },
+      if (current.status !== 'in_progress') await recordTaskEvent(tx, {
+        taskId: ticket.id, eventType: 'status_changed', scope: { organizationId: ticket.organizationId, projectId: ticket.projectId },
+        payload: { from: current.status, to: 'in_progress', by: 'system', origin: { kind: 'system' } },
       })
       if (currentBasis.work) await wakeTicketVerification(tx, currentBasis.work, note)
+      else await wakeStandaloneVerification(prisma, tx, current, teamId, note)
     } else if (proof.state === 'verified' && currentBasis.work) {
       await wakeTicketVerification(tx, currentBasis.work, `Live verification passed on ${proof.deployedSha}.`)
     }

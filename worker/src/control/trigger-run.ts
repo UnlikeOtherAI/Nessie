@@ -22,7 +22,7 @@ import {
 import { buildAgentActorContext as buildActorContext, startAgentRun } from './agent-run-start.js'
 import { claimThreadRunOrPend } from '../run/thread-serialization.js'
 import { recordDeliveryFailure } from './trigger-delivery-retry.js'
-import { recordTriggerHealthFailure } from './trigger-health.js'
+import { recordTriggerHealthFailureInTransaction } from './trigger-health.js'
 import {
   TriggerLaunchOriginError,
 } from './trigger-origin.js'
@@ -149,9 +149,9 @@ export const recordTriggerRunFailure = async (
     config?: unknown
   },
 ): Promise<void> => {
-  const classified = input.error instanceof TriggerLaunchOriginError
+  const classified = input.error instanceof TriggerLaunchOriginError ? input.error : undefined
   const deferred = input.error instanceof QueueRetryAfterError ? input.error : null
-  const recorded = await recordDeliveryFailure(prisma, {
+  const record = (db: Pick<Prisma.TransactionClient, 'agentTriggerDelivery'>) => recordDeliveryFailure(db, {
     publisherJobId: input.publisherJobId,
     visibilityRevision: input.config === undefined ? undefined : triggerVisibilityRevision(input.config) ?? null,
     dedupeKey: input.dedupeKey,
@@ -162,19 +162,22 @@ export const recordTriggerRunFailure = async (
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
     retryable: !classified,
-    preserveRetryBudget: classified || deferred !== null,
+    preserveRetryBudget: !!classified || deferred !== null,
+    classifiedHealthFailure: !!classified,
     ...(deferred ? { deferralMs: deferred.delayMs } : {}),
     source: input.source,
     triggerId: input.triggerId,
   })
-  if (recorded && input.error instanceof TriggerLaunchOriginError) {
-    await recordTriggerHealthFailure(prisma, {
+  if (!classified) { await record(prisma); return }
+  await prisma.$transaction(async tx => {
+    if (!await record(tx)) return
+    await recordTriggerHealthFailureInTransaction(tx, {
       launchRevision: input.launchRevision,
-      error: input.error,
+      error: classified,
       triggerId: input.triggerId,
       expectedConfig: input.config,
     })
-  }
+  })
 }
 
 /**

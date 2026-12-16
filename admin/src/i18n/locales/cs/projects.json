@@ -1236,6 +1236,9 @@
   },
   "verification": {
     "authority": {
+      "repository": "Repozitář Forgejo",
+      "recordedBy": "Sloučení zaznamenal uživatel {{name}}",
+      "recorded": "Sloučení zaznamenal správce",
       "title": "Záznam o sloučení a tester",
       "pullRequest": "Sloučený požadavek na Forgejo",
       "recordMerge": "Zaznamenat sloučení",
@@ -1255,7 +1258,7 @@
       "blocked": "Ověření je zablokované",
       "verified": "Ověřeno v nasazeném prostředí"
     },
-    "settingsHelp": "Vyberte nasazený web HTTPS a pro kontroly, které vytvářejí úkoly, také nástěnku v tomto týmu.",
+    "settingsHelp": "Vyberte nasazený web HTTPS a pro kontroly, které vytvářejí úkoly, také nástěnku v tomto týmu. Zadejte adresu nasazeného API, například https://api.nessie.works. Pro ruční záznamy Forgejo zadejte adresu repozitáře.",
     "required": "Tento projekt vyžaduje ověření v nasazeném prostředí.",
     "environment": "Nasazený web",
     "sandboxProject": "Testovací projekt (nepovinné)",

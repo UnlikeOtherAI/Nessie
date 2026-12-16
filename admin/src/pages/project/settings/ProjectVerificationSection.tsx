@@ -9,7 +9,7 @@ import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { Input, Select } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 
-type Settings = { target: LiveVerificationTarget | null; required: boolean }
+type Settings = { target: LiveVerificationTarget | null; required: boolean; canManage?: boolean }
 
 export function ProjectVerificationSection({ projectId, canModify }: { projectId: string; canModify: boolean }) {
   const { t } = useTranslation('projects')
@@ -20,12 +20,13 @@ export function ProjectVerificationSection({ projectId, canModify }: { projectId
   })
   if (settings.isError) return <FormError>{t('verification.loadError')}</FormError>
   if (!settings.data) return <p role="status">{t('projectSettings.loading')}</p>
-  return <VerificationForm canModify={canModify} path={path} settings={settings.data} />
+  return <VerificationForm canModify={canModify && settings.data.canManage !== false} path={path} settings={settings.data} />
 }
 
 function VerificationForm({ path, settings, canModify }: { path: string; settings: Settings; canModify: boolean }) {
   const { t } = useTranslation('projects')
   const [url, setUrl] = useState(settings.target?.url ?? '')
+  const [forgejoRepository, setForgejoRepository] = useState(settings.target?.forgejoRepository ?? '')
   const [sandboxProjectId, setSandboxProjectId] = useState(settings.target?.sandbox?.projectId ?? '')
   const [boardId, setBoardId] = useState(settings.target?.sandbox?.boardId ?? '')
   const projects = useProjects()
@@ -38,10 +39,14 @@ function VerificationForm({ path, settings, canModify }: { path: string; setting
     {required ? <p className="text-sm text-[color:var(--tx2)]">{t('verification.required')}</p> : null}
     <form className="grid max-w-2xl gap-4" onSubmit={event => {
       event.preventDefault()
-      save.mutate({ url, ...(sandboxProjectId && boardId ? { sandbox: { projectId: sandboxProjectId, boardId } } : {}) })
+      save.mutate({ url, ...(forgejoRepository.trim() ? { forgejoRepository: forgejoRepository.trim() } : {}),
+        ...(sandboxProjectId && boardId ? { sandbox: { projectId: sandboxProjectId, boardId } } : {}) })
     }}>
       <FormField label={t('verification.environment')} required>
-        <Input disabled={!canModify} onChange={event => setUrl(event.target.value)} type="url" value={url} />
+        <Input disabled={!canModify} placeholder="https://api.nessie.works" onChange={event => setUrl(event.target.value)} type="url" value={url} />
+      </FormField>
+      <FormField label={t('verification.authority.repository')}>
+        <Input disabled={!canModify} type="url" value={forgejoRepository} onChange={event => setForgejoRepository(event.target.value)} />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={t('verification.sandboxProject')}>
@@ -68,6 +73,7 @@ function VerificationForm({ path, settings, canModify }: { path: string; setting
         {(save.data?.target ?? (save.isSuccess ? null : settings.target)) ? <button type="button"
           disabled={save.isPending} className="admin-button admin-button-secondary" onClick={() => save.mutate(null, { onSuccess: () => {
             setUrl('')
+            setForgejoRepository('')
             setSandboxProjectId('')
             setBoardId('')
           } })}>

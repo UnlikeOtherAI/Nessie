@@ -41,6 +41,28 @@ const attach = (p: PrismaClient, s: Seed) => createBoardSource(p, {
   containerKey: 'repo:acme/app', name: 'acme/app', createdByUserId: s.user.id,
   description, fieldTargets: { labels: 'native:labels' },
 })
+
+run('an upstream close leaves an opted-in ticket open until verified', async () => {
+  const prisma = new PrismaClient()
+  const state = await seed(prisma)
+  try {
+    const source = await attach(prisma, state)
+    assert.ok('id' in source)
+    const stored = await prisma.boardSource.findUniqueOrThrow({ where: { id: source.id } })
+    const context = { id: source.id, organizationId: state.organization.id, projectId: state.project.id,
+      provider: 'github', stateMapping: BoardSourceStateMappingsSchema.parse(source.stateMapping),
+      fieldMappings: parseFieldMappings(stored.fieldMappings), identityByExternalUserId: new Map() }
+    const item: NormalisedItem = { externalId: 'live_hold', externalKey: '#91', url: 'https://github.com/acme/app/issues/91',
+      title: 'Live gate', description: null, stateId: 'open:in_progress', stateName: 'Open', assignee: null,
+      priority: null, dueDate: null, labels: [], fields: {}, createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: new Date().toISOString(), archived: false, normalizationVersion: 3 }
+    const created = await applyInboundItem(prisma, context, item)
+    assert.ok('taskId' in created)
+    await prisma.project.update({ where: { id: state.project.id }, data: { liveVerificationRequired: true } })
+    await applyInboundItem(prisma, context, { ...item, stateId: 'closed:completed', stateName: 'Done' })
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: created.taskId } })).status, 'in_progress')
+  } finally { await cleanup(prisma, state) }
+})
 const cleanup = async (p: PrismaClient, s: Seed) => {
   await p.organization.deleteMany({ where: { id: s.organization.id } })
   await p.user.deleteMany({ where: { id: s.user.id } })

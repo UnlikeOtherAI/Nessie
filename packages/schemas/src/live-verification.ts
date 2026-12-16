@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { detectSecrets } from './secret-scan.js'
+import { HumanAuthorizationOriginSchema } from '@nessie/executor-protocol/access-context'
 
 export const DeliveryShaSchema = z.string().regex(/^[a-f0-9]{40}$/u)
 
@@ -8,7 +10,8 @@ export const LiveVerificationUrlSchema = z.string().trim().max(2048).url().refin
 }, 'Use an HTTPS address without credentials, query parameters or a fragment.').transform(value => value.replace(/\/$/u, ''))
 
 export const LiveVerificationTargetSchema = z.object({
-  url: LiveVerificationUrlSchema,
+  url: LiveVerificationUrlSchema.refine(value => new URL(value).pathname === '/'),
+  forgejoRepository: LiveVerificationUrlSchema.refine(value => /^\/[\w.-]+\/[\w.-]+$/u.test(new URL(value).pathname)).optional(),
   sandbox: z.object({ projectId: z.string().uuid(), boardId: z.string().uuid() }).strict().optional(),
 }).strict()
 
@@ -29,6 +32,7 @@ export const LiveVerificationAuthoritySchema = z.object({
     recordedByUserId: z.string().uuid(), recordedAt: z.string().datetime() }).optional(),
   tester: z.object({ agentId: z.string().uuid(), writerAgentId: z.string().uuid().nullable(),
     assignedByUserId: z.string().uuid(), assignedAt: z.string().datetime() }).optional(),
+  wakeOrigin: HumanAuthorizationOriginSchema.optional(),
 })
 export type LiveVerificationAuthorityChange = z.infer<typeof LiveVerificationAuthorityChangeSchema>
 export type LiveVerificationAuthority = z.infer<typeof LiveVerificationAuthoritySchema>
@@ -41,7 +45,9 @@ const isFeaturePath = (path: string) => {
   const parsed = URL.parse(path, 'https://nessie.invalid')
   if (!parsed) return false
   try {
-    return !probeOnlyPaths.has(decodeURIComponent(parsed.pathname).replace(/\/+$/u, ''))
+    const pathname = decodeURIComponent(parsed.pathname)
+    return !parsed.search && !detectSecrets(pathname).length
+      && !probeOnlyPaths.has(pathname.replace(/\/+$/u, ''))
   } catch {
     return false
   }
@@ -53,12 +59,12 @@ export const LiveVerificationEvalSchema = z.discriminatedUnion('method', [
     path: z.string().max(1000).regex(/^\/(?![\/\\])[^\\#\s]*$/u)
       .refine(isFeaturePath),
     expectedStatus: z.number().int().min(200).max(499),
-    expectedText: z.string().min(1).max(2000),
+    expectedText: z.string().min(1).max(2000).refine(value => !detectSecrets(value).length),
   }).strict(),
   z.object({ method: z.literal('sandbox_ticket') }).strict(),
   z.object({
     method: z.literal('observed_flow'),
-    mutates: z.boolean(),
+    mutates: z.literal(false),
     possibleBlock: LiveBlockedReasonSchema.optional(),
   }).strict(),
 ])
@@ -90,6 +96,7 @@ export const LiveVerificationProofSchema = z.object({
   deployedSha: DeliveryShaSchema.optional(),
   environment: LiveVerificationUrlSchema.optional(),
   observedAt: z.string().datetime().optional(),
+  retest: z.literal(true).optional(),
   tester: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('user'), userId: z.string().uuid() }),
     z.object({ kind: z.literal('agent'), agentId: z.string().uuid(), runId: z.string().uuid() }),

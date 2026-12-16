@@ -1226,6 +1226,9 @@
   },
   "verification": {
     "authority": {
+      "repository": "Forgejo repository",
+      "recordedBy": "Merge recorded by {{name}}",
+      "recorded": "Merge recorded by an administrator",
       "title": "Merge record and tester",
       "pullRequest": "Merged Forgejo pull request",
       "recordMerge": "Record merge",
@@ -1245,7 +1248,7 @@
       "blocked": "Live-blocked",
       "verified": "Verified live"
     },
-    "settingsHelp": "Choose the deployed HTTPS site and, for checks that create tickets, a board in this team.",
+    "settingsHelp": "Choose the deployed HTTPS site and, for checks that create tickets, a board in this team. Enter the deployed API address, for example https://api.nessie.works. For manual Forgejo records, enter the repository URL.",
     "required": "This project requires live verification.",
     "environment": "Deployed site",
     "sandboxProject": "Test project (optional)",

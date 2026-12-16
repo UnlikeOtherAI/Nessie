@@ -37,7 +37,8 @@ BEGIN
   THEN
     RETURN NULL;
   END IF;
-  IF TG_OP <> 'DELETE' AND EXISTS (SELECT 1 FROM tasks WHERE id = NEW.task_id AND status = 'done') THEN
+  IF EXISTS (SELECT 1 FROM tasks WHERE id = CASE WHEN TG_OP = 'DELETE' THEN OLD.task_id ELSE NEW.task_id END
+    AND status = 'done') THEN
     RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'REOPEN_TICKET_BEFORE_EDITING_LIVE_EVAL';
   END IF;
   UPDATE tasks SET live_verification_required = true, live_verification_revision = live_verification_revision + 1
@@ -54,17 +55,27 @@ FOR EACH ROW EXECUTE FUNCTION public.advance_task_live_verification_revision();
 -- writers that never call the project-task service. Use the project's row lock
 -- to order config changes against completion.
 CREATE FUNCTION public.require_verified_task_delivery(
-  project_key uuid, task_required boolean, plan_revision integer, proof jsonb
+  task_key uuid, project_key uuid, task_required boolean, plan_revision integer, proof jsonb
 ) RETURNS void LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 DECLARE
   policy projects%ROWTYPE;
   sandbox jsonb;
   selected_team uuid;
   usable_target boolean;
+  delivery agent_ticket_work%ROWTYPE;
+  attestation jsonb;
+  current_merge text;
 BEGIN
   SELECT * INTO policy FROM projects WHERE id = project_key FOR SHARE;
   IF NOT (task_required OR coalesce(policy.live_verification_required, false)) THEN
     RETURN;
+  END IF;
+  SELECT * INTO delivery FROM agent_ticket_work WHERE task_id = task_key AND project_id = project_key
+    ORDER BY started_at DESC, id DESC LIMIT 1;
+  SELECT live_verification_authority->'merge' INTO attestation FROM tasks WHERE id = task_key;
+  IF delivery.last_pr_state = 'MERGED' AND (delivery.status = 'active'
+    OR (delivery.status = 'done' AND delivery.ended_reason = 'merged')) THEN
+    current_merge := coalesce(delivery.delivery_receipt->'forgejoLiveMerge'->>'sha', delivery.delivery_receipt->'merge'->>'mergeCommit');
   END IF;
   sandbox := policy.live_verification_target->'sandbox';
   usable_target := policy.live_verification_target IS NOT NULL
@@ -84,6 +95,11 @@ BEGIN
   IF NOT coalesce(usable_target
        AND proof->>'state' = 'verified'
        AND proof->>'projectId' = project_key::text
+       AND (proof->>'workId') IS NOT DISTINCT FROM delivery.id::text
+       AND CASE WHEN proof ? 'mergeAttestationId' THEN current_merge IS NULL
+         AND proof->>'mergeAttestationId' = attestation->>'id'
+         AND proof->>'mergedSha' = attestation->>'mergedSha' AND proof->>'deployedSha' = attestation->>'mergedSha'
+         ELSE proof->>'mergedSha' = current_merge END
        AND proof->'evalRevision' = to_jsonb(plan_revision)
        AND proof->'targetRevision' = to_jsonb(policy.live_verification_target_revision), false)
   THEN
@@ -104,12 +120,13 @@ BEGIN
     IF OLD.status = 'done' AND NEW.status = 'done' AND OLD.project_id IS NOT DISTINCT FROM NEW.project_id THEN
       RETURN NEW;
     END IF;
-    IF OLD.status = 'done' AND NEW.status <> 'done' THEN
+    IF OLD.status = 'done' AND NEW.status <> 'done' OR OLD.status = 'review' AND NEW.status NOT IN ('review', 'done')
+      AND (NEW.live_verification IS NOT DISTINCT FROM OLD.live_verification OR NEW.live_verification->>'state' <> 'failed') THEN
       NEW.live_verification_revision := NEW.live_verification_revision + 1;
     END IF;
   END IF;
   IF NEW.status = 'done' THEN
-    PERFORM public.require_verified_task_delivery(NEW.project_id, NEW.live_verification_required,
+    PERFORM public.require_verified_task_delivery(NEW.id, NEW.project_id, NEW.live_verification_required,
       NEW.live_verification_revision, NEW.live_verification);
   END IF;
   RETURN NEW;
@@ -128,7 +145,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM board_columns WHERE id = NEW.column_id AND category = 'done') THEN
     SELECT * INTO ticket FROM tasks WHERE id = NEW.task_id FOR NO KEY UPDATE;
     IF ticket.status <> 'done' THEN
-      PERFORM public.require_verified_task_delivery(ticket.project_id, ticket.live_verification_required,
+      PERFORM public.require_verified_task_delivery(ticket.id, ticket.project_id, ticket.live_verification_required,
         ticket.live_verification_revision, ticket.live_verification);
     END IF;
   END IF;
@@ -163,7 +180,7 @@ DECLARE
   ticket tasks%ROWTYPE;
 BEGIN
   SELECT * INTO ticket FROM tasks WHERE id = NEW.task_id FOR NO KEY UPDATE;
-  PERFORM public.require_verified_task_delivery(ticket.project_id, ticket.live_verification_required,
+  PERFORM public.require_verified_task_delivery(ticket.id, ticket.project_id, ticket.live_verification_required,
     ticket.live_verification_revision, ticket.live_verification);
   RETURN NEW;
 END;
@@ -173,3 +190,22 @@ CREATE TRIGGER guard_ticket_work_live_completion
 BEFORE UPDATE OF status, ended_reason ON agent_ticket_work FOR EACH ROW
 WHEN (NEW.status = 'done' AND NEW.ended_reason = 'merged' AND OLD.status IS DISTINCT FROM NEW.status)
 EXECUTE FUNCTION public.guard_ticket_work_live_completion();
+
+CREATE FUNCTION public.invalidate_live_verification_delivery() RETURNS trigger
+LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND ROW(OLD.last_pr_state, OLD.delivery_receipt->'merge'->>'mergeCommit',
+    OLD.delivery_receipt->'forgejoLiveMerge'->>'sha') IS NOT DISTINCT FROM
+    ROW(NEW.last_pr_state, NEW.delivery_receipt->'merge'->>'mergeCommit', NEW.delivery_receipt->'forgejoLiveMerge'->>'sha')
+  THEN RETURN NULL;
+  END IF;
+  UPDATE tasks SET live_verification_revision = live_verification_revision + 1
+    WHERE id = NEW.task_id AND (live_verification_required OR live_verification IS NOT NULL
+      OR EXISTS (SELECT 1 FROM projects WHERE id = NEW.project_id AND live_verification_required));
+  RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER invalidate_live_verification_delivery
+AFTER INSERT OR UPDATE OF last_pr_state, delivery_receipt ON agent_ticket_work
+FOR EACH ROW EXECUTE FUNCTION public.invalidate_live_verification_delivery();

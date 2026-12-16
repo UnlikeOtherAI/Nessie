@@ -4,11 +4,22 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { registerTicketLiveVerificationRoutes } from '../src/routes/ticket-live-verification.js'
+import { confirmRevisionContract, registerTicketLiveVerificationRoutes } from '../src/routes/ticket-live-verification.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+test('settings accept only the deployed API revision contract', async () => {
+  const origin = 'https://api.example.test'
+  await assert.rejects(() => confirmRevisionContract(origin, async () => new Response('web shell')))
+  await assert.rejects(() => confirmRevisionContract(origin, async () => new Response('', { status: 503,
+    headers: { 'x-nessie-source-revision': 'a'.repeat(40) } })))
+  await confirmRevisionContract(origin, async url => {
+    assert.equal(String(url), `${origin}/api/health`)
+    return new Response('', { headers: { 'x-nessie-source-revision': 'a'.repeat(40) } })
+  })
+})
 
 dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate another team', async () => {
   const db = new PrismaClient()
@@ -49,16 +60,22 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
       requireProjectModifier: async () => true,
       taskVisibilityFor: async () => ({ teamId: mine.team.id, actorUserId: user.id, accessibleProjectIds: [mine.project.id] }),
       personDisplays: authority.personDisplays,
-    } as unknown as RouteDeps, async url => new URL(url))
+    } as unknown as RouteDeps, async url => {
+      if (url === 'https://public.example.test') throw new Error('No revision header')
+      return new URL(url)
+    })
 
     const url = `/api/v1/tasks/projects/${mine.project.id}/live-verification`
-    const target = { url: 'https://live.example.test', sandbox: { projectId: mine.project.id, boardId: mine.board.id } }
-    const put = (target: unknown) => app.inject({ method: 'PUT', url, payload: { target } })
+    const target = { url: 'https://live.example.test', forgejoRepository: 'https://forgejo.example.test/team/project',
+      sandbox: { projectId: mine.project.id, boardId: mine.board.id } }
+    const put = (target: unknown, headers = { 'x-fixture-session': 'yes' }) => app.inject({ method: 'PUT', url, headers, payload: { target } })
+    assert.equal((await put(target, { 'x-fixture-session': 'no' })).statusCode, 403)
+    assert.equal((await put({ url: 'https://public.example.test' })).statusCode, 400)
     assert.equal((await put(target)).statusCode, 200)
     assert.equal((await put({ ...target, url: 'https://username:password@live.example.test' })).statusCode, 400)
     const wrong = { ...target, sandbox: { projectId: other.project.id, boardId: other.board.id } }
     assert.equal((await put(wrong)).statusCode, 400)
-    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target })
+    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target, canManage: false })
 
     const ticket = await db.task.create({ data: { organizationId: org.id, projectId: mine.project.id,
       title: 'Acceptance', status: 'review' } })
@@ -105,6 +122,13 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     assert.equal(scratch.boardId, mine.board.id)
     assert.ok(scratch.archivedAt)
 
+    await db.task.update({ where: { id: ticket.id }, data: { status: 'in_progress', liveVerification: {
+      state: 'failed', projectId: project.id, mergeAttestationId: receipt.id, deployedSha: revision, mergedSha: revision,
+      targetRevision: project.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
+    } } })
+    const retest = await reserve(mine.team.id)
+    assert.equal((await fire(retest.key)).statusCode, 204, 'a failed sandbox attempt is retryable in In progress')
+
     await db.task.update({ where: { id: ticket.id }, data: { liveVerification: {
       state: 'verified', projectId: project.id, workId: randomUUID(), deployedSha: revision, mergedSha: revision,
       targetRevision: project.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
@@ -112,7 +136,7 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     await db.board.update({ where: { id: mine.board.id }, data: { archivedAt: new Date() } })
     await assert.rejects(db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
     assert.equal((await put(null)).statusCode, 200)
-    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target: null })
+    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target: null, canManage: false })
     assert.equal((await app.inject({ method: 'GET', url: `/api/v1/tasks/${ticket.id}/live-verification` })).json().data.state, 'target_required')
     await assert.rejects(
       db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }),

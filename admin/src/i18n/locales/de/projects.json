@@ -1226,6 +1226,9 @@
   },
   "verification": {
     "authority": {
+      "repository": "Forgejo-Repository",
+      "recordedBy": "Merge von {{name}} erfasst",
+      "recorded": "Merge von einem Administrator erfasst",
       "title": "Merge-Nachweis und Tester",
       "pullRequest": "Zusammengeführter Forgejo-Pull-Request",
       "recordMerge": "Merge erfassen",
@@ -1245,7 +1248,7 @@
       "blocked": "Live-Prüfung blockiert",
       "verified": "Live geprüft"
     },
-    "settingsHelp": "Wähle die bereitgestellte HTTPS-Website und für Prüfungen, die Tickets anlegen, ein Board in diesem Team.",
+    "settingsHelp": "Wähle die bereitgestellte HTTPS-Website und für Prüfungen, die Tickets anlegen, ein Board in diesem Team. Geben Sie die Adresse der bereitgestellten API ein, etwa https://api.nessie.works. Für manuelle Forgejo-Nachweise geben Sie die Repository-URL ein.",
     "required": "Für dieses Projekt ist eine Live-Prüfung erforderlich.",
     "environment": "Bereitgestellte Website",
     "sandboxProject": "Testprojekt (optional)",
