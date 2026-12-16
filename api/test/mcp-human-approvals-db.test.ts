@@ -36,8 +36,9 @@ const paired = async (prisma: PrismaClient, human: McpToolContext['actorContext'
   assert.ok(projectId && teamId)
   await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
     create: { projectId, userId }, update: {} })
+  const { tokenVersion } = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tokenVersion: true } })
   const credential = await prisma.agentAccessCredential.create({ data: {
-    organizationId, teamId, projectId, userId, scopes: granted,
+    organizationId, teamId, projectId, userId, scopes: granted, tokenVersion,
     expiresAt: new Date(Date.now() + 60_000), label: 'Approval tests', tokenHash: randomUUID(), tokenPrefix: 'nag1_test',
   } })
   return {
@@ -117,6 +118,13 @@ dbTest('scopes, selected team, non-human actor and eligibility are enforced', as
   await prisma.approvalRequest.update({ where: { id: approvalId },
     data: { teamId: f.resolver.tenant.teamId, requesterId: f.s.userId } })
   assert.equal((await decide(context, approvalId) as { code: string }).code, 'SELF_APPROVAL')
+  assert.ok(!(await list(context)).approvals.some(row => row.id === approvalId))
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: f.s.organizationId, userId: f.s.userId,
+  } }, data: { role: 'member' } })
+  await prisma.approvalRequest.update({ where: { id: approvalId },
+    data: { requesterId: f.s.credentialId, requiredApproverRole: 'admin' } })
+  assert.equal((await decide(context, approvalId) as { code: string }).code, 'ROLE_REQUIRED')
   assert.ok(!(await list(context)).approvals.some(row => row.id === approvalId))
 })
 

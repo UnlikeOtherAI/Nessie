@@ -45,4 +45,3 @@ export const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code
     message: 'A team admin or owner approves this, and only a team owner approves an owner-only change.',
   },
 }
-
