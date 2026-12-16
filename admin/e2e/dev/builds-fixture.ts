@@ -92,5 +92,8 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
   const data: DevBuildReport = { status: connected ? 'partial' : scenario === 'restricted' ? 'restricted' : 'unconfigured', observedAt: now,
     workers: connected ? workers : [], jobs: connected ? jobs.filter(j => !target || j.id === target) : [] }
   if (!ticket) return { data }
-  return { data: { ...devWorkDetails[ticketId], builds: { ...data, jobs: data.jobs.filter(j => j.revision) } } }
+  return { data: { ...devWorkDetails[ticketId], builds: {
+    ...data, coverage: { taskId: ticketId, head: 'd'.repeat(40), status: 'missing' },
+    jobs: data.jobs.filter(j => j.revision),
+  } } }
 }

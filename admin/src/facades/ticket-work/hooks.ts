@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import {
+  BUILD_EVIDENCE_HEADER,
   TICKET_WORK_LIVE_STATUSES,
   type BoardTicketWorkRecord,
   type TaskTicketWorkRecord,
@@ -50,7 +51,7 @@ export const useStartTicketWork = (taskId: string) =>
 export const useTaskTicketWork = (taskId?: string) =>
   useApiQuery<TaskTicketWorkRecord>({
     enabled: Boolean(taskId),
-    path: `/api/v1/tasks/${taskId}/work`,
+    queryFn: api => api.get(`/api/v1/tasks/${taskId}/work`, undefined, { [BUILD_EVIDENCE_HEADER]: '1' }),
     queryKey: taskKeys.work(taskId),
     refetchInterval: (query) =>
       query.state.data?.records.some((record) => record.goalEnabled)

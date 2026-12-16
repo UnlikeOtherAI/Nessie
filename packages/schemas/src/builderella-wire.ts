@@ -81,7 +81,12 @@ const connection = z.object({
 }).strict().refine(c => unique(c.agentGrants.map(g => g.agentId))
   && c.agentGrants.every(g => g.projectIds.every(id => c.projects.some(p => p.projectId === id)))
   && unique((c.trustedChecks ?? []).map(check => check.id))
-  && unique((c.revisions ?? []).map(row => row.jobId))
+  && unique((c.revisions ?? []).map(row => row.buildKey))
+  && unique((c.revisions ?? []).map(row => row.taskId + '/' + row.jobId))
+  && (c.revisions ?? []).every(row => (c.revisions ?? []).every(other => row.jobId !== other.jobId
+    || (row.snapshotId === other.snapshotId && row.project === other.project
+      && row.principalId === other.principalId && row.repositoryId === other.repositoryId && row.head === other.head
+      && row.role === other.role && row.checkId === other.checkId)))
   && (c.trustedChecks ?? []).every(check => !!c.readerPrincipalId && check.principalId !== c.readerPrincipalId
     && c.projects.some(p => p.builderellaId === check.project)
     && check.workerIds.every(workerId => c.workers.some(w => 'workerId' in w && 'computerId' in w && w.workerId === workerId))

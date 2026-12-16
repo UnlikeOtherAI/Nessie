@@ -1,4 +1,5 @@
 import {
+  BUILD_EVIDENCE_HEADER,
   DevEnvironmentSchema,
   T3ComputersSchema,
   DevEnvironmentsResponseSchema,
@@ -38,7 +39,8 @@ export const useDevTicket = (taskId: string) => {
   const context = useContextKey()
   return useApiQuery({
     enabled: Boolean(taskId),
-    queryFn: (api) => api.get(`/api/v1/executors/dev/work/${taskId}`, DevWorkDetailSchema),
+    queryFn: (api) => api.get(`/api/v1/executors/dev/work/${taskId}`, DevWorkDetailSchema,
+      { [BUILD_EVIDENCE_HEADER]: '1' }),
     queryKey: devKeys.ticket(context, taskId),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,

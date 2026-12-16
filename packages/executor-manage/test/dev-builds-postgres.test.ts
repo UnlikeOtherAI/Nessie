@@ -233,3 +233,110 @@ dbTest('a retained build opens the original attempt and stays inside its selecte
     await db.task.delete({ where: { id: task.id } })
   } finally { await world.cleanup(); await db.$disconnect() }
 })
+
+dbTest('two persisted ticket consumers keep separate evidence and detachment keys for the same job', async t => {
+  const { randomUUID } = await import('node:crypto')
+  const { mkdtemp, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { readBuilderellaConnections } = await import('@nessie/runtime')
+  const { dispatchStop } = await import('../src/build-control.js')
+  const { buildListPage } = await import('@nessie/schemas')
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'organization', pairingOwner: 'holder' })
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-builderella-consumers-'))
+  const oldConfig = process.env.NESSIE_BUILDERELLA_CONFIG
+  t.after(async () => {
+    if (oldConfig === undefined) delete process.env.NESSIE_BUILDERELLA_CONFIG
+    else process.env.NESSIE_BUILDERELLA_CONFIG = oldConfig
+    await rm(dir, { recursive: true, force: true })
+    await world.cleanup()
+    await db.$disconnect()
+  })
+  const { reader, job, teamId, fleet, connections, vector } = readerFor(world)
+  const { holderId: userId, holderContext: actor, projectId, organizationId, agentId } = world
+  await db.teamMember.create({ data: { teamId, userId, role: 'member' } })
+  await db.projectMember.create({ data: { projectId, userId, role: 'member' } })
+  const head = 'a'.repeat(40), snapshotId = 'b'.repeat(64), repo = { provider: 'github', host: 'github.com',
+    repository: 'demo/app', repositoryId: '12', base: 'main' }
+  const bindings = await Promise.all(['c', 'd'].map(async character => {
+    const task = await db.task.create({ data: { projectId, organizationId, title: 'Shared build' } })
+    const writer = await db.devTicketWriter.create({ data: {
+      id: randomUUID(), taskId: task.id, projectId, organizationId, teamId, agentId, branch: 'work', prNumber: 1,
+      workId: randomUUID(), requestKey: randomUUID(), source: 't3', generation: task.startGeneration,
+      assignmentRevision: task.assignmentRevision, intent: { repository: repo }, prHead: head,
+    } })
+    return { jobId: job.id, buildKey: character.repeat(64), snapshotId, project: job.project_id,
+      principalId: job.principal_id, repositoryId: '12', head, role: 'implementer' as const,
+      taskId: task.id, writerId: writer.id, workId: writer.workId, generation: writer.generation,
+      assignmentRevision: writer.assignmentRevision }
+  }))
+  connections[0]!.revisions = bindings
+  const first = bindings[0]!, second = bindings[1]!
+  const control = connections[0]!.grants[0]!.control!
+  control.subscriptions = [{ jobId: job.id, buildKey: first.buildKey }]
+  process.env.NESSIE_BUILDERELLA_CONFIG = join(dir, 'connections.json')
+  await writeFile(process.env.NESSIE_BUILDERELLA_CONFIG, JSON.stringify(connections))
+  const [config] = await readBuilderellaConnections()
+  assert.equal(config?.revisions?.length, 2)
+  const shared = { ...job, snapshot_id: snapshotId, phase: 'executing' as const, attempts: [{
+    id: id('att'), machine_id: fleet.machines[0]!.id, generation: 1, reserved: vector, uncertain: false, steps: [],
+    started_at: fleet.server_time - 18_000_000,
+  }] }
+  let lost = false, tip = head
+  const subscribed = new Set(bindings.map(b => b.buildKey))
+  const source = { connections: readBuilderellaConnections, readHead: async () => tip, connect: async () => ({
+    ...await reader.connect(), jobs: async () => [shared], job: async () => {
+      if (lost) throw new Error('Unavailable after reconnect')
+      return shared
+    },
+  }) }
+  const access = { db, actor, encryption: 'fixture' }
+  const read = (taskId: string) => readDevBuilds({ ...access, taskId }, undefined, false, source)
+  assert.equal((await read(first.taskId)).jobs[0]?.revision?.taskId, first.taskId)
+  assert.equal((await read(second.taskId)).jobs[0]?.revision?.taskId, second.taskId)
+  assert.equal((await readDevBuilds(access, job.id, true, source)).jobs[0]?.revisions?.length, 2)
+  const details = await readDevBuilds(access, job.id, true, source)
+  const proof = details.jobs[0]!.stop!
+  assert.ok(proof)
+  const result = await dispatchStop({
+    config: config!, grant: config!.grants[0]!, encryption: 'fixture',
+    projects: new Map([[job.project_id, 'Project']]), controlProjects: new Set([job.project_id]),
+    computers: new Map([[world.executorId, { label: 'Fixture', canManage: true }]]),
+  }, {
+    identity: { fleet_id: fleet.fleet_id, principal_id: job.principal_id, role: 'developer' },
+    fleet: async () => fleet, job: async () => shared,
+    cancel: async (jobId, key) => {
+      assert.equal(jobId, job.id)
+      assert.equal(key, first.buildKey)
+      assert.ok(subscribed.delete(key!))
+      return shared
+    },
+  }, job.id, { ...proof, confirmed: true })
+  assert.equal(result, 'detached')
+  assert.deepEqual([...subscribed], [second.buildKey])
+  assert.equal((await read(second.taskId)).jobs[0]?.attempt?.id, shared.attempts[0]!.id)
+
+  const updated = await readBuilderellaConnections()
+  updated[0]!.readerPrincipalId = id('prn')
+  updated[0]!.trustedChecks = [{ id: 'verify', project: job.project_id, principalId: id('prn'),
+    workerIds: [fleet.machines[0]!.id], specDigest: 'e'.repeat(64),
+    repository: { id: '12', host: 'github.com', name: 'demo/app', provider: 'github', readerTokenFile: '/unused' } }]
+  await writeFile(process.env.NESSIE_BUILDERELLA_CONFIG!, JSON.stringify(updated))
+  tip = 'f'.repeat(40)
+  const report = await read(second.taskId)
+  assert.equal(report.jobs[0]?.revision?.status, 'historical')
+  assert.deepEqual(buildListPage(report, { taskId: second.taskId }).coverage,
+    { taskId: second.taskId, head: tip, status: 'missing' })
+  lost = true
+  const failed = await read(second.taskId)
+  assert.deepEqual(failed.jobs, [])
+  assert.equal(failed.status, 'partial')
+  assert.equal(failed.coverage?.head, tip)
+  assert.equal(failed.coverage?.status, 'missing')
+  updated[0]!.revisions = []
+  await writeFile(process.env.NESSIE_BUILDERELLA_CONFIG!, JSON.stringify(updated))
+  const unbuilt = await read(second.taskId)
+  assert.deepEqual(unbuilt.jobs, [])
+  assert.deepEqual(unbuilt.coverage, { taskId: second.taskId, head: tip, status: 'missing' })
+})

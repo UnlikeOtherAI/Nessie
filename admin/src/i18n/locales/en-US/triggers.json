@@ -644,6 +644,7 @@
         "not_board_editor": "Moved back by someone without board edit access, so work did not resume."
       },
       "wakeReasons": {
+        "build_observed": "a linked build reported a change",
         "pickup": "work started",
         "dequeued": "its turn came",
         "queued": "queued",

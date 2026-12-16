@@ -85,8 +85,13 @@ export const DevTicketPage = () => {
               <Section description={t('ticket.sessions.description')} title={t('ticket.sessions.title')}>
                 <DevSessionsTable sessions={data.sessions} taskId={data.taskId} />
               </Section>
-              {data.builds?.jobs.length ? <Section title={t('machines.columns.builds')}>
-                <BuildRows jobs={data.builds.jobs} title={t('machines.columns.builds')} revisionStatus />
+              {data.builds && (data.builds.jobs.length || data.builds.coverage) ? <Section title={t('machines.columns.builds')}>
+                {data.builds.coverage ? <div className="flex flex-wrap gap-x-2 text-sm" data-testid="build-coverage">
+                  <span>{t(`build.revision.${data.builds.coverage.status}`)}</span>
+                  {data.builds.coverage.head ? <code>{data.builds.coverage.head.slice(0, 12)}</code> : null}
+                </div> : null}
+                {data.builds.jobs.length ? <BuildRows jobs={data.builds.jobs} title={t('machines.columns.builds')}
+                  revisionStatus /> : null}
               </Section> : null}
               <DevPlacementSection taskId={data.taskId} />
               <Section title={t('ticket.events.title')}>

@@ -32,12 +32,14 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
       ceiling: null, reserved: null, free: null, advisory: false }
     if ('state' in binding) {
       const age = Date.now() - binding.observedAt
-      workers.push({ ...base, reportedAt: binding.observedAt, state: age >= 0 && age <= 300_000 ? binding.state : 'unknown' })
+      const fresh = age >= 0 && age <= 300_000
+      workers.push({ ...base, reportedAt: binding.observedAt, state: fresh ? binding.state : 'unknown',
+        enrollment: fresh && binding.state !== 'absent' ? 'installed' : fresh ? undefined : 'unchecked' })
       continue
     }
     const worker = fleet?.machines.find(m => m.id === id)
     if (!worker || !fleet) {
-      workers.push({ ...base, reportedAt: null, state: 'unknown' })
+      workers.push({ ...base, reportedAt: null, state: 'unknown', enrollment: 'unchecked' })
       continue
     }
     const { flags, local_control: local } = worker
@@ -50,7 +52,8 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     const ceiling = resources(worker.managed_ceiling)
     const reserved = resources(worker.reserved)
     const budget = worker.effective_budget ? resources(worker.effective_budget) : null
-    workers.push({ ...base, state, reportedAt: worker.last_seen_at ?? null, ceiling, reserved,
+    workers.push({ ...base, state, enrollment: state === 'offline' ? 'offline' : state === 'silent' ? 'stale' : 'enrolled',
+      reportedAt: worker.last_seen_at ?? null, ceiling, reserved,
       free: state === 'ready' && budget ? { cpu: Math.max(0, Math.min(ceiling.cpu, budget.cpu) - reserved.cpu),
         memory: Math.max(0, Math.min(ceiling.memory, budget.memory) - reserved.memory) } : null,
       advisory: worker.enforcement.cpu === 'advisory' || worker.enforcement.memory === 'advisory' })

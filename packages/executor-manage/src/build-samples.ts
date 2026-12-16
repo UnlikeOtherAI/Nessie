@@ -47,7 +47,7 @@ export const storeBuildSamples = async (db: Store, points: (BuildPoint & { strea
 export const expiredBuildSamples = (now: number) => ({ at: { lt: now - 120_000 } })
 
 type Reconcile = (connection: BellaConnection, binding: NonNullable<BellaConnection['revisions']>[number],
-  job: BellaJob) => Promise<void>
+  job: BellaJob, fleet: BellaFleet) => Promise<void>
 
 const sampleConnection = async (db: Store, connection: BellaConnection, reconcile?: Reconcile) => {
   const client = await builderellaController(connection, connection.reader)
@@ -65,7 +65,7 @@ const sampleConnection = async (db: Store, connection: BellaConnection, reconcil
   for (let offset = 0; offset < subscribed.length; offset += 4) {
     const batch = await Promise.allSettled(subscribed.slice(offset, offset + 4).map(async row => {
       const job = await client.job(row.jobId)
-      await reconcile(connection, row, job)
+      await reconcile(connection, row, job, fleet)
     }))
     if (batch.some(result => result.status === 'rejected')) failed = true
   }

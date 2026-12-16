@@ -10,7 +10,7 @@ import { readBuildSamples, samplePoint } from './build-samples.js'
 import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
-import { projectBuildRevision, readBuildRevisionWriter } from './build-revisions.js'
+import { projectBuildRevision, readBuildRevisionWriter, readPublishedBuildHead, ticketBuildHead } from './build-revisions.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
@@ -24,7 +24,9 @@ type Context = {
 }
 
 const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unattended }: Context,
-  config: BellaConnection): Promise<BuildScope | null> => {
+  config: BellaConnection, noteNeed?: (need: NonNullable<DevBuildReport['setupNeed']>) => void,
+): Promise<BuildScope | null> => {
+  const refuse = (need: NonNullable<DevBuildReport['setupNeed']>) => { noteNeed?.(need); return null }
   const { teamId, organizationId } = actor.tenant
   if (!teamId || config.teamId !== teamId) return null
   const computers: BuildScope['computers'] = new Map()
@@ -33,13 +35,14 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
   let mappings = config.projects.filter(p => !projectId || p.projectId === projectId)
   let admin = false
   if (userId) {
-    grant = config.grants.find(g => g.userId === userId)
-    if (!grant || !await memberCanUseTeamSection(db, teamId, userId, 'dev')) return null
     const role = await executorHumanOrganizationRole(db, organizationId, userId, actor)
-    if (!role) return null
+    if (!role) return refuse('team')
     const membership = actor.actionContext.uoaIdentity ? await executorHumanSharingScope(db, actor)
       : await db.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } }, select: { role: true } })
-    if (!membership) return null
+    if (!membership) return refuse('team')
+    if (!await memberCanUseTeamSection(db, teamId, userId, 'dev')) return refuse('dev')
+    grant = config.grants.find(g => g.userId === userId)
+    if (!grant) return refuse('buildGrant')
     admin = isAdminRole(role)
     if (unattended) grant = { userId, principalIds: grant.principalIds }
     const machines = await db.executor.findMany({ where: {
@@ -66,7 +69,8 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
       computers.set(machine.id, { label: machine.label, canManage: false })
     }
   }
-  if (!computers.has(config.computerId)) return null
+  if (!computers.has(config.computerId)) return refuse('computer')
+  if (!mappings.length) return refuse('projectMapping')
   const visible = await db.project.findMany({ where: {
     organizationId, deletedAt: null, archivedAt: null, id: { in: mappings.map(p => p.projectId) },
     AND: [teamContentProjectWhere(teamId)],
@@ -83,7 +87,7 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
     projects.set(mapping.builderellaId, project.name)
     if (userId && (admin || isMember)) controlProjects.add(mapping.builderellaId)
   }
-  return projects.size ? { config, grant, projects, controlProjects, computers, encryption } : null
+  return projects.size ? { config, grant, projects, controlProjects, computers, encryption } : refuse('project')
 }
 
 const empty = (status: DevBuildReport['status'], workers: DevBuildReport['workers'] = []): DevBuildReport =>
@@ -110,6 +114,7 @@ const missingReading = (worker: DevBuildReport['workers'][number]) =>
 
 type ReadSource = {
   connections: typeof readBuilderellaConnections
+  readHead?: typeof readPublishedBuildHead
   connect: (connection: BellaConnection, credentials: string) =>
     Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>
       & Partial<Pick<Awaited<ReturnType<typeof builderellaController>>, 'artifacts'>>>
@@ -130,11 +135,32 @@ const source: ReadSource = { connections: readBuilderellaConnections, connect: b
 export const readDevBuilds = async (context: Context, id?: string, human = false,
   reader: ReadSource = source): Promise<DevBuildReport> => {
   let scope: BuildScope | null = null
+  let coverage: DevBuildReport['coverage']
+  let required: string[] = []
+  const readCoverage = async () => {
+    if (!context.taskId || !scope) return
+    const { config, projects, grant } = scope
+    const projectIds = config.projects.filter(row => projects.has(row.builderellaId)
+      && (config.trustedChecks?.some(check => check.project === row.builderellaId)
+        || config.revisions?.some(revision => revision.project === row.builderellaId
+          && revision.taskId === context.taskId && grant.principalIds.includes(revision.principalId))))
+      .map(row => row.projectId)
+    const revision = await ticketBuildHead(
+      context.db, context.actor, config, context.taskId, projectIds, reader.readHead,
+    )
+    if (!revision) return
+    const { taskId, head } = revision
+    required = revision.required
+    coverage = { taskId, head, status: 'missing' }
+  }
   try {
     const config = (await reader.connections()).find(c => c.teamId === context.actor.tenant.teamId)
     if (!config) return empty('unconfigured')
-    const resolved = await resolveScope(context, config)
-    if (!resolved) return empty('restricted')
+    let setupNeed: DevBuildReport['setupNeed']
+    const resolved = await resolveScope(context, config, need => {
+      if (context.actor.actor.actorType === 'user' && !context.unattended) setupNeed = need
+    })
+    if (!resolved) return { ...empty('restricted'), ...(setupNeed ? { setupNeed } : {}) }
     scope = resolved
     const scopedBindings = context.taskId ? (config.revisions ?? [])
       .filter(row => row.taskId === context.taskId && resolved.projects.has(row.project)
@@ -142,7 +168,10 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const ticketBindings = (await Promise.all(scopedBindings.map(async row =>
       await readBuildRevisionWriter(context.db, context.actor, config, row).catch(() => undefined) ? row : null
     ))).filter(row => row !== null)
-    if (context.taskId && !ticketBindings.length) return empty('live')
+    if (context.taskId && !ticketBindings.length) {
+      await readCoverage()
+      return { ...empty('live'), ...(coverage ? { coverage } : {}) }
+    }
     const client = await reader.connect(config, config.reader)
     const [fleet, active, target, findings] = await Promise.all([
       client.fleet(), context.taskId ? null : client.jobs().catch(() => null), id ? client.job(id) : null,
@@ -176,29 +205,55 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const selected = id ? visible.filter(j => j.id === id) : visible
     const byJob = new Map(allowed.map(job => [job.id, job]))
     const withRevisions = await Promise.all(selected.map(async item => {
-      if (!config.revisions?.some(row => row.jobId === item.id)) return item
-      const revision = await projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(item.id)!,
-        !!id || !!context.taskId, id ? client.artifacts : undefined).catch(() => undefined)
-      return revision ? { ...item, revision } : item
+      const candidates = (context.taskId ? ticketBindings : config.revisions ?? [])
+        .filter(row => row.jobId === item.id)
+      const revisions = (await Promise.all(candidates.map(binding =>
+        projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(item.id)!,
+          !!id || !!context.taskId, id ? client.artifacts : undefined, reader.readHead, binding).catch(() => undefined)
+      ))).filter(revision => revision !== undefined)
+      return revisions.length ? { ...item, revision: revisions[0], revisions } : item
     }))
-    const selectedJobs = context.taskId
+    let selectedJobs = context.taskId
       ? withRevisions.filter(j => j.revision?.taskId === context.taskId) : withRevisions
+    await readCoverage()
+    if (coverage?.head) {
+      const rows = selectedJobs.flatMap(job => job.revisions ?? []).filter(row =>
+        row.head === coverage?.head && row.role === 'verifier')
+      const verdicts = required.map(id => rows.filter(row => row.checkId === id).map(row => row.status))
+      const status = verdicts.some(group => group.includes('failed')) ? 'failed'
+        : verdicts.some(group => !group.length || group.includes('missing') || group.includes('historical')) ? 'missing'
+          : verdicts.some(group => group.includes('pending')) ? 'pending'
+            : verdicts.length ? 'verified' : 'missing'
+      const head = coverage.head
+      selectedJobs = selectedJobs.map(job => {
+        const revisions = job.revisions?.map(revision => revision.head === head
+          ? revision : { ...revision, status: 'historical' as const })
+        return revisions?.length ? { ...job, revision: revisions[0], revisions } : job
+      })
+      coverage = { ...coverage, status }
+    }
     const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
       : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))
         .map(w => ({ ...w, visibleBuilds: null, reserved: null, free: null })) : workers
     // Only jobs already admitted by both project and principal can signal a
     // gap. Never report how many were dropped, or why a detail is absent.
-    const partial = (context.taskId ? fleet.reconciling || tracked.length !== ticketBindings.length
+    const partial = (context.taskId ? fleet.reconciling || selectedJobs.length !== ticketBindings.length
       : id ? !selected.length || fleet.reconciling
       : !complete || !findings || !samples || visible.length !== allowed.length)
       || selectedWorkers.some(missingReading)
-      || selected.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
+      || selectedJobs.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
     return DevBuildReportSchema.parse({
       status: partial ? 'partial' : 'live', observedAt: fleet.server_time,
-      workers: selectedWorkers, jobs: selectedJobs,
+      workers: selectedWorkers, jobs: selectedJobs, ...(coverage ? { coverage } : {}),
     })
   } catch {
-    return empty('unavailable', scope && !id && !context.taskId ? projectWorkers(scope) : [])
+    await readCoverage().catch(() => undefined)
+    return {
+      ...empty('unavailable', scope && !id && !context.taskId ? projectWorkers(scope) : []),
+      ...(coverage ? { coverage } : {}),
+      ...(scope && !id && !context.taskId && context.actor.actor.actorType === 'user'
+        && !context.unattended ? { setupNeed: 'controller' as const } : {}),
+    }
   }
 }
 

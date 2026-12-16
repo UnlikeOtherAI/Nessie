@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, BellaConnections, BellaFleet, BellaJob } from '@nessie/schemas'
-import { builderellaSpecDigest, buildWakeKey, projectBuildRevision } from '../src/build-revisions.js'
+import { builderellaSpecDigest, buildWakeKey, projectBuildRevision, readPublishedBuildHead } from '../src/build-revisions.js'
 
 const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
 const head = 'a'.repeat(40), newHead = 'b'.repeat(40)
@@ -45,7 +48,9 @@ const actor = AuthorizedActionContextSchema.parse({
 })
 const writer = {
   prHead: head, prNumber: 1, branch: 'work', withdrawnAt: null, assignmentRevision: binding.assignmentRevision,
-  intent: { repository: { repositoryId: '27' } },
+  generation: binding.generation,
+  intent: { repository: { repositoryId: '27', provider: 'github', host: 'github.com',
+    repository: 'demo/app', base: 'main' } },
   task: { assignmentRevision: binding.assignmentRevision, startGeneration: binding.generation, runId: null },
 }
 const db = { devTicketWriter: { findFirst: async () => writer } } as unknown as PrismaClient
@@ -79,6 +84,11 @@ test('recovery preserves its attempt and artifacts and deduplicates terminal mil
   assert.deepEqual((await read(2))?.artifacts, [{ size: 300, kind: 'test_report', digest: artifact.digest }])
   const observed = buildWakeKey(config, binding, job)
   assert.ok(observed?.released)
+  const wrongConsumer = { ...binding, buildKey: '9'.repeat(64) }
+  assert.equal(buildWakeKey(config, wrongConsumer, job), undefined)
+  const otherRevision = await projectBuildRevision(db, actor, config, fleet, job, true, undefined,
+    async () => head, wrongConsumer)
+  assert.equal(otherRevision, undefined)
   assert.deepEqual(buildWakeKey(config, binding, structuredClone(job)), observed)
   const cleanup = buildWakeKey(config, binding, { ...job, phase: 'cleaning', cleanup: 'cleanup_complete' })
   assert.equal(cleanup?.released, false)
@@ -86,4 +96,37 @@ test('recovery preserves its attempt and artifacts and deduplicates terminal mil
   assert.equal(buildWakeKey(config, binding, { ...job, outcome: undefined }), undefined)
   const other = AuthorizedActionContextSchema.parse({ ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } })
   assert.equal(await projectBuildRevision(db, other, config, fleet, job, true, undefined, async () => head), undefined)
+})
+
+test('forge transport verifies the current open PR and branch after the artifact lookup', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-build-forge-'))
+  try {
+    const readerTokenFile = join(dir, 'reader')
+    await writeFile(readerTokenFile, 'fixture-token')
+    const repo = { id: 27, full_name: 'demo/app' }
+    let sha = head, state = 'open'
+    const transport: Parameters<typeof readPublishedBuildHead>[2] = async (url, init, policy) => {
+      assert.equal((init?.headers as Record<string, string>).Authorization, 'Bearer fixture-token')
+      assert.equal(policy?.redirectPolicy, 'none')
+      const address = String(url)
+      if (address === 'https://api.github.com/repos/demo/app/pulls/1') {
+        return Response.json({ number: 1, state, head: { repo, sha, ref: 'work' }, base: { repo, ref: 'main' } })
+      }
+      assert.equal(address, 'https://api.github.com/repos/demo/app/branches/work')
+      return Response.json({ name: 'work', commit: { sha } })
+    }
+    const read = (artifacts?: Parameters<typeof projectBuildRevision>[6]) =>
+      projectBuildRevision(db, actor, config, fleet, job, true, artifacts, (target, current) =>
+        readPublishedBuildHead({ ...target, readerTokenFile }, current, transport))
+    assert.equal((await read())?.status, 'verified')
+    assert.equal((await read(async () => { sha = newHead; return [] }))?.status, 'historical')
+    sha = head
+    state = 'closed'
+    assert.equal((await read())?.status, 'missing')
+    state = 'open'
+    const previous = writer.task.assignmentRevision
+    try {
+      assert.equal((await read(async () => { writer.task.assignmentRevision++; return [] }))?.status, 'historical')
+    } finally { writer.task.assignmentRevision = previous }
+  } finally { await rm(dir, { recursive: true, force: true }) }
 })

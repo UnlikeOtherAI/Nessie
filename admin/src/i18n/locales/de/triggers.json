@@ -644,6 +644,7 @@
         "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte zurückverschoben; die Arbeit wurde nicht fortgesetzt."
       },
       "wakeReasons": {
+        "build_observed": "ein verknüpfter Build hat eine Änderung gemeldet",
         "pickup": "Arbeit gestartet",
         "dequeued": "an der Reihe",
         "queued": "eingereiht",

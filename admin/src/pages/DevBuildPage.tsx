@@ -29,7 +29,7 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
   const open = useOpenRoute()
   const worker = report.workers.find(w => w.id === job.machineId)
   const date = (at: number | null) => at ? new Date(at).toLocaleString(locale) : t('sessionState.unknown')
-  const revision = job.revision
+  const revisions = job.revisions ?? (job.revision ? [job.revision] : [])
   const lines = [
     [t('build.phase.queued'), date(job.createdAt)],
     [t('build.reserved'), allocation(job, locale, t)],
@@ -58,7 +58,7 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
         ? <Notice tone={job.sign === 'stopping' ? 'info' : 'warning'}>{t(`build.evidence.${job.sign}`)}</Notice> : null}
       <span className="text-xs text-[color:var(--tx2)]">{job.id} · {date(job.observedAt)}</span>
     </div>
-    {revision ? <Section title={t('build.revision.title')}>
+    {revisions.map(revision => <Section key={revision.taskId} title={t('build.revision.title')}>
       <div className="grid gap-2 text-sm [overflow-wrap:anywhere]" data-testid="build-revision">
         <button type="button" className="w-fit text-left underline" onClick={() => open(devTicketPath(revision.taskId))}>
           {t('ticket.title')}
@@ -71,7 +71,7 @@ const Evidence = ({ job, report }: { job: DevBuild; report: DevBuildReport }) =>
           <ul>{revision.artifacts.map(({ digest }, index) => <li key={digest + index}><code>{digest}</code></li>)}</ul>
         </div> : null}
       </div>
-    </Section> : null}
+    </Section>)}
     {job.reasons.length ? <Section title={t('build.sign.waiting')}>
       {job.reasons.map(r => <p key={r.kind + String(r.permanent)}>
         {t(`build.reason.${r.kind}`)}{r.permanent ? ' · ' + t('build.permanent') : ''}

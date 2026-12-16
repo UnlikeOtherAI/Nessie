@@ -337,3 +337,17 @@ test('detaching one consumer leaves a shared five-hour attempt and its reservati
   assert.equal(remaining.attempts[0]?.released_at, undefined)
   assert.equal(visible(remaining)?.reserved.cpu, 2)
 })
+
+test('the setup projection distinguishes an installation observation from enrollment and stale contact', () => {
+  const recorded = { ...scope, config: { ...scope.config, workers: [
+    { computerId, state: 'unjoined' as const, observedAt: Date.now() },
+  ] } }
+  assert.equal(projectWorkers(scope)[0]?.enrollment, 'unchecked')
+  assert.equal(projectWorkers(recorded)[0]?.enrollment, 'installed')
+  assert.equal(projectWorkers(scope, fleet)[0]?.enrollment, 'enrolled')
+  const worker = fleet.machines[0]!
+  const stale = { ...fleet, machines: [{ ...worker, flags: ['stale'] }] }
+  const offline = { ...fleet, machines: [{ ...worker, connected: false }] }
+  assert.equal(projectWorkers(scope, stale)[0]?.enrollment, 'stale')
+  assert.equal(projectWorkers(scope, offline)[0]?.enrollment, 'offline')
+})

@@ -716,6 +716,22 @@
     }
   },
   "build": {
+    "setupNeed": {
+      "team": "Demandez à l’administrateur de l’équipe de rétablir votre accès à l’équipe.",
+      "dev": "Demandez à l’administrateur de l’équipe l’accès à Dev.",
+      "buildGrant": "Demandez à l’opérateur de déploiement un accès en lecture à Builderella.",
+      "computer": "Demandez au propriétaire de Nessie Computer l’accès à l’ordinateur connecté.",
+      "project": "Demandez l’accès à l’administrateur du projet.",
+      "projectMapping": "Demandez à l’opérateur de déploiement d’associer le projet à Builderella.",
+      "controller": "Demandez à l’opérateur de déploiement de vérifier la connexion au contrôleur et les identifiants de lecture."
+    },
+    "enrollment": {
+      "unchecked": "Non vérifié",
+      "installed": "Installé",
+      "enrolled": "Inscrit",
+      "stale": "Données anciennes",
+      "offline": "Hors ligne"
+    },
     "revision": {
       "title": "Révision du ticket",
       "implementer": "Build d’implémentation",

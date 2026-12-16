@@ -644,6 +644,7 @@
         "not_board_editor": "Riportato da una persona senza permesso di modificare il board, il lavoro non è ripreso."
       },
       "wakeReasons": {
+        "build_observed": "una build collegata ha segnalato una modifica",
         "pickup": "lavoro avviato",
         "dequeued": "è arrivato il suo turno",
         "queued": "messo in coda",

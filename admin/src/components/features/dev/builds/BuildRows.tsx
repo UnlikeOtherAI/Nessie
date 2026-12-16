@@ -44,12 +44,17 @@ export const BuildSign = ({ job }: { job: DevBuild }) => {
 export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
   const { t, i18n } = useTranslation('dev')
   const locale = i18n.language
+  const enrollment = worker?.enrollment
+  const disconnected = enrollment === 'offline' || enrollment === 'stale'
   return <span className="inline-flex flex-wrap gap-x-2">
     {worker?.reserved && worker.ceiling ? <span className="tabular-nums">
       {metric(worker.reserved.cpu, locale)} / {metric(worker.ceiling.cpu, locale)} {t('monitor.cpu')}</span> : null}
     {worker?.visibleBuilds ? <span>{t('machines.columns.builds')} · {worker.visibleBuilds}</span> : null}
     <span>{worker?.free && (!worker.free.cpu || !worker.free.memory)
-      ? t('build.full') : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
+      ? t('build.full') : disconnected ? t(`build.enrollment.${enrollment}`)
+        : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>
+    {enrollment && !disconnected
+      ? <span>{t(`build.enrollment.${enrollment}`)}</span> : null}
     {worker?.reportedAt && ['offline', 'silent', 'unknown', 'stopped', 'absent', 'unjoined'].includes(worker.state)
       ? <span>{new Date(worker.reportedAt).toLocaleString(locale)}</span> : null}
   </span>

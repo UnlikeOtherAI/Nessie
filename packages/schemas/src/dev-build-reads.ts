@@ -33,11 +33,15 @@ const summary = (j: DevBuild, worker?: BuildWorker) => ({
   currentStep: j.currentStep, lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
   ...(j.revision ? { revision: {
     taskId: j.revision.taskId, head: j.revision.head, role: j.revision.role,
-    ...(j.revision.status === 'missing' ? {} : { status: j.revision.status }),
+    status: j.revision.status,
   } } : {}),
+  ...(j.revisions ? {
+    revisions: j.revisions.map(({ taskId, head, role, status }) => ({ taskId, head, role, status })),
+  } : {}),
 })
 const workerSummary = (w: BuildWorker) => ({
   id: w.id, executorId: w.executorId, label: w.label, state: w.state,
+  ...(w.enrollment ? { enrollment: w.enrollment } : {}),
   reportedAt: w.reportedAt, visibleBuilds: w.visibleBuilds,
   ceiling: w.ceiling, reserved: w.reserved, free: w.free, advisory: w.advisory,
 })
@@ -46,7 +50,9 @@ const fits = (value: unknown) => {
   return json.length <= 28_000 && new TextEncoder().encode(json).length <= 28_000
 }
 const base = (report: DevBuildReport) => ({
-  status: report.status, observedAt: report.observedAt, untrustedFields: ['name', 'project', 'label', 'steps[].name'],
+  status: report.status, observedAt: report.observedAt,
+  ...(report.coverage ? { coverage: report.coverage } : {}),
+  ...(report.setupNeed ? { setupNeed: report.setupNeed } : {}), untrustedFields: ['name', 'project', 'label', 'steps[].name'],
   ...(report.status === 'unconfigured' ? { next: 'Ask an administrator to connect Builderella in this team.' }
     : report.status === 'restricted' ? { next: 'Ask the administrator for project, computer and Builderella read access.' }
       : report.status === 'unavailable' ? { next: 'Check the team reader and controller connection, then retry.' } : {}),

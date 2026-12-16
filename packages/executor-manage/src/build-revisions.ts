@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import type { PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { agentBoundProjectWhere, taskInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import { canUserReadRunDerivedRecord, safeFetch, type builderellaController } from '@nessie/runtime'
 import type { AuthorizedActionContext, BellaConnection, BellaFleet, BellaJob, DevBuild } from '@nessie/schemas'
 import { currentAttempt } from './build-observations.js'
@@ -34,8 +34,8 @@ const matchesRepo = (value: unknown, repo: Check['repository']) => {
   return String(row.id) === repo.id && row.full_name === repo.name
 }
 
-const publishedHead = async (check: Check, writer: Writer): Promise<string | null> => {
-  const repo = check.repository
+export const readPublishedBuildHead = async (repo: Check['repository'], writer: Writer,
+  fetcher = safeFetch): Promise<string | null> => {
   const expected = record(record(writer.intent).repository)
   if (!writer.prNumber || !writer.branch || expected.provider !== repo.provider || expected.host !== repo.host
     || expected.repository !== repo.name || expected.repositoryId !== repo.id) return null
@@ -44,7 +44,7 @@ const publishedHead = async (check: Check, writer: Writer): Promise<string | nul
   const root = repo.provider === 'github' ? 'https://api.github.com' : 'https://' + repo.host + '/api/v1'
   const repoRoot = root + '/repos/' + repo.name
   const read = async (path: string) => {
-    const response = await safeFetch(repoRoot + path, {
+    const response = await fetcher(repoRoot + path, {
       signal: AbortSignal.timeout(4000),
       headers: { Authorization: (repo.provider === 'github' ? 'Bearer ' : 'token ') + token, 'User-Agent': 'Nessie' },
     }, { credentialsPresent: true, redirectPolicy: 'none' })
@@ -57,7 +57,7 @@ const publishedHead = async (check: Check, writer: Writer): Promise<string | nul
   const pull = await read('/pulls/' + writer.prNumber)
   const head = record(pull.head)
   const base = record(pull.base)
-  if (pull.number !== writer.prNumber || head.ref !== writer.branch || base.ref !== expected.base
+  if (pull.state !== 'open' || pull.number !== writer.prNumber || head.ref !== writer.branch || base.ref !== expected.base
     || !matchesRepo(head.repo, repo) || !matchesRepo(base.repo, repo)) return null
   const branchPath = repo.provider === 'github' ? encodeURIComponent(writer.branch)
     : writer.branch.split('/').map(encodeURIComponent).join('/')
@@ -71,7 +71,16 @@ export const matchedBuildRevision = (binding: Binding, job: BellaJob) =>
   binding.jobId === job.id && binding.project === job.project_id && binding.principalId === job.principal_id
   && binding.snapshotId === job.snapshot_id && !job.environment_id
 
-const checkResult = (binding: Binding, check: Check | undefined, job: BellaJob,
+// The controller job read has no consumer keys. Match the operator's saved
+// submission receipt by consumer key, ticket and job before using its evidence.
+const configuredConsumer = (config: BellaConnection, binding: Binding, job: BellaJob) =>
+  config.revisions?.some(row => row.buildKey === binding.buildKey && row.taskId === binding.taskId
+    && row.writerId === binding.writerId && row.workId === binding.workId && row.head === binding.head
+    && row.generation === binding.generation && row.assignmentRevision === binding.assignmentRevision
+    && row.role === binding.role && row.repositoryId === binding.repositoryId && row.checkId === binding.checkId
+    && row.wakeAgentId === binding.wakeAgentId && matchedBuildRevision(row, job))
+
+export const checkResult = (binding: Binding, check: Check | undefined, job: BellaJob,
   fleet: BellaFleet, head: string | null, current: boolean): Revision['status'] => {
   if (!current || (head && head !== binding.head)) return 'historical'
   if (binding.role !== 'verifier' || !check || !head || !matchedBuildRevision(binding, job)
@@ -86,44 +95,100 @@ const checkResult = (binding: Binding, check: Check | undefined, job: BellaJob,
   return job.outcome?.type === 'succeeded' ? 'verified' : job.outcome?.type === 'failed' ? 'failed' : 'missing'
 }
 
+const writerView = {
+  intent: true, prHead: true, prNumber: true, branch: true, withdrawnAt: true, assignmentRevision: true,
+  generation: true, task: { select: { assignmentRevision: true, startGeneration: true, runId: true } },
+} satisfies Prisma.DevTicketWriterSelect
+
+export const agentBuildTicketProjectWhere = (agentId: string, teamId: string): Prisma.ProjectWhereInput => ({
+  ...agentBoundProjectWhere(agentId, teamId), visibility: 'public', archivedAt: null,
+  AND: [teamContentProjectWhere(teamId)],
+})
+
+const ticketWhere = (actor: AuthorizedActionContext, teamId: string): Prisma.TaskWhereInput => ({
+  organizationId: actor.tenant.organizationId, archivedAt: null, ...taskInTeamWhere(teamId),
+  ...(actor.actor.actorType === 'agent'
+    ? { runId: null, project: agentBuildTicketProjectWhere(actor.actor.actorId, teamId) } : {}),
+})
+
+const canReadWriter = async (db: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  writer: { task: { runId: string | null } }) => {
+  if (!writer.task.runId) return true
+  if (actor.actor.actorType !== 'user') return false
+  return canUserReadRunDerivedRecord(db, {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId, runId: writer.task.runId,
+    sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity,
+  })
+}
+
+export const activeBuildRevision = (writer: Prisma.DevTicketWriterGetPayload<{ select: typeof writerView }>) =>
+  !writer.withdrawnAt && writer.task.assignmentRevision === writer.assignmentRevision
+  && writer.task.startGeneration === writer.generation
+
+export const buildRepository = (config: BellaConnection, project: string, writer: Writer) => {
+  const expected = record(record(writer.intent).repository)
+  return config.trustedChecks?.find(check => check.project === project && check.repository.id === expected.repositoryId
+    && check.repository.host === expected.host && check.repository.name === expected.repository
+    && check.repository.provider === expected.provider)?.repository
+}
+
+export const ticketBuildHead = async (db: PrismaClient, actor: AuthorizedActionContext, config: BellaConnection,
+  taskId: string, projectIds: string[], readHead = readPublishedBuildHead) => {
+  const writer = await db.devTicketWriter.findFirst({
+    where: { taskId, teamId: config.teamId, organizationId: actor.tenant.organizationId, withdrawnAt: null,
+      projectId: { in: projectIds }, prNumber: { not: null }, prHead: { not: null },
+      task: ticketWhere(actor, config.teamId) },
+    orderBy: [{ generation: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+    select: { ...writerView, projectId: true },
+  })
+  if (!writer || !activeBuildRevision(writer) || !await canReadWriter(db, actor, writer)) return
+  const mapping = config.projects.find(p => p.projectId === writer.projectId)
+  if (!mapping) return
+  const repository = buildRepository(config, mapping.builderellaId, writer)
+  const head = repository ? await readHead(repository, writer).catch(() => null) : null
+  const required = repository ? (config.trustedChecks ?? []).filter(check =>
+    check.project === mapping.builderellaId && check.repository.id === repository.id
+    && check.repository.host === repository.host).map(check => check.id) : []
+  return { taskId, head, required }
+}
+
 export const readBuildRevisionWriter = async (
   db: PrismaClient, actor: AuthorizedActionContext, config: BellaConnection, binding: Binding,
 ) => {
   const projectId = config.projects.find(row => row.builderellaId === binding.project)?.projectId
   const { organizationId, teamId } = actor.tenant
   if (!projectId || teamId !== config.teamId) return
-  const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
   const writer = await db.devTicketWriter.findFirst({ where: {
     id: binding.writerId, workId: binding.workId, taskId: binding.taskId, teamId, organizationId, projectId,
     generation: binding.generation, assignmentRevision: binding.assignmentRevision,
-    task: { projectId, organizationId, archivedAt: null, ...taskInTeamWhere(teamId),
-      ...(!userId ? { runId: null, project: agentBoundProjectWhere(actor.actor.actorId, teamId) } : {}),
-    },
-  }, select: { intent: true, prHead: true, prNumber: true, branch: true, withdrawnAt: true,
-    assignmentRevision: true, task: { select: { assignmentRevision: true, startGeneration: true, runId: true } } },
-  })
+    task: { ...ticketWhere(actor, teamId), projectId },
+  }, select: writerView })
   if (!writer || record(record(writer.intent).repository).repositoryId !== binding.repositoryId) return
-  if (userId && writer.task.runId && !await canUserReadRunDerivedRecord(db, {
-    organizationId, userId, runId: writer.task.runId, sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity,
-  })) return
-  return writer
+  if (await canReadWriter(db, actor, writer)) return writer
 }
 
 export const projectBuildRevision = async (db: PrismaClient, actor: AuthorizedActionContext,
   config: BellaConnection, fleet: BellaFleet, job: BellaJob, detail: boolean, artifacts?: Artifacts,
-  readHead = publishedHead): Promise<Revision | undefined> => {
-  const binding = config.revisions?.find(row => matchedBuildRevision(row, job))
-  if (!binding || fleet.fleet_id !== config.fleetId) return
-  const writer = await readBuildRevisionWriter(db, actor, config, binding)
-  if (!writer) return
-  const current = !writer.withdrawnAt && writer.task.assignmentRevision === writer.assignmentRevision
-    && writer.task.startGeneration === binding.generation && (!writer.prHead || writer.prHead === binding.head)
-  const check = config.trustedChecks?.find(row => row.id === binding.checkId)
-  const head = check && detail && current ? await readHead(check, writer).catch(() => null) : null
-  const status = checkResult(binding, check, job, fleet, head, current)
+  readHead = readPublishedBuildHead, binding?: Binding): Promise<Revision | undefined> => {
+  binding ??= config.revisions?.find(row => matchedBuildRevision(row, job))
+  if (!binding || !matchedBuildRevision(binding, job) || fleet.fleet_id !== config.fleetId
+    || !configuredConsumer(config, binding, job)) return
+  const before = await readBuildRevisionWriter(db, actor, config, binding)
+  if (!before) return
   const attempt = currentAttempt(job)
   const output = attempt && detail && artifacts && job.phase === 'finished'
     ? await artifacts(job.id).catch(() => undefined) : undefined
+  const writer = output === undefined ? before : await readBuildRevisionWriter(db, actor, config, binding)
+  if (!writer) return
+  const check = config.trustedChecks?.find(row => row.id === binding.checkId)
+  const repository = buildRepository(config, binding.project, writer)
+  const target = (w: Writer) => JSON.stringify([w.prNumber, w.branch, w.intent, w.prHead])
+  const head = repository && detail && activeBuildRevision(writer) && writer.prHead === binding.head
+    ? await readHead(repository, writer).catch(() => null) : null
+  const fresh = detail ? await readBuildRevisionWriter(db, actor, config, binding) : writer
+  if (!fresh) return
+  const current = activeBuildRevision(fresh) && (!fresh.prHead || fresh.prHead === binding.head)
+  const status = checkResult(binding, check, job, fleet, target(writer) === target(fresh) ? head : null, current)
   return {
     taskId: binding.taskId, head: binding.head, role: binding.role, status,
     snapshotId: binding.snapshotId, checkId: binding.checkId,
@@ -134,7 +199,7 @@ export const projectBuildRevision = async (db: PrismaClient, actor: AuthorizedAc
 }
 
 export const buildWakeKey = (config: BellaConnection, binding: Binding, job: BellaJob) => {
-  if (!matchedBuildRevision(binding, job) || !job.outcome) return
+  if (!configuredConsumer(config, binding, job) || !job.outcome) return
   const attempt = currentAttempt(job)
   if (!attempt || attempt.uncertain) return
   const worker = config.workers.find(row => 'workerId' in row && row.workerId === attempt.machine_id)
@@ -143,6 +208,7 @@ export const buildWakeKey = (config: BellaConnection, binding: Binding, job: Bel
   const milestone = released ? 'released' : 'result'
   return {
     computerId: worker.computerId,
+    attempt: { id: attempt.id, generation: attempt.generation },
     dedupeKey: 'build:' + createHash('sha256').update(JSON.stringify([
       config.teamId, config.fleetId, binding.workId, binding.generation, binding.assignmentRevision,
       binding.head, binding.buildKey, job.id, attempt.id, attempt.generation, milestone,

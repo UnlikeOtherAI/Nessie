@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { DevBuildId, DevBuildRevision } from './build-revision.js'
 
 export { DevBuildId }
+export const BUILD_EVIDENCE_HEADER = 'x-nessie-build-evidence'
 const stamp = z.number().int().nonnegative()
 const number = z.number().finite().nonnegative()
 const resources = z.object({ cpu: number, memory: number }).strict()
@@ -35,17 +36,23 @@ export const DevBuildSchema = z.object({
     kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),
   }).strict()),
   stop: BuildStopProof.nullable(), subscription: z.boolean(),
-  revision: DevBuildRevision.optional(),
+  revision: DevBuildRevision.optional(), revisions: z.array(DevBuildRevision).max(32).optional(),
 }).strict()
 
 export const BuildWorkerSchema = z.object({
   id: z.string(), executorId: z.string().nullable(), label: z.string(), reportedAt: stamp.nullable(),
   visibleBuilds: stamp.nullable(),
   state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'offline', 'paused', 'draining', 'limited', 'ready']),
+  enrollment: z.enum(['unchecked', 'installed', 'enrolled', 'stale', 'offline']).optional(),
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
 }).strict()
 export const DevBuildReportSchema = z.object({
   status: z.enum(['unconfigured', 'restricted', 'unavailable', 'live', 'partial']),
+  coverage: z.object({
+    taskId: z.string().uuid(), head: z.string().regex(/^[a-f0-9]{40}$/).nullable(),
+    status: DevBuildRevision.shape.status.exclude(['historical']),
+  }).strict().optional(),
+  setupNeed: z.enum(['team', 'dev', 'buildGrant', 'computer', 'project', 'projectMapping', 'controller']).optional(),
   observedAt: stamp, workers: z.array(BuildWorkerSchema), jobs: z.array(DevBuildSchema),
 }).strict()
 

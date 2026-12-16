@@ -18,5 +18,9 @@
   {
     "migration": "20261216080000_ticket_writer_reservations",
     "reason": "Drain old workers and API replicas, including in-flight command pollers. Reconcile legacy dispatched starts and close existing write-capable sessions before admitting new ticket work. Older code cannot claim or fence the shared reservation."
+  },
+  {
+    "migration": "20261216210000_builderella_ticket_wakes",
+    "reason": "Drain older API and worker replicas before they can read or fold ticket kickoffs containing build_observed. Older strict decoders can discard the saved event array."
   }
 ]

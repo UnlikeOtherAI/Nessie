@@ -13,8 +13,8 @@ export const startBuildSampling = (deps: WorkerSweepDeps) => {
     void withSweepLock(deps.pool, 'dev-builderella-samples', async () => {
       const reconcile = Date.now() - lastReconcile >= 30_000
       if (reconcile) lastReconcile = Date.now()
-      await sampleBuilds(deps.prisma, reconcile ? (config, binding, job) =>
-        wakeForBuild(deps.prisma, config, binding, job, deps.humanAuthorityAdmission) : undefined)
+      await sampleBuilds(deps.prisma, reconcile ? (config, binding, job, fleet) =>
+        wakeForBuild(deps.prisma, config, binding, job, fleet, { admission: deps.humanAuthorityAdmission }) : undefined)
     })
       .catch(() => console.warn('[worker.builderella] Could not refresh build measurements.'))
       .finally(() => { running = false })
