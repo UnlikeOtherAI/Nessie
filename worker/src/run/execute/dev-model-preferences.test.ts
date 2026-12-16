@@ -16,6 +16,7 @@ import {
   shouldInjectDevModelPreferences,
 } from './dev-model-preferences.js'
 import { buildModelPrompt } from './prompt.js'
+import { makeContext } from './prompt.fixture.js'
 
 const baseContext = {
   resolvedToolIds: new Set<string>(),
@@ -195,17 +196,8 @@ test('loadDevModelPreferencesPrompt enforces team scope, preview parity, and cor
 
 test('buildModelPrompt injects compiled Dev model preferences into initial system prompt only when supplied', () => {
   const prompt = "Use this table as the team's model & effort preference by work type.\n\n| Priority | Model |"
-  const withPrefs = buildModelPrompt(
-    { name: 'CTO', description: 'Tech lead', systemPrompt: 'Lead engineering.' },
-    [],
-    { text: 'Ship ticket #42' },
-    { devModelPreferences: prompt },
-  )
-  const withoutPrefs = buildModelPrompt(
-    { name: 'Sales', description: 'Sales', systemPrompt: 'Help customers.' },
-    [],
-    { text: 'Send quote' },
-  )
+  const withPrefs = buildModelPrompt([], makeContext('CTO'), 'Ship ticket #42', null, { devModelPreferences: prompt })
+  const withoutPrefs = buildModelPrompt([], makeContext('Sales'), 'Send quote', null)
 
   assert.equal(withPrefs[0]?.role, 'system')
   assert.ok(typeof withPrefs[0]?.content === 'string' && withPrefs[0].content.includes(prompt))
