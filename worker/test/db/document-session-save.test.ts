@@ -94,34 +94,76 @@ for (const stop of [false, true]) {
   })
 }
 
-runDatabaseTest('a person publishes the saved version then adds a draft before auto-publication', async t => {
-  const { f, compose, stream, edit } = await setup(t)
-  const other = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edit.baseVersionId } })
-  const { attachmentId } = other
-  assert.ok(attachmentId)
-  const { context, session } = await stream(compose)
+for (const state of ['draft', 'published', 'published then edited']) {
+  runDatabaseTest(`a person publishes the saved version before auto-publication, successor ${state}`, async t => {
+    const { f, compose, stream, edit } = await setup(t)
+    const other = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edit.baseVersionId } })
+    const { attachmentId } = other
+    assert.ok(attachmentId)
+    const { context, session } = await stream(compose)
+    const provider = createWorkerKnowledgeProvider(context)
+    const result = await runKbDocumentComposeTool(context, compose, { provider: {
+      ...provider,
+      publishPage: async input => {
+        const published = await provider.publishPage({ ...input, actorUserId: f.userId })
+        assert.equal(published?.publishedVersionId, input.expectedVersionId)
+        const successor = await provider.addFileVersion({
+          pageId: input.pageId, organizationId: f.organizationId, attachmentId,
+          authorId: f.userId, authorType: 'user',
+        })
+        if (state !== 'draft') {
+          assert.ok(successor)
+          await provider.publishPage({ ...input, actorUserId: f.userId, expectedVersionId: successor.id })
+          if (state === 'published then edited') {
+            await provider.addFileVersion({
+              pageId: input.pageId, organizationId: f.organizationId, attachmentId,
+              authorId: f.userId, authorType: 'user',
+            })
+          }
+        }
+        return provider.publishPage(input)
+      },
+    } })
+    const saved = await session()
+    assert.equal(saved.status, 'saved')
+    assert.equal(saved.versionNumber, 1)
+    const page = await provider.getPage(f.organizationId, saved.pageId!)
+    assert.equal(page?.latestVersion?.versionNumber, state === 'published then edited' ? 3 : 2)
+    assert.equal(page?.latestVersion?.attachmentId, attachmentId)
+    if (state === 'draft') {
+      assert.equal(page?.publishedVersion?.attachmentId, saved.attachmentId)
+      assert.equal(saved.published, true)
+      assert.match(result.outputPreview, /is (already )?published/i)
+    } else {
+      assert.equal(page?.publishedVersion?.versionNumber, 2)
+      assert.equal(saved.published, false)
+      assert.match(result.outputPreview, /newer version is published/i)
+      assert.match(result.outputPreview, /saved version is not the current published version/i)
+    }
+    assert.doesNotMatch(result.outputPreview, /not published|could not be confirmed/i)
+  })
+}
+
+runDatabaseTest('a newer draft alone does not make the published version newer than the saved edit', async t => {
+  const { f, edit, stream } = await setup(t)
+  await f.prisma.knowledgeSpace.update({ where: { id: f.spaceId }, data: { ownerAgentId: f.agentId } })
+  const { context, session } = await stream(edit)
   const provider = createWorkerKnowledgeProvider(context)
-  const result = await runKbDocumentComposeTool(context, compose, { provider: {
+  const original = await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edit.baseVersionId } })
+  const result = await runKbDocumentEditTool(context, edit, { provider: {
     ...provider,
     publishPage: async input => {
-      const published = await provider.publishPage({ ...input, actorUserId: f.userId })
-      assert.equal(published?.publishedVersionId, input.expectedVersionId)
       await provider.addFileVersion({
-        pageId: input.pageId, organizationId: f.organizationId, attachmentId,
+        pageId: edit.pageId, organizationId: f.organizationId, attachmentId: original.attachmentId!,
         authorId: f.userId, authorType: 'user',
       })
       return provider.publishPage(input)
     },
   } })
-  const saved = await session()
-  assert.equal(saved.status, 'saved')
-  assert.equal(saved.versionNumber, 1)
-  const page = await provider.getPage(f.organizationId, saved.pageId!)
-  assert.equal(page?.latestVersion?.versionNumber, 2)
+  const page = await provider.getPage(f.organizationId, edit.pageId)
   assert.equal(page?.publishedVersion?.versionNumber, 1)
-  assert.equal(page?.latestVersion?.attachmentId, attachmentId)
-  assert.equal(page?.publishedVersion?.attachmentId, saved.attachmentId)
-  assert.equal(saved.published, true)
-  assert.match(result.outputPreview, /is (already )?published/i)
-  assert.doesNotMatch(result.outputPreview, /not published|could not be confirmed/i)
+  assert.equal((await session()).versionNumber, 2)
+  assert.equal(page?.latestVersion?.versionNumber, 3)
+  assert.match(result.outputPreview, /saved version is not the current published version/i)
+  assert.doesNotMatch(result.outputPreview, /newer version is published|not published/i)
 })

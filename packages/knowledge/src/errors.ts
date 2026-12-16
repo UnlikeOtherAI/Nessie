@@ -8,7 +8,7 @@ export class KnowledgeConflictError extends Error {
 // Preserve only the outcome for the requested version, never a different
 // version's ID or any content from a destination the caller may not see.
 export class KnowledgePublicationConflictError extends KnowledgeConflictError {
-  constructor(message: string, readonly expectedVersionPublished: boolean) {
+  constructor(message: string, readonly publication: 'current' | 'newer' | 'not_current') {
     super(message)
     this.name = 'KnowledgePublicationConflictError'
   }

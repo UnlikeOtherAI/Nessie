@@ -66,7 +66,7 @@ for (const conflict of ['stale read', 'concurrent save', 'transfer before save',
         return saved
       },
     } })
-    if (beforePublish) assert.match((await edit).outputPreview, /draft was saved but not published/i)
+    if (beforePublish) assert.match((await edit).outputPreview, /publication could not be confirmed/i)
     else await assert.rejects(edit, /changed/)
     const session = await sessionFor(f, toolCallId)
     assert.equal(session.status, beforePublish ? 'saved' : 'failed')
@@ -97,7 +97,7 @@ const transfer = async (f: Awaited<ReturnType<typeof seed>>, pageId: string) => 
     data: { spaceId: target.id, sensitivityTier: 'restricted', revision: { increment: 1 } } })
 }
 
-runDatabaseTest('a transfer after compose leaves a saved draft and a separate publication refusal', async t => {
+runDatabaseTest('a transfer after compose hides even a matching publication pointer in the destination', async t => {
   const prisma = new PrismaClient()
   const f = await seed(prisma)
   t.after(async () => { await cleanup(f); await prisma.$disconnect() })
@@ -113,12 +113,13 @@ runDatabaseTest('a transfer after compose leaves a saved draft and a separate pu
     ...provider,
     createPage: async input => {
       const page = await provider.createPage(input)
+      await provider.publishPage({ organizationId: f.organizationId, pageId: page.id, actorUserId: f.userId })
       await transfer(f, page.id)
       return page
     },
   } })
-  assert.match(result.outputPreview, /draft was saved but not published/i)
-  assert.doesNotMatch(result.outputPreview, /Restricted/)
+  assert.match(result.outputPreview, /publication could not be confirmed/i)
+  assert.doesNotMatch(result.outputPreview, /Restricted|not published|is (already )?published/i)
   const session = await sessionFor(f, toolCallId)
   assert.equal(session.status, 'saved')
   assert.equal(session.published, false)
@@ -126,8 +127,8 @@ runDatabaseTest('a transfer after compose leaves a saved draft and a separate pu
   assert.equal(session.versionNumber, 1)
   assert.equal(recorder.hasOpenSession(), false)
   const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: session.pageId! } })
-  assert.equal(page.publishedVersionId, null)
   const version = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
+  assert.equal(page.publishedVersionId, version.id)
   assert.equal(version.attachmentId, session.attachmentId)
 })
 

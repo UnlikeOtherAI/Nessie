@@ -211,9 +211,8 @@ const publishPage = async (
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
     if (input.expectedSpaceId !== undefined && page.spaceId !== input.expectedSpaceId) {
-      throw new KnowledgePublicationConflictError(
-        'The document moved. Nothing was published.', page.publishedVersionId === input.expectedVersionId,
-      )
+      // The caller's authority does not follow the page into another space.
+      throw new KnowledgeConflictError('The document moved. Check access before publishing.')
     }
     if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
       throw new KnowledgePageRevisionConflictError(page.revision)
@@ -230,9 +229,22 @@ const publishPage = async (
     })
     if (!latest) return null
     if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
+      const { publishedVersionId } = page
+      let publication: KnowledgePublicationConflictError['publication'] = 'not_current'
+      if (publishedVersionId === input.expectedVersionId) {
+        publication = 'current'
+      } else if (publishedVersionId) {
+        // A draft can be newer than both versions. Compare only the saved
+        // version and the current publication while the page is locked.
+        const pair = await tx.knowledgePageVersion.findMany({
+          where: { pageId: page.id, id: { in: [input.expectedVersionId, publishedVersionId] } },
+          select: { id: true },
+          orderBy: { versionNumber: 'desc' },
+        })
+        if (pair.length === 2 && pair[0]?.id === publishedVersionId) publication = 'newer'
+      }
       throw new KnowledgePublicationConflictError(
-        'The draft changed since you reviewed it. Review the current draft before publishing.',
-        page.publishedVersionId === input.expectedVersionId,
+        'The draft changed since you reviewed it. Review the current draft before publishing.', publication,
       )
     }
     await indexVersionChunks(tx, options, page, latest)

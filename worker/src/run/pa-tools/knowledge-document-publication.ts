@@ -10,12 +10,14 @@ export const publishSavedDocument = async (
     if (await provider.publishPage(input)) return { published: true }
   } catch (error) {
     if (error instanceof KnowledgePublicationConflictError) {
-      if (error.expectedVersionPublished) {
+      if (error.publication === 'current') {
         return { published: true, warning: 'The saved version is already published. Review the current page.' }
       }
       return {
         published: false,
-        warning: 'The draft was saved but not published. Check access and review the current version before publishing.',
+        warning: error.publication === 'newer'
+          ? 'The saved version is not the current published version. A newer version is published.'
+          : 'The saved version is not the current published version. Review the current page before publishing.',
       }
     }
   }

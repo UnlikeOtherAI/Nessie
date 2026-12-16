@@ -40,8 +40,9 @@ file is the rule**.
   only that call with `save_failed`. Cleanup discards only an unreferenced upload.
   Run termination also closes incomplete calls that never opened a preview.
   Auto-publication checks both IDs again. A conflict reports whether the saved
-  version was already published under the lock. If the outcome is unknown, the
-  tool says so. The session stays saved in either case.
+  version is current or a newer version is published, based on the publication
+  pointer under the lock. After a move the tool reports an unknown outcome
+  without consulting the destination’s pointer. The session stays saved.
   **Every worker-side session write rides the session's own claim**
   (`run_document_sessions.claim_token`, `execute/document-session-claim.ts`):
   it must still name this execution AND the run must still carry the same
