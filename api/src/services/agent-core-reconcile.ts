@@ -20,7 +20,8 @@ export const reconcileAgentCoreForPerson = async (
       deps.prisma, deps.fileService, apiKnowledgeProviderOptions(deps), {
         ...body, organizationId, agentId,
         assertPublicationAllowed: async (tx, projectId) => {
-          const policy = await documentPublicationPolicy(tx, actor, { id: body.pageId, projectId }, { ownerAgentId: agentId })
+          const policy = await documentPublicationPolicy(tx, actor,
+            { id: body.pageId, projectId }, { ownerAgentId: agentId })
           // Field authority already permits publishing an About edit. Only an
           // explicit policy restriction can override that authority here.
           if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') {

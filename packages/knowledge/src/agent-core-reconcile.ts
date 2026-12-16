@@ -34,7 +34,7 @@ const draftReceipt = (input: Request) => input.action === 'keep_published'
 
 const stale = () => new AgentCoreConflictError('AGENT_CORE_STALE')
 const denied = () => new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED',
-  'A person who can edit the agent and read both versions must choose which version to use.')
+  'A person who can edit the agent and read the file’s full history must choose a version.')
 
 // Check before copying any bytes, then repeat against the locked pair. A receipt
 // distinguishes a retry from a different decision that happens to have the same text.
