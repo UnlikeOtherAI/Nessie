@@ -440,11 +440,10 @@ The Clients tools, their scopes and the person-only steps are in
 
 ## Agents
 
-Two scopes reach the team's agents. `agents_read` lists the agents the person
-can see, reads one with its instructions and settings, and reads the team
-around it, its skills, memory switch, conversations, triggers, tools and
-computers. `agents_write` creates an agent, changes everything its pages
-change for an agent the person may edit, and gives agents sub-agents.
+`agents_read` lists visible agents and reads their instructions, settings,
+teams, skills, memory switch, conversations, triggers, tools and computers.
+`agents_write` creates agents and lets an authorised editor change settings
+and assign sub-agents.
 
 - **`agents_write` permits changes to agents.** An
   agent a program creates spends the team's credits when it runs and acts on
@@ -458,16 +457,8 @@ change for an agent the person may edit, and gives agents sub-agents.
   ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
   `nessie_agent_team_get` reads the team and `nessie_agent_sub_agent_write`
   hires a ready-made agent, sets an existing agent's role or removes it.
-  So a created agent is owned by the person, an edit needs that person's edit
-  authority over the agent, and connecting two agents needs it over both.
-- A source edit saves a draft. `nessie_agent_get` reports
-  `coreState: draft_pending`, `pendingDrafts` with only readable version
-  details, and `aboutPath`. The machine-facing capability is deliberately
-  read-only. On `AGENT_CORE_DRAFT_PENDING`, send the person to About to
-  review and confirm which version the agent should use. Paired credentials
-  cannot reconcile through a tool or the HTTP route. The existing document
-  publication approval accepts one version and cannot approve a decision to
-  keep the published bytes as a separate new version.
+  The creator owns the agent. Connecting two agents requires edit authority over both.
+- For pending instruction drafts, [send the person to About](agent-documents.md#reviewing-instruction-drafts).
 - **The call carries its own proof of the person's place in the team.** Request
   admission gives a session request a human-authority receipt that the agent
   services consume before a change. An MCP call has none, so each agent tool

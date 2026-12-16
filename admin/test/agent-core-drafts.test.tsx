@@ -10,6 +10,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { AgentCoreDrafts } from '../src/components/features/agents/page/AgentCoreDrafts'
 import { useAgentDesigner } from '../src/components/features/agents/designer/useAgentDesigner'
 import { useAgentAutosave } from '../src/components/features/agents/page/useAgentAutosave'
+import { usePinnedFileVersion } from '../src/components/features/knowledge/usePinnedFileVersion'
+import { knowledgeKeys } from '../src/facades/knowledge/keys'
 import { agentKeys } from '../src/facades/agents/keys'
 import type { AgentRecord } from '../src/lib/api-client'
 import { installTestGlobals } from './support/install-test-globals'
@@ -59,6 +61,7 @@ test('a draft reader may open it, but only an editor may choose the reviewed pai
   await show(true, { ...file, draft: null })
   assert.deepEqual(labels(), [])
   assert.doesNotMatch(host.textContent!, /v9/)
+  assert.match(host.textContent!, /read every version/)
   await show(false)
   assert.deepEqual(labels(), ['Open draft'])
   await show(true)
@@ -136,3 +139,60 @@ for (const code of ['AGENT_CORE_STALE', 'AGENT_CORE_DRAFT_PENDING']) {
     assert.equal(host.querySelectorAll('button').length, 1)
   })
 }
+
+test('resolving one of two pending files preserves the other edit and conflict', async t => {
+  const { root, host, query } = mount(t)
+  const agent = { id: 'agent' } as AgentRecord
+  const api = { put: async () => {
+    throw new ApiClientError('Conflict', 'AGENT_CORE_DRAFT_PENDING', 409)
+  } } as unknown as ApiClient
+  const files: PendingCoreFile[] = (['identity', 'working_rules'] as const).map(role => ({
+    role, pageId: role, expectedPublishedVersionId: 'old', publishedVersionNumber: 1, draft: null,
+  }))
+  const Editor = ({ resolved }: { resolved: number }) => {
+    const { actions, state } = useAgentDesigner(undefined, [], agent.id)
+    const { edit, status } = useAgentAutosave({ actions, state, agent, modelOnly: false, selectedModel: undefined,
+      pendingFiles: files.slice(resolved),
+      coreDocuments: files.map((file, i) => ({ role: file.role, markdown: i < resolved ? 'Reviewed ' + i : '' })) })
+    return <>
+      <button onClick={() => { edit.speakingStyle('Local words'); edit.commitText() }}>Edit</button>
+      <output>{state.systemPrompt}|{state.speakingStyle}|{status.error}|{status.state}</output>
+    </>
+  }
+  const show = (resolved: number) => act(async () => root.render(
+    <QueryClientProvider client={query}>
+      <ApiClientProvider client={api}><Editor resolved={resolved} /></ApiClientProvider>
+    </QueryClientProvider>,
+  ))
+  await show(0)
+  await act(async () => {
+    host.querySelector('button')!.click()
+    await new Promise(resolve => setTimeout(resolve, 20))
+  })
+  await show(1)
+  assert.match(host.querySelector('output')!.textContent!, /Reviewed 0\|Local words\|.*Copy your edits.*failed/)
+  await show(2)
+  assert.equal(host.querySelector('output')!.textContent, 'Reviewed 0|Reviewed 1||idle')
+})
+
+test('an absent pin stays loading while cached history refetches', async t => {
+  const { root, host, query } = mount(t)
+  query.setQueryData(knowledgeKeys.versions('page'), [{ pageId: 'page', id: 'old' }])
+  const history = Promise.withResolvers<unknown[]>()
+  const api = { get: () => history.promise } as unknown as ApiClient
+  const Preview = () => {
+    const { pinned, loading } = usePinnedFileVersion('page', null, 'reviewed')
+    return <output>{pinned?.id ?? (loading ? 'loading' : 'unavailable')}</output>
+  }
+  await act(async () => root.render(
+    <QueryClientProvider client={query}>
+      <ApiClientProvider client={api}><Preview /></ApiClientProvider>
+    </QueryClientProvider>,
+  ))
+  assert.equal(host.textContent, 'loading')
+  await act(async () => {
+    history.resolve([{ pageId: 'page', id: 'reviewed' }])
+    await new Promise(resolve => setTimeout(resolve, 20))
+  })
+  assert.equal(host.textContent, 'reviewed')
+})

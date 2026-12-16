@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
 import { useConvertToSpreadsheet } from '../../../facades/knowledge/spreadsheet-hooks'
 import { useLocation } from 'react-router-dom'
-import { useKnowledgeVersions, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { usePinnedFileVersion } from './usePinnedFileVersion'
+import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import type { UploadProgress } from '../../../lib/upload-xhr'
 import { FileNodeViewer } from './FileNodeViewer'
 import { FileVersionUploadDialog } from './FileVersionUploadDialog'
@@ -78,18 +79,13 @@ export const KnowledgeDocumentPane = ({
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
   const { search } = useLocation()
   const versionId = page.kind === 'file' ? new URLSearchParams(search).get('versionId') : null
-  const reviewedVersion = (fullPage ?? page).latestVersion
-  // A newer upload can land while the person follows an About link. Never
-  // substitute it for the version named in the link, even while loading.
-  const history = useKnowledgeVersions(versionId && reviewedVersion?.id !== versionId ? page.id : undefined)
-  const pinned = versionId && reviewedVersion?.id !== versionId
-    ? history.data?.find(version => version.id === versionId && version.pageId === page.id) : reviewedVersion
+  const { pinned, loading } = usePinnedFileVersion(page.id, (fullPage ?? page).latestVersion, versionId)
   const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
   useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
     (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
 
-  if (versionId && !pinned) return history.isPending
+  if (versionId && !pinned) return loading
     ? <Skeleton variant="detail" />
     : <p role="alert">{t('previewUnavailable')}</p>
 

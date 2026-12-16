@@ -185,7 +185,7 @@
     "published": "L’agente usa {{file}} v{{version}}. C’è una bozza più recente da controllare.",
     "userDraft": "Una persona ha salvato la bozza v{{version}} il {{date}}.",
     "agentDraft": "Un agente ha salvato la bozza v{{version}} il {{date}}.",
-    "draftOwner": "Chiedi a chi può modificare questo agente e leggere la bozza di scegliere una versione.",
+    "draftOwner": "Chiedi a chi può modificare questo agente e leggere tutte le versioni del file di scegliere una versione.",
     "openDraft": "Apri bozza",
     "useDraft": "Usa la bozza v{{version}}",
     "confirmChoice": "Conferma",

@@ -185,7 +185,7 @@
     "published": "El agente usa {{file}} v{{version}}. Hay un borrador más reciente pendiente de revisión.",
     "userDraft": "Una persona guardó el borrador v{{version}} el {{date}}.",
     "agentDraft": "Un agente guardó el borrador v{{version}} el {{date}}.",
-    "draftOwner": "Pide a alguien que pueda editar este agente y leer el borrador que elija una versión.",
+    "draftOwner": "Pide a alguien que pueda editar este agente y leer todas las versiones del archivo que elija una versión.",
     "openDraft": "Abrir borrador",
     "useDraft": "Usar el borrador v{{version}}",
     "confirmChoice": "Confirmar",

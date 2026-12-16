@@ -170,7 +170,7 @@
       "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
-      "Jeśli na karcie <strong>Informacje</strong> pojawi się nowsza wersja robocza, wybierz <strong>Otwórz wersję roboczą</strong>, aby ją sprawdzić. Wybierz <strong>Użyj wersji roboczej v…</strong> lub <strong>Zachowaj bieżącą wersję</strong> i potwierdź wybór. Obie wersje pozostaną w historii.",
+      "Jeśli na karcie <strong>Informacje</strong> pojawi się nowsza wersja robocza, wybierz <strong>Otwórz wersję roboczą</strong>, aby ją sprawdzić. Wybierz <strong>Użyj wersji roboczej v…</strong> lub <strong>Zachowaj bieżącą wersję</strong> i potwierdź wybór. Obie wersje pozostaną w historii. Aby wybrać wersję, musisz mieć uprawnienia do edycji agenta i odczytu wszystkich wersji pliku.",
       "Nie umieszczaj sekretów w instrukcjach ani dokumentach. Każdy, kto może czytać dokumenty agenta, może je odczytać."
     ]
   },

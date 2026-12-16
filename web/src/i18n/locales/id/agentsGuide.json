@@ -170,7 +170,7 @@
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
-      "Jika ada draf yang lebih baru di tab <strong>Tentang</strong>, pilih <strong>Buka draf</strong> untuk meninjaunya. Pilih <strong>Gunakan draf v…</strong> atau <strong>Pertahankan versi saat ini</strong>, lalu konfirmasi pilihan Anda. Kedua versi tetap ada di riwayat.",
+      "Jika ada draf yang lebih baru di tab <strong>Tentang</strong>, pilih <strong>Buka draf</strong> untuk meninjaunya. Pilih <strong>Gunakan draf v…</strong> atau <strong>Pertahankan versi saat ini</strong>, lalu konfirmasi pilihan Anda. Kedua versi tetap ada di riwayat. Untuk memilih versi, Anda harus dapat mengedit agen dan membaca semua versi berkas.",
       "Jauhkan rahasia dari petunjuk dan dokumen. Siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
   },
