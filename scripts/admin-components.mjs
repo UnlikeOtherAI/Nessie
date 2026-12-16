@@ -401,6 +401,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/dictation-text.ts',
       'admin/src/lib/message-markdown.ts',
       'admin/src/lib/presence-order.ts',
+      'admin/src/lib/repository-setup-channel.ts',
       'admin/src/lib/schedule-words.ts',
       'admin/src/lib/site-agent-*.ts',
       'admin/src/lib/specialist-team-diagram.ts',
